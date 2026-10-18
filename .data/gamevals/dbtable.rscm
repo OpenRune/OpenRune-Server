@@ -25,3 +25,5 @@ vm_nathis_displays=64957
 vm_nathis_display_models=64958
 trail_clue_obj=65494
 trail_tier=65495
+trail_charlie_task=65496
+trail_map_interface=65497
