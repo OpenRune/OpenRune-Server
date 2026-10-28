@@ -164,3 +164,6 @@ trail_lightbox_seed=63815
 clue_drop_rate_percent=65674
 trail_master_parts=63816
 mad_angel_buff=63601
+royal_titans_deaths=65000
+royal_titans_best_time=65001
+royal_titans_dontaskagain=65002

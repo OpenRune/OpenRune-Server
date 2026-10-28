@@ -10,5 +10,6 @@ internal class SpellAttackModule : PluginModule() {
 
         newSetBinding<SpellAttackMap>()
         newSetBinding<SpellCastHook>()
+        newSetBinding<NpcSpellHitHook>()
     }
 }
