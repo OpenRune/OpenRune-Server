@@ -13,4 +13,7 @@ public class SkillingProduct(
     public val isBonus: Boolean = false,
     public var cancelled: Boolean = false,
     public var depletes: Boolean = true,
+    public var inputs: List<SkillingInput> = emptyList(),
 )
+
+public data class SkillingInput(public val item: String, public val count: Int = 1)
