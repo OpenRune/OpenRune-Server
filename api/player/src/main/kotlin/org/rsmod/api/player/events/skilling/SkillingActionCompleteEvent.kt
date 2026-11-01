@@ -3,11 +3,12 @@ package org.rsmod.api.player.events.skilling
 import org.rsmod.api.player.events.prayer.PrayerSkillAction
 import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.PlayerEvent
 
 public data class SkillingActionCompleteEvent(
-    public val player: Player,
+    override val player: Player,
     public val context: SkillingActionContext,
-) : UnboundEvent
+) : UnboundEvent, PlayerEvent
 
 public sealed class SkillingActionContext {
     public data class Prayer(public val action: PrayerSkillAction) : SkillingActionContext()
