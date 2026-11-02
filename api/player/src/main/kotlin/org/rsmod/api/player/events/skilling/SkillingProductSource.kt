@@ -87,6 +87,12 @@ public sealed class SkillingProductSource {
 
     public data object TiaraBinding : SkillingProductSource()
 
+    /** [section] is the recipe group, such as "Spinning". [failed] marks a ruined craft. */
+    public data class Crafting(
+        public val section: String,
+        public val failed: Boolean = false,
+    ) : SkillingProductSource()
+
     public data object GodswordBlade : SkillingProductSource()
 
     public data object GodswordHilt : SkillingProductSource()
