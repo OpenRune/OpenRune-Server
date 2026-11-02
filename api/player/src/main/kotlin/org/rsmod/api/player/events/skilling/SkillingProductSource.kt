@@ -1,6 +1,7 @@
 package org.rsmod.api.player.events.skilling
 
 import dev.openrune.types.ItemServerType
+import org.rsmod.api.table.ComboruneRecipeRow
 import org.rsmod.api.table.cooking.CookingAlesRow
 import org.rsmod.api.table.cooking.CookingFoodsRow
 import org.rsmod.api.table.herblore.HerbloreBarbarianMixesRow
@@ -9,6 +10,7 @@ import org.rsmod.api.table.herblore.HerbloreCrushingRow
 import org.rsmod.api.table.herblore.HerbloreFinishedRow
 import org.rsmod.api.table.herblore.HerbloreSwampTarRow
 import org.rsmod.api.table.mining.MiningRocksRow
+import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.api.table.smithing.SmithingBarsRow
 import org.rsmod.api.table.smithing.SmithingCannonBallsRow
 import org.rsmod.api.table.smithing.SmithingCrystalSingingRow
@@ -73,6 +75,17 @@ public sealed class SkillingProductSource {
 
     public data class CrystalSinging(public val item: SmithingCrystalSingingRow) :
         SkillingProductSource()
+
+    /** [ourania] is true at the altar that rolls the rune type per essence. */
+    public data class Runecrafting(
+        public val rune: RunecraftingRunesRow,
+        public val ourania: Boolean = false,
+    ) : SkillingProductSource()
+
+    public data class CombinationRunecrafting(public val recipe: ComboruneRecipeRow) :
+        SkillingProductSource()
+
+    public data object TiaraBinding : SkillingProductSource()
 
     public data object GodswordBlade : SkillingProductSource()
 
