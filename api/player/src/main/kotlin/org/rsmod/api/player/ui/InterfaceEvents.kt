@@ -9,6 +9,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
 import org.rsmod.events.KeyedEvent
 import org.rsmod.events.SuspendEvent
+import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerEvent
 import org.rsmod.game.ui.Component
@@ -39,6 +40,26 @@ public data class IfCloseSub(
 
 public class IfMoveSub(override val player: Player, destComponent: Int) : KeyedEvent, PlayerEvent {
     override val id: Long = destComponent.toLong()
+}
+
+/**
+ * Any modal or overlay opening or closing, for observers. [IfOpenSub] and [IfCloseSub] allow one
+ * subscriber per interface, so content that owns an interface keeps those. [Closed] also fires when
+ * another interface replaces this one.
+ */
+public class PlayerInterfaceEvents {
+    public data class Opened(
+        override val player: Player,
+        val interf: UserInterface,
+        val target: Component,
+        val subType: IfSubType,
+    ) : UnboundEvent, PlayerEvent
+
+    public data class Closed(
+        override val player: Player,
+        val interf: UserInterface,
+        val from: Component,
+    ) : UnboundEvent, PlayerEvent
 }
 
 public data class IfModalButton(
