@@ -15,6 +15,7 @@ import org.rsmod.api.table.smithing.SmithingBarsRow
 import org.rsmod.api.table.smithing.SmithingCannonBallsRow
 import org.rsmod.api.table.smithing.SmithingCrystalSingingRow
 import org.rsmod.api.table.smithing.SmithingDragonForgeRow
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 
 public sealed class SkillingProductSource {
@@ -84,6 +85,12 @@ public sealed class SkillingProductSource {
 
     public data class CombinationRunecrafting(public val recipe: ComboruneRecipeRow) :
         SkillingProductSource()
+
+    public data class StallThieving(public val stall: BoundLocInfo) : SkillingProductSource()
+
+    public data class Pickpocketing(public val npc: Npc) : SkillingProductSource()
+
+    public data class CoinPouchOpening(public val pouch: String) : SkillingProductSource()
 
     public data object TiaraBinding : SkillingProductSource()
 
