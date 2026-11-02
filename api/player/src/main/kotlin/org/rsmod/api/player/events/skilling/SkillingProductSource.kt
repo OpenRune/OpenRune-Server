@@ -63,6 +63,8 @@ public sealed class SkillingProductSource {
         public val barCount: Int,
     ) : SkillingProductSource()
 
+    public data class Smelting(public val bar: SmithingBarsRow) : SkillingProductSource()
+
     public data class CannonballSmelting(public val ball: SmithingCannonBallsRow) :
         SkillingProductSource()
 
