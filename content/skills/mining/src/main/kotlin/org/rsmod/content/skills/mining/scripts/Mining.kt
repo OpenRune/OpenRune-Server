@@ -148,7 +148,7 @@ constructor(
                     return
                 }
                 GemPreRoll.KeepOre -> {
-                    minedOre = rollOreSuccess(rock, data)
+                    minedOre = rollOreSuccess(rock, data, type.internalName)
                 }
             }
         }
@@ -256,7 +256,11 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.rollOreSuccess(rock: BoundLocInfo, data: MiningRocksRow): Boolean {
+    private fun ProtectedAccess.rollOreSuccess(
+        rock: BoundLocInfo,
+        data: MiningRocksRow,
+        subject: String,
+    ): Boolean {
         val gloryBoost = data.isGemRock && player.wearingChargedGlory()
         var low = if (gloryBoost) data.successRateLow * 3 else data.successRateLow
         var high = if (gloryBoost) data.successRateHigh * 3 else data.successRateHigh
@@ -264,7 +268,7 @@ constructor(
             low = low * CalcifiedMine.WET_BOOST_PERCENT / 100
             high = high * CalcifiedMine.WET_BOOST_PERCENT / 100
         }
-        return statRandom("stat.mining", low, high, invisibleLvls)
+        return statRandom("stat.mining", low, high, invisibleLvls, subject)
     }
 
     private fun ProtectedAccess.depleteRock(rock: BoundLocInfo, data: MiningRocksRow) {
