@@ -9,13 +9,13 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceNpc
 import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.instances.RegionLocal
+import org.rsmod.api.player.cinematic.SceneCamera
+import org.rsmod.api.player.cinematic.lockedScene
 import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.table.MusicRow
-import org.rsmod.content.quest.area.misthalin.SceneCamera
-import org.rsmod.content.quest.area.misthalin.lockedScene
 import org.rsmod.game.MapClock
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid

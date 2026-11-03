@@ -1,34 +1,57 @@
-package org.rsmod.content.quest.area.misthalin
+package org.rsmod.api.player.cinematic
 
 import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 
 private val logger = InlineLogger()
 
-internal const val SceneSnapRate = 232
+public const val SceneSnapRate: Int = 232
 
-internal class SceneCamera(
-    val eye: CoordGrid,
-    val eyeHeight: Int,
-    val lookAt: CoordGrid,
-    val lookAtHeight: Int,
-    val rate: Int = SceneSnapRate,
-    val rate2: Int = SceneSnapRate,
-)
+public const val SceneDriftRate: Int = 10
 
-internal const val SceneDriftRate = 10
-
-internal const val SceneCreepRate = 5
+public const val SceneCreepRate: Int = 5
 
 /** Ticks to let a 50-client-cycle (1s) fade finish before closing the overlay. */
-internal const val SceneFadeTicks = 2
+public const val SceneFadeTicks: Int = 2
 
-internal const val SceneFadeDuration = 50
+public const val SceneFadeDuration: Int = 50
 
 private const val OVERLAPPING_EXIT_FADE_TICKS = 3
 
-internal suspend fun ProtectedAccess.lockedScene(
+public class SceneCamera(
+    public val eye: CoordGrid,
+    public val eyeHeight: Int,
+    public val lookAt: CoordGrid,
+    public val lookAtHeight: Int,
+    public val rate: Int = SceneSnapRate,
+    public val rate2: Int = SceneSnapRate,
+)
+
+public class SceneRegion(public val region: Region?) {
+    public val instanced: Boolean
+        get() = region != null
+
+    public operator fun get(coords: CoordGrid): CoordGrid =
+        if (region == null) coords else region.normal[coords]
+
+    public fun map(camera: SceneCamera): SceneCamera =
+        if (region == null) {
+            camera
+        } else {
+            SceneCamera(
+                eye = this[camera.eye],
+                eyeHeight = camera.eyeHeight,
+                lookAt = this[camera.lookAt],
+                lookAtHeight = camera.lookAtHeight,
+                rate = camera.rate,
+                rate2 = camera.rate2,
+            )
+        }
+}
+
+public suspend fun ProtectedAccess.lockedScene(
     vantage: CoordGrid,
     faceAt: CoordGrid,
     camera: SceneCamera,
@@ -45,7 +68,17 @@ internal suspend fun ProtectedAccess.lockedScene(
 ) {
     var finished = false
     try {
-        beginScene(vantage, faceAt, camera, underFade, fadeOutDuration, fadeInDuration, reveal, afterPositioning, overlapFades)
+        beginScene(
+            vantage = vantage,
+            faceAt = faceAt,
+            camera = camera,
+            underFade = underFade,
+            fadeOutDuration = fadeOutDuration,
+            fadeInDuration = fadeInDuration,
+            reveal = reveal,
+            afterPositioning = afterPositioning,
+            overlapFades = overlapFades,
+        )
         body()
         finished = true
     } finally {
@@ -66,14 +99,15 @@ internal suspend fun ProtectedAccess.lockedScene(
     }
 }
 
-internal suspend fun ProtectedAccess.beginScene(
+/**
+ * Fades to black, hides the interface and teleports the player to [vantage].
+ *
+ * Kept separate from the camera setup so scenes can pace their opening around the client loading
+ * the copied region, instead of moving the camera on the same tick as the teleport.
+ */
+public suspend fun ProtectedAccess.enterScene(
     vantage: CoordGrid,
-    faceAt: CoordGrid,
-    camera: SceneCamera,
-    underFade: suspend () -> Unit = {},
     fadeOutDuration: Int = SceneFadeDuration,
-    fadeInDuration: Int = SceneFadeDuration,
-    reveal: (suspend ProtectedAccess.() -> Unit)? = null,
     afterPositioning: suspend () -> Unit = {},
     overlapFades: Boolean = false,
 ) {
@@ -108,7 +142,9 @@ internal suspend fun ProtectedAccess.beginScene(
     rebuildAppearance()
     afterPositioning()
     if (overlapFades) delay(SceneFadeTicks)
+}
 
+public fun ProtectedAccess.applySceneCamera(camera: SceneCamera, faceAt: CoordGrid) {
     camMoveToV3(camera.eye, height = camera.eyeHeight, rate = camera.rate, rate2 = camera.rate2)
     camLookAtV3(
         camera.lookAt,
@@ -117,6 +153,21 @@ internal suspend fun ProtectedAccess.beginScene(
         rate2 = camera.rate2,
     )
     faceSquare(faceAt)
+}
+
+public suspend fun ProtectedAccess.beginScene(
+    vantage: CoordGrid,
+    faceAt: CoordGrid,
+    camera: SceneCamera,
+    underFade: suspend () -> Unit = {},
+    fadeOutDuration: Int = SceneFadeDuration,
+    fadeInDuration: Int = SceneFadeDuration,
+    reveal: (suspend ProtectedAccess.() -> Unit)? = null,
+    afterPositioning: suspend () -> Unit = {},
+    overlapFades: Boolean = false,
+) {
+    enterScene(vantage, fadeOutDuration, afterPositioning, overlapFades)
+    applySceneCamera(camera, faceAt)
 
     underFade()
 
@@ -142,14 +193,60 @@ internal suspend fun ProtectedAccess.beginScene(
     }
 }
 
+/**
+ * Plays a scene whose first frame is revealed through [reveal] instead of fading in.
+ *
+ * The opening is paced so the client has time to load the copied region before the camera moves:
+ * the player is teleported on tick 0, [onEntered] runs on tick 1, the camera and [underFade] run on
+ * tick 2, and [reveal] opens the overlay on tick 3.
+ *
+ * The fade overlay is intentionally left open on exit, so the caller can show any follow-up
+ * dialogue over it and close it afterwards with [ProtectedAccess.closeFadeOverlayNow].
+ */
+public suspend fun ProtectedAccess.revealScene(
+    vantage: CoordGrid,
+    faceAt: CoordGrid,
+    camera: SceneCamera,
+    returnTo: CoordGrid? = null,
+    onEntered: suspend ProtectedAccess.() -> Unit = {},
+    underFade: suspend () -> Unit = {},
+    teardown: () -> Unit = {},
+    reveal: suspend ProtectedAccess.() -> Unit,
+    fadeOutDuration: Int = SceneFadeDuration,
+    fadeInDuration: Int = SceneFadeDuration,
+    body: suspend ProtectedAccess.() -> Unit,
+) {
+    try {
+        enterScene(vantage, fadeOutDuration)
+        delay(1)
+        onEntered()
+        delay(1)
+        applySceneCamera(camera, faceAt)
+        underFade()
+        delay(1)
+        reveal()
+        body()
+    } finally {
+        endScene(
+            returnTo = returnTo,
+            teardown = teardown,
+            fadeOutDuration = fadeOutDuration,
+            fadeInDuration = fadeInDuration,
+            exitCut = true,
+            closeFadeOverlay = false,
+        )
+    }
+}
+
 // Cancellation cleanup cannot suspend again; restore camera, HUD and movement synchronously on failure.
-internal suspend fun ProtectedAccess.endScene(
+public suspend fun ProtectedAccess.endScene(
     returnTo: CoordGrid?,
     teardown: () -> Unit = {},
     fadeOutDuration: Int = SceneFadeDuration,
     fadeInDuration: Int = SceneFadeDuration,
     exitCut: Boolean = false,
     overlapFades: Boolean = false,
+    closeFadeOverlay: Boolean = true,
 ) {
     var teardownRan = false
     fun runTeardown() {
@@ -193,6 +290,11 @@ internal suspend fun ProtectedAccess.endScene(
             clientDuration = fadeInDuration,
         )
 
+        if (!closeFadeOverlay) {
+            delay(1)
+            return
+        }
+
         delay(if (overlapFades) OVERLAPPING_EXIT_FADE_TICKS else SceneFadeTicks)
         if (!overlapFades) closeFadeOverlayNow()
     } catch (cancelled: Throwable) {
@@ -219,6 +321,7 @@ private fun ProtectedAccess.restoreSceneState(closeInterfaces: Boolean = true) {
     camModeReset()
     showTopLevel()
     showHealthHud()
+    camUnlock(unlock = false)
     camReset()
     openTopLevelTabs()
 
