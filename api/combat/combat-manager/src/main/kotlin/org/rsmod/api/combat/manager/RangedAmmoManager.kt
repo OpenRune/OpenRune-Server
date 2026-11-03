@@ -124,10 +124,11 @@ constructor(
         dropDelay: Int,
         dropDuration: Int,
     ) {
+        val record = player.attackRecord
         val roll = random.of(maxExclusive = 100)
         val recovery = RangedAmmunition.ammoRecoveryRate(player)
-        val conserve = roll < recovery
-        player.attackRecord?.addResource(ResourceKind.Ammo, ammoType, ammoCount, conserve)
+        val conserve = roll < recovery || record?.rollSave(random) == true
+        record?.addResource(ResourceKind.Ammo, ammoType, ammoCount, conserve)
         if (conserve) {
             return
         }
