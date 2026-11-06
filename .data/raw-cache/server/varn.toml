@@ -324,3 +324,9 @@ id = "varn.protect_ranged"
 
 [[varn]]
 id = "varn.protect_magic"
+
+[[varn]]
+id = "varn.giant_mole_burrow_lock"
+
+[[varn]]
+id = "varn.giant_mole_last_burrow_check"
