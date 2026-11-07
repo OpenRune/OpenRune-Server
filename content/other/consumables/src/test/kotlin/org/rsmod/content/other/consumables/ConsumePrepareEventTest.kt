@@ -259,8 +259,9 @@ class ConsumePrepareEventTest {
                 ConsumeFoodScript(
                     areas,
                     FoodEffectService(),
-                    FoodSpecialEffectService(SpicyStewEffect(), KebabEffect()),
+                    FoodSpecialEffectService(SpicyStewEffect(), KebabEffect(), events),
                     access,
+                    events,
                 )
             ) {
                 script.startup()
