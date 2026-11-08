@@ -50,3 +50,5 @@ burn_npc=64910
 burn_player=64911
 league_points_claim=63440
 league_task_sync=63441
+league_chicken_window=63442
+league_penguin_window=63443
