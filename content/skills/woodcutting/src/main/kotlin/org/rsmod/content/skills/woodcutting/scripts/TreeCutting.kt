@@ -108,7 +108,7 @@ constructor(private val xpMods: XpModifiers, private val invisibleLvls: Invisibl
                     count = 1,
                     experience = xp,
                     grantsExperience = true,
-                    source = SkillingProductSource.Woodcutting(tree, logs),
+                    source = SkillingProductSource.Woodcutting(tree, logs, getInvObj(axe)),
                 )
             if (awardSkillingProduct(product) == SkillingAwardResult.Success) {
                 spam("You get some ${logs.name.lowercase()}.")
