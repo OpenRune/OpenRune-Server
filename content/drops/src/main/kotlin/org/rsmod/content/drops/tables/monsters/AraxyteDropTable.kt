@@ -5,13 +5,14 @@ import dtx.rs.RSWeightedTable
 import dtx.rs.npcs
 import dtx.rs.rsWeightedTable
 import org.rsmod.api.config.SlayerTaskCredit
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.ringNothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
 import org.rsmod.content.slayer.core.SlayerTaskManager
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -79,9 +80,7 @@ private fun araxyteTable(
             },
         tertiaries =
             rsPlayerTertiaryTable {
-                1 outOf clueRate weight "obj.trail_clue_hard_map001" count 1 transformObj { player ->
-                    player.clueScrollTransformObj("obj.trail_clue_hard_map001")
-                }
+                1 outOf clueRate chance clue(ClueTier.Hard)
                 boosted {
                     1 outOf bootsTaskRate weight "obj.aranea_boots" count 1 killCondition { player, npc, _ ->
                         player.onTaskFor(npc)
