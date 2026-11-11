@@ -197,6 +197,7 @@ object BossCombat {
 
     private fun tickEncounter(npc: Npc, access: StandardNpcAccess?, target: Player?, deps: BossDeps) {
         val encounter = deps.encounterRegistry.of(npc)
+        if (encounter.lethalHandled || npc.hitpoints <= 0) return
         val spec = encounter.spec
         if (encounter.currentPhase == null) return
         val tick = deps.mapClock.cycle
