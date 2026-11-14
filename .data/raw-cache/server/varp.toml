@@ -938,6 +938,12 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
+id = "varp.bryophyta_lair"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
 id = "varp.burn_stacks"
 scope = "Temp"
 transmit = "Never"
@@ -957,5 +963,11 @@ transmit = "Never"
 [[varp]]
 isServerOnly = true
 id = "varp.clue_drop_rate_percent"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.bryophyta_chests_opened"
 scope = "Perm"
 transmit = "Never"

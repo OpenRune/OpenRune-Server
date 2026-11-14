@@ -324,3 +324,9 @@ id = "varn.protect_ranged"
 
 [[varn]]
 id = "varn.protect_magic"
+
+[[varn]]
+id = "varn.bryophyta_growthling_cooldown"
+
+[[varn]]
+id = "varn.bryophyta_growthling_warned"
