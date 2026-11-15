@@ -281,6 +281,7 @@ private fun summonMage(
 ): Effect =
     sequence(
         say(line),
+        faceTile(spawnTile(dx, dz)),
         anim(anim),
         sound(sound, radius = 15),
         summon(
