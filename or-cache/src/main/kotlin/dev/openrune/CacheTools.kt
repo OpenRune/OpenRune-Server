@@ -36,6 +36,7 @@ import dev.openrune.map.packing.MapPackers
 import dev.openrune.pack.PluginPacks
 import dev.openrune.tables.CollectionLogCategoriesTable
 import dev.openrune.tables.DidYouKnow
+import dev.openrune.tables.EnchantedBoltsTable
 import dev.openrune.tables.GauntletRoomSlotsTable
 import dev.openrune.tables.InstanceSettingsTable
 import dev.openrune.tables.PickableObjects
@@ -361,6 +362,7 @@ private fun tablesToPack(
     SettingConfigs.settings(),
     DidYouKnow.didYouknow(),
     InstanceSettingsTable.instanceSettings(),
+    EnchantedBoltsTable.enchantedBolts(),
     GauntletRoomSlotsTable.table(),
     CollectionLogCategoriesTable.collectionLogCategories(),
     ShopCurrencyTable.shopCurrencies(),

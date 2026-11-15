@@ -187,6 +187,8 @@ constructor(
         attackStyle: RangedAttackStyle? = attack.style,
         blockType: RangedAttackType? = attack.type,
         boltSpecDamage: Int = 0,
+        clientDelay: Int = 0,
+        forceBoltEffect: Boolean = false,
     ): Int =
         manager.rollRangedDamage(
             source = source.player,
@@ -198,6 +200,8 @@ constructor(
             attackStyle = attackStyle,
             blockType = blockType,
             boltSpecDamage = boltSpecDamage,
+            clientDelay = clientDelay,
+            forceBoltEffect = forceBoltEffect,
         )
 
     /** @see [PlayerAttackManager.rollRangedAccuracy] */
