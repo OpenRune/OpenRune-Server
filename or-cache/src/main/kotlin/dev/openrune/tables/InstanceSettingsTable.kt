@@ -352,5 +352,22 @@ object InstanceSettingsTable {
             columnRSCM(ENTER_OBJECT, "loc.araxxor_boss_tunnel_multi")
             columnRSCM(EXIT_OBJECT, "loc.araxxor_cave_outer_tunnel_op_4")
         }
+
+        row("dbrow.instance_nex") {
+            column(KEY, "nex")
+            columnCoord(EXIT_COORD, CoordGrid(2909, 5203, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2910, 5203, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 60)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.nex_spawning", "npc.nex")
+            column(BOSS_NAME, "Nex")
+            column(RECOMMENDED_COMBAT, 90, 126)
+            column(TEAM_SIZE, 60)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "The fifth general of Zaros, imprisoned beneath the God Wars Dungeon.")
+            columnRSCM(ENTER_OBJECT, "loc.nex_fight_barrier")
+        }
     }
 }
