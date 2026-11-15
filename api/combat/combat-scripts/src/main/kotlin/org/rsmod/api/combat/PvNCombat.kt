@@ -219,7 +219,7 @@ constructor(
             ammunition.useQuiverAmmo(player, quiverType, npc.coords, dropDelay = serverDelay)
         }
 
-        val damage = manager.rollRangedDamage(player, npc, attack)
+        val damage = manager.rollRangedDamage(player, npc, attack, clientDelay = clientDelay, ammo = quiverType.takeUnless { usingThrown })
         manager.giveCombatXp(player, npc, attack, damage)
 
         val hitAmmoObj = if (usingThrown) null else quiverType

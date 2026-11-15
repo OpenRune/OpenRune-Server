@@ -1,5 +1,6 @@
 package org.rsmod.api.combat.commons
 
+import org.rsmod.api.mechanics.toxins.impl.NpcPoison
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.mechanics.toxins.impl.PlayerVenom
 import org.rsmod.api.player.output.ChatType
@@ -12,6 +13,10 @@ public object CombatEffects {
 
     public fun poison(target: Player, damage: Int) {
         PlayerPoison.tryPoison(target, initialDamage = damage)
+    }
+
+    public fun poison(target: Npc, damage: Int) {
+        NpcPoison.tryPoison(target, PlayerPoison.severityForInitialDamage(damage))
     }
 
     public fun venom(target: Player): Boolean = PlayerVenom.tryVenom(target)
