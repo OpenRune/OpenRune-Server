@@ -7,6 +7,7 @@ import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.statRestore
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -25,7 +26,9 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
                 return@onOpLoc1
             }
             val bonus = maxOf(bonuses.offensiveStabBonus(player), bonuses.offensiveCrushBonus(player))
-            specials.tryBreakPrison(player, it.loc.coords, bonus, salamander = false)
+            val held = player.worn[Wearpos.RightHand.slot]
+            val salamander = SALAMANDERS.any { symbol -> held.isType(symbol) }
+            specials.tryBreakPrison(player, it.loc.coords, bonus, salamander)
         }
         onOpLoc1("loc.nex_zaros_altar") {
             player.statRestore("stat.prayer")
@@ -33,3 +36,11 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         }
     }
 }
+
+private val SALAMANDERS =
+    listOf(
+        "obj.orange_salamander",
+        "obj.red_salamander",
+        "obj.black_salamander",
+        "obj.green_salamander",
+    )

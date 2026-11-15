@@ -62,6 +62,7 @@ internal object NexExternals {
     const val SACRIFICE = "nex.sacrifice"
     const val PRISON = "nex.prison"
     const val CONTAIN_HOLD = "nex.contain_hold"
+    const val WRATH_VISUALS = "nex.wrath_visuals"
 }
 
 private const val SPAWN_PHASE = "spawning"
@@ -182,7 +183,7 @@ private val bloodSplash: Effect =
         hit {
             damage(spell(33))
             type(Magic)
-            penetration(50)
+            penetration(34)
             spotanim("spotanim.nex_blood_attack_impact")
             missSpotanim("spotanim.failedspell_impact")
             missSound("synth.spellfail")
@@ -320,6 +321,7 @@ private val zarosCurse: Effect =
             2 to sequence(setVarn(CURSE_STEP, 0), transmog(NEX, Int.MAX_VALUE)),
         ),
         styleChoice(NexAbilities.ZAROS_AUTO, NexAbilities.ZAROS_MELEE),
+        sound("synth.mah4_curses_soulsplit", radius = 15),
         setVarn(CURSE_IN, 0),
     )
 
@@ -331,13 +333,7 @@ private val wrath: Effect =
         wait(1),
         anim("seq.nex_death"),
         wait(3),
-        spotanim("spotanim.nex_mushroom_cloud_spotanim"),
-        sound("synth.nex2021_death_small_explosion_01", radius = 15),
-        sound("synth.nex2021_death_small_explosion_02", radius = 15),
-        onTiles(
-            customTiles(ARENA) { npc, _, _ -> ring(npc.centreTile.x, npc.centreTile.z, npc, 2) },
-            mapSpotanim("spotanim.nex_mushroom_cloud_spotanim_small", CurrentTile),
-        ),
+        external(NexExternals.WRATH_VISUALS),
         hit {
             target = playersIn(BODY_BOX)
             damage(Roll(0..50))
@@ -353,8 +349,8 @@ internal fun nexSpec(): BossSpec =
     boss(NEX, NEX_SPAWNING, NEX_SOULSPLIT, NEX_DEFLECT, NEX_DYING) {
         stats(attackRate = ATTACK_RATE)
 
-        ability(NexAbilities.MELEE, meleeEffect(80))
-        ability(NexAbilities.ZAROS_MELEE, meleeEffect(67))
+        ability(NexAbilities.MELEE, meleeEffect(20))
+        ability(NexAbilities.ZAROS_MELEE, meleeEffect(33))
         ability(NexAbilities.SMOKE_AUTO, smokeAuto)
         ability(NexAbilities.SHADOW_AUTO, shadowAuto)
         ability(NexAbilities.BLOOD_AUTO, bloodAuto)
@@ -453,16 +449,18 @@ internal fun nexSpec(): BossSpec =
                 say("Contain this!"),
                 anim("seq.nex_smash_attack"),
                 lockMovement(),
-                onTiles(
-                    customTiles(ARENA) { npc, _, _ -> ring(npc.centreTile.x, npc.centreTile.z, npc, 2) },
-                    sequence(
-                        spawnLoc("loc.nex_icicle_1", CurrentTile, blockPlayersOnly = true),
-                        after(10, removeLoc(CurrentTile)),
-                    ),
-                ),
                 after(
                     5,
                     sequence(
+                        onTiles(
+                            customTiles(ARENA) { npc, _, _ ->
+                                ring(npc.centreTile.x, npc.centreTile.z, npc, 2)
+                            },
+                            sequence(
+                                spawnLoc("loc.nex_icicle_1", CurrentTile, blockPlayersOnly = true),
+                                after(10, removeLoc(CurrentTile)),
+                            ),
+                        ),
                         sound("synth.nex2021_ice_spawn", radius = 12),
                         hit {
                             target = playersIn(BODY_BOX)
@@ -473,7 +471,7 @@ internal fun nexSpec(): BossSpec =
                         },
                     ),
                 ),
-                after(10, unlockMovement()),
+                after(15, unlockMovement()),
                 nextAttackIn(6),
             ),
         )
