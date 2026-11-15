@@ -153,57 +153,90 @@ constructor(
 
     // ---- smoke dash --------------------------------------------------------------------------
 
+    private class Aisle(
+        val endDx: Int,
+        val endDz: Int,
+        val angle: Int,
+        val dx: IntRange,
+        val dz: IntRange,
+    )
+
     private fun dash(state: NexState) {
         val boss = state.boss
-        val target = fight.playersInArena(state).firstOrNull() ?: return
-        val home = boss.coords
-        val dx = sign((target.coords.x - state.centre.x).toDouble()).toInt()
-        val dz = sign((target.coords.z - state.centre.z).toDouble()).toInt()
-        val (ux, uz) = if (abs(target.coords.x - state.centre.x) >= abs(target.coords.z - state.centre.z)) dx to 0 else 0 to dz
-        if (ux == 0 && uz == 0) return
-        val end = CoordGrid(home.x + ux * DASH_DISTANCE, home.z + uz * DASH_DISTANCE, home.level)
-        if (!fight.canStand(end, boss.size)) return
-        deps.suppressAttacks(boss, DASH_SUPPRESS_TICKS)
+        val aisle = AISLES.random()
+        val home = boss.spawnCoords
+        val end = home.translate(aisle.endDx, aisle.endDz)
+        state.actionLockUntil = now + DASH_ACTION_TICKS
+        boss.clearInteraction()
+        boss.resetFaceEntity()
         boss.movementLocked = true
-        deps.worldQueues.add(2) { if (boss.isSlotAssigned) boss.faceSquare(end) }
-        deps.worldQueues.add(5) { if (boss.isSlotAssigned) boss.say("NO ESCAPE!") }
-        deps.worldQueues.add(6) {
-            if (!boss.isSlotAssigned || state.dying) return@add
-            val lane = fight.playersInArena(state).filter { inLane(home, ux, uz, it) }
-            PathingEntityCommon.exactMove(boss, end, home, 0, DASH_GLIDE_CYCLES, 0, deps.collision)
-            for (player in lane) throwAside(state, player, ux, uz)
+        deps.suppressAttacks(boss, DASH_SUPPRESS_TICKS)
+        deps.worldQueues.add(DASH_TURN_TICK) {
+            if (live(state)) boss.faceSquare(end.translate(1, 1))
         }
-        deps.worldQueues.add(9) {
-            if (boss.isSlotAssigned && !state.dying) boss.movementLocked = false
+        deps.worldQueues.add(DASH_ESCAPE_TICK) {
+            if (!live(state)) return@add
+            boss.say("NO ESCAPE!")
+            state.immuneUntil = now + (DASH_STOP_TICK - DASH_ESCAPE_TICK)
+            PathingEntityCommon.telejump(boss, deps.collision, end)
+            boss.faceSquare(home.translate(1, 1))
+        }
+        deps.worldQueues.add(DASH_MOVE_TICK) {
+            if (!live(state)) return@add
+            val victims = fight.playersInArena(state).filter { inAisle(home, aisle, it) }
+            PathingEntityCommon.exactMove(boss, end, home, 0, DASH_GLIDE_CYCLES, aisle.angle, deps.collision)
+            deps.worldQueues.add(1) { if (live(state)) for (player in victims) throwOut(state, player, home, aisle) }
+        }
+        deps.worldQueues.add(DASH_STOP_TICK) {
+            if (!live(state)) return@add
+            boss.resetAnim()
+            fight.releaseMovement(state)
+            fight.playersInArena(state).minByOrNull { boss.edgeDistanceTo(it.coords) }?.let(boss::facePlayer)
         }
     }
 
-    private fun inLane(home: CoordGrid, ux: Int, uz: Int, player: Player): Boolean {
-        val rx = player.coords.x - home.x
-        val rz = player.coords.z - home.z
-        val along = rx * ux + rz * uz
-        val lateral = if (ux != 0) rz else rx
-        return along in -1..DASH_DISTANCE && lateral in -1..3
+    private fun live(state: NexState): Boolean = state.boss.isSlotAssigned && !state.dying
+
+    private fun inAisle(home: CoordGrid, aisle: Aisle, player: Player): Boolean {
+        val c = player.coords
+        return c.level == home.level && c.x - home.x in aisle.dx && c.z - home.z in aisle.dz
     }
 
-    private fun throwAside(state: NexState, player: Player, ux: Int, uz: Int) {
-        val sideX = if (ux == 0) 1 else 0
-        val sideZ = if (uz == 0) 1 else 0
-        val boss = state.boss
-        val away = if ((player.coords.x - boss.coords.x) * sideX + (player.coords.z - boss.coords.z) * sideZ >= 0) 1 else -1
-        for (step in THROW_TILES downTo 1) {
-            val dest = CoordGrid(
-                player.coords.x + sideX * away * step,
-                player.coords.z + sideZ * away * step,
-                player.coords.level,
-            )
-            if (!deps.collision.isWalkBlocked(dest)) {
-                PathingEntityCommon.exactMove(player, player.coords, dest, 0, THROW_CYCLES, 0, deps.collision)
+    private fun throwOut(state: NexState, player: Player, home: CoordGrid, aisle: Aisle) {
+        if (!player.isValidTarget()) return
+        val towardX = sign((-aisle.endDx).toDouble()).toInt()
+        val towardZ = sign((-aisle.endDz).toDouble()).toInt()
+        var land: CoordGrid? = null
+        for (step in THROW_TILES downTo 0) {
+            val tile = home.translate(towardX * step, towardZ * step)
+            if (!deps.collision.isWalkBlocked(tile)) {
+                land = tile
                 break
             }
         }
-        val damage = deps.random.of(DASH_MAX_HIT + 1)
-        player.queueHit(boss, 1, EngineHitType.Typeless, damage, deps.playerHitModifier)
+        if (land != null) {
+            player.anim("seq.human_troll_flyback", 0, 0)
+            PathingEntityCommon.exactMove(
+                player,
+                player.coords,
+                land,
+                THROW_START_CYCLES,
+                THROW_END_CYCLES,
+                aisle.angle,
+                deps.collision,
+            )
+        }
+        deps.worldQueues.add(1) {
+            if (!live(state) || !player.isValidTarget()) return@add
+            player.mes("<col=ff289d>Nex dashes into you and knocks you out of the way!</col>")
+            player.queueHit(
+                state.boss,
+                1,
+                EngineHitType.Typeless,
+                deps.random.of(DASH_MAX_HIT + 1),
+                deps.playerHitModifier,
+            )
+        }
     }
 
     // ---- shadow smash ------------------------------------------------------------------------
@@ -457,9 +490,22 @@ constructor(
         const val VIRUS_MASKED_TICKS = 6
         val VIRUS_COUGHS = setOf(2, 5, 8)
         const val VIRUS_DRAIN = 4
-        const val DASH_DISTANCE = 10
-        const val DASH_SUPPRESS_TICKS = 17
         const val DASH_GLIDE_CYCLES = 60
+        const val DASH_SUPPRESS_TICKS = 12
+        const val DASH_ACTION_TICKS = 12
+        const val DASH_TURN_TICK = 2
+        const val DASH_ESCAPE_TICK = 5
+        const val DASH_MOVE_TICK = 6
+        const val DASH_STOP_TICK = 9
+        const val THROW_START_CYCLES = 30
+        const val THROW_END_CYCLES = 80
+        val AISLES =
+            listOf(
+                Aisle(10, 0, 512, 2..10, 0..2),
+                Aisle(0, -10, 1024, 0..2, -10..0),
+                Aisle(0, 10, 0, 0..2, 2..12),
+                Aisle(-10, 0, 1536, -10..0, 0..2),
+            )
         const val DASH_MAX_HIT = 50
         const val THROW_TILES = 3
         const val THROW_CYCLES = 30

@@ -29,6 +29,7 @@ import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType as EngineHitType
 import org.rsmod.game.map.collision.isWalkBlocked
+import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 
 class NexState(val boss: Npc) {
@@ -42,6 +43,8 @@ class NexState(val boss: Npc) {
     var lastAttackSeen = -1
     var attacksOnTarget = 0
     var specialStartedAt = 0
+    var moveUnlockAt = 0
+    var actionLockUntil = 0
     val mages = EnumMap<NexPhase, Npc>(NexPhase::class.java)
     val reavers = mutableListOf<Npc>()
     val infected = mutableMapOf<Int, Int>()
@@ -117,7 +120,8 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         boss.movementLocked = true
         boss.noneMode()
         boss.apRangeOverride = ATTACK_RANGE
-        boss.facePlayer(player)
+        boss.defaultMoveSpeed = MoveSpeed.Run
+        boss.faceSquare(boss.coords.translate(-1, 0))
         boss.anim("seq.nex_blast_away", 0, 0)
         boss.say("AT LAST!")
         deps.worldRepo.soundArea(state.centre, "synth.shroud_burst_cast", radius = 15)
@@ -139,12 +143,21 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         val boss = state.boss
         state.active = true
         state.immuneUntil = now + PHASE_OPEN_TICKS
-        boss.movementLocked = false
+        state.moveUnlockAt = now + OPENING_LOCK_TICKS
+        boss.movementLocked = true
+        deps.worldQueues.add(OPENING_LOCK_TICKS) { releaseMovement(state) }
+        playersInArena(state).minByOrNull { boss.edgeDistanceTo(it.coords) }?.let(boss::facePlayer)
         boss.vars[SPECIAL_IN] = SPECIAL_READY
         boss.vars[SPECIAL_LANE] = 0
         boss.vars[MELEE_CHAIN] = 0
         boss.vars[MELEE_LOCK] = 0
         boss.say(rows.getValue(NexPhase.SMOKE).phaseLine)
+    }
+
+    fun releaseMovement(state: NexState) {
+        val boss = state.boss
+        if (!boss.isSlotAssigned || state.dying || now < state.moveUnlockAt) return
+        boss.movementLocked = false
     }
 
     @OptIn(InternalApi::class)
@@ -167,7 +180,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
 
     @OptIn(InternalApi::class)
     private fun engage(state: NexState, boss: Npc, players: List<Player>) {
-        if (state.transitioning) return
+        if (state.transitioning || now < state.actionLockUntil) return
         val encounter = deps.encounter(boss)
         if (encounter.lastAbilityTick != state.lastAttackSeen) {
             state.lastAttackSeen = encounter.lastAbilityTick
@@ -390,5 +403,6 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         const val FLY_IMMUNE_TICKS = 2
         const val FLY_CLIENT_CYCLES = 30
         const val RETARGET_EVERY = 4
+        const val OPENING_LOCK_TICKS = 16
     }
 }
