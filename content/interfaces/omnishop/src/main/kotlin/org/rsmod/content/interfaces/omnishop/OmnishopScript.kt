@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
+import jakarta.inject.Inject
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
@@ -18,7 +19,9 @@ import org.rsmod.api.script.onIfScriptTrigger
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class OmnishopScript : PluginScript() {
+class OmnishopScript @Inject constructor(
+    private val hooks: Set<@JvmSuppressWildcards OmnishopBuyHook>,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onIfClose("interface.omnishop_main") { player.omnishopLastShop = -1 }
         onIfScriptTrigger<InfoArgs>("component.omnishop_main:trigger_request_info") {
@@ -56,22 +59,38 @@ class OmnishopScript : PluginScript() {
         val stock = OmnishopStock.find(shop, index) ?: return
         if (!stock.buyable) return
         val requested = stock.buyQuantity(option) ?: return
-        val costs = stock.buyCosts()
-        val payments = costs.map { (currency, price) ->
-            OmnishopPayment(currency.objs, price)
-        }
-        for ((index, payment) in payments.withIndex()) {
-            if (payment.balance(player) < payment.price) {
-                mes("You don't have enough ${costs[index].first.pluralName}.")
+        if (requested > (stock.purchaseCap ?: Int.MAX_VALUE)) return
+        for (hook in hooks) {
+            val denial = hook.denial(player, stock.row)
+            if (denial != null) {
+                mes(denial)
                 return
             }
         }
-        val quantity = buyOmnishopStock(player, payments, stock.obj, stock.multiplier, requested,
-            cert = stock.soldNoted)
+        val costs = stock.buyCosts()
+        val varPayments = costs.mapNotNull { (currency, price) ->
+            currency.variable?.let { OmnishopVarPayment(it, price) }
+        }
+        val payments = costs.filter { it.first.variable == null }.map { (currency, price) ->
+            OmnishopPayment(currency.objs, price)
+        }
+        for ((currency, price) in costs) {
+            val balance = currency.variable
+                ?.let { OmnishopVarPayment(it, price).balance(player) }
+                ?: OmnishopPayment(currency.objs, price).balance(player)
+            if (balance < price) {
+                mes("You don't have enough ${currency.pluralName}.")
+                return
+            }
+        }
+        val replaced = stock.zeroMultiplier && hooks.any { it.replacesObj(stock.row) }
+        val quantity = buyOmnishopStock(player, payments, stock.obj.takeUnless { replaced },
+            stock.multiplier, requested, cert = stock.soldNoted, varPayments = varPayments)
         if (quantity == 0) {
             mes("You don't have enough inventory space.")
             return
         }
+        hooks.forEach { it.purchased(player, stock.row, quantity) }
         redraw()
     }
 
@@ -85,12 +104,21 @@ class OmnishopScript : PluginScript() {
         val quantity = minOf(requested, inv.count(obj.internalName))
         if (quantity == 0) return
         val costs = stock.sellCosts()
-        if (costs.any { (currency, price) -> currency.objs.isEmpty() || price * quantity > Int.MAX_VALUE }) return
+        if (costs.any { (currency, price) ->
+                currency.variable == null && currency.objs.isEmpty() || price * quantity > Int.MAX_VALUE
+            }
+        ) return
+        val credits = costs.mapNotNull { (currency, price) ->
+            currency.variable?.let { OmnishopVarPayment(it, price) }
+        }
+        if (credits.any { it.price > 0 && !it.canCredit(player, quantity) }) return
         val result = player.invTransaction(inv, autoCommit = false) {
             val inventory = select(inv)
             delete(inventory, obj.id, quantity)
             for ((currency, price) in costs) {
-                if (price > 0) add(inventory, currency.objs.first().id, (price * quantity).toInt())
+                if (price > 0 && currency.variable == null) {
+                    add(inventory, currency.objs.first().id, (price * quantity).toInt())
+                }
             }
         }
         if (result.failure) {
@@ -98,6 +126,7 @@ class OmnishopScript : PluginScript() {
             return
         }
         result.commitAll()
+        credits.forEach { if (it.price > 0) it.credit(player, quantity) }
         redraw()
     }
 

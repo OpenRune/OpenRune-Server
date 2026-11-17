@@ -15,19 +15,31 @@ internal class OmnishopPayment(val objs: List<ItemServerType>, val price: Long) 
 internal fun buyOmnishopStock(
     player: Player,
     payments: List<OmnishopPayment>,
-    output: ItemServerType,
+    output: ItemServerType?,
     multiplier: Int,
     requested: Int,
     cert: Boolean = false,
+    varPayments: List<OmnishopVarPayment> = emptyList(),
 ): Int {
     if (requested !in 1..50 || multiplier <= 0) return 0
     var maximum = minOf(requested, Int.MAX_VALUE / multiplier)
+    for (payment in varPayments) {
+        if (payment.price < 0) return 0
+        if (payment.price > 0) {
+            maximum = minOf(maximum.toLong(), payment.balance(player) / payment.price).toInt()
+        }
+    }
     for (payment in payments) {
         if (payment.price < 0 || payment.price > 0 && payment.objs.isEmpty()) return 0
         if (payment.price > 0) {
             maximum = minOf(maximum.toLong(), payment.balance(player) / payment.price,
                 Int.MAX_VALUE.toLong() / payment.price).toInt()
         }
+    }
+    if (output == null && payments.none { it.price > 0 }) {
+        if (maximum < 1) return 0
+        varPayments.forEach { if (it.price > 0) it.spend(player, maximum) }
+        return maximum
     }
     // A larger payment can free a currency slot, so capacity is not monotonic in quantity.
     for (quantity in maximum downTo 1) {
@@ -45,10 +57,11 @@ internal fun buyOmnishopStock(
                 }
                 if (remaining != 0L) execute { TransactionResult.InvalidCountRequest }
             }
-            add(inventory, output.id, quantity * multiplier, cert = cert)
+            if (output != null) add(inventory, output.id, quantity * multiplier, cert = cert)
         }
         if (result.failure) continue
         result.commitAll()
+        varPayments.forEach { if (it.price > 0) it.spend(player, quantity) }
         return quantity
     }
     return 0

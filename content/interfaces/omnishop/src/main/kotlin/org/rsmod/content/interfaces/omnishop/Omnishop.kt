@@ -59,7 +59,7 @@ public fun ProtectedAccess.openOmnishop(shopRow: String) {
  * Reads omnishop rows straight from the raw column values: several stock columns are typed
  * `namedobj` in the cache, which the generated table classes reject as a literal mismatch.
  */
-internal class RawDbRow(id: Int) {
+internal class RawDbRow(val id: Int) {
     private val helper = DbHelper.row(id)
 
     fun ints(column: String): List<Int> {
@@ -77,6 +77,8 @@ internal class RawDbRow(id: Int) {
 internal class OmnishopCurrency(val row: Int) {
     private val raw = RawDbRow(row)
 
+    val variable: String? = OmnishopVarCurrencies.of(row)
+
     val objs: List<ItemServerType>
         get() = raw.ints(CURRENCY_OBJ).mapNotNull { ServerCacheManager.getItem(it) }
 
@@ -90,8 +92,27 @@ internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawD
     val obj: ItemServerType =
         ServerCacheManager.getItem(stock.int(STOCK_OBJ) ?: -1) ?: error("Omnishop stock has no obj")
 
+    val row: Int
+        get() = stock.id
+
     val multiplier: Int
         get() = stock.int(STOCK_MULTIPLIER)?.takeIf { it > 0 } ?: 1
+
+    val zeroMultiplier: Boolean
+        get() = stock.int(STOCK_MULTIPLIER) == 0
+
+    val purchaseCap: Int?
+        get() {
+            val restricted = stock.int(STOCK_RESTRICTED) ?: 0
+            val category = stock.int(STOCK_RESTRICTED_CATEGORY) ?: 0
+            val maxPurchase = stock.int(STOCK_MAX_PURCHASE) ?: 0
+            val cap = when {
+                restricted != 0 -> if (category != 0 && category < restricted) category else restricted
+                category != 0 -> category
+                else -> maxPurchase
+            }
+            return cap.takeIf { it > 0 }
+        }
 
     val buyable: Boolean
         get() = stock.bool(STOCK_BUYABLE) ?: true
@@ -113,7 +134,7 @@ internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawD
 
     fun sellCosts(): List<Pair<OmnishopCurrency, Long>> =
         costs(stock.int(STOCK_MOD_SELL)?.takeUnless { it == Int.MIN_VALUE }
-            ?: shop.int(SHOP_MOD_SELL) ?: DEFAULT_MOD, minimum = 0)
+            ?: shop.int(SHOP_MOD_SELL) ?: DEFAULT_SELL_MOD, minimum = 0)
 
     private fun costs(mod: Int, minimum: Int): List<Pair<OmnishopCurrency, Long>> {
         val values = stock.ints(STOCK_COST)
@@ -149,6 +170,7 @@ private const val LIST_SLOTS = 288
 private const val SIDE_SLOTS = 28
 private const val DROPDOWN_SLOTS = 8
 private const val DEFAULT_MOD = 1000
+private const val DEFAULT_SELL_MOD = 400
 private const val MIN_MOD = 100
 
 private const val SHOP_STOCK = "dbcol.omnishop_shop_data:omnishop_shop_stock"
@@ -159,6 +181,10 @@ private const val STOCK_COST = "dbcol.omnishop_stock_data:omnishop_stock_cost"
 private const val STOCK_MOD_BUY = "dbcol.omnishop_stock_data:omnishop_stock_cost_mod_buy"
 private const val STOCK_MOD_SELL = "dbcol.omnishop_stock_data:omnishop_stock_cost_mod_sell"
 private const val STOCK_MULTIPLIER = "dbcol.omnishop_stock_data:omnishop_stock_transaction_multiplier"
+private const val STOCK_RESTRICTED = "dbcol.omnishop_stock_data:omnishop_stock_restricted"
+private const val STOCK_RESTRICTED_CATEGORY =
+    "dbcol.omnishop_stock_data:omnishop_stock_restricted_category"
+private const val STOCK_MAX_PURCHASE = "dbcol.omnishop_stock_data:omnishop_stock_max_purchase"
 private const val STOCK_BUYABLE = "dbcol.omnishop_stock_data:omnishop_stock_buyable"
 private const val STOCK_SELLABLE = "dbcol.omnishop_stock_data:omnishop_stock_sellable"
 private const val STOCK_SOLD_NOTED = "dbcol.omnishop_stock_data:omnishop_stock_sold_noted"

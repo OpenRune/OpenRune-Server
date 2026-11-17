@@ -1,0 +1,54 @@
+[gamevals.enum]
+mm_herb_paste_type = 5538
+mm_herb_paste_amount = 5539
+mm_potion_finished = 5541
+mm_potion_index = 5542
+mm_potion_unfinished_index = 5543
+mm_potion_finished_index = 5544
+mm_potion_modifier_name = 5545
+mm_potion_level = 5548
+mm_potion_weight = 5549
+
+[gamevals.varobj]
+mm_potion_modifier = 65526
+mm_potion_digweed = 65525
+
+[gamevals.varp]
+mm_lab_temp = 64200
+mm_refine_origin = 64201
+
+[gamevals.varbit]
+mm_station_active = 64700
+mm_station_clicked = 64701
+mm_station_hits = 64702
+mm_station_cue_progress = 64703
+mm_station_window = 64704
+mm_station_retry_in = 64705
+mm_station_retried = 64706
+mm_digweed_threshold = 64707
+mm_digweed_due = 64708
+mm_digweed_life = 64709
+
+[gamevals.timer]
+mm_station = 64920
+mm_refiner = 64921
+mm_digweed = 64922
+mm_lab = 64923
+
+[gamevals.dbtable]
+mm_potion = 64960
+
+[gamevals.dbrow]
+mm_potion_mmm = 63330
+mm_potion_mma = 63331
+mm_potion_mml = 63332
+mm_potion_aaa = 63333
+mm_potion_aam = 63334
+mm_potion_aal = 63335
+mm_potion_lll = 63336
+mm_potion_llm = 63337
+mm_potion_lla = 63338
+mm_potion_mal = 63339
+
+[gamevals.area]
+mm_lab = 32456
