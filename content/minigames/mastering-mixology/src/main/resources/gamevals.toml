@@ -52,3 +52,6 @@ mm_potion_mal = 63339
 
 [gamevals.area]
 mm_lab = 32456
+
+[gamevals.inv]
+mm_reagent_pouch = 64510
