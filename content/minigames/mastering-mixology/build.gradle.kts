@@ -7,6 +7,8 @@ dependencies {
     implementation(projects.engine.utilsBits)
     implementation(projects.api.attr)
     implementation(projects.api.config)
+    implementation(projects.api.dropTable)
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.invtx)
     implementation(projects.api.objCharges)
     implementation(projects.api.player)
