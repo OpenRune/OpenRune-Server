@@ -22,6 +22,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.PlayerQueueEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
@@ -42,6 +43,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.isType
+import dev.openrune.util.Wearpos
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -86,6 +89,38 @@ class HerbloreProductionTest {
         assertEquals(0, f.player.inv.physicalCount("obj.ranarrvial"))
         assertEquals(1, f.player.inv.physicalCount("obj.snape_grass"))
         assertEquals(1, f.player.inv.physicalCount(potion.outputPotion.internalName))
+    }
+
+    @Test
+    fun `alchemists amulet adds a dose and spends one charge until it empties`() {
+        val f = Fixture()
+        val potion = prayerPotion()
+        f.player.front = InvObj(AlchemistsAmulet.CHARGED)
+        ObjChargeManager().setValue(f.player.worn, Wearpos.Front.slot, AlchemistsAmulet.CHARGES, 2)
+        val first = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertTrue(first.extraDoseApplied)
+        assertTrue(first.alchemists)
+        assertFalse(first.crumbled)
+        AmuletOfChemistry.applyBrewOutput(f.player, first)
+        assertEquals(1, AlchemistsAmulet.wornCharges(f.player))
+        val second = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        AmuletOfChemistry.applyBrewOutput(f.player, second)
+        assertEquals(0, AlchemistsAmulet.wornCharges(f.player))
+        assertTrue(f.player.front.isType(AlchemistsAmulet.UNCHARGED))
+        val none = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertFalse(none.extraDoseApplied)
+    }
+
+    @Test
+    fun `alchemists amulet spends nothing when the roll misses`() {
+        val f = Fixture()
+        val potion = prayerPotion()
+        f.player.front = InvObj(AlchemistsAmulet.CHARGED)
+        ObjChargeManager().setValue(f.player.worn, Wearpos.Front.slot, AlchemistsAmulet.CHARGES, 5)
+        val result = AmuletOfChemistry.rollBrewOutput(f.player, NeverProc, potion)
+        assertFalse(result.extraDoseApplied)
+        AmuletOfChemistry.applyBrewOutput(f.player, result)
+        assertEquals(5, AlchemistsAmulet.wornCharges(f.player))
     }
 
     @Test
@@ -235,6 +270,12 @@ class HerbloreProductionTest {
         override fun of(maxExclusive: Int): Int = 0
         override fun of(minInclusive: Int, maxInclusive: Int): Int = minInclusive
         override fun randomDouble(): Double = 0.0
+    }
+
+    private object NeverProc : GameRandom {
+        override fun of(maxExclusive: Int): Int = maxExclusive - 1
+        override fun of(minInclusive: Int, maxInclusive: Int): Int = maxInclusive
+        override fun randomDouble(): Double = 0.999
     }
 
     companion object {

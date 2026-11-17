@@ -14,16 +14,9 @@ object AmuletOfChemistry {
     const val CHARGES_VARBIT = "varbit.charges_alchemists_amulet_quantity"
     const val STOP_ON_CRUMBLE_VARBIT = "varbit.alchemy_anim_toggles"
 
-    val AMULET_TYPES = setOf(
-        "obj.amulet_of_chemistry",
-        "obj.amulet_of_chemistry_imbued_charged",
-        "obj.amulet_of_chemistry_imbued_uncharged"
-    )
+    val AMULET_TYPES = setOf("obj.amulet_of_chemistry")
 
-    private val WEARABLE_TYPES = setOf(
-        "obj.amulet_of_chemistry",
-        "obj.amulet_of_chemistry_imbued_charged"
-    )
+    private val WEARABLE_TYPES = AMULET_TYPES
 
     private val ALWAYS_FOUR_DOSE_UNF_POTS = setOf("obj.torstol")
     private val DOSE_PATTERN = Regex("^obj\\.(\\d)dose(.+)$")
@@ -33,6 +26,7 @@ object AmuletOfChemistry {
         val output: String,
         val extraDoseApplied: Boolean,
         val crumbled: Boolean,
+        val alchemists: Boolean = false,
     )
 
     fun isWearing(player: Player): Boolean {
@@ -42,6 +36,9 @@ object AmuletOfChemistry {
 
     fun rollBrewOutput(player: Player, random: GameRandom, potion: HerbloreFinishedRow): BrewResult {
         val baseOutput = potion.outputPotion.internalName
+        if (AlchemistsAmulet.wornCharges(player) > 0) {
+            return rollAlchemists(random, potion, baseOutput)
+        }
         if (!isWearing(player) || player.chemistryCharges <= 0) {
             return BrewResult(baseOutput, extraDoseApplied = false, crumbled = false)
         }
@@ -60,8 +57,24 @@ object AmuletOfChemistry {
         return BrewResult(upgraded, extraDoseApplied = true, crumbled = player.chemistryCharges == 1)
     }
 
+    private fun rollAlchemists(
+        random: GameRandom,
+        potion: HerbloreFinishedRow,
+        baseOutput: String,
+    ): BrewResult {
+        val none = BrewResult(baseOutput, extraDoseApplied = false, crumbled = false)
+        if (!canApplyChemistry(potion.unfPot.internalName, baseOutput)) return none
+        val upgraded = upgradeOutput(baseOutput) ?: return none
+        if (random.of(100) >= AlchemistsAmulet.PROC_CHANCE_PERCENT) return none
+        return BrewResult(upgraded, extraDoseApplied = true, crumbled = false, alchemists = true)
+    }
+
     fun applyBrewOutput(player: Player, result: BrewResult) {
         if (!result.extraDoseApplied) return
+        if (result.alchemists) {
+            AlchemistsAmulet.spendWornCharge(player)
+            return
+        }
         player.chemistryCharges = (player.chemistryCharges - 1).coerceAtLeast(0)
         if (result.crumbled) player.front = null
     }

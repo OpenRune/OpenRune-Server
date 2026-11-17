@@ -53316,3 +53316,15 @@ weaponCategory="PoweredStaff"
 "param.bas_walk_f"="seq.human_halberdwalk_f"
 "param.bas_walk_b"="seq.human_halberdwalk_b"
 
+
+[[item]]
+id = "obj.amulet_of_chemistry_imbued_charged"
+inherit = "obj.amulet_of_chemistry_imbued_charged"
+[item.params]
+"param.uncharged_variant"="obj.amulet_of_chemistry_imbued_uncharged"
+
+[[item]]
+id = "obj.amulet_of_chemistry_imbued_uncharged"
+inherit = "obj.amulet_of_chemistry_imbued_uncharged"
+[item.params]
+"param.charged_variant"="obj.amulet_of_chemistry_imbued_charged"
