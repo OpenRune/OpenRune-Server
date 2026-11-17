@@ -18,6 +18,8 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -195,11 +197,157 @@ class OmnishopPurchaseTest {
         assertEquals(3, f.count("obj.forestry_pheasant_feathers"))
     }
 
-    private class Fixture {
+    @Test
+    fun `varp purchase with the exact balance spends every currency and grants the item`() {
+        val f = Fixture(shopName = MIXOLOGY_SHOP)
+        f.setVar(MOX, 420)
+        f.setVar(AGA, 70)
+        f.setVar(LYE, 30)
+        f.buy(LOW_PACK, 1)
+        assertEquals(1, f.count("obj.mm_potion_pack_low"))
+        assertEquals(0, f.varOf(MOX))
+        assertEquals(0, f.varOf(AGA))
+        assertEquals(0, f.varOf(LYE))
+    }
+
+    @Test
+    fun `varp purchase one short of a single currency spends nothing`() {
+        val f = Fixture(shopName = MIXOLOGY_SHOP)
+        f.setVar(MOX, 420)
+        f.setVar(AGA, 70)
+        f.setVar(LYE, 29)
+        f.buy(LOW_PACK, 1)
+        assertEquals(0, f.count("obj.mm_potion_pack_low"))
+        assertEquals(420, f.varOf(MOX))
+        assertEquals(70, f.varOf(AGA))
+        assertEquals(29, f.varOf(LYE))
+    }
+
+    @Test
+    fun `mixed object and varp cost with a full inventory spends no varp`() {
+        val f = Fixture()
+        val coins = f.type("obj.coins")
+        val logs = f.type("obj.oak_logs")
+        val payments = listOf(OmnishopPayment(listOf(coins), 25))
+        val varPayments = listOf(OmnishopVarPayment(MOX, 100))
+        f.setVar(MOX, 100)
+        f.player.inv[0] = InvObj(coins, 100)
+        f.fill(28)
+        f.player.inv[1] = InvObj("obj.spade")
+        val before = f.player.inv.objs.toList()
+        assertEquals(0, f.purchase(payments, logs, varPayments = varPayments))
+        assertEquals(before, f.player.inv.objs.toList())
+        assertEquals(100, f.varOf(MOX))
+        f.player.inv[1] = null
+        assertEquals(1, f.purchase(payments, logs, varPayments = varPayments))
+        assertEquals(75, f.count("obj.coins"))
+        assertEquals(1, f.count("obj.oak_logs"))
+        assertEquals(0, f.varOf(MOX))
+    }
+
+    @Test
+    fun `varp quantity is bounded by the balance and an overflowing grant spends nothing`() {
+        val f = Fixture()
+        val coins = f.type("obj.coins")
+        val logs = f.type("obj.oak_logs")
+        f.setVar(MOX, 250)
+        assertEquals(2, f.purchase(emptyList(), logs, requested = 50,
+            varPayments = listOf(OmnishopVarPayment(MOX, 100))))
+        assertEquals(50, f.varOf(MOX))
+        assertEquals(2, f.count("obj.oak_logs"))
+        f.player.inv[5] = InvObj(coins, Int.MAX_VALUE - 2)
+        assertEquals(0, f.purchase(emptyList(), coins, multiplier = 3,
+            varPayments = listOf(OmnishopVarPayment(MOX, 10))))
+        assertEquals(50, f.varOf(MOX))
+        assertEquals(Int.MAX_VALUE - 2, f.count("obj.coins"))
+        f.setVar(MOX, Int.MAX_VALUE)
+        assertEquals(1, f.purchase(emptyList(), logs, requested = 50,
+            varPayments = listOf(OmnishopVarPayment(MOX, Int.MAX_VALUE.toLong()))))
+        assertEquals(0, f.varOf(MOX))
+        assertEquals(0, f.purchase(emptyList(), logs,
+            varPayments = listOf(OmnishopVarPayment(MOX, Int.MAX_VALUE.toLong() + 1))))
+    }
+
+    @Test
+    fun `varp sale refunds forty percent of the buy price and rolls back when it cannot be credited`() {
+        val f = Fixture(shopName = MIXOLOGY_SHOP)
+        f.player.inv[0] = InvObj("obj.mm_potion_pack_low")
+        f.sell("obj.mm_potion_pack_low", 1)
+        assertEquals(0, f.count("obj.mm_potion_pack_low"))
+        assertEquals(168, f.varOf(MOX))
+        assertEquals(28, f.varOf(AGA))
+        assertEquals(12, f.varOf(LYE))
+        f.player.inv[0] = InvObj("obj.mm_potion_pack_low")
+        f.setVar(MOX, Int.MAX_VALUE - 100)
+        f.sell("obj.mm_potion_pack_low", 1)
+        assertEquals(1, f.count("obj.mm_potion_pack_low"))
+        assertEquals(Int.MAX_VALUE - 100, f.varOf(MOX))
+        assertEquals(28, f.varOf(AGA))
+    }
+
+    @OptIn(InternalApi::class)
+    @Test
+    fun `a buy hook can gate a purchase and a failed gate spends nothing`() {
+        val gate = object : OmnishopBuyHook {
+            override fun denial(player: Player, stockRow: Int) =
+                if (player.statBase("stat.herblore") < 60) "gated" else null
+        }
+        val f = Fixture(setOf(gate), MIXOLOGY_SHOP)
+        for (stat in listOf(MOX, AGA, LYE)) f.setVar(stat, 1000)
+        f.player.statMap.setBaseLevel("stat.herblore", 59)
+        f.buy(LOW_PACK, 1)
+        assertEquals(0, f.count("obj.mm_potion_pack_low"))
+        assertEquals(1000, f.varOf(MOX))
+        f.player.statMap.setBaseLevel("stat.herblore", 60)
+        f.buy(LOW_PACK, 1)
+        assertEquals(1, f.count("obj.mm_potion_pack_low"))
+        assertEquals(580, f.varOf(MOX))
+    }
+
+    @Test
+    fun `a zero multiplier row replaced by a hook grants no item and the hook can refuse repeats`() {
+        val storage = "dbrow.mixology_stock_potion_storage".asRSCM(RSCMType.DBROW)
+        val unlocked = "varbit.mm_potion_storage_unlocked"
+        val hook = object : OmnishopBuyHook {
+            override fun denial(player: Player, stockRow: Int) =
+                if (stockRow == storage && player.vars[unlocked] == 1) "already" else null
+
+            override fun replacesObj(stockRow: Int) = stockRow == storage
+
+            override fun purchased(player: Player, stockRow: Int, quantity: Int) {
+                if (stockRow == storage) VarPlayerIntMapSetter.set(player, unlocked, 1)
+            }
+        }
+        val f = Fixture(setOf(hook), MIXOLOGY_SHOP)
+        for (stat in listOf(MOX, AGA, LYE)) f.setVar(stat, 10000)
+        f.buy(POTION_STORAGE, 1)
+        assertEquals(1, f.player.vars[unlocked])
+        assertEquals(0, f.count("obj.mm_potion_storage_unlock_dummy"))
+        assertEquals(2250, f.varOf(MOX))
+        f.buy(POTION_STORAGE, 1)
+        assertEquals(2250, f.varOf(MOX))
+        assertEquals(0, f.count("obj.mm_potion_storage_unlock_dummy"))
+    }
+
+    @Test
+    fun `purchase caps refuse a quantity above the row restriction`() {
+        val f = Fixture(shopName = MIXOLOGY_SHOP)
+        for (stat in listOf(MOX, AGA, LYE)) f.setVar(stat, 100000)
+        f.buy(ALCHEMIST_BODY, 2)
+        assertEquals(0, f.count("obj.mm_alchemist_body"))
+        assertEquals(100000, f.varOf(MOX))
+        f.buy(ALCHEMIST_BODY, 1)
+        assertEquals(1, f.count("obj.mm_alchemist_body"))
+    }
+
+    private class Fixture(
+        hooks: Set<OmnishopBuyHook> = emptySet(),
+        shopName: String = "dbrow.forestry_shop",
+    ) {
         private val events = EventBus()
         private val coroutine = GameCoroutine("omnishop-test")
-        private val script = OmnishopScript()
-        private val shop = "dbrow.forestry_shop".asRSCM(RSCMType.DBROW)
+        private val script = OmnishopScript(hooks)
+        private val shop = shopName.asRSCM(RSCMType.DBROW)
 
         @OptIn(InternalApi::class)
         val player = Player().apply {
@@ -225,9 +373,12 @@ class OmnishopPurchaseTest {
         fun fill(count: Int) {
             for (slot in 0 until count) if (player.inv[slot] == null) player.inv[slot] = InvObj("obj.spade")
         }
+        fun setVar(variable: String, value: Int) = VarPlayerIntMapSetter.set(player, variable, value)
+        fun varOf(variable: String) = player.vars[variable]
         fun purchase(payments: List<OmnishopPayment>, output: ItemServerType, multiplier: Int = 1,
-            requested: Int = 1, cert: Boolean = false) =
-            buyOmnishopStock(player, payments, output, multiplier, requested, cert)
+            requested: Int = 1, cert: Boolean = false,
+            varPayments: List<OmnishopVarPayment> = emptyList()) =
+            buyOmnishopStock(player, payments, output, multiplier, requested, cert, varPayments)
     }
 
     private class SilentClient : Client<Any, Any> {
@@ -243,6 +394,13 @@ class OmnishopPurchaseTest {
         private const val BLADE = 1
         private const val CAPE_POUCH = 6
         private const val PHEASANT_FEATHERS = 3
+        private const val MIXOLOGY_SHOP = "dbrow.mixology_rewards"
+        private const val LOW_PACK = 0
+        private const val ALCHEMIST_BODY = 4
+        private const val POTION_STORAGE = 8
+        private const val MOX = "varp.mixology_mox_points"
+        private const val AGA = "varp.mixology_aga_points"
+        private const val LYE = "varp.mixology_lye_points"
         private val RESTORED = mutableListOf<() -> Unit>()
 
         @OptIn(InternalApi::class)

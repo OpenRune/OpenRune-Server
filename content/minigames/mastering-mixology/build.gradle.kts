@@ -1,0 +1,32 @@
+plugins {
+    id("base-conventions")
+    id("game-cache-test-conventions")
+}
+
+dependencies {
+    implementation(projects.engine.utilsBits)
+    implementation(projects.api.attr)
+    implementation(projects.api.config)
+    implementation(projects.api.invtx)
+    implementation(projects.api.objCharges)
+    implementation(projects.api.player)
+    implementation(projects.api.playerOutput)
+    implementation(projects.api.pluginCommons)
+    implementation(projects.api.random)
+    implementation(projects.api.registry)
+    implementation(projects.api.repo)
+    implementation(projects.content.interfaces.fadeOverlay)
+    implementation(projects.content.interfaces.omnishop)
+    implementation(projects.content.quest)
+    implementation(projects.content.skills.herblore)
+    implementation(projects.content.skills.utils)
+    testImplementation(projects.api.areaChecker)
+    testImplementation(projects.api.gameProcess)
+    testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.market)
+    testImplementation(projects.api.serverConfig)
+    testImplementation(projects.api.utils.utilsLogging)
+    testImplementation(libs.fastutil)
+    testImplementation(libs.mockk)
+    testImplementation(libs.rsprot.api)
+}
