@@ -160,3 +160,5 @@ mm_potion_finished_index=5544
 mm_potion_modifier_name=5545
 mm_potion_level=5548
 mm_potion_weight=5549
+prepot_families_4dose=710
+prepot_families_2dose=741

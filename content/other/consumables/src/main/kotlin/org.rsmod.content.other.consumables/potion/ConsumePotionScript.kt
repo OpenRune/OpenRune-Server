@@ -2,8 +2,6 @@ package org.rsmod.content.other.consumables.potion
 
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
-import org.rsmod.api.area.checker.AreaChecker
-import org.rsmod.api.area.checker.isInWilderness
 import org.rsmod.api.player.events.PlayerConsumeEvents
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
@@ -13,8 +11,6 @@ import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.table.PotionRow
-import org.rsmod.content.other.consumables.ActivityConsumable
-import org.rsmod.content.other.consumables.ConsumableActivityAccess
 import org.rsmod.content.other.consumables.ConsumableDelayState
 import org.rsmod.content.other.consumables.ConsumableType
 import org.rsmod.game.inv.Inventory
@@ -24,9 +20,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 class ConsumePotionScript
 @Inject
 constructor(
-    private val areaChecker: AreaChecker,
     private val effects: PotionEffectService,
-    private val activityAccess: ConsumableActivityAccess,
+    private val drinking: PotionDrinking,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         val registrations =
@@ -181,43 +176,7 @@ constructor(
             return
         }
 
-        if (potion.wildernessOnly && !canDrinkBlighted()) {
-            mes("The blighted potion can be used only in the Wilderness.")
-            return
-        }
-
-        if (
-            !activityAccess.canConsume(
-                player = player,
-                minigameOnly = potion.minigameOnly,
-                raidOnly = potion.raidOnly,
-            )
-        ) {
-            mes(
-                restrictedActivityMessage(
-                    minigameOnly = potion.minigameOnly,
-                    raidOnly = potion.raidOnly,
-                ),
-            )
-            return
-        }
-
-        val refusal =
-            activityAccess.refusal(
-                player = player,
-                consumable =
-                    ActivityConsumable(
-                        type = ConsumableType.POTION,
-                        restoresHitpoints = potion.restoresHitpoints(),
-                    ),
-            )
-
-        if (refusal != null) {
-            mes(refusal)
-            return
-        }
-
-        if (!effects.canApply(this, potion.effect)) {
+        if (!drinking.canDrink(this, potion)) {
             return
         }
 
@@ -256,24 +215,7 @@ constructor(
         anim(DRINK_ANIMATION)
         soundSynth(DRINK_SOUND)
 
-        effects.apply(
-            access = this,
-            effect = potion.effect,
-        )
-
-        effects.healMix(
-            access = this,
-            amount = prepare.heal,
-        )
-
-        ConsumableDelayState.recordConsumption(
-            access = this,
-            type = potionConsumableType(potion.mix),
-            consumeDelay = potion.drinkDelay,
-            combatDelay = potion.combatDelay,
-        )
-
-        player.resetFaceEntity()
+        drinking.applyDose(this, potion, prepare.heal)
 
         mes(
             "You drink some of your ${potion.name.lowercase()}.",
@@ -293,9 +235,6 @@ constructor(
             ),
         )
     }
-
-    private fun ProtectedAccess.canDrinkBlighted(): Boolean =
-        coords.isInWilderness(areaChecker) || areaChecker.inArea(FEROX_ENCLAVE, coords)
 
     private fun remainingDoseMessage(
         potion: PotionRow,
@@ -339,41 +278,6 @@ constructor(
                 postfix = "]",
             )
 
-    private fun PotionRow.restoresHitpoints(): Boolean =
-        heal > 0 || effect.handler in HITPOINTS_RESTORING_HANDLERS
-
-    private fun restrictedActivityMessage(
-        minigameOnly: String,
-        raidOnly: String,
-    ): String {
-        val key =
-            minigameOnly.ifBlank {
-                raidOnly
-            }
-
-        val activity =
-            when (key) {
-                "nightmare_zone" ->
-                    "The Nightmare Zone"
-
-                "chambers_of_xeric" ->
-                    "The Chambers of Xeric"
-
-                "tombs_of_amascut" ->
-                    "The Tombs of Amascut"
-
-                "moons_of_peril" ->
-                    "The Moons of Peril"
-
-                else ->
-                    key
-                        .replace('_', ' ')
-                        .replaceFirstChar(Char::uppercase)
-            }
-
-        return "You can only drink this potion in $activity."
-    }
-
     private data class PotionRegistration(
         val potion: PotionRow,
         val item: ItemServerType,
@@ -381,22 +285,11 @@ constructor(
     )
 
     private companion object {
-        val HITPOINTS_RESTORING_HANDLERS: Set<String> =
-            setOf(
-                "saradomin_brew",
-                "armadyl_brew",
-                "guthix_rest",
-                "toa_nectar",
-                "toa_ambrosia",
-            )
-
         const val DRINK_SOUND: String =
             "synth.liquid"
 
         const val DRINK_ANIMATION: String =
             "seq.human_eat"
-
-        const val FEROX_ENCLAVE: String = "area.ferox_enclave"
 
         val CONSUME_OPTIONS: Set<String> =
             setOf(

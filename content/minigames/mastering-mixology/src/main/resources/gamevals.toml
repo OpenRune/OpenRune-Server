@@ -1,4 +1,6 @@
 [gamevals.enum]
+prepot_families_4dose = 710
+prepot_families_2dose = 741
 mm_herb_paste_type = 5538
 mm_herb_paste_amount = 5539
 mm_potion_finished = 5541
