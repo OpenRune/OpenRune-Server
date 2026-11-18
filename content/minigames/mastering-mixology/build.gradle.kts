@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.api.repo)
     implementation(projects.content.interfaces.fadeOverlay)
     implementation(projects.content.interfaces.omnishop)
+    implementation(projects.content.other.consumables)
     implementation(projects.content.quest)
     implementation(projects.content.skills.herblore)
     implementation(projects.content.skills.utils)
