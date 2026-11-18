@@ -1,8 +1,8 @@
 [gamevals.enum]
-wintertodt_warm_items=65469
+wintertodt_warm_items=65468
 
 [gamevals.dbtable]
-wintertodt_reward=65406
+wintertodt_reward=65481
 
 [gamevals.varp]
 wintertodt_rewards_claimed=65464

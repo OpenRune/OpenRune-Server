@@ -61,7 +61,7 @@ internal object Wintertodt {
 
     const val PILLAR_JUMP = "loc.wint_pillar_jump"
     const val PILLAR_JUMP_ANIM = "seq.human_spot_jump"
-    const val PILLAR_JUMP_SYNTH = "synth.wilderness_ditch_jump"
+    const val PILLAR_JUMP_SYNTH = "synth.jump2"
     const val PILLAR_JUMP_LEVEL = 60
     const val PILLAR_JUMP_XP = 18.0
     const val PILLAR_JUMP_LOCK = 6
