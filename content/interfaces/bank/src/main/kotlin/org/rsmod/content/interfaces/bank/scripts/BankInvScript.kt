@@ -31,6 +31,7 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfModalDrag
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueue
+import org.rsmod.content.interfaces.bank.BankHook
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.QuantityMode
 import org.rsmod.content.interfaces.bank.alwaysPlacehold
@@ -83,6 +84,7 @@ constructor(
     private val eventBus: EventBus,
     private val wornBonuses: WornBonuses,
     private val weaponSpeeds: WeaponSpeeds,
+    private val hooks: Set<@JvmSuppressWildcards BankHook>,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onPlayerLogin { player.setDefaultCapacity() }
@@ -191,6 +193,10 @@ constructor(
             objExamine(inv, slot)
             return
         }
+        if (op == IfButtonOp.Op1) {
+            hooks.any { it.banksideView(this, slot) }
+            return
+        }
         val count =
             when (op) {
                 IfButtonOp.Op2 -> resolveLeftClickQty()
@@ -225,6 +231,11 @@ constructor(
         if (objType.param(params.no_bank) != 0) {
             mes("A magical force prevents you from banking this item!")
             return false
+        }
+
+        if (hooks.any { it.deposit(this, inventory, slot, count) }) {
+            setBanksideExtraOps()
+            return true
         }
 
         val tab = selectedTab
@@ -348,6 +359,17 @@ constructor(
     }
 
     private fun ProtectedAccess.depositInventory(from: Inventory) {
+        if (hooks.isNotEmpty()) {
+            for (slot in from.indices) {
+                val obj = from[slot] ?: continue
+                hooks.any { it.deposit(this, from, slot, obj.count) }
+            }
+            if (from.isEmpty()) {
+                setBanksideExtraOps()
+                return
+            }
+        }
+
         val unbankableSlots =
             from.indices
                 .filter {

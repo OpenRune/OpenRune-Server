@@ -162,3 +162,6 @@ mm_potion_level=5548
 mm_potion_weight=5549
 prepot_families_4dose=710
 prepot_families_2dose=741
+potionstore_potions=4826
+potionstore_potion_names=4827
+potionstore_unfinished=4829

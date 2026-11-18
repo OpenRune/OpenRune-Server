@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.api.random)
     implementation(projects.api.registry)
     implementation(projects.api.repo)
+    implementation(projects.content.interfaces.bank)
     implementation(projects.content.interfaces.fadeOverlay)
     implementation(projects.content.interfaces.omnishop)
     implementation(projects.content.other.consumables)

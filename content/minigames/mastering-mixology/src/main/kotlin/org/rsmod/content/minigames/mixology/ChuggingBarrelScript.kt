@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.mixology
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
@@ -20,9 +21,10 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfModalDrag
 import org.rsmod.api.script.onIfOpen
+import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
-import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.table.PotionRow
 import org.rsmod.content.other.consumables.ConsumableDelayState
 import org.rsmod.content.other.consumables.ConsumableType
@@ -54,10 +56,14 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         rowByDoseObj =
             PotionRow.all().flatMap { row -> row.items.map { it.id to row } }.toMap()
 
-        onOpHeld2(ChuggingBarrel.DISASSEMBLED) { assemble(it.slot) }
-        onOpHeld2(ChuggingBarrel.ASSEMBLED) { drink() }
-        onOpHeld3(ChuggingBarrel.ASSEMBLED) { open() }
-        onOpHeld4(ChuggingBarrel.ASSEMBLED) { dismantle(it.slot) }
+        onOpHeld1(ChuggingBarrel.DISASSEMBLED) { assemble(it.slot) }
+        onOpHeld1(ChuggingBarrel.ASSEMBLED) { drink() }
+        onOpHeld2(ChuggingBarrel.ASSEMBLED) { open() }
+        onOpHeld3(ChuggingBarrel.ASSEMBLED) { dismantle(it.slot) }
+        for (potion in families.objs) {
+            val name = RSCM.getReverseMapping(RSCMType.OBJ, potion)
+            onOpHeldU(name, ChuggingBarrel.ASSEMBLED) { storeUsed(it.firstSlot) }
+        }
 
         onIfOpen(INTERFACE) { player.startInvTransmit(player.chuggingBarrel()) }
         onIfClose(INTERFACE) { player.stopInvTransmit(player.chuggingBarrel()) }
@@ -83,6 +89,11 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         mes(NEAR_BANK)
         objbox(ChuggingBarrel.ASSEMBLED, NEAR_BANK)
         return false
+    }
+
+    private suspend fun ProtectedAccess.storeUsed(slot: Int) {
+        if (!nearBank()) return
+        store(slot, 1)
     }
 
     private suspend fun ProtectedAccess.assemble(slot: Int) {
@@ -238,8 +249,9 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
             if (stored + first.doses > ChuggingBarrel.MAX_DOSES) break
             val result =
                 player.invTransaction(inv, barrel) {
-                    delete(select(inv), obj.id, 1, source)
-                    emptyVialBack(family)?.let { add(select(inv), it, 1, slot = source) }
+                    val from = select(inv)
+                    delete(from, obj.id, 1, source)
+                    emptyVialBack(family)?.let { add(from, it, 1, slot = source) }
                     add(select(barrel), family.oneDose, first.doses)
                 }
             if (!result.success) break
@@ -270,32 +282,27 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
             return
         }
         var moved = 0
-        for (source in listOf(inv, player.invMap.getOrPut("inv.bank"))) {
-            for (slot in source.indices) {
-                if (room <= 0) break
-                val obj = source[slot] ?: continue
-                val held = families.of(obj.id) ?: continue
-                if (held.family !== family) continue
-                val take = min(room, held.doses)
-                val remaining = held.doses - take
-                val leftover =
-                    when {
-                        remaining > 0 -> family.obj(remaining)
-                        source === inv -> emptyVialBack(family)
-                        else -> family.vial
-                    }
-                val result =
-                    player.invTransaction(source, barrel) {
-                        delete(select(source), obj.id, 1, slot)
-                        leftover?.let { add(select(source), it, 1, slot = slot) }
-                        add(select(barrel), family.oneDose, take)
-                    }
-                if (!result.success) continue
-                room -= take
-                moved += take
-                stored += take
-            }
+        for (slot in inv.indices) {
+            if (room <= 0) break
+            val obj = inv[slot] ?: continue
+            val held = families.of(obj.id) ?: continue
+            if (held.family !== family) continue
+            val take = min(room, held.doses)
+            val remaining = held.doses - take
+            val leftover = if (remaining > 0) family.obj(remaining) else emptyVialBack(family)
+            val result =
+                player.invTransaction(inv, barrel) {
+                    val from = select(inv)
+                    delete(from, obj.id, 1, slot)
+                    leftover?.let { add(from, it, 1, slot = slot) }
+                    add(select(barrel), family.oneDose, take)
+                }
+            if (!result.success) continue
+            room -= take
+            moved += take
+            stored += take
         }
+        if (room > 0) moved += player.fillBarrel(families, null, family, room).moved
         if (moved == 0) {
             mes("You don't have any more doses of $name in storage.")
             return
@@ -334,9 +341,10 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         val result =
             player.invTransaction(barrel, inv) {
                 delete(select(barrel), stored.id, moved, slot)
+                val into = select(inv)
                 for ((target, removed, added) in changes) {
-                    removed?.let { delete(select(inv), it, 1, target) }
-                    add(select(inv), added, 1, slot = target)
+                    removed?.let { delete(into, it, 1, target) }
+                    add(into, added, 1, slot = target)
                 }
             }
         if (!result.success) {
