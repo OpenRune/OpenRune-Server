@@ -19,6 +19,9 @@ internal data class PotionDoses(val family: PotionFamily, val doses: Int)
 internal class PotionFamilies private constructor(private val byObj: Map<Int, PotionDoses>) {
     fun of(objId: Int): PotionDoses? = byObj[objId]
 
+    val objs: Set<Int>
+        get() = byObj.keys
+
     companion object {
         private val ROOTS = listOf("enum.prepot_families_4dose", "enum.prepot_families_2dose")
 
