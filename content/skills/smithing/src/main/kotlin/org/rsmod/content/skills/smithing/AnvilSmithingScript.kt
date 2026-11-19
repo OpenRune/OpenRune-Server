@@ -38,6 +38,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val dorics: DoricsQuest,
     private val anvilHooks: Set<@JvmSuppressWildcards AnvilOpHook>,
+    private val restrictions: Set<@JvmSuppressWildcards SmithingRestrictHook>,
 ) : PluginScript() {
 
     private val hammers = setOf(
@@ -121,6 +122,11 @@ constructor(
         val componentString = RSCM.getReverseMapping(RSCMType.COMPONENT, componentPacked)
         val itemName = SmithingData.typeForChild(componentString, bar) ?: return
         val meta = SmithingData.metaForName(bar, itemName) ?: return
+        val denial = restrictions.firstNotNullOfOrNull { it.restrict(player, meta) }
+        if (denial != null) {
+            mes(denial)
+            return
+        }
 
         ifCloseSub(SmithingData.SMITHING_INTERFACE)
         startSmithing(meta, makeQuantity())
