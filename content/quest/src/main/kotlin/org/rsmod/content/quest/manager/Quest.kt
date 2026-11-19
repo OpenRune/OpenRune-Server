@@ -57,6 +57,7 @@ data class ItemRewardDisplay(
     val zoom: Int = 10,
     val x: Int? = null,
     val y: Int? = null,
+    val showQuestPoints: Boolean = true,
 )
 
 data class Quest(
@@ -318,7 +319,8 @@ data class Quest(
             access.ifSetText(component, "")
         }
         val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
-        access.ifSetText(QUEST_REWARD_COMPONENTS[0], "$questPoints $questPointLabel")
+        val questPointText = if (itemDisplay.showQuestPoints) "$questPoints $questPointLabel" else ""
+        access.ifSetText(QUEST_REWARD_COMPONENTS[0], questPointText)
 
         val rewardLines = rewards.leadingLines.toMutableList()
 
