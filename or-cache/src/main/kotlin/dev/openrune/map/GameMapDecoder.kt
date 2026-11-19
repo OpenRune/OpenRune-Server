@@ -234,7 +234,10 @@ object GameMapDecoder {
                 val entity = LocEntity(loc.id, loc.shape, loc.angle)
                 val type =
                     ServerCacheManager.getObject(loc.id)
-                        ?: error("Invalid loc type: $loc ($square)")
+                        ?: run {
+                            logger.warn { "Skipping map loc with no cache definition: $loc ($square)" }
+                            continue
+                        }
                 zone.add(zoneGridX, zoneGridZ, layer, entity)
                 collision.toggleLoc(
                     coords = coords,
