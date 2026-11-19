@@ -297,9 +297,17 @@ data class Quest(
         access.player.midiJingle(completeJingle, completeJingleMillis)
 
         access.ifSetText("component.questscroll:quest_title", "You have completed ${displayName}!")
-        access.ifSetObj("component.questscroll:quest_model", obj = itemDisplay.item, zoom = itemDisplay.zoom)
-        val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
-        access.player.client.write(IfSetPosition(model, itemDisplay.x ?: 78, itemDisplay.y ?: 128))
+        if (itemDisplay.item.isNotBlank()) {
+            access.ifSetObj(
+                "component.questscroll:quest_model",
+                obj = itemDisplay.item,
+                zoom = itemDisplay.zoom,
+            )
+            val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
+            access.player.client.write(
+                IfSetPosition(model, itemDisplay.x ?: 78, itemDisplay.y ?: 128),
+            )
+        }
 
         for (component in QUEST_REWARD_COMPONENTS) {
             access.ifSetText(component, "")
