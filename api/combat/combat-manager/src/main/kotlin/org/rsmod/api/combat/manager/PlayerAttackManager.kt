@@ -57,6 +57,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
@@ -84,6 +85,7 @@ constructor(
     private val playerInteractions: PlayerInteractions,
     private val playerTInteractions: PlayerTInteractions,
     private val pvpPlayerHitHooks: Set<PvPPlayerHitHook>,
+    private val xpMods: XpModifiers,
     private val enchantedBolts: EnchantedBolts,
 ) {
     public fun beginAttack(
@@ -568,7 +570,7 @@ constructor(
     }
 
     private fun statAdvance(player: Player, stat: String, baseXp: Double, multiplier: Double) {
-        player.statAdvance(stat, baseXp * multiplier)
+        player.statAdvance(stat, baseXp * multiplier * xpMods.get(player, stat))
     }
 
     /**
