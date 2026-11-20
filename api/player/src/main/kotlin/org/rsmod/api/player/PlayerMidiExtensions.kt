@@ -16,6 +16,12 @@ public fun Player.midiJingle(jingle: String, lengthMillis: Int = 0) {
     client.write(MidiJingle(jingle.asRSCM(RSCMType.JINGLE), lengthMillis))
 }
 
+/** @see [MidiJingle] */
+public fun Player.midiJingle(jingle: Int, lengthMillis: Int = 0) {
+    musicClocks = 0 // Client restarts music when a jingle is played.
+    client.write(MidiJingle(jingle, lengthMillis))
+}
+
 /** @see [MidiSongV2] */
 public fun Player.midiSong(
     midi: String,
