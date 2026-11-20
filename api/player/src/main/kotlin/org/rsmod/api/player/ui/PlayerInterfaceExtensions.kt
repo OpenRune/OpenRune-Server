@@ -557,6 +557,7 @@ internal fun Player.ifMesbox(
 ) {
     mes(chatLogText(text), ChatType.Mesbox)
     if (synth != null) soundSynth(synth)
+    closeOverlay("interface.mesoverlay", eventBus)
     openModal("interface.messagebox", "component.chatbox:chatmodal", eventBus)
     ifSetText("component.messagebox:text", text)
     ifSetTextAlign(this, "component.messagebox:text", alignH = 1, alignV = 1, lineHeight)
