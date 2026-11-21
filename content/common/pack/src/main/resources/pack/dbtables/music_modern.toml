@@ -47,3 +47,8 @@ auto_script = true
 area = "sarachnis_lair"
 tracks = "dbrow.music_sarachnis_lair"
 auto_script = true
+
+[[dbrow.music_modern_tutorial_island]]
+area = "tutorial_island"
+tracks = "dbrow.music_newbie_melody"
+auto_script = true
