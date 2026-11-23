@@ -148,7 +148,11 @@ constructor(
         }
         player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
         clearEncounterFish(player)
-        games[session.id]?.points?.remove(player.uuid)
+        games[session.id]?.let {
+            it.points.remove(player.uuid)
+            it.loaders.remove(player)
+            player.uuid?.let(it.poolTicks::remove)
+        }
         VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         return instanceManager.leave(player, session, currentTick)
     }

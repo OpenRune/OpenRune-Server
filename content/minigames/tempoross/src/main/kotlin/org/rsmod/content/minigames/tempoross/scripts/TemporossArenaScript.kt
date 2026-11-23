@@ -117,7 +117,7 @@ constructor(
                 if (!awardCatch(game, harpoon)) return
                 val special = game.fishingSpots.getOrNull(game.specialSpotIndex)
                 if (!inv.isFull() && special === spot && random.of(2) == 0) {
-                    if (!awardCatch(game, TemporossHarpoons.find(player) ?: harpoon)) return
+                    if (!awardCatch(game, TemporossHarpoons.find(player) ?: harpoon, message = false)) return
                     spam("You manage to catch an extra harpoonfish as it jumps out of the water.")
                 }
             }
@@ -129,7 +129,11 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.awardCatch(game: TemporossEncounter, harpoon: TemporossHarpoons.Harpoon): Boolean {
+    private fun ProtectedAccess.awardCatch(
+        game: TemporossEncounter,
+        harpoon: TemporossHarpoons.Harpoon,
+        message: Boolean = true,
+    ): Boolean {
         val infernal = harpoon.infernal && random.of(3) == 0
         val crystal = harpoon.crystal && random.of(3) == 0
         val fish =
@@ -154,13 +158,15 @@ constructor(
         if (harpoon.obj == null) {
             statAdvance("stat.strength", 10.0)
         }
-        spam(
-            when {
-                infernal -> "Your infernal harpoon cooks the harpoonfish as you catch it."
-                crystal -> "You catch a crystallised harpoonfish!"
-                else -> "You catch a harpoonfish!"
-            },
-        )
+        if (message) {
+            spam(
+                when {
+                    infernal -> "Your infernal harpoon cooks the harpoonfish as you catch it."
+                    crystal -> "You catch a crystallised harpoonfish!"
+                    else -> "You catch a harpoonfish!"
+                },
+            )
+        }
         return true
     }
 
@@ -345,7 +351,7 @@ constructor(
             if (id != null) {
                 val ticks = (game.poolTicks[id] ?: 0) + 1
                 game.poolTicks[id] = ticks
-                if (ticks % 4 == 0) {
+                if (ticks % 2 == 0) {
                     player.runEnergy =
                         minOf(constants.run_max_energy, player.runEnergy + constants.run_max_energy * 3 / 100)
                 }

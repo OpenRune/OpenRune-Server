@@ -46,6 +46,9 @@ constructor(
         for (host in HOSTS) {
             onOpNpc3(host) { leave() }
         }
+        for (host in TemporossConstants.HOST_VICTORY) {
+            onOpNpc3(host) { leave() }
+        }
     }
 
     private fun ProtectedAccess.apBoard(loc: BoundLocInfo, solo: Boolean) {
