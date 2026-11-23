@@ -134,9 +134,9 @@ first-observed subset from the capture; a full audit is part of M4.
       boarding/solo-start, arrival, static spawns, exit.
 - [x] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
       Verified live; enrage branch still needs a dedicated run.
-- [ ] M2: hazards. Implemented from the captures (wave/tether/repair,
-      lightning/clouds/fires, fire dousing, storm-driven cadence and the
-      enraged retreat); live verification pending.
+- [x] M2: hazards. Wave/tether/repair, lightning/clouds/fires, dousing,
+      storm-driven cadence and the enraged retreat implemented. Live-verified
+      except the enraged retreat; torrent is absent from the captures.
 - [ ] M3: rewards and lobby economy.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
@@ -176,6 +176,16 @@ first-observed subset from the capture; a full audit is part of M4.
   after the win delay. Fixed during this run: clientscript 4074's boolean slot
   is sent as int `0/1`, not a Kotlin `Boolean`. The enrage branch still needs a
   dedicated three-cycle run.
+- 2026-11-23, M2 live: west-mast tether, wave warning at 151 and impact at
+  164 (exactly 13 ticks), `...the rope keeps you securely upright...`, +10
+  points; the same wave broke the west mast to 40996, repair took the captured
+  3-tick action and awarded +40 (back to 41352). A north-totem run verified
+  the clean auto-release path: warning 590, impact 603, +10 points, auto
+  untether at 606 (impact+3) with varbit `11895` 1 -> 0 while the totem
+  stayed intact. The first lightning warning arrived at storm ~110, 3-5 fires
+  spawned at the captured sites, fire damage removed rope/bucket/hammer, and
+  a doused fire awarded +40 and returned an empty bucket. Fire spread and
+  supply loss also interrupted actions as captured.
 - 2026-11-23, M1 bug-fix pass: re-reading script 4074 (pushed every 2 ticks)
   showed the storm was rising at half the intended rate: live HUD moved
   4% -> 8% -> 12% across roughly 10 seconds, i.e. +1 per tick, and enrage is
@@ -199,8 +209,9 @@ first-observed subset from the capture; a full audit is part of M4.
 - Fire HUD regions follow the four-site mapping; the captures are not fully
   self-consistent for the north slot, so the exact per-site HUD assignment
   still needs a dedicated capture.
-- The enraged retreat uses a chat message where the capture shows a mesbox,
-  and points are zeroed at the teleport rather than four ticks later.
+- The enraged retreat is implemented to the captured offsets but has not yet
+  been reached in a live run. It uses a chat message where the capture shows a
+  mesbox, and points are zeroed at the teleport rather than four ticks later.
 - The boss headbar (id 10/19) and its phase fills are not implemented yet.
 - Reward pool weights are the wiki's estimates.
 - Component names and clientscript argument order are taken from the native
