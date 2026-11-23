@@ -64,4 +64,13 @@ class TemporossMathTest {
         assertEquals(150, TemporossAmmo.Cooked.damage)
         assertEquals(100, TemporossAmmo.Crystal.damage)
     }
+
+    @Test
+    fun `points stop at the thirty two thousand cap`() {
+        val game = TemporossEncounter(org.rsmod.api.instances.InstanceId(1))
+        game.addPoints(1L, 30_000)
+        assertEquals(30_000, game.pointsFor(1L))
+        game.addPoints(1L, 5_000)
+        assertEquals(32_000, game.pointsFor(1L))
+    }
 }

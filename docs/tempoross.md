@@ -121,10 +121,28 @@ first-observed subset from the capture; a full audit is part of M4.
 - [x] M0: branch, parity doc, module skeleton, instance, lobby travel/HUD,
       boarding/solo-start, arrival, static spawns, exit.
 - [ ] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
+      Implemented; live verification pending while the client is used by
+      another branch.
 - [ ] M2: hazards.
 - [ ] M3: rewards and lobby economy.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
+
+## M1 verification checklist (pending)
+
+1. Solo-start from the pier; fish immediately during the 60-tick surfacing
+   intro; confirm 1 catch / 2 ticks and the catch XP.
+2. Cook at the shrine; confirm 1 / 3 ticks, 10 Cooking XP and the message.
+3. Load the nearest crate; confirm 1 / tick, 65 points per cooked fish,
+   the crate changes at 8 and 15, and the cannon fires every 2 ticks.
+4. Confirm the HUD energy drops 15 (display) per cooked fish and the storm
+   rises 2 per tick.
+5. Confirm submerge at 0 energy, the 12-tick pause, 70/tick regeneration,
+   spirit pool hits draining 8-12 essence, and the run-energy restore.
+6. Confirm three cycles, the enrage message, storm racing to 350 and the loss
+   return; then a win with points, permits, kill count and the 31-tick return.
+7. Confirm points accrue during the intro and that fish do not survive the
+   return.
 
 ## Live verification log
 
