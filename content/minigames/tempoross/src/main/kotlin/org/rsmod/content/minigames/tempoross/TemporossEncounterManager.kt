@@ -56,6 +56,7 @@ constructor(
     private val eventBus: EventBus,
     private val random: GameRandom,
     private val mapClock: MapClock,
+    private val environment: TemporossEnvironment,
 ) {
     private val spec: InstanceSpec by lazy {
         InstanceSpec(
@@ -152,6 +153,7 @@ constructor(
             it.points.remove(player.uuid)
             it.loaders.remove(player)
             player.uuid?.let(it.poolTicks::remove)
+            environment.untether(it, player, false)
         }
         VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         return instanceManager.leave(player, session, currentTick)
@@ -168,6 +170,7 @@ constructor(
             game.points.remove(player.uuid)
             game.loaders.remove(player)
             player.uuid?.let(game.poolTicks::remove)
+            environment.untether(game, player, false)
         }
     }
 
@@ -416,6 +419,7 @@ constructor(
         games[session.id] = game
 
         spawnArenaNpcs(game)
+        environment.start(game)
         game.hosts.getOrNull(0)?.say("Tempoross will surface soon, prepare yourselves!")
         for (player in joined) {
             Cinematic.closeFadeOverlay(player, eventBus)
@@ -493,6 +497,11 @@ constructor(
                 endGame(session, currentTick)
                 continue
             }
+            if (game.phase != TemporossPhase.WON && game.phase != TemporossPhase.STORM_LOSS) {
+                environment.tick(game, occupants(session), currentTick) { player, delta ->
+                    awardPoints(player, game, delta)
+                }
+            }
             when (game.phase) {
                 TemporossPhase.INTRO -> {
                     if (currentTick >= game.introEndTick) startEnergyPhase(game, currentTick)
@@ -505,6 +514,9 @@ constructor(
                 TemporossPhase.VULNERABLE -> tickVulnerable(session, game, currentTick)
                 TemporossPhase.WON,
                 TemporossPhase.STORM_LOSS -> {
+                    if (game.phase == TemporossPhase.STORM_LOSS) {
+                        tickLoss(session, game, currentTick)
+                    }
                     if (currentTick >= game.returnTick) endGame(session, currentTick)
                 }
             }
@@ -521,6 +533,7 @@ constructor(
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)
+        environment.beginEnergy(game, currentTick)
         game.hosts.getOrNull(0)?.say("Tempoross has surfaced, keep those cannons firing!")
     }
 
@@ -538,11 +551,7 @@ constructor(
                 (game.storm + TemporossConstants.ENRAGE_STORM_PER_TICK)
                     .coerceAtMost(TemporossConstants.STORM_MAX)
             if (game.storm >= TemporossConstants.STORM_MAX) {
-                if (game.enrageHoldTick < 0) {
-                    game.enrageHoldTick = currentTick + TemporossConstants.ENRAGE_HOLD_TICKS
-                } else if (currentTick >= game.enrageHoldTick) {
-                    loseByStorm(session, game, currentTick)
-                }
+                loseByStorm(session, game, currentTick)
             }
             return
         }
@@ -606,6 +615,7 @@ constructor(
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)
         game.nextSpotChange = currentTick + 12
+        environment.beginEnergy(game, currentTick)
     }
 
     private fun enrage(
@@ -616,9 +626,7 @@ constructor(
         game.phase = TemporossPhase.ENRAGED
         game.phaseStartTick = currentTick
         game.storm = 0
-        game.enrageHoldTick = -1
         game.instantHud = true
-        transmogBoss(game, TemporossConstants.BOSS_ENRAGED)
         setSpiritPools(game, active = false)
         broadcast(
             session,
@@ -631,10 +639,30 @@ constructor(
         game: TemporossEncounter,
         currentTick: Int,
     ) {
+        val enraged = game.phase == TemporossPhase.ENRAGED
         game.phase = TemporossPhase.STORM_LOSS
-        game.returnTick = currentTick + TemporossConstants.LOSS_RETURN_TICKS
-        transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
+        game.lossEnraged = enraged
+        game.lossStartTick = currentTick
+        game.returnTick =
+            currentTick +
+                if (enraged) {
+                    TemporossConstants.ENRAGE_RETREAT_TICKS
+                } else {
+                    TemporossConstants.LOSS_RETURN_TICKS
+                }
         setSpiritPools(game, active = false)
+        if (enraged) {
+            environment.stop(game, occupants(session))
+            game.boss?.anim(TemporossConstants.BOSS_ENRAGE_ANIM)
+            for (player in occupants(session)) {
+                player.runClientScript(
+                    TemporossConstants.WAVE_ADVANCE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT),
+                    TemporossConstants.WAVE_ADVANCE_CLIENT_CYCLES,
+                )
+            }
+            return
+        }
+        transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
         broadcast(
             session,
             "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety...",
@@ -643,6 +671,33 @@ constructor(
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             player.uuid?.let { game.points[it] = 0 }
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+        }
+        environment.stop(game, occupants(session))
+    }
+
+    private fun tickLoss(session: InstanceSession, game: TemporossEncounter, currentTick: Int) {
+        if (!game.lossEnraged) return
+        val elapsed = currentTick - game.lossStartTick
+        val players = occupants(session)
+        if (elapsed == TemporossConstants.ENRAGE_HOST_LINE_TICKS) {
+            game.hosts.getOrNull(0)?.say("The storm has grown too strong, we must retreat!")
+        }
+        if (elapsed == TemporossConstants.ENRAGE_TRANSFORM_TICKS) {
+            transmogBoss(game, TemporossConstants.BOSS_ENRAGED)
+            game.boss?.anim(TemporossConstants.BOSS_ENRAGED_SPAWN_ANIM)
+        }
+        if (elapsed == TemporossConstants.ENRAGE_RETREAT_TICKS - 2) {
+            for (player in players) {
+                Cinematic.fadeOverlay(
+                    player,
+                    startColour = 0,
+                    startTransparency = 255,
+                    endColour = 0,
+                    endTransparency = 0,
+                    clientDuration = 50,
+                    eventBus = eventBus,
+                )
+            }
         }
     }
 
@@ -681,6 +736,7 @@ constructor(
             }
             player.mes("Your Tempoross kill count is: <col=ff0000>$kills</col>.")
         }
+        environment.stop(game, occupants(session))
         game.loaders.clear()
         game.poolTicks.clear()
     }
@@ -688,6 +744,7 @@ constructor(
     private fun endGame(session: InstanceSession, currentTick: Int) {
         val game = games.remove(session.id)
         val players = occupants(session)
+        val retreat = game?.lossEnraged == true
         for (player in players) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             clearEncounterFish(player)
@@ -698,7 +755,14 @@ constructor(
             player.coords = exit
             player.abortRoute()
             player.clearInteraction()
+            if (retreat) {
+                Cinematic.closeFadeOverlay(player, eventBus)
+                player.mes(
+                    "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety...",
+                )
+            }
         }
+        game?.let { environment.stop(it, players) }
         game?.let {
             it.points.clear()
             it.loaders.clear()

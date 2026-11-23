@@ -91,17 +91,29 @@ first-observed subset from the capture; a full audit is part of M4.
 
 ## Hazards
 
-- [ ] Colossal wave: warning `<col=ff9e7a>A colossal wave closes in...</col>`
-      ~13 ticks before impact. Tethered players survive (+10 points); others
-      are pushed. Fires are extinguished. Tether sites break at 15-25% scaled
-      by storm intensity, rolled independently per site.
-- [ ] Lightning: warning `A strong wind blows as clouds roll in...`; clouds
-      grow over players, strike after 6 ticks, ignite 2x2 fires.
-- [ ] Fires: spread on a timer, destroy `Hammer`, `Rope`, `Bucket`,
-      `Bucket of water`, `Raw harpoonfish`, `Harpoonfish` and crystallised
-      harpoonfish every 2 ticks while stood in them. Doused with a bucket of
-      water (40 points).
-- [ ] Torrent: a cannon is disabled and its current loader is stunned.
+- [x] Colossal wave: warning `<col=ff9e7a>A colossal wave closes in...</col>`
+      and impact **13 ticks later**. The boss dives to `10573` for the warning
+      and resurfaces as `10572` on impact; wave overlay scripts 4068 [300] at
+      warning+2 and 4069 [60] at impact+2. Tethered players survive (+10
+      points) and are automatically untethered 3 ticks after impact; others
+      lose supplies and are pushed away from the boat. Fires are extinguished.
+      Tether sites break at 15-25% scaled by storm intensity, rolled
+      independently per site. Repair is 3 ticks with a hammer (+40 points).
+- [x] Attack cadence is storm-driven: the first attack is a wave at storm 55,
+      then lightning at 110, wave at 165, lightning at 220, alternating every
+      55 storm points. Attacks pause below 10% energy and while vulnerable.
+- [x] Lightning: warning `<col=ff9e7a>A strong wind blows as clouds roll
+      in...</col>`; 3-5 clouds gather at fixed fire sites, grow at +6, charge
+      at +11, strike at +15 and ignite 2x2 fires at +16. Cloud NPC `10580`,
+      strike NPC `10581`, shadow loc `41006`, fire NPC `8643` and fire loc
+      `37582`.
+- [x] Fires: regional HUD bits (north/west/east/south), spread every 12 ticks
+      within their region (max 2 spreads), and destroy `Hammer`, `Rope`,
+      `Bucket`, `Bucket of water`, raw/cooked/crystallised harpoonfish every
+      2 ticks while stood in them. Doused with a bucket of water (+40 points,
+      empty bucket returned).
+- [ ] Torrent: absent from all three captures (five fights); reference-only
+      implementation is deferred until a capture exists.
 
 ## Rewards
 
@@ -122,7 +134,9 @@ first-observed subset from the capture; a full audit is part of M4.
       boarding/solo-start, arrival, static spawns, exit.
 - [x] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
       Verified live; enrage branch still needs a dedicated run.
-- [ ] M2: hazards.
+- [ ] M2: hazards. Implemented from the captures (wave/tether/repair,
+      lightning/clouds/fires, fire dousing, storm-driven cadence and the
+      enraged retreat); live verification pending.
 - [ ] M3: rewards and lobby economy.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
@@ -180,9 +194,14 @@ first-observed subset from the capture; a full audit is part of M4.
 - The four fishing spots are spawned at their captured endpoints and the
   active-spot transmog rotates between them, but the spots do not yet swim
   between their alternate positions.
-- Attack scheduling is only partially recoverable from the two captures; the
-  first wave is 55-58 ticks into an energy phase, lightning follows roughly
-  100 ticks later. Exact global cadence still needs a dedicated capture.
+- Torrent/cannon-disable/loader-stun never appears in the three captures, so
+  it is not implemented yet.
+- Fire HUD regions follow the four-site mapping; the captures are not fully
+  self-consistent for the north slot, so the exact per-site HUD assignment
+  still needs a dedicated capture.
+- The enraged retreat uses a chat message where the capture shows a mesbox,
+  and points are zeroed at the teleport rather than four ticks later.
+- The boss headbar (id 10/19) and its phase fills are not implemented yet.
 - Reward pool weights are the wiki's estimates.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.

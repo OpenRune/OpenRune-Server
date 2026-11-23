@@ -4,16 +4,19 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseFishingLvl
+import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.fishingLvl
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc4
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.minigames.tempoross.TemporossAmmo
 import org.rsmod.content.minigames.tempoross.TemporossEncounter
 import org.rsmod.content.minigames.tempoross.TemporossEncounterManager
+import org.rsmod.content.minigames.tempoross.TemporossEnvironment
 import org.rsmod.content.minigames.tempoross.TemporossHarpoons
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.entity.Npc
@@ -25,6 +28,7 @@ class TemporossArenaScript
 @Inject
 constructor(
     private val encounters: TemporossEncounterManager,
+    private val environment: TemporossEnvironment,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
@@ -51,6 +55,19 @@ constructor(
         for (pump in TemporossConstants.PUMPS) {
             onOpLoc1(pump) { fillWater(it.loc) }
             onOpLocU(pump, TemporossConstants.BUCKET) { fillWater(it.loc) }
+        }
+
+        for (anchor in TemporossConstants.ANCHOR_OPS) {
+            onOpLoc1(anchor) { useAnchor(it.loc) }
+            onOpLocU(anchor, TemporossConstants.ROPE) { useAnchor(it.loc) }
+            onOpLocU(anchor, TemporossConstants.HAMMER) { useAnchor(it.loc) }
+            onOpLocU(anchor, TemporossConstants.IMCANDO_HAMMER) { useAnchor(it.loc) }
+        }
+        onOpNpc1(TemporossConstants.FIRE_NPC) { douseFire(it.npc) }
+        onOpNpcU(TemporossConstants.FIRE_NPC) {
+            if (it.objType.internalName == TemporossConstants.WATER_BUCKET) {
+                douseFire(it.npc)
+            }
         }
 
         onOpLoc1(TemporossConstants.CRATE_HARPOON) {
@@ -398,6 +415,98 @@ constructor(
         } else {
             resetAnim()
         }
+    }
+
+    private suspend fun ProtectedAccess.useAnchor(loc: BoundLocInfo) {
+        val game = encounters.gameForPlayer(player) ?: run { resetAnim(); return }
+        if (!encounters.isPlaying(game)) {
+            resetAnim()
+            return
+        }
+        val index = environment.anchorIndex(game, loc) ?: return
+        if (player !in game.tethers && !encounters.canAct(player, game)) {
+            resetAnim()
+            return
+        }
+        if (index !in game.brokenAnchors) {
+            environment.tether(game, player, index)
+            return
+        }
+        if (!encounters.canAct(player, game)) {
+            resetAnim()
+            return
+        }
+        val imcando =
+            TemporossConstants.IMCANDO_HAMMER in inv ||
+                TemporossConstants.IMCANDO_HAMMER in worn ||
+                TemporossConstants.IMCANDO_HAMMER_OFFHAND in worn
+        if (TemporossConstants.HAMMER !in inv && !imcando) {
+            resetAnim()
+            mesbox(
+                "You need a hammer to repair the ${if (TemporossConstants.ANCHORS[index].mast) "mast" else "totem pole"}.",
+            )
+            return
+        }
+        if (actionDelay < mapClock || skillAnimDelay < mapClock) {
+            actionDelay = maxOf(actionDelay, mapClock + TemporossConstants.REPAIR_INTERVAL_TICKS)
+            skillAnimDelay = mapClock + TemporossConstants.REPAIR_INTERVAL_TICKS
+            anim(
+                if (imcando) {
+                    TemporossConstants.REPAIR_IMCANDO_ANIM
+                } else {
+                    TemporossConstants.REPAIR_ANIM
+                },
+            )
+            opLoc1(loc)
+            return
+        }
+        if (actionDelay > mapClock) {
+            opLoc1(loc)
+            return
+        }
+        if (environment.repair(game, index)) {
+            encounters.awardPoints(player, game, TemporossConstants.POINTS_REPAIR)
+            if (player.vars[TemporossConstants.POH_HOUSE_VARBIT] > 0) {
+                statAdvance("stat.construction", player.constructionLvl * 4.0)
+            }
+            spam(
+                "You repair the ${if (TemporossConstants.ANCHORS[index].mast) "mast" else "totem pole"}.",
+            )
+        }
+        resetAnim()
+    }
+
+    private fun ProtectedAccess.douseFire(npc: Npc) {
+        val game = encounters.gameForPlayer(player) ?: run { resetAnim(); return }
+        if (!encounters.canAct(player, game) || !environment.hasFire(game, npc)) {
+            resetAnim()
+            return
+        }
+        if (TemporossConstants.WATER_BUCKET !in inv) {
+            resetAnim()
+            mes("You need a bucket of water to extinguish the fire.")
+            return
+        }
+        if (actionDelay > mapClock) {
+            opNpc1(npc)
+            return
+        }
+        val used =
+            invReplace(
+                inv,
+                TemporossConstants.WATER_BUCKET,
+                1,
+                TemporossConstants.BUCKET,
+            )
+        if (!used.success) {
+            resetAnim()
+            return
+        }
+        check(environment.douse(game, npc))
+        actionDelay = mapClock + 3
+        anim(TemporossConstants.THROW_WATER_ANIM)
+        encounters.awardPoints(player, game, TemporossConstants.POINTS_REPAIR)
+        spam("You extinguish the fire.")
     }
 
     private fun ProtectedAccess.takeSupplies(obj: String, label: String, count: Int) {

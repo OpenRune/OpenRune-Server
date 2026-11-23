@@ -35,8 +35,6 @@ class TemporossEncounter(val instanceId: InstanceId) {
 
     var returnTick: Int = -1
 
-    var enrageHoldTick: Int = -1
-
     var vulnerableStartTick: Int = 0
 
     var energyRegenRemainder: Int = 0
@@ -60,6 +58,27 @@ class TemporossEncounter(val instanceId: InstanceId) {
     val shots: MutableList<TemporossShot> = mutableListOf()
 
     val loaders: MutableMap<Player, TemporossLoader> = mutableMapOf()
+
+    val anchors: MutableMap<Int, LocInfo> = mutableMapOf()
+    val anchorNormals: MutableMap<Int, LocInfo> = mutableMapOf()
+    val brokenAnchors: MutableSet<Int> = mutableSetOf()
+    val tethers: MutableMap<Player, TemporossTether> = mutableMapOf()
+    val mastFlags: IntArray = intArrayOf(1, 1, 1, 1)
+    val fireFlags: IntArray = intArrayOf(0, 0, 0, 0)
+
+    var nextAttackStorm: Int = TemporossConstants.ATTACK_STEP_STORM
+    var nextAttackWave: Boolean = true
+    var tethersReleaseTick: Int = -1
+    var lossStartTick: Int = 0
+    var lossEnraged: Boolean = false
+
+    var waveImpact: Int = -1
+    var waveVisualStart: Int = -1
+    var waveVisualRecede: Int = -1
+    var waveVisualActive: Boolean = false
+
+    val fires: MutableMap<CoordGrid, TemporossFire> = mutableMapOf()
+    val lightning: MutableList<TemporossLightning> = mutableListOf()
 
     val points: MutableMap<Long, Int> = HashMap()
 
@@ -121,3 +140,24 @@ data class TemporossShot(
 )
 
 data class TemporossLoader(val cannonIndex: Int, val tick: Int, val coords: CoordGrid)
+
+data class TemporossTether(val anchor: Int, val wasFrozen: Boolean)
+
+data class TemporossFire(
+    val npc: Npc,
+    val loc: LocInfo,
+    val region: Int,
+    var nextSpread: Int,
+    var spreads: Int = 0,
+)
+
+data class TemporossLightning(
+    val cloud: Npc,
+    val shadow: LocInfo,
+    val fireCoord: CoordGrid,
+    val region: Int,
+    val strikeTick: Int,
+    val fireTick: Int,
+    var stage: Int = 0,
+    var strikeNpc: Npc? = null,
+)

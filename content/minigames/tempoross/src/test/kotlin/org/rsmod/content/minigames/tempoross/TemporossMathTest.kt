@@ -69,7 +69,7 @@ class TemporossMathTest {
     fun `storm rates match the captured two tick hud cadence`() {
         assertEquals(1, TemporossConstants.STORM_PER_TICK)
         assertEquals(20, TemporossConstants.ENRAGE_STORM_PER_TICK)
-        assertEquals(12, TemporossConstants.ENRAGE_HOLD_TICKS)
+        assertEquals(11, TemporossConstants.ENRAGE_RETREAT_TICKS)
     }
 
     @Test
@@ -100,6 +100,37 @@ class TemporossMathTest {
             TemporossConstants.FISHING_SPOTS.map { it.npc }.distinct().size,
         )
         assertEquals(1.2, TemporossConstants.CRYSTAL_DEPOSIT_XP_MULTIPLIER)
+    }
+
+    @Test
+    fun `hazard timings match the captures`() {
+        assertEquals(55, TemporossConstants.ATTACK_STEP_STORM)
+        assertEquals(13, TemporossConstants.WAVE_WARNING_TICKS)
+        assertEquals(16, TemporossConstants.LIGHTNING_WARNING_TICKS)
+        assertEquals(15, TemporossConstants.LIGHTNING_STRIKE_OFFSET)
+        assertEquals(3, TemporossConstants.TETHER_RELEASE_TICKS)
+    }
+
+    @Test
+    fun `tether sites follow the hud compass order`() {
+        assertEquals(
+            listOf(1, 2, 3, 4),
+            TemporossConstants.ANCHORS.map { it.tetherValue },
+        )
+        assertTrue(TemporossConstants.ANCHORS[0].normal.endsWith("totem_north"))
+        assertTrue(TemporossConstants.ANCHORS[1].normal.endsWith("mast_bottom_west"))
+        assertTrue(TemporossConstants.ANCHORS[2].normal.endsWith("mast_bottom_east"))
+        assertTrue(TemporossConstants.ANCHORS[3].normal.endsWith("totem_south"))
+    }
+
+    @Test
+    fun `fire sites cover every hud region`() {
+        assertEquals(
+            setOf(0, 1, 2, 3),
+            TemporossConstants.FIRE_SITES.map { it.region }.toSet(),
+        )
+        assertEquals(15, TemporossConstants.anchorBreakChance(0))
+        assertEquals(25, TemporossConstants.anchorBreakChance(350))
     }
 
     @Test

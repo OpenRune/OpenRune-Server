@@ -68,7 +68,6 @@ object TemporossConstants {
     const val STORM_MAX: Int = 350
     const val STORM_PER_TICK: Int = 1
     const val ENRAGE_STORM_PER_TICK: Int = 20
-    const val ENRAGE_HOLD_TICKS: Int = 12
 
     const val ENERGY_REGEN_DIVISOR: Int = 38
     const val VULNERABLE_START_DELAY: Int = 12
@@ -80,6 +79,9 @@ object TemporossConstants {
 
     const val WIN_RETURN_TICKS: Int = 31
     const val LOSS_RETURN_TICKS: Int = 10
+    const val ENRAGE_RETREAT_TICKS: Int = 11
+    const val ENRAGE_HOST_LINE_TICKS: Int = 3
+    const val ENRAGE_TRANSFORM_TICKS: Int = 5
 
     const val HUD_CADENCE_TICKS: Int = 2
 
@@ -87,12 +89,52 @@ object TemporossConstants {
     const val COOK_INTERVAL_TICKS: Int = 3
     const val LOAD_INTERVAL_TICKS: Int = 1
     const val POOL_INTERVAL_TICKS: Int = 2
+    const val REPAIR_INTERVAL_TICKS: Int = 3
+
+    const val ATTACK_STEP_STORM: Int = 55
+    const val WAVE_WARNING_TICKS: Int = 13
+    const val WAVE_VISUAL_DELAY_TICKS: Int = 2
+    const val WAVE_PUSH_TILES: Int = 3
+    const val TETHER_RELEASE_TICKS: Int = 3
+    const val ANCHOR_BREAK_MIN_PERCENT: Int = 15
+    const val ANCHOR_BREAK_MAX_PERCENT: Int = 25
+
+    const val LIGHTNING_WARNING_TICKS: Int = 16
+    const val LIGHTNING_STRIKE_OFFSET: Int = 15
+    const val FIRE_SPREAD_TICKS: Int = 12
+    const val MAX_FIRE_SPREADS: Int = 2
+    const val FIRE_DAMAGE_INTERVAL_TICKS: Int = 2
+    const val FIRE_STRIKE_SPOTANIM: String = "spotanim.tempoross_fire_spawn"
+    const val FIRE_SPREAD_SPOTANIM: String = "spotanim.tempoross_fire_spread"
+    const val LIGHTNING_GROW_SEQ: String = "seq.tempoross_lightning_cloud_growing"
+    const val LIGHTNING_CHARGE_SEQ: String = "seq.tempoross_lightning_cloud_charging_idle"
+    const val LIGHTNING_ATTACK_SEQ: String = "seq.tempoross_lightning_cloud_attack"
+    const val LIGHTNING_SHRINK_SEQ: String = "seq.tempoross_lightning_cloud_shrinking"
+    const val THROW_WATER_ANIM: String = "seq.skip_throw_bucketofwater"
+    const val BOSS_DIVE_ANIM: String = "seq.fsb_tidal_wave"
+    const val BOSS_RESURFACE_ANIM: String = "seq.fsb_spawn"
+    const val BOSS_ENRAGE_ANIM: String = "seq.fsb_enraged_transition"
+    const val BOSS_ENRAGED_SPAWN_ANIM: String = "seq.fsb_enraged_spawn"
+
+    const val WAVE_ADVANCE_SCRIPT: String = "clientscript.[clientscript,script4068]"
+    const val WAVE_RECEDE_SCRIPT: String = "clientscript.[clientscript,script4069]"
+    const val WAVE_ADVANCE_CLIENT_CYCLES: Int = 300
+    const val WAVE_RECEDE_CLIENT_CYCLES: Int = 60
+
+    const val TETHER_ANIM: String = "seq.tempoross_tether_loop"
+    const val TETHER_SPOTANIM: String = "spotanim.tempoross_tether_loop"
+    const val UNTETHER_SPOTANIM: String = "spotanim.tempoross_untether"
+    const val WATERSPLASH_SPOTANIM: String = "spotanim.tempoross_watersplash"
+    const val REPAIR_ANIM: String = "seq.pisc_repair_hammer"
+    const val REPAIR_IMCANDO_ANIM: String = "seq.pisc_repair_imcando_hammer"
 
     const val POINTS_CATCH: Int = 5
     const val POINTS_COOK: Int = 10
     const val POINTS_DEPOSIT_RAW: Int = 20
     const val POINTS_DEPOSIT_COOKED: Int = 65
     const val POINTS_SCATTER: Int = 55
+    const val POINTS_SURVIVE_WAVE: Int = 10
+    const val POINTS_REPAIR: Int = 40
     const val MAX_POINTS: Int = 32_000
 
     const val PERMIT_BASE_POINTS: Int = 2_000
@@ -129,6 +171,15 @@ object TemporossConstants {
     const val HAMMER: String = "obj.hammer"
     const val IMCANDO_HAMMER: String = "obj.imcando_hammer"
     const val IMCANDO_HAMMER_OFFHAND: String = "obj.imcando_hammer_offhand"
+    const val POH_HOUSE_VARBIT: String = "varbit.poh_house_location"
+
+    val SPIRIT_ANGLER: List<String> =
+        listOf(
+            "obj.spirit_angler_hat",
+            "obj.spirit_angler_top",
+            "obj.spirit_angler_legs",
+            "obj.spirit_angler_boots",
+        )
 
     const val HARPOON_ANIM: String = "seq.human_harpoon"
     const val BAREHAND_ANIM: String = "seq.brut_player_hand_fishing_start"
@@ -235,6 +286,11 @@ object TemporossConstants {
 
     fun poolXp(base: Int): Double = xpBase(base) * 11.0 / 100.0
 
+    fun anchorBreakChance(storm: Int): Int {
+        val spread = ANCHOR_BREAK_MAX_PERCENT - ANCHOR_BREAK_MIN_PERCENT
+        return ANCHOR_BREAK_MIN_PERCENT + storm.coerceIn(0, STORM_MAX) * spread / STORM_MAX
+    }
+
     fun permitsFor(points: Int, randomChance: Int): Int {
         if (points < PERMIT_BASE_POINTS) return 0
         val over = points - PERMIT_BASE_POINTS
@@ -293,6 +349,88 @@ object TemporossConstants {
             "npc.tempoross_instance_host_n_victory",
             "npc.tempoross_instance_host_e_victory",
             "npc.tempoross_instance_host_s_victory",
+        )
+
+    data class Anchor(
+        val source: CoordGrid,
+        val normal: String,
+        val broken: String,
+        val tetherValue: Int,
+        val mast: Boolean,
+    )
+
+    val ANCHORS: List<Anchor> =
+        listOf(
+            Anchor(
+                CoordGrid(3044, 2867, 0),
+                "loc.tempoross_totem_north",
+                "loc.tempoross_totem_north_broken",
+                1,
+                false,
+            ),
+            Anchor(
+                CoordGrid(3036, 2849, 0),
+                "loc.tempoross_mast_bottom_west",
+                "loc.tempoross_mast_bottom_west_broken",
+                2,
+                true,
+            ),
+            Anchor(
+                CoordGrid(3058, 2849, 0),
+                "loc.tempoross_mast_bottom_east",
+                "loc.tempoross_mast_bottom_east_broken",
+                3,
+                true,
+            ),
+            Anchor(
+                CoordGrid(3043, 2833, 0),
+                "loc.tempoross_totem_south",
+                "loc.tempoross_totem_south_broken",
+                4,
+                false,
+            ),
+        )
+
+    val ANCHOR_OPS: List<String> =
+        ANCHORS.flatMap { listOf(it.normal, it.broken) } +
+            listOf(
+                "loc.tempoross_mast_bottom_tethered",
+                "loc.tempoross_mast_bottom_untethered",
+                "loc.tempoross_totem_tethered",
+                "loc.tempoross_totem_untethered",
+            )
+
+    const val FIRE_NPC: String = "npc.tempoross_fire_hitbox"
+    const val FIRE_LOC: String = "loc.tempoross_fire_visuals"
+    const val LIGHTNING_CLOUD: String = "npc.tempoross_lightning_cloud"
+    const val LIGHTNING_STRIKE: String = "npc.tempoross_lightning_strike"
+    const val LIGHTNING_SHADOW: String = "loc.tempoross_lightning_shadow"
+    const val LIGHTNING_SHADOW_SHORT: String = "loc.tempoross_lightning_shadow_short"
+
+    data class FireSite(val source: CoordGrid, val region: Int)
+
+    val FIRE_SITES: List<FireSite> =
+        listOf(
+            FireSite(CoordGrid(3044, 2862, 0), 0),
+            FireSite(CoordGrid(3044, 2863, 0), 0),
+            FireSite(CoordGrid(3042, 2866, 0), 0),
+            FireSite(CoordGrid(3042, 2867, 0), 0),
+            FireSite(CoordGrid(3046, 2873, 0), 0),
+            FireSite(CoordGrid(3035, 2850, 0), 1),
+            FireSite(CoordGrid(3033, 2852, 0), 1),
+            FireSite(CoordGrid(3034, 2847, 0), 1),
+            FireSite(CoordGrid(3036, 2847, 0), 1),
+            FireSite(CoordGrid(3059, 2848, 0), 2),
+            FireSite(CoordGrid(3059, 2849, 0), 2),
+            FireSite(CoordGrid(3058, 2851, 0), 2),
+            FireSite(CoordGrid(3057, 2846, 0), 2),
+            FireSite(CoordGrid(3058, 2844, 0), 2),
+            FireSite(CoordGrid(3056, 2843, 0), 2),
+            FireSite(CoordGrid(3060, 2844, 0), 2),
+            FireSite(CoordGrid(3043, 2834, 0), 3),
+            FireSite(CoordGrid(3049, 2835, 0), 3),
+            FireSite(CoordGrid(3043, 2833, 0), 3),
+            FireSite(CoordGrid(3047, 2834, 0), 3),
         )
 
     // First-observed subset of the cove's map npcs; the full audit is a later milestone.
