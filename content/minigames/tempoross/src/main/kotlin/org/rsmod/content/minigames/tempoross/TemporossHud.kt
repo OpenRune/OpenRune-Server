@@ -7,7 +7,8 @@ import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 internal object TemporossHud {
     private val TYPES: CharArray = charArrayOf('1', *CharArray(14) { 'i' })
 
-    val scriptId: Int = TemporossConstants.HUD_UPDATE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT)
+    val scriptId: Int
+        get() = TemporossConstants.HUD_UPDATE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT)
 
     fun arguments(game: TemporossEncounter, points: Int): Pair<CharArray, List<Any>> =
         TYPES to
