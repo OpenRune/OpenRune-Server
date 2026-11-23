@@ -120,15 +120,14 @@ first-observed subset from the capture; a full audit is part of M4.
 
 - [x] M0: branch, parity doc, module skeleton, instance, lobby travel/HUD,
       boarding/solo-start, arrival, static spawns, exit.
-- [ ] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
-      Implemented; live verification pending while the client is used by
-      another branch.
+- [x] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
+      Verified live; enrage branch still needs a dedicated run.
 - [ ] M2: hazards.
 - [ ] M3: rewards and lobby economy.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
 
-## M1 verification checklist (pending)
+## M1 verification checklist (completed except enrage)
 
 1. Solo-start from the pier; fish immediately during the 60-tick surfacing
    intro; confirm 1 catch / 2 ticks and the catch XP.
@@ -152,6 +151,17 @@ first-observed subset from the capture; a full audit is part of M4.
   Solo-start and the pier "Climb" approach both board. Encounter and ambient
   spawns show the captured facings, and crabs wander. Host "Forfeit" closes the
   HUD and returns the player to `(3153, 2839)`.
+- 2026-11-23, M1: live solo run confirmed 2-tick catches, 3-tick cooking,
+  1-tick loading, 65 points per cooked deposit, the crate visual states,
+  2-tick cannon fire with the cooked projectile, energy draining 150 per
+  cooked fish, storm +2/tick, 8-12 essence per pool scatter and the 12-tick
+  submerge pause. A normal storm failure produced the force message and the
+  lobby return; a win produced the exact captured message chain
+  (`Subdued in 2:31.80`, `Points: 4,105`, `Reward permits: 4`), closed HUD 437,
+  incremented the kill count, cleared all harpoonfish and returned the player
+  after the win delay. Fixed during this run: clientscript 4074's boolean slot
+  is sent as int `0/1`, not a Kotlin `Boolean`. The enrage branch still needs a
+  dedicated three-cycle run.
 
 ## Known deviations / open questions
 
