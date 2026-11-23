@@ -46,8 +46,8 @@ Encounter NPCs do not wander. Facing from the captures:
 | NPC | Tile | Facing |
 |---|---|---|
 | `npc.tempoross_boss_unengaged` | (3043, 2845) | south |
-| fishing spot north (`10565`) | (3037, 2868) | south |
-| fishing spot south (`10568`) | (3036, 2835) | south |
+| fishing spot north (`10565`) | (3037, 2868), (3051, 2866) | south |
+| fishing spot south (`10568`) | (3036, 2835), (3048, 2829) | south |
 | spirit pools (inactive `10570`) | (3046, 2843), (3046, 2853) | south |
 | ammunition crates 1-4 | (3038, 2850), (3038, 2848), (3056, 2850), (3056, 2848) | south |
 | cannoneers 1-2 | (3039, 2850), (3039, 2848) | west |
@@ -70,8 +70,8 @@ first-observed subset from the capture; a full audit is part of M4.
 - Energy/essence are stored x10. Solo maxima: 2683 energy / 2492 essence.
   Per-player scaling: 2600 -> 1800 energy and 2500 -> 1700 essence (1 -> 40).
 - Cannon damage: raw 100, cooked 150, crystallised 100 (internal).
-- Storm intensity: +2 per tick, cap 350 (100%); resets on submerge; enrage
-  +40 per tick.
+- Storm intensity: +1 per tick, cap 350 (100%); resets on submerge; enrage
+  +20 per tick.
 - Vulnerable regeneration: `energyMax / 38` per tick (70/tick solo), full in
   ~38-39 ticks.
 - HUD script 4074 every 2 ticks:
@@ -135,7 +135,7 @@ first-observed subset from the capture; a full audit is part of M4.
 3. Load the nearest crate; confirm 1 / tick, 65 points per cooked fish,
    the crate changes at 8 and 15, and the cannon fires every 2 ticks.
 4. Confirm the HUD energy drops 15 (display) per cooked fish and the storm
-   rises 2 per tick.
+   rises 1 per tick.
 5. Confirm submerge at 0 energy, the 12-tick pause, 70/tick regeneration,
    spirit pool hits draining 8-12 essence, and the run-energy restore.
 6. Confirm three cycles, the enrage message, storm racing to 350 and the loss
@@ -154,7 +154,7 @@ first-observed subset from the capture; a full audit is part of M4.
 - 2026-11-23, M1: live solo run confirmed 2-tick catches, 3-tick cooking,
   1-tick loading, 65 points per cooked deposit, the crate visual states,
   2-tick cannon fire with the cooked projectile, energy draining 150 per
-  cooked fish, storm +2/tick, 8-12 essence per pool scatter and the 12-tick
+  cooked fish, storm +1/tick, 8-12 essence per pool scatter and the 12-tick
   submerge pause. A normal storm failure produced the force message and the
   lobby return; a win produced the exact captured message chain
   (`Subdued in 2:31.80`, `Points: 4,105`, `Reward permits: 4`), closed HUD 437,
@@ -162,9 +162,24 @@ first-observed subset from the capture; a full audit is part of M4.
   after the win delay. Fixed during this run: clientscript 4074's boolean slot
   is sent as int `0/1`, not a Kotlin `Boolean`. The enrage branch still needs a
   dedicated three-cycle run.
+- 2026-11-23, M1 bug-fix pass: re-reading script 4074 (pushed every 2 ticks)
+  showed the storm was rising at half the intended rate: live HUD moved
+  4% -> 8% -> 12% across roughly 10 seconds, i.e. +1 per tick, and enrage is
+  +20 per tick. Also fixed: fishing spots were open during the essence phase,
+  only two of the four captured spots existed, the infernal harpoon used the
+  standard catch rate, the inactive crystal harpoon was rejected, crystallised
+  deposits missed the 1.2x XP multiplier, in-flight cannon shots could damage
+  the next energy phase, and loader/pool bookkeeping leaked on leave. Live
+  checks: all four spots present, the essence-phase fishing click returns the
+  scatter message and catches nothing, and a win still produced the full
+  message chain, permits, kill count and the 31-tick return
+  (`Subdued in 3:58.80`, `Points: 4,235`, `Reward permits: 5`, kill count 2).
 
 ## Known deviations / open questions
 
+- The four fishing spots are spawned at their captured endpoints and the
+  active-spot transmog rotates between them, but the spots do not yet swim
+  between their alternate positions.
 - Attack scheduling is only partially recoverable from the two captures; the
   first wave is 55-58 ticks into an energy phase, lightning follows roughly
   100 ticks later. Exact global cadence still needs a dedicated capture.

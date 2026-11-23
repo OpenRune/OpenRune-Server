@@ -72,6 +72,11 @@ class TemporossEncounter(val instanceId: InstanceId) {
             source.level,
         )
 
+    fun canFish(): Boolean =
+        phase == TemporossPhase.INTRO ||
+            phase == TemporossPhase.ENERGY ||
+            phase == TemporossPhase.ENRAGED
+
     fun pointsFor(playerId: Long): Int = points[playerId] ?: 0
 
     fun addPoints(playerId: Long, delta: Int) {

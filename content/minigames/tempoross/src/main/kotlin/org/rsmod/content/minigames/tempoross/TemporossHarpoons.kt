@@ -37,8 +37,14 @@ internal object TemporossHarpoons {
             ),
             Candidate(
                 TemporossConstants.INFERNAL_HARPOON,
-                Tier.Standard,
+                Tier.Dragon,
                 infernal = true,
+                crystal = false,
+            ),
+            Candidate(
+                TemporossConstants.CRYSTAL_HARPOON_INACTIVE,
+                Tier.Dragon,
+                infernal = false,
                 crystal = false,
             ),
             Candidate(TemporossConstants.DRAGON_HARPOON, Tier.Dragon, false, false),
@@ -62,6 +68,8 @@ internal object TemporossHarpoons {
         player.fishingLvl >= 55 &&
             player.strengthLvl >= 35 &&
             player.vars["varbit.brut_fishing_s"] >= 1
+
+    fun tierFor(obj: String): Tier? = CANDIDATES.firstOrNull { it.obj == obj }?.tier
 
     fun catchChance(level: Int, tier: Tier): Int {
         val value = 1 + tier.low + (tier.high - tier.low) * (level.coerceIn(1, 99) - 1) / 98

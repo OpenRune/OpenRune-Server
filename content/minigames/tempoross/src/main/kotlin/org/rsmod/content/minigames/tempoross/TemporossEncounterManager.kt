@@ -164,7 +164,11 @@ constructor(
         }
         player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
         clearEncounterFish(player)
-        games[instanceId]?.points?.remove(player.uuid)
+        games[instanceId]?.let { game ->
+            game.points.remove(player.uuid)
+            game.loaders.remove(player)
+            player.uuid?.let(game.poolTicks::remove)
+        }
     }
 
     fun isEnergyPhase(game: TemporossEncounter): Boolean =
@@ -561,6 +565,7 @@ constructor(
         game.cycle += 1
         game.energy = 0
         game.storm = 0
+        game.shots.clear()
         game.vulnerableStartTick = currentTick
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
@@ -676,6 +681,8 @@ constructor(
             }
             player.mes("Your Tempoross kill count is: <col=ff0000>$kills</col>.")
         }
+        game.loaders.clear()
+        game.poolTicks.clear()
     }
 
     private fun endGame(session: InstanceSession, currentTick: Int) {
@@ -692,7 +699,12 @@ constructor(
             player.abortRoute()
             player.clearInteraction()
         }
-        game?.points?.clear()
+        game?.let {
+            it.points.clear()
+            it.loaders.clear()
+            it.poolTicks.clear()
+            it.shots.clear()
+        }
         instanceManager.end(session)
     }
 

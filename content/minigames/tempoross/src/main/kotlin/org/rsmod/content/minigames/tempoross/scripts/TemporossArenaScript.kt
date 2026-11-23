@@ -15,7 +15,6 @@ import org.rsmod.content.minigames.tempoross.TemporossAmmo
 import org.rsmod.content.minigames.tempoross.TemporossEncounter
 import org.rsmod.content.minigames.tempoross.TemporossEncounterManager
 import org.rsmod.content.minigames.tempoross.TemporossHarpoons
-import org.rsmod.content.minigames.tempoross.TemporossPhase
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
@@ -31,8 +30,8 @@ constructor(
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for (spawn in TemporossConstants.FISHING_SPOTS) {
-            onOpNpc1(spawn.npc) { attemptFish(it.npc) }
+        for (npc in TemporossConstants.FISHING_SPOTS.map { it.npc }.distinct()) {
+            onOpNpc1(npc) { attemptFish(it.npc) }
         }
         onOpNpc1(TemporossConstants.SPECIAL_FISHING_SPOT) { attemptFish(it.npc) }
 
@@ -81,9 +80,9 @@ constructor(
             resetAnim()
             return
         }
-        if (!encounters.isEnergyPhase(game) && !encounters.isVulnerable(game) && game.phase != TemporossPhase.INTRO) {
+        if (!game.canFish()) {
             resetAnim()
-            mes("The fish have scattered - Tempoross is vulnerable.")
+            mes("The fish have scattered - Tempoross is vulnerable. Harpoon the spirit pools.")
             return
         }
         val harpoon = TemporossHarpoons.find(player)
@@ -283,7 +282,12 @@ constructor(
                 }
             encounters.load(game, cannon, ammo)
             encounters.awardPoints(player, game, points)
-            val xp = TemporossConstants.depositXp(player.baseFishingLvl) * xpMods.get(player, "stat.fishing")
+            val multiplier =
+                if (loadCrystal) TemporossConstants.CRYSTAL_DEPOSIT_XP_MULTIPLIER else 1.0
+            val xp =
+                TemporossConstants.depositXp(player.baseFishingLvl) *
+                    multiplier *
+                    xpMods.get(player, "stat.fishing")
             statAdvance("stat.fishing", xp)
         }
         if (remaining > 0 && encounters.isPlaying(game)) {
@@ -296,6 +300,8 @@ constructor(
 
     private fun ProtectedAccess.checkAmmo(crate: Npc) {
         val game = encounters.gameForPlayer(player) ?: return
+        if (!encounters.ownsNpc(game, crate)) return
+        if (!encounters.canAct(player, game)) return
         val index = encounters.cannonIndex(game, crate) ?: return
         val ammo = game.cannons[index].ammunition
         val raw = ammo.count { it == TemporossAmmo.Raw }

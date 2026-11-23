@@ -66,6 +66,58 @@ class TemporossMathTest {
     }
 
     @Test
+    fun `storm rates match the captured two tick hud cadence`() {
+        assertEquals(1, TemporossConstants.STORM_PER_TICK)
+        assertEquals(20, TemporossConstants.ENRAGE_STORM_PER_TICK)
+        assertEquals(12, TemporossConstants.ENRAGE_HOLD_TICKS)
+    }
+
+    @Test
+    fun `infernal and inactive crystal harpoons use the dragon rate`() {
+        assertEquals(
+            TemporossHarpoons.Tier.Dragon,
+            TemporossHarpoons.tierFor(TemporossConstants.INFERNAL_HARPOON),
+        )
+        assertEquals(
+            TemporossHarpoons.Tier.Dragon,
+            TemporossHarpoons.tierFor(TemporossConstants.CRYSTAL_HARPOON_INACTIVE),
+        )
+        assertEquals(
+            TemporossHarpoons.Tier.Crystal,
+            TemporossHarpoons.tierFor(TemporossConstants.CRYSTAL_HARPOON),
+        )
+        assertEquals(
+            TemporossHarpoons.Tier.Standard,
+            TemporossHarpoons.tierFor(TemporossConstants.HARPOON),
+        )
+    }
+
+    @Test
+    fun `four fishing spots cover both sides of the boat`() {
+        assertEquals(4, TemporossConstants.FISHING_SPOTS.size)
+        assertEquals(
+            2,
+            TemporossConstants.FISHING_SPOTS.map { it.npc }.distinct().size,
+        )
+        assertEquals(1.2, TemporossConstants.CRYSTAL_DEPOSIT_XP_MULTIPLIER)
+    }
+
+    @Test
+    fun `fishing spots close during the essence phase`() {
+        val game = TemporossEncounter(org.rsmod.api.instances.InstanceId(1))
+        for (phase in TemporossPhase.entries) {
+            game.phase = phase
+            assertEquals(
+                phase == TemporossPhase.INTRO ||
+                    phase == TemporossPhase.ENERGY ||
+                    phase == TemporossPhase.ENRAGED,
+                game.canFish(),
+                "canFish for $phase",
+            )
+        }
+    }
+
+    @Test
     fun `points stop at the thirty two thousand cap`() {
         val game = TemporossEncounter(org.rsmod.api.instances.InstanceId(1))
         game.addPoints(1L, 30_000)

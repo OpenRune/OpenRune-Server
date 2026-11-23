@@ -66,8 +66,8 @@ object TemporossConstants {
     const val INTRO_TICKS: Int = 60
 
     const val STORM_MAX: Int = 350
-    const val STORM_PER_TICK: Int = 2
-    const val ENRAGE_STORM_PER_TICK: Int = 40
+    const val STORM_PER_TICK: Int = 1
+    const val ENRAGE_STORM_PER_TICK: Int = 20
     const val ENRAGE_HOLD_TICKS: Int = 12
 
     const val ENERGY_REGEN_DIVISOR: Int = 38
@@ -104,6 +104,7 @@ object TemporossConstants {
     const val ENERGY_DAMAGE_CRYSTAL: Int = 100
     const val ESSENCE_DAMAGE_MIN: Int = 80
     const val ESSENCE_DAMAGE_MAX: Int = 120
+    const val CRYSTAL_DEPOSIT_XP_MULTIPLIER: Double = 1.2
 
     const val VARBIT_POINTS: String = "varbit.tempoross_current_points"
     const val VARBIT_PERMITS: String = "varbit.tempoross_rewardpermits"
@@ -120,6 +121,7 @@ object TemporossConstants {
     const val INFERNAL_HARPOON: String = "obj.infernal_harpoon"
     const val CRYSTAL_HARPOON: String = "obj.crystal_harpoon"
     const val CRYSTAL_HARPOON_CHARGED: String = "obj.crystal_harpoon_fishing"
+    const val CRYSTAL_HARPOON_INACTIVE: String = "obj.crystal_harpoon_inactive"
 
     const val BUCKET: String = "obj.bucket_empty"
     const val WATER_BUCKET: String = "obj.bucket_water"
@@ -253,7 +255,9 @@ object TemporossConstants {
     val FISHING_SPOTS: List<ArenaSpawn> =
         listOf(
             ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_north", CoordGrid(3037, 2868, 0)),
+            ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_north", CoordGrid(3051, 2866, 0)),
             ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_south", CoordGrid(3036, 2835, 0)),
+            ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_south", CoordGrid(3048, 2829, 0)),
         )
 
     val SPIRIT_POOLS: List<CoordGrid> =
