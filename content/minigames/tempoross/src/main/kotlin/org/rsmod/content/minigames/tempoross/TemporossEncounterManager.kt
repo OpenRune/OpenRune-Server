@@ -142,6 +142,15 @@ constructor(
         return games[session.id]
     }
 
+    fun playersIn(game: TemporossEncounter): List<Player> =
+        playerList.filter { instanceManager.sessionForPlayer(it)?.id == game.instanceId }
+
+    fun debugEnrage(player: Player) {
+        val session = instanceManager.sessionForPlayer(player) ?: return
+        val game = games[session.id] ?: return
+        enrage(session, game, mapClock.cycle)
+    }
+
     fun forfeit(player: Player, currentTick: Int): CoordGrid {
         val session = instanceManager.sessionForPlayer(player)
         if (session == null || session.key != TemporossConstants.INSTANCE_KEY) {

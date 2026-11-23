@@ -330,17 +330,56 @@ constructor(
         }
     }
 
-    private fun startTorrent(game: TemporossEncounter, players: List<Player>, tick: Int) {
+    fun forceTorrent(
+        game: TemporossEncounter,
+        players: List<Player>,
+        tick: Int,
+        forcedCannon: Int? = null,
+    ) {
+        startTorrent(game, players, tick, forcedCannon)
+    }
+
+    fun forceWave(game: TemporossEncounter, players: List<Player>, tick: Int) {
+        startWave(game, players, tick)
+    }
+
+    fun forceLightning(game: TemporossEncounter, players: List<Player>, tick: Int) {
+        startLightning(game, players, tick)
+    }
+
+    fun forceFire(game: TemporossEncounter, region: Int?, tick: Int): Boolean {
+        val sites =
+            FIRE_SITES
+                .filter { region == null || it.region == region }
+                .map { it to game.translate(it.source) }
+                .filter { (_, coord) -> game.fires.keys.none { near(it, coord) } }
+        if (sites.isEmpty()) return false
+        val (site, coord) = sites[random.of(sites.size)]
+        return spawnFire(game, coord, site.region, tick)
+    }
+
+    fun clearFires(game: TemporossEncounter) {
+        for (fire in game.fires.values.toList()) {
+            removeFire(game, fire)
+        }
+    }
+
+    private fun startTorrent(
+        game: TemporossEncounter,
+        players: List<Player>,
+        tick: Int,
+        forcedCannon: Int? = null,
+    ) {
         if (game.torrentImpact >= 0) return
         val enabled = (0..3).filter { tick >= game.cannons[it].disabledUntil }
         if (enabled.isEmpty()) return
         val loading =
             enabled.filter { index -> players.any { isLoading(game, it, index, tick) } }
         val index =
-            if (loading.isNotEmpty()) {
-                loading[random.of(loading.size)]
-            } else {
-                enabled[random.of(enabled.size)]
+            when {
+                forcedCannon != null && forcedCannon in enabled -> forcedCannon
+                loading.isNotEmpty() -> loading[random.of(loading.size)]
+                else -> enabled[random.of(enabled.size)]
             }
         game.torrentCannon = index
         game.torrentImpact = tick + TemporossConstants.TORRENT_WARNING_TICKS

@@ -136,6 +136,21 @@ first-observed subset from the capture; a full audit is part of M4.
       6 000 flakes), Gita outfit conversion, Spirit Angler stats board.
 - [ ] Collection log entries for the Tempoross category.
 
+## Debug commands
+
+The module registers `::tempoross` for development worlds:
+
+- `::tempoross info` - phase, storm, meters, points, cycle and torrent state.
+- `::tempoross torrent [cannon]` - force the captured torrent; with no cannon
+  it prefers a cannon currently being loaded. Load a crate first to test the
+  loader stun.
+- `::tempoross wave`, `::tempoross lightning` - force either attack.
+- `::tempoross fire [region]`, `::tempoross clearfires` - spawn/remove fires.
+- `::tempoross storm n`, `energy n`, `essence n`, `points n`, `permits n` -
+  set state directly.
+- `::tempoross disable cannon [ticks]` - electrify a cannon.
+- `::tempoross enrage` - enter the enrage phase.
+
 ## Milestones
 
 - [x] M0: branch, parity doc, module skeleton, instance, lobby travel/HUD,
@@ -144,7 +159,7 @@ first-observed subset from the capture; a full audit is part of M4.
       Verified live; enrage branch still needs a dedicated run.
 - [x] M2: hazards. Wave/tether/repair, lightning/clouds/fires, dousing,
       storm-driven cadence, the captured torrent and the enraged retreat
-      implemented. Live-verified except the torrent and the enraged retreat.
+      implemented. Live-verified except the enraged retreat.
 - [ ] M3: rewards and lobby economy.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
@@ -206,6 +221,17 @@ first-observed subset from the capture; a full audit is part of M4.
   scatter message and catches nothing, and a win still produced the full
   message chain, permits, kill count and the 31-tick return
   (`Subdued in 3:58.80`, `Points: 4,235`, `Reward permits: 5`, kill count 2).
+- 2026-11-23, torrent live: the storm-204 cast played boss seq 8903 and
+  graphic 1841, with projectile 1842 from `(3047, 2843)` to the targeted
+  cannon tile. On impact the active cannon loc became the electrified
+  `41242/41243`; a player caught loading was stopped with animation 848,
+  graphic 245 and `The surge of lightning arcs from the cannon into you...`,
+  and the matching cannoneer got stars 245 at impact+25. Loading the
+  electrified cannon returned `The cannon is electrified; you can't load it
+  right now.`; at impact+24 the active loc returned and loading resumed.
+  Verified through `::tempoross torrent` and through a scheduled storm-204
+  cast. The debug command adds one tick because cheats run before
+  `mapClock.tick()`; the scheduled path already counts from the game tick.
 
 ## Known deviations / open questions
 
