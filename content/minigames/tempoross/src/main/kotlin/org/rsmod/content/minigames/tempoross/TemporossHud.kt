@@ -12,7 +12,7 @@ internal object TemporossHud {
     fun arguments(game: TemporossEncounter, points: Int): Pair<CharArray, List<Any>> =
         TYPES to
             listOf(
-                game.instantHud,
+                if (game.instantHud) 1 else 0,
                 points,
                 game.energy,
                 game.essence,

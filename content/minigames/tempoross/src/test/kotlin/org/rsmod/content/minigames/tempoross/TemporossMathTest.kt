@@ -73,4 +73,15 @@ class TemporossMathTest {
         game.addPoints(1L, 5_000)
         assertEquals(32_000, game.pointsFor(1L))
     }
+
+    @Test
+    fun `hud boolean slot is sent as an int`() {
+        val game = TemporossEncounter(org.rsmod.api.instances.InstanceId(1))
+        game.instantHud = true
+        val (types, args) = TemporossHud.arguments(game, 0)
+        assertEquals(15, types.size)
+        assertEquals('1', types[0])
+        assertEquals(1, args[0])
+        assertEquals(0, TemporossHud.arguments(game.apply { instantHud = false }, 0).second[0])
+    }
 }
