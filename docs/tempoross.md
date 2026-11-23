@@ -1,0 +1,136 @@
+# Tempoross
+
+Implementation notes and OSRS parity checklist for the Tempoross fishing boss
+(`content/minigames/tempoross`). This document is updated as mechanics are
+verified against the captures; unchecked items are still approximate or
+unverified.
+
+## Sources
+
+- Wiki: [Tempoross](https://oldschool.runescape.wiki/w/Tempoross),
+  [Strategies](https://oldschool.runescape.wiki/w/Tempoross/Strategies),
+  [Tempoross Cove](https://oldschool.runescape.wiki/w/Tempoross_Cove),
+  [Reward pool](https://oldschool.runescape.wiki/w/Reward_pool),
+  [Ammunition crate](https://oldschool.runescape.wiki/w/Ammunition_crate).
+- rsprox captures (rev 227/234) in `D:\Runescape\sniffs\Tempoross`. The cove was
+  moved two chunks south in November 2025, so logged cove coordinates are
+  `z - 128` relative to the current cache.
+- Reference implementation in `D:\Runescape\OpenRune\Content Packed` used as a
+  structural starting point only. Numbers below supersede it.
+
+## Map and instance
+
+- Cove source: map squares 47/44 onwards, zones (376, 352), 8x8 zones (64x64
+  tiles), all levels copied.
+- Arena entry `(3036, 2850)`, exit `(3153, 2839)`.
+- Server-owned instance, up to 40 players, multiple rounds in parallel.
+
+## Lobby
+
+- Ladder `loc.tempoross_lobby_ladder` at `(3135, 2840)`; ops: Climb,
+  Quick-climb, Solo-start.
+- Lobby HUD `interface.tempoross_lobby_hud` (687) opens while in the Ruins of
+  Unkah area, on `164:8`.
+- Countdown starts when the first player boards: 30 s (50 ticks), displayed in
+  5-second buckets.
+- At 10 s: `The mission will begin in the next 10 seconds...`.
+- Departure: `The Spirit Anglers weigh anchor and sail you out to face
+  Tempoross.`, close 687, fade script 948 `[0, 255, 0, 0, 15]`, 7 ticks until
+  the region rebuild.
+- Arrival: open `interface.tempoross_hud` (437) on `164:1`, music track 688.
+
+## Arena spawns
+
+Encounter NPCs do not wander. Facing from the captures:
+
+| NPC | Tile | Facing |
+|---|---|---|
+| `npc.tempoross_boss_unengaged` | (3043, 2845) | south |
+| fishing spot north (`10565`) | (3037, 2868) | south |
+| fishing spot south (`10568`) | (3036, 2835) | south |
+| spirit pools (inactive `10570`) | (3046, 2843), (3046, 2853) | south |
+| ammunition crates 1-4 | (3038, 2850), (3038, 2848), (3056, 2850), (3056, 2848) | south |
+| cannoneers 1-2 | (3039, 2850), (3039, 2848) | west |
+| cannoneers 3-4 | (3055, 2850), (3055, 2848) | east |
+| Captain Dudi (`10587`) | (3036, 2852) | east |
+| First Mate Deri (`10593`) | (3043, 2869) | south |
+| First Mate Peri (`10596`) | (3041, 2834) | north |
+| Captain Pudi (`10585`) | (3058, 2846) | west |
+
+Ambient gulls (`npc.seabird1`, 281) and island crabs
+(`npc.tempoross_island_crab`, 10563) are map NPCs in OSRS and are re-spawned
+inside the instance with their cache wander range. The current list is the
+first-observed subset from the capture; a full audit is part of M4.
+
+## Core loop (verified from captures)
+
+- Fishing: 1 catch / 2 ticks. Special spot can grant a second fish.
+- Cooking: 1 / 3 ticks. Loading: 1 / tick. Cannon: 1 shot / 2 ticks.
+- Spirit pool: 1 scatter / 2 ticks; essence damage 8-12 (display) per scatter.
+- Energy/essence are stored x10. Solo maxima: 2683 energy / 2492 essence.
+  Per-player scaling: 2600 -> 1800 energy and 2500 -> 1700 essence (1 -> 40).
+- Cannon damage: raw 100, cooked 150, crystallised 100 (internal).
+- Storm intensity: +2 per tick, cap 350 (100%); resets on submerge; enrage
+  +40 per tick.
+- Vulnerable regeneration: `energyMax / 38` per tick (70/tick solo), full in
+  ~38-39 ticks.
+- HUD script 4074 every 2 ticks:
+  `[instant, points, energy, essence, energyMax, essenceMax, storm,
+  mast1, mast2, mast3, mast4, fire1, fire2, fire3, fire4]`.
+- Points: catch 5, cook 10, deposit raw/crystal 20, cooked 65, repair 40,
+  douse 40, survive wave 10, scatter 55. Cap 32 000.
+- Varbits: points `11897`, permits `11936`, tethered `11895`.
+- Permits: one at 2 000 points, then one per 700 points, remainder gives a
+  fractional chance at one extra.
+- Win: HUD closes, `The skies clear as Tempoross retreats to the depths.`,
+  ferry warning, `Subdued in m:ss`, `Points: N`, permits, kill count; return
+  after 31 ticks.
+- Loss after three cycles: `Tempoross has gathered too much energy. The storm
+  is out of control!`, storm races to 350, lose jingle, storm message, Captain
+  Pudi line, return.
+
+## Hazards
+
+- [ ] Colossal wave: warning `<col=ff9e7a>A colossal wave closes in...</col>`
+      ~13 ticks before impact. Tethered players survive (+10 points); others
+      are pushed. Fires are extinguished. Tether sites break at 15-25% scaled
+      by storm intensity, rolled independently per site.
+- [ ] Lightning: warning `A strong wind blows as clouds roll in...`; clouds
+      grow over players, strike after 6 ticks, ignite 2x2 fires.
+- [ ] Fires: spread on a timer, destroy `Hammer`, `Rope`, `Bucket`,
+      `Bucket of water`, `Raw harpoonfish`, `Harpoonfish` and crystallised
+      harpoonfish every 2 ticks while stood in them. Doused with a bucket of
+      water (40 points).
+- [ ] Torrent: a cannon is disabled and its current loader is stunned.
+
+## Rewards
+
+- [ ] Reward pool base loc `41356`, appearance `41296`-`41304` by stored
+      permits (max 8 000). One search per 3 ticks; Big-search gives five.
+- [ ] Rewards use base Fishing level at search time, 10 Fishing XP per search.
+- [ ] Unique table, quantities and weights from the wiki; duplicate fish
+      barrel/tackle box become 25 soaked pages.
+- [ ] Tiny tempor `1/8000`; grants the pet unlock and insurance varbit.
+- [ ] Reward casket table and opening.
+- [ ] Spirit Angler take-net, Flakes 'n' Flotsam (fish barrel/tackle box for
+      6 000 flakes), Gita outfit conversion, Spirit Angler stats board.
+- [ ] Collection log entries for the Tempoross category.
+
+## Milestones
+
+- [x] M0: branch, parity doc, module skeleton, instance, lobby travel/HUD,
+      boarding/solo-start, arrival, static spawns, exit.
+- [ ] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
+- [ ] M2: hazards.
+- [ ] M3: rewards and lobby economy.
+- [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
+- [ ] M5: cleanup, tests, docs.
+
+## Known deviations / open questions
+
+- Attack scheduling is only partially recoverable from the two captures; the
+  first wave is 55-58 ticks into an energy phase, lightning follows roughly
+  100 ticks later. Exact global cadence still needs a dedicated capture.
+- Reward pool weights are the wiki's estimates.
+- Component names and clientscript argument order are taken from the native
+  interface (437 / 687) and must be re-checked with `dump_interface` in-game.
