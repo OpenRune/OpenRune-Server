@@ -34,6 +34,8 @@ object TemporossConstants {
     const val HUD: String = "interface.tempoross_hud"
     const val HUD_TARGET: String = "component.toplevel_osrs_stretch:overlay_atmosphere"
 
+    const val HUD_UPDATE_SCRIPT: String = "clientscript.[clientscript,tempoross_hud_update]"
+
     private const val ARENA_MAP_X: Int = 47
     private const val ARENA_MAP_Z: Int = 44
 
@@ -61,14 +63,192 @@ object TemporossConstants {
         )
     }
 
+    const val INTRO_TICKS: Int = 60
+
+    const val STORM_MAX: Int = 350
+    const val STORM_PER_TICK: Int = 2
+    const val ENRAGE_STORM_PER_TICK: Int = 40
+    const val ENRAGE_HOLD_TICKS: Int = 12
+
+    const val ENERGY_REGEN_DIVISOR: Int = 38
+    const val VULNERABLE_START_DELAY: Int = 12
+
+    const val CANNON_INTERVAL_TICKS: Int = 2
+    const val PROJECTILE_TICKS: Int = 2
+
+    const val MAX_CYCLES: Int = 3
+
+    const val WIN_RETURN_TICKS: Int = 31
+    const val LOSS_RETURN_TICKS: Int = 10
+
+    const val HUD_CADENCE_TICKS: Int = 2
+
+    const val FISH_INTERVAL_TICKS: Int = 2
+    const val COOK_INTERVAL_TICKS: Int = 3
+    const val LOAD_INTERVAL_TICKS: Int = 1
+    const val POOL_INTERVAL_TICKS: Int = 2
+
+    const val POINTS_CATCH: Int = 5
+    const val POINTS_COOK: Int = 10
+    const val POINTS_DEPOSIT_RAW: Int = 20
+    const val POINTS_DEPOSIT_COOKED: Int = 65
+    const val POINTS_SCATTER: Int = 55
+    const val MAX_POINTS: Int = 32_000
+
+    const val PERMIT_BASE_POINTS: Int = 2_000
+    const val PERMIT_STEP_POINTS: Int = 700
+    const val MAX_PERMITS: Int = 8_000
+
+    const val ENERGY_DAMAGE_RAW: Int = 100
+    const val ENERGY_DAMAGE_COOKED: Int = 150
+    const val ENERGY_DAMAGE_CRYSTAL: Int = 100
+    const val ESSENCE_DAMAGE_MIN: Int = 80
+    const val ESSENCE_DAMAGE_MAX: Int = 120
+
+    const val VARBIT_POINTS: String = "varbit.tempoross_current_points"
+    const val VARBIT_PERMITS: String = "varbit.tempoross_rewardpermits"
+    const val VARBIT_TETHERED: String = "varbit.tempoross_tethered"
+    const val VARP_KILLS: String = "varp.total_tempoross_kills"
+
+    const val RAW_HARPOONFISH: String = "obj.tempoross_raw_harpoonfish"
+    const val COOKED_HARPOONFISH: String = "obj.tempoross_harpoonfish"
+    const val CRYSTAL_HARPOONFISH: String = "obj.tempoross_crystallised_harpoonfish"
+
+    const val HARPOON: String = "obj.harpoon"
+    const val BARB_TAIL_HARPOON: String = "obj.hunting_barbed_harpoon"
+    const val DRAGON_HARPOON: String = "obj.dragon_harpoon"
+    const val INFERNAL_HARPOON: String = "obj.infernal_harpoon"
+    const val CRYSTAL_HARPOON: String = "obj.crystal_harpoon"
+    const val CRYSTAL_HARPOON_CHARGED: String = "obj.crystal_harpoon_fishing"
+
+    const val BUCKET: String = "obj.bucket_empty"
+    const val WATER_BUCKET: String = "obj.bucket_water"
+    const val ROPE: String = "obj.rope"
+    const val HAMMER: String = "obj.hammer"
+    const val IMCANDO_HAMMER: String = "obj.imcando_hammer"
+    const val IMCANDO_HAMMER_OFFHAND: String = "obj.imcando_hammer_offhand"
+
+    const val HARPOON_ANIM: String = "seq.human_harpoon"
+    const val BAREHAND_ANIM: String = "seq.brut_player_hand_fishing_start"
+    const val COOK_ANIM: String = "seq.human_cooking"
+
+    const val SHRINE: String = "loc.tempoross_shrine_fire"
+
+    const val CRATE_HARPOON: String = "loc.tempoross_crate_harpoon"
+    const val CRATE_BUCKET: String = "loc.tempoross_crate_bucket"
+    const val CRATE_ROPE: String = "loc.tempoross_crate_rope"
+    const val CRATE_HAMMER: String = "loc.tempoross_crate_hammer"
+
+    val PUMPS: List<String> =
+        listOf("loc.tempoross_water_pump", "loc.tempoross_water_pump_dock")
+
+    val CANNON_SOURCES: List<CoordGrid> =
+        listOf(
+            CoordGrid(3038, 2851, 0),
+            CoordGrid(3038, 2846, 0),
+            CoordGrid(3054, 2851, 0),
+            CoordGrid(3054, 2846, 0),
+        )
+
+    val CANNON_LOCS: List<String> =
+        listOf(
+            "loc.tempoross_cannon_1",
+            "loc.tempoross_cannon_2",
+            "loc.tempoross_cannon_3",
+            "loc.tempoross_cannon_4",
+        )
+
+    val CANNON_DISABLED_LOCS: List<String> =
+        listOf(
+            "loc.tempoross_cannon_1_disabled",
+            "loc.tempoross_cannon_2_disabled",
+            "loc.tempoross_cannon_3_disabled",
+            "loc.tempoross_cannon_4_disabled",
+        )
+
+    val CRATE_EMPTY_LOCS: List<String> =
+        listOf(
+            "loc.tempoross_crate_ammunition_empty_1",
+            "loc.tempoross_crate_ammunition_empty_2",
+            "loc.tempoross_crate_ammunition_empty_3",
+            "loc.tempoross_crate_ammunition_empty_4",
+        )
+
+    val CRATE_HALF_LOCS: List<String> =
+        listOf(
+            "loc.tempoross_crate_ammunition_50_1",
+            "loc.tempoross_crate_ammunition_50_2",
+            "loc.tempoross_crate_ammunition_50_3",
+            "loc.tempoross_crate_ammunition_50_4",
+        )
+
+    val CRATE_FULL_LOCS: List<String> =
+        listOf(
+            "loc.tempoross_crate_ammunition_100_1",
+            "loc.tempoross_crate_ammunition_100_2",
+            "loc.tempoross_crate_ammunition_100_3",
+            "loc.tempoross_crate_ammunition_100_4",
+        )
+
+    const val BOSS_UNENGAGED: String = "npc.tempoross_boss_unengaged"
+    const val BOSS_WHIRLPOOL: String = "npc.tempoross_boss_whirlpool"
+    const val BOSS_READY: String = "npc.tempoross_boss_ready"
+    const val BOSS_ENRAGED: String = "npc.tempoross_boss_enraged"
+
+    const val SPIRIT_POOL_INACTIVE: String = "npc.tempoross_p2_fishingspot_inactive"
+    const val SPIRIT_POOL_ACTIVE: String = "npc.tempoross_p2_fishingspot"
+
+    const val SPECIAL_FISHING_SPOT: String = "npc.tempoross_harpoonfish_fishingspot_special"
+
+    const val HARPOONFISH_PROJECTILE_RAW: String =
+        "spotanim.tempoross_harpoonfish_projectile_raw"
+    const val HARPOONFISH_PROJECTILE: String = "spotanim.tempoross_harpoonfish_projectile"
+    const val HARPOONFISH_PROJECTILE_CRYSTAL: String =
+        "spotanim.tempoross_harpoonfish_projectile_crystallised"
+    const val HARPOONFISH_PROJECTILE_IMPACT: String =
+        "spotanim.tempoross_harpoonfish_projectile_impact"
+
+    fun startingEnergy(players: Int): Int = scaledMeter(players, solo = 2683, mass = 1800)
+
+    fun startingEssence(players: Int): Int = scaledMeter(players, solo = 2492, mass = 1700)
+
+    private fun scaledMeter(players: Int, solo: Int, mass: Int): Int {
+        val count = players.coerceIn(1, MAX_PLAYERS)
+        val perPlayer = solo - (solo - mass) * (count - 1) / (MAX_PLAYERS - 1)
+        return count * perPlayer
+    }
+
+    fun xpBase(base: Int): Double {
+        val level = base.coerceIn(35, 99)
+        return if (level < 70) {
+            Math.floor(450.0 + 550.0 * (level - 35) / 64.0)
+        } else {
+            Math.floor(890.0 + 110.0 * (level - 70) / 29.0)
+        }
+    }
+
+    fun catchXp(base: Int): Double = xpBase(base) / 100.0
+
+    fun depositXp(base: Int): Double = xpBase(base) / 10.0
+
+    fun poolXp(base: Int): Double = xpBase(base) * 11.0 / 100.0
+
+    fun permitsFor(points: Int, randomChance: Int): Int {
+        if (points < PERMIT_BASE_POINTS) return 0
+        val over = points - PERMIT_BASE_POINTS
+        val guaranteed = 1 + over / PERMIT_STEP_POINTS
+        val remainder = over % PERMIT_STEP_POINTS
+        val bonus = if (randomChance < remainder) 1 else 0
+        return (guaranteed + bonus).coerceAtMost(MAX_PERMITS)
+    }
+
     data class ArenaSpawn(
         val npc: String,
         val source: CoordGrid,
         val facing: Direction = Direction.South,
     )
 
-    val BOSS: ArenaSpawn =
-        ArenaSpawn("npc.tempoross_boss_unengaged", CoordGrid(3043, 2845, 0))
+    val BOSS: ArenaSpawn = ArenaSpawn(BOSS_WHIRLPOOL, CoordGrid(3043, 2845, 0))
 
     val FISHING_SPOTS: List<ArenaSpawn> =
         listOf(
@@ -101,6 +281,14 @@ object TemporossConstants {
             ArenaSpawn("npc.tempoross_instance_host_n", CoordGrid(3043, 2869, 0), Direction.South),
             ArenaSpawn("npc.tempoross_instance_host_e", CoordGrid(3058, 2846, 0), Direction.West),
             ArenaSpawn("npc.tempoross_instance_host_s", CoordGrid(3041, 2834, 0), Direction.North),
+        )
+
+    val HOST_VICTORY: List<String> =
+        listOf(
+            "npc.tempoross_instance_host_w_victory",
+            "npc.tempoross_instance_host_n_victory",
+            "npc.tempoross_instance_host_e_victory",
+            "npc.tempoross_instance_host_s_victory",
         )
 
     // First-observed subset of the cove's map npcs; the full audit is a later milestone.

@@ -3,6 +3,8 @@ package org.rsmod.content.minigames.tempoross
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
 
 class TemporossEncounter(val instanceId: InstanceId) {
@@ -18,6 +20,8 @@ class TemporossEncounter(val instanceId: InstanceId) {
 
     var introEndTick: Int = 0
 
+    var phaseStartTick: Int = 0
+
     var energyMax: Int = 0
     var energy: Int = 0
     var essenceMax: Int = 0
@@ -27,6 +31,20 @@ class TemporossEncounter(val instanceId: InstanceId) {
 
     var cycle: Int = 0
 
+    var instantHud: Boolean = true
+
+    var returnTick: Int = -1
+
+    var enrageHoldTick: Int = -1
+
+    var vulnerableStartTick: Int = 0
+
+    var energyRegenRemainder: Int = 0
+
+    var specialSpotIndex: Int = -1
+
+    var nextSpotChange: Int = 0
+
     var boss: Npc? = null
 
     val crateNpcs: MutableList<Npc> = mutableListOf()
@@ -34,7 +52,18 @@ class TemporossEncounter(val instanceId: InstanceId) {
     val spiritPools: MutableList<Npc> = mutableListOf()
     val hosts: MutableList<Npc> = mutableListOf()
 
+    val cannonLocs: Array<LocInfo?> = arrayOfNulls(4)
+    val crateLocs: Array<LocInfo?> = arrayOfNulls(4)
+
+    val cannons: List<TemporossCannon> = List(4) { TemporossCannon() }
+
+    val shots: MutableList<TemporossShot> = mutableListOf()
+
+    val loaders: MutableMap<Player, TemporossLoader> = mutableMapOf()
+
     val points: MutableMap<Long, Int> = HashMap()
+
+    val poolTicks: MutableMap<Long, Int> = HashMap()
 
     fun translate(source: CoordGrid): CoordGrid =
         CoordGrid(
@@ -48,10 +77,42 @@ class TemporossEncounter(val instanceId: InstanceId) {
     fun addPoints(playerId: Long, delta: Int) {
         require(delta >= 0)
         points[playerId] =
-            (pointsFor(playerId).toLong() + delta).coerceAtMost(MAX_POINTS.toLong()).toInt()
-    }
-
-    companion object {
-        const val MAX_POINTS: Int = 32_000
+            (pointsFor(playerId).toLong() + delta)
+                .coerceAtMost(TemporossConstants.MAX_POINTS.toLong())
+                .toInt()
     }
 }
+
+class TemporossCannon {
+    val ammunition: ArrayDeque<TemporossAmmo> = ArrayDeque()
+
+    var nextShot: Int = 0
+
+    var disabledUntil: Int = 0
+
+    var displayedFill: Int = -1
+}
+
+enum class TemporossAmmo(val damage: Int, val projectile: String) {
+    Raw(
+        TemporossConstants.ENERGY_DAMAGE_RAW,
+        TemporossConstants.HARPOONFISH_PROJECTILE_RAW,
+    ),
+    Cooked(
+        TemporossConstants.ENERGY_DAMAGE_COOKED,
+        TemporossConstants.HARPOONFISH_PROJECTILE,
+    ),
+    Crystal(
+        TemporossConstants.ENERGY_DAMAGE_CRYSTAL,
+        TemporossConstants.HARPOONFISH_PROJECTILE_CRYSTAL,
+    ),
+}
+
+data class TemporossShot(
+    val ammo: TemporossAmmo,
+    val impactTick: Int,
+    val cannonIndex: Int,
+    val source: CoordGrid,
+)
+
+data class TemporossLoader(val cannonIndex: Int, val tick: Int, val coords: CoordGrid)

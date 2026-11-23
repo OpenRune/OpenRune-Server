@@ -7,6 +7,7 @@ import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Locale
 import org.rsmod.api.instances.InstanceAccess
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
@@ -14,13 +15,17 @@ import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetText
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.AMBIENT
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.AMMO_CRATES
@@ -34,7 +39,9 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.map.Direction
+import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 
 @Singleton
@@ -43,6 +50,8 @@ class TemporossEncounterManager
 constructor(
     private val instanceManager: InstanceManager,
     private val npcRepo: NpcRepository,
+    private val locRepo: LocRepository,
+    private val worldRepo: WorldRepository,
     private val playerList: PlayerList,
     private val eventBus: EventBus,
     private val random: GameRandom,
@@ -105,6 +114,8 @@ constructor(
             return
         }
         player.coords = TemporossConstants.DECK_COORD
+        player.abortRoute()
+        player.clearInteraction()
         if (deckPlayers.add(id) && lobbyStartTick < 0) {
             lobbyStartTick = currentTick
             announcedTenSeconds = false
@@ -118,6 +129,8 @@ constructor(
             return
         }
         player.coords = TemporossConstants.DECK_COORD
+        player.abortRoute()
+        player.clearInteraction()
         player.uuid?.let(deckPlayers::remove)
         beginCastOff(setOf(player), currentTick, solo = true)
     }
@@ -134,7 +147,9 @@ constructor(
             return TemporossConstants.RETURN_COORD
         }
         player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+        clearEncounterFish(player)
         games[session.id]?.points?.remove(player.uuid)
+        VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         return instanceManager.leave(player, session, currentTick)
     }
 
@@ -144,7 +159,58 @@ constructor(
             deckPlayers.remove(it)
         }
         player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+        clearEncounterFish(player)
         games[instanceId]?.points?.remove(player.uuid)
+    }
+
+    fun isEnergyPhase(game: TemporossEncounter): Boolean =
+        game.phase == TemporossPhase.ENERGY || game.phase == TemporossPhase.ENRAGED
+
+    fun isVulnerable(game: TemporossEncounter): Boolean = game.phase == TemporossPhase.VULNERABLE
+
+    fun isPlaying(game: TemporossEncounter): Boolean =
+        game.phase == TemporossPhase.INTRO ||
+            isEnergyPhase(game) ||
+            isVulnerable(game)
+
+    fun canAct(player: Player, game: TemporossEncounter): Boolean =
+        gameForPlayer(player) === game && isPlaying(game)
+
+    fun ownsNpc(game: TemporossEncounter, npc: Npc): Boolean =
+        npc.isSlotAssigned && instanceManager.instanceForNpc(npc) == game.instanceId
+
+    fun cannonIndex(game: TemporossEncounter, crate: Npc): Int? =
+        game.crateNpcs.indexOfFirst { it === crate }.takeIf { it >= 0 }
+
+    fun trackLoader(game: TemporossEncounter, player: Player, index: Int) {
+        game.loaders[player] = TemporossLoader(index, player.currentMapClock, player.coords)
+    }
+
+    fun untrackLoader(game: TemporossEncounter, player: Player) {
+        game.loaders.remove(player)
+    }
+
+    fun load(game: TemporossEncounter, index: Int, ammo: TemporossAmmo) {
+        if (!isPlaying(game)) return
+        val cannon = game.cannons[index]
+        cannon.ammunition.addLast(ammo)
+        updateCrateVisual(game, index)
+    }
+
+    fun drainEssence(game: TemporossEncounter, amount: Int) {
+        if (!isVulnerable(game) || amount <= 0) return
+        game.essence = (game.essence - amount).coerceAtLeast(0)
+    }
+
+    fun awardPoints(player: Player, game: TemporossEncounter, delta: Int) {
+        if (gameForPlayer(player) !== game || !isPlaying(game)) return
+        val id = player.uuid ?: return
+        game.addPoints(id, delta)
+        VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, game.pointsFor(id))
+    }
+
+    fun refreshCrate(game: TemporossEncounter, index: Int) {
+        updateCrateVisual(game, index)
     }
 
     private fun driveLobbyHud() {
@@ -268,7 +334,12 @@ constructor(
                 eventBus = eventBus,
             )
         }
-        castingOff += CastOff(departing.toSet(), currentTick + TemporossConstants.DEPART_FADE_TICKS, solo)
+        castingOff +=
+            CastOff(
+                departing.toSet(),
+                currentTick + TemporossConstants.DEPART_FADE_TICKS,
+                solo,
+            )
     }
 
     private fun driveCastOff(currentTick: Int) {
@@ -326,21 +397,29 @@ constructor(
         val game = TemporossEncounter(session.id)
         game.solo = solo
         game.startTick = currentTick
-        game.introEndTick = currentTick + INTRO_TICKS
+        game.introEndTick = currentTick + TemporossConstants.INTRO_TICKS
         game.startPlayers = joined.size
         game.enter = enterCoord
+        game.energyMax = TemporossConstants.startingEnergy(joined.size)
+        game.energy = game.energyMax
+        game.essenceMax = TemporossConstants.startingEssence(joined.size)
+        game.essence = game.essenceMax
+        game.nextSpotChange = currentTick + TemporossConstants.INTRO_TICKS + 12
         games[session.id] = game
 
         spawnArenaNpcs(game)
+        game.hosts.getOrNull(0)?.say("Tempoross will surface soon, prepare yourselves!")
         for (player in joined) {
             Cinematic.closeFadeOverlay(player, eventBus)
             player.uuid?.let { game.points[it] = 0 }
+            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
             player.ifOpenOverlay(
                 TemporossConstants.HUD,
                 TemporossConstants.HUD_TARGET,
                 eventBus,
             )
         }
+        pushHud(session, game)
     }
 
     private fun spawnArenaNpcs(game: TemporossEncounter) {
@@ -350,7 +429,7 @@ constructor(
                 ?.let { game.fishingSpots += it }
         }
         for (source in SPIRIT_POOLS) {
-            spawn(game, SPIRIT_POOL, game.translate(source), Direction.South)
+            spawn(game, TemporossConstants.SPIRIT_POOL_INACTIVE, game.translate(source), Direction.South)
                 ?.let { game.spiritPools += it }
         }
         for (spawn in AMMO_CRATES) {
@@ -366,6 +445,14 @@ constructor(
         }
         for (spawn in AMBIENT) {
             spawn(game, spawn.npc, game.translate(spawn.source), spawn.facing, stationary = false)
+        }
+        for (index in 0 until 4) {
+            val cannonCoord = game.translate(TemporossConstants.CANNON_SOURCES[index])
+            val cannonType = TemporossConstants.CANNON_LOCS[index].asRSCM(RSCMType.LOC)
+            game.cannonLocs[index] = locRepo.findAll(cannonCoord).firstOrNull { it.id == cannonType }
+            val crateCoord = game.translate(AMMO_CRATES[index].source)
+            val crateType = TemporossConstants.CRATE_EMPTY_LOCS[index].asRSCM(RSCMType.LOC)
+            game.crateLocs[index] = locRepo.findAll(crateCoord).firstOrNull { it.id == crateType }
         }
     }
 
@@ -395,33 +482,392 @@ constructor(
         for (session in instanceManager.sessionsForKey(TemporossConstants.INSTANCE_KEY)) {
             val game = games[session.id] ?: continue
             if (session.occupants.isEmpty()) {
-                endGame(session)
+                endGame(session, currentTick)
                 continue
             }
-            if (game.phase == TemporossPhase.INTRO && currentTick >= game.introEndTick) {
-                game.phase = TemporossPhase.ENERGY
-                transmogBoss(game, "npc.tempoross_boss_ready")
+            when (game.phase) {
+                TemporossPhase.INTRO -> {
+                    if (currentTick >= game.introEndTick) startEnergyPhase(game, currentTick)
+                }
+                TemporossPhase.ENERGY,
+                TemporossPhase.ENRAGED -> {
+                    tickCannons(game, currentTick)
+                    tickEnergy(session, game, currentTick)
+                }
+                TemporossPhase.VULNERABLE -> tickVulnerable(session, game, currentTick)
+                TemporossPhase.WON,
+                TemporossPhase.STORM_LOSS -> {
+                    if (currentTick >= game.returnTick) endGame(session, currentTick)
+                }
+            }
+            if (game.phase != TemporossPhase.WON && game.phase != TemporossPhase.STORM_LOSS) {
+                pushHud(session, game)
             }
         }
     }
 
-    private fun endGame(session: InstanceSession) {
-        val game = games.remove(session.id) ?: return
-        for (player in session.occupants.mapNotNull { id -> playerList.firstOrNull { it.uuid == id } }) {
-            player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+    private fun startEnergyPhase(game: TemporossEncounter, currentTick: Int) {
+        game.phase = TemporossPhase.ENERGY
+        game.phaseStartTick = currentTick
+        game.storm = 0
+        game.instantHud = true
+        transmogBoss(game, TemporossConstants.BOSS_READY)
+        setSpiritPools(game, active = false)
+        game.hosts.getOrNull(0)?.say("Tempoross has surfaced, keep those cannons firing!")
+    }
+
+    private fun tickEnergy(
+        session: InstanceSession,
+        game: TemporossEncounter,
+        currentTick: Int,
+    ) {
+        if (game.energy <= 0) {
+            enterVulnerable(session, game, currentTick)
+            return
         }
-        game.hosts.clear()
+        if (game.phase == TemporossPhase.ENRAGED) {
+            game.storm =
+                (game.storm + TemporossConstants.ENRAGE_STORM_PER_TICK)
+                    .coerceAtMost(TemporossConstants.STORM_MAX)
+            if (game.storm >= TemporossConstants.STORM_MAX) {
+                if (game.enrageHoldTick < 0) {
+                    game.enrageHoldTick = currentTick + TemporossConstants.ENRAGE_HOLD_TICKS
+                } else if (currentTick >= game.enrageHoldTick) {
+                    loseByStorm(session, game, currentTick)
+                }
+            }
+            return
+        }
+        game.storm =
+            (game.storm + TemporossConstants.STORM_PER_TICK)
+                .coerceAtMost(TemporossConstants.STORM_MAX)
+        if (game.storm >= TemporossConstants.STORM_MAX) {
+            loseByStorm(session, game, currentTick)
+            return
+        }
+        rotateSpecialSpot(game, currentTick)
+    }
+
+    private fun enterVulnerable(
+        session: InstanceSession,
+        game: TemporossEncounter,
+        currentTick: Int,
+    ) {
+        game.phase = TemporossPhase.VULNERABLE
+        game.cycle += 1
+        game.energy = 0
+        game.storm = 0
+        game.vulnerableStartTick = currentTick
+        game.instantHud = true
+        transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
+        setSpiritPools(game, active = true)
+        setSpecialSpot(game, -1)
+        broadcast(session, "<col=98ffff>Tempoross is vulnerable!</col>")
+    }
+
+    private fun tickVulnerable(
+        session: InstanceSession,
+        game: TemporossEncounter,
+        currentTick: Int,
+    ) {
+        if (game.essence <= 0) {
+            win(session, game, currentTick)
+            return
+        }
+        if (game.energy >= game.energyMax) {
+            if (game.cycle >= TemporossConstants.MAX_CYCLES) {
+                enrage(session, game, currentTick)
+            } else {
+                reEmerge(game, currentTick)
+            }
+            return
+        }
+        if (currentTick - game.vulnerableStartTick < TemporossConstants.VULNERABLE_START_DELAY) {
+            return
+        }
+        val regen = maxOf(1, game.energyMax / TemporossConstants.ENERGY_REGEN_DIVISOR)
+        game.energy = (game.energy + regen).coerceAtMost(game.energyMax)
+    }
+
+    private fun reEmerge(game: TemporossEncounter, currentTick: Int) {
+        game.phase = TemporossPhase.ENERGY
+        game.phaseStartTick = currentTick
+        game.storm = 0
+        game.instantHud = true
+        transmogBoss(game, TemporossConstants.BOSS_READY)
+        setSpiritPools(game, active = false)
+        game.nextSpotChange = currentTick + 12
+    }
+
+    private fun enrage(
+        session: InstanceSession,
+        game: TemporossEncounter,
+        currentTick: Int,
+    ) {
+        game.phase = TemporossPhase.ENRAGED
+        game.phaseStartTick = currentTick
+        game.storm = 0
+        game.enrageHoldTick = -1
+        game.instantHud = true
+        transmogBoss(game, TemporossConstants.BOSS_ENRAGED)
+        setSpiritPools(game, active = false)
+        broadcast(
+            session,
+            "<col=ff9e7a>Tempoross has gathered too much energy. The storm is out of control!</col>",
+        )
+    }
+
+    private fun loseByStorm(
+        session: InstanceSession,
+        game: TemporossEncounter,
+        currentTick: Int,
+    ) {
+        game.phase = TemporossPhase.STORM_LOSS
+        game.returnTick = currentTick + TemporossConstants.LOSS_RETURN_TICKS
+        transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
+        setSpiritPools(game, active = false)
+        broadcast(
+            session,
+            "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety...",
+        )
+        for (player in occupants(session)) {
+            player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+            player.uuid?.let { game.points[it] = 0 }
+            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+        }
+    }
+
+    private fun win(session: InstanceSession, game: TemporossEncounter, currentTick: Int) {
+        game.phase = TemporossPhase.WON
+        game.returnTick = currentTick + TemporossConstants.WIN_RETURN_TICKS
+        transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
+        setSpiritPools(game, active = false)
+        setSpecialSpot(game, -1)
+        transmogVictoryHosts(game)
+
+        for (player in occupants(session)) {
+            player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+            val id = player.uuid ?: continue
+            val points = game.pointsFor(id)
+            val permits = TemporossConstants.permitsFor(points, random.of(TemporossConstants.PERMIT_STEP_POINTS))
+            val totalPermits =
+                (player.vars[TemporossConstants.VARBIT_PERMITS] + permits)
+                    .coerceAtMost(TemporossConstants.MAX_PERMITS)
+            if (permits > 0) {
+                VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_PERMITS, totalPermits)
+            }
+            val kills = player.vars[TemporossConstants.VARP_KILLS] + 1
+            VarPlayerIntMapSetter.set(player, TemporossConstants.VARP_KILLS, kills)
+            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+            game.points[id] = 0
+
+            player.mes("<col=ff9fff>The skies clear as Tempoross retreats to the depths.</col>")
+            player.mes("The Spirit Anglers will ferry you back to the Ruins of Unkah in 20 seconds.")
+            player.mes("Subdued in <col=ef1020>${formatTime(currentTick - game.startTick)}</col>.")
+            player.mes("Points: <col=ef1020>${formatPoints(points)}</col>.")
+            if (permits > 0) {
+                player.mes(
+                    "Reward permits: <col=ef1020>$permits</col>. Total permits: <col=ef1020>$totalPermits</col>.",
+                )
+            }
+            player.mes("Your Tempoross kill count is: <col=ff0000>$kills</col>.")
+        }
+    }
+
+    private fun endGame(session: InstanceSession, currentTick: Int) {
+        val game = games.remove(session.id)
+        val players = occupants(session)
+        for (player in players) {
+            player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+            clearEncounterFish(player)
+            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+        }
+        for (player in players) {
+            val exit = instanceManager.leave(player, session, currentTick)
+            player.coords = exit
+            player.abortRoute()
+            player.clearInteraction()
+        }
+        game?.points?.clear()
         instanceManager.end(session)
+    }
+
+    private fun tickCannons(game: TemporossEncounter, currentTick: Int) {
+        val surfaced = isEnergyPhase(game)
+        for (shot in game.shots.filter { currentTick >= it.impactTick }) {
+            game.shots.remove(shot)
+            if (surfaced && game.energy > 0) {
+                game.energy = (game.energy - shot.ammo.damage).coerceAtLeast(0)
+                game.boss?.spotanim(TemporossConstants.HARPOONFISH_PROJECTILE_IMPACT)
+            }
+        }
+        if (!surfaced || game.energy <= 0) return
+        for ((index, cannon) in game.cannons.withIndex()) {
+            val loc = game.cannonLocs[index] ?: continue
+            if (currentTick < cannon.disabledUntil) continue
+            if (currentTick < cannon.nextShot) continue
+            val ammo = cannon.ammunition.removeFirstOrNull() ?: continue
+            cannon.nextShot = currentTick + TemporossConstants.CANNON_INTERVAL_TICKS
+            worldRepo.locAnim(
+                loc,
+                if (index < 2) {
+                    "seq.tempoross_cannon_firing"
+                } else {
+                    "seq.tempoross_cannon_firing_mirror"
+                },
+            )
+            fireProjectile(game, index, ammo)
+            game.shots +=
+                TemporossShot(
+                    ammo,
+                    currentTick + TemporossConstants.PROJECTILE_TICKS,
+                    index,
+                    loc.coords,
+                )
+            updateCrateVisual(game, index)
+        }
+    }
+
+    private fun fireProjectile(game: TemporossEncounter, index: Int, ammo: TemporossAmmo) {
+        val boss = game.boss ?: return
+        val source = game.translate(TemporossConstants.CANNON_SOURCES[index])
+        val projectile =
+            ProjAnim(
+                spotanim = ammo.projectile.asRSCM(RSCMType.SPOTANIM),
+                startHeight = 40,
+                endHeight = 40,
+                startTime = 0,
+                endTime = TemporossConstants.PROJECTILE_TICKS * 30 - 1,
+                angle = 15,
+                progress = 0,
+                sourceIndex = 0,
+                targetIndex = boss.slotId + 1,
+                startCoord = source,
+                endCoord = boss.coords,
+            )
+        worldRepo.projAnim(projectile)
+    }
+
+    private fun updateCrateVisual(game: TemporossEncounter, index: Int) {
+        val cannon = game.cannons[index]
+        val fill =
+            when {
+                cannon.ammunition.size >= 15 -> 100
+                cannon.ammunition.size >= 8 -> 50
+                else -> 0
+            }
+        if (fill == cannon.displayedFill) return
+        cannon.displayedFill = fill
+        val loc = game.crateLocs[index] ?: return
+        val type =
+            when (fill) {
+                100 -> TemporossConstants.CRATE_FULL_LOCS[index]
+                50 -> TemporossConstants.CRATE_HALF_LOCS[index]
+                else -> TemporossConstants.CRATE_EMPTY_LOCS[index]
+            }
+        val objectType = ServerCacheManager.getObject(type.asRSCM(RSCMType.LOC)) ?: return
+        locRepo.change(loc, objectType, Int.MAX_VALUE)
+    }
+
+    private fun rotateSpecialSpot(game: TemporossEncounter, currentTick: Int) {
+        if (game.fishingSpots.size < 2) return
+        if (currentTick < game.nextSpotChange) return
+        game.nextSpotChange = currentTick + 35
+        val next = if (game.specialSpotIndex < 0) random.of(game.fishingSpots.size) else -1
+        setSpecialSpot(game, next)
+    }
+
+    private fun setSpecialSpot(game: TemporossEncounter, index: Int) {
+        if (game.specialSpotIndex == index) return
+        game.specialSpotIndex = index
+        for ((spotIndex, spot) in game.fishingSpots.withIndex()) {
+            val type =
+                if (spotIndex == index) {
+                    TemporossConstants.SPECIAL_FISHING_SPOT
+                } else {
+                    FISHING_SPOTS[spotIndex].npc
+                }
+            val npcType = ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC)) ?: continue
+            spot.transmog(npcType, Int.MAX_VALUE)
+        }
+    }
+
+    private fun setSpiritPools(game: TemporossEncounter, active: Boolean) {
+        val symbol =
+            if (active) {
+                TemporossConstants.SPIRIT_POOL_ACTIVE
+            } else {
+                TemporossConstants.SPIRIT_POOL_INACTIVE
+            }
+        val type = ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC)) ?: return
+        for (pool in game.spiritPools) {
+            pool.transmog(type, Int.MAX_VALUE)
+        }
     }
 
     private fun transmogBoss(game: TemporossEncounter, symbol: String) {
         val boss = game.boss ?: return
         val type = ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC)) ?: return
+        if (boss.visType == type) return
         boss.transmog(type, Int.MAX_VALUE)
     }
 
-    private companion object {
-        private const val INTRO_TICKS = 60
-        private const val SPIRIT_POOL = "npc.tempoross_p2_fishingspot_inactive"
+    private fun transmogVictoryHosts(game: TemporossEncounter) {
+        for ((index, host) in game.hosts.withIndex()) {
+            val symbol = TemporossConstants.HOST_VICTORY.getOrNull(index) ?: continue
+            val type = ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC)) ?: continue
+            host.transmog(type, Int.MAX_VALUE)
+        }
+    }
+
+    private fun pushHud(session: InstanceSession, game: TemporossEncounter) {
+        if (!game.instantHud) {
+            if ((mapClock.cycle - game.startTick) % TemporossConstants.HUD_CADENCE_TICKS != 0) {
+                return
+            }
+        }
+        for (player in occupants(session)) {
+            val id = player.uuid ?: continue
+            val (types, args) = TemporossHud.arguments(game, game.pointsFor(id))
+            player.runClientScript(TemporossHud.scriptId, types, args)
+        }
+        game.instantHud = false
+    }
+
+    private fun broadcast(session: InstanceSession, text: String) {
+        for (player in occupants(session)) {
+            player.mes(text)
+        }
+    }
+
+    private fun occupants(session: InstanceSession): List<Player> =
+        session.occupants.mapNotNull { id -> playerList.firstOrNull { it.uuid == id } }
+
+    private fun clearEncounterFish(player: Player) {
+        val fish =
+            setOf(
+                TemporossConstants.RAW_HARPOONFISH.asRSCM(RSCMType.OBJ),
+                TemporossConstants.COOKED_HARPOONFISH.asRSCM(RSCMType.OBJ),
+                TemporossConstants.CRYSTAL_HARPOONFISH.asRSCM(RSCMType.OBJ),
+            )
+        for (slot in player.inv.indices) {
+            if (player.inv[slot]?.id in fish) {
+                player.inv[slot] = null
+            }
+        }
+    }
+
+    private fun formatPoints(points: Int): String = String.format(Locale.ROOT, "%,d", points)
+
+    private fun formatTime(ticks: Int): String {
+        val centiseconds = ticks * 60
+        val minutes = centiseconds / 6000
+        val seconds = (centiseconds % 6000) / 100
+        val hundredths = centiseconds % 100
+        return if (hundredths == 0) {
+            "%d:%02d".format(minutes, seconds)
+        } else {
+            "%d:%02d.%02d".format(minutes, seconds, hundredths)
+        }
     }
 }
