@@ -15,18 +15,24 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.ANCHORS
+import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.CANNON_SOURCES
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.FIRE_SITES
+import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.TORRENT_SOURCE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.interact.InteractionNpcOp
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.map.Direction
 import org.rsmod.game.map.collision.canStep
 import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.seq.EntitySeq
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -38,6 +44,7 @@ constructor(
     private val locs: LocRepository,
     private val npcs: NpcRepository,
     private val instances: InstanceManager,
+    private val world: WorldRepository,
     private val random: GameRandom,
     private val collision: CollisionFlagMap,
 ) {
@@ -60,6 +67,10 @@ constructor(
     fun beginEnergy(game: TemporossEncounter, tick: Int) {
         game.nextAttackStorm = TemporossConstants.ATTACK_STEP_STORM
         game.nextAttackWave = true
+        game.nextTorrentStorm = TemporossConstants.TORRENT_STORM
+        game.torrentImpact = -1
+        game.torrentCannon = -1
+        game.torrentCannoneerStarsTick = -1
         game.waveImpact = -1
         game.waveVisualStart = -1
         game.waveVisualRecede = -1
@@ -89,6 +100,8 @@ constructor(
         tickWave(game, players, tick, award)
         tickLightning(game, tick)
         tickFires(game, players, tick)
+        tickStuns(game, tick)
+        tickTorrent(game, players, tick)
 
         if (game.tethersReleaseTick >= 0 && tick >= game.tethersReleaseTick) {
             game.tethersReleaseTick = -1
@@ -99,6 +112,10 @@ constructor(
 
         if (game.phase != TemporossPhase.ENERGY) return
         if (game.energy * 10 <= game.energyMax) return
+        if (game.storm >= game.nextTorrentStorm) {
+            startTorrent(game, players, tick)
+            game.nextTorrentStorm += TemporossConstants.TORRENT_STORM
+        }
         if (game.storm < game.nextAttackStorm) return
         if (game.nextAttackWave) {
             startWave(game, players, tick)
@@ -313,6 +330,116 @@ constructor(
         }
     }
 
+    private fun startTorrent(game: TemporossEncounter, players: List<Player>, tick: Int) {
+        if (game.torrentImpact >= 0) return
+        val enabled = (0..3).filter { tick >= game.cannons[it].disabledUntil }
+        if (enabled.isEmpty()) return
+        val loading =
+            enabled.filter { index -> players.any { isLoading(game, it, index, tick) } }
+        val index =
+            if (loading.isNotEmpty()) {
+                loading[random.of(loading.size)]
+            } else {
+                enabled[random.of(enabled.size)]
+            }
+        game.torrentCannon = index
+        game.torrentImpact = tick + TemporossConstants.TORRENT_WARNING_TICKS
+        val boss = game.boss ?: return
+        boss.anim(TemporossConstants.TORRENT_CAST_ANIM)
+        boss.spotanim(TemporossConstants.TORRENT_CAST_SPOTANIM)
+        world.projAnim(
+            ProjAnim(
+                spotanim = TemporossConstants.TORRENT_PROJECTILE.asRSCM(RSCMType.SPOTANIM),
+                startHeight = 0,
+                endHeight = 0,
+                startTime = 0,
+                endTime = 120,
+                angle = 127,
+                progress = 0,
+                sourceIndex = 0,
+                targetIndex = 0,
+                startCoord = game.translate(TORRENT_SOURCE),
+                endCoord = game.translate(torrentTarget(index)),
+            ),
+        )
+    }
+
+    private fun torrentTarget(index: Int): CoordGrid {
+        val source = CANNON_SOURCES[index]
+        return if (index < 2) {
+            CoordGrid(source.x + 1, source.z, source.level)
+        } else {
+            CoordGrid(source.x - 1, source.z, source.level)
+        }
+    }
+
+    private fun tickTorrent(game: TemporossEncounter, players: List<Player>, tick: Int) {
+        if (
+            game.torrentCannoneerStarsTick >= 0 &&
+                tick >= game.torrentCannoneerStarsTick
+        ) {
+            game.cannoneers
+                .getOrNull(game.torrentCannon)
+                ?.spotanim(TemporossConstants.STUN_SPOTANIM, height = 124)
+            game.torrentCannoneerStarsTick = -1
+        }
+        val impact = game.torrentImpact
+        if (impact < 0 || tick < impact) return
+        game.torrentImpact = -1
+        val index = game.torrentCannon
+        if (index !in 0..3) return
+        val cannon = game.cannons[index]
+        cannon.disabledUntil = tick + TemporossConstants.TORRENT_DISABLE_TICKS
+        game.torrentCannoneerStarsTick =
+            cannon.disabledUntil + TemporossConstants.TORRENT_CANNONEER_STARS_DELAY
+        for (player in players) {
+            val load = game.loaders[player] ?: continue
+            if (load.cannonIndex != index || !isLoading(game, player, index, tick)) continue
+            stun(game, player, tick)
+        }
+    }
+
+    private fun stun(game: TemporossEncounter, player: Player, tick: Int) {
+        val wasFrozen = player.frozen
+        player.clearInteraction()
+        player.pendingSequence = EntitySeq.ZERO
+        player.frozen = true
+        player.anim(TemporossConstants.STUN_ANIM)
+        player.spotanim(TemporossConstants.STUN_SPOTANIM, height = 124)
+        game.stuns[player] = TemporossStun(tick + TemporossConstants.TORRENT_STUN_TICKS, wasFrozen)
+        game.loaders.remove(player)
+        player.mes("The surge of lightning arcs from the cannon into you...")
+    }
+
+    fun clearStun(game: TemporossEncounter, player: Player) {
+        val stun = game.stuns.remove(player) ?: return
+        player.frozen = stun.wasFrozen
+        player.pendingSequence = EntitySeq.ZERO
+    }
+
+    private fun tickStuns(game: TemporossEncounter, tick: Int) {
+        for ((player, stun) in game.stuns.toMap()) {
+            if (tick < stun.until) continue
+            player.frozen = stun.wasFrozen
+            player.pendingSequence = EntitySeq.ZERO
+            game.stuns.remove(player)
+        }
+    }
+
+    private fun isLoading(
+        game: TemporossEncounter,
+        player: Player,
+        index: Int,
+        tick: Int,
+    ): Boolean {
+        val load = game.loaders[player] ?: return false
+        if (load.cannonIndex != index || load.tick < tick - 1) return false
+        if (load.coords != player.coords) return false
+        val interaction = player.interaction as? InteractionNpcOp ?: return false
+        return interaction.op == InteractionOp.Op1 &&
+            interaction.target === game.crateNpcs.getOrNull(index)
+    }
+
     fun spawnFire(game: TemporossEncounter, coords: CoordGrid, region: Int, tick: Int): Boolean {
         if (game.fires.size >= 80) return false
         if (game.fires.keys.any { near(it, coords) }) return false
@@ -457,6 +584,11 @@ constructor(
         for (player in game.tethers.keys.toList()) {
             untether(game, player, false)
         }
+        for ((player, stun) in game.stuns.toMap()) {
+            player.frozen = stun.wasFrozen
+            player.pendingSequence = EntitySeq.ZERO
+        }
+        game.stuns.clear()
         for (fire in game.fires.values.toList()) {
             removeFire(game, fire)
         }
@@ -466,6 +598,9 @@ constructor(
         game.waveVisualRecede = -1
         game.waveVisualActive = false
         game.tethersReleaseTick = -1
+        game.torrentImpact = -1
+        game.torrentCannon = -1
+        game.torrentCannoneerStarsTick = -1
         game.fireFlags.fill(0)
     }
 

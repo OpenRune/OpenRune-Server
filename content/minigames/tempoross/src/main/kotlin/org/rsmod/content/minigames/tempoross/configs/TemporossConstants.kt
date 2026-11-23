@@ -92,6 +92,11 @@ object TemporossConstants {
     const val REPAIR_INTERVAL_TICKS: Int = 3
 
     const val ATTACK_STEP_STORM: Int = 55
+    const val TORRENT_STORM: Int = 204
+    const val TORRENT_WARNING_TICKS: Int = 6
+    const val TORRENT_DISABLE_TICKS: Int = 24
+    const val TORRENT_STUN_TICKS: Int = 8
+    const val TORRENT_CANNONEER_STARS_DELAY: Int = 1
     const val WAVE_WARNING_TICKS: Int = 13
     const val WAVE_VISUAL_DELAY_TICKS: Int = 2
     const val WAVE_PUSH_TILES: Int = 3
@@ -111,6 +116,11 @@ object TemporossConstants {
     const val LIGHTNING_ATTACK_SEQ: String = "seq.tempoross_lightning_cloud_attack"
     const val LIGHTNING_SHRINK_SEQ: String = "seq.tempoross_lightning_cloud_shrinking"
     const val THROW_WATER_ANIM: String = "seq.skip_throw_bucketofwater"
+    const val TORRENT_CAST_ANIM: String = "seq.fsb_torrent_cast"
+    const val TORRENT_CAST_SPOTANIM: String = "spotanim.tempoross_torrent_cast"
+    const val TORRENT_PROJECTILE: String = "spotanim.tempoross_torrent_projectile"
+    const val STUN_ANIM: String = "seq.human_stunned"
+    const val STUN_SPOTANIM: String = "spotanim.stunned_thieving"
     const val BOSS_DIVE_ANIM: String = "seq.fsb_tidal_wave"
     const val BOSS_RESURFACE_ANIM: String = "seq.fsb_spawn"
     const val BOSS_ENRAGE_ANIM: String = "seq.fsb_enraged_transition"
@@ -202,6 +212,8 @@ object TemporossConstants {
             CoordGrid(3054, 2851, 0),
             CoordGrid(3054, 2846, 0),
         )
+
+    val TORRENT_SOURCE: CoordGrid = CoordGrid(3047, 2843, 0)
 
     val CANNON_LOCS: List<String> =
         listOf(

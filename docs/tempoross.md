@@ -101,7 +101,8 @@ first-observed subset from the capture; a full audit is part of M4.
       independently per site. Repair is 3 ticks with a hammer (+40 points).
 - [x] Attack cadence is storm-driven: the first attack is a wave at storm 55,
       then lightning at 110, wave at 165, lightning at 220, alternating every
-      55 storm points. Attacks pause below 10% energy and while vulnerable.
+      55 storm points. Attacks pause below 10% energy and while vulnerable. A
+      separate torrent fires when the storm reaches 204 (the captured cast).
 - [x] Lightning: warning `<col=ff9e7a>A strong wind blows as clouds roll
       in...</col>`; 3-5 clouds gather at fixed fire sites, grow at +6, charge
       at +11, strike at +15 and ignite 2x2 fires at +16. Cloud NPC `10580`,
@@ -112,8 +113,15 @@ first-observed subset from the capture; a full audit is part of M4.
       `Bucket`, `Bucket of water`, raw/cooked/crystallised harpoonfish every
       2 ticks while stood in them. Doused with a bucket of water (+40 points,
       empty bucket returned).
-- [ ] Torrent: absent from all three captures (five fights); reference-only
-      implementation is deferred until a capture exists.
+- [x] Torrent: captured in `rsprox-552-rev227.txt` at tick 16499 (storm
+      ~204). Tempoross plays seq `8903`, the cast graphic `1841` appears, and
+      projectile `1842` travels from `(3047, 2843)` to the target cannon
+      `(3054, 2846)`; impact is **6 ticks** later. The cannon's electric loc
+      `41245` replaces the active `41241` for **24 ticks**, then reverts at
+      +24; the cannoneer gets the stun stars `245` at +25. A player loading the
+      targeted cannon is stopped and stunned for 8 ticks with `human_stunned`
+      and the stun stars; the captured local player was not loading that
+      cannon, so only the cannoneer visual is in the log.
 
 ## Rewards
 
@@ -135,8 +143,8 @@ first-observed subset from the capture; a full audit is part of M4.
 - [x] M1: energy loop, HUD, submerge/vulnerable, win/loss/return.
       Verified live; enrage branch still needs a dedicated run.
 - [x] M2: hazards. Wave/tether/repair, lightning/clouds/fires, dousing,
-      storm-driven cadence and the enraged retreat implemented. Live-verified
-      except the enraged retreat; torrent is absent from the captures.
+      storm-driven cadence, the captured torrent and the enraged retreat
+      implemented. Live-verified except the torrent and the enraged retreat.
 - [ ] M3: rewards and lobby economy.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
@@ -204,8 +212,10 @@ first-observed subset from the capture; a full audit is part of M4.
 - The four fishing spots are spawned at their captured endpoints and the
   active-spot transmog rotates between them, but the spots do not yet swim
   between their alternate positions.
-- Torrent/cannon-disable/loader-stun never appears in the three captures, so
-  it is not implemented yet.
+- Torrent is implemented from the single captured event in 552. Its trigger
+  uses storm 204, the storm value at the captured cast, and the player stun
+  duration/lock follows the stun-star sequence because no capture shows a
+  player caught mid-load.
 - Fire HUD regions follow the four-site mapping; the captures are not fully
   self-consistent for the north slot, so the exact per-site HUD assignment
   still needs a dedicated capture.

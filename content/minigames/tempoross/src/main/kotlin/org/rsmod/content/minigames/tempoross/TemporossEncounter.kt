@@ -63,11 +63,17 @@ class TemporossEncounter(val instanceId: InstanceId) {
     val anchorNormals: MutableMap<Int, LocInfo> = mutableMapOf()
     val brokenAnchors: MutableSet<Int> = mutableSetOf()
     val tethers: MutableMap<Player, TemporossTether> = mutableMapOf()
+    val stuns: MutableMap<Player, TemporossStun> = mutableMapOf()
+    val cannoneers: MutableList<Npc> = mutableListOf()
     val mastFlags: IntArray = intArrayOf(1, 1, 1, 1)
     val fireFlags: IntArray = intArrayOf(0, 0, 0, 0)
 
     var nextAttackStorm: Int = TemporossConstants.ATTACK_STEP_STORM
     var nextAttackWave: Boolean = true
+    var nextTorrentStorm: Int = TemporossConstants.TORRENT_STORM
+    var torrentImpact: Int = -1
+    var torrentCannon: Int = -1
+    var torrentCannoneerStarsTick: Int = -1
     var tethersReleaseTick: Int = -1
     var lossStartTick: Int = 0
     var lossEnraged: Boolean = false
@@ -115,6 +121,8 @@ class TemporossCannon {
     var disabledUntil: Int = 0
 
     var displayedFill: Int = -1
+
+    var displayedDisabled: Boolean = false
 }
 
 enum class TemporossAmmo(val damage: Int, val projectile: String) {
@@ -142,6 +150,8 @@ data class TemporossShot(
 data class TemporossLoader(val cannonIndex: Int, val tick: Int, val coords: CoordGrid)
 
 data class TemporossTether(val anchor: Int, val wasFrozen: Boolean)
+
+data class TemporossStun(val until: Int, val wasFrozen: Boolean)
 
 data class TemporossFire(
     val npc: Npc,

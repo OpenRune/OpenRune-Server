@@ -124,6 +124,19 @@ class TemporossMathTest {
     }
 
     @Test
+    fun `torrent matches the captured cast and disable window`() {
+        assertEquals(204, TemporossConstants.TORRENT_STORM)
+        assertEquals(6, TemporossConstants.TORRENT_WARNING_TICKS)
+        assertEquals(24, TemporossConstants.TORRENT_DISABLE_TICKS)
+        assertEquals(8, TemporossConstants.TORRENT_STUN_TICKS)
+        assertEquals(1, TemporossConstants.TORRENT_CANNONEER_STARS_DELAY)
+        assertEquals(3054, TemporossConstants.CANNON_SOURCES[3].x)
+        assertEquals(2846, TemporossConstants.CANNON_SOURCES[3].z)
+        assertEquals(3047, TemporossConstants.TORRENT_SOURCE.x)
+        assertEquals(2843, TemporossConstants.TORRENT_SOURCE.z)
+    }
+
+    @Test
     fun `fire sites cover every hud region`() {
         assertEquals(
             setOf(0, 1, 2, 3),

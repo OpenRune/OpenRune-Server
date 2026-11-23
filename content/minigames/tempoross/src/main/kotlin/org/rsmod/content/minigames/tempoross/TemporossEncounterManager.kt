@@ -154,6 +154,7 @@ constructor(
             it.loaders.remove(player)
             player.uuid?.let(it.poolTicks::remove)
             environment.untether(it, player, false)
+            environment.clearStun(it, player)
         }
         VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         return instanceManager.leave(player, session, currentTick)
@@ -171,6 +172,7 @@ constructor(
             game.loaders.remove(player)
             player.uuid?.let(game.poolTicks::remove)
             environment.untether(game, player, false)
+            environment.clearStun(game, player)
         }
     }
 
@@ -450,6 +452,7 @@ constructor(
         }
         for (spawn in CANNONEERS) {
             spawn(game, spawn.npc, game.translate(spawn.source), spawn.facing)
+                ?.let { game.cannoneers += it }
         }
         for (spawn in HOSTS) {
             spawn(game, spawn.npc, game.translate(spawn.source), spawn.facing)
@@ -588,6 +591,7 @@ constructor(
         game: TemporossEncounter,
         currentTick: Int,
     ) {
+        tickCannons(game, currentTick)
         if (game.essence <= 0) {
             win(session, game, currentTick)
             return
@@ -780,6 +784,20 @@ constructor(
                 game.energy = (game.energy - shot.ammo.damage).coerceAtLeast(0)
                 game.boss?.spotanim(TemporossConstants.HARPOONFISH_PROJECTILE_IMPACT)
             }
+        }
+        for ((index, cannon) in game.cannons.withIndex()) {
+            val loc = game.cannonLocs[index] ?: continue
+            val disabled = currentTick < cannon.disabledUntil
+            if (disabled == cannon.displayedDisabled) continue
+            cannon.displayedDisabled = disabled
+            val symbol =
+                if (disabled) {
+                    TemporossConstants.CANNON_DISABLED_LOCS[index]
+                } else {
+                    TemporossConstants.CANNON_LOCS[index]
+                }
+            val type = ServerCacheManager.getObject(symbol.asRSCM(RSCMType.LOC)) ?: continue
+            locRepo.change(loc, type, Int.MAX_VALUE)
         }
         if (!surfaced || game.energy <= 0) return
         for ((index, cannon) in game.cannons.withIndex()) {

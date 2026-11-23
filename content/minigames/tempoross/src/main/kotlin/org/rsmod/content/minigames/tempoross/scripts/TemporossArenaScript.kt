@@ -245,7 +245,7 @@ constructor(
         val cannon = encounters.cannonIndex(game, crate) ?: run { resetAnim(); return }
         if (mapClock < game.cannons[cannon].disabledUntil) {
             resetAnim()
-            mes("The cannon is electrified. Use another ammunition crate.")
+            mes("The cannon is electrified; you can't load it right now.")
             return
         }
         encounters.trackLoader(game, player, cannon)
