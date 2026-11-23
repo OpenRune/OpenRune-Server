@@ -126,6 +126,15 @@ first-observed subset from the capture; a full audit is part of M4.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
 
+## Live verification log
+
+- 2026-11-23, M0: lobby HUD (687) opens in the Ruins of Unkah; normal boarding
+  starts the 30 s countdown in 5 s buckets; the 10 s warning fires; departure
+  closes 687, fades and rebuilds into a server-owned instance; HUD 437 opens.
+  Solo-start and the pier "Climb" approach both board. Encounter and ambient
+  spawns show the captured facings, and crabs wander. Host "Forfeit" closes the
+  HUD and returns the player to `(3153, 2839)`.
+
 ## Known deviations / open questions
 
 - Attack scheduling is only partially recoverable from the two captures; the
