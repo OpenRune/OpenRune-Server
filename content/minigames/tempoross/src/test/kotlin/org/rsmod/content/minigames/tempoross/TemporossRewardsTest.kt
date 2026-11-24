@@ -78,6 +78,14 @@ class TemporossRewardsTest {
     }
 
     @Test
+    fun `stat formatting matches the captured messages`() {
+        assertEquals("1:48", TemporossStats.time(180))
+        assertEquals("1:48.60", TemporossStats.time(181))
+        assertEquals("-", TemporossStats.time(0))
+        assertEquals("8,000", TemporossStats.points(8_000))
+    }
+
+    @Test
     fun `unique rolls follow the captured wiki order`() {
         assertEquals("obj.temporosspet", roll(0).obj)
         assertEquals("obj.dragon_harpoon", roll(1).obj)
