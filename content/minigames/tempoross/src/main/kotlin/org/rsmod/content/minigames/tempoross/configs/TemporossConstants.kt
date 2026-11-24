@@ -125,6 +125,8 @@ object TemporossConstants {
     const val BOSS_RESURFACE_ANIM: String = "seq.fsb_spawn"
     const val BOSS_ENRAGE_ANIM: String = "seq.fsb_enraged_transition"
     const val BOSS_ENRAGED_SPAWN_ANIM: String = "seq.fsb_enraged_spawn"
+    const val HEADBAR_ENERGY: String = "headbar.shield_100"
+    const val HEADBAR_ESSENCE: String = "headbar.health_100"
 
     const val WAVE_ADVANCE_SCRIPT: String = "clientscript.[clientscript,script4068]"
     const val WAVE_RECEDE_SCRIPT: String = "clientscript.[clientscript,script4069]"

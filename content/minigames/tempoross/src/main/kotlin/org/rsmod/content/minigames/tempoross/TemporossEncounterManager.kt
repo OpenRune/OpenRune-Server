@@ -39,6 +39,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.map.Direction
 import org.rsmod.game.proj.ProjAnim
@@ -222,6 +223,7 @@ constructor(
     fun drainEssence(game: TemporossEncounter, amount: Int) {
         if (!isVulnerable(game) || amount <= 0) return
         game.essence = (game.essence - amount).coerceAtLeast(0)
+        refreshEssenceBar(game)
     }
 
     fun awardPoints(player: Player, game: TemporossEncounter, delta: Int) {
@@ -546,6 +548,8 @@ constructor(
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)
         environment.beginEnergy(game, currentTick)
+        hideEssenceBar(game)
+        showEnergyBar(game)
         game.hosts.getOrNull(0)?.say("Tempoross has surfaced, keep those cannons firing!")
     }
 
@@ -592,6 +596,9 @@ constructor(
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
         setSpiritPools(game, active = true)
         setSpecialSpot(game, -1)
+        showEnergyBar(game, 0)
+        hideEnergyBar(game)
+        showEssenceBar(game)
         broadcast(session, "<col=98ffff>Tempoross is vulnerable!</col>")
     }
 
@@ -629,6 +636,8 @@ constructor(
         setSpiritPools(game, active = false)
         game.nextSpotChange = currentTick + 12
         environment.beginEnergy(game, currentTick)
+        hideEssenceBar(game)
+        showEnergyBar(game)
     }
 
     private fun enrage(
@@ -641,6 +650,8 @@ constructor(
         game.storm = 0
         game.instantHud = true
         setSpiritPools(game, active = false)
+        hideEnergyBar(game)
+        hideEssenceBar(game)
         broadcast(
             session,
             "<col=ff9e7a>Tempoross has gathered too much energy. The storm is out of control!</col>",
@@ -654,6 +665,8 @@ constructor(
     ) {
         val enraged = game.phase == TemporossPhase.ENRAGED
         game.phase = TemporossPhase.STORM_LOSS
+        hideEnergyBar(game)
+        hideEssenceBar(game)
         game.lossEnraged = enraged
         game.lossStartTick = currentTick
         game.returnTick =
@@ -717,6 +730,8 @@ constructor(
     private fun win(session: InstanceSession, game: TemporossEncounter, currentTick: Int) {
         game.phase = TemporossPhase.WON
         game.returnTick = currentTick + TemporossConstants.WIN_RETURN_TICKS
+        hideEnergyBar(game)
+        hideEssenceBar(game)
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
         setSpiritPools(game, active = false)
         setSpecialSpot(game, -1)
@@ -787,6 +802,10 @@ constructor(
             clearEncounterFish(player)
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         }
+        game?.let {
+            hideEnergyBar(it)
+            hideEssenceBar(it)
+        }
         for (player in players) {
             val exit = instanceManager.leave(player, session, currentTick)
             player.coords = exit
@@ -811,12 +830,17 @@ constructor(
 
     private fun tickCannons(game: TemporossEncounter, currentTick: Int) {
         val surfaced = isEnergyPhase(game)
+        var damaged = false
         for (shot in game.shots.filter { currentTick >= it.impactTick }) {
             game.shots.remove(shot)
             if (surfaced && game.energy > 0) {
                 game.energy = (game.energy - shot.ammo.damage).coerceAtLeast(0)
                 game.boss?.spotanim(TemporossConstants.HARPOONFISH_PROJECTILE_IMPACT)
+                damaged = true
             }
+        }
+        if (damaged && game.phase == TemporossPhase.ENERGY) {
+            refreshEnergyBar(game)
         }
         for ((index, cannon) in game.cannons.withIndex()) {
             val loc = game.cannonLocs[index] ?: continue
@@ -986,6 +1010,46 @@ constructor(
                 player.inv[slot] = null
             }
         }
+    }
+
+    private fun showEnergyBar(game: TemporossEncounter, fill: Int = 100) {
+        showBar(game, TemporossConstants.HEADBAR_ENERGY, fill)
+    }
+
+    private fun showEssenceBar(game: TemporossEncounter, fill: Int = 100) {
+        showBar(game, TemporossConstants.HEADBAR_ESSENCE, fill)
+    }
+
+    private fun refreshEnergyBar(game: TemporossEncounter) {
+        showEnergyBar(game, percent(game.energy, game.energyMax))
+    }
+
+    private fun refreshEssenceBar(game: TemporossEncounter) {
+        showEssenceBar(game, percent(game.essence, game.essenceMax))
+    }
+
+    private fun showBar(game: TemporossEncounter, headbar: String, fill: Int) {
+        val boss = game.boss ?: return
+        val id = headbar.asRSCM(RSCMType.HEADBAR)
+        val value = fill.coerceIn(0, 100)
+        boss.showHeadbar(Headbar.fromNoSource(id, id, value, value, 0, 0))
+    }
+
+    private fun hideEnergyBar(game: TemporossEncounter) {
+        hideBar(game, TemporossConstants.HEADBAR_ENERGY)
+    }
+
+    private fun hideEssenceBar(game: TemporossEncounter) {
+        hideBar(game, TemporossConstants.HEADBAR_ESSENCE)
+    }
+
+    private fun hideBar(game: TemporossEncounter, headbar: String) {
+        game.boss?.removeHeadbar(headbar.asRSCM(RSCMType.HEADBAR))
+    }
+
+    private fun percent(value: Int, max: Int): Int {
+        if (max <= 0) return 0
+        return (value.toLong() * 100 / max).toInt().coerceIn(0, 100)
     }
 
     private fun formatPoints(points: Int): String = String.format(Locale.ROOT, "%,d", points)

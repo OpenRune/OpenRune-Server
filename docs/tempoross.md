@@ -77,6 +77,10 @@ first-observed subset from the capture; a full audit is part of M4.
 - HUD script 4074 every 2 ticks:
   `[instant, points, energy, essence, energyMax, essenceMax, storm,
   mast1, mast2, mast3, mast4, fire1, fire2, fire3, fire4]`.
+- Boss headbars: energy `headbar.shield_100` (10) while surfaced and essence
+  `headbar.health_100` (19) while vulnerable. Fill tracks the current
+  energy/essence percentage, matching the captured 100 -> 94 -> 88 energy
+  and 100 -> 95 -> 90 essence steps.
 - Points: catch 5, cook 10, deposit raw/crystal 20, cooked 65, repair 40,
   douse 40, survive wave 10, scatter 55. Cap 32 000.
 - Varbits: points `11897`, permits `11936`, tethered `11895`.
@@ -295,7 +299,6 @@ The module registers `::tempoross` for development worlds:
 - The enraged retreat is implemented to the captured offsets but has not yet
   been reached in a live run. It uses a chat message where the capture shows a
   mesbox, and points are zeroed at the teleport rather than four ticks later.
-- The boss headbar (id 10/19) and its phase fills are not implemented yet.
 - Reward pool weights are the wiki's estimates.
 - Reward caskets currently roll the item table only; the tertiary clue rolls
   (easy 5%, medium 3%, hard 2%, with Combat Achievement and X Marks the Spot
