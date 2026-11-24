@@ -103,8 +103,13 @@ internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawD
         get() = stock.bool(STOCK_SOLD_NOTED) ?: false
 
     fun buyQuantity(option: Int): Int? {
-        if ((1..4).none { shop.int("dbcol.omnishop_shop_data:omnishop_buy_q$it") == option }) return null
+        if ((1..4).none { buyOption(it) == option }) return null
         return enum<Int, Int>("omnishop_buy_quantities")[option]?.takeIf { it > 0 }
+    }
+
+    private fun buyOption(index: Int): Int {
+        // The column defaults are 1, 2, 3 and 4; an omitted column reads as null.
+        return shop.int("dbcol.omnishop_shop_data:omnishop_buy_q$index") ?: index
     }
 
     fun buyCosts(): List<Pair<OmnishopCurrency, Long>> =

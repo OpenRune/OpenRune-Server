@@ -151,8 +151,10 @@ first-observed subset from the capture; a full audit is part of M4.
 - [x] Spirit Angler (`10605`): Take-net gives a small fishing net (sound
       `pick2`) when the player has none; Netting the pool without a net shows
       `A net may be of use to you. Speak to me if you need one.`; Trade opens
-      the native `dbrow.tempoross_shop_data` Omnishop (fish barrel and tackle
-      box for 6,000 spirit flakes).
+      the native Omnishop (`interface.omnishop_main`, `dbrow.tempoross_shop_data`)
+      with fish barrel and tackle box for 6,000 spirit flakes. The row omits its
+      buy-quantity columns, so the Omnishop reader falls back to the cache
+      defaults (1/2/3/4).
 - [x] Gita Prymes (`10613`) converts regular Angler pieces to Spirit Angler
       for 1,200 spirit flakes the first time per piece, then either direction
       for free; item-on-NPC conversions are supported as well as dialogue.

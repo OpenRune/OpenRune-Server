@@ -96,6 +96,17 @@ class OmnishopPurchaseTest {
     }
 
     @Test
+    fun `missing buy quantity columns use the cache defaults`() {
+        val f = Fixture()
+        val shop = "dbrow.tempoross_shop_data".asRSCM(RSCMType.DBROW)
+        f.player.omnishopLastShop = shop
+        f.player.inv[0] = InvObj("obj.spirit_flakes", 6000)
+        f.buy(1, 1, shop)
+        assertEquals(1, f.count("obj.tackle_box"))
+        assertEquals(0, f.count("obj.spirit_flakes"))
+    }
+
+    @Test
     fun `wrong shop closed shop invalid index and unavailable option cannot spend anything`() {
         val f = Fixture()
         f.player.inv[0] = InvObj("obj.forestry_currency", 300)
