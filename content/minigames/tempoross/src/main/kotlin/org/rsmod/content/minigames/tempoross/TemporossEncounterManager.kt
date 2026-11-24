@@ -738,16 +738,40 @@ constructor(
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
             game.points[id] = 0
 
+            val duration = currentTick - game.startTick
+            val previousPoints = player.temporossBestPoints
+            val previousTicks = player.temporossBestTicks
+            val newTimeBest = previousTicks <= 0 || duration < previousTicks
+            val newPointsBest = points > previousPoints
+            val timeSuffix =
+                when {
+                    newTimeBest -> " (new personal best)."
+                    previousTicks > 0 -> ". Personal best: ${formatTime(previousTicks)}."
+                    else -> "."
+                }
+            val pointsSuffix =
+                when {
+                    newPointsBest -> " (new personal best)."
+                    previousPoints > 0 -> ". Personal best: ${formatPoints(previousPoints)}."
+                    else -> "."
+                }
+
             player.mes("<col=ff9fff>The skies clear as Tempoross retreats to the depths.</col>")
             player.mes("The Spirit Anglers will ferry you back to the Ruins of Unkah in 20 seconds.")
-            player.mes("Subdued in <col=ef1020>${formatTime(currentTick - game.startTick)}</col>.")
-            player.mes("Points: <col=ef1020>${formatPoints(points)}</col>.")
+            player.mes("Subdued in <col=ef1020>${formatTime(duration)}</col>$timeSuffix")
+            player.mes("Points: <col=ef1020>${formatPoints(points)}</col>$pointsSuffix")
             if (permits > 0) {
                 player.mes(
                     "Reward permits: <col=ef1020>$permits</col>. Total permits: <col=ef1020>$totalPermits</col>.",
                 )
             }
             player.mes("Your Tempoross kill count is: <col=ff0000>$kills</col>.")
+
+            player.temporossBestPoints = maxOf(previousPoints, points)
+            if (duration > 0) {
+                player.temporossBestTicks =
+                    if (previousTicks > 0) minOf(previousTicks, duration) else duration
+            }
         }
         environment.stop(game, occupants(session))
         game.loaders.clear()

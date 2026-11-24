@@ -1,0 +1,51 @@
+[[varp]]
+id = "varp.tempoross_best_points"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.tempoross_best_ticks"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.tempoross_reward_searches"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.tempoross_outfit_unlocks"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.tempoross_spirit_angler_hat"
+isServerOnly = true
+varp = "varp.tempoross_outfit_unlocks"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.tempoross_spirit_angler_top"
+isServerOnly = true
+varp = "varp.tempoross_outfit_unlocks"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+id = "varbit.tempoross_spirit_angler_legs"
+isServerOnly = true
+varp = "varp.tempoross_outfit_unlocks"
+startBit = 2
+endBit = 2
+
+[[varbit]]
+id = "varbit.tempoross_spirit_angler_boots"
+isServerOnly = true
+varp = "varp.tempoross_outfit_unlocks"
+startBit = 3
+endBit = 3

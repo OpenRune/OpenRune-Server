@@ -163,6 +163,85 @@ object TemporossConstants {
     const val VARBIT_TETHERED: String = "varbit.tempoross_tethered"
     const val VARP_KILLS: String = "varp.total_tempoross_kills"
 
+    const val VARP_BEST_POINTS: String = "varp.tempoross_best_points"
+    const val VARP_BEST_TICKS: String = "varp.tempoross_best_ticks"
+    const val VARP_REWARD_SEARCHES: String = "varp.tempoross_reward_searches"
+    const val VARP_OUTFIT_UNLOCKS: String = "varp.tempoross_outfit_unlocks"
+
+    const val VARBIT_SPIRIT_ANGLER_HAT: String = "varbit.tempoross_spirit_angler_hat"
+    const val VARBIT_SPIRIT_ANGLER_TOP: String = "varbit.tempoross_spirit_angler_top"
+    const val VARBIT_SPIRIT_ANGLER_LEGS: String = "varbit.tempoross_spirit_angler_legs"
+    const val VARBIT_SPIRIT_ANGLER_BOOTS: String = "varbit.tempoross_spirit_angler_boots"
+
+    const val VARBIT_PET_INSURANCE: String = "varbit.pet_insurance_tempoross"
+
+    const val REWARD_POOL: String = "loc.tempoross_rewardpool"
+    const val REWARD_POOL_ANIM: String = "seq.human_smallnet"
+    const val REWARD_SEARCH_TICKS: Int = 3
+    const val REWARD_BIG_SEARCH: Int = 5
+    const val REWARD_XP: Double = 10.0
+    const val REWARD_CASKET_SOUND: String = "synth.chest_open"
+
+    const val SPIRIT_ANGLER_NPC: String = "npc.tempoross_lobby_pool_watcher"
+    const val GITA: String = "npc.tempoross_lobby_outfit_vendor"
+    const val STATS_BOARD: String = "loc.tempoross_lobby_stats_board"
+    const val STATS_INTERFACE: String = "interface.tempoross_stats"
+    const val SHOP: String = "dbrow.tempoross_shop_data"
+
+    const val SMALL_NET: String = "obj.net"
+    const val BIG_NET: String = "obj.big_net"
+    const val SPIRIT_FLAKES: String = "obj.spirit_flakes"
+    const val REWARD_CASKET: String = "obj.tempoross_reward_casket"
+    const val FISH_BARREL: String = "obj.fish_barrel_closed"
+    const val SOAKED_PAGE: String = "obj.soaked_page"
+
+    val REWARD_POOL_LOCS: List<String> =
+        listOf(REWARD_POOL) +
+            (0..8).map { "loc.tempoross_rewardpool_$it" }
+
+    val FISH_BARREL_VARIANTS: List<String> =
+        listOf(
+            "obj.fish_barrel_closed",
+            "obj.fish_barrel_open",
+            "obj.fish_sack_barrel_closed",
+            "obj.fish_sack_barrel_open",
+        )
+
+    data class OutfitPart(
+        val part: String,
+        val trawler: String,
+        val spirit: String,
+        val unlock: String,
+    )
+
+    val OUTFIT_PARTS: List<OutfitPart> =
+        listOf(
+            OutfitPart(
+                "hat",
+                "obj.trawler_reward_hat",
+                "obj.spirit_angler_hat",
+                VARBIT_SPIRIT_ANGLER_HAT,
+            ),
+            OutfitPart(
+                "top",
+                "obj.trawler_reward_top",
+                "obj.spirit_angler_top",
+                VARBIT_SPIRIT_ANGLER_TOP,
+            ),
+            OutfitPart(
+                "legs",
+                "obj.trawler_reward_legs",
+                "obj.spirit_angler_legs",
+                VARBIT_SPIRIT_ANGLER_LEGS,
+            ),
+            OutfitPart(
+                "boots",
+                "obj.trawler_reward_boots",
+                "obj.spirit_angler_boots",
+                VARBIT_SPIRIT_ANGLER_BOOTS,
+            ),
+        )
+
     const val RAW_HARPOONFISH: String = "obj.tempoross_raw_harpoonfish"
     const val COOKED_HARPOONFISH: String = "obj.tempoross_harpoonfish"
     const val CRYSTAL_HARPOONFISH: String = "obj.tempoross_crystallised_harpoonfish"

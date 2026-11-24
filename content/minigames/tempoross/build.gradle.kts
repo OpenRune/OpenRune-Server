@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("game-cache-test-conventions")
 }
 
 dependencies {
@@ -12,7 +13,10 @@ dependencies {
     implementation(projects.api.random)
     implementation(projects.api.repo)
     implementation(projects.content.interfaces.collectionLog)
+    implementation(projects.content.interfaces.omnishop)
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.fishing)
     implementation(projects.content.skills.utils)
+    testImplementation(libs.mockk)
+    testImplementation(projects.api.invStorage)
 }

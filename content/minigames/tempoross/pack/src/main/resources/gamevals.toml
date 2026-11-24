@@ -1,0 +1,17 @@
+[gamevals.dbtable]
+tempoross_reward_uniques = 64500
+tempoross_reward_main = 64501
+tempoross_fish_bands = 64502
+tempoross_casket_rewards = 64503
+
+[gamevals.varp]
+tempoross_best_points = 64426
+tempoross_best_ticks = 64427
+tempoross_reward_searches = 64428
+tempoross_outfit_unlocks = 64429
+
+[gamevals.varbit]
+tempoross_spirit_angler_hat = 64490
+tempoross_spirit_angler_top = 64491
+tempoross_spirit_angler_legs = 64492
+tempoross_spirit_angler_boots = 64493

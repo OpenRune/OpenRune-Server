@@ -125,16 +125,38 @@ first-observed subset from the capture; a full audit is part of M4.
 
 ## Rewards
 
-- [ ] Reward pool base loc `41356`, appearance `41296`-`41304` by stored
-      permits (max 8 000). One search per 3 ticks; Big-search gives five.
-- [ ] Rewards use base Fishing level at search time, 10 Fishing XP per search.
-- [ ] Unique table, quantities and weights from the wiki; duplicate fish
-      barrel/tackle box become 25 soaked pages.
-- [ ] Tiny tempor `1/8000`; grants the pet unlock and insurance varbit.
-- [ ] Reward casket table and opening.
-- [ ] Spirit Angler take-net, Flakes 'n' Flotsam (fish barrel/tackle box for
-      6 000 flakes), Gita outfit conversion, Spirit Angler stats board.
-- [ ] Collection log entries for the Tempoross category.
+- [x] Reward pool `loc.tempoross_rewardpool` (41356) at `(3150, 2832)`, with
+      appearances `41296`-`41304` driven by varbit `11936`. Ops are Net (1),
+      Check (2) and Big-search (3). Search plays `human_smallnet` (621) and
+      grants one reward every 3 ticks; Big-search grants 5 per action.
+- [x] Search costs one permit, grants 10 Fishing XP (before modifiers) and
+      increments the permits-spent stat. Loot uses
+      `You found some loot: ...`; soaked pages and uniques are red game
+      messages, the rest are spam. A positive multiple of five remaining
+      permits prints `You can find N more rewards in the pool.`
+- [x] Reward tables in `dbtable.tempoross_reward_uniques`,
+      `tempoross_reward_main`, `tempoross_fish_bands` and
+      `tempoross_casket_rewards`. The unique roll is out of 8,000 first; the
+      main table is out of 160, with fish out of 80 per base-Fishing band.
+- [x] Duplicate fish barrel/tackle box rolls become 25 soaked pages. Tiny
+      tempor (`1/8,000`) goes through the pet reward path, sets the Tempoross
+      pet-insurance varbit and is recorded in the collection log.
+- [x] Reward casket `25590`: opens with sound `chest_open`, rolls the wiki
+      casket table (weights 9/1, noted forms) and consumes exactly one casket,
+      with the whole action rolled back if the reward does not fit.
+- [x] Spirit Angler (`10605`): Take-net gives a small fishing net (sound
+      `pick2`) when the player has none; Netting the pool without a net shows
+      `A net may be of use to you. Speak to me if you need one.`; Trade opens
+      the native `dbrow.tempoross_shop_data` Omnishop (fish barrel and tackle
+      box for 6,000 spirit flakes).
+- [x] Gita Prymes (`10613`) converts regular Angler pieces to Spirit Angler
+      for 1,200 spirit flakes the first time per piece, then either direction
+      for free; item-on-NPC conversions are supported as well as dialogue.
+- [x] Spirit Angler stats board (`41314`) opens `interface.tempoross_stats`
+      and shows best points, completions, fastest time and permits spent.
+      Global columns show `-` (no central statistics feed).
+- [x] Collection log entries are granted for every reward item, including
+      the pet.
 
 ## Debug commands
 
@@ -160,7 +182,10 @@ The module registers `::tempoross` for development worlds:
 - [x] M2: hazards. Wave/tether/repair, lightning/clouds/fires, dousing,
       storm-driven cadence, the captured torrent and the enraged retreat
       implemented. Live-verified except the enraged retreat.
-- [ ] M3: rewards and lobby economy.
+- [x] M3: rewards and lobby economy. Reward pool search/big-search, unique and
+      main tables, casket, Tiny tempor, Spirit Angler net/shop, Gita
+      conversions, stats board and collection log. Offline-tested; live
+      verification pending.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
 
@@ -179,6 +204,28 @@ The module registers `::tempoross` for development worlds:
    return; then a win with points, permits, kill count and the 31-tick return.
 7. Confirm points accrue during the intro and that fish do not survive the
    return.
+
+## M3 verification checklist (pending live)
+
+1. `::tempoross permits 20`; confirm the pool appearance changes and Check
+   reports 20 rewards.
+2. Net once; confirm the net animation, one reward after 3 ticks, permit and
+   permits-claimed stat decrement, and 10 Fishing XP.
+3. Big-search; confirm five rewards in one action and one 3-tick cycle per
+   batch.
+4. Net a pool with zero permits and below 2,000 points; confirm the empty-pool
+   message. Net without a net; confirm the Spirit Angler line.
+5. Open a reward casket with space and with a full inventory; confirm exactly
+   one casket is consumed only on success, the chest sound plays and the
+   reward is noted where expected.
+6. Take-net from the Spirit Angler; trade and buy a fish barrel/tackle box for
+   6,000 flakes.
+7. Convert an Angler hat to Spirit Angler for 1,200 flakes, then back for
+   free; confirm the per-piece unlock persists.
+8. View the stats board; confirm best points, completions, fastest time and
+   permits spent match the player's history. Confirm win messages show
+   `(new personal best)` or `Personal best: ...`.
+9. Confirm the Tempoross collection log records reward items.
 
 ## Live verification log
 
@@ -250,5 +297,11 @@ The module registers `::tempoross` for development worlds:
   mesbox, and points are zeroed at the teleport rather than four ticks later.
 - The boss headbar (id 10/19) and its phase fills are not implemented yet.
 - Reward pool weights are the wiki's estimates.
+- Reward caskets currently roll the item table only; the tertiary clue rolls
+  (easy 5%, medium 3%, hard 2%, with Combat Achievement and X Marks the Spot
+  adjustments) are deferred to M4.
+- The stats board's global columns show `-` because this server has no
+  aggregate Tempoross statistics feed.
+- Reward-pool and shop values have not been live-verified yet (client busy).
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.
