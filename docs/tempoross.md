@@ -151,8 +151,10 @@ first-observed subset from the capture; a full audit is part of M4.
       tempor (`1/8,000`) goes through the pet reward path, sets the Tempoross
       pet-insurance varbit and is recorded in the collection log.
 - [x] Reward casket `25590`: opens with sound `chest_open`, rolls the wiki
-      casket table (weights 9/1, noted forms) and consumes exactly one casket,
-      with the whole action rolled back if the reward does not fit.
+      casket table (weights 9/1, noted forms), then independently rolls easy
+      (`1/19`), medium (`1/31`) and hard (`1/47`) clue scrolls. Clues become
+      scroll boxes after X Marks the Spot. Exactly one casket is consumed, and
+      the whole action rolls back if the main reward and any clue do not fit.
 - [x] Spirit Angler (`10605`): Take-net gives a small fishing net (sound
       `pick2`) when the player has none; Netting the pool without a net shows
       `A net may be of use to you. Speak to me if you need one.`; Trade opens
@@ -330,9 +332,11 @@ The module registers `::tempoross` for development worlds:
   been reached in a live run. It uses a chat message where the capture shows a
   mesbox, and points are zeroed at the teleport rather than four ticks later.
 - Reward pool weights are the wiki's estimates.
-- Reward caskets currently roll the item table only; the tertiary clue rolls
-  (easy 5%, medium 3%, hard 2%, with Combat Achievement and X Marks the Spot
-  adjustments) are deferred to M4.
+- Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
+  every tier is unlocked; once CA points are tracked, the denominators should
+  come from the player's actual tier. The clues use representative steps
+  (`trail_clue_easy_simple001`, `trail_medium_emote_exp1`,
+  `trail_clue_hard_map001`) rather than a random step within each tier.
 - The stats board's global columns show `-` because this server has no
   aggregate Tempoross statistics feed.
 - Reward-pool search/big-search, caskets, Gita conversion, the stats board, the

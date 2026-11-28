@@ -20,6 +20,11 @@ import org.rsmod.api.table.TemporossRewardMainRow
 import org.rsmod.api.table.TemporossRewardUniquesRow
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.interfaces.collectionlog.collectionTransmit
+import org.rsmod.content.drops.ClueScrollTier
+import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.content.drops.easyClueDropDenominator
+import org.rsmod.content.drops.hardClueDropDenominator
+import org.rsmod.content.drops.mediumClueDropDenominator
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.entity.Player
 
@@ -140,8 +145,9 @@ object TemporossRewards {
         if (!player.inv.contains(TemporossConstants.REWARD_CASKET)) {
             return false
         }
-        val reward = rollCasket(random)
-        if (!canAccept(player, reward)) {
+        val rewards = mutableListOf(rollCasket(random))
+        rewards += rollClues(player, random)
+        if (rewards.any { !canAccept(player, it) }) {
             return false
         }
         val result =
@@ -152,19 +158,42 @@ object TemporossRewards {
                     TemporossConstants.REWARD_CASKET.asRSCM(RSCMType.OBJ),
                     1,
                 )
-                add(
-                    inventory,
-                    reward.obj.asRSCM(RSCMType.OBJ),
-                    reward.count,
-                    cert = reward.noted,
-                )
+                for (reward in rewards) {
+                    add(
+                        inventory,
+                        reward.obj.asRSCM(RSCMType.OBJ),
+                        reward.count,
+                        cert = reward.noted,
+                    )
+                }
             }
         if (!result.success) {
             return false
         }
         player.soundSynth(TemporossConstants.REWARD_CASKET_SOUND)
-        CollectionLog.grant(player, reward.obj, reward.count)
+        for (reward in rewards) {
+            CollectionLog.grant(player, reward.obj, reward.count)
+        }
         return true
+    }
+
+    private fun rollClues(player: Player, random: GameRandom): List<Reward> {
+        val clues = mutableListOf<Reward>()
+        for (clue in CLUE_TIERS) {
+            val denominator =
+                when (clue.tier) {
+                    ClueScrollTier.Easy -> player.easyClueDropDenominator(clue.baseDenominator)
+                    ClueScrollTier.Medium -> player.mediumClueDropDenominator(clue.baseDenominator)
+                    ClueScrollTier.Hard -> player.hardClueDropDenominator(clue.baseDenominator)
+                    else -> continue
+                }
+            if (random.of(denominator) != 0) {
+                continue
+            }
+            val obj = player.clueScrollTransformObj(clue.scrollObj) ?: clue.scrollObj
+            clues += Reward(obj)
+        }
+        return clues
     }
 
     fun hasNet(player: Player): Boolean =
@@ -269,6 +298,19 @@ object TemporossRewards {
         }
         return entries.last()
     }
+
+    private data class ClueTier(
+        val tier: ClueScrollTier,
+        val baseDenominator: Int,
+        val scrollObj: String,
+    )
+
+    private val CLUE_TIERS =
+        listOf(
+            ClueTier(ClueScrollTier.Easy, 20, "obj.trail_clue_easy_simple001"),
+            ClueTier(ClueScrollTier.Medium, 33, "obj.trail_medium_emote_exp1"),
+            ClueTier(ClueScrollTier.Hard, 50, "obj.trail_clue_hard_map001"),
+        )
 
     private data class FishReward(
         val reward: dev.openrune.types.ItemServerType,

@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.random)
     implementation(projects.api.repo)
+    implementation(projects.content.drops)
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.interfaces.omnishop)
     implementation(projects.content.other.pets)

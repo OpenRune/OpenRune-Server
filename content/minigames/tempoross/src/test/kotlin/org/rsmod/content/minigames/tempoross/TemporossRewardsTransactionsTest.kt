@@ -111,6 +111,23 @@ class TemporossRewardsTransactionsTest {
     }
 
     @Test
+    fun `casket can add a clue alongside the main reward`() {
+        val fixture = Fixture()
+        fixture.player.inv[0] = InvObj("obj.tempoross_reward_casket", 1)
+        fixture.player.inv[1] = null
+        every { fixture.random.of(19) } returns 0
+        val main = fixture.cert("obj.rune_med_helm")
+
+        assertTrue(TemporossRewards.openCasket(fixture.player, fixture.random))
+        assertEquals(0, fixture.player.inv.count("obj.tempoross_reward_casket"))
+        assertEquals(1, fixture.player.inv.count(main))
+        val clues =
+            fixture.player.inv.count("obj.trail_clue_easy_simple001") +
+                fixture.player.inv.count("obj.league_clue_box_easy")
+        assertEquals(1, clues)
+    }
+
+    @Test
     fun `stack overflow leaves the casket untouched`() {
         val fixture = Fixture()
         fixture.fill(fixture.player.inv, "obj.bronze_dagger")
@@ -142,6 +159,9 @@ class TemporossRewardsTransactionsTest {
 
         init {
             every { random.of(any<Int>()) } returns 0
+            every { random.of(19) } returns 1
+            every { random.of(31) } returns 1
+            every { random.of(47) } returns 1
             every { random.of(any<Int>(), any<Int>()) } returns 1
         }
 
