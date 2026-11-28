@@ -171,6 +171,7 @@ constructor(
         for (player in players) {
             player.mes("<col=ff9e7a>A colossal wave closes in...</col>")
         }
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_WAVE_LINE)
     }
 
     private fun wave(
@@ -245,6 +246,7 @@ constructor(
         for (player in players) {
             player.mes("<col=ff9e7a>A strong wind blows as clouds roll in...</col>")
         }
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_LIGHTNING_LINE)
         val available =
             FIRE_SITES
                 .map { it to game.translate(it.source) }
@@ -427,6 +429,7 @@ constructor(
         game.torrentImpact = -1
         val index = game.torrentCannon
         if (index !in 0..3) return
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_TORRENT_LINE)
         val cannon = game.cannons[index]
         cannon.disabledUntil = tick + TemporossConstants.TORRENT_DISABLE_TICKS
         game.torrentCannoneerStarsTick =

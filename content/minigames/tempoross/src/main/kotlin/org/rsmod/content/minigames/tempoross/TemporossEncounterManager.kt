@@ -658,6 +658,7 @@ constructor(
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
         setSpiritPools(game, active = true)
         clearSpecialSpot(game)
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_SUBMERGE_LINE)
         showEnergyBar(game, 0)
         hideEnergyBar(game)
         showEssenceBar(game)
@@ -717,6 +718,7 @@ constructor(
             session,
             "<col=ff9e7a>Tempoross has gathered too much energy. The storm is out of control!</col>",
         )
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_ENRAGE_LINE)
     }
 
     private fun loseByStorm(
@@ -799,6 +801,7 @@ constructor(
         setSpiritPools(game, active = false)
         clearSpecialSpot(game)
         transmogVictoryHosts(game)
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_VICTORY_LINE)
 
         for (player in occupants(session)) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)

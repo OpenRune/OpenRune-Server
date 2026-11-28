@@ -108,6 +108,18 @@ inside the instance with their cache wander range. The capture contains exactly
   the lobby plays midi 58. The win return opens the `Victorious, you sail back
   to the Ruins of Unkah to prepare for the next encounter...` mesbox.
 
+## Host dialogue
+
+- Instance hosts use the wiki tree: `What do you need, adventurer? There is a
+  battle to fight!` with `How do I help?`, `What should I watch out for?`,
+  `I want to leave.` and `I'll get on with the fighting.`
+- Victory hosts use the post-subdue tree: `We did it! Tempoross has been
+  sudbued once again. Well done!`, then `What should I do now?`,
+  `I'm ready to leave.` (returns to Unkah) and `Goodbye.`
+- Overhead lines match the captures for wave, lightning, torrent disable,
+  vulnerable, enrage, victory and storm retreat.
+- The Ruins of Unkah Captain Pudi lore tree is not wired yet.
+
 ## Hazards
 
 - [x] Colossal wave: warning `<col=ff9e7a>A colossal wave closes in...</col>`
@@ -218,8 +230,9 @@ The module registers `::tempoross` for development worlds:
       personal-best messages.
 - [ ] M4: parity polish, music/sounds, dialogues. Casket clue rolls, the
       enraged retreat, encounter/win/loss music, fishing-spot swimming, the
-      win return mesbox and the ambient spawn audit are done. Exact NPC lines
-      and the lobby/ruins music variants remain.
+      win return mesbox, the ambient spawn audit and instance host dialogue
+      are done. The Ruins of Unkah Captain Pudi lore tree and the lobby/ruins
+      music variants remain.
 - [ ] M5: cleanup, tests, docs.
 
 ## M1 verification checklist (completed except enrage)
