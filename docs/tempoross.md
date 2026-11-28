@@ -231,8 +231,7 @@ The module registers `::tempoross` for development worlds:
 - [ ] M4: parity polish, music/sounds, dialogues. Casket clue rolls, the
       enraged retreat, encounter/win/loss music, fishing-spot swimming, the
       win return mesbox, the ambient spawn audit and instance host dialogue
-      are done. The Ruins of Unkah Captain Pudi lore tree and the lobby/ruins
-      music variants remain.
+      are done. The Ruins of Unkah Captain Pudi lore tree remains.
 - [ ] M5: cleanup, tests, docs.
 
 ## M1 verification checklist (completed except enrage)
@@ -369,9 +368,6 @@ The module registers `::tempoross` for development worlds:
 - Fishing-spot movement and the separate double spot are implemented from the
   captured tiles and timings, but the per-spot 0-8 tick stagger is randomised
   rather than replayed from the capture.
-- The Ruins of Unkah music variants 513/512/507 are left to the normal area
-  music system; only the encounter, win/loss and return tracks are wired
-  explicitly.
 - Torrent is implemented from the single captured event in 552. Its trigger
   uses storm 204, the storm value at the captured cast, and the player stun
   duration/lock follows the stun-star sequence because no capture shows a
