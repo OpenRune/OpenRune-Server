@@ -215,6 +215,7 @@ object TemporossConstants {
     const val VARP_BEST_TICKS: String = "varp.tempoross_best_ticks"
     const val VARP_REWARD_SEARCHES: String = "varp.tempoross_reward_searches"
     const val VARP_OUTFIT_UNLOCKS: String = "varp.tempoross_outfit_unlocks"
+    const val VARP_INTRO: String = "varp.tempoross_intro"
 
     const val VARBIT_SPIRIT_ANGLER_HAT: String = "varbit.tempoross_spirit_angler_hat"
     const val VARBIT_SPIRIT_ANGLER_TOP: String = "varbit.tempoross_spirit_angler_top"
@@ -233,18 +234,51 @@ object TemporossConstants {
 
     const val LOBBY_HOST: String = "npc.tempoross_lobby_host"
     const val LOBBY_ANNOUNCER: String = "npc.tempoross_lobby_announcer"
+    const val LOBBY_SAILOR: String = "npc.tempoross_lobby_character"
     const val SPIRIT_ANGLER_NPC: String = "npc.tempoross_lobby_pool_watcher"
     const val GITA: String = "npc.tempoross_lobby_outfit_vendor"
+    const val TAIMAN: String = "npc.tempoross_taiman"
+    const val TIMALLUS: String = "npc.tempoross_timallus"
+    const val KOANEE: String = "npc.tempoross_koanee"
+    const val LAURETTA: String = "npc.tempoross_lauretta"
+    const val ISHMAEL: String = "npc.tempoross_ishmael"
+    const val RETIRED_SAILOR: String = "npc.tempoross_hut_character"
+    const val FERRY_TO_LOBBY: String = "npc.tempoross_ferry_to_lobby_npc"
+    const val FERRY_FROM_LOBBY: String = "npc.tempoross_ferry_from_lobby_npc"
+    const val SHANTAY_GUARD: String = "npc.tempoross_pass_guard"
     const val STATS_BOARD: String = "loc.tempoross_lobby_stats_board"
+    const val BOOK_TABLE: String = "loc.tempoross_lobby_booktable"
+    const val EGG_CRATE: String = "loc.tempoross_lobby_egg_crate"
     const val STATS_INTERFACE: String = "interface.tempoross_stats"
     const val SHOP: String = "dbrow.tempoross_shop_data"
+    const val ISHMAEL_SHOP: String = "inv.tempoross_ishmael"
+
+    val SPIRIT_ANGLER_AMBIENT: List<String> =
+        listOf(
+            "npc.tempoross_lobby_spirit_angler_man_1",
+            "npc.tempoross_lobby_spirit_angler_man_2",
+            "npc.tempoross_lobby_spirit_angler_woman_1",
+            "npc.tempoross_lobby_spirit_angler_woman_2",
+        )
+
+    val FERRY_TO_RUINS: CoordGrid = CoordGrid(3148, 2843, 0)
+    val FERRY_TO_AL_KHARID: CoordGrid = CoordGrid(3272, 3143, 0)
 
     const val SMALL_NET: String = "obj.net"
     const val BIG_NET: String = "obj.big_net"
     const val SPIRIT_FLAKES: String = "obj.spirit_flakes"
     const val REWARD_CASKET: String = "obj.tempoross_reward_casket"
     const val FISH_BARREL: String = "obj.fish_barrel_closed"
+    const val TACKLE_BOX: String = "obj.tackle_box"
+    const val TOME_OF_WATER: String = "obj.tome_of_water_uncharged"
+    const val BIG_HARPOONFISH: String = "obj.poh_trophydrop_harpoonfish"
     const val SOAKED_PAGE: String = "obj.soaked_page"
+    const val SHIPS_LOG: String = "obj.tempoross_book_ships_log"
+    const val RESEARCH_NOTES: String = "obj.tempoross_book_research_notes"
+    const val DAMP_EGG: String = "obj.tempoross_damp_egg"
+    const val EGG: String = "obj.egg"
+    const val RAW_SALMON: String = "obj.raw_salmon"
+    const val SALMON: String = "obj.salmon"
 
     val REWARD_POOL_LOCS: List<String> =
         listOf(REWARD_POOL) +

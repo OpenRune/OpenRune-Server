@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.tempoross.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.stat.baseFishingLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.minigames.tempoross.TemporossEncounterManager
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
@@ -12,14 +13,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 class TemporossLobbyDialogue
 @Inject
 constructor(private val encounters: TemporossEncounterManager) : PluginScript() {
-    private val greeted: MutableSet<Long> = HashSet()
-
     override fun ScriptContext.startup() {
         onOpNpc1(TemporossConstants.LOBBY_HOST) {
             startDialogue(it.npc) {
                 when {
                     encounters.consumeRecentWin(player) -> winDialogue()
-                    player.uuid?.let(greeted::add) == true -> initialDialogue()
+                    player.vars[TemporossConstants.VARP_INTRO] == 0 -> initialDialogue()
                     else -> subsequentDialogue()
                 }
             }
@@ -87,6 +86,7 @@ constructor(private val encounters: TemporossEncounterManager) : PluginScript() 
             )
             return
         }
+        VarPlayerIntMapSetter.set(player, TemporossConstants.VARP_INTRO, 1)
         chatNpc(neutral, "Excellent!")
         chatNpc(
             neutral,

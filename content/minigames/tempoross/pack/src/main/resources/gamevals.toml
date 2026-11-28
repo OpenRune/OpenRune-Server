@@ -4,11 +4,15 @@ tempoross_reward_main = 64501
 tempoross_fish_bands = 64502
 tempoross_casket_rewards = 64503
 
+[gamevals.inv]
+tempoross_ishmael = 64510
+
 [gamevals.varp]
 tempoross_best_points = 64426
 tempoross_best_ticks = 64427
 tempoross_reward_searches = 64428
 tempoross_outfit_unlocks = 64429
+tempoross_intro = 64430
 
 [gamevals.varbit]
 tempoross_spirit_angler_hat = 64490

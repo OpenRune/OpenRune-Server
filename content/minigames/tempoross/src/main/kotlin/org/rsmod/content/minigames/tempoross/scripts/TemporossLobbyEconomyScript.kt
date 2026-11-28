@@ -213,44 +213,225 @@ constructor(
 
     private suspend fun Dialogue.gitaDialogue() {
         chatNpc(neutral, "Have ye come for an outfit like mine? Or else whatcha want?")
-        val outfits =
-            choice2(
-                "Let's talk about outfits.",
-                true,
-                "I don't think I need anything from you.",
-                false,
-            )
-        if (!outfits) {
+        gitaMainMenu(includeWho = true)
+    }
+
+    private suspend fun Dialogue.gitaMainMenu(includeWho: Boolean) {
+        if (includeWho) {
+            val option =
+                choice3(
+                    "Who are you?",
+                    0,
+                    "Let's talk about outfits.",
+                    1,
+                    "I don't think I need anything from you.",
+                    2,
+                )
+            when (option) {
+                0 -> {
+                    gitaWhoAreYou()
+                    return
+                }
+                1 -> outfitsMenu()
+                else -> chatPlayer(neutral, "I don't think I need anything from you.")
+            }
             return
         }
+        val option =
+            choice2(
+                "Let's talk about outfits.",
+                0,
+                "I don't think I need anything from you.",
+                1,
+            )
+        if (option == 0) {
+            outfitsMenu()
+        } else {
+            chatPlayer(neutral, "I don't think I need anything from you.")
+        }
+    }
+
+    private suspend fun Dialogue.gitaWhoAreYou() {
+        chatPlayer(neutral, "Who are you?")
+        chatNpc(
+            neutral,
+            "Don't ye recognise the greatest angler in all the land? Never mind Grandpa Jack an' " +
+                "Big Dave, or that jack-of-all-trades Mac - I'm Gita Prymes!",
+        )
+        val option =
+            choice2(
+                "Have you won the Hemenster Fishing Competition?",
+                0,
+                "Okay, you're Gita Prymes.",
+                1,
+            )
+        if (option == 0) {
+            chatPlayer(neutral, "Have you won the Hemenster Fishing Competition?")
+            chatNpc(neutral, "Um...")
+            chatNpc(
+                neutral,
+                "Keep yer triflin' talk of poxy contests - Gita Prymes has bigger fish to catch! " +
+                    "And I am Gita Prymes.",
+            )
+            chatPlayer(neutral, "Okay, you're Gita Prymes.")
+        } else {
+            chatPlayer(neutral, "Okay, you're Gita Prymes.")
+        }
+        chatNpc(neutral, "That I be! Now, are ye here for an outfit like mine?")
+        gitaMainMenu(includeWho = false)
+    }
+
+    private suspend fun Dialogue.outfitsMenu() {
+        chatPlayer(neutral, "Let's talk about outfits.")
         chatNpc(
             neutral,
             "Aye. See, a lot of anglers wear ugly green stuff. It 'elps them wi' the fishing, to " +
                 "be sure, but they look so rotten in it. So Gita Prymes invented " +
                 "something better-looking.",
         )
-        val toSpirit =
+        mesbox(
+            "The Spirit Angler outfit gives the same Fishing XP bonus as the standard Angler kit.",
+        )
+        chatNpc(
+            neutral,
+            "It'll cost ye some spirit flakes but Gita Prymes can change yer Spirit Angler back " +
+                "to normal Angler for free if ye want it. Which ever suits ye.",
+        )
+        val option =
             choice2(
-                "Turn my Angler kit into Spirit Angler kit.",
-                true,
-                "Turn my Spirit Angler kit back into Angler kit.",
-                false,
+                "Ask about the Spirit Angler outfit.",
+                0,
+                "Ask about the regular Angler outfit.",
+                1,
             )
-        access.convertAll(toSpirit)
+        if (option == 0) {
+            spiritOutfitFlow()
+        } else {
+            regularOutfitFlow()
+        }
     }
 
-    private fun ProtectedAccess.convertAll(toSpirit: Boolean) {
-        var converted = false
-        for (part in TemporossConstants.OUTFIT_PARTS) {
-            val source = if (toSpirit) part.trawler else part.spirit
-            if (player.inv.contains(source)) {
-                converted = convertOutfit(part.part, source) || converted
-            }
+    private suspend fun Dialogue.spiritOutfitFlow() {
+        chatPlayer(neutral, "Can you turn my Angler outfit into the Spirit Angler outfit?")
+        chatNpc(
+            neutral,
+            "Sure, hand me a piece of the regular Angler kit. I'll want 1,200 spirit flakes " +
+                "for a hat, the top for 1,200 spirit flakes, the leggings for 1,200 spirit " +
+                "flakes and the footwear for 1,200 spirit flakes.",
+        )
+        val available = TemporossConstants.OUTFIT_PARTS.filter { player.inv.contains(it.trawler) }
+        if (available.isEmpty()) {
+            chatPlayer(
+                neutral,
+                "Actually, I don't have any Angler kit on me at the moment, sorry.",
+            )
+            return
         }
-        if (!converted) {
-            mes("Actually, I don't have any Angler kit on me at the moment, sorry.")
+        val selected = chooseOutfitPiece(available, toSpirit = true) ?: return
+        val name = itemName(selected.trawler)
+        val cost =
+            if (TemporossOutfitUnlocks.has(player, selected.part)) 0 else OUTFIT_CONVERSION_COST
+        if (cost > 0) {
+            mesbox(
+                "Gita Prymes wants 1,200 spirit flakes to upgrade your $name. Spirit Angler kit " +
+                    "gives the same Fishing XP bonus as the regular Angler kit. If you change it " +
+                    "back later, you will not get your spirit flakes back.",
+            )
+        } else {
+            mesbox(
+                "Gita Prymes will upgrade your $name for free, as you have already paid the " +
+                    "conversion fee. Spirit Angler kit gives the same Fishing XP bonus as the " +
+                    "regular Angler kit.",
+            )
         }
+        if (!choice2("Proceed", true, "Cancel", false)) {
+            return
+        }
+        access.convertOutfit(selected.part, selected.trawler)
     }
+
+    private suspend fun Dialogue.regularOutfitFlow() {
+        chatPlayer(
+            neutral,
+            "Can you turn my Spirit Angler outfit back into the regular Angler outfit?",
+        )
+        chatNpc(
+            neutral,
+            "Sure, hand me a piece of the Spirit Angler kit an' I'll convert it back for free.",
+        )
+        val available = TemporossConstants.OUTFIT_PARTS.filter { player.inv.contains(it.spirit) }
+        if (available.isEmpty()) {
+            chatPlayer(
+                neutral,
+                "Actually, I don't have any Spirit Angler kit on me at the moment, sorry.",
+            )
+            return
+        }
+        val selected = chooseOutfitPiece(available, toSpirit = false) ?: return
+        val name = itemName(selected.spirit)
+        mesbox(
+            "Gita Prymes can exchange your Spirit Angler kit for regular Angler kit, but will " +
+                "not return your spirit flakes. You can convert it back to the Spirit Angler " +
+                "version for free.",
+        )
+        if (!choice2("Proceed", true, "Cancel", false)) {
+            return
+        }
+        access.convertOutfit(selected.part, selected.spirit)
+    }
+
+    private suspend fun Dialogue.chooseOutfitPiece(
+        available: List<TemporossConstants.OutfitPart>,
+        toSpirit: Boolean,
+    ): TemporossConstants.OutfitPart? {
+        val labels =
+            available.map {
+                val symbol = if (toSpirit) it.trawler else it.spirit
+                itemName(symbol)
+            }
+        val index =
+            when (available.size) {
+                1 -> if (choice2(labels[0], 0, "Cancel", 1) == 0) 0 else null
+                2 ->
+                    when (choice3(labels[0], 0, labels[1], 1, "Cancel", 2)) {
+                        0 -> 0
+                        1 -> 1
+                        else -> null
+                    }
+                3 ->
+                    when (choice4(labels[0], 0, labels[1], 1, labels[2], 2, "Cancel", 3)) {
+                        0 -> 0
+                        1 -> 1
+                        2 -> 2
+                        else -> null
+                    }
+                else ->
+                    when (
+                        choice5(
+                            labels[0],
+                            0,
+                            labels[1],
+                            1,
+                            labels[2],
+                            2,
+                            labels[3],
+                            3,
+                            "Cancel",
+                            4,
+                        )
+                    ) {
+                        0 -> 0
+                        1 -> 1
+                        2 -> 2
+                        3 -> 3
+                        else -> null
+                    }
+            }
+        return index?.let(available::get)
+    }
+
+    private fun itemName(symbol: String): String =
+        ServerCacheManager.getItem(symbol.asRSCM(RSCMType.OBJ))?.name ?: symbol
 
     private fun ProtectedAccess.convertOutfit(part: String, source: String): Boolean {
         val outfit = TemporossConstants.OUTFIT_PARTS.firstOrNull { it.part == part } ?: return false

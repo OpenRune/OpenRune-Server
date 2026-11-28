@@ -167,7 +167,7 @@ inside the instance with their cache wander range. The capture contains exactly
   vulnerable, enrage, victory and storm retreat.
 - Captain Pudi at the Ruins of Unkah uses the wiki initial/subsequent tree,
   including the Fishing 35 gate, island instructions, Spirit Angler benefits
-  and history. The long intro is shown once per server session; subsequent
+  and history. The long intro is stored in `varp.tempoross_intro`; subsequent
   talks use `Hello again!` and the four-option menu.
 - After a win, the next Pudi talk instead uses the captured post-win branch
   (`Excellent work out there!...`, the debris hint and `Thanks!`). The window is
@@ -175,6 +175,19 @@ inside the instance with their cache wander range. The capture contains exactly
   four captured recruitment lines while no boat is boarding.
 - Captain Dudi on the deck has the short boarding talk (`Prepare yeself, we'll
   be off soon!` / `Aye aye!`; wiki text).
+- The Ruins crew use their full wiki trees: Taiman (pre/post-Pudi, ship story,
+  tips, ship-log branch), Timallus (random cooking intro, story, recipes, tips),
+  Koanee (ship story, wave tips), Lauretta (ship story, paperwork, fire tips),
+  the Sailor and four ambient Spirit Anglers.
+- Ishmael opens `Ishmael's Fish He Sells`; the Retired sailor trades fish
+  barrel, tackle box, tome of water or big harpoonfish for 25 soaked pages.
+  Ferryman Sathwood
+  and Ferryman Nathwood use the wiki ferry dialogue and travel to `(3148,2843)`
+  and `(3272,3143)`. The Shantay guards give the gate/pass line.
+- Gita Prymes has the full identity/outfit tree, including per-piece
+  confirmation, the 1,200 spirit-flake first conversion and free reverse
+  conversion. The Ruins book table yields the ship's log and research notes;
+  both books can be read, and the egg crate yields damp eggs.
 
 ## Hazards
 
@@ -457,14 +470,23 @@ The module registers `::tempoross` for development worlds:
   added: an incremental `buildCache` can leave the NPC's base row absent, so
   the overlay is encoded against an empty type and the runtime keeps the
   constructor defaults.
+- 2026-11-28, dialogue pass live: the Pudi intro set `varp.tempoross_intro`
+  and the Sailor, Taiman, Timallus, Koanee, Lauretta, ambient Spirit Anglers,
+  Ishmael, Retired sailor, both ferrymen and Shantay Guard ran their new trees.
+  Taiman's ship-log option appeared after taking the books from the book table;
+  both books opened their text. Gita ran the identity menu and the per-piece
+  Spirit-to-Angler confirmation (cancelled before converting). Ishmael's stock
+  option opened the shop interface; Nathwood and Sathwood teleported to
+  `(3272,3143)` and `(3148,2843)` respectively. The egg crate yielded a damp
+  egg and the damp-egg item-on-NPC handlers registered at startup.
 
 ## Known deviations / open questions
 
 - Fishing-spot movement and the separate double spot are implemented from the
   captured tiles and timings, but the per-spot 0-8 tick stagger is randomised
   rather than replayed from the capture.
-- Captain Pudi's first-talk flag is kept per server session, and the
-  benefits/lore branches return to the main menu rather than the smaller
+- Captain Pudi's first-talk flag is now persistent (`varp.tempoross_intro`), but
+  the benefits/lore branches return to the main menu rather than the smaller
   remind/benefits/goodbye submenu.
 - Torrent is implemented from the single captured event in 552. Its trigger
   uses storm 204, the storm value at the captured cast, and the player stun
