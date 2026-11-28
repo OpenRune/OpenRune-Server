@@ -39,6 +39,7 @@ id = "npc.tempoross_ferry_to_lobby_npc"
 inherit = "npc.tempoross_ferry_to_lobby_npc"
 moveRestrict = "NoMove"
 wanderRange = 0
+respawnDir = "East"
 
 [[npc]]
 id = "npc.gem_trader"

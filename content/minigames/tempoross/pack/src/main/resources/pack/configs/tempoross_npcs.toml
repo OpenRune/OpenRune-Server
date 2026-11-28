@@ -1,0 +1,292 @@
+[[npc]]
+id = "npc.tempoross_lobby_host"
+inherit = "npc.tempoross_lobby_host"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_lobby_announcer"
+inherit = "npc.tempoross_lobby_announcer"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_lobby_pool_watcher"
+inherit = "npc.tempoross_lobby_pool_watcher"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_lobby_outfit_vendor"
+inherit = "npc.tempoross_lobby_outfit_vendor"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.tempoross_ferry_to_lobby_npc"
+inherit = "npc.tempoross_ferry_to_lobby_npc"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_ferry_from_lobby_npc"
+inherit = "npc.tempoross_ferry_from_lobby_npc"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_lauretta"
+inherit = "npc.tempoross_lauretta"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_pass_guard"
+inherit = "npc.tempoross_pass_guard"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.tempoross_lobby_spirit_angler_man_2"
+inherit = "npc.tempoross_lobby_spirit_angler_man_2"
+wanderRange = 5
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_lobby_spirit_angler_woman_1"
+inherit = "npc.tempoross_lobby_spirit_angler_woman_1"
+wanderRange = 5
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_lobby_spirit_angler_woman_2"
+inherit = "npc.tempoross_lobby_spirit_angler_woman_2"
+wanderRange = 5
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_hut_character"
+inherit = "npc.tempoross_hut_character"
+wanderRange = 1
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_taiman"
+inherit = "npc.tempoross_taiman"
+wanderRange = 5
+respawnDir = "North"
+
+[[npc]]
+id = "npc.tempoross_ishmael"
+inherit = "npc.tempoross_ishmael"
+wanderRange = 3
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_koanee"
+inherit = "npc.tempoross_koanee"
+wanderRange = 5
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_timallus"
+inherit = "npc.tempoross_timallus"
+wanderRange = 5
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_instance_host_e"
+inherit = "npc.tempoross_instance_host_e"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_instance_host_w"
+inherit = "npc.tempoross_instance_host_w"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_instance_host_n"
+inherit = "npc.tempoross_instance_host_n"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_instance_host_s"
+inherit = "npc.tempoross_instance_host_s"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.tempoross_instance_host_e_victory"
+inherit = "npc.tempoross_instance_host_e_victory"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_instance_host_w_victory"
+inherit = "npc.tempoross_instance_host_w_victory"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_instance_host_n_victory"
+inherit = "npc.tempoross_instance_host_n_victory"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_instance_host_s_victory"
+inherit = "npc.tempoross_instance_host_s_victory"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.tempoross_instance_cannoner_1"
+inherit = "npc.tempoross_instance_cannoner_1"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_instance_cannoner_2"
+inherit = "npc.tempoross_instance_cannoner_2"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_instance_cannoner_3"
+inherit = "npc.tempoross_instance_cannoner_3"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_instance_cannoner_4"
+inherit = "npc.tempoross_instance_cannoner_4"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_boss_ready"
+inherit = "npc.tempoross_boss_ready"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_boss_unengaged"
+inherit = "npc.tempoross_boss_unengaged"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_boss_whirlpool"
+inherit = "npc.tempoross_boss_whirlpool"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_boss_enraged"
+inherit = "npc.tempoross_boss_enraged"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_harpoonfish_fishingspot_north"
+inherit = "npc.tempoross_harpoonfish_fishingspot_north"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_harpoonfish_fishingspot_south"
+inherit = "npc.tempoross_harpoonfish_fishingspot_south"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_harpoonfish_fishingspot_special"
+inherit = "npc.tempoross_harpoonfish_fishingspot_special"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_p2_fishingspot_inactive"
+inherit = "npc.tempoross_p2_fishingspot_inactive"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_p2_fishingspot"
+inherit = "npc.tempoross_p2_fishingspot"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_npc_crate_ammunition_1"
+inherit = "npc.tempoross_npc_crate_ammunition_1"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_npc_crate_ammunition_2"
+inherit = "npc.tempoross_npc_crate_ammunition_2"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_npc_crate_ammunition_3"
+inherit = "npc.tempoross_npc_crate_ammunition_3"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_npc_crate_ammunition_4"
+inherit = "npc.tempoross_npc_crate_ammunition_4"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_lightning_cloud"
+inherit = "npc.tempoross_lightning_cloud"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_lightning_strike"
+inherit = "npc.tempoross_lightning_strike"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.tempoross_fire_target_npc"
+inherit = "npc.tempoross_fire_target_npc"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"

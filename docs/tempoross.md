@@ -51,6 +51,41 @@ unverified.
   now-playing text and the unlock message match the captures.
 - Arrival: open `interface.tempoross_hud` (437) on `164:1`.
 
+## Lobby NPCs
+
+Static Ruins of Unkah spawns live in
+`.data/raw-cache/map/npcs/kharid_desert_region.toml` and
+`kharidian_desert.toml`. Their facing and wander data live in
+`content/minigames/tempoross/pack/src/main/resources/pack/configs/tempoross_npcs.toml`.
+
+| NPC | Spawn | Facing | Wander |
+|---|---|---|---|
+| Captain Pudi (`10583`) | (3153, 2840) | south | 0 |
+| Captain Dudi (`10584`) | (3133, 2842) | east | 0 |
+| Sailor (`10604`) | (3138, 2841) | south | 5 |
+| Spirit Angler (`10605`) | (3153, 2831) | west | 0 |
+| Spirit Angler man 1 (`10606`) | (3173, 2856) | south | 5 |
+| Spirit Angler man 2 (`10607`) | (3171, 2831) | west | 5 |
+| Spirit Angler woman 1 (`10608`) | (3174, 2846) | west | 5 |
+| Spirit Angler woman 2 (`10609`) | (3176, 2831) | west | 5 |
+| Ferryman Sathwood (`10610`) | (3271, 3144) | east | 0 |
+| Ferryman Nathwood (`10611`) | (3149, 2843) | south | 0 |
+| Retired sailor (`10612`) | (3160, 2850) | east | 1 |
+| Gita Prymes (`10613`) | (3169, 2838) | north | 0 |
+| Taiman (`10614`) | (3161, 2839) | north | 5 |
+| Koanee (`10615`) | (3167, 2852) | west | 5 |
+| Timallus (`10616`) | (3162, 2843) | west | 5 |
+| Lauretta (`10617`) | (3155, 2819) | south | 0 |
+| Ishmael (`10618`) | (3159, 2847) | west | 3 |
+| Shantay Guard (`10634`) | (3165, 2818), (3193, 2841) | north | 0 |
+
+Facing is the `spawnangle` from the first `[add]` in the packet captures; wander
+is the maximum displacement from the cache spawn across the captures. For
+wanderers the spawn facing is the most common captured angle, and they turn as
+they walk. The arena's static NPCs are not in the source map, so they remain in
+the instance spawner; their type data (zero wander and the per-side facing) is
+in the same pack file.
+
 ## Arena spawns
 
 Encounter NPCs do not wander. Facing from the captures:
@@ -408,6 +443,20 @@ The module registers `::tempoross` for development worlds:
   departure reset the HUD to `Awaiting players`. Setting points to 1,999 and
   catching one harpoonfish (5 points) printed `You have earned enough points
   for a reward permit.`
+- 2026-11-28, lobby NPC spawns live: Pudi stood at `(3153,2840)` facing south,
+  Dudi at `(3133,2842)` facing east, Gita at `(3169,2838)` facing north, the
+  pool watcher at `(3153,2831)` facing west, Ferryman Nathwood at
+  `(3149,2843)` facing south, and the Shantay Guard/Lauretta at
+  `(3165,2818)`/`(3155,2819)` facing north/south. None moved. Taiman,
+  Timallus, Koanee and the Spirit Anglers stayed within five tiles of their
+  cache spawns, Ishmael within three and the Retired sailor within one. A
+  boarding run still spawned the instance hosts, cannoneers, crates and boss
+  at the captured tiles with their captured facing.
+
+  Pack NPC overlays for map-spawned NPCs need one `freshCache` after they are
+  added: an incremental `buildCache` can leave the NPC's base row absent, so
+  the overlay is encoded against an empty type and the runtime keeps the
+  constructor defaults.
 
 ## Known deviations / open questions
 
