@@ -204,6 +204,8 @@ The module registers `::tempoross` for development worlds:
       conversions, stats board and collection log. Live-verified, including
       personal-best messages.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
+      Casket clue rolls, the enraged retreat and the encounter music are done;
+      fishing-spot swimming, ambient spawns and dialogue polish remain.
 - [ ] M5: cleanup, tests, docs.
 
 ## M1 verification checklist (completed except enrage)
