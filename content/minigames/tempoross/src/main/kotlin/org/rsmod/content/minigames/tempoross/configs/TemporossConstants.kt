@@ -216,6 +216,7 @@ object TemporossConstants {
     const val REWARD_CASKET_SOUND: String = "synth.chest_open"
     const val UNIQUE_REWARD_SOUND: String = "synth.found_gem"
 
+    const val LOBBY_HOST: String = "npc.tempoross_lobby_host"
     const val SPIRIT_ANGLER_NPC: String = "npc.tempoross_lobby_pool_watcher"
     const val GITA: String = "npc.tempoross_lobby_outfit_vendor"
     const val STATS_BOARD: String = "loc.tempoross_lobby_stats_board"

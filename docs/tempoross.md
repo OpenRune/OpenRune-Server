@@ -118,7 +118,10 @@ inside the instance with their cache wander range. The capture contains exactly
   `I'm ready to leave.` (returns to Unkah) and `Goodbye.`
 - Overhead lines match the captures for wave, lightning, torrent disable,
   vulnerable, enrage, victory and storm retreat.
-- The Ruins of Unkah Captain Pudi lore tree is not wired yet.
+- Captain Pudi at the Ruins of Unkah uses the wiki initial/subsequent tree,
+  including the Fishing 35 gate, island instructions, Spirit Angler benefits
+  and history. The long intro is shown once per server session; subsequent
+  talks use `Hello again!` and the four-option menu.
 
 ## Hazards
 
@@ -228,10 +231,11 @@ The module registers `::tempoross` for development worlds:
       main tables, casket, Tiny tempor, Spirit Angler net/shop, Gita
       conversions, stats board and collection log. Live-verified, including
       personal-best messages.
-- [ ] M4: parity polish, music/sounds, dialogues. Casket clue rolls, the
+- [x] M4: parity polish, music/sounds, dialogues. Casket clue rolls, the
       enraged retreat, encounter/win/loss music, fishing-spot swimming, the
-      win return mesbox, the ambient spawn audit and instance host dialogue
-      are done. The Ruins of Unkah Captain Pudi lore tree remains.
+      win return mesbox, the ambient spawn audit, instance host dialogue and
+      the Ruins of Unkah Captain Pudi lore tree. Live-verified except the
+      Fishing 35 dialogue gate.
 - [ ] M5: cleanup, tests, docs.
 
 ## M1 verification checklist (completed except enrage)
@@ -362,12 +366,22 @@ The module registers `::tempoross` for development worlds:
   (`::tempoross win 5000 108`) returned through interface 229 with
   `Victorious, you sail back to the Ruins of Unkah to prepare for the next
   encounter...`.
+- 2026-11-28, M4 Pudi dialogue: the first talk at the Ruins ran the full
+  `Hello, who are you?` intro through to
+  `Aye aye cap'n!`, with the benefits (`Other than maintainin' safe passage
+  and savin' lives?!`), lore (`Taiman and his fishing crew...`) and goodbye
+  branches. The second talk opened with `Hello again!` and the four-option
+  menu; `Can you remind me what to do on the island?` returned the two
+  instruction lines. All pages and option labels matched the wiki transcript.
 
 ## Known deviations / open questions
 
 - Fishing-spot movement and the separate double spot are implemented from the
   captured tiles and timings, but the per-spot 0-8 tick stagger is randomised
   rather than replayed from the capture.
+- Captain Pudi's first-talk flag is kept per server session, and the
+  benefits/lore branches return to the main menu rather than the smaller
+  remind/benefits/goodbye submenu.
 - Torrent is implemented from the single captured event in 552. Its trigger
   uses storm 204, the storm value at the captured cast, and the player stun
   duration/lock follows the stun-star sequence because no capture shows a
