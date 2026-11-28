@@ -197,7 +197,7 @@ The module registers `::tempoross` for development worlds:
       implemented. Live-verified except the enraged retreat.
 - [x] M3: rewards and lobby economy. Reward pool search/big-search, unique and
       main tables, casket, Tiny tempor, Spirit Angler net/shop, Gita
-      conversions, stats board and collection log. Live-verified except
+      conversions, stats board and collection log. Live-verified, including
       personal-best messages.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
@@ -218,7 +218,7 @@ The module registers `::tempoross` for development worlds:
 7. Confirm points accrue during the intro and that fish do not survive the
    return.
 
-## M3 verification checklist (remaining: personal-best messages)
+## M3 verification checklist (completed)
 
 1. `::tempoross permits 20`; confirm the pool appearance changes and Check
    reports 20 rewards.
@@ -306,6 +306,13 @@ The module registers `::tempoross` for development worlds:
   unique worth 25 pages, and two more 8-page uniques; every unique played
   sound 2655 (`found_gem`) and appeared as a red game message. The collection
   log recorded Spirit flakes, Soaked page and Tackle box.
+- 2026-11-28, M3 personal bests: `::tempoross win 5000 108` produced
+  `Subdued in 1:48 (new personal best).` and
+  `Points: 5,000 (new personal best).`; `::tempoross win 3000 144` then produced
+  `Subdued in 2:24. Personal best: 1:48.` and
+  `Points: 3,000. Personal best: 5,000.` The stats board afterwards showed
+  5,000 best points, 4 completions, 1:48 fastest, 129 rewards claimed and `-`
+  for both global columns.
 
 ## Known deviations / open questions
 
@@ -328,8 +335,8 @@ The module registers `::tempoross` for development worlds:
   adjustments) are deferred to M4.
 - The stats board's global columns show `-` because this server has no
   aggregate Tempoross statistics feed.
-- Reward-pool search/big-search, caskets, Gita conversion, the stats board and
-  the Omnishop purchase have been live-checked, including unique + main drops,
-  duplicate pages and the `found_gem` sound.
+- Reward-pool search/big-search, caskets, Gita conversion, the stats board, the
+  Omnishop purchase and personal-best lines have been live-checked, including
+  unique + main drops, duplicate pages and the `found_gem` sound.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.
