@@ -14,6 +14,8 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.player.cinematic.Cinematic
+import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.spam
@@ -21,6 +23,7 @@ import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetText
+import org.rsmod.api.player.ui.mesboxNp
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
@@ -73,6 +76,8 @@ constructor(
 
     private val games = HashMap<InstanceId, TemporossEncounter>()
 
+    private val pendingPointResets = HashMap<Long, Int>()
+
     private val deckPlayers = LinkedHashSet<Long>()
 
     private val lobbyHud = LinkedHashSet<Long>()
@@ -90,6 +95,23 @@ constructor(
         driveLobby(currentTick)
         driveCastOff(currentTick)
         driveGames(currentTick)
+        tickPointResets(currentTick)
+    }
+
+    private fun tickPointResets(currentTick: Int) {
+        if (pendingPointResets.isEmpty()) return
+        val iterator = pendingPointResets.entries.iterator()
+        while (iterator.hasNext()) {
+            val (uuid, resetTick) = iterator.next()
+            if (currentTick < resetTick) continue
+            iterator.remove()
+            val player = playerList.firstOrNull { it.uuid == uuid } ?: continue
+            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+            player.mes(
+                "Captain Pudi|${TemporossConstants.ENRAGE_RETURN_LINE}",
+                ChatType.Dialogue,
+            )
+        }
     }
 
     fun isOnDeck(player: Player): Boolean = player.uuid?.let(deckPlayers::contains) == true
@@ -801,7 +823,14 @@ constructor(
         for (player in players) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             clearEncounterFish(player)
-            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+            if (retreat) {
+                player.uuid?.let {
+                    pendingPointResets[it] =
+                        currentTick + TemporossConstants.ENRAGE_POINTS_RESET_TICKS
+                }
+            } else {
+                VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
+            }
         }
         game?.let {
             hideEnergyBar(it)
@@ -814,9 +843,8 @@ constructor(
             player.clearInteraction()
             if (retreat) {
                 Cinematic.closeFadeOverlay(player, eventBus)
-                player.mes(
-                    "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety...",
-                )
+                player.mesboxNp(TemporossConstants.ENRAGE_RETREAT_MESSAGE, eventBus)
+                player.midiSong(TemporossConstants.ENRAGE_RETREAT_MIDI, fadeOutSpeed = 50)
             }
         }
         game?.let { environment.stop(it, players) }

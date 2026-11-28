@@ -549,6 +549,14 @@ internal fun Player.resetMessageboxChatState() {
     runClientScript("clientscript.[clientscript,script1508]".asRSCM(RSCMType.CLIENTSCRIPT), "0")
 }
 
+/**
+ * Shows a non-pausing message box. The caller is responsible for replacing or closing it; used by
+ * tick-driven content that cannot suspend on a pause button.
+ */
+public fun Player.mesboxNp(text: String, eventBus: EventBus, lineHeight: Int = 31) {
+    ifMesbox(text, pauseText = "", lineHeight, eventBus)
+}
+
 internal fun Player.ifObjbox(
     text: String,
     obj: Int,

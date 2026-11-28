@@ -328,9 +328,9 @@ The module registers `::tempoross` for development worlds:
 - Fire HUD regions follow the four-site mapping; the captures are not fully
   self-consistent for the north slot, so the exact per-site HUD assignment
   still needs a dedicated capture.
-- The enraged retreat is implemented to the captured offsets but has not yet
-  been reached in a live run. It uses a chat message where the capture shows a
-  mesbox, and points are zeroed at the teleport rather than four ticks later.
+- The enraged retreat is implemented to the captured offsets: the force message
+  is a non-pausing mesbox, midi `147` plays, and points clear five ticks after
+  the teleport with Captain Pudi's return line. It still needs a live run.
 - Reward pool weights are the wiki's estimates.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should

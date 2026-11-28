@@ -82,6 +82,13 @@ object TemporossConstants {
     const val ENRAGE_RETREAT_TICKS: Int = 11
     const val ENRAGE_HOST_LINE_TICKS: Int = 3
     const val ENRAGE_TRANSFORM_TICKS: Int = 5
+    const val ENRAGE_POINTS_RESET_TICKS: Int = 5
+    const val ENRAGE_RETREAT_MIDI: Int = 147
+    const val ENRAGE_RETREAT_MESSAGE: String =
+        "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety..."
+    const val ENRAGE_RETURN_LINE: String =
+        "Argh, we let that storm grow too fierce... As soon as it's safe we'll " +
+            "'ead straight back out!"
 
     const val HUD_CADENCE_TICKS: Int = 2
 

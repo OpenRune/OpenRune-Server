@@ -36,3 +36,14 @@ public fun Player.midiSong(
 ) {
     client.write(MidiSongV2(midi.id, fadeOutDelay, fadeOutSpeed, fadeInDelay, fadeInSpeed))
 }
+
+/** Plays a captured midi id directly; prefer the named overloads for cache-referenced tracks. */
+public fun Player.midiSong(
+    midiId: Int,
+    fadeOutDelay: Int = 0,
+    fadeOutSpeed: Int = 0,
+    fadeInDelay: Int = 0,
+    fadeInSpeed: Int = 0,
+) {
+    client.write(MidiSongV2(midiId, fadeOutDelay, fadeOutSpeed, fadeInDelay, fadeInSpeed))
+}
