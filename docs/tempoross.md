@@ -236,7 +236,10 @@ The module registers `::tempoross` for development worlds:
       win return mesbox, the ambient spawn audit, instance host dialogue and
       the Ruins of Unkah Captain Pudi lore tree. Live-verified except the
       Fishing 35 dialogue gate.
-- [ ] M5: cleanup, tests, docs.
+- [x] M5: cleanup, tests, docs. Module tests and `checkGamevals` pass, the
+      working tree is clean, and the remaining deviations are recorded below.
+      Spotless cannot run in this worktree because its ratchet cannot resolve
+      git for `example-plugin`.
 
 ## M1 verification checklist (completed except enrage)
 
