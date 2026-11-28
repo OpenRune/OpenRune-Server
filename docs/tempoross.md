@@ -194,8 +194,8 @@ The module registers `::tempoross` for development worlds:
       implemented. Live-verified except the enraged retreat.
 - [x] M3: rewards and lobby economy. Reward pool search/big-search, unique and
       main tables, casket, Tiny tempor, Spirit Angler net/shop, Gita
-      conversions, stats board and collection log. Offline-tested; live
-      verification pending.
+      conversions, stats board and collection log. Live-verified except
+      personal-best messages.
 - [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
 - [ ] M5: cleanup, tests, docs.
 
