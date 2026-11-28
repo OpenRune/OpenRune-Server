@@ -93,6 +93,8 @@ first-observed subset from the capture; a full audit is part of M4.
 - Loss after three cycles: `Tempoross has gathered too much energy. The storm
   is out of control!`, storm races to 350, lose jingle, storm message, Captain
   Pudi line, return.
+- Music: `Tempor of the Storm` (midi 688) on encounter arrival; the enraged
+  retreat plays midi 147.
 
 ## Hazards
 

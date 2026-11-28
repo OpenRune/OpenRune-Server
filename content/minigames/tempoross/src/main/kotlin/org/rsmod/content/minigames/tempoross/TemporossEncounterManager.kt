@@ -478,6 +478,7 @@ constructor(
                 TemporossConstants.HUD_TARGET,
                 eventBus,
             )
+            player.midiSong(TemporossConstants.ENCOUNTER_MIDI)
         }
         pushHud(session, game)
     }

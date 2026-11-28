@@ -84,6 +84,7 @@ object TemporossConstants {
     const val ENRAGE_TRANSFORM_TICKS: Int = 5
     const val ENRAGE_POINTS_RESET_TICKS: Int = 5
     const val ENRAGE_RETREAT_MIDI: Int = 147
+    const val ENCOUNTER_MIDI: Int = 688
     const val ENRAGE_RETREAT_MESSAGE: String =
         "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety..."
     const val ENRAGE_RETURN_LINE: String =
