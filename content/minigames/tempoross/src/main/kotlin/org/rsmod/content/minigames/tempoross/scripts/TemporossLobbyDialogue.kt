@@ -4,26 +4,45 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.minigames.tempoross.TemporossEncounterManager
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class TemporossLobbyDialogue
 @Inject
-constructor() : PluginScript() {
+constructor(private val encounters: TemporossEncounterManager) : PluginScript() {
     private val greeted: MutableSet<Long> = HashSet()
 
     override fun ScriptContext.startup() {
         onOpNpc1(TemporossConstants.LOBBY_HOST) {
             startDialogue(it.npc) {
-                val id = player.uuid
-                if (id != null && greeted.add(id)) {
-                    initialDialogue()
-                } else {
-                    subsequentDialogue()
+                when {
+                    encounters.consumeRecentWin(player) -> winDialogue()
+                    player.uuid?.let(greeted::add) == true -> initialDialogue()
+                    else -> subsequentDialogue()
                 }
             }
         }
+        onOpNpc1(TemporossConstants.LOBBY_ANNOUNCER) {
+            startDialogue(it.npc) {
+                chatNpc(neutral, "Prepare yeself, we'll be off soon!")
+                chatPlayer(neutral, "Aye aye!")
+            }
+        }
+    }
+
+    private suspend fun Dialogue.winDialogue() {
+        chatNpc(
+            neutral,
+            "Excellent work out there! The seas are safe for a little longer thanks to you!",
+        )
+        chatNpc(
+            neutral,
+            "We usually find some debris washed up near the docks. Feel free to have a look. " +
+                "Ya might find somethin' useful!",
+        )
+        chatPlayer(neutral, "Thanks!")
     }
 
     private suspend fun Dialogue.initialDialogue() {

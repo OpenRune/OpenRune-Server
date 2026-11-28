@@ -30,14 +30,26 @@ unverified.
 - Ladder `loc.tempoross_lobby_ladder` at `(3135, 2840)`; ops: Climb,
   Quick-climb, Solo-start.
 - Lobby HUD `interface.tempoross_lobby_hud` (687) opens while in the Ruins of
-  Unkah area, on `164:8`.
+  Unkah area, on `164:8`, and refreshes for every player holding it, not only
+  those on the deck.
 - Countdown starts when the first player boards: 30 s (50 ticks), displayed in
-  5-second buckets.
-- At 10 s: `The mission will begin in the next 10 seconds...`.
-- Departure: `The Spirit Anglers weigh anchor and sail you out to face
-  Tempoross.`, close 687, fade script 948 `[0, 255, 0, 0, 15]`, 7 ticks until
-  the region rebuild.
-- Arrival: open `interface.tempoross_hud` (437) on `164:1`, music track 688.
+  5-second buckets. The boarding player gets `The mission will begin in the next
+  30 seconds...`; Captain Dudi (`npc.tempoross_lobby_announcer`) says `To the
+  boats! We'll set sail soon!` and the sea bell (`synth.sea_bell_1`) rings.
+- Dudi calls the 5-second buckets from 25 s (`We'll set sail in the next N
+  seconds.`); at 10 s the game message repeats.
+- Leaving the deck before departure resets the HUD to `Awaiting players` and
+  Dudi says `Belay that! We'll try again later.` (wiki text; not in the
+  boarding capture).
+- Departure: Dudi says `Let's get underway!`, then `The Spirit Anglers weigh
+  anchor and sail you out to face Tempoross.`, close 687, fade script 948
+  `[0, 255, 0, 0, 15]`, 7 ticks until the region rebuild. Music is midi 147,
+  jingle `jingle.sailing_journey_short`, then midi 147 with fade-out speed 50,
+  plus ocean wave sound 2163 with a 10-tick delay.
+- Music: midi 58 `Nomad` unlocks and plays while in the lobby; midi 688
+  `Tempor of the Storm` unlocks on arrival. Both go through the music row so
+  now-playing text and the unlock message match the captures.
+- Arrival: open `interface.tempoross_hud` (437) on `164:1`.
 
 ## Arena spawns
 
@@ -122,6 +134,12 @@ inside the instance with their cache wander range. The capture contains exactly
   including the Fishing 35 gate, island instructions, Spirit Angler benefits
   and history. The long intro is shown once per server session; subsequent
   talks use `Hello again!` and the four-option menu.
+- After a win, the next Pudi talk instead uses the captured post-win branch
+  (`Excellent work out there!...`, the debris hint and `Thanks!`). The window is
+  tracked transiently for 100 ticks after the return. Pudi also says one of the
+  four captured recruitment lines while no boat is boarding.
+- Captain Dudi on the deck has the short boarding talk (`Prepare yeself, we'll
+  be off soon!` / `Aye aye!`; wiki text).
 
 ## Hazards
 
@@ -376,6 +394,20 @@ The module registers `::tempoross` for development worlds:
   branches. The second talk opened with `Hello again!` and the four-option
   menu; `Can you remind me what to do on the island?` returned the two
   instruction lines. All pages and option labels matched the wiki transcript.
+- 2026-11-28, M4 lobby parity live: entering the Ruins replaced the raw lobby
+  track with `Nomad` and printed its unlock message. Boarding at
+  `(3135,2840)` printed `The mission will begin in the next 30 seconds...`,
+  rang sea bell 2213, and moved HUD 687 through 30/15/5 seconds with the
+  10-second game message. Cast-off printed the weigh-anchor line, closed HUD
+  687, and arrival printed the `Tempor of the Storm` unlock message. The HUD
+  closed when walking east to `(3165,2839)` and reopened on return inside
+  `LOBBY_MAX_X`. A forced win produced the captured victory chain and the next
+  Pudi talk ran the post-win mesbox (`Excellent work out there!...` / debris
+  hint). Dudi's deck `Talk-to` returned `Prepare yeself, we'll be off soon!`.
+  Disembarking before
+  departure reset the HUD to `Awaiting players`. Setting points to 1,999 and
+  catching one harpoonfish (5 points) printed `You have earned enough points
+  for a reward permit.`
 
 ## Known deviations / open questions
 

@@ -16,9 +16,11 @@ import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.player.ui.ifCloseOverlay
@@ -30,6 +32,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.table.MusicRow
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.AMBIENT
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.AMMO_CRATES
@@ -41,6 +44,7 @@ import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.SPIRIT_P
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.headbar.Headbar
@@ -59,6 +63,8 @@ constructor(
     private val locRepo: LocRepository,
     private val worldRepo: WorldRepository,
     private val playerList: PlayerList,
+    private val npcList: NpcList,
+    private val musicPlayer: MusicPlayer,
     private val eventBus: EventBus,
     private val random: GameRandom,
     private val collision: CollisionFlagMap,
@@ -87,7 +93,19 @@ constructor(
 
     private var lobbyStartTick = -1
 
-    private var announcedTenSeconds = false
+    private var lastCountdownBucket = -1
+
+    private var nextPudiLineTick = 0
+
+    private val recentWins = HashMap<Long, Int>()
+
+    private val nomadMusic: MusicRow? by lazy {
+        MusicRow.all().firstOrNull { it.midi.id == TemporossConstants.LOBBY_MIDI }
+    }
+
+    private val encounterMusic: MusicRow? by lazy {
+        MusicRow.all().firstOrNull { it.midi.id == TemporossConstants.ENCOUNTER_MIDI }
+    }
 
     private val castingOff = mutableListOf<CastOff>()
 
@@ -96,9 +114,12 @@ constructor(
     fun tick(currentTick: Int) {
         driveLobbyHud()
         driveLobby(currentTick)
+        refreshLobbyHuds()
+        driveLobbyAmbience(currentTick)
         driveCastOff(currentTick)
         driveGames(currentTick)
         tickPointResets(currentTick)
+        tickRecentWins(currentTick)
     }
 
     private fun tickPointResets(currentTick: Int) {
@@ -114,6 +135,14 @@ constructor(
                 "Captain Pudi|${TemporossConstants.ENRAGE_RETURN_LINE}",
                 ChatType.Dialogue,
             )
+        }
+    }
+
+    private fun tickRecentWins(currentTick: Int) {
+        if (recentWins.isEmpty()) return
+        val iterator = recentWins.entries.iterator()
+        while (iterator.hasNext()) {
+            if (currentTick > iterator.next().value) iterator.remove()
         }
     }
 
@@ -135,8 +164,11 @@ constructor(
             player.coords = TemporossConstants.PIER_COORD
             deckPlayers.remove(id)
             if (deckPlayers.isEmpty()) {
+                if (lobbyStartTick >= 0) {
+                    sayLobbyAnnouncer(TemporossConstants.DUDI_CANCEL_LINE)
+                }
                 lobbyStartTick = -1
-                announcedTenSeconds = false
+                lastCountdownBucket = -1
             }
             return
         }
@@ -145,7 +177,10 @@ constructor(
         player.clearInteraction()
         if (deckPlayers.add(id) && lobbyStartTick < 0) {
             lobbyStartTick = currentTick
-            announcedTenSeconds = false
+            lastCountdownBucket = 30
+            player.mes("The mission will begin in the next 30 seconds...")
+            sayLobbyAnnouncer(TemporossConstants.DUDI_BOARDING_LINE)
+            player.soundSynth(TemporossConstants.SEA_BELL_SOUND)
         }
     }
 
@@ -188,6 +223,12 @@ constructor(
         val durationTicks = (seconds.toLong() * 5 / 3).toInt().coerceAtLeast(1)
         game.startTick = tick - durationTicks
         win(session, game, tick)
+    }
+
+    fun consumeRecentWin(player: Player): Boolean {
+        val id = player.uuid ?: return false
+        val expireTick = recentWins.remove(id) ?: return false
+        return mapClock.cycle <= expireTick
     }
 
     fun debugMoveFishingSpots(player: Player) {
@@ -283,8 +324,15 @@ constructor(
     fun awardPoints(player: Player, game: TemporossEncounter, delta: Int) {
         if (gameForPlayer(player) !== game || !isPlaying(game)) return
         val id = player.uuid ?: return
+        val before = TemporossConstants.guaranteedPermits(game.pointsFor(id))
         game.addPoints(id, delta)
+        val after = TemporossConstants.guaranteedPermits(game.pointsFor(id))
         VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, game.pointsFor(id))
+        if (after > before) {
+            repeat(after - before) {
+                player.mes("You have earned enough points for a reward permit.")
+            }
+        }
     }
 
     fun refreshCrate(game: TemporossEncounter, index: Int) {
@@ -310,7 +358,7 @@ constructor(
                         TemporossConstants.LOBBY_HUD_TARGET,
                         eventBus,
                     )
-                    refreshLobbyHud(player)
+                    playMusic(player, nomadMusic)
                 }
             } else if (lobbyHud.remove(id)) {
                 player.ifCloseOverlay(TemporossConstants.LOBBY_HUD, eventBus)
@@ -319,7 +367,7 @@ constructor(
     }
 
     private fun driveLobby(currentTick: Int) {
-        if (lobbyStartTick < 0 || deckPlayers.isEmpty()) return
+        if (lobbyStartTick < 0) return
 
         val iterator = deckPlayers.iterator()
         while (iterator.hasNext()) {
@@ -331,8 +379,11 @@ constructor(
             }
         }
         if (deckPlayers.isEmpty()) {
+            if (lobbyStartTick >= 0) {
+                sayLobbyAnnouncer(TemporossConstants.DUDI_CANCEL_LINE)
+            }
             lobbyStartTick = -1
-            announcedTenSeconds = false
+            lastCountdownBucket = -1
             return
         }
 
@@ -348,18 +399,30 @@ constructor(
             )
             deckPlayers.clear()
             lobbyStartTick = -1
-            announcedTenSeconds = false
+            lastCountdownBucket = -1
             return
         }
 
-        if (!announcedTenSeconds && elapsed >= TemporossConstants.LOBBY_DURATION_TICKS - 16) {
-            announcedTenSeconds = true
-            for (id in deckPlayers) {
-                val player = playerList.firstOrNull { it.uuid == id } ?: continue
-                player.spam("The mission will begin in the next 10 seconds...")
+        val remaining =
+            (lobbyStartTick + TemporossConstants.LOBBY_DURATION_TICKS - currentTick)
+                .coerceAtLeast(0)
+        val bucket = countdownBucket(remaining)
+        if (bucket != lastCountdownBucket) {
+            lastCountdownBucket = bucket
+            if (bucket in 25..5) {
+                sayLobbyAnnouncer("We'll set sail in the next $bucket seconds.")
+            }
+            if (bucket == 10) {
+                for (id in deckPlayers) {
+                    val player = playerList.firstOrNull { it.uuid == id } ?: continue
+                    player.mes("The mission will begin in the next 10 seconds...")
+                }
             }
         }
-        for (id in deckPlayers) {
+    }
+
+    private fun refreshLobbyHuds() {
+        for (id in lobbyHud) {
             val player = playerList.firstOrNull { it.uuid == id } ?: continue
             refreshLobbyHud(player)
         }
@@ -374,9 +437,7 @@ constructor(
                 val remaining =
                     (lobbyStartTick + TemporossConstants.LOBBY_DURATION_TICKS - mapClock.cycle)
                         .coerceAtLeast(0)
-                val seconds = remaining * 3 / 5
-                val bucket = ((seconds + 4) / 5 * 5).coerceIn(5, 30)
-                "$bucket seconds"
+                "${countdownBucket(remaining)} seconds"
             }
         player.ifSetText(
             TemporossConstants.LOBBY_HUD_PLAYERS,
@@ -388,12 +449,50 @@ constructor(
         )
     }
 
+    private fun countdownBucket(remainingTicks: Int): Int {
+        val seconds = remainingTicks * 3 / 5
+        return ((seconds + 4) / 5 * 5).coerceIn(5, 30)
+    }
+
+    private fun driveLobbyAmbience(currentTick: Int) {
+        if (currentTick < nextPudiLineTick) return
+        nextPudiLineTick = currentTick + random.of(20, 40)
+        if (lobbyStartTick >= 0 || deckPlayers.isNotEmpty() || castingOff.isNotEmpty()) return
+        if (playerList.none { TemporossConstants.isInLobbyArea(it.coords) }) return
+        val pudi = lobbyNpc(TemporossConstants.LOBBY_HOST) ?: return
+        pudi.say(random.pick(TemporossConstants.PUDI_LOBBY_LINES))
+    }
+
+    private fun sayLobbyAnnouncer(text: String) {
+        lobbyNpc(TemporossConstants.LOBBY_ANNOUNCER)?.say(text)
+    }
+
+    private fun lobbyNpc(type: String): Npc? = npcList.firstOrNull { it.isType(type) }
+
+    private fun playMusic(player: Player, row: MusicRow?) {
+        when {
+            row == null -> Unit
+            row.variable.isNotEmpty() -> musicPlayer.unlockAndPlay(player, row)
+            else -> musicPlayer.play(player, row)
+        }
+    }
+
+    private fun playDepartureMusic(player: Player) {
+        player.midiSong(TemporossConstants.SAIL_MIDI)
+        player.midiJingle(TemporossConstants.SAIL_JINGLE)
+        player.midiSong(TemporossConstants.SAIL_MIDI, fadeOutSpeed = 50)
+        player.soundSynth(TemporossConstants.SAIL_WAVE_SOUND, delay = 10)
+    }
+
     private fun beginCastOff(players: Set<Player>, currentTick: Int, solo: Boolean) {
         val departing =
             players
                 .filter { playerList.any { online -> online === it } }
                 .filter { !isCastingOff(it) && instanceManager.sessionForPlayer(it) == null }
         if (departing.isEmpty()) return
+        if (!solo) {
+            sayLobbyAnnouncer(TemporossConstants.DUDI_DEPART_LINE)
+        }
         for (player in departing) {
             player.uuid?.let {
                 deckPlayers.remove(it)
@@ -402,6 +501,7 @@ constructor(
                 }
             }
             player.spam("The Spirit Anglers weigh anchor and sail you out to face Tempoross.")
+            playDepartureMusic(player)
             Cinematic.fadeOverlay(
                 player,
                 startColour = 0,
@@ -504,7 +604,7 @@ constructor(
                 TemporossConstants.HUD_TARGET,
                 eventBus,
             )
-            player.midiSong(TemporossConstants.ENCOUNTER_MIDI)
+            playMusic(player, encounterMusic)
         }
         pushHud(session, game)
     }
@@ -855,6 +955,11 @@ constructor(
         val players = occupants(session)
         val retreat = game?.lossEnraged == true
         val won = game?.phase == TemporossPhase.WON
+        if (won) {
+            for (player in players) {
+                player.uuid?.let { recentWins[it] = currentTick + TemporossConstants.RECENT_WIN_TICKS }
+            }
+        }
         for (player in players) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             clearEncounterFish(player)
@@ -884,7 +989,6 @@ constructor(
                 if (won) {
                     player.mesboxNp(TemporossConstants.WIN_RETURN_MESSAGE, eventBus)
                 }
-                player.midiSong(TemporossConstants.LOBBY_MIDI)
             }
         }
         game?.let { environment.stop(it, players) }

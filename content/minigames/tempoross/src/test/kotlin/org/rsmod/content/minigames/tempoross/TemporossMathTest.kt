@@ -47,6 +47,15 @@ class TemporossMathTest {
     }
 
     @Test
+    fun `guaranteed permits increase on the announced thresholds`() {
+        assertEquals(0, TemporossConstants.guaranteedPermits(1_999))
+        assertEquals(1, TemporossConstants.guaranteedPermits(2_000))
+        assertEquals(1, TemporossConstants.guaranteedPermits(2_699))
+        assertEquals(2, TemporossConstants.guaranteedPermits(2_700))
+        assertEquals(3, TemporossConstants.guaranteedPermits(3_400))
+    }
+
+    @Test
     fun `harpoon catch chance matches the wiki endpoints`() {
         assertEquals(200, TemporossHarpoons.catchChance(35, TemporossHarpoons.Tier.Standard))
         assertEquals(256, TemporossHarpoons.catchChance(99, TemporossHarpoons.Tier.Standard))

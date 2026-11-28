@@ -14,6 +14,8 @@ object TemporossConstants {
     const val REQUIRED_FISHING_LEVEL: Int = 35
 
     const val LOBBY_DURATION_TICKS: Int = 50
+    const val LOBBY_MAX_X: Int = 3164
+    const val RECENT_WIN_TICKS: Int = 100
 
     const val DEPART_FADE_TICKS: Int = 7
 
@@ -22,7 +24,7 @@ object TemporossConstants {
     val RETURN_COORD: CoordGrid = CoordGrid(3153, 2839, 0)
 
     fun isInLobbyArea(coords: CoordGrid): Boolean =
-        coords.level == 0 && coords.x in 3128..3172 && coords.z in 2822..2856
+        coords.level == 0 && coords.x in 3128..LOBBY_MAX_X && coords.z in 2822..2856
 
     const val LADDER: String = "loc.tempoross_lobby_ladder"
 
@@ -90,6 +92,19 @@ object TemporossConstants {
     const val LOBBY_MIDI: Int = 58
     const val WIN_JINGLE: String = "jingle.tempoross_win_jingle"
     const val LOSE_JINGLE: String = "jingle.tempoross_lose_jingle"
+    const val SAIL_JINGLE: String = "jingle.sailing_journey_short"
+    const val SAIL_WAVE_SOUND: String = "synth.ocean_wave3"
+    const val SEA_BELL_SOUND: String = "synth.sea_bell_1"
+    const val DUDI_BOARDING_LINE: String = "To the boats! We'll set sail soon!"
+    const val DUDI_DEPART_LINE: String = "Let's get underway!"
+    const val DUDI_CANCEL_LINE: String = "Belay that! We'll try again later."
+    val PUDI_LOBBY_LINES: List<String> =
+        listOf(
+            "Join the Spirit Anglers!",
+            "Plenty of room for more adventurers!",
+            "Come and help us fight Tempoross!",
+            "It'll be worth your while...",
+        )
     const val ENRAGE_RETREAT_MESSAGE: String =
         "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety..."
     const val WIN_RETURN_MESSAGE: String =
@@ -217,6 +232,7 @@ object TemporossConstants {
     const val UNIQUE_REWARD_SOUND: String = "synth.found_gem"
 
     const val LOBBY_HOST: String = "npc.tempoross_lobby_host"
+    const val LOBBY_ANNOUNCER: String = "npc.tempoross_lobby_announcer"
     const val SPIRIT_ANGLER_NPC: String = "npc.tempoross_lobby_pool_watcher"
     const val GITA: String = "npc.tempoross_lobby_outfit_vendor"
     const val STATS_BOARD: String = "loc.tempoross_lobby_stats_board"
@@ -415,6 +431,11 @@ object TemporossConstants {
     fun anchorBreakChance(storm: Int): Int {
         val spread = ANCHOR_BREAK_MAX_PERCENT - ANCHOR_BREAK_MIN_PERCENT
         return ANCHOR_BREAK_MIN_PERCENT + storm.coerceIn(0, STORM_MAX) * spread / STORM_MAX
+    }
+
+    fun guaranteedPermits(points: Int): Int {
+        if (points < PERMIT_BASE_POINTS) return 0
+        return 1 + (points - PERMIT_BASE_POINTS) / PERMIT_STEP_POINTS
     }
 
     fun permitsFor(points: Int, randomChance: Int): Int {
