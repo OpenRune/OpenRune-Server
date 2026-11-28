@@ -196,7 +196,7 @@ The module registers `::tempoross` for development worlds:
       Verified live; enrage branch still needs a dedicated run.
 - [x] M2: hazards. Wave/tether/repair, lightning/clouds/fires, dousing,
       storm-driven cadence, the captured torrent and the enraged retreat
-      implemented. Live-verified except the enraged retreat.
+      implemented. Live-verified, including the enraged retreat.
 - [x] M3: rewards and lobby economy. Reward pool search/big-search, unique and
       main tables, casket, Tiny tempor, Spirit Angler net/shop, Gita
       conversions, stats board and collection log. Live-verified, including
@@ -315,6 +315,12 @@ The module registers `::tempoross` for development worlds:
   `Points: 3,000. Personal best: 5,000.` The stats board afterwards showed
   5,000 best points, 4 completions, 1:48 fastest, 129 rewards claimed and `-`
   for both global columns.
+- 2026-11-28, M4: `::tempoross enrage` plus storm 350 opened the mesbox on
+  interface 229 at tick 2351 with the captured force message; the points varbit
+  stayed at 5,000 until tick 2356, when it cleared to 0 and Captain Pudi's
+  return line appeared. Opening reward caskets produced a `Scroll box (hard)`
+  alongside the normal casket loot, confirming the casket clue roll and the
+  X Marks the Spot scroll-box transform.
 
 ## Known deviations / open questions
 
@@ -328,9 +334,9 @@ The module registers `::tempoross` for development worlds:
 - Fire HUD regions follow the four-site mapping; the captures are not fully
   self-consistent for the north slot, so the exact per-site HUD assignment
   still needs a dedicated capture.
-- The enraged retreat is implemented to the captured offsets: the force message
-  is a non-pausing mesbox, midi `147` plays, and points clear five ticks after
-  the teleport with Captain Pudi's return line. It still needs a live run.
+- The enraged retreat is live-verified: the force message is a non-pausing
+  mesbox, midi `147` plays, and points clear five ticks after the teleport with
+  Captain Pudi's return line.
 - Reward pool weights are the wiki's estimates.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should
