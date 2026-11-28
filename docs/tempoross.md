@@ -289,6 +289,20 @@ The module registers `::tempoross` for development worlds:
   Verified through `::tempoross torrent` and through a scheduled storm-204
   cast. The debug command adds one tick because cheats run before
   `mapClock.tick()`; the scheduled path already counts from the game tick.
+- 2026-11-24/28, M3 live: Check reported 9 rewards and Net drained 9 permits at
+  one reward per 3 ticks, with `You can find 5 more rewards in the pool.`
+  after four; Big-search gave 5 rewards in one tick and one batch per 3 ticks.
+  The empty-pool message and the no-net Spirit Angler line both matched. Two
+  caskets each played sound 52, consumed exactly one casket and added their
+  noted reward. Gita converted an Angler hat to a Spirit angler headband for
+  1,200 flakes (20,314 -> 19,114), then back and forward again for free. The
+  stats board showed 2 completions, 29 rewards claimed and `-` for the global
+  and fastest columns. The Omnishop bought a fish barrel for 6,000 flakes
+  (13,114 -> 7,114). A big-search run then produced a 9 x Soaked page unique
+  between the fourth and fifth main rewards in the same tick, a duplicate
+  unique worth 25 pages, and two more 8-page uniques; every unique played
+  sound 2655 (`found_gem`) and appeared as a red game message. The collection
+  log recorded Spirit flakes, Soaked page and Tackle box.
 
 ## Known deviations / open questions
 
@@ -311,8 +325,8 @@ The module registers `::tempoross` for development worlds:
   adjustments) are deferred to M4.
 - The stats board's global columns show `-` because this server has no
   aggregate Tempoross statistics feed.
-- Reward-pool search/big-search, caskets, Gita conversion and the stats board
-  have been live-checked. The Omnishop purchase fix is covered against the
-  native row offline and still needs an in-game purchase after a restart.
+- Reward-pool search/big-search, caskets, Gita conversion, the stats board and
+  the Omnishop purchase have been live-checked, including unique + main drops,
+  duplicate pages and the `found_gem` sound.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.
