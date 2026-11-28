@@ -125,12 +125,12 @@ constructor(
                 if (permits <= 0) {
                     return@repeat
                 }
-                val reward =
+                val rewards =
                     TemporossRewards.roll(player.baseFishingLvl, random) {
                         TemporossRewards.owns(player, it)
                     }
                 val given =
-                    TemporossRewards.give(player, reward) { target, obj ->
+                    TemporossRewards.give(player, rewards) { target, obj ->
                         pets.give(target, obj)
                     }
                 if (!given) {

@@ -52,25 +52,13 @@ object TemporossRewards {
         level: Int,
         random: GameRandom,
         owns: (String) -> Boolean,
-    ): Reward {
-        val unique = rollUnique(random)
-        if (unique != null) {
-            val obj = unique.reward.internalName
-            if (unique.duplicatePages > 0 && owns(obj)) {
-                return Reward(
-                    TemporossConstants.SOAKED_PAGE,
-                    unique.duplicatePages,
-                    unique = true,
-                )
-            }
-            return Reward(
-                obj = obj,
-                count = random.of(unique.minimum, unique.maximum),
-                unique = true,
-                pet = unique.pet,
-            )
-        }
+    ): List<Reward> {
+        val unique = rollUnique(random)?.let { uniqueReward(it, random, owns) }
+        val main = rollMain(level, random)
+        return if (unique != null) listOf(main, unique) else listOf(main)
+    }
 
+    private fun rollMain(level: Int, random: GameRandom): Reward {
         val main = weighted(mainRows, random) { it.weight }
             ?: error("Tempoross reward main table is empty")
         if (main.fish) {
@@ -82,6 +70,23 @@ object TemporossRewards {
             count = random.of(main.minimum, main.maximum),
             noted = main.noted,
             unique = false,
+        )
+    }
+
+    private fun uniqueReward(
+        row: TemporossRewardUniquesRow,
+        random: GameRandom,
+        owns: (String) -> Boolean,
+    ): Reward {
+        val obj = row.reward.internalName
+        if (row.duplicatePages > 0 && owns(obj)) {
+            return Reward(TemporossConstants.SOAKED_PAGE, row.duplicatePages, unique = true)
+        }
+        return Reward(
+            obj = obj,
+            count = random.of(row.minimum, row.maximum),
+            unique = true,
+            pet = row.pet,
         )
     }
 
@@ -97,33 +102,37 @@ object TemporossRewards {
 
     fun give(
         player: Player,
-        reward: Reward,
+        rewards: List<Reward>,
         petRewards: (Player, String) -> Boolean,
     ): Boolean {
-        if (reward.pet) {
-            sendLootMessage(player, reward)
-            petRewards(player, reward.obj)
-            VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_PET_INSURANCE, 1)
-            CollectionLog.grant(player, reward.obj)
-            return true
-        }
-        if (!canAccept(player, reward)) {
-            return false
-        }
-        sendLootMessage(player, reward)
-        val result =
-            player.invTransaction(player.inv) {
-                add(
-                    select(player.inv),
-                    reward.obj.asRSCM(RSCMType.OBJ),
-                    reward.count,
-                    cert = reward.noted,
-                )
+        val items = rewards.filterNot { it.pet }
+        if (items.isNotEmpty()) {
+            val result =
+                player.invTransaction(player.inv) {
+                    val inventory = select(player.inv)
+                    for (reward in items) {
+                        add(
+                            inventory,
+                            reward.obj.asRSCM(RSCMType.OBJ),
+                            reward.count,
+                            cert = reward.noted,
+                        )
+                    }
+                }
+            if (!result.success) {
+                return false
             }
-        if (!result.success) {
-            return false
         }
-        CollectionLog.grant(player, reward.obj, reward.count)
+        for (reward in rewards) {
+            sendLootMessage(player, reward)
+            if (reward.pet) {
+                petRewards(player, reward.obj)
+                VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_PET_INSURANCE, 1)
+            } else if (reward.unique) {
+                player.soundSynth(TemporossConstants.UNIQUE_REWARD_SOUND)
+            }
+            CollectionLog.grant(player, reward.obj, reward.count)
+        }
         return true
     }
 

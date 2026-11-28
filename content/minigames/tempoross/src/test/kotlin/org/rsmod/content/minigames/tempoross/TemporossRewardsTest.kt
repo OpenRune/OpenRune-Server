@@ -87,34 +87,48 @@ class TemporossRewardsTest {
 
     @Test
     fun `unique rolls follow the captured wiki order`() {
-        assertEquals("obj.temporosspet", roll(0).obj)
-        assertEquals("obj.dragon_harpoon", roll(1).obj)
-        assertEquals("obj.poh_trophydrop_harpoonfish", roll(2).obj)
-        assertEquals("obj.tome_of_water_uncharged", roll(7).obj)
-        assertEquals("obj.fish_barrel_closed", roll(12).obj)
-        assertEquals("obj.tackle_box", roll(32).obj)
-        assertEquals("obj.soaked_page", roll(52, amount = 5).obj)
+        assertEquals("obj.temporosspet", rollUnique(0).obj)
+        assertEquals("obj.dragon_harpoon", rollUnique(1).obj)
+        assertEquals("obj.poh_trophydrop_harpoonfish", rollUnique(2).obj)
+        assertEquals("obj.tome_of_water_uncharged", rollUnique(7).obj)
+        assertEquals("obj.fish_barrel_closed", rollUnique(12).obj)
+        assertEquals("obj.tackle_box", rollUnique(32).obj)
+        assertEquals("obj.soaked_page", rollUnique(52, uniqueAmount = 5).obj)
+    }
+
+    @Test
+    fun `unique is added alongside the main reward`() {
+        val random =
+            FixedRandom(
+                exclusive = mutableListOf(52, 90, 0),
+                ranges = mutableListOf(5, 40),
+            )
+        val rewards = TemporossRewards.roll(81, random) { false }
+        assertEquals(2, rewards.size)
+        assertEquals("obj.spirit_flakes", rewards[0].obj)
+        assertEquals("obj.soaked_page", rewards[1].obj)
+        assertTrue(rewards[1].unique)
     }
 
     @Test
     fun `duplicate unique becomes twenty five soaked pages`() {
-        val barrel = roll(12) { it == "obj.fish_barrel_closed" }
+        val barrel = rollUnique(12, uniqueAmount = 40) { it == "obj.fish_barrel_closed" }
         assertEquals("obj.soaked_page", barrel.obj)
         assertEquals(25, barrel.count)
 
-        val tackle = roll(32) { it == "obj.tackle_box" }
+        val tackle = rollUnique(32, uniqueAmount = 40) { it == "obj.tackle_box" }
         assertEquals("obj.soaked_page", tackle.obj)
         assertEquals(25, tackle.count)
     }
 
     @Test
     fun `main table falls through after the unique range`() {
-        val flakes = roll(201, mainRoll = 90, amount = 40)
+        val flakes = rollMain(90, 40)
         assertEquals("obj.spirit_flakes", flakes.obj)
         assertEquals(40, flakes.count)
         assertFalse(flakes.noted)
 
-        val fish = roll(201, mainRoll = 0, amount = 35)
+        val fish = rollMain(0, 35)
         assertEquals("obj.raw_bass", fish.obj)
         assertEquals(35, fish.count)
         assertTrue(fish.noted)
@@ -122,10 +136,10 @@ class TemporossRewardsTest {
 
     @Test
     fun `fish bands use the player's base level`() {
-        val herring = roll(201, mainRoll = 0, amount = 35, level = 35)
+        val herring = rollMain(0, 35, level = 35)
         assertEquals("obj.raw_herring", herring.obj)
 
-        val bass = roll(201, mainRoll = 0, amount = 35, level = 81)
+        val bass = rollMain(0, 35, level = 81)
         assertEquals("obj.raw_bass", bass.obj)
     }
 
@@ -137,19 +151,32 @@ class TemporossRewardsTest {
         assertTrue(reward.noted)
     }
 
-    private fun roll(
+    private fun rollUnique(
         uniqueRoll: Int,
-        mainRoll: Int = 0,
-        amount: Int = 1,
-        level: Int = 81,
+        uniqueAmount: Int = 1,
+        mainAmount: Int = 40,
         owns: (String) -> Boolean = { false },
     ): TemporossRewards.Reward {
         val random =
             FixedRandom(
-                exclusive = mutableListOf(uniqueRoll, mainRoll, 0),
+                exclusive = mutableListOf(uniqueRoll, 90, 0),
+                ranges = mutableListOf(uniqueAmount, mainAmount),
+            )
+        return TemporossRewards.roll(81, random, owns).last()
+    }
+
+    private fun rollMain(
+        mainRoll: Int,
+        amount: Int,
+        fishRoll: Int = 0,
+        level: Int = 81,
+    ): TemporossRewards.Reward {
+        val random =
+            FixedRandom(
+                exclusive = mutableListOf(201, mainRoll, fishRoll),
                 ranges = mutableListOf(amount),
             )
-        return TemporossRewards.roll(level, random, owns)
+        return TemporossRewards.roll(level, random) { false }.first()
     }
 
     private class FixedRandom(

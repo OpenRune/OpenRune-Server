@@ -40,12 +40,30 @@ class TemporossRewardsTransactionsTest {
         val before = fixture.player.inv.objs.toList()
 
         val given =
-            TemporossRewards.give(fixture.player, TemporossRewards.Reward("obj.dragon_harpoon")) {
-                    _,
-                    _,
-                ->
-                true
-            }
+            TemporossRewards.give(
+                fixture.player,
+                listOf(TemporossRewards.Reward("obj.dragon_harpoon")),
+            ) { _, _ -> true }
+
+        assertFalse(given)
+        assertEquals(before, fixture.player.inv.objs.toList())
+    }
+
+    @Test
+    fun `main and unique are rolled back together when only one fits`() {
+        val fixture = Fixture()
+        fixture.fill(fixture.player.inv, "obj.bronze_dagger")
+        fixture.player.inv[27] = null
+        val before = fixture.player.inv.objs.toList()
+
+        val given =
+            TemporossRewards.give(
+                fixture.player,
+                listOf(
+                    TemporossRewards.Reward("obj.dragon_harpoon"),
+                    TemporossRewards.Reward("obj.soaked_page", 5),
+                ),
+            ) { _, _ -> true }
 
         assertFalse(given)
         assertEquals(before, fixture.player.inv.objs.toList())
@@ -60,7 +78,7 @@ class TemporossRewardsTransactionsTest {
         val given =
             TemporossRewards.give(
                 fixture.player,
-                TemporossRewards.Reward("obj.spirit_flakes", 10),
+                listOf(TemporossRewards.Reward("obj.spirit_flakes", 10)),
             ) { _, _ -> true }
 
         assertTrue(given)

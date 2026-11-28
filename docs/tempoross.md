@@ -140,8 +140,12 @@ first-observed subset from the capture; a full audit is part of M4.
       permits prints `You can find N more rewards in the pool.`
 - [x] Reward tables in `dbtable.tempoross_reward_uniques`,
       `tempoross_reward_main`, `tempoross_fish_bands` and
-      `tempoross_casket_rewards`. The unique roll is out of 8,000 first; the
-      main table is out of 160, with fish out of 80 per base-Fishing band.
+      `tempoross_casket_rewards`. The unique roll is out of 8,000 and is
+      independent of the main roll; the main table is out of 160, with fish out
+      of 80 per base-Fishing band. A unique is given in addition to the main
+      reward, as captured by a soaked page and raw manta ray in the same search,
+      and plays `found_gem`. If the main and unique do not both fit, neither is
+      given.
 - [x] Duplicate fish barrel/tackle box rolls become 25 soaked pages. Tiny
       tempor (`1/8,000`) goes through the pet reward path, sets the Tempoross
       pet-insurance varbit and is recorded in the collection log.
@@ -307,6 +311,8 @@ The module registers `::tempoross` for development worlds:
   adjustments) are deferred to M4.
 - The stats board's global columns show `-` because this server has no
   aggregate Tempoross statistics feed.
-- Reward-pool and shop values have not been live-verified yet (client busy).
+- Reward-pool search/big-search, caskets, Gita conversion and the stats board
+  have been live-checked. The Omnishop purchase fix is covered against the
+  native row offline and still needs an in-game purchase after a restart.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.
