@@ -252,6 +252,13 @@ object TemporossConstants {
     const val STATS_INTERFACE: String = "interface.tempoross_stats"
     const val SHOP: String = "dbrow.tempoross_shop_data"
     const val ISHMAEL_SHOP: String = "inv.tempoross_ishmael"
+    const val SHANTAY_SHOP: String = "inv.tempoross_shantay"
+    const val SHANTAY_PASS: String = "obj.shantay_pass"
+    const val SHANTAY_GATE: String = "loc.tempoross_lobby_pass"
+    const val MINING_STONE_PICK: String = "loc.tempoross_lobby_mining_stone_pick"
+    const val MINING_STONE: String = "loc.tempoross_lobby_mining_stone"
+    const val BRONZE_PICKAXE: String = "obj.bronze_pickaxe"
+    const val COINS: String = "obj.coins"
 
     val SPIRIT_ANGLER_AMBIENT: List<String> =
         listOf(

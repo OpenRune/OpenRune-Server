@@ -16,8 +16,11 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.shops.Shops
+import org.rsmod.content.minigames.tempoross.ShantayPassPurchase
+import org.rsmod.content.minigames.tempoross.buyShantayPass
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
@@ -56,6 +59,10 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
         }
         onOpNpc1(TemporossConstants.SHANTAY_GUARD) {
             startDialogue(it.npc) { shantayGuardDialogue() }
+        }
+        onOpNpc3(TemporossConstants.SHANTAY_GUARD) { openShantayShop() }
+        onOpNpc4(TemporossConstants.SHANTAY_GUARD) {
+            startDialogue(it.npc) { buyShantayPassDialogue() }
         }
         for (npc in EGG_NPCS) {
             onOpNpcU(npc) {
@@ -914,24 +921,87 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
     }
 
     private suspend fun Dialogue.shantayGuardDialogue() {
-        chatNpc(neutral, "Hello there! What can I do for you?")
-        val desert =
-            choice2(
-                "I'd like to go into the desert please.",
-                true,
-                "Nothing thanks.",
-                false,
+        val option =
+            choice4(
+                "Why is there a Shantay Pass here?",
+                0,
+                "Can I see what you have to sell please?",
+                1,
+                "I must be going.",
+                2,
+                "I want to buy a Shantay pass for 5 gold coins.",
+                3,
             )
-        if (desert) {
-            chatPlayer(neutral, "I'd like to go into the desert please.")
-            chatNpc(
-                neutral,
-                "You'll need a Shantay pass to go through the gate into the desert. See Shantay, " +
-                    "he'll sell you one for a very reasonable price.",
+        when (option) {
+            0 -> {
+                shantayPassStory()
+                shantayGuardMenu()
+            }
+            1 -> showShantayShop()
+            2 -> leaveShantayGuard()
+            else -> buyShantayPassDialogue()
+        }
+    }
+
+    private suspend fun Dialogue.shantayPassStory() {
+        chatPlayer(neutral, "Why is there a Shantay Pass here?")
+        chatNpc(
+            neutral,
+            "There's been an influx of new business to these ruins. Shantay sent us out here " +
+                "to make some money.",
+        )
+        chatPlayer(neutral, "Shantay once told me that he's not interested in profit!")
+        chatNpc(
+            neutral,
+            "Have you seen the state of this place? We're helping to provide vital repair " +
+                "costs to the people!",
+        )
+        chatPlayer(neutral, "I see.")
+        chatNpc(neutral, "Not really our fault if they spend their cut on fancy outfits!")
+        chatPlayer(neutral, "...")
+    }
+
+    private suspend fun Dialogue.shantayGuardMenu() {
+        val option =
+            choice3(
+                "Can I see what you have to sell please?",
+                0,
+                "I must be going.",
+                1,
+                "I want to buy a Shantay pass for 5 gold coins.",
+                2,
             )
-        } else {
-            chatPlayer(neutral, "Nothing thanks.")
-            chatNpc(neutral, "Okay then, have a nice day.")
+        when (option) {
+            0 -> showShantayShop()
+            1 -> leaveShantayGuard()
+            else -> buyShantayPassDialogue()
+        }
+    }
+
+    private suspend fun Dialogue.showShantayShop() {
+        chatPlayer(neutral, "Can I see what you have to sell please?")
+        chatNpc(neutral, "Absolutely, friend.")
+        access.openShantayShop()
+    }
+
+    private suspend fun Dialogue.leaveShantayGuard() {
+        chatPlayer(neutral, "I must be going.")
+        chatNpc(neutral, "Safe travels, friend.")
+    }
+
+    private suspend fun Dialogue.buyShantayPassDialogue() {
+        chatPlayer(neutral, "I want to buy a Shantay pass for 5 gold coins.")
+        chatNpc(neutral, "Absolutely, friend.")
+        when (player.buyShantayPass()) {
+            ShantayPassPurchase.BOUGHT ->
+                objbox(TemporossConstants.SHANTAY_PASS, "You purchase a Shantay Pass.")
+            ShantayPassPurchase.NOT_ENOUGH_COINS ->
+                chatNpc(
+                    neutral,
+                    "Sorry friend, the Shantay Pass is 5 gold coins. You don't seem to have " +
+                        "enough money!",
+                )
+            ShantayPassPurchase.NO_SPACE -> mesbox("You don't have enough inventory space.")
         }
     }
 
@@ -1020,6 +1090,17 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
             player,
             "Ishmael's Fish He Sells",
             TemporossConstants.ISHMAEL_SHOP,
+            buyPercentage = 100.0,
+            sellPercentage = 70.0,
+            changePercentage = 1.0,
+        )
+    }
+
+    private fun ProtectedAccess.openShantayShop() {
+        shops.open(
+            player,
+            "Shantay Pass Shop",
+            TemporossConstants.SHANTAY_SHOP,
             buyPercentage = 100.0,
             sellPercentage = 70.0,
             changePercentage = 1.0,

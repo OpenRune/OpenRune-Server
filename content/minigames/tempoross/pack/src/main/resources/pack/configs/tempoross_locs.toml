@@ -1,0 +1,4 @@
+[[object]]
+id = "loc.tempoross_lobby_fire"
+inherit = "loc.tempoross_lobby_fire"
+contentGroup = "content.cooking_range_standard"

@@ -183,11 +183,26 @@ inside the instance with their cache wander range. The capture contains exactly
   barrel, tackle box, tome of water or big harpoonfish for 25 soaked pages.
   Ferryman Sathwood
   and Ferryman Nathwood use the wiki ferry dialogue and travel to `(3148,2843)`
-  and `(3272,3143)`. The Shantay guards give the gate/pass line.
+  and `(3272,3143)`. The Shantay guards use the Ruins transcript: the pass
+  story loops back to the shop/leave/buy menu, Trade opens the 20-line
+  `Shantay Pass Shop`, and Buy-pass charges 5 gp for one pass.
 - Gita Prymes has the full identity/outfit tree, including per-piece
   confirmation, the 1,200 spirit-flake first conversion and free reverse
   conversion. The Ruins book table yields the ship's log and research notes;
   both books can be read, and the egg crate yields damp eggs.
+
+## Ruins interactions
+
+- `loc.tempoross_lobby_pass` (41326) has `Go-through|Look-at`. Crossing from
+  the ruins side consumes one `obj.shantay_pass`; crossing back is free. The
+  gate's angle gives the side that faces the desert, so both the southern and
+  eastern gates share one handler. Look-at prints the gate/billboard warning.
+- `loc.tempoross_lobby_fire` (41316) is tagged
+  `content.cooking_range_standard` in `tempoross_locs.toml`, so its `Cook` op
+  and item-on-fire cooking use the standard range burn table.
+- `loc.tempoross_lobby_mining_stone_pick` (41317) `Take-axe` requires Strength
+  5, changes to `loc.tempoross_lobby_mining_stone` for 50 ticks, and gives a
+  bronze pickaxe. A full inventory leaves the rock untouched.
 
 ## Hazards
 

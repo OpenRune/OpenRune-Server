@@ -6,6 +6,7 @@ tempoross_casket_rewards = 64503
 
 [gamevals.inv]
 tempoross_ishmael = 64510
+tempoross_shantay = 64511
 
 [gamevals.varp]
 tempoross_best_points = 64426
