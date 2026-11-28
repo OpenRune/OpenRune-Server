@@ -39,14 +39,15 @@ class TemporossEncounter(val instanceId: InstanceId) {
 
     var energyRegenRemainder: Int = 0
 
-    var specialSpotIndex: Int = -1
-
-    var nextSpotChange: Int = 0
+    var specialSpot: Npc? = null
+    var specialSpotExpireTick: Int = 0
+    var nextSpecialSpotTick: Int = 0
 
     var boss: Npc? = null
 
     val crateNpcs: MutableList<Npc> = mutableListOf()
     val fishingSpots: MutableList<Npc> = mutableListOf()
+    val fishingSpotMoveTicks: MutableList<Int> = mutableListOf()
     val spiritPools: MutableList<Npc> = mutableListOf()
     val hosts: MutableList<Npc> = mutableListOf()
 

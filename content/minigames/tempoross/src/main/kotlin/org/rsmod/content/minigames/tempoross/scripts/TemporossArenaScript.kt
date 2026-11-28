@@ -131,8 +131,7 @@ constructor(
             val level = player.fishingLvl
             if (random.of(256) < TemporossHarpoons.catchChance(level, harpoon.tier)) {
                 if (!awardCatch(game, harpoon)) return
-                val special = game.fishingSpots.getOrNull(game.specialSpotIndex)
-                if (!inv.isFull() && special === spot && random.of(2) == 0) {
+                if (!inv.isFull() && game.specialSpot === spot && random.of(2) == 0) {
                     if (!awardCatch(game, TemporossHarpoons.find(player) ?: harpoon, message = false)) return
                     spam("You manage to catch an extra harpoonfish as it jumps out of the water.")
                 }

@@ -14,6 +14,7 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.player.cinematic.Cinematic
+import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
@@ -47,6 +48,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.map.Direction
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 @Singleton
 class TemporossEncounterManager
@@ -59,6 +61,7 @@ constructor(
     private val playerList: PlayerList,
     private val eventBus: EventBus,
     private val random: GameRandom,
+    private val collision: CollisionFlagMap,
     private val mapClock: MapClock,
     private val environment: TemporossEnvironment,
 ) {
@@ -185,6 +188,22 @@ constructor(
         val durationTicks = (seconds.toLong() * 5 / 3).toInt().coerceAtLeast(1)
         game.startTick = tick - durationTicks
         win(session, game, tick)
+    }
+
+    fun debugMoveFishingSpots(player: Player) {
+        val game = gameForPlayer(player) ?: return
+        val tick = mapClock.cycle + 1
+        for (index in game.fishingSpotMoveTicks.indices) {
+            game.fishingSpotMoveTicks[index] = 0
+        }
+        moveFishingSpots(game, tick)
+    }
+
+    fun debugSpawnSpecialSpot(player: Player) {
+        val game = gameForPlayer(player) ?: return
+        clearSpecialSpot(game)
+        game.nextSpecialSpotTick = 0
+        tickSpecialSpot(game, mapClock.cycle + 1)
     }
 
     fun forfeit(player: Player, currentTick: Int): CoordGrid {
@@ -463,10 +482,17 @@ constructor(
         game.energy = game.energyMax
         game.essenceMax = TemporossConstants.startingEssence(joined.size)
         game.essence = game.essenceMax
-        game.nextSpotChange = currentTick + TemporossConstants.INTRO_TICKS + 12
+        game.nextSpecialSpotTick =
+            currentTick + TemporossConstants.SPECIAL_FISHING_SPOT_FIRST_DELAY
         games[session.id] = game
 
         spawnArenaNpcs(game)
+        game.fishingSpotMoveTicks +=
+            List(game.fishingSpots.size) {
+                currentTick +
+                    TemporossConstants.FISHING_SPOT_FIRST_MOVE_TICKS +
+                    random.of(TemporossConstants.FISHING_SPOT_MOVE_STAGGER + 1)
+            }
         environment.start(game)
         game.hosts.getOrNull(0)?.say("Tempoross will surface soon, prepare yourselves!")
         for (player in joined) {
@@ -551,6 +577,7 @@ constructor(
                 environment.tick(game, occupants(session), currentTick) { player, delta ->
                     awardPoints(player, game, delta)
                 }
+                tickFishingSpots(game, currentTick)
             }
             when (game.phase) {
                 TemporossPhase.INTRO -> {
@@ -614,7 +641,6 @@ constructor(
             loseByStorm(session, game, currentTick)
             return
         }
-        rotateSpecialSpot(game, currentTick)
     }
 
     private fun enterVulnerable(
@@ -631,7 +657,7 @@ constructor(
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
         setSpiritPools(game, active = true)
-        setSpecialSpot(game, -1)
+        clearSpecialSpot(game)
         showEnergyBar(game, 0)
         hideEnergyBar(game)
         showEssenceBar(game)
@@ -670,7 +696,6 @@ constructor(
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)
-        game.nextSpotChange = currentTick + 12
         environment.beginEnergy(game, currentTick)
         hideEssenceBar(game)
         showEnergyBar(game)
@@ -731,6 +756,8 @@ constructor(
         )
         for (player in occupants(session)) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+            player.midiSong(TemporossConstants.SAIL_MIDI)
+            player.midiJingle(TemporossConstants.LOSE_JINGLE)
             player.uuid?.let { game.points[it] = 0 }
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         }
@@ -770,11 +797,14 @@ constructor(
         hideEssenceBar(game)
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
         setSpiritPools(game, active = false)
-        setSpecialSpot(game, -1)
+        clearSpecialSpot(game)
         transmogVictoryHosts(game)
 
         for (player in occupants(session)) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
+            player.midiSong(TemporossConstants.SAIL_MIDI)
+            player.midiJingle(TemporossConstants.WIN_JINGLE)
+            player.midiSong(TemporossConstants.WIN_MIDI)
             val id = player.uuid ?: continue
             val points = game.pointsFor(id)
             val permits = TemporossConstants.permitsFor(points, random.of(TemporossConstants.PERMIT_STEP_POINTS))
@@ -821,6 +851,7 @@ constructor(
         val game = games.remove(session.id)
         val players = occupants(session)
         val retreat = game?.lossEnraged == true
+        val won = game?.phase == TemporossPhase.WON
         for (player in players) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             clearEncounterFish(player)
@@ -846,6 +877,11 @@ constructor(
                 Cinematic.closeFadeOverlay(player, eventBus)
                 player.mesboxNp(TemporossConstants.ENRAGE_RETREAT_MESSAGE, eventBus)
                 player.midiSong(TemporossConstants.ENRAGE_RETREAT_MIDI, fadeOutSpeed = 50)
+            } else {
+                if (won) {
+                    player.mesboxNp(TemporossConstants.WIN_RETURN_MESSAGE, eventBus)
+                }
+                player.midiSong(TemporossConstants.LOBBY_MIDI)
             }
         }
         game?.let { environment.stop(it, players) }
@@ -954,27 +990,60 @@ constructor(
         locRepo.change(loc, objectType, Int.MAX_VALUE)
     }
 
-    private fun rotateSpecialSpot(game: TemporossEncounter, currentTick: Int) {
-        if (game.fishingSpots.size < 2) return
-        if (currentTick < game.nextSpotChange) return
-        game.nextSpotChange = currentTick + 35
-        val next = if (game.specialSpotIndex < 0) random.of(game.fishingSpots.size) else -1
-        setSpecialSpot(game, next)
+    private fun tickFishingSpots(game: TemporossEncounter, currentTick: Int) {
+        moveFishingSpots(game, currentTick)
+        tickSpecialSpot(game, currentTick)
     }
 
-    private fun setSpecialSpot(game: TemporossEncounter, index: Int) {
-        if (game.specialSpotIndex == index) return
-        game.specialSpotIndex = index
-        for ((spotIndex, spot) in game.fishingSpots.withIndex()) {
-            val type =
-                if (spotIndex == index) {
-                    TemporossConstants.SPECIAL_FISHING_SPOT
-                } else {
-                    FISHING_SPOTS[spotIndex].npc
-                }
-            val npcType = ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC)) ?: continue
-            spot.transmog(npcType, Int.MAX_VALUE)
+    private fun moveFishingSpots(game: TemporossEncounter, currentTick: Int) {
+        for ((index, spot) in game.fishingSpots.withIndex()) {
+            if (currentTick < game.fishingSpotMoveTicks.getOrElse(index) { Int.MAX_VALUE }) {
+                continue
+            }
+            game.fishingSpotMoveTicks[index] =
+                currentTick +
+                    TemporossConstants.FISHING_SPOT_MOVE_TICKS +
+                    random.of(TemporossConstants.FISHING_SPOT_MOVE_STAGGER + 1)
+            val tiles = TemporossConstants.FISHING_SPOT_TILES[index]
+            val occupied =
+                game.fishingSpots
+                    .filter { it !== spot }
+                    .mapTo(mutableSetOf()) { it.coords }
+            game.specialSpot?.let { occupied += it.coords }
+            val choices = tiles.map(game::translate).filter { it !in occupied }
+            val dest = random.pickOrNull(choices) ?: continue
+            spot.telejump(collision, dest)
         }
+    }
+
+    private fun tickSpecialSpot(game: TemporossEncounter, currentTick: Int) {
+        if (game.specialSpot != null) {
+            if (currentTick >= game.specialSpotExpireTick) {
+                clearSpecialSpot(game)
+            }
+            return
+        }
+        if (currentTick < game.nextSpecialSpotTick) return
+        game.nextSpecialSpotTick =
+            currentTick + TemporossConstants.SPECIAL_FISHING_SPOT_INTERVAL
+        val occupied = game.fishingSpots.mapTo(mutableSetOf()) { it.coords }
+        val choices =
+            TemporossConstants.SPECIAL_FISHING_TILES
+                .map(game::translate)
+                .filter { it !in occupied }
+        val coord = random.pickOrNull(choices) ?: return
+        val spot =
+            spawn(game, TemporossConstants.SPECIAL_FISHING_SPOT, coord, Direction.South)
+                ?: return
+        game.specialSpot = spot
+        game.specialSpotExpireTick =
+            currentTick + TemporossConstants.SPECIAL_FISHING_SPOT_LIFETIME
+        worldRepo.soundArea(coord, TemporossConstants.FISH_SWIM_SOUND, radius = 5)
+    }
+
+    private fun clearSpecialSpot(game: TemporossEncounter) {
+        game.specialSpot?.let { npcRepo.del(it, Int.MAX_VALUE) }
+        game.specialSpot = null
     }
 
     private fun setSpiritPools(game: TemporossEncounter, active: Boolean) {

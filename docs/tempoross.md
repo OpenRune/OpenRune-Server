@@ -48,6 +48,7 @@ Encounter NPCs do not wander. Facing from the captures:
 | `npc.tempoross_boss_unengaged` | (3043, 2845) | south |
 | fishing spot north (`10565`) | (3037, 2868), (3051, 2866) | south |
 | fishing spot south (`10568`) | (3036, 2835), (3048, 2829) | south |
+| double spot (`10569`) | spawns at a free spot tile | south |
 | spirit pools (inactive `10570`) | (3046, 2843), (3046, 2853) | south |
 | ammunition crates 1-4 | (3038, 2850), (3038, 2848), (3056, 2850), (3056, 2848) | south |
 | cannoneers 1-2 | (3039, 2850), (3039, 2848) | west |
@@ -57,10 +58,18 @@ Encounter NPCs do not wander. Facing from the captures:
 | First Mate Peri (`10596`) | (3041, 2834) | north |
 | Captain Pudi (`10585`) | (3058, 2846) | west |
 
+Fishing spots swim between their captured tiles. North: `(3037, 2868)`,
+`(3038, 2868)`, `(3048, 2873)`, `(3051, 2866)`, `(3051, 2867)`. South:
+`(3036, 2835)`, `(3037, 2835)`, `(3046, 2826)`, `(3046, 2827)`, `(3048, 2829)`.
+Every 64-72 ticks each spot telejumps to a free tile. The double spot (`10569`)
+spawns separately every 75 ticks at a free tile and lasts 44 ticks; spawning it
+plays `synth.fish_swim` (2601). A successful catch on the double spot has a 50%
+chance to add a second fish.
+
 Ambient gulls (`npc.seabird1`, 281) and island crabs
 (`npc.tempoross_island_crab`, 10563) are map NPCs in OSRS and are re-spawned
-inside the instance with their cache wander range. The current list is the
-first-observed subset from the capture; a full audit is part of M4.
+inside the instance with their cache wander range. The capture contains exactly
+9 crabs and 11 gulls; their initial tiles and facings are the full ambient list.
 
 ## Core loop (verified from captures)
 
@@ -94,7 +103,10 @@ first-observed subset from the capture; a full audit is part of M4.
   is out of control!`, storm races to 350, lose jingle, storm message, Captain
   Pudi line, return.
 - Music: `Tempor of the Storm` (midi 688) on encounter arrival; the enraged
-  retreat plays midi 147.
+  retreat plays midi 147. A win plays midi 147, `tempoross_win_jingle` and
+  midi 35; a storm loss plays midi 147 and `tempoross_lose_jingle`; returning to
+  the lobby plays midi 58. The win return opens the `Victorious, you sail back
+  to the Ruins of Unkah to prepare for the next encounter...` mesbox.
 
 ## Hazards
 
@@ -186,6 +198,7 @@ The module registers `::tempoross` for development worlds:
 - `::tempoross storm n`, `energy n`, `essence n`, `points n`, `permits n` -
   set state directly.
 - `::tempoross disable cannon [ticks]` - electrify a cannon.
+- `::tempoross spots` - move every fishing spot and spawn the double spot.
 - `::tempoross enrage` - enter the enrage phase.
 - `::tempoross win [points] [seconds]` - force a win with the given points and
   elapsed time (defaults 5,000 and 108s) to exercise the personal-best lines.
@@ -203,9 +216,10 @@ The module registers `::tempoross` for development worlds:
       main tables, casket, Tiny tempor, Spirit Angler net/shop, Gita
       conversions, stats board and collection log. Live-verified, including
       personal-best messages.
-- [ ] M4: parity polish, ambient spawn audit, music/sounds, dialogues.
-      Casket clue rolls, the enraged retreat and the encounter music are done;
-      fishing-spot swimming, ambient spawns and dialogue polish remain.
+- [ ] M4: parity polish, music/sounds, dialogues. Casket clue rolls, the
+      enraged retreat, encounter/win/loss music, fishing-spot swimming, the
+      win return mesbox and the ambient spawn audit are done. Exact NPC lines
+      and the lobby/ruins music variants remain.
 - [ ] M5: cleanup, tests, docs.
 
 ## M1 verification checklist (completed except enrage)
@@ -325,12 +339,26 @@ The module registers `::tempoross` for development worlds:
   return line appeared. Opening reward caskets produced a `Scroll box (hard)`
   alongside the normal casket loot, confirming the casket clue roll and the
   X Marks the Spot scroll-box transform.
+- 2026-11-28, M4 fishing spots: `::tempoross spots` moved the north spots and
+  spawned a `10569` double spot; a second use left the normals at
+  `(3038,2868)`/`(3037,2868)` with the double spot at `(3051,2867)` and played
+  area sound 2601 (`fish_swim`). Automatic movement then moved a normal spot
+  from `(3038,2868)` to `(3048,2873)` while the double spot spawned at the
+  vacated tile at tick 4185. Fishing the forced double spot at tick 4329
+  produced `You manage to catch an extra harpoonfish as it jumps out of the
+  water.` and three raw harpoonfish from two catch rolls. The forced win
+  (`::tempoross win 5000 108`) returned through interface 229 with
+  `Victorious, you sail back to the Ruins of Unkah to prepare for the next
+  encounter...`.
 
 ## Known deviations / open questions
 
-- The four fishing spots are spawned at their captured endpoints and the
-  active-spot transmog rotates between them, but the spots do not yet swim
-  between their alternate positions.
+- Fishing-spot movement and the separate double spot are implemented from the
+  captured tiles and timings, but the per-spot 0-8 tick stagger is randomised
+  rather than replayed from the capture.
+- The Ruins of Unkah music variants 513/512/507 are left to the normal area
+  music system; only the encounter, win/loss and return tracks are wired
+  explicitly.
 - Torrent is implemented from the single captured event in 552. Its trigger
   uses storm 204, the storm value at the captured cast, and the player stun
   duration/lock follows the stun-star sequence because no capture shows a

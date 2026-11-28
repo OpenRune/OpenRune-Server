@@ -85,8 +85,15 @@ object TemporossConstants {
     const val ENRAGE_POINTS_RESET_TICKS: Int = 5
     const val ENRAGE_RETREAT_MIDI: Int = 147
     const val ENCOUNTER_MIDI: Int = 688
+    const val SAIL_MIDI: Int = 147
+    const val WIN_MIDI: Int = 35
+    const val LOBBY_MIDI: Int = 58
+    const val WIN_JINGLE: String = "jingle.tempoross_win_jingle"
+    const val LOSE_JINGLE: String = "jingle.tempoross_lose_jingle"
     const val ENRAGE_RETREAT_MESSAGE: String =
         "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety..."
+    const val WIN_RETURN_MESSAGE: String =
+        "Victorious, you sail back to the Ruins of Unkah to prepare for the next encounter..."
     const val ENRAGE_RETURN_LINE: String =
         "Argh, we let that storm grow too fierce... As soon as it's safe we'll " +
             "'ead straight back out!"
@@ -94,6 +101,13 @@ object TemporossConstants {
     const val HUD_CADENCE_TICKS: Int = 2
 
     const val FISH_INTERVAL_TICKS: Int = 2
+    const val FISHING_SPOT_FIRST_MOVE_TICKS: Int = 4
+    const val FISHING_SPOT_MOVE_TICKS: Int = 64
+    const val FISHING_SPOT_MOVE_STAGGER: Int = 8
+    const val SPECIAL_FISHING_SPOT_FIRST_DELAY: Int = 74
+    const val SPECIAL_FISHING_SPOT_INTERVAL: Int = 75
+    const val SPECIAL_FISHING_SPOT_LIFETIME: Int = 44
+    const val FISH_SWIM_SOUND: String = "synth.fish_swim"
     const val COOK_INTERVAL_TICKS: Int = 3
     const val LOAD_INTERVAL_TICKS: Int = 1
     const val POOL_INTERVAL_TICKS: Int = 2
@@ -416,6 +430,34 @@ object TemporossConstants {
             ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_north", CoordGrid(3051, 2866, 0)),
             ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_south", CoordGrid(3036, 2835, 0)),
             ArenaSpawn("npc.tempoross_harpoonfish_fishingspot_south", CoordGrid(3048, 2829, 0)),
+        )
+
+    val NORTH_FISHING_TILES: List<CoordGrid> =
+        listOf(
+            CoordGrid(3037, 2868, 0),
+            CoordGrid(3038, 2868, 0),
+            CoordGrid(3048, 2873, 0),
+            CoordGrid(3051, 2866, 0),
+            CoordGrid(3051, 2867, 0),
+        )
+
+    val SOUTH_FISHING_TILES: List<CoordGrid> =
+        listOf(
+            CoordGrid(3036, 2835, 0),
+            CoordGrid(3037, 2835, 0),
+            CoordGrid(3046, 2826, 0),
+            CoordGrid(3046, 2827, 0),
+            CoordGrid(3048, 2829, 0),
+        )
+
+    val SPECIAL_FISHING_TILES: List<CoordGrid> = NORTH_FISHING_TILES + SOUTH_FISHING_TILES
+
+    val FISHING_SPOT_TILES: List<List<CoordGrid>> =
+        listOf(
+            NORTH_FISHING_TILES,
+            NORTH_FISHING_TILES,
+            SOUTH_FISHING_TILES,
+            SOUTH_FISHING_TILES,
         )
 
     val SPIRIT_POOLS: List<CoordGrid> =

@@ -110,6 +110,11 @@ constructor(
                 game.instantHud = true
                 player.mes("Cannon $index disabled for $ticks ticks.")
             }
+            "spots" -> {
+                encounters.debugMoveFishingSpots(player)
+                encounters.debugSpawnSpecialSpot(player)
+                player.mes("Moved the fishing spots and spawned the double spot.")
+            }
             "enrage" -> {
                 encounters.debugEnrage(player)
                 player.mes("Forced the enrage phase.")
@@ -140,6 +145,6 @@ constructor(
         private const val USAGE =
             "Use ::tempoross info|torrent [cannon]|wave|lightning|fire [region]|clearfires|" +
                 "storm n|energy n|essence n|points n|permits n|disable cannon [ticks]|" +
-                "enrage|win [points] [seconds]"
+                "spots|enrage|win [points] [seconds]"
     }
 }
