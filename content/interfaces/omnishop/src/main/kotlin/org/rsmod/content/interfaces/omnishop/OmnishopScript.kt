@@ -15,6 +15,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfScriptTrigger
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -72,6 +73,7 @@ class OmnishopScript : PluginScript() {
             mes("You don't have enough inventory space.")
             return
         }
+        CollectionLog.grant(player, stock.obj.internalName, quantity)
         redraw()
     }
 

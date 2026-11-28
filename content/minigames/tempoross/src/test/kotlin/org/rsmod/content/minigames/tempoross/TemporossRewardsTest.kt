@@ -86,6 +86,17 @@ class TemporossRewardsTest {
     }
 
     @Test
+    fun `personal best suffixes match the captured messages`() {
+        assertEquals(" (new personal best).", TemporossStats.timeSuffix(180, 0))
+        assertEquals(" (new personal best).", TemporossStats.timeSuffix(179, 180))
+        assertEquals(". Personal best: 1:48.", TemporossStats.timeSuffix(181, 180))
+        assertEquals(" (new personal best).", TemporossStats.pointsSuffix(5_000, 0))
+        assertEquals(" (new personal best).", TemporossStats.pointsSuffix(5_001, 5_000))
+        assertEquals(". Personal best: 5,000.", TemporossStats.pointsSuffix(4_999, 5_000))
+        assertEquals(".", TemporossStats.pointsSuffix(0, 0))
+    }
+
+    @Test
     fun `unique rolls follow the captured wiki order`() {
         assertEquals("obj.temporosspet", rollUnique(0).obj)
         assertEquals("obj.dragon_harpoon", rollUnique(1).obj)

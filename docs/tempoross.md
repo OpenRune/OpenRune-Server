@@ -88,7 +88,8 @@ first-observed subset from the capture; a full audit is part of M4.
   fractional chance at one extra.
 - Win: HUD closes, `The skies clear as Tempoross retreats to the depths.`,
   ferry warning, `Subdued in m:ss`, `Points: N`, permits, kill count; return
-  after 31 ticks.
+  after 31 ticks. A new time/points best appends ` (new personal best).`;
+  otherwise the line ends with `. Personal best: <value>.`.
 - Loss after three cycles: `Tempoross has gathered too much energy. The storm
   is out of control!`, storm races to 350, lose jingle, storm message, Captain
   Pudi line, return.
@@ -158,7 +159,7 @@ first-observed subset from the capture; a full audit is part of M4.
       the native Omnishop (`interface.omnishop_main`, `dbrow.tempoross_shop_data`)
       with fish barrel and tackle box for 6,000 spirit flakes. The row omits its
       buy-quantity columns, so the Omnishop reader falls back to the cache
-      defaults (1/2/3/4).
+      defaults (1/2/3/4). Purchases grant the item's collection-log entry.
 - [x] Gita Prymes (`10613`) converts regular Angler pieces to Spirit Angler
       for 1,200 spirit flakes the first time per piece, then either direction
       for free; item-on-NPC conversions are supported as well as dialogue.
@@ -182,6 +183,8 @@ The module registers `::tempoross` for development worlds:
   set state directly.
 - `::tempoross disable cannon [ticks]` - electrify a cannon.
 - `::tempoross enrage` - enter the enrage phase.
+- `::tempoross win [points] [seconds]` - force a win with the given points and
+  elapsed time (defaults 5,000 and 108s) to exercise the personal-best lines.
 
 ## Milestones
 
@@ -215,7 +218,7 @@ The module registers `::tempoross` for development worlds:
 7. Confirm points accrue during the intro and that fish do not survive the
    return.
 
-## M3 verification checklist (pending live)
+## M3 verification checklist (remaining: personal-best messages)
 
 1. `::tempoross permits 20`; confirm the pool appearance changes and Check
    reports 20 rewards.

@@ -152,6 +152,19 @@ constructor(
         enrage(session, game, mapClock.cycle)
     }
 
+    fun debugWin(player: Player, points: Int, seconds: Int) {
+        val session = instanceManager.sessionForPlayer(player) ?: return
+        val game = games[session.id] ?: return
+        val id = player.uuid ?: return
+        val tick = mapClock.cycle
+        val awarded = points.coerceIn(0, TemporossConstants.MAX_POINTS)
+        game.points[id] = awarded
+        VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, awarded)
+        val durationTicks = (seconds.toLong() * 5 / 3).toInt().coerceAtLeast(1)
+        game.startTick = tick - durationTicks
+        win(session, game, tick)
+    }
+
     fun forfeit(player: Player, currentTick: Int): CoordGrid {
         val session = instanceManager.sessionForPlayer(player)
         if (session == null || session.key != TemporossConstants.INSTANCE_KEY) {
@@ -756,20 +769,8 @@ constructor(
             val duration = currentTick - game.startTick
             val previousPoints = player.temporossBestPoints
             val previousTicks = player.temporossBestTicks
-            val newTimeBest = previousTicks <= 0 || duration < previousTicks
-            val newPointsBest = points > previousPoints
-            val timeSuffix =
-                when {
-                    newTimeBest -> " (new personal best)."
-                    previousTicks > 0 -> ". Personal best: ${formatTime(previousTicks)}."
-                    else -> "."
-                }
-            val pointsSuffix =
-                when {
-                    newPointsBest -> " (new personal best)."
-                    previousPoints > 0 -> ". Personal best: ${formatPoints(previousPoints)}."
-                    else -> "."
-                }
+            val timeSuffix = TemporossStats.timeSuffix(duration, previousTicks)
+            val pointsSuffix = TemporossStats.pointsSuffix(points, previousPoints)
 
             player.mes("<col=ff9fff>The skies clear as Tempoross retreats to the depths.</col>")
             player.mes("The Spirit Anglers will ferry you back to the Ruins of Unkah in 20 seconds.")

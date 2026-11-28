@@ -18,6 +18,7 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.content.interfaces.collectionlog.collectionTransmit
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -104,6 +105,16 @@ class OmnishopPurchaseTest {
         f.buy(1, 1, shop)
         assertEquals(1, f.count("obj.tackle_box"))
         assertEquals(0, f.count("obj.spirit_flakes"))
+    }
+
+    @Test
+    fun `shop purchase grants a collection log item`() {
+        val f = Fixture()
+        val shop = "dbrow.tempoross_shop_data".asRSCM(RSCMType.DBROW)
+        f.player.omnishopLastShop = shop
+        f.player.inv[0] = InvObj("obj.spirit_flakes", 6000)
+        f.buy(1, 1, shop)
+        assertEquals(1, f.player.collectionTransmit.count("obj.tackle_box"))
     }
 
     @Test

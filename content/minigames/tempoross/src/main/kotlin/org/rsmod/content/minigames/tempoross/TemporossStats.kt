@@ -37,4 +37,17 @@ object TemporossStats {
     }
 
     fun points(points: Int): String = String.format(Locale.ROOT, "%,d", points)
+
+    fun timeSuffix(current: Int, previous: Int): String =
+        when {
+            previous <= 0 || current < previous -> " (new personal best)."
+            else -> ". Personal best: ${time(previous)}."
+        }
+
+    fun pointsSuffix(current: Int, previous: Int): String =
+        when {
+            current > previous -> " (new personal best)."
+            previous > 0 -> ". Personal best: ${points(previous)}."
+            else -> "."
+        }
 }

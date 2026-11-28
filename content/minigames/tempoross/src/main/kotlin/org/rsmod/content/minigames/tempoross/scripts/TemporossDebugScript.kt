@@ -114,6 +114,12 @@ constructor(
                 encounters.debugEnrage(player)
                 player.mes("Forced the enrage phase.")
             }
+            "win" -> {
+                val points = args.getOrNull(1)?.toIntOrNull() ?: 5_000
+                val seconds = args.getOrNull(2)?.toIntOrNull() ?: 108
+                encounters.debugWin(player, points, seconds)
+                player.mes("Forced a win with $points points and ${seconds}s.")
+            }
             else -> player.mes(USAGE)
         }
     }
@@ -133,6 +139,7 @@ constructor(
     private companion object {
         private const val USAGE =
             "Use ::tempoross info|torrent [cannon]|wave|lightning|fire [region]|clearfires|" +
-                "storm n|energy n|essence n|points n|permits n|disable cannon [ticks]|enrage"
+                "storm n|energy n|essence n|points n|permits n|disable cannon [ticks]|" +
+                "enrage|win [points] [seconds]"
     }
 }
