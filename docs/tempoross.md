@@ -120,16 +120,24 @@ inside the instance with their cache wander range. The capture contains exactly
 
 ## Core loop (verified from captures)
 
-- Fishing: 1 catch / 2 ticks. Special spot can grant a second fish.
-- Cooking: 1 / 3 ticks. Loading: 1 / tick. Cannon: 1 shot / 2 ticks.
-- Spirit pool: 1 scatter / 2 ticks; essence damage 8-12 (display) per scatter.
+- Fishing: 1 catch / 4 ticks on a normal world. The captures ran the Raging
+  Echoes echo harpoon and catch every 2 ticks; that is a Leagues rate, not the
+  normal-world rate. The wiki records 4 ticks and ~18 spirit-pool scatters per
+  submerge. Special spot can grant a second fish.
+- Cooking: 1 / 3 ticks. Loading: 1 / 2 ticks. Cannon: 1 shot / 2 ticks.
+- Spirit pool: 1 scatter / 4 ticks on a normal world (captures show 2 with the
+  echo harpoon); essence damage 8-12 (display) per scatter.
 - Energy/essence are stored x10. Solo maxima: 2683 energy / 2492 essence.
   Per-player scaling: 2600 -> 1800 energy and 2500 -> 1700 essence (1 -> 40).
 - Cannon damage: raw 100, cooked 150, crystallised 100 (internal).
 - Storm intensity: +1 per tick, cap 350 (100%); resets on submerge; enrage
-  +20 per tick.
-- Vulnerable regeneration: `energyMax / 38` per tick (70/tick solo), full in
-  ~38-39 ticks.
+  +20 per tick (captured 0 -> 350 in 18 ticks).
+- Vulnerable regeneration: 11 ticks of no regeneration, then
+  `ceil(energyMax / 77)` per tick (35/tick solo), full in ~77 ticks. The
+  spirit pools open on the same +12 tick.
+- Attack cadence: a random 46-57 tick cooldown after each energy phase, with
+  wave and lightning alternating. Each attack has a 25% chance to be a torrent
+  instead. This replaces the old fixed storm 55/110/165/220 thresholds.
 - HUD script 4074 every 2 ticks:
   `[instant, points, energy, essence, energyMax, essenceMax, storm,
   mast1, mast2, mast3, mast4, fire1, fire2, fire3, fire4]`.
@@ -185,7 +193,11 @@ inside the instance with their cache wander range. The capture contains exactly
   and Ferryman Nathwood use the wiki ferry dialogue and travel to `(3148,2843)`
   and `(3272,3143)`. The Shantay guards use the Ruins transcript: the pass
   story loops back to the shop/leave/buy menu, Trade opens the 20-line
-  `Shantay Pass Shop`, and Buy-pass charges 5 gp for one pass.
+  `Shantay Pass Shop`, and Buy-pass charges 5 gp for one pass. Buy-pass itself
+  takes the coins and shows the pass item box with no dialogue lines; the
+  spoken purchase option keeps its `Absolutely, friend.` line. A full
+  inventory leaves the coins and prints `You cannot hold any more Shantay
+  passes.`
 - Gita Prymes has the full identity/outfit tree, including per-piece
   confirmation, the 1,200 spirit-flake first conversion and free reverse
   conversion. The Ruins book table yields the ship's log and research notes;
@@ -195,8 +207,17 @@ inside the instance with their cache wander range. The capture contains exactly
 
 - `loc.tempoross_lobby_pass` (41326) has `Go-through|Look-at`. Crossing from
   the ruins side consumes one `obj.shantay_pass`; crossing back is free. The
-  gate's angle gives the side that faces the desert, so both the southern and
-  eastern gates share one handler. Look-at prints the gate/billboard warning.
+  gate rectangle gives the side that faces the desert and keeps the player on
+  either middle lane (south x=3167/3168, east z=2842/2843).
+- Entering the desert first opens the `cws_warning_10` (565) warning while
+  counting varbit 3860 up to 6; from 6 it shows `Don't ask me this again`,
+  which sets 7 and skips the warning. The pass is taken, and the
+  `The guard takes your Shantay Pass as you go through the gate.` message is
+  sent, only after `Proceed regardless`. `Stay out` and closing the window
+  cancel the crossing. The mode does not track the Desert Diary, so the elite
+  bypass is not implemented.
+- Look-at prints three message boxes: the `huge dilapidated gate` line, the
+  dark-red billboard poster, then `Despite this warning...`.
 - `loc.tempoross_lobby_fire` (41316) is tagged
   `content.cooking_range_standard` in `tempoross_locs.toml`, so its `Cook` op
   and item-on-fire cooking use the standard range burn table.
@@ -494,6 +515,15 @@ The module registers `::tempoross` for development worlds:
   option opened the shop interface; Nathwood and Sathwood teleported to
   `(3272,3143)` and `(3148,2843)` respectively. The egg crate yielded a damp
   egg and the damp-egg item-on-NPC handlers registered at startup.
+- 2026-11-29, gate pass live: `Go-through` on the east gate opened interface
+  565 with `Proceed regardless`/`Stay out` and set varbit 3860 to 1. Clicking
+  `Proceed regardless` removed one pass (7→6) and printed `The guard takes your
+  Shantay Pass as you go through the gate.` The east gate is rotated, so the
+  first build crossed north-south and stopped on the gate edge; the crossing now
+  uses `adjustedWidth`/`adjustedLength`. Manual walking from the edge to
+  `(3200,2843)` confirmed the desert side is walkable. The rotated crossing and
+  the remaining gate/shop/encounter checks still need a re-run on a connected
+  client.
 
 ## Known deviations / open questions
 
@@ -503,10 +533,11 @@ The module registers `::tempoross` for development worlds:
 - Captain Pudi's first-talk flag is now persistent (`varp.tempoross_intro`), but
   the benefits/lore branches return to the main menu rather than the smaller
   remind/benefits/goodbye submenu.
-- Torrent is implemented from the single captured event in 552. Its trigger
-  uses storm 204, the storm value at the captured cast, and the player stun
-  duration/lock follows the stun-star sequence because no capture shows a
-  player caught mid-load.
+- Torrent is implemented from the single captured event in 552. It now rolls a
+  25% chance on each attack cooldown instead of firing at storm 204; the
+  selection rule is inferred, not captured. The player stun duration/lock
+  follows the stun-star sequence because no capture shows a player caught
+  mid-load.
 - Fire HUD regions follow the four-site mapping; the captures are not fully
   self-consistent for the north slot, so the exact per-site HUD assignment
   still needs a dedicated capture.
@@ -521,8 +552,15 @@ The module registers `::tempoross` for development worlds:
   `trail_clue_hard_map001`) rather than a random step within each tier.
 - The stats board's global columns show `-` because this server has no
   aggregate Tempoross statistics feed.
-- Reward-pool search/big-search, caskets, Gita conversion, the stats board, the
-  Omnishop purchase and personal-best lines have been live-checked, including
-  unique + main drops, duplicate pages and the `found_gem` sound.
+- The capture-derived fishing and spirit-pool rates are Leagues V rates (echo
+  harpoon). The normal rates are 4 ticks for both; the exact echo-harpoon
+  reduction (one or two ticks) is not needed for normal worlds.
+- Wave push is 5 tiles from the `tsps` capture analysis; the branch previously
+  used 3. No direct sample was re-read in this audit.
+- Attack cooldowns use the captured 46-57 tick range. The exact OSRS roll and
+  the torrent/target selection remain inferred.
+- The Unkah gate warning uses the native 565 interface and varbit 3860. The
+  Doomsayer does not yet turn warnings back on, and the elite Desert Diary
+  bypass and desert-robes task are not implemented.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.
