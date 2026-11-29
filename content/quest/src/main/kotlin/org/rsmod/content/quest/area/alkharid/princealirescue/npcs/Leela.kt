@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.COINS
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY_PRINT
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.LOST_KEY_PRICE
@@ -13,6 +14,7 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_COMPLETE
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_JOE_DRUNK
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_PREPARED
+import org.rsmod.content.quest.area.alkharid.princealirescue.buyLostKey
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -224,13 +226,16 @@ class Leela @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
             "Well that was foolish. I can sort you out with another, but it will cost you " +
                 "$LOST_KEY_PRICE coins.",
         )
-        if (!access.invTakeFee(LOST_KEY_PRICE)) {
+        if (player.inv.count(COINS) < LOST_KEY_PRICE) {
             chatPlayer(sad, "I haven't got that much.")
             chatNpc(neutral, "Then come back to me when you do.")
             return
         }
         chatPlayer(neutral, "Here, I have $LOST_KEY_PRICE coins.")
-        access.invAdd(access.inv, KEY)
+        if (!access.buyLostKey()) {
+            chatNpc(neutral, "You'll need to make some room in your pack before I can give it to you.")
+            return
+        }
         objbox(KEY, "Leela gives you a key.")
         if (princeAli.stage(player) !in STAGE_PREPARED until STAGE_JOE_DRUNK) {
             return
