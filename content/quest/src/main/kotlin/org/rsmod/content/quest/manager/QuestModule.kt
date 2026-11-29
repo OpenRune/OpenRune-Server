@@ -20,6 +20,12 @@ import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureGar
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureQuest
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureSmuggling
 import org.rsmod.content.quest.area.rimmington.WitchsPotionRatTail
+import org.rsmod.content.quest.area.taverley.witchshouse.WitchsExperiment
+import org.rsmod.content.quest.area.taverley.witchshouse.WitchsExperimentAttackHook
+import org.rsmod.content.quest.area.taverley.witchshouse.WitchsHouse
+import org.rsmod.content.quest.area.taverley.witchshouse.WitchsHouseCellar
+import org.rsmod.content.quest.area.taverley.witchshouse.WitchsHouseGarden
+import org.rsmod.content.quest.area.taverley.witchshouse.WitchsHouseQuest
 import org.rsmod.content.quest.area.varlamore.perilousmoons.PerilousMoonsNaguaKill
 import org.rsmod.content.quest.area.varlamore.perilousmoons.PerilousMoonsRuins
 import org.rsmod.content.quest.area.varrock.daddyshome.DaddysHomeQuest
@@ -46,6 +52,11 @@ public class QuestModule : PluginModule() {
         bindInstance<PiratesTreasureQuest>()
         bindInstance<PiratesTreasureSmuggling>()
         bindInstance<PiratesTreasureDig>()
+        bindInstance<WitchsHouseQuest>()
+        bindInstance<WitchsHouse>()
+        bindInstance<WitchsHouseCellar>()
+        bindInstance<WitchsHouseGarden>()
+        bindInstance<WitchsExperiment>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
         addSetBinding<BookcaseSearchHook>(TouristCentreBookcases::class.java)
         addSetBinding<SpadeDigHook>(XMarksTheSpotQuest::class.java)
@@ -55,6 +66,7 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcAttackValidateHook>(DelrithAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PiratesTreasureGardenerKillHook::class.java)
         addSetBinding<NpcAttackValidateHook>(PiratesTreasureGardenerAttackHook::class.java)
+        addSetBinding<NpcAttackValidateHook>(WitchsExperimentAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PerilousMoonsNaguaKill::class.java)
         addSetBinding<NeypotzliHook>(PerilousMoonsRuins::class.java)
     }

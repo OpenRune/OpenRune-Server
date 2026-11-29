@@ -14,6 +14,7 @@ vampyre_slayer_state = 64600
 demon_slayer_state = 64610
 demon_slayer_return_tile = 64611
 pirates_treasure_state = 64620
+witchs_house_state = 64760
 
 [gamevals.varbit]
 restless_ghost_progress = 63702
@@ -53,6 +54,8 @@ pirates_treasure_chest_opened = 64625
 pirates_treasure_gardener = 64626
 pirates_treasure_progress = 64627
 pirates_treasure_rum_retrieved = 64628
+witchs_house_shed_unlocked = 64760
+witchs_house_progress = 64761
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -78,6 +81,7 @@ pmoon_ruins_spawns = 64802
 daddys_home_furniture = 65472
 daddys_home_crate = 65473
 glarial_restrictions = 65495
+witchs_house_boxes = 63440
 
 [gamevals.dbrow]
 pmoon_ruins_antechamber = 62810
@@ -102,6 +106,11 @@ daddys_home_crate_falador_tablet = 63436
 glarial_forbidden_names = 63685
 glarial_forbidden_parts = 63684
 glarial_allowed_parts = 63679
+witchs_house_boxes_cabbage = 63440
+witchs_house_boxes_needle = 63441
+witchs_house_boxes_boots = 63442
+witchs_house_boxes_thread = 63443
+witchs_house_boxes_gloves = 63444
 
 [gamevals.enum]
 daddys_home_hammers = 65460
@@ -109,6 +118,7 @@ daddys_home_saws = 65461
 daddys_home_nails = 65462
 daddys_home_house_cities = 65463
 gobdip_mail_dyes = 65469
+witchs_house_gloves = 64760
 
 [gamevals.clientscript]
 poh_furniture_creation_entry_old = 7988
@@ -122,3 +132,8 @@ pmoon_ruins_ancient_prison = 32449
 pmoon_ruins_earthbound_cavern = 32450
 pmoon_ruins_streambound_cavern = 32451
 pmoon_ruins_vault = 32452
+
+[gamevals.queue]
+witchs_house_caught = 64760
+witchs_house_experiment_dead = 64761
+
