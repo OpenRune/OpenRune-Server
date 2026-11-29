@@ -61,9 +61,7 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
             startDialogue(it.npc) { shantayGuardDialogue() }
         }
         onOpNpc3(TemporossConstants.SHANTAY_GUARD) { openShantayShop() }
-        onOpNpc4(TemporossConstants.SHANTAY_GUARD) {
-            startDialogue(it.npc) { buyShantayPassDialogue() }
-        }
+        onOpNpc4(TemporossConstants.SHANTAY_GUARD) { buyShantayPassDirect() }
         for (npc in EGG_NPCS) {
             onOpNpcU(npc) {
                 when (it.objType.internalName) {
@@ -989,19 +987,23 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
         chatNpc(neutral, "Safe travels, friend.")
     }
 
+    private suspend fun ProtectedAccess.buyShantayPassDirect() {
+        when (player.buyShantayPass()) {
+            ShantayPassPurchase.BOUGHT ->
+                objbox(TemporossConstants.SHANTAY_PASS, "You purchase a Shantay Pass.")
+            ShantayPassPurchase.NOT_ENOUGH_COINS -> mes(NO_MONEY_MESSAGE)
+            ShantayPassPurchase.NO_SPACE -> mes(NO_PASS_SPACE_MESSAGE)
+        }
+    }
+
     private suspend fun Dialogue.buyShantayPassDialogue() {
         chatPlayer(neutral, "I want to buy a Shantay pass for 5 gold coins.")
         chatNpc(neutral, "Absolutely, friend.")
         when (player.buyShantayPass()) {
             ShantayPassPurchase.BOUGHT ->
                 objbox(TemporossConstants.SHANTAY_PASS, "You purchase a Shantay Pass.")
-            ShantayPassPurchase.NOT_ENOUGH_COINS ->
-                chatNpc(
-                    neutral,
-                    "Sorry friend, the Shantay Pass is 5 gold coins. You don't seem to have " +
-                        "enough money!",
-                )
-            ShantayPassPurchase.NO_SPACE -> mesbox("You don't have enough inventory space.")
+            ShantayPassPurchase.NOT_ENOUGH_COINS -> chatNpc(neutral, NO_MONEY_MESSAGE)
+            ShantayPassPurchase.NO_SPACE -> access.mes(NO_PASS_SPACE_MESSAGE)
         }
     }
 
@@ -1090,8 +1092,8 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
             player,
             "Ishmael's Fish He Sells",
             TemporossConstants.ISHMAEL_SHOP,
-            buyPercentage = 100.0,
-            sellPercentage = 70.0,
+            buyPercentage = 70.0,
+            sellPercentage = 100.0,
             changePercentage = 1.0,
         )
     }
@@ -1101,8 +1103,8 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
             player,
             "Shantay Pass Shop",
             TemporossConstants.SHANTAY_SHOP,
-            buyPercentage = 100.0,
-            sellPercentage = 70.0,
+            buyPercentage = 70.0,
+            sellPercentage = 100.0,
             changePercentage = 1.0,
         )
     }
@@ -1187,6 +1189,11 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
     }
 
     private companion object {
+        private const val NO_MONEY_MESSAGE =
+            "Sorry friend, the Shantay Pass is 5 gold coins. You don't seem to have enough " +
+                "money!"
+        private const val NO_PASS_SPACE_MESSAGE = "You cannot hold any more Shantay passes."
+
         private val EGG_NPCS =
             listOf(
                 TemporossConstants.TAIMAN,

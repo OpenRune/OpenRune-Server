@@ -2,3 +2,8 @@
 id = "loc.tempoross_lobby_fire"
 inherit = "loc.tempoross_lobby_fire"
 contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.tempoross_lobby_pass"
+inherit = "loc.tempoross_lobby_pass"
+contentGroup = "content.tempoross_lobby_pass"

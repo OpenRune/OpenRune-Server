@@ -4,9 +4,11 @@ tempoross_reward_main = 64501
 tempoross_fish_bands = 64502
 tempoross_casket_rewards = 64503
 
+[gamevals.content]
+tempoross_lobby_pass = 64512
+
 [gamevals.inv]
 tempoross_ishmael = 64510
-tempoross_shantay = 64511
 
 [gamevals.varp]
 tempoross_best_points = 64426
