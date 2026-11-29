@@ -1,7 +1,14 @@
 package org.rsmod.content.quest.area.alkharid.princealirescue.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.COINS
@@ -14,7 +21,6 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_COMPLETE
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_JOE_DRUNK
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_PREPARED
-import org.rsmod.content.quest.area.alkharid.princealirescue.buyLostKey
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -244,6 +250,15 @@ class Leela @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
         chatPlayer(neutral, "I haven't spoken to him yet.")
         chatNpc(neutral, "Well you'd better get on it then. We need him out of the way.")
     }
+
+    private fun ProtectedAccess.buyLostKey(): Boolean =
+        player
+            .invTransaction(inv) {
+                val target = select(inv)
+                delete(target, COINS.asRSCM(RSCMType.OBJ), LOST_KEY_PRICE)
+                add(target, KEY.asRSCM(RSCMType.OBJ), count = 1)
+            }
+            .success
 
     private suspend fun Dialogue.guard() {
         chatNpc(quiz, "You're back. How are things going with that guard?")
