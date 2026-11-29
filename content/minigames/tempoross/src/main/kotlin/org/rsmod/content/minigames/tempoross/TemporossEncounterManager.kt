@@ -707,6 +707,7 @@ constructor(
         game.phase = TemporossPhase.ENERGY
         game.phaseStartTick = currentTick
         game.storm = 0
+        game.poolsOpened = false
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)
@@ -754,9 +755,9 @@ constructor(
         game.storm = 0
         game.shots.clear()
         game.vulnerableStartTick = currentTick
+        game.poolsOpened = false
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
-        setSpiritPools(game, active = true)
         clearSpecialSpot(game)
         game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_SUBMERGE_LINE)
         showEnergyBar(game, 0)
@@ -786,7 +787,11 @@ constructor(
         if (currentTick - game.vulnerableStartTick < TemporossConstants.VULNERABLE_START_DELAY) {
             return
         }
-        val regen = maxOf(1, game.energyMax / TemporossConstants.ENERGY_REGEN_DIVISOR)
+        if (!game.poolsOpened) {
+            game.poolsOpened = true
+            setSpiritPools(game, active = true)
+        }
+        val regen = TemporossConstants.energyRegenPerTick(game.energyMax)
         game.energy = (game.energy + regen).coerceAtMost(game.energyMax)
     }
 
@@ -794,6 +799,7 @@ constructor(
         game.phase = TemporossPhase.ENERGY
         game.phaseStartTick = currentTick
         game.storm = 0
+        game.poolsOpened = false
         game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)

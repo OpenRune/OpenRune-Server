@@ -113,11 +113,24 @@ class TemporossMathTest {
 
     @Test
     fun `hazard timings match the captures`() {
-        assertEquals(55, TemporossConstants.ATTACK_STEP_STORM)
+        assertEquals(46, TemporossConstants.ATTACK_INTERVAL_MIN_TICKS)
+        assertEquals(57, TemporossConstants.ATTACK_INTERVAL_MAX_TICKS)
         assertEquals(13, TemporossConstants.WAVE_WARNING_TICKS)
         assertEquals(16, TemporossConstants.LIGHTNING_WARNING_TICKS)
         assertEquals(15, TemporossConstants.LIGHTNING_STRIKE_OFFSET)
-        assertEquals(3, TemporossConstants.TETHER_RELEASE_TICKS)
+        assertEquals(2, TemporossConstants.TETHER_RELEASE_TICKS)
+        assertEquals(5, TemporossConstants.WAVE_PUSH_TILES)
+        assertEquals(40, TemporossConstants.FIRE_SPREAD_TICKS)
+    }
+
+    @Test
+    fun `normal world action intervals follow the wiki and captures`() {
+        assertEquals(4, TemporossConstants.FISH_INTERVAL_TICKS)
+        assertEquals(3, TemporossConstants.COOK_INTERVAL_TICKS)
+        assertEquals(2, TemporossConstants.LOAD_INTERVAL_TICKS)
+        assertEquals(4, TemporossConstants.POOL_INTERVAL_TICKS)
+        assertEquals(77, TemporossConstants.ENERGY_REGEN_DIVISOR)
+        assertEquals(35, TemporossConstants.energyRegenPerTick(2683))
     }
 
     @Test
@@ -134,7 +147,7 @@ class TemporossMathTest {
 
     @Test
     fun `torrent matches the captured cast and disable window`() {
-        assertEquals(204, TemporossConstants.TORRENT_STORM)
+        assertEquals(25, TemporossConstants.TORRENT_CHANCE_PERCENT)
         assertEquals(6, TemporossConstants.TORRENT_WARNING_TICKS)
         assertEquals(24, TemporossConstants.TORRENT_DISABLE_TICKS)
         assertEquals(8, TemporossConstants.TORRENT_STUN_TICKS)

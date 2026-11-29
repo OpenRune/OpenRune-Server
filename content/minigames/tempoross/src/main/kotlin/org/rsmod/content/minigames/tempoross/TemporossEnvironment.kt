@@ -65,9 +65,13 @@ constructor(
     }
 
     fun beginEnergy(game: TemporossEncounter, tick: Int) {
-        game.nextAttackStorm = TemporossConstants.ATTACK_STEP_STORM
+        game.nextAttackTick =
+            tick +
+                random.of(
+                    TemporossConstants.ATTACK_INTERVAL_MIN_TICKS,
+                    TemporossConstants.ATTACK_INTERVAL_MAX_TICKS,
+                )
         game.nextAttackWave = true
-        game.nextTorrentStorm = TemporossConstants.TORRENT_STORM
         game.torrentImpact = -1
         game.torrentCannon = -1
         game.torrentCannoneerStarsTick = -1
@@ -112,17 +116,21 @@ constructor(
 
         if (game.phase != TemporossPhase.ENERGY) return
         if (game.energy * 10 <= game.energyMax) return
-        if (game.storm >= game.nextTorrentStorm) {
-            startTorrent(game, players, tick)
-            game.nextTorrentStorm += TemporossConstants.TORRENT_STORM
+        if (tick < game.nextAttackTick) return
+        val torrent =
+            game.torrentImpact < 0 &&
+                random.of(100) < TemporossConstants.TORRENT_CHANCE_PERCENT
+        when {
+            torrent && startTorrent(game, players, tick) -> Unit
+            game.nextAttackWave -> startWave(game, players, tick)
+            else -> startLightning(game, players, tick)
         }
-        if (game.storm < game.nextAttackStorm) return
-        if (game.nextAttackWave) {
-            startWave(game, players, tick)
-        } else {
-            startLightning(game, players, tick)
-        }
-        game.nextAttackStorm += TemporossConstants.ATTACK_STEP_STORM
+        game.nextAttackTick =
+            tick +
+                random.of(
+                    TemporossConstants.ATTACK_INTERVAL_MIN_TICKS,
+                    TemporossConstants.ATTACK_INTERVAL_MAX_TICKS,
+                )
         game.nextAttackWave = !game.nextAttackWave
     }
 
@@ -137,7 +145,7 @@ constructor(
             game.waveVisualActive = true
             runWaveScript(players, TemporossConstants.WAVE_ADVANCE_SCRIPT, 300)
         }
-        if (game.waveImpact >= 0 && tick == game.waveImpact - 10) {
+        if (game.waveImpact >= 0 && tick == game.waveImpact - 12) {
             game.hosts.getOrNull(0)?.say("Tempoross is drawing in water, prepare yourselves!")
         }
         if (game.waveVisualRecede >= 0 && tick >= game.waveVisualRecede) {
@@ -371,10 +379,10 @@ constructor(
         players: List<Player>,
         tick: Int,
         forcedCannon: Int? = null,
-    ) {
-        if (game.torrentImpact >= 0) return
+    ): Boolean {
+        if (game.torrentImpact >= 0) return false
         val enabled = (0..3).filter { tick >= game.cannons[it].disabledUntil }
-        if (enabled.isEmpty()) return
+        if (enabled.isEmpty()) return false
         val loading =
             enabled.filter { index -> players.any { isLoading(game, it, index, tick) } }
         val index =
@@ -385,7 +393,7 @@ constructor(
             }
         game.torrentCannon = index
         game.torrentImpact = tick + TemporossConstants.TORRENT_WARNING_TICKS
-        val boss = game.boss ?: return
+        val boss = game.boss ?: return false
         boss.anim(TemporossConstants.TORRENT_CAST_ANIM)
         boss.spotanim(TemporossConstants.TORRENT_CAST_SPOTANIM)
         world.projAnim(
@@ -403,6 +411,7 @@ constructor(
                 endCoord = game.translate(torrentTarget(index)),
             ),
         )
+        return true
     }
 
     private fun torrentTarget(index: Int): CoordGrid {

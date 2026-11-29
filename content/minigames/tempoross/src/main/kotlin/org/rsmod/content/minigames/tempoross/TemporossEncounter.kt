@@ -36,6 +36,7 @@ class TemporossEncounter(val instanceId: InstanceId) {
     var returnTick: Int = -1
 
     var vulnerableStartTick: Int = 0
+    var poolsOpened: Boolean = false
 
     var energyRegenRemainder: Int = 0
 
@@ -69,9 +70,8 @@ class TemporossEncounter(val instanceId: InstanceId) {
     val mastFlags: IntArray = intArrayOf(1, 1, 1, 1)
     val fireFlags: IntArray = intArrayOf(0, 0, 0, 0)
 
-    var nextAttackStorm: Int = TemporossConstants.ATTACK_STEP_STORM
+    var nextAttackTick: Int = 0
     var nextAttackWave: Boolean = true
-    var nextTorrentStorm: Int = TemporossConstants.TORRENT_STORM
     var torrentImpact: Int = -1
     var torrentCannon: Int = -1
     var torrentCannoneerStarsTick: Int = -1

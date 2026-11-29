@@ -71,7 +71,7 @@ object TemporossConstants {
     const val STORM_PER_TICK: Int = 1
     const val ENRAGE_STORM_PER_TICK: Int = 20
 
-    const val ENERGY_REGEN_DIVISOR: Int = 38
+    const val ENERGY_REGEN_DIVISOR: Int = 77
     const val VULNERABLE_START_DELAY: Int = 12
 
     const val CANNON_INTERVAL_TICKS: Int = 2
@@ -124,7 +124,7 @@ object TemporossConstants {
 
     const val HUD_CADENCE_TICKS: Int = 2
 
-    const val FISH_INTERVAL_TICKS: Int = 2
+    const val FISH_INTERVAL_TICKS: Int = 4
     const val FISHING_SPOT_FIRST_MOVE_TICKS: Int = 4
     const val FISHING_SPOT_MOVE_TICKS: Int = 64
     const val FISHING_SPOT_MOVE_STAGGER: Int = 8
@@ -133,26 +133,27 @@ object TemporossConstants {
     const val SPECIAL_FISHING_SPOT_LIFETIME: Int = 44
     const val FISH_SWIM_SOUND: String = "synth.fish_swim"
     const val COOK_INTERVAL_TICKS: Int = 3
-    const val LOAD_INTERVAL_TICKS: Int = 1
-    const val POOL_INTERVAL_TICKS: Int = 2
+    const val LOAD_INTERVAL_TICKS: Int = 2
+    const val POOL_INTERVAL_TICKS: Int = 4
     const val REPAIR_INTERVAL_TICKS: Int = 3
 
-    const val ATTACK_STEP_STORM: Int = 55
-    const val TORRENT_STORM: Int = 204
+    const val ATTACK_INTERVAL_MIN_TICKS: Int = 46
+    const val ATTACK_INTERVAL_MAX_TICKS: Int = 57
+    const val TORRENT_CHANCE_PERCENT: Int = 25
     const val TORRENT_WARNING_TICKS: Int = 6
     const val TORRENT_DISABLE_TICKS: Int = 24
     const val TORRENT_STUN_TICKS: Int = 8
     const val TORRENT_CANNONEER_STARS_DELAY: Int = 1
     const val WAVE_WARNING_TICKS: Int = 13
     const val WAVE_VISUAL_DELAY_TICKS: Int = 2
-    const val WAVE_PUSH_TILES: Int = 3
-    const val TETHER_RELEASE_TICKS: Int = 3
+    const val WAVE_PUSH_TILES: Int = 5
+    const val TETHER_RELEASE_TICKS: Int = 2
     const val ANCHOR_BREAK_MIN_PERCENT: Int = 15
     const val ANCHOR_BREAK_MAX_PERCENT: Int = 25
 
     const val LIGHTNING_WARNING_TICKS: Int = 16
     const val LIGHTNING_STRIKE_OFFSET: Int = 15
-    const val FIRE_SPREAD_TICKS: Int = 12
+    const val FIRE_SPREAD_TICKS: Int = 40
     const val MAX_FIRE_SPREADS: Int = 2
     const val FIRE_DAMAGE_INTERVAL_TICKS: Int = 2
     const val FIRE_STRIKE_SPOTANIM: String = "spotanim.tempoross_fire_spawn"
@@ -252,7 +253,7 @@ object TemporossConstants {
     const val STATS_INTERFACE: String = "interface.tempoross_stats"
     const val SHOP: String = "dbrow.tempoross_shop_data"
     const val ISHMAEL_SHOP: String = "inv.tempoross_ishmael"
-    const val SHANTAY_SHOP: String = "inv.tempoross_shantay"
+    const val SHANTAY_SHOP: String = "inv.shantayshop"
     const val SHANTAY_PASS: String = "obj.shantay_pass"
     const val SHANTAY_GATE: String = "loc.tempoross_lobby_pass"
     const val MINING_STONE_PICK: String = "loc.tempoross_lobby_mining_stone_pick"
@@ -468,6 +469,9 @@ object TemporossConstants {
     fun depositXp(base: Int): Double = xpBase(base) / 10.0
 
     fun poolXp(base: Int): Double = xpBase(base) * 11.0 / 100.0
+
+    fun energyRegenPerTick(energyMax: Int): Int =
+        maxOf(1, (energyMax + ENERGY_REGEN_DIVISOR - 1) / ENERGY_REGEN_DIVISOR)
 
     fun anchorBreakChance(storm: Int): Int {
         val spread = ANCHOR_BREAK_MAX_PERCENT - ANCHOR_BREAK_MIN_PERCENT
