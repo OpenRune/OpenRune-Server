@@ -1,36 +1,3 @@
-[[varp]]
-isServerOnly = true
-id = "varp.mba_return_tile"
-scope = "Perm"
-transmit = "Never"
-
-[[varp]]
-isServerOnly = true
-id = "varp.mba_weapon_claim_minute"
-scope = "Perm"
-transmit = "Never"
-
-[[mesanim]]
-id = "mesanim.mba_disgruntled"
-len1 = "seq.chat_disgruntled"
-len2 = "seq.chat_disgruntled"
-len3 = "seq.chat_disgruntled"
-len4 = "seq.chat_disgruntled"
-
-[[mesanim]]
-id = "mesanim.mba_suspecting"
-len1 = "seq.chat_suspecting"
-len2 = "seq.chat_suspecting"
-len3 = "seq.chat_suspecting"
-len4 = "seq.chat_suspecting"
-
-[[mesanim]]
-id = "mesanim.mba_confused_idle"
-len1 = "seq.chatcon_idle"
-len2 = "seq.chatcon_idle"
-len3 = "seq.chatcon_idle"
-len4 = "seq.chatcon_idle"
-
 [[npc]]
 isServerOnly = true
 id = "npc.captain_harlan"
