@@ -37,7 +37,7 @@ the module table at the bottom before reading a 0 as "nothing exists".
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Fishing_icon.png?15a98" height="20" alt=""> [Fishing](content/skills/fishing) | 1,699 loc | [wiki](https://oldschool.runescape.wiki/w/Fishing) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/Agility_icon.png?389e0" height="20" alt=""> Agility | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Agility) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Thieving_icon.png?973fe" height="20" alt=""> [Thieving](content/skills/thieving) | 445 loc | [wiki](https://oldschool.runescape.wiki/w/Thieving) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Crafting_icon.png?a1f71" height="20" alt=""> [Crafting](content/skills/crafting) | 6,057 loc | [wiki](https://oldschool.runescape.wiki/w/Crafting) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Crafting_icon.png?a1f71" height="20" alt=""> [Crafting](content/skills/crafting) | 6,118 loc | [wiki](https://oldschool.runescape.wiki/w/Crafting) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/Fletching_icon.png?15cda" height="20" alt=""> Fletching | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Fletching) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Construction_icon.png?f9bf7" height="20" alt=""> Construction | no module, code in content/areas/city | [wiki](https://oldschool.runescape.wiki/w/Construction) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Farming_icon.png?558fa" height="20" alt=""> [Farming](content/skills/farming) | 2,271 loc | [wiki](https://oldschool.runescape.wiki/w/Farming) |
@@ -71,7 +71,7 @@ the module table at the bottom before reading a 0 as "nothing exists".
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/King_Black_Dragon.png/48px-King_Black_Dragon.png?d25f0" height="20" alt=""> [King Black Dragon](content/bosses/kbd) | 143 loc | [wiki](https://oldschool.runescape.wiki/w/King_Black_Dragon) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kraken.png/48px-Kraken.png?a4955" height="20" alt=""> [Kraken](content/bosses/kraken) | 712 loc | [wiki](https://oldschool.runescape.wiki/w/Kraken) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kree%27arra.png/48px-Kree%27arra.png?ba75c" height="20" alt=""> [Kree'arra](content/bosses/kreearra) | 229 loc | [wiki](https://oldschool.runescape.wiki/w/Kree'arra) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Eclipse_Moon.png/48px-Eclipse_Moon.png?c3e72" height="20" alt=""> [Moons of Peril](content/bosses/moons-of-peril) | 5,345 loc | [wiki](https://oldschool.runescape.wiki/w/Moons_of_Peril) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Neypotzli.png/48px-Neypotzli.png?36269" height="20" alt=""> [Moons of Peril](content/bosses/moons-of-peril) | 5,345 loc | [wiki](https://oldschool.runescape.wiki/w/Moons_of_Peril) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Phantom_Muspah_%28ranged%29.png/48px-Phantom_Muspah_%28ranged%29.png?9cf6a" height="20" alt=""> [Phantom Muspah](content/bosses/muspah) | 1,295 loc | [wiki](https://oldschool.runescape.wiki/w/Phantom_Muspah) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Revenant_maledictus.png/48px-Revenant_maledictus.png?73c48" height="20" alt=""> Revenant maledictus | no module, code in content/areas/wilderness | [wiki](https://oldschool.runescape.wiki/w/Revenant_maledictus) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Scurrius.png/48px-Scurrius.png?e66a5" height="20" alt=""> [Scurrius](content/bosses/scurrius) | 652 loc | [wiki](https://oldschool.runescape.wiki/w/Scurrius) |
@@ -127,7 +127,7 @@ Pulled from wiki section headings. A lot of this has no cache symbol to match ag
 here so it at least shows up. Nothing is ticked until someone claims it.
 
 <details>
-<summary>🔴 <b>Agility</b> — 30 sub-features</summary>
+<summary>🔴 <b>Agility</b> — 31 sub-features</summary>
 
 - [ ] Run energy
 - [ ] Agility training areas
@@ -142,6 +142,7 @@ here so it at least shows up. Nothing is ticked until someone claims it.
 - [ ] Wilderness Agility Course
 - [ ] Colossal Wyrm Agility Course
 - [ ] Werewolf Agility Course
+- [ ] Prison of Ræun
 - [ ] Prifddinas Agility Course
 - [ ] Rooftop Agility courses
 - [ ] Other courses
@@ -272,7 +273,7 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/varlamore` | 1 | 12 | 0 | 0 | 2026-11-15 |
 | `areas/varlamore/cam-torum` | 1 | 90 | 0 | 0 | 2026-11-15 |
 | `areas/varlamore/cam-torum/pack` | 1 | 6 | 0 | 0 | 2026-11-15 |
-| `areas/wilderness` | 22 | 1,589 | 0 | 0 | 2026-11-11 |
+| `areas/wilderness` | 22 | 1,591 | 0 | 0 | 2026-11-28 |
 | `areas/wilderness/pack` | 1 | 6 | 0 | 0 | 2026-10-17 |
 | `areas/zeah` | 4 | 246 | 0 | 0 | 2026-11-11 |
 | `bosses/amoxliatl` | 2 | 387 | 0 | 0 | 2026-10-01 |
@@ -372,8 +373,8 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `raids/toa/pack` | 8 | 1,629 | 0 | 0 | 2026-11-08 |
 | `skills/cooking` | 13 | 1,412 | 0 | 0 | 2026-11-05 |
 | `skills/cooking/pack` | 1 | 6 | 0 | 0 | 2026-11-05 |
-| `skills/crafting` | 29 | 3,373 | 1 | 0 | 2026-11-11 |
-| `skills/crafting/pack` | 2 | 2,684 | 0 | 0 | 2026-11-11 |
+| `skills/crafting` | 29 | 3,423 | 3 | 0 | 2026-11-28 |
+| `skills/crafting/pack` | 2 | 2,695 | 0 | 0 | 2026-11-28 |
 | `skills/farming` | 15 | 1,573 | 8 | 0 | 2026-11-15 |
 | `skills/farming/pack` | 6 | 698 | 0 | 0 | 2026-11-15 |
 | `skills/firemaking` | 6 | 589 | 0 | 0 | 2026-08-08 |

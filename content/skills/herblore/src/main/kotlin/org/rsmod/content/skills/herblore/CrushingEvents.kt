@@ -2,7 +2,13 @@ package org.rsmod.content.skills.herblore
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
+import org.rsmod.api.player.events.skilling.SkillingInput
+import org.rsmod.api.player.events.skilling.SkillingProduct
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.skilling.SkillingAwardResult
+import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.table.herblore.HerbloreCrushingRow
@@ -59,29 +65,34 @@ class CrushingEvents @Inject constructor(private val hooks: Set<@JvmSuppressWild
         val bonus = hooks.firstNotNullOfOrNull { it.crushBonus(player, recipe) }
         val count = 1 + (bonus?.extra ?: 0)
 
-        if (invDel(inv, recipe.item.internalName, count).failure) {
-            resetAnim()
-            return
-        }
-
-        if (invAdd(inv, recipe.crushedItem.internalName, count).failure) {
-            invAdd(inv, recipe.item.internalName, count)
-            mes("You don't have enough inventory space.")
-            resetAnim()
-            return
-        }
-
-        bonus?.let { mes(it.message) }
-
-        if (recipe.xp > 0) {
-            statAdvance("stat.herblore", recipe.xp.toDouble())
+        val product =
+            SkillingProduct(
+                player = player,
+                skill = "stat.herblore",
+                item = recipe.crushedItem.internalName,
+                count = count,
+                experience = recipe.xp.toDouble(),
+                source = SkillingProductSource.HerbCrushing(recipe),
+                inputs = listOf(SkillingInput(recipe.item.internalName, count)),
+            )
+        when (awardSkillingProduct(product)) {
+            SkillingAwardResult.Success -> bonus?.let { mes(it.message) }
+            SkillingAwardResult.InventoryFull -> {
+                mes("You don't have enough inventory space.")
+                resetAnim()
+                return
+            }
+            SkillingAwardResult.Cancelled -> {
+                resetAnim()
+                return
+            }
         }
 
         val itemName = recipe.item.name.lowercase()
         mes("You crush the $itemName.")
 
         if (inv.contains(recipe.item.internalName)) {
-            weakQueue("queue.herblore_crush", 3, CrushTask(recipe))
+            weakQueue("queue.herblore_crush", player.skillCycles("stat.herblore", 3), CrushTask(recipe))
         } else {
             resetAnim()
         }
