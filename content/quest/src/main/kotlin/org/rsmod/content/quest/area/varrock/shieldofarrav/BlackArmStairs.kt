@@ -1,10 +1,8 @@
 package org.rsmod.content.quest.area.varrock.shieldofarrav
 
-import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.content.generic.locs.autotravel.AutoTraveller
-import org.rsmod.content.generic.locs.autotravel.TravelKind
+import org.rsmod.content.generic.locs.staircase.climbStraightStairs
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -12,9 +10,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The Black Arm hideout stairs land where capture 1710 puts the player, next to the cupboard
- * room. Every other placement of these staircases keeps the generic landing.
+ * room. Every other placement of these staircases keeps the straight staircase landing.
  */
-class BlackArmStairs @Inject constructor(private val traveller: AutoTraveller) : PluginScript() {
+class BlackArmStairs : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(STAIRS) { climb(it.loc, up = true, from = STAIRS_BOTTOM, to = LANDING_TOP) }
         onOpLoc1(STAIRS_TOP) { climb(it.loc, up = false, from = STAIRS_UPPER, to = LANDING_BOTTOM) }
@@ -27,8 +25,11 @@ class BlackArmStairs @Inject constructor(private val traveller: AutoTraveller) :
         to: CoordGrid,
     ) {
         if (stairs.coords != from) {
-            val kind = if (up) TravelKind.Up else TravelKind.Down
-            with(traveller) { travel(stairs, kind, up) }
+            if (up) {
+                climbStraightStairs(stairs, dx = 1, dz = 3, dLevel = 1)
+            } else {
+                climbStraightStairs(stairs, dx = 1, dz = -2, dLevel = -1)
+            }
             return
         }
         arriveDelay()
