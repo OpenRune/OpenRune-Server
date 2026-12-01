@@ -2,10 +2,10 @@ package org.rsmod.content.skills.smithing.smelting
 
 import jakarta.inject.Inject
 import kotlin.random.Random
-import org.rsmod.api.player.hook.FurnaceSmeltHook
 import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
 import org.rsmod.api.player.events.skilling.SkillingProductSource
+import org.rsmod.api.player.hook.FurnaceSmeltHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
