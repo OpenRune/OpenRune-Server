@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.areas.city.draynor.npcs.DiangoHolidayItems.Companion.openHolidayItems
 import org.rsmod.content.interfaces.omnishop.openOmnishop
+import org.rsmod.content.quest.area.alkharid.princealirescue.DisguiseMakers
 import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.askedNed
@@ -26,6 +27,7 @@ class DraynorVillageNpcs
 @Inject
 constructor(
     private val shops: Shops,
+    private val disguiseMakers: DisguiseMakers,
     private val vampyreSlayer: VampyreSlayerQuest,
     private val dragonSlayer: DragonSlayerQuest,
     private val ladyLumbridge: DragonSlayerShip,
@@ -43,7 +45,6 @@ constructor(
         onOpNpc3("npc.aggie") { startDialogue(it.npc) { aggieDyes() } }
         onOpNpc1("npc.ned") { startDialogue(it.npc) { ned() } }
         onOpNpc3("npc.ned") { openRopeShop() }
-        onOpNpc1("npc.leela") { startDialogue(it.npc) { leela() } }
         onOpNpc1("npc.wom_gossip") { startDialogue(it.npc) { missSchism() } }
         onOpNpc1("npc.wom_bankguard") { startDialogue(it.npc) { bankGuard() } }
         onOpNpc1("npc.rag_wine_merchant") { startDialogue(it.npc) { fortunato() } }
@@ -95,15 +96,21 @@ constructor(
         chatNpc(happy, "What can I help you with?")
         val dyes =
             if (player.metAggie == 0) "What could you make for me?" to AggieTopic.WhatCanYouMake
-            else "Can you make dyes for me, please?" to AggieTopic.MakeDyes
+            else "Can you make dyes for me please?" to AggieTopic.MakeDyes
         val topic =
             menu(
-                "Cool, do you turn people into frogs?" to AggieTopic.Frogs,
-                dyes,
-                "You mad old witch, you can't help me." to AggieTopic.Insult,
-                "I'm okay, thanks." to AggieTopic.Leave,
+                buildList {
+                    add("Cool, do you turn people into frogs?" to AggieTopic.Frogs)
+                    add(dyes)
+                    if (disguiseMakers.offers(player)) {
+                        add("Can you make skin paste?" to AggieTopic.SkinPaste)
+                    }
+                    add("You mad old witch, you can't help me." to AggieTopic.Insult)
+                    add("I'm okay, thanks." to AggieTopic.Leave)
+                }
             )
         when (topic) {
+            AggieTopic.SkinPaste -> with(disguiseMakers) { aggieSkinPaste() }
             AggieTopic.Frogs -> {
                 chatPlayer(happy, "Cool, do you turn people into frogs?")
                 chatNpc(
@@ -118,14 +125,14 @@ constructor(
                 player.metAggie = 1
                 chatNpc(
                     neutral,
-                    "I mostly just make what I find pretty. I sometimes make dye for clothes to " +
+                    "I mostly just make what I find pretty. I sometimes make dye for the women's clothes to " +
                         "brighten the place up. I can make red, yellow and blue dyes. If you'd " +
                         "like some, just bring me the appropriate ingredients.",
                 )
                 dyeMenu(includeDecline = true)
             }
             AggieTopic.MakeDyes -> {
-                chatPlayer(quiz, "Can you make dyes for me, please?")
+                chatPlayer(quiz, "Can you make dyes for me please?")
                 aggieDyes()
             }
             AggieTopic.Insult -> aggieInsult()
@@ -285,6 +292,9 @@ constructor(
                 )
             }
             val options = buildList {
+                if (disguiseMakers.offers(player)) {
+                    add(NED_OTHER_THINGS to NedTopic.OtherThings)
+                }
                 if (questTopic) {
                     val label =
                         if (returning) "Will you take me to Crandor now, then?"
@@ -295,9 +305,10 @@ constructor(
                 add(NED_DECLINE to NedTopic.Leave)
             }
             when (menu(options)) {
+                NedTopic.OtherThings -> with(disguiseMakers) { nedOtherThings() }
                 NedTopic.Crandor -> with(ladyLumbridge) { nedQuestTopic() }
                 NedTopic.Rope -> access.openRopeShop()
-                NedTopic.Leave -> nedDecline()
+                else -> nedDecline()
             }
             return
         }
@@ -308,11 +319,17 @@ constructor(
         )
         val topic =
             menu(
-                "How did you get back from Crandor?" to NedTopic.Crandor,
-                "Yes, I would like some rope." to NedTopic.Rope,
-                NED_DECLINE to NedTopic.Leave,
+                buildList {
+                    if (disguiseMakers.offers(player)) {
+                        add(NED_OTHER_THINGS to NedTopic.OtherThings)
+                    }
+                    add("How did you get back from Crandor?" to NedTopic.Crandor)
+                    add("Yes, I would like some rope." to NedTopic.Rope)
+                    add(NED_DECLINE to NedTopic.Leave)
+                }
             )
         when (topic) {
+            NedTopic.OtherThings -> with(disguiseMakers) { nedOtherThings() }
             NedTopic.Crandor -> {
                 chatPlayer(quiz, "How did you get back from Crandor?")
                 chatNpc(neutral, "I got towed back by a passing friendly whale.")
@@ -333,7 +350,7 @@ constructor(
                         )
                     }
                     NedTopic.Rope -> nedRope()
-                    NedTopic.Leave -> nedDecline()
+                    else -> nedDecline()
                 }
             }
             NedTopic.Rope -> nedRope()
@@ -479,26 +496,6 @@ constructor(
             "Well, old Neddy is always here if you do. Tell your friends. I can always be using " +
                 "the business.",
         )
-    }
-
-    private suspend fun Dialogue.leela() {
-        if (!QuestRequirements.hasCompleted(player, PRINCE_ALI_RESCUE)) {
-            chatPlayer(quiz, "What are you waiting here for?")
-            chatNpc(neutral, "That is no concern of yours, adventurer.")
-            return
-        }
-        chatNpc(
-            happy,
-            "Al Kharid will forever owe you for your help in saving Prince Ali. It's good to know " +
-                "that we have you as a friend.",
-        )
-        chatPlayer(quiz, "It's no problem. So how come you're still out here?")
-        chatNpc(
-            neutral,
-            "We still don't know why Keli and her bandits took the Prince. I'm hoping I can find " +
-                "out. The place where they imprisoned him seems a good starting point.",
-        )
-        chatPlayer(happy, "Well if you need help, you know where I am. Good luck.")
     }
 
     private suspend fun Dialogue.missSchism() {
@@ -1218,6 +1215,7 @@ constructor(
         Frogs,
         WhatCanYouMake,
         MakeDyes,
+        SkinPaste,
         Insult,
         Leave,
     }
@@ -1231,6 +1229,7 @@ constructor(
     }
 
     private enum class NedTopic {
+        OtherThings,
         Crandor,
         Rope,
         Leave,
@@ -1283,6 +1282,7 @@ constructor(
         const val BANKJOB_WATCHED = 2
 
         const val NED_DECLINE = "No thanks, Ned. I don't need any."
+        const val NED_OTHER_THINGS = "Could you make other things apart from rope?"
         const val GUARD_MENU = "What would you like to say?"
         const val GUARD_LEAVE = "Alright, I'll stop bothering you now."
     }

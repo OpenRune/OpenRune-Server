@@ -30,6 +30,8 @@ public class HitBuilder(
 
     public var forceMaxHitmark: Boolean = false
 
+    public var origin: HitOrigin? = null
+
     public fun isRighthandObj(type: ItemServerType): Boolean = type.id == righthandType
 
     public fun isSecondaryObj(type: ItemServerType): Boolean = type.id == secondaryType
@@ -48,6 +50,7 @@ public class HitBuilder(
             sourceUid = sourceUid,
             righthandObj = righthandType,
             secondaryObj = secondaryType,
+            origin = origin,
         )
     }
 

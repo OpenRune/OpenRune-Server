@@ -4,9 +4,17 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.skilling.SkillingByproduct
+import org.rsmod.api.player.events.skilling.SkillingInput
+import org.rsmod.api.player.events.skilling.SkillingProduct
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.skilling.SkillingAwardResult
+import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.skilling.consumeSkillingInputs
 import org.rsmod.api.player.stat.craftingLvl
+import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onPlayerQueueWithArgs
@@ -17,7 +25,9 @@ import org.rsmod.content.skills.crafting.util.CraftingConstants
 import org.rsmod.content.skills.crafting.util.hasCraftingTool
 import org.rsmod.content.skills.crafting.util.holdsCostumeNeedle
 import org.rsmod.content.skills.crafting.util.holdsImcandoHammer
+import org.rsmod.content.skills.crafting.util.isKnifeFletching
 import org.rsmod.content.skills.crafting.util.meetsUnlocks
+import org.rsmod.content.skills.crafting.util.ticksFor
 import org.rsmod.content.skills.openSkillMulti
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -53,7 +63,7 @@ class CraftingWorkerScript @Inject constructor(
         val anim = beginCycle(product, task.facility, task.completed, task.anim)
         weakQueue(
             CraftingConstants.QUEUE_CRAFTING_MAKE,
-            (product.ticksAt(task.completed) - 1) + QUEUE_HANDLER_COMPENSATION,
+            (craftCycle(ticksFor(product, task.completed)) - 1) + QUEUE_HANDLER_COMPENSATION,
             task.copy(phase = CraftingPhase.END, anim = anim),
         )
     }
@@ -79,7 +89,7 @@ class CraftingWorkerScript @Inject constructor(
             val anim = beginCycle(product, task.facility, completed, task.anim)
             weakQueue(
                 CraftingConstants.QUEUE_CRAFTING_MAKE,
-                product.ticksAt(completed) + QUEUE_HANDLER_COMPENSATION,
+                craftCycle(ticksFor(product, completed)) + QUEUE_HANDLER_COMPENSATION,
                 task.copy(completed = completed, phase = CraftingPhase.END, anim = anim),
             )
         }
@@ -87,6 +97,8 @@ class CraftingWorkerScript @Inject constructor(
 }
 
 private const val QUEUE_HANDLER_COMPENSATION = 1
+
+private fun ProtectedAccess.craftCycle(ticks: Int): Int = player.skillCycles("stat.crafting", ticks)
 
 private const val CONFIRM_CRAFT_DELAY = 4
 
@@ -209,39 +221,58 @@ suspend fun ProtectedAccess.canCraft(product: CraftingProduct, verbose: Boolean)
 }
 
 suspend fun ProtectedAccess.craftOnce(product: CraftingProduct): Boolean {
-    val removed = mutableListOf<Pair<String, Int>>()
-    for (material in product.inputs) {
-        if (invDel(inv, material.internal, material.count).success) {
-            removed += material.internal to material.count
-        } else {
-            removed.forEach { (obj, count) -> invAdd(inv, obj, count) }
-            return false
-        }
+    if (!canCraft(product, verbose = false)) {
+        return false
     }
-
     val failure = product.failure
-
-    if (failure != null && !skillSuccess(failure.low, failure.high, player.craftingLvl)) {
-        failure.sound?.let { soundSynth(it) }
-        failure.item?.let { invAdd(inv, it, failure.itemCount) }
-        advanceCraftingXp(CraftingConstants.STAT_CRAFTING, failure.xp)
-        failure.message?.let { mes(it, ChatType.Spam) }
-        return true
+    val succeeded =
+        failure == null ||
+            player.skillSuccess(
+                CraftingConstants.STAT_CRAFTING,
+                failure.low,
+                failure.high,
+                player.craftingLvl,
+                product.output,
+            )
+    if (!succeeded) {
+        return failCraft(product, checkNotNull(failure))
     }
 
-    if (invAdd(inv, product.output, product.outputCount).failure) {
-        removed.forEach { (obj, count) -> invAdd(inv, obj, count) }
-        mes("You don't have enough inventory space to do that.", ChatType.Spam)
+    val usesThread = product.consumesThread && !holdsCostumeNeedle()
+    val threadUses = player.craftingThreadUses.takeIf { it > 0 } ?: CraftingConstants.THREAD_USES_PER_SPOOL
+    val spendsSpool = usesThread && threadUses <= 1
+    if (spendsSpool && !inv.contains(CraftingConstants.THREAD)) {
+        mes("You need some thread to make that.", ChatType.Spam)
         return false
     }
 
-    product.byproducts.forEach { invAdd(inv, it.internal, it.count) }
-
-    if (product.consumesThread && !holdsCostumeNeedle()) {
-        consumeThreadCharge()
+    val award =
+        SkillingProduct(
+            player = player,
+            skill = CraftingConstants.STAT_CRAFTING,
+            item = product.output,
+            count = product.outputCount,
+            experience = product.xp / CraftingConstants.FINE_XP_DIVISOR,
+            source = SkillingProductSource.Crafting(product.section.id),
+            inputs =
+                if (spendsSpool) {
+                    product.skillingInputs() + SkillingInput(CraftingConstants.THREAD)
+                } else {
+                    product.skillingInputs()
+                },
+            byproducts = product.byproducts.map { SkillingByproduct(it.internal, it.count) },
+        )
+    if (!awardCraft(award)) {
+        return false
     }
 
-    advanceCraftingXp(CraftingConstants.STAT_CRAFTING, product.xp)
+    if (spendsSpool) {
+        mes("You use up one of your reels of thread.", ChatType.Spam)
+        player.craftingThreadUses = CraftingConstants.THREAD_USES_PER_SPOOL
+    } else if (usesThread) {
+        player.craftingThreadUses = threadUses - 1
+    }
+
     product.extraXp.forEach { advanceCraftingXp(it.stat, it.xp) }
     val resultDialogue = product.resultDialogue
     if (resultDialogue != null) {
@@ -252,22 +283,50 @@ suspend fun ProtectedAccess.craftOnce(product: CraftingProduct): Boolean {
     return true
 }
 
+private fun ProtectedAccess.failCraft(product: CraftingProduct, failure: CraftingFailure): Boolean {
+    val inputs = product.skillingInputs()
+    val taken =
+        if (failure.item != null) {
+            awardCraft(
+                SkillingProduct(
+                    player = player,
+                    skill = CraftingConstants.STAT_CRAFTING,
+                    item = failure.item,
+                    count = failure.itemCount,
+                    experience = failure.xp / CraftingConstants.FINE_XP_DIVISOR,
+                    source = SkillingProductSource.Crafting(product.section.id, failed = true),
+                    inputs = inputs,
+                ),
+            )
+        } else {
+            consumeSkillingInputs(inputs).also { consumed ->
+                if (consumed) {
+                    advanceCraftingXp(CraftingConstants.STAT_CRAFTING, failure.xp)
+                }
+            }
+        }
+    if (!taken) {
+        return false
+    }
+    failure.sound?.let { soundSynth(it) }
+    failure.message?.let { mes(it, ChatType.Spam) }
+    return true
+}
+
+private fun ProtectedAccess.awardCraft(award: SkillingProduct): Boolean {
+    val result = awardSkillingProduct(award)
+    if (result == SkillingAwardResult.InventoryFull) {
+        mes("You don't have enough inventory space to do that.", ChatType.Spam)
+    }
+    return result == SkillingAwardResult.Success
+}
+
+private fun CraftingProduct.skillingInputs(): List<SkillingInput> =
+    inputs.map { SkillingInput(it.internal, it.count) }
+
 private fun ProtectedAccess.advanceCraftingXp(stat: String, fineXp: Double) {
     if (fineXp <= 0.0) return
     statAdvance(stat, fineXp / CraftingConstants.FINE_XP_DIVISOR)
-}
-
-private fun ProtectedAccess.consumeThreadCharge() {
-    val uses =
-        player.craftingThreadUses.takeIf { it > 0 } ?: CraftingConstants.THREAD_USES_PER_SPOOL
-    if (uses <= 1) {
-        if (invDel(inv, CraftingConstants.THREAD, 1).success) {
-            mes("You use up one of your reels of thread.", ChatType.Spam)
-        }
-        player.craftingThreadUses = CraftingConstants.THREAD_USES_PER_SPOOL
-    } else {
-        player.craftingThreadUses = uses - 1
-    }
 }
 
 private fun itemName(internal: String): String =
@@ -292,7 +351,7 @@ suspend fun ProtectedAccess.startCrafting(
     if (capped <= 0) {
         return
     }
-    val cycleTicks = product.ticksAt(0)
+    val cycleTicks = ticksFor(product, 0)
     if (cycleTicks <= 0) {
         beginCycle(product, facility)
         repeat(capped) {
@@ -305,7 +364,7 @@ suspend fun ProtectedAccess.startCrafting(
     val anim = beginCycle(product, facility)
 
     val firstCycleTicks: Int
-    if (product.section.shortensFirstCraft) {
+    if (product.section.shortensFirstCraft && !product.isKnifeFletching()) {
         firstCycleTicks = maxOf(1, cycleTicks - 1)
     } else {
         firstCycleTicks = cycleTicks
