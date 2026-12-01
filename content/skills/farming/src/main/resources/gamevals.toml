@@ -31,6 +31,13 @@ farming_patch_32 = 64414
 farming_patch_33 = 64415
 farming_patch_34 = 64416
 farming_patch_35 = 64417
+farming_patch_46 = 64429
+farming_patch_47 = 64430
+farming_patch_48 = 64431
+farming_patch_49 = 64432
+farming_patch_50 = 64433
+farming_patch_51 = 64434
+farming_patch_52 = 64435
 farming_clock = 65439
 farming_growth_offset = 64498
 farming_sapling_clock = 64499
@@ -44,6 +51,7 @@ farming_growth_millis = 64454
 [gamevals.timer]
 farming_transmit = 4445
 farming_saplings = 4446
+farming_tree_regrow = 4448
 
 [gamevals.dbtable]
 farming_crop = 65478
@@ -82,9 +90,15 @@ farming_torstol = 63646
 farming_snape_grass = 63647
 farming_huasca = 63648
 farming_white_lily = 63649
+farming_oak = 63756
+farming_willow = 63757
+farming_maple = 63758
+farming_yew = 63759
+farming_magic = 63777
 farming_patch_allotment = 63655
 farming_patch_flower = 63656
 farming_patch_herb = 63657
+farming_patch_tree = 63776
 farming_compost_none = 63688
 farming_compost_normal = 63689
 farming_compost_super = 63693

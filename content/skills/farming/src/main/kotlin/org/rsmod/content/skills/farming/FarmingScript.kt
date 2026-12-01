@@ -25,6 +25,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class FarmingScript @Inject constructor(
     private val farming: FarmingService,
     private val compost: FarmingCompostService,
+    private val treeChop: FarmingTreeChop,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (patch in FarmingPatches.all) {
@@ -56,6 +57,9 @@ class FarmingScript @Inject constructor(
                 action == "rake" -> rake(patch, bound)
                 action == "inspect" -> inspect(patch)
                 action == "cure" -> plantCure(patch)
+                action == "check-health" -> checkHealth(patch)
+                action == "chop down" ->
+                    if (!with(treeChop) { chop(patch, bound, state) }) mes(NOTHING)
                 action == "clear" -> if (!dig(patch)) mes(NOTHING)
                 action in HARVEST_OPS || action?.startsWith("pick") == true ->
                     if (!harvest(patch, bound)) mes(NOTHING)
