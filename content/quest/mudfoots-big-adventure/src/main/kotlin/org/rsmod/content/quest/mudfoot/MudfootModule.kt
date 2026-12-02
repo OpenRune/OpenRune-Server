@@ -19,10 +19,13 @@ class MudfootModule : PluginModule() {
 
 class MudfootOutlawAttackHook : NpcAttackValidateHook {
     override fun validate(player: Player, npc: Npc): NpcAttackValidateResult {
-        if (OUTLAWS.none(npc::isType) || !npc.isSpawnOwnedByOther(player)) {
+        if (OUTLAWS.none(npc::isType)) {
             return NpcAttackValidateResult.Pass
         }
-        return NpcAttackValidateResult.Deny("This is not your target.")
+        if (npc.isSpawnOwnedByOther(player)) {
+            return NpcAttackValidateResult.Deny("This is not your target.")
+        }
+        return NpcAttackValidateResult.BypassSingleWayPvnRestriction
     }
 
     private companion object {

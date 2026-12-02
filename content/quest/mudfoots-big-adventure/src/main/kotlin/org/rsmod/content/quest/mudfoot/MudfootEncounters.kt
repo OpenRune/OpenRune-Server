@@ -2,17 +2,20 @@ package org.rsmod.content.quest.mudfoot
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.NpcMode
 import dev.openrune.types.ProjAnimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.combat.formulas.MaxHitFormulae
+import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.npc.owner.assignSpawnOwner
+import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
@@ -186,6 +189,8 @@ constructor(
      * Once the warrior has gone [WARRIOR_GIVE_UP_TICKS] without attacking the player (they ran off
      * or he lost them) while Mudfoot stands beside him, he fights Mudfoot for the rest of the
      * encounter, as in the capture.
+     *
+     * TODO(content): Scripted until the engine has npc-vs-npc combat.
      */
     private fun warriorTurnsOnMudfoot(active: ActiveFight) {
         val outlaw = active.outlaw
@@ -260,6 +265,7 @@ constructor(
         outlaw.assignSpawnOwner(player, this@MudfootEncounters.mapClock.cycle)
         mudfoot.assignSpawnOwner(player, this@MudfootEncounters.mapClock.cycle)
         outlaw.facePlayer(player)
+        mudfoot.mode = NpcMode.None
         mudfoot.faceNpc(outlaw)
         mudfoot.aiTimer(1)
 
@@ -267,7 +273,11 @@ constructor(
         active.startCycle = this@MudfootEncounters.mapClock.cycle
         fightsByPlayer[player] = active
         fightsByMudfoot[mudfoot] = active
-        outlaw.opPlayer2(player, aiPlayerInteractions)
+        if (outlaw.attackRange > 1) {
+            outlaw.apPlayer2(player, aiPlayerInteractions)
+        } else {
+            outlaw.opPlayer2(player, aiPlayerInteractions)
+        }
 
         delay(2)
         minimapReset()
@@ -288,7 +298,9 @@ constructor(
     private suspend fun ProtectedAccess.finishFight(active: ActiveFight) {
         fightsByPlayer.remove(player)
         fightsByMudfoot.remove(active.mudfoot)
-        stopAction()
+        player.clearInteraction()
+        player.resetFaceEntity()
+        player.abortRoute()
         fadeToBlack()
         delay(1)
         minimapHideMap()
@@ -317,6 +329,8 @@ constructor(
         minimapReset()
         fadeFromBlack()
 
+        // A hit still queued from the fight would close the dialogue as soon as it opens.
+        player.combatClearQueue()
         when (fight) {
             MudfootFight.Ranger -> rangerDefeated(quest)
             MudfootFight.Mage -> mageDefeated(quest)
@@ -370,9 +384,11 @@ constructor(
         }
     }
 
+    // TODO(content): Scripted until the engine has npc-vs-npc combat.
     private fun mudfootAttack(active: ActiveFight) {
         val mudfoot = active.mudfoot
         val outlaw = active.outlaw
+        mudfoot.mode = NpcMode.None
         mudfoot.faceNpc(outlaw)
         if (active.fight.rocks) {
             if (active.ticks < active.nextMudfootAttack) {

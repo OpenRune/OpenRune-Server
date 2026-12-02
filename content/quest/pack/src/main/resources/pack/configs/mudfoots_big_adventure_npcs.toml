@@ -62,7 +62,6 @@ isServerOnly = true
 id = "npc.mba_outlaw_ranged_combat"
 inherit = "npc.mba_outlaw_ranged_combat"
 respawnRate = 0
-moveRestrict = "NoMove"
 attackRange = 7
 maxRange = 16
 [npc.params]
@@ -82,7 +81,6 @@ isServerOnly = true
 id = "npc.mba_outlaw_magic_combat"
 inherit = "npc.mba_outlaw_magic_combat"
 respawnRate = 0
-moveRestrict = "NoMove"
 attackRange = 10
 maxRange = 16
 [npc.params]
