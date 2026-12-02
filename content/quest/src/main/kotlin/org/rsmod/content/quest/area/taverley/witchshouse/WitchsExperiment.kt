@@ -91,19 +91,22 @@ constructor(
 
     fun enterShed(access: ProtectedAccess) {
         val stage = quest.stage(access.player)
-        if (stage !in STAGE_DOOR_UNLOCKED until STAGE_EXPERIMENT_KILLED) {
+        if (stage !in STAGE_DOOR_UNLOCKED until STAGE_COMPLETE) {
             return
         }
         if (ownExperiment(access.player) == null) {
-            spawn(FORMS.first(), SPAWN, access.player)
+            val hostile = stage < STAGE_EXPERIMENT_KILLED
+            spawn(FORMS.first(), SPAWN, access.player, hostile)
         }
     }
 
-    private fun spawn(form: String, coords: CoordGrid, owner: Player) {
+    private fun spawn(form: String, coords: CoordGrid, owner: Player, hostile: Boolean = true) {
         val npc = Npc(form, coords)
         npcRepo.add(npc, LIFESPAN)
         npc.assignSpawnOwner(owner, mapClock.cycle)
-        npc.opPlayer2(owner, aiPlayerInteractions)
+        if (hostile) {
+            npc.opPlayer2(owner, aiPlayerInteractions)
+        }
     }
 
     private fun owner(npc: Npc): Player? = npc.spawnOwner.resolve(playerList)
@@ -114,7 +117,7 @@ constructor(
             npcRepo.del(npc, Int.MAX_VALUE)
             return
         }
-        if (npc.interaction == null) {
+        if (npc.interaction == null && quest.stage(owner) < STAGE_EXPERIMENT_KILLED) {
             npc.opPlayer2(owner, aiPlayerInteractions)
         }
     }
