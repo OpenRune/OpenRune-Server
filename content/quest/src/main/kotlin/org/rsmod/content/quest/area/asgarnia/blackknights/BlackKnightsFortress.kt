@@ -2,6 +2,7 @@ package org.rsmod.content.quest.area.asgarnia.blackknights
 
 import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
@@ -37,7 +38,8 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
                     1 -> amikInProgress()
                     2 -> amikReport()
                     3 -> amikReward()
-                    else -> amikPostQuest()
+                    // TODO(content): [verify:in_game] Sir Amik's lines straight after the quest.
+                    else -> access.mes(constants.dm_default)
                 }
             }
         }
@@ -59,13 +61,9 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
         }
         chatPlayer(neutral, "I seek a quest.")
         if (vars["varp.qp"] < p.REQUIRED_QP) {
-            chatNpc(
-                neutral,
-                "Well I do have a task, but it is very dangerous and it's critical to us that no " +
-                    "mistakes are made. I couldn't possibly let an unexperienced quester like " +
-                    "yourself go.",
+            access.mes(
+                "You do not meet all of the requirements to start the ${quest.displayName} quest."
             )
-            access.mes("You need at least 12 quest points before you may attempt this quest.")
             return
         }
         chatNpc(
@@ -219,11 +217,6 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
         p.finish(access)
     }
 
-    private suspend fun Dialogue.amikPostQuest() {
-        chatPlayer(happy, "Hello Sir Amik.")
-        chatNpc(happy, "Hello, friend!")
-    }
-
     private suspend fun ProtectedAccess.readDossier() {
         startDialogue {
             for (count in listOf(3, 2, 1)) mesbox(selfDestruct(count))
@@ -235,7 +228,7 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
         arriveDelay()
         val stage = p.stage(player)
         if (stage != 1 && stage < 3) {
-            mes("I can't hear much right now.")
+            mes(constants.dm_default)
             return
         }
         anim("seq.dttd_bend_to_listen_at_door")

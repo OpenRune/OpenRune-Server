@@ -34,7 +34,6 @@ constructor(
         onOpLoc1("loc.bkfortressdoor2") { meetingRoom(it.loc) }
         onOpLoc1("loc.bkfortressdoor3") { crossDoor(it.loc) }
         onOpLoc1("loc.bksecretdoor") { pushWall(it.loc) }
-        onOpLoc1("loc.inacbkfortressdoor") { mes("It's locked.") }
         onOpLoc1("loc.inaclefayeunopenabledoorl") { mes("You can't open this door.") }
         onOpLoc1("loc.inaclefayeunopenabledoorr") { mes("You can't open this door.") }
         for (guard in GUARDS) {
