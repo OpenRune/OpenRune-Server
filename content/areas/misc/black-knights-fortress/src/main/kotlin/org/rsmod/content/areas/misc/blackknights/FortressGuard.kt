@@ -1,14 +1,13 @@
 package org.rsmod.content.areas.misc.blackknights
 
-import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
-import org.rsmod.api.config.constants
 import org.rsmod.api.npc.aggression.AggressionTolerance
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
-import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpLoc1
@@ -20,7 +19,7 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The guard on the Black Knights' Fortress front gate, and the gate itself. */
+/** The Black Knights' Fortress guards, its checked doors and its secret walls. */
 class FortressGuard
 @Inject
 constructor(
@@ -31,49 +30,88 @@ constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (knight in KNIGHTS) tolerance.enroll(knight)
-        onOpLoc1("loc.bkfortressdoor1") {
-            if (it.loc.coords != ENTRANCE) return@onOpLoc1
-            if (coords.z < 3515 && !disguised(player)) {
-                mes(
-                    "You need an iron chainbody and bronze med helm, or full black knight armour, to enter as a guard."
-                )
-                return@onOpLoc1
-            }
-            open(it.loc)
-        }
-        onOpLoc1("loc.bkfortressdoor2") {
-            if (it.loc.coords != MEETING) return@onOpLoc1
-            if (coords.x >= 3020) open(it.loc)
-            else
-                startDialogue {
-                    mesbox(
-                        "The guard warns you that the Black Knights are in a meeting and will kill intruders."
-                    )
-                    if (
-                        choice2("Okay, I won't.", false, "I don't care. I'm going in anyway.", true)
-                    ) {
-                        access.open(it.loc)
-                        if (coords.x >= 3020) challenge(player)
-                    }
-                }
-        }
-        onOpLoc1("loc.bkfortressdoor3") {
-            if (it.loc.coords == CoordGrid(3025, 3511, 1)) open(it.loc)
-        }
-        onOpLoc1("loc.bksecretdoor") {
-            if (it.loc.coords in listOf(CoordGrid(3016, 3517), CoordGrid(3030, 3510, 1))) {
-                open(it.loc)
-                mes("You push against the wall and find a secret passage.")
-            }
-        }
-        onOpLoc1("loc.wild_door") {
-            if (it.loc.x in 3008..3033 && it.loc.z in 3500..3520) open(it.loc)
-        }
-        for (guard in GUARDS) {
-            onOpNpc1(guard) { startDialogue(it.npc) { turnedAway() } }
-        }
+        onOpLoc1("loc.bkfortressdoor1") { entrance(it.loc) }
+        onOpLoc1("loc.bkfortressdoor2") { meetingRoom(it.loc) }
+        onOpLoc1("loc.bkfortressdoor3") { crossDoor(it.loc) }
+        onOpLoc1("loc.bksecretdoor") { pushWall(it.loc) }
+        onOpLoc1("loc.inacbkfortressdoor") { mes("It's locked.") }
+        onOpLoc1("loc.inaclefayeunopenabledoorl") { mes("You can't open this door.") }
         onOpLoc1("loc.inaclefayeunopenabledoorr") { mes("You can't open this door.") }
+        for (guard in GUARDS) {
+            onOpNpc1(guard) { startDialogue(it.npc) { guardChat() } }
+        }
     }
+
+    private suspend fun ProtectedAccess.entrance(door: BoundLocInfo) {
+        if (onDoorSide(door) && !disguised(player)) {
+            startDialogue { sturdyDoorGuard() }
+            return
+        }
+        crossDoor(door)
+    }
+
+    private suspend fun ProtectedAccess.meetingRoom(door: BoundLocInfo) {
+        if (onDoorSide(door)) {
+            crossDoor(door)
+            return
+        }
+        var goingIn = false
+        startDialogue { goingIn = meetingWarning() }
+        if (!goingIn) return
+        crossDoor(door)
+        challenge(player)
+    }
+
+    private suspend fun ProtectedAccess.crossDoor(door: BoundLocInfo) {
+        val doorSide = onDoorSide(door)
+        approach(door)
+        if (doorSide) {
+            soundSynth(DOOR_SOUND)
+            delay(if (player.hasMovedPreviousCycle) 1 else 2)
+        }
+        swing(door, "loc.inacbkfortressdoor", sound = if (doorSide) null else DOOR_SOUND)
+    }
+
+    private suspend fun ProtectedAccess.pushWall(door: BoundLocInfo) {
+        approach(door)
+        mes("You push against the wall. You find a secret passage.")
+        swing(door, "loc.bksecretdoor_inactive", WALL_SOUND)
+    }
+
+    private suspend fun ProtectedAccess.approach(door: BoundLocInfo) {
+        val start = if (onDoorSide(door)) door.coords else across(door)
+        if (coords != start) forcedWalk(start, 1)
+    }
+
+    /**
+     * Captured crossings keep an inviswall on the door tile and draw the open leaf on the far
+     * tile for two ticks, so only the checked player is stepped through.
+     */
+    private suspend fun ProtectedAccess.swing(door: BoundLocInfo, leaf: String, sound: String?) {
+        val across = across(door)
+        if (coords != door.coords && coords != across) return
+        val destination = if (coords == door.coords) across else door.coords
+        sound?.let { soundSynth(it) }
+        locs.change(door, "loc.inviswall", OPEN_TICKS)
+        locs.add(across, leaf, OPEN_TICKS, door.angle.turn(1), door.shape)
+        forcedWalk(destination, 1)
+    }
+
+    private fun ProtectedAccess.onDoorSide(door: BoundLocInfo): Boolean =
+        when (door.angle.id) {
+            0 -> coords.x >= door.x
+            1 -> coords.z <= door.z
+            2 -> coords.x <= door.x
+            else -> coords.z >= door.z
+        }
+
+    private fun across(door: BoundLocInfo): CoordGrid =
+        when (door.angle.id) {
+            0 -> door.coords.translateX(-1)
+            1 -> door.coords.translateZ(1)
+            2 -> door.coords.translateX(1)
+            else -> door.coords.translateZ(-1)
+        }
 
     private fun challenge(player: Player) {
         val knight =
@@ -90,71 +128,98 @@ constructor(
         knight.opPlayer2(player, interactions)
     }
 
-    private suspend fun ProtectedAccess.open(door: BoundLocInfo) {
-        if (coords.level != door.level || coords.chebyshevDistance(door.coords) > 1) return
-        val across =
-            when (door.angle.id) {
-                0 -> door.coords.translateX(-1)
-                1 -> door.coords.translateZ(1)
-                2 -> door.coords.translateX(1)
-                else -> door.coords.translateZ(-1)
+    private suspend fun Dialogue.sturdyDoorGuard() {
+        chatNpcSpecific(
+            GUARD_TITLE,
+            GUARD_HEAD,
+            angry,
+            "Hey! You can't come in here! This is a high security military installation!",
+        )
+        when (
+            choice3(
+                "Yes, but I work here!",
+                1,
+                "Oh, sorry.",
+                2,
+                "So who does it belong to?",
+                3,
+            )
+        ) {
+            1 -> {
+                chatPlayer(angry, "Yes, but I work here!")
+                chatNpcSpecific(GUARD_TITLE, GUARD_HEAD, angry, NOT_A_GUARD)
+                uniformChoice { mesanim, text -> chatNpcSpecific(GUARD_TITLE, GUARD_HEAD, mesanim, text) }
             }
-        val start =
-            if (coords.chebyshevDistance(across) < coords.chebyshevDistance(door.coords)) across
-            else door.coords
-        val destination = if (start == across) door.coords else across
-        if (coords != start) {
-            playerWalkWithMinDelay(start)
-            if (coords != start) return
-        }
-        locs.change(door, "loc.inviswall", 2)
-        if (door.id in listOf("loc.bkfortressdoor1".asRSCM(), "loc.bkfortressdoor2".asRSCM(), "loc.bkfortressdoor3".asRSCM())) {
-            locs.add(across, "loc.inacbkfortressdoor", 2,
-                door.angle.turn(1), door.shape)
-        }
-        val facing =
-            when {
-                destination.x > coords.x -> constants.em_face_east
-                destination.x < coords.x -> constants.em_face_west
-                destination.z > coords.z -> constants.em_face_north
-                else -> constants.em_face_south
+            2 -> {
+                chatPlayer(sad, "Oh, sorry.")
+                chatNpcSpecific(GUARD_TITLE, GUARD_HEAD, angry, "Don't let it happen again.")
             }
-        exactMove(coords, destination, 0, 30, facing, TeleportType.Exempt)
-        delay(1)
+            else -> {
+                chatPlayer(quiz, "So who does it belong to?")
+                chatNpcSpecific(
+                    GUARD_TITLE,
+                    GUARD_HEAD,
+                    neutral,
+                    "This fortress belongs to the order of Black Knights known as the Kinshra.",
+                )
+                chatPlayer(neutral, "Oh. Okay, thanks.")
+            }
+        }
     }
 
-    private suspend fun Dialogue.turnedAway() {
-        if (disguised(player)) {
-            chatNpc(neutral, "Get back on duty!")
+    private suspend fun Dialogue.meetingWarning(): Boolean {
+        chatNpcSpecific(
+            GUARD_TITLE,
+            GUARD_HEAD,
+            neutral,
+            "I wouldn't go in there if I were you. Those Black Knights are in an important " +
+                "meeting. They said they'd kill anyone who went in there!",
+        )
+        if (choice2("Okay, I won't.", false, "I don't care. I'm going in anyway.", true)) {
+            chatPlayer(angry, "I don't care. I'm going in anyway.")
+            return true
+        }
+        chatPlayer(neutral, "Okay, I won't.")
+        chatNpcSpecific(GUARD_TITLE, GUARD_HEAD, neutral, "Wise move.")
+        return false
+    }
+
+    private suspend fun Dialogue.guardChat() {
+        if (blackKnightArmour(player)) {
+            chatNpc(neutral, "Good day to you.")
+            return
+        }
+        if (guardUniform(player)) {
+            chatNpc(angry, "Hey! Get back on duty!")
+            chatPlayer(confused, "Uh...")
             return
         }
         chatNpc(angry, "Get lost. This is private property.")
         chatPlayer(angry, "Yes, but I work here!")
-        chatNpc(
-            angry,
-            "I might be new here but I can tell that's not true! You're not even wearing proper " +
-                "uniform!",
-        )
+        chatNpc(angry, NOT_A_GUARD)
+        uniformChoice { mesanim, text -> chatNpc(mesanim, text) }
+    }
+
+    private suspend fun Dialogue.uniformChoice(
+        guard: suspend (MesAnimType, String) -> Unit
+    ) {
         if (choice2("Oh pleeeaaase let me in!", true, "So what is this uniform?", false)) {
             chatPlayer(sad, "Oh pleeeaaase let me in!")
-            chatNpc(angry, "Go away. You're getting annoying.")
+            guard(angry, "Go away. You're getting annoying.")
             return
         }
         chatPlayer(quiz, "So what is this uniform?")
-        chatNpc(
+        vars["varbit.spy_armour_hint"] = 1
+        guard(
             neutral,
             "Well you can see me wearing it. It's an iron chainbody and a medium bronze helm.",
         )
-        chatPlayer(
-            neutral,
-            "Hmmm... I wonder if I can make that or get some in the local towns....",
-        )
-        chatNpc(quiz, "What was that you muttered?")
+        chatPlayer(neutral, "Hmmm... I wonder if I can make that or get some in the local towns....")
+        guard(quiz, "What was that you muttered?")
         chatPlayer(happy, "Oh, nothing important!")
     }
 
     companion object {
-        val ENTRANCE = CoordGrid(3016, 3514)
         val MEETING = CoordGrid(3020, 3515)
         val KNIGHTS =
             listOf(
@@ -163,11 +228,46 @@ constructor(
                 "npc.kr_aggressive_black_knight",
             )
 
-        fun disguised(p: Player) =
-            ("obj.iron_chainbody" in p.worn && "obj.bronze_med_helm" in p.worn) ||
-                ("obj.black_full_helm" in p.worn &&
-                    "obj.black_platebody" in p.worn &&
-                    ("obj.black_platelegs" in p.worn || "obj.black_plateskirt" in p.worn))
+        fun disguised(p: Player) = guardUniform(p) || blackKnightArmour(p)
+
+        private fun guardUniform(p: Player) =
+            "obj.iron_chainbody" in p.worn && "obj.bronze_med_helm" in p.worn
+
+        // TODO(content): The Dark Squall robes also work as a disguise.
+        private fun blackKnightArmour(p: Player) =
+            (wearsAny(p, BLACK_HELMS) && wearsAny(p, BLACK_BODIES) && wearsAny(p, BLACK_LEGS)) ||
+                ELITE_BLACK_SET.all { it in p.worn }
+
+        private fun wearsAny(p: Player, items: List<String>) = items.any { it in p.worn }
+
+        private const val GUARD_TITLE = "Fortress Guard"
+        private const val GUARD_HEAD = "npc.fortressguard_02"
+        private const val DOOR_SOUND = "synth.bigdoor_open"
+        private const val WALL_SOUND = "synth.scrape"
+        private const val OPEN_TICKS = 3
+        private const val NOT_A_GUARD =
+            "I might be new here but I can tell that's not true! You're not even wearing proper " +
+                "uniform!"
+
+        private val BLACK_HELMS =
+            listOf("obj.black_full_helm", "obj.black_full_helm_trim", "obj.black_full_helm_gold")
+        private val BLACK_BODIES =
+            listOf("obj.black_platebody", "obj.black_platebody_trim", "obj.black_platebody_gold")
+        private val BLACK_LEGS =
+            listOf(
+                "obj.black_platelegs",
+                "obj.black_platelegs_trim",
+                "obj.black_platelegs_gold",
+                "obj.black_plateskirt",
+                "obj.black_plateskirt_trim",
+                "obj.black_plateskirt_gold",
+            )
+        private val ELITE_BLACK_SET =
+            listOf(
+                "obj.elite_black_full_helm",
+                "obj.elite_black_platebody",
+                "obj.elite_black_platelegs",
+            )
 
         private val GUARDS =
             listOf(

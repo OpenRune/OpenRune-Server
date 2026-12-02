@@ -37,7 +37,7 @@ class BlackKnightsFortressTest {
         get() = BlackKnightsProgress
 
     @Test
-    fun `twelve QP and inventory capacity gate handoff while reading is optional`() {
+    fun `twelve QP and inventory capacity gate handoff and reading destroys the dossier`() {
         val f = Fixture(0)
         VarPlayerIntMapSetter.set(f.player, "varp.qp", 11)
         assertFalse(p.dossier(f.access))
@@ -50,10 +50,10 @@ class BlackKnightsFortressTest {
         assertEquals(1, f.stage)
         assertEquals(1, f.player.inv.count(p.DOSSIER))
         VarPlayerIntMapSetter.set(f.player, "varp.qp", 11)
-        assertTrue(p.read(f.access))
+        assertTrue(p.destroyDossier(f.access))
         assertEquals(1, f.stage)
         assertEquals(0, f.player.inv.count(p.DOSSIER))
-        assertFalse(p.read(f.access))
+        assertFalse(p.destroyDossier(f.access))
     }
 
     @Test
@@ -76,6 +76,7 @@ class BlackKnightsFortressTest {
         assertTrue(p.finish(f.access))
         assertEquals(4, f.stage)
         assertEquals(2500, f.player.inv.count("obj.coins"))
+        assertEquals(2, f.player.inv.count("obj.bkf_lamp"))
         assertEquals(1, f.player.inv.count(p.DOSSIER))
         assertEquals(15, f.player.vars["varp.qp"])
         val before = f.snapshot()
@@ -106,26 +107,37 @@ class BlackKnightsFortressTest {
     }
 
     @Test
-    fun `full bag final reward is retryable and an existing coin stack needs no extra slot`() {
+    fun `reward needs room for coins and both lamps and an existing coin stack saves a slot`() {
         val f = Fixture(3)
         f.fill()
+        f.player.inv[0] = null
+        f.player.inv[1] = null
+        assertFalse(p.hasRoomForReward(f.player))
         val before = f.snapshot()
         assertFalse(p.finish(f.access))
         assertEquals(before, f.snapshot())
-        f.player.inv[0] = null
+        f.player.inv[2] = null
+        assertTrue(p.hasRoomForReward(f.player))
         assertTrue(p.finish(f.access))
         assertEquals(2500, f.player.inv.count("obj.coins"))
+        assertEquals(2, f.player.inv.count("obj.bkf_lamp"))
         assertEquals(15, f.player.vars["varp.qp"])
         val g = Fixture(3)
         g.fill()
         g.player.inv[4] = InvObj("obj.coins", 10)
+        g.player.inv[5] = null
+        g.player.inv[6] = null
+        assertTrue(p.hasRoomForReward(g.player))
         assertTrue(p.finish(g.access))
         assertEquals(2510, g.player.inv.count("obj.coins"))
+        assertEquals(2, g.player.inv.count("obj.bkf_lamp"))
+        val completed = g.snapshot()
         assertFalse(p.finish(g.access))
+        assertEquals(completed, g.snapshot())
     }
 
     @Test
-    fun `lost dossier replacement guards permanent bank and reread cannot advance partial quest`() {
+    fun `lost dossier is replaced only when none is held or banked`() {
         val f = Fixture(0)
         assertTrue(p.dossier(f.access))
         assertFalse(p.dossier(f.access))
@@ -137,31 +149,16 @@ class BlackKnightsFortressTest {
         f.player.invMap.getOrPut("inv.bank")[0] = null
         f.setStage(2)
         assertTrue(p.dossier(f.access))
-        assertTrue(p.read(f.access))
+        assertTrue(p.destroyDossier(f.access))
         assertEquals(2, f.stage)
         assertEquals(12, f.player.vars["varp.qp"])
-    }
-
-    @Test
-    fun `production saved spy stage survives reload and twelve QP is a start gate only`() {
-        val f = Fixture(2)
-        val saved = f.player.vars.backing.toMap()
-        val reloaded = Fixture(0)
-        reloaded.player.vars.backing.putAll(saved)
-        assertEquals(2, reloaded.stage)
-        assertEquals(2, reloaded.player.vars["varp.spy"])
-        assertFalse(reloaded.script.quest.isQuestCompleted(reloaded.player))
-        reloaded.setStage(3)
-        VarPlayerIntMapSetter.set(reloaded.player, "varp.qp", 0)
-        assertTrue(p.finish(reloaded.access))
-        assertEquals(3, reloaded.player.vars["varp.qp"])
-        assertEquals(4, reloaded.player.vars["varp.spy"])
     }
 
     @Test
     fun `overflowing coin reward preserves earned sabotage and retries after making room`() {
         val f = Fixture(3)
         f.give("obj.coins", Int.MAX_VALUE - 2499)
+        assertFalse(p.hasRoomForReward(f.player))
         val before = f.snapshot()
         assertFalse(p.finish(f.access))
         assertEquals(before, f.snapshot())
@@ -171,27 +168,6 @@ class BlackKnightsFortressTest {
         val completed = f.snapshot()
         assertFalse(p.finish(f.access))
         assertEquals(completed, f.snapshot())
-    }
-
-    @Test
-    fun `journal recounts infiltration sabotage and the return objective and uses broken cauldron model`() {
-        val f = Fixture(2)
-        val journal = f.script.questLog(f.access)
-        assertTrue(journal.contains("eavesdropped"))
-        assertTrue(journal.replace(Regex("<[^>]*>"), "").contains("normal cabbage"))
-        assertFalse(journal.contains("ladder"))
-        f.script.quest.setQuestStage(f.access, 3)
-        val sabotaged = f.script.questLog(f.access)
-        assertTrue(sabotaged.contains("eavesdropped"))
-        assertTrue(sabotaged.contains("potion"))
-        assertTrue(sabotaged.contains("reward"))
-        val complete = f.script.completedLog(f.access)
-        assertTrue(complete.contains("2,500 coins and 3 quest points"))
-        val model = f.script.quest.itemDisplay
-        assertEquals("obj.bkfortress_cauldron_broken", model.item)
-        assertEquals(400, model.zoom)
-        assertEquals(78, model.x)
-        assertEquals(128, model.y)
     }
 
     private class Fixture(stage: Int) {

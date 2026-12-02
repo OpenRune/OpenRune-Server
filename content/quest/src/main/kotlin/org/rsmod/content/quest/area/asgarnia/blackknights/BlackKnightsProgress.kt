@@ -13,6 +13,12 @@ internal object BlackKnightsProgress {
     const val QUEST = "quest_blackknightsfortress"
     const val STAGE = "varbit.black_knights_progress"
     const val DOSSIER = "obj.bk_dossier"
+    const val REQUIRED_QP = 12
+    private const val CABBAGE = "obj.cabbage"
+    const val REWARD_LAMPS = 2
+    const val REWARD_COINS = 2500
+    private val HOLE = CoordGrid(3031, 3507, 1)
+
     val quest
         get() = checkNotNull(Quest.get(QUEST))
 
@@ -28,30 +34,38 @@ internal object BlackKnightsProgress {
 
     fun dossier(a: ProtectedAccess): Boolean {
         val s = stage(a.player)
-        if (s !in 0..2 || s == 0 && a.vars["varp.qp"] < 12 || owns(a.player, DOSSIER)) return false
+        if (s !in 0..2 || s == 0 && a.vars["varp.qp"] < REQUIRED_QP || owns(a.player, DOSSIER)) {
+            return false
+        }
         if (!exchange(a, emptyList(), listOf(InvObj(DOSSIER)))) return false
         if (s == 0) quest.setQuestStage(a, 1)
         return true
     }
 
-    fun read(a: ProtectedAccess): Boolean =
-        stage(a.player) in 1..4 && exchange(a, listOf(InvObj(DOSSIER)), emptyList())
+    fun destroyDossier(a: ProtectedAccess): Boolean = exchange(a, listOf(InvObj(DOSSIER)), emptyList())
 
-    fun hear(a: ProtectedAccess) =
-        stage(a.player) == 1 && near(a.coords, CoordGrid(3026, 3507)) && quest.setQuestStage(a, 2)
+    fun hear(a: ProtectedAccess) = stage(a.player) == 1 && quest.setQuestStage(a, 2)
 
     fun canSabotage(a: ProtectedAccess, item: String) =
-        stage(a.player) == 2 && item == "obj.cabbage" &&
-            near(a.coords, CoordGrid(3031, 3507, 1)) && "obj.cabbage" in a.inv
+        stage(a.player) == 2 &&
+            item == CABBAGE &&
+            a.coords.level == HOLE.level &&
+            a.coords.chebyshevDistance(HOLE) <= 1 &&
+            CABBAGE in a.inv
 
     fun throwCabbage(a: ProtectedAccess, item: String): Boolean =
-        canSabotage(a, item) && exchange(a, listOf(InvObj("obj.cabbage")), emptyList())
+        canSabotage(a, item) && exchange(a, listOf(InvObj(CABBAGE)), emptyList())
 
     fun sabotage(a: ProtectedAccess) = stage(a.player) == 2 && quest.setQuestStage(a, 3)
 
-    fun finish(a: ProtectedAccess) = stage(a.player) == 3 && quest.completeQuest(a)
+    fun hasRoomForReward(p: Player): Boolean {
+        val coins = p.inv.count("obj.coins")
+        val coinSlot = if (coins > 0) 0 else 1
+        return coins <= Int.MAX_VALUE - REWARD_COINS &&
+            p.inv.freeSpace() >= REWARD_LAMPS + coinSlot
+    }
 
-    private fun near(a: CoordGrid, b: CoordGrid) = a.level == b.level && a.chebyshevDistance(b) <= 1
+    fun finish(a: ProtectedAccess) = stage(a.player) == 3 && quest.completeQuest(a)
 
     private fun exchange(a: ProtectedAccess, costs: List<InvObj>, gains: List<InvObj>): Boolean {
         val tx =

@@ -93,13 +93,13 @@ class BlackKnightsScene @Inject constructor(
             ) {
                 delay(11)
                 startDialogue {
-                    chatNpcSpecificNp("Witch", "npc.fortwitch", angry,
+                    chatNpcSpecific("Witch", "npc.fortwitch", angry,
                         "Where has Greldo got to with that magic cabbage!")
                     soundSynth("synth.bk_cabbage_hit")
                     delay(3)
-                    chatNpcSpecificNp("Black Knight Captain", "npc.grillknight", confused,
+                    chatNpcSpecific("Black Knight Captain", "npc.grillknight", confused,
                         "What's that noise?")
-                    chatNpcSpecificNp("Witch", "npc.fortwitch", shocked,
+                    chatNpcSpecific("Witch", "npc.fortwitch", shocked,
                         "Hopefully Greldo with the cabbage... yes, look here it co....NOOOOOoooo!")
                     delay(1)
                     cabbageFlight(at(CoordGrid(3032, 3507)), at(CAULDRON), 500, 50, 0, 100, 192, 128)
@@ -108,13 +108,12 @@ class BlackKnightsScene @Inject constructor(
                     delay(5)
                     VarPlayerIntMapSetter.set(player, "varbit.spy_cauldron_multi", 1)
                     midiSong("midi.knightmare")
-                    chatNpcSpecificNp("Witch", "npc.fortwitch", shocked, "My potion!")
                     witch.anim("seq.emote_cry")
-                    delay(1)
-                    chatNpcSpecificNp("Black Knight Captain", "npc.grillknight", worried,
-                        "Oh boy, this doesn't look good!")
+                    chatNpcSpecific("Witch", "npc.fortwitch", shocked, "My potion!")
                     captain.anim("seq.emote_panic")
-                    chatNpcSpecificNp("Black Cat", "npc.bkf_cat", neutral, "Meow!")
+                    chatNpcSpecific("Black Knight Captain", "npc.grillknight", worried,
+                        "Oh boy, this doesn't look good!")
+                    chatNpcSpecific("Black Cat", "npc.bkf_cat", neutral, "Meow!")
                 }
             }
             BlackKnightsProgress.sabotage(this)
