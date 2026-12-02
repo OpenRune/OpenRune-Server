@@ -19,25 +19,30 @@ private enum class StraightStairs(val loc: String, val dx: Int, val dz: Int, val
     Down("loc.stairstop", 1, -2, -1),
     NarrowWoodenUp("loc.narrowstairs_wooden_bottom", 0, -1, 1),
     NarrowWoodenDown("loc.narrowstairs_wooden_top", 0, 3, -1),
+    VarrockTallerUp("loc.fai_varrock_stairs_taller", 1, 3, 1),
+    VarrockTallerFixedUp("loc.fai_varrock_stairs_taller_new_fix", 1, 3, 1),
+    VarrockCastleUp("loc.fai_varrock_woodenstairs_castle", 1, 3, 1),
 }
 
 class StraightStaircaseScript : PluginScript() {
     override fun ScriptContext.startup() {
         for (stairs in StraightStairs.entries) {
-            onOpLoc1(stairs.loc) { climb(it.loc, stairs) }
+            onOpLoc1(stairs.loc) {
+                climbStraightStairs(it.loc, stairs.dx, stairs.dz, stairs.dLevel)
+            }
         }
     }
-
-    private suspend fun ProtectedAccess.climb(loc: BoundLocInfo, stairs: StraightStairs) {
-        arriveDelay()
-        telejump(loc.rotate(stairs.dx, stairs.dz).translateLevel(stairs.dLevel))
-    }
-
-    private fun BoundLocInfo.rotate(dx: Int, dz: Int): CoordGrid =
-        when (angle) {
-            LocAngle.West -> coords.translate(dx, dz)
-            LocAngle.North -> coords.translate(dz, width - 1 - dx)
-            LocAngle.East -> coords.translate(width - 1 - dx, length - 1 - dz)
-            LocAngle.South -> coords.translate(length - 1 - dz, dx)
-        }
 }
+
+suspend fun ProtectedAccess.climbStraightStairs(loc: BoundLocInfo, dx: Int, dz: Int, dLevel: Int) {
+    arriveDelay()
+    telejump(loc.rotate(dx, dz).translateLevel(dLevel))
+}
+
+private fun BoundLocInfo.rotate(dx: Int, dz: Int): CoordGrid =
+    when (angle) {
+        LocAngle.West -> coords.translate(dx, dz)
+        LocAngle.North -> coords.translate(dz, width - 1 - dx)
+        LocAngle.East -> coords.translate(width - 1 - dx, length - 1 - dz)
+        LocAngle.South -> coords.translate(length - 1 - dz, dx)
+    }

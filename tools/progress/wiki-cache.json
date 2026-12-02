@@ -169,7 +169,7 @@
         "Quests",
         "Quests requiring Prayer",
         "Quests rewarding Prayer experience",
-        "Diaries Requiring Prayer",
+        "Diaries requiring Prayer",
         "Skill choice",
         "Other Prayer experience rewards",
         "Level up messages",
@@ -504,6 +504,7 @@
         "Wilderness Agility Course",
         "Colossal Wyrm Agility Course",
         "Werewolf Agility Course",
+        "Prison of Ræun",
         "Prifddinas Agility Course",
         "Rooftop Agility courses",
         "Other courses",
@@ -730,7 +731,7 @@
         "Bird house trapping",
         "Bird snaring",
         "Box trapping",
-        "Butterfly netting",
+        "Insect netting",
         "Crab trapping",
         "Deadfall trapping",
         "Drift net fishing",
@@ -804,7 +805,7 @@
       "image": "https://oldschool.runescape.wiki/images/thumb/Culinaromancer.png/48px-Culinaromancer.png?1076b"
     },
     "Count Draynor": {
-      "image": "https://oldschool.runescape.wiki/images/thumb/Count_Draynor.png/48px-Count_Draynor.png?95156"
+      "image": "https://oldschool.runescape.wiki/images/thumb/Count_Draynor.png/48px-Count_Draynor.png?47c74"
     },
     "Agrith-Na-Na": {
       "image": "https://oldschool.runescape.wiki/images/thumb/Agrith-Na-Na.png/48px-Agrith-Na-Na.png?9d9fc"
@@ -951,7 +952,7 @@
       "image": "https://oldschool.runescape.wiki/images/thumb/Jungle_Demon.png/48px-Jungle_Demon.png?b44f3"
     },
     "Glough": {
-      "image": "https://oldschool.runescape.wiki/images/thumb/Glough.png/48px-Glough.png?81044"
+      "image": "https://oldschool.runescape.wiki/images/thumb/Glough.png/48px-Glough.png?ec759"
     },
     "Fareed": {
       "image": "https://oldschool.runescape.wiki/images/thumb/Fareed.png/48px-Fareed.png?537e7"
@@ -1203,7 +1204,7 @@
       "image": "https://oldschool.runescape.wiki/images/thumb/Scurrius.png/48px-Scurrius.png?e66a5"
     },
     "Moons of Peril": {
-      "image": "https://oldschool.runescape.wiki/images/thumb/Eclipse_Moon.png/48px-Eclipse_Moon.png?c3e72"
+      "image": "https://oldschool.runescape.wiki/images/thumb/Neypotzli.png/48px-Neypotzli.png?36269"
     },
     "Sol Heredit": {
       "image": "https://oldschool.runescape.wiki/images/thumb/Sol_Heredit.png/48px-Sol_Heredit.png?91250"
@@ -1731,5 +1732,5 @@
       "Volcanic Mine"
     ]
   },
-  "fetched": "2026-11-09"
+  "fetched": "2026-11-29"
 }

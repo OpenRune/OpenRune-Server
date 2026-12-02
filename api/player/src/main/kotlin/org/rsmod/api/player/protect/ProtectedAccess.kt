@@ -50,6 +50,7 @@ import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.publishAttackImpact
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
@@ -132,6 +133,7 @@ import org.rsmod.api.player.ui.ifSetModel
 import org.rsmod.api.player.ui.ifSetNpcHead
 import org.rsmod.api.player.ui.ifSetObj
 import org.rsmod.api.player.ui.ifSetPlayerHead
+import org.rsmod.api.player.ui.ifSetRotateSpeed
 import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.vars.VarPlayerIntMapDelegate
 import org.rsmod.api.player.vars.disarmRunAutoEnable
@@ -1370,8 +1372,14 @@ public class ProtectedAccess(
     }
 
     /** @see [org.rsmod.api.player.stat.statRandom] */
-    public fun statRandom(stat: String, low: Int, high: Int, invisibleBoost: Int): Boolean {
-        return player.statRandom(random, stat, low, high, invisibleBoost)
+    public fun statRandom(
+        stat: String,
+        low: Int,
+        high: Int,
+        invisibleBoost: Int,
+        subject: String? = null,
+    ): Boolean {
+        return player.statRandom(random, stat, low, high, invisibleBoost, subject)
     }
 
     /** @see [org.rsmod.api.player.stat.statRandom] */
@@ -1380,8 +1388,9 @@ public class ProtectedAccess(
         low: Int,
         high: Int,
         invisibleLevels: InvisibleLevels,
+        subject: String? = null,
     ): Boolean {
-        return player.statRandom(random, stat, low, high, invisibleLevels)
+        return player.statRandom(random, stat, low, high, invisibleLevels, subject)
     }
 
     public fun isInCombat(): Boolean {
@@ -1789,6 +1798,10 @@ public class ProtectedAccess(
 
     internal fun findHitPlayerSource(hit: Hit): Player? {
         return hit.resolvePlayerSource(context.playerList)
+    }
+
+    internal fun publishAttackImpact(hit: Hit) {
+        context.eventBus.publishAttackImpact(player, hit, context.playerList)
     }
 
     internal fun recordHitDamage(target: PathingEntity, hit: Hit, damage: Int) {
@@ -3839,6 +3852,10 @@ public class ProtectedAccess(
 
     public fun ifSetModel(target: String, model: Int) {
         player.ifSetModel(target, model)
+    }
+
+    public fun ifSetRotateSpeed(target: String, xSpeed: Int, ySpeed: Int) {
+        player.ifSetRotateSpeed(target, xSpeed, ySpeed)
     }
 }
 

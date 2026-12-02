@@ -10,8 +10,14 @@ gertrudes_cat_state = 63711
 daddyshome_state = 64064
 waterfall_state = 64310
 sheep_shearer_state = 65472
+vampyre_slayer_state = 64600
+demon_slayer_state = 64610
+demon_slayer_return_tile = 64611
+pirates_treasure_state = 64620
+romeo_juliet_return_tile = 64720
 
 [gamevals.varbit]
+romeo_juliet_progress = 64720
 restless_ghost_progress = 63702
 imp_catcher_progress = 63703
 misthalin_reflections = 63700
@@ -34,6 +40,21 @@ waterfall_met_golrie = 64312
 waterfall_pillar_runes = 64313
 sheep_shearer_progress = 65449
 sheep_shearer_saw_thing = 65448
+vampyre_slayer_progress = 64600
+vampyre_slayer_met_harlow = 64601
+vampyre_slayer_cupboard_searched = 64602
+demon_slayer_traiborn_bones = 64610
+demon_slayer_traiborn_asked = 64611
+demon_slayer_lamps_given = 64612
+pirates_treasure_luthas_job = 64620
+pirates_treasure_crate_bananas = 64621
+pirates_treasure_crate_rum = 64622
+pirates_treasure_wydin_rum = 64623
+pirates_treasure_wydin_job = 64624
+pirates_treasure_chest_opened = 64625
+pirates_treasure_gardener = 64626
+pirates_treasure_progress = 64627
+pirates_treasure_rum_retrieved = 64628
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -54,11 +75,22 @@ restless_ghost_coffin_ghost = 123
 restless_skeleton_attack = 124
 
 [gamevals.dbtable]
+apothecary_potions = 64720
+pmoon_ruins_parts = 64801
+pmoon_ruins_spawns = 64802
 daddys_home_furniture = 65472
 daddys_home_crate = 65473
 glarial_restrictions = 65495
 
 [gamevals.dbrow]
+apothecary_strength = 63236
+apothecary_energy = 63237
+apothecary_antipoison = 63238
+pmoon_ruins_antechamber = 62810
+pmoon_ruins_ancient_prison = 62811
+pmoon_ruins_earthbound_cavern = 62812
+pmoon_ruins_streambound_cavern = 62813
+pmoon_ruins_vault = 62814
 daddys_home_furniture_kitchen_stool = 63420
 daddys_home_furniture_bedroom_stool = 63421
 daddys_home_furniture_chair = 63422
@@ -83,9 +115,17 @@ daddys_home_saws = 65461
 daddys_home_nails = 65462
 daddys_home_house_cities = 65463
 gobdip_mail_dyes = 65469
+druidic_ritual_meats = 64680
 
 [gamevals.clientscript]
 poh_furniture_creation_entry_old = 7988
 
 [gamevals.category]
 goblin_armour = 528
+
+[gamevals.area]
+pmoon_ruins_antechamber = 32448
+pmoon_ruins_ancient_prison = 32449
+pmoon_ruins_earthbound_cavern = 32450
+pmoon_ruins_streambound_cavern = 32451
+pmoon_ruins_vault = 32452

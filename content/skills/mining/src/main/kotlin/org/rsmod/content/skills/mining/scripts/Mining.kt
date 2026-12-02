@@ -20,6 +20,9 @@ import org.rsmod.api.player.righthand
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.stat.miningLvl
+import org.rsmod.api.player.stat.skillCycles
+import org.rsmod.api.player.stat.skillNeedsSpace
+import org.rsmod.api.player.stat.skillTool
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpContentLoc1
@@ -39,6 +42,7 @@ import org.rsmod.content.skills.mining.configs.hasBonusRolls
 import org.rsmod.content.skills.mining.configs.hasDepleteRange
 import org.rsmod.content.skills.mining.configs.isGemRock
 import org.rsmod.content.skills.mining.configs.isInfinite
+import org.rsmod.content.skills.mining.configs.isTimed
 import org.rsmod.content.skills.mining.configs.miningXp
 import org.rsmod.content.skills.mining.drops.MiningGemDropTables
 import org.rsmod.game.MapClock
@@ -57,6 +61,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
+    private val calcified: CalcifiedMine,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpContentLoc1("content.rock") { attempt(it.loc, it.type) }
@@ -81,7 +86,7 @@ constructor(
             return
         }
 
-        if (inv.isFull()) {
+        if (inv.isFull() && player.skillNeedsSpace("stat.mining", type.internalName)) {
             mes(inventoryFullMessage(data))
             soundSynth("synth.pillory_wrong")
             return
@@ -116,7 +121,7 @@ constructor(
             return
         }
 
-        if (inv.isFull()) {
+        if (inv.isFull() && player.skillNeedsSpace("stat.mining", type.internalName)) {
             mes(inventoryFullMessage(data))
             soundSynth("synth.pillory_wrong")
             resetAnim()
@@ -128,7 +133,7 @@ constructor(
             anim(miningAnim(pickaxe, data))
         }
 
-        val delay = pickaxeActionDelay(pickaxe)
+        val delay = player.skillCycles("stat.mining", pickaxeActionDelay(pickaxe), type.internalName)
         var minedOre = false
 
         if (actionDelay < mapClock) {
@@ -146,7 +151,7 @@ constructor(
                     return
                 }
                 GemPreRoll.KeepOre -> {
-                    minedOre = rollOreSuccess(data)
+                    minedOre = rollOreSuccess(rock, data, type.internalName)
                 }
             }
         }
@@ -176,6 +181,7 @@ constructor(
                     val ore = getInvObj(InvObj(product.item)).name.lowercase().removeSuffix(" ore")
                     spam("You manage to mine some $ore.")
                     soundSynth(ORE_OBTAINED_SOUND)
+                    if (data.isTimed) calcified.arm(rock)
                 }
             }
 
@@ -253,11 +259,19 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.rollOreSuccess(data: MiningRocksRow): Boolean {
+    private fun ProtectedAccess.rollOreSuccess(
+        rock: BoundLocInfo,
+        data: MiningRocksRow,
+        subject: String,
+    ): Boolean {
         val gloryBoost = data.isGemRock && player.wearingChargedGlory()
-        val low = if (gloryBoost) data.successRateLow * 3 else data.successRateLow
-        val high = if (gloryBoost) data.successRateHigh * 3 else data.successRateHigh
-        return statRandom("stat.mining", low, high, invisibleLvls)
+        var low = if (gloryBoost) data.successRateLow * 3 else data.successRateLow
+        var high = if (gloryBoost) data.successRateHigh * 3 else data.successRateHigh
+        if (calcified.isWet(rock.coords)) {
+            low = low * CalcifiedMine.WET_BOOST_PERCENT / 100
+            high = high * CalcifiedMine.WET_BOOST_PERCENT / 100
+        }
+        return statRandom("stat.mining", low, high, invisibleLvls, subject)
     }
 
     private fun ProtectedAccess.depleteRock(rock: BoundLocInfo, data: MiningRocksRow) {
@@ -267,7 +281,7 @@ constructor(
     }
 
     private fun ProtectedAccess.shouldDeplete(rock: BoundLocInfo, data: MiningRocksRow): Boolean {
-        if (data.isInfinite) {
+        if (data.isInfinite || data.isTimed) {
             return false
         }
         val gloveExtras = player.miningGloveExtras(data)
@@ -430,7 +444,7 @@ constructor(
                     }
                     addAll(carried)
                 }
-            return candidates.maxWithOrNull(pickaxeComparator)
+            return player.skillTool("stat.mining", candidates.maxWithOrNull(pickaxeComparator))
         }
 
         /** Higher is better: lower action delay first, then higher mining level req. */
