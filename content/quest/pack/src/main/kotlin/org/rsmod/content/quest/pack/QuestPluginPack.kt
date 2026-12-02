@@ -11,6 +11,6 @@ class QuestPluginPack : PluginPack() {
             GlarialRestrictionsTable.restrictions(),
             PerilousMoonsRuinsTables.parts(),
             PerilousMoonsRuinsTables.spawns(),
-            WitchsHouseBoxesTable.witchsHouseBoxes(),
+            ApothecaryPotionsTable.potions(),
         )
 }
