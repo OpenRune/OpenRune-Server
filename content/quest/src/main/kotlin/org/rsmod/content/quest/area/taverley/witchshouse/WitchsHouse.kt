@@ -216,7 +216,7 @@ constructor(
         private const val MOUSE = "npc.witchrat"
         private const val POSH_LEAF = "loc.grim_inactiveposhdoor"
         private const val KEY_ZOOM = 400
-        private const val MOUSE_TICKS = 6
+        private const val MOUSE_TICKS = 7
         private const val PIANO_MESSAGE =
             "You decide not to attract the attention of the witch by playing on the piano."
 

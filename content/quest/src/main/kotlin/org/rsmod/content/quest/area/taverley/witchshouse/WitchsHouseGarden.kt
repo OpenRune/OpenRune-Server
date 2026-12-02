@@ -112,6 +112,7 @@ constructor(
     }
 
     private fun patrol(nora: Npc) {
+        nora.aiTimer(nora.type.timer)
         val target = patrolX(mapClock.cycle + 1)
         val dir = (target - nora.coords.x).sign.takeIf { it != 0 } ?: patrolDirection(mapClock.cycle)
         val next = CoordGrid(nora.coords.x + dir, PATROL_Z, nora.coords.level)
