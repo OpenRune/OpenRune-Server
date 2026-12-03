@@ -44,6 +44,9 @@ farming_growth_millis = 64454
 [gamevals.queue]
 farming_guild_refusal = 64461
 
+[gamevals.area]
+farming_guild_advanced = 32460
+
 [gamevals.timer]
 farming_transmit = 4445
 farming_saplings = 4446

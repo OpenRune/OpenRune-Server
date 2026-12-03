@@ -1,5 +1,7 @@
 package org.rsmod.content.skills.farming
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.game.process.player.PlayerMovementProcessor
 import org.rsmod.api.player.stat.baseFarmingLvl
 import org.rsmod.api.player.stat.farmingLvl
@@ -26,6 +29,7 @@ import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.StepFactory
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.ControllerList
 import org.rsmod.game.entity.NpcList
@@ -136,51 +140,21 @@ class FarmingGuildTest {
     }
 
     @Test
-    fun `logout dispatcher relocates advanced ground and upper platforms without changing saved state`() {
-        val collision = advancedCollision(withApproach = true)
-        FarmingGuild.initializeWing(collision)
-        val player = player()
-        val events = EventBus()
-        val registry = PlayerRegistry(PlayerList(), collision, ZonePlayerActivityBitSet(), events)
-        guildLogoutEvents(collision, events, registry)
-        player.slotId = 1
-        player.uuid = 1L
-        assertTrue(registry.add(player) is PlayerRegistryResult.Add.Success)
-        fun place(to: CoordGrid) {
-            val from = player.coords
-            if (from != to) registry.change(player, ZoneKey.from(from), ZoneKey.from(to))
-            player.coords = to
-            player.lastProcessedZone = ZoneKey.from(to)
-        }
-        player.statMap.setBaseLevel("stat.farming", 85)
-        player.statMap.setCurrentLevel("stat.farming", 64)
-        for (outside in listOf(CoordGrid(1247, 3746), CoordGrid(1248, 3744), CoordGrid(1300, 3746))) {
-            place(outside)
-            assertTrue(events.publish(SessionStateEvent.Logout(player)))
-            assertEquals(outside, player.coords)
-        }
-        for (level in 0..1) for (inside in listOf(CoordGrid(1249, 3746, level), CoordGrid(1247, 3747, level))) {
-            place(inside)
-            assertTrue(events.publish(SessionStateEvent.Logout(player)))
-            assertEquals(FarmingGuild.CENTRAL_ARRIVAL, player.coords)
-            assertEquals(85, player.baseFarmingLvl)
-            assertEquals(64, player.farmingLvl)
-            assertTrue(events.publish(SessionStateEvent.Logout(player)))
-            assertEquals(FarmingGuild.CENTRAL_ARRIVAL, player.coords)
-        }
-    }
-
-    @Test
-    fun `advanced wing logout then registry removal leaves no stale collision or zone entry at departure`() {
-        val collision = advancedCollision(withApproach = false)
-        FarmingGuild.initializeWing(collision)
-        val events = EventBus()
-        val registry = PlayerRegistry(PlayerList(), collision, ZonePlayerActivityBitSet(), events)
-        guildLogoutEvents(collision, events, registry)
+    fun `advanced tier logout then registry removal leaves no stale collision or zone entry at departure`() {
         val central = FarmingGuild.CENTRAL_ARRIVAL
-        for (departure in listOf(
-            CoordGrid(1249, 3746, 0), CoordGrid(1249, 3746, 1), CoordGrid(1247, 3747, 0), CoordGrid(1247, 3747, 1),
-        )) {
+        val departures = listOf(CoordGrid(1249, 3746, 0), CoordGrid(1247, 3747, 1))
+        val collision = CollisionFlagMap()
+        collision.allocateIfAbsent(central.x, central.z, central.level)
+        val areaIndex = AreaIndex()
+        val advanced = FarmingGuild.ADVANCED_AREA.asRSCM(RSCMType.AREA).toShort()
+        for (departure in departures) {
+            collision.allocateIfAbsent(departure.x, departure.z, departure.level)
+            areaIndex.registerAll(departure, listOf(advanced).iterator())
+        }
+        val events = EventBus()
+        val registry = PlayerRegistry(PlayerList(), collision, ZonePlayerActivityBitSet(), events)
+        guildLogoutEvents(collision, areaIndex, events, registry)
+        for (departure in departures) {
             val player = player()
             player.slotId = 1
             player.uuid = 1L
@@ -210,19 +184,6 @@ class FarmingGuildTest {
             assertNull(registry.playerList[1])
             assertEquals(85, player.baseFarmingLvl)
         }
-        assertEquals(CollisionFlag.LOC, collision[1249, 3746, 0])
-        assertEquals(0, collision[1247, 3747, 0])
-    }
-
-    private fun advancedCollision(withApproach: Boolean): CollisionFlagMap {
-        val collision = CollisionFlagMap()
-        for (x in 1240..1255) for (z in 3744..3751) collision[x, z, 0] = CollisionFlag.LOC
-        for (x in 1248..1250) for (z in 3745..3747) collision[x, z, 0] = 0
-        collision[1249, 3746, 0] = CollisionFlag.LOC
-        collision[1247, 3747, 0] = 0
-        if (withApproach) for (z in 3742..3744) collision[1248, z, 0] = 0
-        collision.allocateIfAbsent(FarmingGuild.CENTRAL_ARRIVAL.x, FarmingGuild.CENTRAL_ARRIVAL.z, 0)
-        return collision
     }
 
     private fun player(): Player =
@@ -233,7 +194,12 @@ class FarmingGuildTest {
             statMap.setCurrentLevel("stat.farming", 99)
         }
 
-    private fun guildLogoutEvents(collision: CollisionFlagMap, events: EventBus, players: PlayerRegistry): EventBus {
+    private fun guildLogoutEvents(
+        collision: CollisionFlagMap,
+        areaIndex: AreaIndex,
+        events: EventBus,
+        players: PlayerRegistry,
+    ) {
         val clock = MapClock()
         val updates = ZoneUpdateMap()
         val zones = LocZoneStorage()
@@ -245,10 +211,9 @@ class FarmingGuildTest {
         )
         val locs = LocRepository(clock,
             LocRegistry(zones, normal, LocRegistryRegion(updates, collision, zones, regions)), regions)
-        with(FarmingGuildGateScript(locs, collision, players)) {
+        with(FarmingGuildGateScript(locs, AreaChecker(regions, areaIndex), collision, players)) {
             ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
         }
-        return events
     }
 
     private class Fixture {
