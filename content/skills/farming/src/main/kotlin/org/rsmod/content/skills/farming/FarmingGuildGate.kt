@@ -5,16 +5,18 @@ import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.player.hook.PlayerPostTickHook
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.script.onGameStartup
+import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.table.farming.FarmingGuildRow
-import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.module.PluginModule
@@ -101,23 +103,38 @@ constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         FarmingGuild.loadGates()
-        onGameStartup {
-            for (entry in FarmingGuildRow.all().single().entrance) {
-                val closed = locs.findExact(entry.t2, entry.t0) ?: continue
-                val opened = DoorTranslations.translateOpen(closed.coords, closed.shape, closed.angle)
-                if (locs.del(closed, Int.MAX_VALUE)) {
-                    locs.add(opened, entry.t1.internalName, Int.MAX_VALUE, closed.turnAngle(entry.t3), closed.shape)
-                }
-            }
+        for (leaf in FarmingGuildRow.all().single().entrance) {
+            onOpLoc1(leaf.t0) { passEntrance(it.loc) }
         }
         onPlayerLogout { FarmingGuild.logout(player, areas, collision, players) }
         onPlayerQueueWithArgs<GuildBarrier>(FarmingGuild.REFUSAL_QUEUE) { refuse(it.args) }
     }
 
-    // UNVERIFIED: 45-tier refusal presentation (no capture)
+    // Both leaves swing outwards whichever side the player opens them from.
+    private suspend fun ProtectedAccess.passEntrance(door: BoundLocInfo) {
+        val denied = FarmingGuild.deniedGate(player.coords, door.coords, player.farmingLvl)
+        if (denied != null) {
+            janeRefusal(denied)
+            return
+        }
+        for (leaf in FarmingGuildRow.all().single().entrance) {
+            val closed = locs.findExact(leaf.t2, leaf.t0) ?: continue
+            locs.add(closed.coords, INVISIBLE_WALL, OPEN_TICKS, closed.angle, closed.shape)
+            locs.add(leaf.t3, leaf.t1.internalName, OPEN_TICKS, LocAngle[leaf.t4], closed.shape)
+        }
+        soundSynth(DOOR_SOUND)
+        val inside = player.coords.z >= door.coords.z
+        forcedWalk(player.coords.translateZ(if (inside) -1 else 1), crossTiles = 1)
+    }
+
     private suspend fun ProtectedAccess.refuse(gate: GuildBarrier) {
         teleport(gate.retreat(player.coords), TeleportType.Exempt)
         delay(1)
+        janeRefusal(gate)
+    }
+
+    // UNVERIFIED: 45-tier refusal presentation (no capture)
+    private suspend fun ProtectedAccess.janeRefusal(gate: GuildBarrier) {
         startDialogue {
             chatNpcSpecific(
                 "Guildmaster Jane",
@@ -126,6 +143,14 @@ constructor(
                 "Hey! You need a Farming level of at least ${gate.level} to enter that area of the Farming Guild.",
             )
         }
+    }
+
+    private companion object {
+        const val INVISIBLE_WALL = "loc.inviswall"
+        const val DOOR_SOUND = "synth.door_open"
+
+        // Loc durations lapse after the map clock ticks, so 3 keeps the doors open for 2 cycles.
+        const val OPEN_TICKS = 3
     }
 }
 
