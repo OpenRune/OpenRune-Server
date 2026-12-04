@@ -144,7 +144,8 @@ constructor(
         )
 
     private fun registerExtensions() {
-        deps.extensionRegistry.register(WEB_BIND_EXT) { _, _, target, _ ->
+        deps.extensionRegistry.register(WEB_BIND_EXT) { _, npc, target, _ ->
+            if (isDefeated(npc)) return@register
             if (target.feet.isType(ARANEA_BOOTS)) {
                 target.mes(ARANEA_BOOTS_MESSAGE)
             } else {
@@ -160,10 +161,12 @@ constructor(
         }
 
         deps.extensionRegistry.register(WEB_REPOSITION_EXT) { _, npc, target, _ ->
+            if (isDefeated(npc)) return@register
             repositionAfterWeb(npc, target)
         }
 
         deps.extensionRegistry.register(SPAWN_MINIONS_EXT) { _, npc, _, _ ->
+            if (isDefeated(npc)) return@register
             spawnMinions(npc)
         }
     }
@@ -176,7 +179,7 @@ constructor(
         npc.clearFacingLock()
         npc.ignoreCombatInteractions = true
         npc.walkTo(routeFactory, destination, speed = MoveSpeed.Run) {
-            if (!npc.isSlotAssigned || npc.hitpoints <= 0) return@walkTo
+            if (!npc.isSlotAssigned || isDefeated(npc)) return@walkTo
             npc.ignoreCombatInteractions = false
             val next = target.takeIf { it.isValidTarget() } ?: pickArenaTarget(npc)
             if (next != null) {
@@ -275,9 +278,19 @@ constructor(
     private fun canStand(tile: CoordGrid, size: Int): Boolean =
         Bounds(tile, size).asSequence().none { deps.collision.isWalkBlocked(it) }
 
+    private fun isDefeated(npc: Npc): Boolean {
+        val encounter = deps.encounter(npc)
+        return encounter.lethalHandled || npc.hitpoints <= 0
+    }
+
     private fun scheduleMinionDeath(npc: Npc) {
+        val encounter = deps.encounter(npc)
+        encounter.busyUntil = Int.MAX_VALUE
+        npc.abortRoute()
+        npc.clearInteractionRoute()
+        npc.ignoreCombatInteractions = true
         // Keep ownership until the encounter is disposed so late-spawned minions are still removed.
-        val minions = deps.encounter(npc).ownedNpcSnapshot()
+        val minions = encounter.ownedNpcSnapshot()
         for (minion in minions) {
             if (minion.hitpoints <= 0) continue
             minion.clearInteractionRoute()
