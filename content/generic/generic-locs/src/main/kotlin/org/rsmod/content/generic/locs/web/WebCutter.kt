@@ -9,7 +9,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.righthand
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -61,30 +60,20 @@ class WebCutter @Inject constructor(private val locRepo: LocRepository) {
             return false
         }
 
-        val overrideWeapon = player.righthand?.id != item.id
-        val previousOverride = player.appearance.weaponOverride
-        if (overrideWeapon) {
-            player.appearance.weaponOverride = InvObj(item, 1)
+        val fromInventory = player.righthand?.id != item.id
+        anim(WebInteraction.slashAnimation(item, fromInventory))
+        delay(2)
+        if (random.of(100) >= slashChance(WebInteraction.slashBonus(item), item)) {
+            mes(FAIL_MESSAGE)
+            return false
         }
-        try {
-            anim(WebInteraction.slashAnimation(item))
-            delay(2)
-            if (random.of(100) >= slashChance(WebInteraction.slashBonus(item), item)) {
-                mes(FAIL_MESSAGE)
-                return false
-            }
 
-            mes(SUCCESS_MESSAGE)
-            if (slashedLoc != null) {
-                cutWeb(web, slashedLoc)
-            }
-            onCut()
-            return true
-        } finally {
-            if (overrideWeapon) {
-                player.appearance.weaponOverride = previousOverride
-            }
+        mes(SUCCESS_MESSAGE)
+        if (slashedLoc != null) {
+            cutWeb(web, slashedLoc)
         }
+        onCut()
+        return true
     }
 
     suspend fun passThrough(access: ProtectedAccess, web: BoundLocInfo) = with(access) {

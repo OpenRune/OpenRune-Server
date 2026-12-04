@@ -43,8 +43,8 @@ object WebInteraction {
         return slashBonus(item) > 0
     }
 
-    fun slashAnimation(item: ItemServerType): String {
-        if (isKnife(item)) return KNIFE_SLASH_SEQ
+    fun slashAnimation(item: ItemServerType, fromInventory: Boolean): String {
+        if (fromInventory || isKnife(item)) return KNIFE_SLASH_SEQ
         val seq = item.paramOrNull(params.attack_anim_stance2) ?: return SLASH_SEQ
         return RSCM.getReverseMapping(RSCMType.SEQ, seq.id)
     }
