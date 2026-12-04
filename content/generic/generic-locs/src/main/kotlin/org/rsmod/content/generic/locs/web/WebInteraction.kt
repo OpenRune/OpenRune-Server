@@ -43,6 +43,13 @@ object WebInteraction {
         return slashBonus(item) > 0
     }
 
+    fun slash(access: ProtectedAccess, item: ItemServerType, fromInventory: Boolean) {
+        with(access) {
+            anim(slashAnimation(item, fromInventory))
+            soundSynth(SLASH_SOUND)
+        }
+    }
+
     fun slashAnimation(item: ItemServerType, fromInventory: Boolean): String {
         if (fromInventory || isKnife(item)) return KNIFE_SLASH_SEQ
         val seq = item.paramOrNull(params.attack_anim_stance2) ?: return SLASH_SEQ
@@ -59,4 +66,5 @@ object WebInteraction {
     private const val WADE_SOUND = "synth.climbing_loop"
     private const val SLASH_SEQ = "seq.human_sword_slash"
     private const val KNIFE_SLASH_SEQ = "seq.human_knife_slash"
+    private const val SLASH_SOUND = "synth.stabsword_slash"
 }

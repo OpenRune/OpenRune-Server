@@ -61,7 +61,7 @@ class WebCutter @Inject constructor(private val locRepo: LocRepository) {
         }
 
         val fromInventory = player.righthand?.id != item.id
-        anim(WebInteraction.slashAnimation(item, fromInventory))
+        WebInteraction.slash(this, item, fromInventory)
         delay(2)
         if (random.of(100) >= slashChance(WebInteraction.slashBonus(item), item)) {
             mes(FAIL_MESSAGE)
