@@ -430,23 +430,36 @@ class AbilityBuilder {
         effects += Effect.TransitionTo(phase.name)
     }
 
-    fun poison(damage: Int = 0, chance: Int = 1, outOf: Int = 1, severity: Int = 0) {
+    fun poison(
+        damage: Int = 0,
+        chance: Int = 1,
+        outOf: Int = 1,
+        severity: Int = 0,
+        condition: Condition = Condition.Always,
+    ) {
         effects +=
             Effect.Poison(
                 damage = damage,
                 chance = chance,
                 outOf = outOf,
                 severity = severity,
+                condition = condition,
             )
     }
 
-    fun poison(damage: Int = 0, odds: Odds, severity: Int = 0) {
+    fun poison(
+        damage: Int = 0,
+        odds: Odds,
+        severity: Int = 0,
+        condition: Condition = Condition.Always,
+    ) {
         effects +=
             Effect.Poison(
                 damage = damage,
                 chance = odds.chance,
                 outOf = odds.outOf,
                 severity = severity,
+                condition = condition,
             )
     }
 

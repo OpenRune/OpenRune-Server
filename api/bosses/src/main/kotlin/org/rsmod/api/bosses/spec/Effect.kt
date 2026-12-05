@@ -254,15 +254,18 @@ sealed interface Effect {
     /**
      * Poisons the current target with [chance]/[outOf] odds.
      *
-     * [damage] is the OSRS "starting at" damage (five hits per damage step); [severity] sets the
-     * internal severity directly. With neither, the caster's `npc_poison_severity` param is used.
-     * [damage] and [severity] are mutually exclusive.
+     * [damage] is a starting damage converted to the minimum severity that deals it; [severity]
+     * sets the internal severity directly. With neither, the caster's `npc_poison_severity` param
+     * is used.
+     * [damage] and [severity] are mutually exclusive. [condition] is evaluated against the target
+     * before applying poison.
      */
     data class Poison(
         val damage: Int = 0,
         val chance: Int = 1,
         val outOf: Int = 1,
         val severity: Int = 0,
+        val condition: Condition = Condition.Always,
     ) : Effect {
         init {
             require(damage >= 0) { "Poison damage must be >= 0, got $damage." }

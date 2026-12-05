@@ -810,6 +810,9 @@ class EffectInterpreter internal constructor(
         if (deps.random.of(effect.outOf) >= effect.chance) {
             return
         }
+        if (!encounter.evaluate(effect.condition, target)) {
+            return
+        }
         when {
             effect.severity > 0 -> CombatEffects.poison(target, severity = effect.severity)
             effect.damage > 0 -> CombatEffects.poison(target, damage = effect.damage)
