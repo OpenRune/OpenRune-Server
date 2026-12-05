@@ -183,6 +183,30 @@ class FarmingGrowthTest {
         assertTrue(states.contentEquals(arrayOf(grown(potato), grown(potato).copy(health = Health.DEAD), PatchState())))
     }
 
+    @Test
+    fun `a yew advances its first stage on the 5 minute tick and every later stage on the 40 minute tick`() {
+        val yew = crop("obj.plantpot_yew_sapling")
+        val patch = patchFor(yew)
+        val seedling = planted(yew)
+        assertEquals(seedling, replay(patch, seedling, 0, 4, 0))
+        assertEquals(1, replay(patch, seedling, 0, 5, 0).stage)
+        val growing = seedling.copy(stage = 1)
+        assertEquals(growing, replay(patch, growing, 4, 39, 0))
+        assertEquals(2, replay(patch, growing, 39, 40, 0).stage)
+    }
+
+    @Test
+    fun `a grown tree waits unchecked and a diseased tree dies on the 80 minute boundary`() {
+        val maple = crop("obj.plantpot_maple_sapling")
+        val patch = patchFor(maple)
+        val grown = planted(maple).copy(stage = maple.stages)
+        assertEquals(grown, grown.matured(maple))
+        assertEquals(grown, replay(patch, grown, 0, 525_600, 0))
+        val diseased = planted(maple).copy(stage = 3, health = Health.DISEASED)
+        assertEquals(diseased, replay(patch, diseased, 39, 40, 0))
+        assertEquals(diseased.copy(health = Health.DEAD), replay(patch, diseased, 79, 80, 0))
+    }
+
     private class FixedRandom(private val roll: Int, private val double: Double = 0.999) : GameRandom {
         var rolls = 0
 
