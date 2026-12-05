@@ -3,26 +3,26 @@ package org.rsmod.content.bosses.bryophyta
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.runtime.BossDeps
-import org.rsmod.api.droptable.DropRateModifiers
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.content.drops.clueScrollTransformObj
-import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.content.drops.LootDelivery
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.uncert
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -33,7 +33,8 @@ constructor(
     private val deps: BossDeps,
     private val instances: InstanceManager,
     private val locRepo: LocRepository,
-    private val objRepo: ObjRepository,
+    private val dropRegistry: DropTableRegistry,
+    private val loot: LootDelivery,
     private val aiPlayerInteractions: AiPlayerInteractions,
 ) : PluginScript() {
 
@@ -43,7 +44,7 @@ constructor(
     private val openingChests = mutableSetOf<Long>()
 
     override fun ScriptContext.startup() {
-        onOpLoc1(CHEST_CLOSED) { openChest(it.loc) }
+        onOpLoc1(BRYOPHYTA_CHEST_CLOSED) { openChest(it.loc) }
     }
 
     private suspend fun ProtectedAccess.openChest(chest: BoundLocInfo) {
@@ -88,21 +89,13 @@ constructor(
     }
 
     private fun ProtectedAccess.awardLoot() {
-        val drops =
-            BryophytaChestLoot.roll(
-                members = player.members,
-                random = deps.random,
-                dropRateMultiplier = DropRateModifiers.multiplierFor(player),
-            )
-        for (drop in drops) {
-            val spawnObj = if (drop.obj == CLUE) player.clueScrollTransformObj(CLUE) ?: CLUE else drop.obj
-            val logObj = if (drop.obj == CLUE) CLUE else drop.obj
-            ServerCacheManager.getItem(logObj.asRSCM(RSCMType.OBJ))?.let { type ->
-                CollectionLog.grant(player, uncert(type).id, drop.count)
-            }
-            val duration = if (drop.obj == CLUE) CLUE_DESPAWN_TICKS else LOOT_DESPAWN_TICKS
-            objRepo.add(spawnObj, player.coords, duration, receiver = player, count = drop.count)
-        }
+        val table = dropRegistry.forLoc(BRYOPHYTA_CHEST_CLOSED) ?: return
+        loot.give(
+            player,
+            LootSource.Loc(BRYOPHYTA_CHEST_CLOSED),
+            table.roll(player, ArgMap()).toDropList(),
+            destination = null,
+        )
     }
 
     private fun scheduleBossRespawn(session: InstanceSession) {
@@ -143,16 +136,12 @@ constructor(
     private companion object {
         private const val INSTANCE_KEY = "bryophyta"
         private const val BOSS_NPC = "npc.gb_mossgiant"
-        private const val CHEST_CLOSED = "loc.mossykey_chest_closed"
         private const val CHEST_OPEN = "loc.mossykey_chest_open"
         private const val MOSSY_KEY = "obj.mossy_key"
-        private const val CLUE = "obj.trail_clue_beginner"
         private const val MAGIC_RANGE = 10
 
         private const val BOSS_RESPAWN_TICKS = 15
         private const val CHEST_OPEN_TICKS = 20
-        private const val LOOT_DESPAWN_TICKS = 200
-        private const val CLUE_DESPAWN_TICKS = 18_000
 
         private val BOSS_SPAWN = CoordGrid(3220, 9933)
     }
