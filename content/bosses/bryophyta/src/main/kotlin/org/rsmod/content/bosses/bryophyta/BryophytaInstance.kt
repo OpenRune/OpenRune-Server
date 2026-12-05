@@ -40,8 +40,7 @@ constructor(
 
     override fun ScriptContext.configure() {
         onEnterObject { openGate() }
-        onExitObject { leaveLair() }
-        onExitObjectApproach2 { leaveLair() }
+        onExitObject { clamberExit() }
         settingsRowData().exitLocObjects().forEach { loc ->
             onOpLoc3(loc) { quickExitLair() }
         }
@@ -86,12 +85,22 @@ constructor(
         defaultInstanceEntry()
     }
 
-    private suspend fun ProtectedAccess.leaveLair() {
+    private suspend fun ProtectedAccess.clamberExit() {
+        val leave =
+            choice2(
+                "Yes.",
+                true,
+                "No.",
+                false,
+                title = "Are you sure you want to leave?",
+            )
+        if (!leave) return
         mes("Cautiously, you climb out of the damp cave.", ChatType.Spam)
         defaultLeaveFlow()
     }
 
     private suspend fun ProtectedAccess.quickExitLair() {
+        mes("Cautiously, you climb out of the damp cave.", ChatType.Spam)
         defaultLeaveFlow()
     }
 
