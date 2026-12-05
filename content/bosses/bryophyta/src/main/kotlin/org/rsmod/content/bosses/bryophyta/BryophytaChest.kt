@@ -84,7 +84,7 @@ constructor(
         mes("The loot spills out as you open the chest.")
         mes("Your Bryophyta chests opened count is: <col=ff0000>${player.chestsOpened}</col>.")
         awardLoot()
-        locRepo.change(chest, CHEST_OPEN, CHEST_OPEN_TICKS)
+        locRepo.change(chest, CHEST_OPEN, BOSS_RESPAWN_TICKS)
         scheduleBossRespawn(session)
     }
 
@@ -141,7 +141,6 @@ constructor(
         private const val MAGIC_RANGE = 10
 
         private const val BOSS_RESPAWN_TICKS = 15
-        private const val CHEST_OPEN_TICKS = 20
 
         private val BOSS_SPAWN = CoordGrid(3220, 9933)
     }
