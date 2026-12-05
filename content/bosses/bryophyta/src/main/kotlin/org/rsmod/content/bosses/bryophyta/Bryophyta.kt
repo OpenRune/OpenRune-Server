@@ -79,8 +79,7 @@ constructor(
         }
 
         val growthlingType =
-            ServerCacheManager.getNpc(BryophytaGrowthling.NPC.asRSCM(RSCMType.NPC))
-                ?: error("Missing npc type: ${BryophytaGrowthling.NPC}")
+            ServerCacheManager.getNpc(BryophytaGrowthling.NPC.asRSCM(RSCMType.NPC))!!
         onOpNpcU(BryophytaGrowthling.NPC) {
             val npc = it.npc
             val weapon = it.objType ?: return@onOpNpcU

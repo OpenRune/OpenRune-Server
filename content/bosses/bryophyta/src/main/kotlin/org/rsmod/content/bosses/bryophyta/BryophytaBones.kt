@@ -19,9 +19,7 @@ class BryophytaBones @Inject constructor(private val objRepo: ObjRepository) : P
     private var Player.skipBuryWarning by boolVarBit("varbit.giant_bone_bury_warning_disable")
 
     override fun ScriptContext.startup() {
-        val bones =
-            ServerCacheManager.getItem(GIANT_BONES.asRSCM(RSCMType.OBJ))
-                ?: error("Missing obj type: $GIANT_BONES")
+        val bones = ServerCacheManager.getItem(GIANT_BONES.asRSCM(RSCMType.OBJ))!!
         onOpObj3(bones) { bury(it.obj) }
     }
 
