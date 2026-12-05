@@ -12,9 +12,10 @@ import dtx.rs.npcs
 import dtx.rs.rsGuaranteedTable
 import kotlin.random.Random
 import org.rsmod.api.config.SlayerTaskCredit
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.clue
 import org.rsmod.content.drops.isOnQuest
 import org.rsmod.content.drops.tables.shared.GemTalisman
 import org.rsmod.content.drops.tables.shared.buildGemDropTable
@@ -66,8 +67,7 @@ internal fun rollBryophytaDrops(
     }
 
     if (random.nextInt(CLUE_DENOMINATOR) == 0) {
-        drops +=
-            DropRollItem(CLUE, 1, transformObj = { p -> p.clueScrollTransformObj(CLUE) })
+        drops += clue(ClueTier.Beginner)
     }
     val keyDenominator = if (isMossGiantTask(player)) 8 else 16
     if (random.nextInt(keyDenominator) == 0) {
@@ -248,7 +248,6 @@ private val MEMBERS_SEEDS =
 
 private const val GIANT_BONES = "obj.giant_bones"
 private const val BIG_BONES = "obj.big_bones"
-private const val CLUE = "obj.trail_clue_beginner"
 private const val MOSSY_KEY = "obj.mossy_key"
 private const val CLUE_DENOMINATOR = 45
 private const val RAG_AND_BONE_MAN_II = "quest_ragandboneman2"
