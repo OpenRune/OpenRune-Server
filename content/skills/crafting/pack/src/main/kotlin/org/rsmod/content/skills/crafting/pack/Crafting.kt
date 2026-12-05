@@ -803,6 +803,57 @@ object Crafting {
                     category("MixedHide")
                 }
             }
+            row("dbrow.crafting_gem_pouch") {
+                production {
+                    input("obj.bolt_of_linen")
+                    input("obj.silk")
+                    statReq("stat.crafting", 12)
+                    xp(250)
+                    output("obj.gem_pouch")
+                    category("GemContainer")
+                }
+                column(COL_TICKS, 0)
+                column(COL_SPAM_MESSAGE, "You make a {output}.")
+            }
+            row("dbrow.crafting_gem_satchel") {
+                production {
+                    input("obj.gem_pouch")
+                    input("obj.bolt_of_canvas")
+                    input("obj.silk")
+                    statReq("stat.crafting", 39)
+                    xp(500)
+                    output("obj.gem_satchel")
+                    category("GemContainer")
+                }
+                column(COL_TICKS, 0)
+                column(COL_SPAM_MESSAGE, "You make a {output}.")
+            }
+            row("dbrow.crafting_gem_tote") {
+                production {
+                    input("obj.gem_satchel")
+                    input("obj.bolt_of_cotton")
+                    input("obj.silk")
+                    statReq("stat.crafting", 81)
+                    xp(2000)
+                    output("obj.gem_tote")
+                    category("GemContainer")
+                }
+                column(COL_TICKS, 0)
+                column(COL_SPAM_MESSAGE, "You make a {output}.")
+            }
+            row("dbrow.crafting_gem_sack") {
+                production {
+                    input("obj.gem_tote")
+                    input("obj.gem_bag")
+                    input("obj.immaculate_mole_skin")
+                    statReq("stat.crafting", 81)
+                    xp(3000)
+                    output("obj.gem_sack")
+                    category("GemContainer")
+                }
+                column(COL_TICKS, 0)
+                column(COL_SPAM_MESSAGE, "You make a {output}.")
+            }
         }
 
         section("Shields", category = "Shield") {
