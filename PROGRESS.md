@@ -354,7 +354,7 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `other/login` | 1 | 184 | 0 | 0 | 2026-10-25 |
 | `other/mapclock` | 1 | 63 | 0 | 0 | 2026-10-22 |
 | `other/moon-sets` | 7 | 628 | 0 | 0 | 2026-11-15 |
-| `other/pets` | 99 | 7,840 | 0 | 0 | 2026-12-01 |
+| `other/pets` | 100 | 7,863 | 0 | 0 | 2026-12-03 |
 | `other/pets/pack` | 7 | 1,292 | 0 | 0 | 2026-10-09 |
 | `other/plank-sack` | 4 | 164 | 0 | 0 | 2026-10-18 |
 | `other/sandstorm` | 2 | 364 | 0 | 0 | 2026-08-18 |
@@ -369,9 +369,10 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `other/treasure-trails/pack` | 5 | 516 | 0 | 0 | 2026-12-01 |
 | `other/windmill` | 2 | 133 | 0 | 0 | 2026-09-23 |
 | `other/windmill/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
-| `quest` | 130 | 34,436 | 19 | 5 | 2026-12-01 |
-| `quest/pack` | 6 | 535 | 0 | 0 | 2026-12-01 |
-| `raids/toa` | 159 | 22,808 | 3 | 1 | 2026-11-10 |
+| `quest` | 136 | 35,585 | 20 | 5 | 2026-12-03 |
+| `quest/mudfoots-big-adventure` | 12 | 2,460 | 1 | 1 | 2026-12-03 |
+| `quest/pack` | 8 | 580 | 0 | 0 | 2026-12-03 |
+| `raids/toa` | 160 | 22,904 | 3 | 1 | 2026-12-02 |
 | `raids/toa/pack` | 8 | 1,629 | 0 | 0 | 2026-11-08 |
 | `skills/cooking` | 13 | 1,448 | 0 | 0 | 2026-12-01 |
 | `skills/cooking/pack` | 1 | 6 | 0 | 0 | 2026-11-05 |

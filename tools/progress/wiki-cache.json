@@ -158,6 +158,7 @@
         "Prayer flicking",
         "How to prayer flick",
         "1-tick prayer flicking",
+        "Off-ticking",
         "Equipment that affects Prayer",
         "Special attacks",
         "Passive/set effects",
@@ -1732,5 +1733,5 @@
       "Volcanic Mine"
     ]
   },
-  "fetched": "2026-12-02"
+  "fetched": "2026-12-05"
 }
