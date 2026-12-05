@@ -967,8 +967,19 @@ checked for walkability; the windup does not hold attacks.
 #### `poison`, `venom`, `freeze`
 
 ```kotlin
-fun poison(damage: Int = 0, chance: Int = 1, outOf: Int = 1, severity: Int = 0): Effect
-fun poison(damage: Int = 0, odds: Odds, severity: Int = 0): Effect
+fun poison(
+    damage: Int = 0,
+    chance: Int = 1,
+    outOf: Int = 1,
+    severity: Int = 0,
+    condition: Condition = Condition.Always,
+): Effect
+fun poison(
+    damage: Int = 0,
+    odds: Odds,
+    severity: Int = 0,
+    condition: Condition = Condition.Always,
+): Effect
 fun venom(chance: Int = 1, outOf: Int = 1): Effect
 fun venom(odds: Odds): Effect
 fun freeze(ticks: Int, chance: Int = 1, outOf: Int = 1): Effect
@@ -982,12 +993,14 @@ Rolls `random.of(outOf) < chance` and applies poison / `CombatEffects.venom(targ
 nothing to an already-envenomed player. To roll it only when an attack lands, put it in the hit's
 `onHit(...)`.
 
-`poison(damage = 8)` is the OSRS "starting at 8" poison: severity 40, five hits at each damage
-step, 180 total. `poison(severity = 40)` sets the severity directly, and `poison()` reads the
-caster's `npc_poison_severity` param (natural NPC poison), doing nothing if it is unset. `damage`
-and `severity` are mutually exclusive. Natural NPC poison applies regardless of damage, so build
-`poison()` outside the ability block (or use `Effect.Poison()`) and pass it to
-`onHit(..., evenOnMiss = true)` rather than gating it on a positive damage roll.
+`poison(severity = 40)` is the OSRS "starting at 8" poison: five hits at each damage step, 180
+total. `poison(damage = 8)` converts the starting damage to the minimum severity that deals it
+(36), and `poison()` reads the caster's `npc_poison_severity` param (natural NPC poison), doing
+nothing if it is unset. `damage` and `severity` are mutually exclusive. `condition` is evaluated
+against the target before applying poison, e.g. to skip a target that is already poisoned. Natural
+NPC poison applies regardless of damage, so build `poison()` outside the ability block (or use
+`Effect.Poison()`) and pass it to `onHit(..., evenOnMiss = true)` rather than gating it on a
+positive damage roll.
 
 #### `disablePrayers`
 
