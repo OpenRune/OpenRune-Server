@@ -8,6 +8,7 @@ import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.bosses.dsl.*
+import org.rsmod.api.bosses.dsl.poison as poisonEffect
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
@@ -59,6 +60,11 @@ constructor(
 
     private val growthlingsAlive = Condition.Custom { npc, _ -> hasLivingGrowthlings(npc) }
 
+    private val poisonCondition =
+        Condition.Custom { _, target ->
+            target != null && target.members && !PlayerPoison.isPoisoned(target)
+        }
+
     override fun ScriptContext.startup() {
         BossCombat.register(
             this,
@@ -70,11 +76,6 @@ constructor(
 
         deps.extensionRegistry.register(SUMMON_ROLL) { _, npc, target, _ ->
             trySummonGrowthlings(npc, target, npc.hitpoints)
-        }
-        deps.extensionRegistry.register(POISON) { _, npc, target, _ ->
-            if (target.members && !PlayerPoison.isPoisoned(target)) {
-                PlayerPoison.tryPoison(target, source = npc)
-            }
         }
 
         val growthlingType =
@@ -113,7 +114,7 @@ constructor(
                     hit {
                         damage(Accuracy(Roll(0..16), meleeAttackType = MeleeAttackType.Crush))
                         type(Melee)
-                        onHit(external(POISON))
+                        onHit(poisonEffect(condition = poisonCondition))
                     }
                 }
 
@@ -139,7 +140,7 @@ constructor(
                             missSound("synth.spellfail")
                             damage(Accuracy(Roll(0..10)))
                             type(Magic)
-                            onHit(external(POISON))
+                            onHit(poisonEffect(condition = poisonCondition))
                         }
                     }
                 }
@@ -301,7 +302,6 @@ constructor(
         private const val BOSS_NPC = "npc.gb_mossgiant"
         private const val SMOKE_SPOTANIM = "spotanim.smokepuff_large"
         private const val SUMMON_ROLL = "bryophyta.summon_roll"
-        private const val POISON = "bryophyta.poison"
         private const val GROWTHLING_COOLDOWN = "varn.bryophyta_growthling_cooldown"
         private const val GROWTHLING_WARNED = "varn.bryophyta_growthling_warned"
 
