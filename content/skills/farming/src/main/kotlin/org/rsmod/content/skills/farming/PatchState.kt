@@ -21,9 +21,9 @@ enum class Phase {
  * harvest lives or one pending batch.
  *
  * Packed layout (bit 31 marks it): crop 0-6, stage 7-10, watered 11, health 12-13, compost 14-15,
- * produce 16-19, phase 20-21, weeds 28-29. Bits 22-27 are reserved for later features and are
- * never reused for anything else. Legacy bits 20-27 held a countdown and are dropped without the
- * version bit.
+ * produce 16-19, phase 20-21, scarecrow 24, weeds 28-29. Bits 22-23 and 25-27 are reserved for
+ * later features and are never reused for anything else. Legacy bits 20-27 held a countdown and
+ * are dropped without the version bit.
  */
 data class PatchState(
     val weeds: Int = 0,
@@ -34,6 +34,7 @@ data class PatchState(
     val compost: Compost = Compost.NONE,
     val produce: Int = 0,
     val phase: Phase = Phase.GROWING,
+    val scarecrow: Boolean = false,
 ) {
     val cleared: Boolean
         get() = weeds >= CLEARED
@@ -43,6 +44,7 @@ data class PatchState(
     fun pack(): Int =
         VERSION or
             (weeds and 0x3 shl 28) or
+            (if (scarecrow) 1 shl 24 else 0) or
             (phase.ordinal shl 20) or
             (produce.coerceIn(0, 15) shl 16) or
             (compost.ordinal shl 14) or
@@ -53,6 +55,7 @@ data class PatchState(
 
     /** The value the client reads to pick this patch's appearance out of its transform table. */
     fun transmit(crop: Crop?): Int {
+        if (scarecrow) return FarmingScarecrow.transmit(weeds)
         if (crop == null) return weeds
         val art = crop.art
         val stage = stage.coerceIn(0, crop.stages)
@@ -73,6 +76,7 @@ data class PatchState(
             return PatchState(
                 weeds = (value ushr 28) and 0x3,
                 phase = if (current) Phase.entries.getOrElse((value ushr 20) and 0x3) { Phase.GROWING } else Phase.GROWING,
+                scarecrow = current && (value ushr 24) and 0x1 == 1,
                 produce = (value ushr 16) and 0xF,
                 compost = Compost.entries[(value ushr 14) and 0x3],
                 health = Health.entries[((value ushr 12) and 0x3).coerceAtMost(Health.entries.lastIndex)],

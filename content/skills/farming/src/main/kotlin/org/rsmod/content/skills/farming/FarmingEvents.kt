@@ -17,6 +17,8 @@ data class FarmingHarvestEvent(
     val final: Boolean,
 ) : UnboundEvent
 
+data class FarmingScarecrowPlacedEvent(val player: Player, val patch: PatchDef) : UnboundEvent
+
 data class FarmingClearEvent(val player: Player, val patch: PatchDef, val crop: Crop?, val dead: Boolean) :
     UnboundEvent
 

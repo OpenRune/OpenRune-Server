@@ -162,6 +162,49 @@ class FarmingGrowthTest {
     }
 
     @Test
+    fun `a weed covered scarecrow protects only sweetcorn on the same site`() {
+        val site = FarmingPatches.all.first { flowerSite(it.site) }.site
+        val allotment = FarmingPatches.bySite(site).first { it.kind == PatchKind.ALLOTMENT }
+        val flower = FarmingPatches.bySite(site).first { it.kind == PatchKind.FLOWER }
+        val elsewhere = FarmingPatches.all.first { it.kind == PatchKind.FLOWER && it.site != site }
+        for (crop in listOf(crop("obj.sweetcorn_seed"), crop("obj.potato_seed"))) {
+            for (protector in listOf(flower, elsewhere)) {
+                val states = arrayOf(planted(crop).copy(stage = 1), PatchState(scarecrow = true))
+                val minute = crop.cycleMinutes.toLong()
+                FarmingGrowth(listOf(allotment, protector), BooleanArray(2), FixedRandom(0, 0.0))
+                    .replay(states, minute - 1, minute, 0)
+                val expected = if (crop.seed == "obj.sweetcorn_seed" && protector == flower) Health.HEALTHY else Health.DISEASED
+                assertEquals(expected, states[0].health)
+                assertEquals(PatchState(scarecrow = true), states[1])
+            }
+        }
+    }
+
+    @Test
+    fun `saved scarecrow protects both allotments throughout offline replay while weeds regrow`() {
+        val site = FarmingPatches.all.first { flowerSite(it.site) }.site
+        val allotments = FarmingPatches.bySite(site).filter { it.kind == PatchKind.ALLOTMENT }
+        val flower = FarmingPatches.bySite(site).first { it.kind == PatchKind.FLOWER }
+        val sweetcorn = crop("obj.sweetcorn_seed")
+        for (patches in listOf(allotments + flower, listOf(flower) + allotments)) {
+            val states = patches.map {
+                val state = if (it == flower) PatchState(weeds = 3, scarecrow = true)
+                else planted(sweetcorn).copy(stage = 1)
+                PatchState.unpack(state.pack())
+            }.toTypedArray()
+            FarmingGrowth(patches, BooleanArray(patches.size), FixedRandom(0, 0.0))
+                .replay(states, 0, sweetcorn.cycleMinutes.toLong() * (sweetcorn.stages + 10), 0)
+            for (i in patches.indices) {
+                if (patches[i] == flower) assertEquals(PatchState(scarecrow = true), states[i])
+                else {
+                    assertEquals(sweetcorn.stages, states[i].stage)
+                    assertEquals(Health.HEALTHY, states[i].health)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `empty patches regrow one weed stage on each five minute tick`() {
         val patch = FarmingPatches.all.first()
         val raked = PatchState(weeds = PatchState.CLEARED)
