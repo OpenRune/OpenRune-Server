@@ -88,19 +88,24 @@ fun PatchState.empty(): PatchState = PatchState(weeds = PatchState.CLEARED)
 
 /**
  * Chance to save a harvest life out of 256 (Farming: `1 + floor(low(99-L)/98 + high(L-1)/98 +
- * 0.5)`). Diary [bonus] adds flat to each endpoint.
+ * 0.5)`). Item boosts (magic secateurs 10%, Farming cape 5%) add up and floor each endpoint
+ * once; diary [bonus] then adds flat.
  */
-fun Crop.saveThreshold(farmingLevel: Int, bonus: Int = 0): Int {
+fun Crop.saveThreshold(farmingLevel: Int, itemPercent: Int = 0, bonus: Int = 0): Int {
     val level = farmingLevel.coerceIn(1, 99)
-    val low = checkNotNull(saveLow) + bonus
-    val high = checkNotNull(saveHigh) + bonus
+    val low = checkNotNull(saveLow) * (100 + itemPercent) / 100 + bonus
+    val high = checkNotNull(saveHigh) * (100 + itemPercent) / 100 + bonus
     return 1 + Math.floorDiv(low * (99 - level) + high * (level - 1) + 49, 98)
 }
 
-/** Batch size for [HarvestModel.BATCH] crops: limpwurt rolls `[0, L-1]` over [harvestLevelDivisor]. */
-fun Crop.harvestAmount(farmingLevel: Int, roll: (Int) -> Int): Int {
+/**
+ * Batch size for [HarvestModel.BATCH] crops: limpwurt rolls `[0, L-1]` over [harvestLevelDivisor],
+ * where L is the level floored after adding the magic secateurs 10%.
+ */
+fun Crop.harvestAmount(farmingLevel: Int, magicSecateurs: Boolean, roll: (Int) -> Int): Int {
     if (harvestLevelDivisor == 0) return harvestAmount
-    return harvestAmount + roll(farmingLevel.coerceAtLeast(1)) / harvestLevelDivisor
+    val boosted = farmingLevel * (if (magicSecateurs && this.magicSecateurs) 110 else 100) / 100
+    return harvestAmount + roll(boosted.coerceAtLeast(1)) / harvestLevelDivisor
 }
 
 fun PatchState.harvested(saveLife: Boolean): PatchState =

@@ -140,7 +140,7 @@ class FarmingSiteAccessTest {
             override fun of(minInclusive: Int, maxInclusive: Int) = maxInclusive
             override fun randomDouble(): Double = 0.999
         }
-        val service = FarmingService(XpModifiers(emptySet()), random, events, farmingSiteAccess())
+        val service = FarmingService(XpModifiers(emptySet()), random, events, farmingSiteAccess(), FarmingEquipment(random))
         private val coroutine = GameCoroutine("farming-site-access-test")
         private var result: Result<Unit>? = null
 

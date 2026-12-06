@@ -73,6 +73,7 @@ class FarmingScript @Inject constructor(
             when {
                 obj == SPADE -> if (!dig(patch)) mes(NOTHING)
                 obj == RAKE -> rake(patch, bound)
+                obj == EMPTY_POT -> fillPot(patch)
                 obj == PLANT_CURE -> plantCure(patch)
                 WateringCans.isCan(obj) -> water(patch, obj, slot)
                 FarmingCrops.bySeed(obj) != null -> plant(patch, obj)
@@ -82,6 +83,7 @@ class FarmingScript @Inject constructor(
     }
 
     private companion object {
+        const val EMPTY_POT = "obj.plantpot_empty"
         const val TIMER_TRANSMIT = "timer.farming_transmit"
         const val TRANSMIT_INTERVAL = 10
         val HARVEST_OPS = setOf("harvest", "collect")

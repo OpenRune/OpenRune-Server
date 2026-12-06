@@ -18,6 +18,7 @@ internal const val ANIM_PLANT: String = "seq.farming_seed_dibbing"
 internal const val ANIM_WATER: String = "seq.farming_watering"
 internal const val ANIM_HARVEST: String = "seq.picking_low"
 internal const val ANIM_CURE: String = "seq.farming_plant_cure"
+internal const val ANIM_COMPOST: String = "seq.farming_trowel_digging"
 internal const val ANIM_POUR_COMPOST: String = "seq.farming_pour_water"
 internal const val SOUND_COMPOST: String = "synth.farming_compost"
 internal const val SOUND_PLANT: String = "synth.farming_dibbing"
@@ -77,6 +78,7 @@ data class Crop(
     val diseaseMax: Int? = null,
     val diseaseLegacy: Boolean = false,
     val deathMinutes: Int? = null,
+    val magicSecateurs: Boolean = false,
 ) {
     /** Whether this crop's harvest is source-backed: unsourced yields (null save constants) stay unshipped. */
     val harvestShipped: Boolean
@@ -114,6 +116,7 @@ private fun FarmingCropRow.toCrop(indices: Map<Int, Int>): Crop =
         diseaseMax = diseaseMax,
         diseaseLegacy = diseaseLegacy,
         deathMinutes = deathMinutes,
+        magicSecateurs = magicSecateurs,
     )
 
 object FarmingCrops {
