@@ -364,7 +364,7 @@ constructor(
         var pickaxeType =
             ServerCacheManager.getItem(pickaxe.id)
                 ?: return
-        var animName = pickaxeType.paramOrNull(params.skill_anim)?.internalName
+        var animName = zalcanoMiningAnim(pickaxeType)
         if (animName == null) {
             spam("You need a pickaxe to mine Zalcano.")
             return
@@ -375,7 +375,7 @@ constructor(
             }
             pickaxe = Mining.findPickaxe(player) ?: return
             pickaxeType = ServerCacheManager.getItem(pickaxe.id) ?: return
-            animName = pickaxeType.paramOrNull(params.skill_anim)?.internalName ?: return
+            animName = zalcanoMiningAnim(pickaxeType) ?: return
             val maxHit = miningMaxHit(player.miningLvl, pickaxeType)
             player.faceNpc(npc)
             spam("You swing your pick at Zalcano.")
@@ -671,7 +671,7 @@ constructor(
         }
         val pattern = random.pick(SYMBOL_PATTERNS)
         val positions = pattern.toMutableList().also { shuffle(it) }
-        val blueCount = random.of(SYMBOL_MIN_BLUE, SYMBOL_MAX_BLUE)
+        val blueCount = (positions.size / 3).coerceAtMost(MAX_BLUE_SYMBOLS)
         val spawnCycle = mapClock.cycle + SYMBOL_SPAWN_DELAY
         val active = mutableListOf<ActiveSymbol>()
         worldQueues.add(SYMBOL_SPAWN_DELAY) {
@@ -734,6 +734,14 @@ constructor(
         val spawn = random.pick(GOLEM_SPAWNS)
         npc.anim("seq.zalcano_attack_golem")
         fireProjectile(npc, spawn, GOLEM_ATTACK_SPOT, GOLEM_ATTACK_PROJ)
+        worldQueues.add(GOLEM_SPAWN_DELAY - 1) {
+            worldRepo.spotanimMap(
+                SpotanimType(GOLEM_SPAWN_SPOT.asRSCM(RSCMType.SPOTANIM)),
+                spawn,
+                height = GOLEM_SPAWN_HEIGHT,
+                delay = GOLEM_SPAWN_EFFECT_DELAY,
+            )
+        }
         golemSpawnCoords = spawn
         golemSpawnCycle = mapClock.cycle + GOLEM_SPAWN_DELAY
     }
@@ -789,17 +797,18 @@ constructor(
             }
             if (symbol.empower) {
                 symbolDamageCycles.remove(uuid)
+                orangeMessageCycles.remove(player)
+                blueSymbolPlayers.add(player)
                 val lastMessage = empowerMessageCycles[player] ?: -1
-                if (blueSymbolPlayers.add(player)) {
-                    player.spotanim("spotanim.zalcano_pentagram_empower")
-                }
                 if (mapClock.cycle - lastMessage >= SYMBOL_EMPOWER_PULSE) {
                     empowerMessageCycles[player] = mapClock.cycle
+                    player.spotanim("spotanim.zalcano_pentagram_empower")
                     player.spam("You feel the symbol beneath your feet fill you with power.")
                 }
                 continue
             }
             blueSymbolPlayers.remove(player)
+            empowerMessageCycles.remove(player)
             val nextDamage = symbolDamageCycles[uuid]
             if (nextDamage == null) {
                 symbolDamageCycles[uuid] = mapClock.cycle + SYMBOL_DAMAGE_INTERVAL
@@ -818,8 +827,7 @@ constructor(
             player.queueHit(boss ?: return, 1, HitType.Typeless, damage, playerHitModifier)
             player.runEnergy = (player.runEnergy - SYMBOL_ENERGY_DRAIN).coerceAtLeast(0)
             UpdateRun.energy(player, player.runEnergy)
-            val lastMessage = orangeMessageCycles[player] ?: -1
-            if (mapClock.cycle - lastMessage >= SYMBOL_MESSAGE_INTERVAL) {
+            if (orangeMessageCycles[player] == null) {
                 orangeMessageCycles[player] = mapClock.cycle
                 player.spam("You feel the symbol beneath your feet burning through you.")
                 player.say("Agh!")
@@ -882,9 +890,14 @@ constructor(
         if (golemAbsorbCycle != -1) {
             return
         }
-        golem.spotanim(GOLEM_SPAWN_SPOT, height = GOLEM_SPAWN_HEIGHT)
+        golem.anim("seq.ds2_stone_guardian_attack_move")
         golem.noneMode()
-        golemAbsorbCycle = mapClock.cycle + 1
+        golemAbsorbCycle = mapClock.cycle + 2
+        worldQueues.add(1) {
+            if (golem === this.golem && golem.isSlotAssigned) {
+                golem.spotanim(GOLEM_SPAWN_SPOT, height = GOLEM_ABSORB_HEIGHT)
+            }
+        }
     }
 
     private fun finishGolemAbsorb(golem: Npc) {
@@ -1020,7 +1033,6 @@ constructor(
             }
         if (dest != null) {
             PathingEntityCommon.teleport(player, collision, dest)
-            player.anim(SHOCKWAVE_SEQ)
         }
         player.frozen = true
         player.routeDestination.clear()
@@ -1244,9 +1256,11 @@ constructor(
         private const val GOLEM_ATTACK_SPOT = "spotanim.zalcano_golem_attack"
         private const val GOLEM_SPAWN_SPOT = "spotanim.zalcano_golem_spawn"
         private const val TEPHRA_SPOT = "spotanim.zalcano_ore_throw"
-        private const val GOLEM_SPAWN_HEIGHT = 38
+        private const val GOLEM_SPAWN_HEIGHT = 28
+        private const val GOLEM_ABSORB_HEIGHT = 38
         private const val GOLEM_SPAWN_DELAY = 6
-        private const val GOLEM_HEAL_RANGE = 2
+        private const val GOLEM_SPAWN_EFFECT_DELAY = 25
+        private const val GOLEM_HEAL_RANGE = 1
         private const val GOLEM_REROUTE_INTERVAL = 8
         private const val GOLEM_HP = 14
         private const val GOLEM_HEAL = 50
@@ -1260,14 +1274,12 @@ constructor(
         private const val PEBBLE_MIN_HIT = 1
         private const val PEBBLE_MAX_HIT = 5
         private const val PEBBLE_CHANCE = 15
-        private const val SYMBOL_LIFETIME = 80
+        private const val SYMBOL_LIFETIME = 24
         private const val SYMBOL_SPAWN_DELAY = 1
         private const val SYMBOL_DAMAGE_INTERVAL = 3
         private const val SYMBOL_MAX_HIT = 26
-        private const val SYMBOL_MIN_BLUE = 4
-        private const val SYMBOL_MAX_BLUE = 5
+        private const val MAX_BLUE_SYMBOLS = 5
         private const val SYMBOL_ENERGY_DRAIN = 25
-        private const val SYMBOL_MESSAGE_INTERVAL = 4
         private const val SYMBOL_EMPOWER_PULSE = 5
         private const val DOWN_MIN = 20
         private const val DOWN_MAX = 29
@@ -1279,7 +1291,6 @@ constructor(
         private const val SHOCKWAVE_DAMAGE = 10
         private const val SHOCKWAVE_KNOCKBACK_TILES = 2
         private const val SHOCKWAVE_STUN_TICKS = 3
-        private const val SHOCKWAVE_SEQ = "seq.zalcano_flyback"
         private const val TEPHRA_IMPACT_DELAY = 2
         private const val TEPHRA_THROW_SPEED = 3
         private const val TEPHRA_THROW_RANGE = 10

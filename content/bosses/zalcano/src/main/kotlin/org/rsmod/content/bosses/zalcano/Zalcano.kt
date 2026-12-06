@@ -48,6 +48,27 @@ private val ZALCANO_SKIP_ENTRY_WARNING =
 private val ZALCANO_MINING_ROCK = AttributeKey<CoordGrid>(temp = true)
 private val ZALCANO_MINING_TILE = AttributeKey<CoordGrid>(temp = true)
 
+internal val ZALCANO_MINING_ANIMS =
+    mapOf(
+        "obj.bronze_pickaxe" to "seq.human_mining_zalcano_bronze_pickaxe",
+        "obj.iron_pickaxe" to "seq.human_mining_zalcano_iron_pickaxe",
+        "obj.steel_pickaxe" to "seq.human_mining_zalcano_steel_pickaxe",
+        "obj.black_pickaxe" to "seq.human_mining_zalcano_black_pickaxe",
+        "obj.mithril_pickaxe" to "seq.human_mining_zalcano_mithril_pickaxe",
+        "obj.adamant_pickaxe" to "seq.human_mining_zalcano_adamant_pickaxe",
+        "obj.rune_pickaxe" to "seq.human_mining_zalcano_rune_pickaxe",
+        "obj.dragon_pickaxe" to "seq.human_mining_zalcano_dragon_pickaxe",
+        "obj.dragon_pickaxe_pretty" to "seq.human_mining_zalcano_dragon_pickaxe_pretty",
+        "obj.zalcano_pickaxe" to "seq.human_mining_zalcano_zalcano_pickaxe",
+        "obj.infernal_pickaxe" to "seq.human_mining_zalcano_infernal_pickaxe",
+        "obj.3a_pickaxe" to "seq.human_mining_zalcano_3a_pickaxe",
+        "obj.crystal_pickaxe" to "seq.human_mining_zalcano_crystal_pickaxe",
+    )
+
+internal fun zalcanoMiningAnim(pickaxe: ItemServerType): String? =
+    ZALCANO_MINING_ANIMS[pickaxe.internalName]
+        ?: pickaxe.paramOrNull(params.skill_anim)?.internalName
+
 class Zalcano
 @Inject
 constructor(
@@ -388,10 +409,6 @@ constructor(
             player.coords.x in base.x - 1..base.x + 3 &&
             player.coords.z in base.z - 1..base.z + 3
 
-    private fun zalcanoMiningAnim(pickaxe: ItemServerType): String? =
-        ZALCANO_MINING_ANIMS[pickaxe.internalName]
-            ?: pickaxe.paramOrNull(params.skill_anim)?.internalName
-
     private suspend fun ProtectedAccess.refineTephra(loc: BoundLocInfo) {
         if (!isWithinDistance(loc, 1)) {
             return
@@ -490,23 +507,6 @@ constructor(
         private const val FULL_TEPHRA_MESSAGE =
             "Your inventory is too full to hold any more tephra."
         private const val CRYSTAL_SHARD = "obj.prif_crystal_shard"
-
-        private val ZALCANO_MINING_ANIMS =
-            mapOf(
-                "obj.bronze_pickaxe" to "seq.human_mining_zalcano_bronze_pickaxe",
-                "obj.iron_pickaxe" to "seq.human_mining_zalcano_iron_pickaxe",
-                "obj.steel_pickaxe" to "seq.human_mining_zalcano_steel_pickaxe",
-                "obj.black_pickaxe" to "seq.human_mining_zalcano_black_pickaxe",
-                "obj.mithril_pickaxe" to "seq.human_mining_zalcano_mithril_pickaxe",
-                "obj.adamant_pickaxe" to "seq.human_mining_zalcano_adamant_pickaxe",
-                "obj.rune_pickaxe" to "seq.human_mining_zalcano_rune_pickaxe",
-                "obj.dragon_pickaxe" to "seq.human_mining_zalcano_dragon_pickaxe",
-                "obj.dragon_pickaxe_pretty" to "seq.human_mining_zalcano_dragon_pickaxe_pretty",
-                "obj.zalcano_pickaxe" to "seq.human_mining_zalcano_zalcano_pickaxe",
-                "obj.infernal_pickaxe" to "seq.human_mining_zalcano_infernal_pickaxe",
-                "obj.3a_pickaxe" to "seq.human_mining_zalcano_3a_pickaxe",
-                "obj.crystal_pickaxe" to "seq.human_mining_zalcano_crystal_pickaxe",
-            )
 
         private val PRISON_ARRIVAL = CoordGrid(3033, 6068)
         private val PRIF_ARRIVAL = CoordGrid(3283, 6058)
