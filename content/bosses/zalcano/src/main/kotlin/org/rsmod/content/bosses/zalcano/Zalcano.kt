@@ -8,6 +8,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
@@ -29,6 +30,7 @@ constructor(
     private val arena: ZalcanoArena,
     private val manager: ZalcanoManager,
     private val areaChecker: AreaChecker,
+    private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         arena.initialize()
@@ -126,6 +128,14 @@ constructor(
                         manager.debugSetHitpoints(value)
                         player.mes("Set Zalcano hitpoints to $value.")
                     }
+                    "mine" -> {
+                        val npc = manager.boss
+                        if (npc == null || manager.phase != Phase.Down) {
+                            player.mes("Zalcano is not down.")
+                            return@cheat
+                        }
+                        launcher.launch(player) { with(manager) { mineZalcano(npc) } }
+                    }
                     "down" -> {
                         manager.debugKnockdown()
                         player.mes("Knocked Zalcano down.")
@@ -140,7 +150,7 @@ constructor(
                     }
                     else ->
                         player.mes(
-                            "Usage: ::zalcano [reset|throw|rock|down|rise|hp <0..1000>|" +
+                            "Usage: ::zalcano [reset|throw|rock|down|rise|mine|hp <0..1000>|" +
                                 "armour <0..300>|attack <rockfall|symbols|redball|golem|pebbles>]",
                         )
                 }
