@@ -63,6 +63,52 @@ class FarmingInventoryTest {
     }
 
     @Test
+    fun `magic secateurs save lives from inventory or worn equipment`() {
+        for (worn in listOf(false, true)) {
+            val f = Fixture("guam", rolls = listOf(85))
+            val pending = f.grown(lives = 1)
+            f.fill()
+            f.player.inv[0] = null
+            if (worn) f.player.worn[3] = InvObj(MAGIC_SECATEURS) else f.player.inv[1] = InvObj(MAGIC_SECATEURS)
+            f.op()
+            assertEquals(1, f.count(f.crop.produce))
+            assertEquals(pending, f.state())
+            assertEquals(125, f.xp())
+        }
+    }
+
+    @Test
+    fun `bounty amulet saves two seeds on a lucky allotment plant and spends one charge`() {
+        val f = Fixture("potato", rolls = listOf(0))
+        f.state(PatchState().empty())
+        f.give(f.crop.seed, 3)
+        f.give(DIBBER)
+        f.player.worn[2] = InvObj(FarmingEquipment.BOUNTY)
+        f.use(f.crop.seed)
+        assertEquals(2, f.count(f.crop.seed))
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(1, f.player.vars[FarmingEquipment.BOUNTY_USES])
+        assertEquals(listOf(4), f.random.bounds)
+    }
+
+    @Test
+    fun `filling a pot needs a trowel and an empty weeded patch`() {
+        val f = Fixture("guam")
+        f.state(PatchState().empty())
+        f.give("obj.plantpot_empty", 2)
+        f.use("obj.plantpot_empty")
+        assertEquals(2, f.count("obj.plantpot_empty"))
+        f.give("obj.gardening_trowel")
+        f.use("obj.plantpot_empty")
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(1, f.count("obj.plantpot_compost"))
+        f.state(PatchState(weeds = 2))
+        f.use("obj.plantpot_empty")
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(0, f.xp())
+    }
+
+    @Test
     fun `huasca requires level 65 and pays planting XP only on its final pick`() {
         val f = Fixture("huasca")
         f.state(PatchState().empty())
@@ -731,7 +777,7 @@ class FarmingInventoryTest {
         val patch = FarmingPatches.all.first { it.kind == crop.kind }
         val random = FixedRandom(rolls)
         private val events = EventBus()
-        val service = FarmingService(XpModifiers(emptySet()), random, events, FarmingSiteAccess(quests))
+        val service = FarmingService(XpModifiers(emptySet()), random, events, FarmingSiteAccess(quests), FarmingEquipment(random))
         private val script = FarmingScript(service, FarmingCompostService(service))
         private val coroutine = GameCoroutine("farming-inventory-test")
         private var result: Result<Unit>? = null
@@ -876,6 +922,7 @@ class FarmingInventoryTest {
     }
 
     companion object {
+        private const val MAGIC_SECATEURS = "obj.fairy_enchanted_secateurs"
         private const val CAN_8 = "obj.watering_can_8"
         private const val CAN_7 = "obj.watering_can_7"
         private val restored = mutableListOf<() -> Unit>()

@@ -36,6 +36,7 @@ constructor(
     private val random: GameRandom,
     private val eventBus: EventBus,
     private val siteAccess: FarmingSiteAccess,
+    private val equipment: FarmingEquipment,
 ) {
     private class Part(val patch: PatchDef, val varbit: String, val coord: CoordGrid)
 
@@ -180,8 +181,10 @@ constructor(
             resetAnim()
             return
         }
-        if (!invDel(inv, seed, crop.seedsPerPlant, strict = true).success) return
+        val count = equipment.seedCost(player, crop)
+        if (!invDel(inv, seed, count, strict = true).success) return
         store(player, patch, PatchState(weeds = PatchState.CLEARED, cropIndex = crop.index, compost = current.compost))
+        equipment.planted(player, crop, count)
         val name = ServerCacheManager.getItem(seed.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: crop.name
         val seeds = if (crop.seedsPerPlant == 1) article(name) else "${crop.seedsPerPlant} ${name}s"
         spam("You plant $seeds in the ${patch.kind.label}.")
@@ -268,7 +271,9 @@ constructor(
         }
         val produce = checkNotNull(crop.produce)
         val amount =
-            if (crop.harvest == HarvestModel.BATCH) crop.harvestAmount(player.farmingLvl) { random.of(it) } else 1
+            if (crop.harvest == HarvestModel.BATCH) {
+                crop.harvestAmount(player.farmingLvl, equipment.magicSecateurs(player, crop)) { random.of(it) }
+            } else 1
         val transaction = prepareHarvest(player, produce, amount)
         if (!transaction.success) {
             mes("You don't have enough inventory space to hold any more produce.")
@@ -308,7 +313,8 @@ constructor(
     private fun ProtectedAccess.nextAfterHarvest(state: PatchState, crop: Crop, patch: PatchDef): PatchState =
         when (crop.harvest) {
             HarvestModel.LIVES -> {
-                val threshold = crop.saveThreshold(player.farmingLvl, FarmingPatches.yieldBonus(player, patch))
+                val itemPercent = equipment.harvestItemPercent(player, crop)
+                val threshold = crop.saveThreshold(player.farmingLvl, itemPercent, FarmingPatches.yieldBonus(player, patch))
                 state.harvested(random.of(SAVE_ROLL) < threshold)
             }
             HarvestModel.BATCH -> state.empty()
@@ -361,6 +367,18 @@ constructor(
         spam("You have successfully cleared this patch for new crops.")
         eventBus.publish(FarmingClearEvent(player, patch, crop, dead))
         return true
+    }
+
+    suspend fun ProtectedAccess.fillPot(patch: PatchDef) {
+        val state = state(player, patch)
+        if (state.crop != null || !state.cleared) return mes("The patch needs to be empty and weeded first.")
+        if (!inv.contains(TROWEL)) return mes("You need a gardening trowel to do that.")
+        anim(ANIM_COMPOST)
+        delay(FILL_TICKS)
+        resetAnim()
+        val current = state(player, patch)
+        if (current.crop != null || !current.cleared || !inv.contains(TROWEL)) return
+        invReplace(inv, PLANT_POT, 1, FILLED_POT)
     }
 
     /** Site XP bonuses (Falador medium diary +10%) apply to every Farming action on that patch. */
@@ -429,12 +447,16 @@ constructor(
         const val VARP_CLOCK = "varp.farming_clock"
         const val DIG_WARNING_DISABLED = "varbit.settings_farming_dig_disable_warning"
         const val VIAL = "obj.vial_empty"
+        const val PLANT_POT = "obj.plantpot_empty"
+        const val FILLED_POT = "obj.plantpot_compost"
+        const val TROWEL = "obj.gardening_trowel"
         const val ANIM_DIG = "seq.human_dig"
         const val TRANSMIT_RADIUS = 52
 
         // UNVERIFIED: live raking cycles every 4 ticks and yields a weed on roughly a third of cycles; this is a guaranteed weed every 3
         const val RAKE_TICKS = 3
         const val PLANT_TICKS = 3
+        const val FILL_TICKS = 3
         const val HARVEST_TICKS = 3
         const val RAKE_XP = 4.0
         const val WATER_XP = 1.0
