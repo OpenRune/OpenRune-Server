@@ -4,7 +4,6 @@ import dtx.core.ArgMap
 import dtx.core.with
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import kotlin.math.ceil
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.death.NpcDeathDropContext
 import org.rsmod.api.death.NpcDeathDropHook
@@ -91,20 +90,23 @@ constructor(
                         } else {
                             random.of(drop.count.first, drop.count.last)
                         }
-                    var count = (rolled * (points / MAX_POINTS.toDouble())).toInt().coerceAtLeast(1)
-                    if (isMvp) {
-                        count = ceil(count * 1.1).toInt()
-                    }
+                    val count =
+                        scaledMainDropCount(
+                            rolled = rolled,
+                            points = points,
+                            isMvp = isMvp,
+                            maxPoints = MAX_POINTS,
+                        )
                     items += LootItem(drop.obj, count, null)
                 }
             }
 
             val shards =
-                when {
-                    isMvp -> 3
-                    contribution.points >= UNIQUE_POINT_THRESHOLD -> 2
-                    else -> 1
-                }
+                crystalShardCount(
+                    isMvp = isMvp,
+                    points = contribution.points,
+                    uniqueThreshold = UNIQUE_POINT_THRESHOLD,
+                )
             items += LootItem(CRYSTAL_SHARD, shards, null)
             deliver(player, npc, coords, eventId, items)
         }
@@ -193,3 +195,21 @@ constructor(
         private const val REWARD_MODE_EXPERIENCE = 1
     }
 }
+
+internal fun scaledMainDropCount(
+    rolled: Int,
+    points: Int,
+    isMvp: Boolean,
+    maxPoints: Int,
+): Int {
+    val scaled = (rolled * (points.coerceAtMost(maxPoints) / maxPoints.toDouble())).toInt()
+    val count = scaled.coerceAtLeast(1)
+    return if (isMvp) (count * 11 + 9) / 10 else count
+}
+
+internal fun crystalShardCount(isMvp: Boolean, points: Int, uniqueThreshold: Int): Int =
+    when {
+        isMvp -> 3
+        points >= uniqueThreshold -> 2
+        else -> 1
+    }
