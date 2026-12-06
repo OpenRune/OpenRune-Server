@@ -1,0 +1,42 @@
+[[varp]]
+id = "varp.zalcano_reward_mode"
+scope = "Perm"
+transmit = "Never"
+
+[[npc]]
+id = "npc.zalcano"
+inherit = "npc.zalcano"
+wanderRange = 3
+respawnDir = "West"
+giveChase = false
+regenRate = 0
+
+[npc.params]
+"param.boss_hp_bar_mode" = 1
+
+[[npc]]
+id = "npc.zalcano_weak"
+inherit = "npc.zalcano_weak"
+wanderRange = 0
+respawnDir = "West"
+giveChase = false
+regenRate = 0
+
+[npc.params]
+"param.boss_hp_bar_mode" = 1
+
+[[npc]]
+id = "npc.zalcano_instructor"
+inherit = "npc.zalcano_instructor"
+wanderRange = 3
+respawnDir = "South"
+giveChase = false
+
+[[npc]]
+id = "npc.zalcano_golem"
+inherit = "npc.zalcano_golem"
+defaultMode = "None"
+moveRestrict = "Normal"
+wanderRange = 0
+respawnDir = "North"
+giveChase = false

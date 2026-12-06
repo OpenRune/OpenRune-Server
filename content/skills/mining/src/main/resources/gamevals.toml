@@ -50,3 +50,5 @@ mining_ancientessence = 55512
 mining_calcified = 55513
 mining_gauntlet_rock = 55515
 mining_gauntlet_rock_hm = 55516
+mining_zalcano_rock_active = 55518
+mining_zalcano_rock_partial = 55519

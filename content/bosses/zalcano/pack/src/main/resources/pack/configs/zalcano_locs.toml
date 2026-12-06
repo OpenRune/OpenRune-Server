@@ -1,0 +1,9 @@
+[[object]]
+id = "loc.zalcano_rock_active"
+inherit = "loc.zalcano_rock_active"
+contentGroup = "content.rock"
+
+[[object]]
+id = "loc.zalcano_rock_partial"
+inherit = "loc.zalcano_rock_partial"
+contentGroup = "content.rock"

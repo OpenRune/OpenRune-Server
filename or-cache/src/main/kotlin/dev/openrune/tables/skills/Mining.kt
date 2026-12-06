@@ -691,6 +691,40 @@ object Mining {
                 column(COL_CELESTIAL_RING, false)
             }
 
+            row("dbrow.mining_zalcano_rock_active") {
+                columnRSCM(COL_ROCK_OBJECT, "loc.zalcano_rock_active")
+                column(COL_LEVEL, 1)
+                column(COL_XP, 352)
+                columnRSCM(COL_ORE_ITEM, "obj.zalcano_ore")
+                column(COL_RESPAWN_CYCLES, 0)
+                column(COL_SUCCESS_RATE_LOW, 0)
+                column(COL_SUCCESS_RATE_HIGH, 140)
+                column(COL_DEPLETE_MECHANIC, 3)
+                column(COL_CLUE_BASE_CHANCE, 0)
+                column(COL_MINING_WALL, false)
+                column(COL_MINING_GLOVES, 0)
+                column(COL_VARROCK_ARMOUR, 1)
+                column(COL_MINING_CAPE, true)
+                column(COL_CELESTIAL_RING, true)
+            }
+
+            row("dbrow.mining_zalcano_rock_partial") {
+                columnRSCM(COL_ROCK_OBJECT, "loc.zalcano_rock_partial")
+                column(COL_LEVEL, 1)
+                column(COL_XP, 352)
+                columnRSCM(COL_ORE_ITEM, "obj.zalcano_ore")
+                column(COL_RESPAWN_CYCLES, 0)
+                column(COL_SUCCESS_RATE_LOW, 0)
+                column(COL_SUCCESS_RATE_HIGH, 25)
+                column(COL_DEPLETE_MECHANIC, 3)
+                column(COL_CLUE_BASE_CHANCE, 0)
+                column(COL_MINING_WALL, false)
+                column(COL_MINING_GLOVES, 0)
+                column(COL_VARROCK_ARMOUR, 1)
+                column(COL_MINING_CAPE, true)
+                column(COL_CELESTIAL_RING, true)
+            }
+
             for ((suffix, rowName) in
                 listOf("" to "dbrow.mining_gauntlet_rock", "_hm" to "dbrow.mining_gauntlet_rock_hm")) {
                 row(rowName) {

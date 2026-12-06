@@ -1,0 +1,12 @@
+[[area]]
+name = "Zalcano's Prison"
+area_id = "area.zalcano_prison"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3016, 6032],
+    [3048, 6032],
+    [3048, 6072],
+    [3016, 6072],
+]
