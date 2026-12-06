@@ -110,6 +110,7 @@ constructor(
     private val blueSymbolPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     private val orangeMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
     private val symbolDamageCycles: MutableMap<Long, Int> = HashMap()
+    private val throwReadyCycles: MutableMap<Long, Int> = HashMap()
 
     private var symbols: List<ActiveSymbol> = emptyList()
     private var nextAttackCycle: Int = -1
@@ -147,12 +148,29 @@ constructor(
         blueSymbolPlayers.remove(player)
         orangeMessageCycles.remove(player)
         player.uuid?.let { symbolDamageCycles.remove(it) }
+        player.uuid?.let { throwReadyCycles.remove(it) }
         if (barPlayers.remove(player)) {
             boss?.let { hpBar.onClose(player, it) }
         }
         if (playersInArea.isEmpty()) {
             nextAttackCycle = -1
         }
+        clearTephra(player)
+    }
+
+    fun clearTephra(player: Player) {
+        destroyTephra(player.inv)
+        destroyTephra(player.worn)
+    }
+
+    fun canThrow(player: Player): Boolean =
+        player.uuid?.let { mapClock.cycle >= (throwReadyCycles[it] ?: 0) } ?: false
+
+    fun inThrowRange(player: Player, npc: Npc): Boolean =
+        player.isWithinDistance(npc, TEPHRA_THROW_RANGE)
+
+    private fun markThrow(player: Player) {
+        player.uuid?.let { throwReadyCycles[it] = mapClock.cycle + TEPHRA_THROW_SPEED }
     }
 
     fun onLogout(player: Player) {
@@ -206,6 +224,9 @@ constructor(
         val points: Int
             get() = hitpointDamage + 2 * shieldDamage
 
+        val damage: Int
+            get() = hitpointDamage + shieldDamage
+
         val tertiaryPoints: Int
             get() = hitpointDamage.coerceAtMost(400) + 2 * shieldDamage.coerceAtMost(300)
     }
@@ -253,6 +274,10 @@ constructor(
         if (phase != Phase.Armoured || npc !== boss || npc.hitpoints <= 0) {
             return
         }
+        if (!canThrow(player)) {
+            return
+        }
+        markThrow(player)
         val maxHit = tephraMaxHit(player, blue)
         val hit = if (blue || random.of(20) != 0) random.of(1, maxHit) else 0
         playTephraThrow(player, npc)
@@ -283,6 +308,10 @@ constructor(
     private fun throwWieldedTephra(player: Player, hit: HitBuilder) {
         val npc = boss ?: return
         hit.damage = 0
+        if (!canThrow(player)) {
+            return
+        }
+        markThrow(player)
         val slot = Wearpos.RightHand.slot
         val worn = player.worn[slot] ?: return
         if (worn.id != IMBUED_TEPHRA_ID) {
@@ -308,6 +337,10 @@ constructor(
         if (golem !== this.golem || golem.hitpoints <= 0) {
             return
         }
+        if (!canThrow(player)) {
+            return
+        }
+        markThrow(player)
         val maxHit = tephraMaxHit(player, blue = false)
         val hit = if (random.of(20) != 0) random.of(1, maxHit) else 0
         player.anim("seq.human_chinchompa_attack_pvn")
@@ -682,8 +715,9 @@ constructor(
             }
             worldRepo.locAnim(oldLoc, "seq.zalcano_rock_shatter")
             arena.swapActiveRock()
+            val centre = oldLoc.coords.translate(1, 1)
             for (player in playersInArea.toList()) {
-                if (!player.isValidTarget() || !oldLoc.coords.within(player.coords, 1)) {
+                if (!player.isValidTarget() || !centre.within(player.coords, 2)) {
                     continue
                 }
                 val damage = random.of(RED_BALL_MIN_HIT, RED_BALL_MAX_HIT)
@@ -778,6 +812,7 @@ constructor(
             if (mapClock.cycle - lastMessage >= SYMBOL_MESSAGE_INTERVAL) {
                 orangeMessageCycles[player] = mapClock.cycle
                 player.spam("You feel the symbol beneath your feet burning through you.")
+                player.say("Agh!")
                 player.spotanim("spotanim.zalcano_pentagram_burning")
             }
         }
@@ -886,7 +921,6 @@ constructor(
         val actualDamage = damage.coerceAtMost(armour)
         armour -= actualDamage
         npc.recordDamage(player, actualDamage)
-        npc.heroPoints(player, actualDamage)
         player.uuid?.let { shieldDamage.merge(it, actualDamage, Int::plus) }
         npc.showHitmark(armourHitmark(player, actualDamage, maxHit))
         updateBars()
@@ -1224,7 +1258,7 @@ constructor(
         private const val DOWN_MIN = 20
         private const val DOWN_MAX = 29
         private const val DOWN_TICK_MIN_HIT = 3
-        private const val DOWN_TICK_MAX_HIT = 7
+        private const val DOWN_TICK_MAX_HIT = 10
         private const val MINING_XP = 35.2
         private const val SHOCKWAVE_DELAY = 6
         private const val SHOCKWAVE_RANGE = 1
@@ -1233,6 +1267,8 @@ constructor(
         private const val SHOCKWAVE_STUN_TICKS = 3
         private const val SHOCKWAVE_SEQ = "seq.zalcano_flyback"
         private const val TEPHRA_IMPACT_DELAY = 2
+        private const val TEPHRA_THROW_SPEED = 3
+        private const val TEPHRA_THROW_RANGE = 10
         private const val ARENA_MIN_X = 3022
         private const val ARENA_MAX_X = 3043
         private const val ARENA_MIN_Z = 6037

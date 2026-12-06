@@ -3,7 +3,7 @@ package org.rsmod.content.bosses.zalcano
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -159,4 +159,4 @@ class Rhiannon @Inject constructor() : PluginScript() {
     }
 }
 
-private var Player.zalcanoRewardMode by intVarp("varp.zalcano_reward_mode")
+private var Player.zalcanoRewardMode by intVarBit("varbit.zalcano_loot_customization")

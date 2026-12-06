@@ -14,8 +14,11 @@ import org.rsmod.api.droptable.KillRollContext
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.events.LootItem
 import org.rsmod.api.player.events.LootSource
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.drops.LootDelivery
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -56,17 +59,18 @@ constructor(
     private val loot: LootDelivery,
     private val dropTables: DropTableRegistry,
     private val areaChecker: AreaChecker,
+    private val xpMods: XpModifiers,
 ) {
     fun onKill(context: NpcDeathKillContext) {
         val npc = context.npc
-        val coords = context.dropCoords
+        val coords = context.dropCoords.translate(npc.size / 2, npc.size / 2)
         val eventId = context.lootTrackerEventId
         val contributors = manager.contributions().filter { it.shieldDamage >= MIN_SHIELD_DAMAGE }
         if (contributors.isEmpty()) {
             return
         }
-        val mvp = contributors.first()
-        val eligibleForUnique = contributors.filter { it.points >= UNIQUE_POINT_THRESHOLD }
+        val mvp = contributors.maxByOrNull { it.damage } ?: return
+        val eligibleForUnique = contributors.filter { it.damage >= UNIQUE_DAMAGE_THRESHOLD }
         val args =
             ArgMap(KillRollContext.npc with npc, KillRollContext.areaChecker with areaChecker)
         val table = dropTables.forNpc(npc, areaChecker)
@@ -75,9 +79,9 @@ constructor(
             val isMvp = contribution === mvp
             val points = contribution.points.coerceAtMost(MAX_POINTS)
             val items = mutableListOf<LootItem>()
-            if (player.vars[REWARD_MODE_VARP] == REWARD_MODE_EXPERIENCE) {
-                val xp = contribution.points + contribution.tertiaryPoints * 5
-                player.statAdvance("stat.mining", xp.toDouble())
+            if (player.vars[REWARD_MODE_VARBIT] == REWARD_MODE_EXPERIENCE) {
+                val xp = (contribution.points + contribution.tertiaryPoints * 5).toDouble()
+                player.statAdvance("stat.mining", xp * xpMods.get(player, "stat.mining"))
             } else if (table != null) {
                 val drops = table.roll(player, args)?.toDropList().orEmpty()
                 for (drop in drops) {
@@ -104,11 +108,15 @@ constructor(
             val shards =
                 crystalShardCount(
                     isMvp = isMvp,
-                    points = contribution.points,
-                    uniqueThreshold = UNIQUE_POINT_THRESHOLD,
+                    damage = contribution.damage,
+                    uniqueThreshold = UNIQUE_DAMAGE_THRESHOLD,
                 )
             items += LootItem(CRYSTAL_SHARD, shards, null)
             deliver(player, npc, coords, eventId, items)
+            player.zalcanoKills += 1
+            player.mes(
+                "Your Zalcano kill count is: <col=ff0000>${player.zalcanoKills}</col>.",
+            )
         }
 
         for (contribution in eligibleForUnique) {
@@ -179,7 +187,7 @@ constructor(
 
     private companion object {
         private const val MIN_SHIELD_DAMAGE = 5
-        private const val UNIQUE_POINT_THRESHOLD = 31
+        private const val UNIQUE_DAMAGE_THRESHOLD = 31
         private const val MAX_POINTS = 1000
         private const val PET_RATE = 2250
         private const val TOOL_SEED_RATE = 200
@@ -191,7 +199,7 @@ constructor(
         private const val TOOL_SEED = "obj.prif_tool_seed"
         private const val UNCUT_ONYX = "obj.uncut_onyx"
         private const val SMOLCANO = "obj.zalcanopet"
-        private const val REWARD_MODE_VARP = "varp.zalcano_reward_mode"
+        private const val REWARD_MODE_VARBIT = "varbit.zalcano_loot_customization"
         private const val REWARD_MODE_EXPERIENCE = 1
     }
 }
@@ -207,9 +215,11 @@ internal fun scaledMainDropCount(
     return if (isMvp) (count * 11 + 9) / 10 else count
 }
 
-internal fun crystalShardCount(isMvp: Boolean, points: Int, uniqueThreshold: Int): Int =
+internal fun crystalShardCount(isMvp: Boolean, damage: Int, uniqueThreshold: Int): Int =
     when {
         isMvp -> 3
-        points >= uniqueThreshold -> 2
+        damage >= uniqueThreshold -> 2
         else -> 1
     }
+
+private var Player.zalcanoKills by intVarp("varp.total_zalcano_kills")

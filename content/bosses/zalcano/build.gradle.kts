@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(projects.api.areaChecker)
+    implementation(projects.api.attr)
     implementation(projects.api.bossHpBarPlugin)
     implementation(projects.api.cheat)
     implementation(projects.api.death)
@@ -19,9 +20,11 @@ dependencies {
     implementation(projects.api.random)
     implementation(projects.api.repo)
     implementation(projects.api.route)
+    implementation(projects.api.stats.xpmod)
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.routefinder)
     implementation(projects.content.drops)
+    implementation(projects.content.quest)
     implementation(projects.content.skills.mining)
 }

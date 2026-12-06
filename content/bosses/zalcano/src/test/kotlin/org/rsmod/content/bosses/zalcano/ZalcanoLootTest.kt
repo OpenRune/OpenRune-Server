@@ -31,10 +31,10 @@ class ZalcanoLootTest {
 
     @Test
     fun `crystal shards follow eligibility and mvp`() {
-        assertEquals(1, crystalShardCount(isMvp = false, points = 0, uniqueThreshold = 31))
-        assertEquals(1, crystalShardCount(isMvp = false, points = 30, uniqueThreshold = 31))
-        assertEquals(2, crystalShardCount(isMvp = false, points = 31, uniqueThreshold = 31))
-        assertEquals(2, crystalShardCount(isMvp = false, points = 1000, uniqueThreshold = 31))
-        assertEquals(3, crystalShardCount(isMvp = true, points = 0, uniqueThreshold = 31))
+        assertEquals(1, crystalShardCount(isMvp = false, damage = 0, uniqueThreshold = 31))
+        assertEquals(1, crystalShardCount(isMvp = false, damage = 30, uniqueThreshold = 31))
+        assertEquals(2, crystalShardCount(isMvp = false, damage = 31, uniqueThreshold = 31))
+        assertEquals(2, crystalShardCount(isMvp = false, damage = 1000, uniqueThreshold = 31))
+        assertEquals(3, crystalShardCount(isMvp = true, damage = 0, uniqueThreshold = 31))
     }
 }

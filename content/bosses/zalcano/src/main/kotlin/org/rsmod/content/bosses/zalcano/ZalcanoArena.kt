@@ -24,6 +24,8 @@ constructor(
     val activeRockLoc: LocInfo?
         get() = activeRock?.let { rocks[it] }
 
+    fun isGlowing(coords: CoordGrid): Boolean = activeRockLoc?.coords == coords
+
     fun initialize() {
         if (rocks.isNotEmpty()) {
             return

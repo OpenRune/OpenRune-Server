@@ -1,8 +1,8 @@
 [gamevals.area]
 zalcano_prison = 32750
 
-[gamevals.varp]
-zalcano_reward_mode = 59009
+[gamevals.timer]
+zalcano_rock_mine = 64810
 
 [gamevals.dbrow]
 music_modern_zalcano = 59009
