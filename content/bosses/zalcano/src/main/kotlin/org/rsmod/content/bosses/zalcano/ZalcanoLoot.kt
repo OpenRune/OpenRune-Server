@@ -1,0 +1,195 @@
+package org.rsmod.content.bosses.zalcano
+
+import dtx.core.ArgMap
+import dtx.core.with
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import kotlin.math.ceil
+import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.death.NpcDeathDropContext
+import org.rsmod.api.death.NpcDeathDropHook
+import org.rsmod.api.death.NpcDeathKillContext
+import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.KillRollContext
+import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.player.events.LootItem
+import org.rsmod.api.player.events.LootSource
+import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.random.GameRandom
+import org.rsmod.content.drops.LootDelivery
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.module.PluginModule
+
+class ZalcanoModule : PluginModule() {
+    override fun bind() {
+        addSetBinding<NpcDeathDropHook>(ZalcanoDropHook::class.java)
+        addSetBinding<NpcDeathKillHook>(ZalcanoKillHook::class.java)
+    }
+}
+
+class ZalcanoDropHook @Inject constructor() : NpcDeathDropHook {
+    override fun tryConsume(context: NpcDeathDropContext): Boolean = false
+
+    override fun suppressesDropTable(context: NpcDeathKillContext): Boolean =
+        context.npc.isZalcanoNpc()
+}
+
+class ZalcanoKillHook @Inject constructor(private val loot: ZalcanoLoot) : NpcDeathKillHook {
+    override fun onKill(context: NpcDeathKillContext) {
+        if (context.npc.isZalcanoNpc()) {
+            loot.onKill(context)
+        }
+    }
+}
+
+private fun Npc.isZalcanoNpc(): Boolean =
+    type.internalName == "npc.zalcano" || type.internalName == "npc.zalcano_weak"
+
+@Singleton
+class ZalcanoLoot
+@Inject
+constructor(
+    private val manager: ZalcanoManager,
+    private val random: GameRandom,
+    private val loot: LootDelivery,
+    private val dropTables: DropTableRegistry,
+    private val areaChecker: AreaChecker,
+) {
+    fun onKill(context: NpcDeathKillContext) {
+        val npc = context.npc
+        val coords = context.dropCoords
+        val eventId = context.lootTrackerEventId
+        val contributors = manager.contributions().filter { it.shieldDamage >= MIN_SHIELD_DAMAGE }
+        if (contributors.isEmpty()) {
+            return
+        }
+        val mvp = contributors.first()
+        val eligibleForUnique = contributors.filter { it.points >= UNIQUE_POINT_THRESHOLD }
+        val args =
+            ArgMap(KillRollContext.npc with npc, KillRollContext.areaChecker with areaChecker)
+        val table = dropTables.forNpc(npc, areaChecker)
+        for (contribution in contributors) {
+            val player = contribution.player
+            val isMvp = contribution === mvp
+            val points = contribution.points.coerceAtMost(MAX_POINTS)
+            val items = mutableListOf<LootItem>()
+            if (player.vars[REWARD_MODE_VARP] == REWARD_MODE_EXPERIENCE) {
+                val xp = contribution.points + contribution.tertiaryPoints * 5
+                player.statAdvance("stat.mining", xp.toDouble())
+            } else if (table != null) {
+                val drops = table.roll(player, args)?.toDropList().orEmpty()
+                for (drop in drops) {
+                    if (drop.isNothing) {
+                        continue
+                    }
+                    val rolled =
+                        if (drop.count.first == drop.count.last) {
+                            drop.count.first
+                        } else {
+                            random.of(drop.count.first, drop.count.last)
+                        }
+                    var count = (rolled * (points / MAX_POINTS.toDouble())).toInt().coerceAtLeast(1)
+                    if (isMvp) {
+                        count = ceil(count * 1.1).toInt()
+                    }
+                    items += LootItem(drop.obj, count, null)
+                }
+            }
+
+            val shards =
+                when {
+                    isMvp -> 3
+                    contribution.points >= UNIQUE_POINT_THRESHOLD -> 2
+                    else -> 1
+                }
+            items += LootItem(CRYSTAL_SHARD, shards, null)
+            deliver(player, npc, coords, eventId, items)
+        }
+
+        for (contribution in eligibleForUnique) {
+            val items = mutableListOf<LootItem>()
+            if (random.of(PET_RATE) == 0) {
+                items += LootItem(SMOLCANO, 1, null)
+            }
+            val tertiary = contribution.tertiaryPoints.coerceAtMost(MAX_POINTS)
+            val chance =
+                SHARD_CHANCE_MIN +
+                    (SHARD_CHANCE_MAX - SHARD_CHANCE_MIN) * (tertiary / MAX_POINTS.toDouble())
+            if (random.randomDouble() < chance) {
+                items += LootItem(ZALCANO_SHARD, 1, null)
+            }
+            deliver(contribution.player, npc, coords, eventId, items)
+        }
+
+        if (eligibleForUnique.isNotEmpty() && random.of(TOOL_SEED_RATE) == 0) {
+            val recipient = weightedPick(eligibleForUnique)
+            val obj = if (random.of(ONYX_RATE_IN_SEED_TABLE) == 0) UNCUT_ONYX else TOOL_SEED
+            deliver(recipient.player, npc, coords, eventId, listOf(LootItem(obj, 1, null)))
+        }
+
+        manager.clearContributions()
+    }
+
+    fun debugDrop(player: Player, obj: String, count: Int) {
+        loot.give(
+            player = player,
+            source = LootSource.Obj(obj),
+            items = mutableListOf(LootItem(obj, count, null)),
+            coords = player.coords,
+        )
+    }
+
+    private fun weightedPick(
+        contributors: List<ZalcanoManager.Contribution>,
+    ): ZalcanoManager.Contribution {
+        val total = contributors.sumOf { it.points }
+        var roll = random.of(total)
+        for (contribution in contributors) {
+            roll -= contribution.points
+            if (roll < 0) {
+                return contribution
+            }
+        }
+        return contributors.last()
+    }
+
+    private fun deliver(
+        player: Player,
+        npc: Npc,
+        coords: CoordGrid,
+        eventId: Int,
+        items: List<LootItem>,
+    ) {
+        if (items.isEmpty()) {
+            return
+        }
+        loot.give(
+            player = player,
+            source = LootSource.Npc(npc),
+            items = items.toMutableList(),
+            coords = coords,
+            lootTrackerEventId = eventId,
+        )
+    }
+
+    private companion object {
+        private const val MIN_SHIELD_DAMAGE = 5
+        private const val UNIQUE_POINT_THRESHOLD = 31
+        private const val MAX_POINTS = 1000
+        private const val PET_RATE = 2250
+        private const val TOOL_SEED_RATE = 200
+        private const val ONYX_RATE_IN_SEED_TABLE = 40
+        private const val SHARD_CHANCE_MIN = 1.0 / 1500.0
+        private const val SHARD_CHANCE_MAX = 1.0 / 750.0
+        private const val CRYSTAL_SHARD = "obj.prif_crystal_shard"
+        private const val ZALCANO_SHARD = "obj.zalcano_pickaxe_kit"
+        private const val TOOL_SEED = "obj.prif_tool_seed"
+        private const val UNCUT_ONYX = "obj.uncut_onyx"
+        private const val SMOLCANO = "obj.zalcanopet"
+        private const val REWARD_MODE_VARP = "varp.zalcano_reward_mode"
+        private const val REWARD_MODE_EXPERIENCE = 1
+    }
+}

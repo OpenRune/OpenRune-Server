@@ -12,6 +12,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Collections
 import java.util.IdentityHashMap
+import kotlin.math.sign
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.bossbar.plugin.BossHpBarScript
@@ -42,6 +43,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitOrigin
 import org.rsmod.game.hit.HitType
@@ -51,11 +53,15 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.util.Bounds
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 @OptIn(InternalApi::class)
 @Singleton
@@ -76,6 +82,7 @@ constructor(
     private val npcHitModifier: NpcHitModifier,
     private val areaChecker: AreaChecker,
     private val routeFactory: RouteFactory,
+    private val collision: CollisionFlagMap,
 ) {
     var boss: Npc? = null
         private set
@@ -113,6 +120,8 @@ constructor(
     private var golemRerouteCycle: Int = -1
     private var downUntilCycle: Int = -1
     private var bossDead: Boolean = false
+    private val shieldDamage: MutableMap<Long, Int> = HashMap()
+    private val hitpointDamage: MutableMap<Long, Int> = HashMap()
 
     fun onAreaEnter(player: Player) {
         if (!playersInArea.add(player)) {
@@ -184,6 +193,35 @@ constructor(
             val damage = random.of(DOWN_TICK_MIN_HIT, DOWN_TICK_MAX_HIT)
             player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
         }
+    }
+
+    data class Contribution(
+        val player: Player,
+        val shieldDamage: Int,
+        val hitpointDamage: Int,
+    ) {
+        val points: Int
+            get() = hitpointDamage + 2 * shieldDamage
+
+        val tertiaryPoints: Int
+            get() = hitpointDamage.coerceAtMost(400) + 2 * shieldDamage.coerceAtMost(300)
+    }
+
+    fun contributions(): List<Contribution> =
+        (shieldDamage.keys + hitpointDamage.keys)
+            .mapNotNull { uuid ->
+                val player = playerList.firstOrNull { it.uuid == uuid } ?: return@mapNotNull null
+                Contribution(
+                    player = player,
+                    shieldDamage = shieldDamage[uuid] ?: 0,
+                    hitpointDamage = hitpointDamage[uuid] ?: 0,
+                )
+            }
+            .sortedByDescending { it.points }
+
+    fun clearContributions() {
+        shieldDamage.clear()
+        hitpointDamage.clear()
     }
 
     fun isOnBlueSymbol(player: Player): Boolean {
@@ -292,7 +330,8 @@ constructor(
             if (phase != Phase.Down || npc !== boss || npc.hitpoints <= 0) {
                 return
             }
-            val damage = random.of(1, maxHit)
+            val damage = random.of(1, maxHit).coerceAtMost(npc.hitpoints)
+            player.uuid?.let { hitpointDamage.merge(it, damage, Int::plus) }
             player.withHitOrigin(ZalcanoMiningHit) {
                 npc.queueHit(
                     player,
@@ -347,6 +386,10 @@ constructor(
         }
     }
 
+    fun debugShockwave() {
+        boss?.let { shockwave(it) }
+    }
+
     fun debugSwapRock() {
         arena.swapActiveRock()
     }
@@ -371,6 +414,7 @@ constructor(
         downUntilCycle = -1
         nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
         attacksPerformed = 0
+        clearContributions()
         npc.hitpoints = HP_MAX
         npc.baseHitpointsLvl = HP_MAX
         npc.transmog(strongType(), Int.MAX_VALUE)
@@ -403,6 +447,7 @@ constructor(
         npc.hitpoints = HP_MAX
         npc.baseHitpointsLvl = HP_MAX
         npc.defaultMode()
+        clearContributions()
         nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
         attacksPerformed = 0
         for (player in playersInArea.toList()) {
@@ -779,9 +824,12 @@ constructor(
             npc.showHitmark(zeroHitmark(player))
             return
         }
-        armour = (armour - damage).coerceAtLeast(0)
-        npc.recordDamage(player, damage)
-        npc.showHitmark(armourHitmark(player, damage, maxHit))
+        val actualDamage = damage.coerceAtMost(armour)
+        armour -= actualDamage
+        npc.recordDamage(player, actualDamage)
+        npc.heroPoints(player, actualDamage)
+        player.uuid?.let { shieldDamage.merge(it, actualDamage, Int::plus) }
+        npc.showHitmark(armourHitmark(player, actualDamage, maxHit))
         updateBars()
         if (armour == 0) {
             knockdown(npc)
@@ -830,7 +878,8 @@ constructor(
             if (destroyedInInv || destroyedWorn) {
                 player.mes("<col=ff0000>A shockwave from Zalcano destroys your tephra.</col>")
             }
-            if (player.coords.within(npc.coords, SHOCKWAVE_RANGE)) {
+            if (player.bounds().isWithinDistance(npc.bounds(), SHOCKWAVE_RANGE)) {
+                knockBack(npc, player)
                 player.queueHit(
                     npc,
                     1,
@@ -841,6 +890,56 @@ constructor(
             }
         }
     }
+
+    private fun knockBack(npc: Npc, player: Player) {
+        val center = npc.coords.translate(npc.size / 2, npc.size / 2)
+        var dx = (player.coords.x - center.x).sign
+        var dz = (player.coords.z - center.z).sign
+        if (dx == 0 && dz == 0) {
+            dz = 1
+        }
+        val bossBounds = npc.bounds()
+        val dest =
+            if (player.bounds().isWithinDistance(bossBounds, 0)) {
+                escapeTile(player.coords, bossBounds, dx, dz)
+            } else {
+                val steps = StepValidator(collision)
+                var current = player.coords
+                var moved = 0
+                while (moved < SHOCKWAVE_KNOCKBACK_TILES) {
+                    if (!steps.canTravel(current.level, current.x, current.z, dx, dz)) {
+                        break
+                    }
+                    current = current.translate(dx, dz)
+                    moved++
+                }
+                current.takeIf { moved > 0 }
+            }
+        if (dest != null) {
+            PathingEntityCommon.teleport(player, collision, dest)
+            player.anim(SHOCKWAVE_SEQ)
+        }
+        player.frozen = true
+        player.routeDestination.clear()
+        player.timer("timer.combat_freeze", SHOCKWAVE_STUN_TICKS)
+    }
+
+    private fun escapeTile(start: CoordGrid, boss: Bounds, dx: Int, dz: Int): CoordGrid? {
+        for (distance in 1..boss.width) {
+            val candidate = start.translate(dx * distance, dz * distance)
+            if (candidate.level == boss.level && candidate.inBossBounds(boss)) {
+                continue
+            }
+            if (!collision.isWalkBlocked(candidate)) {
+                return candidate
+            }
+        }
+        return null
+    }
+
+    private fun CoordGrid.inBossBounds(bounds: Bounds): Boolean =
+        x in bounds.x until bounds.x + bounds.width &&
+            z in bounds.z until bounds.z + bounds.length
 
     private fun destroyTephra(inventory: Inventory): Boolean {
         var destroyed = false
@@ -931,7 +1030,13 @@ constructor(
 
     private fun healHitmark(damage: Int): Hitmark {
         val id = hitmark_groups.heal.lit.asRSCM(RSCMType.HITMARK)
-        return Hitmark.fromNoSource(self = id, source = id, public = null, damage = damage, delay = 0)
+        return Hitmark.fromNoSource(
+            self = id,
+            source = id,
+            public = null,
+            damage = damage,
+            delay = 0,
+        )
     }
 
     private fun randomArenaTiles(count: Int): List<CoordGrid> {
@@ -1051,8 +1156,11 @@ constructor(
         private const val DOWN_TICK_MAX_HIT = 7
         private const val MINING_XP = 35.2
         private const val SHOCKWAVE_DELAY = 6
-        private const val SHOCKWAVE_RANGE = 2
+        private const val SHOCKWAVE_RANGE = 1
         private const val SHOCKWAVE_DAMAGE = 10
+        private const val SHOCKWAVE_KNOCKBACK_TILES = 2
+        private const val SHOCKWAVE_STUN_TICKS = 3
+        private const val SHOCKWAVE_SEQ = "seq.zalcano_flyback"
         private const val TEPHRA_IMPACT_DELAY = 2
         private const val ARENA_MIN_X = 3022
         private const val ARENA_MAX_X = 3043

@@ -32,6 +32,7 @@ class Zalcano
 constructor(
     private val arena: ZalcanoArena,
     private val manager: ZalcanoManager,
+    private val loot: ZalcanoLoot,
     private val areaChecker: AreaChecker,
     private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
@@ -150,14 +151,35 @@ constructor(
                         manager.debugRise()
                         player.mes("Stood Zalcano up.")
                     }
+                    "shockwave" -> {
+                        manager.debugShockwave()
+                        player.mes("Triggered Zalcano's shockwave.")
+                    }
                     "rock" -> {
                         manager.debugSwapRock()
                         player.mes("Swapped Zalcano's active rock.")
                     }
+                    "loot" -> {
+                        val obj =
+                            when (args.getOrNull(1)?.lowercase()) {
+                                "pet" -> "obj.zalcanopet"
+                                "shard" -> "obj.zalcano_pickaxe_kit"
+                                "seed" -> "obj.prif_tool_seed"
+                                "onyx" -> "obj.uncut_onyx"
+                                else -> {
+                                    player.mes("Usage: ::zalcano loot <pet|shard|seed|onyx>")
+                                    return@cheat
+                                }
+                            }
+                        val count = args.getOrNull(2)?.toIntOrNull() ?: 1
+                        loot.debugDrop(player, obj, count)
+                        player.mes("Dropped $obj x$count.")
+                    }
                     else ->
                         player.mes(
                             "Usage: ::zalcano [reset|throw|rock|down|rise|mine|hp <0..1000>|" +
-                                "armour <0..300>|attack <rockfall|symbols|redball|golem|pebbles>]",
+                                "armour <0..300>|attack <rockfall|symbols|redball|golem|pebbles>|" +
+                                "shockwave|loot <pet|shard|seed|onyx>]",
                         )
                 }
             }
