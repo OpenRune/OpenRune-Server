@@ -1,0 +1,10 @@
+[[projectile]]
+isServerOnly = true
+id = "projanim.bryophyta_earthblast"
+startHeight = 172
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = 0
+progress = 64
+stepMultiplier = 5
