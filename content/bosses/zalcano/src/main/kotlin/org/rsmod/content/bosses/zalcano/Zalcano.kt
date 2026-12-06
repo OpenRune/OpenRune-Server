@@ -8,10 +8,12 @@ import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerAreaEntered
@@ -21,6 +23,7 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.bosses.zalcano.ZalcanoManager.AttackKind
 import org.rsmod.content.bosses.zalcano.ZalcanoManager.Phase
 import org.rsmod.game.entity.npc.NpcStateEvents
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -50,6 +53,9 @@ constructor(
             onModifyNpcHit(strong) { manager.blockArmouredHit(hit) }
             onModifyNpcHit(weak) { manager.blockDownedHit(hit) }
         }
+
+        onOpLoc1("loc.zalcano_furnace") { refineTephra(it.loc) }
+        onOpLoc1("loc.zalcano_altar") { imbueTephra(it.loc) }
 
         onOpNpc1("npc.zalcano_weak") { with(manager) { mineZalcano(it.npc) } }
         onOpNpcU("npc.zalcano") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
@@ -158,6 +164,56 @@ constructor(
         }
     }
 
+    private suspend fun ProtectedAccess.refineTephra(loc: BoundLocInfo) {
+        if (!isWithinDistance(loc, 1)) {
+            return
+        }
+        var refined = false
+        while (player.isSlotAssigned && isWithinDistance(loc, 1)) {
+            if (invDel(inv, TEPHRA.internalName, 1).failure) {
+                break
+            }
+            if (invAdd(inv, REFINED_TEPHRA.internalName, count = 1, strict = false).failure) {
+                invAdd(inv, TEPHRA.internalName, count = 1, strict = false)
+                mes("You don't have enough inventory space.")
+                return
+            }
+            anim("seq.zalcano_furnace")
+            spam("You heat the tephra in the furnace and smelt it down into a refined lump.")
+            statAdvance("stat.smithing", 10.0)
+            refined = true
+            delay(1)
+        }
+        if (!refined) {
+            mes("You have no tephra to refine.")
+        }
+    }
+
+    private suspend fun ProtectedAccess.imbueTephra(loc: BoundLocInfo) {
+        if (!isWithinDistance(loc, 1)) {
+            return
+        }
+        var imbued = false
+        while (player.isSlotAssigned && isWithinDistance(loc, 1)) {
+            if (invDel(inv, REFINED_TEPHRA.internalName, 1).failure) {
+                break
+            }
+            if (invAdd(inv, IMBUED_TEPHRA.internalName, count = 1, strict = false).failure) {
+                invAdd(inv, REFINED_TEPHRA.internalName, count = 1, strict = false)
+                mes("You don't have enough inventory space.")
+                return
+            }
+            anim("seq.zalcano_runecraft")
+            spam("You bind the altar's power into some refined tephra.")
+            statAdvance("stat.runecrafting", 5.0)
+            imbued = true
+            delay(1)
+        }
+        if (!imbued) {
+            mes("You have no refined tephra to imbue.")
+        }
+    }
+
     private suspend fun org.rsmod.api.player.protect.ProtectedAccess.useTephraOnBoss(
         npc: org.rsmod.game.entity.Npc,
         objId: Int,
@@ -174,6 +230,14 @@ constructor(
 
     private companion object {
         private const val AREA = "area.zalcano_prison"
+
+        private val TEPHRA =
+            ServerCacheManager.getItem("obj.zalcano_ore".asRSCM(RSCMType.OBJ))
+                ?: error("Missing obj type: obj.zalcano_ore")
+
+        private val REFINED_TEPHRA =
+            ServerCacheManager.getItem("obj.zalcano_refined_ore".asRSCM(RSCMType.OBJ))
+                ?: error("Missing obj type: obj.zalcano_refined_ore")
 
         private val IMBUED_TEPHRA =
             ServerCacheManager.getItem("obj.zalcano_imbued_ore".asRSCM(RSCMType.OBJ))
