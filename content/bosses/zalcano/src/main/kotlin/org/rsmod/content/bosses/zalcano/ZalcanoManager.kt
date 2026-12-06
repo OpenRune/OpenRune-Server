@@ -592,10 +592,11 @@ constructor(
             return AttackKind.Symbols
         }
         return when (random.of(100)) {
-            in 0..60 -> AttackKind.RockFall
+            in 0..49 -> AttackKind.RockFall
+            in 50..60 -> AttackKind.Pebbles
             in 61..78 -> AttackKind.Symbols
-            in 79..95 -> AttackKind.RedBall
-            in 96..97 ->
+            in 79..96 -> AttackKind.RedBall
+            in 97..98 ->
                 if (golem == null && golemSpawnCycle == -1) {
                     AttackKind.Golem
                 } else {
@@ -629,7 +630,6 @@ constructor(
     private fun boulderAttack(npc: Npc) {
         npc.anim("seq.zalcano_attack_rock_fall")
         val tiles = boulderTiles()
-        val pebbles = random.of(100) < PEBBLE_CHANCE
         for (tile in tiles) {
             worldRepo.spotanimMap(
                 SpotanimType(ROCK_FALL_SPOT.asRSCM(RSCMType.SPOTANIM)),
@@ -642,17 +642,12 @@ constructor(
                 return@add
             }
             boulderImpact(tiles)
-            if (pebbles) {
-                pebbleAttack(npc)
-            }
         }
     }
 
     private fun boulderImpact(tiles: Collection<CoordGrid>) {
         val npc = boss ?: return
         for (tile in tiles) {
-            val spot = SpotanimType(ROCK_IMPACT_SPOT.asRSCM(RSCMType.SPOTANIM))
-            worldRepo.spotanimMap(spot, tile, height = ROCK_IMPACT_HEIGHT)
             for (player in playersInArea.toList()) {
                 if (!player.isValidTarget() || player.coords != tile) {
                     continue
@@ -747,15 +742,37 @@ constructor(
     }
 
     private fun pebbleAttack(npc: Npc) {
+        npc.anim("seq.zalcano_attack_rock_fall")
         val spot = SpotanimType(ROCK_IMPACT_SPOT.asRSCM(RSCMType.SPOTANIM))
-        for (player in playersInArea.toList()) {
-            if (!player.isValidTarget()) {
-                continue
+        val floor = randomArenaTiles(PEBBLE_IMPACT_TILES)
+        worldQueues.add(PEBBLE_IMPACT_DELAY) {
+            if (phase == Phase.Dead) {
+                return@add
             }
-            worldRepo.spotanimMap(spot, player.coords, height = ROCK_IMPACT_HEIGHT)
-            val damage = random.of(PEBBLE_MIN_HIT, PEBBLE_MAX_HIT)
-            player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
+            for (tile in floor) {
+                worldRepo.spotanimMap(spot, tile, height = ROCK_IMPACT_HEIGHT)
+            }
+            for (player in playersInArea.toList()) {
+                if (!player.isValidTarget()) {
+                    continue
+                }
+                player.spotanim(ROCK_IMPACT_SPOT, height = ROCK_IMPACT_HEIGHT)
+                val damage = random.of(PEBBLE_MIN_HIT, PEBBLE_MAX_HIT)
+                player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
+            }
         }
+    }
+
+    private fun randomArenaTiles(count: Int): List<CoordGrid> {
+        val tiles = LinkedHashSet<CoordGrid>()
+        while (tiles.size < count) {
+            tiles +=
+                CoordGrid(
+                    random.of(ARENA_MIN_X, ARENA_MAX_X),
+                    random.of(ARENA_MIN_Z, ARENA_MAX_Z),
+                )
+        }
+        return tiles.toList()
     }
 
     private fun fireProjectile(
@@ -1246,7 +1263,7 @@ constructor(
         private const val ATTACK_INTERVAL = 10
         private const val BOULDER_EXTRA = 4
         private const val BOULDER_WARNING_DELAY = 60
-        private const val BOULDER_IMPACT_DELAY = 2
+        private const val BOULDER_IMPACT_DELAY = 8
         private const val BOULDER_MIN_HIT = 40
         private const val BOULDER_MAX_HIT = 53
         private const val ROCK_IMPACT_HEIGHT = 92
@@ -1273,7 +1290,8 @@ constructor(
         private const val RED_BALL_MAX_HIT = 28
         private const val PEBBLE_MIN_HIT = 1
         private const val PEBBLE_MAX_HIT = 5
-        private const val PEBBLE_CHANCE = 15
+        private const val PEBBLE_IMPACT_TILES = 10
+        private const val PEBBLE_IMPACT_DELAY = 2
         private const val SYMBOL_LIFETIME = 24
         private const val SYMBOL_SPAWN_DELAY = 1
         private const val SYMBOL_DAMAGE_INTERVAL = 3
