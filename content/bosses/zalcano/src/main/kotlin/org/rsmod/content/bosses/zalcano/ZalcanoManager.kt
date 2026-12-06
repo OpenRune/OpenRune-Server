@@ -109,6 +109,7 @@ constructor(
     private val barPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     private val blueSymbolPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     private val orangeMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
+    private val symbolDamageCycles: MutableMap<Long, Int> = HashMap()
 
     private var symbols: List<ActiveSymbol> = emptyList()
     private var nextAttackCycle: Int = -1
@@ -145,6 +146,7 @@ constructor(
         playersInArea.remove(player)
         blueSymbolPlayers.remove(player)
         orangeMessageCycles.remove(player)
+        player.uuid?.let { symbolDamageCycles.remove(it) }
         if (barPlayers.remove(player)) {
             boss?.let { hpBar.onClose(player, it) }
         }
@@ -243,7 +245,7 @@ constructor(
 
     fun isOnBlueSymbol(player: Player): Boolean {
         return symbols.any {
-            it.empower && it.coords == player.coords && it.expiresCycle > mapClock.cycle
+            it.empower && it.contains(player.coords) && it.expiresCycle > mapClock.cycle
         }
     }
 
@@ -495,10 +497,14 @@ constructor(
                 "hp=${npc?.hitpoints ?: 0}/$HP_MAX dead=$bossDead " +
                 "coords=${npc?.coords ?: "none"}",
         )
+        val debugSymbol =
+            symbols.firstOrNull()?.let {
+                "${it.coords} ${if (it.empower) "blue" else "orange"} ${it.width}x${it.length}"
+            } ?: "none"
         player.mes(
             "rock=${arena.activeRock ?: "none"} loc=${arena.activeRockLoc?.coords ?: "none"} " +
-                "symbols=$activeSymbols golem=$golemActive players=$trackedPlayers " +
-                "nextAttack=$nextAttackIn",
+                "symbols=$activeSymbols first=$debugSymbol " +
+                "golem=$golemActive players=$trackedPlayers nextAttack=$nextAttackIn",
         )
         player.mes("musicArea=$musicArea musicId=$musicId")
     }
@@ -640,6 +646,9 @@ constructor(
             for ((index, coords) in positions.withIndex()) {
                 val empower = index < blueCount
                 val locName = if (empower) EMPOWER_SYMBOL else DAMAGE_SYMBOL
+                val type =
+                    ServerCacheManager.getObject(locName.asRSCM(RSCMType.LOC))
+                        ?: error("Missing loc: $locName")
                 val loc =
                     locRepo.add(
                         coords,
@@ -655,6 +664,8 @@ constructor(
                         spawnCycle = spawnCycle,
                         expiresCycle = spawnCycle + SYMBOL_LIFETIME,
                         loc = loc,
+                        width = type.width,
+                        length = type.length,
                     )
             }
             symbols = active
@@ -725,13 +736,19 @@ constructor(
                 blueSymbolPlayers.remove(player)
                 continue
             }
-            val symbol = symbols.firstOrNull { it.coords == player.coords }
+            val uuid = player.uuid
+            if (uuid == null) {
+                continue
+            }
+            val symbol = symbols.firstOrNull { it.contains(player.coords) }
             if (symbol == null) {
                 blueSymbolPlayers.remove(player)
                 orangeMessageCycles.remove(player)
+                symbolDamageCycles.remove(uuid)
                 continue
             }
             if (symbol.empower) {
+                symbolDamageCycles.remove(uuid)
                 if (blueSymbolPlayers.add(player)) {
                     player.spam("You feel the symbol beneath your feet fill you with power.")
                     player.spotanim("spotanim.zalcano_pentagram_empower")
@@ -739,11 +756,17 @@ constructor(
                 continue
             }
             blueSymbolPlayers.remove(player)
-            val age = mapClock.cycle - symbol.spawnCycle
-            if (age <= SYMBOL_DAMAGE_DELAY) {
+            val nextDamage = symbolDamageCycles[uuid]
+            if (nextDamage == null) {
+                symbolDamageCycles[uuid] = mapClock.cycle + SYMBOL_DAMAGE_INTERVAL
                 continue
             }
-            val max = ((age - SYMBOL_DAMAGE_DELAY) * 2).coerceAtMost(SYMBOL_MAX_HIT)
+            if (mapClock.cycle < nextDamage) {
+                continue
+            }
+            symbolDamageCycles[uuid] = nextDamage + SYMBOL_DAMAGE_INTERVAL
+            val age = mapClock.cycle - symbol.spawnCycle
+            val max = (age * 2).coerceAtMost(SYMBOL_MAX_HIT)
             val damage = random.of(1, max)
             if (damage <= 0) {
                 continue
@@ -997,6 +1020,7 @@ constructor(
         symbols = emptyList()
         blueSymbolPlayers.clear()
         orangeMessageCycles.clear()
+        symbolDamageCycles.clear()
     }
 
     private fun updateBars() {
@@ -1141,7 +1165,17 @@ constructor(
         val spawnCycle: Int,
         val expiresCycle: Int,
         val loc: LocInfo,
-    )
+        val width: Int,
+        val length: Int,
+    ) {
+        fun contains(coords: CoordGrid): Boolean {
+            val halfX = (width - 1) / 2
+            val halfZ = (length - 1) / 2
+            return coords.level == this.coords.level &&
+                coords.x in this.coords.x - halfX..this.coords.x + halfX &&
+                coords.z in this.coords.z - halfZ..this.coords.z + halfZ
+        }
+    }
 
     companion object {
         private const val AREA = "area.zalcano_prison"
@@ -1179,16 +1213,16 @@ constructor(
         private const val PEBBLE_MIN_HIT = 1
         private const val PEBBLE_MAX_HIT = 5
         private const val PEBBLE_CHANCE = 15
-        private const val SYMBOL_LIFETIME = 25
+        private const val SYMBOL_LIFETIME = 80
         private const val SYMBOL_SPAWN_DELAY = 1
-        private const val SYMBOL_DAMAGE_DELAY = 3
+        private const val SYMBOL_DAMAGE_INTERVAL = 3
         private const val SYMBOL_MAX_HIT = 26
         private const val SYMBOL_MIN_BLUE = 4
         private const val SYMBOL_MAX_BLUE = 5
         private const val SYMBOL_ENERGY_DRAIN = 25
         private const val SYMBOL_MESSAGE_INTERVAL = 4
         private const val DOWN_MIN = 20
-        private const val DOWN_MAX = 27
+        private const val DOWN_MAX = 29
         private const val DOWN_TICK_MIN_HIT = 3
         private const val DOWN_TICK_MAX_HIT = 7
         private const val MINING_XP = 35.2
