@@ -25,6 +25,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class FarmingScript @Inject constructor(
     private val farming: FarmingService,
     private val compost: FarmingCompostService,
+    private val scarecrow: FarmingScarecrow,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (patch in FarmingPatches.all) {
@@ -51,6 +52,10 @@ class FarmingScript @Inject constructor(
         val parent = ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC))
         val shown = parent?.multiLoc?.getOrNull(state.transmit(state.crop))
         val action = shown?.let(ServerCacheManager::getObject)?.actions?.getOpOrNull(op - 1)?.lowercase()
+        if (action == "remove" && state.scarecrow) {
+            with(scarecrow) { remove(patch) }
+            return
+        }
         with(farming) {
             when {
                 action == "rake" -> rake(patch, bound)
@@ -67,6 +72,12 @@ class FarmingScript @Inject constructor(
     internal suspend fun ProtectedAccess.useItem(patch: PatchDef, obj: String, slot: Int, bound: BoundLocInfo) {
         if (compost.handles(obj)) {
             with(compost) { apply(patch, obj, slot) }
+            return
+        }
+        if (obj == FarmingScarecrow.SCARECROW || (obj == SPADE && farming.state(player, patch).scarecrow)) {
+            with(scarecrow) {
+                if (obj == SPADE) remove(patch) else place(patch)
+            }
             return
         }
         with(farming) {

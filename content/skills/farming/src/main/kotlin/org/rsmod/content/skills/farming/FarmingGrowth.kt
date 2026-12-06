@@ -80,6 +80,7 @@ internal class FarmingGrowth(
 
 internal fun PatchState.protectsAllotment(flowerPatch: PatchDef, allotment: PatchDef, crop: Crop): Boolean {
     if (flowerPatch.kind != PatchKind.FLOWER || flowerPatch.site != allotment.site) return false
+    if (scarecrow) return crop.seed == "obj.sweetcorn_seed"
     val flower = this.crop ?: return false
     return health == Health.HEALTHY && grown(flower) &&
         (flower.seed == "obj.white_lily_seed" || flower.index == crop.protectionIndex)
