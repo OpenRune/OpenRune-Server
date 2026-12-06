@@ -16,9 +16,6 @@ dependencies {
     implementation(projects.engine.map)
     implementation(projects.engine.module)
     implementation(projects.engine.plugin)
-}
-
-dependencies {
     integrationImplementation(libs.guice)
     integrationImplementation(projects.api.repo)
     integrationImplementation(projects.engine.game)

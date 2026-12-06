@@ -16,7 +16,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionStaticTemplate
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.table.SleepingGiantsRoomLocsRow
@@ -41,7 +40,6 @@ constructor(
     private val manager: InstanceManager,
     private val clock: MapClock,
     private val regions: RegionRegistry,
-    private val regionRepo: RegionRepository,
     private val locRepo: LocRepository,
     private val npcRepo: NpcRepository,
 ) {
@@ -75,7 +73,6 @@ constructor(
         val region = checkNotNull(regions[created.enter]) { "No region at ${created.enter}." }
         val room = Room(region)
         rooms[created.session.id] = room
-        regionRepo.protect(region)
         try {
             if (intro) {
                 playIntro(access, created, room, onArrival)
@@ -83,7 +80,6 @@ constructor(
                 arrive(access, created, room, onArrival)
             }
         } finally {
-            regionRepo.unprotect(region)
             // Destroys the room if the player never got into it.
             manager.cancelPendingEntry(player, clock.cycle)
         }
@@ -300,7 +296,6 @@ constructor(
     fun onEnded(instance: InstanceId) {
         val room = rooms.remove(instance) ?: return
         room.kovac?.let { npcRepo.del(it, Int.MAX_VALUE) }
-        regionRepo.unprotect(room.region)
     }
 
     /*
