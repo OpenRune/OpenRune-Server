@@ -118,6 +118,9 @@ constructor(
         sessions[instanceId] = session
         regions[instanceId] = region
         registerRegion(instanceId, region.uid)
+        // The owner flags no zone activity until they arrive, so the inactive-region sweep run by
+        // the next region allocation would otherwise delete this one before they get there.
+        regionRepo.protect(region)
         ownerIndex[ownerId] = instanceId
 
         startSession(session, currentTick)
@@ -654,7 +657,7 @@ constructor(
             regionToInstance.remove(regionId, session.id)
         }
         val region = regions.remove(session.id)
-        if (session.isServerOwned && region != null) {
+        if (region != null) {
             regionRepo.unprotect(region)
         }
         ownerIndex.remove(session.owner)
