@@ -45,21 +45,23 @@ constructor(
         activeRock = active
     }
 
-    fun swapActiveRock(): ZalcanoRock {
+    fun swapActiveRock(deferPreviousPartial: Boolean = false): ZalcanoRock {
         if (rocks.isEmpty()) {
             initialize()
         }
         val previous = activeRock ?: pickInitialRock().also { activeRock = it }
         val next = pickRockExcept(previous)
         val previousLoc = rocks[previous] ?: error("Missing rock loc for $previous.")
-        rocks[previous] =
-            locRepo.add(
-                previousLoc.coords,
-                PARTIAL_ROCK,
-                Int.MAX_VALUE,
-                previous.angle,
-                LocShape.CentrepieceStraight,
-            )
+        if (!deferPreviousPartial) {
+            rocks[previous] =
+                locRepo.add(
+                    previousLoc.coords,
+                    PARTIAL_ROCK,
+                    Int.MAX_VALUE,
+                    previous.angle,
+                    LocShape.CentrepieceStraight,
+                )
+        }
         rocks[next] =
             locRepo.add(
                 next.coords,
@@ -70,6 +72,21 @@ constructor(
             )
         activeRock = next
         return next
+    }
+
+    fun setRockPartial(rock: ZalcanoRock) {
+        if (activeRock == rock) {
+            return
+        }
+        val loc = rocks[rock] ?: return
+        rocks[rock] =
+            locRepo.add(
+                loc.coords,
+                PARTIAL_ROCK,
+                Int.MAX_VALUE,
+                rock.angle,
+                LocShape.CentrepieceStraight,
+            )
     }
 
     private fun pickInitialRock(): ZalcanoRock {

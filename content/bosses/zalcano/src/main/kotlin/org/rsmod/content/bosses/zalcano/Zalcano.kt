@@ -91,6 +91,10 @@ constructor(
         onOpLoc1("loc.zalcano_barrier") { passBarrier(it.loc) }
         onOpLoc2("loc.zalcano_barrier") { peekBarrier(it.loc) }
 
+        onOpNpc1("npc.zalcano") {
+            player.faceNpc(it.npc)
+            player.mes("You need to bring Zalcano down before you can do any damage to her.")
+        }
         onOpNpc1("npc.zalcano_weak") { with(manager) { mineZalcano(it.npc) } }
         onPlayerSoftTimer(ROCK_MINING_TIMER) { mineRockTick(player) }
         onOpNpcU("npc.zalcano") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }

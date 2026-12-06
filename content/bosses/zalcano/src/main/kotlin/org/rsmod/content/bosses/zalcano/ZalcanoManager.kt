@@ -109,6 +109,7 @@ constructor(
     private val barPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     private val blueSymbolPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     private val orangeMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
+    private val empowerMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
     private val symbolDamageCycles: MutableMap<Long, Int> = HashMap()
     private val throwReadyCycles: MutableMap<Long, Int> = HashMap()
 
@@ -147,6 +148,7 @@ constructor(
         playersInArea.remove(player)
         blueSymbolPlayers.remove(player)
         orangeMessageCycles.remove(player)
+        empowerMessageCycles.remove(player)
         player.uuid?.let { symbolDamageCycles.remove(it) }
         player.uuid?.let { throwReadyCycles.remove(it) }
         if (barPlayers.remove(player)) {
@@ -626,7 +628,7 @@ constructor(
 
     private fun boulderAttack(npc: Npc) {
         npc.anim("seq.zalcano_attack_rock_fall")
-        val tiles = randomArenaTiles(BOULDER_COUNT)
+        val tiles = boulderTiles()
         val pebbles = random.of(100) < PEBBLE_CHANCE
         for (tile in tiles) {
             worldRepo.spotanimMap(
@@ -707,15 +709,17 @@ constructor(
 
     private fun redBallAttack(npc: Npc) {
         val oldLoc = arena.activeRockLoc ?: return
+        val previous = arena.activeRock ?: return
+        val centre = oldLoc.coords.translate(1, 1)
         npc.anim("seq.zalcano_attack_ranged")
-        fireProjectile(npc, oldLoc.coords, FIRE_ATTACK_SPOT, FIRE_ATTACK_PROJ)
+        fireProjectile(npc, centre, FIRE_ATTACK_SPOT, FIRE_ATTACK_PROJ)
         worldQueues.add(ROCK_SWAP_DELAY) {
             if (phase != Phase.Armoured) {
                 return@add
             }
             worldRepo.locAnim(oldLoc, "seq.zalcano_rock_shatter")
-            arena.swapActiveRock()
-            val centre = oldLoc.coords.translate(1, 1)
+            arena.swapActiveRock(deferPreviousPartial = true)
+            worldQueues.add(1) { arena.setRockPartial(previous) }
             for (player in playersInArea.toList()) {
                 if (!player.isValidTarget() || !centre.within(player.coords, 2)) {
                     continue
@@ -763,6 +767,7 @@ constructor(
         symbols = symbols.filter { it.expiresCycle > mapClock.cycle }
         if (symbols.isEmpty()) {
             blueSymbolPlayers.clear()
+            empowerMessageCycles.clear()
             return
         }
         for (player in playersInArea.toList()) {
@@ -778,14 +783,19 @@ constructor(
             if (symbol == null) {
                 blueSymbolPlayers.remove(player)
                 orangeMessageCycles.remove(player)
+                empowerMessageCycles.remove(player)
                 symbolDamageCycles.remove(uuid)
                 continue
             }
             if (symbol.empower) {
                 symbolDamageCycles.remove(uuid)
+                val lastMessage = empowerMessageCycles[player] ?: -1
                 if (blueSymbolPlayers.add(player)) {
-                    player.spam("You feel the symbol beneath your feet fill you with power.")
                     player.spotanim("spotanim.zalcano_pentagram_empower")
+                }
+                if (mapClock.cycle - lastMessage >= SYMBOL_EMPOWER_PULSE) {
+                    empowerMessageCycles[player] = mapClock.cycle
+                    player.spam("You feel the symbol beneath your feet fill you with power.")
                 }
                 continue
             }
@@ -1133,9 +1143,15 @@ constructor(
         )
     }
 
-    private fun randomArenaTiles(count: Int): List<CoordGrid> {
+    private fun boulderTiles(): List<CoordGrid> {
         val tiles = LinkedHashSet<CoordGrid>()
-        while (tiles.size < count) {
+        for (player in playersInArea) {
+            if (player.isValidTarget()) {
+                tiles += player.coords
+            }
+        }
+        val targetSize = tiles.size + BOULDER_EXTRA
+        while (tiles.size < targetSize) {
             tiles +=
                 CoordGrid(
                     random.of(ARENA_MIN_X, ARENA_MAX_X),
@@ -1202,13 +1218,10 @@ constructor(
         val width: Int,
         val length: Int,
     ) {
-        fun contains(coords: CoordGrid): Boolean {
-            val halfX = (width - 1) / 2
-            val halfZ = (length - 1) / 2
-            return coords.level == this.coords.level &&
-                coords.x in this.coords.x - halfX..this.coords.x + halfX &&
-                coords.z in this.coords.z - halfZ..this.coords.z + halfZ
-        }
+        fun contains(coords: CoordGrid): Boolean =
+            coords.level == this.coords.level &&
+                coords.x in this.coords.x until this.coords.x + width &&
+                coords.z in this.coords.z until this.coords.z + length
     }
 
     companion object {
@@ -1219,7 +1232,7 @@ constructor(
         private const val ARMOUR_MAX = 300
         private const val HP_MAX = 1000
         private const val ATTACK_INTERVAL = 10
-        private const val BOULDER_COUNT = 5
+        private const val BOULDER_EXTRA = 4
         private const val BOULDER_WARNING_DELAY = 60
         private const val BOULDER_IMPACT_DELAY = 2
         private const val BOULDER_MIN_HIT = 40
@@ -1255,6 +1268,7 @@ constructor(
         private const val SYMBOL_MAX_BLUE = 5
         private const val SYMBOL_ENERGY_DRAIN = 25
         private const val SYMBOL_MESSAGE_INTERVAL = 4
+        private const val SYMBOL_EMPOWER_PULSE = 5
         private const val DOWN_MIN = 20
         private const val DOWN_MAX = 29
         private const val DOWN_TICK_MIN_HIT = 3
@@ -1287,9 +1301,9 @@ constructor(
                 endHeight = 128,
                 delay = 60,
                 angle = 10,
-                lengthAdjustment = 30,
+                lengthAdjustment = 90,
                 progress = 128,
-                stepMultiplier = 12,
+                stepMultiplier = 0,
             )
 
         private val GOLEM_ATTACK_PROJ =
@@ -1298,9 +1312,9 @@ constructor(
                 endHeight = 28,
                 delay = 60,
                 angle = 10,
-                lengthAdjustment = 35,
+                lengthAdjustment = 115,
                 progress = 128,
-                stepMultiplier = 8,
+                stepMultiplier = 0,
             )
 
         private val TEPHRA_PROJ =
