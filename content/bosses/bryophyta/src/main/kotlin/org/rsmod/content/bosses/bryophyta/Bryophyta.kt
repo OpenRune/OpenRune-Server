@@ -11,10 +11,9 @@ import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.dsl.poison as poisonEffect
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
+import org.rsmod.api.bosses.runtime.BossExtensionContext
 import org.rsmod.api.bosses.runtime.BossPluginScript
-import org.rsmod.api.bosses.runtime.spawnOwnedNpc
 import org.rsmod.api.bosses.spec.Condition
-import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
@@ -37,8 +36,6 @@ import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.interact.InteractionNpc
-import org.rsmod.game.map.collision.isWalkBlocked
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
 class Bryophyta
@@ -65,6 +62,35 @@ constructor(
             target != null && target.members && !PlayerPoison.isPoisoned(target)
         }
 
+    private val summonRequirements =
+        HpBelow(0.75, inclusive = true) and
+            (varnIs(GROWTHLING_COOLDOWN, 0) or varnExpired(GROWTHLING_COOLDOWN)) and
+            Condition.Custom { npc, target ->
+                target != null &&
+                    (target.interaction as? InteractionNpc)?.target === npc &&
+                    !hasTrackedGrowthlings(npc)
+            }
+
+    private val summonChance = chance(1, SUMMON_CHANCE)
+
+    private val growthlingSummon =
+        sequence(
+            summon(
+                npc = BryophytaGrowthling.NPC,
+                count = GROWTHLING_COUNT,
+                radius = GROWTHLING_RADIUS,
+                mode = NpcMode.OpPlayer2,
+                duration = Int.MAX_VALUE,
+                onSummon = GROWTHLING_SUMMON,
+                owned = true,
+            ),
+            setVarn(GROWTHLING_COOLDOWN, Now + GROWTHLING_COOLDOWN_TICKS),
+        )
+
+    private val summonRoll = whenever(summonRequirements and summonChance, growthlingSummon)
+
+    private val hitSummonRoll = whenever(summonChance, growthlingSummon)
+
     override fun ScriptContext.startup() {
         BossCombat.register(
             this,
@@ -74,8 +100,8 @@ constructor(
             onModifyHit = { onBossHit(npc, hit) },
         )
 
-        deps.extensionRegistry.register(SUMMON_ROLL) { _, npc, target, _ ->
-            trySummonGrowthlings(npc, target, npc.hitpoints)
+        deps.extensionRegistry.register(GROWTHLING_SUMMON) { context ->
+            onGrowthlingSummoned(context)
         }
 
         val growthlingType =
@@ -123,16 +149,7 @@ constructor(
                     sound("synth.earthblast_cast_and_fire")
                     projectile {
                         spotanim = "spotanim.earthblast_travel"
-                        config =
-                            ProjectileConfig(
-                                startHeight = 172,
-                                endHeight = 124,
-                                startDelay = 51,
-                                travelTime = 0,
-                                angle = 16,
-                                progress = 64,
-                                stepMultiplier = 5,
-                            )
+                        travel = "projanim.bryophyta_earthblast"
                         hit {
                             spotanim("spotanim.earthblast_impact", height = 124)
                             missSpotanim("spotanim.earthblast_impact")
@@ -144,13 +161,19 @@ constructor(
                     }
                 }
 
+            val summonAbility = ability(SUMMON_ABILITY, hitSummonRoll)
+            onIncomingHit(
+                summonAbility,
+                requires = summonRequirements and hitDamageAtLeast(1),
+            )
+
             phase("combat", lockMovement = true) {
                 attackRate = ATTACK_RATE
                 weightedSelectorRandom {
                     +random(melee, weight = 1, requires = WithinMeleeRange)
                     +random(magic, weight = 1)
                 }
-                every(ATTACK_RATE, external(SUMMON_ROLL))
+                every(ATTACK_RATE, summonRoll)
             }
 
             incoming {
@@ -180,71 +203,22 @@ constructor(
     private fun onBossHit(npc: Npc, hit: HitBuilder) {
         if (hasLivingGrowthlings(npc) && hit.sourceUid != null) {
             hit.damage = 0
-            return
         }
-        if (!hit.isFromPlayer) return
-        val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.playerList) } ?: return
-        if (hit.damage <= 0) return
-        trySummonGrowthlings(npc, attacker, npc.hitpoints - hit.damage)
     }
 
-    private fun trySummonGrowthlings(boss: Npc, target: Player, expectedHitpoints: Int) {
-        if (boss.hitpoints <= 0 || expectedHitpoints <= 0) return
-        if (expectedHitpoints > boss.baseHitpointsLvl * 3 / 4) {
-            return
-        }
-        if (hasTrackedGrowthlings(boss)) {
-            return
-        }
-        val engagingBoss = (target.interaction as? InteractionNpc)?.target === boss
-        if (!engagingBoss) {
-            return
-        }
-        if (deps.mapClock.cycle < boss.vars[GROWTHLING_COOLDOWN]) {
-            return
-        }
-        if (!deps.random.randomBoolean(SUMMON_CHANCE)) {
-            return
-        }
-        summonGrowthlings(boss, target)
-    }
-
-    private fun summonGrowthlings(boss: Npc, target: Player) {
-        val tiles = growthlingTiles(boss)
-        if (tiles.isEmpty()) return
-        val spawned = growthlings.getOrPut(boss) { mutableListOf() }
-        repeat(GROWTHLING_COUNT) {
-            val tile = deps.random.pickOrNull(tiles) ?: return@repeat
-            tiles.remove(tile)
-            val growthling = deps.spawnOwnedNpc(boss, BryophytaGrowthling.NPC, tile) ?: return@repeat
-            growthling.respawns = false
-            growthling.mode = NpcMode.OpPlayer2
-            spawned += growthling
-            growthlingOwner[growthling] = boss
-            growthling.opPlayer2(target, aiPlayerInteractions)
-            deps.worldRepo.spotanimMap(SpotanimType(SMOKE_SPOTANIM.asRSCM(RSCMType.SPOTANIM)), tile)
-            deps.worldRepo.soundArea(boss.coords, "synth.smokepuff", radius = 5)
-        }
-        boss.vars[GROWTHLING_COOLDOWN] = deps.mapClock.cycle + GROWTHLING_COOLDOWN_TICKS
-    }
-
-    private fun growthlingTiles(boss: Npc): MutableList<CoordGrid> {
-        val bossSouthWest = boss.coords
-        val bossNorthEast = bossSouthWest.translate(boss.size - 1, boss.size - 1)
-        val candidates = mutableListOf<CoordGrid>()
-        for (dx in -GROWTHLING_RADIUS..GROWTHLING_RADIUS) {
-            for (dz in -GROWTHLING_RADIUS..GROWTHLING_RADIUS) {
-                val tile = bossSouthWest.translate(dx, dz)
-                val overBoss =
-                    tile.x in bossSouthWest.x..bossNorthEast.x &&
-                        tile.z in bossSouthWest.z..bossNorthEast.z
-                if (!overBoss) {
-                    candidates += tile
-                }
-            }
-        }
-        val walkable = candidates.filterNot { deps.collision.isWalkBlocked(it) }
-        return (walkable.ifEmpty { candidates }).toMutableList()
+    private fun onGrowthlingSummoned(context: BossExtensionContext) {
+        val growthling = context.npc
+        growthling.respawns = false
+        val target = context.targetOrNull ?: return
+        val boss = (target.interaction as? InteractionNpc)?.target ?: return
+        growthlings.getOrPut(boss) { mutableListOf() } += growthling
+        growthlingOwner[growthling] = boss
+        growthling.opPlayer2(target, aiPlayerInteractions)
+        deps.worldRepo.spotanimMap(
+            SpotanimType(SMOKE_SPOTANIM.asRSCM(RSCMType.SPOTANIM)),
+            growthling.coords,
+        )
+        deps.worldRepo.soundArea(boss.coords, "synth.smokepuff", radius = 5)
     }
 
     private fun onGrowthlingHit(growthling: Npc, hit: HitBuilder) {
@@ -300,7 +274,8 @@ constructor(
     private companion object {
         private const val BOSS_NPC = "npc.gb_mossgiant"
         private const val SMOKE_SPOTANIM = "spotanim.smokepuff_large"
-        private const val SUMMON_ROLL = "bryophyta.summon_roll"
+        private const val SUMMON_ABILITY = "summon_growthlings"
+        private const val GROWTHLING_SUMMON = "bryophyta.summon_growthlings"
         private const val GROWTHLING_COOLDOWN = "varn.bryophyta_growthling_cooldown"
         private const val GROWTHLING_WARNED = "varn.bryophyta_growthling_warned"
 
