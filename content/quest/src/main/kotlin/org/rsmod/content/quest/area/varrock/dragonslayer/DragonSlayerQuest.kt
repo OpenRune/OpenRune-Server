@@ -620,6 +620,9 @@ class DragonSlayerQuest :
         chatNpc(shocked, "You actually did it?")
         chatNpc(sad, "I underestimated ye, adventurer. I apologise.")
         chatNpc(happy, "Yer a true hero, and I'd be happy to sell ye rune platebodies.")
+        if (player.inv.count(ELVARGS_HEAD) > 0) {
+            player.exchange(take = listOf(ELVARGS_HEAD to 1))
+        }
         complete(access)
     }
 

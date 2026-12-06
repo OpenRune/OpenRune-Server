@@ -1,16 +1,17 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
-import org.rsmod.api.death.NpcDeathKillContext
-import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.npc.heal
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApNpc1
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.CRANDOR_MAP
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.LOZAR_PIECE
@@ -19,14 +20,25 @@ import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Compa
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** Wormbrain, the goblin thief in Port Sarim jail who holds Lozar's map piece. */
-class DragonSlayerWormbrain @Inject constructor(private val quest: DragonSlayerQuest) :
-    PluginScript() {
+class DragonSlayerWormbrain
+@Inject
+constructor(
+    private val quest: DragonSlayerQuest,
+    private val objRepo: ObjRepository,
+    private val playerList: PlayerList,
+    private val worldQueues: WorldQueueList,
+) : PluginScript() {
     override fun ScriptContext.startup() {
+        val wormbrain = ServerCacheManager.getNpc(WORMBRAIN.asRSCM(RSCMType.NPC))!!
+        onNpcHit(wormbrain) { onImpact(npc, hit) }
         onOpNpc1(WORMBRAIN) { startDialogue(it.npc) { wormbrain() } }
         onApNpc1(WORMBRAIN) {
             if (isWithinDistance(it.npc, ACROSS_BARS)) {
@@ -34,6 +46,25 @@ class DragonSlayerWormbrain @Inject constructor(private val quest: DragonSlayerQ
             } else {
                 apRange(ACROSS_BARS)
             }
+        }
+    }
+
+    /** Wormbrain never dies: emptying his health bar makes him drop Lozar's piece a tick later. */
+    private fun onImpact(wormbrain: Npc, hit: Hit) {
+        if (wormbrain.hitpoints > 0) {
+            return
+        }
+        wormbrain.clearQueue(DEATH_QUEUE)
+        val attacker = if (hit.isFromPlayer) hit.resolvePlayerSource(playerList) else null
+        val dropAt = wormbrain.coords
+        worldQueues.add(1) {
+            if (!wormbrain.isSlotAssigned) return@add
+            wormbrain.heal(wormbrain.baseHitpointsLvl)
+            if (attacker == null || !quest.wantsLozarPiece(attacker)) return@add
+            if (hasDroppedPieceFor(objRepo, attacker, dropAt)) return@add
+            objRepo.add(LOZAR_PIECE, dropAt, PIECE_DURATION, receiver = attacker)
+            attacker.mes("Wormbrain drops a map piece on the floor.")
+            wormbrain.say("Ow!")
         }
     }
 
@@ -157,6 +188,8 @@ class DragonSlayerWormbrain @Inject constructor(private val quest: DragonSlayerQ
         private const val COINS = "obj.coins"
         private const val PRICE = 10_000
         private const val ACROSS_BARS = 2
+        private const val DEATH_QUEUE = "queue.death"
+        private const val PIECE_DURATION = 200
     }
 }
 
@@ -179,30 +212,6 @@ class WormbrainAttackHook @Inject constructor(private val objRepo: ObjRepository
         const val ALREADY_TAKEN =
             "You have already taken Wormbrain's map piece. There is no use in beating him up further."
         const val JUST_BEATEN = "You have just beaten Wormbrain up. Give the poor goblin a break."
-    }
-}
-
-/** Beating Wormbrain makes him drop Lozar's piece in his cell, for the attacker only. */
-class WormbrainKillHook
-@Inject
-constructor(private val quest: DragonSlayerQuest, private val objRepo: ObjRepository) :
-    NpcDeathKillHook {
-    override fun onKill(context: NpcDeathKillContext) {
-        val npc = context.npc
-        val hero = context.hero
-        if (!npc.isType(DragonSlayerWormbrain.WORMBRAIN) || !quest.wantsLozarPiece(hero)) {
-            return
-        }
-        if (hasDroppedPieceFor(objRepo, hero, context.dropCoords)) {
-            return
-        }
-        npc.say("Ow!")
-        hero.mes("Wormbrain drops a map piece on the floor.")
-        objRepo.add(LOZAR_PIECE, context.dropCoords, PIECE_DURATION, receiver = hero)
-    }
-
-    private companion object {
-        const val PIECE_DURATION = 200
     }
 }
 

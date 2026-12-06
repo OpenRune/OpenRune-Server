@@ -11,7 +11,6 @@ class DragonSlayerModule : PluginModule() {
         bindInstance<DragonSlayerShip>()
         bindInstance<DragonSlayerVoyage>()
         addSetBinding<NpcAttackValidateHook>(WormbrainAttackHook::class.java)
-        addSetBinding<NpcDeathKillHook>(WormbrainKillHook::class.java)
         addSetBinding<NpcAttackValidateHook>(ElvargAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(ElvargKillHook::class.java)
         addSetBinding<HeldEquipValidateHook>(DragonSlayerWearHook::class.java)

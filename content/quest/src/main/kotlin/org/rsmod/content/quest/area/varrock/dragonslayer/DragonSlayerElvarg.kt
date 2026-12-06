@@ -22,7 +22,6 @@ import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.repo.loc.LocRepository
@@ -180,8 +179,7 @@ constructor(
         if (fromCrandor) {
             if (player.foundSecretDoor == 0) {
                 player.foundSecretDoor = 1
-                mes("You found a secret door.")
-                mes("You remember where the secret door is for future reference.")
+                mes("You found a secret door.<br>You remember where the secret door is for future reference.")
             }
         } else if (player.foundSecretDoor == 0 && !quest.isComplete(player)) {
             mes("The door is securely locked.")
@@ -189,17 +187,14 @@ constructor(
             return
         }
         val across = if (fromCrandor) door.coords.translateZ(-1) else door.coords
-        soundSynth(SECRET_DOOR_SOUND)
-        locRepo.change(door, SECRET_DOOR_OPEN, SECRET_DOOR_TICKS)
-        forcedWalk(across, 1)
+        swingThrough(locRepo, door, SECRET_DOOR_OPEN, across, SECRET_DOOR_SOUND)
     }
 
     private companion object {
         const val ARENA_WALL = "loc.dragon_slayer_qip_stalagtite_jump"
         const val SECRET_DOOR = "loc.dragonsecretdoor"
         const val SECRET_DOOR_OPEN = "loc.dragonsecretdoor_open"
-        const val SECRET_DOOR_TICKS = 3
-        const val SECRET_DOOR_SOUND = "synth.nicedoor_open"
+        const val SECRET_DOOR_SOUND = "synth.scrape"
         const val LOCKED_SOUND = "synth.locked"
         const val CLIMB_SEQ = "seq.human_jump_hurdle"
         const val CLIMB_CYCLES = 30
@@ -250,16 +245,18 @@ constructor(
 
     private suspend fun ProtectedAccess.cutOffHead(corner: CoordGrid, angle: LocAngle) {
         val body = locRepo.add(corner, FULL_BODY, CORPSE_TICKS, angle, LocShape.CentrepieceStraight)
-        faceSquare(corner.translate(CORPSE_CENTRE, CORPSE_CENTRE))
+        quest.setStage(this, STAGE_ELVARG_SLAIN)
+        playerWalk(corner.translate(CUT_OFFSET_X, CUT_OFFSET_Z))
+        faceSquare(corner.translate(0, CUT_OFFSET_Z))
+        delay(1)
         anim(REMOVE_HEAD_START)
-        soundSynth(CUT_HEAD_START)
+        soundSynth(CUT_HEAD_START, delay = CUT_HEAD_START_DELAY)
         delay(CUT_TICKS)
+        mes("You cut off Elvarg's head as proof of your victory!")
         anim(REMOVE_HEAD_END)
-        soundSynth(CUT_HEAD_END)
         locRepo.del(body, Int.MAX_VALUE)
         locRepo.add(corner, HEADLESS_BODY, CORPSE_TICKS, angle, LocShape.CentrepieceStraight)
-        quest.setStage(this, STAGE_ELVARG_SLAIN)
-        mes("You cut off Elvarg's head as proof of your victory!")
+        soundSynth(CUT_HEAD_END)
         if (invAdd(inv, ELVARGS_HEAD, 1).success) {
             midiJingle(VICTORY_JINGLE)
         }
@@ -274,8 +271,10 @@ constructor(
         const val CUT_HEAD_END = "synth.dragonslayer_cutoffhead2"
         const val VICTORY_JINGLE = "jingle.dragonslayer_victory"
         const val CORPSE_TICKS = 50
-        const val CUT_TICKS = 3
-        const val CORPSE_CENTRE = 2
-        val CORPSE_ANGLE = LocAngle.West
+        const val CUT_TICKS = 6
+        const val CUT_HEAD_START_DELAY = 35
+        const val CUT_OFFSET_X = -1
+        const val CUT_OFFSET_Z = 1
+        val CORPSE_ANGLE = LocAngle.North
     }
 }

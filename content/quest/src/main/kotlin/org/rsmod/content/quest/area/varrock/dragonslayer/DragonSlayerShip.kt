@@ -39,6 +39,8 @@ constructor(
     override fun ScriptContext.startup() {
         onOpLoc1(GANGPLANK_ON) { boardShip() }
         onOpLoc1(GANGPLANK_OFF) { leaveShip() }
+        onOpLoc1(LADDER_DOWN) { climbShipLadder(HOLD_DEPTH) }
+        onOpLoc1(LADDER_UP) { climbShipLadder(-HOLD_DEPTH) }
         onOpLoc1(HULL_HOLE) { repairHull() }
         onOpLocU(HULL_HOLE, PLANK) { repairHull() }
         onOpNpc1(JENKINS) { startDialogue(it.npc) { talkToJenkins() } }
@@ -493,10 +495,21 @@ constructor(
         Board,
     }
 
+    private suspend fun ProtectedAccess.climbShipLadder(translateZ: Int) {
+        arriveDelay()
+        anim(LADDER_SEQ)
+        delay(1)
+        telejump(coords.translateZ(translateZ))
+    }
+
     companion object {
         const val GANGPLANK_ON = "loc.dragonshipgangplank_on"
         const val GANGPLANK_OFF = "loc.dragonshipgangplank_off"
         const val HULL_HOLE = "loc.dragonslayer_shiphole"
+        const val LADDER_DOWN = "loc.dragonshipladdertop"
+        const val LADDER_UP = "loc.dragonshipladder"
+        const val LADDER_SEQ = "seq.human_reachforladder"
+        const val HOLD_DEPTH = 6432
         const val JENKINS = "npc.dragonslayer_jenkins_there"
         const val NED_ON_SHIP = "npc.dragonslayer_ned_on_ship"
         const val NED_ON_CRANDOR = "npc.dragonslayer_ned_on_crandor"

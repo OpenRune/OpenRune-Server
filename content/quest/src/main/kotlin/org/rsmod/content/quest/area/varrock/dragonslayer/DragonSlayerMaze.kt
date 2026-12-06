@@ -5,7 +5,6 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onNpcHit
@@ -32,8 +31,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onOpLoc1(FRONT_DOOR) { frontDoor(it.loc) }
-        for ((door, key) in KEY_DOORS) {
-            onOpLoc1(door) { keyDoor(it.loc, key) }
+        for (door in KEY_DOORS) {
+            onOpLoc1(door.closed) { keyDoor(it.loc, door) }
         }
         onOpLoc1(CHEST_SHUT) { openChest(it.loc) }
         onOpLoc1(CHEST_OPEN) { searchChest(it.loc) }
@@ -41,6 +40,11 @@ constructor(
         onOpLoc1(EXIT_TRAPDOOR) {
             arriveDelay()
             mes("That trapdoor can only be opened from below.")
+        }
+        onOpLoc1(BASEMENT_LADDER) {
+            arriveDelay()
+            mes("You climb down the ladder")
+            telejump(coords.translateZ(BASEMENT_DEPTH))
         }
         onOpLoc1(CELLAR_LADDER) {
             arriveDelay()
@@ -71,11 +75,12 @@ constructor(
             soundSynth(LOCKED_SOUND)
             return
         }
-        passDoor(door)
+        passDoor(door, FRONT_DOOR_OPEN)
     }
 
-    private suspend fun ProtectedAccess.keyDoor(door: BoundLocInfo, key: String) {
+    private suspend fun ProtectedAccess.keyDoor(door: BoundLocInfo, keyDoor: KeyDoor) {
         arriveDelay()
+        val key = keyDoor.key
         if (key !in inv) {
             mes("This door is securely locked.")
             soundSynth(LOCKED_SOUND)
@@ -85,15 +90,11 @@ constructor(
             return
         }
         mes("The key disintegrates as it unlocks the door.")
-        passDoor(door)
+        passDoor(door, keyDoor.open)
     }
 
-    /** Pass-through door: the leaf is swapped for an invisible wall while the player steps across. */
-    private suspend fun ProtectedAccess.passDoor(door: BoundLocInfo) {
-        val across = otherSide(door, coords)
-        soundSynth(DOOR_SOUND)
-        locRepo.change(door, INVISIBLE_WALL, DOOR_TICKS)
-        forcedWalk(across, 1)
+    private suspend fun ProtectedAccess.passDoor(door: BoundLocInfo, openLeaf: String) {
+        swingThrough(locRepo, door, openLeaf, otherSide(door, coords), DOOR_SOUND)
     }
 
     private fun otherSide(door: BoundLocInfo, from: CoordGrid): CoordGrid {
@@ -174,25 +175,27 @@ constructor(
         const val CHEST_OPEN = "loc.funchestopen"
         const val EXIT_TRAPDOOR = "loc.dragon_slayer_qip_trapdoor_closed"
         const val CELLAR_LADDER = "loc.dragon_slayer_ladder_from_cellar"
+        const val BASEMENT_LADDER = "loc.funladdertop"
+        const val BASEMENT_DEPTH = 6400
         const val WARDROBE = "loc.dragonslayer_spookywardrobe"
         const val BOOKSHELVES = "loc.dragon_slayer_qip_spookybookshelves"
         const val MELZAR = "npc.melzar_the_mad"
 
+        const val FRONT_DOOR_OPEN = "loc.inactivepoordoor"
+
         val KEY_DOORS =
             listOf(
-                "loc.reddoor" to "obj.redkey",
-                "loc.orangedoor" to "obj.orangekey",
-                "loc.yellowdoor" to "obj.yellowkey",
-                "loc.bluedoor" to "obj.bluekey",
-                "loc.magentadoor" to "obj.magentakey",
-                "loc.greendoor" to "obj.greenkey",
+                KeyDoor("loc.reddoor", "loc.reddoor_open", "obj.redkey"),
+                KeyDoor("loc.orangedoor", "loc.orangedoor_open", "obj.orangekey"),
+                KeyDoor("loc.yellowdoor", "loc.yellowdoor_open", "obj.yellowkey"),
+                KeyDoor("loc.bluedoor", "loc.bluedoor_open", "obj.bluekey"),
+                KeyDoor("loc.magentadoor", "loc.magentadoor_open", "obj.magentakey"),
+                KeyDoor("loc.greendoor", "loc.greendoor_open", "obj.greenkey"),
             )
 
         val CELLAR_EXIT = CoordGrid(2929, 3258, 0)
 
-        const val INVISIBLE_WALL = "loc.inviswall"
-        const val DOOR_TICKS = 3
-        const val DOOR_SOUND = "synth.nicedoor_open"
+        const val DOOR_SOUND = "synth.door_open"
         const val LOCKED_SOUND = "synth.locked"
         const val CHEST_OPEN_SOUND = "synth.chest_open"
         const val CHEST_CLOSE_SOUND = "synth.chest_close"
@@ -234,3 +237,5 @@ constructor(
             )
     }
 }
+
+private data class KeyDoor(val closed: String, val open: String, val key: String)
