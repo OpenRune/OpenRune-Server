@@ -11,7 +11,7 @@ private const val HERB_SAVE_HIGH = 80
 private const val HERB_DISEASE_MAX = 26
 
 /** Diseased herbs die on the next slower (40-minute) tick. */
-private const val HERB_DEATH_MINUTES = 40
+internal const val HERB_DEATH_MINUTES = 40
 
 // UNVERIFIED: allotments and flowers die one growth cycle after disease (guess)
 private const val INHERITED_ALLOTMENT_DEATH = ALLOTMENT_MINUTES

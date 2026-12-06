@@ -732,7 +732,7 @@ class FarmingInventoryTest {
         val random = FixedRandom(rolls)
         private val events = EventBus()
         val service = FarmingService(XpModifiers(emptySet()), random, events, FarmingSiteAccess(quests))
-        private val script = FarmingScript(service, FarmingCompostService(service))
+        private val script = FarmingScript(service, FarmingCompostService(service, XpModifiers(emptySet())))
         private val coroutine = GameCoroutine("farming-inventory-test")
         private var result: Result<Unit>? = null
         private var retriggered = false
