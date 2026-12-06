@@ -7,6 +7,7 @@ import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -14,6 +15,7 @@ import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerAreaEntered
@@ -24,6 +26,7 @@ import org.rsmod.content.bosses.zalcano.ZalcanoManager.AttackKind
 import org.rsmod.content.bosses.zalcano.ZalcanoManager.Phase
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -57,6 +60,10 @@ constructor(
 
         onOpLoc1("loc.zalcano_furnace") { refineTephra(it.loc) }
         onOpLoc1("loc.zalcano_altar") { imbueTephra(it.loc) }
+        onOpLoc1("loc.zalcano_entrance") { channelPlatform(it.loc, PRISON_ARRIVAL) }
+        onOpLoc1("loc.zalcano_exit") { channelPlatform(it.loc, PRIF_ARRIVAL) }
+        onOpLoc1("loc.zalcano_barrier") { passBarrier(it.loc) }
+        onOpLoc2("loc.zalcano_barrier") { peekBarrier(it.loc) }
 
         onOpNpc1("npc.zalcano_weak") { with(manager) { mineZalcano(it.npc) } }
         onOpNpcU("npc.zalcano") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
@@ -186,6 +193,34 @@ constructor(
         }
     }
 
+    private suspend fun ProtectedAccess.channelPlatform(loc: BoundLocInfo, dest: CoordGrid) {
+        if (!isWithinDistance(loc, 1)) {
+            return
+        }
+        telejump(dest, TeleportType.Exempt)
+    }
+
+    private suspend fun ProtectedAccess.passBarrier(loc: BoundLocInfo) {
+        if (!isWithinDistance(loc, 1)) {
+            return
+        }
+        val north = player.coords.z < loc.coords.z
+        if (!north) {
+            mesbox(
+                "Zalcano's Prison is a dangerous environment and dying within will<br>" +
+                    "not be considered a safe death. Are you sure you wish to enter?",
+            )
+        }
+        telejump(if (north) BARRIER_SOUTH else BARRIER_NORTH, TeleportType.Exempt)
+    }
+
+    private suspend fun ProtectedAccess.peekBarrier(loc: BoundLocInfo) {
+        if (!isWithinDistance(loc, 1)) {
+            return
+        }
+        mesbox(manager.peekMessage())
+    }
+
     private suspend fun ProtectedAccess.refineTephra(loc: BoundLocInfo) {
         if (!isWithinDistance(loc, 1)) {
             return
@@ -252,6 +287,11 @@ constructor(
 
     private companion object {
         private const val AREA = "area.zalcano_prison"
+
+        private val PRISON_ARRIVAL = CoordGrid(3033, 6068)
+        private val PRIF_ARRIVAL = CoordGrid(3283, 6058)
+        private val BARRIER_NORTH = CoordGrid(3033, 6061)
+        private val BARRIER_SOUTH = CoordGrid(3033, 6063)
 
         private val TEPHRA =
             ServerCacheManager.getItem("obj.zalcano_ore".asRSCM(RSCMType.OBJ))

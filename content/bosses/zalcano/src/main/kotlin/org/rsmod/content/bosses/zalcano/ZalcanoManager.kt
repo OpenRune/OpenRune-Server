@@ -224,6 +224,22 @@ constructor(
         hitpointDamage.clear()
     }
 
+    fun peekMessage(): String {
+        val count = playersInArea.count { it.isValidTarget() }
+        if (count == 0) {
+            val state =
+                when {
+                    boss == null -> "Zalcano is not present."
+                    phase == Phase.Down -> "Zalcano is present and vulnerable."
+                    else -> "Zalcano is present and at full health."
+                }
+            return "There are no adventurers within the prison. $state"
+        }
+        val state = if (phase == Phase.Down) "vulnerable" else "at full health"
+        val adventurers = if (count == 1) "adventurer" else "adventurers"
+        return "There are $count $adventurers within the prison. Zalcano is present and $state."
+    }
+
     fun isOnBlueSymbol(player: Player): Boolean {
         return symbols.any {
             it.empower && it.coords == player.coords && it.expiresCycle > mapClock.cycle
