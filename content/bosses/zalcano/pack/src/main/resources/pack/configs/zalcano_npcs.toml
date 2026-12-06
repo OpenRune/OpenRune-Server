@@ -6,8 +6,10 @@ transmit = "Never"
 [[npc]]
 id = "npc.zalcano"
 inherit = "npc.zalcano"
+hitpoints = 1000
 wanderRange = 3
 respawnDir = "West"
+respawnRate = 11
 giveChase = false
 regenRate = 0
 
@@ -17,8 +19,10 @@ regenRate = 0
 [[npc]]
 id = "npc.zalcano_weak"
 inherit = "npc.zalcano_weak"
+hitpoints = 1000
 wanderRange = 0
 respawnDir = "West"
+respawnRate = 11
 giveChase = false
 regenRate = 0
 
@@ -35,8 +39,10 @@ giveChase = false
 [[npc]]
 id = "npc.zalcano_golem"
 inherit = "npc.zalcano_golem"
+hitpoints = 14
 defaultMode = "None"
 moveRestrict = "Normal"
 wanderRange = 0
+respawnRate = 0
 respawnDir = "North"
 giveChase = false

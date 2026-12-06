@@ -240,6 +240,26 @@ public data class ProjAnim(
             source: Player,
             target: Npc,
             spotanim: Int,
+            type: ProjAnimType,
+        ): ProjAnim =
+            ProjAnim(
+                spotanim = spotanim,
+                startHeight = type.startHeight,
+                endHeight = type.endHeight,
+                startTime = type.delay,
+                endTime = calculateEndTime(source, target, type),
+                angle = type.angle,
+                progress = type.progress,
+                sourceIndex = source.projAnimSlot,
+                targetIndex = target.projAnimSlot,
+                startCoord = source.coords,
+                endCoord = target.coords,
+            )
+
+        public fun fromPlayerToNpc(
+            source: Player,
+            target: Npc,
+            spotanim: Int,
             internal: String,
         ): ProjAnim {
 

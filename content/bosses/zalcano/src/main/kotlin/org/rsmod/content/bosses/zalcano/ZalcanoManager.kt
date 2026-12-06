@@ -1,0 +1,1117 @@
+package org.rsmod.content.bosses.zalcano
+
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.HitmarkTypeGroup
+import dev.openrune.types.ProjAnimType
+import dev.openrune.types.aconverted.SpotanimType
+import dev.openrune.util.Wearpos
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import java.util.Collections
+import java.util.IdentityHashMap
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.bossbar.plugin.BossHpBarScript
+import org.rsmod.api.config.refs.done.hitmark_groups
+import org.rsmod.api.invtx.invDel
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.hit.modifier.PlayerHitModifier
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.player.output.UpdateRun
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.spam
+import org.rsmod.api.player.stat.runecraftingLvl
+import org.rsmod.api.player.stat.smithingLvl
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.RouteFactory
+import org.rsmod.api.route.walkTo
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.hit.Hitmark
+import org.rsmod.game.inv.Inventory
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocShape
+import org.rsmod.game.movement.MoveSpeed
+import org.rsmod.game.proj.ProjAnim
+import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+
+@OptIn(InternalApi::class)
+@Singleton
+class ZalcanoManager
+@Inject
+constructor(
+    private val arena: ZalcanoArena,
+    private val npcRepo: NpcRepository,
+    private val locRepo: LocRepository,
+    private val objRepo: ObjRepository,
+    private val worldRepo: WorldRepository,
+    private val worldQueues: WorldQueueList,
+    private val mapClock: MapClock,
+    private val playerList: PlayerList,
+    private val hpBar: BossHpBarScript,
+    private val random: GameRandom,
+    private val playerHitModifier: PlayerHitModifier,
+    private val npcHitModifier: NpcHitModifier,
+    private val areaChecker: AreaChecker,
+    private val routeFactory: RouteFactory,
+) {
+    var boss: Npc? = null
+        private set
+
+    var phase: Phase = Phase.Armoured
+        private set
+
+    var armour: Int = ARMOUR_MAX
+        private set
+
+    val activeSymbols: Int
+        get() = symbols.size
+
+    val trackedPlayers: Int
+        get() = playersInArea.size
+
+    val golemActive: Boolean
+        get() = golem != null
+
+    val nextAttackIn: Int
+        get() = (nextAttackCycle - mapClock.cycle).coerceAtLeast(0)
+
+    private val playersInArea: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
+    private val barPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
+    private val blueSymbolPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
+    private val orangeMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
+
+    private var symbols: List<ActiveSymbol> = emptyList()
+    private var nextAttackCycle: Int = -1
+    private var attacksPerformed: Int = 0
+    var golem: Npc? = null
+        private set
+    private var golemSpawnCycle: Int = -1
+    private var golemSpawnCoords: CoordGrid? = null
+    private var golemRerouteCycle: Int = -1
+    private var downUntilCycle: Int = -1
+    private var bossDead: Boolean = false
+
+    fun onAreaEnter(player: Player) {
+        if (!playersInArea.add(player)) {
+            return
+        }
+        if (playersInArea.size == 1) {
+            nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+        }
+        if (phase == Phase.Dead) {
+            return
+        }
+        val npc = boss ?: return
+        if (barPlayers.add(player)) {
+            hpBar.onOpen(player, npc)
+            hpBar.onUpdate(player, npc, barValue(), barMax())
+        }
+    }
+
+    fun onAreaExit(player: Player) {
+        playersInArea.remove(player)
+        blueSymbolPlayers.remove(player)
+        orangeMessageCycles.remove(player)
+        if (barPlayers.remove(player)) {
+            boss?.let { hpBar.onClose(player, it) }
+        }
+        if (playersInArea.isEmpty()) {
+            nextAttackCycle = -1
+        }
+    }
+
+    fun onLogout(player: Player) {
+        onAreaExit(player)
+    }
+
+    fun tick() {
+        if (boss == null) {
+            discoverBoss()
+        }
+        val npc = boss ?: return
+        if (!npc.isSlotAssigned) {
+            return
+        }
+        removeInvalidPlayers()
+        if (phase == Phase.Dead) {
+            return
+        }
+        updateBars()
+        tickSymbols()
+        tickGolem()
+        if (phase == Phase.Armoured) {
+            tickAttacks(npc)
+        } else if (phase == Phase.Down && mapClock.cycle >= downUntilCycle) {
+            standUp(npc)
+        }
+    }
+
+    fun isOnBlueSymbol(player: Player): Boolean {
+        return symbols.any {
+            it.empower && it.coords == player.coords && it.expiresCycle > mapClock.cycle
+        }
+    }
+
+    fun throwTephra(player: Player, npc: Npc, blue: Boolean) {
+        if (phase != Phase.Armoured || npc !== boss || npc.hitpoints <= 0) {
+            return
+        }
+        val maxHit = tephraMaxHit(player, blue)
+        val hit = if (blue || random.of(20) != 0) random.of(1, maxHit) else 0
+        playTephraThrow(player, npc)
+        worldQueues.add(TEPHRA_IMPACT_DELAY) {
+            if (phase != Phase.Armoured || boss !== npc || npc.hitpoints <= 0) {
+                return@add
+            }
+            if (!player.isSlotAssigned) {
+                return@add
+            }
+            applyArmourDamage(player, npc, hit, maxHit)
+        }
+    }
+
+    fun blockArmouredHit(hit: HitBuilder) {
+        if (phase != Phase.Armoured || hit.damage <= 0) {
+            return
+        }
+        val source = hit.sourceSlot?.takeIf { hit.isFromPlayer }?.let { playerList[it] }
+        if (source != null && hit.righthandType()?.id == IMBUED_TEPHRA_ID) {
+            throwWieldedTephra(source, hit)
+            return
+        }
+        hit.damage = 0
+        source?.mes("You need to bring Zalcano down before you can do any damage to her.")
+    }
+
+    private fun throwWieldedTephra(player: Player, hit: HitBuilder) {
+        val npc = boss ?: return
+        hit.damage = 0
+        val slot = Wearpos.RightHand.slot
+        val worn = player.worn[slot] ?: return
+        if (worn.id != IMBUED_TEPHRA_ID) {
+            return
+        }
+        if (player.invDel(player.worn, worn.id, 1, slot = slot).failure) {
+            return
+        }
+        val blue = isOnBlueSymbol(player)
+        val maxHit = tephraMaxHit(player, blue)
+        val damage = if (blue || random.of(20) != 0) random.of(1, maxHit) else 0
+        applyArmourDamage(player, npc, damage, maxHit)
+    }
+
+    fun blockDownedHit(hit: HitBuilder) {
+        if (phase == Phase.Down) {
+            hit.damage = 0
+        }
+    }
+
+    fun throwTephraAtGolem(player: Player, golem: Npc) {
+        if (golem !== this.golem || golem.hitpoints <= 0) {
+            return
+        }
+        val maxHit = tephraMaxHit(player, blue = false)
+        val hit = if (random.of(20) != 0) random.of(1, maxHit) else 0
+        player.anim("seq.human_chinchompa_attack_pvn")
+        fireTephraProjectile(player, golem)
+        if (hit > 0) {
+            golem.queueHit(player, TEPHRA_IMPACT_DELAY, HitType.Typeless, hit, npcHitModifier)
+        }
+    }
+
+    fun debugSetArmour(value: Int) {
+        val npc = boss ?: return
+        armour = value.coerceIn(0, ARMOUR_MAX)
+        if (armour == 0) {
+            knockdown(npc)
+        } else {
+            updateBars()
+        }
+    }
+
+    fun debugKnockdown() {
+        boss?.let { knockdown(it) }
+    }
+
+    fun debugRise() {
+        val npc = boss ?: return
+        if (phase == Phase.Down) {
+            standUp(npc)
+        }
+    }
+
+    fun debugSwapRock() {
+        arena.swapActiveRock()
+    }
+
+    fun forceAttack(kind: AttackKind, player: Player) {
+        val npc = boss ?: return
+        if (phase != Phase.Armoured) {
+            player.mes("Zalcano is not armoured.")
+            return
+        }
+        performAttack(npc, kind)
+        nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+    }
+
+    fun resetEncounter() {
+        val npc = boss ?: return
+        clearSymbols()
+        removeGolem()
+        bossDead = false
+        phase = Phase.Armoured
+        armour = ARMOUR_MAX
+        downUntilCycle = -1
+        nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+        attacksPerformed = 0
+        npc.hitpoints = HP_MAX
+        npc.baseHitpointsLvl = HP_MAX
+        npc.transmog(strongType(), Int.MAX_VALUE)
+        npc.assignUid()
+        npc.defaultMode()
+        updateBars()
+    }
+
+    fun onBossDelete(npc: Npc) {
+        if (npc !== boss) {
+            return
+        }
+        bossDead = true
+        phase = Phase.Dead
+        clearSymbols()
+        removeGolem()
+        for (player in barPlayers.toList()) {
+            hpBar.onDeathClose(player)
+        }
+        barPlayers.clear()
+    }
+
+    fun onBossRespawn(npc: Npc) {
+        if (npc !== boss) {
+            return
+        }
+        bossDead = false
+        phase = Phase.Armoured
+        armour = ARMOUR_MAX
+        npc.hitpoints = HP_MAX
+        npc.baseHitpointsLvl = HP_MAX
+        npc.defaultMode()
+        nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+        attacksPerformed = 0
+        for (player in playersInArea.toList()) {
+            barPlayers.add(player)
+            hpBar.onOpen(player, npc)
+            hpBar.onUpdate(player, npc, armour, ARMOUR_MAX)
+        }
+    }
+
+    fun onGolemDelete(npc: Npc) {
+        if (npc !== golem) {
+            return
+        }
+        if (npc.hitpoints <= 0) {
+            dropGolemLoot(npc)
+        }
+        golem = null
+        golemSpawnCycle = -1
+        golemSpawnCoords = null
+    }
+
+    fun debugState(player: Player) {
+        val npc = boss
+        val musicArea = player.vars["varbit.music_curr_area"]
+        val musicId = player.vars["varbit.music_curr_id"]
+        player.mes(
+            "Zalcano phase=${phase.name.lowercase()} armour=$armour/$ARMOUR_MAX " +
+                "hp=${npc?.hitpoints ?: 0}/$HP_MAX dead=$bossDead " +
+                "coords=${npc?.coords ?: "none"}",
+        )
+        player.mes(
+            "rock=${arena.activeRock ?: "none"} loc=${arena.activeRockLoc?.coords ?: "none"} " +
+                "symbols=$activeSymbols golem=$golemActive players=$trackedPlayers " +
+                "nextAttack=$nextAttackIn",
+        )
+        player.mes("musicArea=$musicArea musicId=$musicId")
+    }
+
+    private fun discoverBoss() {
+        val strong = strongType()
+        val weak = weakType()
+        val found =
+            npcRepo
+                .findAll(ZoneKey.from(BOSS_SPAWN), zoneRadius = 2)
+                .firstOrNull { it.visType.id == strong.id || it.visType.id == weak.id }
+                ?: return
+        boss = found
+        found.baseHitpointsLvl = HP_MAX
+        found.hitpoints = HP_MAX
+        phase = if (found.visType.id == weak.id) Phase.Down else Phase.Armoured
+        if (phase == Phase.Down) {
+            downUntilCycle = mapClock.cycle + random.of(DOWN_MIN, DOWN_MAX)
+            found.noneMode()
+        } else {
+            armour = ARMOUR_MAX
+        }
+        for (player in playersInArea.toList()) {
+            barPlayers.add(player)
+            hpBar.onOpen(player, found)
+            hpBar.onUpdate(player, found, barValue(), barMax())
+        }
+    }
+
+    private fun tickAttacks(npc: Npc) {
+        if (playersInArea.isEmpty()) {
+            nextAttackCycle = -1
+            return
+        }
+        if (nextAttackCycle == -1) {
+            nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+            return
+        }
+        if (mapClock.cycle < nextAttackCycle) {
+            return
+        }
+        val kind = chooseAttack()
+        performAttack(npc, kind)
+        attacksPerformed++
+        nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+    }
+
+    private fun chooseAttack(): AttackKind {
+        if (attacksPerformed == 0) {
+            return AttackKind.Symbols
+        }
+        return when (random.of(100)) {
+            in 0..60 -> AttackKind.RockFall
+            in 61..78 -> AttackKind.Symbols
+            in 79..95 -> AttackKind.RedBall
+            in 96..97 ->
+                if (golem == null && golemSpawnCycle == -1) {
+                    AttackKind.Golem
+                } else {
+                    AttackKind.RockFall
+                }
+            else -> AttackKind.Pebbles
+        }
+    }
+
+    private fun performAttack(npc: Npc, kind: AttackKind) {
+        faceNearestPlayer(npc)
+        when (kind) {
+            AttackKind.RockFall -> boulderAttack(npc)
+            AttackKind.Symbols -> symbolAttack(npc)
+            AttackKind.RedBall -> redBallAttack(npc)
+            AttackKind.Golem -> golemAttack(npc)
+            AttackKind.Pebbles -> pebbleAttack(npc)
+        }
+    }
+
+    private fun faceNearestPlayer(npc: Npc) {
+        val target =
+            playersInArea
+                .asSequence()
+                .filter { it.isValidTarget() }
+                .minByOrNull { it.distanceTo(npc.coords) }
+                ?: return
+        npc.facePlayer(target)
+    }
+
+    private fun boulderAttack(npc: Npc) {
+        npc.anim("seq.zalcano_attack_rock_fall")
+        val tiles = randomArenaTiles(BOULDER_COUNT)
+        for (tile in tiles) {
+            worldRepo.spotanimMap(
+                SpotanimType(ROCK_FALL_SPOT.asRSCM(RSCMType.SPOTANIM)),
+                tile,
+                delay = BOULDER_WARNING_DELAY,
+            )
+        }
+        worldQueues.add(BOULDER_IMPACT_DELAY) {
+            if (phase == Phase.Dead) {
+                return@add
+            }
+            boulderImpact(tiles)
+        }
+    }
+
+    private fun boulderImpact(tiles: Collection<CoordGrid>) {
+        val npc = boss ?: return
+        for (tile in tiles) {
+            val spot = SpotanimType(ROCK_IMPACT_SPOT.asRSCM(RSCMType.SPOTANIM))
+            worldRepo.spotanimMap(spot, tile, height = ROCK_IMPACT_HEIGHT)
+            for (player in playersInArea.toList()) {
+                if (!player.isValidTarget() || player.coords != tile) {
+                    continue
+                }
+                val damage = random.of(BOULDER_MIN_HIT, BOULDER_MAX_HIT)
+                player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
+            }
+        }
+    }
+
+    private fun symbolAttack(npc: Npc) {
+        npc.anim("seq.zalcano_attack_magic")
+        clearSymbols()
+        if (playersInArea.isEmpty()) {
+            return
+        }
+        val pattern = random.pick(SYMBOL_PATTERNS)
+        val positions = pattern.toMutableList().also { shuffle(it) }
+        val blueCount = random.of(SYMBOL_MIN_BLUE, SYMBOL_MAX_BLUE)
+        val spawnCycle = mapClock.cycle + SYMBOL_SPAWN_DELAY
+        val active = mutableListOf<ActiveSymbol>()
+        worldQueues.add(SYMBOL_SPAWN_DELAY) {
+            if (phase != Phase.Armoured) {
+                return@add
+            }
+            for ((index, coords) in positions.withIndex()) {
+                val empower = index < blueCount
+                val locName = if (empower) EMPOWER_SYMBOL else DAMAGE_SYMBOL
+                val loc =
+                    locRepo.add(
+                        coords,
+                        locName,
+                        SYMBOL_LIFETIME,
+                        LocAngle.West,
+                        LocShape.CentrepieceStraight,
+                    )
+                active +=
+                    ActiveSymbol(
+                        coords = coords,
+                        empower = empower,
+                        spawnCycle = spawnCycle,
+                        expiresCycle = spawnCycle + SYMBOL_LIFETIME,
+                        loc = loc,
+                    )
+            }
+            symbols = active
+        }
+    }
+
+    private fun redBallAttack(npc: Npc) {
+        val oldLoc = arena.activeRockLoc ?: return
+        npc.anim("seq.zalcano_attack_ranged")
+        fireProjectile(npc, oldLoc.coords, FIRE_ATTACK_SPOT, FIRE_ATTACK_PROJ)
+        worldQueues.add(ROCK_SWAP_DELAY) {
+            if (phase != Phase.Armoured) {
+                return@add
+            }
+            worldRepo.locAnim(oldLoc, "seq.zalcano_rock_shatter")
+            arena.swapActiveRock()
+            for (player in playersInArea.toList()) {
+                if (!player.isValidTarget() || !oldLoc.coords.within(player.coords, 1)) {
+                    continue
+                }
+                val damage = random.of(RED_BALL_MIN_HIT, RED_BALL_MAX_HIT)
+                player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
+            }
+        }
+    }
+
+    private fun golemAttack(npc: Npc) {
+        val spawn = random.pick(GOLEM_SPAWNS)
+        npc.anim("seq.zalcano_attack_golem")
+        fireProjectile(npc, spawn, GOLEM_ATTACK_SPOT, GOLEM_ATTACK_PROJ)
+        worldRepo.spotanimMap(
+            SpotanimType(GOLEM_SPAWN_SPOT.asRSCM(RSCMType.SPOTANIM)),
+            spawn,
+            height = GOLEM_SPAWN_HEIGHT,
+            delay = GOLEM_SPAWN_DELAY * 5,
+        )
+        golemSpawnCoords = spawn
+        golemSpawnCycle = mapClock.cycle + GOLEM_SPAWN_DELAY
+    }
+
+    private fun pebbleAttack(npc: Npc) {
+        npc.anim("seq.zalcano_attack_melee")
+        val spot = SpotanimType(ROCK_IMPACT_SPOT.asRSCM(RSCMType.SPOTANIM))
+        for (player in playersInArea.toList()) {
+            if (!player.isValidTarget()) {
+                continue
+            }
+            worldRepo.spotanimMap(spot, player.coords, height = ROCK_IMPACT_HEIGHT)
+            val damage = random.of(PEBBLE_MIN_HIT, PEBBLE_MAX_HIT)
+            player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
+        }
+    }
+
+    private fun fireProjectile(
+        npc: Npc,
+        target: CoordGrid,
+        spotanim: String,
+        type: ProjAnimType,
+    ) {
+        val id = spotanim.asRSCM(RSCMType.SPOTANIM)
+        worldRepo.projAnim(ProjAnim.fromNpcToCoord(npc, target, id, type))
+    }
+
+    private fun tickSymbols() {
+        if (symbols.isEmpty()) {
+            return
+        }
+        symbols = symbols.filter { it.expiresCycle > mapClock.cycle }
+        if (symbols.isEmpty()) {
+            blueSymbolPlayers.clear()
+            return
+        }
+        for (player in playersInArea.toList()) {
+            if (!player.isValidTarget()) {
+                blueSymbolPlayers.remove(player)
+                continue
+            }
+            val symbol = symbols.firstOrNull { it.coords == player.coords }
+            if (symbol == null) {
+                blueSymbolPlayers.remove(player)
+                orangeMessageCycles.remove(player)
+                continue
+            }
+            if (symbol.empower) {
+                if (blueSymbolPlayers.add(player)) {
+                    player.spam("You feel the symbol beneath your feet fill you with power.")
+                    player.spotanim("spotanim.zalcano_pentagram_empower")
+                }
+                continue
+            }
+            blueSymbolPlayers.remove(player)
+            val age = mapClock.cycle - symbol.spawnCycle
+            if (age <= SYMBOL_DAMAGE_DELAY) {
+                continue
+            }
+            val max = ((age - SYMBOL_DAMAGE_DELAY) * 2).coerceAtMost(SYMBOL_MAX_HIT)
+            val damage = random.of(1, max)
+            if (damage <= 0) {
+                continue
+            }
+            player.queueHit(boss ?: return, 1, HitType.Typeless, damage, playerHitModifier)
+            player.runEnergy = (player.runEnergy - SYMBOL_ENERGY_DRAIN).coerceAtLeast(0)
+            UpdateRun.energy(player, player.runEnergy)
+            val lastMessage = orangeMessageCycles[player] ?: -1
+            if (mapClock.cycle - lastMessage >= SYMBOL_MESSAGE_INTERVAL) {
+                orangeMessageCycles[player] = mapClock.cycle
+                player.spam("You feel the symbol beneath your feet burning through you.")
+                player.spotanim("spotanim.zalcano_pentagram_burning")
+            }
+        }
+    }
+
+    private fun tickGolem() {
+        val npc = boss ?: return
+        if (golem == null && golemSpawnCycle != -1 && mapClock.cycle >= golemSpawnCycle) {
+            spawnGolem(npc)
+        }
+        val golem = golem ?: return
+        if (!golem.isSlotAssigned) {
+            return
+        }
+        if (golem.coords.within(npc.coords, GOLEM_HEAL_RANGE)) {
+            healFromGolem(golem)
+            return
+        }
+        if (mapClock.cycle >= golemRerouteCycle) {
+            golemRerouteCycle = mapClock.cycle + GOLEM_REROUTE_INTERVAL
+            golem.walkTo(
+                routeFactory,
+                npc.coords,
+                passThroughEntities = true,
+                speed = MoveSpeed.Walk,
+            ) {
+                if (golem === this@ZalcanoManager.golem) {
+                    healFromGolem(golem)
+                }
+            }
+        }
+    }
+
+    private fun spawnGolem(npc: Npc) {
+        val coords = golemSpawnCoords ?: return
+        val golem = Npc("npc.zalcano_golem", coords)
+        npcRepo.add(golem, GOLEM_LIFETIME)
+        golem.faceNpc(npc)
+        this.golem = golem
+        golemSpawnCycle = -1
+        golemRerouteCycle = mapClock.cycle
+    }
+
+    private fun healFromGolem(golem: Npc) {
+        val npc = boss ?: return
+        if (phase != Phase.Armoured) {
+            removeGolem()
+            return
+        }
+        val healed = (GOLEM_HEAL * golem.hitpoints / GOLEM_HP).coerceAtLeast(1)
+        armour = (armour + healed).coerceAtMost(ARMOUR_MAX)
+        npc.showHitmark(healHitmark(healed))
+        removeGolem()
+        updateBars()
+    }
+
+    private fun removeGolem() {
+        val golem = golem ?: return
+        this.golem = null
+        golemSpawnCycle = -1
+        golemSpawnCoords = null
+        if (golem.isSlotAssigned) {
+            npcRepo.del(golem, Int.MAX_VALUE)
+        }
+    }
+
+    private fun dropGolemLoot(golem: Npc) {
+        val top = golem.damageContributions.topPlayer(playerList)
+        val count = random.of(GOLEM_TEPHRA_MIN, GOLEM_TEPHRA_MAX)
+        objRepo.add(
+            "obj.zalcano_imbued_ore",
+            golem.coords,
+            GOLEM_DROP_LIFETIME,
+            receiver = top,
+            count = count,
+        )
+    }
+
+    private fun applyArmourDamage(player: Player, npc: Npc, damage: Int, maxHit: Int) {
+        if (damage <= 0) {
+            npc.showHitmark(zeroHitmark(player))
+            return
+        }
+        armour = (armour - damage).coerceAtLeast(0)
+        npc.recordDamage(player, damage)
+        npc.showHitmark(armourHitmark(player, damage, maxHit))
+        updateBars()
+        if (armour == 0) {
+            knockdown(npc)
+        }
+    }
+
+    private fun knockdown(npc: Npc) {
+        phase = Phase.Down
+        armour = 0
+        downUntilCycle = mapClock.cycle + random.of(DOWN_MIN, DOWN_MAX)
+        nextAttackCycle = -1
+        clearSymbols()
+        npc.noneMode()
+        npc.anim("seq.zalcano_fall_down")
+        npc.transmog(weakType(), Int.MAX_VALUE)
+        npc.assignUid()
+        broadcast("<col=ff0000>Zalcano falls to the ground, hurt and vulnerable.</col>")
+        updateBars()
+    }
+
+    private fun standUp(npc: Npc) {
+        phase = Phase.Armoured
+        armour = ARMOUR_MAX
+        downUntilCycle = -1
+        npc.hitpoints = HP_MAX
+        npc.baseHitpointsLvl = HP_MAX
+        npc.transmog(strongType(), Int.MAX_VALUE)
+        npc.assignUid()
+        npc.anim("seq.zalcano_stand_up")
+        npc.defaultMode()
+        broadcast("<col=ff0000>Zalcano stands from the floor, ready to fight back.</col>")
+        nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+        updateBars()
+        worldQueues.add(SHOCKWAVE_DELAY) {
+            if (phase == Phase.Armoured) {
+                shockwave(npc)
+            }
+        }
+    }
+
+    private fun shockwave(npc: Npc) {
+        for (player in playersInArea.toList()) {
+            if (!player.isValidTarget()) {
+                continue
+            }
+            val destroyedInInv = destroyTephra(player.inv)
+            val destroyedWorn = destroyTephra(player.worn)
+            if (destroyedInInv || destroyedWorn) {
+                player.mes("<col=ff0000>A shockwave from Zalcano destroys your tephra.</col>")
+            }
+            if (player.coords.within(npc.coords, SHOCKWAVE_RANGE)) {
+                player.queueHit(
+                    npc,
+                    1,
+                    HitType.Typeless,
+                    SHOCKWAVE_DAMAGE,
+                    playerHitModifier,
+                )
+            }
+        }
+    }
+
+    private fun destroyTephra(inventory: Inventory): Boolean {
+        var destroyed = false
+        for (slot in inventory.indices) {
+            val obj = inventory[slot] ?: continue
+            if (obj.id !in TEPHRA_IDS) {
+                continue
+            }
+            inventory.owner?.invDel(inventory, obj.id, obj.count, slot = slot)
+            destroyed = true
+        }
+        return destroyed
+    }
+
+    private fun clearSymbols() {
+        for (symbol in symbols) {
+            locRepo.del(symbol.loc, Int.MAX_VALUE)
+        }
+        symbols = emptyList()
+        blueSymbolPlayers.clear()
+        orangeMessageCycles.clear()
+    }
+
+    private fun updateBars() {
+        val npc = boss ?: return
+        if (phase == Phase.Dead) {
+            return
+        }
+        for (player in barPlayers.toList()) {
+            if (!player.isSlotAssigned) {
+                barPlayers.remove(player)
+                continue
+            }
+            hpBar.onUpdate(player, npc, barValue(), barMax())
+        }
+    }
+
+    private fun barValue(): Int = if (phase == Phase.Down) boss?.hitpoints ?: HP_MAX else armour
+
+    private fun barMax(): Int = if (phase == Phase.Down) HP_MAX else ARMOUR_MAX
+
+    private fun playTephraThrow(player: Player, npc: Npc) {
+        player.anim("seq.human_chinchompa_attack_pvn")
+        fireTephraProjectile(player, npc)
+    }
+
+    private fun fireTephraProjectile(player: Player, npc: Npc) {
+        val id = TEPHRA_SPOT.asRSCM(RSCMType.SPOTANIM)
+        worldRepo.projAnim(ProjAnim.fromPlayerToNpc(player, npc, id, TEPHRA_PROJ))
+    }
+
+    private fun tephraMaxHit(player: Player, blue: Boolean): Int {
+        val average = (player.smithingLvl + player.runecraftingLvl) / 2
+        val base = 5 + average / 7
+        val extra = if (random.of(7) < average % 7) 1 else 0
+        val max = base + extra
+        return if (blue) (max * 3) / 2 else max
+    }
+
+    private fun armourHitmark(player: Player, damage: Int, maxHit: Int): Hitmark {
+        val group = hitmark_groups.zalcano_armour_damage
+        val lit = if (damage >= maxHit) group.max ?: group.lit else group.lit
+        return playerHitmark(player, lit, group, damage)
+    }
+
+    private fun playerHitmark(
+        player: Player,
+        lit: String,
+        group: HitmarkTypeGroup,
+        damage: Int,
+    ): Hitmark {
+        val self = lit.asRSCM(RSCMType.HITMARK)
+        val public = group.tint?.asRSCM(RSCMType.HITMARK) ?: self
+        return Hitmark.fromPlayerSource(
+            self = self,
+            source = self,
+            public = public,
+            damage = damage,
+            delay = 0,
+            slotId = player.slotId,
+        )
+    }
+
+    private fun zeroHitmark(player: Player): Hitmark {
+        val group = hitmark_groups.zero_damage
+        return playerHitmark(player, group.lit, group, 0)
+    }
+
+    private fun healHitmark(damage: Int): Hitmark {
+        val id = hitmark_groups.heal.lit.asRSCM(RSCMType.HITMARK)
+        return Hitmark.fromNoSource(self = id, source = id, public = null, damage = damage, delay = 0)
+    }
+
+    private fun randomArenaTiles(count: Int): List<CoordGrid> {
+        val tiles = LinkedHashSet<CoordGrid>()
+        while (tiles.size < count) {
+            tiles +=
+                CoordGrid(
+                    random.of(ARENA_MIN_X, ARENA_MAX_X),
+                    random.of(ARENA_MIN_Z, ARENA_MAX_Z),
+                )
+        }
+        return tiles.toList()
+    }
+
+    private fun <T> shuffle(values: MutableList<T>) {
+        for (index in values.indices.reversed()) {
+            val swap = random.of(index + 1)
+            val current = values[index]
+            values[index] = values[swap]
+            values[swap] = current
+        }
+    }
+
+    private fun removeInvalidPlayers() {
+        for (player in playersInArea.toList()) {
+            if (!player.isSlotAssigned || !areaChecker.inArea(AREA, player.coords)) {
+                onAreaExit(player)
+            }
+        }
+    }
+
+    private fun broadcast(text: String) {
+        for (player in playersInArea.toList()) {
+            player.mes(text)
+        }
+    }
+
+    private fun strongType() =
+        ServerCacheManager.getNpc(STRONG_NPC.asRSCM(RSCMType.NPC))
+            ?: error("Missing npc type: $STRONG_NPC")
+
+    private fun weakType() =
+        ServerCacheManager.getNpc(WEAK_NPC.asRSCM(RSCMType.NPC))
+            ?: error("Missing npc type: $WEAK_NPC")
+
+    private fun CoordGrid.within(other: CoordGrid, distance: Int): Boolean =
+        kotlin.math.abs(x - other.x) <= distance && kotlin.math.abs(z - other.z) <= distance
+
+    enum class Phase {
+        Armoured,
+        Down,
+        Dead,
+    }
+
+    enum class AttackKind {
+        RockFall,
+        Symbols,
+        RedBall,
+        Golem,
+        Pebbles,
+    }
+
+    private data class ActiveSymbol(
+        val coords: CoordGrid,
+        val empower: Boolean,
+        val spawnCycle: Int,
+        val expiresCycle: Int,
+        val loc: LocInfo,
+    )
+
+    companion object {
+        private const val AREA = "area.zalcano_prison"
+        private const val STRONG_NPC = "npc.zalcano"
+        private const val WEAK_NPC = "npc.zalcano_weak"
+
+        private const val ARMOUR_MAX = 300
+        private const val HP_MAX = 1000
+        private const val ATTACK_INTERVAL = 10
+        private const val BOULDER_COUNT = 5
+        private const val BOULDER_WARNING_DELAY = 60
+        private const val BOULDER_IMPACT_DELAY = 2
+        private const val BOULDER_MIN_HIT = 30
+        private const val BOULDER_MAX_HIT = 40
+        private const val ROCK_IMPACT_HEIGHT = 92
+        private const val ROCK_FALL_SPOT = "spotanim.zalcano_rock_fall"
+        private const val ROCK_IMPACT_SPOT = "spotanim.rockfall"
+        private const val FIRE_ATTACK_SPOT = "spotanim.zalcano_fire_attack"
+        private const val GOLEM_ATTACK_SPOT = "spotanim.zalcano_golem_attack"
+        private const val GOLEM_SPAWN_SPOT = "spotanim.zalcano_golem_spawn"
+        private const val TEPHRA_SPOT = "spotanim.zalcano_ore_throw"
+        private const val GOLEM_SPAWN_HEIGHT = 28
+        private const val GOLEM_SPAWN_DELAY = 6
+        private const val GOLEM_HEAL_RANGE = 2
+        private const val GOLEM_REROUTE_INTERVAL = 8
+        private const val GOLEM_HP = 14
+        private const val GOLEM_HEAL = 50
+        private const val GOLEM_LIFETIME = 100
+        private const val GOLEM_TEPHRA_MIN = 16
+        private const val GOLEM_TEPHRA_MAX = 24
+        private const val GOLEM_DROP_LIFETIME = 300
+        private const val ROCK_SWAP_DELAY = 5
+        private const val RED_BALL_MIN_HIT = 21
+        private const val RED_BALL_MAX_HIT = 28
+        private const val PEBBLE_MIN_HIT = 1
+        private const val PEBBLE_MAX_HIT = 5
+        private const val SYMBOL_LIFETIME = 25
+        private const val SYMBOL_SPAWN_DELAY = 1
+        private const val SYMBOL_DAMAGE_DELAY = 3
+        private const val SYMBOL_MAX_HIT = 26
+        private const val SYMBOL_MIN_BLUE = 4
+        private const val SYMBOL_MAX_BLUE = 5
+        private const val SYMBOL_ENERGY_DRAIN = 25
+        private const val SYMBOL_MESSAGE_INTERVAL = 4
+        private const val DOWN_MIN = 22
+        private const val DOWN_MAX = 29
+        private const val SHOCKWAVE_DELAY = 6
+        private const val SHOCKWAVE_RANGE = 2
+        private const val SHOCKWAVE_DAMAGE = 10
+        private const val TEPHRA_IMPACT_DELAY = 2
+        private const val ARENA_MIN_X = 3022
+        private const val ARENA_MAX_X = 3043
+        private const val ARENA_MIN_Z = 6037
+        private const val ARENA_MAX_Z = 6061
+
+        private const val DAMAGE_SYMBOL = "loc.zalcano_symbol_damage"
+        private const val EMPOWER_SYMBOL = "loc.zalcano_symbol_empower"
+
+        private val IMBUED_TEPHRA_ID = "obj.zalcano_imbued_ore".asRSCM(RSCMType.OBJ)
+
+        private val FIRE_ATTACK_PROJ =
+            ProjAnimType(
+                startHeight = 364,
+                endHeight = 128,
+                delay = 60,
+                angle = 10,
+                lengthAdjustment = 30,
+                progress = 128,
+                stepMultiplier = 12,
+            )
+
+        private val GOLEM_ATTACK_PROJ =
+            ProjAnimType(
+                startHeight = 364,
+                endHeight = 28,
+                delay = 60,
+                angle = 10,
+                lengthAdjustment = 35,
+                progress = 128,
+                stepMultiplier = 8,
+            )
+
+        private val TEPHRA_PROJ =
+            ProjAnimType(
+                startHeight = 163,
+                endHeight = 358,
+                delay = 21,
+                angle = 12,
+                lengthAdjustment = 6,
+                progress = 11,
+                stepMultiplier = 4,
+            )
+
+        private val BOSS_SPAWN = CoordGrid(3033, 6048)
+
+        private val TEPHRA_IDS =
+            setOf(
+                "obj.zalcano_ore".asRSCM(RSCMType.OBJ),
+                "obj.zalcano_refined_ore".asRSCM(RSCMType.OBJ),
+                "obj.zalcano_imbued_ore".asRSCM(RSCMType.OBJ),
+            )
+
+        private val GOLEM_SPAWNS =
+            listOf(
+                CoordGrid(3038, 6037),
+                CoordGrid(3037, 6039),
+                CoordGrid(3035, 6037),
+                CoordGrid(3034, 6039),
+                CoordGrid(3036, 6039),
+                CoordGrid(3039, 6038),
+            )
+
+        private val SYMBOL_PATTERNS =
+            listOf(
+                listOf(
+                    CoordGrid(3023, 6046),
+                    CoordGrid(3023, 6051),
+                    CoordGrid(3026, 6045),
+                    CoordGrid(3026, 6052),
+                    CoordGrid(3030, 6042),
+                    CoordGrid(3030, 6047),
+                    CoordGrid(3030, 6050),
+                    CoordGrid(3030, 6055),
+                    CoordGrid(3035, 6042),
+                    CoordGrid(3035, 6047),
+                    CoordGrid(3035, 6050),
+                    CoordGrid(3035, 6055),
+                    CoordGrid(3039, 6045),
+                    CoordGrid(3039, 6052),
+                    CoordGrid(3042, 6046),
+                    CoordGrid(3042, 6051),
+                ),
+                listOf(
+                    CoordGrid(3022, 6045),
+                    CoordGrid(3022, 6052),
+                    CoordGrid(3026, 6044),
+                    CoordGrid(3026, 6053),
+                    CoordGrid(3029, 6042),
+                    CoordGrid(3029, 6055),
+                    CoordGrid(3030, 6038),
+                    CoordGrid(3030, 6047),
+                    CoordGrid(3030, 6050),
+                    CoordGrid(3030, 6059),
+                    CoordGrid(3035, 6038),
+                    CoordGrid(3035, 6047),
+                    CoordGrid(3035, 6050),
+                    CoordGrid(3035, 6059),
+                    CoordGrid(3036, 6042),
+                    CoordGrid(3036, 6055),
+                    CoordGrid(3039, 6044),
+                    CoordGrid(3039, 6053),
+                    CoordGrid(3043, 6045),
+                    CoordGrid(3043, 6052),
+                ),
+                listOf(
+                    CoordGrid(3024, 6046),
+                    CoordGrid(3024, 6051),
+                    CoordGrid(3028, 6044),
+                    CoordGrid(3028, 6053),
+                    CoordGrid(3030, 6040),
+                    CoordGrid(3030, 6057),
+                    CoordGrid(3031, 6047),
+                    CoordGrid(3031, 6050),
+                    CoordGrid(3034, 6047),
+                    CoordGrid(3034, 6050),
+                    CoordGrid(3035, 6040),
+                    CoordGrid(3035, 6057),
+                    CoordGrid(3037, 6044),
+                    CoordGrid(3037, 6053),
+                    CoordGrid(3041, 6046),
+                    CoordGrid(3041, 6051),
+                ),
+                listOf(
+                    CoordGrid(3026, 6045),
+                    CoordGrid(3026, 6052),
+                    CoordGrid(3030, 6041),
+                    CoordGrid(3030, 6046),
+                    CoordGrid(3030, 6051),
+                    CoordGrid(3030, 6056),
+                    CoordGrid(3035, 6041),
+                    CoordGrid(3035, 6046),
+                    CoordGrid(3035, 6051),
+                    CoordGrid(3035, 6056),
+                    CoordGrid(3039, 6045),
+                    CoordGrid(3039, 6052),
+                ),
+                listOf(
+                    CoordGrid(3025, 6046),
+                    CoordGrid(3025, 6051),
+                    CoordGrid(3029, 6045),
+                    CoordGrid(3029, 6052),
+                    CoordGrid(3030, 6041),
+                    CoordGrid(3030, 6056),
+                    CoordGrid(3035, 6041),
+                    CoordGrid(3035, 6056),
+                    CoordGrid(3036, 6045),
+                    CoordGrid(3036, 6052),
+                    CoordGrid(3040, 6046),
+                    CoordGrid(3040, 6051),
+                ),
+            )
+    }
+}
