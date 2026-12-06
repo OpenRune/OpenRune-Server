@@ -116,6 +116,7 @@ constructor(
     var golem: Npc? = null
         private set
     private var golemSpawnCycle: Int = -1
+    private var golemAbsorbCycle: Int = -1
     private var golemSpawnCoords: CoordGrid? = null
     private var golemRerouteCycle: Int = -1
     private var downUntilCycle: Int = -1
@@ -559,7 +560,7 @@ constructor(
                 } else {
                     AttackKind.RockFall
                 }
-            else -> AttackKind.Pebbles
+            else -> AttackKind.RockFall
         }
     }
 
@@ -587,6 +588,7 @@ constructor(
     private fun boulderAttack(npc: Npc) {
         npc.anim("seq.zalcano_attack_rock_fall")
         val tiles = randomArenaTiles(BOULDER_COUNT)
+        val pebbles = random.of(100) < PEBBLE_CHANCE
         for (tile in tiles) {
             worldRepo.spotanimMap(
                 SpotanimType(ROCK_FALL_SPOT.asRSCM(RSCMType.SPOTANIM)),
@@ -599,6 +601,9 @@ constructor(
                 return@add
             }
             boulderImpact(tiles)
+            if (pebbles) {
+                pebbleAttack(npc)
+            }
         }
     }
 
@@ -680,18 +685,11 @@ constructor(
         val spawn = random.pick(GOLEM_SPAWNS)
         npc.anim("seq.zalcano_attack_golem")
         fireProjectile(npc, spawn, GOLEM_ATTACK_SPOT, GOLEM_ATTACK_PROJ)
-        worldRepo.spotanimMap(
-            SpotanimType(GOLEM_SPAWN_SPOT.asRSCM(RSCMType.SPOTANIM)),
-            spawn,
-            height = GOLEM_SPAWN_HEIGHT,
-            delay = GOLEM_SPAWN_DELAY * 5,
-        )
         golemSpawnCoords = spawn
         golemSpawnCycle = mapClock.cycle + GOLEM_SPAWN_DELAY
     }
 
     private fun pebbleAttack(npc: Npc) {
-        npc.anim("seq.zalcano_attack_melee")
         val spot = SpotanimType(ROCK_IMPACT_SPOT.asRSCM(RSCMType.SPOTANIM))
         for (player in playersInArea.toList()) {
             if (!player.isValidTarget()) {
@@ -771,6 +769,12 @@ constructor(
         if (!golem.isSlotAssigned) {
             return
         }
+        if (golemAbsorbCycle != -1) {
+            if (mapClock.cycle >= golemAbsorbCycle) {
+                finishGolemAbsorb(golem)
+            }
+            return
+        }
         if (golem.coords.within(npc.coords, GOLEM_HEAL_RANGE)) {
             healFromGolem(golem)
             return
@@ -797,10 +801,25 @@ constructor(
         golem.faceNpc(npc)
         this.golem = golem
         golemSpawnCycle = -1
+        golemAbsorbCycle = -1
         golemRerouteCycle = mapClock.cycle
     }
 
     private fun healFromGolem(golem: Npc) {
+        val npc = boss ?: return
+        if (phase != Phase.Armoured) {
+            removeGolem()
+            return
+        }
+        if (golemAbsorbCycle != -1) {
+            return
+        }
+        golem.spotanim(GOLEM_SPAWN_SPOT, height = GOLEM_SPAWN_HEIGHT)
+        golem.noneMode()
+        golemAbsorbCycle = mapClock.cycle + 1
+    }
+
+    private fun finishGolemAbsorb(golem: Npc) {
         val npc = boss ?: return
         if (phase != Phase.Armoured) {
             removeGolem()
@@ -817,6 +836,7 @@ constructor(
         val golem = golem ?: return
         this.golem = null
         golemSpawnCycle = -1
+        golemAbsorbCycle = -1
         golemSpawnCoords = null
         if (golem.isSlotAssigned) {
             npcRepo.del(golem, Int.MAX_VALUE)
@@ -1143,7 +1163,7 @@ constructor(
         private const val GOLEM_ATTACK_SPOT = "spotanim.zalcano_golem_attack"
         private const val GOLEM_SPAWN_SPOT = "spotanim.zalcano_golem_spawn"
         private const val TEPHRA_SPOT = "spotanim.zalcano_ore_throw"
-        private const val GOLEM_SPAWN_HEIGHT = 28
+        private const val GOLEM_SPAWN_HEIGHT = 38
         private const val GOLEM_SPAWN_DELAY = 6
         private const val GOLEM_HEAL_RANGE = 2
         private const val GOLEM_REROUTE_INTERVAL = 8
@@ -1158,6 +1178,7 @@ constructor(
         private const val RED_BALL_MAX_HIT = 28
         private const val PEBBLE_MIN_HIT = 1
         private const val PEBBLE_MAX_HIT = 5
+        private const val PEBBLE_CHANCE = 15
         private const val SYMBOL_LIFETIME = 25
         private const val SYMBOL_SPAWN_DELAY = 1
         private const val SYMBOL_DAMAGE_DELAY = 3
