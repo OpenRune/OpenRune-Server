@@ -1188,8 +1188,8 @@ constructor(
         private const val BOULDER_COUNT = 5
         private const val BOULDER_WARNING_DELAY = 60
         private const val BOULDER_IMPACT_DELAY = 2
-        private const val BOULDER_MIN_HIT = 30
-        private const val BOULDER_MAX_HIT = 40
+        private const val BOULDER_MIN_HIT = 40
+        private const val BOULDER_MAX_HIT = 53
         private const val ROCK_IMPACT_HEIGHT = 92
         private const val ROCK_FALL_SPOT = "spotanim.zalcano_rock_fall"
         private const val ROCK_IMPACT_SPOT = "spotanim.rockfall"
