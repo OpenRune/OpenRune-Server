@@ -11,6 +11,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerAreaEntered
 import org.rsmod.api.script.onPlayerAreaExited
@@ -48,6 +49,7 @@ constructor(
             onModifyNpcHit(weak) { manager.blockDownedHit(hit) }
         }
 
+        onOpNpc1("npc.zalcano_weak") { with(manager) { mineZalcano(it.npc) } }
         onOpNpcU("npc.zalcano") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
         onOpNpcU("npc.zalcano_weak") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
         onOpNpcU("npc.zalcano_golem") {
@@ -115,6 +117,15 @@ constructor(
                         manager.debugSetArmour(value)
                         player.mes("Set Zalcano armour to $value.")
                     }
+                    "hp" -> {
+                        val value = args.getOrNull(1)?.toIntOrNull()
+                        if (value == null) {
+                            player.mes("Usage: ::zalcano hp <0..1000>")
+                            return@cheat
+                        }
+                        manager.debugSetHitpoints(value)
+                        player.mes("Set Zalcano hitpoints to $value.")
+                    }
                     "down" -> {
                         manager.debugKnockdown()
                         player.mes("Knocked Zalcano down.")
@@ -129,7 +140,7 @@ constructor(
                     }
                     else ->
                         player.mes(
-                            "Usage: ::zalcano [reset|throw|rock|down|rise|" +
+                            "Usage: ::zalcano [reset|throw|rock|down|rise|hp <0..1000>|" +
                                 "armour <0..300>|attack <rockfall|symbols|redball|golem|pebbles>]",
                         )
                 }

@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.HitmarkTypeGroup
+import dev.openrune.types.ItemServerType
 import dev.openrune.types.ProjAnimType
 import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.util.Wearpos
@@ -15,6 +16,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.bossbar.plugin.BossHpBarScript
 import org.rsmod.api.config.refs.done.hitmark_groups
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
@@ -24,6 +26,8 @@ import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.spam
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.runecraftingLvl
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.random.GameRandom
@@ -33,13 +37,16 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.walkTo
+import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.hit.HitOrigin
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.hit.Hitmark
+import org.rsmod.game.hit.withHitOrigin
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -157,8 +164,25 @@ constructor(
         tickGolem()
         if (phase == Phase.Armoured) {
             tickAttacks(npc)
-        } else if (phase == Phase.Down && mapClock.cycle >= downUntilCycle) {
-            standUp(npc)
+        } else if (phase == Phase.Down) {
+            if (npc.hitpoints <= 0) {
+                return
+            }
+            tickDownDamage(npc)
+            if (mapClock.cycle >= downUntilCycle) {
+                standUp(npc)
+            }
+        }
+    }
+
+    private fun tickDownDamage(npc: Npc) {
+        val bounds = npc.bounds()
+        for (player in playersInArea.toList()) {
+            if (!player.isValidTarget() || !bounds.isWithinDistance(player.bounds(), 0)) {
+                continue
+            }
+            val damage = random.of(DOWN_TICK_MIN_HIT, DOWN_TICK_MAX_HIT)
+            player.queueHit(npc, 1, HitType.Typeless, damage, playerHitModifier)
         }
     }
 
@@ -217,9 +241,10 @@ constructor(
     }
 
     fun blockDownedHit(hit: HitBuilder) {
-        if (phase == Phase.Down) {
-            hit.damage = 0
+        if (phase != Phase.Down || hit.origin === ZalcanoMiningHit) {
+            return
         }
+        hit.damage = 0
     }
 
     fun throwTephraAtGolem(player: Player, golem: Npc) {
@@ -235,6 +260,66 @@ constructor(
         }
     }
 
+    suspend fun ProtectedAccess.mineZalcano(npc: Npc) {
+        if (npc !== boss || phase != Phase.Down || npc.hitpoints <= 0) {
+            return
+        }
+        var pickaxe = Mining.findPickaxe(player)
+        if (pickaxe == null) {
+            spam("You need a pickaxe to mine Zalcano.")
+            return
+        }
+        var pickaxeType =
+            ServerCacheManager.getItem(pickaxe.id)
+                ?: return
+        var animName = pickaxeType.paramOrNull(params.skill_anim)?.internalName
+        if (animName == null) {
+            spam("You need a pickaxe to mine Zalcano.")
+            return
+        }
+        while (phase == Phase.Down && npc === boss && npc.hitpoints > 0) {
+            if (!player.isSlotAssigned || !isWithinDistance(npc, 1)) {
+                return
+            }
+            pickaxe = Mining.findPickaxe(player) ?: return
+            pickaxeType = ServerCacheManager.getItem(pickaxe.id) ?: return
+            animName = pickaxeType.paramOrNull(params.skill_anim)?.internalName ?: return
+            val maxHit = miningMaxHit(player.miningLvl, pickaxeType)
+            player.faceNpc(npc)
+            spam("You swing your pick at Zalcano.")
+            anim(animName)
+            delay(1)
+            if (phase != Phase.Down || npc !== boss || npc.hitpoints <= 0) {
+                return
+            }
+            val damage = random.of(1, maxHit)
+            player.withHitOrigin(ZalcanoMiningHit) {
+                npc.queueHit(
+                    player,
+                    1,
+                    HitType.Typeless,
+                    damage,
+                    npcHitModifier,
+                )
+            }
+            statAdvance("stat.mining", MINING_XP)
+            spam("You chip away at Zalcano and deal some damage to her.")
+            delay(Mining.pickaxeActionDelay(pickaxe, random) - 1)
+        }
+    }
+
+    private fun miningMaxHit(miningLevel: Int, pickaxe: ItemServerType): Int {
+        val base =
+            when (miningLevel) {
+                in 95..99 -> 33
+                in 85..94 -> 32
+                in 75..84 -> 31
+                else -> 30
+            }
+        val levelReq = pickaxe.paramOrNull(params.levelrequire) ?: 1
+        return base + ((levelReq - 40) / 15).coerceAtLeast(0)
+    }
+
     fun debugSetArmour(value: Int) {
         val npc = boss ?: return
         armour = value.coerceIn(0, ARMOUR_MAX)
@@ -243,6 +328,12 @@ constructor(
         } else {
             updateBars()
         }
+    }
+
+    fun debugSetHitpoints(value: Int) {
+        val npc = boss ?: return
+        npc.hitpoints = value.coerceIn(0, HP_MAX)
+        updateBars()
     }
 
     fun debugKnockdown() {
@@ -715,8 +806,6 @@ constructor(
         phase = Phase.Armoured
         armour = ARMOUR_MAX
         downUntilCycle = -1
-        npc.hitpoints = HP_MAX
-        npc.baseHitpointsLvl = HP_MAX
         npc.transmog(strongType(), Int.MAX_VALUE)
         npc.assignUid()
         npc.anim("seq.zalcano_stand_up")
@@ -956,8 +1045,11 @@ constructor(
         private const val SYMBOL_MAX_BLUE = 5
         private const val SYMBOL_ENERGY_DRAIN = 25
         private const val SYMBOL_MESSAGE_INTERVAL = 4
-        private const val DOWN_MIN = 22
-        private const val DOWN_MAX = 29
+        private const val DOWN_MIN = 20
+        private const val DOWN_MAX = 27
+        private const val DOWN_TICK_MIN_HIT = 3
+        private const val DOWN_TICK_MAX_HIT = 7
+        private const val MINING_XP = 35.2
         private const val SHOCKWAVE_DELAY = 6
         private const val SHOCKWAVE_RANGE = 2
         private const val SHOCKWAVE_DAMAGE = 10
@@ -971,6 +1063,8 @@ constructor(
         private const val EMPOWER_SYMBOL = "loc.zalcano_symbol_empower"
 
         private val IMBUED_TEPHRA_ID = "obj.zalcano_imbued_ore".asRSCM(RSCMType.OBJ)
+
+        private object ZalcanoMiningHit : HitOrigin
 
         private val FIRE_ATTACK_PROJ =
             ProjAnimType(
