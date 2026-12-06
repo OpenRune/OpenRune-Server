@@ -41,6 +41,12 @@ farming_growth_real_millis = 64452
 farming_growth_minute = 64453
 farming_growth_millis = 64454
 
+[gamevals.queue]
+farming_guild_refusal = 64461
+
+[gamevals.area]
+farming_guild_advanced = 32460
+
 [gamevals.timer]
 farming_transmit = 4445
 farming_saplings = 4446
@@ -50,6 +56,7 @@ farming_crop = 65478
 farming_patch = 65479
 farming_compost = 65480
 farming_saplings = 64410
+farming_guild = 64415
 
 # Crop declaration order is append-only; crop_index is persisted in the patch varp.
 [gamevals.dbrow]
@@ -90,6 +97,7 @@ farming_compost_normal = 63689
 farming_compost_super = 63693
 farming_compost_ultra = 63694
 farming_saplings = 63790
+farming_guild = 63798
 
 [gamevals.enum]
 farming_produce_containers = 64410
