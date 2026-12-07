@@ -51,7 +51,18 @@ class CleaningHerbsEvents : PluginScript() {
                 inputs = listOf(SkillingInput(row.input.internalName)),
             )
         when (awardSkillingProduct(product)) {
-            SkillingAwardResult.Success -> Unit
+            SkillingAwardResult.Success -> {
+                spam("You clean the ${row.input.name}.")
+                // UNVERIFIED: Equal weighting of the cleaning sounds (observed variation).
+                soundSynth(
+                    random.pick(
+                        "synth.herblore_clean_herb_1",
+                        "synth.herblore_clean_herb_2",
+                        "synth.herblore_clean_herb_3",
+                        "synth.herblore_clean_herb_4",
+                    )
+                )
+            }
             SkillingAwardResult.InventoryFull -> {
                 mes("You don't have enough inventory space.")
                 return
