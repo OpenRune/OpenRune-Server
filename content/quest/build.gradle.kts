@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.api.death)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.combat.combatFormulas)
     implementation(projects.api.serverConfig)
     implementation(projects.api.registry)
     implementation(projects.api.shops)
