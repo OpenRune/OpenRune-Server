@@ -36,4 +36,22 @@ class GameValProviderClasspathTest {
         assertFalse("varp.stale" in varps)
         assertFalse("varp.unassigned" in varps)
     }
+
+    @Test
+    fun `every plugin gamevals toml is packaged as a resource`() {
+        val repoRoot =
+            generateSequence(File("").absoluteFile) { it.parentFile }
+                .first { File(it, "settings.gradle.kts").isFile && File(it, "content").isDirectory }
+        val misplaced =
+            listOf("content", "api").flatMap { dir ->
+                File(repoRoot, dir)
+                    .walk()
+                    .onEnter { it.name != "build" && it.name != "out" }
+                    .filter { it.isFile && it.name == "gamevals.toml" }
+                    .map { it.relativeTo(repoRoot).invariantSeparatorsPath }
+                    .filterNot { it.endsWith("src/main/resources/gamevals.toml") }
+                    .toList()
+            }
+        assertEquals(emptyList<String>(), misplaced)
+    }
 }
