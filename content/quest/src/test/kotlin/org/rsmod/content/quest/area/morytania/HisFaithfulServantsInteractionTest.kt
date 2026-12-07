@@ -125,14 +125,20 @@ class HisFaithfulServantsInteractionTest {
             repeat(150) {
                 if (coroutine.isIdle) return
                 if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
-                    val parent = listOf("chat_left", "chat_right", "messagebox", "objectbox", "objectbox_double", "chatmenu")
-                        .firstOrNull { player.ui.containsModal("interface.$it") }
-                        ?: error("Unknown dialogue")
-                    val input = when (parent) {
-                        "chatmenu" -> ResumePauseButtonInput("component.chatmenu:options", 2)
-                        "objectbox" -> ResumePauseButtonInput("component.objectbox:universe", -1)
-                        "objectbox_double" -> ResumePauseButtonInput("component.objectbox_double:pausebutton", -1)
-                        else -> ResumePauseButtonInput("component.$parent:continue", -1)
+                    val input = when {
+                        player.ui.containsModal("interface.chat_left") ->
+                            ResumePauseButtonInput("component.chat_left:continue", -1)
+                        player.ui.containsModal("interface.chat_right") ->
+                            ResumePauseButtonInput("component.chat_right:continue", -1)
+                        player.ui.containsModal("interface.messagebox") ->
+                            ResumePauseButtonInput("component.messagebox:continue", -1)
+                        player.ui.containsModal("interface.objectbox") ->
+                            ResumePauseButtonInput("component.objectbox:universe", -1)
+                        player.ui.containsModal("interface.objectbox_double") ->
+                            ResumePauseButtonInput("component.objectbox_double:pausebutton", -1)
+                        player.ui.containsModal("interface.chatmenu") ->
+                            ResumePauseButtonInput("component.chatmenu:options", 2)
+                        else -> error("Unknown dialogue")
                     }
                     coroutine.resumeWith(input)
                 } else {
