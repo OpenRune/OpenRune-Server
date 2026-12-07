@@ -12,6 +12,8 @@ import org.rsmod.api.bosses.runtime.bossProjectile
 import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.combat.commons.player.finishNpcHit
 import org.rsmod.api.config.refs.done.hitmark_groups
+import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.instances.currentInstanceId
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.isValidTarget
@@ -40,7 +42,14 @@ class MadAngelFight
 constructor(
     private val deps: BossDeps,
     private val npcHitModifier: NpcHitModifier,
+    private val instances: InstanceManager,
 ) {
+
+    private fun inEncounter(npc: Npc, target: Player): Boolean {
+        if (!npc.isValidTarget() || !target.isValidTarget()) return false
+        val instance = instances.instanceForNpc(npc) ?: return true
+        return target.currentInstanceId() == instance
+    }
 
     fun windup(side: SweepSide, enraged: Boolean): String = windupAnim(side, enraged)
 
@@ -65,7 +74,7 @@ constructor(
         var front = faceTarget(npc, target)
 
         fun cleave() {
-            if (!npc.isValidTarget() || !target.isValidTarget()) {
+            if (!inEncounter(npc, target)) {
                 npc.movementLocked = false
                 npc.clearFacingLock()
                 return
@@ -134,7 +143,7 @@ constructor(
             SpotanimType("spotanim.vfx_mad_angel_attack_smite_impact".asRSCM(RSCMType.SPOTANIM))
         for (tick in strikes) {
             deps.worldQueues.add(tick) {
-                if (npc.isValidTarget() && target.isValidTarget()) {
+                if (inEncounter(npc, target)) {
                     deps.worldRepo.spotanimMap(impact, target.coords)
                 }
             }
@@ -143,7 +152,7 @@ constructor(
         var activatedAt = -1
 
         fun tick(elapsed: Int) {
-            if (!npc.isValidTarget() || !target.isValidTarget()) {
+            if (!inEncounter(npc, target)) {
                 npc.movementLocked = false
                 npc.clearFacingLock()
                 return
@@ -168,7 +177,7 @@ constructor(
     }
 
     private fun throwBall(npc: Npc, target: Player, enraged: Boolean, thrown: Int) {
-        if (!npc.isValidTarget() || !target.isValidTarget()) return
+        if (!inEncounter(npc, target)) return
         val flight = if (enraged) ENRAGED_FLIGHT_CYCLES else FLIGHT_CYCLES
         val tile = blastTarget(npc, target)
         deps.bossProjectile(
@@ -193,7 +202,7 @@ constructor(
     }
 
     private fun land(npc: Npc, target: Player, enraged: Boolean, tile: CoordGrid, thrown: Int) {
-        if (!npc.isValidTarget() || !target.isValidTarget()) return
+        if (!inEncounter(npc, target)) return
         if (target.coords != tile) {
             explode(npc, target, tile)
             return
@@ -223,7 +232,7 @@ constructor(
         )
         val damage = deps.random.of(BOUNCE_DAMAGE_MIN, BOUNCE_DAMAGE_MAX)
         deps.worldQueues.add(BOUNCE_DAMAGE_TICKS) {
-            if (npc.isValidTarget() && target.isValidTarget()) {
+            if (inEncounter(npc, target)) {
                 npc.queueHit(
                     source = target,
                     delay = 1,
@@ -255,7 +264,7 @@ constructor(
             radius = BOMB_SOUND_RADIUS,
             size = BOMB_SOUND_SIZE,
         )
-        if (target.isValidTarget() && arena.contains(target.coords)) {
+        if (inEncounter(npc, target) && arena.contains(target.coords)) {
             val roll = deps.random.of(EXPLOSION_MIN_HIT, EXPLOSION_MAX_HIT)
             val damage =
                 if (target.prayingMagic()) roll * EXPLOSION_PROTECTED_PERCENT / 100 else roll
