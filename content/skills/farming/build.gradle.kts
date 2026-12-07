@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.content.generic.genericLocs)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.quest)
+    implementation(projects.content.skills.woodcutting)
     testImplementation(projects.api.invStorage)
     testImplementation(libs.mockk)
     testImplementation(projects.api.gameProcess)
