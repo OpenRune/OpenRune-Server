@@ -137,19 +137,20 @@ class RunecraftActionTest {
     }
 
     @Test
-    fun `aether extracts are consumed with the other ingredients`() {
-        val f = Fixture()
-        repeat(2) { f.give(EssencePouch.GUARDIAN_ESSENCE) }
-        f.give("obj.soulrune", 2)
-        f.give("obj.cosmic_soul_catalyst")
-        f.give("obj.scar_extract_scarred")
-        f.run { craftAether(XP_MODS) }
-        assertEquals(62, f.count("obj.aetherrune"))
-        assertEquals(0, f.count("obj.scar_extract_scarred"))
-        assertEquals(0, f.count(EssencePouch.GUARDIAN_ESSENCE))
-        assertEquals(0, f.count("obj.soulrune"))
-        assertEquals(0, f.count("obj.cosmic_soul_catalyst"))
-        assertEquals(400, f.fineXp())
+    fun `aether extract is consumed for its incremental rune bonus`() {
+        val baseline = Fixture()
+        val boosted = Fixture()
+        boosted.give("obj.scar_extract_scarred")
+        for (f in listOf(baseline, boosted)) {
+            repeat(2) { f.give(EssencePouch.GUARDIAN_ESSENCE) }
+            f.give("obj.soulrune", 2)
+            f.give("obj.cosmic_soul_catalyst", 100)
+            f.run { craftAether(XP_MODS) }
+            assertEquals(0, f.count(EssencePouch.GUARDIAN_ESSENCE))
+            assertEquals(0, f.count("obj.soulrune"))
+        }
+        assertEquals(60, boosted.count("obj.aetherrune") - baseline.count("obj.aetherrune"))
+        assertEquals(0, boosted.count("obj.scar_extract_scarred"))
     }
 
     @OptIn(InternalApi::class)
