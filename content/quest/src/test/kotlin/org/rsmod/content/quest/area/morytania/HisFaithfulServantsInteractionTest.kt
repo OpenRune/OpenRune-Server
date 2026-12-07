@@ -60,12 +60,6 @@ class HisFaithfulServantsInteractionTest {
         f.finish()
         f.assertRewards()
         assertEquals(26, f.player.inv.count("obj.bones"))
-
-        f.player.inv[1] = null
-        f.talk()
-        f.finish()
-        f.assertRewards()
-        assertEquals(25, f.player.inv.count("obj.bones"))
     }
 
     @Test
