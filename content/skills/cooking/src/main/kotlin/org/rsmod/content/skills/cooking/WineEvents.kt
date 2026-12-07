@@ -228,6 +228,7 @@ class WineEvents @Inject constructor() : PluginScript() {
                 }
             }
             val badWine = eligible - goodWine
+            // UNVERIFIED: Whole-container rollback when outputs do not fit (wiki silent).
             val result = invTransaction(container) {
                 val target = select(container)
                 delete(target, unfermented.asRSCM(), eligible)
