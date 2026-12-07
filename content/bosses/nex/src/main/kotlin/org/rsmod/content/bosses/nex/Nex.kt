@@ -8,6 +8,7 @@ import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.spec.BossSpec
+import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
@@ -76,7 +77,13 @@ constructor(
             onHit = { healAttacker(this) },
         )
         val npcType = ServerCacheManager.getNpc(REAVER.asRSCM(RSCMType.NPC)) ?: return
-        onNpcQueue(npcType, "queue.death") { death.deathNoDrops(this) }
+        onNpcQueue(npcType, "queue.death") {
+            fight.stateOfReaver(npc)?.let { state ->
+                fight.absorbContributions(state, npc)
+                state.reavers.remove(npc)
+            }
+            death.deathNoDrops(this)
+        }
     }
 
     private fun healAttacker(event: NpcHitEvents.Impact) {
@@ -88,18 +95,38 @@ constructor(
 
 private fun reaverSpec(): BossSpec =
     boss(REAVER) {
-        stats(attackRate = 4)
+        stats(attackRate = REAVER_ATTACK_RATE)
         ability(
             "attack",
-            hit {
-                damage(Accuracy(on = Roll(0..REAVER_MAX_HIT)))
-                type(Melee)
-            },
+            sequence(
+                anim("seq.blood_reaver_attack"),
+                projectile(
+                    spotanim = "spotanim.blood_rush_travel",
+                    config =
+                        ProjectileConfig(
+                            startHeight = 0,
+                            endHeight = 3,
+                            startDelay = 42,
+                            travelTime = 0,
+                            angle = 4,
+                            progress = 64,
+                            stepMultiplier = 10,
+                        ),
+                    resolveOnImpact = true,
+                    hit =
+                        hit {
+                            damage(Accuracy(on = Roll(0..REAVER_MAX_HIT)))
+                            type(Magic)
+                            spotanim("spotanim.blood_rush_impact")
+                        },
+                ),
+            ),
         )
         phase("combat") {
-            attackRate = 4
-            weightedSelectorRandom { +random("attack", weight = 1, requires = WithinMeleeRange) }
+            attackRate = REAVER_ATTACK_RATE
+            weightedSelectorRandom { +random("attack", weight = 1) }
         }
     }
 
 private const val REAVER_MAX_HIT = 20
+private const val REAVER_ATTACK_RATE = 5

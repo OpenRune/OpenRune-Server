@@ -6,11 +6,16 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.hook.AnvilOpHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.api.script.onOpLocU
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -47,8 +52,11 @@ internal object NexForgeData {
             TorvaRepair("obj.broken_torva_legs", "obj.torva_legs", "Torva platelegs", 2),
         )
 
-    val PRISON_SW = CoordGrid(2880, 5184, 0)
-    val PRISON_NE = CoordGrid(2943, 5247, 0)
+    val STRENGTH_LEFT_PERCENT = listOf(76, 54, 36)
+    val PRAYER_LEFT_PERCENT = listOf(58, 29, 10)
+
+    val PRISON_SW = CoordGrid(2840, 5180, 0)
+    val PRISON_NE = CoordGrid(2945, 5235, 0)
 
     val HAMMERS = listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
 }
@@ -58,7 +66,6 @@ class NexForge : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(NexForgeData.FORGE) { melt() }
         for (repair in NexForgeData.REPAIRS) {
-            onOpLocU(NexForgeData.ANVIL, repair.broken) { repair(repair) }
             onOpHeld2(repair.broken) { mes("You can't wear this damaged armour.") }
         }
     }
@@ -85,52 +92,74 @@ class NexForge : PluginScript() {
                 .success
         if (!swapped) mes("You require more inventory space to do that.")
     }
+}
 
-    private fun ProtectedAccess.hasHammer(): Boolean =
-        NexForgeData.HAMMERS.any { invTotal(inv, it) > 0 }
+class NexAnvil : AnvilOpHook {
 
-    private fun ProtectedAccess.inPrison(): Boolean {
-        val c = player.coords
+    override fun claims(player: Player, anvil: BoundLocInfo): Boolean =
+        anvil.id == NexForgeData.ANVIL.asRSCM(RSCMType.LOC) &&
+            inPrison(anvil.coords) &&
+            NexForgeData.REPAIRS.any { it.broken in player.inv }
+
+    override suspend fun ProtectedAccess.use(anvil: BoundLocInfo) {
+        val repair = NexForgeData.REPAIRS.firstOrNull { invTotal(inv, it.broken) > 0 } ?: return
+        repair(repair)
+    }
+
+    private fun inPrison(c: CoordGrid): Boolean {
         val sw = NexForgeData.PRISON_SW
         val ne = NexForgeData.PRISON_NE
         return c.level == sw.level && c.x in sw.x..ne.x && c.z in sw.z..ne.z
     }
+
+    private fun ProtectedAccess.hasHammer(): Boolean =
+        NexForgeData.HAMMERS.any { invTotal(inv, it) > 0 }
 
     private fun ProtectedAccess.canRepair(repair: TorvaRepair): Boolean =
         invTotal(inv, repair.broken) > 0 &&
             invTotal(inv, NexForgeData.COMPONENT) >= repair.components &&
             hasHammer()
 
+    private fun ProtectedAccess.exhaust(stat: String, percentLeft: Int) {
+        val cap = player.statBase(stat) * percentLeft / 100
+        val current = player.stat(stat)
+        if (current > cap) player.statSub(stat, current - cap, 0)
+    }
+
     private suspend fun ProtectedAccess.repair(repair: TorvaRepair) {
-        if (!inPrison()) {
-            mes("You can only repair Torva armour at the anvil in the Ancient Prison.")
+        val plural = if (repair.components == 1) "component" else "components"
+        val components = invTotal(inv, NexForgeData.COMPONENT)
+        if (components == 0) {
+            mesbox("You don't have anything suitable to repair your ${repair.name} with.")
             return
         }
-        if (invTotal(inv, NexForgeData.COMPONENT) < repair.components) {
-            mes(
-                "You need ${repair.components} Bandosian components to repair your ${repair.name}."
+        if (components < repair.components) {
+            mesbox(
+                "You need ${repair.components} Bandosian $plural to repair your ${repair.name}."
             )
             return
         }
         if (player.smithingLvl < NexForgeData.SMITHING_LEVEL) {
-            mes(
+            mesbox(
                 "You need a Smithing level of ${NexForgeData.SMITHING_LEVEL} to repair your " +
                     "${repair.name}."
             )
             return
         }
         if (!hasHammer()) {
-            mes("You need a hammer to repair your ${repair.name}.")
+            mesbox("You need a hammer to repair your ${repair.name}.")
             return
         }
-        val prompt = "Repair your ${repair.name} with ${repair.components} Bandosian components?"
+        val prompt = "Repair your ${repair.name} with ${repair.components} Bandosian $plural?"
         if (!choice2("Yes", true, "No", false, title = prompt)) return
         mes("You set to work on the ${repair.name}...")
-        repeat(NexForgeData.REPAIR_STEPS) {
+        for (step in 0 until NexForgeData.REPAIR_STEPS) {
             anim("seq.human_smithing")
             soundSynth("synth.anvil02")
             delay(NexForgeData.STEP_TICKS)
             if (!canRepair(repair)) return
+            exhaust("stat.strength", NexForgeData.STRENGTH_LEFT_PERCENT[step])
+            exhaust("stat.prayer", NexForgeData.PRAYER_LEFT_PERCENT[step])
         }
         val done =
             player

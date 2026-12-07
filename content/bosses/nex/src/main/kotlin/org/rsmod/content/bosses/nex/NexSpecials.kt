@@ -78,6 +78,8 @@ constructor(
         registry.register(NexExternals.WRATH_VISUALS) { ctx -> fight.stateOf(ctx.npc)?.let(::wrathVisuals) }
         registry.register(NexExternals.CONTAIN_HOLD) { ctx ->
             ctx.target.disableOverheadPrayers()
+            ctx.target.anim("seq.agilityarena_player_spikedback")
+            ctx.target.delay(CONTAIN_HOLD_TICKS)
             ctx.target.mes(SPIKED)
             ctx.target.mes(INJURED)
         }
@@ -95,12 +97,19 @@ constructor(
         state.infected.clear()
         endDarkness(state, fight.playersInArena(state))
         for (reaver in state.reavers) {
+            fight.absorbContributions(state, reaver)
             if (reaver.isSlotAssigned) deps.npcRepo.del(reaver, Int.MAX_VALUE)
         }
         state.reavers.clear()
         state.siphonUntil = 0
         state.boss.movementLocked = false
         breakPrison(state)
+    }
+
+    fun sacrificeImpact(player: Player) {
+        player.spotanim("spotanim.spell_blood_siphon_impact", 0, 0, 0)
+        player.soundSynth("synth.nex2021_sacrifice_attack_impact")
+        drain(player, player.stat("stat.prayer") / 3)
     }
 
     private fun drain(player: Player, amount: Int) {
@@ -353,7 +362,10 @@ constructor(
         val players = fight.playersInArena(state)
         for (old in state.reavers) {
             if (!old.isSlotAssigned) continue
+            val heal = "spotanim.nex_soulsplit_projanim".asRSCM(RSCMType.SPOTANIM)
+            deps.bossProjectile(heal, old.coords, state.centre, 120, 120, 0, 60, 6)
             fight.healBoss(boss, old.hitpoints)
+            fight.absorbContributions(state, old)
             deps.npcRepo.del(old, Int.MAX_VALUE)
         }
         state.reavers.clear()
@@ -364,6 +376,7 @@ constructor(
             val reaver = deps.spawnOwnedNpc(boss, REAVER, tile, REAVER_LIFETIME) ?: continue
             state.reavers += reaver
             reaver.spotanim("spotanim.nex_summon", 0, 0, 0)
+            reaver.apRangeOverride = REAVER_RANGE
             players.randomOrNull()?.let { reaver.apPlayer2(it, interactions) }
         }
         deps.worldRepo.soundArea(centre, "synth.lore_summon", radius = 15)
@@ -407,17 +420,20 @@ constructor(
                 val splash = player !== victim
                 if (splash) player.mes(SACRIFICE_UNLEASHED)
                 val spot = "spotanim.nex_blood_siphon_proj".asRSCM(RSCMType.SPOTANIM)
-                deps.bossProjectile(spot, state.centre, player.coords, 12, 10, 30, 60, 5, 0, player)
-                state.suppressedImpacts += player.slotId
+                val travel = state.centre.chebyshevDistance(player.coords) * SACRIFICE_CYCLES_PER_TILE
+                deps.bossProjectile(spot, state.centre, player.coords, 12, 10, SACRIFICE_LAUNCH, travel, 5, 0, player)
+                val landsIn = maxOf(1, ceil((SACRIFICE_LAUNCH + travel) / 30.0).toInt())
+                state.sacrificeImpacts += player.slotId
                 val max = if (splash) SACRIFICE_SPLASH_MAX else SACRIFICE_MAX_HIT
                 val landed =
-                    player.finishNpcHit(boss, 2, EngineHitType.Magic, deps.random.of(max + 1), deps.playerHitModifier, 100)
+                    player.finishNpcHit(boss, landsIn, EngineHitType.Magic, deps.random.of(max + 1), deps.playerHitModifier, 100)
                 healed += landed.damage
-                drain(player, player.stat("stat.prayer") / 3)
             }
-            deps.worldQueues.add(4) {
-                for (player in victims) state.suppressedImpacts.remove(player.slotId)
+            deps.worldQueues.add(SACRIFICE_HEAL_TICKS) {
                 if (live(state)) fight.healBoss(boss, healed)
+            }
+            deps.worldQueues.add(SACRIFICE_STALE_TICKS) {
+                for (player in victims) state.sacrificeImpacts.remove(player.slotId)
             }
         }
     }
@@ -605,6 +621,16 @@ constructor(
                 "obj.slayer_helm_i_araxyte",
                 "obj.slayer_helm_hooded",
                 "obj.slayer_helm_i_hooded",
+                "obj.slayer_helm_jad",
+                "obj.slayer_helm_i_jad",
+                "obj.slayer_helm_zuk",
+                "obj.slayer_helm_i_zuk",
+                "obj.slayer_helm_verzik",
+                "obj.slayer_helm_i_verzik",
+                "obj.league_6_slayer_helm1",
+                "obj.league_6_slayer_helm1_i",
+                "obj.league_6_slayer_helm2",
+                "obj.league_6_slayer_helm2_i",
             )
         const val VIRUS_START = "<col=a53fff>You become surrounded by smoke clouds!</col>"
         const val VIRUS_SPREAD = "<col=a53fff>Someone has spread some smoke clouds to you!</col>"
@@ -650,6 +676,7 @@ constructor(
         const val DARKNESS_SCRIPT = "clientscript.[clientscript,script5313]"
         const val MAX_REAVERS = 8
         const val REAVER_RING = 7
+        const val REAVER_RANGE = 8
         const val REAVER_LIFETIME = 500
         const val SIPHON_TICKS = 8
         const val SIPHON_SUPPRESS_TICKS = 10
@@ -670,6 +697,11 @@ constructor(
         const val SACRIFICE_SAFE_DISTANCE = 7
         const val SACRIFICE_MAX_HIT = 80
         const val SACRIFICE_SPLASH_MAX = 12
+        const val SACRIFICE_LAUNCH = 46
+        const val SACRIFICE_CYCLES_PER_TILE = 10
+        const val SACRIFICE_HEAL_TICKS = 2
+        const val SACRIFICE_STALE_TICKS = 12
+        const val CONTAIN_HOLD_TICKS = 10
         const val PRISON_TICKS = 8
         const val PRISON_MAX_HIT = 75
         const val PRISON_BONUS_SCALE = 130.0

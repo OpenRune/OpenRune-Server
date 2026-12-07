@@ -11,6 +11,9 @@ defaultMode = "None"
 "param.defend_anim" = "seq.nex_defend"
 "param.killcount_varp" = "varp.total_nex_kills"
 "param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
 
 [[npc]]
 id = "npc.nex_spawning"
@@ -25,6 +28,9 @@ defaultMode = "None"
 "param.defend_anim" = "seq.nex_defend"
 "param.killcount_varp" = "varp.total_nex_kills"
 "param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
 
 [[npc]]
 id = "npc.nex_soulsplit"
@@ -39,6 +45,9 @@ defaultMode = "None"
 "param.defend_anim" = "seq.nex_defend"
 "param.killcount_varp" = "varp.total_nex_kills"
 "param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
 
 [[npc]]
 id = "npc.nex_deflect"
@@ -53,6 +62,9 @@ defaultMode = "None"
 "param.defend_anim" = "seq.nex_defend"
 "param.killcount_varp" = "varp.total_nex_kills"
 "param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
 
 [[npc]]
 id = "npc.nex_dying"
@@ -67,6 +79,9 @@ defaultMode = "None"
 "param.defend_anim" = "seq.nex_defend"
 "param.killcount_varp" = "varp.total_nex_kills"
 "param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
 
 [[npc]]
 id = "npc.nex_smokemage"

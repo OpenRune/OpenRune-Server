@@ -5,8 +5,12 @@ import jakarta.inject.Inject
 import kotlin.math.ceil
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
+import org.rsmod.api.death.NpcDeathDropHook
+import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.npc.heal
 import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.events.PlayerHitEvents
+import org.rsmod.api.player.hook.AnvilOpHook
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
@@ -25,6 +29,9 @@ class NexModule : PluginModule() {
     override fun bind() {
         addSetBinding<NpcHitpointsFloorHook>(NexHitpointsFloor::class.java)
         addSetBinding<NpcAttackValidateHook>(NexAttackValidate::class.java)
+        addSetBinding<NpcDeathKillHook>(NexLoot::class.java)
+        addSetBinding<NpcDeathDropHook>(NexLoot::class.java)
+        addSetBinding<AnvilOpHook>(NexAnvil::class.java)
     }
 }
 
@@ -67,8 +74,15 @@ constructor(
             val source = hit.resolveNpcSource(npcList) ?: return@onEvent
             val state = fight.stateOf(source)
             if (state != null) {
-                if (state.suppressedImpacts.remove(player.slotId)) return@onEvent
+                if (state.sacrificeImpacts.remove(player.slotId)) {
+                    specials.sacrificeImpact(player)
+                    return@onEvent
+                }
                 onNexHit(state, source, player, hit)
+                return@onEvent
+            }
+            if (fight.stateOfReaver(source) != null) {
+                if (hit.damage > 0) source.heal(hit.damage / 4)
                 return@onEvent
             }
             val mageState = fight.stateOfMage(source) ?: return@onEvent

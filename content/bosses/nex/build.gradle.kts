@@ -9,6 +9,8 @@ dependencies {
     implementation(projects.api.combat.combatFormulas)
     implementation(projects.api.config)
     implementation(projects.api.death)
+    implementation(projects.api.dropTable)
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.instances)
     implementation(projects.api.npc)
     implementation(projects.api.player)
