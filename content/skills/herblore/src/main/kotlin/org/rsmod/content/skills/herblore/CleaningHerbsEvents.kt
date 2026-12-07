@@ -48,10 +48,19 @@ class CleaningHerbsEvents : PluginScript() {
         }
 
         if (inv.contains(row.input.internalName)) {
-            // shortcut: a lone ordinary queue adds a tick; fix shared weak-queue scheduling first.
-            weakQueue("queue.herblore_clean", player.skillCycles("stat.herblore", cycles) + 1, task)
+            // TODO: A lone ordinary queue stops same-tick weak-queue reprocessing, adding a tick.
+            weakQueue(
+                "queue.herblore_clean",
+                player.skillCycles("stat.herblore", cycles) + SAME_TICK_QUEUE,
+                task,
+            )
         }
     }
 
     private data class CleanHerbTask(val row: HerbloreCleaningRow)
+
+    private companion object {
+        // A weak queue added before or during queue processing is decremented on that same tick.
+        const val SAME_TICK_QUEUE = 1
+    }
 }
