@@ -255,6 +255,7 @@ class AttackPrepareAccuracyTest {
                 playerInteractions = mockk(relaxed = true),
                 playerTInteractions = mockk(relaxed = true),
                 pvpPlayerHitHooks = emptySet(),
+                enchantedBolts = mockk(relaxed = true),
             )
 
         fun onPrepare(action: PlayerAttackEvents.AttackPrepare.() -> Unit) {

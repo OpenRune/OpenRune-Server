@@ -289,6 +289,7 @@ class AttackResultBounceTest {
                 playerInteractions = mockk(relaxed = true),
                 playerTInteractions = mockk(relaxed = true),
                 pvpPlayerHitHooks = emptySet(),
+                enchantedBolts = mockk(relaxed = true),
             )
 
         init {

@@ -48,7 +48,7 @@ class NexState(val boss: Npc) {
     val mages = EnumMap<NexPhase, Npc>(NexPhase::class.java)
     val reavers = mutableListOf<Npc>()
     val infected = mutableMapOf<Int, Int>()
-    val suppressedImpacts = mutableSetOf<Int>()
+    val sacrificeImpacts = mutableSetOf<Int>()
     var darknessStart = -1
     val darknessShade = mutableMapOf<Int, Int>()
     val darknessEngulf = mutableMapOf<Int, Int>()
@@ -99,12 +99,19 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
 
     fun allStates(): Collection<NexState> = states.values
 
-    fun playersInArena(state: NexState): List<Player> =
+    fun playersInArena(state: NexState): List<Player> = playersAround(state.boss)
+
+    fun playersAround(boss: Npc): List<Player> =
         deps.playerList.filter {
             it.isValidTarget() &&
-                it.coords.level == state.boss.coords.level &&
-                it.coords.chebyshevDistance(state.boss.spawnCoords) <= ARENA_RADIUS
+                it.coords.level == boss.coords.level &&
+                it.coords.chebyshevDistance(boss.spawnCoords) <= ARENA_RADIUS
         }
+
+    fun absorbContributions(state: NexState, minion: Npc) {
+        state.boss.damageContributions.absorbFrom(minion.damageContributions)
+        minion.damageContributions.clear()
+    }
 
     fun phaseFloor(state: NexState): Int =
         state.boss.baseHitpointsLvl * rows.getValue(state.phase).floorPerMille / 1000
@@ -289,6 +296,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         val state = stateOfMage(mage) ?: return
         val phase = state.mages.entries.firstOrNull { it.value === mage }?.key ?: return
         state.mages.remove(phase)
+        absorbContributions(state, mage)
         if (phase != state.phase || state.dying) return
         state.transitioning = true
         for (hook in phaseEndHooks) hook(state)
