@@ -190,15 +190,15 @@ class HisFaithfulServants :
         chatNpc(shifty, "Now we're doing it his way...")
         chatNpc(happy, "Anyway, job well done! Still more digging though. Always dig. Dig, dig, dig!")
         chatNpc(happy, "Oh, and don't forget your prize! He made it very clear you had to have a prize!")
-        if (access.inv.freeSpace() < 2) {
-            mesbox("You don't have enough inventory space.")
-            return
-        }
         completeMiniquest()
         access.invAdd(access.inv, "obj.hfs_reward_lamp")
-        access.invAdd(access.inv, "obj.barrows_map")
+        val mapAdded = access.invAdd(access.inv, "obj.barrows_map").success
         player.midiJingle(COMPLETE_JINGLE)
-        doubleobjbox("obj.hfs_reward_lamp", "obj.barrows_map", "The Strange Old Man gives you a lamp and a map.")
+        if (mapAdded) {
+            doubleobjbox("obj.hfs_reward_lamp", "obj.barrows_map", "The Strange Old Man gives you a lamp and a map.")
+        } else {
+            objbox("obj.hfs_reward_lamp", "The Strange Old Man gives you a lamp.")
+        }
         chatPlayer(confused, "Thanks... I guess.")
     }
 

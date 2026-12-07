@@ -41,7 +41,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 @ResourceLock("ServerCacheManager")
 class HisFaithfulServantsInteractionTest {
     @Test
-    fun `icon hand-in with one slot waits for room for both rewards`() {
+    fun `icon hand-in with one slot completes with lamp and reclaims map later`() {
         val f = Fixture()
         for (slot in 0 until 27) f.player.inv[slot] = InvObj("obj.bones")
         f.player.inv[27] = InvObj("obj.barrows_icon")
@@ -50,15 +50,34 @@ class HisFaithfulServantsInteractionTest {
         f.finish()
         assertEquals(0, f.player.inv.count("obj.barrows_icon"))
         assertEquals(27, f.player.inv.count("obj.bones"))
-        assertEquals(8, f.player.vars["varbit.hfs"])
-        assertEquals(0, f.player.vars["varbit.miniquests_completed_count"])
-        assertEquals(0, f.player.inv.count("obj.hfs_reward_lamp"))
+        assertEquals(10, f.player.vars["varbit.hfs"])
+        assertEquals(1, f.player.vars["varbit.miniquests_completed_count"])
+        assertEquals(1, f.player.inv.count("obj.hfs_reward_lamp"))
         assertEquals(0, f.player.inv.count("obj.barrows_map"))
 
         f.player.inv[0] = null
         f.talk()
         f.finish()
         f.assertRewards()
+        assertEquals(26, f.player.inv.count("obj.bones"))
+
+        f.player.inv[1] = null
+        f.talk()
+        f.finish()
+        f.assertRewards()
+        assertEquals(25, f.player.inv.count("obj.bones"))
+    }
+
+    @Test
+    fun `icon hand-in with two slots grants both rewards`() {
+        val f = Fixture()
+        for (slot in 0 until 26) f.player.inv[slot] = InvObj("obj.bones")
+        f.player.inv[26] = InvObj("obj.barrows_icon")
+
+        f.talk()
+        f.finish()
+        f.assertRewards()
+        assertEquals(0, f.player.inv.count("obj.barrows_icon"))
         assertEquals(26, f.player.inv.count("obj.bones"))
     }
 
@@ -116,7 +135,7 @@ class HisFaithfulServantsInteractionTest {
                         .firstOrNull { player.ui.containsModal("interface.$it") }
                         ?: error("Unknown dialogue")
                     val input = when (parent) {
-                        "chatmenu" -> ResumePauseButtonInput("component.chatmenu:options", 1)
+                        "chatmenu" -> ResumePauseButtonInput("component.chatmenu:options", 2)
                         "objectbox" -> ResumePauseButtonInput("component.objectbox:universe", -1)
                         "objectbox_double" -> ResumePauseButtonInput("component.objectbox_double:pausebutton", -1)
                         else -> ResumePauseButtonInput("component.$parent:continue", -1)
