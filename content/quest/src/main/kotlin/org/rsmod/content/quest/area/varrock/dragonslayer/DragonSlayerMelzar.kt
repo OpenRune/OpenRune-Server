@@ -27,8 +27,8 @@ import org.rsmod.routefinder.LineValidator
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
- * Melzar the Mad: kicks up close, casts Fire Strike, Curse and Weaken, and sometimes conjures a
- * cabbage somewhere in his room instead of attacking.
+ * Melzar the Mad: kicks and punches up close, casts Fire Strike, Curse and Weaken, and sometimes
+ * conjures a cabbage somewhere in his room instead of attacking.
  */
 class MelzarTheMad
 @Inject
@@ -57,6 +57,15 @@ constructor(
                 ability("kick") {
                     anim(KICK_SEQ)
                     sound(KICK_SOUND)
+                    hit {
+                        damage(0..MAX_HIT).roll()
+                        type(Melee)
+                    }
+                }
+            val punch =
+                ability("punch") {
+                    anim(PUNCH_SEQ)
+                    sound(PUNCH_SOUND)
                     hit {
                         damage(0..MAX_HIT).roll()
                         type(Melee)
@@ -95,6 +104,7 @@ constructor(
             phase("combat") {
                 weightedSelectorRandom {
                     +random(kick, weight = KICK_WEIGHT, requires = WithinMeleeRange)
+                    +random(punch, weight = PUNCH_WEIGHT, requires = WithinMeleeRange)
                     +random(fireStrike, weight = FIRE_STRIKE_WEIGHT)
                     +random(curse, weight = CURSE_WEIGHT)
                     +random(weaken, weight = WEAKEN_WEIGHT)
@@ -160,7 +170,8 @@ constructor(
         const val DRAIN_CONSTANT = 1
         const val DRAIN_PERCENT = 5
 
-        const val KICK_WEIGHT = 3
+        const val KICK_WEIGHT = 2
+        const val PUNCH_WEIGHT = 1
         const val FIRE_STRIKE_WEIGHT = 3
         const val CURSE_WEIGHT = 2
         const val WEAKEN_WEIGHT = 2
@@ -172,6 +183,8 @@ constructor(
 
         const val KICK_SEQ = "seq.human_unarmedkick"
         const val KICK_SOUND = "synth.unarmed_kick"
+        const val PUNCH_SEQ = "seq.human_unarmedpunch"
+        const val PUNCH_SOUND = "synth.unarmed_punch"
         const val FIRE_STRIKE_SEQ = "seq.human_caststrike_walkmerge"
         const val FIRE_STRIKE_CASTING = "spotanim.firestrike_casting"
         const val FIRE_STRIKE_TRAVEL = "spotanim.firestrike_travel"
