@@ -51,6 +51,7 @@ class BlackKnightsScene @Inject constructor(
             return true
         }
         val session = created.session
+        instances.npcsForInstance(session.id).forEach { it.noneMode() }
         var entered = false
         try {
             if (!BlackKnightsProgress.throwCabbage(this, item)) return false
@@ -64,7 +65,8 @@ class BlackKnightsScene @Inject constructor(
             val actors = instances.npcsForInstance(session.id)
             val witch = actors.single { it.isType("npc.fortwitch") }
             val captain = actors.single { it.isType("npc.grillknight") }
-            actors.forEach { it.defaultMode() }
+            val cat = actors.single { it.isType("npc.bkf_cat") }
+            actors.forEach { it.noneMode() }
             lockedScene(
                 vantage = created.enter,
                 faceAt = at(WITCH),
@@ -91,32 +93,45 @@ class BlackKnightsScene @Inject constructor(
                     }
                 },
             ) {
-                delay(11)
+                delay(6)
+                witch.walk(at(WITCH_UPSET))
+                delay(3)
+                witch.walk(at(WITCH))
+                delay(2)
                 startDialogue {
-                    chatNpcSpecific("Witch", "npc.fortwitch", angry,
+                    chatNpcSpecific("Witch", "npc.fortwitch", neutral,
                         "Where has Greldo got to with that magic cabbage!")
+                    delay(2)
                     soundSynth("synth.bk_cabbage_hit")
                     delay(3)
-                    chatNpcSpecific("Black Knight Captain", "npc.grillknight", confused,
+                    chatNpcSpecific("Black Knight Captain", "npc.grillknight", quiz,
                         "What's that noise?")
-                    chatNpcSpecific("Witch", "npc.fortwitch", shocked,
+                    chatNpcSpecific("Witch", "npc.fortwitch", neutral,
                         "Hopefully Greldo with the cabbage... yes, look here it co....NOOOOOoooo!")
                     delay(1)
                     cabbageFlight(at(CoordGrid(3032, 3507)), at(CAULDRON), 500, 50, 0, 100, 192, 128)
                     spotanimMap(worldRepo, "spotanim.bkfortress_cauldron_cabbage_bubbles", at(CAULDRON), delay = 100)
                     soundSynth("synth.bk_cabbage_land")
+                    witch.walk(at(WITCH_UPSET))
+                    captain.walk(at(CAPTAIN_UPSET))
                     delay(5)
                     VarPlayerIntMapSetter.set(player, "varbit.spy_cauldron_multi", 1)
-                    midiSong("midi.knightmare")
-                    witch.anim("seq.emote_cry")
                     chatNpcSpecific("Witch", "npc.fortwitch", shocked, "My potion!")
-                    captain.anim("seq.emote_panic")
+                    witch.anim("seq.emote_cry")
+                    delay(1)
                     chatNpcSpecific("Black Knight Captain", "npc.grillknight", worried,
                         "Oh boy, this doesn't look good!")
+                    captain.anim("seq.emote_panic")
+                    witch.walk(at(WITCH_PACE))
                     chatNpcSpecific("Black Cat", "npc.bkf_cat", neutral, "Meow!")
+                    worldRepo.soundArea(cat.coords, "synth.cat_attack")
+                    captain.walk(at(CAPTAIN_EXIT))
+                    delay(2)
+                    witch.walk(at(WITCH_EXIT))
                 }
             }
             BlackKnightsProgress.sabotage(this)
+            midiSong("midi.knightmare")
             startDialogue {
                 chatPlayer(neutral,
                     "Looks like my work here is done. Seems like that's successfully sabotaged their little secret weapon plan.")
@@ -154,5 +169,10 @@ class BlackKnightsScene @Inject constructor(
         val CAPTAIN = CoordGrid(3028, 3509)
         val CAT = CoordGrid(3027, 3507)
         val CAULDRON = CoordGrid(3031, 3507)
+        val WITCH_UPSET = CoordGrid(3030, 3507)
+        val CAPTAIN_UPSET = CoordGrid(3028, 3508)
+        val WITCH_PACE = CoordGrid(3031, 3508)
+        val WITCH_EXIT = CoordGrid(3030, 3506)
+        val CAPTAIN_EXIT = CoordGrid(3030, 3510)
     }
 }

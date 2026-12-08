@@ -54,21 +54,17 @@ constructor(
             crossDoor(door)
             return
         }
+        val head = nearestGuard(player)
         var goingIn = false
-        startDialogue { goingIn = meetingWarning() }
+        startDialogue { goingIn = meetingWarning(head) }
         if (!goingIn) return
         crossDoor(door)
         challenge(player)
     }
 
     private suspend fun ProtectedAccess.crossDoor(door: BoundLocInfo) {
-        val doorSide = onDoorSide(door)
         approach(door)
-        if (doorSide) {
-            soundSynth(DOOR_SOUND)
-            delay(if (player.hasMovedPreviousCycle) 1 else 2)
-        }
-        swing(door, "loc.inacbkfortressdoor", sound = if (doorSide) null else DOOR_SOUND)
+        swing(door, "loc.inacbkfortressdoor", DOOR_SOUND)
     }
 
     private suspend fun ProtectedAccess.pushWall(door: BoundLocInfo) {
@@ -166,20 +162,27 @@ constructor(
         }
     }
 
-    private suspend fun Dialogue.meetingWarning(): Boolean {
+    private fun nearestGuard(player: Player): String =
+        npcs
+            .findAll(ZoneKey.from(player.coords), 1)
+            .filter { npc -> GUARDS.any(npc::isType) }
+            .minByOrNull { it.coords.chebyshevDistance(player.coords) }
+            ?.let { npc -> GUARDS.first(npc::isType) } ?: GUARD_HEAD
+
+    private suspend fun Dialogue.meetingWarning(head: String): Boolean {
         chatNpcSpecific(
             GUARD_TITLE,
-            GUARD_HEAD,
+            head,
             neutral,
             "I wouldn't go in there if I were you. Those Black Knights are in an important " +
                 "meeting. They said they'd kill anyone who went in there!",
         )
         if (choice2("Okay, I won't.", false, "I don't care. I'm going in anyway.", true)) {
-            chatPlayer(angry, "I don't care. I'm going in anyway.")
+            chatPlayer(neutral, "I don't care. I'm going in anyway.")
             return true
         }
         chatPlayer(neutral, "Okay, I won't.")
-        chatNpcSpecific(GUARD_TITLE, GUARD_HEAD, neutral, "Wise move.")
+        chatNpcSpecific(GUARD_TITLE, head, neutral, "Wise move.")
         return false
     }
 
