@@ -64,11 +64,14 @@ constructor(
     ): CureResult {
         val state = state(player, patch)
         if (expected != null && state != expected) return CureResult.STALE
+        val crop = state.crop
         val refusal =
             when {
-                state.crop == null -> CureResult.EMPTY
+                crop == null -> CureResult.EMPTY
                 state.health == Health.DEAD -> CureResult.DEAD
                 state.health != Health.DISEASED -> CureResult.NOT_DISEASED
+                // TODO: pruning diseased trees with secateurs (wiki: 75% success, yields leaves; no capture of the anim or delay)
+                crop.kind.prunes -> CureResult.PRUNE_ONLY
                 else -> null
             }
         if (refusal != null) return refusal
@@ -151,13 +154,16 @@ constructor(
     suspend fun ProtectedAccess.plant(patch: PatchDef, seed: String) {
         siteAccess.denial(player, patch)?.let { return mes(it) }
         val crop = FarmingCrops.bySeed(seed)?.takeIf(Crop::shipped) ?: return mes(NOTHING)
+        val sapling = crop.kind.sapling
+        val tool = if (sapling) SPADE else DIBBER
         val state = state(player, patch)
         when {
-            crop.kind != patch.kind -> mes("You can only plant ${crop.name} seeds in ${article(crop.kind.label)}.")
+            crop.kind != patch.kind ->
+                mes("You can only plant ${crop.name} ${if (sapling) "saplings" else "seeds"} in ${article(crop.kind.label)}.")
             !state.cleared -> mes("This patch needs weeding first.")
             state.crop != null -> mes("There is already something growing in this patch.")
             player.farmingLvl < crop.level -> mes("You need a Farming level of ${crop.level} to plant ${crop.name}.")
-            !inv.contains(DIBBER) -> mes("You need a seed dibber to plant seeds.")
+            !inv.contains(tool) -> mes(if (sapling) "You need a spade to do that." else "You need a seed dibber to plant seeds.")
             inv.count(seed) < crop.seedsPerPlant ->
                 mes("You need ${crop.seedsPerPlant} ${crop.name} seeds to plant this patch.")
             else -> plantNow(patch, crop, seed)
@@ -165,26 +171,36 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.plantNow(patch: PatchDef, crop: Crop, seed: String) {
-        anim(ANIM_PLANT)
-        soundSynth(SOUND_PLANT)
-        delay(PLANT_TICKS)
+        val sapling = crop.kind.sapling
+        val tool = if (sapling) SPADE else DIBBER
+        anim(if (sapling) ANIM_DIG else ANIM_PLANT)
+        soundSynth(if (sapling) SOUND_DIG else SOUND_PLANT)
+        delay(if (sapling) SAPLING_PLANT_TICKS else PLANT_TICKS)
         siteAccess.denial(player, patch)?.let {
             resetAnim()
             mes(it)
             return
         }
         val current = state(player, patch)
-        if (!current.cleared || current.crop != null || !inv.contains(DIBBER) ||
+        if (!current.cleared || current.crop != null || !inv.contains(tool) ||
             player.farmingLvl < crop.level || inv.count(seed) < crop.seedsPerPlant
         ) {
             resetAnim()
             return
         }
-        if (!invDel(inv, seed, crop.seedsPerPlant, strict = true).success) return
+        val paid =
+            if (sapling) invReplace(inv, seed, 1, PLANT_POT).success
+            else invDel(inv, seed, crop.seedsPerPlant, strict = true).success
+        if (!paid) return
         store(player, patch, PatchState(weeds = PatchState.CLEARED, cropIndex = crop.index, compost = current.compost))
         val name = ServerCacheManager.getItem(seed.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: crop.name
-        val seeds = if (crop.seedsPerPlant == 1) article(name) else "${crop.seedsPerPlant} ${name}s"
-        spam("You plant $seeds in the ${patch.kind.label}.")
+        val planted =
+            when {
+                sapling -> "the $name"
+                crop.seedsPerPlant == 1 -> article(name)
+                else -> "${crop.seedsPerPlant} ${name}s"
+            }
+        spam("You plant $planted in the ${patch.kind.label}.")
         eventBus.publish(FarmingPlantEvent(player, patch, crop))
     }
 
@@ -226,6 +242,7 @@ constructor(
         // Dry run: UNPAID means the patch can be cured; payment waits until the cure lands.
         when (cure(player, patch, before) { false }) {
             CureResult.UNPAID -> Unit
+            CureResult.PRUNE_ONLY -> return mes(NOTHING)
             else -> return mes("There is nothing on this patch that needs curing.")
         }
         spam("You treat the ${patch.kind.label} with the plant cure.")
@@ -234,6 +251,19 @@ constructor(
         delay(3)
         val paid = cure(player, patch, before) { invReplace(inv, PLANT_CURE, 1, VIAL).success }
         if (paid == CureResult.CURED) spam("It is restored to health.")
+    }
+
+    /** Check-health pays check and planting XP once and makes the tree choppable. */
+    fun ProtectedAccess.checkHealth(patch: PatchDef) {
+        val state = state(player, patch)
+        val crop = state.crop ?: return
+        if (!crop.checksHealth || !state.grown(crop) || state.health != Health.HEALTHY || state.phase != Phase.GROWING) {
+            return
+        }
+        store(player, patch, state.copy(phase = Phase.CHECKED))
+        award(patch, crop.checkXp + crop.plantXp)
+        spam("You examine the tree for signs of disease and find that it is in perfect health.")
+        eventBus.publish(FarmingCheckHealthEvent(player, patch, crop))
     }
 
     /**
@@ -245,7 +275,7 @@ constructor(
         val active = actionDelay >= mapClock
         val current = state(player, patch)
         val crop = current.crop ?: return active
-        if (!crop.harvestShipped) return false
+        if (!crop.harvestShipped || crop.harvest == HarvestModel.CHOP) return false
         val spade = crop.kind == PatchKind.ALLOTMENT
         val recorded = spade || crop.kind == PatchKind.HERB
         fun stop(): Boolean {
@@ -311,7 +341,7 @@ constructor(
                 val threshold = crop.saveThreshold(player.farmingLvl, FarmingPatches.yieldBonus(player, patch))
                 state.harvested(random.of(SAVE_ROLL) < threshold)
             }
-            HarvestModel.BATCH -> state.empty()
+            HarvestModel.BATCH, HarvestModel.CHOP -> state.empty()
         }
 
     private fun harvestable(state: PatchState, crop: Crop): Boolean =
@@ -319,9 +349,49 @@ constructor(
             state.grown(crop) &&
             state.produce > 0
 
+    private suspend fun ProtectedAccess.digStump(patch: PatchDef, state: PatchState): Boolean {
+        if (!inv.contains(SPADE)) {
+            mes("You need a spade to do that.")
+            return true
+        }
+        spam("You start digging up the tree stump.")
+        anim(ANIM_DIG)
+        soundSynth(SOUND_DIG)
+        delay(4)
+        resetAnim()
+        if (!inv.contains(SPADE)) return true
+        when (finishStumpDig(player, patch, state, player.farmingLvl)) {
+            StumpDig.DONE -> spam("You dig up the tree stump.")
+            StumpDig.REGROWN -> mes("You are too late - the tree has already regrown.")
+            // UNVERIFIED: stump roots with a full inventory (guess)
+            StumpDig.NO_ROOM -> mes("You don't have enough inventory space to hold the roots.")
+            StumpDig.CHANGED -> Unit
+        }
+        return true
+    }
+
+    /** Roots and the emptied patch commit together, only while the same stump still stands. */
+    internal fun finishStumpDig(player: Player, patch: PatchDef, expected: PatchState, level: Int): StumpDig {
+        val current = state(player, patch)
+        if (current != expected) {
+            val regrown = current == expected.copy(phase = Phase.CHECKED)
+            return if (regrown) StumpDig.REGROWN else StumpDig.CHANGED
+        }
+        val crop = checkNotNull(current.crop)
+        // TODO: stump digs can fail below 99 Farming (wiki description); every dig succeeds here.
+        val rootsObj = checkNotNull(crop.roots)
+        val roots = prepareHarvest(player, rootsObj, FarmingTreeRoots.count(rootsObj, level))
+        if (!roots.success) return StumpDig.NO_ROOM
+        roots.commitAll()
+        store(player, patch, current.empty())
+        eventBus.publish(FarmingClearEvent(player, patch, crop, dead = false))
+        return StumpDig.DONE
+    }
+
     suspend fun ProtectedAccess.dig(patch: PatchDef): Boolean {
         val state = state(player, patch)
         val crop = state.crop ?: return false
+        if (state.phase == Phase.STUMP) return digStump(patch, state)
         val dead = state.health == Health.DEAD
         val digUp = !state.grown(crop) && multiCrop(patch.kind)
         if (!dead && !digUp) return false
@@ -429,12 +499,14 @@ constructor(
         const val VARP_CLOCK = "varp.farming_clock"
         const val DIG_WARNING_DISABLED = "varbit.settings_farming_dig_disable_warning"
         const val VIAL = "obj.vial_empty"
+        const val PLANT_POT = "obj.plantpot_empty"
         const val ANIM_DIG = "seq.human_dig"
         const val TRANSMIT_RADIUS = 52
 
         // UNVERIFIED: live raking cycles every 4 ticks and yields a weed on roughly a third of cycles; this is a guaranteed weed every 3
         const val RAKE_TICKS = 3
         const val PLANT_TICKS = 3
+        const val SAPLING_PLANT_TICKS = 1
         const val HARVEST_TICKS = 3
         const val RAKE_XP = 4.0
         const val WATER_XP = 1.0
