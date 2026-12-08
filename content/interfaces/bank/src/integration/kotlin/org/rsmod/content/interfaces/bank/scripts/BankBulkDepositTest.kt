@@ -1,12 +1,13 @@
 package org.rsmod.content.interfaces.bank.scripts
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.types.util.UncheckedType
+import dev.openrune.util.Dummyitem
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.itemType
 import org.rsmod.content.interfaces.bank.BankTab
@@ -14,7 +15,6 @@ import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.game.inv.InvObj
 
 @Execution(ExecutionMode.SAME_THREAD)
-@OptIn(UncheckedType::class)
 class BankBulkDepositTest {
     @ParameterizedTest
     @CsvSource("false,0", "false,1", "true,0", "true,1")
@@ -138,5 +138,93 @@ class BankBulkDepositTest {
         assertEquals(if (freeSlots == 0) InvObj("obj.bronze_dagger") else null, source[0])
         assertEquals(if (freeSlots < 2) InvObj("obj.airrune", 7) else null, source[2])
         assertEquals(2 + freeSlots, bank.occupiedSpace())
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `bulk deposit closes unused reservation before the following tab`(
+        worn: Boolean,
+        state: GameTestState,
+    ) = state.runGameTest(BankInvScript::class) {
+        val restricted = firstObjType {
+            it.resolvedDummyitem == Dummyitem.GraphicOnly && it.param(params.no_bank) == 0
+        }
+        val bank = openBank(player)
+        bank[0] = InvObj("obj.coins", 10)
+        bank[1] = InvObj("obj.bronze_sword")
+        player.bankTabSize1 = 1
+        player.bankTabSizeMain = 1
+        player.selectedTab = BankTab.Tab1
+        val source = if (worn) player.worn else player.inv
+        source[0] = InvObj(restricted)
+        source[1] = InvObj("obj.bronze_dagger")
+
+        player.ifButton(
+            ServerCacheManager.fromComponent(
+                if (worn) "component.bankmain:depositworn" else "component.bankmain:depositinv"
+            )
+        )
+        advance()
+
+        assertEquals(
+            listOf(InvObj("obj.coins", 10), InvObj("obj.bronze_dagger")),
+            bank.toList().take(player.bankTabSize1),
+        )
+        assertEquals(
+            listOf(InvObj("obj.bronze_sword")),
+            bank.toList().drop(player.bankTabSize1).take(player.bankTabSizeMain),
+        )
+        assertEquals(2, player.bankTabSize1)
+        assertEquals(1, player.bankTabSizeMain)
+        assertEquals(InvObj(restricted), source[0])
+        assertNull(source[1])
+        assertEquals(3, bank.occupiedSpace())
+        assertEquals(1, source.occupiedSpace())
+    }
+
+    @ParameterizedTest
+    @CsvSource("false,false", "false,true", "true,false", "true,true")
+    fun `bulk deposit preserves unbankable items in a selected tab with a hole`(
+        worn: Boolean,
+        includeBankable: Boolean,
+        state: GameTestState,
+    ) = state.runGameTest(BankInvScript::class) {
+        val unbankable = firstObjType { it.param(params.no_bank) != 0 }
+        val bank = openBank(player)
+        bank[0] = InvObj("obj.coins", 10)
+        bank[2] = InvObj("obj.bronze_sword")
+        bank[3] = InvObj("obj.bronze_dagger")
+        player.bankTabSize1 = 3
+        player.bankTabSizeMain = 1
+        player.selectedTab = BankTab.Tab1
+        val source = if (worn) player.worn else player.inv
+        source[0] = InvObj(unbankable)
+        if (includeBankable) source[1] = InvObj("obj.airrune", 7)
+
+        player.ifButton(
+            ServerCacheManager.fromComponent(
+                if (worn) "component.bankmain:depositworn" else "component.bankmain:depositinv"
+            )
+        )
+        advance()
+
+        assertEquals(
+            listOf(
+                InvObj("obj.coins", 10),
+                if (includeBankable) InvObj("obj.airrune", 7) else null,
+                InvObj("obj.bronze_sword"),
+            ),
+            bank.toList().take(player.bankTabSize1),
+        )
+        assertEquals(
+            listOf(InvObj("obj.bronze_dagger")),
+            bank.toList().drop(player.bankTabSize1).take(player.bankTabSizeMain),
+        )
+        assertEquals(3, player.bankTabSize1)
+        assertEquals(1, player.bankTabSizeMain)
+        assertEquals(InvObj(unbankable), source[0])
+        assertNull(source[1])
+        assertEquals(1, source.occupiedSpace())
+        assertEquals(if (includeBankable) 4 else 3, bank.occupiedSpace())
     }
 }

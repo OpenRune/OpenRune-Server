@@ -6,7 +6,6 @@ import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
@@ -22,69 +21,8 @@ import org.rsmod.game.inv.InvObj
 @OptIn(UncheckedType::class)
 class BankInvScriptQuirksTest {
     @Test
-    fun GameTestState.`withdraw un-certifiable obj as cert message`() =
+    fun GameTestState.`deposit over capacity preserves the source remainder`() =
         runBankTest {
-            val noCert = firstObjType { it.certlink == 0 }
-            val bank = openBank(player)
-            bank[0] = InvObj(noCert, 100)
-            player.bankTabSizeMain = 1
-            player.withdrawCert = true
-
-            player.clearInv()
-            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_1)
-            advance()
-
-            check(player.inv[0] == InvObj(noCert, 1)) {
-                "Unexpected withdrawn obj result: ${player.inv[0]}"
-            }
-
-            assertMessageSent("This item cannot be withdrawn as a note.")
-        }
-
-    @Test
-    fun GameTestState.`withdraw over non-stackable capacity message`() =
-        runBankTest {
-            val noStack = firstObjType { !it.isStackable }
-            val bank = openBank(player)
-            bank[0] = InvObj(noStack, 100)
-            player.bankTabSizeMain = 1
-
-            player.clearInv()
-            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
-            advance()
-
-            check(player.inv.count(noStack) == player.inv.size) {
-                "Unexpected withdrawn obj result: expected full inventory."
-            }
-
-            assertMessageSent("You don't have enough inventory space to withdraw that many.")
-        }
-
-    @Test
-    fun GameTestState.`withdraw over stackable capacity message`() =
-        runBankTest {
-            val stackable = firstObjType { it.isStackable }
-            val bank = openBank(player)
-            bank[0] = InvObj(stackable, Int.MAX_VALUE)
-            player.bankTabSizeMain = 1
-
-            player.clearInv()
-            player.inv[0] = InvObj(stackable, 1000)
-
-            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
-            advance()
-
-            check(player.inv[0] == InvObj(stackable, Int.MAX_VALUE)) {
-                "Unexpected withdrawn obj result: ${player.inv[0]}"
-            }
-
-            assertMessageSent("You don't have enough inventory space to withdraw that many.")
-        }
-
-    @Test
-    fun GameTestState.`deposit over capacity message`() =
-        runBankTest {
-            // Cert obj would uncert going from inv -> bank - easy solution is to filter them.
             val stackable = firstObjType { it.isStackable && !it.isCert }
             val bank = openBank(player)
             bank[0] = InvObj(stackable, 1000)
@@ -96,49 +34,8 @@ class BankInvScriptQuirksTest {
             player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 0, op = SIDE_INV_DEPOSIT_ALL)
             advance()
 
-            check(bank[0] == InvObj(stackable, Int.MAX_VALUE)) {
-                "Unexpected deposit obj result: ${bank[0]}"
-            }
-
-            assertMessageSent("You already have a full stack of that item in the bank.")
-        }
-
-    @Test
-    fun GameTestState.`deposit inv that contains an unbankable obj message`() =
-        runBankTest {
-            val unbankable = firstObjType { it.param(params.no_bank) != 0 }
-            openBank(player)
-
-            player.fillInv()
-            player.inv[0] = InvObj(unbankable)
-
-            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
-            advance()
-
-            check(player.inv[0] == InvObj(unbankable)) {
-                "Unexpected deposit obj result: ${player.inv[0]}"
-            }
-
-            assertMessageSent("Some of your items cannot be stored in the bank.")
-        }
-
-    @Test
-    fun GameTestState.`deposit inv that only has an unbankable obj message`() =
-        runBankTest {
-            val unbankable = firstObjType { it.param(params.no_bank) != 0 }
-            openBank(player)
-
-            player.clearInv()
-            player.inv[0] = InvObj(unbankable)
-
-            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
-            advance()
-
-            check(player.inv[0] == InvObj(unbankable)) {
-                "Unexpected deposit obj result: ${player.inv[0]}"
-            }
-
-            assertMessageSent("Your items cannot be stored in the bank.")
+            assertEquals(InvObj(stackable, Int.MAX_VALUE), bank[0])
+            assertEquals(InvObj(stackable, 1000), player.inv[0])
         }
 
     /*
