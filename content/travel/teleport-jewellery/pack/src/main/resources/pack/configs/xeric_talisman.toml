@@ -1,0 +1,12 @@
+[[varp]]
+isServerOnly = true
+id = "varp.xeric_talisman_unlocks"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.xeric_honour_unlocked"
+varp = "varp.xeric_talisman_unlocks"
+startBit = 0
+endBit = 0
