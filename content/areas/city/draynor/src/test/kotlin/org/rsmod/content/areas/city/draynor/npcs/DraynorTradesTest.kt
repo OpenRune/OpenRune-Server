@@ -206,9 +206,10 @@ class DraynorTradesTest {
                 val component = when {
                     player.ui.containsModal("interface.chatmenu") -> "component.chatmenu:options"
                     player.ui.containsModal("interface.objectbox") -> "component.objectbox:universe"
-                    else -> listOf("chat_left", "chat_right", "messagebox")
-                        .firstOrNull { player.ui.containsModal("interface.$it") }
-                        ?.let { "component.$it:continue" } ?: error("Unknown dialogue: ${client.messages}")
+                    player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
+                    player.ui.containsModal("interface.chat_right") -> "component.chat_right:continue"
+                    player.ui.containsModal("interface.messagebox") -> "component.messagebox:continue"
+                    else -> error("Unknown dialogue: ${client.messages}")
                 }
                 val sub = if (component == "component.chatmenu:options") options.next() else -1
                 coroutine.resumeWith(ResumePauseButtonInput(component, sub))
