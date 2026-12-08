@@ -19,7 +19,6 @@ import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoo
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.cutSuccessRates
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.findAxe
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.hasBlockedCrystalAxe
-import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.hasBlockedInfernalAxe
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeLevelReq
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeLogs
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeXp
@@ -133,8 +132,6 @@ constructor(private val xpMods: XpModifiers, private val invisibleLvls: Invisibl
     private fun ProtectedAccess.mesAxeMissing() {
         mes("You need an axe to chop down this tree.")
         when {
-            player.hasBlockedInfernalAxe() ->
-                mes("You need a Firemaking level of 85 to use the infernal axe.")
             player.hasBlockedCrystalAxe() ->
                 mes("You need to complete Song of the Elves to use this axe.")
             else -> mes("You do not have an axe which you have the woodcutting level to use.")

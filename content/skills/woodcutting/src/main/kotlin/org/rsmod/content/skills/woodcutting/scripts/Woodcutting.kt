@@ -15,7 +15,6 @@ import org.rsmod.api.controller.vars.intVarCon
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
-import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.stat.skillTool
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.random.GameRandom
@@ -193,7 +192,6 @@ constructor(
     }
 
     companion object {
-        private const val INFERNAL_FIREMAKING_REQ = 85
         private const val SONG_OF_THE_ELVES = "quest_songoftheelves"
 
         private val TREE_YIELD_COUNT_ATTR = AttributeKey<MutableMap<CoordGrid, Int>>()
@@ -256,16 +254,12 @@ constructor(
                 return false
             }
             return when (internalName) {
-                "obj.infernal_axe" -> player.firemakingLvl >= INFERNAL_FIREMAKING_REQ
                 "obj.crystal_axe",
                 "obj.crystal_axe_inactive", ->
                     QuestRequirements.hasCompleted(player, SONG_OF_THE_ELVES)
                 else -> true
             }
         }
-
-        internal fun Player.hasBlockedInfernalAxe(): Boolean =
-            ownsAxe("obj.infernal_axe") && firemakingLvl < INFERNAL_FIREMAKING_REQ
 
         internal fun Player.hasBlockedCrystalAxe(): Boolean =
             (ownsAxe("obj.crystal_axe") || ownsAxe("obj.crystal_axe_inactive")) &&
