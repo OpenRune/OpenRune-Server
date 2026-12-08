@@ -10,7 +10,7 @@ import org.rsmod.game.entity.Player
 class DragonSlayerWearHook @Inject constructor(private val quest: DragonSlayerQuest) :
     HeldEquipValidateHook {
     override fun validate(player: Player, type: ItemServerType): String? {
-        if (quest.isComplete(player)) {
+        if (quest.hasUnlockedRewards(player)) {
             return null
         }
         val locked = dragon_slayer_wear_locked.backing.values.any { it?.id == type.id }

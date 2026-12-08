@@ -4,6 +4,8 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -12,13 +14,19 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.player.events.interact.ObjEvents
+import org.rsmod.api.player.interact.ObjInteractions
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.obj.Obj
+import org.rsmod.game.obj.ObjEntity
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -76,6 +84,25 @@ class TelekineticGrabItemMoveTest {
         assertEquals(Int.MAX_VALUE, player.inv.count(COINS))
     }
 
+    @Test
+    fun `objs whose take is scripted are not grabbed`() {
+        val events = EventBus()
+        events.subscribeSuspend<ProtectedAccess, ObjEvents.Op3>(
+            ObjEvents.Op3::class.java,
+            CRONDIS_CONTAINER.id().toLong(),
+        ) {}
+        val interactions = ObjInteractions(events)
+        val container = ground(CRONDIS_CONTAINER)
+        val mapPiece = ground(MAP_PIECE)
+        assertTrue(interactions.hasScriptedTake(container, type(CRONDIS_CONTAINER)))
+        assertFalse(interactions.hasScriptedTake(mapPiece, type(MAP_PIECE)))
+    }
+
+    private fun ground(obj: String): Obj =
+        Obj(CoordGrid(3200, 3200), ObjEntity(obj.id(), 1, 0), creationCycle = 0, receiverId = 0)
+
+    private fun type(obj: String) = checkNotNull(ServerCacheManager.getItem(obj.id()))
+
     private class Ground(var left: Int) {
         fun take(): Boolean {
             if (left == 0) return false
@@ -103,6 +130,7 @@ class TelekineticGrabItemMoveTest {
     companion object {
         private const val MAP_PIECE = "obj.mappart2"
         private const val COINS = "obj.coins"
+        private const val CRONDIS_CONTAINER = "obj.toa_crondis_water_container"
 
         private val restored = mutableListOf<() -> Unit>()
 

@@ -7,6 +7,7 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.Quest
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.rewards
@@ -170,6 +171,9 @@ class DragonSlayerQuest :
 
     fun isComplete(player: Player): Boolean = stage(player) >= STAGE_COMPLETE
 
+    fun hasUnlockedRewards(player: Player): Boolean =
+        isComplete(player) || QuestRequirements.hasCompleted(player, quest.key)
+
     fun setStage(access: ProtectedAccess, stage: Int) {
         quest.setQuestStage(access, stage)
     }
@@ -189,6 +193,8 @@ class DragonSlayerQuest :
                 stage in STAGE_TASK until STAGE_ELVARG_SLAIN ->
                     "About my quest to kill the dragon..." to GuildTopic.AboutQuest
                 stage == STAGE_ELVARG_SLAIN -> "I killed the dragon!" to GuildTopic.Killed
+                stage >= STAGE_COMPLETE ->
+                    "Can I have another key to Melzar's Maze?" to GuildTopic.AnotherKey
                 else -> null
             }
         val options = listOfNotNull("What is this place?" to GuildTopic.Place, questOption)
@@ -204,6 +210,7 @@ class DragonSlayerQuest :
             GuildTopic.Quest -> if (stage == 0) offerQuest() else alreadyOnQuest()
             GuildTopic.TalkedToOziach -> talkedToOziach()
             GuildTopic.AboutQuest -> aboutQuest()
+            GuildTopic.AnotherKey -> anotherMazeKey()
             GuildTopic.Killed -> {
                 chatPlayer(happy, "I killed the dragon!")
                 chatNpc(shocked, "Really? That's amazing!")
@@ -214,6 +221,20 @@ class DragonSlayerQuest :
                 )
             }
         }
+    }
+
+    private suspend fun Dialogue.anotherMazeKey() {
+        chatPlayer(quiz, "Can I have another key to Melzar's Maze?")
+        if (player.ownsAny(MAZE_KEY)) {
+            chatNpc(neutral, "I think you've already got a key somewhere.")
+            return
+        }
+        if (access.invAdd(access.inv, MAZE_KEY, 1).failure) {
+            mesbox("You don't have enough inventory space for the key.")
+            return
+        }
+        chatNpc(happy, "Of course! Here you go.")
+        objbox(MAZE_KEY, "The Guildmaster hands you a key.")
     }
 
     private suspend fun Dialogue.offerQuest() {
@@ -439,7 +460,6 @@ class DragonSlayerQuest :
 
     private suspend fun Dialogue.melzarAnswer() {
         chatPlayer(quiz, "Where is Melzar's map piece?")
-        player.melzarInstructions = 0
         chatNpc(
             neutral,
             "Melzar built a castle on the site of the Crandorian refugee camp, north of " +
@@ -450,6 +470,7 @@ class DragonSlayerQuest :
             "The inside of his castle is like a maze, and is populated by undead monsters. Maybe, " +
                 "if you could get all the way through the maze, you could find his piece of the map.",
         )
+        player.melzarInstructions = 0
         chatNpc(
             neutral,
             "Adventurers sometimes go in there to prove themselves, so I can give you this key to " +
@@ -660,7 +681,7 @@ class DragonSlayerQuest :
     }
 
     fun canPassMagicDoor(player: Player): Boolean =
-        isComplete(player) ||
+        hasUnlockedRewards(player) ||
             (player.usedSilk == 1 &&
                 player.usedLobsterPot == 1 &&
                 player.usedBowl == 1 &&
@@ -723,6 +744,7 @@ class DragonSlayerQuest :
         Quest,
         TalkedToOziach,
         AboutQuest,
+        AnotherKey,
         Killed,
     }
 

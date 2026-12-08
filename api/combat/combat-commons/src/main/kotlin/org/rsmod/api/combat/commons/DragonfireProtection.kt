@@ -2,7 +2,20 @@ package org.rsmod.api.combat.commons
 
 import org.rsmod.game.entity.Player
 
+/** Whether dragonfire protection applies to [Player], which needs Dragon Slayer I started. */
+public fun interface DragonfireQuestGate {
+    public fun hasStartedDragonSlayer(player: Player): Boolean
+}
+
 public object DragonfireProtection {
+    @Volatile
+    private var questGate: DragonfireQuestGate = DragonfireQuestGate {
+        it.vars["varp.dragonquest"] > 0
+    }
+
+    public fun install(gate: DragonfireQuestGate) {
+        questGate = gate
+    }
 
     public enum class DragonfireType { Chromatic, Metal, WyvernIce, Elvarg }
 
@@ -36,7 +49,7 @@ public object DragonfireProtection {
             }
         }
 
-        val started = hasStartedDragonSlayer(player)
+        val started = questGate.hasStartedDragonSlayer(player)
         if (started && hasSuperAntifire(player)) return 0
 
         val shield = started && hasAntifireShield(player)
@@ -69,10 +82,6 @@ public object DragonfireProtection {
             protect || antifire -> 55
             else -> baseMax
         }
-
-    /** Dragonfire protection only works once Dragon Slayer I has been started. */
-    private fun hasStartedDragonSlayer(player: Player): Boolean =
-        player.vars["varp.dragonquest"] > 0
 
     private fun hasAntifireShield(player: Player): Boolean =
         antifireShields.any { it in player.worn }

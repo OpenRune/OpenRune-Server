@@ -121,6 +121,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         bossExtensions.register(Elvarg.PRAYER_DRAIN) { _, _, target, _ -> Elvarg.drainPrayer(target) }
+        DragonfireProtection.install { quest.stage(it) > 0 || quest.hasUnlockedRewards(it) }
         onOpLoc1(ARENA_WALL) { climbArenaWall(it.loc) }
         onOpLoc1(SECRET_DOOR) { secretDoor(it.loc) }
     }
@@ -128,20 +129,20 @@ constructor(
     private suspend fun ProtectedAccess.climbArenaWall(wall: BoundLocInfo) {
         arriveDelay()
         val stage = quest.stage(player)
-        if (stage == STAGE_ELVARG_SLAIN) {
+        val entering = coords.x < wall.coords.x
+        if (entering && stage == STAGE_ELVARG_SLAIN) {
             mes("You have already slain the dragon. Now you just need to return to Oziach for")
             mes("your reward!")
             return
         }
-        if (stage >= STAGE_COMPLETE) {
+        if (entering && stage >= STAGE_COMPLETE) {
             mes("You have already slain Elvarg the dragon.")
             return
         }
-        if (stage < STAGE_STARTED) {
+        if (entering && stage < STAGE_STARTED) {
             mes("You can't see a way over the wall from here.")
             return
         }
-        val entering = coords.x < wall.coords.x
         val dest = CoordGrid(wall.coords.x + if (entering) 1 else -1, coords.z, coords.level)
         anim(CLIMB_SEQ)
         exactMove(coords, dest, delay1 = 0, delay2 = CLIMB_CYCLES, dir = if (entering) Constants.em_face_east else Constants.em_face_west)

@@ -31,7 +31,7 @@ constructor(private val shops: Shops, private val dragonSlayer: DragonSlayerQues
     }
 
     private suspend fun ProtectedAccess.trade(npc: Npc) {
-        if (dragonSlayer.isComplete(player)) {
+        if (dragonSlayer.hasUnlockedRewards(player)) {
             player.openRunePlateShop(npc)
             return
         }

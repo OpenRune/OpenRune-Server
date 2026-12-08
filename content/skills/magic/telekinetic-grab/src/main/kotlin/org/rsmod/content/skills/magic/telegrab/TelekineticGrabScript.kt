@@ -9,6 +9,7 @@ import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.config.Constants
 import org.rsmod.api.player.hook.PlayerObjTakeValidator
+import org.rsmod.api.player.interact.ObjInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -27,6 +28,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val worldRepo: WorldRepository,
     private val takeValidator: PlayerObjTakeValidator,
+    private val objInteractions: ObjInteractions,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onApObjT(TELEGRAB) {
@@ -43,6 +45,10 @@ constructor(
         val spellObj = ServerCacheManager.getItem(SPELL_OBJ.asRSCM(RSCMType.OBJ)) ?: return
         val spell = spells.getObjSpell(spellObj) ?: return
         val type = ServerCacheManager.getItem(obj.type) ?: return
+        if (objInteractions.hasScriptedTake(obj, type)) {
+            mes(Constants.dm_default)
+            return
+        }
         val denial = takeValidator.validate(player, obj, type)
         if (denial != null) {
             mes(denial)
