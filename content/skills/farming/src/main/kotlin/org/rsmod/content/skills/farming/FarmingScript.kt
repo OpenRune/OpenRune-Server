@@ -79,7 +79,7 @@ class FarmingScript @Inject constructor(
                 obj == RAKE -> rake(patch, bound)
                 obj == PLANT_CURE -> plantCure(patch)
                 WateringCans.isCan(obj) -> water(patch, obj, slot)
-                FarmingCrops.bySeed(obj) != null -> plant(patch, obj)
+                FarmingCrops.bySeed(obj) != null -> plant(patch, obj, slot)
                 else -> mes(NOTHING)
             }
         }
