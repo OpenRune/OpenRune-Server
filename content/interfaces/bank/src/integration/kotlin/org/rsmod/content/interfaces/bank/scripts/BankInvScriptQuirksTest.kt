@@ -1,5 +1,6 @@
 package org.rsmod.content.interfaces.bank.scripts
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.types.util.UncheckedType
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import org.junit.jupiter.api.Test
@@ -11,26 +12,26 @@ import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
 
 /* Obj transaction system is not thread-safe. */
-@Execution(ExecutionMode.SAME_THREAD)
-@OptIn(UncheckedType::class)
 /*
  * These tests are designed to verify that the variety of bank quirks are functioning as expected.
  *
  * Though important for emulation purposes, if bank is ever re-written and purposefully changed,
  * some of these tests may become obsolete.
  */
+@Execution(ExecutionMode.SAME_THREAD)
+@OptIn(UncheckedType::class)
 class BankInvScriptQuirksTest {
     @Test
     fun GameTestState.`withdraw un-certifiable obj as cert message`() =
-        runGameTest(BankInvScript::class) {
-            val noCert = firstItemServerType { it.certlink == 0 }
+        runBankTest {
+            val noCert = firstObjType { it.certlink == 0 }
             val bank = openBank(player)
             bank[0] = InvObj(noCert, 100)
             player.bankTabSizeMain = 1
             player.withdrawCert = true
 
             player.clearInv()
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_1)
             advance()
 
             check(player.inv[0] == InvObj(noCert, 1)) {
@@ -42,14 +43,14 @@ class BankInvScriptQuirksTest {
 
     @Test
     fun GameTestState.`withdraw over non-stackable capacity message`() =
-        runGameTest(BankInvScript::class) {
-            val noStack = firstItemServerType { !it.isStackable }
+        runBankTest {
+            val noStack = firstObjType { !it.isStackable }
             val bank = openBank(player)
             bank[0] = InvObj(noStack, 100)
             player.bankTabSizeMain = 1
 
             player.clearInv()
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
             advance()
 
             check(player.inv.count(noStack) == player.inv.size) {
@@ -61,8 +62,8 @@ class BankInvScriptQuirksTest {
 
     @Test
     fun GameTestState.`withdraw over stackable capacity message`() =
-        runGameTest(BankInvScript::class) {
-            val stackable = firstItemServerType { it.isStackable }
+        runBankTest {
+            val stackable = firstObjType { it.isStackable }
             val bank = openBank(player)
             bank[0] = InvObj(stackable, Int.MAX_VALUE)
             player.bankTabSizeMain = 1
@@ -70,7 +71,7 @@ class BankInvScriptQuirksTest {
             player.clearInv()
             player.inv[0] = InvObj(stackable, 1000)
 
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
             advance()
 
             check(player.inv[0] == InvObj(stackable, Int.MAX_VALUE)) {
@@ -82,9 +83,9 @@ class BankInvScriptQuirksTest {
 
     @Test
     fun GameTestState.`deposit over capacity message`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             // Cert obj would uncert going from inv -> bank - easy solution is to filter them.
-            val stackable = firstItemServerType { it.isStackable && !it.isCert }
+            val stackable = firstObjType { it.isStackable && !it.isCert }
             val bank = openBank(player)
             bank[0] = InvObj(stackable, 1000)
             player.bankTabSizeMain = 1
@@ -92,7 +93,7 @@ class BankInvScriptQuirksTest {
             player.clearInv()
             player.inv[0] = InvObj(stackable, Int.MAX_VALUE)
 
-            player.ifButton(bank_components.side_inventory, comsub = 0, op = SIDE_INV_DEPOSIT_ALL)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 0, op = SIDE_INV_DEPOSIT_ALL)
             advance()
 
             check(bank[0] == InvObj(stackable, Int.MAX_VALUE)) {
@@ -104,14 +105,14 @@ class BankInvScriptQuirksTest {
 
     @Test
     fun GameTestState.`deposit inv that contains an unbankable obj message`() =
-        runGameTest(BankInvScript::class) {
-            val unbankable = firstItemServerType { it.param(params.no_bank) != 0 }
+        runBankTest {
+            val unbankable = firstObjType { it.param(params.no_bank) != 0 }
             openBank(player)
 
             player.fillInv()
             player.inv[0] = InvObj(unbankable)
 
-            player.ifButton(bank_components.deposit_inventory)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
             advance()
 
             check(player.inv[0] == InvObj(unbankable)) {
@@ -123,14 +124,14 @@ class BankInvScriptQuirksTest {
 
     @Test
     fun GameTestState.`deposit inv that only has an unbankable obj message`() =
-        runGameTest(BankInvScript::class) {
-            val unbankable = firstItemServerType { it.param(params.no_bank) != 0 }
+        runBankTest {
+            val unbankable = firstObjType { it.param(params.no_bank) != 0 }
             openBank(player)
 
             player.clearInv()
             player.inv[0] = InvObj(unbankable)
 
-            player.ifButton(bank_components.deposit_inventory)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
             advance()
 
             check(player.inv[0] == InvObj(unbankable)) {
@@ -146,7 +147,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`drag into extended tab slots`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -175,7 +176,7 @@ class BankInvScriptQuirksTest {
             // and objs to the right of target slot should be shifted to the right.
             player.insertMode = false
             player.ifButtonD(
-                fromComponent = bank_components.main_inventory,
+                fromComponent = ServerCacheManager.fromComponent("component.bankmain:items"),
                 fromComsub = 8,
                 intoComsub = tab1ExtendedComsub,
             )
@@ -211,7 +212,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`drag into extended tab slots taking empty slot`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -241,7 +242,7 @@ class BankInvScriptQuirksTest {
             // and objs to the right of target slot should be shifted to the right.
             player.insertMode = false
             player.ifButtonD(
-                fromComponent = bank_components.main_inventory,
+                fromComponent = ServerCacheManager.fromComponent("component.bankmain:items"),
                 fromComsub = 9,
                 intoComsub = tab1ExtendedComsub,
             )
@@ -275,7 +276,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`drag into extended tab slot of same tab is rejected`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -306,7 +307,7 @@ class BankInvScriptQuirksTest {
             // and objs to the right of target slot should be shifted to the right.
             player.insertMode = false
             player.ifButtonD(
-                fromComponent = bank_components.main_inventory,
+                fromComponent = ServerCacheManager.fromComponent("component.bankmain:items"),
                 fromComsub = 1,
                 intoComsub = tab1ExtendedComsub,
             )
@@ -327,7 +328,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`shift from higher to lower tab always shifts target tab objs to right`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -351,7 +352,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSize2 = tab2.size
             player.insertMode = true
 
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 9, intoComsub = 4)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 9, intoComsub = 4)
 
             // Objs from the target slot and to the right should shift to the right to make room
             // for the dragged obj.
@@ -384,7 +385,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`shift from lower to higher tab always shifts target tab objs to right`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -408,7 +409,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSize2 = tab2.size
             player.insertMode = true
 
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 4, intoComsub = 9)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 4, intoComsub = 9)
 
             // Objs that came after the dragged obj should be shifted to the left.
             val expectedTab1 = listOf(InvObj(1, 1), InvObj(2, 1), InvObj(3, 1), null, InvObj(5, 1))
@@ -444,7 +445,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`shift within same tab from lower to higher slot shifts to left`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -463,7 +464,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSize1 = tab1.size
             player.insertMode = true
 
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 2, intoComsub = 5)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 2, intoComsub = 5)
 
             val expectedTab1 =
                 listOf(
@@ -489,7 +490,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`shift within same tab from higher to lower slot shifts to right`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -508,7 +509,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSize1 = tab1.size
             player.insertMode = true
 
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 5, intoComsub = 2)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 5, intoComsub = 2)
 
             val expectedTab1 =
                 listOf(
@@ -531,8 +532,8 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`deposit new obj into focused tab compresses other tabs`() =
-        runGameTest(BankInvScript::class) {
-            val nonCert = firstItemServerType { !it.isCert }
+        runBankTest {
+            val nonCert = firstObjType { !it.isCert }
             val bank = openBank(player)
             player.inv[0] = InvObj(nonCert)
 
@@ -557,7 +558,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSizeMain = mainTab.size
 
             player.selectedTab = BankTab.Tab1
-            player.ifButton(bank_components.side_inventory, comsub = 0, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 0, op = SIDE_INV_DEPOSIT_1)
 
             advance()
 
@@ -577,8 +578,8 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`deposit new obj into main tab does not compress other tabs`() =
-        runGameTest(BankInvScript::class) {
-            val nonCert = firstItemServerType { !it.isCert }
+        runBankTest {
+            val nonCert = firstObjType { !it.isCert }
             val bank = openBank(player)
             player.inv[0] = InvObj(nonCert)
 
@@ -604,7 +605,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSizeMain = mainTab.size
 
             player.selectedTab = BankTab.Main
-            player.ifButton(bank_components.side_inventory, comsub = 0, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 0, op = SIDE_INV_DEPOSIT_1)
 
             advance()
             check(bank[12] == InvObj(nonCert)) { "Unexpected deposit result: ${bank[12]}" }
@@ -620,7 +621,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`shift 2+ slots in same tab shifts objs on the right side to the left`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -630,7 +631,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSize1 = tab1.size
             player.insertMode = true
 
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 5, intoComsub = 1)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 5, intoComsub = 1)
 
             // It may appear as if the dragged obj took the empty slot (slot 1), but what occurred
             // is that the obj to the right (in slot 6) shifted to the left.
@@ -640,7 +641,7 @@ class BankInvScriptQuirksTest {
             assertEquals(expectedTab1Pt1, bank.objs.copyOf(expectedTab1Pt1.size).toList())
 
             // Now drag the previously dragged obj back into the slot left of the last obj.
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 1, intoComsub = 4)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 1, intoComsub = 4)
 
             // Again, what happened is all objs from the right were shifted to the left by one slot.
             val expectedTab1Pt2 = listOf(InvObj(1, 1), null, null, InvObj(2, 1), InvObj(3, 1))
@@ -655,7 +656,7 @@ class BankInvScriptQuirksTest {
      */
     @Test
     fun GameTestState.`shift 2+ slots in main tab does not shift rest of objs`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -675,7 +676,7 @@ class BankInvScriptQuirksTest {
             player.bankTabSizeMain = mainTab.size
             player.insertMode = true
 
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 6, intoComsub = 2)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 6, intoComsub = 2)
 
             val expectedMainTabPt1 =
                 listOf(
@@ -693,7 +694,7 @@ class BankInvScriptQuirksTest {
             assertEquals(expectedMainTabPt1, bank.objs.copyOf(expectedMainTabPt1.size).toList())
 
             // Ensure this is still the case when dragging from lower slot to higher slot.
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 2, intoComsub = 6)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 2, intoComsub = 6)
 
             val expectedTab1Pt2 =
                 listOf(
