@@ -223,7 +223,7 @@ object SlayerTaskManager {
     fun slayerXpForKill(npc: Npc): Double {
         val paramXp = npc.visType.paramOrNull(BaseParams.slayer_experience)
         if (paramXp != null && paramXp > 0) {
-            return paramXp.toDouble()
+            return paramXp / 10.0
         }
         return slayerXpForKill(npc.visType)
     }
