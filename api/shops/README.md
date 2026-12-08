@@ -77,6 +77,10 @@ shops.open(
 
 NPC-driven opens default to `currency.standard_gp` unless you pass another key.
 
+The explicit inventory overloads accept `itemEvents`, the complete item-operation
+permission list sent when opening the shop. The default is Op1–Op6 and Op10.
+Slayer Equipment additionally enables Op9; other shops retain the default.
+
 ## Key types
 
 - `ShopCurrencyTable` — dbtable definition (or-cache)
