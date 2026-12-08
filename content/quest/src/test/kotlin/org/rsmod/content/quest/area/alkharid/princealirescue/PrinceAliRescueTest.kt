@@ -155,7 +155,7 @@ class PrinceAliRescueTest {
     }
 
     companion object {
-        private val RESTORED = mutableListOf<() -> Unit>()
+        private val restored = mutableListOf<() -> Unit>()
 
         @OptIn(InternalApi::class)
         @JvmStatic @BeforeAll fun cache() {
@@ -166,18 +166,18 @@ class PrinceAliRescueTest {
             )) {
                 val field = Class.forName(owner).getDeclaredField(name).apply { isAccessible = true }
                 val old = field.get(null)
-                RESTORED += { field.set(null, old) }
+                restored += { field.set(null, old) }
             }
             val oldStorage = InvVirtualStorageHolder.instance
-            RESTORED += { InvVirtualStorageHolder.instance = oldStorage }
+            restored += { InvVirtualStorageHolder.instance = oldStorage }
             with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }
         }
 
         @JvmStatic @AfterAll fun restore() {
-            RESTORED.asReversed().forEach { it() }
-            RESTORED.clear()
+            restored.asReversed().forEach { it() }
+            restored.clear()
         }
     }
 }
