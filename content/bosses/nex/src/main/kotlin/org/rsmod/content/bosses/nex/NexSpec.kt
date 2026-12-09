@@ -7,7 +7,6 @@ import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
-import org.rsmod.api.bosses.spec.TargetExpr
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
@@ -70,6 +69,7 @@ private const val SPAWN_PHASE = "spawning"
 private val ARENA = area(spawnTile(-14, -14), spawnTile(16, 16))
 private val BLOOD_SPLASH = area(offset(ImpactTile, -1, -1), offset(ImpactTile, 1, 1))
 private val BODY_BOX = area(offset(Centre, -2, -2), offset(Centre, 2, 2))
+private const val MISS_HEIGHT = 124
 
 private fun autoFlight(startHeight: Int, endHeight: Int) =
     ProjectileConfig(
@@ -81,6 +81,17 @@ private fun autoFlight(startHeight: Int, endHeight: Int) =
         progress = 84,
         stepMultiplier = 10,
         minFlight = 60,
+    )
+
+private fun barrageFlight(endHeight: Int) =
+    ProjectileConfig(
+        startHeight = 172,
+        endHeight = endHeight,
+        startDelay = 51,
+        travelTime = -5,
+        angle = 16,
+        progress = 64,
+        stepMultiplier = 10,
     )
 
 private fun shadowMax(npc: Npc, target: Player): Int {
@@ -109,7 +120,6 @@ private fun spell(accuracyMax: Int): DamageExpr = Accuracy(on = Roll(0..accuracy
 private fun meleeEffect(penetration: Int): Effect =
     sequence(
         anim("seq.nex_attack"),
-        sound("synth.nex2021_melee_attack", radius = 15),
         hit {
             damage(Accuracy(on = Roll(0..27), meleeAttackType = MeleeAttackType.Crush))
             type(Melee)
@@ -131,7 +141,7 @@ private val smokeAuto: Effect =
             AllInRadius(ATTACK_RANGE, of = Centre),
             projectile(
                 spotanim = "spotanim.nex_smoke_attack_proj",
-                config = autoFlight(25, 24),
+                config = autoFlight(100, 96),
                 resolveOnImpact = true,
                 hit =
                     hit {
@@ -139,9 +149,9 @@ private val smokeAuto: Effect =
                         type(Magic)
                         penetration(50)
                         spotanim("spotanim.nex_smoke_attack_impact", height = 100)
-                        missSpotanim("spotanim.failedspell_impact")
+                        missSpotanim("spotanim.failedspell_impact", height = MISS_HEIGHT)
                         missSound("synth.spellfail")
-                        onHit(poison(8))
+                        onHit(sequence(soundTo("synth.nex2021_smoke_magic_attack_impact"), poison(8)))
                     },
             ),
         ),
@@ -156,7 +166,7 @@ private val shadowAuto: Effect =
             AllInRadius(ATTACK_RANGE, of = Centre),
             projectile(
                 spotanim = "spotanim.nex_shadow_attack_proj",
-                config = autoFlight(35, 32),
+                config = autoFlight(140, 130),
                 resolveOnImpact = true,
                 hit =
                     hit {
@@ -170,8 +180,9 @@ private val shadowAuto: Effect =
                         )
                         type(Ranged)
                         penetration(50)
-                        missSpotanim("spotanim.failedspell_impact")
+                        missSpotanim("spotanim.failedspell_impact", height = MISS_HEIGHT)
                         missSound("synth.spellfail")
+                        onHit(soundTo("synth.nex2021_shadow_ranged_impact"))
                     },
             ),
         ),
@@ -185,8 +196,9 @@ private val bloodSplash: Effect =
             type(Magic)
             penetration(34)
             spotanim("spotanim.nex_blood_attack_impact")
-            missSpotanim("spotanim.failedspell_impact")
+            missSpotanim("spotanim.failedspell_impact", height = MISS_HEIGHT)
             missSound("synth.spellfail")
+            onHit(soundTo("synth.nex2021_blood_magic_attack_impact"))
         },
     )
 
@@ -197,7 +209,7 @@ private val bloodAuto: Effect =
         sound("synth.nex2021_blood_magic_attack", radius = 15),
         projectile(
             spotanim = "spotanim.nex_blood_attack_proj",
-            config = autoFlight(12, 10),
+            config = autoFlight(50, 40),
             target = CurrentTarget,
             onImpact = bloodSplash,
         ),
@@ -212,7 +224,7 @@ private val iceAuto: Effect =
             AllInRadius(ATTACK_RANGE, of = Centre),
             projectile(
                 spotanim = "spotanim.nex_ice_attack_proj",
-                config = autoFlight(15, 12),
+                config = autoFlight(60, 50),
                 resolveOnImpact = true,
                 hit =
                     hit {
@@ -220,9 +232,14 @@ private val iceAuto: Effect =
                         type(Magic)
                         penetration(50)
                         spotanim("spotanim.nex_ice_attack_impact")
-                        missSpotanim("spotanim.failedspell_impact")
+                        missSpotanim("spotanim.failedspell_impact", height = MISS_HEIGHT)
                         missSound("synth.spellfail")
-                        onHit(whenever(!TargetPraying(Magic), freeze(15)))
+                        onHit(
+                            sequence(
+                                soundTo("synth.ice_barrage_impact"),
+                                whenever(!TargetPraying(Magic), freeze(15)),
+                            )
+                        )
                     },
             ),
         ),
@@ -237,7 +254,7 @@ private val zarosAuto: Effect =
             AllInRadius(ATTACK_RANGE, of = Centre),
             projectile(
                 spotanim = "spotanim.nex_finale_attack_proj",
-                config = autoFlight(25, 24),
+                config = autoFlight(100, 96),
                 resolveOnImpact = true,
                 hit =
                     hit {
@@ -245,8 +262,9 @@ private val zarosAuto: Effect =
                         type(Magic)
                         penetration(50)
                         spotanim("spotanim.nex_finale_attack_impact", height = 124)
-                        missSpotanim("spotanim.failedspell_impact")
+                        missSpotanim("spotanim.failedspell_impact", height = MISS_HEIGHT)
                         missSound("synth.spellfail")
+                        onHit(soundTo("synth.nex2021_finale_magic_attack_impact"))
                     },
             ),
         ),
@@ -436,7 +454,7 @@ internal fun nexSpec(): BossSpec =
                 sound("synth.nex2021_ice_prison_attack", radius = 15),
                 projectile(
                     spotanim = "spotanim.nex_ice_prison_proj",
-                    config = autoFlight(8, 5),
+                    config = autoFlight(30, 20),
                     target = CurrentTarget,
                     onImpact = external(NexExternals.PRISON, at = ImpactTile),
                 ),
@@ -461,18 +479,26 @@ internal fun nexSpec(): BossSpec =
                                 after(10, removeLoc(CurrentTile)),
                             ),
                         ),
+                        onTiles(
+                            customTiles(ARENA) { npc, _, _ -> bodyTiles(npc) },
+                            sequence(
+                                spawnLoc("loc.invisible_type8_blocking", CurrentTile, blockPlayersOnly = true),
+                                after(10, removeLoc(CurrentTile)),
+                            ),
+                        ),
                         sound("synth.nex2021_ice_spawn", radius = 12),
+                        onEach(playersIn(BODY_BOX), external(NexExternals.CONTAIN_HOLD)),
                         hit {
                             target = playersIn(BODY_BOX)
                             damage(Roll(0..60))
                             type(Ranged)
+                            delay = 1
                             penetration(50)
-                            onHit(external(NexExternals.CONTAIN_HOLD))
                         },
                     ),
                 ),
                 after(15, unlockMovement()),
-                nextAttackIn(6),
+                nextAttackIn(7),
             ),
         )
 
@@ -570,13 +596,13 @@ internal fun fumusSpec(): BossSpec =
             sound("synth.smoke_cast", radius = 12),
             projectile(
                 spotanim = "spotanim.smoke_barrage_travel",
-                config = ProjectileConfig(startHeight = 43, endHeight = 31, startDelay = 51, angle = 16),
+                config = barrageFlight(endHeight = 124),
                 resolveOnImpact = true,
                 hit =
                     hit {
                         damage(spell(29))
                         type(Magic)
-                        spotanim("spotanim.smoke_barrage_impact")
+                        spotanim("spotanim.smoke_barrage_impact", height = 124)
                         onHit(poison(20))
                     },
             ),
@@ -593,7 +619,7 @@ internal fun umbraSpec(): BossSpec =
                 damage(spell(29))
                 type(Magic)
                 delay = 2
-                spotanim("spotanim.shadow_barrage_impact", height = 124)
+                spotanim("spotanim.shadow_barrage_impact")
                 onHit(
                     sequence(
                         message("You have been blinded!"),
@@ -627,7 +653,7 @@ internal fun glaciesSpec(): BossSpec =
             sound("synth.ice_cast", radius = 12),
             projectile(
                 spotanim = "spotanim.ice_barrage_travel",
-                config = ProjectileConfig(startHeight = 43, endHeight = 0, startDelay = 51, angle = 16),
+                config = barrageFlight(endHeight = 0),
                 resolveOnImpact = true,
                 hit =
                     hit {
@@ -639,6 +665,9 @@ internal fun glaciesSpec(): BossSpec =
             ),
         ),
     )
+
+private fun bodyTiles(npc: Npc): List<org.rsmod.map.CoordGrid> =
+    (0 until npc.size).flatMap { dx -> (0 until npc.size).map { dz -> npc.coords.translate(dx, dz) } }
 
 internal fun ring(cx: Int, cz: Int, npc: Npc, radius: Int): List<org.rsmod.map.CoordGrid> {
     val level = npc.coords.level

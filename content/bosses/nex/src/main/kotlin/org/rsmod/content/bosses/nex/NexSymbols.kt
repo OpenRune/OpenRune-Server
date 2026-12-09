@@ -1,5 +1,8 @@
 package org.rsmod.content.bosses.nex
 
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.roundToInt
 import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.util.Bounds
@@ -30,13 +33,17 @@ internal const val MELEE_CHAIN_MAX = 3
 internal const val CURSE_EVERY = 3
 internal const val ATTACK_RANGE = 10
 internal const val MAX_DEFENCE_DRAIN = 10
-internal const val OVERKILL_TOLERANCE = 170
 internal const val ZAROS_HEAL = 500
 internal const val DEFLECT_PERCENT = 50
 internal const val SOULSPLIT_PERCENT = 20
 
 internal val Npc.centreTile: CoordGrid
     get() = coords.translate(size / 2, size / 2)
+
+internal fun faceAngle(from: CoordGrid, to: CoordGrid): Int {
+    val radians = atan2(-(to.x - from.x).toDouble(), -(to.z - from.z).toDouble())
+    return Math.floorMod((radians / (2 * PI) * 2048).roundToInt(), 2048)
+}
 
 internal fun Npc.edgeDistanceTo(target: CoordGrid): Int =
     Bounds(coords.x, coords.z, coords.level, size, size).distanceTo(Bounds(target))

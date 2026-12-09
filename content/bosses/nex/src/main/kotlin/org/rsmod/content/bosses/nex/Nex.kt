@@ -11,11 +11,9 @@ import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.events.NpcHitEvents
-import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueue
-import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -105,7 +103,7 @@ private fun reaverSpec(): BossSpec =
                     config =
                         ProjectileConfig(
                             startHeight = 0,
-                            endHeight = 3,
+                            endHeight = 10,
                             startDelay = 42,
                             travelTime = 0,
                             angle = 4,

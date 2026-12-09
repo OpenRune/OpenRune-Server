@@ -10,6 +10,7 @@ import kotlin.math.ceil
 import kotlin.math.sign
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.bossProjectile
+import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.bosses.runtime.removeOwnedLoc
 import org.rsmod.api.bosses.runtime.spawnOwnedLoc
 import org.rsmod.api.bosses.runtime.spawnOwnedNpc
@@ -21,7 +22,6 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
-import org.rsmod.api.player.disableOverheadPrayers
 import org.rsmod.api.player.lockOverheads
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
@@ -77,11 +77,13 @@ constructor(
         }
         registry.register(NexExternals.WRATH_VISUALS) { ctx -> fight.stateOf(ctx.npc)?.let(::wrathVisuals) }
         registry.register(NexExternals.CONTAIN_HOLD) { ctx ->
-            ctx.target.disableOverheadPrayers()
-            ctx.target.anim("seq.agilityarena_player_spikedback")
-            ctx.target.delay(CONTAIN_HOLD_TICKS)
-            ctx.target.mes(SPIKED)
-            ctx.target.mes(INJURED)
+            val player = ctx.target
+            player.mes(SPIKED)
+            player.lockOverheads(CONTAIN_PRAYER_LOCK_TICKS)
+            player.mes(INJURED)
+            player.anim("seq.agilityarena_player_spikedback")
+            player.soundSynth("synth.nex2021_iceprison_impact", delay = 20)
+            hold(player, CONTAIN_HOLD_TICKS)
         }
         fight.tickHooks += ::tickEffects
         fight.phaseEndHooks += ::endEffects
@@ -114,6 +116,12 @@ constructor(
 
     private fun drain(player: Player, amount: Int) {
         player.statSub("stat.prayer", amount, 0)
+    }
+
+    private fun hold(player: Player, ticks: Int) {
+        player.frozen = true
+        player.routeDestination.clear()
+        player.timer("timer.combat_freeze", ticks)
     }
 
     private fun distance(state: NexState, player: Player): Int =
@@ -218,8 +226,7 @@ constructor(
             if (!live(state)) return@add
             boss.say("NO ESCAPE!")
             state.immuneUntil = now + (DASH_STOP_TICK - DASH_ESCAPE_TICK)
-            PathingEntityCommon.telejump(boss, deps.collision, end)
-            boss.faceSquare(home.translate(1, 1))
+            boss.faceSquare(end.translate(1, 1))
         }
         deps.worldQueues.add(DASH_MOVE_TICK) {
             if (!live(state)) return@add
@@ -371,15 +378,19 @@ constructor(
         state.reavers.clear()
         val count = minOf(MAX_REAVERS, maxOf(1, ceil(players.size / 3.0).toInt()))
         val centre = state.centre
-        val free = ringTiles(centre, REAVER_RING).filter { deps.collision.isWalkBlocked(it).not() }.shuffled()
+        val free =
+            (-REAVER_SPREAD..REAVER_SPREAD)
+                .flatMap { dx -> (-REAVER_SPREAD..REAVER_SPREAD).map { dz -> centre.translate(dx, dz) } }
+                .filter { !deps.collision.isWalkBlocked(it) }
+                .shuffled()
         for (tile in free.take(count)) {
             val reaver = deps.spawnOwnedNpc(boss, REAVER, tile, REAVER_LIFETIME) ?: continue
             state.reavers += reaver
             reaver.spotanim("spotanim.nex_summon", 0, 0, 0)
             reaver.apRangeOverride = REAVER_RANGE
             players.randomOrNull()?.let { reaver.apPlayer2(it, interactions) }
+            deps.worldRepo.soundArea(tile, "synth.lore_summon", radius = 8)
         }
-        deps.worldRepo.soundArea(centre, "synth.lore_summon", radius = 15)
         state.siphonUntil = now + SIPHON_TICKS
         state.actionLockUntil = now + SIPHON_SUPPRESS_TICKS
         boss.clearInteraction()
@@ -407,29 +418,33 @@ constructor(
             if (!live(state) || !victim.isValidTarget()) return@add
             if (distance(state, victim) >= SACRIFICE_SAFE_DISTANCE) {
                 victim.mes(SACRIFICE_ESCAPED)
+                deps.encounter(boss).nextAttackTick = now + SACRIFICE_ESCAPED_ATTACK_IN
                 return@add
             }
             victim.mes(SACRIFICE_FAILED)
+            deps.encounter(boss).nextAttackTick = now + SACRIFICE_FAILED_ATTACK_IN
             boss.anim("seq.nex_alternate_cast_attack", 0, 0)
             deps.worldRepo.soundArea(state.centre, "synth.nex2021_sacrifice_cast", radius = 15)
             val victims = fight.playersInArena(state).filter {
                 it === victim || it.coords.chebyshevDistance(victim.coords) <= 1
             }
             var healed = 0
+            var healIn = 1
             for (player in victims) {
                 val splash = player !== victim
                 if (splash) player.mes(SACRIFICE_UNLEASHED)
                 val spot = "spotanim.nex_blood_siphon_proj".asRSCM(RSCMType.SPOTANIM)
-                val travel = state.centre.chebyshevDistance(player.coords) * SACRIFICE_CYCLES_PER_TILE
-                deps.bossProjectile(spot, state.centre, player.coords, 12, 10, SACRIFICE_LAUNCH, travel, 5, 0, player)
+                val travel = maxOf(1, distance(state, player)) * SACRIFICE_CYCLES_PER_TILE
+                deps.bossProjectile(spot, state.centre, player.coords, 50, 40, SACRIFICE_LAUNCH, travel, 5, 84, player)
                 val landsIn = maxOf(1, ceil((SACRIFICE_LAUNCH + travel) / 30.0).toInt())
+                healIn = maxOf(healIn, landsIn)
                 state.sacrificeImpacts += player.slotId
                 val max = if (splash) SACRIFICE_SPLASH_MAX else SACRIFICE_MAX_HIT
                 val landed =
                     player.finishNpcHit(boss, landsIn, EngineHitType.Magic, deps.random.of(max + 1), deps.playerHitModifier, 100)
                 healed += landed.damage
             }
-            deps.worldQueues.add(SACRIFICE_HEAL_TICKS) {
+            deps.worldQueues.add(healIn) {
                 if (live(state)) fight.healBoss(boss, healed)
             }
             deps.worldQueues.add(SACRIFICE_STALE_TICKS) {
@@ -454,23 +469,23 @@ constructor(
             deps.spawnOwnedLoc(boss, tile, "loc.nex_icicle_2", 0, true)
             placed += tile
         }
-        deps.spawnOwnedLoc(boss, centre, "loc.nex_icicle_1", 0, true)
+        deps.spawnOwnedLoc(boss, centre, "loc.invisible_type8_blocking", 0, true)
         placed += centre
         val prison = PrisonState(centre, placed, victims)
         prisons[state] = prison
         deps.worldRepo.soundArea(centre, "synth.nex2021_ice_spawn", radius = 8)
         for (player in victims) {
-            CombatEffects.freeze(player, PRISON_TICKS + 1)
+            hold(player, PRISON_TICKS + 1)
             player.lockOverheads(PRISON_TICKS)
             player.mes(PRISON_TRAPPED)
             player.mes(INJURED)
         }
         deps.worldQueues.add(PRISON_TICKS) {
             if (prisons[state] !== prison || prison.broken) return@add
-            deps.worldRepo.soundArea(centre, "synth.nex2021_iceprison_impact_02", radius = 8)
             for (player in prison.victims) {
                 if (!player.isValidTarget() || player.coords != centre) continue
                 player.mes(PRISON_SHATTERS)
+                player.soundSynth("synth.nex2021_iceprison_impact_02")
                 CombatEffects.unfreeze(player)
                 if (live(state)) {
                     player.queueHit(
@@ -549,12 +564,17 @@ constructor(
         for (step in (reach - 1) downTo 1) {
             val dest = CoordGrid(player.coords.x + dx * step, player.coords.z + dz * step, player.coords.level)
             if (!deps.collision.isWalkBlocked(dest)) {
-                val praying = PRAYER_VARBITS.any { player.vars[it] != 0 }
-                player.lockOverheads(DRAG_LOCK_TICKS)
+                player.mes(DRAGGED)
                 player.anim("seq.human_levitate", 0, 0)
                 player.soundSynth("synth.surok_teleport")
-                PathingEntityCommon.exactMove(player, player.coords, dest, 0, THROW_CYCLES, 0, deps.collision)
-                if (praying) player.mes(INJURED)
+                val angle = faceAngle(player.coords, centre)
+                PathingEntityCommon.exactMove(player, player.coords, dest, 0, THROW_CYCLES, angle, deps.collision)
+                deps.worldQueues.add(1) {
+                    if (!player.isValidTarget()) return@add
+                    val praying = PRAYER_VARBITS.any { player.vars[it] != 0 }
+                    player.lockOverheads(DRAG_LOCK_TICKS)
+                    if (praying) player.mes(INJURED)
+                }
                 return
             }
         }
@@ -675,7 +695,7 @@ constructor(
         const val SHADE_STEP = 40
         const val DARKNESS_SCRIPT = "clientscript.[clientscript,script5313]"
         const val MAX_REAVERS = 8
-        const val REAVER_RING = 7
+        const val REAVER_SPREAD = 7
         const val REAVER_RANGE = 8
         const val REAVER_LIFETIME = 500
         const val SIPHON_TICKS = 8
@@ -687,6 +707,7 @@ constructor(
         const val SACRIFICE_UNLEASHED = "<col=ff3045>Nex unleashes a blood sacrifice!</col>"
         val SACRIFICE_TINT = EntityTinting(0, 210, 0, 6, 28, 112)
         const val INJURED = "You've been injured and can't use protection prayers!"
+        const val DRAGGED = "<col=ff3045>Nex draws you in...</col>"
         const val SPIKED = "<col=a53fff>Nex's icicles spike you to the spot!</col>"
         const val PRISON_TRAPPED = "<col=ff289d>You've been trapped in an ice prison!</col>"
         const val PRISON_SHATTERS = "<col=ff289d>The ice prison shatters and pierces your flesh!</col>"
@@ -699,14 +720,16 @@ constructor(
         const val SACRIFICE_SPLASH_MAX = 12
         const val SACRIFICE_LAUNCH = 46
         const val SACRIFICE_CYCLES_PER_TILE = 10
-        const val SACRIFICE_HEAL_TICKS = 2
+        const val SACRIFICE_ESCAPED_ATTACK_IN = 1
+        const val SACRIFICE_FAILED_ATTACK_IN = 4
         const val SACRIFICE_STALE_TICKS = 12
         const val CONTAIN_HOLD_TICKS = 10
+        const val CONTAIN_PRAYER_LOCK_TICKS = 5
         const val PRISON_TICKS = 8
         const val PRISON_MAX_HIT = 75
         const val PRISON_BONUS_SCALE = 130.0
         const val DRAG_MIN = 2
         const val DRAG_MAX = 6
-        const val DRAG_LOCK_TICKS = 8
+        const val DRAG_LOCK_TICKS = 5
     }
 }

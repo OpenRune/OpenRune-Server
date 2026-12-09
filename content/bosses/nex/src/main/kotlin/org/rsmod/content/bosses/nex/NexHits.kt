@@ -40,7 +40,7 @@ class NexHitpointsFloor @Inject constructor(private val fight: NexFight) : NpcHi
         val state = fight.stateOf(npc) ?: return 0
         if (state.dying) return minOf(1, npc.hitpoints)
         if (fight.nexImmune(state) || state.transitioning) return npc.hitpoints
-        return (fight.phaseFloor(state) - OVERKILL_TOLERANCE).coerceAtLeast(0)
+        return fight.phaseFloor(state)
     }
 }
 
@@ -48,7 +48,7 @@ class NexAttackValidate @Inject constructor(private val fight: NexFight) : NpcAt
     override fun validate(player: Player, npc: Npc): NpcAttackValidateResult {
         val state = fight.stateOf(npc)
         if (state != null) {
-            val immune = fight.nexImmune(state) || state.transitioning || state.dying
+            val immune = fight.nexImmune(state) || state.mageCalled || state.transitioning || state.dying
             return if (immune) NpcAttackValidateResult.Deny("Nex is immune to your attacks!")
             else NpcAttackValidateResult.Pass
         }
