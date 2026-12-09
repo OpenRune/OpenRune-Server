@@ -10,6 +10,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.shops.Shops
+import org.rsmod.content.quest.manager.QuestRequirementResolver
 import org.rsmod.content.slayer.core.SlayerTaskManager
 import org.rsmod.content.slayer.dialogue.SlayerMasters
 import org.rsmod.content.slayer.dialogue.SlayerMasters.spriaStart
@@ -27,7 +28,10 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class SlayerEvents @Inject constructor(private val shops: Shops) : PluginScript() {
+class SlayerEvents @Inject constructor(
+    private val shops: Shops,
+    private val quests: QuestRequirementResolver,
+) : PluginScript() {
 
     override fun ScriptContext.startup() {
         val npcIds = SlayerTaskManager.slayerMasterNpcs.map { it.id }.toSet()
@@ -79,7 +83,9 @@ class SlayerEvents @Inject constructor(private val shops: Shops) : PluginScript(
         shops.open(
             player = player,
             title = "Slayer Equipment",
-            shopInv = "inv.slayershop",
+            shopInv =
+                if (quests.hasCompleted(player, "quest_porcineofinterest")) "inv.slayershop"
+                else "inv.slayershop_pre_porcine",
             buyPercentage = 60.0,
             sellPercentage = 100.0,
             changePercentage = 0.1,

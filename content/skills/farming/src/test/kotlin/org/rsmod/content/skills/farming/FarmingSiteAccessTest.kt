@@ -167,7 +167,7 @@ class FarmingSiteAccessTest {
             player.activeCoroutine = coroutine
             val context = ProtectedAccessContextFactory.empty().copy(getEventBus = { events }, getRandom = { random })
             val access = ProtectedAccess(player, coroutine, context)
-            val body: suspend () -> Unit = { with(service) { access.plant(patch, "obj.potato_seed") } }
+            val body: suspend () -> Unit = { with(service) { access.plant(patch, "obj.potato_seed", 0) } }
             body.startCoroutine(object : Continuation<Unit> {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { this@Fixture.result = result }

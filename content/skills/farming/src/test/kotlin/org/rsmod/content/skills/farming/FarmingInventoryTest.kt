@@ -501,6 +501,51 @@ class FarmingInventoryTest {
     }
 
     @Test
+    fun `planting preserves earlier gaps and duplicate saplings`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.player.inv[1] = InvObj(SPADE)
+        f.player.inv[2] = InvObj(f.crop.seed)
+        f.player.inv[5] = InvObj(f.crop.seed)
+        f.startUse(f.crop.seed, selectedSlot = 5)
+        f.finish()
+        assertEquals(null, f.player.inv[0])
+        assertEquals(InvObj(f.crop.seed), f.player.inv[2])
+        assertEquals(InvObj("obj.plantpot_empty"), f.player.inv[5])
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.xp())
+        f.startUse(f.crop.seed, selectedSlot = 2)
+        f.finish()
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(1, f.plants.size)
+    }
+
+    @Test
+    fun `changed selected sapling during planting leaves duplicates and patch untouched`() {
+        for (replacement in listOf(null, InvObj(SPADE))) {
+            val f = Fixture("oak tree")
+            val empty = PatchState().empty()
+            f.state(empty)
+            f.player.inv[1] = InvObj(SPADE)
+            f.player.inv[2] = InvObj(f.crop.seed)
+            f.player.inv[5] = InvObj(f.crop.seed)
+            f.startUse(f.crop.seed, selectedSlot = 5)
+            f.player.inv[5] = replacement
+            f.finish()
+            assertEquals(replacement, f.player.inv[5])
+            assertEquals(InvObj(f.crop.seed), f.player.inv[2])
+            assertEquals(1, f.count(f.crop.seed))
+            assertEquals(0, f.count("obj.plantpot_empty"))
+            assertEquals(empty, f.state())
+            assertEquals(0, f.xp())
+            assertTrue(f.plants.isEmpty())
+        }
+    }
+
+    @Test
     fun `check-health pays check and planting XP once and makes the tree choppable`() {
         val f = Fixture("oak tree")
         f.grown()

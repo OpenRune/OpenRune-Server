@@ -151,7 +151,7 @@ constructor(
         opLoc1(bound)
     }
 
-    suspend fun ProtectedAccess.plant(patch: PatchDef, seed: String) {
+    suspend fun ProtectedAccess.plant(patch: PatchDef, seed: String, slot: Int) {
         siteAccess.denial(player, patch)?.let { return mes(it) }
         val crop = FarmingCrops.bySeed(seed)?.takeIf(Crop::shipped) ?: return mes(NOTHING)
         val sapling = crop.kind.sapling
@@ -166,11 +166,11 @@ constructor(
             !inv.contains(tool) -> mes(if (sapling) "You need a spade to do that." else "You need a seed dibber to plant seeds.")
             inv.count(seed) < crop.seedsPerPlant ->
                 mes("You need ${crop.seedsPerPlant} ${crop.name} seeds to plant this patch.")
-            else -> plantNow(patch, crop, seed)
+            else -> plantNow(patch, crop, seed, slot)
         }
     }
 
-    private suspend fun ProtectedAccess.plantNow(patch: PatchDef, crop: Crop, seed: String) {
+    private suspend fun ProtectedAccess.plantNow(patch: PatchDef, crop: Crop, seed: String, slot: Int) {
         val sapling = crop.kind.sapling
         val tool = if (sapling) SPADE else DIBBER
         anim(if (sapling) ANIM_DIG else ANIM_PLANT)
@@ -183,14 +183,17 @@ constructor(
         }
         val current = state(player, patch)
         if (!current.cleared || current.crop != null || !inv.contains(tool) ||
-            player.farmingLvl < crop.level || inv.count(seed) < crop.seedsPerPlant
+            player.farmingLvl < crop.level || inv.count(seed) < crop.seedsPerPlant ||
+            (sapling && (slot !in inv.indices || inv[slot]?.id != seed.asRSCM(RSCMType.OBJ)))
         ) {
             resetAnim()
             return
         }
         val paid =
-            if (sapling) invReplace(inv, seed, 1, PLANT_POT).success
-            else invDel(inv, seed, crop.seedsPerPlant, strict = true).success
+            if (sapling) {
+                val pot = checkNotNull(ServerCacheManager.getItem(PLANT_POT.asRSCM(RSCMType.OBJ)))
+                invReplaceSlot(inv, slot, 1, pot).success
+            } else invDel(inv, seed, crop.seedsPerPlant, strict = true).success
         if (!paid) return
         store(player, patch, PatchState(weeds = PatchState.CLEARED, cropIndex = crop.index, compost = current.compost))
         val name = ServerCacheManager.getItem(seed.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: crop.name
