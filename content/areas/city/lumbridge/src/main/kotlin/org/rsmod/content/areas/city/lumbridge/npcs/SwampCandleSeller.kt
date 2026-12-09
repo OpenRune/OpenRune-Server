@@ -1,6 +1,13 @@
 package org.rsmod.content.areas.city.lumbridge.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.manager.menu
@@ -124,8 +131,8 @@ class SwampCandleSeller : PluginScript() {
             chatNpc(neutral, "Well then, no candle for you!")
             return
         }
-        access.invDel(access.inv, COINS, PRICE)
-        access.invAdd(access.inv, CANDLE)
+        // TODO(content): [verify:in_game] Confirm the full-inventory refusal presentation.
+        if (!access.buySwampCandle()) return
         chatNpc(neutral, "Here you go then.")
         chatNpc(
             neutral,
@@ -147,10 +154,17 @@ class SwampCandleSeller : PluginScript() {
             else -> chatPlayer(neutral, "Thanks, bye.")
         }
     }
-
-    private companion object {
-        const val COINS = "obj.coins"
-        const val CANDLE = "obj.lit_candle"
-        const val PRICE = 1000
-    }
 }
+
+private const val COINS = "obj.coins"
+private const val CANDLE = "obj.lit_candle"
+private const val PRICE = 1000
+
+public fun ProtectedAccess.buySwampCandle(): Boolean =
+    player
+        .invTransaction(inv) {
+            val target = select(inv)
+            delete(target, COINS.asRSCM(RSCMType.OBJ), PRICE)
+            add(target, CANDLE.asRSCM(RSCMType.OBJ), count = 1)
+        }
+        .success
