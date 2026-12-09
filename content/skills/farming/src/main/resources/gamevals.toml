@@ -1,4 +1,5 @@
 [gamevals.varp]
+farming_white_tree_clock = 64487
 farming_patch_00 = 65440
 farming_patch_01 = 65441
 farming_patch_02 = 65442
@@ -57,6 +58,7 @@ farming_guild_refusal = 64461
 farming_guild_advanced = 32460
 
 [gamevals.timer]
+farming_white_tree = 4444
 farming_transmit = 4445
 farming_saplings = 4446
 farming_tree_regrow = 4448
