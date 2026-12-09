@@ -239,6 +239,6 @@ class Aubury @Inject constructor(
     }
 
     private fun Player.openAuburyShop(npc: Npc) {
-        shops.open(this, npc, "Aubury's Rune Shop.", "inv.runeshop")
+        shops.open(this, npc, "Aubury's Rune Shop", "inv.runeshop")
     }
 }
