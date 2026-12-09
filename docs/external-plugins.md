@@ -27,6 +27,15 @@ repo's `content`/`api` modules (see `AGENTS.md`). External plugins are the same 
 but discovered from a `plugins/` directory at the repo root instead of the server's own build
 output — nothing here changes how you *write* a plugin, only how it's packaged and loaded.
 
+Inventory item use on scenery, NPCs and players dispatches to `onApLocU`, `onApNpcU`
+and `onApPlayerU` while approaching, and the corresponding `onOp*U` handlers at
+operate range. The inventory plugin bridges these from `component.inventory:items`;
+content does not need to register a separate `onAp*T` handler for that component.
+Without a matching item-use approach handler, the interaction falls back to
+operate range. An approach handler that needs a closer target must set `apRange`
+or use `isWithinApRange` so routing continues.
+Route continuation preserves temporary control-click run/walk overrides.
+
 A plugin source under `plugins/` is either:
 
 - a `.jar` file, or

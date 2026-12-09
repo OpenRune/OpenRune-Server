@@ -9,10 +9,10 @@ import dev.openrune.types.ObjectServerType
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.events.interact.LocContentEvents
 import org.rsmod.api.player.events.interact.LocEvents
-import org.rsmod.api.player.events.interact.LocUCategoryEvents
 import org.rsmod.api.player.events.interact.LocTContentEvents
 import org.rsmod.api.player.events.interact.LocTDefaultEvents
 import org.rsmod.api.player.events.interact.LocTEvents
+import org.rsmod.api.player.events.interact.LocUCategoryEvents
 import org.rsmod.api.player.events.interact.LocUContentEvents
 import org.rsmod.api.player.events.interact.LocUDefaultEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -199,7 +199,7 @@ public fun ScriptContext.onOpLocU(
     action: suspend ProtectedAccess.(LocUEvents.Op) -> Unit,
 ): Unit = onOpLocU(RSCM.getReverseMapping(RSCMType.LOC, type.id), objType, action)
 
-public fun ScriptContext.onOpLocCategoryU( //Overload to allow any generic item via category based.
+public fun ScriptContext.onOpLocCategoryU( // Overload to allow any generic item via category based.
     category: String,
     action: suspend ProtectedAccess.(LocUDefaultEvents.OpCategory) -> Unit,
 ): Unit =
@@ -321,6 +321,11 @@ public fun ScriptContext.onApContentLoc5(
     content: String,
     action: suspend ProtectedAccess.(LocContentEvents.Ap5) -> Unit,
 ): Unit = onProtectedEvent(content.asRSCM(RSCMType.CONTENT), action)
+
+public fun ScriptContext.onApLocT(
+    component: String,
+    action: suspend ProtectedAccess.(LocTDefaultEvents.Ap) -> Unit,
+): Unit = onProtectedEvent(component.asRSCM(RSCMType.COMPONENT), action)
 
 public fun ScriptContext.onApLocT(
     component: ComponentType,
