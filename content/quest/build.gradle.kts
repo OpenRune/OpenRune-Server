@@ -9,6 +9,8 @@ dependencies {
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.objCharges)
     testImplementation(projects.api.gameProcess)
+    testImplementation(projects.api.net)
+    testImplementation(projects.api.realm)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)
     testImplementation(libs.fastutil)

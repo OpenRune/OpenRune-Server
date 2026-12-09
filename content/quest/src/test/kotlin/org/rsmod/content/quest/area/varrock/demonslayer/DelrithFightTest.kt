@@ -1,0 +1,344 @@
+package org.rsmod.content.quest.area.varrock.demonslayer
+
+import dev.openrune.ServerCacheManager
+import dev.openrune.types.InventoryServerType
+import io.mockk.every
+import io.mockk.mockk
+import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
+import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.game.process.player.PlayerFaceSquareProcessor
+import org.rsmod.api.game.process.player.PlayerMovementProcessor
+import org.rsmod.api.game.process.player.PlayerRegionProcessor
+import org.rsmod.api.net.rsprot.handlers.MoveGameClickHandler
+import org.rsmod.api.net.rsprot.handlers.MoveMinimapClickHandler
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.player.cinematic.Cinematic
+import org.rsmod.api.player.cinematic.MinimapState
+import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.hook.PlayerTeleportValidator
+import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.protect.clearPendingAction
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.registry.controller.ControllerRegistry
+import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.registry.loc.LocRegistryNormal
+import org.rsmod.api.registry.loc.LocRegistryRegion
+import org.rsmod.api.registry.npc.NpcRegistry
+import org.rsmod.api.registry.region.RegionRegistry
+import org.rsmod.api.registry.zone.ZonePlayerActivityBitSet
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.region.RegionRepository
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.RouteFactory
+import org.rsmod.api.route.StepFactory
+import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
+import org.rsmod.game.area.AreaIndex
+import org.rsmod.game.cheat.CheatCommandMap
+import org.rsmod.game.client.Client
+import org.rsmod.game.entity.ControllerList
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.game.entity.util.EntityFaceAngle
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
+import org.rsmod.game.map.LocZoneStorage
+import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.game.region.Region
+import org.rsmod.game.region.RegionListLarge
+import org.rsmod.game.region.RegionListSmall
+import org.rsmod.game.region.RegionListWorldEntity
+import org.rsmod.game.seq.EntitySeq
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+
+@Execution(ExecutionMode.SAME_THREAD)
+@ResourceLock("ServerCacheManager")
+class DelrithFightTest {
+    @Test fun `cancelling before arrival releases the session and allows another summon`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.player.cancelActiveCoroutine()
+        f.assertAborted(region)
+        f.summon()
+        assertEquals(1, f.sessions.size)
+        f.player.cancelActiveCoroutine()
+    }
+
+    @Test fun `forced cancellation during Denath dialogue releases the lock and private npcs`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.awaitDialogue()
+        assertEquals(MinimapState.MinimapHidden.varValue, f.player.vars["varbit.minimap_state"])
+        assertEquals(1, f.player.vars[CUTSCENE_STATUS])
+        f.assertTabs(open = false)
+        assertEquals(4, f.npcs.count())
+        f.client.messages.clear()
+        f.player.clearPendingAction(f.events)
+        f.assertAborted(region)
+        assertTrue(f.client.messages.any { it.javaClass.simpleName == "CamReset" })
+    }
+
+    @Test fun `a completed summon keeps Delrith and its protected region alive`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.finishSummon()
+        assertEquals(1, f.sessions.size)
+        assertEquals(RETURN_TILE.packed, f.player.demonSlayerReturnTile)
+        assertEquals(1, f.player.vars[SEEN_SUMMONING])
+        assertEquals(MinimapState.Normal.varValue, f.player.vars["varbit.minimap_state"])
+        assertTrue(f.npcs.any { it.isType("npc.delrith") && it.isSlotAssigned })
+        f.collectRegions()
+        assertTrue(f.regionRepo.isValid(region))
+        f.logout()
+    }
+
+    @Test fun `logout releases combat before login and preserves the static return tile`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.finishSummon()
+        f.player.clearPendingAction(f.events)
+        f.logout()
+        f.assertReleased(region)
+        assertEquals(RETURN_TILE.packed, f.player.demonSlayerReturnTile)
+        f.player.lastKnownNormalCoord = CoordGrid.ZERO
+        f.events.publish(SessionStateEvent.PrepareLogin(f.player))
+        assertEquals(RETURN_TILE, f.player.coords)
+        assertEquals(0, f.player.demonSlayerReturnTile)
+        assertEquals(0, f.player.vars[SEEN_SUMMONING])
+        assertEquals(0, f.player.vars[CUTSCENE_STATUS])
+        f.assertTabs(open = true)
+        f.processRegion()
+        assertTrue(f.sessions.isEmpty(), "Login recovery must not immediately start another summon")
+        assertEquals(0, f.player.demonSlayerReturnTile)
+    }
+
+    @Test fun `map and minimap clicks during the first Denath dialogue cannot route or end the summon`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.awaitDialogue()
+        assertEquals(1, f.player.vars[CUTSCENE_STATUS])
+        f.assertTabs(open = false)
+        val coords = f.player.coords
+        for (minimap in listOf(false, true)) {
+            f.clickMap(minimap)
+            assertNull(f.player.routeRequest)
+            assertEquals(coords, f.player.coords)
+            assertEquals(1, f.sessions.size)
+            assertTrue(f.player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true)
+        }
+        f.finishSummon()
+        assertEquals(1, f.sessions.size)
+        assertEquals(RETURN_TILE.packed, f.player.demonSlayerReturnTile)
+        assertEquals(0, f.player.vars[CUTSCENE_STATUS])
+        f.assertTabs(open = true)
+        f.collectRegions()
+        assertTrue(f.regionRepo.isValid(region))
+        assertTrue(f.npcs.any { it.isType("npc.delrith") && it.isSlotAssigned })
+        f.logout()
+    }
+
+    @Test fun `cancelling after logout unlocks the interface but keeps saved recovery information`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.awaitDialogue()
+        f.logout()
+        f.assertReleased(region)
+        f.player.cancelActiveCoroutine()
+        assertEquals(0, f.player.vars[CUTSCENE_STATUS])
+        f.assertTabs(open = true)
+        assertEquals(RETURN_TILE.packed, f.player.demonSlayerReturnTile)
+        f.events.publish(SessionStateEvent.PrepareLogin(f.player))
+        assertEquals(RETURN_TILE, f.player.coords)
+    }
+
+    @Test fun `login with saved interrupted cutscene state restores movement and minimap`() {
+        val f = Fixture()
+        f.player.coords = CoordGrid(10357, 119)
+        f.player.demonSlayerReturnTile = RETURN_TILE.packed
+        Cinematic.setHideToplevel(f.player, hide = true)
+        VarPlayerIntMapSetter.set(f.player, "varbit.minimap_state", MinimapState.MinimapHidden.varValue)
+        f.events.publish(SessionStateEvent.PrepareLogin(f.player))
+        assertEquals(RETURN_TILE, f.player.coords)
+        assertEquals(0, f.player.demonSlayerReturnTile)
+        assertEquals(0, f.player.vars[CUTSCENE_STATUS])
+        assertEquals(MinimapState.Normal.varValue, f.player.vars["varbit.minimap_state"])
+        f.processRegion()
+        assertTrue(f.sessions.isEmpty())
+    }
+
+    @Test fun `login inside the trigger without a return marker waits for actual movement`() {
+        val f = Fixture()
+        f.events.publish(SessionStateEvent.PrepareLogin(f.player))
+        f.processRegion()
+        assertTrue(f.sessions.isEmpty())
+        f.player.coords = f.player.coords.translateX(1)
+        f.processRegion()
+        assertEquals(1, f.sessions.size)
+        f.player.cancelActiveCoroutine()
+    }
+
+    private class Fixture {
+        val client = RecordingClient()
+
+        @OptIn(InternalApi::class)
+        val player = Player().apply {
+            client = this@Fixture.client
+            uuid = 456L
+            slotId = 1
+            assignUid()
+            coords = RETURN_TILE
+            currentMapClock = 100
+            processedMapClock = 100
+            pendingSequence = EntitySeq.NULL
+            pendingFaceAngle = EntityFaceAngle.NULL
+            inv = Inventory(InventoryServerType(size = 28, flags = 0), arrayOfNulls(28))
+            worn = Inventory(InventoryServerType(size = 14, flags = 0), arrayOfNulls(14))
+            inv[0] = InvObj("obj.silverlight", 1)
+        }
+        val events = EventBus()
+        val npcs = NpcList()
+        private val collision = CollisionFlagMap()
+        private val clock = MapClock(100)
+        private val updates = ZoneUpdateMap()
+        private val storage = LocZoneStorage()
+        private val normal = LocRegistryNormal(updates, collision, storage)
+        private val npcRegistry = NpcRegistry(npcs, collision, events)
+        private val regions = RegionRegistry(RegionListSmall(), RegionListLarge(), RegionListWorldEntity(),
+            normal, collision, storage, npcRegistry, ControllerRegistry(clock, ControllerList()),
+            ZonePlayerActivityBitSet())
+        val regionRepo = RegionRepository(regions)
+        private val context = ProtectedAccessContextFactory.empty().copy(
+            getEventBus = { events }, getAlignment = { TextAlignment() },
+            getCollision = { collision }, getNpcList = { npcs },
+            getTeleportValidator = { PlayerTeleportValidator(emptySet()) },
+            getAreaChecker = { AreaChecker(regions, AreaIndex()) },
+        )
+        private val factory = mockk<ProtectedAccessContextFactory> { every { create() } returns context }
+        private val quest = mockk<DemonSlayerQuest> { every { isReadyForDelrith(player) } returns true }
+        private val players = PlayerList()
+        private val fight = DelrithFight(quest, mockk(relaxed = true), regionRepo,
+            NpcRepository(clock, npcRegistry, npcs),
+            LocRepository(clock, LocRegistry(storage, normal, LocRegistryRegion(updates, collision, storage, regions)), regions),
+            WorldRepository(updates), ProtectedAccessLauncher(factory), AiPlayerInteractions(events, players), players)
+        private val movement = PlayerMovementProcessor(collision, RouteFactory(collision), StepFactory(collision), events)
+
+        @Suppress("UNCHECKED_CAST")
+        val sessions = DelrithFight::class.java.getDeclaredField("sessions").apply { isAccessible = true }
+            .get(fight) as Map<Long, *>
+
+        init {
+            with(fight) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            for (x in 3200..3255 step 8) for (z in 3344..3399 step 8) collision.allocateIfAbsent(x, z, 0)
+            Cinematic.openTopLevelTabs(player, events)
+        }
+        private val regionProcessor = PlayerRegionProcessor(regions, events)
+        fun processRegion() { regionProcessor.process(player) }
+
+        fun summon(): Region {
+            player.lastKnownNormalCoord = player.coords.translateX(-1)
+            processRegion()
+            assertEquals(1, sessions.size)
+            return checkNotNull(sessions.values.single()).let { session ->
+                session.javaClass.getDeclaredField("region").apply { isAccessible = true }.get(session) as Region
+            }
+        }
+
+        fun awaitDialogue() {
+            repeat(20) {
+                if (player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true) return
+                tick()
+            }
+            fail<Unit>("Summoning did not reach dialogue")
+        }
+
+        fun finishSummon() {
+            repeat(200) {
+                val coroutine = player.activeCoroutine ?: return
+                if (coroutine.isIdle) return
+                if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
+                    val continueButton = when {
+                        player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
+                        player.ui.containsModal("interface.chat_right") -> "component.chat_right:continue"
+                        player.ui.containsModal("interface.messagebox") -> "component.messagebox:continue"
+                        else -> error("No resumable dialogue is open")
+                    }
+                    coroutine.resumeWith(ResumePauseButtonInput(continueButton, -1))
+                } else tick()
+            }
+            fail<Unit>("Summoning did not finish")
+        }
+
+        private fun tick() {
+            player.currentMapClock++
+            player.processedMapClock = player.currentMapClock
+            player.pendingSequence = EntitySeq.NULL
+            player.pendingFaceAngle = EntityFaceAngle.NULL
+            movement.process(player)
+            player.activeCoroutine?.advance()
+            PlayerFaceSquareProcessor().process(player)
+        }
+
+        fun logout() { events.publish(SessionStateEvent.Logout(player)) }
+        fun collectRegions() { regions.removeInactiveSmallRegions(); regions.removeInactiveLargeRegions() }
+        fun assertReleased(region: Region) {
+            assertTrue(sessions.isEmpty())
+            assertTrue(npcs.none { it.isSlotAssigned })
+            collectRegions()
+            assertFalse(regionRepo.isValid(region))
+        }
+        fun assertAborted(region: Region) {
+            assertEquals(RETURN_TILE, player.coords)
+            assertEquals(0, player.demonSlayerReturnTile)
+            assertEquals(0, player.vars[SEEN_SUMMONING])
+            assertEquals(MinimapState.Normal.varValue, player.vars["varbit.minimap_state"])
+            assertEquals(0, player.vars[CUTSCENE_STATUS])
+            assertTabs(open = true)
+            assertReleased(region)
+        }
+
+        fun assertTabs(open: Boolean) = assertEquals(open, player.ui.containsOverlay("interface.inventory"))
+
+        fun clickMap(minimap: Boolean) {
+            if (minimap) {
+                MoveMinimapClickHandler(mockk(), events, collision).handle(player,
+                    MoveMinimapClick(3210, 3210, 0, 0, 0, 0, 0, 0))
+            } else {
+                MoveGameClickHandler(mockk(), events, collision).handle(player, MoveGameClick(3210, 3210, 0))
+            }
+        }
+    }
+
+    private class RecordingClient : Client<Any, Any> {
+        val messages = mutableListOf<Any>()
+        override fun write(message: Any) { messages += message }
+        override fun close() {}
+        override fun read(player: Player) {}
+        override fun flush() {}
+        override fun flushHighPriority() {}
+        override fun unregister(service: Any, player: Player) {}
+    }
+
+    companion object {
+        private val RETURN_TILE = CoordGrid(3222, 3368)
+        private const val SEEN_SUMMONING = "varbit.delrith_seen_summoning_cutscene"
+        private const val CUTSCENE_STATUS = "varbit.cutscene_status"
+
+        @JvmStatic @BeforeAll fun cache() { ServerCacheManager.init(240).close() }
+    }
+}
