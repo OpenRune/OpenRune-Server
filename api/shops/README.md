@@ -11,6 +11,10 @@ Shared shop UI and buy/sell logic. Payment media come from `dbtable.shop_currenc
 
 `ShopScript` loads every shop-currency row at startup and registers `StandardCurrencyShopOperations`.
 
+Inventory `size` is the shop's capacity and sets its item event range, not its number
+of stocked products. Ranael's six stocked plateskirts use a capacity of 40; keep
+stock quantities and restock periods separate from that capacity.
+
 ## Dbrow shape
 
 | Column | Type | Meaning |
