@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.InvScope
 import org.rsmod.api.invtx.*
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -15,6 +16,8 @@ internal object BlackKnightsProgress {
     const val DOSSIER = "obj.bk_dossier"
     const val REQUIRED_QP = 12
     private const val CABBAGE = "obj.cabbage"
+    private const val LAMP_XP = 1_000.0
+    const val LAMP = "obj.bkf_lamp"
     const val REWARD_LAMPS = 2
     const val REWARD_COINS = 2500
     private val HOLE = CoordGrid(3031, 3507, 1)
@@ -63,6 +66,15 @@ internal object BlackKnightsProgress {
         val coinSlot = if (coins > 0) 0 else 1
         return coins <= Int.MAX_VALUE - REWARD_COINS &&
             p.inv.freeSpace() >= REWARD_LAMPS + coinSlot
+    }
+
+    fun spendLamp(p: Player, stat: String): Boolean {
+        val tx =
+            p.invTransaction(p.inv, autoCommit = false) { delete(select(p.inv), LAMP.asRSCM(), 1) }
+        if (tx.failure) return false
+        tx.commitAll()
+        p.statAdvance(stat, LAMP_XP)
+        return true
     }
 
     fun finish(a: ProtectedAccess) = stage(a.player) == 3 && quest.completeQuest(a)

@@ -318,9 +318,8 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
 
     private suspend fun ProtectedAccess.rubLamp() {
         val (stat, name) = chooseLampSkill() ?: return
-        if (!confirmLamp(name)) return
-        if (invDel(inv, LAMP).failure) return
-        statAdvance(stat, LAMP_XP)
+        if (stat == "stat.prayer" && !confirmLamp(name)) return
+        if (!p.spendLamp(player, stat)) return
         soundSynth("synth.found_gem")
         mesbox(
             "<col=0000ff>Your wish has been granted!</col> You have been awarded 1,000 $name " +
@@ -411,8 +410,7 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
 
     private companion object {
         const val COINS = "obj.coins"
-        const val LAMP = "obj.bkf_lamp"
-        const val LAMP_XP = 1_000.0
+        const val LAMP = BlackKnightsProgress.LAMP
         const val LAMP_TITLE = "Choose the skill you wish to gain XP in."
         val LAMP_STATS =
             listOf(
