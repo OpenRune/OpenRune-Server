@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest
-import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.BRONZE_BAR
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY_PRINT
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_OSMAN
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_ALI_ESCAPED
@@ -129,29 +128,13 @@ class Osman @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
 
     private suspend fun Dialogue.progress() {
         chatNpc(shifty, "You again. How are things going in Draynor?")
-        val hasPrint = KEY_PRINT in player.inv && !princeAli.keyOrdered(player)
-        when {
-            hasPrint && BRONZE_BAR in player.inv -> {
-                chatPlayer(neutral, "I have an imprint of the key.")
-                if (access.invDel(access.inv, KEY_PRINT, 1, BRONZE_BAR, 1).failure) {
-                    return
-                }
-                princeAli.orderKey(player, true)
-                doubleobjbox(KEY_PRINT, BRONZE_BAR, "You give Osman the imprint along with a bronze bar.")
-                chatNpc(
-                    shifty,
-                    "I'll use this to have a copy of the key made. I'll send it to Leela once it's " +
-                        "ready.",
-                )
-            }
-            hasPrint -> {
-                chatPlayer(neutral, "I have an imprint of the key.")
-                chatNpc(shifty, "Good. Bring me a bronze bar, and I'll get a copy made.")
-            }
-            else -> {
-                chatPlayer(neutral, "I'm still working on gathering all the items I need.")
-                chatNpc(shifty, "Well if you need help, just talk to Leela.")
-            }
+        if (KEY_PRINT in player.inv) {
+            chatPlayer(neutral, "I have an imprint of the key.")
+            // UNVERIFIED: Furnace instruction presentation (wiki description).
+            mesbox("Use the key print and a bronze bar on a furnace to make a copy of the key.")
+        } else {
+            chatPlayer(neutral, "I'm still working on gathering all the items I need.")
+            chatNpc(shifty, "Well if you need help, just talk to Leela.")
         }
         questions("I'll get going.") {}
     }

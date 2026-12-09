@@ -1,8 +1,13 @@
 package org.rsmod.content.skills.cooking
 
+import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.cookingLvl
@@ -193,8 +198,8 @@ class WineEvents @Inject constructor() : PluginScript() {
     }
 
     /**
-     * When fermentation completes, every matching unfermented jug in the inventory and bank is
-     * resolved. Success rolls use the player's Cooking level at completion time.
+     * Each container's fermentation commits only if every output fits. Success rolls use the
+     * player's Cooking level at completion time.
      */
     private fun Player.fermentAllUnfermented(unfermented: String, product: String, noFailLevel: Int) {
         val packInv = inv
@@ -213,17 +218,30 @@ class WineEvents @Inject constructor() : PluginScript() {
 
         fun processContainer(container: Inventory) {
             val eligible = container.count(unfermented)
+            if (eligible == 0) {
+                return
+            }
+            var goodWine = 0
             repeat(eligible) {
-                if (invDel(container, unfermented, 1).failure) {
-                    return@repeat
-                }
                 if (rollSuccess()) {
-                    invAdd(container, product, 1)
-                    successes++
-                } else {
-                    invAdd(container, "obj.jug_bad_wine", 1)
-                    failures++
+                    goodWine++
                 }
+            }
+            val badWine = eligible - goodWine
+            // UNVERIFIED: Whole-container rollback when outputs do not fit (wiki silent).
+            val result = invTransaction(container) {
+                val target = select(container)
+                delete(target, unfermented.asRSCM(), eligible)
+                if (goodWine > 0) {
+                    add(target, product.asRSCM(), goodWine)
+                }
+                if (badWine > 0) {
+                    add(target, "obj.jug_bad_wine".asRSCM(), badWine)
+                }
+            }
+            if (result.success) {
+                successes += goodWine
+                failures += badWine
             }
         }
 

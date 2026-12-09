@@ -109,6 +109,10 @@ same table and column definitions, without constructing those cache-backed rows.
 
 Release cache builds still call `dbTables()` and must construct and validate every row.
 
+Plugin declarations belong in each module's root `src/main/resources/gamevals.toml`.
+Classpath discovery reads that exact resource name, not nested quest-specific files.
+Keep a shared pack's declarations together, merging entries into its existing TOML tables.
+
 ## Troubleshooting
 
 | Problem | Likely cause |
