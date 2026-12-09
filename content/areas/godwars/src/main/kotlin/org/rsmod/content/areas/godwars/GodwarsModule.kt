@@ -25,6 +25,10 @@ internal class GodwarsKillCountHook @Inject constructor(private val areas: AreaC
     override fun onKill(context: NpcDeathKillContext) {
         val player = context.hero
         val npc = context.npc
+        if (ZAROS_FOLLOWERS.any(npc::isVisType)) {
+            player.increment("varbit.godwars_counter_zaros")
+            return
+        }
         if (!areas.inArea("area.godwars_dungeon", player.coords)) return
         val faction = FACTIONS.firstOrNull { it.matches(npc) } ?: return
         player.increment(faction.counterVarbit)
@@ -52,6 +56,14 @@ internal class GodwarsKillCountHook @Inject constructor(private val areas: AreaC
     }
 
     private companion object {
+        private val ZAROS_FOLLOWERS =
+            setOf(
+                "npc.nex_prison_warrior",
+                "npc.nex_prison_ranger",
+                "npc.nex_prison_mage",
+                "npc.nex_prison_blood_reaver",
+            )
+
         private val FACTIONS =
             listOf(
                 Faction(

@@ -21,6 +21,7 @@ import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.table.NexPhasesRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -128,7 +129,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         boss.noneMode()
         boss.apRangeOverride = ATTACK_RANGE
         boss.defaultMoveSpeed = MoveSpeed.Run
-        boss.faceSquare(boss.coords.translate(-1, 0))
+        boss.faceSquare(boss.coords.translate(-1, 1))
         boss.anim("seq.nex_blast_away", 0, 0)
         boss.say("AT LAST!")
         deps.worldRepo.soundArea(state.centre, "synth.shroud_burst_cast", radius = 15)
@@ -159,6 +160,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         boss.vars[MELEE_CHAIN] = 0
         boss.vars[MELEE_LOCK] = 0
         boss.say(rows.getValue(NexPhase.SMOKE).phaseLine)
+        state.mages[NexPhase.SMOKE]?.let { sendPower(state, it) }
     }
 
     fun releaseMovement(state: NexState) {
@@ -170,6 +172,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
     @OptIn(InternalApi::class)
     private fun tick(state: NexState): Boolean {
         val boss = state.boss
+        if (states[boss] !== state) return false
         if (!boss.isSlotAssigned || state.dying && boss.hitpoints <= 0) return false
         val players = playersInArena(state)
         for (hook in tickHooks) hook(state, players)
@@ -233,7 +236,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
             dest,
             0,
             FLY_CLIENT_CYCLES,
-            0,
+            faceAngle(start, dest),
             deps.collision,
         )
         boss.apPlayer2(target, interactions)
@@ -252,32 +255,33 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         val state = stateNear(mage) ?: return
         val phase = NexPhase.byKey(key) ?: return
         state.mages[phase] = mage
+        mage.respawns = false
         mage.movementLocked = true
         mage.noneMode()
         mage.faceNpc(state.boss)
         mage.spotanim("spotanim.abyssal_demon_teleport", 0, 0, 0)
-        mage.anim("seq.zaros_vertical_casting", 0, 0)
-        deps.worldRepo.soundArea(mage.coords, "synth.quick_teleport", radius = 15)
+        deps.worldRepo.soundArea(mage.coords, "synth.quick_teleport", radius = MAGE_SOUND_RADIUS)
         sendPower(state, mage)
     }
 
     fun sendPower(state: NexState, mage: Npc) {
+        mage.anim("seq.zaros_vertical_casting", 0, 0)
         val spot = "spotanim.nex_spot_leech_projanim_defence".asRSCM(RSCMType.SPOTANIM)
         deps.bossProjectile(
             spotanim = spot,
             src = mage.coords,
             target = state.centre,
-            startHeight = 43,
-            endHeight = 60,
+            startHeight = 140,
+            endHeight = 190,
             delay = 30,
-            travel = 60,
-            curve = 16,
+            travel = 90,
+            curve = 3,
         )
         deps.worldRepo.soundArea(
             mage.coords,
             "synth.nex2021_mage_projectile",
             delay = 30,
-            radius = 15,
+            radius = MAGE_SOUND_RADIUS,
         )
     }
 
@@ -318,6 +322,7 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         encounter.nextAttackTick = now + PHASE_OPEN_TICKS
         boss.vars[MELEE_CHAIN] = 0
         boss.vars[MELEE_LOCK] = 0
+        boss.say(rows.getValue(phase).phaseLine)
         if (phase == NexPhase.ZAROS) {
             boss.anim("seq.nex_turmoil", 0, 0)
             boss.spotanim("spotanim.nex_turmoil", 0, 0, 0)
@@ -327,14 +332,13 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
             return
         }
         boss.vars[SPECIAL_IN] = SPECIAL_READY
-        boss.say(rows.getValue(phase).phaseLine)
         state.mages[phase]?.let { sendPower(state, it) }
     }
 
     fun healBoss(boss: Npc, amount: Int) {
         if (amount <= 0 || !boss.isSlotAssigned) return
         boss.heal(amount, showHitsplat = true)
-        deps.worldRepo.soundArea(boss.coords, "synth.nex2021_nex_heal", radius = 15)
+        deps.worldRepo.soundArea(boss.centreTile, "synth.nex2021_nex_heal", radius = 9)
     }
 
     fun attackerOf(hit: HitBuilder): Player? =
@@ -375,16 +379,18 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
     fun onBossHitLanded(boss: Npc, hit: Hit) {
         val state = states[boss] ?: return
         if (!hit.isFromPlayer) return
-        deps.worldRepo.soundArea(boss.coords, "synth.nex2021_defend", radius = 15)
-        if (boss.isVisType(NEX_SOULSPLIT) && hit.damage > 0) soulSplit(state, hit.damage)
+        deps.worldRepo.soundArea(state.centre, "synth.nex2021_defend", radius = 9)
+        if (boss.isVisType(NEX_SOULSPLIT) && hit.damage > 0) {
+            val attacker = hit.resolvePlayerSource(deps.playerList) ?: return
+            soulSplit(state, attacker, hit.damage)
+        }
     }
 
-    private fun soulSplit(state: NexState, damage: Int) {
+    private fun soulSplit(state: NexState, attacker: Player, damage: Int) {
         val boss = state.boss
         val spot = "spotanim.nex_soulsplit_projanim".asRSCM(RSCMType.SPOTANIM)
-        val src = playersInArena(state).firstOrNull()?.coords ?: return
-        deps.bossProjectile(spot, src, state.centre, 30, 48, 0, 60, 0)
-        deps.worldRepo.soundArea(src, "synth.mah4_curses_soulsplit_launch", radius = 12)
+        deps.bossProjectile(spot, attacker.coords, state.centre, 120, 190, 0, 60, 5)
+        attacker.soundSynth("synth.mah4_curses_soulsplit_launch")
         deps.worldQueues.add(2) {
             if (boss.isSlotAssigned && boss.hitpoints > 0) {
                 healBoss(boss, damage * SOULSPLIT_PERCENT / 100)
@@ -407,7 +413,8 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
     private companion object {
         const val ARENA_RADIUS = 20
         const val FIGHT_LOOP_TICKS = 100_000
-        const val FLY_AFTER_TICKS = 9
+        const val FLY_AFTER_TICKS = 8
+        const val MAGE_SOUND_RADIUS = 13
         const val FLY_IMMUNE_TICKS = 2
         const val FLY_CLIENT_CYCLES = 30
         const val RETARGET_EVERY = 4
