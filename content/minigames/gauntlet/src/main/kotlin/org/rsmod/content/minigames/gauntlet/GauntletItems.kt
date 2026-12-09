@@ -63,6 +63,9 @@ constructor(private val manager: InstanceManager, private val runs: GauntletRuns
             return
         }
         spam("You crush some of your shards down to a powdery form.")
+        // UNVERIFIED: Current-revision and corrupted effects (historical normal-world capture).
+        anim("seq.human_herbing_grind")
+        soundSynth("synth.grind")
     }
 
     private fun ProtectedAccess.grindComponent(component: String, shard: String) {
