@@ -17336,6 +17336,12 @@ id = "npc.death_office_death"
 inherit = "npc.death_office_death"
 moveRestrict = "NoMove"
 wanderRange = 0
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 1000
+"param.shop_change_percentage" = 0
+"param.shop_inventory" = "inv.silvercast_commandrod"
+"param.shop_name" = "Death"
 
 [[npc]]
 id = "npc.poh_sawmill_opp"
