@@ -1,6 +1,12 @@
 package org.rsmod.content.areas.city.portsarim.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.rsmod.api.config.Constants
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -88,10 +94,15 @@ class RustyAnchorScript : PluginScript() {
                 return
             }
             chatPlayer(happy, "Ok, here you go.")
-            if (access.invDel(inv, "obj.coins", BEER_PRICE).failure) {
+            val result = player.invTransaction(inv) {
+                val target = select(inv)
+                delete(target, "obj.coins".asRSCM(RSCMType.OBJ), BEER_PRICE)
+                add(target, "obj.beer".asRSCM(RSCMType.OBJ), count = 1)
+            }
+            // UNVERIFIED: Silent full-inventory refusal (guess).
+            if (result.failure) {
                 return
             }
-            access.invAdd(inv, "obj.beer")
             mesbox("You buy a pint of beer!")
             return
         }
