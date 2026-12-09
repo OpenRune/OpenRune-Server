@@ -14,4 +14,5 @@ dependencies {
     testImplementation(libs.fastutil)
     testImplementation(projects.api.registry)
     testImplementation(projects.api.invStorage)
+    testImplementation(libs.mockk)
 }
