@@ -103,6 +103,7 @@ class DelrithFightTest {
         f.awaitDialogue()
         assertEquals(MinimapState.MinimapHidden.varValue, f.player.vars["varbit.minimap_state"])
         assertEquals(1, f.player.vars[CUTSCENE_STATUS])
+        f.assertPresentation(active = true)
         f.assertTabs(open = false)
         assertEquals(4, f.npcs.count())
         f.client.messages.clear()
@@ -114,11 +115,13 @@ class DelrithFightTest {
     @Test fun `a completed summon keeps Delrith and its protected region alive`() {
         val f = Fixture()
         val region = f.summon()
+        assertEquals(region.uid, f.player.regionUid)
         f.finishSummon()
         assertEquals(1, f.sessions.size)
         assertEquals(RETURN_TILE.packed, f.player.demonSlayerReturnTile)
         assertEquals(1, f.player.vars[SEEN_SUMMONING])
         assertEquals(MinimapState.Normal.varValue, f.player.vars["varbit.minimap_state"])
+        f.assertPresentation(active = false)
         assertTrue(f.npcs.any { it.isType("npc.delrith") && it.isSlotAssigned })
         f.collectRegions()
         assertTrue(f.regionRepo.isValid(region))
@@ -228,11 +231,17 @@ class DelrithFightTest {
         f.player.demonSlayerReturnTile = RETURN_TILE.packed
         Cinematic.setHideToplevel(f.player, hide = true)
         VarPlayerIntMapSetter.set(f.player, "varbit.minimap_state", MinimapState.MinimapHidden.varValue)
+        VarPlayerIntMapSetter.set(f.player, "varbit.fov_clamp", 1)
+        VarPlayerIntMapSetter.set(f.player, "varbit.gravestone_tli_hide", 1)
+        VarPlayerIntMapSetter.set(f.player, "varbit.draw_distance_max_override", 1)
+        VarPlayerIntMapSetter.set(f.player, "varp.option_areasounds_override", 25)
+        VarPlayerIntMapSetter.set(f.player, "varp.areasounds_override", 1)
         f.events.publish(SessionStateEvent.PrepareLogin(f.player))
         assertEquals(RETURN_TILE, f.player.coords)
         assertEquals(0, f.player.demonSlayerReturnTile)
         assertEquals(0, f.player.vars[CUTSCENE_STATUS])
         assertEquals(MinimapState.Normal.varValue, f.player.vars["varbit.minimap_state"])
+        f.assertPresentation(active = false)
         f.processRegion()
         assertTrue(f.sessions.isEmpty())
     }
@@ -545,6 +554,7 @@ class DelrithFightTest {
             assertEquals(0, player.vars[SEEN_SUMMONING])
             assertEquals(MinimapState.Normal.varValue, player.vars["varbit.minimap_state"])
             assertEquals(0, player.vars[CUTSCENE_STATUS])
+            assertPresentation(active = false)
             assertTabs(open = true)
             assertReleased(region)
         }
@@ -557,6 +567,15 @@ class DelrithFightTest {
         }
 
         fun assertTabs(open: Boolean) = assertEquals(open, player.ui.containsOverlay("interface.inventory"))
+
+        fun assertPresentation(active: Boolean) {
+            val expected = if (active) 1 else 0
+            assertEquals(expected, player.vars["varbit.fov_clamp"])
+            assertEquals(expected, player.vars["varbit.gravestone_tli_hide"])
+            assertEquals(expected, player.vars["varbit.draw_distance_max_override"])
+            assertEquals(expected, player.vars["varp.areasounds_override"])
+            assertEquals(if (active) 25 else 0, player.vars["varp.option_areasounds_override"])
+        }
 
         fun clickMap(minimap: Boolean, dest: CoordGrid = CoordGrid(3210, 3210)) {
             if (minimap) {

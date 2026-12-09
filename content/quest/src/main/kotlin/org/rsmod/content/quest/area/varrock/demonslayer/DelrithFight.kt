@@ -14,6 +14,8 @@ import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.CamShakeAxis
+import org.rsmod.api.player.output.ClientScripts.highlightingOff
+import org.rsmod.api.player.output.ClientScripts.highlightingOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.righthand
@@ -44,6 +46,7 @@ import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
@@ -108,8 +111,7 @@ constructor(
             player.coords = CoordGrid(tile)
             player.demonSlayerReturnTile = 0
             VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 0)
-            Cinematic.setHideToplevel(player, hide = false)
-            VarPlayerIntMapSetter.set(player, "varbit.minimap_state", MinimapState.Normal.varValue)
+            restorePresentation(player)
         }
         if (inTriggerRing(player.coords)) player.lastKnownNormalCoord = player.coords
     }
@@ -169,13 +171,16 @@ constructor(
         player.demonSlayerReturnTile = start.packed
         var finished = false
         try {
+            camModeClose()
             hideTopLevel()
-            closeTopLevelTabsLenient()
-            delay(REGION_BUILD_TICKS)
+            hideEntityOps()
+            vars["varbit.minimap_state"] = MinimapState.MinimapHidden.varValue
+            hideHealthHud()
+            vars["varp.option_areasounds_override"] = 25
+            vars["varp.areasounds_override"] = 1
+            maxDrawDistance(enabled = true)
             telejump(r[start])
             session.arrived = true
-            minimapHideMap()
-            midiSong("midi.delrith_summoning")
 
             val wizards = WIZARDS.map { (type, tile) -> spawn(session, type, r[tile]) }
             val denath = spawn(session, DENATH, r[DENATH_TILE])
@@ -183,7 +188,16 @@ constructor(
                 npc.faceSquare(r[StoneCircle.Table], 2, 2)
                 npc.anim("seq.qip_ds_dark_wizard_chanting")
             }
-            delay(1)
+            camShakeResetAll()
+            closeSummoningTabs()
+            highlightingOff(player)
+            midiSong("midi.delrith_summoning")
+            minimapHideMap()
+            delay(2)
+            faceSquare(r[StoneCircle.Table])
+            camMoveTo(r[CoordGrid(3224, 3376)], 475, 232, 232)
+            camLookAt(r[StoneCircle.Table], 300, 232, 232)
+            camMoveTo(r[CoordGrid(3231, 3376)], 475, 1, 1)
             startDialogue {
                 chatNpcSpecific(DENATH_TITLE, DENATH, happy, "Arise, O mighty Delrith! Bring " +
                     "destruction to this soft, weak city!")
@@ -196,14 +210,29 @@ constructor(
                 LocShape.CentrepieceStraight)
             soundSynth("synth.summon_npc")
             soundSynth("synth.ds_table_explosion")
+            camLookAt(table, 100, 232, 232)
+            camMoveTo(r[CoordGrid(3227, 3365)], 500, 232, 232)
             delay(1)
             locRepo.findAll(table).firstOrNull()?.let {
                 worldRepo.locAnim(it, "seq.qip_ds_table_explosion")
             }
             delay(1)
+            for (x in 0..1) for (z in 0..1) {
+                worldRepo.projAnim(ProjAnim(
+                    spotanim = "spotanim.qip_ds_rock_flying_spotanim".asRSCM(RSCMType.SPOTANIM),
+                    startHeight = 0, endHeight = 0, startTime = 0, endTime = 30,
+                    angle = 0, progress = 0, sourceIndex = 0, targetIndex = 0,
+                    startCoord = table.translate(x, z),
+                    endCoord = table.translate(if (x == 0) -3 else 4, if (z == 0) -3 else 4),
+                ))
+            }
             camShake(CamShakeAxis.LEFT_RIGHT, 15, 0, 0)
             delay(1)
             camShakeReset(CamShakeAxis.LEFT_RIGHT)
+            for (x in 0..1) for (z in 0..1) {
+                spotanimMap(worldRepo, "spotanim.qip_ds_rock_blast_spotanim",
+                    table.translate(if (x == 0) -3 else 4, if (z == 0) -3 else 4))
+            }
             delay(3)
             val delrith = spawn(session, DELRITH, table)
             session.delrith = delrith
@@ -212,30 +241,38 @@ constructor(
                 LocShape.CentrepieceStraight)
             soundSynth("synth.ds_break_table", delay = 10)
             soundSynth("synth.ds_delrith_appear")
+            camLookAt(table, 400, 1, 1)
             delay(5)
             locRepo.add(table, "loc.qip_ds_stone_table_destroyed", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             delrith.walk(r[DELRITH_STAND])
-            delay(3)
+            delay(2)
+            camMoveTo(r[CoordGrid(3226, 3375)], 500, 232, 232)
+            camLookAt(r[DELRITH_STAND], 300, 232, 232)
+            delay(1)
             for (npc in wizards + denath) {
                 npc.resetAnim()
                 npc.faceSquare(delrith.coords, 2, 2)
             }
+            delrith.faceSquare(denath.coords)
+            faceSquare(denath.coords)
             startDialogue {
                 chatNpcSpecific(DENATH_TITLE, DENATH, laugh, "Ha ha ha! At last you are free, my " +
                     "demonic brother! Rest now, and then have your revenge on this pitiful city!")
                 for (npc in wizards) npc.facePlayer(player)
+                delrith.facePlayer(player)
+                faceSquare(wizards.first().coords)
                 chatNpcSpecific("Dark wizard", WIZARDS.first().first, shocked, "Who's that?")
+                faceSquare(denath.coords)
                 chatNpcSpecific(DENATH_TITLE, DENATH, worried, "Noo! Not Silverlight! Delrith is " +
                     "not ready yet!")
+                denath.walk(r[DENATH_ESCAPE])
+                camMoveTo(r[CoordGrid(3226, 3383)], 1000, 1, 1)
                 chatNpcSpecific(DENATH_TITLE, DENATH, shifty, "I've got to get out of here...")
             }
             VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 1)
-            showTopLevel()
-            openTopLevelTabs()
-            minimapReset()
-            camReset()
-            denath.walk(r[DENATH_ESCAPE])
+            restoreSummoning()
+            // TODO(content): [verify:in_game] Resolve Denath's escape destination and removal.
             npcRepo.del(denath, DENATH_ESCAPE_TICKS)
             session.npcs.remove(denath)
             for (npc in wizards + delrith) {
@@ -245,11 +282,8 @@ constructor(
             finished = true
         } finally {
             if (!finished) {
-                showTopLevel()
-                openTopLevelTabs()
-                minimapReset()
+                restoreSummoning()
                 camShakeResetAll()
-                camReset()
                 player.delay = player.processedMapClock
                 if (sessions[uuid] === session) {
                     telejump(start, TeleportType.Exempt)
@@ -257,6 +291,60 @@ constructor(
                 }
             }
         }
+    }
+
+    private fun restorePresentation(player: Player) {
+        VarPlayerIntMapSetter.set(player, "varbit.minimap_state", MinimapState.Normal.varValue)
+        VarPlayerIntMapSetter.set(player, "varbit.fov_clamp", 0)
+        Cinematic.setHideToplevel(player, hide = false)
+        VarPlayerIntMapSetter.set(player, "varp.option_areasounds_override", 0)
+        VarPlayerIntMapSetter.set(player, "varp.areasounds_override", 0)
+        Cinematic.setHideHealthHud(player, hide = false)
+        Cinematic.setMaxDrawDistance(player, enabled = false)
+    }
+
+    private fun ProtectedAccess.closeSummoningTabs() {
+        ifOpenOverlay("interface.orbs", "component.toplevel_osrs_stretch:orbs")
+        ifCloseSub("interface.xp_drops")
+        syncDrawDistance()
+        ifCloseSub("interface.combat_interface")
+        ifCloseSub("interface.stats")
+        ifCloseSub("interface.side_journal")
+        ifCloseSub("interface.inventory")
+        ifCloseSub("interface.wornitems")
+        ifCloseSub("interface.prayerbook")
+        ifCloseSub("interface.magic_spellbook")
+        ifOpenOverlay("interface.friends", "component.toplevel_osrs_stretch:side9")
+        ifOpenOverlay("interface.account", "component.toplevel_osrs_stretch:side8")
+        ifCloseSub("interface.settings_side")
+        ifCloseSub("interface.emote")
+        ifOpenOverlay("interface.music", "component.toplevel_osrs_stretch:side13")
+    }
+
+    private fun ProtectedAccess.restoreSummoning() {
+        showEntityOps()
+        restorePresentation(player)
+        ifOpenOverlay("interface.orbs", "component.toplevel_osrs_stretch:orbs")
+        ifOpenOverlay("interface.xp_drops", "component.toplevel_osrs_stretch:xp_drops")
+        syncDrawDistance()
+        camUnlock(false)
+        camReset()
+        ifOpenOverlay("interface.combat_interface", "component.toplevel_osrs_stretch:side0")
+        ifOpenOverlay("interface.stats", "component.toplevel_osrs_stretch:side1")
+        ifOpenOverlay("interface.side_journal", "component.toplevel_osrs_stretch:side2")
+        ifOpenOverlay("interface.inventory", "component.toplevel_osrs_stretch:side3")
+        ifOpenOverlay("interface.wornitems", "component.toplevel_osrs_stretch:side4")
+        ifOpenOverlay("interface.prayerbook", "component.toplevel_osrs_stretch:side5")
+        ifOpenOverlay("interface.magic_spellbook", "component.toplevel_osrs_stretch:side6")
+        ifOpenOverlay("interface.friends", "component.toplevel_osrs_stretch:side9")
+        ifOpenOverlay("interface.account", "component.toplevel_osrs_stretch:side8")
+        ifOpenOverlay("interface.logout", "component.toplevel_osrs_stretch:side10")
+        ifOpenOverlay("interface.settings_side", "component.toplevel_osrs_stretch:side11")
+        ifOpenOverlay("interface.emote", "component.toplevel_osrs_stretch:side12")
+        ifOpenOverlay("interface.music", "component.toplevel_osrs_stretch:side13")
+        highlightingOn(player)
+        ifCloseChat()
+        minimapReset()
     }
 
     private fun spawn(session: Session, type: String, coords: CoordGrid): Npc {
@@ -416,7 +504,6 @@ constructor(
         const val DEATH_QUEUE = "queue.death"
 
         const val TRIGGER_RADIUS = 6
-        const val REGION_BUILD_TICKS = 2
         const val EXIT_RADIUS = 14
         const val SCENE_TICKS = 3000
         const val BANISH_TICKS = 16
