@@ -170,6 +170,25 @@ class BlackKnightsFortressTest {
         assertEquals(completed, f.snapshot())
     }
 
+    @Test
+    fun `each lamp pays its xp once and a missing lamp pays nothing`() {
+        val f = Fixture(4)
+        val prayer = { f.player.statMap.getXP("stat.prayer") }
+        val start = prayer()
+        assertFalse(p.spendLamp(f.player, "stat.prayer"))
+        assertEquals(start, prayer())
+        f.give(p.LAMP, 2)
+        assertTrue(p.spendLamp(f.player, "stat.prayer"))
+        val gained = prayer() - start
+        assertTrue(gained > 0)
+        assertEquals(1, f.player.inv.count(p.LAMP))
+        assertTrue(p.spendLamp(f.player, "stat.prayer"))
+        assertEquals(start + gained * 2, prayer())
+        assertEquals(0, f.player.inv.count(p.LAMP))
+        assertFalse(p.spendLamp(f.player, "stat.prayer"))
+        assertEquals(start + gained * 2, prayer())
+    }
+
     private class Fixture(stage: Int) {
         val script = BlackKnightsFortress(io.mockk.mockk(relaxed = true))
 
