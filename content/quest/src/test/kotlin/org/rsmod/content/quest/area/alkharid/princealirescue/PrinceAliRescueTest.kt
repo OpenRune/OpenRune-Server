@@ -24,7 +24,11 @@ import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.BLOND_WIG
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.BRONZE_BAR
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY_PRINT
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_LEELA
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_OSMAN
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_PRINCE_CELL
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.PINK_SKIRT
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.SKIN_PASTE
@@ -34,6 +38,8 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_JOE_ONE_BEER
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_KELI_TIED
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_PREPARED
+import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.Leela
+import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.Osman
 import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.PrinceAli
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
@@ -53,7 +59,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class PrinceAliRescueTest {
     @Test fun `the disguise cannot free Ali before Keli is tied up`() {
         for (stage in listOf(STAGE_BRIEFED, STAGE_PREPARED, STAGE_JOE_ONE_BEER, STAGE_JOE_DRUNK)) {
-            val f = Fixture(stage)
+            val f = Fixture(stage, DISGUISE)
             val before = f.player.inv.objs.toList()
             f.talk()
             assertEquals(stage, f.quest.stage(f.player))
@@ -62,7 +68,7 @@ class PrinceAliRescueTest {
     }
 
     @Test fun `tying Keli permits one disguise handover and keeps the key`() {
-        val f = Fixture(STAGE_KELI_TIED)
+        val f = Fixture(STAGE_KELI_TIED, DISGUISE)
         f.talk()
         assertEquals(STAGE_ALI_ESCAPED, f.quest.stage(f.player))
         assertEquals(0, f.player.inv.count(BLOND_WIG))
@@ -75,7 +81,79 @@ class PrinceAliRescueTest {
         assertEquals(after, f.player.inv.objs.toList())
     }
 
-    private class Fixture(stage: Int) {
+    @Test
+    fun `Osman leaves the ingredients for the furnace and Leela supplies no unpaid key`() {
+        val f = Fixture()
+        f.player.inv[0] = InvObj(KEY_PRINT, 1)
+        f.player.inv[1] = InvObj(BRONZE_BAR, 1)
+        f.talk(NPC_OSMAN)
+        assertEquals(1, f.player.inv.count(KEY_PRINT))
+        assertEquals(1, f.player.inv.count(BRONZE_BAR))
+        assertFalse(f.quest.keyOrdered(f.player))
+        f.talk(NPC_LEELA)
+        assertEquals(1, f.player.inv.count(KEY_PRINT))
+        assertEquals(1, f.player.inv.count(BRONZE_BAR))
+        assertEquals(0, f.player.inv.count(KEY))
+        assertEquals(0, f.player.vars["varbit.prince_ali_key_obtained"])
+        assertEquals(STAGE_BRIEFED, f.quest.stage(f.player))
+    }
+
+    @Test
+    fun `furnace uses one print and bar even in a full inventory`() {
+        val f = Fixture()
+        f.player.inv[0] = InvObj(KEY_PRINT, 1)
+        f.player.inv[1] = InvObj(KEY_PRINT, 1)
+        f.player.inv[2] = InvObj(BRONZE_BAR, 1)
+        f.player.inv[3] = InvObj(BRONZE_BAR, 1)
+        for (slot in 4 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        val xp = f.player.statMap.getFineXP("stat.crafting")
+        assertTrue(f.quest.claims(f.player))
+        f.run { with(f.quest) { smelt() } }
+        assertEquals(1, f.player.inv.count(KEY_PRINT))
+        assertEquals(1, f.player.inv.count(BRONZE_BAR))
+        assertEquals(1, f.player.inv.count(KEY))
+        assertEquals(24, f.player.inv.count(FILLER))
+        assertEquals(1, f.player.vars["varbit.prince_ali_key_obtained"])
+        assertEquals(20, f.player.statMap.getFineXP("stat.crafting") - xp)
+    }
+
+    @Test
+    fun `materials removed during the furnace delay grant neither key nor XP`() {
+        val f = Fixture()
+        f.player.inv[0] = InvObj(KEY_PRINT, 1)
+        f.player.inv[1] = InvObj(BRONZE_BAR, 1)
+        val xp = f.player.statMap.getFineXP("stat.crafting")
+        f.run(beforeFinish = { f.player.inv[1] = null }) { with(f.quest) { smelt() } }
+        assertEquals(1, f.player.inv.count(KEY_PRINT))
+        assertEquals(0, f.player.inv.count(KEY))
+        assertEquals(0, f.player.vars["varbit.prince_ali_key_obtained"])
+        assertEquals(xp, f.player.statMap.getFineXP("stat.crafting"))
+    }
+
+    @Test
+    fun `an old paid order survives a full pack and redeems only once`() {
+        val f = Fixture()
+        VarPlayerIntMapSetter.set(f.player, "varbit.prince_ali_key_ordered", 1)
+        for (slot in 0 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        f.talk(NPC_LEELA)
+        assertTrue(f.quest.keyOrdered(f.player))
+        assertEquals(0, f.player.vars["varbit.prince_ali_key_obtained"])
+        assertEquals(28, f.player.inv.count(FILLER))
+        assertEquals(0, f.player.inv.count(KEY))
+        f.player.inv[0] = null
+        f.talk(NPC_LEELA)
+        assertFalse(f.quest.keyOrdered(f.player))
+        assertEquals(1, f.player.vars["varbit.prince_ali_key_obtained"])
+        assertEquals(1, f.player.inv.count(KEY))
+        f.talk(NPC_LEELA)
+        assertEquals(1, f.player.inv.count(KEY))
+        assertEquals(27, f.player.inv.count(FILLER))
+        assertEquals(0, f.player.statMap.getFineXP("stat.crafting"))
+    }
+    private class Fixture(
+        stage: Int = STAGE_BRIEFED,
+        initialInventory: List<String> = emptyList(),
+    ) {
         private val events = EventBus()
         private val coroutine = GameCoroutine("prince-ali-test")
         private var result: Result<Unit>? = null
@@ -95,19 +173,26 @@ class PrinceAliRescueTest {
             processedMapClock = 100
             inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
             worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
-            inv[0] = InvObj(KEY)
-            inv[1] = InvObj(BLOND_WIG)
-            inv[2] = InvObj(SKIN_PASTE)
-            inv[3] = InvObj(PINK_SKIRT)
+            initialInventory.forEachIndexed { slot, obj -> inv[slot] = InvObj(obj) }
         }
         val quest = PrinceAliRescueQuest()
 
         init {
             with(PrinceAli(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            with(Osman(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            with(Leela(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
             VarPlayerIntMapSetter.set(player, "varbit.prince_ali_progress", stage)
         }
 
-        fun talk() {
+        fun talk(symbol: String = NPC_PRINCE_CELL, option: Int = 3) = run(option = option) {
+            assertTrue(events.publish(this, NpcEvents.Op1(Npc(symbol, player.coords.translateZ(-1)))))
+        }
+
+        fun run(
+            option: Int = 3,
+            beforeFinish: () -> Unit = {},
+            block: suspend ProtectedAccess.() -> Unit,
+        ) {
             while (player.isDelayed) {
                 player.currentMapClock++
                 player.processedMapClock = player.currentMapClock
@@ -115,15 +200,13 @@ class PrinceAliRescueTest {
             player.clearPendingAction(events)
             result = null
             player.activeCoroutine = coroutine
-            val npc = Npc(NPC_PRINCE_CELL, player.coords.translateZ(-1))
-            val block: suspend () -> Unit = {
-                assertTrue(events.publish(ProtectedAccess(player, coroutine, context), NpcEvents.Op1(npc)))
-            }
-            block.startCoroutine(object : Continuation<Unit> {
+            val body: suspend () -> Unit = { ProtectedAccess(player, coroutine, context).block() }
+            body.startCoroutine(object : Continuation<Unit> {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { this@Fixture.result = result }
             })
             result?.getOrThrow()
+            beforeFinish()
             repeat(150) {
                 if (coroutine.isIdle) return
                 if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
@@ -131,9 +214,16 @@ class PrinceAliRescueTest {
                         player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
                         player.ui.containsModal("interface.chat_right") -> "component.chat_right:continue"
                         player.ui.containsModal("interface.messagebox") -> "component.messagebox:continue"
+                        player.ui.containsModal("interface.objectbox") -> "component.objectbox:universe"
+                        player.ui.containsModal("interface.chatmenu") -> "component.chatmenu:options"
                         else -> error("Unknown dialogue")
                     }
-                    coroutine.resumeWith(ResumePauseButtonInput(component, -1))
+                    val input = when (component) {
+                        "component.chatmenu:options" -> option
+                        "component.objectbox:universe" -> 0
+                        else -> -1
+                    }
+                    coroutine.resumeWith(ResumePauseButtonInput(component, input))
                 } else {
                     player.currentMapClock++
                     player.processedMapClock = player.currentMapClock
@@ -155,6 +245,8 @@ class PrinceAliRescueTest {
     }
 
     companion object {
+        private const val FILLER = "obj.bronze_dagger"
+        private val DISGUISE = listOf(KEY, BLOND_WIG, SKIN_PASTE, PINK_SKIRT)
         private val restored = mutableListOf<() -> Unit>()
 
         @OptIn(InternalApi::class)

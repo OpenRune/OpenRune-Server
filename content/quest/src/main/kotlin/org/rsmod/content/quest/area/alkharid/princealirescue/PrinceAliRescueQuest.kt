@@ -222,11 +222,9 @@ class PrinceAliRescueQuest @Inject constructor() :
 
     fun keyOrdered(player: Player): Boolean = player.keyOrdered
 
-    fun orderKey(player: Player, ordered: Boolean) {
-        player.keyOrdered = ordered
+    fun clearKeyOrder(player: Player) {
+        player.keyOrdered = false
     }
-
-    fun keyObtained(player: Player): Boolean = player.keyObtained
 
     fun setKeyObtained(player: Player) {
         player.keyObtained = true
