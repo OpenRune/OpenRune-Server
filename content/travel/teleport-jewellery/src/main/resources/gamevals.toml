@@ -65,3 +65,10 @@ teleport_jewellery_xeric_lookout = 59076
 teleport_jewellery_xeric_glade = 59077
 teleport_jewellery_xeric_inferno = 59078
 teleport_jewellery_xeric_heart = 59079
+teleport_jewellery_xeric_honour = 63780
+
+[gamevals.varp]
+xeric_talisman_unlocks = 64412
+
+[gamevals.varbit]
+xeric_honour_unlocked = 64410
