@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -35,8 +36,11 @@ import org.rsmod.api.route.BoundValidator
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.Interaction
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.interact.InteractionPlayerOp
+import org.rsmod.game.movement.MoveSpeed
+import org.rsmod.interact.InteractionStep
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -119,6 +123,45 @@ class PlayerInteractionObserverTest {
         f.processor.triggerAp(f.player, f.interaction(hasOpTrigger = true))
         assertEquals(2, approached)
         assertEquals(1, f.started.size)
+    }
+
+    @Test
+    fun `approach fallback preserves temporary speed and waypoints`() {
+        val f = Fixture()
+        val waypoints = listOf(CoordGrid(3201, 3200), CoordGrid(3205, 3200))
+        f.player.interaction = f.interaction()
+        f.player.routeDestination.addAll(waypoints)
+        f.player.tempMoveSpeed = MoveSpeed.Run
+        f.events.subscribeSuspend<ProtectedAccess, PlayerEvents.Ap1>(
+            PlayerEvents.Ap1::class.java,
+            ApDefaultEvent.ID.toLong(),
+        ) {
+            apRange(-1)
+        }
+
+        f.processAp()
+
+        assertEquals(MoveSpeed.Run, f.player.tempMoveSpeed)
+        assertEquals(waypoints, f.player.routeDestination.toList())
+        assertFalse(checkNotNull(f.player.interaction).interacted)
+    }
+
+    @Test
+    fun `completed approach clears temporary speed and waypoints`() {
+        val f = Fixture()
+        f.player.interaction = f.interaction()
+        f.player.routeDestination.add(CoordGrid(3205, 3200))
+        f.player.tempMoveSpeed = MoveSpeed.Run
+        f.events.subscribeSuspend<ProtectedAccess, PlayerEvents.Ap1>(
+            PlayerEvents.Ap1::class.java,
+            ApDefaultEvent.ID.toLong(),
+        ) {}
+
+        f.processAp()
+
+        assertNull(f.player.tempMoveSpeed)
+        assertTrue(f.player.routeDestination.isEmpty())
+        assertTrue(checkNotNull(f.player.interaction).interacted)
     }
 
     @Test
@@ -218,6 +261,18 @@ class PlayerInteractionObserverTest {
             )
 
         fun triggerOp() = processor.triggerOp(player, interaction())
+
+        fun processAp() {
+            val step =
+                PlayerInteractionProcessor::class.java.getDeclaredMethod(
+                    "processInteractionStep",
+                    Player::class.java,
+                    Interaction::class.java,
+                    InteractionStep::class.java,
+                )
+            step.isAccessible = true
+            step.invoke(processor, player, checkNotNull(player.interaction), InteractionStep.TriggerScriptAp)
+        }
 
         fun tick() {
             player.currentMapClock++
