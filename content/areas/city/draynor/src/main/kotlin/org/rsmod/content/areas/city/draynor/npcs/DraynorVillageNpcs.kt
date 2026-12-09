@@ -836,7 +836,7 @@ constructor(
     private fun ProtectedAccess.openWineShop() {
         shops.open(
             player = player,
-            title = "Wine Shop.",
+            title = "Wine Shop",
             shopInv = "inv.wine_vinegar_merchant",
             buyPercentage = 60.0,
             sellPercentage = 100.0,
