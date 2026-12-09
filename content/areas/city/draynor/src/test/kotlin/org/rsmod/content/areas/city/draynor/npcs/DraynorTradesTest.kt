@@ -101,6 +101,36 @@ class DraynorTradesTest {
     }
 
     @Test
+    fun `rope receipt waits for final continue and cancellation preserves payment`() {
+        val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
+        val before = f.snapshot()
+        f.beforeReceipt()
+        assertEquals(before, f.snapshot())
+        f.coroutine.cancel()
+        assertEquals(before, f.snapshot())
+    }
+
+    @Test
+    fun `payment disappearing at final messagebox cannot grant rope`() {
+        val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
+        f.beforeReceipt()
+        f.player.inv[0] = null
+        val before = f.snapshot()
+        f.finish()
+        assertEquals(before, f.snapshot())
+    }
+
+    @Test
+    fun `space disappearing at final messagebox preserves payment`() {
+        val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
+        f.beforeReceipt()
+        f.player.inv[27] = InvObj("obj.beer", 1)
+        val before = f.snapshot()
+        f.finish()
+        assertEquals(before, f.snapshot())
+    }
+
+    @Test
     fun `payment disappearing during dialogue cannot grant a free rope`() {
         val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
         f.beforeExchange()
@@ -191,6 +221,14 @@ class DraynorTradesTest {
                 advance()
             }
             fail<Unit>("Did not reach exchange: ${client.messages}")
+        }
+
+        fun beforeReceipt() {
+            repeat(100) {
+                if (player.ui.containsModal("interface.messagebox")) return
+                advance()
+            }
+            fail<Unit>("Did not reach final messagebox: ${client.messages}")
         }
 
         fun finish() {

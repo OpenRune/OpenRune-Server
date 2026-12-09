@@ -425,6 +425,11 @@ constructor(
         }
         chatPlayer(neutral, "Okay, please sell me some rope.")
         chatNpc(happy, "There you go, finest rope in Gielinor.")
+        val coins = inv.count(COINS)
+        if (coins >= ROPE_PRICE && (inv.freeSpace() > 0 || coins == ROPE_PRICE)) {
+            access.mes("You hand Ned 15 coins. Ned gives you a coil of rope.")
+            mesbox("You hand Ned 15 coins. Ned gives you a coil of rope.")
+        }
         val result = player.invTransaction(inv) {
             val target = select(inv)
             delete(target, COINS.asRSCM(RSCMType.OBJ), ROPE_PRICE)
@@ -439,8 +444,6 @@ constructor(
             }
             return
         }
-        access.mes("You hand Ned 15 coins. Ned gives you a coil of rope.")
-        mesbox("You hand Ned 15 coins. Ned gives you a coil of rope.")
         if (QuestRequirements.hasCompleted(player, FREMENNIK_ISLES)) nedConfession()
     }
 
