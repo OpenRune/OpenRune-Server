@@ -26,21 +26,21 @@ the module table at the bottom before reading a 0 as "nothing exists".
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Hitpoints_icon.png?a4819" height="20" alt=""> Hitpoints | in `api/combat` | [wiki](https://oldschool.runescape.wiki/w/Hitpoints) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Magic_icon.png?334cf" height="20" alt=""> [Magic](content/skills/magic) | 4,141 loc | [wiki](https://oldschool.runescape.wiki/w/Magic) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Prayer_icon.png?7e70b" height="20" alt=""> [Prayer](content/skills/prayer) | 2,625 loc | [wiki](https://oldschool.runescape.wiki/w/Prayer) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Runecraft_icon.png?c278c" height="20" alt=""> [Runecraft](content/skills/runecrafting) | 2,776 loc | [wiki](https://oldschool.runescape.wiki/w/Runecraft) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Slayer_icon.png?cd34f" height="20" alt=""> [Slayer](content/skills/slayer) | 6,079 loc | [wiki](https://oldschool.runescape.wiki/w/Slayer) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Mining_icon.png?00870" height="20" alt=""> [Mining](content/skills/mining) | 1,239 loc | [wiki](https://oldschool.runescape.wiki/w/Mining) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Smithing_icon.png?d26c5" height="20" alt=""> [Smithing](content/skills/smithing) | 2,214 loc | [wiki](https://oldschool.runescape.wiki/w/Smithing) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Woodcutting_icon.png?6ead4" height="20" alt=""> [Woodcutting](content/skills/woodcutting) | 563 loc | [wiki](https://oldschool.runescape.wiki/w/Woodcutting) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Runecraft_icon.png?c278c" height="20" alt=""> [Runecraft](content/skills/runecrafting) | 2,791 loc | [wiki](https://oldschool.runescape.wiki/w/Runecraft) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Slayer_icon.png?cd34f" height="20" alt=""> [Slayer](content/skills/slayer) | 6,085 loc | [wiki](https://oldschool.runescape.wiki/w/Slayer) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Mining_icon.png?00870" height="20" alt=""> [Mining](content/skills/mining) | 1,231 loc | [wiki](https://oldschool.runescape.wiki/w/Mining) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Smithing_icon.png?d26c5" height="20" alt=""> [Smithing](content/skills/smithing) | 2,154 loc | [wiki](https://oldschool.runescape.wiki/w/Smithing) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Woodcutting_icon.png?6ead4" height="20" alt=""> [Woodcutting](content/skills/woodcutting) | 617 loc | [wiki](https://oldschool.runescape.wiki/w/Woodcutting) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Firemaking_icon.png?45ea0" height="20" alt=""> [Firemaking](content/skills/firemaking) | 613 loc | [wiki](https://oldschool.runescape.wiki/w/Firemaking) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Cooking_icon.png?a0156" height="20" alt=""> [Cooking](content/skills/cooking) | 1,454 loc | [wiki](https://oldschool.runescape.wiki/w/Cooking) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Herblore_icon.png?ffa9e" height="20" alt=""> [Herblore](content/skills/herblore) | 1,289 loc | [wiki](https://oldschool.runescape.wiki/w/Herblore) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Fishing_icon.png?15a98" height="20" alt=""> [Fishing](content/skills/fishing) | 1,739 loc | [wiki](https://oldschool.runescape.wiki/w/Fishing) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Herblore_icon.png?ffa9e" height="20" alt=""> [Herblore](content/skills/herblore) | 1,300 loc | [wiki](https://oldschool.runescape.wiki/w/Herblore) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Fishing_icon.png?15a98" height="20" alt=""> [Fishing](content/skills/fishing) | 1,766 loc | [wiki](https://oldschool.runescape.wiki/w/Fishing) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/Agility_icon.png?389e0" height="20" alt=""> Agility | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Agility) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Thieving_icon.png?973fe" height="20" alt=""> [Thieving](content/skills/thieving) | 468 loc | [wiki](https://oldschool.runescape.wiki/w/Thieving) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Crafting_icon.png?a1f71" height="20" alt=""> [Crafting](content/skills/crafting) | 6,172 loc | [wiki](https://oldschool.runescape.wiki/w/Crafting) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/Fletching_icon.png?15cda" height="20" alt=""> Fletching | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Fletching) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Construction_icon.png?f9bf7" height="20" alt=""> Construction | no module, code in content/areas/city | [wiki](https://oldschool.runescape.wiki/w/Construction) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Farming_icon.png?558fa" height="20" alt=""> [Farming](content/skills/farming) | 2,271 loc | [wiki](https://oldschool.runescape.wiki/w/Farming) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Farming_icon.png?558fa" height="20" alt=""> [Farming](content/skills/farming) | 3,396 loc | [wiki](https://oldschool.runescape.wiki/w/Farming) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/Hunter_icon.png?8762f" height="20" alt=""> Hunter | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Hunter) |
 
 ### Bosses <sup>34/179</sup>
@@ -63,7 +63,7 @@ the module table at the bottom before reading a 0 as "nothing exists".
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Demonic_Brutus.png/48px-Demonic_Brutus.png?eda9e" height="20" alt=""> [Demonic Brutus](content/bosses/brutus) | 1,410 loc | [wiki](https://oldschool.runescape.wiki/w/Demonic_Brutus) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Deranged_archaeologist.png/48px-Deranged_archaeologist.png?32c7e" height="20" alt=""> Deranged archaeologist | no module, code in content/bosses/archaeologists | [wiki](https://oldschool.runescape.wiki/w/Deranged_archaeologist) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Doom_of_Mokhaiotl.png/48px-Doom_of_Mokhaiotl.png?e5edb" height="20" alt=""> [Doom of Mokhaiotl](content/bosses/doom-of-mokhaiotl) | 3,253 loc | [wiki](https://oldschool.runescape.wiki/w/Doom_of_Mokhaiotl) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Duke_Sucellus.png/48px-Duke_Sucellus.png?d588a" height="20" alt=""> [Duke Sucellus](content/bosses/duke-sucellus) | 1,269 loc | [wiki](https://oldschool.runescape.wiki/w/Duke_Sucellus) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Duke_Sucellus.png/48px-Duke_Sucellus.png?d588a" height="20" alt=""> [Duke Sucellus](content/bosses/duke-sucellus) | 1,282 loc | [wiki](https://oldschool.runescape.wiki/w/Duke_Sucellus) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Gemstone_Crab.png/48px-Gemstone_Crab.png?79415" height="20" alt=""> [Gemstone Crab](content/bosses/gemstone-crab) | 662 loc | [wiki](https://oldschool.runescape.wiki/w/Gemstone_Crab) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/General_Graardor.png/48px-General_Graardor.png?4dd90" height="20" alt=""> [General Graardor](content/bosses/graardor) | 166 loc | [wiki](https://oldschool.runescape.wiki/w/General_Graardor) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/K%27ril_Tsutsaroth.png/48px-K%27ril_Tsutsaroth.png?73bda" height="20" alt=""> [K'ril Tsutsaroth](content/bosses/kril) | 191 loc | [wiki](https://oldschool.runescape.wiki/w/K'ril_Tsutsaroth) |
@@ -108,8 +108,8 @@ the module table at the bottom before reading a 0 as "nothing exists".
 
 | | Feature | Status | |
 |---|---|---|---|
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Giants%27_Foundry.png/48px-Giants%27_Foundry.png?70b44" height="20" alt=""> [Giants' Foundry](content/minigames/giants-foundry) | 4,470 loc | [wiki](https://oldschool.runescape.wiki/w/Giants'_Foundry) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Gauntlet.png/48px-The_Gauntlet.png?1a926" height="20" alt=""> [The Gauntlet](content/minigames/gauntlet) | 3,483 loc | [wiki](https://oldschool.runescape.wiki/w/The_Gauntlet) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Giants%27_Foundry.png/48px-Giants%27_Foundry.png?70b44" height="20" alt=""> [Giants' Foundry](content/minigames/giants-foundry) | 4,465 loc | [wiki](https://oldschool.runescape.wiki/w/Giants'_Foundry) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Gauntlet.png/48px-The_Gauntlet.png?1a926" height="20" alt=""> [The Gauntlet](content/minigames/gauntlet) | 3,486 loc | [wiki](https://oldschool.runescape.wiki/w/The_Gauntlet) |
 
 <details>
 <summary>🔴 <b>44 not started</b></summary>
@@ -228,7 +228,7 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/city/barbarian-village/pack` | 1 | 6 | 0 | 0 | 2026-10-17 |
 | `areas/city/desert` | 1 | 36 | 0 | 0 | 2026-10-22 |
 | `areas/city/desert/pack` | 1 | 6 | 0 | 0 | 2026-10-22 |
-| `areas/city/draynor` | 17 | 3,801 | 4 | 0 | 2026-11-29 |
+| `areas/city/draynor` | 17 | 3,830 | 6 | 0 | 2026-12-09 |
 | `areas/city/draynor/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
 | `areas/city/edgeville` | 4 | 374 | 0 | 0 | 2026-10-25 |
 | `areas/city/edgeville/pack` | 1 | 6 | 0 | 0 | 2026-10-17 |
@@ -236,9 +236,9 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/city/falador/pack` | 1 | 6 | 0 | 0 | 2026-10-22 |
 | `areas/city/karamja` | 2 | 86 | 0 | 0 | 2026-11-16 |
 | `areas/city/karamja/pack` | 1 | 6 | 0 | 0 | 2026-10-22 |
-| `areas/city/lumbridge` | 18 | 3,277 | 1 | 2 | 2026-11-09 |
+| `areas/city/lumbridge` | 18 | 3,291 | 2 | 3 | 2026-12-09 |
 | `areas/city/lumbridge/pack` | 1 | 6 | 0 | 0 | 2026-10-17 |
-| `areas/city/port-sarim` | 13 | 2,053 | 0 | 0 | 2026-11-18 |
+| `areas/city/port-sarim` | 13 | 2,064 | 1 | 0 | 2026-12-09 |
 | `areas/city/port-sarim/pack` | 1 | 6 | 0 | 0 | 2026-11-09 |
 | `areas/city/prifddinas` | 1 | 67 | 0 | 0 | 2026-12-01 |
 | `areas/city/rellekka` | 1 | 46 | 0 | 0 | 2026-10-22 |
@@ -246,11 +246,11 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/city/rimmington` | 6 | 766 | 0 | 0 | 2026-11-09 |
 | `areas/city/rimmington/pack` | 1 | 6 | 0 | 0 | 2026-09-22 |
 | `areas/city/taverley` | 2 | 101 | 0 | 0 | 2026-12-01 |
-| `areas/city/varrock` | 18 | 1,681 | 2 | 4 | 2026-12-01 |
+| `areas/city/varrock` | 18 | 1,681 | 2 | 4 | 2026-12-09 |
 | `areas/city/varrock/pack` | 2 | 929 | 0 | 0 | 2026-12-01 |
 | `areas/godwars` | 2 | 154 | 0 | 0 | 2026-08-19 |
-| `areas/misc/black-knights-fortress` | 1 | 45 | 0 | 0 | 2026-10-15 |
-| `areas/misc/deaths-office` | 5 | 1,357 | 4 | 2 | 2026-11-09 |
+| `areas/misc/black-knights-fortress` | 1 | 283 | 0 | 1 | 2026-12-09 |
+| `areas/misc/deaths-office` | 5 | 1,363 | 4 | 2 | 2026-12-09 |
 | `areas/misc/deaths-office/pack` | 2 | 79 | 0 | 0 | 2026-10-25 |
 | `areas/misc/dog_shelter` | 2 | 151 | 0 | 0 | 2026-09-25 |
 | `areas/misc/dwarven-mine` | 5 | 968 | 2 | 0 | 2026-11-09 |
@@ -287,7 +287,7 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `bosses/chaos-elemental` | 1 | 248 | 1 | 0 | 2026-11-09 |
 | `bosses/demonic-gorilla` | 1 | 320 | 0 | 0 | 2026-12-01 |
 | `bosses/doom-of-mokhaiotl` | 20 | 3,253 | 3 | 0 | 2026-12-01 |
-| `bosses/duke-sucellus` | 3 | 1,269 | 0 | 0 | 2026-11-09 |
+| `bosses/duke-sucellus` | 3 | 1,282 | 1 | 0 | 2026-12-09 |
 | `bosses/gemstone-crab` | 6 | 662 | 0 | 0 | 2026-11-09 |
 | `bosses/graardor` | 2 | 166 | 0 | 0 | 2026-09-30 |
 | `bosses/kbd` | 2 | 143 | 0 | 1 | 2026-09-30 |
@@ -312,12 +312,12 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `events/shooting-stars/pack` | 2 | 440 | 0 | 0 | 2026-08-21 |
 | `generic/generic-items` | 2 | 150 | 2 | 0 | 2026-10-31 |
 | `generic/generic-items/pack` | 2 | 140 | 0 | 0 | 2026-10-31 |
-| `generic/generic-locs` | 44 | 2,418 | 10 | 1 | 2026-12-01 |
+| `generic/generic-locs` | 45 | 2,459 | 10 | 1 | 2026-12-06 |
 | `generic/generic-locs/pack` | 2 | 73 | 0 | 0 | 2026-11-10 |
 | `generic/generic-npcs` | 10 | 1,669 | 3 | 3 | 2026-11-10 |
 | `generic/generic-npcs/pack` | 1 | 6 | 0 | 0 | 2026-11-10 |
 | `generic/killcount` | 1 | 36 | 0 | 0 | 2026-11-04 |
-| `interfaces/bank` | 17 | 2,450 | 3 | 1 | 2026-11-15 |
+| `interfaces/bank` | 17 | 2,459 | 4 | 1 | 2026-12-09 |
 | `interfaces/collection-log` | 4 | 543 | 0 | 0 | 2026-08-18 |
 | `interfaces/combat-tab` | 1 | 621 | 1 | 0 | 2026-12-01 |
 | `interfaces/deposit-box` | 6 | 459 | 0 | 1 | 2026-08-08 |
@@ -337,8 +337,8 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `interfaces/spellbook` | 1 | 63 | 0 | 0 | 2026-11-09 |
 | `interfaces/worldmap` | 1 | 104 | 0 | 0 | 2026-11-09 |
 | `interfaces/xp-drops` | 1 | 44 | 0 | 0 | 2026-09-28 |
-| `minigames/gauntlet` | 35 | 3,483 | 2 | 0 | 2026-12-01 |
-| `minigames/giants-foundry` | 17 | 4,125 | 5 | 2 | 2026-11-15 |
+| `minigames/gauntlet` | 35 | 3,486 | 3 | 0 | 2026-12-09 |
+| `minigames/giants-foundry` | 17 | 4,120 | 5 | 2 | 2026-12-06 |
 | `minigames/giants-foundry/pack` | 2 | 345 | 0 | 0 | 2026-11-09 |
 | `other/bots` | 9 | 1,237 | 1 | 0 | 2026-11-10 |
 | `other/bots/pack` | 3 | 686 | 0 | 0 | 2026-11-10 |
@@ -369,47 +369,47 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `other/treasure-trails/pack` | 5 | 516 | 0 | 0 | 2026-12-01 |
 | `other/windmill` | 2 | 133 | 0 | 0 | 2026-09-23 |
 | `other/windmill/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
-| `quest` | 136 | 35,585 | 20 | 5 | 2026-12-03 |
+| `quest` | 140 | 36,292 | 22 | 5 | 2026-12-09 |
 | `quest/mudfoots-big-adventure` | 12 | 2,460 | 1 | 1 | 2026-12-03 |
-| `quest/pack` | 8 | 580 | 0 | 0 | 2026-12-03 |
+| `quest/pack` | 8 | 580 | 0 | 0 | 2026-12-06 |
 | `raids/toa` | 160 | 22,904 | 3 | 1 | 2026-12-02 |
 | `raids/toa/pack` | 8 | 1,629 | 0 | 0 | 2026-11-08 |
 | `skills/cooking` | 13 | 1,448 | 0 | 0 | 2026-12-01 |
 | `skills/cooking/pack` | 1 | 6 | 0 | 0 | 2026-11-05 |
-| `skills/crafting` | 29 | 3,477 | 3 | 0 | 2026-12-01 |
+| `skills/crafting` | 29 | 3,477 | 3 | 0 | 2026-12-09 |
 | `skills/crafting/pack` | 2 | 2,695 | 0 | 0 | 2026-11-28 |
-| `skills/farming` | 15 | 1,573 | 8 | 0 | 2026-11-15 |
-| `skills/farming/pack` | 6 | 698 | 0 | 0 | 2026-11-15 |
+| `skills/farming` | 22 | 2,423 | 13 | 2 | 2026-12-09 |
+| `skills/farming/pack` | 8 | 973 | 0 | 0 | 2026-12-09 |
 | `skills/firemaking` | 6 | 613 | 0 | 0 | 2026-12-01 |
-| `skills/fishing` | 15 | 1,533 | 3 | 0 | 2026-12-01 |
+| `skills/fishing` | 15 | 1,560 | 4 | 0 | 2026-12-09 |
 | `skills/fishing/pack` | 3 | 206 | 0 | 0 | 2026-09-25 |
-| `skills/herblore` | 12 | 1,289 | 1 | 1 | 2026-12-01 |
+| `skills/herblore` | 12 | 1,300 | 1 | 1 | 2026-12-09 |
 | `skills/magic/alchemy` | 1 | 272 | 0 | 0 | 2026-12-01 |
 | `skills/magic/arceuus-spells` | 14 | 1,387 | 1 | 1 | 2026-10-31 |
 | `skills/magic/rune-pouch` | 2 | 299 | 1 | 0 | 2026-10-21 |
 | `skills/magic/spell-attacks` | 8 | 1,505 | 3 | 0 | 2026-10-04 |
 | `skills/magic/spell-teleports` | 2 | 641 | 2 | 1 | 2026-12-01 |
 | `skills/magic/spellbook-altars` | 1 | 37 | 0 | 0 | 2026-11-09 |
-| `skills/mining` | 13 | 1,239 | 0 | 0 | 2026-12-01 |
+| `skills/mining` | 13 | 1,231 | 1 | 0 | 2026-12-09 |
 | `skills/prayer` | 29 | 2,625 | 0 | 0 | 2026-12-01 |
-| `skills/runecrafting` | 25 | 2,770 | 0 | 0 | 2026-12-01 |
+| `skills/runecrafting` | 25 | 2,785 | 1 | 0 | 2026-12-07 |
 | `skills/runecrafting/pack` | 1 | 6 | 0 | 0 | 2026-10-25 |
-| `skills/slayer` | 52 | 6,073 | 9 | 1 | 2026-12-01 |
+| `skills/slayer` | 52 | 6,079 | 10 | 1 | 2026-12-09 |
 | `skills/slayer/pack` | 1 | 6 | 0 | 0 | 2026-10-18 |
-| `skills/smithing` | 15 | 2,214 | 1 | 1 | 2026-12-01 |
+| `skills/smithing` | 14 | 2,154 | 1 | 1 | 2026-12-09 |
 | `skills/thieving` | 2 | 468 | 1 | 0 | 2026-12-01 |
 | `skills/utils` | 2 | 372 | 0 | 0 | 2026-12-01 |
-| `skills/woodcutting` | 6 | 563 | 3 | 3 | 2026-12-01 |
+| `skills/woodcutting` | 7 | 617 | 4 | 3 | 2026-12-09 |
 | `travel/canoe` | 6 | 1,125 | 1 | 2 | 2026-12-01 |
 | `travel/fairy-rings` | 1 | 326 | 0 | 0 | 2026-11-11 |
 | `travel/fairy-rings/pack` | 2 | 128 | 0 | 0 | 2026-11-11 |
 | `travel/map-transports` | 3 | 179 | 1 | 0 | 2026-11-15 |
-| `travel/skillcape-teleports` | 1 | 99 | 0 | 0 | 2026-11-11 |
-| `travel/skillcape-teleports/pack` | 2 | 345 | 0 | 0 | 2026-11-11 |
+| `travel/skillcape-teleports` | 1 | 116 | 0 | 0 | 2026-12-07 |
+| `travel/skillcape-teleports/pack` | 2 | 357 | 0 | 0 | 2026-12-07 |
 | `travel/spirit-trees` | 1 | 190 | 0 | 0 | 2026-11-11 |
 | `travel/spirit-trees/pack` | 2 | 105 | 0 | 0 | 2026-11-11 |
-| `travel/teleport-jewellery` | 4 | 577 | 2 | 0 | 2026-11-11 |
-| `travel/teleport-jewellery/pack` | 2 | 746 | 0 | 0 | 2026-11-11 |
+| `travel/teleport-jewellery` | 4 | 599 | 3 | 0 | 2026-12-09 |
+| `travel/teleport-jewellery/pack` | 2 | 752 | 0 | 0 | 2026-12-09 |
 | `travel/teleports` | 15 | 2,084 | 2 | 0 | 2026-11-18 |
 | `travel/teleports/pack` | 3 | 1,026 | 0 | 0 | 2026-11-18 |
 

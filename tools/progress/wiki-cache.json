@@ -125,8 +125,6 @@
         "Activities and locations",
         "Training Magic",
         "Temporary boosts",
-        "Activity boosts",
-        "One-time boosts",
         "Quests",
         "Quests requiring Magic",
         "Quests rewarding Magic experience",
@@ -1733,5 +1731,5 @@
       "Volcanic Mine"
     ]
   },
-  "fetched": "2026-12-05"
+  "fetched": "2026-12-09"
 }
