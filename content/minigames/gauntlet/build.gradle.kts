@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -25,4 +26,5 @@ dependencies {
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.utils)
+    integrationImplementation(libs.mockk)
 }
