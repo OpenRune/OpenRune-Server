@@ -19,17 +19,17 @@ allStock = false
 placeholders = false
 
 [[inventory.stock]]
-obj = "obj.airrune"
-count = 5000
-restockCycles = 10
-
-[[inventory.stock]]
 obj = "obj.firerune"
 count = 5000
 restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.waterrune"
+count = 5000
+restockCycles = 10
+
+[[inventory.stock]]
+obj = "obj.airrune"
 count = 5000
 restockCycles = 10
 
