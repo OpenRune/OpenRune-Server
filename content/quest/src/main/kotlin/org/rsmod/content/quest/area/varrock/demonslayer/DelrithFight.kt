@@ -156,10 +156,10 @@ constructor(
         }
         delay(1)
         startDialogue {
-            chatNpcSpecific(DENATH_TITLE, DENATH, angry, "Arise, O mighty Delrith! Bring " +
+            chatNpcSpecific(DENATH_TITLE, DENATH, happy, "Arise, O mighty Delrith! Bring " +
                 "destruction to this soft, weak city!")
             for (npc in wizards + denath) npc.say("Arise, Delrith!")
-            chatNpcSpecific("Dark wizards", WIZARDS.first().first, angry, "Arise, Delrith!")
+            chatNpcSpecific("Dark wizards", "npc.qip_ds_young_dark_wizard2", happy, "Arise, Delrith!")
         }
         mesboxNp("The wizards cast an evil spell...")
         val table = r[StoneCircle.Table]
@@ -196,10 +196,10 @@ constructor(
             chatNpcSpecific(DENATH_TITLE, DENATH, laugh, "Ha ha ha! At last you are free, my " +
                 "demonic brother! Rest now, and then have your revenge on this pitiful city!")
             for (npc in wizards) npc.facePlayer(player)
-            chatNpcSpecific("Dark wizard", WIZARDS.first().first, quiz, "Who's that?")
-            chatNpcSpecific(DENATH_TITLE, DENATH, shocked, "Noo! Not Silverlight! Delrith is " +
+            chatNpcSpecific("Dark wizard", WIZARDS.first().first, shocked, "Who's that?")
+            chatNpcSpecific(DENATH_TITLE, DENATH, worried, "Noo! Not Silverlight! Delrith is " +
                 "not ready yet!")
-            chatNpcSpecific(DENATH_TITLE, DENATH, worried, "I've got to get out of here...")
+            chatNpcSpecific(DENATH_TITLE, DENATH, shifty, "I've got to get out of here...")
         }
         VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 1)
         minimapReset()
