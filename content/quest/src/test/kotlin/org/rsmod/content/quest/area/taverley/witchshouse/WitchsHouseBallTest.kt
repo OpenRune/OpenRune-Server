@@ -196,10 +196,13 @@ class WitchsHouseBallTest {
         fun continueDialogue() {
             repeat(10) {
                 if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
-                    val parent = listOf("chat_left", "chat_right", "messagebox")
-                        .firstOrNull { player.ui.containsModal("interface.$it") }
-                        ?: error("Unknown handover dialogue")
-                    coroutine.resumeWith(ResumePauseButtonInput("component.$parent:continue", -1))
+                    val component = when {
+                        player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
+                        player.ui.containsModal("interface.chat_right") -> "component.chat_right:continue"
+                        player.ui.containsModal("interface.messagebox") -> "component.messagebox:continue"
+                        else -> error("Unknown handover dialogue")
+                    }
+                    coroutine.resumeWith(ResumePauseButtonInput(component, -1))
                     result?.getOrThrow()
                     return
                 }
