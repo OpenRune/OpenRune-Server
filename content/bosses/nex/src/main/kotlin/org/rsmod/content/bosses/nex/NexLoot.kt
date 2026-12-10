@@ -21,6 +21,7 @@ import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.game.damage.DamageContributor
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
@@ -40,8 +41,11 @@ internal object NexLootShares {
         if (total <= 0) return emptyList()
         val owed = present.filter { (damage[it] ?: 0).toDouble() / total >= MIN_SHARE }
         val mvp = owed.maxByOrNull { damage[it] ?: 0 } ?: return emptyList()
-        return owed.map { LootShare(it, (damage[it] ?: 0).toDouble() / total, it === mvp) }
+        return owed.map { LootShare(it, (damage[it] ?: 0).toDouble() / total, it == mvp) }
     }
+
+    fun damageByUuid(contributors: List<DamageContributor>): Map<Long, Int> =
+        contributors.filterIsInstance<DamageContributor.ByPlayer>().associate { it.uuid to it.damage }
 }
 
 private class LootPlan(val shares: List<LootShare<Player>>, val tableRollers: Set<Player>)
@@ -87,9 +91,12 @@ constructor(
 
     private fun planFor(npc: Npc): LootPlan =
         plans.getOrPut(npc) {
-            val present = fight.playersAround(npc)
-            val damage = present.associateWith { npc.damageContributions.damageBy(it) }
-            val shares = NexLootShares.shares(damage, present)
+            val present = fight.playersAround(npc).filter { it.uuid != null }.associateBy { it.uuid!! }
+            val damage = NexLootShares.damageByUuid(npc.damageContributions.entries())
+            val shares =
+                NexLootShares.shares(damage, present.keys).map {
+                    LootShare(present.getValue(it.key), it.share, it.mvp)
+                }
             val rollers = shares.filter { random.randomDouble() < it.tableChance }.map { it.key }
             LootPlan(shares, rollers.toSet())
         }
