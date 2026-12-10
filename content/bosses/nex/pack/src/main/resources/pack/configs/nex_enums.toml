@@ -1,0 +1,20 @@
+[[enum]]
+isServerOnly = true
+id = "enum.nex_prison_essence"
+keyType = "NPC"
+valueType = "INT"
+
+[enum.values]
+"npc.nex_prison_warrior" = 2
+"npc.nex_prison_ranger" = 2
+"npc.nex_prison_mage" = 5
+"npc.nex_prison_blood_reaver" = 3
+"npc.nex_prison_blood_reaver_boss" = 3
+"npc.nex_smokemage" = 2
+"npc.nex_shadowmage" = 2
+"npc.nex_bloodmage" = 2
+"npc.nex_icemage" = 2
+"npc.nex" = 5
+"npc.nex_soulsplit" = 5
+"npc.nex_deflect" = 5
+"npc.nex_dying" = 5
