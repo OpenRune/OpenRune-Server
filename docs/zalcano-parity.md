@@ -55,3 +55,14 @@ weak=npc.zalcano_weak respawnRate=11
   wiki; the 11-tick re-add is the observable encounter behavior (917 → 928).
 - The orange symbol pulse is not an NPC/area config field. It is
   `SYMBOL_DAMAGE_INTERVAL = 3`, checked against the recorded 714/717 hits.
+
+## Current-revision evidence limits
+
+The local `.data/cache/SERVER` is the pack-merged rev-242 server cache, so its
+`npc.zalcano` already carries this repo's `respawnRate = 11` override.
+`.data/raw-cache` contains the extracted server spawns/locs, not the base NPC
+type. An unmodified Jagex rev-242 NPC definition or a current rev-242 packet log
+is not present locally; obtaining either needs a Jagex account/client capture or
+the base cache files. The available current-revision evidence is therefore the
+merged config output above plus the rev-237 log; nothing local shows a different
+current value, so the 10/11/3 behavior remains.
