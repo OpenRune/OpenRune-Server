@@ -493,7 +493,7 @@ constructor(
     }
 
     fun onBossDelete(npc: Npc) {
-        if (npc !== boss) {
+        if (npc !== boss || phase == Phase.Dead) {
             return
         }
         bossDead = true

@@ -73,6 +73,7 @@ constructor(
 ) {
     fun onKill(context: NpcDeathKillContext) {
         val npc = context.npc
+        manager.onBossDelete(npc)
         val coords = context.dropCoords.translate(npc.size / 2, npc.size / 2)
         val eventId = context.lootTrackerEventId
         val contributors = manager.contributions().filter { it.shieldDamage >= MIN_SHIELD_DAMAGE }
