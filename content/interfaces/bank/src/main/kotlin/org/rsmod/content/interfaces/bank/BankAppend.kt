@@ -1,7 +1,7 @@
 package org.rsmod.content.interfaces.bank
 
-import dev.openrune.types.ItemServerType
 import dev.openrune.ServerCacheManager
+import dev.openrune.types.ItemServerType
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.vars.intVarBit

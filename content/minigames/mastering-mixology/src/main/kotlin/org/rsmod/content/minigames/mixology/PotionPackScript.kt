@@ -1,10 +1,10 @@
 package org.rsmod.content.minigames.mixology
 
+import dev.openrune.rscm.RSCM.asRSCM
 import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.flatten
 import dtx.rs.RSWeightedTable
-import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.rollCount
