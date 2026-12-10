@@ -3,14 +3,15 @@ package org.rsmod.content.bosses.zalcano
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.ItemServerType
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.attr.AttributeKey
-import org.rsmod.api.config.refs.params
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.spam
@@ -29,14 +30,9 @@ import org.rsmod.api.script.onPlayerAreaEntered
 import org.rsmod.api.script.onPlayerAreaExited
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
-import org.rsmod.api.script.onPlayerSoftTimer
-import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.bosses.zalcano.ZalcanoManager.AttackKind
 import org.rsmod.content.bosses.zalcano.ZalcanoManager.Phase
 import org.rsmod.content.quest.manager.QuestRequirements
-import org.rsmod.content.skills.mining.scripts.Mining
-import org.rsmod.game.MapClock
-import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
@@ -45,29 +41,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 private val ZALCANO_SKIP_ENTRY_WARNING =
     AttributeKey<Boolean>(persistenceKey = "zalcano_skip_entry_warning")
-private val ZALCANO_MINING_ROCK = AttributeKey<CoordGrid>(temp = true)
-private val ZALCANO_MINING_TILE = AttributeKey<CoordGrid>(temp = true)
-
-internal val ZALCANO_MINING_ANIMS =
-    mapOf(
-        "obj.bronze_pickaxe" to "seq.human_mining_zalcano_bronze_pickaxe",
-        "obj.iron_pickaxe" to "seq.human_mining_zalcano_iron_pickaxe",
-        "obj.steel_pickaxe" to "seq.human_mining_zalcano_steel_pickaxe",
-        "obj.black_pickaxe" to "seq.human_mining_zalcano_black_pickaxe",
-        "obj.mithril_pickaxe" to "seq.human_mining_zalcano_mithril_pickaxe",
-        "obj.adamant_pickaxe" to "seq.human_mining_zalcano_adamant_pickaxe",
-        "obj.rune_pickaxe" to "seq.human_mining_zalcano_rune_pickaxe",
-        "obj.dragon_pickaxe" to "seq.human_mining_zalcano_dragon_pickaxe",
-        "obj.dragon_pickaxe_pretty" to "seq.human_mining_zalcano_dragon_pickaxe_pretty",
-        "obj.zalcano_pickaxe" to "seq.human_mining_zalcano_zalcano_pickaxe",
-        "obj.infernal_pickaxe" to "seq.human_mining_zalcano_infernal_pickaxe",
-        "obj.3a_pickaxe" to "seq.human_mining_zalcano_3a_pickaxe",
-        "obj.crystal_pickaxe" to "seq.human_mining_zalcano_crystal_pickaxe",
-    )
-
-internal fun zalcanoMiningAnim(pickaxe: ItemServerType): String? =
-    ZALCANO_MINING_ANIMS[pickaxe.internalName]
-        ?: pickaxe.paramOrNull(params.skill_anim)?.internalName
 
 class Zalcano
 @Inject
@@ -78,17 +51,12 @@ constructor(
     private val areaChecker: AreaChecker,
     private val launcher: ProtectedAccessLauncher,
     private val random: GameRandom,
-    private val xpMods: XpModifiers,
-    private val mapClock: MapClock,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         arena.initialize()
         onEvent<GameLifecycle.LateCycle> { manager.tick() }
         onPlayerAreaEntered(AREA) { manager.onAreaEnter(player) }
-        onPlayerAreaExited(AREA) {
-            manager.onAreaExit(player)
-            stopMiningRock(player)
-        }
+        onPlayerAreaExited(AREA) { manager.onAreaExit(player) }
         onPlayerLogin {
             if (areaChecker.inArea(AREA, player.coords)) {
                 manager.onAreaEnter(player)
@@ -102,11 +70,12 @@ constructor(
             onModifyNpcHit(strong) { manager.blockArmouredHit(hit) }
             onModifyNpcHit(weak) { manager.blockDownedHit(hit) }
         }
+        ServerCacheManager.getNpc("npc.zalcano_golem".asRSCM(RSCMType.NPC))?.let {
+            onModifyNpcHit(it) { manager.blockGolemHit(hit) }
+        }
 
         onOpLoc1("loc.zalcano_furnace") { refineTephra(it.loc) }
         onOpLoc1("loc.zalcano_altar") { imbueTephra(it.loc) }
-        onOpLoc1("loc.zalcano_rock_active") { startMiningRock(player, it.loc) }
-        onOpLoc1("loc.zalcano_rock_partial") { startMiningRock(player, it.loc) }
         onOpLoc1("loc.zalcano_entrance") { channelPlatform(it.loc, PRISON_ARRIVAL) }
         onOpLoc1("loc.zalcano_exit") { channelPlatform(it.loc, PRIF_ARRIVAL) }
         onOpLoc1("loc.zalcano_barrier") { passBarrier(it.loc) }
@@ -117,7 +86,26 @@ constructor(
             player.mes("You need to bring Zalcano down before you can do any damage to her.")
         }
         onOpNpc1("npc.zalcano_weak") { with(manager) { mineZalcano(it.npc) } }
-        onPlayerSoftTimer(ROCK_MINING_TIMER) { mineRockTick(player) }
+        onEvent<SkillingActionCompleteEvent> {
+            val product = context as? SkillingActionContext.Product ?: return@onEvent
+            if (product.isBonus || product.skill != "stat.mining") {
+                return@onEvent
+            }
+            val source = product.source as? SkillingProductSource.Mining ?: return@onEvent
+            if (source.rockData.oreItem?.internalName != TEPHRA.internalName) {
+                return@onEvent
+            }
+            if (random.of(TEPHRA_SHARD_RATE) != 0) {
+                return@onEvent
+            }
+            player.invAdd(
+                player.inv,
+                CRYSTAL_SHARD,
+                count = random.of(1, 3),
+                strict = false,
+            )
+            player.mes("You get a crystal shard.")
+        }
         onOpNpcU("npc.zalcano") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
         onOpNpcU("npc.zalcano_weak") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
         onOpNpcU("npc.zalcano_golem") {
@@ -297,118 +285,6 @@ constructor(
         mesbox(manager.peekMessage())
     }
 
-    private fun startMiningRock(player: Player, loc: BoundLocInfo) {
-        if (!nearRock(player, loc.coords)) {
-            return
-        }
-        val mining =
-            player.attr[ZALCANO_MINING_ROCK] != null &&
-                player.softTimerMap.remainingCycles(ROCK_MINING_TIMER, mapClock.cycle) > 0
-        player.attr[ZALCANO_MINING_ROCK] = loc.coords
-        if (mining) {
-            return
-        }
-        player.attr[ZALCANO_MINING_TILE] = player.coords
-        player.softTimer(ROCK_MINING_TIMER, 1)
-    }
-
-    private fun mineRockTick(player: Player) {
-        val base = player.attr[ZALCANO_MINING_ROCK]
-        val tile = player.attr[ZALCANO_MINING_TILE]
-        if (
-            base == null ||
-            tile == null ||
-            !player.isSlotAssigned ||
-            player.isBusy2 ||
-            player.coords != tile ||
-            !nearRock(player, base)
-        ) {
-            stopMiningRock(player)
-            return
-        }
-        if (player.inv.isFull()) {
-            launcher.launch(player) { mesbox(FULL_TEPHRA_MESSAGE) }
-            stopMiningRock(player)
-            return
-        }
-        val pickaxe =
-            Mining.findPickaxe(player)
-                ?: run {
-                    player.mes("You need a pickaxe to mine this rock.")
-                    stopMiningRock(player)
-                    return
-                }
-        val pickaxeType = ServerCacheManager.getItem(pickaxe.id) ?: return
-        val animName =
-            zalcanoMiningAnim(pickaxeType)
-                ?: run {
-                    player.mes("You need a pickaxe to mine this rock.")
-                    stopMiningRock(player)
-                    return
-                }
-        player.anim(animName)
-        player.spam("You swing your pick at the rock.")
-        val glowing = arena.isGlowing(base)
-        val chance = if (glowing) GLOWING_TEPHRA_CHANCE else TEPHRA_CHANCE
-        if (random.randomDouble() < chance) {
-            val count = if (glowing && random.randomDouble() < GLOWING_EXTRA_CHANCE) 2 else 1
-            var mined = 0
-            repeat(count) {
-                if (player.inv.isFull()) {
-                    return@repeat
-                }
-                val added =
-                    player.invAdd(
-                        player.inv,
-                        TEPHRA.internalName,
-                        count = 1,
-                        strict = false,
-                    )
-                if (added.failure) {
-                    return@repeat
-                }
-                player.statAdvance(
-                    "stat.mining",
-                    ROCK_MINING_XP * xpMods.get(player, "stat.mining"),
-                )
-                mined++
-            }
-            if (mined > 0) {
-                player.spam("You manage to mine some tephra.")
-                if (random.of(TEPHRA_SHARD_RATE) == 0) {
-                    player.invAdd(
-                        player.inv,
-                        CRYSTAL_SHARD,
-                        count = random.of(1, 3),
-                        strict = false,
-                    )
-                    player.mes("You get a crystal shard.")
-                }
-            }
-            if (player.inv.isFull()) {
-                launcher.launch(player) { mesbox(FULL_TEPHRA_MESSAGE) }
-                stopMiningRock(player)
-                return
-            }
-        }
-        player.softTimer(ROCK_MINING_TIMER, Mining.pickaxeActionDelay(pickaxe, random))
-    }
-
-    private fun stopMiningRock(player: Player) {
-        val mining = player.attr[ZALCANO_MINING_ROCK] != null
-        player.attr.remove(ZALCANO_MINING_ROCK)
-        player.attr.remove(ZALCANO_MINING_TILE)
-        player.clearSoftTimer(ROCK_MINING_TIMER)
-        if (mining) {
-            player.resetAnim()
-        }
-    }
-
-    private fun nearRock(player: Player, base: CoordGrid): Boolean =
-        player.coords.level == base.level &&
-            player.coords.x in base.x - 1..base.x + 3 &&
-            player.coords.z in base.z - 1..base.z + 3
-
     private suspend fun ProtectedAccess.refineTephra(loc: BoundLocInfo) {
         if (!isWithinDistance(loc, 1)) {
             return
@@ -498,14 +374,7 @@ constructor(
         private const val ENTRY_ALWAYS = "Yes, and don't ask again."
         private const val ENTRY_NO = "No."
 
-        private const val GLOWING_TEPHRA_CHANCE = 0.5
-        private const val GLOWING_EXTRA_CHANCE = 0.3
-        private const val TEPHRA_CHANCE = 0.12
         private const val TEPHRA_SHARD_RATE = 65
-        private const val ROCK_MINING_XP = 35.2
-        private const val ROCK_MINING_TIMER = "timer.zalcano_rock_mine"
-        private const val FULL_TEPHRA_MESSAGE =
-            "Your inventory is too full to hold any more tephra."
         private const val CRYSTAL_SHARD = "obj.prif_crystal_shard"
 
         private val PRISON_ARRIVAL = CoordGrid(3033, 6068)

@@ -32,11 +32,21 @@ class ZalcanoModule : PluginModule() {
     }
 }
 
-class ZalcanoDropHook @Inject constructor() : NpcDeathDropHook {
-    override fun tryConsume(context: NpcDeathDropContext): Boolean = false
+class ZalcanoDropHook @Inject constructor(private val areaChecker: AreaChecker) : NpcDeathDropHook {
+    override fun tryConsume(context: NpcDeathDropContext): Boolean {
+        if (context.dropType.internalName != "obj.infernal_ashes") {
+            return false
+        }
+        return areaChecker.inArea(ZALCANO_AREA, context.dropCoords)
+    }
 
     override fun suppressesDropTable(context: NpcDeathKillContext): Boolean =
-        context.npc.isZalcanoNpc()
+        context.npc.isZalcanoNpc() ||
+            context.npc.type.internalName == "npc.zalcano_golem"
+
+    private companion object {
+        private const val ZALCANO_AREA = "area.zalcano_prison"
+    }
 }
 
 class ZalcanoKillHook @Inject constructor(private val loot: ZalcanoLoot) : NpcDeathKillHook {
@@ -111,6 +121,9 @@ constructor(
                     damage = contribution.damage,
                     uniqueThreshold = UNIQUE_DAMAGE_THRESHOLD,
                 )
+            if (isMvp) {
+                items += LootItem(INFERNAL_ASHES, 1, null)
+            }
             items += LootItem(CRYSTAL_SHARD, shards, null)
             deliver(player, npc, coords, eventId, items)
             player.zalcanoKills += 1
@@ -195,6 +208,7 @@ constructor(
         private const val SHARD_CHANCE_MIN = 1.0 / 1500.0
         private const val SHARD_CHANCE_MAX = 1.0 / 750.0
         private const val CRYSTAL_SHARD = "obj.prif_crystal_shard"
+        private const val INFERNAL_ASHES = "obj.infernal_ashes"
         private const val ZALCANO_SHARD = "obj.zalcano_pickaxe_kit"
         private const val TOOL_SEED = "obj.prif_tool_seed"
         private const val UNCUT_ONYX = "obj.uncut_onyx"

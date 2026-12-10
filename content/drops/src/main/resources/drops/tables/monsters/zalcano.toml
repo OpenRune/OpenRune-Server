@@ -18,7 +18,7 @@ count = "295..926"
 [[main.entries]]
 weight = 1
 obj = "obj.deathrune"
-count = "201..832"
+count = "201..1046"
 
 [[main.entries]]
 weight = 1
@@ -43,7 +43,7 @@ count = "86..800"
 [[main.entries]]
 weight = 1
 obj = "obj.cert_coal"
-count = "169..938"
+count = "169..1052"
 
 [[main.entries]]
 weight = 2
@@ -58,7 +58,7 @@ count = "51..343"
 [[main.entries]]
 weight = 2
 obj = "obj.cert_runite_ore"
-count = "3..31"
+count = "1..31"
 
 [[main.entries]]
 weight = 3

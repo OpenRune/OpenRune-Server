@@ -74,6 +74,41 @@ constructor(
         return next
     }
 
+    fun resetForSpawn() {
+        if (rocks.isEmpty()) {
+            initialize()
+            return
+        }
+        val active = pickInitialRock()
+        for (rock in ZalcanoRock.entries) {
+            val loc = rocks[rock] ?: continue
+            rocks[rock] =
+                locRepo.add(
+                    loc.coords,
+                    if (rock == active) ACTIVE_ROCK else PARTIAL_ROCK,
+                    Int.MAX_VALUE,
+                    rock.angle,
+                    LocShape.CentrepieceStraight,
+                )
+        }
+        activeRock = active
+    }
+
+    fun setDepleted() {
+        for (rock in ZalcanoRock.entries) {
+            val loc = rocks[rock] ?: continue
+            rocks[rock] =
+                locRepo.add(
+                    loc.coords,
+                    INACTIVE_ROCK,
+                    Int.MAX_VALUE,
+                    rock.angle,
+                    LocShape.CentrepieceStraight,
+                )
+        }
+        activeRock = null
+    }
+
     fun setRockPartial(rock: ZalcanoRock) {
         if (activeRock == rock) {
             return
@@ -89,12 +124,12 @@ constructor(
             )
     }
 
-    private fun pickInitialRock(): ZalcanoRock {
-        if (random.of(2) == 0) {
-            return ZalcanoRock.NORTH_EAST
+    private fun pickInitialRock(): ZalcanoRock =
+        when (random.of(4)) {
+            0, 1 -> ZalcanoRock.NORTH_EAST
+            2 -> ZalcanoRock.SOUTH_EAST
+            else -> ZalcanoRock.NORTH_WEST
         }
-        return pickRockExcept(ZalcanoRock.NORTH_EAST)
-    }
 
     private fun pickRockExcept(rock: ZalcanoRock): ZalcanoRock {
         val others = ZalcanoRock.entries.filter { it != rock }
@@ -111,6 +146,7 @@ constructor(
     companion object {
         const val ACTIVE_ROCK = "loc.zalcano_rock_active"
         const val PARTIAL_ROCK = "loc.zalcano_rock_partial"
+        const val INACTIVE_ROCK = "loc.zalcano_rock_inactive"
 
         val ARRIVAL = CoordGrid(3033, 6068)
         val BARRIER = CoordGrid(3033, 6062)

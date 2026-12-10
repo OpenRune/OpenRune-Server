@@ -38,6 +38,8 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.walkTo
+import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.mining.ZalcanoPickaxeAnims
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
@@ -83,6 +85,7 @@ constructor(
     private val areaChecker: AreaChecker,
     private val routeFactory: RouteFactory,
     private val collision: CollisionFlagMap,
+    private val xpMods: XpModifiers,
 ) {
     var boss: Npc? = null
         private set
@@ -115,6 +118,7 @@ constructor(
 
     private var symbols: List<ActiveSymbol> = emptyList()
     private var nextAttackCycle: Int = -1
+    private var bossMoveCycle: Int = -1
     private var attacksPerformed: Int = 0
     var golem: Npc? = null
         private set
@@ -196,6 +200,7 @@ constructor(
         tickGolem()
         if (phase == Phase.Armoured) {
             tickAttacks(npc)
+            tickBossMovement(npc)
         } else if (phase == Phase.Down) {
             if (npc.hitpoints <= 0) {
                 return
@@ -294,6 +299,13 @@ constructor(
         }
     }
 
+    fun blockGolemHit(hit: HitBuilder) {
+        if (hit.origin === ZalcanoTephraHit) {
+            return
+        }
+        hit.damage = 0
+    }
+
     fun blockArmouredHit(hit: HitBuilder) {
         if (phase != Phase.Armoured || hit.damage <= 0) {
             return
@@ -343,12 +355,14 @@ constructor(
             return
         }
         markThrow(player)
-        val maxHit = tephraMaxHit(player, blue = false)
+        val maxHit = tephraMaxHit(player, isOnBlueSymbol(player))
         val hit = if (random.of(20) != 0) random.of(1, maxHit) else 0
         player.anim("seq.human_chinchompa_attack_pvn")
         fireTephraProjectile(player, golem)
         if (hit > 0) {
-            golem.queueHit(player, TEPHRA_IMPACT_DELAY, HitType.Typeless, hit, npcHitModifier)
+            player.withHitOrigin(ZalcanoTephraHit) {
+                golem.queueHit(player, TEPHRA_IMPACT_DELAY, HitType.Typeless, hit, npcHitModifier)
+            }
         }
     }
 
@@ -364,7 +378,7 @@ constructor(
         var pickaxeType =
             ServerCacheManager.getItem(pickaxe.id)
                 ?: return
-        var animName = zalcanoMiningAnim(pickaxeType)
+        var animName = ZalcanoPickaxeAnims.anim(pickaxeType)
         if (animName == null) {
             spam("You need a pickaxe to mine Zalcano.")
             return
@@ -375,7 +389,7 @@ constructor(
             }
             pickaxe = Mining.findPickaxe(player) ?: return
             pickaxeType = ServerCacheManager.getItem(pickaxe.id) ?: return
-            animName = zalcanoMiningAnim(pickaxeType) ?: return
+            animName = ZalcanoPickaxeAnims.anim(pickaxeType) ?: return
             val maxHit = miningMaxHit(player.miningLvl, pickaxeType)
             player.faceNpc(npc)
             spam("You swing your pick at Zalcano.")
@@ -395,7 +409,7 @@ constructor(
                     npcHitModifier,
                 )
             }
-            statAdvance("stat.mining", MINING_XP)
+            statAdvance("stat.mining", MINING_XP * xpMods.get(player, "stat.mining"))
             spam("You chip away at Zalcano and deal some damage to her.")
             delay(Mining.pickaxeActionDelay(pickaxe, random) - 1)
         }
@@ -403,10 +417,10 @@ constructor(
 
     private fun miningMaxHit(miningLevel: Int, pickaxe: ItemServerType): Int {
         val base =
-            when (miningLevel) {
-                in 95..99 -> 33
-                in 85..94 -> 32
-                in 75..84 -> 31
+            when {
+                miningLevel >= 95 -> 33
+                miningLevel >= 85 -> 32
+                miningLevel >= 75 -> 31
                 else -> 30
             }
         val levelReq = pickaxe.paramOrNull(params.levelrequire) ?: 1
@@ -467,6 +481,7 @@ constructor(
         armour = ARMOUR_MAX
         downUntilCycle = -1
         nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+        bossMoveCycle = -1
         attacksPerformed = 0
         clearContributions()
         npc.hitpoints = HP_MAX
@@ -483,8 +498,10 @@ constructor(
         }
         bossDead = true
         phase = Phase.Dead
+        bossMoveCycle = -1
         clearSymbols()
         removeGolem()
+        arena.setDepleted()
         for (player in barPlayers.toList()) {
             hpBar.onDeathClose(player)
         }
@@ -501,6 +518,8 @@ constructor(
         npc.hitpoints = HP_MAX
         npc.baseHitpointsLvl = HP_MAX
         npc.defaultMode()
+        arena.resetForSpawn()
+        bossMoveCycle = -1
         clearContributions()
         nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
         attacksPerformed = 0
@@ -585,6 +604,47 @@ constructor(
         performAttack(npc, kind)
         attacksPerformed++
         nextAttackCycle = mapClock.cycle + ATTACK_INTERVAL
+    }
+
+    private fun tickBossMovement(npc: Npc) {
+        if (mapClock.cycle < bossMoveCycle) {
+            return
+        }
+        if (npc.hasMovedPreviousCycle) {
+            bossMoveCycle = mapClock.cycle + BOSS_MOVE_CHECK
+            return
+        }
+        val dest = randomBossDestination(npc) ?: return
+        npc.walkTo(routeFactory, dest, passThroughEntities = true, speed = MoveSpeed.Walk)
+        bossMoveCycle = mapClock.cycle + random.of(BOSS_MOVE_PAUSE_MIN, BOSS_MOVE_PAUSE_MAX)
+    }
+
+    private fun randomBossDestination(npc: Npc): CoordGrid? {
+        val level = npc.coords.level
+        val size = npc.size
+        repeat(BOSS_MOVE_ATTEMPTS) {
+            val base =
+                CoordGrid(
+                    random.of(ARENA_MIN_X, ARENA_MAX_X - size),
+                    random.of(ARENA_MIN_Z, ARENA_MAX_Z - size),
+                    level,
+                )
+            if (bossAreaClear(base, size)) {
+                return base
+            }
+        }
+        return null
+    }
+
+    private fun bossAreaClear(base: CoordGrid, size: Int): Boolean {
+        for (dx in 0 until size) {
+            for (dz in 0 until size) {
+                if (collision.isWalkBlocked(base.translate(dx, dz))) {
+                    return false
+                }
+            }
+        }
+        return true
     }
 
     private fun chooseAttack(): AttackKind {
@@ -714,7 +774,11 @@ constructor(
             }
             worldRepo.locAnim(oldLoc, "seq.zalcano_rock_shatter")
             arena.swapActiveRock(deferPreviousPartial = true)
-            worldQueues.add(1) { arena.setRockPartial(previous) }
+            worldQueues.add(1) {
+                if (phase == Phase.Armoured) {
+                    arena.setRockPartial(previous)
+                }
+            }
             for (player in playersInArea.toList()) {
                 if (!player.isValidTarget() || !centre.within(player.coords, 2)) {
                     continue
@@ -1006,8 +1070,8 @@ constructor(
             if (!player.isValidTarget()) {
                 continue
             }
-            val destroyedInInv = destroyTephra(player.inv)
-            val destroyedWorn = destroyTephra(player.worn)
+            val destroyedInInv = destroyTephra(player.inv, IMBUED_TEPHRA_IDS)
+            val destroyedWorn = destroyTephra(player.worn, IMBUED_TEPHRA_IDS)
             if (destroyedInInv || destroyedWorn) {
                 player.mes("<col=ff0000>A shockwave from Zalcano destroys your tephra.</col>")
             }
@@ -1073,11 +1137,11 @@ constructor(
         x in bounds.x until bounds.x + bounds.width &&
             z in bounds.z until bounds.z + bounds.length
 
-    private fun destroyTephra(inventory: Inventory): Boolean {
+    private fun destroyTephra(inventory: Inventory, ids: Set<Int> = TEPHRA_IDS): Boolean {
         var destroyed = false
         for (slot in inventory.indices) {
             val obj = inventory[slot] ?: continue
-            if (obj.id !in TEPHRA_IDS) {
+            if (obj.id !in ids) {
                 continue
             }
             inventory.owner?.invDel(inventory, obj.id, obj.count, slot = slot)
@@ -1261,6 +1325,10 @@ constructor(
         private const val ARMOUR_MAX = 300
         private const val HP_MAX = 1000
         private const val ATTACK_INTERVAL = 10
+        private const val BOSS_MOVE_CHECK = 4
+        private const val BOSS_MOVE_PAUSE_MIN = 2
+        private const val BOSS_MOVE_PAUSE_MAX = 5
+        private const val BOSS_MOVE_ATTEMPTS = 32
         private const val BOULDER_EXTRA = 4
         private const val BOULDER_WARNING_DELAY = 60
         private const val BOULDER_IMPACT_DELAY = 8
@@ -1322,7 +1390,11 @@ constructor(
 
         private val IMBUED_TEPHRA_ID = "obj.zalcano_imbued_ore".asRSCM(RSCMType.OBJ)
 
+        private val IMBUED_TEPHRA_IDS = setOf(IMBUED_TEPHRA_ID)
+
         private object ZalcanoMiningHit : HitOrigin
+
+        private object ZalcanoTephraHit : HitOrigin
 
         private val FIRE_ATTACK_PROJ =
             ProjAnimType(

@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.mining.scripts
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.ObjectServerType
@@ -34,6 +35,7 @@ import org.rsmod.api.table.mining.MiningRocksRow
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.mining.MiningEquipment.miningGloveExtras
 import org.rsmod.content.skills.mining.MiningEquipment.wearingChargedGlory
+import org.rsmod.content.skills.mining.ZalcanoPickaxeAnims
 import org.rsmod.content.skills.mining.configs.MiningParams
 import org.rsmod.content.skills.mining.configs.MiningRocks
 import org.rsmod.content.skills.mining.configs.depleteRange
@@ -370,6 +372,9 @@ constructor(
 
     private fun ProtectedAccess.miningAnim(pickaxe: InvObj, data: MiningRocksRow): String {
         val pickaxeType = getInvObj(pickaxe)
+        if (data.rowId in ZALCANO_ROCK_ROWS) {
+            ZalcanoPickaxeAnims.anim(pickaxeType)?.let { return it }
+        }
         val seq =
             if (data.miningWall && pickaxeType.hasParam(MiningParams.skill_wall_anim)) {
                 pickaxeType.pickaxeWallAnim
@@ -403,6 +408,12 @@ constructor(
         private const val ORE_OBTAINED_SOUND = "synth.mine_ore"
         private const val PROSPECT_DELAY = 4
         private const val SONG_OF_THE_ELVES = "quest_songoftheelves"
+
+        private val ZALCANO_ROCK_ROWS =
+            setOf(
+                "dbrow.mining_zalcano_rock_active".asRSCM(RSCMType.DBROW),
+                "dbrow.mining_zalcano_rock_partial".asRSCM(RSCMType.DBROW),
+            )
 
         private val MINED_ORE_COUNT_ATTR = AttributeKey<MutableMap<CoordGrid, Int>>()
         private val DEPLETION_THRESHOLD_ATTR = AttributeKey<MutableMap<CoordGrid, Int>>()
