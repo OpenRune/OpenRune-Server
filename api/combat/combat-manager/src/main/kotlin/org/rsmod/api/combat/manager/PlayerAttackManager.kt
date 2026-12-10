@@ -874,12 +874,14 @@ constructor(
         forceBoltEffect: Boolean = false,
         ammo: ItemServerType? = null,
     ): Int {
+        val weapon = getOrNull(attack.weapon)
         val boltAmmo = ammo ?: getOrNull(source.quiver)
-        if (boltAmmo != null && enchantedBolts.isEnchanted(boltAmmo)) {
+        val crossbow = weapon != null && weapon.isCategoryType("category.crossbow")
+        if (crossbow && boltAmmo != null && enchantedBolts.isEnchanted(boltAmmo)) {
             return enchantedBolts.resolve(
                 source = source,
                 target = target,
-                weapon = getOrNull(attack.weapon),
+                weapon = weapon,
                 ammo = boltAmmo,
                 forced = forceBoltEffect,
                 clientDelay = clientDelay,
