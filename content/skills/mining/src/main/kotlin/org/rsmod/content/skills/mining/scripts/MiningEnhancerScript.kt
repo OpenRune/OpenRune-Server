@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.mining.scripts
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.util.Wearpos
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
@@ -17,11 +18,13 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld2
+import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.content.skills.mining.MiningEquipment.wearingVarrockArmourAtLeast
 import org.rsmod.content.skills.mining.configs.isGemRock
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -57,6 +60,18 @@ constructor(private val random: GameRandom, private val eventBus: EventBus) : Pl
 
         onOpHeld2(CELESTIAL_RING_CHARGED) { checkCelestialCharges("Celestial ring") }
         onOpHeld2(CELESTIAL_SIGNET_CHARGED) { checkCelestialCharges("Celestial signet") }
+        onOpHeld3(CELESTIAL_RING) {
+            chargeCelestial(it.slot, "Celestial ring", CELESTIAL_RING, CELESTIAL_RING_CHARGED)
+        }
+        onOpHeld3(CELESTIAL_RING_CHARGED) {
+            chargeCelestial(it.slot, "Celestial ring", CELESTIAL_RING, CELESTIAL_RING_CHARGED)
+        }
+        onOpHeld3(CELESTIAL_SIGNET) {
+            chargeCelestial(it.slot, "Celestial signet", CELESTIAL_SIGNET, CELESTIAL_SIGNET_CHARGED)
+        }
+        onOpHeld3(CELESTIAL_SIGNET_CHARGED) {
+            chargeCelestial(it.slot, "Celestial signet", CELESTIAL_SIGNET, CELESTIAL_SIGNET_CHARGED)
+        }
         onOpHeld5(CELESTIAL_RING_CHARGED) {
             unchargeCelestial(it.slot, "Celestial ring", CELESTIAL_RING)
         }
@@ -97,6 +112,49 @@ constructor(private val random: GameRandom, private val eventBus: EventBus) : Pl
         mes("Your $label has $charges $word.")
     }
 
+    private suspend fun ProtectedAccess.chargeCelestial(
+        slot: Int,
+        label: String,
+        uncharged: String,
+        charged: String,
+    ) {
+        val stardust = inv.count("obj.stardust")
+        if (stardust == 0) {
+            mes("You need some Stardust to charge your $label.")
+            return
+        }
+        val current = player.celestialCharges
+        if (current >= CELESTIAL_MAX_CHARGES) {
+            mes("Your $label is already fully charged.")
+            return
+        }
+        val max = minOf(stardust, CELESTIAL_MAX_CHARGES - current)
+        val requested = countDialog("How many charges would you like to add? (0 - $max)")
+        val added = requested.coerceIn(0, max)
+        if (added <= 0) {
+            return
+        }
+        if (invDel(inv, "obj.stardust", added).failure) {
+            return
+        }
+        if (isItem(inv, slot, uncharged)) {
+            if (invDel(inv, uncharged, 1, slot = slot).failure) {
+                invAdd(inv, "obj.stardust", added, strict = false)
+                return
+            }
+            invAdd(inv, charged, 1, strict = false)
+        }
+        player.celestialCharges = current + added
+        val word = if (added == 1) "charge" else "charges"
+        val total = if (current == 0) "" else " It now has ${current + added} charges."
+        mes("You add $added $word to your $label.$total")
+    }
+
+    private fun isItem(inv: Inventory, slot: Int, obj: String): Boolean {
+        val item = inv[slot] ?: return false
+        return ServerCacheManager.getItem(item.id)?.internalName == obj
+    }
+
     private suspend fun ProtectedAccess.unchargeCelestial(
         slot: Int,
         label: String,
@@ -107,14 +165,17 @@ constructor(private val random: GameRandom, private val eventBus: EventBus) : Pl
             mes("You don't have enough room to uncharge your $label.")
             return
         }
-        val confirmed =
-            choice2(
-                "Yes",
-                true,
-                "No",
-                false,
-                title = "Are you sure you want to fully uncharge your $label?",
-            )
+        var confirmed = false
+        startDialogue {
+            confirmed =
+                choice2(
+                    "Yes",
+                    true,
+                    "No",
+                    false,
+                    title = "Are you sure you want to fully uncharge your $label?",
+                )
+        }
         if (!confirmed) {
             return
         }
