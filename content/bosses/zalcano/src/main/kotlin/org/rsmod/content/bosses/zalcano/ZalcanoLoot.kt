@@ -52,8 +52,10 @@ class ZalcanoDropHook @Inject constructor(private val areaChecker: AreaChecker) 
 
 class ZalcanoKillHook @Inject constructor(private val loot: ZalcanoLoot) : NpcDeathKillHook {
     override fun onKill(context: NpcDeathKillContext) {
-        if (context.npc.isZalcanoNpc()) {
-            loot.onKill(context)
+        when {
+            context.npc.isZalcanoNpc() -> loot.onKill(context)
+            context.npc.type.internalName == "npc.zalcano_golem" ->
+                loot.onGolemKilled(context.npc)
         }
     }
 }
@@ -156,6 +158,10 @@ constructor(
         }
 
         manager.clearContributions()
+    }
+
+    fun onGolemKilled(npc: Npc) {
+        manager.onGolemKilled(npc)
     }
 
     fun debugDrop(player: Player, obj: String, count: Int) {

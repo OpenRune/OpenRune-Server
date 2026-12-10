@@ -587,9 +587,6 @@ constructor(
         if (npc !== golem) {
             return
         }
-        if (npc.hitpoints <= 0) {
-            dropGolemLoot(npc)
-        }
         golem = null
         golemSpawnCycle = -1
         golemSpawnCoords = null
@@ -1066,6 +1063,10 @@ constructor(
         if (golem.isSlotAssigned) {
             npcRepo.del(golem, Int.MAX_VALUE)
         }
+    }
+
+    fun onGolemKilled(golem: Npc) {
+        dropGolemLoot(golem)
     }
 
     private fun dropGolemLoot(golem: Npc) {
