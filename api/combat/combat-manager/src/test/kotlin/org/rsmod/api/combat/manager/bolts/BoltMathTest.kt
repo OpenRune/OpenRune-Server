@@ -65,4 +65,18 @@ class BoltMathTest {
         assertEquals(5, BoltMath.sapphireDrain(99, zaryte = true, targetPrayer = 50))
         assertEquals(2, BoltMath.sapphireRestore(5))
     }
+
+    @Test
+    fun `sapphire against an npc restores an eighth of a tenth of its ranged level`() {
+        assertEquals(3, BoltMath.sapphireNpcRestore(250))
+        assertEquals(0, BoltMath.sapphireNpcRestore(79))
+        assertEquals(1, BoltMath.sapphireNpcRestore(80))
+    }
+
+    @Test
+    fun `jade dodge runs from -16 percent at agility 1 to 110 percent at 99`() {
+        assertEquals(-160, BoltMath.jadeDodgePerMille(1))
+        assertEquals(1100, BoltMath.jadeDodgePerMille(99))
+        assertEquals(212, BoltMath.jadeDodgePerMille(30))
+    }
 }

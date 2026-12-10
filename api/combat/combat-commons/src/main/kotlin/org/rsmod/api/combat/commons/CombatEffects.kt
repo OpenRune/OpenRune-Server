@@ -33,6 +33,14 @@ public object CombatEffects {
         return true
     }
 
+    public fun stun(target: Player, ticks: Int) {
+        target.frozen = true
+        target.routeDestination.clear()
+        target.clearInteraction()
+        target.actionDelay = target.currentMapClock + ticks
+        target.timer("timer.combat_freeze", ticks)
+    }
+
     public fun unfreeze(target: Player) {
         target.frozen = false
         target.freezeImmune = true

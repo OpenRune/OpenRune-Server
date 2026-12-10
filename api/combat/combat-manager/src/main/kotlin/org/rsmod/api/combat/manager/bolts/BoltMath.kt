@@ -42,4 +42,11 @@ public object BoltMath {
         minOf(rangedLevel / if (zaryte) 18 else 20, targetPrayer)
 
     public fun sapphireRestore(drained: Int): Int = drained / 2
+
+    public fun sapphireNpcRestore(npcRangedLevel: Int): Int = npcRangedLevel / 10 / 8
+
+    public const val JADE_STUN_TICKS: Int = 8
+
+    /** Earth's Fury dodge chance: -16% at Agility 1 rising to 110% at 99. */
+    public fun jadeDodgePerMille(agilityLevel: Int): Int = -160 + (agilityLevel - 1) * 1260 / 98
 }
