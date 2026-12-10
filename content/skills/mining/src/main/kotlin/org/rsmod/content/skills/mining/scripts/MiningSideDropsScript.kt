@@ -36,9 +36,8 @@ constructor(private val random: GameRandom, private val objRepo: ObjRepository) 
         if (random.of(65) != 0) {
             return
         }
-        if (player.invAdd(player.inv, "obj.prif_crystal_shard").success) {
-            player.mes("You have obtained a crystal shard!")
-        } else {
+        player.mes("You get a crystal shard.")
+        if (!player.invAdd(player.inv, "obj.prif_crystal_shard").success) {
             objRepo.add(CRYSTAL_SHARD, player.coords, CRYSTAL_SHARD_DURATION, player)
         }
     }
