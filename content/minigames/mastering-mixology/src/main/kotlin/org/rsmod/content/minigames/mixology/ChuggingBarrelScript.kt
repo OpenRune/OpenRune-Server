@@ -12,6 +12,9 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.events.PlayerConsumeEvents
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.startInvTransmit
@@ -26,6 +29,7 @@ import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.table.PotionRow
+import org.rsmod.content.interfaces.bank.bankCloseGaps
 import org.rsmod.content.other.consumables.ConsumableDelayState
 import org.rsmod.content.other.consumables.ConsumableType
 import org.rsmod.content.other.consumables.potion.PotionDrinking
@@ -141,7 +145,10 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         ifOpenMainModal(INTERFACE)
         ifSetEvents(CONTENTS, 0 until ChuggingBarrel.SLOTS, *SLOT_EVENTS)
         ifSetEvents(INVENTORY, 0..27, *SLOT_EVENTS)
-        runClientScript(INIT_SCRIPT, ChuggingBarrel.ASSEMBLED.asRSCM(RSCMType.OBJ))
+        runClientScript(
+            INIT_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT),
+            ChuggingBarrel.ASSEMBLED.asRSCM(RSCMType.OBJ),
+        )
     }
 
     private suspend fun ProtectedAccess.drink() {
@@ -160,15 +167,22 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
             val row = rowByDoseObj[obj.id] ?: continue
             if (!(if (row.mix) mixReady else potionReady)) continue
             if (!drinking.canDrink(this, row)) continue
-            val result = player.invTransaction(barrel) { delete(select(barrel), obj.id, 1, slot) }
-            if (!result.success) continue
+            val type = ServerCacheManager.getItem(obj.id) ?: continue
+            val prepare = PlayerConsumeEvents.Prepare(player, type, potion = true, heal = row.heal)
+            publish(prepare)
+            if (barrel[slot]?.id != obj.id) continue
+            if (prepare.consumed) {
+                val result = player.invTransaction(barrel) { delete(select(barrel), obj.id, 1, slot) }
+                if (!result.success) continue
+            }
             if (!started) {
                 started = true
                 anim(DRINK_ANIM)
                 soundSynth(DRINK_SOUND, delay = 30)
             }
             spam("You drink some of your ${row.name.lowercase()}.")
-            drinking.applyDose(this, row)
+            drinking.applyDose(this, row, prepare.heal)
+            publish(SkillingActionCompleteEvent(player, SkillingActionContext.Consumed(type, potion = true)))
         }
         UpdateInventory.updateInvFull(player, barrel)
     }
@@ -302,7 +316,10 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
             moved += take
             stored += take
         }
-        if (room > 0) moved += player.fillBarrel(families, null, family, room).moved
+        if (room > 0) {
+            moved += player.fillBarrel(families, null, family, room).moved
+            bankCloseGaps()
+        }
         if (moved == 0) {
             mes("You don't have any more doses of $name in storage.")
             return
@@ -369,7 +386,7 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         const val INTERFACE = "interface.prepot_device"
         const val CONTENTS = "component.prepot_device:device_contents"
         const val INVENTORY = "component.prepot_device:inventory_contents"
-        const val INIT_SCRIPT = 7338
+        const val INIT_SCRIPT = "clientscript.[clientscript,prepot_device_init]"
         const val AUTO_SMASH_VIALS = "varbit.auto_smash_vials"
 
         const val GRIND_ANIM = "seq.human_grind"

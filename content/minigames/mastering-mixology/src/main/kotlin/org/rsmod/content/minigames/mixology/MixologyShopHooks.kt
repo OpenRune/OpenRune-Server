@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.interfaces.omnishop.OmnishopBuyHook
 import org.rsmod.content.skills.herblore.AlchemistsAmulet
 import org.rsmod.game.entity.Player
@@ -30,12 +31,15 @@ class MixologyShopHooks @Inject constructor(private val charges: ObjChargeManage
     override fun replacesObj(stockRow: Int): Boolean =
         stockRow == POTION_STORAGE.asRSCM(RSCMType.DBROW)
 
-    override fun purchased(player: Player, stockRow: Int, quantity: Int) {
+    override fun purchased(player: Player, shopRow: Int, stockRow: Int, obj: Int, quantity: Int) {
         if (stockRow == POTION_STORAGE.asRSCM(RSCMType.DBROW)) {
             player.shopPotionStorageUnlocked = true
         }
         if (stockRow == AMULET.asRSCM(RSCMType.DBROW)) {
             chargeNewAmulets(player)
+        }
+        if (shopRow == SHOP.asRSCM(RSCMType.DBROW)) {
+            CollectionLog.grant(player, obj, quantity)
         }
     }
 
@@ -49,6 +53,7 @@ class MixologyShopHooks @Inject constructor(private val charges: ObjChargeManage
     }
 
     private companion object {
+        const val SHOP = "dbrow.mixology_rewards"
         const val POTION_STORAGE = "dbrow.mixology_stock_potion_storage"
         const val AMULET = "dbrow.mixology_stock_amulet"
 

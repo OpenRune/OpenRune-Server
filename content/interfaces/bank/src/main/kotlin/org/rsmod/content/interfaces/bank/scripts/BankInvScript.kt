@@ -36,15 +36,17 @@ import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.QuantityMode
 import org.rsmod.content.interfaces.bank.alwaysPlacehold
 import org.rsmod.content.interfaces.bank.bankCapacity
+import org.rsmod.content.interfaces.bank.compactEmptyTabs
 import org.rsmod.content.interfaces.bank.configs.bank_comsubs
 import org.rsmod.content.interfaces.bank.configs.bank_constants
 import org.rsmod.content.interfaces.bank.insertMode
 import org.rsmod.content.interfaces.bank.lastQtyInput
 import org.rsmod.content.interfaces.bank.leftClickQtyMode
+import org.rsmod.content.interfaces.bank.notifySlotUpdate
 import org.rsmod.content.interfaces.bank.selectedTab
 import org.rsmod.content.interfaces.bank.setBankWornBonuses
 import org.rsmod.content.interfaces.bank.setBanksideExtraOps
-import org.rsmod.content.interfaces.bank.util.BankSlots
+import org.rsmod.content.interfaces.bank.trimGapsAndReturnTrailingGaps
 import org.rsmod.content.interfaces.bank.util.bulkShift
 import org.rsmod.content.interfaces.bank.util.leftShift
 import org.rsmod.content.interfaces.bank.util.offset
@@ -965,69 +967,6 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.notifySlotUpdate(slot: Int) {
-        val tab = BankTab.forSlot(this, slot)
-        checkNotNull(tab) { "`slot` was not associated with a valid bank tab: $slot" }
-        notifySlotUpdate(tab)
-    }
-
-    private fun ProtectedAccess.notifySlotUpdate(tab: BankTab) {
-        val trailingNullCount = trimGapsAndReturnTrailingGaps(tab)
-        if (trailingNullCount == 0) {
-            return
-        }
-
-        tab.decreaseSize(this, trailingNullCount)
-
-        if (tab.isEmpty(this) && !tab.isMainTab) {
-            compactEmptyTabs(tab.index)
-
-            if (selectedTab == tab) {
-                selectedTab = BankTab.Main
-            }
-        }
-    }
-
-    private fun ProtectedAccess.trimGapsAndReturnTrailingGaps(slotRange: IntRange): Int {
-        // Note: `shiftLeadingGapsToTail` directly modifies `bank` obj array.
-        val result = BankSlots.shiftLeadingGapsToTail(bank, slotRange)
-
-        val trailingNullCount = result.trailingGaps
-        if (trailingNullCount == 0) {
-            return 0
-        }
-
-        val shiftStartSlot = min(bank.size - 1, slotRange.last + 1)
-        val shiftToSlot = min(bank.size - 1, slotRange.last + 1 - trailingNullCount)
-
-        // Set a "max shift slot" to avoid unnecessary shifting of slots beyond the last occupied
-        // slot in bank inventory.
-        val maxShiftSlot = min(bank.size, bank.lastOccupiedSlot() + trailingNullCount)
-
-        val shiftQuery =
-            player.invTransaction(bank) {
-                val bankInv = select(bank)
-                leftShift {
-                    this.from = bankInv
-                    this.startSlot = shiftStartSlot
-                    this.toSlot = shiftToSlot
-                    this.maxSlot = maxShiftSlot
-                }
-            }
-
-        check(shiftQuery.success) {
-            "Could not shift bank inventory: " +
-                "startSlot=$shiftStartSlot, toSlot=$shiftToSlot, err=${shiftQuery.err}"
-        }
-
-        return trailingNullCount
-    }
-
-    private fun ProtectedAccess.trimGapsAndReturnTrailingGaps(tab: BankTab): Int {
-        val slots = tab.slotRange(this)
-        return trimGapsAndReturnTrailingGaps(slots)
-    }
-
     private fun ProtectedAccess.compressTabObjs(tab: BankTab) {
         if (tab.isEmpty(this)) {
             return
@@ -1042,15 +981,6 @@ constructor(
         val trailingNullCount = tabSlots.count { bank[it] == null }
         if (trailingNullCount > 0) {
             tab.decreaseSize(this, trailingNullCount)
-        }
-    }
-
-    private fun ProtectedAccess.compactEmptyTabs(startTabIndex: Int) {
-        for (index in startTabIndex until BankTab.tabs.size) {
-            val curr = BankTab.tabs[index]
-            val next = BankTab.tabs.getOrNull(index + 1)
-            val nextSize = next?.occupiedSpace(this) ?: 0
-            vars[curr.sizeVarBit] = nextSize
         }
     }
 

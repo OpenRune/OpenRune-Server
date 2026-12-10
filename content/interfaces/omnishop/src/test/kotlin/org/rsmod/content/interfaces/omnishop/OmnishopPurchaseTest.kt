@@ -314,7 +314,13 @@ class OmnishopPurchaseTest {
 
             override fun replacesObj(stockRow: Int) = stockRow == storage
 
-            override fun purchased(player: Player, stockRow: Int, quantity: Int) {
+            override fun purchased(
+                player: Player,
+                shopRow: Int,
+                stockRow: Int,
+                obj: Int,
+                quantity: Int,
+            ) {
                 if (stockRow == storage) VarPlayerIntMapSetter.set(player, unlocked, 1)
             }
         }

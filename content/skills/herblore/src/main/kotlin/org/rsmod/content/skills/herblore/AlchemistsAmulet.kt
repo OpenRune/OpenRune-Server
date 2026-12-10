@@ -1,7 +1,13 @@
 package org.rsmod.content.skills.herblore
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.obj.charges.ObjChargeManager.Companion.isFailure
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -96,16 +102,21 @@ class AlchemistsAmuletScript @Inject constructor(private val charges: ObjChargeM
         if (usable <= 0) return
         val unnoted = minOf(usable, inv.count(AlchemistsAmulet.CHEMISTRY))
         val noted = usable - unnoted
-        if (unnoted > 0 && invDel(inv, AlchemistsAmulet.CHEMISTRY, unnoted).failure) return
-        if (noted > 0 && invDel(inv, AlchemistsAmulet.CHEMISTRY_NOTED, noted).failure) {
-            if (unnoted > 0) invAdd(inv, AlchemistsAmulet.CHEMISTRY, unnoted)
-            return
-        }
+        val taken =
+            player.invTransaction(inv) {
+                val from = select(inv)
+                if (unnoted > 0) delete(from, AlchemistsAmulet.CHEMISTRY.asRSCM(RSCMType.OBJ), unnoted)
+                if (noted > 0) delete(from, AlchemistsAmulet.CHEMISTRY_NOTED.asRSCM(RSCMType.OBJ), noted)
+            }
+        if (taken.failure) return
         val add = usable * AlchemistsAmulet.CHARGES_PER_AMULET
         val result = charges.addCharges(inv, slot, add, AlchemistsAmulet.CHARGES, AlchemistsAmulet.MAX_CHARGES)
         if (result.isFailure()) {
-            if (unnoted > 0) invAdd(inv, AlchemistsAmulet.CHEMISTRY, unnoted)
-            if (noted > 0) invAdd(inv, AlchemistsAmulet.CHEMISTRY_NOTED, noted)
+            player.invTransaction(inv) {
+                val into = select(inv)
+                if (unnoted > 0) add(into, AlchemistsAmulet.CHEMISTRY.asRSCM(RSCMType.OBJ), unnoted)
+                if (noted > 0) add(into, AlchemistsAmulet.CHEMISTRY_NOTED.asRSCM(RSCMType.OBJ), noted)
+            }
             return
         }
         mes("You add $usable amulet${if (usable == 1) "" else "s"} of chemistry to your alchemist's amulet. It now has ${result.total} charges.")
