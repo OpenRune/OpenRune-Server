@@ -213,6 +213,7 @@ constructor(
                         val frozen = manager.debugToggleMovement()
                         player.mes("Zalcano movement ${if (frozen) "frozen" else "resumed"}.")
                     }
+                    "npc" -> manager.debugNpcConfig(player)
                     "loot" -> {
                         val obj =
                             when (args.getOrNull(1)?.lowercase()) {

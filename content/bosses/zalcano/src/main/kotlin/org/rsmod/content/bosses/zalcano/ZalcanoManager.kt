@@ -510,6 +510,17 @@ constructor(
         arena.swapActiveRock()
     }
 
+    fun debugNpcConfig(player: Player) {
+        val strong = strongType()
+        val weak = weakType()
+        player.mes(
+            "Zalcano npc=${strong.internalName} attackRate=" +
+                "${strong.paramOrNull(params.attackrate)} respawnRate=${strong.respawnRate} " +
+                "hp=${strong.hitpoints} size=${strong.size}; weak=${weak.internalName} " +
+                "respawnRate=${weak.respawnRate}",
+        )
+    }
+
     fun debugToggleMovement(): Boolean {
         movementFrozen = !movementFrozen
         if (movementFrozen) {
