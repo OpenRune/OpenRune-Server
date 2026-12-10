@@ -382,20 +382,17 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         val state = states[boss] ?: return
         if (!hit.isFromPlayer) return
         deps.worldRepo.soundArea(state.centre, "synth.nex2021_defend", radius = 9)
-        if (boss.isVisType(NEX_SOULSPLIT) && hit.damage > 0) {
-            val attacker = hit.resolvePlayerSource(deps.playerList) ?: return
-            soulSplit(state, attacker, hit.damage)
-        }
     }
 
-    private fun soulSplit(state: NexState, attacker: Player, damage: Int) {
+    fun soulSplit(state: NexState, victim: Player, damage: Int) {
         val boss = state.boss
+        if (!boss.isVisType(NEX_SOULSPLIT) || damage <= 0) return
         val spot = "spotanim.nex_soulsplit_projanim".asRSCM(RSCMType.SPOTANIM)
-        deps.bossProjectile(spot, attacker.coords, state.centre, 120, 190, 0, 60, 5)
-        attacker.soundSynth("synth.mah4_curses_soulsplit_launch")
+        deps.bossProjectile(spot, victim.coords, state.centre, 120, 190, 0, 60, 5)
+        victim.soundSynth("synth.mah4_curses_soulsplit_launch")
         deps.worldQueues.add(2) {
             if (boss.isSlotAssigned && boss.hitpoints > 0) {
-                healBoss(boss, damage * SOULSPLIT_PERCENT / 100)
+                healBoss(boss, maxOf(1, damage * SOULSPLIT_PERCENT / 100))
             }
         }
     }

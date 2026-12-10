@@ -109,7 +109,9 @@ constructor(
                 if (hit.type == EngineHitType.Magic && damage > 0) drain(player, damage / 2)
             NexPhase.ZAROS -> {
                 if (hit.type == EngineHitType.Magic) drain(player, 5)
-                if (hit.type == EngineHitType.Melee && damage > 0 && random.of(4) == 0) {
+                if (source.isVisType(NEX_SOULSPLIT)) {
+                    fight.soulSplit(state, player, damage)
+                } else if (hit.type == EngineHitType.Melee && damage > 0 && random.of(4) == 0) {
                     turmoil(source, player)
                 }
             }
