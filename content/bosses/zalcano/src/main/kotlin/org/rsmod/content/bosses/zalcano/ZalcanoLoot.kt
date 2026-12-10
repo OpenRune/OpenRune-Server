@@ -34,7 +34,7 @@ class ZalcanoModule : PluginModule() {
 
 class ZalcanoDropHook @Inject constructor(private val areaChecker: AreaChecker) : NpcDeathDropHook {
     override fun tryConsume(context: NpcDeathDropContext): Boolean {
-        if (context.dropType.internalName != "obj.infernal_ashes") {
+        if (!context.remains || context.dropType.internalName != "obj.infernal_ashes") {
             return false
         }
         return areaChecker.inArea(ZALCANO_AREA, context.dropCoords)

@@ -61,13 +61,15 @@ constructor(
                     remainsParam
                         ?: ServerCacheManager.getItem("obj.bones".asRSCM())
                         ?: error("No bones")
-                val ctx = NpcDeathDropContext(
-                    hero = hero,
-                    dropType = droppedRemains,
-                    dropCoords = dropCoords,
-                    duration = duration,
-                    objRepo = objRepo
-                )
+                val ctx =
+                    NpcDeathDropContext(
+                        hero = hero,
+                        dropType = droppedRemains,
+                        dropCoords = dropCoords,
+                        duration = duration,
+                        objRepo = objRepo,
+                        remains = true,
+                    )
 
                 var dropConsumed = false
                 for (hook in deathDropHooks) {

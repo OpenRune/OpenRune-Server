@@ -11,6 +11,7 @@ public data class NpcDeathDropContext(
     public val dropCoords: CoordGrid,
     public val duration: Int,
     public val objRepo: ObjRepository,
+    public val remains: Boolean = false,
 )
 
 public fun interface NpcDeathDropHook {
