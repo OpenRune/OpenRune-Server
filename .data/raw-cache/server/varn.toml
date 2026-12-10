@@ -324,3 +324,15 @@ id = "varn.protect_ranged"
 
 [[varn]]
 id = "varn.protect_magic"
+[[varn]]
+id = "varn.nex_special_in"
+[[varn]]
+id = "varn.nex_special_lane"
+[[varn]]
+id = "varn.nex_melee_chain"
+[[varn]]
+id = "varn.nex_melee_lock"
+[[varn]]
+id = "varn.nex_curse_in"
+[[varn]]
+id = "varn.nex_curse_step"

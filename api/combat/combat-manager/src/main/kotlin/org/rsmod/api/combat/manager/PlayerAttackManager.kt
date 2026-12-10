@@ -28,6 +28,7 @@ import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.combat.commons.types.RangedAttackType
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.combat.formulas.MaxHitFormulae
+import org.rsmod.api.combat.manager.bolts.EnchantedBolts
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.death.PvPPlayerHitHook
 import org.rsmod.api.npc.hit.FULL_STYLE_PROTECTION
@@ -51,6 +52,7 @@ import org.rsmod.api.player.ironman.shouldBlockNpcCombatXp
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.quiver
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
@@ -82,6 +84,7 @@ constructor(
     private val playerInteractions: PlayerInteractions,
     private val playerTInteractions: PlayerTInteractions,
     private val pvpPlayerHitHooks: Set<PvPPlayerHitHook>,
+    private val enchantedBolts: EnchantedBolts,
 ) {
     public fun beginAttack(
         source: Player,
@@ -867,7 +870,43 @@ constructor(
         attackStyle: RangedAttackStyle? = attack.style,
         blockType: RangedAttackType? = attack.type,
         boltSpecDamage: Int = 0,
+        clientDelay: Int = 0,
+        forceBoltEffect: Boolean = false,
+        ammo: ItemServerType? = null,
     ): Int {
+        val weapon = getOrNull(attack.weapon)
+        val boltAmmo = ammo ?: getOrNull(source.quiver)
+        val crossbow = weapon != null && weapon.isCategoryType("category.crossbow")
+        if (crossbow && boltAmmo != null && enchantedBolts.isEnchanted(boltAmmo)) {
+            return enchantedBolts.resolve(
+                source = source,
+                target = target,
+                weapon = weapon,
+                ammo = boltAmmo,
+                forced = forceBoltEffect,
+                clientDelay = clientDelay,
+                accuracy = {
+                    rollRangedAccuracy(
+                        source = source,
+                        target = target,
+                        multiplier = accuracyMultiplier,
+                        attackType = attackType,
+                        attackStyle = attackStyle,
+                        blockType = blockType,
+                    )
+                },
+                maxHit = { multiplier, bonus ->
+                    rollRangedMaxHit(
+                        source = source,
+                        target = target,
+                        attackType = attackType,
+                        attackStyle = attackStyle,
+                        multiplier = maxHitMultiplier * multiplier,
+                        boltSpecDamage = boltSpecDamage + bonus,
+                    )
+                },
+            )
+        }
         val successfulAccuracyRoll =
             rollRangedAccuracy(
                 source = source,

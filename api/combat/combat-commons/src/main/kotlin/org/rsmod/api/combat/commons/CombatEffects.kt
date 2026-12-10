@@ -1,5 +1,6 @@
 package org.rsmod.api.combat.commons
 
+import org.rsmod.api.mechanics.toxins.impl.NpcPoison
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.mechanics.toxins.impl.PlayerVenom
 import org.rsmod.api.player.output.ChatType
@@ -14,6 +15,10 @@ public object CombatEffects {
         PlayerPoison.tryPoison(target, initialDamage = damage)
     }
 
+    public fun poison(target: Npc, damage: Int) {
+        NpcPoison.tryPoison(target, PlayerPoison.severityForInitialDamage(damage))
+    }
+
     public fun venom(target: Player): Boolean = PlayerVenom.tryVenom(target)
 
     private const val FREEZE_IMMUNITY_TICKS = 5
@@ -26,6 +31,14 @@ public object CombatEffects {
         target.timer("timer.combat_freeze", ticks)
         target.mes("You have been frozen!", ChatType.Spam)
         return true
+    }
+
+    public fun stun(target: Player, ticks: Int) {
+        target.frozen = true
+        target.routeDestination.clear()
+        target.clearInteraction()
+        target.actionDelay = target.currentMapClock + ticks
+        target.timer("timer.combat_freeze", ticks)
     }
 
     public fun unfreeze(target: Player) {

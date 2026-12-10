@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
 import org.rsmod.api.player.events.skilling.SkillingProductSource
+import org.rsmod.api.player.hook.AnvilOpHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
@@ -33,7 +34,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class AnvilSmithingScript
 @Inject
-constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : PluginScript() {
+constructor(
+    private val xpMods: XpModifiers,
+    private val dorics: DoricsQuest,
+    private val anvilHooks: Set<@JvmSuppressWildcards AnvilOpHook>,
+) : PluginScript() {
 
     private val hammers = setOf(
         "obj.hammer",
@@ -61,6 +66,11 @@ constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : 
         }
 
         onOpLocCategory1(SmithingData.ANVIL_CATEGORY) {
+            val hook = anvilHooks.firstOrNull { hook -> hook.claims(player, it.loc) }
+            if (hook != null) {
+                with(hook) { use(it.loc) }
+                return@onOpLocCategory1
+            }
             if (!with(dorics) { mayUseAnvil(it.type) }) return@onOpLocCategory1
             val bar = selectedBar()
             if (bar == null) {
