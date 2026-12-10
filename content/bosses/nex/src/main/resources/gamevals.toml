@@ -19,3 +19,7 @@ instance_nex = 63816
 
 [gamevals.enum]
 nex_prison_essence = 65310
+zarosian_items = 65311
+
+[gamevals.timer]
+godwars_altar_delay = 64850
