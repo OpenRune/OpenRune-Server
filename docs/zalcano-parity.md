@@ -65,4 +65,6 @@ type. An unmodified Jagex rev-242 NPC definition or a current rev-242 packet log
 is not present locally; obtaining either needs a Jagex account/client capture or
 the base cache files. The available current-revision evidence is therefore the
 merged config output above plus the rev-237 log; nothing local shows a different
-current value, so the 10/11/3 behavior remains.
+current value, so the 10/11/3 behavior remains. The project owner accepted this
+rev-237/merged-config basis, so no Jagex rev-242 capture is required for this
+branch.
