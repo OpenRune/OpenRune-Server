@@ -119,7 +119,10 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
 
     fun nexImmune(state: NexState): Boolean = !state.active || now < state.immuneUntil
 
-    fun mageVulnerable(mage: Npc): Boolean = stateOfMage(mage)?.mageCalled == true
+    fun mageVulnerable(mage: Npc): Boolean {
+        val state = stateOfMage(mage) ?: return false
+        return state.mageCalled && state.mages[state.phase] === mage
+    }
 
     fun start(boss: Npc, player: Player) {
         if (states.containsKey(boss)) return
@@ -179,11 +182,10 @@ class NexFight @Inject constructor(val deps: BossDeps, private val interactions:
         if (!state.active || state.dying) return true
         if (players.isEmpty()) return true
         engage(state, boss, players)
-        for (mage in state.mages.values) {
-            if (state.mageCalled && mage.isSlotAssigned && mage.hitpoints > 0 && !mage.hasInteraction()) {
-                mage.apRangeOverride = ATTACK_RANGE
-                mage.apPlayer2(nearest(mage, players), interactions)
-            }
+        val mage = state.mages[state.phase]
+        if (state.mageCalled && mage != null && mage.isSlotAssigned && mage.hitpoints > 0 && !mage.hasInteraction()) {
+            mage.apRangeOverride = ATTACK_RANGE
+            mage.apPlayer2(nearest(mage, players), interactions)
         }
         return true
     }
