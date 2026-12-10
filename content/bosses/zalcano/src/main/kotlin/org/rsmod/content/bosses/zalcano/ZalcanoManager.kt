@@ -113,6 +113,7 @@ constructor(
     private val blueSymbolPlayers: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     private val orangeMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
     private val empowerMessageCycles: MutableMap<Player, Int> = IdentityHashMap()
+    private val symbolDamageCycles: MutableMap<Long, Int> = HashMap()
     private val throwReadyCycles: MutableMap<Long, Int> = HashMap()
 
     private var symbols: List<ActiveSymbol> = emptyList()
@@ -152,6 +153,7 @@ constructor(
         blueSymbolPlayers.remove(player)
         orangeMessageCycles.remove(player)
         empowerMessageCycles.remove(player)
+        player.uuid?.let { symbolDamageCycles.remove(it) }
         player.uuid?.let {
             shieldDamage.remove(it)
             hitpointDamage.remove(it)
@@ -870,14 +872,20 @@ constructor(
                 blueSymbolPlayers.remove(player)
                 continue
             }
+            val uuid = player.uuid
+            if (uuid == null) {
+                continue
+            }
             val symbol = symbols.firstOrNull { it.contains(player.coords) }
             if (symbol == null) {
                 blueSymbolPlayers.remove(player)
                 orangeMessageCycles.remove(player)
                 empowerMessageCycles.remove(player)
+                symbolDamageCycles.remove(uuid)
                 continue
             }
             if (symbol.empower) {
+                symbolDamageCycles.remove(uuid)
                 orangeMessageCycles.remove(player)
                 blueSymbolPlayers.add(player)
                 val lastMessage = empowerMessageCycles[player] ?: -1
@@ -890,10 +898,16 @@ constructor(
             }
             blueSymbolPlayers.remove(player)
             empowerMessageCycles.remove(player)
-            val age = mapClock.cycle - symbol.spawnCycle
-            if (age < SYMBOL_DAMAGE_GRACE) {
+            val nextDamage = symbolDamageCycles[uuid]
+            if (nextDamage == null) {
+                symbolDamageCycles[uuid] = mapClock.cycle + SYMBOL_DAMAGE_INTERVAL
                 continue
             }
+            if (mapClock.cycle < nextDamage) {
+                continue
+            }
+            symbolDamageCycles[uuid] = nextDamage + SYMBOL_DAMAGE_INTERVAL
+            val age = mapClock.cycle - symbol.spawnCycle
             val max = (age * 2).coerceAtMost(SYMBOL_MAX_HIT)
             val damage = random.of(1, max)
             if (damage <= 0) {
@@ -1157,6 +1171,7 @@ constructor(
         symbols = emptyList()
         blueSymbolPlayers.clear()
         orangeMessageCycles.clear()
+        symbolDamageCycles.clear()
     }
 
     private fun updateBars() {
@@ -1361,7 +1376,7 @@ constructor(
         private const val PEBBLE_IMPACT_DELAY = 2
         private const val SYMBOL_LIFETIME = 24
         private const val SYMBOL_SPAWN_DELAY = 1
-        private const val SYMBOL_DAMAGE_GRACE = 3
+        private const val SYMBOL_DAMAGE_INTERVAL = 3
         private const val SYMBOL_MAX_HIT = 26
         private const val MAX_BLUE_SYMBOLS = 5
         private const val SYMBOL_ENERGY_DRAIN = 25
