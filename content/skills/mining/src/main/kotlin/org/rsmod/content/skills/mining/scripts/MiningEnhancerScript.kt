@@ -118,7 +118,7 @@ constructor(private val random: GameRandom, private val eventBus: EventBus) : Pl
         uncharged: String,
         charged: String,
     ) {
-        val stardust = inv.count("obj.stardust")
+        val stardust = inv.count("obj.star_dust")
         if (stardust == 0) {
             mes("You need some Stardust to charge your $label.")
             return
@@ -134,12 +134,12 @@ constructor(private val random: GameRandom, private val eventBus: EventBus) : Pl
         if (added <= 0) {
             return
         }
-        if (invDel(inv, "obj.stardust", added).failure) {
+        if (invDel(inv, "obj.star_dust", added).failure) {
             return
         }
         if (isItem(inv, slot, uncharged)) {
             if (invDel(inv, uncharged, 1, slot = slot).failure) {
-                invAdd(inv, "obj.stardust", added, strict = false)
+                invAdd(inv, "obj.star_dust", added, strict = false)
                 return
             }
             invAdd(inv, charged, 1, strict = false)
@@ -186,7 +186,7 @@ constructor(private val random: GameRandom, private val eventBus: EventBus) : Pl
         }
         invAdd(inv, uncharged, 1, strict = false)
         if (charges > 0) {
-            invAdd(inv, "obj.stardust", charges, strict = false)
+            invAdd(inv, "obj.star_dust", charges, strict = false)
         }
         player.celestialCharges = 0
         mes("You fully uncharge your $label. You regain $charges Stardust in the process.")
