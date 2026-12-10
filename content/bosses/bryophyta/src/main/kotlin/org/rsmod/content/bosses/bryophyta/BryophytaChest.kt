@@ -47,7 +47,7 @@ constructor(
         onOpLoc1(BRYOPHYTA_CHEST_CLOSED) { openChest(it.loc) }
     }
 
-    private suspend fun ProtectedAccess.openChest(chest: BoundLocInfo) {
+    internal suspend fun ProtectedAccess.openChest(chest: BoundLocInfo) {
         val uuid = player.uuid ?: return
         if (!openingChests.add(uuid)) return
         try {

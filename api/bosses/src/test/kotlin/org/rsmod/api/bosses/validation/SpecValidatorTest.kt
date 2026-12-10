@@ -135,6 +135,13 @@ class SpecValidatorTest {
     }
 
     @Test
+    fun `poison validates hit-only conditions and unknown phases`() {
+        assertHasError(errorsFor(poison(condition = hitDamageAtLeast(1))), "only works in an incoming rule")
+        assertHasError(errorsFor(poison(condition = InPhase("missing"))), "phase 'missing'")
+        assertEquals(emptyList<String>(), errorsFor(poison(condition = HpBelow(0.5))))
+    }
+
+    @Test
     fun `incoming rules and reactions are validated`() {
         val rules =
             listOf(

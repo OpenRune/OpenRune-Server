@@ -22,5 +22,10 @@ dependencies {
     implementation(projects.content.skills.slayer)
     implementation(projects.engine.game)
     implementation(projects.engine.map)
+    testImplementation(libs.mockk)
+    testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.invtx)
+    testImplementation(projects.api.registry)
     testImplementation(projects.api.testing.testRandom)
+    testImplementation(projects.content.quest)
 }

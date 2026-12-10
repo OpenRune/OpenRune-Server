@@ -59,7 +59,7 @@ object PrayerTable {
             columnRSCM(0, "obj.giant_bones")
             column(1, 150)
             column(2, false)
-            column(3, 2)
+            column(3, 5)
         }
 
         row("dbrow.jogrebones") {

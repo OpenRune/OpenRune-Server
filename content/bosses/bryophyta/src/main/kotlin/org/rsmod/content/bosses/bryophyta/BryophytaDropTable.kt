@@ -75,7 +75,7 @@ internal fun rollBryophytaDrops(
     }
 
     if (player.members) {
-        if (player.isOnQuest(RAG_AND_BONE_MAN_II) && random.nextInt(4) == 0) {
+        if (player.isOnQuest(RAG_AND_BONE_MAN_II)) {
             drops += DropRollItem("obj.rag_moss_giant_bone", 1)
         }
         if (random.nextInt(24) == 0) {
