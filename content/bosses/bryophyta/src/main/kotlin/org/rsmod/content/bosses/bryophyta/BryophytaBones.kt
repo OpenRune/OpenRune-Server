@@ -23,7 +23,7 @@ class BryophytaBones @Inject constructor(private val objRepo: ObjRepository) : P
         onOpObj3(bones) { bury(it.obj) }
     }
 
-    private suspend fun ProtectedAccess.bury(obj: Obj) {
+    internal suspend fun ProtectedAccess.bury(obj: Obj) {
         if (!player.skipBuryWarning) {
             var choice = NO
             startDialogue {

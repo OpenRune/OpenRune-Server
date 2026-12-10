@@ -221,13 +221,26 @@ constructor(
         deps.worldRepo.soundArea(boss.coords, "synth.smokepuff", radius = 5)
     }
 
-    private fun onGrowthlingHit(growthling: Npc, hit: HitBuilder) {
+    internal fun onGrowthlingHit(growthling: Npc, hit: HitBuilder) {
         if (!hit.isFromPlayer) return
         if (growthling.hitpoints <= 0) {
             hit.damage = 0
             return
         }
         val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.playerList) } ?: return
+        if (BryophytaGrowthling.shouldPrune(hit)) {
+            hit.damage = 0
+            attacker.mes(BryophytaGrowthling.PRUNE_MESSAGE, ChatType.Spam)
+            BryophytaGrowthling.prune(
+                player = attacker,
+                npc = growthling,
+                awardXp = true,
+                attackStyles = attackStyles,
+                attackTypes = attackTypes,
+                attackManager = attackManager,
+            )
+            return
+        }
         if (growthling.hitpoints - hit.damage <= 0) {
             hit.damage = (growthling.hitpoints - 1).coerceAtLeast(0)
         }
