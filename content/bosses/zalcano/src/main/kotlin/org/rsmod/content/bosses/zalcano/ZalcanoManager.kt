@@ -512,6 +512,9 @@ constructor(
 
     fun debugToggleMovement(): Boolean {
         movementFrozen = !movementFrozen
+        if (movementFrozen) {
+            boss?.routeDestination?.clear()
+        }
         return movementFrozen
     }
 
