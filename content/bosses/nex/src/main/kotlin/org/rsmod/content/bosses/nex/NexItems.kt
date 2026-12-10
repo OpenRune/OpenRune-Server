@@ -7,6 +7,7 @@ import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -17,7 +18,7 @@ class NexItems : PluginScript() {
         onOpHeldU(HORN, CROSSBOW) { createZaryte() }
         onOpHeldU(SHARD, CROSSBOW) { createZaryte() }
         onOpHeldU(SHARD, HORN) { createZaryte() }
-        onOpHeldU(KEY_SHARD, KEY_SHARD) { combineKey() }
+        onOpHeld1(KEY_SHARD) { combineKey() }
         onOpHeldU(SHARD, MORTAR) { crushShard() }
     }
 
