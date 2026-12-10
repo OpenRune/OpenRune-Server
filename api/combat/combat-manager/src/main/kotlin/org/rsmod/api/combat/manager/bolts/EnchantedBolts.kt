@@ -11,6 +11,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.rangedLvl
 import org.rsmod.api.player.stat.stat
@@ -103,13 +104,20 @@ public class EnchantedBolts @Inject constructor(private val random: GameRandom) 
             }
             BoltEffectType.Sapphire -> {
                 damage = plain()
-                clearMind(source, target as Player, zaryte)
+                when (target) {
+                    is Player -> clearMind(source, target, zaryte)
+                    is Npc -> source.statHeal("stat.prayer", BoltMath.sapphireNpcRestore(target.rangedLvl), 0)
+                }
             }
             BoltEffectType.Topaz -> {
                 damage = plain()
                 CombatEffects.statDrain(target as Player, listOf("stat.magic"), 1)
             }
-            BoltEffectType.Jade -> return plain()
+            BoltEffectType.Jade -> {
+                if (resistsEarthsFury(target as Player)) return plain()
+                damage = plain()
+                CombatEffects.stun(target, BoltMath.JADE_STUN_TICKS)
+            }
         }
         showEffect(entry.type, source, target, clientDelay)
         return damage
@@ -122,11 +130,14 @@ public class EnchantedBolts @Inject constructor(private val random: GameRandom) 
 
     private fun applies(type: BoltEffectType, target: PathingEntity): Boolean =
         when (type) {
-            BoltEffectType.Jade -> false
-            BoltEffectType.Topaz,
-            BoltEffectType.Sapphire -> target is Player
+            BoltEffectType.Jade,
+            BoltEffectType.Topaz -> target is Player
             else -> true
         }
+
+    private fun resistsEarthsFury(target: Player): Boolean =
+        target.vars["varbit.prayer_protectfrommagic"] != 0 ||
+            random.of(PER_MILLE) < BoltMath.jadeDodgePerMille(target.agilityLvl)
 
     private fun currentHitpoints(target: PathingEntity): Int =
         when (target) {
