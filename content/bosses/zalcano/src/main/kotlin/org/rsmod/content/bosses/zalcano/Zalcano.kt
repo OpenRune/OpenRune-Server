@@ -9,6 +9,9 @@ import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.spam
@@ -16,6 +19,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
@@ -48,6 +52,7 @@ constructor(
     private val areaChecker: AreaChecker,
     private val launcher: ProtectedAccessLauncher,
     private val random: GameRandom,
+    private val objRepo: ObjRepository,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         arena.initialize()
@@ -83,6 +88,23 @@ constructor(
             player.mes("You need to bring Zalcano down before you can do any damage to her.")
         }
         onOpNpc1("npc.zalcano_weak") { with(manager) { mineZalcano(it.npc) } }
+        onEvent<SkillingActionCompleteEvent> {
+            val product = context as? SkillingActionContext.Product ?: return@onEvent
+            if (product.isBonus || product.skill != "stat.mining") {
+                return@onEvent
+            }
+            val source = product.source as? SkillingProductSource.Mining ?: return@onEvent
+            if (source.rockData.oreItem?.internalName != TEPHRA.internalName) {
+                return@onEvent
+            }
+            if (random.of(CRYSTAL_SHARD_RATE) != 0) {
+                return@onEvent
+            }
+            player.mes("You get a crystal shard.")
+            if (!player.invAdd(player.inv, CRYSTAL_SHARD).success) {
+                objRepo.add(CRYSTAL_SHARD, player.coords, CRYSTAL_SHARD_DURATION, player)
+            }
+        }
         onOpNpcU("npc.zalcano") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
         onOpNpcU("npc.zalcano_weak") { useTephraOnBoss(it.npc, it.objType.id, it.invSlot) }
         onOpNpcU("npc.zalcano_golem") {
@@ -350,6 +372,9 @@ constructor(
         private const val ENTRY_YES = "Yes."
         private const val ENTRY_ALWAYS = "Yes, and don't ask again."
         private const val ENTRY_NO = "No."
+        private const val CRYSTAL_SHARD_RATE = 65
+        private const val CRYSTAL_SHARD = "obj.prif_crystal_shard"
+        private const val CRYSTAL_SHARD_DURATION = 300
 
         private val PRISON_ARRIVAL = CoordGrid(3033, 6068)
         private val PRIF_ARRIVAL = CoordGrid(3283, 6058)
