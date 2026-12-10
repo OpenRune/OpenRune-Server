@@ -3,6 +3,8 @@ package org.rsmod.content.bosses.nex
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.game.damage.DamageContributor
+import org.rsmod.game.entity.npc.NpcUid
 
 class NexLootSharesTest {
     @Test
@@ -25,6 +27,21 @@ class NexLootSharesTest {
         assertTrue(shares.getValue("a").mvp)
         assertEquals(66, shares.getValue("a").splitCount(100))
         assertEquals(30, shares.getValue("b").splitCount(100))
+    }
+
+    @Test
+    fun `a player who left still counts towards the total from recorded contributions`() {
+        val contributors =
+            listOf(
+                DamageContributor.ByPlayer(uuid = 1L, damage = 900),
+                DamageContributor.ByPlayer(uuid = 2L, damage = 100),
+                DamageContributor.ByNpc(NpcUid(5), damage = 400),
+            )
+        val damage = NexLootShares.damageByUuid(contributors)
+        val stayed = NexLootShares.shares(damage, listOf(2L)).single()
+        assertEquals(2L, stayed.key)
+        assertEquals(0.1, stayed.share, 1e-9)
+        assertTrue(stayed.mvp)
     }
 
     @Test
