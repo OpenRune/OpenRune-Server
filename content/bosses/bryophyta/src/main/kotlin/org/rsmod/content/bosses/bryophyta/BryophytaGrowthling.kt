@@ -13,8 +13,6 @@ import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.righthand
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
-import org.rsmod.game.hit.HitType
 
 internal object BryophytaGrowthling {
     public const val NPC: String = "npc.gb_growthling"
@@ -42,12 +40,6 @@ internal object BryophytaGrowthling {
 
     public fun isOneClick(type: ItemServerType): Boolean =
         isAxe(type) || type.internalName == MAGIC_SECATEURS
-
-    public fun shouldPrune(hit: HitBuilder): Boolean {
-        if (!hit.isFromPlayer || hit.type != HitType.Melee) return false
-        val weapon = hit.righthandType() ?: return false
-        return isOneClick(weapon)
-    }
 
     public fun prune(
         player: Player,

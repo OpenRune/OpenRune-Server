@@ -22,6 +22,8 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.AttackKind
+import org.rsmod.api.player.events.PlayerAttackEvents
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -30,6 +32,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerAttackPrepare
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
@@ -116,6 +119,7 @@ constructor(
             pruneGrowthling(npc, awardXp = false)
         }
         onModifyNpcHit(growthlingType) { onGrowthlingHit(npc, hit) }
+        onPlayerAttackPrepare { onGrowthlingAttackPrepare(this) }
         onNpcQueue(growthlingType, "queue.death") {
             npcDeath.deathNoDrops(this, deathDelay = GROWTHLING_DEATH_TICKS)
         }
@@ -221,6 +225,25 @@ constructor(
         deps.worldRepo.soundArea(boss.coords, "synth.smokepuff", radius = 5)
     }
 
+    internal fun onGrowthlingAttackPrepare(event: PlayerAttackEvents.AttackPrepare) {
+        if (event.kind != AttackKind.Melee) return
+        val growthling = event.target as? Npc ?: return
+        if (!growthling.isType(BryophytaGrowthling.NPC)) return
+        if (growthling.hitpoints <= 0) return
+        val weapon = event.weapon ?: return
+        if (!BryophytaGrowthling.isOneClick(weapon)) return
+        event.cycles = 1
+        event.player.mes(BryophytaGrowthling.PRUNE_MESSAGE, ChatType.GameMessage)
+        BryophytaGrowthling.prune(
+            player = event.player,
+            npc = growthling,
+            awardXp = true,
+            attackStyles = attackStyles,
+            attackTypes = attackTypes,
+            attackManager = attackManager,
+        )
+    }
+
     internal fun onGrowthlingHit(growthling: Npc, hit: HitBuilder) {
         if (!hit.isFromPlayer) return
         if (growthling.hitpoints <= 0) {
@@ -228,19 +251,6 @@ constructor(
             return
         }
         val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.playerList) } ?: return
-        if (BryophytaGrowthling.shouldPrune(hit)) {
-            hit.damage = 0
-            attacker.mes(BryophytaGrowthling.PRUNE_MESSAGE, ChatType.Spam)
-            BryophytaGrowthling.prune(
-                player = attacker,
-                npc = growthling,
-                awardXp = true,
-                attackStyles = attackStyles,
-                attackTypes = attackTypes,
-                attackManager = attackManager,
-            )
-            return
-        }
         if (growthling.hitpoints - hit.damage <= 0) {
             hit.damage = (growthling.hitpoints - 1).coerceAtLeast(0)
         }
