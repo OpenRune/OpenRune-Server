@@ -219,6 +219,7 @@ private fun Player.fillFromBank(families: PotionFamilies, family: PotionFamily, 
     val bank = invMap.getOrPut("inv.bank")
     val barrel = chuggingBarrel()
     val smash = vars[AUTO_SMASH_VIALS] == 1
+    val placehold = vars[LEAVE_PLACEHOLDERS] == 1
     var remaining = room
     for (slot in bank.indices.toList()) {
         if (remaining <= 0) break
@@ -234,7 +235,7 @@ private fun Player.fillFromBank(families: PotionFamilies, family: PotionFamily, 
         if (!smash && emptied > 0) adds += family.vial to emptied
         val moved =
             exchangeWithBank(barrel, adds) { into, fromBank ->
-                delete(fromBank, obj.id, potions, slot)
+                delete(fromBank, obj.id, potions, slot, placehold = placehold)
                 add(into, family.oneDose, taken)
             }
         if (moved) remaining -= taken
@@ -324,3 +325,4 @@ internal fun Player.loadLoadout(
 internal fun potionName(objId: Int): String = ServerCacheManager.getItem(objId)?.name ?: "potion"
 
 private const val AUTO_SMASH_VIALS = "varbit.auto_smash_vials"
+private const val LEAVE_PLACEHOLDERS = "varbit.bank_leaveplaceholders"

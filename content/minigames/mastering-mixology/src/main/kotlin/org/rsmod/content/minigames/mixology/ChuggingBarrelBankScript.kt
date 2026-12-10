@@ -17,6 +17,7 @@ import org.rsmod.api.script.onIfModalDrag
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.interfaces.bank.BankHook
 import org.rsmod.content.interfaces.bank.QuantityMode
+import org.rsmod.content.interfaces.bank.bankCloseGaps
 import org.rsmod.content.interfaces.bank.lastQtyInput
 import org.rsmod.content.interfaces.bank.leftClickQtyMode
 import org.rsmod.game.entity.Player
@@ -177,6 +178,7 @@ class ChuggingBarrelBankScript @Inject constructor(private val storage: PotionSt
     private fun ProtectedAccess.fill(family: PotionFamily, doses: Int) {
         val name = potionName(family.oneDose)
         val result = player.fillBarrel(families, source(), family, doses)
+        bankCloseGaps()
         when (result.outcome) {
             FillOutcome.BarrelFull ->
                 mes("Your chugging barrel doesn't have space to store any more $name.")
@@ -216,6 +218,7 @@ class ChuggingBarrelBankScript @Inject constructor(private val storage: PotionSt
 
     private fun ProtectedAccess.load(loadout: Int) {
         val short = player.loadLoadout(families, source(), loadout)
+        bankCloseGaps()
         UpdateInventory.updateInvFull(player, player.chuggingBarrel())
         if (short == null) {
             mes("You don't have enough space in your bank account.")

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.placeholder
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -114,6 +115,28 @@ class ChuggingBarrelTransferTest : MixologyTransactionTestBase() {
         assertEquals(10, player.barrelDoses(agility))
         assertEquals(10, player.bankDoses(AGILITY))
         assertEquals(2, player.bank().count(VIAL))
+    }
+
+    @Test
+    fun `emptying a bank stack leaves a placeholder when placeholders are on`() {
+        val player = banker()
+        VarPlayerIntMapSetter.set(player, "varbit.auto_smash_vials", 1)
+        VarPlayerIntMapSetter.set(player, "varbit.bank_leaveplaceholders", 1)
+        player.putInBank(AGILITY_4, 2)
+        assertEquals(8, player.fillBarrel(families, null, agility, 8).moved)
+        val left = checkNotNull(player.bank()[0])
+        assertEquals(placeholder(checkNotNull(ServerCacheManager.getItem(id(AGILITY_4)))).id, left.id)
+        assertEquals(0, player.bankDoses(AGILITY))
+    }
+
+    @Test
+    fun `emptying a bank stack leaves the slot empty when placeholders are off`() {
+        val player = banker()
+        VarPlayerIntMapSetter.set(player, "varbit.auto_smash_vials", 1)
+        VarPlayerIntMapSetter.set(player, "varbit.bank_leaveplaceholders", 0)
+        player.putInBank(AGILITY_4, 2)
+        assertEquals(8, player.fillBarrel(families, null, agility, 8).moved)
+        assertNull(player.bank()[0])
     }
 
     @Test

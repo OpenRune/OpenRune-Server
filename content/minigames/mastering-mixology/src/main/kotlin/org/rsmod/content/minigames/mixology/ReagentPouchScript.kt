@@ -8,6 +8,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.inv.storage.PlayerItemStorageContext
 import org.rsmod.api.inv.storage.PlayerItemStorageHook
+import org.rsmod.api.inv.storage.VirtualItemConsumePolicy
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invDel
@@ -15,6 +16,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.script.onEvent
@@ -23,6 +25,7 @@ import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
+import org.rsmod.content.interfaces.bank.bankAdd
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.map.zone.ZoneKey
@@ -132,26 +135,57 @@ class BankProximity @Inject constructor(private val locs: LocRegistry) {
     }
 }
 
+/** All or nothing: the storage hook contract has no partial redirect. */
+internal fun Player.collectIntoReagentPouch(name: String, amount: Int): Int {
+    val pouch = reagentPouch()
+    if (amount <= 0 || pouch.count(name) + amount > ReagentPouch.CAPACITY) return 0
+    val result = invTransaction(pouch) { add(select(pouch), name.asRSCM(RSCMType.OBJ), amount) }
+    return if (result.success) amount else 0
+}
+
+internal fun Player.takeFromReagentPouch(name: String, amount: Int): Int {
+    val pouch = reagentPouch()
+    val taken = minOf(amount, pouch.count(name))
+    if (taken <= 0) return 0
+    val result = invDel(pouch, name.asRSCM(RSCMType.OBJ), taken)
+    return if (result.success) taken else 0
+}
+
+/** Moves each secondary into the bank; whatever the bank can't take stays in the pouch. */
+internal fun Player.emptyReagentPouchToBank(): Boolean {
+    val pouch = reagentPouch()
+    var all = true
+    for (name in ReagentPouch.SECONDARIES) {
+        val amount = pouch.count(name)
+        if (amount <= 0) continue
+        val type = ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)) ?: continue
+        val taken = takeFromReagentPouch(name, amount)
+        val added = bankAdd(type, taken)
+        if (added < taken) {
+            invTransaction(pouch) { add(select(pouch), type.id, taken - added) }
+            all = false
+        }
+    }
+    return all
+}
+
 class ReagentPouchStorageHook @Inject constructor(private val banks: BankProximity) :
     PlayerItemStorageHook {
+    override val consumePolicy: VirtualItemConsumePolicy = VirtualItemConsumePolicy.StorageFirst
+
     override fun shouldProcess(ctx: PlayerItemStorageContext): Boolean =
         ctx.inventory === ctx.player.inv &&
             ctx.itemInternal in ReagentPouch.SECONDARIES &&
-            ctx.player.holdsOpenReagentPouch() &&
-            banks.isNear(ctx.player)
+            ctx.player.holdsOpenReagentPouch()
 
     override fun contains(ctx: PlayerItemStorageContext): Int =
-        ctx.player.reagentPouch().count(ctx.itemInternal)
+        if (banks.isNear(ctx.player)) ctx.player.reagentPouch().count(ctx.itemInternal) else 0
 
-    override fun remove(ctx: PlayerItemStorageContext, amount: Int): Int {
-        val pouch = ctx.player.reagentPouch()
-        val taken = minOf(amount, pouch.count(ctx.itemInternal))
-        if (taken <= 0) return 0
-        val result = ctx.player.invDel(pouch, ctx.itemInternal.asRSCM(RSCMType.OBJ), taken)
-        return if (result.success) taken else 0
-    }
+    override fun remove(ctx: PlayerItemStorageContext, amount: Int): Int =
+        if (banks.isNear(ctx.player)) ctx.player.takeFromReagentPouch(ctx.itemInternal, amount) else 0
 
-    override fun add(ctx: PlayerItemStorageContext, amount: Int): Int = 0
+    override fun add(ctx: PlayerItemStorageContext, amount: Int): Int =
+        ctx.player.collectIntoReagentPouch(ctx.itemInternal, amount)
 }
 
 class ReagentPouchModule : PluginModule() {
@@ -168,7 +202,7 @@ class ReagentPouchScript @Inject constructor(private val banks: BankProximity) :
             onOpHeld3(pouch) { empty() }
             onOpHeld4(pouch) { check() }
             onOpHeld5(pouch) { destroy(it) }
-            onEvent<HeldBanksideEvents.Type>(pouch.asRSCM(RSCMType.OBJ)) { emptyIntoBank(player) }
+            onEvent<HeldBanksideEvents.Type>(pouch.asRSCM(RSCMType.OBJ)) { banksideOp(player) }
         }
     }
 
@@ -203,8 +237,16 @@ class ReagentPouchScript @Inject constructor(private val banks: BankProximity) :
         }
     }
 
-    private fun emptyIntoBank(player: Player) {
-        player.emptyReagentPouchInto(player.invMap.getOrPut("inv.bank"))
+    private fun banksideOp(player: Player) {
+        if (ReagentPouch.SECONDARIES.any { player.inv.physicalCount(it) > 0 }) {
+            if (!player.fillReagentPouch()) {
+                player.mes("You have no secondary ingredients that fit in the pouch.")
+            }
+            return
+        }
+        if (!player.emptyReagentPouchToBank()) {
+            player.mes("You don't have enough space in your bank account.")
+        }
     }
 
     private fun ProtectedAccess.check() {

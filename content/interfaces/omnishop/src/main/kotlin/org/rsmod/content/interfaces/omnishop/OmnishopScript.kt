@@ -90,7 +90,7 @@ class OmnishopScript @Inject constructor(
             mes("You don't have enough inventory space.")
             return
         }
-        hooks.forEach { it.purchased(player, stock.row, quantity) }
+        hooks.forEach { it.purchased(player, shop, stock.row, stock.obj.id, quantity) }
         redraw()
     }
 

@@ -8,7 +8,7 @@ interface OmnishopBuyHook {
 
     fun replacesObj(stockRow: Int): Boolean = false
 
-    fun purchased(player: Player, stockRow: Int, quantity: Int) {}
+    fun purchased(player: Player, shopRow: Int, stockRow: Int, obj: Int, quantity: Int) {}
 }
 
 class OmnishopModule : PluginModule() {
