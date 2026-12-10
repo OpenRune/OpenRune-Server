@@ -265,18 +265,25 @@ constructor(
             val state =
                 when {
                     boss == null -> "Zalcano is not present."
-                    phase == Phase.Down -> "Zalcano is present and vulnerable."
+                    isDamaged() -> "Zalcano is present and has taken some damage."
                     else -> "Zalcano is present and at full health."
                 }
             return "There are no adventurers within the prison. $state"
         }
-        val state = if (phase == Phase.Down) "vulnerable" else "at full health"
+        val state = if (isDamaged()) "has taken some damage" else "at full health"
         return if (count == 1) {
             "There is 1 adventurer within the prison. Zalcano is present and $state."
         } else {
             "There are $count adventurers within the prison. Zalcano is present and $state."
         }
     }
+
+    private fun isDamaged(): Boolean =
+        if (phase == Phase.Down) {
+            (boss?.hitpoints ?: 0) < HP_MAX
+        } else {
+            armour < ARMOUR_MAX
+        }
 
     fun isOnBlueSymbol(player: Player): Boolean {
         return symbols.any {
