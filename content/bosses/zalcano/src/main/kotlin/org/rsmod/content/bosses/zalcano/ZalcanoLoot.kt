@@ -34,10 +34,11 @@ class ZalcanoModule : PluginModule() {
 
 class ZalcanoDropHook @Inject constructor(private val areaChecker: AreaChecker) : NpcDeathDropHook {
     override fun tryConsume(context: NpcDeathDropContext): Boolean {
-        if (!context.remains || context.dropType.internalName != "obj.infernal_ashes") {
+        if (!context.remains || !areaChecker.inArea(ZALCANO_AREA, context.dropCoords)) {
             return false
         }
-        return areaChecker.inArea(ZALCANO_AREA, context.dropCoords)
+        return context.dropType.internalName == "obj.infernal_ashes" ||
+            context.dropType.internalName == "obj.bones"
     }
 
     override fun suppressesDropTable(context: NpcDeathKillContext): Boolean =
@@ -169,10 +170,10 @@ constructor(
     private fun weightedPick(
         contributors: List<ZalcanoManager.Contribution>,
     ): ZalcanoManager.Contribution {
-        val total = contributors.sumOf { it.points }
+        val total = contributors.sumOf { it.tertiaryPoints }
         var roll = random.of(total)
         for (contribution in contributors) {
-            roll -= contribution.points
+            roll -= contribution.tertiaryPoints
             if (roll < 0) {
                 return contribution
             }

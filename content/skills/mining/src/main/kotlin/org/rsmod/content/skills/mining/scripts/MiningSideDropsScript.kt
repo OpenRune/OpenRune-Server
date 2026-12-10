@@ -7,12 +7,15 @@ import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.map.square.MapSquareKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class MiningSideDropsScript @Inject constructor(private val random: GameRandom) : PluginScript() {
+class MiningSideDropsScript
+@Inject
+constructor(private val random: GameRandom, private val objRepo: ObjRepository) : PluginScript() {
     override fun ScriptContext.startup() {
         onEvent<SkillingActionCompleteEvent> {
             val product = context as? SkillingActionContext.Product ?: return@onEvent
@@ -35,10 +38,14 @@ class MiningSideDropsScript @Inject constructor(private val random: GameRandom) 
         }
         if (player.invAdd(player.inv, "obj.prif_crystal_shard").success) {
             player.mes("You have obtained a crystal shard!")
+        } else {
+            objRepo.add(CRYSTAL_SHARD, player.coords, CRYSTAL_SHARD_DURATION, player)
         }
     }
 
     private companion object {
         private const val TRAHAEARN_REGION = 13250
+        private const val CRYSTAL_SHARD = "obj.prif_crystal_shard"
+        private const val CRYSTAL_SHARD_DURATION = 300
     }
 }
