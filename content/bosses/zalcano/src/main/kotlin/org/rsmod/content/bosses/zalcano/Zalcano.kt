@@ -209,6 +209,10 @@ constructor(
                         manager.debugSwapRock()
                         player.mes("Swapped Zalcano's active rock.")
                     }
+                    "freeze" -> {
+                        val frozen = manager.debugToggleMovement()
+                        player.mes("Zalcano movement ${if (frozen) "frozen" else "resumed"}.")
+                    }
                     "loot" -> {
                         val obj =
                             when (args.getOrNull(1)?.lowercase()) {

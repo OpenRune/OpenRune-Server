@@ -119,6 +119,7 @@ constructor(
     private var symbols: List<ActiveSymbol> = emptyList()
     private var nextAttackCycle: Int = -1
     private var bossMoveCycle: Int = -1
+    private var movementFrozen: Boolean = false
     private var attacksPerformed: Int = 0
     var golem: Npc? = null
         private set
@@ -509,6 +510,11 @@ constructor(
         arena.swapActiveRock()
     }
 
+    fun debugToggleMovement(): Boolean {
+        movementFrozen = !movementFrozen
+        return movementFrozen
+    }
+
     fun forceAttack(kind: AttackKind, player: Player) {
         val npc = boss ?: return
         if (phase != Phase.Armoured) {
@@ -655,6 +661,9 @@ constructor(
     }
 
     private fun tickBossMovement(npc: Npc) {
+        if (movementFrozen) {
+            return
+        }
         if (mapClock.cycle < bossMoveCycle) {
             return
         }
