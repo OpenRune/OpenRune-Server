@@ -24,6 +24,8 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.player.events.AttackKind
+import org.rsmod.api.player.events.PlayerAttackEvents
 import org.rsmod.api.player.righthand
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Npc
@@ -38,16 +40,27 @@ import org.rsmod.map.CoordGrid
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-class BryophytaGrowthlingHitTest {
+class BryophytaGrowthlingTest {
     @Test
-    fun `melee axe hit prunes the growthling`() {
+    fun `melee axe attack prunes before the weapon animation`() {
         val f = Fixture()
-        val hit = f.hit(HitType.Melee, AXE)
+        val prepare = f.attackPrepare(AttackKind.Melee, AXE)
 
-        f.boss.onGrowthlingHit(f.growthling, hit)
+        f.boss.onGrowthlingAttackPrepare(prepare)
 
-        assertEquals(0, hit.damage)
+        assertEquals(1, prepare.cycles)
         assertEquals(0, f.growthling.hitpoints)
+    }
+
+    @Test
+    fun `spell with an axe does not prune`() {
+        val f = Fixture()
+        val prepare = f.attackPrepare(AttackKind.Spell, AXE)
+        val hitpoints = f.growthling.hitpoints
+
+        f.boss.onGrowthlingAttackPrepare(prepare)
+
+        assertEquals(hitpoints, f.growthling.hitpoints)
     }
 
     @Test
@@ -115,6 +128,20 @@ class BryophytaGrowthlingHitTest {
 
         init {
             playerList[player.slotId] = player
+        }
+
+        fun attackPrepare(kind: AttackKind, weapon: String): PlayerAttackEvents.AttackPrepare {
+            val weaponType = ServerCacheManager.getItem(weapon.asRSCM(RSCMType.OBJ))!!
+            player.righthand = InvObj(weaponType.id, 1)
+            return PlayerAttackEvents.AttackPrepare(
+                player = player,
+                target = growthling,
+                kind = kind,
+                weapon = weaponType,
+                spell = null,
+                special = false,
+                cycles = 4,
+            )
         }
 
         fun hit(type: HitType, weapon: String): HitBuilder {
