@@ -300,7 +300,7 @@ constructor(
         }
         markThrow(player)
         val maxHit = tephraMaxHit(player, blue)
-        val hit = if (blue || random.of(20) != 0) random.of(1, maxHit) else 0
+        val hit = if (random.of(20) != 0) random.of(1, maxHit) else 0
         playTephraThrow(player, npc)
         worldQueues.add(TEPHRA_IMPACT_DELAY) {
             if (phase != Phase.Armoured || boss !== npc || npc.hitpoints <= 0) {
@@ -313,11 +313,16 @@ constructor(
         }
     }
 
-    fun blockGolemHit(hit: HitBuilder) {
+    fun blockGolemHit(hit: HitBuilder, golem: Npc) {
         if (hit.origin === ZalcanoTephraHit) {
             return
         }
         hit.damage = 0
+        val source = hit.sourceSlot?.takeIf { hit.isFromPlayer }?.let { playerList[it] } ?: return
+        if (hit.righthandType()?.id != IMBUED_TEPHRA_ID) {
+            return
+        }
+        throwWieldedTephraAtGolem(source, golem)
     }
 
     fun blockArmouredHit(hit: HitBuilder) {
@@ -350,8 +355,36 @@ constructor(
         }
         val blue = isOnBlueSymbol(player)
         val maxHit = tephraMaxHit(player, blue)
-        val damage = if (blue || random.of(20) != 0) random.of(1, maxHit) else 0
+        val damage = if (random.of(20) != 0) random.of(1, maxHit) else 0
         applyArmourDamage(player, npc, damage, maxHit)
+    }
+
+    private fun throwWieldedTephraAtGolem(player: Player, golem: Npc) {
+        if (golem !== this.golem || golem.hitpoints <= 0) {
+            return
+        }
+        if (!canThrow(player)) {
+            return
+        }
+        markThrow(player)
+        val slot = Wearpos.RightHand.slot
+        val worn = player.worn[slot] ?: return
+        if (worn.id != IMBUED_TEPHRA_ID) {
+            return
+        }
+        if (player.invDel(player.worn, worn.id, 1, slot = slot).failure) {
+            return
+        }
+        val blue = isOnBlueSymbol(player)
+        val maxHit = tephraMaxHit(player, blue)
+        val damage = if (random.of(20) != 0) random.of(1, maxHit) else 0
+        player.anim("seq.human_chinchompa_attack_pvn")
+        fireTephraProjectile(player, golem)
+        if (damage > 0) {
+            player.withHitOrigin(ZalcanoTephraHit) {
+                golem.queueHit(player, TEPHRA_IMPACT_DELAY, HitType.Typeless, damage, npcHitModifier)
+            }
+        }
     }
 
     fun blockDownedHit(hit: HitBuilder) {

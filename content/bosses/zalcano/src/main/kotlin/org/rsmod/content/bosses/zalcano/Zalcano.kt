@@ -68,7 +68,7 @@ constructor(
             onModifyNpcHit(weak) { manager.blockDownedHit(hit) }
         }
         ServerCacheManager.getNpc("npc.zalcano_golem".asRSCM(RSCMType.NPC))?.let {
-            onModifyNpcHit(it) { manager.blockGolemHit(hit) }
+            onModifyNpcHit(it) { manager.blockGolemHit(hit, npc) }
         }
 
         onOpLoc1("loc.zalcano_furnace") { refineTephra(it.loc) }
