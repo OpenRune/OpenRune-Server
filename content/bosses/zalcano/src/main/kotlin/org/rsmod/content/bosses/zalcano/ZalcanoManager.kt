@@ -152,7 +152,11 @@ constructor(
         blueSymbolPlayers.remove(player)
         orangeMessageCycles.remove(player)
         empowerMessageCycles.remove(player)
-        player.uuid?.let { throwReadyCycles.remove(it) }
+        player.uuid?.let {
+            shieldDamage.remove(it)
+            hitpointDamage.remove(it)
+            throwReadyCycles.remove(it)
+        }
         if (barPlayers.remove(player)) {
             boss?.let { hpBar.onClose(player, it) }
         }
@@ -265,8 +269,11 @@ constructor(
             return "There are no adventurers within the prison. $state"
         }
         val state = if (phase == Phase.Down) "vulnerable" else "at full health"
-        val adventurers = if (count == 1) "adventurer" else "adventurers"
-        return "There are $count $adventurers within the prison. Zalcano is present and $state."
+        return if (count == 1) {
+            "There is 1 adventurer within the prison. Zalcano is present and $state."
+        } else {
+            "There are $count adventurers within the prison. Zalcano is present and $state."
+        }
     }
 
     fun isOnBlueSymbol(player: Player): Boolean {
