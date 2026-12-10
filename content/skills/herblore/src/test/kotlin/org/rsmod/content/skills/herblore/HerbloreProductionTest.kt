@@ -2,6 +2,7 @@ package org.rsmod.content.skills.herblore
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.util.Wearpos
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.coroutines.Continuation
@@ -44,7 +45,6 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
-import dev.openrune.util.Wearpos
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
