@@ -558,7 +558,8 @@ constructor(
         player.mes(
             "rock=${arena.activeRock ?: "none"} loc=${arena.activeRockLoc?.coords ?: "none"} " +
                 "symbols=$activeSymbols first=$debugSymbol " +
-                "golem=$golemActive players=$trackedPlayers nextAttack=$nextAttackIn",
+                "golem=${golem?.coords ?: "none"} golemHp=${golem?.hitpoints ?: 0} " +
+                "players=$trackedPlayers nextAttack=$nextAttackIn",
         )
         player.mes("musicArea=$musicArea musicId=$musicId")
     }
@@ -919,6 +920,12 @@ constructor(
 
     private fun tickGolem() {
         val npc = boss ?: return
+        if (golem?.isSlotAssigned == false) {
+            golem = null
+            golemSpawnCycle = -1
+            golemAbsorbCycle = -1
+            golemSpawnCoords = null
+        }
         if (golem == null && golemSpawnCycle != -1 && mapClock.cycle >= golemSpawnCycle) {
             spawnGolem(npc)
         }
