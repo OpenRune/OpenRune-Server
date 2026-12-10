@@ -36,3 +36,22 @@ and match `age × 2` (age 3 = 6, age 6 = 12 maximum) on the recorded symbol.
 - Damage max is `(age * 2).coerceAtMost(26)`.
 
 The packet log is the authoritative observable behavior for this encounter.
+
+## Rev-242 server inspection
+
+`::zalcano npc` on the running rev-242 server reports:
+
+```text
+Zalcano npc=npc.zalcano attackRate=null respawnRate=11 hp=1000 size=5;
+weak=npc.zalcano_weak respawnRate=11
+```
+
+- The NPC has no `attackRate` parameter; the encounter's special attacks are
+  driven by `ZalcanoManager.ATTACK_INTERVAL = 10`, not by the NPC field the wiki
+  infobox displays as 5.
+- `respawnRate = 11` is the pack override in
+  `content/bosses/zalcano/pack/src/main/resources/pack/configs/zalcano_npcs.toml`
+  (both strong and weak forms). The base OSRS NPC field is 37 ticks per the
+  wiki; the 11-tick re-add is the observable encounter behavior (917 → 928).
+- The orange symbol pulse is not an NPC/area config field. It is
+  `SYMBOL_DAMAGE_INTERVAL = 3`, checked against the recorded 714/717 hits.
