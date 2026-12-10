@@ -141,13 +141,7 @@ public class EnchantedBolts @Inject constructor(private val random: GameRandom) 
     private fun dragonfireImmune(target: PathingEntity): Boolean =
         when (target) {
             is Npc -> target.visType.param(params.draconic) != 0
-            is Player ->
-                target.vars["varbit.prayer_protectfrommagic"] != 0 ||
-                    DragonfireProtection.resolveMaxHit(
-                        target,
-                        DragonfireProtection.DragonfireType.Chromatic,
-                        1,
-                    ) <= 0
+            is Player -> DragonfireProtection.isProtected(target)
             else -> false
         }
 
