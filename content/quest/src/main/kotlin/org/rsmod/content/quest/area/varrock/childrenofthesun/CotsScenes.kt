@@ -26,7 +26,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 internal interface CotsScenes {
     suspend fun delegation(access: ProtectedAccess)
 
-    suspend fun eavesdrop(access: ProtectedAccess)
+    suspend fun eavesdrop(access: ProtectedAccess, onHeard: () -> Unit)
 
     suspend fun toRoof(access: ProtectedAccess)
 
@@ -338,7 +338,7 @@ constructor(
         }
     }
 
-    override suspend fun eavesdrop(access: ProtectedAccess) {
+    override suspend fun eavesdrop(access: ProtectedAccess, onHeard: () -> Unit) {
         access.ifCloseChat()
         music.unlockAndPlay(access.player, MusicRow.getRow("dbrow.music_plots_and_plans"))
         val player = access.player
@@ -364,6 +364,7 @@ constructor(
                 access.cutTo(CotsPlaces.EavesdropCamera)
                 eavesdropClosing()
             }
+            onHeard()
         }
     }
 
