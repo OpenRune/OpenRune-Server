@@ -80,15 +80,63 @@ class GauntletItemsTest {
             assertEquals(0, player.inv.count(dust))
         }
 
-    private fun GameTestState.runShardTest(body: GameTestScope.(String, String) -> Unit) {
-        for ((shard, dust) in MODES) {
+    @Test
+    fun GameTestState.`component grinding overflow leaves every item unchanged`() =
+        runItemTest(COMPONENTS) { component, shard ->
+            fillPack(component, 1)
+            player.inv[2] = InvObj(shard, Int.MAX_VALUE - 5)
+            val before = player.inv.objs.toList()
+
+            crush(component)
+            crush(component)
+
+            assertEquals(before, player.inv.objs.toList())
+        }
+
+    @Test
+    fun GameTestState.`component grinding stacks eighty shards once in a full pack`() =
+        runItemTest(COMPONENTS) { component, shard ->
+            fillPack(component, 1)
+            player.inv[2] = InvObj(shard, 50)
+
+            crush(component)
+            crush(component)
+
+            assertEquals(0, player.inv.count(component))
+            assertEquals(130, player.inv.count(shard))
+            assertEquals(25, player.inv.count("obj.bones"))
+            assertEquals(1, player.inv.count("obj.gauntlet_pestle"))
+        }
+
+    @Test
+    fun GameTestState.`component grinding frees its slot for a new shard stack`() =
+        runItemTest(COMPONENTS) { component, shard ->
+            fillPack(component, 1)
+
+            crush(component)
+            crush(component)
+
+            assertEquals(0, player.inv.count(component))
+            assertEquals(80, player.inv.count(shard))
+            assertEquals(26, player.inv.count("obj.bones"))
+            assertEquals(1, player.inv.count("obj.gauntlet_pestle"))
+        }
+
+    private fun GameTestState.runShardTest(body: GameTestScope.(String, String) -> Unit) =
+        runItemTest(MODES, body)
+
+    private fun GameTestState.runItemTest(
+        items: List<Pair<String, String>>,
+        body: GameTestScope.(String, String) -> Unit,
+    ) {
+        for ((input, output) in items) {
             val module = object : AbstractModule() {
                 override fun configure() {
                     bind(GauntletRuns::class.java).toInstance(mockk())
                 }
             }
             runInjectedGameTest(GauntletItems::class, module, GauntletItems::class) {
-                body(shard, dust)
+                body(input, output)
             }
         }
     }
@@ -113,6 +161,14 @@ class GauntletItemsTest {
         val MODES = listOf(
             "obj.gauntlet_crystal_shard" to "obj.gauntlet_crystal_shard_crushed",
             "obj.gauntlet_crystal_shard_hm" to "obj.gauntlet_crystal_shard_crushed_hm",
+        )
+        val COMPONENTS = listOf(
+            "obj.gauntlet_melee_component" to "obj.gauntlet_crystal_shard",
+            "obj.gauntlet_magic_component" to "obj.gauntlet_crystal_shard",
+            "obj.gauntlet_ranged_component" to "obj.gauntlet_crystal_shard",
+            "obj.gauntlet_melee_component_hm" to "obj.gauntlet_crystal_shard_hm",
+            "obj.gauntlet_magic_component_hm" to "obj.gauntlet_crystal_shard_hm",
+            "obj.gauntlet_ranged_component_hm" to "obj.gauntlet_crystal_shard_hm",
         )
     }
 }

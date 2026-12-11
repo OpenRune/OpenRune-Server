@@ -1,7 +1,11 @@
 package org.rsmod.content.minigames.gauntlet
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
@@ -66,8 +70,22 @@ constructor(private val manager: InstanceManager, private val runs: GauntletRuns
     }
 
     private fun ProtectedAccess.grindComponent(component: String, shard: String) {
-        invDel(inv, component, 1)
-        invAdd(inv, shard, COMPONENT_SHARDS)
+        val result = player.invTransaction(inv) {
+            val inventory = select(inv)
+            delete {
+                from = inventory
+                obj = component.asRSCM(RSCMType.OBJ)
+                strictCount = 1
+            }
+            insert {
+                into = inventory
+                obj = shard.asRSCM(RSCMType.OBJ)
+                strictCount = COMPONENT_SHARDS
+            }
+        }
+        if (!result.success) {
+            return
+        }
         spam("You grind the component down into crystal shards.")
     }
 
