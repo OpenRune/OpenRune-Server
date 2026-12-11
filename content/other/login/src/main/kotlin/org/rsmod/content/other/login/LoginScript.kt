@@ -68,8 +68,8 @@ constructor(
         sendSocial()
         sendOpVisibility()
         sendWelcomeMessage()
-        val validDidYouKnow = DidyouknowRow.all().filter { it.mobileonly != true }.random()
-        mes("Did you know? ${validDidYouKnow.tip}", ChatType.DidYouKnow)
+        runCatching { DidyouknowRow.all().filter { it.mobileonly != true }.random() }
+            .onSuccess { mes("Did you know? ${it.tip}", ChatType.DidYouKnow) }
         sendVars()
     }
 

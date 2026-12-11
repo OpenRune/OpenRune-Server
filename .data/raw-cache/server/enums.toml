@@ -93,6 +93,7 @@ valueType = "ENUM"
 "obj.smokerune" = "enum.combo_rune_smoke"
 "obj.steamrune" = "enum.combo_rune_steam"
 "obj.lavarune" = "enum.combo_rune_lava"
+"obj.aetherrune" = "enum.combo_rune_aether"
 
 [[enum]]
 isServerOnly = true
@@ -153,6 +154,16 @@ valueType = "OBJ"
 [enum.values]
 0 = "obj.earthrune"
 1 = "obj.firerune"
+
+[[enum]]
+isServerOnly = true
+id = "enum.combo_rune_aether"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+0 = "obj.cosmicrune"
+1 = "obj.soulrune"
 
 [[enum]]
 isServerOnly = true
