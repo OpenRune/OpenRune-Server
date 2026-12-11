@@ -10,6 +10,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -43,6 +44,9 @@ constructor(
         weapon: ItemServerType,
         ammo: ItemServerType?,
     ): Boolean = RangedAmmunition.attemptAmmoUsage(player, weapon, ammo)
+
+    public fun activeAmmo(player: Player, weapon: ItemServerType): InvObj? =
+        RangedAmmunition.activeAmmo(player, weapon)
 
     /**
      * Consumes ammunition from the player's `quiver` slot, deducting it and handling possible ammo

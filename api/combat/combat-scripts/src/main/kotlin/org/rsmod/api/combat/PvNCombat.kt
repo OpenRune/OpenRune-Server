@@ -163,7 +163,7 @@ constructor(
             return
         }
 
-        val quiver = player.quiver
+        val quiver = ammunition.activeAmmo(player, righthandType)
         val quiverType = getOrNull(quiver)
 
         val canUseAmmo = ammunition.attemptAmmoUsage(player, righthandType, quiverType)

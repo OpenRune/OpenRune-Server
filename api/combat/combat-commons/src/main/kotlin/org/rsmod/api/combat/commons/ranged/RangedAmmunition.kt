@@ -4,15 +4,20 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.CategoryType
+import dev.openrune.types.util.UncheckedType
 import dev.openrune.util.Wearpos
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.back
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.quiver
+import org.rsmod.api.player.righthand
 import org.rsmod.api.player.torso
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.obj.Obj
@@ -43,6 +48,68 @@ public object RangedAmmunition {
             "obj.skillcape_max_dizanas",
             "obj.skillcape_max_dizanas_trouver",
         )
+
+    private var Player.dizanasAmmoObj: Int by intVarp("varp.dizanas_quiver_temp_ammo")
+    private var Player.dizanasAmmoCount: Int by intVarp("varp.dizanas_quiver_temp_ammo_amount")
+
+    private const val NO_OBJ = -1
+
+    public fun isDizanasQuiver(obj: InvObj?): Boolean = DIZANAS_QUIVERS.any { obj.isType(it) }
+
+    public fun wearsDizanasQuiver(player: Player): Boolean = isDizanasQuiver(player.back)
+
+    @OptIn(UncheckedType::class)
+    public fun dizanasQuiverAmmo(player: Player): InvObj? {
+        val count = player.dizanasAmmoCount
+        val obj = player.dizanasAmmoObj
+        return if (count > 0 && obj >= 0) InvObj(obj, count) else null
+    }
+
+    public fun setDizanasQuiverAmmo(player: Player, ammo: InvObj?) {
+        val kept = ammo?.takeIf { it.count > 0 }
+        player.dizanasAmmoObj = kept?.id ?: NO_OBJ
+        player.dizanasAmmoCount = kept?.count ?: 0
+    }
+
+    public fun isQuiverStorable(obj: ItemServerType): Boolean =
+        obj.wearpos1 == Wearpos.Quiver.slot && obj.stackable
+
+    public fun activeAmmo(player: Player, weapon: ItemServerType): InvObj? =
+        firedStoredAmmo(player, weapon) ?: player.quiver
+
+    private fun firedStoredAmmo(player: Player, weapon: ItemServerType): InvObj? {
+        if (fits(weapon, getOrNull(player.quiver)) || !wearsDizanasQuiver(player)) {
+            return null
+        }
+        val stored = dizanasQuiverAmmo(player) ?: return null
+        return stored.takeIf { fits(weapon, getOrNull(it)) }
+    }
+
+    public fun firedAmmoRangedStrengthOffset(player: Player): Int =
+        firedAmmoOffset(player) {
+            it.param(params.ranged_strength) + it.param(params.additive_ranged_strength)
+        }
+
+    public fun firedAmmoRangedAttackOffset(player: Player): Int =
+        firedAmmoOffset(player) { it.param(params.attack_ranged) }
+
+    private inline fun firedAmmoOffset(player: Player, bonus: (ItemServerType) -> Int): Int {
+        val weapon = getOrNull(player.righthand) ?: return 0
+        val stored = getOrNull(firedStoredAmmo(player, weapon)) ?: return 0
+        val idle = getOrNull(player.quiver)
+        return bonus(stored) - (idle?.let(bonus) ?: 0)
+    }
+
+    private fun fits(weapon: ItemServerType, ammo: ItemServerType?): Boolean =
+        when {
+            weapon.isCategoryType("category.crossbow") ->
+                ammo != null && validateBolts(weapon, ammo) is Validation.Valid
+            weapon.isCategoryType("category.bow") ->
+                ammo != null && validateArrows(weapon, ammo) is Validation.Valid
+            weapon.isCategoryType("category.ballista") ->
+                ammo != null && validateJavelins(weapon, ammo) is Validation.Valid
+            else -> true
+        }
 
     /** The obj spawn duration when an ammunition is dropped on the ground after being fired. */
     public const val DEFAULT_AMMO_DROP_DURATION: Int = 200
@@ -163,6 +230,16 @@ public object RangedAmmunition {
         eventBus: EventBus,
     ) {
         val startObj = player.worn[wearpos.slot]
+        if (wearpos == Wearpos.Quiver && !startObj.isType(wornType) && wearsDizanasQuiver(player)) {
+            val stored = dizanasQuiverAmmo(player)
+            if (stored.isType(wornType)) {
+                check(stored.count >= detract) {
+                    "Unexpected low Dizana's quiver count: ${stored.count} (expected=$detract)"
+                }
+                setDizanasQuiverAmmo(player, stored.copy(count = stored.count - detract))
+                return
+            }
+        }
         check(startObj.isType(wornType)) {
             "Expected worn obj to match `wornType`: wearpos=$wearpos, obj=$startObj, type=$wornType"
         }
