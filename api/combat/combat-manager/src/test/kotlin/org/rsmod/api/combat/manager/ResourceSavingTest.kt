@@ -41,6 +41,9 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.runes.MagicRunes
+import org.rsmod.api.spells.runes.combo.ComboRune
+import org.rsmod.api.spells.runes.combo.ComboRuneRepository
+import org.rsmod.api.spells.runes.compact.CompactRuneRepository
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Npc
@@ -148,6 +151,67 @@ class ResourceSavingTest {
 
         assertEquals(MagicRuneManager.CastResult.Success.Consumed(false), result)
         assertEquals(7, f.pouchCount())
+    }
+
+    @Test
+    fun `five pouch mist cannot pay for Water Wave and no runes are lost`() {
+        val f = Fixture()
+        val blood = item("obj.bloodrune")
+        f.inv(0, item("obj.bh_rune_pouch"), 1)
+        f.inv(1, blood, 1)
+        f.pouch(5)
+
+        val spell = f.waterWave()
+        assertEquals(
+            listOf(MagicRunes.Validation.Invalid.NotEnoughRunes(item("obj.waterrune"))),
+            f.validate(spell).filterIsInstance<MagicRunes.Validation.Invalid>(),
+        )
+        assertEquals(MagicRuneManager.CastResult.Failure.MissingObjRequirements, f.cast(spell))
+        assertEquals(1, f.invCount(blood))
+        assertEquals(5, f.pouchCount())
+        assertTrue(f.spellSpends.isEmpty())
+    }
+
+    @Test
+    fun `Water Wave consumes mist split across inventory and pouch exactly once`() {
+        val f = Fixture()
+        val mist = item("obj.mistrune")
+        val blood = item("obj.bloodrune")
+        f.inv(0, item("obj.bh_rune_pouch"), 1)
+        f.inv(1, mist, 6)
+        f.inv(2, blood, 1)
+        f.pouch(1)
+        val spell = f.waterWave()
+
+        assertEquals(MagicRuneManager.CastResult.Success.Consumed(false), f.cast(spell))
+        assertEquals(0, f.invCount(mist))
+        assertEquals(0, f.pouchCount())
+        assertEquals(0, f.invCount(blood))
+        assertEquals(MagicRuneManager.CastResult.Failure.MissingObjRequirements, f.cast(spell))
+        assertEquals(0, f.invCount(mist))
+        assertEquals(0, f.pouchCount())
+        assertEquals(0, f.invCount(blood))
+    }
+
+    @Test
+    fun `repeated pouch sources are checked together before inventory is consumed`() {
+        val f = Fixture()
+        f.inv(0, f.mind, 1)
+        f.pouch(5)
+        val first = MagicRunes.Validation.Valid.HasEnough(
+            MagicRunes.Source.VarBitSource(POUCH, 5, "obj.airrune")
+        )
+        val second = MagicRunes.Validation.Valid.HasEnough(
+            MagicRunes.Source.VarBitSource(POUCH, 2, "obj.airrune")
+        )
+
+        assertEquals(
+            MagicRuneManager.CastResult.Failure.NotEnoughVarBit,
+            f.cast(first, second, f.invRunes(0, f.mind, 1)),
+        )
+        assertEquals(1, f.invCount(f.mind))
+        assertEquals(5, f.pouchCount())
+        assertTrue(f.spellSpends.isEmpty())
     }
 
     @Test
@@ -469,12 +533,14 @@ class ResourceSavingTest {
             )
         val objCharges = mockk<ObjChargeManager>()
         val charges = CombatChargeManager(objCharges, random)
+        private val combos = mockk<ComboRuneRepository>(relaxed = true)
+        private val compact = mockk<CompactRuneRepository>(relaxed = true)
         private val runes =
             spyk(
                 MagicRuneManager(
                     mockk(relaxed = true),
-                    mockk(relaxed = true),
-                    mockk(relaxed = true),
+                    combos,
+                    compact,
                     mockk(relaxed = true),
                     mockk(relaxed = true),
                     mockk(relaxed = true),
@@ -526,6 +592,27 @@ class ResourceSavingTest {
             every { runes.validateSpell(player, spell) } returns runeSets.toList()
             return runes.delReqs(player, spell)
         }
+
+        fun waterWave(): MagicSpell {
+            val water = item("obj.waterrune")
+            val mist = item("obj.mistrune")
+            val blood = item("obj.bloodrune")
+            every { combos.comboRunes } returns listOf(ComboRune(mist, air, water))
+            val compactId = org.rsmod.api.enums.RuneEnums.rune_compact_ids[mist]!!
+            every { compact[mist] } returns compactId
+            VarPlayerIntMapSetter.set(player, "varbit.rune_pouch_type_1", compactId)
+            return mockk<MagicSpell>(relaxed = true) {
+                every { objReqs } returns listOf(
+                    MagicSpell.ObjRequirement(air, 5, null),
+                    MagicSpell.ObjRequirement(water, 7, null),
+                    MagicSpell.ObjRequirement(blood, 1, null),
+                )
+            }
+        }
+
+        fun validate(spell: MagicSpell) = runes.validateSpell(player, spell)
+
+        fun cast(spell: MagicSpell) = runes.delReqs(player, spell)
 
         fun invRunes(slot: Int, rune: ItemServerType, count: Int) =
             MagicRunes.Validation.Valid.HasEnough(

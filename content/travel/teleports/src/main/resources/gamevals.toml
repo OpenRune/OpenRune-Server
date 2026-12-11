@@ -2,8 +2,10 @@
 teleport_destination = 56100
 teleport_item = 56101
 teleport_route = 56102
+charter_fares = 64401
 
 [gamevals.dbrow]
+charter_fares = 63739
 teleport_dest_memoirs_0 = 56100
 teleport_dest_memoirs_1 = 56101
 teleport_dest_memoirs_2 = 56102

@@ -170,7 +170,9 @@ constructor(
 
         // Ensure player has enough varbits to be removed.
         val varbitSources = sources.filterIsInstance<MagicRunes.Source.VarBitSource>()
-        val enoughVarBits = varbitSources.all { player.vars[it.varbit] >= it.count }
+        val varbitCounts =
+            varbitSources.groupingBy { it.varbit }.fold(0L) { count, source -> count + source.count }
+        val enoughVarBits = varbitCounts.all { (varbit, count) -> player.vars[varbit] >= count }
         if (!enoughVarBits) {
             return CastResult.Failure.NotEnoughVarBit
         }

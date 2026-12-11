@@ -11,6 +11,7 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
@@ -24,6 +25,16 @@ const val QUEST_COMPLETE_JINGLE = "jingle.quest_complete_1"
 
 internal const val QUEST_DIALOGUE_CLOSE_TIMER = "timer.quest_dialogue_close"
 internal const val QUEST_SCROLL_CLOSE_TIMER = "timer.quest_scroll_close"
+
+private val QUEST_REWARD_COMPONENTS = listOf(
+    "component.questscroll:quest_reward1",
+    "component.questscroll:quest_reward2",
+    "component.questscroll:quest_reward3",
+    "component.questscroll:quest_reward4",
+    "component.questscroll:quest_reward5",
+    "component.questscroll:quest_reward6",
+    "component.questscroll:quest_reward7",
+)
 
 private fun scheduleClose(
     access: ProtectedAccess,
@@ -250,22 +261,19 @@ data class Quest(
         access.player.questsCompleted++
         access.mes("Congratulations, you've completed a quest: @q_mes@$displayName</col>")
 
+        access.player.midiSong("midi.silence")
         access.player.midiJingle(completeJingle)
 
-        scheduleClose(access, closeDialogue, QUEST_DIALOGUE_CLOSE_TIMER) { ifCloseChat() }
-        access.ifOpenMain("interface.questscroll")
-        scheduleClose(access, closeScroll, QUEST_SCROLL_CLOSE_TIMER) {
-            ifCloseSub("interface.questscroll")
-        }
         access.ifSetText("component.questscroll:quest_title", "You have completed ${displayName}!")
-        val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
-        access.ifSetText("component.questscroll:quest_reward1", "$questPoints $questPointLabel")
-
         access.ifSetObj("component.questscroll:quest_model", obj = itemDisplay.item, zoom = itemDisplay.zoom)
-        if (itemDisplay.x != null && itemDisplay.y != null) {
-            val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
-            access.player.client.write(IfSetPosition(model, itemDisplay.x, itemDisplay.y))
+        val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
+        access.player.client.write(IfSetPosition(model, itemDisplay.x ?: 78, itemDisplay.y ?: 128))
+
+        for (component in QUEST_REWARD_COMPONENTS) {
+            access.ifSetText(component, "")
         }
+        val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
+        access.ifSetText(QUEST_REWARD_COMPONENTS[0], "$questPoints $questPointLabel")
 
         val rewardLines = mutableListOf<String>()
 
@@ -285,12 +293,14 @@ data class Quest(
 
         rewardLines += rewards.extraLines
 
-        val linesToShow = rewardLines.take(6)
+        for (i in 0 until minOf(rewardLines.size, QUEST_REWARD_COMPONENTS.size - 1)) {
+            access.ifSetText(QUEST_REWARD_COMPONENTS[i + 1], rewardLines[i])
+        }
 
-        for (i in 0 until 6) {
-            val componentId = "component.questscroll:quest_reward${i + 2}"
-            val text = linesToShow.getOrNull(i) ?: ""
-            access.ifSetText(componentId, text)
+        access.ifOpenMainModal("interface.questscroll")
+        scheduleClose(access, closeDialogue, QUEST_DIALOGUE_CLOSE_TIMER) { ifCloseChat() }
+        scheduleClose(access, closeScroll, QUEST_SCROLL_CLOSE_TIMER) {
+            ifCloseSub("interface.questscroll")
         }
     }
 }
