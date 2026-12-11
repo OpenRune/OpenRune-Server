@@ -225,16 +225,15 @@ class DragonSlayerQuest :
 
     private suspend fun Dialogue.anotherMazeKey() {
         chatPlayer(quiz, "Can I have another key to Melzar's Maze?")
-        if (player.ownsAny(MAZE_KEY)) {
-            chatNpc(neutral, "I think you've already got a key somewhere.")
-            return
+        when (player.grantMazeKey()) {
+            MazeKeyGrant.AlreadyOwned ->
+                chatNpc(neutral, "I think you've already got a key somewhere.")
+            MazeKeyGrant.NoRoom -> mesbox("You don't have enough inventory space for the key.")
+            MazeKeyGrant.Granted -> {
+                chatNpc(happy, "Of course! Here you go.")
+                objbox(MAZE_KEY, "The Guildmaster hands you a key.")
+            }
         }
-        if (access.invAdd(access.inv, MAZE_KEY, 1).failure) {
-            mesbox("You don't have enough inventory space for the key.")
-            return
-        }
-        chatNpc(happy, "Of course! Here you go.")
-        objbox(MAZE_KEY, "The Guildmaster hands you a key.")
     }
 
     private suspend fun Dialogue.offerQuest() {
@@ -476,14 +475,11 @@ class DragonSlayerQuest :
             "Adventurers sometimes go in there to prove themselves, so I can give you this key to " +
                 "Melzar's Maze.",
         )
-        if (player.ownsAny(MAZE_KEY)) {
-            return
+        when (player.grantMazeKey()) {
+            MazeKeyGrant.AlreadyOwned -> Unit
+            MazeKeyGrant.NoRoom -> mesbox("You don't have enough inventory space for the key.")
+            MazeKeyGrant.Granted -> objbox(MAZE_KEY, "The Guildmaster hands you a key.")
         }
-        if (access.invAdd(access.inv, MAZE_KEY, 1).failure) {
-            mesbox("You don't have enough inventory space for the key.")
-            return
-        }
-        objbox(MAZE_KEY, "The Guildmaster hands you a key.")
     }
 
     private suspend fun Dialogue.shipAnswer() {

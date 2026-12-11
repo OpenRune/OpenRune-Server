@@ -145,6 +145,38 @@ class DragonSlayerItemMoveTest {
         assertEquals(9, player.planksMade)
     }
 
+    @Test
+    fun `the guildmaster hands over one maze key and refuses a second`() {
+        val player = player()
+
+        assertEquals(MazeKeyGrant.Granted, player.grantMazeKey())
+        assertEquals(1, player.inv.count(MAZE_KEY))
+        val before = player.inv.objs.toList()
+        assertEquals(MazeKeyGrant.AlreadyOwned, player.grantMazeKey())
+        assertEquals(before, player.inv.objs.toList())
+    }
+
+    @Test
+    fun `a full inventory gets no maze key and loses nothing`() {
+        val player = player()
+        fill(player, from = 0)
+        val before = player.inv.objs.toList()
+
+        assertEquals(MazeKeyGrant.NoRoom, player.grantMazeKey())
+        assertEquals(before, player.inv.objs.toList())
+    }
+
+    @Test
+    fun `a banked maze key counts as owned`() {
+        val player = player()
+        val bank = player.invMap.getOrPut("inv.bank")
+        bank[0] = InvObj(MAZE_KEY, 1)
+
+        assertEquals(MazeKeyGrant.AlreadyOwned, player.grantMazeKey())
+        assertEquals(0, player.inv.count(MAZE_KEY))
+        assertEquals(1, bank.count(MAZE_KEY))
+    }
+
     private fun buyPiece(player: Player): Boolean =
         player.exchange(take = listOf(COINS to 10_000), give = listOf(LOZAR to 1))
 
@@ -180,6 +212,7 @@ class DragonSlayerItemMoveTest {
         private const val LOZAR = "obj.mappart2"
         private const val THALZAR = "obj.mappart3"
         private const val MAP = "obj.dragonmap"
+        private const val MAZE_KEY = "obj.melzarkey"
 
         private val restored = mutableListOf<() -> Unit>()
 

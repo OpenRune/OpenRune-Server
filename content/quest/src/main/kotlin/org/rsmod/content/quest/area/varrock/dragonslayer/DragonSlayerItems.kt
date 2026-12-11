@@ -4,7 +4,15 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.MAZE_KEY
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.ownsAny
 import org.rsmod.game.entity.Player
+
+internal enum class MazeKeyGrant {
+    Granted,
+    AlreadyOwned,
+    NoRoom,
+}
 
 /**
  * Takes every `obj to count` in [take] and adds every `obj to count` in [give] in one inventory
@@ -31,3 +39,10 @@ internal fun Player.exchange(
             }
         }
     }.success
+
+internal fun Player.grantMazeKey(): MazeKeyGrant =
+    when {
+        ownsAny(MAZE_KEY) -> MazeKeyGrant.AlreadyOwned
+        exchange(take = emptyList(), give = listOf(MAZE_KEY to 1)) -> MazeKeyGrant.Granted
+        else -> MazeKeyGrant.NoRoom
+    }

@@ -2,7 +2,6 @@ package org.rsmod.api.combat.commons
 
 import org.rsmod.game.entity.Player
 
-/** Whether dragonfire protection applies to [Player], which needs Dragon Slayer I started. */
 public fun interface DragonfireQuestGate {
     public fun hasStartedDragonSlayer(player: Player): Boolean
 }

@@ -33,10 +33,6 @@ internal fun Player.grabInto(objType: Int, count: Int, removeFromGround: () -> B
 internal fun Player.hasRoomFor(objType: Int, count: Int): Boolean =
     invAdd(inv, objType, count, autoCommit = false).success
 
-/**
- * True when a script handles [obj]'s Take op itself, e.g. a shared supply that hands out copies
- * and stays on the ground. Grabbing would skip that script and delete the source.
- */
 internal fun ObjInteractions.hasScriptedTake(obj: Obj, type: ItemServerType): Boolean {
     val trigger = opTrigger(obj, InteractionOp.Op3, type) ?: return false
     return trigger !is ObjDefaultEvents.Op
