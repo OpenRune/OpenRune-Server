@@ -31,7 +31,7 @@ public object MapAreaDecoder {
             }
 
         // Zone areas
-        cursor = buf.readUnsignedByte(cursor)
+        cursor = buf.readShort(cursor)
         val zoneCount = cursor.value
         val zoneAreas: Byte2ObjectMap<ShortSet> =
             if (zoneCount == 0) {
