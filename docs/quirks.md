@@ -260,3 +260,11 @@ finished Black Arm player at the doors and NPCs (rev 232) and a Leagues auto-com
   Fossil Island topics come with those quests. King Roald only has the Shield of Arrav and
   lamp topics. Baraek has no Ring of Charos(a) or Treasure Trail dialogue.
 - Chathead expressions are chosen by hand.
+
+## Charter fare quest policy
+
+Charter fares apply the Cabin Fever discount through the configured quest-requirements
+policy. `assume-completed` therefore grants the discount without saved quest completion,
+whereas OSRS requires the quest to be completed. This deliberately keeps discounts
+consistent with the same policy used for destination access. `respect-progress` checks
+saved completion; `virtual-completions` also accepts the configured virtual completion.
