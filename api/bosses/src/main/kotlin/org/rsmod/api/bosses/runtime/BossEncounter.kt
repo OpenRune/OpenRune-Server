@@ -12,6 +12,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcApproach
 import org.rsmod.game.headbar.Headbar
 import org.rsmod.map.CoordGrid
 
@@ -62,7 +63,15 @@ class BossEncounter(
 
     internal var standTickRunning: Boolean = false
 
+    /** The player [Effect.SetFocus] stored, resolved by [TargetExpr.Focus]. */
+    var focus: Player? = null
+
+    /** Where [TargetExpr.Focus] re-rolls from when the stored [focus] is no longer valid. */
+    internal var focusArea: Area? = null
+
     private val ownedLocs = mutableMapOf<CoordGrid, OwnedLoc>()
+
+    private val tileTags = mutableMapOf<CoordGrid, MutableSet<String>>()
 
     fun ownsLocAt(tile: CoordGrid): Boolean = tile in ownedLocs
 
@@ -70,11 +79,30 @@ class BossEncounter(
 
     internal fun hasStandLocs(): Boolean = ownedLocs.values.any { it.onStand != null }
 
-    internal fun releaseOwnedLocAt(tile: CoordGrid): OwnedLoc? = ownedLocs.remove(tile)
+    internal fun ownedLocTiles(loc: String): List<CoordGrid> =
+        ownedLocs.filterValues { it.loc == loc }.keys.toList()
 
     internal fun addOwnedLoc(tile: CoordGrid, loc: OwnedLoc) {
         ownedLocs[tile] = loc
     }
+
+    internal fun removeOwnedLoc(tile: CoordGrid, keepTags: Boolean = false): OwnedLoc? {
+        if (!keepTags) tileTags.remove(tile)
+        return ownedLocs.remove(tile)
+    }
+
+    internal fun tag(tile: CoordGrid, tag: String) {
+        tileTags.getOrPut(tile) { mutableSetOf() } += tag
+    }
+
+    internal fun untag(tile: CoordGrid, tag: String) {
+        val tags = tileTags[tile] ?: return
+        tags -= tag
+        if (tags.isEmpty()) tileTags.remove(tile)
+    }
+
+    internal fun taggedTiles(tag: String): List<CoordGrid> =
+        tileTags.filterValues { tag in it }.keys.toList()
 
     private val ownedNpcs = mutableListOf<Npc>()
 
@@ -87,6 +115,8 @@ class BossEncounter(
     fun firstOwnedNpc(predicate: (Npc) -> Boolean): Npc? = ownedNpcs.firstOrNull(predicate)
 
     fun ownedNpcSnapshot(): List<Npc> = ownedNpcs.toList()
+
+    fun ownedNpcList(): List<Npc> = ownedNpcs.filter { it.isSlotAssigned }
 
     fun releaseOwnedNpcs(): List<Npc> {
         val released = ownedNpcs.toList()
@@ -156,7 +186,8 @@ class BossEncounter(
     private var forceAttackThreshold = -1
 
     init {
-        npc.movementLocked = currentPhase?.lockMovement == true
+        applyMovementMode(currentPhase)
+        bossLogger.debug { "${npc.bossTag} encounter created in phase '$currentPhaseName'" }
     }
 
     val currentPhase: PhaseSpec?
@@ -165,6 +196,7 @@ class BossEncounter(
     /** Switches phase state only; does not run the phase's [PhaseSpec.entry]. */
     fun transitionTo(phaseName: String, tick: Int) {
         val from = currentPhaseName
+        bossLogger.debug { "${npc.bossTag} phase '$from' -> '$phaseName' (tick $tick)" }
         currentPhaseName = phaseName
         queuedAbility = null
         phaseEnteredTick = tick
@@ -183,9 +215,18 @@ class BossEncounter(
         val idle = phase?.idleAnim
         if (idle != null) npc.setIdleAnim(idle) else npc.clearIdleAnim()
 
-        npc.movementLocked = phase?.lockMovement == true
+        applyMovementMode(phase)
 
         if (phase?.keepFacingLock != true) npc.clearFacingLock()
+    }
+
+    private fun applyMovementMode(phase: PhaseSpec?) {
+        npc.movementLocked = phase?.lockMovement == true
+        npc.scriptedMovement = phase?.scriptedMovement == true
+        npc.approach = phase?.approach ?: NpcApproach.StopInRange
+        npc.interactsWhenUnderTarget = phase?.interactUnderTarget == true
+        // A face lock from before the phase (e.g. intro dialogue) would otherwise persist.
+        if (npc.scriptedMovement) npc.resetFaceEntity()
     }
 
     fun selectAbility(selector: Selector, tick: Int, target: Player? = null): String? {
@@ -327,6 +368,23 @@ class BossEncounter(
                 val wanted = Angles.normalise(npc.vars[condition.bearingVarn] + condition.offset)
                 target != null &&
                     abs(Angles.delta(Angles.bearing(npc.centreTile, target.coords), wanted)) <= condition.halfArc
+            }
+            is Condition.TileInFootprint -> {
+                val at =
+                    tiles?.tile(condition.tile)
+                        ?: error("TileInFootprint evaluated outside an effect.")
+                at.level == npc.coords.level &&
+                    at.x in npc.coords.x until npc.coords.x + npc.size &&
+                    at.z in npc.coords.z until npc.coords.z + npc.size
+            }
+            is Condition.TilesInFootprint -> {
+                val name = condition.name
+                val scope = checkNotNull(tiles) { "tilesInFootprint(\"$name\") evaluated outside an effect." }
+                scope.set(name).any {
+                    it.level == npc.coords.level &&
+                        it.x in npc.coords.x until npc.coords.x + npc.size &&
+                        it.z in npc.coords.z until npc.coords.z + npc.size
+                }
             }
             is Condition.TilesEmpty -> {
                 val name = condition.name
