@@ -4,11 +4,13 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.types.NpcServerType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.bosses.runtime.BossEncounter
+import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 
@@ -42,7 +44,7 @@ class DoomRotationTest {
             encounter.npc.vars[DoomVarns.STEP_ATTACKS] = 0
             assertNull(encounter.selectPriorityAbility(cycle * 100, null))
             encounter.npc.vars[DoomVarns.STEP_ATTACKS] = 1
-            assertEquals("standard", encounter.selectPriorityAbility(cycle * 100 + 10, null))
+            assertNull(encounter.selectPriorityAbility(cycle * 100 + 10, null))
             encounter.npc.vars[DoomVarns.STEP_ATTACKS] = 2
             assertEquals("start_shield", encounter.selectPriorityAbility(cycle * 100 + 15, null))
             encounter.transitionTo(DoomShield.PHASE, cycle * 100 + 15)
@@ -57,6 +59,62 @@ class DoomRotationTest {
         encounter.npc.vars[DoomVarns.ATTACKS] = 20
         encounter.npc.vars[DoomVarns.ROTATION_STEP] = DoomCar.POST_EMERGE
         assertNull(encounter.selectPriorityAbility(200, null))
+    }
+
+    @Test
+    fun `a fourth standard in a row never happens and a rock right after a rock is rare`() {
+        for (level in listOf(1, 5, 8, 9)) {
+            val encounter = encounter(level)
+            val selector = encounter.currentPhase!!.selector
+            repeat(DoomRotation.MAX_STANDARDS) { DoomRotation.onStandard(encounter.npc) }
+            repeat(200) { assertEquals("rock_throw", encounter.selectAbility(selector, it, null)) }
+            DoomRotation.onRock(encounter.npc)
+            val rocks = (200 until 2200).count { encounter.selectAbility(selector, it, null) == "rock_throw" }
+            assertTrue(rocks in 30..150, "rocks right after a rock: $rocks of 2000")
+        }
+    }
+
+    @Test
+    fun `rock chance by standards since the last rock follows the recorded rates`() {
+        assertEquals(listOf(5, 30, 75, 100), (0..3).map { DoomRotation.rockPercent(it, fresh = false) })
+        assertEquals(listOf(30, 50, 75, 100), (0..3).map { DoomRotation.rockPercent(it, fresh = true) })
+        val encounter = encounter(8)
+        val selector = encounter.currentPhase!!.selector
+        var tick = 0
+        fun rockShare(): Int = (0 until 4000).count { encounter.selectAbility(selector, tick++, null) == "rock_throw" } / 40
+        fun assertShare(expected: Int) = rockShare().let { assertTrue(it in expected - 5..expected + 5, "rock share $it, expected about $expected") }
+        assertTrue(DoomRotation.fresh(encounter.npc))
+        assertShare(30)
+        DoomRotation.onStandard(encounter.npc)
+        assertShare(50)
+        DoomRotation.onRock(encounter.npc)
+        DoomRotation.onStandard(encounter.npc)
+        assertShare(30)
+        DoomRotation.onStandard(encounter.npc)
+        assertShare(75)
+        DoomRotation.onRock(encounter.npc)
+        DoomRotation.onShockwaveEnd(encounter.npc)
+        assertShare(30)
+    }
+
+    @Test
+    fun `the emergence resumes the usual attacks and times the orbs itself`() {
+        for (level in 5..9) {
+            val spec = doomSpec(DoomDelve.of(level))
+            val emerge = (spec.abilities.getValue(DoomCar.EMERGE_ABILITY) as Effect.Sequence).effects
+            assertTrue(emerge.none { it is Effect.ForceNext })
+            assertTrue(Effect.NextAttackIn(DoomCar.POST_EMERGE_ATTACK_DELAY) in emerge)
+            val orbs = emerge.filterIsInstance<Effect.After>().single()
+            assertEquals(DoomCar.POST_EMERGE_ORB_DELAY, orbs.ticks)
+            assertEquals(Effect.Run("volatile_earth"), (orbs.effect as Effect.Whenever).then)
+            assertEquals(5, DoomCar.POST_EMERGE_ATTACK_DELAY)
+            assertEquals(6, DoomCar.POST_EMERGE_ORB_DELAY)
+            assertTrue("post_emerge_rock" !in spec.abilities)
+            val encounter = encounter(level)
+            encounter.npc.vars[DoomVarns.ROTATION_STEP] = DoomCar.POST_EMERGE
+            encounter.npc.vars[DoomVarns.STEP_ATTACKS] = 3
+            assertNull(encounter.selectPriorityAbility(10, null))
+        }
     }
 
     private fun encounter(level: Int): BossEncounter {

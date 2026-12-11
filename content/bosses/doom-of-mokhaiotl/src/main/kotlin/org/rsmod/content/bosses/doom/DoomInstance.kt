@@ -4,6 +4,7 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import org.rsmod.api.instances.BossInstanceRegistry
 import org.rsmod.api.instances.InstanceArea
+import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.instances.InstanceEnterTransition
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceScript
@@ -44,6 +45,9 @@ internal constructor(
                 }
             val level = startingLevel()
             withInstanceEnterTransition(InstanceEnterTransition(message = JUMP_MESSAGE), enter)
+            if (DoomArena.region(level) != DoomArena.region(1)) {
+                manager.resolveCoord(session, DoomArena.landing(level))?.let { telejump(it) }
+            }
             player.missedOrbs = 0
             acid.reset(player)
             loot.reset(player)
@@ -130,9 +134,9 @@ internal constructor(
                 )
             if (!proceed) return
         }
-        delves.removeHoles(session)
         val next = delves.currentLevel(player) + 1
-        val landing = manager.resolveCoord(session, DoomArena.LANDING) ?: return
+        delves.removeHoles(session, next - 1)
+        val landing = manager.resolveCoord(session, DoomArena.landing(next)) ?: return
         withInstanceEnterTransition(InstanceEnterTransition(message = DESCEND_MESSAGE)) { telejump(landing) }
         delves.startLevel(this, session, next)
     }
@@ -147,6 +151,24 @@ internal constructor(
         private const val DESCEND_MESSAGE = "You jump further into the burrow..."
         private const val NPC_VIEW_DISTANCE = 32
 
-        private val INSTANCE = InstanceArea.copyRegions(centerRegionId = DoomArena.REGION)
+        private const val REGION_ZONES = 8
+        private const val REGION_SPACING_ZONES = 16
+        private const val BRIDGE_FLAG_LEVEL = 1
+
+        private val INSTANCE =
+            InstanceArea.template(
+                RegionTemplate.createLarge {
+                    DoomArena.REGIONS.forEachIndexed { index, region ->
+                        for (level in listOf(0, BRIDGE_FLAG_LEVEL)) {
+                            copy((region shr 8) * REGION_ZONES, (region and 0xFF) * REGION_ZONES, level) {
+                                zoneWidth = REGION_ZONES
+                                zoneLength = REGION_ZONES
+                                regionZoneX = index * REGION_SPACING_ZONES
+                                regionZoneZ = 0
+                            }
+                        }
+                    }
+                }
+            )
     }
 }

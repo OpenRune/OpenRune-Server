@@ -5,6 +5,8 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Collections
+import java.util.IdentityHashMap
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -14,9 +16,12 @@ import org.rsmod.api.bosses.spec.Condition.InPhase
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.bonus.WornBonuses
+import org.rsmod.api.player.combatClearQueue
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -48,19 +53,24 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                 include(countAttack)
                 include(larvaRoll)
             }
-        val standard = ability("standard", sequence(DoomAttacks.standard(delve), countAttack, larvaRoll))
+        val standard =
+            ability(
+                "standard",
+                sequence(DoomAttacks.standard(delve), external(DoomRotation.STANDARD_EXT), countAttack, larvaRoll),
+            )
         val meleeCharge = ability("melee_charge", DoomCharge.meleeCharge(delve))
         val rockThrow =
             ability(
                 "rock_throw",
                 sequence(
                     DoomRockThrow.rockThrow(delve),
+                    external(DoomRotation.ROCK_EXT),
                     countAttack,
                     larvaRoll,
                     after(
                         MELEE_CHARGE_DELAY,
                         whenever(
-                            InPhase(FIGHT_PHASE) and varnIs(DoomVarns.ROTATION_STEP, 0),
+                            InPhase(FIGHT_PHASE) and !varnIs(DoomVarns.ROTATION_STEP, DoomCar.POST_EMERGE),
                             chance(MELEE_CHARGE_ONE_IN, run(meleeCharge)),
                         ),
                     ),
@@ -71,7 +81,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
         val scriptedRockThrow =
             ability(
                 "rock_throw_scripted",
-                sequence(DoomRockThrow.rockThrow(delve), countAttack, larvaRoll),
+                sequence(DoomRockThrow.rockThrow(delve), external(DoomRotation.ROCK_EXT), countAttack, larvaRoll),
                 attackDelay = delve.attackSpeed * DoomRockThrow.attackSlots(delve),
             )
         val volatileEarth =
@@ -82,15 +92,9 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
             )
 
         if (delve.hasBurrow) {
-            val emergenceRock =
-                ability(
-                    "post_emerge_rock",
-                    sequence(DoomRockThrow.rockThrow(delve), countAttack, larvaRoll, forceNext(volatileEarth)),
-                    attackDelay = 1,
-                )
             ability(DoomCar.ENTER_ABILITY, DoomCar.enter(delve))
             if (delve.carSlams > 0) ability(DoomCar.SHOT_ABILITY, DoomAttacks.burrowShot(delve))
-            ability(DoomCar.EMERGE_ABILITY, DoomCar.emerge(emergenceRock))
+            ability(DoomCar.EMERGE_ABILITY, DoomCar.emerge(volatileEarth))
             ability(DoomCar.ROCK_HIT_ABILITY) {
                 knockback("seq.agilityarena_player_spikedback", DoomArena.AREA)
                 hit {
@@ -122,8 +126,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                 forceWhen(shieldDue and varnIs(DoomVarns.ROTATION_STEP, 0), it, once = true)
                 if (delve.hasBurrow) {
                     val afterWave = varnIs(DoomVarns.ROTATION_STEP, DoomCar.POST_SHOCKWAVE)
-                    forceWhen(afterWave and varnAtLeast(DoomVarns.STEP_ATTACKS, 2), it)
-                    forceWhen(afterWave and varnIs(DoomVarns.STEP_ATTACKS, 1), standard)
+                    forceWhen(afterWave and varnAtLeast(DoomVarns.STEP_ATTACKS, DoomCar.POST_SHOCKWAVE_ATTACKS), it)
                 }
             }
             if (!delve.hasBurrow) {
@@ -131,13 +134,19 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
             }
             weightedSelectorRandom {
                 +random(tongue, weight = 1, requires = WithinMeleeRange)
-                +random(standard, weight = STANDARD_WEIGHT, requires = !WithinMeleeRange)
-                +random(rockThrow, weight = ROCK_THROW_WEIGHT, requires = !WithinMeleeRange)
+                for (fresh in listOf(true, false)) {
+                    for (standards in 0..DoomRotation.MAX_STANDARDS) {
+                        val rock = DoomRotation.rockPercent(standards, fresh)
+                        val here = !WithinMeleeRange and DoomRotation.at(standards, fresh)
+                        if (rock < 100) +random(standard, weight = 100 - rock, requires = here)
+                        if (rock > 0) +random(rockThrow, weight = rock, requires = here)
+                    }
+                }
             }
         }
 
         if (delve.hasBurrow) {
-            phase(DoomCar.ENTRY_PHASE, transmog = DoomNpcs.BOSS, lockMovement = true) {}
+            phase(DoomCar.ENTRY_PHASE, lockMovement = true) {}
             phase(DoomCar.PHASE, transmog = DoomNpcs.BURROWED, lockMovement = true) {
                 every(1, DoomCar.chargeTick(delve))
             }
@@ -161,10 +170,54 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
     }
 
 internal const val FIGHT_PHASE = "fight"
-private const val STANDARD_WEIGHT = 60
-private const val ROCK_THROW_WEIGHT = 40
 private const val MELEE_CHARGE_DELAY = 2
 private const val MELEE_CHARGE_ONE_IN = 2
+
+internal object DoomRotation {
+    const val STANDARD_EXT = "doom.rotation_standard"
+    const val ROCK_EXT = "doom.rotation_rock"
+    const val SHOCKWAVE_END_EXT = "doom.rotation_shockwave_end"
+    const val MAX_STANDARDS = 3
+
+    private class State(var standards: Int = 0, var fresh: Boolean = true)
+
+    private val states: MutableMap<Npc, State> = Collections.synchronizedMap(IdentityHashMap())
+
+    private fun state(npc: Npc): State = states.getOrPut(npc) { State() }
+
+    fun standards(npc: Npc): Int = state(npc).standards.coerceAtMost(MAX_STANDARDS)
+
+    fun fresh(npc: Npc): Boolean = state(npc).fresh
+
+    fun onStandard(npc: Npc) {
+        state(npc).standards++
+    }
+
+    fun onRock(npc: Npc) {
+        val state = state(npc)
+        state.standards = 0
+        state.fresh = false
+    }
+
+    fun onShockwaveEnd(npc: Npc) {
+        state(npc).fresh = true
+    }
+
+    fun forget(npc: Npc) {
+        states.remove(npc)
+    }
+
+    fun at(standards: Int, fresh: Boolean): Condition =
+        Condition.Custom { npc, _ -> standards(npc) == standards && fresh(npc) == fresh }
+
+    fun rockPercent(standards: Int, fresh: Boolean): Int =
+        when {
+            standards >= MAX_STANDARDS -> 100
+            standards == 2 -> 75
+            standards == 1 -> if (fresh) 50 else 30
+            else -> if (fresh) 30 else 5
+        }
+}
 
 @Singleton
 internal class DoomSpecs @Inject constructor() {
@@ -208,6 +261,10 @@ internal constructor(
             ctx.tile?.let { deps.locRepo.add(it, ROCK_LOC, Int.MAX_VALUE, LocAngle[deps.random.of(4)], LocShape.CentrepieceStraight) }
         }
         deps.extensionRegistry.register(DoomCharge.PUNISH_BONUS_EXT) { _, npc, target, _ -> punishBonus(npc, target) }
+        deps.extensionRegistry.register(DoomRotation.STANDARD_EXT) { ctx -> DoomRotation.onStandard(ctx.npc) }
+        deps.extensionRegistry.register(DoomRotation.ROCK_EXT) { ctx -> DoomRotation.onRock(ctx.npc) }
+        deps.extensionRegistry.register(DoomRotation.SHOCKWAVE_END_EXT) { ctx -> DoomRotation.onShockwaveEnd(ctx.npc) }
+        onEvent<NpcStateEvents.Delete> { DoomRotation.forget(npc) }
         shockwaves.register(this)
         larvae.register(this)
         shields.register()
@@ -217,6 +274,9 @@ internal constructor(
             val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
             onNpcQueue(type, "queue.death") {
                 if (shields.absorbsDeath(npc)) return@onNpcQueue
+                deps.playerList
+                    .filter { it.coords.level == npc.coords.level && it.coords.chebyshevDistance(npc.coords) <= ARENA_REACH }
+                    .forEach { it.combatClearQueue() }
                 val unique = loot.roll(this)
                 holyWater.onDeath(this)
                 delves.onDeath(this, unique)
@@ -232,6 +292,7 @@ internal constructor(
 
     private companion object {
         private const val ROCK_LOC = "loc.dom_rock"
+        private const val ARENA_REACH = 40
         private const val PUNISH_BONUS_PERCENT = 20
         private const val PUNISH_BONUS_DELAY = 1
     }

@@ -8,7 +8,7 @@ internal data class DoomDelve(
     val basicProjTravel: Int,
     val basicProjMeleeStyle: Boolean,
     val secondaryProjCount: Int,
-    val rockShrapnelQuantity: IntRange,
+    val rockShrapnel: Int,
     val beamDamage: Int,
     val punishDelay: Int,
     val shockwaveSlams: Int,
@@ -17,7 +17,8 @@ internal data class DoomDelve(
     val acid: AcidSpread?,
     val shieldLarvaRate: IntRange?,
     val larvaSpawnCount: Int = 1,
-    val burrowRocks: IntRange = 25..29,
+    val burrowRocks: IntRange = 26..32,
+    val burrowRockCap: Int = 25,
     val trampleDamage: Int = 10,
     val carSlams: Int = 0,
     val secondaryProjTravel: Int = 90,
@@ -26,8 +27,11 @@ internal data class DoomDelve(
     val giantLarva: Boolean = false,
     val burrowCentreRock: Boolean = true,
 ) {
+    val burrowClusters: Int
+        get() = burrowRocks.last / 4
+
     val freshArena: Boolean
-        get() = level == 6
+        get() = level > 1 && DoomArena.region(level) != DoomArena.region(level - 1)
 
     val hasShield: Boolean
         get() = shieldLarvaRate != null
@@ -46,7 +50,7 @@ internal data class DoomDelve(
                     basicProjTravel = 150,
                     basicProjMeleeStyle = false,
                     secondaryProjCount = 1,
-                    rockShrapnelQuantity = 7..8,
+                    rockShrapnel = 8,
                     beamDamage = 60,
                     punishDelay = 7,
                     shockwaveSlams = 1,
@@ -63,11 +67,12 @@ internal data class DoomDelve(
                     basicProjTravel = 150,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 2,
-                    rockShrapnelQuantity = 10..12,
+                    secondaryProjTravel = 150,
+                    rockShrapnel = 12,
                     beamDamage = 60,
                     punishDelay = 7,
                     shockwaveSlams = 1,
-                    shieldCrawls = false,
+                    shieldCrawls = true,
                     larvaPrayer = LarvaPrayer.MeleeOrNone,
                     acid = null,
                     shieldLarvaRate = null,
@@ -80,7 +85,7 @@ internal data class DoomDelve(
                     basicProjTravel = 120,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 2,
-                    rockShrapnelQuantity = 12..15,
+                    rockShrapnel = 15,
                     beamDamage = 60,
                     punishDelay = 6,
                     shockwaveSlams = 2,
@@ -97,13 +102,13 @@ internal data class DoomDelve(
                     basicProjTravel = 120,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 3,
-                    rockShrapnelQuantity = 15..18,
+                    rockShrapnel = 18,
                     beamDamage = 80,
                     punishDelay = 6,
                     shockwaveSlams = 2,
                     shieldCrawls = false,
                     larvaPrayer = LarvaPrayer.Coloured,
-                    acid = AcidSpread(maxBleeds = 3, scatterPercent = 40, scatterAlong = 1..9, scatterLateral = 4),
+                    acid = AcidSpread(maxBleeds = 3),
                     shieldLarvaRate = 7..9,
                 ),
                 DoomDelve(
@@ -114,13 +119,13 @@ internal data class DoomDelve(
                     basicProjTravel = 90,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 3,
-                    rockShrapnelQuantity = 17..20,
+                    rockShrapnel = 20,
                     beamDamage = 80,
                     punishDelay = 6,
                     shockwaveSlams = 3,
                     shieldCrawls = false,
                     larvaPrayer = LarvaPrayer.Coloured,
-                    acid = AcidSpread(maxBleeds = 3, scatterPercent = 40, scatterAlong = 1..9, scatterLateral = 4),
+                    acid = AcidSpread(maxBleeds = 3),
                     shieldLarvaRate = 5..7,
                     larvaSpawnCount = 2,
                 ),
@@ -132,16 +137,16 @@ internal data class DoomDelve(
                     basicProjTravel = 90,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 3,
-                    rockShrapnelQuantity = 18..21,
+                    rockShrapnel = 23,
                     beamDamage = 99,
                     punishDelay = 6,
                     shockwaveSlams = 3,
                     shieldCrawls = false,
                     larvaPrayer = LarvaPrayer.Coloured,
-                    acid = AcidSpread(maxBleeds = 3, scatterPercent = 40, scatterAlong = 1..9, scatterLateral = 4),
+                    acid = AcidSpread(maxBleeds = 3),
                     shieldLarvaRate = 5..7,
                     larvaSpawnCount = 2,
-                    burrowRocks = 21..23,
+                    burrowRocks = 20..24,
                     trampleDamage = 20,
                     carSlams = 3,
                 ),
@@ -153,16 +158,16 @@ internal data class DoomDelve(
                     basicProjTravel = 90,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 3,
-                    rockShrapnelQuantity = 20..24,
+                    rockShrapnel = 25,
                     beamDamage = 99,
                     punishDelay = 5,
                     shockwaveSlams = 4,
                     shieldCrawls = false,
                     larvaPrayer = LarvaPrayer.Coloured,
-                    acid = AcidSpread(maxBleeds = 3, scatterPercent = 40, scatterAlong = 1..9, scatterLateral = 4),
+                    acid = AcidSpread(maxBleeds = 3),
                     shieldLarvaRate = 4..6,
                     larvaSpawnCount = 2,
-                    burrowRocks = 22..23,
+                    burrowRocks = 20..24,
                     trampleDamage = 30,
                     carSlams = 3,
                     secondaryProjTravel = 30,
@@ -176,16 +181,17 @@ internal data class DoomDelve(
                     basicProjTravel = 90,
                     basicProjMeleeStyle = true,
                     secondaryProjCount = 3,
-                    rockShrapnelQuantity = 16..26,
+                    rockShrapnel = 28,
                     beamDamage = 99,
                     punishDelay = 5,
                     shockwaveSlams = 5,
                     shieldCrawls = false,
                     larvaPrayer = LarvaPrayer.Coloured,
-                    acid = AcidSpread(maxBleeds = 4, scatterPercent = 40, scatterAlong = 1..12, scatterLateral = 6),
+                    acid = AcidSpread(maxBleeds = 4),
                     shieldLarvaRate = 4..6,
                     larvaSpawnCount = 1,
                     burrowRocks = 15..16,
+                    burrowRockCap = Int.MAX_VALUE,
                     trampleDamage = 40,
                     carSlams = 3,
                     secondaryProjTravel = 30,
@@ -198,10 +204,11 @@ internal data class DoomDelve(
 
         const val DEEP_LEVEL = 9
         private const val DEEP_HITPOINTS = 625
+        private val DEEP_BURROW_ROCKS = 11..12
 
         val DEEPEST: Int = NAMED.last().level
 
-        val LEVELS: List<DoomDelve> = NAMED + NAMED.last().copy(level = DEEP_LEVEL, hitpoints = DEEP_HITPOINTS)
+        val LEVELS: List<DoomDelve> = NAMED + NAMED.last().copy(level = DEEP_LEVEL, hitpoints = DEEP_HITPOINTS, burrowRocks = DEEP_BURROW_ROCKS)
 
         fun of(level: Int): DoomDelve = LEVELS.first { it.level == minOf(level, DEEP_LEVEL) }
     }
