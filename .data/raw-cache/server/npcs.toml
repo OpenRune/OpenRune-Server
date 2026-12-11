@@ -15638,6 +15638,7 @@ inherit = "npc.rt_summon_elemental_fire"
 id = "npc.yama"
 inherit = "npc.yama"
 [npc.params]
+"param.min_defence"=145
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50

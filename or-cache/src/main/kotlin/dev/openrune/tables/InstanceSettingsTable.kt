@@ -295,6 +295,23 @@ object InstanceSettingsTable {
             columnRSCM(EXIT_OBJECT, "loc.slayer_cave_kraken_boss_exit")
         }
 
+        row("dbrow.instance_yama") {
+            column(KEY, "yama")
+            columnCoord(EXIT_COORD, CoordGrid(1439, 10076, 0))
+            columnCoord(ENTER_COORD, CoordGrid(1503, 10050, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.yama")
+            column(BOSS_NAME, "Yama")
+            column(RECOMMENDED_COMBAT, 110, 126)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "The Master of Pacts, waiting on his throne in his domain.")
+            columnRSCM(EXIT_OBJECT, "loc.yama_exit")
+        }
+
         row("dbrow.instance_leviathan") {
             column(KEY, "leviathan")
             columnCoord(EXIT_COORD, CoordGrid(2064, 6436, 0))
