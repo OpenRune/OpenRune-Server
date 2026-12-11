@@ -6,10 +6,36 @@ import org.rsmod.api.bosses.spec.Area
 import org.rsmod.map.CoordGrid
 
 internal object DoomArena {
-    const val REGION = 5269
+    private const val ENTRY_REGION = 5269
+    private const val MID_REGION = 13668
+    private const val DEEP_REGION = 14180
+    private const val MID_FROM_LEVEL = 2
+    private const val DEEP_FROM_LEVEL = 6
+
+    val REGIONS = listOf(ENTRY_REGION, MID_REGION, DEEP_REGION)
 
     val BOSS_SPAWN = CoordGrid(1309, 9571, 0)
     val LANDING = CoordGrid(1311, 9559, 0)
+
+    fun region(level: Int): Int =
+        when {
+            level >= DEEP_FROM_LEVEL -> DEEP_REGION
+            level >= MID_FROM_LEVEL -> MID_REGION
+            else -> ENTRY_REGION
+        }
+
+    private fun inRegion(region: Int, localX: Int, localZ: Int): CoordGrid =
+        CoordGrid((region shr 8) * REGION_LENGTH + localX, (region and 0xFF) * REGION_LENGTH + localZ, 0)
+
+    fun bossSpawn(level: Int): CoordGrid = inRegion(region(level), BOSS_SPAWN.lx, BOSS_SPAWN.lz)
+
+    fun landing(level: Int): CoordGrid =
+        if (region(level) == ENTRY_REGION) LANDING
+        else inRegion(region(level), BOSS_SPAWN.lx + DEEP_LANDING_DX, BOSS_SPAWN.lz + DEEP_LANDING_DZ)
+
+    private const val REGION_LENGTH = 64
+    private const val DEEP_LANDING_DX = 2
+    private const val DEEP_LANDING_DZ = -5
     val GAP = CoordGrid(1310, 9557, 0)
     val LOBBY = CoordGrid(1311, 9551, 0)
 

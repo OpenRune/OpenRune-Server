@@ -69,7 +69,7 @@ internal object DoomShield {
         sequence(
             setVarn(DoomVarns.CHARGE_END, 0),
             setVarn(DoomVarns.CHARGE_LOOP_FROM, 0),
-            clearHeadbar(DoomCharge.CHARGE_BAR),
+            DoomCharge.hideBar,
             DoomCharge.beam(delve),
             after(END_DELAY, run(END_ABILITY)),
         )
@@ -83,7 +83,7 @@ internal object DoomShield {
                 setVarn(DoomVarns.GUARANTEED_HIT, 0),
                 setVarn(DoomVarns.CHARGE_END, 0),
                 setVarn(DoomVarns.CHARGE_LOOP_FROM, 0),
-                clearHeadbar(DoomCharge.CHARGE_BAR),
+                DoomCharge.hideBar,
                 external(EXIT_EXT, params = delve),
                 if (delve.hasBurrow) run(DoomCar.ENTER_ABILITY) else nextAttackIn(0),
             ),

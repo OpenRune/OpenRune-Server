@@ -1,5 +1,9 @@
 package org.rsmod.content.bosses.doom
 
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sign
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.HitType
@@ -54,7 +58,8 @@ internal object DoomAttacks {
     const val TONGUE_PRAYER_PENETRATION = 50
 
     private const val STANDARD_SEQ = "seq.dom_standard_range_attack"
-    private const val IMPACT_HEIGHT = 100
+    const val IMPACT_HEIGHT = 100
+    const val IMPACT_SLOT = 2
     private const val LAUNCH_DELAY = 55
     private const val BURROW_SHOT_TRAVEL = 90
 
@@ -91,8 +96,20 @@ internal object DoomAttacks {
         config: ProjectileConfig,
         from: TargetExpr.Single?,
         rounding: ImpactRounding = ImpactRounding.Down,
-    ): Effect =
-        projectile(
+        volley: Boolean = false,
+    ): Effect {
+        val impact =
+            sequence(
+                spotanim(
+                    style.impactSpotanim,
+                    height = IMPACT_HEIGHT,
+                    slot = IMPACT_SLOT,
+                    target = TargetExpr.CurrentTarget,
+                ),
+                soundTo(style.impactSynth),
+            )
+        val roll = Roll(0..delve.standardMaxHit)
+        return projectile(
             spotanim = style.projectile,
             config = config,
             from = from,
@@ -100,15 +117,15 @@ internal object DoomAttacks {
             impactRounding = rounding,
             hit =
                 hit {
-                    damage(Accuracy(Roll(0..delve.standardMaxHit)))
+                    damage(if (volley) roll else Accuracy(roll))
                     type(style.type)
-                    spotanim(style.impactSpotanim, height = IMPACT_HEIGHT, unlessPraying = true)
                     onHit(
-                        whenever(!TargetPraying(style.type), soundTo(style.impactSynth)),
+                        if (volley) impact else whenever(!TargetPraying(style.type), impact),
                         evenOnMiss = true,
                     )
                 },
         )
+    }
 }
 
 internal object DoomRockThrow {
@@ -120,6 +137,8 @@ internal object DoomRockThrow {
     private const val DEBRIS_HIT_TICKS = 3
     private const val SPLIT_HEIGHT = 244
     private const val DEBRIS_RADIUS = 4
+    private const val DEBRIS_RIM_WEIGHT = 4
+    private const val DEBRIS_INNER_WEIGHT = 3
     private const val CYCLES_PER_TICK = 30
     private const val SECOND_ROCK_DELAY = 3
     private const val SINGLE_THROW_SLOTS = 2
@@ -150,13 +169,30 @@ internal object DoomRockThrow {
             stepMultiplier = 3,
         )
 
-    private val midway =
-        customTile { npc, target ->
-            val centre = npc.coords.translate(npc.size / 2, npc.size / 2)
-            CoordGrid((centre.x + target.coords.x) / 2, (centre.z + target.coords.z) / 2, centre.level)
-        }
+    private val midway = customTile { npc, target -> aim(npc.coords.translate(npc.size / 2, npc.size / 2), target.coords) }
 
-    private val debrisFall: Effect =
+    fun aim(centre: CoordGrid, player: CoordGrid): CoordGrid {
+        val dx = centre.x - player.x
+        val dz = centre.z - player.z
+        val longer = max(abs(dx), abs(dz))
+        val shorter = min(abs(dx), abs(dz))
+        val steps = longer / 2
+        val straight = shorter * 2 <= longer
+        val stepX = if (straight && abs(dx) < abs(dz)) 0 else dx.sign
+        val stepZ = if (straight && abs(dx) >= abs(dz)) 0 else dz.sign
+        return player.translate(stepX * steps, stepZ * steps)
+    }
+
+    fun debris(centre: CoordGrid, picks: Int, random: GameRandom): List<CoordGrid> {
+        val drawn = List(picks - 1) {
+            var roll = random.of(DEBRIS_WEIGHTS.sumOf { it.second })
+            val (dx, dz) = DEBRIS_WEIGHTS.first { roll -= it.second; roll < 0 }.first
+            centre.translate(dx, dz)
+        }
+        return (listOf(centre) + drawn).distinct()
+    }
+
+    private val debrisShadow: Effect =
         sequence(
             mapSpotanim(DEBRIS_SHADOW, CurrentTile),
             oneOf(
@@ -164,6 +200,11 @@ internal object DoomRockThrow {
                     projectile(it, from = tile(AIM), target = CurrentTile, config = DEBRIS_CONFIG, impact = DEBRIS_IMPACT)
                 }
             ),
+        )
+
+    private val debrisFall: Effect =
+        sequence(
+            debrisShadow,
             after(
                 DEBRIS_HIT_TICKS,
                 hit {
@@ -175,6 +216,8 @@ internal object DoomRockThrow {
                 },
             ),
         )
+
+    private val rockTile: TileSet = customTiles(DoomArena.AREA) { _, target, _ -> listOf(target.coords) }
 
     private val rockLanding: Effect =
         sequence(
@@ -247,7 +290,8 @@ internal object DoomRockThrow {
                     mapSpotanim(splitSpotanim(style), tile(AIM), height = SPLIT_HEIGHT),
                     sound(SPLIT_SYNTH, at = tile(AIM)),
                     disablePrayers(overheadsOnly = true),
-                    onTiles(bound(debris), debrisFall),
+                    onTiles(bound(debris) - rockTile, debrisFall),
+                    onTiles(bound(debris) - (bound(debris) - rockTile), debrisShadow),
                     after(ROCK_LAND_TICKS, sequence(rockLanding, followUps(delve, style, debris))),
                     next?.let { after(SECOND_ROCK_DELAY, it) } ?: Effect.NoOp,
                 ),
@@ -263,25 +307,23 @@ internal object DoomRockThrow {
                     val shotStyle = if (index % 2 == 0) style else style.alternate
                     val travel = delve.secondaryProjTravel + index * CYCLES_PER_TICK
                     val config = ProjectileConfig.fixed(100, 100, delay = 0, travel = travel, angle = 0)
-                    withTile(SOURCE, randomOf(debris), DoomAttacks.styled(shotStyle, delve, config, from = tile(SOURCE)))
+                    withTile(
+                        SOURCE,
+                        randomOf(debris),
+                        DoomAttacks.styled(shotStyle, delve, config, from = tile(SOURCE), volley = true),
+                    )
                 }
             ),
         )
 
     private fun debrisTiles(delve: DoomDelve): TileSet =
-        customTiles(DoomArena.AREA) { _, target, random ->
-            val centre = target.coords
-            val around =
-                (-DEBRIS_RADIUS..DEBRIS_RADIUS).flatMap { dx ->
-                    (-DEBRIS_RADIUS..DEBRIS_RADIUS).mapNotNull { dz ->
-                        if (dx == 0 && dz == 0) null else centre.translate(dx, dz)
-                    }
-                }
-            listOf(centre) + around.pickDistinct(random.of(delve.rockShrapnelQuantity) - 1, random)
-        }
+        customTiles(DoomArena.AREA) { _, target, random -> debris(target.coords, delve.rockShrapnel, random) }
 
-    private fun <T> List<T>.pickDistinct(count: Int, random: GameRandom): List<T> {
-        val pool = toMutableList()
-        return List(count.coerceIn(0, pool.size)) { pool.removeAt(random.of(pool.size)) }
-    }
+    private val DEBRIS_WEIGHTS: List<Pair<Pair<Int, Int>, Int>> =
+        (-DEBRIS_RADIUS..DEBRIS_RADIUS).flatMap { dx ->
+            (-DEBRIS_RADIUS..DEBRIS_RADIUS).mapNotNull { dz ->
+                val ring = max(abs(dx), abs(dz))
+                if (ring == 0) null else (dx to dz) to if (ring == DEBRIS_RADIUS) DEBRIS_RIM_WEIGHT else DEBRIS_INNER_WEIGHT
+            }
+        }
 }

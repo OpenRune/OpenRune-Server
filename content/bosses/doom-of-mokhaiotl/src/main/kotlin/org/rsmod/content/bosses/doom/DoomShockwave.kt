@@ -20,9 +20,9 @@ import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
-import org.rsmod.api.route.StepFactory
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -33,12 +33,12 @@ import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.collision.CollisionStrategy
 
 internal object DoomShockwave {
     const val VOLATILE_EARTH_EXT = "doom.volatile_earth"
     const val SLAM_EXT = "doom.shockwave_slam"
     const val END_EXT = "doom.shockwave_end"
+    const val CHARGE_EXT = "doom.shockwave_charge"
 
     const val FIGHT_TICKS_TRIGGER = 79
     const val PRE_SHOCKWAVE_ROCK_THROW_DELAY = 5
@@ -60,11 +60,12 @@ internal object DoomShockwave {
         sequence(
             external(VOLATILE_EARTH_EXT, params = delve),
             if (delve.hasBurrow) Effect.NoOp else forceNext(scriptedRockThrow),
-            after(CHARGE_DELAY, shockwave(delve, scriptedRockThrow)),
+            after(CHARGE_DELAY, shockwave(delve)),
         )
 
-    private fun shockwave(delve: DoomDelve, scriptedRockThrow: AbilityRef): Effect =
+    private fun shockwave(delve: DoomDelve): Effect =
         sequence(
+            external(CHARGE_EXT),
             anim(CHARGE_SEQ),
             wait(CHARGE_LOOP_DELAY),
             anim(CHARGE_LOOP_SEQ),
@@ -80,17 +81,64 @@ internal object DoomShockwave {
                     ),
             ),
             anim(RETURN_IDLE_SEQ),
-            after(END_DELAY, external(END_EXT), requireAlive = false),
+            external(END_EXT),
             wait(END_DELAY),
             if (delve.hasBurrow) {
                 sequence(
                     setVarn(DoomVarns.ROTATION_STEP, DoomCar.POST_SHOCKWAVE),
                     setVarn(DoomVarns.STEP_ATTACKS, 0),
-                    forceNext(scriptedRockThrow),
-                    nextAttackIn(delve.attackSpeed),
+                    external(DoomRotation.SHOCKWAVE_END_EXT),
+                    nextAttackIn(0),
                 )
             } else Effect.NoOp,
         )
+}
+
+internal class DoomOrbPair<N : Any> {
+    var first: N? = null
+        private set
+
+    var second: N? = null
+        private set
+
+    var raised = false
+        private set
+
+    private var charged = false
+
+    fun commit(orb: N) {
+        if (first == null) first = orb else if (orb !== first && second == null) second = orb
+    }
+
+    fun charge(): N? {
+        charged = true
+        return second?.takeIf { !raised }?.also { raised = true }
+    }
+
+    fun popped(orb: N): Boolean {
+        if (raised || orb !== second) return false
+        raised = true
+        return true
+    }
+}
+
+internal class DoomShieldCover {
+    private var tile: CoordGrid? = null
+    private var tick: Int = -1
+
+    fun stoodAt(sw: CoordGrid, tick: Int) {
+        this.tile = sw
+        this.tick = tick
+    }
+
+    fun at(present: CoordGrid?, tick: Int): CoordGrid? = if (this.tick == tick) tile else present
+
+    companion object {
+        const val SIZE = 3
+
+        fun covers(sw: CoordGrid, player: CoordGrid): Boolean =
+            player.x in sw.x until sw.x + SIZE && player.z in sw.z until sw.z + SIZE
+    }
 }
 
 @Singleton
@@ -98,19 +146,21 @@ internal class DoomShockwaves
 @Inject
 constructor(
     private val deps: BossDeps,
-    private val stepFactory: StepFactory,
     private val acid: DoomAcid,
 ) {
     private val waves: MutableMap<Npc, Wave> = IdentityHashMap()
     private val nodeWaves: MutableMap<Npc, Wave> = IdentityHashMap()
+    private val nodeHitTicks: MutableMap<Npc, Int> = IdentityHashMap()
 
     private val ripples by lazy { RIPPLE_SPOTANIMS.map { SpotanimType(it.asRSCM(RSCMType.SPOTANIM)) } }
 
     private class Wave(val boss: Npc, val player: Player, val delve: DoomDelve) {
         val nodes: MutableList<Npc> = mutableListOf()
-        var destination: CoordGrid? = null
+        val orbs = DoomOrbPair<Npc>()
         var shield: Npc? = null
-        var shieldSpawned = false
+        val shieldSpawned: Boolean
+            get() = orbs.raised
+        val cover = DoomShieldCover()
     }
 
     fun register(script: ScriptContext) {
@@ -118,7 +168,16 @@ constructor(
             spawnNodes(ext.npc, ext.target, ext.params as DoomDelve)
         }
         deps.extensionRegistry.register(DoomShockwave.SLAM_EXT) { ext -> slam(ext.npc, ext.target) }
-        deps.extensionRegistry.register(DoomShockwave.END_EXT) { ext -> waves.remove(ext.npc)?.let(::end) }
+        deps.extensionRegistry.register(DoomShockwave.END_EXT) { ext ->
+            val wave = waves[ext.npc] ?: return@register
+            end(wave)
+            deps.worldQueues.add(1) { if (waves[ext.npc] === wave) waves.remove(ext.npc) }
+        }
+
+        deps.extensionRegistry.register(DoomShockwave.CHARGE_EXT) { ext ->
+            val wave = waves[ext.npc] ?: return@register
+            wave.orbs.charge()?.let { raiseShield(wave, it) }
+        }
 
         val nodeType = ServerCacheManager.getNpc(NODE.asRSCM(RSCMType.NPC))!!
         script.onNpcQueue(nodeType, "queue.death") { onNodeDeath(this) }
@@ -126,23 +185,29 @@ constructor(
             val attacker = hit.playerAttacker(deps.playerList) ?: return@onModifyNpcHit
             if (hit.isDemonbaneOrEyeOfAyak()) attacker.clearAttackDelay()
             hit.damage = max(attacker.vars[MAX_HIT_VARP], 1)
+            if (hit.damage >= npc.hitpoints) nodeWaves[npc]?.orbs?.commit(npc)
         }
+        script.onNpcHit(nodeType) { nodeHitTicks[npc] = deps.mapClock.cycle }
         script.onEvent<NpcStateEvents.Delete> {
             waves.remove(npc)
             nodeWaves.remove(npc)
+            nodeHitTicks.remove(npc)
         }
     }
 
     private fun spawnNodes(boss: Npc, player: Player, delve: DoomDelve) {
         val wave = Wave(boss, player, delve)
         val spawn = boss.spawnCoords
-        val candidates =
+        val centre = boss.coords.translate(BOSS_HALF, BOSS_HALF)
+        val atHome = boss.coords == spawn
+        val reach = if (!atHome && deps.random.of(NODE_WIDE_ONE_IN.last) < NODE_WIDE_ONE_IN.first) NODE_REACH_WIDE else NODE_REACH
+        val tiles =
             NODE_OFFSETS.map { (dx, dz) -> spawn.translate(dx, dz) }
                 .filter { !underBoss(boss, it) && !deps.collision.isWalkBlocked(it) }
-                .toMutableList()
-        repeat(deps.random.of(NODE_COUNT).coerceAtMost(candidates.size)) {
-            val tile = candidates.removeAt(deps.random.of(candidates.size))
-            val node = deps.spawnOwnedNpc(boss, NODE, tile) ?: return@repeat
+                .filter { centre.chebyshevDistance(it) in NODE_NEAREST..reach }
+                .filter { deps.random.of(NODE_CHANCE.last) < NODE_CHANCE.first }
+        for (tile in tiles) {
+            val node = deps.spawnOwnedNpc(boss, NODE, tile) ?: continue
             node.mode = NpcMode.None
             node.ignoreCombatInteractions = true
             node.vars[DoomVarns.GUARANTEED_HIT] = 1
@@ -157,31 +222,37 @@ constructor(
         val node = access.npc
         access.noneMode()
         access.hideAllOps()
+        if (nodeHitTicks[node] == deps.mapClock.cycle) access.delay(1)
         val wave = nodeWaves[node]
-        if (wave == null || wave.shieldSpawned) {
+        if (wave == null) {
+            removeNode(node)
+            return
+        }
+        wave.orbs.commit(node)
+        val second = wave.orbs.second === node
+        if (wave.shieldSpawned && !second) {
             removeNode(node)
             return
         }
         node.anim(NODE_POP_SEQ)
-        val destination = wave.destination
-        if (destination == null) {
-            wave.destination = node.coords
-        } else {
-            spawnShield(wave, node.coords, destination)
-            val others = wave.nodes.filter { it !== node && it.isSlotAssigned }
-            deps.worldQueues.add(1) { others.forEach { it.anim(NODE_DEATH_SEQ) } }
-            deps.worldQueues.add(NODE_REMOVE_DELAY) { others.forEach(::removeNode) }
-        }
+        if (wave.orbs.popped(node)) raiseShield(wave, node)
         access.delay(NODE_REMOVE_DELAY)
         removeNode(node)
     }
 
+    private fun raiseShield(wave: Wave, second: Npc) {
+        val first = wave.orbs.first ?: return
+        spawnShield(wave, second.coords, first.coords)
+        val others = wave.nodes.filter { it !== second && it !== first && it.isSlotAssigned }
+        deps.worldQueues.add(1) { others.forEach { it.anim(NODE_DEATH_SEQ) } }
+        deps.worldQueues.add(NODE_REMOVE_DELAY) { others.forEach(::removeNode) }
+    }
+
     private fun spawnShield(wave: Wave, centre: CoordGrid, destination: CoordGrid) {
-        wave.shieldSpawned = true
         val shield = deps.spawnOwnedNpc(wave.boss, SHIELD, centre.translate(-SHIELD_HALF, -SHIELD_HALF)) ?: return
         shield.mode = NpcMode.None
         shield.ignoreCombatInteractions = true
-        shield.moveRestrict = MoveRestrict.PassThru
+        shield.moveRestrict = MoveRestrict.NoClip
         shield.defaultMoveSpeed = if (wave.delve.shieldCrawls) MoveSpeed.Crawl else MoveSpeed.Walk
         shield.anim(SHIELD_SPAWN_SEQ)
         wave.shield = shield
@@ -195,6 +266,7 @@ constructor(
                     tintInside(wave.player, inside = false)
                     return@repeatTick false
                 }
+                wave.cover.stoodAt(shield.coords, deps.mapClock.cycle)
                 acid.clear(wave.player, shield.coords.translate(SHIELD_HALF, SHIELD_HALF))
                 tintInside(wave.player, insideShield(wave, wave.player))
                 if (shield.coords == target) {
@@ -202,20 +274,20 @@ constructor(
                     tintInside(wave.player, inside = false)
                     return@repeatTick false
                 }
-                if (++ticks % stepTicks == 0) step(shield, target)
+                if (ticks++ % stepTicks == 0) {
+                    val next = step(shield, target)
+                    acid.quench(wave.player, next.translate(SHIELD_HALF, SHIELD_HALF))
+                }
                 true
             },
         )
     }
 
-    private fun step(shield: Npc, target: CoordGrid) {
+    private fun step(shield: Npc, target: CoordGrid): CoordGrid {
         val from = shield.coords
         val next = from.translate((target.x - from.x).sign, (target.z - from.z).sign)
-        if (stepFactory.validated(shield, from, next, CollisionStrategy.Normal) == next) {
-            shield.walk(next)
-        } else {
-            shield.teleport(deps.collision, next)
-        }
+        shield.walk(next)
+        return next
     }
 
     private fun tintInside(player: Player, inside: Boolean) {
@@ -233,34 +305,44 @@ constructor(
                 deps.worldRepo.spotanimMap(deps.random.pick(ripples), tile, delay = (distance - RIPPLE_LEAD).coerceAtLeast(0))
             }
         }
-        if (!target.isValidTarget() || insideShield(waves[boss], target)) return
+        if (!target.isValidTarget() || coveredFromWave(waves[boss], target)) return
         target.queueHit(boss, 1, HitType.Typeless, deps.random.of(SLAM_DAMAGE), deps.playerHitModifier)
+    }
+
+    private fun coveredFromWave(wave: Wave?, player: Player): Boolean {
+        val sw = wave?.cover?.at(wave.shield?.takeIf { it.isSlotAssigned }?.coords, deps.mapClock.cycle) ?: return false
+        return DoomShieldCover.covers(sw, player.coords)
     }
 
     private fun insideShield(wave: Wave?, player: Player): Boolean {
         val shield = wave?.shield ?: return false
         if (!shield.isSlotAssigned) return false
-        val sw = shield.coords
-        return player.coords.x in sw.x until sw.x + SHIELD_SIZE && player.coords.z in sw.z until sw.z + SHIELD_SIZE
+        return DoomShieldCover.covers(shield.coords, player.coords)
     }
 
     private fun end(wave: Wave) {
         val remaining = wave.nodes.filter { it.isSlotAssigned && it.hitpoints > 0 }
         remaining.forEach { it.anim(NODE_DEATH_SEQ) }
         deps.worldQueues.add(NODE_DESPAWN_DELAY) { remaining.forEach(::removeNode) }
-        dissolve(wave)
+        val shield = wave.shield ?: return
+        wave.shield = null
+        if (!shield.isSlotAssigned) return
+        wave.cover.stoodAt(shield.coords, deps.mapClock.cycle)
+        deps.npcRepo.del(shield, Int.MAX_VALUE)
     }
 
     private fun dissolve(wave: Wave) {
         val shield = wave.shield ?: return
         wave.shield = null
         if (!shield.isSlotAssigned) return
+        wave.cover.stoodAt(shield.coords, deps.mapClock.cycle)
         shield.anim(SHIELD_DEATH_SEQ)
         deps.worldQueues.add(1) { if (shield.isSlotAssigned) deps.npcRepo.del(shield, Int.MAX_VALUE) }
     }
 
     private fun removeNode(node: Npc) {
         nodeWaves.remove(node)
+        nodeHitTicks.remove(node)
         if (node.isSlotAssigned) deps.npcRepo.del(node, Int.MAX_VALUE)
     }
 
@@ -276,12 +358,15 @@ constructor(
         private const val SHIELD_SPAWN_SEQ = "seq.shield_spawn"
         private const val SHIELD_DEATH_SEQ = "seq.shield_death"
 
-        private val NODE_COUNT = 12..24
+        private const val NODE_NEAREST = 4
+        private const val NODE_REACH = 10
+        private const val NODE_REACH_WIDE = 12
+        private val NODE_CHANCE = 74..100
+        private val NODE_WIDE_ONE_IN = 137..198
         private const val NODE_REMOVE_DELAY = 3
         private const val MAX_HIT_VARP = "varp.com_maxhit"
         private const val NODE_DESPAWN_DELAY = 2
-        private const val SHIELD_SIZE = 3
-        private const val SHIELD_HALF = SHIELD_SIZE / 2
+        private const val SHIELD_HALF = DoomShieldCover.SIZE / 2
         private const val CRAWL_STEP_TICKS = 2
         private val SHIELD_TINT = EntityTinting(startCycle = 0, endCycle = 30, hue = 0, saturation = 0, lightness = 106, weight = 112)
         private val NO_TINT = EntityTinting(startCycle = 0, endCycle = 0, hue = -1, saturation = -1, lightness = -1, weight = 0)

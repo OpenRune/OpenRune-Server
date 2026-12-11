@@ -8,6 +8,7 @@ import jakarta.inject.Singleton
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sign
+import kotlin.math.sqrt
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.Angles
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -53,10 +54,19 @@ internal object DoomCar {
     const val EMERGE_DELAY = 4
     const val SLAM_DELAY = 6
     const val NEXT_RUSH_DELAY = 4
-    const val POST_EMERGE_ROCK_DELAY = 5
+    const val POST_EMERGE_ATTACK_DELAY = 5
+    const val POST_EMERGE_ORB_DELAY = 6
+    const val POST_SHOCKWAVE_ATTACKS = 2
 
     private const val SLAM_RADIUS_SQUARED = 250
     private const val CRUMBLE_RANGE = 15
+    private const val EYE_REACH = 10
+    private const val CLUSTER_ROCKS = 4
+    private const val CLUSTER_TRIES = 3
+    private const val SEED_CLEARANCE = 5
+    private const val SEED_LEAD = 3.0
+    private const val SEED_REACH = 16.0
+    private const val SEED_WEIGHT_SCALE = 100
 
     val restartCharge: Effect =
         sequence(
@@ -77,37 +87,39 @@ internal object DoomCar {
             external(RUSH_EXT, params = delve),
         )
 
+    @Suppress("UNUSED_PARAMETER")
     fun chargeTick(delve: DoomDelve): Effect =
         whenever(
             varnExpired(DoomVarns.CHARGE_END),
-            sequence(DoomCharge.beam(delve), restartCharge),
+            Effect.NoOp,
             spotanim("spotanim.vfx_beam_charge_up_burrow_01", slot = DoomCharge.CHARGE_UP_SLOT),
         )
 
-    fun emerge(postEmergenceRock: AbilityRef): Effect =
+    fun emerge(volatileEarth: AbilityRef): Effect =
         sequence(
             transitionTo(FIGHT_PHASE),
             setVarn(DoomVarns.CHARGE, DoomVarns.CHARGE_NONE),
             setVarn(DoomVarns.CHARGE_END, 0),
             setVarn(DoomVarns.GUARANTEED_HIT, 0),
-            clearHeadbar(DoomCharge.CHARGE_BAR),
+            DoomCharge.hideBar,
             setVarn(DoomVarns.ROTATION_STEP, POST_EMERGE),
             setVarn(DoomVarns.STEP_ATTACKS, 0),
             anim("seq.dom_burrowed_emerge"),
             spotanim("spotanim.vfx_dom_burrowed_emerge"),
-            forceNext(postEmergenceRock),
-            nextAttackIn(POST_EMERGE_ROCK_DELAY),
+            nextAttackIn(POST_EMERGE_ATTACK_DELAY),
+            after(POST_EMERGE_ORB_DELAY, whenever(InPhase(FIGHT_PHASE), run(volatileEarth))),
         )
 
     fun destination(centre: CoordGrid, player: CoordGrid, spawnCentre: CoordGrid): CoordGrid {
         val octant = ((Angles.bearing(centre, player) + 128) % Angles.FULL_TURN) / 256
         val (dx, dz) = OCTANTS[octant]
-        val distance = centre.chebyshevDistance(player) + 4
-        return CoordGrid(
-            (centre.x + dx * distance).coerceIn(spawnCentre.x - 10, spawnCentre.x + 10),
-            (centre.z + dz * distance).coerceIn(spawnCentre.z - 10, spawnCentre.z + 10),
-            centre.level,
-        )
+        var tile = centre
+        repeat(centre.chebyshevDistance(player) + 4) {
+            val next = tile.translate(dx, dz)
+            if (abs(next.x - spawnCentre.x) > EYE_REACH || abs(next.z - spawnCentre.z) > EYE_REACH) return tile
+            tile = next
+        }
+        return tile
     }
 
     fun path(from: CoordGrid, to: CoordGrid): List<CoordGrid> {
@@ -139,27 +151,133 @@ internal object DoomCar {
             (0 until size).flatMap { dx -> (0 until size).map { dz -> sw.translate(dx, dz) } }
         }.toSet()
 
-    fun slamTiles(centre: CoordGrid, bossSw: CoordGrid, size: Int, rocks: Set<CoordGrid>, floor: Iterable<CoordGrid>): Set<CoordGrid> =
+    fun trampledTiles(steps: List<CoordGrid>, size: Int, origin: CoordGrid, landing: CoordGrid): Set<CoordGrid> {
+        val swept = sweptTiles(steps, size)
+        val dx = landing.x - origin.x
+        val dz = landing.z - origin.z
+        return when {
+            dz == 0 && dx > 0 -> swept.filterTo(mutableSetOf()) { it.x <= landing.x }
+            dx == 0 && dz > 0 -> swept.filterTo(mutableSetOf()) { it.z <= landing.z }
+            else -> swept
+        }
+    }
+
+    fun slamTiles(centre: CoordGrid, rocks: Set<CoordGrid>, floor: Iterable<CoordGrid>): Set<CoordGrid> =
         if (centre in rocks) emptySet() else floor.filter { tile ->
             val dx = tile.x - centre.x
             val dz = tile.z - centre.z
-            dx * dx + dz * dz <= SLAM_RADIUS_SQUARED && tile !in rocks &&
-                !inside(bossSw, size, tile) && !shadowed(centre, tile, bossSw, size, rocks)
+            dx * dx + dz * dz <= SLAM_RADIUS_SQUARED && tile !in rocks && !sightBlocked(centre, tile, rocks)
         }.toSet()
 
+    fun slamHits(centre: CoordGrid, tile: CoordGrid, rocks: Set<CoordGrid>): Boolean =
+        centre !in rocks && tile !in rocks && !sightBlocked(centre, tile, rocks)
+
     fun exposedRocks(centre: CoordGrid, bossSw: CoordGrid, size: Int, rocks: Set<CoordGrid>): List<CoordGrid> =
-        if (centre in rocks) listOf(centre) else rocks.filter {
-            centre.chebyshevDistance(it) <= CRUMBLE_RANGE && !inside(bossSw, size, it) &&
-                !shadowed(centre, it, bossSw, size, rocks)
+        if (centre in rocks) rocks.filter { inside(bossSw, size, it) } else rocks.filter {
+            centre.chebyshevDistance(it) <= CRUMBLE_RANGE && !sightBlocked(centre, it, rocks)
         }
 
-    private fun shadowed(centre: CoordGrid, tile: CoordGrid, bossSw: CoordGrid, size: Int, rocks: Set<CoordGrid>): Boolean =
-        path(centre, tile).dropLast(1).any { it in rocks && !inside(bossSw, size, it) }
+    fun sightBlocked(from: CoordGrid, to: CoordGrid, rocks: Set<CoordGrid>): Boolean {
+        val dx = to.x - from.x
+        val dz = to.z - from.z
+        fun rock(x: Int, z: Int): Boolean = (x != to.x || z != to.z) && CoordGrid(x, z, from.level) in rocks
+        if (abs(dx) > abs(dz)) {
+            val slope = (dz shl 16) / abs(dx)
+            var fine = (from.z shl 16) + 0x8000 - (if (dz < 0) 1 else 0)
+            var x = from.x
+            while (x != to.x) {
+                x += dx.sign
+                val z = fine ushr 16
+                if (rock(x, z)) return true
+                fine += slope
+                val next = fine ushr 16
+                if (next != z && rock(x, next)) return true
+            }
+        } else if (dz != 0) {
+            val slope = (dx shl 16) / abs(dz)
+            var fine = (from.x shl 16) + 0x8000 - (if (dx < 0) 1 else 0)
+            var z = from.z
+            while (z != to.z) {
+                z += dz.sign
+                val x = fine ushr 16
+                if (rock(x, z)) return true
+                fine += slope
+                val next = fine ushr 16
+                if (next != x && rock(next, z)) return true
+            }
+        }
+        return false
+    }
+
+    fun fallingRocks(
+        centre: CoordGrid,
+        player: CoordGrid,
+        free: Collection<CoordGrid>,
+        clusters: Int,
+        centreFirst: Boolean,
+        random: (maxExclusive: Int) -> Int,
+    ): List<CoordGrid> {
+        val open = LinkedHashSet(free)
+        val rocks = mutableListOf<CoordGrid>()
+        fun pick(weights: List<Int>): Int {
+            var roll = random(weights.sum())
+            return weights.indices.first { roll -= weights[it]; roll < 0 }
+        }
+        repeat(clusters) { cluster ->
+            val seed = if (cluster == 0 && centreFirst) centre else {
+                val seeds = open.filter { it.chebyshevDistance(centre) >= SEED_CLEARANCE }
+                val weights = seeds.map { seedWeight(centre, player, it) }
+                when {
+                    seeds.isEmpty() -> return@repeat
+                    weights.all { it == 0 } -> seeds[random(seeds.size)]
+                    else -> seeds[pick(weights)]
+                }
+            }
+            rocks += seed
+            open -= seed
+            repeat(CLUSTER_ROCKS - 1) {
+                for (attempt in 0 until CLUSTER_TRIES) {
+                    val (dx, dz) = CLUSTER_OFFSETS[pick(CLUSTER_WEIGHTS)]
+                    val tile = seed.translate(dx, dz)
+                    if (open.remove(tile)) {
+                        rocks += tile
+                        break
+                    }
+                }
+            }
+        }
+        return rocks
+    }
+
+    private fun seedWeight(centre: CoordGrid, player: CoordGrid, tile: CoordGrid): Int {
+        val away = sqrt(((player.x - centre.x) * (player.x - centre.x) + (player.z - centre.z) * (player.z - centre.z)).toDouble())
+        val lead = if (away == 0.0) 0.0 else SEED_LEAD / away
+        val dx = tile.x - (player.x + (player.x - centre.x) * lead)
+        val dz = tile.z - (player.z + (player.z - centre.z) * lead)
+        return ((SEED_REACH - sqrt(dx * dx + dz * dz)) * SEED_WEIGHT_SCALE).toInt().coerceAtLeast(0)
+    }
+
+    fun landingRocks(
+        falling: List<CoordGrid>,
+        standing: Int,
+        cap: Int,
+        centreFirst: Boolean,
+        random: (maxExclusive: Int) -> Int,
+    ): List<CoordGrid> {
+        val room = (cap - standing).coerceAtLeast(0)
+        if (falling.size <= room) return falling
+        val kept = if (centreFirst) falling.take(1) else emptyList()
+        val pool = falling.drop(kept.size).toMutableList()
+        return (kept + List((room - kept.size).coerceAtLeast(0)) { pool.removeAt(random(pool.size)) }).take(room)
+    }
 
     private fun inside(sw: CoordGrid, size: Int, tile: CoordGrid): Boolean =
         tile.x - sw.x in 0 until size && tile.z - sw.z in 0 until size
 
     private val OCTANTS = listOf(0 to -1, -1 to -1, -1 to 0, -1 to 1, 0 to 1, 1 to 1, 1 to 0, 1 to -1)
+
+    private val CLUSTER_OFFSETS = (-4..4).flatMap { dx -> (-4..4).map { dz -> dx to dz } }.filter { (dx, dz) -> max(abs(dx), abs(dz)) >= 2 }
+    private val CLUSTER_WEIGHTS = CLUSTER_OFFSETS.map { (dx, dz) -> if (max(abs(dx), abs(dz)) == 4) 1 else 4 }
 }
 
 @Singleton
@@ -194,7 +312,7 @@ constructor(
         val encounter = deps.encounter(boss)
         encounter.invulnerable = true
         boss.resetFaceEntity()
-        val rocks = fallingRocks(boss, delve)
+        val rocks = fallingRocks(boss, player, delve)
         rocks.forEach { mapAnim(ROCK_FALL, it, delay = 20) }
         shake(player, BURROW_SHAKE_TICKS)
         player.soundSynth(BURROW_RUMBLE_SYNTH, loops = BURROW_RUMBLE_LOOPS)
@@ -202,31 +320,18 @@ constructor(
         player.soundSynth(BURROW_ROCK_LAND_SYNTH, delay = BURROW_ROCK_LAND_DELAY)
         deps.worldQueues.add(6) {
             if (!active(encounter, player, DoomCar.PHASE)) return@add
-            for (tile in rocks) {
+            val landing = DoomCar.landingRocks(rocks, rockTiles(boss).size, delve.burrowRockCap, delve.burrowCentreRock) { deps.random.of(it) }
+            for (tile in landing) {
                 deps.locRepo.add(tile, ROCK_LOC, Int.MAX_VALUE, LocAngle[deps.random.of(4)], LocShape.CentrepieceStraight)
                 if (player.coords == tile) deps.runAbility(boss, player, DoomCar.ROCK_HIT_ABILITY)
             }
         }
     }
 
-    private fun fallingRocks(boss: Npc, delve: DoomDelve): List<CoordGrid> {
+    private fun fallingRocks(boss: Npc, player: Player, delve: DoomDelve): List<CoordGrid> {
         val centre = boss.coords.translate(boss.size / 2, boss.size / 2)
-        val clearRadius = if (delve.burrowCentreRock) 0 else CENTRE_CLEAR_RADIUS
-        val candidates =
-            (DoomArena.FLOOR_MIN_X..DoomArena.FLOOR_MAX_X).flatMap { dx ->
-                (DoomArena.FLOOR_MIN_Z..DoomArena.FLOOR_MAX_Z).map { dz -> boss.spawnCoords.translate(dx, dz) }
-            }.filter {
-                it.chebyshevDistance(centre) > clearRadius && !deps.collision.isWalkBlocked(it) &&
-                    !deps.locRepo.findLoc(it, ROCK_LOC)
-            }.toMutableList()
-        val rocks = if (delve.burrowCentreRock) mutableListOf(centre) else mutableListOf()
-        repeat((deps.random.of(delve.burrowRocks) - rocks.size).coerceAtMost(candidates.size)) {
-            val weights = candidates.map { 30 - it.chebyshevDistance(centre).coerceAtMost(29) }
-            var roll = deps.random.of(weights.sum())
-            val index = weights.indices.first { roll -= weights[it]; roll < 0 }
-            rocks += candidates.removeAt(index)
-        }
-        return rocks
+        val free = floorTiles(boss).filter { !deps.collision.isWalkBlocked(it) && !deps.locRepo.findLoc(it, ROCK_LOC) }
+        return DoomCar.fallingRocks(centre, player.coords, free, delve.burrowClusters, delve.burrowCentreRock) { deps.random.of(it) }
     }
 
     private fun startRushes(boss: Npc, player: Player, delve: DoomDelve) {
@@ -245,7 +350,9 @@ constructor(
         boss.faceSquare(destination)
         mapAnim(TELEGRAPH_SPAWN, destination)
         mapAnim(TELEGRAPH_MOVE, destination, delay = 60)
-        val steps = DoomCar.path(boss.coords, destination.translate(-half, -half)).chunked(burrow.delve.rushSpeed)
+        val origin = boss.coords
+        val landing = destination.translate(-half, -half)
+        val steps = DoomCar.path(origin, landing).chunked(burrow.delve.rushSpeed)
         val last = number == burrow.rushes
         if (burrow.delve.carSlams == 0 && !last) {
             later(burrow, DoomCar.RUSH_GAP) { rush(burrow, number + 1) }
@@ -260,8 +367,7 @@ constructor(
             }
             val from = boss.coords
             val swept = DoomCar.sweptTiles(listOf(from) + chunk, boss.size)
-            val landing = if (index == steps.lastIndex) chunk.last().translate(half, half) else null
-            swept.forEach { if (it != landing) destroyRock(player, it) }
+            DoomCar.trampledTiles(listOf(from) + chunk, boss.size, origin, landing).forEach { destroyRock(player, it) }
             if (!trampled && player.coords in swept) {
                 trampled = true
                 shove(boss, player, swept)
@@ -310,14 +416,15 @@ constructor(
         val player = burrow.player
         val centre = boss.coords.translate(boss.size / 2, boss.size / 2)
         val floor = floorTiles(boss).filter { !deps.collision.isWalkBlocked(it) }
-        val slammed = DoomCar.slamTiles(centre, boss.coords, boss.size, rockTiles(boss), floor)
+        val rocks = rockTiles(boss)
+        val slammed = DoomCar.slamTiles(centre, rocks, floor)
         for (tile in slammed) {
             val delay = (centre.chebyshevDistance(tile) - RIPPLE_LEAD).coerceAtLeast(0)
             mapAnim(deps.random.pick(RIPPLES), tile, delay)
         }
         shake(player, SLAM_SHAKE_TICKS)
         player.soundSynth(SLAM_SYNTH)
-        if (player.coords in slammed) {
+        if (DoomCar.slamHits(centre, player.coords, rocks)) {
             player.queueHit(boss, 1, HitType.Typeless, deps.random.of(SLAM_DAMAGE), deps.playerHitModifier)
         }
     }
@@ -422,7 +529,6 @@ constructor(
         private const val BURROW_ROCK_LAND_SYNTH = "synth.delve_boss_burrow_rock_impact_01"
         private const val BURROW_ROCK_LAND_DELAY = 160
         private const val SHAKE_RANDOM = 5
-        private const val CENTRE_CLEAR_RADIUS = 1
         private const val RIPPLE_LEAD = 2
         private val SLAM_DAMAGE = 25..39
         private val SHAKE_AXES = listOf(CamShakeAxis.LEFT_RIGHT, CamShakeAxis.UP_DOWN, CamShakeAxis.FORWARDS_BACKWARDS)

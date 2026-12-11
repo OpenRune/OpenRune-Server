@@ -56,6 +56,8 @@ internal object DoomCharge {
     private const val BEAM_IMPACT_DELAY = 30
     private const val BEAM_RECOVERY_TICKS = 2
 
+    val hideBar: Effect = headbar(CHARGE_BAR, fromPercent = 0, toPercent = 0, cycles = 1)
+
     private val clearCharge: Effect =
         sequence(
             setVarn(DoomVarns.CHARGE, DoomVarns.CHARGE_NONE),
@@ -63,7 +65,7 @@ internal object DoomCharge {
             setVarn(DoomVarns.PROTECT_MAGIC, 0),
             setVarn(DoomVarns.GUARANTEED_HIT, 0),
             clearHeadIcon(HEAD_ICON_SLOT),
-            clearHeadbar(CHARGE_BAR),
+            hideBar,
         )
 
     fun meleeCharge(delve: DoomDelve): Effect =
