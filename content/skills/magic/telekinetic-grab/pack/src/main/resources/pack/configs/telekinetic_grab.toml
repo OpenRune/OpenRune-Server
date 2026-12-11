@@ -1,0 +1,10 @@
+[[projectile]]
+isServerOnly = true
+id = "projanim.telegrab"
+startHeight = 140
+endHeight = 0
+delay = 48
+angle = 16
+lengthAdjustment = 30
+progress = 64
+stepMultiplier = 4
