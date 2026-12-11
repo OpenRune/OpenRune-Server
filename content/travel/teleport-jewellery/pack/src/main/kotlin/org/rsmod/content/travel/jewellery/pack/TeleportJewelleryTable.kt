@@ -344,6 +344,12 @@ object TeleportJewelleryTable {
                 "Xeric's Heart",
                 CoordGrid(1644, 3673, 0),
             )
+            destination(
+                "dbrow.teleport_jewellery_xeric_honour",
+                "Xeric's Honour",
+                CoordGrid(1254, 3559, 0),
+                varbit = "varbit.xeric_honour_unlocked",
+            )
         }
 
     fun pieces() =

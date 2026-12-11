@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.runeshop"
-name = "Aubury's Rune Shop."
+name = "Aubury's Rune Shop"
 
 scope = "Shared"
 stack = "Always"
@@ -19,17 +19,17 @@ allStock = false
 placeholders = false
 
 [[inventory.stock]]
-obj = "obj.airrune"
-count = 5000
-restockCycles = 10
-
-[[inventory.stock]]
 obj = "obj.firerune"
 count = 5000
 restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.waterrune"
+count = 5000
+restockCycles = 10
+
+[[inventory.stock]]
+obj = "obj.airrune"
 count = 5000
 restockCycles = 10
 

@@ -1,7 +1,13 @@
 package org.rsmod.content.areas.city.draynor.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseFarmingLvl
@@ -222,9 +228,17 @@ constructor(
             mesbox("You don't have enough coins to pay for the dye.")
             return
         }
-        access.invDel(inv, dye.ingredient, dye.ingredientCount)
-        access.invDel(inv, COINS, DYE_PRICE)
-        access.invAdd(inv, dye.obj)
+        val result = player.invTransaction(inv) {
+            val target = select(inv)
+            delete(target, dye.ingredient.asRSCM(RSCMType.OBJ), dye.ingredientCount)
+            delete(target, COINS.asRSCM(RSCMType.OBJ), DYE_PRICE)
+            add(target, dye.obj.asRSCM(RSCMType.OBJ), count = 1)
+        }
+        if (!result.success) {
+            // UNVERIFIED: Full-inventory refusal presentation (wiki description).
+            access.mes("You don't have enough inventory space.")
+            return
+        }
         objbox(
             dye.obj,
             "You hand the ${dye.shortName} and payment to Aggie. Aggie takes a ${dye.colour} " +
@@ -431,10 +445,25 @@ constructor(
         }
         chatPlayer(neutral, "Okay, please sell me some rope.")
         chatNpc(happy, "There you go, finest rope in Gielinor.")
-        access.invDel(inv, COINS, ROPE_PRICE)
-        access.invAdd(inv, ROPE)
-        access.mes("You hand Ned 15 coins. Ned gives you a coil of rope.")
-        mesbox("You hand Ned 15 coins. Ned gives you a coil of rope.")
+        val coins = inv.count(COINS)
+        if (coins >= ROPE_PRICE && (inv.freeSpace() > 0 || coins == ROPE_PRICE)) {
+            access.mes("You hand Ned 15 coins. Ned gives you a coil of rope.")
+            mesbox("You hand Ned 15 coins. Ned gives you a coil of rope.")
+        }
+        val result = player.invTransaction(inv) {
+            val target = select(inv)
+            delete(target, COINS.asRSCM(RSCMType.OBJ), ROPE_PRICE)
+            add(target, ROPE.asRSCM(RSCMType.OBJ), count = 1)
+        }
+        if (!result.success) {
+            if (inv.count(COINS) < ROPE_PRICE) {
+                mesbox("You don't have enough coins to buy any rope!")
+            } else {
+                // UNVERIFIED: Full-inventory refusal presentation (wiki description).
+                access.mes("You don't have enough inventory space.")
+            }
+            return
+        }
         if (QuestRequirements.hasCompleted(player, FREMENNIK_ISLES)) nedConfession()
     }
 
@@ -830,7 +859,7 @@ constructor(
     private fun ProtectedAccess.openWineShop() {
         shops.open(
             player = player,
-            title = "Wine Shop.",
+            title = "Wine Shop",
             shopInv = "inv.wine_vinegar_merchant",
             buyPercentage = 60.0,
             sellPercentage = 100.0,

@@ -66,6 +66,12 @@ example, if `zone(0, 1, 0)` receives a `soundarea` update first and
 to fixed iteration order; whereas the official game would send `zone(0, 1, 0)`
 first since it was the earliest update.
 
+## Quest list availability
+
+OSRS lists the full official quest catalogue. This server hides quests without a
+server-side implementation and limits the quest-count and quest-point maxima to
+implemented quests, so the displayed totals track playable content.
+
 ## Level-up popups
 
 `LevelUpScript` sets `varbit.busy` while `levelup_display` is open and clears

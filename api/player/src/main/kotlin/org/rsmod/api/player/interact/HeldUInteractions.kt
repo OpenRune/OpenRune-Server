@@ -75,41 +75,42 @@ public class HeldUInteractions @Inject constructor(private val eventBus: EventBu
         targetItemServerType: ItemServerType,
         targetSlot: Int,
     ) {
-        val firstCombination =
-            opTrigger(selectedItemServerType, selectedSlot, targetItemServerType, targetSlot)
-        if (firstCombination != null) {
-            observed(
-                this,
-                selectedItemServerType,
-                selectedSlot,
-                targetItemServerType,
-                targetSlot,
-            ) {
-                eventBus.publish(this, firstCombination)
+        val trigger = resolve(selectedItemServerType, selectedSlot, targetItemServerType, targetSlot)
+        if (trigger == null) {
+            mes(constants.dm_default, ChatType.GameMessage)
+            logger.debug {
+                "opHeldU for `${selectedItemServerType.name}` on `${targetItemServerType.name}` is " +
+                    "not implemented: selected=$selectedItemServerType, target=$targetItemServerType"
             }
             return
         }
-
-        val secondCombination =
-            opTrigger(targetItemServerType, targetSlot, selectedItemServerType, selectedSlot)
-        if (secondCombination != null) {
-            observed(
-                this,
-                targetItemServerType,
-                targetSlot,
-                selectedItemServerType,
-                selectedSlot,
-            ) {
-                eventBus.publish(this, secondCombination)
+        if (trigger.reversed) {
+            observed(this, targetItemServerType, targetSlot, selectedItemServerType, selectedSlot) {
+                eventBus.publish(this, trigger.event)
             }
-            return
+        } else {
+            observed(this, selectedItemServerType, selectedSlot, targetItemServerType, targetSlot) {
+                eventBus.publish(this, trigger.event)
+            }
         }
+    }
 
-        mes(constants.dm_default, ChatType.GameMessage)
-        logger.debug {
-            "opHeldU for `${selectedItemServerType.name}` on `${targetItemServerType.name}` is not " +
-                "implemented: selected=$selectedItemServerType, target=$targetItemServerType"
+    internal fun resolve(
+        selected: ItemServerType,
+        selectedSlot: Int,
+        target: ItemServerType,
+        targetSlot: Int,
+    ): HeldUTrigger? {
+        // Pairs in either order beat per-item defaults, so a default can't shadow a reversed pair.
+        for (defaults in listOf(false, true)) {
+            opTrigger(selected, selectedSlot, target, targetSlot, defaults)?.let {
+                return HeldUTrigger(it, reversed = false)
+            }
+            opTrigger(target, targetSlot, selected, selectedSlot, defaults)?.let {
+                return HeldUTrigger(it, reversed = true)
+            }
         }
+        return null
     }
 
     private fun opTrigger(
@@ -117,20 +118,24 @@ public class HeldUInteractions @Inject constructor(private val eventBus: EventBu
         firstSlot: Int,
         second: ItemServerType,
         secondSlot: Int,
+        defaults: Boolean,
     ): SuspendEvent<ProtectedAccess>? {
-        val typeScript = HeldUEvents.Type(first, firstSlot, second, secondSlot)
-        if (eventBus.contains(typeScript::class.java, typeScript.id)) {
-            return typeScript
-        }
+        if (!defaults) {
+            val typeScript = HeldUEvents.Type(first, firstSlot, second, secondSlot)
+            if (eventBus.contains(typeScript::class.java, typeScript.id)) {
+                return typeScript
+            }
 
-        val contentTypeScript = HeldUContentEvents.Type(first, firstSlot, second, secondSlot)
-        if (eventBus.contains(contentTypeScript::class.java, contentTypeScript.id)) {
-            return contentTypeScript
-        }
+            val contentTypeScript = HeldUContentEvents.Type(first, firstSlot, second, secondSlot)
+            if (eventBus.contains(contentTypeScript::class.java, contentTypeScript.id)) {
+                return contentTypeScript
+            }
 
-        val contentScript = HeldUContentEvents.Content(first, firstSlot, second, secondSlot)
-        if (eventBus.contains(contentScript::class.java, contentScript.id)) {
-            return contentScript
+            val contentScript = HeldUContentEvents.Content(first, firstSlot, second, secondSlot)
+            if (eventBus.contains(contentScript::class.java, contentScript.id)) {
+                return contentScript
+            }
+            return null
         }
 
         val defaultTypeScript = HeldUDefaultEvents.Type(first, firstSlot, second, secondSlot)
@@ -154,3 +159,5 @@ public class HeldUInteractions @Inject constructor(private val eventBus: EventBu
         return true
     }
 }
+
+internal class HeldUTrigger(val event: SuspendEvent<ProtectedAccess>, val reversed: Boolean)

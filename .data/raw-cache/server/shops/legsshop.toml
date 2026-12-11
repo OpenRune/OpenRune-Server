@@ -10,7 +10,7 @@ sellMultiplier = 1000
 buyMultiplier = 650
 delta = 10
 
-size = 6
+size = 40
 
 protect = false
 runWeight = false

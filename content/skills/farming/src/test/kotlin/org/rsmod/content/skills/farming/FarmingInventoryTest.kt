@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.coroutines.Continuation
@@ -466,6 +467,117 @@ class FarmingInventoryTest {
     }
 
     @Test
+    fun `planting a sapling needs a spade returns the empty pot and awards no XP`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.give(f.crop.seed)
+        f.give(DIBBER)
+        f.use(f.crop.seed)
+        assertEquals(PatchState().empty(), f.state())
+        assertEquals(1, f.count(f.crop.seed))
+        f.give(SPADE)
+        f.use(f.crop.seed)
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(0, f.xp())
+        f.give(f.crop.seed)
+        f.use(f.crop.seed)
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.plants.size)
+    }
+
+    @Test
+    fun `planting a sapling in a full inventory swaps it for the pot in place`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.fill()
+        f.player.inv[0] = InvObj(f.crop.seed)
+        f.use(f.crop.seed)
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(27, f.count(SPADE))
+    }
+
+    @Test
+    fun `planting preserves earlier gaps and duplicate saplings`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.player.inv[1] = InvObj(SPADE)
+        f.player.inv[2] = InvObj(f.crop.seed)
+        f.player.inv[5] = InvObj(f.crop.seed)
+        f.startUse(f.crop.seed, selectedSlot = 5)
+        f.finish()
+        assertEquals(null, f.player.inv[0])
+        assertEquals(InvObj(f.crop.seed), f.player.inv[2])
+        assertEquals(InvObj("obj.plantpot_empty"), f.player.inv[5])
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.xp())
+        f.startUse(f.crop.seed, selectedSlot = 2)
+        f.finish()
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(1, f.plants.size)
+    }
+
+    @Test
+    fun `changed selected sapling during planting leaves duplicates and patch untouched`() {
+        for (replacement in listOf(null, InvObj(SPADE))) {
+            val f = Fixture("oak tree")
+            val empty = PatchState().empty()
+            f.state(empty)
+            f.player.inv[1] = InvObj(SPADE)
+            f.player.inv[2] = InvObj(f.crop.seed)
+            f.player.inv[5] = InvObj(f.crop.seed)
+            f.startUse(f.crop.seed, selectedSlot = 5)
+            f.player.inv[5] = replacement
+            f.finish()
+            assertEquals(replacement, f.player.inv[5])
+            assertEquals(InvObj(f.crop.seed), f.player.inv[2])
+            assertEquals(1, f.count(f.crop.seed))
+            assertEquals(0, f.count("obj.plantpot_empty"))
+            assertEquals(empty, f.state())
+            assertEquals(0, f.xp())
+            assertTrue(f.plants.isEmpty())
+        }
+    }
+
+    @Test
+    fun `check-health pays check and planting XP once and makes the tree choppable`() {
+        val f = Fixture("oak tree")
+        f.grown()
+        f.op()
+        assertEquals(Phase.CHECKED, f.state().phase)
+        assertEquals(Math.round((f.crop.checkXp + f.crop.plantXp) * 10).toInt(), f.xp())
+        val checked = f.state()
+        f.op()
+        coVerify(exactly = 1) { with(f.treeChop) { any<ProtectedAccess>().chop(any(), any(), any()) } }
+        assertEquals(checked, f.state())
+        assertEquals(Math.round((f.crop.checkXp + f.crop.plantXp) * 10).toInt(), f.xp())
+        assertEquals(1, f.checks.size)
+    }
+
+    @Test
+    fun `an unfinished diseased or dead tree cannot be checked and a dead one pays planting XP when cleared`() {
+        val f = Fixture("oak tree")
+        for (state in listOf(f.planted().copy(stage = 1), f.planted().copy(stage = f.crop.stages, health = Health.DISEASED))) {
+            f.state(state)
+            f.op()
+            assertEquals(state, f.state())
+            assertEquals(0, f.xp())
+        }
+        val dead = f.planted().copy(stage = 2, health = Health.DEAD)
+        f.state(dead)
+        f.give(SPADE)
+        f.op()
+        assertEquals(dead.empty(), f.state())
+        assertEquals((f.crop.plantXp * 10).toInt(), f.xp())
+    }
+
+    @Test
     fun `inspect never consumes cures or harvests produce or clears dead crops`() {
         val f = Fixture("guam")
         f.give(PLANT_CURE)
@@ -732,7 +844,8 @@ class FarmingInventoryTest {
         val random = FixedRandom(rolls)
         private val events = EventBus()
         val service = FarmingService(XpModifiers(emptySet()), random, events, FarmingSiteAccess(quests))
-        private val script = FarmingScript(service, FarmingCompostService(service))
+        val treeChop = mockk<FarmingTreeChop>(relaxed = true)
+        private val script = FarmingScript(service, FarmingCompostService(service), treeChop)
         private val coroutine = GameCoroutine("farming-inventory-test")
         private var result: Result<Unit>? = null
         private var retriggered = false
@@ -745,6 +858,7 @@ class FarmingInventoryTest {
             getRandom = { random }, getLocInteractions = { locInteractions },
         )
         val plants = mutableListOf<FarmingPlantEvent>()
+        val checks = mutableListOf<FarmingCheckHealthEvent>()
         val harvests = mutableListOf<FarmingHarvestEvent>()
         val clears = mutableListOf<FarmingClearEvent>()
         val refreshes = mutableListOf<FarmingRefreshEvent>()
@@ -775,6 +889,7 @@ class FarmingInventoryTest {
             // Pins the farming clock in the future so growth never replays mid-test.
             VarPlayerIntMapSetter.set(player, "varp.farming_clock", Int.MAX_VALUE)
             events.subscribeUnbound(FarmingPlantEvent::class.java) { plants += this }
+            events.subscribeUnbound(FarmingCheckHealthEvent::class.java) { checks += this }
             events.subscribeUnbound(FarmingHarvestEvent::class.java) { onHarvest(this); harvests += this }
             events.subscribeUnbound(FarmingClearEvent::class.java) { clears += this }
             events.subscribeUnbound(FarmingRefreshEvent::class.java) { onRefresh(this); refreshes += this }

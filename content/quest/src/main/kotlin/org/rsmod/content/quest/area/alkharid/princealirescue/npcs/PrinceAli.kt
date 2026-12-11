@@ -14,6 +14,7 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.PINK_SKIRT
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.SKIN_PASTE
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_ALI_ESCAPED
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_KELI_TIED
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -31,6 +32,11 @@ class PrinceAli @Inject constructor(private val princeAli: PrinceAliRescueQuest)
         val stage = princeAli.stage(player)
         if (stage >= STAGE_ALI_ESCAPED) {
             atHome()
+            return
+        }
+        if (stage < STAGE_KELI_TIED) {
+            // UNVERIFIED: Early Talk-to refusal placement (wiki description).
+            mesbox("You'll need to deal with Lady Keli before freeing the Prince.")
             return
         }
         chatPlayer(happy, "Prince Ali? I'm here to rescue you.")
