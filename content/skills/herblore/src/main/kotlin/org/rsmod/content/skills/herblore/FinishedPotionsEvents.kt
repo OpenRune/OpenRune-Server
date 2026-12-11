@@ -155,7 +155,7 @@ constructor(
 
         bonus?.let { mes(it.message) }
 
-        if (brewResult.extraDoseApplied) {
+        if (brewResult.extraDoseApplied && !brewResult.alchemists) {
             mes("Your amulet of chemistry helps you create an extra dose.")
         }
 

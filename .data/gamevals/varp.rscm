@@ -163,3 +163,5 @@ trail_master_step=63814
 trail_lightbox_seed=63815
 clue_drop_rate_percent=65674
 trail_master_parts=63816
+mm_lab_temp=64200
+mm_refine_origin=64201

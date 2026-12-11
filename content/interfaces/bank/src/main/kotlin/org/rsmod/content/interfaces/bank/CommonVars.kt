@@ -21,6 +21,7 @@ var ProtectedAccess.invItemOptions by boolVarBit("varbit.bank_hidesideops")
 var ProtectedAccess.depositInvButton by boolVarBit("varbit.bank_hidedepositinv")
 var ProtectedAccess.depositWornButton by boolVarBit("varbit.bank_hidedepositworn")
 var ProtectedAccess.bankFillerMode by enumVarBit<BankFillerMode>("varbit.bank_fillermode")
+var ProtectedAccess.depositToPotionStore by boolVarBit("varbit.bank_depositpotion")
 
 internal var Player.disableIfEvents by boolVarBit("varbit.bank_disable_ifevents")
 

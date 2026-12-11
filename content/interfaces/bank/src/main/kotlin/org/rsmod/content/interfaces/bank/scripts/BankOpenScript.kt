@@ -16,6 +16,7 @@ import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfOpen
+import org.rsmod.content.interfaces.bank.BankHook
 import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.content.interfaces.bank.configs.bank_comsubs
 import org.rsmod.content.interfaces.bank.configs.bank_constants
@@ -35,6 +36,7 @@ constructor(
     private val wornBonuses: WornBonuses,
     private val weaponSpeeds: WeaponSpeeds,
     private val eventBus: EventBus,
+    private val hooks: Set<@JvmSuppressWildcards BankHook>,
 ) : PluginScript() {
     private val Player.bank
         get() = invMap.getOrPut("inv.bank")
@@ -66,6 +68,7 @@ constructor(
                 "component.bankmain:capacity_layer",
                 "component.bankmain:tooltip",
             )
+            hooks.forEach { it.opened(this) }
         }
 
         startInvTransmit(bank)
@@ -73,6 +76,7 @@ constructor(
 
     private fun Player.onBankClose() {
         stopInvTransmit(bank)
+        hooks.forEach { it.closed(this) }
         mesLayerClose(this, constants.meslayer_mode_objsearch)
         if (!ui.containsOverlay("interface.screenhighlight")) {
             highlightNoClickClear()

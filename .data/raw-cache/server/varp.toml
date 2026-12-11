@@ -959,3 +959,15 @@ isServerOnly = true
 id = "varp.clue_drop_rate_percent"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.mm_lab_temp"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.mm_refine_origin"
+scope = "Temp"
+transmit = "Never"
