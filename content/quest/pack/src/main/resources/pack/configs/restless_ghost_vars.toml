@@ -16,3 +16,9 @@ isServerOnly = true
 id = "varp.restless_ghost_return_tile"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.quest_scroll_closes_fade"
+scope = "Temp"
+transmit = "Never"
