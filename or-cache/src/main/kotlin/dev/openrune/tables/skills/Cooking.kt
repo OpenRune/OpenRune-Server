@@ -316,7 +316,7 @@ object Cooking {
                 output("obj.bass")
                 category("Fish")
             }
-            columnRSCM(COL_BURNT, "obj.burntfish5")
+            columnRSCM(COL_BURNT, "obj.burntfish4")
             column(COL_STOP_BURN_FIRE, 80)
             column(COL_STOP_BURN_RANGE, 80)
             column(COL_LOW, 50)
