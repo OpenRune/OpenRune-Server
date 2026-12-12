@@ -12,6 +12,7 @@ object Cooking {
     const val COL_HIGH = 11
     const val COL_GAUNTLET = 12
     const val COL_COOK_TICKS = 13
+    const val COL_SUCCESS_ARTICLE = 14
 
     const val COL_VAT_OFFSET = 7
     const val COL_BARREL_OFFSET = 8
@@ -148,6 +149,7 @@ object Cooking {
             column("high", COL_HIGH, VarType.INT)
             column("supports_gauntlet", COL_GAUNTLET, VarType.BOOLEAN)
             column("cook_ticks", COL_COOK_TICKS, VarType.INT)
+            column("success_article", COL_SUCCESS_ARTICLE, VarType.STRING)
         },
     ) {
         row("dbrow.cooking_shrimp") {
@@ -163,6 +165,7 @@ object Cooking {
             column(COL_STOP_BURN_RANGE, 34)
             column(COL_LOW, 50)
             column(COL_HIGH, 256)
+            column(COL_SUCCESS_ARTICLE, "some")
         }
         row("dbrow.cooking_anchovies") {
             production {

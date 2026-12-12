@@ -245,7 +245,8 @@ class CookingEvents @Inject constructor(
         if (burned) {
             spam("You accidentally burn the ${food.cooked.name.lowercase()}.")
         } else {
-            spam("You successfully cook the ${food.cooked.name.lowercase()}.")
+            val article = food.successArticle ?: "the"
+            spam("You successfully cook $article ${food.cooked.name.lowercase()}.")
         }
     }
 
