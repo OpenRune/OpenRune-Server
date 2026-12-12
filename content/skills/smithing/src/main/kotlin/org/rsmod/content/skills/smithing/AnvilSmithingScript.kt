@@ -208,7 +208,7 @@ constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : 
         soundSynth("synth.anvil02")
         weakQueue(
             "queue.smithing_anvil",
-            player.skillCycles("stat.smithing", SmithingUtils.anvilActionDelay(player)),
+            player.skillCycles("stat.smithing", SmithingUtils.anvilActionDelay(player)) + 1,
             task.copy(completed = completed),
         )
     }
