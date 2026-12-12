@@ -66,9 +66,9 @@ class DoomRotationTest {
         for (level in listOf(1, 5, 8, 9)) {
             val encounter = encounter(level)
             val selector = encounter.currentPhase!!.selector
-            repeat(DoomRotation.MAX_STANDARDS) { DoomRotation.onStandard(encounter.npc) }
+            encounter.npc.vars[DoomVarns.STANDARDS] = DoomRotation.MAX_STANDARDS
             repeat(200) { assertEquals("rock_throw", encounter.selectAbility(selector, it, null)) }
-            DoomRotation.onRock(encounter.npc)
+            rock(encounter.npc)
             val rocks = (200 until 2200).count { encounter.selectAbility(selector, it, null) == "rock_throw" }
             assertTrue(rocks in 30..150, "rocks right after a rock: $rocks of 2000")
         }
@@ -83,17 +83,16 @@ class DoomRotationTest {
         var tick = 0
         fun rockShare(): Int = (0 until 4000).count { encounter.selectAbility(selector, tick++, null) == "rock_throw" } / 40
         fun assertShare(expected: Int) = rockShare().let { assertTrue(it in expected - 5..expected + 5, "rock share $it, expected about $expected") }
-        assertTrue(DoomRotation.fresh(encounter.npc))
         assertShare(30)
-        DoomRotation.onStandard(encounter.npc)
+        encounter.npc.vars[DoomVarns.STANDARDS] = 1
         assertShare(50)
-        DoomRotation.onRock(encounter.npc)
-        DoomRotation.onStandard(encounter.npc)
+        rock(encounter.npc)
+        encounter.npc.vars[DoomVarns.STANDARDS] = 1
         assertShare(30)
-        DoomRotation.onStandard(encounter.npc)
+        encounter.npc.vars[DoomVarns.STANDARDS] = 2
         assertShare(75)
-        DoomRotation.onRock(encounter.npc)
-        DoomRotation.onShockwaveEnd(encounter.npc)
+        rock(encounter.npc)
+        encounter.npc.vars[DoomVarns.ROCK_THROWN] = 0
         assertShare(30)
     }
 
@@ -115,6 +114,11 @@ class DoomRotationTest {
             encounter.npc.vars[DoomVarns.STEP_ATTACKS] = 3
             assertNull(encounter.selectPriorityAbility(10, null))
         }
+    }
+
+    private fun rock(npc: Npc) {
+        npc.vars[DoomVarns.STANDARDS] = 0
+        npc.vars[DoomVarns.ROCK_THROWN] = 1
     }
 
     private fun encounter(level: Int): BossEncounter {

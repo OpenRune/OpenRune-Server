@@ -14,6 +14,8 @@ internal object DoomVarns {
     const val CHARGE_LOOP_FROM = "varn.dom_charge_loop_from"
     const val ROTATION_STEP = "varn.dom_rotation_step"
     const val STEP_ATTACKS = "varn.dom_step_attacks"
+    const val STANDARDS = "varn.dom_standards"
+    const val ROCK_THROWN = "varn.dom_rock_thrown"
     const val PROTECT_MELEE = "varn.protect_melee"
     const val PROTECT_RANGED = "varn.protect_ranged"
     const val PROTECT_MAGIC = "varn.protect_magic"

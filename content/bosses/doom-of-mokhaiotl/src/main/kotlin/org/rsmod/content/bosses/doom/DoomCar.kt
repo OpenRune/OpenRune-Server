@@ -155,6 +155,7 @@ internal object DoomCar {
         val swept = sweptTiles(steps, size)
         val dx = landing.x - origin.x
         val dz = landing.z - origin.z
+        // UNVERIFIED: the west, south and diagonal zooms sometimes keep a rock of this sweep.
         return when {
             dz == 0 && dx > 0 -> swept.filterTo(mutableSetOf()) { it.x <= landing.x }
             dx == 0 && dz > 0 -> swept.filterTo(mutableSetOf()) { it.z <= landing.z }
@@ -174,6 +175,7 @@ internal object DoomCar {
 
     fun exposedRocks(centre: CoordGrid, bossSw: CoordGrid, size: Int, rocks: Set<CoordGrid>): List<CoordGrid> =
         if (centre in rocks) rocks.filter { inside(bossSw, size, it) } else rocks.filter {
+            // UNVERIFIED: which rocks in range crumble; the range itself is recorded.
             centre.chebyshevDistance(it) <= CRUMBLE_RANGE && !sightBlocked(centre, it, rocks)
         }
 
@@ -226,6 +228,7 @@ internal object DoomCar {
         repeat(clusters) { cluster ->
             val seed = if (cluster == 0 && centreFirst) centre else {
                 val seeds = open.filter { it.chebyshevDistance(centre) >= SEED_CLEARANCE }
+                // UNVERIFIED: where a seed goes; the weighting is a fit to the recorded spread.
                 val weights = seeds.map { seedWeight(centre, player, it) }
                 when {
                     seeds.isEmpty() -> return@repeat
@@ -320,6 +323,7 @@ constructor(
         player.soundSynth(BURROW_ROCK_LAND_SYNTH, delay = BURROW_ROCK_LAND_DELAY)
         deps.worldQueues.add(6) {
             if (!active(encounter, player, DoomCar.PHASE)) return@add
+            // UNVERIFIED: which falling rocks are left out at the cap.
             val landing = DoomCar.landingRocks(rocks, rockTiles(boss).size, delve.burrowRockCap, delve.burrowCentreRock) { deps.random.of(it) }
             for (tile in landing) {
                 deps.locRepo.add(tile, ROCK_LOC, Int.MAX_VALUE, LocAngle[deps.random.of(4)], LocShape.CentrepieceStraight)

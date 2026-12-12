@@ -10,6 +10,7 @@ internal object DoomArena {
     private const val MID_REGION = 13668
     private const val DEEP_REGION = 14180
     private const val MID_FROM_LEVEL = 2
+    // UNVERIFIED: the region past delve 9; the deep one is kept.
     private const val DEEP_FROM_LEVEL = 6
 
     val REGIONS = listOf(ENTRY_REGION, MID_REGION, DEEP_REGION)
@@ -34,6 +35,7 @@ internal object DoomArena {
         else inRegion(region(level), BOSS_SPAWN.lx + DEEP_LANDING_DX, BOSS_SPAWN.lz + DEEP_LANDING_DZ)
 
     private const val REGION_LENGTH = 64
+    // UNVERIFIED: the landing column from delve 2 on (seen 0, 2 and 4 tiles east of the boss).
     private const val DEEP_LANDING_DX = 2
     private const val DEEP_LANDING_DZ = -5
     val GAP = CoordGrid(1310, 9557, 0)

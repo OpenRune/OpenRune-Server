@@ -5,8 +5,6 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import java.util.Collections
-import java.util.IdentityHashMap
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -16,12 +14,10 @@ import org.rsmod.api.bosses.spec.Condition.InPhase
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.bonus.WornBonuses
-import org.rsmod.api.player.combatClearQueue
-import org.rsmod.api.script.onEvent
+import org.rsmod.api.player.clearQueuedHits
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -40,6 +36,8 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
 
         val larvaRoll = chance(DoomLarvae.SPAWN_ONE_IN, external(DoomLarvae.SPAWN_EXT, params = delve))
         val countAttack = sequence(addVarn(DoomVarns.ATTACKS, 1), addVarn(DoomVarns.STEP_ATTACKS, 1))
+        val countStandard = addVarn(DoomVarns.STANDARDS, 1)
+        val countRock = sequence(setVarn(DoomVarns.STANDARDS, 0), setVarn(DoomVarns.ROCK_THROWN, 1))
 
         val tongue =
             ability("tongue") {
@@ -56,7 +54,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
         val standard =
             ability(
                 "standard",
-                sequence(DoomAttacks.standard(delve), external(DoomRotation.STANDARD_EXT), countAttack, larvaRoll),
+                sequence(DoomAttacks.standard(delve), countStandard, countAttack, larvaRoll),
             )
         val meleeCharge = ability("melee_charge", DoomCharge.meleeCharge(delve))
         val rockThrow =
@@ -64,7 +62,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                 "rock_throw",
                 sequence(
                     DoomRockThrow.rockThrow(delve),
-                    external(DoomRotation.ROCK_EXT),
+                    countRock,
                     countAttack,
                     larvaRoll,
                     after(
@@ -81,7 +79,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
         val scriptedRockThrow =
             ability(
                 "rock_throw_scripted",
-                sequence(DoomRockThrow.rockThrow(delve), external(DoomRotation.ROCK_EXT), countAttack, larvaRoll),
+                sequence(DoomRockThrow.rockThrow(delve), countRock, countAttack, larvaRoll),
                 attackDelay = delve.attackSpeed * DoomRockThrow.attackSlots(delve),
             )
         val volatileEarth =
@@ -174,41 +172,14 @@ private const val MELEE_CHARGE_DELAY = 2
 private const val MELEE_CHARGE_ONE_IN = 2
 
 internal object DoomRotation {
-    const val STANDARD_EXT = "doom.rotation_standard"
-    const val ROCK_EXT = "doom.rotation_rock"
-    const val SHOCKWAVE_END_EXT = "doom.rotation_shockwave_end"
     const val MAX_STANDARDS = 3
 
-    private class State(var standards: Int = 0, var fresh: Boolean = true)
-
-    private val states: MutableMap<Npc, State> = Collections.synchronizedMap(IdentityHashMap())
-
-    private fun state(npc: Npc): State = states.getOrPut(npc) { State() }
-
-    fun standards(npc: Npc): Int = state(npc).standards.coerceAtMost(MAX_STANDARDS)
-
-    fun fresh(npc: Npc): Boolean = state(npc).fresh
-
-    fun onStandard(npc: Npc) {
-        state(npc).standards++
+    fun at(standards: Int, fresh: Boolean): Condition {
+        val count =
+            if (standards >= MAX_STANDARDS) varnAtLeast(DoomVarns.STANDARDS, standards)
+            else varnIs(DoomVarns.STANDARDS, standards)
+        return count and varnIs(DoomVarns.ROCK_THROWN, if (fresh) 0 else 1)
     }
-
-    fun onRock(npc: Npc) {
-        val state = state(npc)
-        state.standards = 0
-        state.fresh = false
-    }
-
-    fun onShockwaveEnd(npc: Npc) {
-        state(npc).fresh = true
-    }
-
-    fun forget(npc: Npc) {
-        states.remove(npc)
-    }
-
-    fun at(standards: Int, fresh: Boolean): Condition =
-        Condition.Custom { npc, _ -> standards(npc) == standards && fresh(npc) == fresh }
 
     fun rockPercent(standards: Int, fresh: Boolean): Int =
         when {
@@ -261,10 +232,6 @@ internal constructor(
             ctx.tile?.let { deps.locRepo.add(it, ROCK_LOC, Int.MAX_VALUE, LocAngle[deps.random.of(4)], LocShape.CentrepieceStraight) }
         }
         deps.extensionRegistry.register(DoomCharge.PUNISH_BONUS_EXT) { _, npc, target, _ -> punishBonus(npc, target) }
-        deps.extensionRegistry.register(DoomRotation.STANDARD_EXT) { ctx -> DoomRotation.onStandard(ctx.npc) }
-        deps.extensionRegistry.register(DoomRotation.ROCK_EXT) { ctx -> DoomRotation.onRock(ctx.npc) }
-        deps.extensionRegistry.register(DoomRotation.SHOCKWAVE_END_EXT) { ctx -> DoomRotation.onShockwaveEnd(ctx.npc) }
-        onEvent<NpcStateEvents.Delete> { DoomRotation.forget(npc) }
         shockwaves.register(this)
         larvae.register(this)
         shields.register()
@@ -276,7 +243,7 @@ internal constructor(
                 if (shields.absorbsDeath(npc)) return@onNpcQueue
                 deps.playerList
                     .filter { it.coords.level == npc.coords.level && it.coords.chebyshevDistance(npc.coords) <= ARENA_REACH }
-                    .forEach { it.combatClearQueue() }
+                    .forEach { it.clearQueuedHits(npc) }
                 val unique = loot.roll(this)
                 holyWater.onDeath(this)
                 delves.onDeath(this, unique)

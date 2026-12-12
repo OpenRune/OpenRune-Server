@@ -182,6 +182,12 @@ id = "varn.dom_rotation_step"
 id = "varn.dom_step_attacks"
 
 [[varn]]
+id = "varn.dom_standards"
+
+[[varn]]
+id = "varn.dom_rock_thrown"
+
+[[varn]]
 id = "varn.hunllef_style"
 
 [[varn]]

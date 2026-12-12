@@ -93,6 +93,20 @@ public class PlayerQueueList {
         return count
     }
 
+    public fun removeAll(type: String, predicate: (Any?) -> Boolean): Int {
+        val id = type.asRSCM(RSCMType.QUEUE)
+        var count = 0
+        var current = first
+        while (current != null) {
+            if (current.queue.id == id && predicate(current.queue.args)) {
+                remove(current)
+                count++
+            }
+            current = current.next
+        }
+        return count
+    }
+
     public fun count(type: String): Int {
         if (isEmpty) {
             return 0

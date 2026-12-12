@@ -36,6 +36,8 @@ public data class Hit(
     public fun secondaryType(): ItemServerType? =
         secondaryObj?.let { ServerCacheManager.getItem(it) }
 
+    public fun isFrom(npc: Npc): Boolean = isFromNpc && sourceUid == npc.uid.packed
+
     public fun resolveNpcSource(npcList: NpcList): Npc? {
         val uid = checkNotNull(sourceUid) { "Hit did not originate from a source: $this" }
         check(isFromNpc) { "Hit did not originate from an npc: $this" }

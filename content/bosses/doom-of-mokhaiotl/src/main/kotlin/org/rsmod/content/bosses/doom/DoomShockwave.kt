@@ -87,7 +87,7 @@ internal object DoomShockwave {
                 sequence(
                     setVarn(DoomVarns.ROTATION_STEP, DoomCar.POST_SHOCKWAVE),
                     setVarn(DoomVarns.STEP_ATTACKS, 0),
-                    external(DoomRotation.SHOCKWAVE_END_EXT),
+                    setVarn(DoomVarns.ROCK_THROWN, 0),
                     nextAttackIn(0),
                 )
             } else Effect.NoOp,
@@ -115,8 +115,9 @@ internal class DoomOrbPair<N : Any> {
         return second?.takeIf { !raised }?.also { raised = true }
     }
 
+    // UNVERIFIED: a second orb popped before the area charge; the shield waits for the charge.
     fun popped(orb: N): Boolean {
-        if (raised || orb !== second) return false
+        if (!charged || raised || orb !== second) return false
         raised = true
         return true
     }

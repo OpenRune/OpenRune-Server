@@ -52,6 +52,18 @@ class DoomShockwaveTest {
     }
 
     @Test
+    fun `second orb popped before the area charge raises the shield at the charge`() {
+        val orbs = DoomOrbPair<String>()
+        orbs.commit("a")
+        orbs.commit("b")
+        assertFalse(orbs.popped("b"))
+        assertFalse(orbs.raised)
+        assertEquals("b", orbs.charge())
+        assertTrue(orbs.raised)
+        assertFalse(orbs.popped("b"))
+    }
+
+    @Test
     fun `second orb attacked after the area charge raises the shield when it pops`() {
         val orbs = DoomOrbPair<String>()
         orbs.commit("a")

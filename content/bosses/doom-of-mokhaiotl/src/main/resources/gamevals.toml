@@ -10,6 +10,8 @@ dom_charge_end = 55
 dom_charge_loop_from = 56
 dom_rotation_step = 57
 dom_step_attacks = 58
+dom_standards = 65
+dom_rock_thrown = 66
 
 [gamevals.headbar]
 standard_charge_100 = 81

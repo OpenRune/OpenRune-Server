@@ -467,6 +467,10 @@ public class Player(
         queueList.removeAll(queue)
     }
 
+    public fun clearQueue(queue: String, predicate: (Any?) -> Boolean) {
+        queueList.removeAll(queue, predicate)
+    }
+
     @InternalApi
     public fun engineQueueChangeStat(stat: StatType) {
         engineQueueList.add(EngineQueueType.ChangeStat, args = stat, label = stat.id)
