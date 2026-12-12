@@ -10,7 +10,6 @@ import org.rsmod.api.combat.manager.RangedAmmoManager
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.quiver
 import org.rsmod.api.specials.SpecialAttackManager
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.specials.SpecialAttackRepository
@@ -18,6 +17,7 @@ import org.rsmod.api.specials.combat.RangedSpecialAttack
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.getOrNull
 
@@ -51,7 +51,8 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
             attack: CombatAttack.Ranged,
         ): Boolean {
             val righthandType = getInvObj(attack.weapon)
-            val quiverType = getOrNull(player.quiver)
+            val quiver = ammunition.activeAmmo(player, righthandType)
+            val quiverType = getOrNull(quiver)
 
             val canUseAmmo = ammunition.attemptAmmoUsage(player, righthandType, quiverType)
             if (!canUseAmmo) {
@@ -67,7 +68,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
                 return false
             }
 
-            val quiverCount = player.quiver?.count ?: 0
+            val quiverCount = quiver?.count ?: 0
             if (quiverCount < 2) {
                 manager.stopCombat(this)
                 mes("You need to have at least 2 arrows in your quiver for this special attack.")
@@ -139,7 +140,8 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
 
             manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
 
-            if (player.quiver?.count == 1) {
+            val left = ammunition.activeAmmo(player, getInvObj(attack.weapon))
+            if (left?.count == 1 && left.isType(quiverType)) {
                 mes("You now have only 1 arrow left in your quiver.")
             }
         }
@@ -196,7 +198,8 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
 
             manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
 
-            if (player.quiver?.count == 1) {
+            val left = ammunition.activeAmmo(player, getInvObj(attack.weapon))
+            if (left?.count == 1 && left.isType(quiverType)) {
                 mes("You now have only 1 arrow left in your quiver.")
             }
         }

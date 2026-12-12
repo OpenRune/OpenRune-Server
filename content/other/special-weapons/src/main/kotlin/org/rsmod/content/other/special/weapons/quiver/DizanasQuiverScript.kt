@@ -5,10 +5,10 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
-import dev.openrune.util.Wearpos
 import kotlin.math.min
 import org.rsmod.api.combat.commons.ranged.RangedAmmunition
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.quiver
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
@@ -82,15 +82,18 @@ class DizanasQuiverScript : PluginScript() {
     }
 
     private fun ProtectedAccess.fill() {
-        val slot =
-            inv.indices.firstOrNull { index ->
-                getOrNull(inv[index])?.let(RangedAmmunition::isQuiverStorable) == true
-            }
-        if (slot == null) {
-            mes("You have no ammunition to put in the quiver.")
+        val worn = player.quiver
+        val type = getOrNull(worn)
+        if (worn == null || type == null) {
+            mes("You have nothing in your worn quiver to fill your Dizana's Quiver with.")
             return
         }
-        store(slot)
+        if (!RangedAmmunition.isQuiverStorable(type)) {
+            mes("You can't store that in the quiver.")
+            return
+        }
+        player.quiver = null
+        RangedAmmunition.setDizanasQuiverAmmo(player, worn)
     }
 
     private fun ProtectedAccess.empty() {
@@ -108,9 +111,13 @@ class DizanasQuiverScript : PluginScript() {
     }
 
     private fun ProtectedAccess.swap(stored: InvObj) {
-        val slot = Wearpos.Quiver.slot
-        val worn = player.worn[slot]
-        player.worn[slot] = stored
+        val worn = player.quiver
+        val type = getOrNull(worn)
+        if (type != null && !RangedAmmunition.isQuiverStorable(type)) {
+            mes("You can't store that in the quiver.")
+            return
+        }
+        player.quiver = stored
         RangedAmmunition.setDizanasQuiverAmmo(player, worn)
     }
 

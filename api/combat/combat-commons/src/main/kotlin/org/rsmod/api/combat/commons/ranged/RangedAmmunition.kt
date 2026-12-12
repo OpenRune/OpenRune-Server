@@ -49,6 +49,16 @@ public object RangedAmmunition {
             "obj.skillcape_max_dizanas_trouver",
         )
 
+    private val QUIVER_STORABLE =
+        listOf(
+            "category.arrows",
+            "category.arrows_training",
+            "category.dragon_arrow",
+            "category.ogre_arrows",
+            "category.crossbow_bolt",
+            "category.kebbit_bolts",
+        )
+
     private var Player.dizanasAmmoObj: Int by intVarp("varp.dizanas_quiver_temp_ammo")
     private var Player.dizanasAmmoCount: Int by intVarp("varp.dizanas_quiver_temp_ammo_amount")
 
@@ -72,7 +82,9 @@ public object RangedAmmunition {
     }
 
     public fun isQuiverStorable(obj: ItemServerType): Boolean =
-        obj.wearpos1 == Wearpos.Quiver.slot && obj.stackable
+        obj.wearpos1 == Wearpos.Quiver.slot &&
+            obj.stackable &&
+            QUIVER_STORABLE.any(obj::isCategoryType)
 
     public fun activeAmmo(player: Player, weapon: ItemServerType): InvObj? =
         firedStoredAmmo(player, weapon) ?: player.quiver

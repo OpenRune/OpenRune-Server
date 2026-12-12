@@ -11,7 +11,10 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.EnumSet
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -26,6 +29,7 @@ import org.rsmod.api.combat.formulas.attributes.collector.CombatNpcAttributeColl
 import org.rsmod.api.combat.formulas.attributes.collector.CombatRangedAttributeCollector
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.bonus.WornBonuses
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -68,8 +72,32 @@ class PvNRangedFiredAmmoTest {
         assertEquals(expected, RangedAmmunition.firedAmmoRangedStrengthOffset(player))
     }
 
-    private fun rolls(slot: String?, stored: String?, cape: String? = QUIVER): Rolls {
-        val player = player(slot, stored, cape)
+    @Test
+    fun `the last stored bolt keeps its bonuses until it is spent`() {
+        val player = player(slot = ARROWS, stored = BOLTS, cape = QUIVER, storedCount = 1)
+
+        assertEquals(rolls(slot = BOLTS, stored = null), rolls(player))
+
+        RangedAmmunition.detractAmmo(player, Wearpos.Quiver, item(BOLTS), 1, EventBus())
+
+        assertNull(RangedAmmunition.dizanasQuiverAmmo(player))
+        assertEquals(InvObj(ARROWS, 100), player.worn[Wearpos.Quiver.slot])
+        assertEquals(rolls(slot = ARROWS, stored = null), rolls(player))
+    }
+
+    @Test
+    fun `only arrows and bolts can be stored`() {
+        assertTrue(RangedAmmunition.isQuiverStorable(item(ARROWS)))
+        assertTrue(RangedAmmunition.isQuiverStorable(item(BOLTS)))
+        assertTrue(RangedAmmunition.isQuiverStorable(item(DRAGON_BOLTS)))
+        assertFalse(RangedAmmunition.isQuiverStorable(item("obj.rune_javelin")))
+        assertFalse(RangedAmmunition.isQuiverStorable(item("obj.atlatl_dart")))
+    }
+
+    private fun rolls(slot: String?, stored: String?, cape: String? = QUIVER): Rolls =
+        rolls(player(slot, stored, cape))
+
+    private fun rolls(player: Player): Rolls {
         val bonuses = WornBonuses()
         val maxHit =
             PvNRangedMaxHit(
@@ -107,7 +135,12 @@ class PvNRangedFiredAmmoTest {
         )
     }
 
-    private fun player(slot: String?, stored: String?, cape: String?): Player {
+    private fun player(
+        slot: String?,
+        stored: String?,
+        cape: String?,
+        storedCount: Int = 100,
+    ): Player {
         val player =
             Player().apply {
                 inv = inventory(28)
@@ -118,7 +151,7 @@ class PvNRangedFiredAmmoTest {
         player.worn[Wearpos.RightHand.slot] = InvObj(CROSSBOW)
         player.worn[Wearpos.Back.slot] = cape?.let(::InvObj)
         player.worn[Wearpos.Quiver.slot] = slot?.let { InvObj(it, 100) }
-        RangedAmmunition.setDizanasQuiverAmmo(player, stored?.let { InvObj(it, 100) })
+        RangedAmmunition.setDizanasQuiverAmmo(player, stored?.let { InvObj(it, storedCount) })
         return player
     }
 

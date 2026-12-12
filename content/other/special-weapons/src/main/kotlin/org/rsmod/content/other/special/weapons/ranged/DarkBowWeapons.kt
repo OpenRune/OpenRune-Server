@@ -10,7 +10,6 @@ import org.rsmod.api.combat.manager.RangedAmmoManager
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.quiver
 import org.rsmod.api.weapons.RangedWeapon
 import org.rsmod.api.weapons.WeaponAttackManager
 import org.rsmod.api.weapons.WeaponMap
@@ -18,6 +17,7 @@ import org.rsmod.api.weapons.WeaponRepository
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.getOrNull
 
@@ -53,7 +53,8 @@ class DarkBowWeapons @Inject constructor(private val ammunition: RangedAmmoManag
 
         private fun ProtectedAccess.shoot(target: PathingEntity, attack: CombatAttack.Ranged) {
             val righthandType = getInvObj(attack.weapon)
-            val quiverType = getOrNull(player.quiver)
+            val quiver = ammunition.activeAmmo(player, righthandType)
+            val quiverType = getOrNull(quiver)
 
             val canUseAmmo = ammunition.attemptAmmoUsage(player, righthandType, quiverType)
             if (!canUseAmmo) {
@@ -70,7 +71,7 @@ class DarkBowWeapons @Inject constructor(private val ammunition: RangedAmmoManag
             }
 
             val launchSpotanim = quiverType.paramOrNull(params.proj_launch)
-            val quiverCount = player.quiver?.count ?: 0
+            val quiverCount = quiver?.count ?: 0
 
             if (quiverCount == 1) {
                 shootSingleArrow(target, attack, quiverType, RSCM.getReverseMapping(RSCMType.SPOTANIM,launchSpotanim!!.id), RSCM.getReverseMapping(RSCMType.SPOTANIM,travelSpotanim.id))
@@ -101,6 +102,8 @@ class DarkBowWeapons @Inject constructor(private val ammunition: RangedAmmoManag
             val projanim = manager.spawnProjectile(this, target, travelSpot, "projanim.arrow")
             val (serverDelay, clientDelay) = projanim.durations
 
+            val damage = manager.rollRangedDamage(this, target, attack)
+
             ammunition.useQuiverAmmo(
                 player = player,
                 quiverType = quiverType,
@@ -108,7 +111,6 @@ class DarkBowWeapons @Inject constructor(private val ammunition: RangedAmmoManag
                 dropDelay = projanim.serverCycles,
             )
 
-            val damage = manager.rollRangedDamage(this, target, attack)
             manager.giveCombatXp(this, target, attack, damage)
             manager.queueRangedHit(this, target, quiverType, damage, clientDelay, serverDelay)
         }
@@ -133,16 +135,16 @@ class DarkBowWeapons @Inject constructor(private val ammunition: RangedAmmoManag
             val hitDelay1 = proj1.serverCycles
             val hitDelay2 = proj2.serverCycles
 
+            val damage1 = manager.rollRangedDamage(this, target, attack)
+            val damage2 = manager.rollRangedDamage(this, target, attack)
+            val totalDamage = damage1 + damage2
+
             ammunition.useQuiverAmmo(
                 player = player,
                 quiverType = quiverType,
                 dropCoord = target.coords,
                 dropDelay = hitDelay1,
             )
-
-            val damage1 = manager.rollRangedDamage(this, target, attack)
-            val damage2 = manager.rollRangedDamage(this, target, attack)
-            val totalDamage = damage1 + damage2
 
             manager.giveCombatXp(this, target, attack, totalDamage)
             manager.queueRangedHit(this, target, quiverType, damage1, proj2.clientCycles, hitDelay1)
@@ -156,7 +158,8 @@ class DarkBowWeapons @Inject constructor(private val ammunition: RangedAmmoManag
 
             manager.queueRangedDamage(this, target, quiverType, damage2, hitDelay2)
 
-            if (player.quiver?.count == 1) {
+            val left = ammunition.activeAmmo(player, getInvObj(attack.weapon))
+            if (left?.count == 1 && left.isType(quiverType)) {
                 mes("You now have only 1 arrow left in your quiver.")
             }
         }
