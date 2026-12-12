@@ -43,8 +43,7 @@ internal class AncientSpellEffectsTest {
         fun `poisons npc with wiki severity`(spell: AncientSpell, sceptre: Boolean, severity: Int) {
             val target = npc("npc.man")
             AncientSpellEffects(landing).apply(spell, player(), target, damage = 5, sceptre)
-            // The first poison hit is queued immediately, consuming one point of severity.
-            assertEquals(severity - 1, target.vars["varn.poison_severity"])
+            assertEquals(severity, target.vars["varn.poison_severity"])
         }
 
         @Test
@@ -79,7 +78,7 @@ internal class AncientSpellEffectsTest {
         fun `poisons players`() {
             val target = player()
             AncientSpellEffects(landing).apply(AncientSpell.SmokeBlitz, player(), target, 5, false)
-            assertEquals(19, target.vars["varp.poison_severity"])
+            assertEquals(20, target.vars["varp.poison_severity"])
         }
     }
 

@@ -147,15 +147,7 @@ public object PlayerPoison {
         }
 
         VarPlayerIntMapSetter.set(player, "varp.poison_severity", storedSeverity)
-        val firstHitDamage =
-            if (initialDamage > 0) initialDamage else damageForSeverity(storedSeverity)
-        queuePoisonHit(player, firstHitDamage)
-
-        val severity = storedSeverity - 1
-        if (severity <= 0) {
-            clear(player)
-        } else {
-            VarPlayerIntMapSetter.set(player, "varp.poison_severity", severity)
+        if (current <= 0) {
             player.timer("timer.player_poison", TICK_INTERVAL)
         }
         player.mes("You have been poisoned!", ChatType.Spam)

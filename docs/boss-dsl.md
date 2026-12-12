@@ -982,6 +982,10 @@ target, same tick. `Odds` is `chance chancesIn outOf`, e.g. `poison(6, 1 chances
 respects toxin immunity and does nothing to an already-envenomed player. To roll it only when an
 attack lands, put it in the hit's `onHit(venom(1, 3))`.
 
+`poison(damage)` starts ongoing poison without an immediate hit. Its first hit is queued after
+30 ticks; upgrading an existing poison keeps the running timer. Immediate poison-type contact
+damage is separate: use `PlayerPoison.incidentalPoisonHit` from a Kotlin handler.
+
 #### `disablePrayers`
 
 ```kotlin
