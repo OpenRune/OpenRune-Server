@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCMType
 import java.util.Locale
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetPosition
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.enums.NamedEnums.quest_complete_jingle_millis
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
@@ -22,6 +23,15 @@ import org.rsmod.map.CoordGrid
 
 const val QUEST_COMPLETE_JINGLE = "jingle.quest_complete_1"
 
+private val QUEST_REWARD_COMPONENTS = arrayOf(
+    "component.questscroll:quest_reward1",
+    "component.questscroll:quest_reward2",
+    "component.questscroll:quest_reward3",
+    "component.questscroll:quest_reward4",
+    "component.questscroll:quest_reward5",
+    "component.questscroll:quest_reward6",
+    "component.questscroll:quest_reward7",
+)
 internal const val QUEST_DIALOGUE_CLOSE_TIMER = "timer.quest_dialogue_close"
 internal const val QUEST_SCROLL_CLOSE_TIMER = "timer.quest_scroll_close"
 
@@ -62,6 +72,9 @@ data class Quest(
     val closeScroll: QuestClose = QuestClose.Never,
     val completeJingle: String = QUEST_COMPLETE_JINGLE,
 ) {
+
+    private val completeJingleMillis =
+        quest_complete_jingle_millis.getValue(completeJingle.asRSCM(RSCMType.JINGLE))
 
     private var Player.questState: Int
         get() = vars[questVarbit ?: questVarp]
@@ -250,7 +263,7 @@ data class Quest(
         access.player.questsCompleted++
         access.mes("Congratulations, you've completed a quest: @q_mes@$displayName</col>")
 
-        access.player.midiJingle(completeJingle)
+        access.player.midiJingle(completeJingle, completeJingleMillis)
 
         scheduleClose(access, closeDialogue, QUEST_DIALOGUE_CLOSE_TIMER) { ifCloseChat() }
         access.ifOpenMain("interface.questscroll")
@@ -258,6 +271,9 @@ data class Quest(
             ifCloseSub("interface.questscroll")
         }
         access.ifSetText("component.questscroll:quest_title", "You have completed ${displayName}!")
+        for (component in QUEST_REWARD_COMPONENTS) {
+            access.ifSetText(component, "")
+        }
         val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
         access.ifSetText("component.questscroll:quest_reward1", "$questPoints $questPointLabel")
 
@@ -285,12 +301,8 @@ data class Quest(
 
         rewardLines += rewards.extraLines
 
-        val linesToShow = rewardLines.take(6)
-
-        for (i in 0 until 6) {
-            val componentId = "component.questscroll:quest_reward${i + 2}"
-            val text = linesToShow.getOrNull(i) ?: ""
-            access.ifSetText(componentId, text)
+        for (i in 0 until minOf(rewardLines.size, 6)) {
+            access.ifSetText(QUEST_REWARD_COMPONENTS[i + 1], rewardLines[i])
         }
     }
 }

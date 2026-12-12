@@ -1,5 +1,7 @@
 plugins {
     id("base-conventions")
+    id("game-cache-test-conventions")
+    id("integration-test-suite")
 }
 
 kotlin {
@@ -17,4 +19,6 @@ dependencies {
     implementation(projects.engine.events)
     implementation(projects.engine.game)
     implementation(projects.engine.plugin)
+    integrationImplementation(projects.api.gameProcess)
+    integrationImplementation(libs.fastutil)
 }

@@ -312,3 +312,13 @@ onOpLoc3(row.enterObject) {
     mes("There are $count players in the public room.")
 }
 ```
+
+## Quest cutscene transitions
+
+Quest scenes using `lockedScene` retain sequential entry and exit fades by default.
+With `overlapFades`, setup starts with the entry fade; the camera, actors and scene
+body begin two ticks later without waiting for the reveal fade to finish.
+Exit fades and world restoration share one tick, retaining dialogue and the
+transparent fade overlay. The helper returns three ticks later; the caller owns
+the remaining dialogue and overlay lifetime. Cancellation still closes interfaces
+and restores the player synchronously.

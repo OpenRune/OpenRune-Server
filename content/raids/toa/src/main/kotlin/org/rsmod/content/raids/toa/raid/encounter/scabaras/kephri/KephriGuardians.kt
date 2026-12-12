@@ -131,7 +131,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
                 )
                 if (!guardian.poisonedOnce && !PlayerPoison.isPoisoned(player)) {
                     guardian.poisonedOnce = true
-                    if (PlayerPoison.tryPoison(player, SPIT_POISON, severity = POISON_SEVERITY)) {
+                    if (PlayerPoison.tryPoison(player, severity = POISON_SEVERITY)) {
                         player.mes(POISON_TEXT)
                     }
                 }
@@ -262,8 +262,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         const val DEFEND_SOUND_RADIUS = 9
         const val HEAL_LAND_CYCLES = 30
         const val SPIT_MAX_HIT = 10
-        const val SPIT_POISON = 6
-        const val POISON_SEVERITY = 11
+        const val POISON_SEVERITY = 30
         const val POISON_TEXT = "You have been poisoned!"
         const val PRAYER_IGNORED = 100
         const val HEAL_SPEED = 5

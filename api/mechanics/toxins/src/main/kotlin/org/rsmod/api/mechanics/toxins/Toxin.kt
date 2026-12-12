@@ -39,7 +39,7 @@ public object Toxin {
                     1_000_000
 
                 poisoned ->
-                    1
+                    player.vars["varp.poison_severity"]
 
                 else ->
                     immunityValue ?: 0
