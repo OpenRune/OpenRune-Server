@@ -267,7 +267,7 @@ data class Quest(
             access.player.client.write(IfSetPosition(model, itemDisplay.x, itemDisplay.y))
         }
 
-        val rewardLines = mutableListOf<String>()
+        val rewardLines = rewards.leadingLines.toMutableList()
 
         rewards.xp.forEach { (skill, amount) ->
             val stat = ServerCacheManager.getStats(skill.asRSCM(RSCMType.STAT))

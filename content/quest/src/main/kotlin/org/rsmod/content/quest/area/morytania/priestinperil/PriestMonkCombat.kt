@@ -1,25 +1,49 @@
 package org.rsmod.content.quest.area.morytania.priestinperil
 
 import jakarta.inject.Inject
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.spec.BossSpec
+import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.ProjectileConfig
+import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.mapMultiway
+import org.rsmod.api.npc.vars.intVarn
+import org.rsmod.api.npc.vars.typePlayerUidVarn
+import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.stat.statDrain
+import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.player.vars.typeNpcUidVarp
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** The temple monks use physical punches as well as spells, at their native four-tick rate. */
-class PriestMonkCombat @Inject constructor(private val deps: BossDeps) : PluginScript() {
+class PriestMonkCombat
+@Inject
+constructor(private val deps: BossDeps, private val areas: AreaChecker) : PluginScript() {
     override fun ScriptContext.startup() {
         registerDebuff(WEAKEN, "stat.strength", "spotanim.weaken_impact")
         registerDebuff(CONFUSE, "stat.attack", "spotanim.confuse_impact")
         registerDebuff(CURSE, "stat.defence", "spotanim.curse_impact")
-        BossCombat.register(this, ordinary, deps)
-        BossCombat.register(this, hooded, deps)
+        BossCombat.register(this, ordinary, deps, onCombatTick = { engage(it) })
+        BossCombat.register(this, hooded, deps, onCombatTick = { engage(it) })
+    }
+
+    private fun StandardNpcAccess.engage(target: Player) {
+        if (!canEngage(npc, target, areas)) {
+            resetMode()
+            return
+        }
+        npc.lastAttack = mapClock
+        npc.attackingPlayer = target.uid
+        target.lastCombat = mapClock
+        target.aggressiveNpc = npc.uid
     }
 
     private fun registerDebuff(key: String, stat: String, impact: String) {
@@ -30,6 +54,10 @@ class PriestMonkCombat @Inject constructor(private val deps: BossDeps) : PluginS
                 target.spotanim(impact, height = 124)
             } else target.spotanim("spotanim.failedspell_impact", height = 124)
         }
+    }
+
+    private val engageable = Condition.Custom { npc, target ->
+        target != null && canEngage(npc, target, areas)
     }
 
     internal val ordinary = monkSpec(false)
@@ -113,19 +141,31 @@ class PriestMonkCombat @Inject constructor(private val deps: BossDeps) : PluginS
             phase("combat") {
                 // These weights are provisional; the captures do not establish selection odds.
                 weightedSelectorRandom {
-                    +random(punch, weight = if (hooded) 1 else 3, requires = WithinMeleeRange)
-                    +random(weaken, weight = 1, requires = WithinMeleeRange)
-                    if (confuse != null) +random(confuse, weight = 1, requires = WithinMeleeRange)
-                    if (curse != null) +random(curse, weight = 1, requires = WithinMeleeRange)
-                    if (fire != null) +random(fire, weight = 1, requires = WithinMeleeRange)
+                    +random(punch, weight = if (hooded) 1 else 3, requires = WithinMeleeRange and engageable)
+                    +random(weaken, weight = 1, requires = WithinMeleeRange and engageable)
+                    if (confuse != null) +random(confuse, weight = 1, requires = WithinMeleeRange and engageable)
+                    if (curse != null) +random(curse, weight = 1, requires = WithinMeleeRange and engageable)
+                    if (fire != null) +random(fire, weight = 1, requires = WithinMeleeRange and engageable)
                 }
             }
         }
     }
 
-    private companion object {
-        const val WEAKEN = "priest_in_peril_weaken"
-        const val CONFUSE = "priest_in_peril_confuse"
-        const val CURSE = "priest_in_peril_curse"
+    companion object {
+        /** Single-way combat: a monk may not join in on a player another npc is fighting. */
+        fun canEngage(npc: Npc, target: Player, areas: AreaChecker): Boolean {
+            if (npc.mapMultiway(areas) || !target.isInPvnCombat()) return true
+            val engaged = target.aggressiveNpc ?: return true
+            return engaged == npc.uid
+        }
+
+        private var Npc.lastAttack: Int by intVarn("varn.lastattack")
+        private var Npc.attackingPlayer by typePlayerUidVarn("varn.attacking_player")
+        private var Player.lastCombat: Int by intVarp("varp.lastcombat")
+        private var Player.aggressiveNpc by typeNpcUidVarp("varp.aggressive_npc")
+
+        private const val WEAKEN = "priest_in_peril_weaken"
+        private const val CONFUSE = "priest_in_peril_confuse"
+        private const val CURSE = "priest_in_peril_curse"
     }
 }

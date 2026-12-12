@@ -26,5 +26,6 @@ dependencies {
     implementation(projects.api.serverConfig)
     implementation(projects.api.registry)
     implementation(projects.api.shops)
+    implementation(projects.api.spells)
     implementation(libs.rsprot.api)
 }

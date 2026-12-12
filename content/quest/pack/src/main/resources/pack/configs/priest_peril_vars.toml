@@ -1,19 +1,13 @@
-[[varp]]
-isServerOnly = true
-id = "varp.priest_peril_state"
-scope = "Perm"
-transmit = "Never"
-
 [[varbit]]
-isServerOnly = true
-id = "varbit.priest_peril_mausoleum_unlocked"
-varp = "varp.priest_peril_state"
-startBit = 0
-endBit = 0
+isServerOnly=true
+id="varbit.priest_peril_progress"
+varp="varp.priestperil"
+startBit=0
+endBit=7
 
-[[varbit]]
-isServerOnly = true
-id = "varbit.priest_peril_essence_count"
-varp = "varp.priest_peril_state"
-startBit = 1
-endBit = 6
+[[mesanim]]
+id = "mesanim.priest_peril_concerned"
+len1 = "seq.chat_concerned"
+len2 = "seq.chat_concerned"
+len3 = "seq.chat_concerned"
+len4 = "seq.chat_concerned"

@@ -91,12 +91,11 @@ internal object PriestInPerilJournal {
                 "<col=800000>Water<col=000080> from the <col=800000>River Salve<col=000080>. I should check with <col=800000>Drezel<col=000080> and see",
                 "<col=000080>if it can be used against the <col=800000>Vampyre<col=000080>.",
             )
-            8 -> 27 to listOf(
+            7, 8 -> 27 to listOf(
                 "<col=000080>With the <col=800000>Vampyre<col=000080> dealt with, <col=800000>Drezel<col=000080> and I can now head down",
                 "<col=000080>into the <col=800000>Mausoleum<col=000080> to see what damage the <col=800000>Monks of",
                 "<col=800000>Zamorak<col=000080> have done. I should meet him down there when ready.",
             )
-            7 -> 27 to listOf("<col=000080>I should tell Drezel that the Vampyre has been dealt with.")
             else -> {
                 val objective = if (remaining == 50) listOf(
                     "<col=000080>to bring <col=800000>Drezel<col=000080> some <col=800000>Rune Essence<col=000080>. He needs <col=800000>50 Essence<col=000080> in",
