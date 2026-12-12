@@ -61,15 +61,22 @@ constructor(private val circuit: MotherlodeWaterCircuit) : PluginScript() {
             return
         }
 
+        val pendingNuggets = player.vars[PayDirtOre.Nugget.cleaningVarbit]
         val moved = player.movePayDirtToMachine(count)
         repeat(count - moved) { player.addCleaningPayDirt(PayDirtOre.roll(player.miningLvl, random)) }
+        val excessNuggets =
+            (player.vars[PayDirtOre.Nugget.cleaningVarbit] - pendingNuggets - MAX_NUGGETS_PER_BATCH)
+                .coerceAtLeast(0)
+        if (excessNuggets > 0) {
+            player.addCleaningPayDirt(PayDirtOre.Nugget, -excessNuggets)
+        }
         if (inv.count(MotherlodeMine.PAYDIRT) == 0) {
             player.clearHeldPayDirt()
         }
 
         anim("seq.human_pickuptable")
         soundSynth(HOPPER_SOUND)
-        circuit.deposit(player, count)
+        circuit.deposit(player, count - excessNuggets)
         if (count < held) {
             mes("The sack can't hold all of your pay-dirt, so you keep the rest.")
         }
@@ -146,6 +153,7 @@ constructor(private val circuit: MotherlodeWaterCircuit) : PluginScript() {
         const val HOPPER_SOUND = "synth.watersplash"
         const val HAMMER_SOUND = "synth.swan_repair_wall"
         const val HAMMER_ANIM_CYCLES = 3
+        const val MAX_NUGGETS_PER_BATCH = 3
         const val STRUT_XP_MULTIPLIER = 1.5
         const val MIN_REPAIR_CHANCE = 0.12
         const val MAX_REPAIR_CHANCE = 0.27

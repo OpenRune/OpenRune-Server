@@ -11,7 +11,6 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.areas.misc.motherlode.MotherlodeMine
-import org.rsmod.content.areas.misc.motherlode.PayDirtOre
 import org.rsmod.content.areas.misc.motherlode.cleaningPayDirtTotal
 import org.rsmod.content.areas.misc.motherlode.sackCapacity
 import org.rsmod.content.areas.misc.motherlode.sackCount
@@ -117,14 +116,8 @@ constructor(
         if (washed.isEmpty()) {
             return
         }
-        var nuggets = 0
         var xp = 0.0
         for (ore in washed) {
-            if (ore == PayDirtOre.Nugget) {
-                if (++nuggets > MAX_NUGGETS_PER_BATCH) {
-                    continue
-                }
-            }
             player.setSackCount(ore, player.sackCount(ore) + 1)
             xp += ore.xp
         }
@@ -188,6 +181,5 @@ constructor(
     private companion object {
         const val CLEANING_CYCLES = 13
         const val STRUT_ROUND_CYCLES = 97
-        const val MAX_NUGGETS_PER_BATCH = 3
     }
 }
