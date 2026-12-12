@@ -51,6 +51,8 @@ public data class GameplayConfig(
     val questRequirements: QuestRequirementsYaml = QuestRequirementsYaml(),
     @JsonProperty("drop-rates")
     val dropRates: DropRatesYaml = DropRatesYaml(),
+    @JsonProperty("clue-scrolls")
+    val clueScrolls: ClueScrollsYaml = ClueScrollsYaml(),
     @JsonProperty("level-up-popups")
     val levelUpPopups: Boolean = false,
     @JsonProperty("idle-logout")
@@ -63,11 +65,18 @@ public data class GameplayConfig(
     @JsonProperty("bots-enabled")
     val botsEnabled: Boolean = true,
     @JsonProperty("run-energy") val runEnergy: RunEnergyYaml = RunEnergyYaml(),
+    @JsonProperty("farming-growth-rate") val farmingGrowthRate: Int = 1,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public data class GravestonesYaml(
     val enabled: Boolean = true,
+)
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public data class ClueScrollsYaml(
+    @JsonProperty("base-capacity")
+    val baseCapacity: Int = 2,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

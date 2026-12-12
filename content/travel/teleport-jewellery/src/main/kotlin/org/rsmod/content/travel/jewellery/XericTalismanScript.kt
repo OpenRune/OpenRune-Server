@@ -24,6 +24,7 @@ import org.rsmod.api.table.TeleportJewelleryDestinationsRow
 import org.rsmod.game.interact.HeldOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -31,6 +32,8 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
     PluginScript() {
     private val destinations: List<TeleportJewelleryDestinationsRow> =
         DESTINATIONS.map(TeleportJewelleryDestinationsRow::getRow)
+    private val honourUnlock =
+        checkNotNull(ServerCacheManager.getVarbit(checkNotNull(destinations[HONOUR].unlockVarbit)))
     private val charges =
         XericTalismanCharges(
             chargedName = CHARGED,
@@ -49,6 +52,8 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
         onOpHeld4(INERT) { dismantle(it.slot) }
         onOpHeldU(CHARGED, FANG) { charge(it.firstSlot) }
         onOpHeldU(INERT, FANG) { charge(it.firstSlot) }
+        onOpHeldU(CHARGED, TABLET) { unlockHonour(CHARGED, it.firstSlot, it.secondSlot) }
+        onOpHeldU(INERT, TABLET) { unlockHonour(INERT, it.firstSlot, it.secondSlot) }
 
         onOpWorn2(CHARGED) { teleport(player.worn, it.slot, 0) }
         onOpWorn3(CHARGED) { teleport(player.worn, it.slot, 1) }
@@ -75,7 +80,7 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
         }
         val obj = container[slot] ?: return
         val row = destinations.getOrNull(destination)
-        if (row == null) {
+        if (row == null || destination == HONOUR && player.vars[honourUnlock] == 0) {
             mesbox(LOCKED_DESTINATION)
             return
         }
@@ -88,6 +93,21 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
                 charges.spend(container, slot) != null
             }
         }
+    }
+
+    private suspend fun ProtectedAccess.unlockHonour(talisman: String, slot: Int, tabletSlot: Int) {
+        // UNVERIFIED: Tablet-use presentation and duplicate-use response (wiki description).
+        if (player.vars[honourUnlock] != 0 || inv[slot]?.isType(talisman) != true) {
+            return
+        }
+        if (!invDel(inv, TABLET, count = 1, slot = tabletSlot).success) {
+            return
+        }
+        vars[honourUnlock] = 1
+        mesbox(
+            "As the talisman and tablet are held together, a surge of power connects the two. " +
+                "After a brief moment, the tablet crumbles, and the talisman feels somehow different."
+        )
     }
 
     private suspend fun ProtectedAccess.charge(slot: Int) {
@@ -126,6 +146,7 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
         private const val CHARGED = "obj.xeric_talisman"
         private const val INERT = "obj.xeric_talisman_empty"
         private const val FANG = "obj.lizardman_fang"
+        private const val TABLET = "obj.raids_spellunlock_tablet"
         private const val CHARGE_VAR = "varobj.charges_16383"
         private const val MAX_CHARGES = 1_000
         private const val DISMANTLE_FANGS = 100
@@ -138,6 +159,7 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
                 "dbrow.teleport_jewellery_xeric_glade",
                 "dbrow.teleport_jewellery_xeric_inferno",
                 "dbrow.teleport_jewellery_xeric_heart",
+                "dbrow.teleport_jewellery_xeric_honour",
             )
     }
 }

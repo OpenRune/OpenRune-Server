@@ -220,17 +220,27 @@ class TackleBoxScript @Inject constructor() : PluginScript() {
 
     private fun ProtectedAccess.fillBox() {
         val box = player.tackleBox
-        var moved = 0
-        for (name in storable) {
-            val count = invTotal(inv, name)
-            if (count == 0 || !box.hasRoomFor(name.asRSCM(RSCMType.OBJ))) {
+        var filled = false
+        var full = false
+        for (slot in inv.indices) {
+            val obj = inv[slot] ?: continue
+            if (getInvObj(obj).internalName !in storable) continue
+            if (!box.hasRoomFor(obj.id)) {
+                full = true
                 continue
             }
-            invDel(inv, name, count)
-            invAdd(box, name, count)
-            moved += count
+            val moved =
+                invMoveFromSlot(from = inv, into = box, fromSlot = slot, count = obj.count, strict = false).completed()
+            filled = filled || moved > 0
+            if (moved < obj.count) full = true
         }
-        mes(if (moved > 0) "You fill the tackle box with your fishing equipment." else "You have no fishing equipment to store.")
+        mes(
+            when {
+                full -> "The tackle box is full."
+                filled -> "You fill the tackle box with your fishing equipment."
+                else -> "You have no fishing equipment to store."
+            }
+        )
         UpdateInventory.updateInvFull(player, box)
     }
 
@@ -245,16 +255,23 @@ class TackleBoxScript @Inject constructor() : PluginScript() {
 
     private fun ProtectedAccess.emptyBox() {
         var emptied = false
+        var full = false
         val box = player.tackleBox
-        for (name in storable) {
-            val count = invTotal(box, name)
-            if (count > 0) {
-                invDel(box, name, count)
-                invAdd(inv, name, count)
-                emptied = true
-            }
+        for (slot in box.indices) {
+            val obj = box[slot] ?: continue
+            if (getInvObj(obj).internalName !in storable) continue
+            val moved =
+                invMoveFromSlot(from = box, into = inv, fromSlot = slot, count = obj.count, strict = false).completed()
+            emptied = emptied || moved > 0
+            if (moved < obj.count) full = true
         }
-        mes(if (emptied) "You empty the tackle box." else "The tackle box is already empty.")
+        mes(
+            when {
+                full -> "Your inventory is too full."
+                emptied -> "You empty the tackle box."
+                else -> "The tackle box is already empty."
+            }
+        )
         UpdateInventory.updateInvFull(player, box)
     }
 

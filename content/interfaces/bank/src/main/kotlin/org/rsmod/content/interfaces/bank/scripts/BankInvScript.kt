@@ -16,6 +16,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.enums.BankEnums.bank_equipment_tab_to_slots_map
 import org.rsmod.api.invtx.invCompress
 import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.moveAll
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
@@ -396,6 +397,11 @@ constructor(
             return
         }
 
+        if (from.indices.all { from[it] == null || it in unbankableSlots }) {
+            mes("Your items cannot be stored in the bank.")
+            return
+        }
+
         val containedBankObjs = bank.mapNotNull { it?.id }.toHashSet()
 
         val uniqueInvObjs = mutableSetOf<Int>()
@@ -418,73 +424,55 @@ constructor(
             }
         val requiredSlots = uniqueInvObjs.count()
         val emptySlotCount = tab.slotRange(this).count { bank[it] == null }
-        val newInsertSlots = requiredSlots - containedObjMatches - emptySlotCount
+        val requiredInsertSlots = (requiredSlots - containedObjMatches - emptySlotCount).coerceAtLeast(0)
 
-        check(newInsertSlots >= 0) {
-            "`newInsertSlots` should not be negative: $newInsertSlots " +
-                "(required=$requiredSlots, contained=$containedObjMatches, empty=$emptySlotCount)"
-        }
-
-        // Make space for new obj insertions by moving all objs that come _after_ the target bank
-        // tab by the corresponding slot amount.
-        if (newInsertSlots > 0) {
-
-            // Compress all tabs aside from the target tab to make space.
+        if (requiredInsertSlots > 0) {
             val others = BankTab.entries - tab
             for (other in others) {
                 val slots = other.slotRange(this)
                 compressTabObjs(other)
                 trimGapsAndReturnTrailingGaps(slots)
             }
+        }
 
-            val tabSlots = tab.slotRange(this)
-            val shiftQuery =
-                player.invTransaction(bank) {
-                    val bankInv = select(bank)
+        val tabSlots = tab.slotRange(this)
+        val bankCapacity = bankCapacity
+        val availableSlots = (min(bank.size, bankCapacity) - bank.lastOccupiedSlot()).coerceAtLeast(0)
+        val newInsertSlots = min(requiredInsertSlots, availableSlots)
+        var insertedSlots = 0
+        val transferQuery =
+            player.invTransaction(from, bank) {
+                val fromInv = select(from)
+                val bankInv = select(bank)
+                if (newInsertSlots > 0) {
                     rightShift {
                         this.from = bankInv
                         this.startSlot = tabSlots.last + 1
                         this.shiftCount = newInsertSlots
                     }
                 }
-
-            if (shiftQuery.failure) {
-                mes("Your bank cannot hold your items.")
-                return
-            }
-        }
-
-        val fromSlots = from.indices.filter { from[it] != null }.distinctBy { from[it]?.id }
-        val tabSlots = tab.slotRange(this)
-
-        val bankCapacity = bankCapacity
-        val filteredFromSlots = fromSlots - unbankableSlots
-        val transferQuery =
-            player.invTransaction(from, bank) {
-                val fromInv = select(from)
-                val bankInv = select(bank)
-                for (slot in filteredFromSlots) {
-                    transfer {
-                        this.from = fromInv
-                        this.into = bankInv
-                        this.fromSlot = slot
-                        this.intoSlot = tabSlots.first
-                        this.intoCapacity = bankCapacity
-                        this.count = Int.MAX_VALUE
-                        this.uncert = true
-                        this.untransform = true
-                        this.strict = false
+                moveAll(
+                    from = fromInv,
+                    into = bankInv,
+                    uncert = true,
+                    untransform = true,
+                    intoStartSlot = tabSlots.first,
+                    intoCapacity = bankCapacity,
+                    keepSlots = unbankableSlots,
+                )
+                val insertedRange = tabSlots.last + 1 until tabSlots.last + 1 + newInsertSlots
+                insertedSlots = insertedRange.count { bankInv.image[it] != null }
+                val unusedSlots = newInsertSlots - insertedSlots
+                val nextTabStart = tabSlots.last + 1 + newInsertSlots
+                if (unusedSlots > 0 && nextTabStart < bank.size) {
+                    leftShift {
+                        this.from = bankInv
+                        this.startSlot = nextTabStart
+                        this.toSlot = nextTabStart - unusedSlots
                     }
                 }
             }
-        val noneCompleted = transferQuery.noneCompleted()
-
-        if (noneCompleted && filteredFromSlots.isEmpty()) {
-            mes("Your items cannot be stored in the bank.")
-            return
-        }
-
-        if (noneCompleted) {
+        if (transferQuery.failure) {
             mes("Your bank cannot hold your items.")
             return
         }
@@ -493,8 +481,8 @@ constructor(
             mes("Some of your items cannot be stored in the bank.")
         }
 
-        if (newInsertSlots > 0) {
-            tab.increaseSize(this, newInsertSlots)
+        if (insertedSlots > 0) {
+            tab.increaseSize(this, insertedSlots)
         }
     }
 

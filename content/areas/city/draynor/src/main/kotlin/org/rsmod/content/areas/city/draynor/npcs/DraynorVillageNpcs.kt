@@ -1,7 +1,13 @@
 package org.rsmod.content.areas.city.draynor.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseFarmingLvl
@@ -12,13 +18,26 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.areas.city.draynor.npcs.DiangoHolidayItems.Companion.openHolidayItems
 import org.rsmod.content.interfaces.omnishop.openOmnishop
+import org.rsmod.content.quest.area.alkharid.princealirescue.DisguiseMakers
+import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.askedNed
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerShip
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginScript() {
+class DraynorVillageNpcs
+@Inject
+constructor(
+    private val shops: Shops,
+    private val disguiseMakers: DisguiseMakers,
+    private val vampyreSlayer: VampyreSlayerQuest,
+    private val dragonSlayer: DragonSlayerQuest,
+    private val ladyLumbridge: DragonSlayerShip,
+) : PluginScript() {
     private var Player.morganThanked by intVarBit("varbit.morgan_postquest_dialogue")
     private var Player.metAggie by intVarBit("varbit.gobdip_met_aggie")
     private var Player.bankJob by intVarBit("varbit.wom_bankjob")
@@ -32,7 +51,6 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
         onOpNpc3("npc.aggie") { startDialogue(it.npc) { aggieDyes() } }
         onOpNpc1("npc.ned") { startDialogue(it.npc) { ned() } }
         onOpNpc3("npc.ned") { openRopeShop() }
-        onOpNpc1("npc.leela") { startDialogue(it.npc) { leela() } }
         onOpNpc1("npc.wom_gossip") { startDialogue(it.npc) { missSchism() } }
         onOpNpc1("npc.wom_bankguard") { startDialogue(it.npc) { bankGuard() } }
         onOpNpc1("npc.rag_wine_merchant") { startDialogue(it.npc) { fortunato() } }
@@ -49,8 +67,8 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
     }
 
     private suspend fun Dialogue.morgan() {
-        if (!QuestRequirements.hasCompleted(player, VAMPYRE_SLAYER)) {
-            chatNpc(worried, "Please, please help us, bold adventurer!")
+        if (!vampyreSlayer.isComplete(player)) {
+            with(vampyreSlayer) { morgan() }
             return
         }
         if (player.morganThanked == 0) {
@@ -84,15 +102,21 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
         chatNpc(happy, "What can I help you with?")
         val dyes =
             if (player.metAggie == 0) "What could you make for me?" to AggieTopic.WhatCanYouMake
-            else "Can you make dyes for me, please?" to AggieTopic.MakeDyes
+            else "Can you make dyes for me please?" to AggieTopic.MakeDyes
         val topic =
             menu(
-                "Cool, do you turn people into frogs?" to AggieTopic.Frogs,
-                dyes,
-                "You mad old witch, you can't help me." to AggieTopic.Insult,
-                "I'm okay, thanks." to AggieTopic.Leave,
+                buildList {
+                    add("Cool, do you turn people into frogs?" to AggieTopic.Frogs)
+                    add(dyes)
+                    if (disguiseMakers.offers(player)) {
+                        add("Can you make skin paste?" to AggieTopic.SkinPaste)
+                    }
+                    add("You mad old witch, you can't help me." to AggieTopic.Insult)
+                    add("I'm okay, thanks." to AggieTopic.Leave)
+                }
             )
         when (topic) {
+            AggieTopic.SkinPaste -> with(disguiseMakers) { aggieSkinPaste() }
             AggieTopic.Frogs -> {
                 chatPlayer(happy, "Cool, do you turn people into frogs?")
                 chatNpc(
@@ -107,14 +131,14 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
                 player.metAggie = 1
                 chatNpc(
                     neutral,
-                    "I mostly just make what I find pretty. I sometimes make dye for clothes to " +
+                    "I mostly just make what I find pretty. I sometimes make dye for the women's clothes to " +
                         "brighten the place up. I can make red, yellow and blue dyes. If you'd " +
                         "like some, just bring me the appropriate ingredients.",
                 )
                 dyeMenu(includeDecline = true)
             }
             AggieTopic.MakeDyes -> {
-                chatPlayer(quiz, "Can you make dyes for me, please?")
+                chatPlayer(quiz, "Can you make dyes for me please?")
                 aggieDyes()
             }
             AggieTopic.Insult -> aggieInsult()
@@ -204,9 +228,17 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
             mesbox("You don't have enough coins to pay for the dye.")
             return
         }
-        access.invDel(inv, dye.ingredient, dye.ingredientCount)
-        access.invDel(inv, COINS, DYE_PRICE)
-        access.invAdd(inv, dye.obj)
+        val result = player.invTransaction(inv) {
+            val target = select(inv)
+            delete(target, dye.ingredient.asRSCM(RSCMType.OBJ), dye.ingredientCount)
+            delete(target, COINS.asRSCM(RSCMType.OBJ), DYE_PRICE)
+            add(target, dye.obj.asRSCM(RSCMType.OBJ), count = 1)
+        }
+        if (!result.success) {
+            // UNVERIFIED: Full-inventory refusal presentation (wiki description).
+            access.mes("You don't have enough inventory space.")
+            return
+        }
         objbox(
             dye.obj,
             "You hand the ${dye.shortName} and payment to Aggie. Aggie takes a ${dye.colour} " +
@@ -255,17 +287,42 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
     }
 
     private suspend fun Dialogue.ned() {
-        if (!QuestRequirements.hasCompleted(player, DRAGON_SLAYER)) {
-            chatNpc(
-                neutral,
-                "Why, hello there, ${if (isLad()) "lad" else "lass"}. Me friends call me Ned. I " +
-                    "was a man of the sea, but it's past me now. Could I be making or selling " +
-                    "you some rope?",
-            )
-            if (menu("Yes, I would like some rope." to true, NED_DECLINE to false)) {
-                access.openRopeShop()
+        val stage = dragonSlayer.stage(player)
+        if (stage < DragonSlayerQuest.STAGE_CRANDOR) {
+            val questTopic = ladyLumbridge.nedHasQuestTopic(player)
+            val returning = questTopic && (player.askedNed == 1 || stage == DragonSlayerQuest.STAGE_NED_HIRED)
+            if (returning) {
+                chatNpc(
+                    neutral,
+                    "Hello again, ${if (isLad()) "lad" else "lass"}. Something I can help you with? " +
+                        "Want to buy some rope perhaps?",
+                )
             } else {
-                nedDecline()
+                chatNpc(
+                    neutral,
+                    "Why, hello there, ${if (isLad()) "lad" else "lass"}. Me friends call me Ned. I " +
+                        "was a man of the sea, but it's past me now. Could I be making or selling " +
+                        "you some rope?",
+                )
+            }
+            val options = buildList {
+                if (disguiseMakers.offers(player)) {
+                    add(NED_OTHER_THINGS to NedTopic.OtherThings)
+                }
+                if (questTopic) {
+                    val label =
+                        if (returning) "Will you take me to Crandor now, then?"
+                        else "You're a sailor? Could you take me to Crandor?"
+                    add(label to NedTopic.Crandor)
+                }
+                add("Yes, I would like some rope." to NedTopic.Rope)
+                add(NED_DECLINE to NedTopic.Leave)
+            }
+            when (menu(options)) {
+                NedTopic.OtherThings -> with(disguiseMakers) { nedOtherThings() }
+                NedTopic.Crandor -> with(ladyLumbridge) { nedQuestTopic() }
+                NedTopic.Rope -> access.openRopeShop()
+                else -> nedDecline()
             }
             return
         }
@@ -276,11 +333,17 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
         )
         val topic =
             menu(
-                "How did you get back from Crandor?" to NedTopic.Crandor,
-                "Yes, I would like some rope." to NedTopic.Rope,
-                NED_DECLINE to NedTopic.Leave,
+                buildList {
+                    if (disguiseMakers.offers(player)) {
+                        add(NED_OTHER_THINGS to NedTopic.OtherThings)
+                    }
+                    add("How did you get back from Crandor?" to NedTopic.Crandor)
+                    add("Yes, I would like some rope." to NedTopic.Rope)
+                    add(NED_DECLINE to NedTopic.Leave)
+                }
             )
         when (topic) {
+            NedTopic.OtherThings -> with(disguiseMakers) { nedOtherThings() }
             NedTopic.Crandor -> {
                 chatPlayer(quiz, "How did you get back from Crandor?")
                 chatNpc(neutral, "I got towed back by a passing friendly whale.")
@@ -301,7 +364,7 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
                         )
                     }
                     NedTopic.Rope -> nedRope()
-                    NedTopic.Leave -> nedDecline()
+                    else -> nedDecline()
                 }
             }
             NedTopic.Rope -> nedRope()
@@ -382,10 +445,25 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
         }
         chatPlayer(neutral, "Okay, please sell me some rope.")
         chatNpc(happy, "There you go, finest rope in Gielinor.")
-        access.invDel(inv, COINS, ROPE_PRICE)
-        access.invAdd(inv, ROPE)
-        access.mes("You hand Ned 15 coins. Ned gives you a coil of rope.")
-        mesbox("You hand Ned 15 coins. Ned gives you a coil of rope.")
+        val coins = inv.count(COINS)
+        if (coins >= ROPE_PRICE && (inv.freeSpace() > 0 || coins == ROPE_PRICE)) {
+            access.mes("You hand Ned 15 coins. Ned gives you a coil of rope.")
+            mesbox("You hand Ned 15 coins. Ned gives you a coil of rope.")
+        }
+        val result = player.invTransaction(inv) {
+            val target = select(inv)
+            delete(target, COINS.asRSCM(RSCMType.OBJ), ROPE_PRICE)
+            add(target, ROPE.asRSCM(RSCMType.OBJ), count = 1)
+        }
+        if (!result.success) {
+            if (inv.count(COINS) < ROPE_PRICE) {
+                mesbox("You don't have enough coins to buy any rope!")
+            } else {
+                // UNVERIFIED: Full-inventory refusal presentation (wiki description).
+                access.mes("You don't have enough inventory space.")
+            }
+            return
+        }
         if (QuestRequirements.hasCompleted(player, FREMENNIK_ISLES)) nedConfession()
     }
 
@@ -447,26 +525,6 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
             "Well, old Neddy is always here if you do. Tell your friends. I can always be using " +
                 "the business.",
         )
-    }
-
-    private suspend fun Dialogue.leela() {
-        if (!QuestRequirements.hasCompleted(player, PRINCE_ALI_RESCUE)) {
-            chatPlayer(quiz, "What are you waiting here for?")
-            chatNpc(neutral, "That is no concern of yours, adventurer.")
-            return
-        }
-        chatNpc(
-            happy,
-            "Al Kharid will forever owe you for your help in saving Prince Ali. It's good to know " +
-                "that we have you as a friend.",
-        )
-        chatPlayer(quiz, "It's no problem. So how come you're still out here?")
-        chatNpc(
-            neutral,
-            "We still don't know why Keli and her bandits took the Prince. I'm hoping I can find " +
-                "out. The place where they imprisoned him seems a good starting point.",
-        )
-        chatPlayer(happy, "Well if you need help, you know where I am. Good luck.")
     }
 
     private suspend fun Dialogue.missSchism() {
@@ -801,7 +859,7 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
     private fun ProtectedAccess.openWineShop() {
         shops.open(
             player = player,
-            title = "Wine Shop.",
+            title = "Wine Shop",
             shopInv = "inv.wine_vinegar_merchant",
             buyPercentage = 60.0,
             sellPercentage = 100.0,
@@ -1186,6 +1244,7 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
         Frogs,
         WhatCanYouMake,
         MakeDyes,
+        SkinPaste,
         Insult,
         Leave,
     }
@@ -1199,6 +1258,7 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
     }
 
     private enum class NedTopic {
+        OtherThings,
         Crandor,
         Rope,
         Leave,
@@ -1225,8 +1285,6 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
     }
 
     private companion object {
-        const val VAMPYRE_SLAYER = "quest_vampyreslayer"
-        const val DRAGON_SLAYER = "quest_dragonslayer1"
         const val PRINCE_ALI_RESCUE = "quest_princealirescue"
         const val FREMENNIK_ISLES = "quest_fremennikisles"
 
@@ -1253,6 +1311,7 @@ class DraynorVillageNpcs @Inject constructor(private val shops: Shops) : PluginS
         const val BANKJOB_WATCHED = 2
 
         const val NED_DECLINE = "No thanks, Ned. I don't need any."
+        const val NED_OTHER_THINGS = "Could you make other things apart from rope?"
         const val GUARD_MENU = "What would you like to say?"
         const val GUARD_LEAVE = "Alright, I'll stop bothering you now."
     }

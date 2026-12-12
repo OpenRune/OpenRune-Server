@@ -1,0 +1,39 @@
+[[enum]]
+isServerOnly = true
+id = "enum.witchs_house_gloves"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.easter16_onsie_gloves" = 1
+"obj.clue_hunter_gloves" = 1
+"obj.aerial_fishing_gloves_no_bird" = 1
+"obj.aerial_fishing_gloves_bird" = 1
+"obj.mguild_gloves_expert" = 1
+"obj.vikinggloves" = 1
+"obj.secret_ghost_gloves" = 1
+"obj.hunting_silent_gloves" = 1
+"obj.wolfengloves_grey" = 1
+"obj.ham_gloves" = 1
+"obj.holy_wraps" = 1
+"obj.leather_gloves" = 1
+"obj.mguild_gloves" = 1
+"obj.mourning_mourner_gloves" = 1
+"obj.ornate_gloves" = 1
+"obj.barbassault_penance_gloves" = 1
+"obj.barbassault_penance_gloves_worn" = 1
+"obj.wolfengloves_purple" = 1
+"obj.wolfengloves_crimson" = 1
+"obj.dagganoth_melee_gloves" = 1
+"obj.dagganoth_mage_gloves" = 1
+"obj.smithing_uniform_gloves_ice" = 1
+"obj.xmas17_event_imp_gloves" = 1
+"obj.xmas17_imp_gloves" = 1
+"obj.dagganoth_range_gloves" = 1
+"obj.hw19_ghost_gloves_slime" = 1
+"obj.mguild_gloves_superior" = 1
+"obj.wolfengloves_ocean" = 1
+"obj.white_gloves" = 1
+"obj.pest_void_knight_gloves" = 1
+"obj.wolfengloves_tangerine" = 1
+"obj.ice_gloves" = 1

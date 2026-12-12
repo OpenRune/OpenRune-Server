@@ -1,0 +1,11 @@
+[[varp]]
+isServerOnly = true
+id = "varp.mba_return_tile"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.mba_weapon_claim_minute"
+scope = "Perm"
+transmit = "Never"

@@ -7,6 +7,8 @@ import java.nio.file.Path
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -26,6 +28,8 @@ import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.front
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.skilling.SkillingAwardResult
+import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.table.herblore.HerbloreFinishedRow
@@ -97,6 +101,8 @@ class HerbloreProductionTest {
         assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
         assertEquals(27, f.player.inv.physicalCount("obj.spade"))
         assertEquals(118, f.xp())
+        assertEquals(1, f.messages.filterIsInstance<MessageGame>().size)
+        assertEquals(1, f.messages.filterIsInstance<SynthSound>().size)
     }
 
     @Test
@@ -108,6 +114,8 @@ class HerbloreProductionTest {
         f.processQueue()
         assertEquals(0, f.player.inv.physicalCount("obj.huasca"))
         assertEquals(0, f.xp())
+        assertTrue(f.messages.filterIsInstance<MessageGame>().isEmpty())
+        assertTrue(f.messages.filterIsInstance<SynthSound>().isEmpty())
     }
 
     @Test
@@ -154,9 +162,18 @@ class HerbloreProductionTest {
 
     private fun prayerPotion() = HerbloreFinishedRow.getRow("dbrow.herblore_prayer_potion")
 
+    private fun HerbloreFinishedRow.brew(
+        player: Player,
+        output: String,
+        saved: HerbloreGoggles.SavedSecondaries,
+    ): Boolean =
+        player.awardSkillingProduct(EventBus(), brewProduct(player, output, saved)) ==
+            SkillingAwardResult.Success
+
     private class Fixture {
+        val messages = mutableListOf<Any>()
         val player = Player().apply {
-            client = SilentClient()
+            client = RecordingClient(messages)
             val stat = "stat.herblore"
             statMap.setXP(stat, 224_463)
             statMap.setBaseLevel(stat, 58)
@@ -167,7 +184,7 @@ class HerbloreProductionTest {
         private val events = EventBus()
         private val coroutine = GameCoroutine("huasca-production-test")
         private val context = ProtectedAccessContextFactory.empty().copy(
-            getEventBus = { events }, getAlignment = { TextAlignment() },
+            getEventBus = { events }, getAlignment = { TextAlignment() }, getRandom = { AlwaysProc },
         )
         private val initialXp = player.statMap.getFineXP("stat.herblore")
 
@@ -205,8 +222,8 @@ class HerbloreProductionTest {
         }
     }
 
-    private class SilentClient : Client<Any, Any> {
-        override fun write(message: Any) {}
+    private class RecordingClient(private val messages: MutableList<Any>) : Client<Any, Any> {
+        override fun write(message: Any) { messages += message }
         override fun close() {}
         override fun read(player: Player) {}
         override fun flush() {}

@@ -57,8 +57,11 @@ constructor(private val manager: InstanceManager, private val runs: GauntletRuns
             mes("You need at least $CRUSH_COUNT crystal shards to do that.")
             return
         }
-        invDel(inv, shard, CRUSH_COUNT)
-        invAdd(inv, dust, CRUSH_COUNT)
+        if (!invReplace(inv, shard, CRUSH_COUNT, dust).success) {
+            // UNVERIFIED: Full-inventory refusal wording (guess).
+            mes("You don't have enough inventory space.")
+            return
+        }
         spam("You crush some of your shards down to a powdery form.")
     }
 

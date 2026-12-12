@@ -18,16 +18,19 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onApNpc3
+import org.rsmod.api.script.onApNpc4
 import org.rsmod.api.script.onDropTrigger
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.DeathOfficeEntrancesRow
 import org.rsmod.content.other.gravestones.DeathFeeSource
 import org.rsmod.content.other.gravestones.GraveFees
@@ -64,6 +67,7 @@ constructor(
     private val graves: Gravestones,
     private val offices: DeathsOffices,
     private val held: HeldInteractions,
+    private val shops: Shops,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(DEATH) { talk(it.npc) }
@@ -71,6 +75,8 @@ constructor(
         // Collect opens the retrieval interface, even with nothing stored.
         onOpNpc3(DEATH) { collect(it.npc) }
         onApNpc3(DEATH) { acrossDesk(it.npc) { collect(it.npc) } }
+        onOpNpc4(DEATH) { shops.open(player, it.npc) }
+        onApNpc4(DEATH) { acrossDesk(it.npc) { shops.open(player, it.npc) } }
         onPlayerQueue(DeathTutorial.QUEUE) { tutorialIntroduction() }
         onPlayerQueue(RETURN_QUEUE) { approachAfterLogin() }
         onPlayerQueueWithArgs<Int>(DROP_QUEUE) { dropWarning(it.args) }

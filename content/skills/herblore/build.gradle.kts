@@ -9,4 +9,5 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.content.skills.utils)
     testImplementation(projects.api.invStorage)
+    testImplementation(libs.rsprot.api)
 }

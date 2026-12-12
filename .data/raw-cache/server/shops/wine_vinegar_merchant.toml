@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.wine_vinegar_merchant"
-name = "Wine Shop."
+name = "Wine Shop"
 
 scope = "Shared"
 stack = "Always"
@@ -24,6 +24,16 @@ count = 5
 restockCycles = 1500
 
 [[inventory.stock]]
+obj = "obj.rag_vinegar"
+count = 500
+restockCycles = 10
+
+[[inventory.stock]]
+obj = "obj.rag_bottle_wine"
+count = 2
+restockCycles = 1500
+
+[[inventory.stock]]
 obj = "obj.jug_empty"
 count = 3
 restockCycles = 100
@@ -32,14 +42,4 @@ restockCycles = 100
 obj = "obj.pack_jug_empty"
 count = 5
 restockCycles = 15
-
-[[inventory.stock]]
-obj = "obj.rag_bottle_wine"
-count = 2
-restockCycles = 1500
-
-[[inventory.stock]]
-obj = "obj.rag_vinegar"
-count = 500
-restockCycles = 10
 

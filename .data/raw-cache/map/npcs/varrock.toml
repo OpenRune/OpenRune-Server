@@ -259,10 +259,6 @@ npc = "npc.imp"
 coords = "0_50_54_61_58"
 
 [[spawn]]
-npc = "npc.juliet"
-coords = "1_49_53_23_34"
-
-[[spawn]]
 npc = "npc.juliet_multi_visible"
 coords = "1_49_53_22_33"
 
@@ -868,10 +864,6 @@ coords = "0_50_53_61_10"
 
 [[spawn]]
 npc = "npc.weaponsmaster"
-coords = "1_50_52_46_56"
-
-[[spawn]]
-npc = "npc.weaponsmaster_vis"
 coords = "1_50_52_46_56"
 
 ## Varrock Jolly Boar Inn

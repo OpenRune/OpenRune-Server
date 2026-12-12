@@ -10,8 +10,11 @@ cots_tail = 430
 quest_scroll_continue = 64440
 
 [gamevals.varp]
-priest_peril_state = 62539
+prince_ali_state = 63620
 
 [gamevals.varbit]
-priest_peril_mausoleum_unlocked = 63681
-priest_peril_essence_count = 63682
+prince_ali_keli_asked = 63620
+prince_ali_key_ordered = 63621
+prince_ali_met_leela = 63622
+prince_ali_progress = 63623
+prince_ali_key_obtained = 63624

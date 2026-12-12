@@ -24,7 +24,11 @@ import org.rsmod.api.instances.InstanceScript
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.instances.withInstanceEnterTransition
 import org.rsmod.api.instances.withInstanceLeaveTransition
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -300,8 +304,17 @@ constructor(
     private fun ProtectedAccess.grind(mushroom: String, powder: String, message: String) {
         val herblore = statBase("stat.herblore")
         val amount = ((herblore - POWDER_LEVEL_OFFSET) / POWDER_LEVEL_STEP).coerceIn(1, MAX_POWDER_YIELD)
-        invDel(inv, mushroom, 1)
-        if (!inv.isFull()) invAdd(inv, powder, amount)
+        if (mushroom !in inv) return
+        val result = player.invTransaction(inv) {
+            val inventory = select(inv)
+            delete(inventory, mushroom.asRSCM(RSCMType.OBJ), 1)
+            add(inventory, powder.asRSCM(RSCMType.OBJ), amount)
+        }
+        if (result.failure) {
+            // UNVERIFIED: Full-inventory failure presentation (wiki description).
+            mes(INVENTORY_FULL_MESSAGE)
+            return
+        }
         mes(message)
     }
 

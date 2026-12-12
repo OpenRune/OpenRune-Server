@@ -105,7 +105,7 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
             }
             iterator.cleanUp()
 
-            if (processedNone || queueList.size == 1) {
+            if (processedNone) {
                 break
             }
         }

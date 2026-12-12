@@ -118,6 +118,12 @@ defaultInt = 0
 isMembers = true
 
 [[params]]
+id = "param.slayer_no_task_credit"
+type = "BOOLEAN"
+defaultInt = 0
+isMembers = true
+
+[[params]]
 id = "param.slayer_superior"
 type = "NPC"
 isMembers = true
@@ -572,6 +578,13 @@ isMembers = true
 [[params]]
 id = "param.player_op5_text"
 type = "STRING"
+isMembers = true
+
+[[params]]
+id = "param.player_op5_priority"
+isServerOnly = true
+type = "BOOLEAN"
+defaultInt = 1
 isMembers = true
 
 [[params]]

@@ -1,0 +1,75 @@
+[[npc]]
+isServerOnly = true
+id = "npc.nora_t_hagg"
+inherit = "npc.nora_t_hagg"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 30
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.witchrat"
+inherit = "npc.witchrat"
+wanderRange = 0
+moveRestrict = "NoMove"
+respawnDir = "South"
+
+[[npc]]
+isServerOnly = true
+id = "npc.shapeshifterglob"
+inherit = "npc.shapeshifterglob"
+timer = 4
+respawnRate = 0
+[npc.params]
+"param.attack_anim" = "seq.skavid_attack"
+"param.defend_anim" = "seq.skavid_block"
+"param.death_anim" = "seq.skavid_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+"param.attackrate" = 4
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.shapeshifterspider"
+inherit = "npc.shapeshifterspider"
+timer = 4
+respawnRate = 0
+[npc.params]
+"param.attack_anim" = "seq.spider_update_attack"
+"param.defend_anim" = "seq.spider_update_defend"
+"param.death_anim" = "seq.spider_update_death"
+"param.attack_sound" = "synth.insect_attack"
+"param.defend_sound" = "synth.insect_hit"
+"param.death_sound" = "synth.insect_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+"param.attackrate" = 4
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.shapeshifterbear"
+inherit = "npc.shapeshifterbear"
+timer = 4
+respawnRate = 0
+[npc.params]
+"param.attack_anim" = "seq.bear_rework_attack"
+"param.defend_anim" = "seq.bear_rework_defend"
+"param.death_anim" = "seq.bear_rework_death"
+"param.npc_attack_type" = "category.attacktype_slash"
+"param.attackrate" = 4
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.shapeshifterwolf"
+inherit = "npc.shapeshifterwolf"
+timer = 4
+respawnRate = 0
+[npc.params]
+"param.attack_anim" = "seq.dog_update_wolf_attack"
+"param.defend_anim" = "seq.dog_update_wolf_defend"
+"param.death_anim" = "seq.dog_update_wolf_death"
+"param.npc_attack_type" = "category.attacktype_stab"
+"param.attackrate" = 4
+"param.dropped_remains" = -1

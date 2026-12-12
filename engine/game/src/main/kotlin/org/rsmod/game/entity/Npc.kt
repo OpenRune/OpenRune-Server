@@ -22,6 +22,7 @@ import org.rsmod.game.entity.util.EntityTinting
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hero.HeroPoints
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.map.Direction
@@ -66,6 +67,22 @@ public class Npc(
 
     override val damageContributions: DamageContributions = DamageContributions()
 
+    /** The hit that took this npc to zero hitpoints. Null if something other than a hit did. */
+    public var killingHit: Hit? = null
+
+    private var hurtPlayers: MutableSet<Long>? = null
+
+    public fun hurtPlayer(player: Player) {
+        val uuid = player.uuid ?: return
+        val hurt = hurtPlayers ?: HashSet<Long>(4).also { hurtPlayers = it }
+        hurt += uuid
+    }
+
+    public fun hasHurt(player: Player): Boolean {
+        val uuid = player.uuid ?: return false
+        return hurtPlayers?.contains(uuid) == true
+    }
+
     public val vars: VarNpcIntMap = VarNpcIntMap()
     public val strVars: VarNpcStrMap = VarNpcStrMap()
 
@@ -98,6 +115,13 @@ public class Npc(
      * continually resetting the Npc's route.
      */
     public var movementLocked: Boolean = false
+
+    /**
+     * Whether this Npc keeps interacting (e.g. attacking) with a target standing on top of it
+     * while it routes out to the target's side, instead of holding its interaction until a random
+     * step clears the overlap.
+     */
+    public var interactsWhenUnderTarget: Boolean = false
 
     /**
      * Used for temporarily overwriting a Npc's ap-range, i.e. the distance at which it can
@@ -366,6 +390,8 @@ public class Npc(
         copyStats(type)
         clearHeroPoints()
         pvpInterruptionUntil = -1
+        killingHit = null
+        hurtPlayers = null
         queueList.clear()
         vars.backing.clear()
         strVars.backing.clear()

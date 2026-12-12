@@ -7,6 +7,10 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.player.events.interact.HeldUContentEvents
 import org.rsmod.api.player.events.interact.HeldUDefaultEvents
 import org.rsmod.api.player.events.interact.HeldUEvents
+import org.rsmod.api.player.events.interact.ObservedAction
+import org.rsmod.api.player.events.interact.ObservedTarget
+import org.rsmod.api.player.events.interact.PlayerInteractionEvent
+import org.rsmod.api.player.events.interact.observeInteraction
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -18,6 +22,26 @@ import org.rsmod.game.inv.isType
 
 public class HeldUInteractions @Inject constructor(private val eventBus: EventBus) {
     private val logger = InlineLogger()
+
+    private suspend fun observed(
+        access: ProtectedAccess,
+        used: ItemServerType,
+        usedSlot: Int,
+        target: ItemServerType,
+        targetSlot: Int,
+        block: suspend () -> Unit,
+    ) {
+        eventBus.observeInteraction(
+            {
+                PlayerInteractionEvent(
+                    access.player,
+                    ObservedTarget.Held(target, targetSlot),
+                    ObservedAction.Use(used, component = null, comsub = usedSlot),
+                )
+            },
+            block,
+        )
+    }
 
     public suspend fun interact(
         access: ProtectedAccess,
@@ -51,25 +75,42 @@ public class HeldUInteractions @Inject constructor(private val eventBus: EventBu
         targetItemServerType: ItemServerType,
         targetSlot: Int,
     ) {
-        val firstCombination =
-            opTrigger(selectedItemServerType, selectedSlot, targetItemServerType, targetSlot)
-        if (firstCombination != null) {
-            eventBus.publish(this, firstCombination)
+        val trigger = resolve(selectedItemServerType, selectedSlot, targetItemServerType, targetSlot)
+        if (trigger == null) {
+            mes(constants.dm_default, ChatType.GameMessage)
+            logger.debug {
+                "opHeldU for `${selectedItemServerType.name}` on `${targetItemServerType.name}` is " +
+                    "not implemented: selected=$selectedItemServerType, target=$targetItemServerType"
+            }
             return
         }
-
-        val secondCombination =
-            opTrigger(targetItemServerType, targetSlot, selectedItemServerType, selectedSlot)
-        if (secondCombination != null) {
-            eventBus.publish(this, secondCombination)
-            return
+        if (trigger.reversed) {
+            observed(this, targetItemServerType, targetSlot, selectedItemServerType, selectedSlot) {
+                eventBus.publish(this, trigger.event)
+            }
+        } else {
+            observed(this, selectedItemServerType, selectedSlot, targetItemServerType, targetSlot) {
+                eventBus.publish(this, trigger.event)
+            }
         }
+    }
 
-        mes(constants.dm_default, ChatType.GameMessage)
-        logger.debug {
-            "opHeldU for `${selectedItemServerType.name}` on `${targetItemServerType.name}` is not " +
-                "implemented: selected=$selectedItemServerType, target=$targetItemServerType"
+    internal fun resolve(
+        selected: ItemServerType,
+        selectedSlot: Int,
+        target: ItemServerType,
+        targetSlot: Int,
+    ): HeldUTrigger? {
+        // Pairs in either order beat per-item defaults, so a default can't shadow a reversed pair.
+        for (defaults in listOf(false, true)) {
+            opTrigger(selected, selectedSlot, target, targetSlot, defaults)?.let {
+                return HeldUTrigger(it, reversed = false)
+            }
+            opTrigger(target, targetSlot, selected, selectedSlot, defaults)?.let {
+                return HeldUTrigger(it, reversed = true)
+            }
         }
+        return null
     }
 
     private fun opTrigger(
@@ -77,20 +118,24 @@ public class HeldUInteractions @Inject constructor(private val eventBus: EventBu
         firstSlot: Int,
         second: ItemServerType,
         secondSlot: Int,
+        defaults: Boolean,
     ): SuspendEvent<ProtectedAccess>? {
-        val typeScript = HeldUEvents.Type(first, firstSlot, second, secondSlot)
-        if (eventBus.contains(typeScript::class.java, typeScript.id)) {
-            return typeScript
-        }
+        if (!defaults) {
+            val typeScript = HeldUEvents.Type(first, firstSlot, second, secondSlot)
+            if (eventBus.contains(typeScript::class.java, typeScript.id)) {
+                return typeScript
+            }
 
-        val contentTypeScript = HeldUContentEvents.Type(first, firstSlot, second, secondSlot)
-        if (eventBus.contains(contentTypeScript::class.java, contentTypeScript.id)) {
-            return contentTypeScript
-        }
+            val contentTypeScript = HeldUContentEvents.Type(first, firstSlot, second, secondSlot)
+            if (eventBus.contains(contentTypeScript::class.java, contentTypeScript.id)) {
+                return contentTypeScript
+            }
 
-        val contentScript = HeldUContentEvents.Content(first, firstSlot, second, secondSlot)
-        if (eventBus.contains(contentScript::class.java, contentScript.id)) {
-            return contentScript
+            val contentScript = HeldUContentEvents.Content(first, firstSlot, second, secondSlot)
+            if (eventBus.contains(contentScript::class.java, contentScript.id)) {
+                return contentScript
+            }
+            return null
         }
 
         val defaultTypeScript = HeldUDefaultEvents.Type(first, firstSlot, second, secondSlot)
@@ -114,3 +159,5 @@ public class HeldUInteractions @Inject constructor(private val eventBus: EventBu
         return true
     }
 }
+
+internal class HeldUTrigger(val event: SuspendEvent<ProtectedAccess>, val reversed: Boolean)

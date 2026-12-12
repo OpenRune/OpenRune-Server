@@ -9,11 +9,20 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.shops.Shops
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerShip
+import org.rsmod.content.travel.teleports.CharterShips
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PortSarimDocksScript @Inject constructor(private val shops: Shops) : PluginScript() {
+class PortSarimDocksScript
+@Inject
+constructor(
+    private val shops: Shops,
+    private val dragonSlayer: DragonSlayerQuest,
+    private val ladyLumbridge: DragonSlayerShip,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.klarense") { startDialogue(it.npc) { klarense() } }
         onOpNpc1("npc.port_task_master_port_sarim") { startDialogue(it.npc) { portMaster() } }
@@ -31,7 +40,6 @@ class PortSarimDocksScript @Inject constructor(private val shops: Shops) : Plugi
             val isStan = crew == TRADER_STAN
             onOpNpc1(crew) { startDialogue(it.npc) { traderCrewmember(isStan) } }
             onOpNpc3(crew) { player.openTraderStan() }
-            onOpNpc4(crew) { mes(CHARTER_UNAVAILABLE) }
         }
 
         for (crate in CRATES) {
@@ -40,6 +48,10 @@ class PortSarimDocksScript @Inject constructor(private val shops: Shops) : Plugi
     }
 
     private suspend fun Dialogue.klarense() {
+        if (!dragonSlayer.isComplete(player)) {
+            with(ladyLumbridge) { klarense() }
+            return
+        }
         chatPlayer(quiz, "Hey, that's my ship!")
         chatNpc(
             neutral,
@@ -244,7 +256,7 @@ class PortSarimDocksScript @Inject constructor(private val shops: Shops) : Plugi
             CrewTopic.Charter -> {
                 chatPlayer(neutral, "Yes, I would like to charter a ship.")
                 chatNpc(neutral, "Certainly, ${sirOrMadam()}. Where would you like to go?")
-                access.mes(CHARTER_UNAVAILABLE)
+                with(CharterShips) { access.chooseCharter() }
             }
             CrewTopic.Trade -> {
                 chatPlayer(neutral, "Yes, let's see what you're trading.")
@@ -297,7 +309,6 @@ class PortSarimDocksScript @Inject constructor(private val shops: Shops) : Plugi
         const val WILL_NAME = "Will"
         const val SAILING_LOCKED =
             "You need to complete the Pandemonium quest to access the Sailing skill."
-        const val CHARTER_UNAVAILABLE = "Charter ships aren't available yet."
 
         val TRADER_CREW =
             listOf(
