@@ -1,0 +1,12 @@
+[[varp]]
+id = "varp.fishing_infernal_disabled"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.fishing_infernal_disabled"
+isServerOnly = true
+varp = "varp.fishing_infernal_disabled"
+startBit = 0
+endBit = 0

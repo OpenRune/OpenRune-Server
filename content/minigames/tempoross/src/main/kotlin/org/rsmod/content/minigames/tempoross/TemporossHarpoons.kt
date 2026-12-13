@@ -42,6 +42,12 @@ internal object TemporossHarpoons {
                 crystal = false,
             ),
             Candidate(
+                "obj.infernal_harpoon_empty",
+                Tier.Dragon,
+                infernal = false,
+                crystal = false,
+            ),
+            Candidate(
                 TemporossConstants.CRYSTAL_HARPOON_INACTIVE,
                 Tier.Dragon,
                 infernal = false,

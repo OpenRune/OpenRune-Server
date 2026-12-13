@@ -26,6 +26,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.interfaces.omnishop.openOmnishop
+import org.rsmod.content.minigames.tempoross.TemporossGlobalStats
 import org.rsmod.content.minigames.tempoross.TemporossOutfitUnlocks
 import org.rsmod.content.minigames.tempoross.TemporossRewards
 import org.rsmod.content.minigames.tempoross.TemporossStats
@@ -46,6 +47,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val pets: PetRewards,
     private val npcs: NpcList,
+    private val globalStats: TemporossGlobalStats,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (pool in TemporossConstants.REWARD_POOL_LOCS) {
@@ -540,8 +542,14 @@ constructor(
             "component.tempoross_stats:text_myrewardsused_used",
             player.temporossRewardSearches.toString(),
         )
-        ifSetText("component.tempoross_stats:text_globaltotal_data", "-")
-        ifSetText("component.tempoross_stats:text_globalfastest_data", "-")
+        ifSetText(
+            "component.tempoross_stats:text_globaltotal_data",
+            globalStats.totalSubdues.toString(),
+        )
+        ifSetText(
+            "component.tempoross_stats:text_globalfastest_data",
+            TemporossStats.time(globalStats.fastestTicks),
+        )
     }
 
     private companion object {

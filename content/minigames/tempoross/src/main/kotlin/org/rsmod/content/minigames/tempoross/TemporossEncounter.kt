@@ -96,6 +96,8 @@ class TemporossEncounter(val instanceId: InstanceId) {
 
     val poolTicks: MutableMap<Long, Int> = HashMap()
 
+    val fightStats: MutableMap<Long, TemporossFightStats> = HashMap()
+
     fun translate(source: CoordGrid): CoordGrid =
         CoordGrid(
             source.x + enter.x - TemporossConstants.ARENA_ENTER.x,
@@ -109,6 +111,11 @@ class TemporossEncounter(val instanceId: InstanceId) {
             phase == TemporossPhase.ENRAGED
 
     fun pointsFor(playerId: Long): Int = points[playerId] ?: 0
+
+    fun statsFor(player: Player): TemporossFightStats {
+        val id = player.uuid ?: return TemporossFightStats()
+        return fightStats.getOrPut(id) { TemporossFightStats() }
+    }
 
     fun addPoints(playerId: Long, delta: Int) {
         require(delta >= 0)

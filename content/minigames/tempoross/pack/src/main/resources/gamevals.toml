@@ -16,6 +16,7 @@ tempoross_best_ticks = 64427
 tempoross_reward_searches = 64428
 tempoross_outfit_unlocks = 64068
 tempoross_intro = 64069
+tempoross_ca_tasks = 64071
 
 [gamevals.varbit]
 tempoross_spirit_angler_hat = 64490

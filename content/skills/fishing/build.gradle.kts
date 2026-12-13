@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.quest)
     implementation(projects.content.skills.utils)
+    implementation(projects.engine.utilsBits)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.attr)
     integrationImplementation(projects.api.pluginCommons)

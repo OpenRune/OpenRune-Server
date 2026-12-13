@@ -84,3 +84,9 @@ karambwan_fishing_spot =65520
 minnow_fishing_spot =65519
 minnow_rowboat_to_island =65518
 minnow_rowboat_to_guild =65517
+
+[gamevals.varp]
+fishing_infernal_disabled = 64070
+
+[gamevals.varbit]
+fishing_infernal_disabled = 64003

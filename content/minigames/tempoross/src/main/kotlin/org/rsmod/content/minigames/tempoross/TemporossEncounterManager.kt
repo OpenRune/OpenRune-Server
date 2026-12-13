@@ -70,6 +70,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val mapClock: MapClock,
     private val environment: TemporossEnvironment,
+    private val globalStats: TemporossGlobalStats,
 ) {
     private val spec: InstanceSpec by lazy {
         InstanceSpec(
@@ -347,6 +348,18 @@ constructor(
                 player.mes("You have earned enough points for a reward permit.")
             }
         }
+    }
+
+    fun trackRepair(player: Player, game: TemporossEncounter) {
+        game.statsFor(player).repairs += 1
+    }
+
+    fun trackDouse(player: Player, game: TemporossEncounter) {
+        game.statsFor(player).douses += 1
+    }
+
+    fun trackCannonLoaded(player: Player, game: TemporossEncounter, index: Int) {
+        game.statsFor(player).cannonsLoaded = game.statsFor(player).cannonsLoaded or (1 shl index)
     }
 
     fun refreshCrate(game: TemporossEncounter, index: Int) {
@@ -910,6 +923,11 @@ constructor(
         }
     }
 
+    private fun wearingAngler(player: Player): Boolean {
+        val parts = TemporossConstants.OUTFIT_PARTS
+        return parts.all { it.trawler in player.worn } || parts.all { it.spirit in player.worn }
+    }
+
     private fun win(session: InstanceSession, game: TemporossEncounter, currentTick: Int) {
         game.phase = TemporossPhase.WON
         game.returnTick = currentTick + TemporossConstants.WIN_RETURN_TICKS
@@ -921,6 +939,7 @@ constructor(
         clearSpecialSpot(game)
         transmogVictoryHosts(game)
         game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_VICTORY_LINE)
+        globalStats.recordSubdue(currentTick - game.startTick)
 
         for (player in occupants(session)) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
@@ -940,6 +959,24 @@ constructor(
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARP_KILLS, kills)
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
             game.points[id] = 0
+
+            val stats = game.fightStats.getOrPut(id) { TemporossFightStats() }
+            stats.permits = permits
+            val completed =
+                TemporossCombatAchievements.completed(
+                    stats,
+                    kills,
+                    game.solo || game.startPlayers == 1,
+                    wearingAngler(player),
+                )
+            if (completed.isNotEmpty()) {
+                val current = player.vars[TemporossConstants.VARP_CA_TASKS]
+                VarPlayerIntMapSetter.set(
+                    player,
+                    TemporossConstants.VARP_CA_TASKS,
+                    current or TemporossCombatAchievements.mask(completed),
+                )
+            }
 
             val duration = currentTick - game.startTick
             val previousPoints = player.temporossBestPoints
@@ -1016,6 +1053,7 @@ constructor(
             it.loaders.clear()
             it.poolTicks.clear()
             it.shots.clear()
+            it.fightStats.clear()
         }
         instanceManager.end(session)
     }

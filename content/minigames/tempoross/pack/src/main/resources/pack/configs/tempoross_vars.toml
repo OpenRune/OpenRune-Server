@@ -28,6 +28,12 @@ isServerOnly = true
 scope = "Perm"
 transmit = "Never"
 
+[[varp]]
+id = "varp.tempoross_ca_tasks"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
 [[varbit]]
 id = "varbit.tempoross_spirit_angler_hat"
 isServerOnly = true

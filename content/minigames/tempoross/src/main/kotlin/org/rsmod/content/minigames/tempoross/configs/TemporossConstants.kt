@@ -248,6 +248,7 @@ object TemporossConstants {
     const val VARP_REWARD_SEARCHES: String = "varp.tempoross_reward_searches"
     const val VARP_OUTFIT_UNLOCKS: String = "varp.tempoross_outfit_unlocks"
     const val VARP_INTRO: String = "varp.tempoross_intro"
+    const val VARP_CA_TASKS: String = "varp.tempoross_ca_tasks"
 
     const val VARBIT_SPIRIT_ANGLER_HAT: String = "varbit.tempoross_spirit_angler_hat"
     const val VARBIT_SPIRIT_ANGLER_TOP: String = "varbit.tempoross_spirit_angler_top"
@@ -316,6 +317,12 @@ object TemporossConstants {
         )
     const val REWARD_CASKET: String = "obj.tempoross_reward_casket"
     const val FISH_BARREL: String = "obj.fish_barrel_closed"
+    val OPEN_FISH_BARRELS: List<String> =
+        listOf(
+            "obj.fish_barrel_open",
+            "obj.fish_sack_barrel_open",
+        )
+    const val FISH_BARREL_CAPACITY: Int = 28
     const val TACKLE_BOX: String = "obj.tackle_box"
     const val TOME_OF_WATER: String = "obj.tome_of_water_uncharged"
     const val BIG_HARPOONFISH: String = "obj.poh_trophydrop_harpoonfish"

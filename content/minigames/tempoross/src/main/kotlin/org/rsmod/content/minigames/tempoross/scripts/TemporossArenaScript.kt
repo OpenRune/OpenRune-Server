@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.tempoross.scripts
 
 import jakarta.inject.Inject
+import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseFishingLvl
@@ -19,6 +20,7 @@ import org.rsmod.content.minigames.tempoross.TemporossEncounterManager
 import org.rsmod.content.minigames.tempoross.TemporossEnvironment
 import org.rsmod.content.minigames.tempoross.TemporossHarpoons
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
+import org.rsmod.content.skills.fishing.scripts.HarpoonCharges
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
@@ -108,7 +110,7 @@ constructor(
             mes("You need a harpoon to fish here.")
             return
         }
-        if (inv.isFull()) {
+        if (inv.isFull() && !canBarrelStore()) {
             resetAnim()
             mes("You can't carry any more fish.")
             return
@@ -150,7 +152,10 @@ constructor(
         message: Boolean = true,
         allowExtra: Boolean = true,
     ): Boolean {
-        val infernal = harpoon.infernal && random.of(3) == 0
+        val infernal =
+            harpoon.infernal &&
+                HarpoonCharges.infernalCookingEnabled(player) &&
+                random.of(3) == 0
         val crystal = harpoon.crystal && random.of(3) == 0
         val fish =
             when {
@@ -158,18 +163,25 @@ constructor(
                 crystal -> TemporossConstants.CRYSTAL_HARPOONFISH
                 else -> TemporossConstants.RAW_HARPOONFISH
             }
-        val add = invAdd(inv, fish, 1)
-        if (!add.success) {
-            resetAnim()
-            mes("You can't carry any more fish.")
-            return false
+        val stored = barrelStore(fish)
+        if (!stored) {
+            val add = invAdd(inv, fish, 1)
+            if (!add.success) {
+                resetAnim()
+                mes("You can't carry any more fish.")
+                return false
+            }
         }
         encounters.awardPoints(player, game, TemporossConstants.POINTS_CATCH)
         val xp = TemporossConstants.catchXp(player.baseFishingLvl) * xpMods.get(player, "stat.fishing")
         statAdvance("stat.fishing", xp)
         if (infernal) {
+            HarpoonCharges.consumeInfernal(player)
             statAdvance("stat.cooking", 5.0)
             encounters.awardPoints(player, game, TemporossConstants.POINTS_COOK)
+        }
+        if (crystal) {
+            HarpoonCharges.consumeCrystal(player)
         }
         if (harpoon.obj == null) {
             statAdvance("stat.strength", 10.0)
@@ -200,7 +212,10 @@ constructor(
         val blessing = radasBlessingChance()
         val chance = (if (flakes) TemporossConstants.SPIRIT_FLAKES_EXTRA_CHANCE else 0) + blessing
         if (chance <= 0 || inv.isFull() || random.of(100) >= chance) return
-        val infernal = harpoon.infernal && random.of(3) == 0
+        val infernal =
+            harpoon.infernal &&
+                HarpoonCharges.infernalCookingEnabled(player) &&
+                random.of(3) == 0
         val crystal = harpoon.crystal && random.of(3) == 0
         val fish =
             when {
@@ -208,7 +223,13 @@ constructor(
                 crystal -> TemporossConstants.CRYSTAL_HARPOONFISH
                 else -> TemporossConstants.RAW_HARPOONFISH
             }
-        if (!invAdd(inv, fish, 1).success) return
+        if (!barrelStore(fish) && !invAdd(inv, fish, 1).success) return
+        if (infernal) {
+            HarpoonCharges.consumeInfernal(player)
+        }
+        if (crystal) {
+            HarpoonCharges.consumeCrystal(player)
+        }
         spam(
             if (flakes) {
                 "You catch an extra harpoonfish."
@@ -226,6 +247,20 @@ constructor(
             TemporossConstants.RADA_BLESSINGS[0] in player.worn -> 2
             else -> 0
         }
+
+    private fun ProtectedAccess.barrelStore(item: String): Boolean {
+        if (item != TemporossConstants.RAW_HARPOONFISH) return false
+        if (!canBarrelStore()) return false
+        val store = player.attr.getOrPut(FISH_BARREL_ATTR) { mutableMapOf() }
+        store[item] = (store[item] ?: 0) + 1
+        return true
+    }
+
+    private fun ProtectedAccess.canBarrelStore(): Boolean {
+        if (TemporossConstants.OPEN_FISH_BARRELS.none { it in inv }) return false
+        val store = player.attr.getOrPut(FISH_BARREL_ATTR) { mutableMapOf() }
+        return store.values.sum() < TemporossConstants.FISH_BARREL_CAPACITY
+    }
 
     private fun ProtectedAccess.cookHarpoonfish(shrine: BoundLocInfo) {
         val game = encounters.gameForPlayer(player) ?: run { resetAnim(); return }
@@ -341,6 +376,7 @@ constructor(
                     else -> TemporossAmmo.Raw
                 }
             encounters.load(game, cannon, ammo)
+            encounters.trackCannonLoaded(player, game, cannon)
             encounters.awardPoints(player, game, points)
             soundSynth(TemporossConstants.LOAD_SOUND)
             val multiplier =
@@ -414,6 +450,9 @@ constructor(
             encounters.awardPoints(player, game, TemporossConstants.POINTS_SCATTER)
             val xp = TemporossConstants.poolXp(player.baseFishingLvl) * xpMods.get(player, "stat.fishing")
             statAdvance("stat.fishing", xp)
+            if (harpoon.crystal) {
+                HarpoonCharges.consumeCrystal(player)
+            }
             val id = player.uuid
             if (id != null) {
                 val ticks = (game.poolTicks[id] ?: 0) + 1
@@ -510,6 +549,7 @@ constructor(
             return
         }
         if (environment.repair(game, index)) {
+            encounters.trackRepair(player, game)
             encounters.awardPoints(player, game, TemporossConstants.POINTS_REPAIR)
             if (player.vars[TemporossConstants.POH_HOUSE_VARBIT] > 0) {
                 statAdvance("stat.construction", player.constructionLvl * 4.0)
@@ -548,6 +588,7 @@ constructor(
             return
         }
         check(environment.douse(game, npc))
+        encounters.trackDouse(player, game)
         actionDelay = mapClock + 3
         anim(TemporossConstants.THROW_WATER_ANIM)
         encounters.awardPoints(player, game, TemporossConstants.POINTS_REPAIR)
@@ -573,5 +614,10 @@ constructor(
                 "You take $space ${label}s from the crate."
             },
         )
+    }
+
+    private companion object {
+        private val FISH_BARREL_ATTR =
+            AttributeKey<MutableMap<String, Int>>(persistenceKey = "fish_barrel")
     }
 }

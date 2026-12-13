@@ -211,6 +211,7 @@ constructor(
                     "...the rope keeps you securely upright as the wave washes over you.",
                 )
             } else {
+                game.statsFor(player).hitByWave = true
                 loseSupplies(player, random.of(1, 6))
                 player.clearInteraction()
                 player.pendingSequence = EntitySeq.ZERO
@@ -384,6 +385,7 @@ constructor(
         if (tick % TemporossConstants.FIRE_DAMAGE_INTERVAL_TICKS == 0) {
             for (player in players) {
                 if (game.fires.keys.none { contains(it, player.coords) }) continue
+                game.statsFor(player).hitByFire = true
                 burnSupplies(player)
                 player.clearInteraction()
                 player.pendingSequence = EntitySeq.ZERO
@@ -530,6 +532,7 @@ constructor(
     }
 
     private fun stun(game: TemporossEncounter, player: Player, tick: Int) {
+        game.statsFor(player).hitByTorrent = true
         val wasFrozen = player.frozen
         player.clearInteraction()
         player.pendingSequence = EntitySeq.ZERO

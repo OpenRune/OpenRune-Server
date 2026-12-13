@@ -126,7 +126,12 @@ inside the instance with their cache wander range. The capture contains exactly
   submerge. Special spot can grant a second fish. Spirit flakes give a 50%
   extra-fish chance and are consumed one per catch when at least two inventory
   slots are free; Rada's blessing adds 2/4/6/8% independently. Extra fish grant
-  no extra experience.
+  no extra experience. An open fish barrel stores raw harpoonfish automatically
+  (28 capacity), and the crystal harpoon converts 1/3 of catches to
+  crystallised harpoonfish while spending one charge per catch or spirit-pool
+  scatter. The infernal harpoon cooks 1/3 of catches when enabled, spending one
+  charge per cooked fish; `Check` shows the percentage and `Toggle` disables
+  cooking. Both degrade to their inactive/empty variant at zero charges.
 - Cooking: 1 / 3 ticks. Loading: 1 / 2 ticks with `human_cooking` (delay 1)
   and `synth.fishboss_load_fish` per fish. Cannon: 1 shot / 2 ticks.
 - Cannon shot: projectile 525 travels from the muzzle `(3040, 2851)`,
@@ -165,7 +170,13 @@ inside the instance with their cache wander range. The capture contains exactly
 - Win: HUD closes, `The skies clear as Tempoross retreats to the depths.`,
   ferry warning, `Subdued in m:ss`, `Points: N`, permits, kill count; return
   after 31 ticks. A new time/points best appends ` (new personal best).`;
-  otherwise the line ends with `. Personal best: <value>.`.
+  otherwise the line ends with `. Personal best: <value>.`. Per-fight repairs,
+  douses, loaded cannons, fire/wave/torrent hits and permits are evaluated
+  against the eight Tempoross Combat Achievements and merged into
+  `varp.tempoross_ca_tasks`; no CA rewards are granted until the combat
+  achievement system exists. The stats board's global total and fastest time
+  come from a process-wide `TemporossGlobalStats` until a cross-world stats
+  table is added.
 - Loss after three cycles: `Tempoross has gathered too much energy. The storm
   is out of control!`, storm races to 350, lose jingle, storm message, Captain
   Pudi line, return.
