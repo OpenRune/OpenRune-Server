@@ -9,6 +9,7 @@ import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Locale
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.instances.InstanceAccess
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
@@ -23,6 +24,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
@@ -71,6 +73,7 @@ constructor(
     private val mapClock: MapClock,
     private val environment: TemporossEnvironment,
     private val globalStats: TemporossGlobalStats,
+    private val protectedAccess: ProtectedAccessLauncher,
 ) {
     private val spec: InstanceSpec by lazy {
         InstanceSpec(
@@ -87,6 +90,8 @@ constructor(
     private val games = HashMap<InstanceId, TemporossEncounter>()
 
     private val pendingPointResets = HashMap<Long, Int>()
+
+    private val pendingReturnDialogues = HashMap<Long, Int>()
 
     private val deckPlayers = LinkedHashSet<Long>()
 
@@ -120,6 +125,7 @@ constructor(
         driveCastOff(currentTick)
         driveGames(currentTick)
         tickPointResets(currentTick)
+        tickReturnDialogues(currentTick)
         tickRecentWins(currentTick)
     }
 
@@ -132,10 +138,50 @@ constructor(
             iterator.remove()
             val player = playerList.firstOrNull { it.uuid == uuid } ?: continue
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
-            player.mes(
-                "Captain Pudi|${TemporossConstants.ENRAGE_RETURN_LINE}",
-                ChatType.Dialogue,
-            )
+        }
+    }
+
+    private fun tickReturnDialogues(currentTick: Int) {
+        if (pendingReturnDialogues.isEmpty()) return
+        val retry = mutableListOf<Long>()
+        val iterator = pendingReturnDialogues.entries.iterator()
+        while (iterator.hasNext()) {
+            val (uuid, dialogueTick) = iterator.next()
+            if (currentTick < dialogueTick) continue
+            val player = playerList.firstOrNull { it.uuid == uuid }
+            if (player == null) {
+                iterator.remove()
+                continue
+            }
+            if (player.ui.modals.isNotEmpty()) continue
+            iterator.remove()
+            val pudi = findLobbyHost(player)
+            if (pudi != null) {
+                val started =
+                    protectedAccess.launch(player) {
+                        startDialogue(pudi) {
+                            chatNpc(neutral, TemporossConstants.ENRAGE_RETURN_LINE)
+                            chatPlayer(neutral, "Aye aye, Cap'n!")
+                        }
+                    }
+                if (!started) retry += uuid
+            } else {
+                player.mes(
+                    "Captain Pudi|${TemporossConstants.ENRAGE_RETURN_LINE}",
+                    ChatType.Dialogue,
+                )
+            }
+        }
+        for (uuid in retry) {
+            pendingReturnDialogues[uuid] = currentTick + 1
+        }
+    }
+
+    private fun findLobbyHost(player: Player): Npc? {
+        val type = ServerCacheManager.getNpc(TemporossConstants.LOBBY_HOST.asRSCM(RSCMType.NPC))
+            ?: return null
+        return npcList.firstOrNull { npc ->
+            npc.visType.id == type.id && npc.distanceTo(player) <= 10
         }
     }
 
@@ -1009,6 +1055,7 @@ constructor(
         game.poolTicks.clear()
     }
 
+    @OptIn(InternalApi::class)
     private fun endGame(session: InstanceSession, currentTick: Int) {
         val game = games.remove(session.id)
         val players = occupants(session)
@@ -1025,8 +1072,9 @@ constructor(
             clearEncounterFish(player)
             if (retreat || stormLoss) {
                 player.uuid?.let {
-                    pendingPointResets[it] =
-                        currentTick + TemporossConstants.ENRAGE_POINTS_RESET_TICKS
+                    val returnTick = currentTick + TemporossConstants.ENRAGE_POINTS_RESET_TICKS
+                    pendingPointResets[it] = returnTick
+                    pendingReturnDialogues[it] = returnTick
                 }
             } else {
                 VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
@@ -1043,7 +1091,9 @@ constructor(
             player.clearInteraction()
             if (retreat || stormLoss) {
                 Cinematic.closeFadeOverlay(player, eventBus)
-                player.mesboxNp(TemporossConstants.ENRAGE_RETREAT_MESSAGE, eventBus)
+                protectedAccess.launchLenient(player) {
+                    mesbox(TemporossConstants.ENRAGE_RETREAT_MESSAGE)
+                }
                 player.midiSong(TemporossConstants.ENRAGE_RETREAT_MIDI, fadeOutSpeed = 50)
             } else {
                 if (won) {

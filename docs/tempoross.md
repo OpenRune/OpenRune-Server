@@ -492,15 +492,22 @@ The module registers `::tempoross` for development worlds:
   X Marks the Spot scroll-box transform.
 - 2026-12-14, storm-loss parity live: in the energy phase, `::tempoross storm 350`
   put the storm at max on tick 2950 with the `The cannons aren't needed anymore.`
-  mesbox, the host retreat line and the enraged boss transform. The force mesbox
-  landed on tick 2960 (exactly +10) after the shore teleport, and Captain Pudi's
-  return line followed on tick 2965 (+5), matching the 552 capture's
-  17415/17416 -> 17425/17426 -> 17431 sequence. The same session confirmed the
-  fire HUD icons by region: fire 0 lit `fire_1` (north) and fire 1 lit `fire_2`
-  (west), matching the native widget layout. Infernal `Check` (CC_OP identifier
-  3) reported 100% charges and `Toggle` (identifier 4) flipped the message; the
-  Developer Tools `item_action` helper sends identifier 4 for Check, so use
-  `invoke_menu_action` with identifier 3 when testing Check.
+  mesbox, the host retreat line and the enraged boss transform. The pausable force
+  mesbox landed on tick 2960 (exactly +10) after the shore teleport, matching the
+  552 capture's 17415/17416 -> 17425/17426 sequence. Dismissing it opened Pudi's
+  failure dialogue (`Argh, we let that storm grow too fierce...`) and the player's
+  `Aye aye, Cap'n!` reply, as in the capture's 17426 -> 17431 -> 17441 pages. The
+  points varbit clears five ticks after the teleport. The same session confirmed
+  the fire HUD icons by region: fire 0 lit `fire_1` (north) and fire 1 lit
+  `fire_2` (west), matching the native widget layout. Infernal `Check` (CC_OP
+  identifier 3) reported 100% charges and `Toggle` (identifier 4) flipped the
+  message; the Developer Tools `item_action` helper sends identifier 4 for Check,
+  so use `invoke_menu_action` with identifier 3 when testing Check.
+- 2026-12-14, Pudi submenu live: after the benefits branch, Pudi offered
+  `Can you remind me what to do on the island?` / `Are there any benefits to
+  helping the Spirit Anglers?` / `Goodbye.` instead of returning to the
+  top-level lore menu, matching the transcript; the initial and subsequent
+  top-level menus still show the expected options.
 - 2026-11-28, M4 fishing spots: `::tempoross spots` moved the north spots and
   spawned a `10569` double spot; a second use left the normals at
   `(3038,2868)`/`(3037,2868)` with the double spot at `(3051,2867)` and played
@@ -571,9 +578,6 @@ The module registers `::tempoross` for development worlds:
 - Fishing-spot movement and the separate double spot are implemented from the
   captured tiles and timings, but the per-spot 0-8 tick stagger is randomised
   rather than replayed from the capture.
-- Captain Pudi's first-talk flag is now persistent (`varp.tempoross_intro`), but
-  the benefits/lore branches return to the main menu rather than the smaller
-  remind/benefits/goodbye submenu.
 - Torrent is implemented from the single captured event in 552. It now rolls a
   25% chance on each attack cooldown instead of firing at storm 204; the
   selection rule is inferred, not captured. The player stun duration/lock
@@ -585,8 +589,10 @@ The module registers `::tempoross` for development worlds:
 - Both retreats are live-verified: the enraged path runs the out-of-control
   line, host line, transform and 29-tick retreat; the direct storm-max path runs
   the cannons mesbox, host retreat line, enraged transform, wave script, a
-  10-tick wait, the shore teleport and the force mesbox. Points clear five ticks
-  after the teleport with Captain Pudi's return line in both cases.
+  10-tick wait and the shore teleport. Both then show the pausable force mesbox;
+  dismissing it opens Captain Pudi's failure dialogue and the player's
+  `Aye aye, Cap'n!` reply, with the points varbit cleared five ticks after the
+  teleport.
 - Reward pool weights are the wiki's estimates.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should

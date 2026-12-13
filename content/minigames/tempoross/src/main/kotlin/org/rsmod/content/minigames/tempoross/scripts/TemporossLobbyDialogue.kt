@@ -137,33 +137,54 @@ constructor(private val encounters: TemporossEncounterManager) : PluginScript() 
     }
 
     private suspend fun Dialogue.mainMenu(includeRemind: Boolean) {
+        val option =
+            if (includeRemind) {
+                choice4(
+                    "Can you remind me what to do on the island?",
+                    0,
+                    "Are there any benefits to helping the Spirit Anglers?",
+                    1,
+                    "Can you tell me more about the Spirit Anglers?",
+                    2,
+                    "Goodbye.",
+                    3,
+                )
+            } else {
+                choice3(
+                    "Are there any benefits to helping the Spirit Anglers?",
+                    0,
+                    "Can you tell me more about the Spirit Anglers?",
+                    1,
+                    "Goodbye.",
+                    2,
+                )
+            }
+        when {
+            includeRemind && option == 0 -> remind()
+            (!includeRemind && option == 0) || (includeRemind && option == 1) -> benefits()
+            (!includeRemind && option == 1) || (includeRemind && option == 2) -> lore()
+            else -> {
+                chatPlayer(neutral, "Goodbye.")
+                return
+            }
+        }
+        subMenu()
+    }
+
+    private suspend fun Dialogue.subMenu() {
         while (true) {
             val option =
-                if (includeRemind) {
-                    choice4(
-                        "Can you remind me what to do on the island?",
-                        0,
-                        "Are there any benefits to helping the Spirit Anglers?",
-                        1,
-                        "Can you tell me more about the Spirit Anglers?",
-                        2,
-                        "Goodbye.",
-                        3,
-                    )
-                } else {
-                    choice3(
-                        "Are there any benefits to helping the Spirit Anglers?",
-                        0,
-                        "Can you tell me more about the Spirit Anglers?",
-                        1,
-                        "Goodbye.",
-                        2,
-                    )
-                }
-            when {
-                includeRemind && option == 0 -> remind()
-                (!includeRemind && option == 0) || (includeRemind && option == 1) -> benefits()
-                (!includeRemind && option == 1) || (includeRemind && option == 2) -> lore()
+                choice3(
+                    "Can you remind me what to do on the island?",
+                    0,
+                    "Are there any benefits to helping the Spirit Anglers?",
+                    1,
+                    "Goodbye.",
+                    2,
+                )
+            when (option) {
+                0 -> remind()
+                1 -> benefits()
                 else -> {
                     chatPlayer(neutral, "Goodbye.")
                     return
