@@ -67,10 +67,22 @@ class HerbloreProductionTest {
         f.player.inv[1] = InvObj("obj.snape_grass")
         assertTrue(potion.brew(f.player, result.output, NO_SAVES))
         AmuletOfChemistry.applyBrewOutput(f.player, result)
-        assertEquals(0, f.player.chemistryChargeCount())
+        assertEquals(AmuletOfChemistry.MAX_CHARGES, f.player.chemistryChargeCount())
         assertNull(f.player.front)
         assertEquals(1, f.player.inv.physicalCount(result.output))
         assertEquals(0, f.player.inv.physicalCount("obj.snape_grass"))
+
+        f.player.front = InvObj("obj.amulet_of_chemistry")
+        f.player.inv[2] = InvObj("obj.ranarrvial")
+        f.player.inv[3] = InvObj("obj.snape_grass")
+        val replacement = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertTrue(replacement.extraDoseApplied)
+        assertFalse(replacement.crumbled)
+        assertTrue(potion.brew(f.player, replacement.output, NO_SAVES))
+        AmuletOfChemistry.applyBrewOutput(f.player, replacement)
+        assertEquals(AmuletOfChemistry.MAX_CHARGES - 1, f.player.chemistryChargeCount())
+        assertEquals(InvObj("obj.amulet_of_chemistry"), f.player.front)
+        assertEquals(2, f.player.inv.physicalCount(result.output))
     }
 
     @Test
