@@ -43,14 +43,16 @@ public val yamaDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         3 weight "obj.cert_ruby" count 40
         3 weight "obj.cert_diamond" count 40
         1 weight "obj.xbows_bolt_tips_onyx" count 150
-        2 outOf 600 separate "obj.soulflame_horn" count 1 condition { player ->
-            // Drops Need Manual: Scales with contribution; rates and quantities are shown for 100% contribution.
-             true
-        }
-        1 outOf 600 separate rsPlayerWeightedTable {
-            1 weight "obj.oathplate_helm" count 1
-            1 weight "obj.oathplate_chest" count 1
-            1 weight "obj.oathplate_legs" count 1
+        boosted {
+            2 outOf 600 separate "obj.soulflame_horn" count 1 condition { player ->
+                // Drops Need Manual: Scales with contribution; rates and quantities are shown for 100% contribution.
+                 true
+            }
+            1 outOf 600 separate rsPlayerWeightedTable {
+                1 weight "obj.oathplate_helm" count 1
+                1 weight "obj.oathplate_chest" count 1
+                1 weight "obj.oathplate_legs" count 1
+            }
         }
         1 outOf 12 separate "obj.yama_dossier" count 1
         1 outOf 33 separate "obj.forgotten_lockbox" count 1
@@ -59,7 +61,7 @@ public val yamaDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     },
     tertiaries = rsPlayerTertiaryTable {
         // Drops Need Manual (rate): The drop rate is fixed at 1/2500, as long as contribution is higher than 15%.
-        1 outOf 2500 weight "obj.yamapet" count 1
+        boosted { 1 outOf 2500 weight "obj.yamapet" count 1 }
         1 outOf 28 chance clue(ClueTier.Elite)
     },
 )
