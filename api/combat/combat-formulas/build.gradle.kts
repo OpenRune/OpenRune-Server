@@ -27,4 +27,5 @@ dependencies {
     integrationImplementation(projects.api.combat.combatWeapon)
     testImplementation(libs.mockk)
     testImplementation(projects.engine.annotations)
+    testImplementation(projects.engine.events)
 }

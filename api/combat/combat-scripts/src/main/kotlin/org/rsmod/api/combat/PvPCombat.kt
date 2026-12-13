@@ -20,7 +20,6 @@ import org.rsmod.api.death.PvPSpecialAttackHook
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.quiver
 import org.rsmod.api.player.righthand
 import org.rsmod.api.specials.SpecialAttackRegistry
 import org.rsmod.api.specials.SpecialAttackType
@@ -196,7 +195,7 @@ constructor(
             return
         }
 
-        val quiver = player.quiver
+        val quiver = ammunition.activeAmmo(player, righthandType)
         val quiverType = getOrNull(quiver)
 
         val canUseAmmo = ammunition.attemptAmmoUsage(player, righthandType, quiverType)
@@ -248,6 +247,8 @@ constructor(
         val projanim = manager.spawnProjectile(player, target, travelSpotanim, projanimType)
         val (serverDelay, clientDelay) = projanim.durations
 
+        val damage = manager.rollRangedDamage(player, target, attack)
+
         if (usingThrown) {
             ammunition.useThrownWeapon(
                 player,
@@ -259,7 +260,6 @@ constructor(
             ammunition.useQuiverAmmo(player, quiverType, target.coords, dropDelay = serverDelay)
         }
 
-        val damage = manager.rollRangedDamage(player, target, attack)
         manager.giveCombatXp(player, target, attack, damage)
 
         val hitAmmoObj = if (usingThrown) null else quiverType
