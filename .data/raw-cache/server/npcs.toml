@@ -15657,6 +15657,7 @@ attackRange = 7
 "param.boss_hp_bar_mode"=2
 "param.min_defence"=145
 "param.death_anim"="seq.npc_yama01_despawn01"
+"param.killcount_varp"="varp.total_yama_kills"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50

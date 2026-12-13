@@ -3,6 +3,7 @@ instance_yama = 63227
 
 [gamevals.varp]
 yama_contract = 63228
+yama_dossier_rite_pity = 63229
 
 [gamevals.varn]
 yama_element = 102
