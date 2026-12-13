@@ -24,6 +24,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.interfaces.omnishop.openOmnishop
 import org.rsmod.content.minigames.tempoross.TemporossOutfitUnlocks
 import org.rsmod.content.minigames.tempoross.TemporossRewards
@@ -513,6 +514,7 @@ constructor(
         }
         if (toSpirit) {
             TemporossOutfitUnlocks.unlock(player, part)
+            CollectionLog.grant(player, target, 1)
         }
         val sourceName = ServerCacheManager.getItem(source.asRSCM(RSCMType.OBJ))?.name ?: source
         val targetName = ServerCacheManager.getItem(target.asRSCM(RSCMType.OBJ))?.name ?: target
