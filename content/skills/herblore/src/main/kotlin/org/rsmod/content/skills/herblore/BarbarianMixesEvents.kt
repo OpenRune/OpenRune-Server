@@ -122,10 +122,7 @@ class BarbarianMixesEvents : PluginScript() {
             return
         }
 
-        if (!inv.contains(mix.twoDosePotion.internalName) ||
-            !inv.contains(mix.mixIngredient.internalName) ||
-            (inv.freeSpace() < 1 && !inv.contains(mix.barbarianMix.internalName))
-        ) {
+        if (!inv.contains(mix.twoDosePotion.internalName) || !inv.contains(mix.mixIngredient.internalName)) {
             resetAnim()
             return
         }

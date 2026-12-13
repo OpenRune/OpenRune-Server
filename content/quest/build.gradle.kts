@@ -16,6 +16,7 @@ dependencies {
     testImplementation(libs.fastutil)
     implementation(projects.content.bosses.moonsOfPeril)
     implementation(projects.content.other.sawmill)
+    implementation(projects.content.interfaces.worldmap)
     implementation(projects.api.pluginCommons)
     implementation(projects.api.attr)
     implementation(projects.api.bottomlessMilk)

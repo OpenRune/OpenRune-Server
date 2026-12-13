@@ -27,6 +27,12 @@ public fun Player.runClientScript(id: Int, types: CharArray, args: List<Any>) {
 public object ClientScripts {
     public fun settingsSetDrawDistance(player: Player): Unit = player.runClientScript("clientscript.[clientscript,settings_set_draw_distance]".asRSCM(RSCMType.CLIENTSCRIPT))
 
+    public fun worldMapTransmitData(player: Player): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,worldmap_transmitdata]".asRSCM(RSCMType.CLIENTSCRIPT),
+            player.coords.packed,
+        )
+
     private const val LOOTTRACKER_ADD_LOOT_SCRIPT: Int = 7192
     private const val NOTIFICATION_DISPLAY_INIT_SCRIPT: Int = 3343
     private const val DEFAULT_NOTIFICATION_COLOUR: Int = 0xff981f

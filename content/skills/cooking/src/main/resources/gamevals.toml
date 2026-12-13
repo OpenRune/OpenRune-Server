@@ -1,5 +1,13 @@
 [gamevals.varp]
 cooking_skillmulti_quantity = 64480
+brewing_pending_batch_1 = 64462
+brewing_pending_batch_2 = 64463
+brewing_pending_batch_3 = 64464
+brewing_pending_batch_4 = 64465
+brewing_ready_tick_1 = 64466
+brewing_ready_tick_2 = 64467
+brewing_ready_tick_3 = 64468
+brewing_ready_tick_4 = 64469
 
 [gamevals.dbtable]
 cooking_foods =65531
@@ -8,11 +16,11 @@ cooking_ales =65530
 [gamevals.timer]
 cooking_wine_ferment =15
 cooking_zamorak_wine_ferment =14
+brewing_ferment = 4449
 
 [gamevals.queue]
 cooking_cook =65535
 wine_mix =65534
-brewing_ferment =65533
 
 [gamevals.dbrow]
 cooking_shrimp =65414

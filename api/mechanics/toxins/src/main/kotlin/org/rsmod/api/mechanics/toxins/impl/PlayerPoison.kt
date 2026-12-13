@@ -152,6 +152,7 @@ public object PlayerPoison {
         }
         player.mes("You have been poisoned!", ChatType.Spam)
         Toxin.syncStatusOrbs(player)
+        Toxin.restartPoisonBuff(player)
         return true
     }
 
@@ -183,6 +184,7 @@ public object PlayerPoison {
         severity--
         if (severity <= 0) {
             clear(player)
+            Toxin.restartPoisonBuff(player)
             return
         }
         VarPlayerIntMapSetter.set(
@@ -197,5 +199,6 @@ public object PlayerPoison {
         )
 
         Toxin.syncStatusOrbs(player)
+        Toxin.restartPoisonBuff(player)
     }
 }

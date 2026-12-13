@@ -3,6 +3,9 @@ package org.rsmod.content.skills.shootingstars.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.wildernessLevel
+import org.rsmod.api.player.hook.PlayerTeleportValidator
+import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.content.skills.shootingstars.MINING_STAR
@@ -16,6 +19,7 @@ class StarTeleportScript
 constructor(
     private val stars: ShootingStarManager,
     private val areaChecker: AreaChecker,
+    private val teleportValidator: PlayerTeleportValidator,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpHeld1(ITEM) { breakTablet(it.slot) }
@@ -33,6 +37,11 @@ constructor(
         }
 
         if (!confirmWildernessTeleport(dest)) {
+            return
+        }
+        val denial = teleportValidator.validate(player, TeleportType.Standard, areaChecker)
+        if (denial != null) {
+            mes(denial, ChatType.Engine)
             return
         }
 
