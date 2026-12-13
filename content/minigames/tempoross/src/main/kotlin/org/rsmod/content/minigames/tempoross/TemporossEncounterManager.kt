@@ -882,15 +882,18 @@ constructor(
             }
             return
         }
-        transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
-        broadcast(
-            session,
-            "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety...",
-        )
+        transmogBoss(game, TemporossConstants.BOSS_ENRAGED)
+        game.boss?.anim(TemporossConstants.BOSS_ENRAGED_SPAWN_ANIM)
+        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_RETREAT_LINE)
         for (player in occupants(session)) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             player.midiSong(TemporossConstants.SAIL_MIDI)
             player.midiJingle(TemporossConstants.LOSE_JINGLE)
+            player.runClientScript(
+                TemporossConstants.WAVE_ADVANCE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT),
+                TemporossConstants.WAVE_ADVANCE_CLIENT_CYCLES,
+            )
+            player.mesboxNp(TemporossConstants.LOSS_CANNONS_MESSAGE, eventBus)
             player.uuid?.let { game.points[it] = 0 }
             VarPlayerIntMapSetter.set(player, TemporossConstants.VARBIT_POINTS, 0)
         }
@@ -1010,6 +1013,7 @@ constructor(
         val game = games.remove(session.id)
         val players = occupants(session)
         val retreat = game?.lossEnraged == true
+        val stormLoss = game?.phase == TemporossPhase.STORM_LOSS
         val won = game?.phase == TemporossPhase.WON
         if (won) {
             for (player in players) {
@@ -1019,7 +1023,7 @@ constructor(
         for (player in players) {
             player.ifCloseOverlay(TemporossConstants.HUD, eventBus)
             clearEncounterFish(player)
-            if (retreat) {
+            if (retreat || stormLoss) {
                 player.uuid?.let {
                     pendingPointResets[it] =
                         currentTick + TemporossConstants.ENRAGE_POINTS_RESET_TICKS
@@ -1037,7 +1041,7 @@ constructor(
             player.coords = exit
             player.abortRoute()
             player.clearInteraction()
-            if (retreat) {
+            if (retreat || stormLoss) {
                 Cinematic.closeFadeOverlay(player, eventBus)
                 player.mesboxNp(TemporossConstants.ENRAGE_RETREAT_MESSAGE, eventBus)
                 player.midiSong(TemporossConstants.ENRAGE_RETREAT_MIDI, fadeOutSpeed = 50)

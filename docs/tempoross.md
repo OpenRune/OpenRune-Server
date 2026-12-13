@@ -490,6 +490,17 @@ The module registers `::tempoross` for development worlds:
   return line appeared. Opening reward caskets produced a `Scroll box (hard)`
   alongside the normal casket loot, confirming the casket clue roll and the
   X Marks the Spot scroll-box transform.
+- 2026-12-14, storm-loss parity live: in the energy phase, `::tempoross storm 350`
+  put the storm at max on tick 2950 with the `The cannons aren't needed anymore.`
+  mesbox, the host retreat line and the enraged boss transform. The force mesbox
+  landed on tick 2960 (exactly +10) after the shore teleport, and Captain Pudi's
+  return line followed on tick 2965 (+5), matching the 552 capture's
+  17415/17416 -> 17425/17426 -> 17431 sequence. The same session confirmed the
+  fire HUD icons by region: fire 0 lit `fire_1` (north) and fire 1 lit `fire_2`
+  (west), matching the native widget layout. Infernal `Check` (CC_OP identifier
+  3) reported 100% charges and `Toggle` (identifier 4) flipped the message; the
+  Developer Tools `item_action` helper sends identifier 4 for Check, so use
+  `invoke_menu_action` with identifier 3 when testing Check.
 - 2026-11-28, M4 fishing spots: `::tempoross spots` moved the north spots and
   spawned a `10569` double spot; a second use left the normals at
   `(3038,2868)`/`(3037,2868)` with the double spot at `(3051,2867)` and played
@@ -571,9 +582,11 @@ The module registers `::tempoross` for development worlds:
 - Fire HUD regions follow the four-site mapping; the captures are not fully
   self-consistent for the north slot, so the exact per-site HUD assignment
   still needs a dedicated capture.
-- The enraged retreat is live-verified: the force message is a non-pausing
-  mesbox, midi `147` plays, and points clear five ticks after the teleport with
-  Captain Pudi's return line.
+- Both retreats are live-verified: the enraged path runs the out-of-control
+  line, host line, transform and 29-tick retreat; the direct storm-max path runs
+  the cannons mesbox, host retreat line, enraged transform, wave script, a
+  10-tick wait, the shore teleport and the force mesbox. Points clear five ticks
+  after the teleport with Captain Pudi's return line in both cases.
 - Reward pool weights are the wiki's estimates.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should
@@ -598,8 +611,8 @@ The module registers `::tempoross` for development worlds:
   primary-site mapping.
 - Harpoon charges use `varobj.charges_65535`; an active harpoon whose charge
   var is still zero is treated as fresh and starts at its maximum on first
-  use. The infernal `Check`/`Toggle` op numbers and messages are inferred from
-  the wiki's item options.
+  use. The infernal `Check` (CC_OP identifier 3) and `Toggle` (identifier 4)
+  options are live-verified against the wiki's item options.
 - Combat Achievement completion is recorded per fight, but no CA rewards,
   points or interface entries are granted until the repo-wide CA system exists.
 - Attack cooldowns use the captured 46-57 tick range. The exact OSRS roll and

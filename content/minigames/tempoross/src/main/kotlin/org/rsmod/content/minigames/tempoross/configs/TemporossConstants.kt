@@ -113,12 +113,14 @@ object TemporossConstants {
         )
     const val ENRAGE_RETREAT_MESSAGE: String =
         "The force of Tempoross' storm forces the Spirit Anglers to sail back to safety..."
+    const val LOSS_CANNONS_MESSAGE: String = "The cannons aren't needed anymore."
     const val WIN_RETURN_MESSAGE: String =
         "Victorious, you sail back to the Ruins of Unkah to prepare for the next encounter..."
     const val HOST_SUBMERGE_LINE: String =
         "Tempoross has submerged, fish from the whirlpools!"
     const val HOST_VICTORY_LINE: String = "Tempoross has retreated to the depths!"
     const val HOST_ENRAGE_LINE: String = "Tempoross has gathered too much energy!"
+    const val HOST_RETREAT_LINE: String = "The storm has grown too strong, we must retreat!"
     const val HOST_WAVE_LINE: String = "Tempoross is drawing in water, prepare yourselves!"
     const val HOST_LIGHTNING_LINE: String =
         "Storm clouds are rolling in, get your buckets ready!"
