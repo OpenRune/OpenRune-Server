@@ -190,11 +190,11 @@ Done and committed on `feat/corporeal-beast`:
   ranges, 67% magic prayer penetration, 50% drain lifesteal, exact splash timing.
 - Room controller: empty-room heal curve, 8+ player heal, 3-minute full heal, 20-tick stat regen,
   7-tick stomp with the OSRS message, brazier on/off.
-- Dark core: launch, jumps, 2-tick drain + heal, permanent removal when killed mid-air, despawn on
-  boss death.
+- Dark core: launch, jumps, 2-tick drain + heal, permanent removal when killed mid-air (no ashes,
+  no respawn), despawn on boss death.
 - Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek, exit,
   Corp damage-counter HUD.
-- `::corp` debug command (lobby/room/iron/core/heal/hp/state).
+- `::corp` debug command (lobby/room/iron/core/heal/hp/state), development worlds only.
 - Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
 
 Remaining / verification:
@@ -203,8 +203,6 @@ Remaining / verification:
 - Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
 - Confirm whether the Corp HUD replaces the generic boss HP bar in the client; drop one of them if
   they overlap.
-- Mid-air core kills still drop ashes (the permanent-removal flag is implemented, ashes
-  suppression is not).
 - Private 200,000 coin portal/instance deferred.
 
 ## Decisions
