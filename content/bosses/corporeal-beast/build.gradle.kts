@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.api.player)
     implementation(projects.api.pluginCommons)
     implementation(projects.api.random)
+    implementation(projects.api.realm)
     implementation(projects.api.repo)
     implementation(projects.content.other.pets)
     implementation(projects.engine.game)

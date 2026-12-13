@@ -1,14 +1,15 @@
 package org.rsmod.content.bosses.corp
 
-import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.realm.Realm
 import org.rsmod.api.script.onCommand
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -17,18 +18,24 @@ class CorpDebug
 constructor(
     private val npcs: NpcList,
     private val launcher: ProtectedAccessLauncher,
+    private val realm: Realm,
     private val room: CorpRoomController,
     private val core: DarkCore,
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
         onCommand("corp") {
-            requiredRights = Rights.ADMINISTRATOR
-            desc = "Corporeal Beast debug helper"
+            desc = "Corporeal Beast debug helper (development worlds only)"
             invalidArgs =
-                "lobby|room|iron|lair <x> <z>|core|heal|hp <n>|state - " +
+                "lobby|room|iron|core|heal|hp <n>|state - " +
                     "lobby/room/iron teleport, core forces a core, heal resets, hp sets hitpoints"
-            cheat { handle() }
+            cheat {
+                if (!realm.config.devMode) {
+                    player.mes("This command is only available on development worlds.")
+                    return@cheat
+                }
+                handle()
+            }
         }
     }
 
@@ -75,8 +82,8 @@ constructor(
                 }
                 val state = room.state(boss)
                 player.mes(
-                    "hp=${boss.hitpoints}/${boss.baseHitpointsLvl} atk=${boss.attackLvl} " +
-                        "str=${boss.strengthLvl} def=${boss.defenceLvl} " +
+                    "at=${boss.coords} hp=${boss.hitpoints}/${boss.baseHitpointsLvl} " +
+                        "atk=${boss.attackLvl} str=${boss.strengthLvl} def=${boss.defenceLvl} " +
                         "mag=${boss.magicLvl} core=${state.core != null} " +
                         "gone=${state.coreGone} healStage=${state.healStage}",
                 )
@@ -85,7 +92,7 @@ constructor(
         }
     }
 
-    private fun Cheat.teleport(destination: org.rsmod.map.CoordGrid) {
+    private fun Cheat.teleport(destination: CoordGrid) {
         launcher.launch(player) { telejump(destination, TeleportType.Exempt) }
     }
 
