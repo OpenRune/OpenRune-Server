@@ -1,8 +1,10 @@
 package org.rsmod.content.minigames.tempoross.scripts
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.config.Constants
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
@@ -11,6 +13,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
@@ -22,7 +25,13 @@ import org.rsmod.api.shops.Shops
 import org.rsmod.content.minigames.tempoross.ShantayPassPurchase
 import org.rsmod.content.minigames.tempoross.buyShantayPass
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
+import org.rsmod.content.skills.SkillMultiConfig
+import org.rsmod.content.skills.SkillMultiEntry
+import org.rsmod.content.skills.SkillingActionType
+import org.rsmod.content.skills.openSkillMulti
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -37,6 +46,11 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
         }
         onOpNpc1(TemporossConstants.TAIMAN) { startDialogue(it.npc) { taimanDialogue() } }
         onOpNpc1(TemporossConstants.TIMALLUS) { startDialogue(it.npc) { timallusDialogue() } }
+        val timallus = checkNotNull(ServerCacheManager.getNpc(TemporossConstants.TIMALLUS.asRSCM(RSCMType.NPC)))
+        val rawSalmon = checkNotNull(ServerCacheManager.getItem(TemporossConstants.RAW_SALMON.asRSCM(RSCMType.OBJ)))
+        val salmon = checkNotNull(ServerCacheManager.getItem(TemporossConstants.SALMON.asRSCM(RSCMType.OBJ)))
+        onOpNpcU(timallus, rawSalmon) { startDialogue(it.npc) { timallusRawSalmon() } }
+        onOpNpcU(timallus, salmon) { startDialogue(it.npc) { timallusCookedSalmon() } }
         onOpNpc1(TemporossConstants.KOANEE) { startDialogue(it.npc) { koaneeDialogue() } }
         onOpNpc1(TemporossConstants.LAURETTA) { startDialogue(it.npc) { laurettaDialogue() } }
         onOpNpc1(TemporossConstants.ISHMAEL) { startDialogue(it.npc) { ishmaelDialogue() } }
@@ -46,6 +60,9 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
         }
         onOpNpc3(TemporossConstants.RETIRED_SAILOR) {
             startDialogue(it.npc) { retiredSailorTrade() }
+        }
+        onOpNpcU(TemporossConstants.RETIRED_SAILOR) {
+            retiredSailorItem(it.npc, it.objType.internalName)
         }
         onOpNpc1(TemporossConstants.FERRY_TO_LOBBY) {
             startDialogue(it.npc) { sathwoodDialogue() }
@@ -415,6 +432,22 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
         chatNpc(neutral, "Ye could try cooking them too. Helps 'em shoot true.")
     }
 
+    private suspend fun Dialogue.timallusRawSalmon() {
+        chatPlayer(neutral, "Would you like a salmon?")
+        chatNpc(neutral, "Wha' am I supposed t' do wit' a raw salmon?")
+        chatPlayer(neutral, "Cook and eat it, of course.")
+        chatNpc(neutral, "Do I look like some sort o' on demand chef t' ye.")
+        chatPlayer(neutral, "Fine, I'll take my salmon elsewhere then.")
+    }
+
+    private suspend fun Dialogue.timallusCookedSalmon() {
+        chatPlayer(neutral, "Would you like a freshly cooked salmon?")
+        chatNpc(neutral, "Aye, I be very hungry today. Skipped breakfast.")
+        mesbox("You give the salmon to Timallus.")
+        access.removeItem(TemporossConstants.SALMON)
+        chatNpc(neutral, "Thanks a lot, landlubber. I appreciate it.")
+    }
+
     private suspend fun Dialogue.koaneeDialogue() {
         if (!player.metPudi()) {
             chatPlayer(neutral, "Hey, how's it go...")
@@ -559,7 +592,7 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                     return
                 }
             }
-            chatNpc(neutral, "Can I help ye with anything else?")
+            chatNpc(neutral, "That be the end of me story. Can I help ye with anything else?")
         }
     }
 
@@ -712,7 +745,10 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
     }
 
     private suspend fun Dialogue.retiredSailorDialogue() {
-        chatNpc(neutral, "Do you have something you'd like to trade?")
+        chatNpc(
+            neutral,
+            "Do you have something you'd like to trade, young ${playerGender()}?",
+        )
         while (true) {
             val option =
                 choice3(
@@ -730,16 +766,16 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                         "Well, we find a lot of soaked pages in our nets. If you've got " +
                             "something we really want, I could swap it for 25 soaked pages.",
                     )
-                    retiredSailorTradeMenu()
+                    retiredSailorExchange()
                     return
                 }
                 1 -> {
                     chatPlayer(neutral, "What is this place?")
                     chatNpc(
                         neutral,
-                        "Just a little place where we Spirit Anglers can store things. I used to " +
-                            "be the chief mate on one of our ships, but now I just watch over " +
-                            "the stores from the land.",
+                        "Just a little place where we Spirit Anglers can store things, young " +
+                            "${playerGender()}. I used to be the chief mate on one of our ships, " +
+                            "but now I just watch over the stores from the land.",
                     )
                     chatNpc(
                         neutral,
@@ -760,72 +796,111 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
             "Well, we find a lot of soaked pages in our nets. If you've got something we really " +
                 "want, I could swap it for 25 soaked pages.",
         )
-        retiredSailorTradeMenu()
+        retiredSailorExchange()
     }
 
-    private suspend fun Dialogue.retiredSailorTradeMenu() {
-        val option =
-            choice5(
-                "Fish barrel",
-                0,
-                "Tackle box",
-                1,
-                "Tome of water",
-                2,
-                "Big harpoonfish",
-                3,
-                "Cancel",
-                4,
+    private suspend fun Dialogue.retiredSailorExchange() {
+        val config =
+            SkillMultiConfig(
+                actionType = SkillingActionType.GIVE,
+                verb = "hand in",
+                titleOverride = "Which item do you want to hand in?",
+                entries = EXCHANGE_ITEMS.map { SkillMultiEntry(it.variants.first().removePrefix("obj.")) },
+                maxCountProvider = { inventory, entry ->
+                    EXCHANGE_ITEMS
+                        .first { it.variants.first().removePrefix("obj.") == entry.internal }
+                        .held(inventory)
+                },
+                showUnavailable = true,
             )
-        val item =
-            when (option) {
-                0 -> TemporossConstants.FISH_BARREL
-                1 -> TemporossConstants.TACKLE_BOX
-                2 -> TemporossConstants.TOME_OF_WATER
-                3 -> TemporossConstants.BIG_HARPOONFISH
-                else -> return
-            }
-        val name =
-            when (option) {
-                0 -> "barrel"
-                1 -> "tackle box"
-                2 -> "tome"
-                else -> "big harpoonfish"
-            }
-        access.exchangeForPages(item, name)
+        access.openSkillMulti(config) { selection ->
+            val item =
+                EXCHANGE_ITEMS.firstOrNull {
+                    it.variants.first().removePrefix("obj.") == selection.entry.internal
+                } ?: return@openSkillMulti
+            access.exchangeForPages(item, selection.amount)
+        }
     }
-
-    private fun ProtectedAccess.exchangeForPages(item: String, name: String) {
-        if (!player.inv.contains(item)) {
-            mes("You don't have any $name to exchange.")
+    private suspend fun ProtectedAccess.retiredSailorItem(npc: Npc, internal: String) {
+        val item =
+            EXCHANGE_ITEMS.firstOrNull { exchange ->
+                exchange.variants.any { it.removePrefix("obj.") == internal }
+            }
+        if (item == null) {
+            startDialogue(npc) { chatNpc(neutral, "No thank you.") }
             return
         }
-        val itemId = item.asRSCM(RSCMType.OBJ)
+        exchangeForPages(item, 1)
+    }
+
+    private fun ProtectedAccess.exchangeForPages(item: ExchangeItem, requested: Int) {
+        val held = item.held(player.inv)
+        if (held == 0 || requested <= 0) {
+            mes("You don't have any ${item.display} to exchange.")
+            return
+        }
+        val amount = requested.coerceAtMost(held)
+        val pages = amount * 25
+        val takes = mutableListOf<Pair<String, Int>>()
+        var remaining = amount
+        for (variant in item.variants) {
+            if (remaining == 0) break
+            val count = player.inv.count(variant)
+            if (count == 0) continue
+            val take = remaining.coerceAtMost(count)
+            takes += variant to take
+            remaining -= take
+        }
         val result =
             player.invTransaction(player.inv) {
                 val inventory = select(player.inv)
-                delete(inventory, itemId, 1)
-                add(inventory, TemporossConstants.SOAKED_PAGE.asRSCM(RSCMType.OBJ), 25)
+                for ((variant, take) in takes) {
+                    delete(inventory, variant.asRSCM(RSCMType.OBJ), take)
+                }
+                add(inventory, TemporossConstants.SOAKED_PAGE.asRSCM(RSCMType.OBJ), pages)
             }
         if (!result.success) {
             mes("You don't have enough inventory space.")
             return
         }
-        mes("You exchange a $name for 25 soaked pages.")
+        mes(
+            if (amount == 1) {
+                "You exchange a ${item.display} for 25 soaked pages."
+            } else {
+                "You exchange $amount ${item.plural} for $pages soaked pages."
+            },
+        )
     }
+
+    private fun Dialogue.playerGender(): String =
+        if (player.appearance.bodyType == Constants.bodytype_a) "man" else "woman"
 
     private suspend fun Dialogue.sathwoodDialogue() {
         chatPlayer(neutral, "Hello there.")
         chatNpc(neutral, "Ahoy!")
+        val metPudi = player.metPudi()
         val option =
-            choice3(
-                "What are you doing here?",
-                0,
-                "Where does your ferry go?",
-                1,
-                "Goodbye.",
-                2,
-            )
+            if (metPudi) {
+                choice4(
+                    "What are you doing here?",
+                    0,
+                    "Where does your ferry go?",
+                    1,
+                    "Can you ferry me to the Spirit Anglers?",
+                    2,
+                    "Goodbye.",
+                    3,
+                )
+            } else {
+                choice3(
+                    "What are you doing here?",
+                    0,
+                    "Where does your ferry go?",
+                    1,
+                    "Goodbye.",
+                    2,
+                )
+            }
         when (option) {
             0 -> {
                 chatPlayer(neutral, "What are you doing here?")
@@ -834,7 +909,7 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                     "I ferry skilled sailors and fisherfolk south t' the Spirit Anglers' base in " +
                         "the Ruins of Unkah.",
                 )
-                if (player.metPudi()) {
+                if (metPudi) {
                     chatNpc(neutral, "Captain Pudi mentioned you'd stopped by.")
                     chatPlayer(
                         neutral,
@@ -846,6 +921,7 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                             "people like yeself, the Spirit Anglers are puttin' up a good fight!",
                     )
                     chatPlayer(neutral, "That's good! Can you ferry me to the Spirit Anglers?")
+                    chatNpc(neutral, "Aye, that I can!")
                 } else {
                     chatPlayer(neutral, "The Spirit Anglers? Who are they?")
                     chatNpc(
@@ -855,15 +931,27 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                             "I'm surprised you haven't heard!",
                     )
                     chatPlayer(neutral, "That sounds important! Can I help?")
+                    if (player.baseFishingLvl < TemporossConstants.REQUIRED_FISHING_LEVEL) {
+                        chatNpc(
+                            neutral,
+                            "I can ferry ye down t' the Spirit Anglers, though they're looking " +
+                                "for people with more fishing experience t' face Tempoross.",
+                        )
+                        access.mes(
+                            "You need a Fishing level of " +
+                                "${TemporossConstants.REQUIRED_FISHING_LEVEL} to fight Tempoross.",
+                        )
+                        return
+                    }
                     chatNpc(
                         neutral,
                         "Of course! I can ferry ye down there when ye be ready. Ye'll want t' " +
                             "speak to Captain Pudi when ye arrive!",
                     )
-                    chatPlayer(neutral, "Do I have to pay for the ferry?")
-                    chatNpc(neutral, "'Course not. Don't even 'ave t' fix a price!")
                 }
-                offerFerryToRuins()
+                chatPlayer(neutral, "Do I have to pay for the ferry?")
+                chatNpc(neutral, "'Course not. Don't even 'ave t' fix a price!")
+                offerFerryToRuins(null, listOf("Maybe next time, eh?"))
             }
             1 -> {
                 chatPlayer(neutral, "Where does your ferry go?")
@@ -872,7 +960,21 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                     "South t' the Spirit Anglers' base in the Ruins of Unkah.",
                 )
                 chatNpc(neutral, "Would ye like t' board?")
-                offerFerryToRuins()
+                offerFerryToRuins(
+                    "Maybe another time.",
+                    listOf("Just let me know when ye want t' be off."),
+                )
+            }
+            2 -> {
+                if (!metPudi) {
+                    chatPlayer(neutral, "Goodbye.")
+                    chatNpc(neutral, "Take care!")
+                    return
+                }
+                chatPlayer(neutral, "Can you ferry me to the Spirit Anglers?")
+                chatNpc(neutral, "Aye aye!")
+                access.telejump(TemporossConstants.FERRY_TO_RUINS, TeleportType.Exempt)
+                player.mes("You ride the little boat south to the Ruins of Unkah.")
             }
             else -> {
                 chatPlayer(neutral, "Goodbye.")
@@ -881,11 +983,14 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
         }
     }
 
-    private suspend fun Dialogue.offerFerryToRuins() {
+    private suspend fun Dialogue.offerFerryToRuins(
+        noPlayer: String?,
+        noNpc: List<String>,
+    ) {
         val board = choice2("Yes", true, "No", false)
         if (!board) {
-            chatPlayer(neutral, "Maybe another time.")
-            chatNpc(neutral, "Just let me know when ye want t' be off.")
+            noPlayer?.let { chatPlayer(neutral, it) }
+            noNpc.forEach { chatNpc(neutral, it) }
             return
         }
         chatPlayer(neutral, "Yes please!")
@@ -1187,6 +1292,39 @@ constructor(private val random: GameRandom, private val shops: Shops) : PluginSc
                 "hardens the bill, making them even more effective as ammunition.",
         )
     }
+
+    private class ExchangeItem(
+        val display: String,
+        val plural: String,
+        val variants: List<String>,
+    ) {
+        fun held(inventory: Inventory): Int =
+            variants.sumOf { inventory.count(it) }
+    }
+
+    private val EXCHANGE_ITEMS =
+        listOf(
+            ExchangeItem(
+                "barrel",
+                "barrels",
+                TemporossConstants.FISH_BARREL_VARIANTS,
+            ),
+            ExchangeItem(
+                "tackle box",
+                "tackle boxes",
+                listOf(TemporossConstants.TACKLE_BOX),
+            ),
+            ExchangeItem(
+                "tome",
+                "tomes",
+                listOf(TemporossConstants.TOME_OF_WATER),
+            ),
+            ExchangeItem(
+                "big harpoonfish",
+                "big harpoonfish",
+                listOf(TemporossConstants.BIG_HARPOONFISH),
+            ),
+        )
 
     private companion object {
         private const val NO_MONEY_MESSAGE =

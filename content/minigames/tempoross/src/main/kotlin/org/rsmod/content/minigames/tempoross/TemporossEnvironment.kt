@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
+import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.instances.InstanceManager
@@ -18,6 +19,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.ANCHORS
+import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.CANNON_LOC_COORDS
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.CANNON_SOURCES
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.FIRE_SITES
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.TORRENT_SOURCE
@@ -80,6 +82,13 @@ constructor(
         game.waveVisualRecede = -1
         game.waveVisualActive = false
         game.tethersReleaseTick = -1
+        game.waveHostTick = -1
+        game.nextChatterTick =
+            tick +
+                random.of(
+                    TemporossConstants.HOST_CHATTER_MIN_TICKS,
+                    TemporossConstants.HOST_CHATTER_MAX_TICKS,
+                )
         clearLightning(game)
     }
 
@@ -106,6 +115,7 @@ constructor(
         tickFires(game, players, tick)
         tickStuns(game, tick)
         tickTorrent(game, players, tick)
+        tickChatter(game, tick)
 
         if (game.tethersReleaseTick >= 0 && tick >= game.tethersReleaseTick) {
             game.tethersReleaseTick = -1
@@ -145,8 +155,9 @@ constructor(
             game.waveVisualActive = true
             runWaveScript(players, TemporossConstants.WAVE_ADVANCE_SCRIPT, 300)
         }
-        if (game.waveImpact >= 0 && tick == game.waveImpact - 12) {
-            game.hosts.getOrNull(0)?.say("Tempoross is drawing in water, prepare yourselves!")
+        if (game.waveHostTick >= 0 && tick >= game.waveHostTick) {
+            game.waveHostTick = -1
+            game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_WAVE_LINE)
         }
         if (game.waveVisualRecede >= 0 && tick >= game.waveVisualRecede) {
             game.waveVisualRecede = -1
@@ -155,6 +166,7 @@ constructor(
         }
         if (game.waveImpact < 0 || tick < game.waveImpact) return
         game.waveImpact = -1
+        game.waveHostTick = -1
         game.tethersReleaseTick = tick + TemporossConstants.TETHER_RELEASE_TICKS
         wave(game, players, award)
         game.waveVisualRecede = tick + TemporossConstants.WAVE_VISUAL_DELAY_TICKS
@@ -170,6 +182,7 @@ constructor(
     private fun startWave(game: TemporossEncounter, players: List<Player>, tick: Int) {
         game.waveImpact = tick + TemporossConstants.WAVE_WARNING_TICKS
         game.waveVisualStart = tick + TemporossConstants.WAVE_VISUAL_DELAY_TICKS
+        game.waveHostTick = tick + TemporossConstants.WAVE_HOST_DELAY_TICKS
         val waveType =
             ServerCacheManager.getNpc(TemporossConstants.BOSS_UNENGAGED.asRSCM(RSCMType.NPC))
         if (waveType != null && game.boss?.visType != waveType) {
@@ -179,7 +192,6 @@ constructor(
         for (player in players) {
             player.mes("<col=ff9e7a>A colossal wave closes in...</col>")
         }
-        game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_WAVE_LINE)
     }
 
     private fun wave(
@@ -203,27 +215,14 @@ constructor(
                 loseSupplies(player, random.of(1, 6))
                 player.clearInteraction()
                 player.pendingSequence = EntitySeq.ZERO
-                val direction =
-                    if (player.coords.z < game.enter.z) {
-                        Direction.North
-                    } else {
-                        Direction.South
-                    }
-                repeat(TemporossConstants.WAVE_PUSH_TILES) {
-                    if (collision.canStep(player.coords, direction)) {
-                        val dest =
-                            CoordGrid(
-                                player.coords.x + direction.xOff,
-                                player.coords.z + direction.zOff,
-                                player.coords.level,
-                            )
-                        PathingEntityCommon.teleport(player, collision, dest)
-                    }
-                }
-                player.mes("The wave washes you away, scattering your supplies!")
+                player.mes("...the wave slams into you, knocking you to the ground.")
+                pushAwayFromBoss(game, player)
+                player.anim(TemporossConstants.KNOCKDOWN_ANIM)
+                player.faceSquare(game.translate(TemporossConstants.BOSS.source))
             }
-            player.spotanim(TemporossConstants.WATERSPLASH_SPOTANIM)
         }
+
+        spawnWaveDebris(game)
 
         for (fire in game.fires.values.toList()) {
             removeFire(game, fire)
@@ -243,11 +242,72 @@ constructor(
             game.brokenAnchors += index
             game.anchors[index] = broken
             game.mastFlags[index] = 0
-            game.instantHud = true
+            if (ANCHORS[index].mast) {
+                game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_DAMAGED_MAST_LINE)
+            }
             for ((player, tether) in game.tethers.toMap()) {
                 if (tether.anchor == index) untether(game, player, false)
             }
         }
+    }
+
+    private fun pushAwayFromBoss(game: TemporossEncounter, player: Player) {
+        val boss = game.translate(TemporossConstants.BOSS.source)
+        val stepX = (player.coords.x - boss.x).coerceIn(-1, 1)
+        val stepZ = (player.coords.z - boss.z).coerceIn(-1, 1)
+        val direction =
+            when {
+                stepX == 0 && stepZ == 0 -> return
+                stepX == 0 && stepZ > 0 -> Direction.North
+                stepX == 0 && stepZ < 0 -> Direction.South
+                stepX > 0 && stepZ == 0 -> Direction.East
+                stepX < 0 && stepZ == 0 -> Direction.West
+                stepX > 0 && stepZ > 0 -> Direction.NorthEast
+                stepX > 0 && stepZ < 0 -> Direction.SouthEast
+                stepX < 0 && stepZ > 0 -> Direction.NorthWest
+                else -> Direction.SouthWest
+            }
+        repeat(TemporossConstants.WAVE_PUSH_TILES) {
+            if (!collision.canStep(player.coords, direction)) return
+            val next =
+                CoordGrid(
+                    player.coords.x + direction.xOff,
+                    player.coords.z + direction.zOff,
+                    player.coords.level,
+                )
+            PathingEntityCommon.teleport(player, collision, next)
+        }
+    }
+
+    private fun spawnWaveDebris(game: TemporossEncounter) {
+        clearDebris(game)
+        val splash =
+            SpotanimType(TemporossConstants.WATER_SPLASH_MAP_ANIM.asRSCM(RSCMType.SPOTANIM))
+        for ((index, site) in TemporossConstants.DEBRIS_SITES.withIndex()) {
+            val coord = game.translate(site)
+            val shape = if (index < 2) 10 else 22
+            val loc =
+                LocInfo(
+                    2,
+                    coord,
+                    LocEntity(
+                        TemporossConstants.DEBRIS_LOCS[index].asRSCM(RSCMType.LOC),
+                        shape,
+                        0,
+                    ),
+                )
+            if (locs.add(loc, Int.MAX_VALUE)) {
+                game.debrisLocs += loc
+            }
+            world.spotanimMap(splash, coord, height = 0, delay = 0)
+        }
+    }
+
+    private fun clearDebris(game: TemporossEncounter) {
+        for (loc in game.debrisLocs) {
+            locs.del(loc, Int.MAX_VALUE)
+        }
+        game.debrisLocs.clear()
     }
 
     private fun startLightning(game: TemporossEncounter, players: List<Player>, tick: Int) {
@@ -255,16 +315,24 @@ constructor(
             player.mes("<col=ff9e7a>A strong wind blows as clouds roll in...</col>")
         }
         game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_LIGHTNING_LINE)
+        game.boss?.anim(TemporossConstants.BOSS_LIGHTNING_CAST_ANIM)
         val available =
             FIRE_SITES
                 .map { it to game.translate(it.source) }
                 .filter { (_, coord) -> game.fires.keys.none { near(it, coord) } }
                 .shuffledWith(random)
-        val count = random.of(3, 6)
+        val count =
+            random.of(
+                TemporossConstants.LIGHTNING_MIN_STRIKES,
+                TemporossConstants.LIGHTNING_MAX_STRIKES,
+            )
         for ((site, coord) in available.take(count)) {
             val cloudCoord = CoordGrid(coord.x - 1, coord.z - 1, coord.level)
             if (!collision.isZoneValid(cloudCoord)) continue
             val cloud = spawnNpc(game, TemporossConstants.LIGHTNING_CLOUD, cloudCoord) ?: continue
+            cloud.mode = NpcMode.Wander
+            cloud.moveRestrict = MoveRestrict.Normal
+            cloud.spawnCoords = cloudCoord
             val shadow =
                 LocInfo(
                     2,
@@ -340,6 +408,20 @@ constructor(
         }
     }
 
+    private fun tickChatter(game: TemporossEncounter, tick: Int) {
+        if (game.phase != TemporossPhase.ENERGY) return
+        if (tick < game.nextChatterTick) return
+        game.nextChatterTick =
+            tick +
+                random.of(
+                    TemporossConstants.HOST_CHATTER_MIN_TICKS,
+                    TemporossConstants.HOST_CHATTER_MAX_TICKS,
+                )
+        val lines = TemporossConstants.HOST_AMBIENT_LINES
+        val line = lines[random.of(lines.size)]
+        game.hosts.getOrNull(0)?.say(line)
+    }
+
     fun forceTorrent(
         game: TemporossEncounter,
         players: List<Player>,
@@ -396,6 +478,11 @@ constructor(
         val boss = game.boss ?: return false
         boss.anim(TemporossConstants.TORRENT_CAST_ANIM)
         boss.spotanim(TemporossConstants.TORRENT_CAST_SPOTANIM)
+        world.soundArea(
+            game.translate(TORRENT_SOURCE),
+            TemporossConstants.TORRENT_APPEAR_SOUND,
+            radius = 30,
+        )
         world.projAnim(
             ProjAnim(
                 spotanim = TemporossConstants.TORRENT_PROJECTILE.asRSCM(RSCMType.SPOTANIM),
@@ -414,14 +501,7 @@ constructor(
         return true
     }
 
-    private fun torrentTarget(index: Int): CoordGrid {
-        val source = CANNON_SOURCES[index]
-        return if (index < 2) {
-            CoordGrid(source.x + 1, source.z, source.level)
-        } else {
-            CoordGrid(source.x - 1, source.z, source.level)
-        }
-    }
+    private fun torrentTarget(index: Int): CoordGrid = CANNON_LOC_COORDS[index]
 
     private fun tickTorrent(game: TemporossEncounter, players: List<Player>, tick: Int) {
         if (
@@ -492,7 +572,7 @@ constructor(
     }
 
     fun spawnFire(game: TemporossEncounter, coords: CoordGrid, region: Int, tick: Int): Boolean {
-        if (game.fires.size >= 80) return false
+        if (game.fires.size >= TemporossConstants.MAX_FIRE_TILES) return false
         if (game.fires.keys.any { near(it, coords) }) return false
         val npc = spawnNpc(game, TemporossConstants.FIRE_NPC, coords) ?: return false
         val loc =
@@ -536,7 +616,6 @@ constructor(
             game.fireFlags[region] =
                 if (game.fires.values.any { it.region == region }) 1 else 0
         }
-        game.instantHud = true
     }
 
     private fun clearLightning(game: TemporossEncounter) {
@@ -624,7 +703,6 @@ constructor(
         game.brokenAnchors.remove(index)
         game.anchors[index] = normal
         game.mastFlags[index] = 1
-        game.instantHud = true
         return true
     }
 
@@ -644,6 +722,7 @@ constructor(
             removeFire(game, fire)
         }
         clearLightning(game)
+        clearDebris(game)
         game.waveImpact = -1
         game.waveVisualStart = -1
         game.waveVisualRecede = -1

@@ -10,10 +10,30 @@ internal object TemporossHud {
     val scriptId: Int
         get() = TemporossConstants.HUD_UPDATE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT)
 
-    fun arguments(game: TemporossEncounter, points: Int): Pair<CharArray, List<Any>> =
-        TYPES to
+    fun arguments(game: TemporossEncounter, points: Int): Pair<CharArray, List<Any>> {
+        if (game.instantHud) {
+            return TYPES to
+                listOf(
+                    1,
+                    0,
+                    TemporossConstants.HUD_INTRO_ENERGY,
+                    TemporossConstants.HUD_INTRO_ESSENCE,
+                    TemporossConstants.HUD_INTRO_ENERGY_MAX,
+                    TemporossConstants.HUD_INTRO_ESSENCE_MAX,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                )
+        }
+        return TYPES to
             listOf(
-                if (game.instantHud) 1 else 0,
+                0,
                 points,
                 game.energy,
                 game.essence,
@@ -29,4 +49,5 @@ internal object TemporossHud {
                 game.fireFlags[2],
                 game.fireFlags[3],
             )
+    }
 }

@@ -132,7 +132,7 @@ constructor(
             if (random.of(256) < TemporossHarpoons.catchChance(level, harpoon.tier)) {
                 if (!awardCatch(game, harpoon)) return
                 if (!inv.isFull() && game.specialSpot === spot && random.of(2) == 0) {
-                    if (!awardCatch(game, TemporossHarpoons.find(player) ?: harpoon, message = false)) return
+                    if (!awardCatch(game, TemporossHarpoons.find(player) ?: harpoon, message = false, allowExtra = false)) return
                     spam("You manage to catch an extra harpoonfish as it jumps out of the water.")
                 }
             }
@@ -148,6 +148,7 @@ constructor(
         game: TemporossEncounter,
         harpoon: TemporossHarpoons.Harpoon,
         message: Boolean = true,
+        allowExtra: Boolean = true,
     ): Boolean {
         val infernal = harpoon.infernal && random.of(3) == 0
         val crystal = harpoon.crystal && random.of(3) == 0
@@ -173,6 +174,16 @@ constructor(
         if (harpoon.obj == null) {
             statAdvance("stat.strength", 10.0)
         }
+        val flakes =
+            allowExtra &&
+                inv.objs.count { it == null } > 1 &&
+                invTotal(inv, TemporossConstants.SPIRIT_FLAKES) > 0
+        if (flakes) {
+            invDel(inv, TemporossConstants.SPIRIT_FLAKES, 1)
+        }
+        if (allowExtra) {
+            rollExtraFish(harpoon, flakes)
+        }
         if (message) {
             spam(
                 when {
@@ -184,6 +195,37 @@ constructor(
         }
         return true
     }
+
+    private fun ProtectedAccess.rollExtraFish(harpoon: TemporossHarpoons.Harpoon, flakes: Boolean) {
+        val blessing = radasBlessingChance()
+        val chance = (if (flakes) TemporossConstants.SPIRIT_FLAKES_EXTRA_CHANCE else 0) + blessing
+        if (chance <= 0 || inv.isFull() || random.of(100) >= chance) return
+        val infernal = harpoon.infernal && random.of(3) == 0
+        val crystal = harpoon.crystal && random.of(3) == 0
+        val fish =
+            when {
+                infernal -> TemporossConstants.COOKED_HARPOONFISH
+                crystal -> TemporossConstants.CRYSTAL_HARPOONFISH
+                else -> TemporossConstants.RAW_HARPOONFISH
+            }
+        if (!invAdd(inv, fish, 1).success) return
+        spam(
+            if (flakes) {
+                "You catch an extra harpoonfish."
+            } else {
+                "Rada's blessing enabled you to catch an extra fish."
+            },
+        )
+    }
+
+    private fun ProtectedAccess.radasBlessingChance(): Int =
+        when {
+            TemporossConstants.RADA_BLESSINGS[3] in player.worn -> 8
+            TemporossConstants.RADA_BLESSINGS[2] in player.worn -> 6
+            TemporossConstants.RADA_BLESSINGS[1] in player.worn -> 4
+            TemporossConstants.RADA_BLESSINGS[0] in player.worn -> 2
+            else -> 0
+        }
 
     private fun ProtectedAccess.cookHarpoonfish(shrine: BoundLocInfo) {
         val game = encounters.gameForPlayer(player) ?: run { resetAnim(); return }
@@ -261,6 +303,7 @@ constructor(
             actionDelay = maxOf(actionDelay, mapClock + TemporossConstants.LOAD_INTERVAL_TICKS)
             skillAnimDelay = mapClock + TemporossConstants.LOAD_INTERVAL_TICKS
             spam("You start loading harpoonfish into the cannon.")
+            anim(TemporossConstants.LOAD_ANIM, delay = 1)
             opNpc1(crate)
             return
         }
@@ -270,6 +313,7 @@ constructor(
         var remaining = raw + cooked + crystal
         if (actionDelay == mapClock) {
             actionDelay = mapClock + TemporossConstants.LOAD_INTERVAL_TICKS
+            anim(TemporossConstants.LOAD_ANIM, delay = 1)
             val loadCooked = cooked > 0
             val loadCrystal = !loadCooked && crystal > 0
             val obj =
@@ -298,6 +342,7 @@ constructor(
                 }
             encounters.load(game, cannon, ammo)
             encounters.awardPoints(player, game, points)
+            soundSynth(TemporossConstants.LOAD_SOUND)
             val multiplier =
                 if (loadCrystal) TemporossConstants.CRYSTAL_DEPOSIT_XP_MULTIPLIER else 1.0
             val xp =
@@ -373,10 +418,11 @@ constructor(
             if (id != null) {
                 val ticks = (game.poolTicks[id] ?: 0) + 1
                 game.poolTicks[id] = ticks
-                if (ticks % 2 == 0) {
-                    player.runEnergy =
-                        minOf(constants.run_max_energy, player.runEnergy + constants.run_max_energy * 3 / 100)
-                }
+                player.runEnergy =
+                    minOf(
+                        constants.run_max_energy,
+                        player.runEnergy + constants.run_max_energy * 3 / 100,
+                    )
             }
             spam("The glowing fish scatter, shedding their magical scales.")
         }

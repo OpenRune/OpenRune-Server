@@ -82,7 +82,12 @@ class TemporossEncounter(val instanceId: InstanceId) {
     var waveImpact: Int = -1
     var waveVisualStart: Int = -1
     var waveVisualRecede: Int = -1
+    var waveHostTick: Int = -1
     var waveVisualActive: Boolean = false
+
+    var nextChatterTick: Int = 0
+
+    val debrisLocs: MutableList<LocInfo> = mutableListOf()
 
     val fires: MutableMap<CoordGrid, TemporossFire> = mutableMapOf()
     val lightning: MutableList<TemporossLightning> = mutableListOf()

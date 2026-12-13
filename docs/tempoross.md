@@ -123,10 +123,19 @@ inside the instance with their cache wander range. The capture contains exactly
 - Fishing: 1 catch / 4 ticks on a normal world. The captures ran the Raging
   Echoes echo harpoon and catch every 2 ticks; that is a Leagues rate, not the
   normal-world rate. The wiki records 4 ticks and ~18 spirit-pool scatters per
-  submerge. Special spot can grant a second fish.
-- Cooking: 1 / 3 ticks. Loading: 1 / 2 ticks. Cannon: 1 shot / 2 ticks.
+  submerge. Special spot can grant a second fish. Spirit flakes give a 50%
+  extra-fish chance and are consumed one per catch when at least two inventory
+  slots are free; Rada's blessing adds 2/4/6/8% independently. Extra fish grant
+  no extra experience.
+- Cooking: 1 / 3 ticks. Loading: 1 / 2 ticks with `human_cooking` (delay 1)
+  and `synth.fishboss_load_fish` per fish. Cannon: 1 shot / 2 ticks.
+- Cannon shot: projectile 525 travels from the muzzle `(3040, 2851)`,
+  `(3040, 2847)`, `(3054, 2851)` or `(3054, 2847)` to the boss centre, heights
+  57 -> 90, endtime 100, angle 0; impact 1838 is sent alongside with delay 100
+  and height 24.
 - Spirit pool: 1 scatter / 4 ticks on a normal world (captures show 2 with the
-  echo harpoon); essence damage 8-12 (display) per scatter.
+  echo harpoon); essence damage 8-12 (display) per scatter and run energy +3%
+  per scatter.
 - Energy/essence are stored x10. Solo maxima: 2683 energy / 2492 essence.
   Per-player scaling: 2600 -> 1800 energy and 2500 -> 1700 essence (1 -> 40).
 - Cannon damage: raw 100, cooked 150, crystallised 100 (internal).
@@ -141,6 +150,9 @@ inside the instance with their cache wander range. The capture contains exactly
 - HUD script 4074 every 2 ticks:
   `[instant, points, energy, essence, energyMax, essenceMax, storm,
   mast1, mast2, mast3, mast4, fire1, fire2, fire3, fire4]`.
+  Opening the HUD sends the captured placeholder `[1, 0, 130, 100, 240, 100,
+  0, 1, 1, 1, 1, 0, 0, 0, 0]`; every later update, including submerge and
+  re-emerge, sends `instant = 0`.
 - Boss headbars: energy `headbar.shield_100` (10) while surfaced and essence
   `headbar.health_100` (19) while vulnerable. Fill tracks the current
   energy/essence percentage, matching the captured 100 -> 94 -> 88 energy
@@ -228,32 +240,38 @@ inside the instance with their cache wander range. The capture contains exactly
 ## Hazards
 
 - [x] Colossal wave: warning `<col=ff9e7a>A colossal wave closes in...</col>`
-      and impact **13 ticks later**. The boss dives to `10573` for the warning
-      and resurfaces as `10572` on impact; wave overlay scripts 4068 [300] at
-      warning+2 and 4069 [60] at impact+2. Tethered players survive (+10
-      points) and are automatically untethered 3 ticks after impact; others
-      lose supplies and are pushed away from the boat. Fires are extinguished.
-      Tether sites break at 15-25% scaled by storm intensity, rolled
-      independently per site. Repair is 3 ticks with a hammer (+40 points).
-- [x] Attack cadence is storm-driven: the first attack is a wave at storm 55,
-      then lightning at 110, wave at 165, lightning at 220, alternating every
-      55 storm points. Attacks pause below 10% energy and while vulnerable. A
-      separate torrent fires when the storm reaches 204 (the captured cast).
+      and impact **13 ticks later**. The boss dives to `10573` with seq
+      `fsb_tidal_wave` (8902) for the warning and resurfaces as `10572` with
+      seq `fsb_spawn` (8897) on impact; the host line arrives at warning+3,
+      wave overlay scripts 4068 [300] at warning+2 and 4069 [60] at impact+2.
+      Tethered players survive (+10 points) and are automatically untethered
+      3 ticks after impact; others are knocked down (`human_knockdown_loop`
+      7211), face the boss and are pushed up to five tiles along the eight-way
+      octant away from the boss base, stopping at the first blocked tile.
+      Debris locs 41292-41295 and water splash 1843 appear at impact. Fires
+      are extinguished. Tether sites break at 15-25% scaled by storm
+      intensity, rolled independently per site; a broken mast triggers
+      `The mast has been damaged!`. Repair is 3 ticks with a hammer (+40).
+- [x] Attack cadence: a random 46-57 tick cooldown after each energy phase,
+      wave and lightning alternating, with a 25% torrent chance. Attacks pause
+      below 10% energy and while vulnerable.
 - [x] Lightning: warning `<col=ff9e7a>A strong wind blows as clouds roll
-      in...</col>`; 3-5 clouds gather at fixed fire sites, grow at +6, charge
-      at +11, strike at +15 and ignite 2x2 fires at +16. Cloud NPC `10580`,
-      strike NPC `10581`, shadow loc `41006`, fire NPC `8643` and fire loc
-      `37582`.
+      in...</col>`; 4-8 wandering clouds gather above fixed fire sites, grow
+      at +6, charge at +11, strike at +15 and ignite fires at +16. The boss
+      plays seq `fsb_lightening_cast` (8905) at the warning. Cloud NPC
+      `10580`, strike NPC `10581`, shadow loc `41006`, fire NPC `8643` and
+      fire loc `37582`.
 - [x] Fires: regional HUD bits (north/west/east/south), spread every 12 ticks
-      within their region (max 2 spreads), and destroy `Hammer`, `Rope`,
-      `Bucket`, `Bucket of water`, raw/cooked/crystallised harpoonfish every
-      2 ticks while stood in them. Doused with a bucket of water (+40 points,
-      empty bucket returned).
+      within their region up to 84 active fire tiles, and destroy `Hammer`,
+      `Rope`, `Bucket`, `Bucket of water`, raw/cooked/crystallised harpoonfish
+      every 2 ticks while stood in them. The site pool is the union of every
+      fire tile observed in the 552 and 1858 captures (112 sites). Doused with
+      a bucket of water (+40 points, empty bucket returned).
 - [x] Torrent: captured in `rsprox-552-rev227.txt` at tick 16499 (storm
-      ~204). Tempoross plays seq `8903`, the cast graphic `1841` appears, and
-      projectile `1842` travels from `(3047, 2843)` to the target cannon
-      `(3054, 2846)`; impact is **6 ticks** later. The cannon's electric loc
-      `41245` replaces the active `41241` for **24 ticks**, then reverts at
+      ~204). Tempoross plays seq `8903`, the cast graphic `1841` appears at
+      the boss centre `(3047, 2849)`, and projectile `1842` travels to the
+      target cannon tile; impact is **6 ticks** later. The cannon's electric
+      loc `41245` replaces the active loc for **24 ticks**, then reverts at
       +24; the cannoneer gets the stun stars `245` at +25. A player loading the
       targeted cannon is stopped and stunned for 8 ticks with `human_stunned`
       and the stun stars; the captured local player was not loading that

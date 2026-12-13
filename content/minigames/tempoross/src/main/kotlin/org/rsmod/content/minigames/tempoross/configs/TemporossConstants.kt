@@ -75,7 +75,13 @@ object TemporossConstants {
     const val VULNERABLE_START_DELAY: Int = 12
 
     const val CANNON_INTERVAL_TICKS: Int = 2
-    const val PROJECTILE_TICKS: Int = 2
+    const val PROJECTILE_TICKS: Int = 4
+    const val PROJECTILE_END_CYCLES: Int = 100
+    const val PROJECTILE_START_HEIGHT: Int = 57
+    const val PROJECTILE_END_HEIGHT: Int = 90
+    const val PROJECTILE_IMPACT_HEIGHT: Int = 24
+    const val HOST_CHATTER_MIN_TICKS: Int = 18
+    const val HOST_CHATTER_MAX_TICKS: Int = 42
 
     const val MAX_CYCLES: Int = 3
 
@@ -118,11 +124,22 @@ object TemporossConstants {
         "Storm clouds are rolling in, get your buckets ready!"
     const val HOST_TORRENT_LINE: String =
         "Tempoross has disabled a cannon! Switch to another!"
+    const val HOST_DAMAGED_MAST_LINE: String = "The mast has been damaged!"
+    val HOST_AMBIENT_LINES: List<String> =
+        listOf(
+            "More fish!",
+            "Load those cannons!",
+            "Keep an eye on the waves!",
+        )
     const val ENRAGE_RETURN_LINE: String =
         "Argh, we let that storm grow too fierce... As soon as it's safe we'll " +
             "'ead straight back out!"
 
     const val HUD_CADENCE_TICKS: Int = 2
+    const val HUD_INTRO_ENERGY: Int = 130
+    const val HUD_INTRO_ESSENCE: Int = 100
+    const val HUD_INTRO_ENERGY_MAX: Int = 240
+    const val HUD_INTRO_ESSENCE_MAX: Int = 100
 
     const val FISH_INTERVAL_TICKS: Int = 4
     const val FISHING_SPOT_FIRST_MOVE_TICKS: Int = 4
@@ -146,15 +163,20 @@ object TemporossConstants {
     const val TORRENT_CANNONEER_STARS_DELAY: Int = 1
     const val WAVE_WARNING_TICKS: Int = 13
     const val WAVE_VISUAL_DELAY_TICKS: Int = 2
+    const val WAVE_HOST_DELAY_TICKS: Int = 3
     const val WAVE_PUSH_TILES: Int = 5
-    const val TETHER_RELEASE_TICKS: Int = 2
+    const val TETHER_RELEASE_TICKS: Int = 3
     const val ANCHOR_BREAK_MIN_PERCENT: Int = 15
     const val ANCHOR_BREAK_MAX_PERCENT: Int = 25
 
     const val LIGHTNING_WARNING_TICKS: Int = 16
     const val LIGHTNING_STRIKE_OFFSET: Int = 15
-    const val FIRE_SPREAD_TICKS: Int = 40
-    const val MAX_FIRE_SPREADS: Int = 2
+    const val LIGHTNING_MIN_STRIKES: Int = 4
+    const val LIGHTNING_MAX_STRIKES: Int = 8
+    const val LIGHTNING_WANDER_RANGE: Int = 4
+    const val FIRE_SPREAD_TICKS: Int = 12
+    const val MAX_FIRE_SPREADS: Int = 10
+    const val MAX_FIRE_TILES: Int = 84
     const val FIRE_DAMAGE_INTERVAL_TICKS: Int = 2
     const val FIRE_STRIKE_SPOTANIM: String = "spotanim.tempoross_fire_spawn"
     const val FIRE_SPREAD_SPOTANIM: String = "spotanim.tempoross_fire_spread"
@@ -170,8 +192,17 @@ object TemporossConstants {
     const val STUN_SPOTANIM: String = "spotanim.stunned_thieving"
     const val BOSS_DIVE_ANIM: String = "seq.fsb_tidal_wave"
     const val BOSS_RESURFACE_ANIM: String = "seq.fsb_spawn"
+    const val BOSS_SUBMERGE_ANIM: String = "seq.fsb_ready_to_whirl"
+    const val BOSS_REEMERGE_ANIM: String = "seq.fsb_whirl_to_ready"
+    const val BOSS_LIGHTNING_CAST_ANIM: String = "seq.fsb_lightening_cast"
+    const val BOSS_DEATH_ANIM: String = "seq.fsb_death"
     const val BOSS_ENRAGE_ANIM: String = "seq.fsb_enraged_transition"
     const val BOSS_ENRAGED_SPAWN_ANIM: String = "seq.fsb_enraged_spawn"
+    const val LOAD_ANIM: String = "seq.human_cooking"
+    const val LOAD_SOUND: String = "synth.fishboss_load_fish"
+    const val KNOCKDOWN_ANIM: String = "seq.human_knockdown_loop"
+    const val TORRENT_APPEAR_SOUND: String = "synth.fishboss_torrent_appear"
+    const val WATER_SPLASH_MAP_ANIM: String = "spotanim.tempoross_watersplash"
     const val HEADBAR_ENERGY: String = "headbar.shield_100"
     const val HEADBAR_ESSENCE: String = "headbar.health_100"
 
@@ -275,6 +306,14 @@ object TemporossConstants {
     const val SMALL_NET: String = "obj.net"
     const val BIG_NET: String = "obj.big_net"
     const val SPIRIT_FLAKES: String = "obj.spirit_flakes"
+    const val SPIRIT_FLAKES_EXTRA_CHANCE: Int = 50
+    val RADA_BLESSINGS: List<String> =
+        listOf(
+            "obj.zeah_blessing_easy",
+            "obj.zeah_blessing_medium",
+            "obj.zeah_blessing_hard",
+            "obj.zeah_blessing_elite",
+        )
     const val REWARD_CASKET: String = "obj.tempoross_reward_casket"
     const val FISH_BARREL: String = "obj.fish_barrel_closed"
     const val TACKLE_BOX: String = "obj.tackle_box"
@@ -379,13 +418,37 @@ object TemporossConstants {
 
     val CANNON_SOURCES: List<CoordGrid> =
         listOf(
+            CoordGrid(3040, 2851, 0),
+            CoordGrid(3040, 2847, 0),
+            CoordGrid(3054, 2851, 0),
+            CoordGrid(3054, 2847, 0),
+        )
+
+    val CANNON_LOC_COORDS: List<CoordGrid> =
+        listOf(
             CoordGrid(3038, 2851, 0),
             CoordGrid(3038, 2846, 0),
             CoordGrid(3054, 2851, 0),
             CoordGrid(3054, 2846, 0),
         )
 
-    val TORRENT_SOURCE: CoordGrid = CoordGrid(3047, 2843, 0)
+    val TORRENT_SOURCE: CoordGrid = CoordGrid(3047, 2849, 0)
+
+    val DEBRIS_LOCS: List<String> =
+        listOf(
+            "loc.tempoross_debris_1",
+            "loc.tempoross_debris_2",
+            "loc.tempoross_debris_3",
+            "loc.tempoross_debris_4",
+        )
+
+    val DEBRIS_SITES: List<CoordGrid> =
+        listOf(
+            CoordGrid(3031, 2859, 0),
+            CoordGrid(3060, 2861, 0),
+            CoordGrid(3030, 2864, 0),
+            CoordGrid(3055, 2832, 0),
+        )
 
     val CANNON_LOCS: List<String> =
         listOf(
@@ -631,26 +694,118 @@ object TemporossConstants {
 
     val FIRE_SITES: List<FireSite> =
         listOf(
+            FireSite(CoordGrid(3046, 2860, 0), 0),
+            FireSite(CoordGrid(3046, 2861, 0), 0),
             FireSite(CoordGrid(3044, 2862, 0), 0),
+            FireSite(CoordGrid(3046, 2862, 0), 0),
             FireSite(CoordGrid(3044, 2863, 0), 0),
+            FireSite(CoordGrid(3043, 2864, 0), 0),
+            FireSite(CoordGrid(3044, 2864, 0), 0),
+            FireSite(CoordGrid(3045, 2864, 0), 0),
+            FireSite(CoordGrid(3047, 2864, 0), 0),
+            FireSite(CoordGrid(3048, 2864, 0), 0),
+            FireSite(CoordGrid(3042, 2865, 0), 0),
+            FireSite(CoordGrid(3044, 2865, 0), 0),
+            FireSite(CoordGrid(3045, 2865, 0), 0),
+            FireSite(CoordGrid(3046, 2865, 0), 0),
             FireSite(CoordGrid(3042, 2866, 0), 0),
+            FireSite(CoordGrid(3045, 2866, 0), 0),
+            FireSite(CoordGrid(3049, 2866, 0), 0),
             FireSite(CoordGrid(3042, 2867, 0), 0),
+            FireSite(CoordGrid(3045, 2867, 0), 0),
+            FireSite(CoordGrid(3046, 2867, 0), 0),
+            FireSite(CoordGrid(3047, 2867, 0), 0),
+            FireSite(CoordGrid(3048, 2867, 0), 0),
+            FireSite(CoordGrid(3049, 2867, 0), 0),
+            FireSite(CoordGrid(3040, 2868, 0), 0),
+            FireSite(CoordGrid(3044, 2868, 0), 0),
+            FireSite(CoordGrid(3046, 2868, 0), 0),
+            FireSite(CoordGrid(3037, 2869, 0), 0),
+            FireSite(CoordGrid(3038, 2869, 0), 0),
+            FireSite(CoordGrid(3039, 2869, 0), 0),
+            FireSite(CoordGrid(3045, 2869, 0), 0),
+            FireSite(CoordGrid(3046, 2869, 0), 0),
+            FireSite(CoordGrid(3048, 2869, 0), 0),
+            FireSite(CoordGrid(3036, 2870, 0), 0),
+            FireSite(CoordGrid(3040, 2870, 0), 0),
+            FireSite(CoordGrid(3041, 2870, 0), 0),
+            FireSite(CoordGrid(3043, 2870, 0), 0),
+            FireSite(CoordGrid(3044, 2870, 0), 0),
+            FireSite(CoordGrid(3046, 2870, 0), 0),
+            FireSite(CoordGrid(3032, 2871, 0), 0),
+            FireSite(CoordGrid(3034, 2871, 0), 0),
+            FireSite(CoordGrid(3039, 2871, 0), 0),
+            FireSite(CoordGrid(3041, 2872, 0), 0),
+            FireSite(CoordGrid(3043, 2872, 0), 0),
+            FireSite(CoordGrid(3031, 2873, 0), 0),
             FireSite(CoordGrid(3046, 2873, 0), 0),
-            FireSite(CoordGrid(3035, 2850, 0), 1),
-            FireSite(CoordGrid(3033, 2852, 0), 1),
+            FireSite(CoordGrid(3044, 2874, 0), 0),
+            FireSite(CoordGrid(3029, 2875, 0), 0),
+            FireSite(CoordGrid(3037, 2844, 0), 1),
+            FireSite(CoordGrid(3035, 2845, 0), 1),
             FireSite(CoordGrid(3034, 2847, 0), 1),
             FireSite(CoordGrid(3036, 2847, 0), 1),
+            FireSite(CoordGrid(3034, 2849, 0), 1),
+            FireSite(CoordGrid(3035, 2850, 0), 1),
+            FireSite(CoordGrid(3036, 2850, 0), 1),
+            FireSite(CoordGrid(3033, 2852, 0), 1),
+            FireSite(CoordGrid(3035, 2853, 0), 1),
+            FireSite(CoordGrid(3037, 2854, 0), 1),
+            FireSite(CoordGrid(3056, 2843, 0), 2),
+            FireSite(CoordGrid(3057, 2844, 0), 2),
+            FireSite(CoordGrid(3058, 2844, 0), 2),
+            FireSite(CoordGrid(3060, 2844, 0), 2),
+            FireSite(CoordGrid(3059, 2846, 0), 2),
+            FireSite(CoordGrid(3057, 2847, 0), 2),
+            FireSite(CoordGrid(3058, 2847, 0), 2),
             FireSite(CoordGrid(3059, 2848, 0), 2),
             FireSite(CoordGrid(3059, 2849, 0), 2),
+            FireSite(CoordGrid(3059, 2850, 0), 2),
+            FireSite(CoordGrid(3057, 2851, 0), 2),
             FireSite(CoordGrid(3058, 2851, 0), 2),
-            FireSite(CoordGrid(3057, 2846, 0), 2),
-            FireSite(CoordGrid(3058, 2844, 0), 2),
-            FireSite(CoordGrid(3056, 2843, 0), 2),
-            FireSite(CoordGrid(3060, 2844, 0), 2),
+            FireSite(CoordGrid(3056, 2853, 0), 2),
+            FireSite(CoordGrid(3058, 2853, 0), 2),
+            FireSite(CoordGrid(3035, 2824, 0), 3),
+            FireSite(CoordGrid(3041, 2824, 0), 3),
+            FireSite(CoordGrid(3038, 2825, 0), 3),
+            FireSite(CoordGrid(3043, 2825, 0), 3),
+            FireSite(CoordGrid(3037, 2828, 0), 3),
+            FireSite(CoordGrid(3044, 2828, 0), 3),
+            FireSite(CoordGrid(3042, 2830, 0), 3),
+            FireSite(CoordGrid(3047, 2830, 0), 3),
+            FireSite(CoordGrid(3035, 2831, 0), 3),
+            FireSite(CoordGrid(3038, 2831, 0), 3),
+            FireSite(CoordGrid(3041, 2831, 0), 3),
+            FireSite(CoordGrid(3042, 2831, 0), 3),
+            FireSite(CoordGrid(3043, 2831, 0), 3),
+            FireSite(CoordGrid(3044, 2831, 0), 3),
+            FireSite(CoordGrid(3029, 2832, 0), 3),
+            FireSite(CoordGrid(3032, 2832, 0), 3),
+            FireSite(CoordGrid(3033, 2832, 0), 3),
+            FireSite(CoordGrid(3041, 2832, 0), 3),
+            FireSite(CoordGrid(3046, 2832, 0), 3),
+            FireSite(CoordGrid(3047, 2832, 0), 3),
+            FireSite(CoordGrid(3049, 2832, 0), 3),
+            FireSite(CoordGrid(3027, 2833, 0), 3),
+            FireSite(CoordGrid(3034, 2833, 0), 3),
+            FireSite(CoordGrid(3036, 2833, 0), 3),
+            FireSite(CoordGrid(3037, 2833, 0), 3),
+            FireSite(CoordGrid(3038, 2833, 0), 3),
+            FireSite(CoordGrid(3044, 2833, 0), 3),
+            FireSite(CoordGrid(3045, 2833, 0), 3),
+            FireSite(CoordGrid(3029, 2834, 0), 3),
+            FireSite(CoordGrid(3042, 2834, 0), 3),
             FireSite(CoordGrid(3043, 2834, 0), 3),
-            FireSite(CoordGrid(3049, 2835, 0), 3),
-            FireSite(CoordGrid(3043, 2833, 0), 3),
             FireSite(CoordGrid(3047, 2834, 0), 3),
+            FireSite(CoordGrid(3024, 2835, 0), 3),
+            FireSite(CoordGrid(3040, 2835, 0), 3),
+            FireSite(CoordGrid(3049, 2835, 0), 3),
+            FireSite(CoordGrid(3026, 2836, 0), 3),
+            FireSite(CoordGrid(3042, 2836, 0), 3),
+            FireSite(CoordGrid(3046, 2836, 0), 3),
+            FireSite(CoordGrid(3047, 2836, 0), 3),
+            FireSite(CoordGrid(3023, 2838, 0), 3),
+            FireSite(CoordGrid(3047, 2838, 0), 3),
         )
 
     // First-observed subset of the cove's map npcs; the full audit is a later milestone.

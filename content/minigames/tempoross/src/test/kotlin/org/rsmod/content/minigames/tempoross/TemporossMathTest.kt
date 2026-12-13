@@ -118,9 +118,14 @@ class TemporossMathTest {
         assertEquals(13, TemporossConstants.WAVE_WARNING_TICKS)
         assertEquals(16, TemporossConstants.LIGHTNING_WARNING_TICKS)
         assertEquals(15, TemporossConstants.LIGHTNING_STRIKE_OFFSET)
-        assertEquals(2, TemporossConstants.TETHER_RELEASE_TICKS)
+        assertEquals(4, TemporossConstants.LIGHTNING_MIN_STRIKES)
+        assertEquals(8, TemporossConstants.LIGHTNING_MAX_STRIKES)
+        assertEquals(3, TemporossConstants.TETHER_RELEASE_TICKS)
         assertEquals(5, TemporossConstants.WAVE_PUSH_TILES)
-        assertEquals(40, TemporossConstants.FIRE_SPREAD_TICKS)
+        assertEquals(12, TemporossConstants.FIRE_SPREAD_TICKS)
+        assertEquals(84, TemporossConstants.MAX_FIRE_TILES)
+        assertEquals(50, TemporossConstants.SPIRIT_FLAKES_EXTRA_CHANCE)
+        assertEquals(4, TemporossConstants.RADA_BLESSINGS.size)
     }
 
     @Test
@@ -153,9 +158,11 @@ class TemporossMathTest {
         assertEquals(8, TemporossConstants.TORRENT_STUN_TICKS)
         assertEquals(1, TemporossConstants.TORRENT_CANNONEER_STARS_DELAY)
         assertEquals(3054, TemporossConstants.CANNON_SOURCES[3].x)
-        assertEquals(2846, TemporossConstants.CANNON_SOURCES[3].z)
+        assertEquals(2847, TemporossConstants.CANNON_SOURCES[3].z)
         assertEquals(3047, TemporossConstants.TORRENT_SOURCE.x)
-        assertEquals(2843, TemporossConstants.TORRENT_SOURCE.z)
+        assertEquals(2849, TemporossConstants.TORRENT_SOURCE.z)
+        assertEquals(57, TemporossConstants.PROJECTILE_START_HEIGHT)
+        assertEquals(90, TemporossConstants.PROJECTILE_END_HEIGHT)
     }
 
     @Test

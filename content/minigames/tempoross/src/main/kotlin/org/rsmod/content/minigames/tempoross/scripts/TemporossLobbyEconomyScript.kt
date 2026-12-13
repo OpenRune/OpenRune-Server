@@ -78,6 +78,19 @@ constructor(
             onOpNpcU(gita, trawler) { convertOutfit(part.part, part.trawler) }
             onOpNpcU(gita, spirit) { convertOutfit(part.part, part.spirit) }
         }
+        onOpNpcU(gita) {
+            val internal = it.objType.internalName
+            val valid =
+                TemporossConstants.OUTFIT_PARTS.any {
+                    it.trawler.removePrefix("obj.") == internal ||
+                        it.spirit.removePrefix("obj.") == internal
+                }
+            if (!valid) {
+                startDialogue(it.npc) {
+                    chatNpc(neutral, "Nay, Gita Prymes won't take that.")
+                }
+            }
+        }
 
         onOpLoc1(TemporossConstants.STATS_BOARD) { showStats() }
         onIfModalButton("component.tempoross_stats:close_button") { ifClose() }
@@ -174,42 +187,81 @@ constructor(
     }
 
     private suspend fun Dialogue.spiritAnglerDialogue() {
-        chatNpc(neutral, "Hello there.")
-        val option =
-            choice3(
-                "Do you have a spare fishing net I could have?",
-                1,
-                "Do you have any of those useful trinkets you mentioned?",
-                2,
-                "Goodbye.",
-                0,
-            )
-        when (option) {
-            1 -> {
-                if (player.inv.contains(TemporossConstants.SMALL_NET)) {
+        chatPlayer(neutral, "Hello there.")
+        chatNpc(neutral, "...")
+        while (true) {
+            val option =
+                choice4(
+                    "Uh... What are you doing?",
+                    0,
+                    "Do you have a spare fishing net I could have?",
+                    1,
+                    "Do you have any of those useful trinkets you mentioned?",
+                    2,
+                    "Goodbye.",
+                    3,
+                )
+            when (option) {
+                0 -> {
+                    chatPlayer(neutral, "Uh... What are you doing?")
+                    chatNpc(neutral, "Oh sorry, I was somewhere else entirely!")
+                    chatNpc(neutral, "I'm just watching the debris wash up at the shore here.")
+                    chatNpc(neutral, "It's sort of mesmerising...")
+                    chatPlayer(neutral, "Does anything useful wash up?")
+                    chatNpc(neutral, "...")
                     chatNpc(
                         neutral,
-                        "Without turning his head, the man shakes his finger at you. Maybe " +
-                            "because you already have a net.",
+                        "Oh, yes! All sorts of things get washed up by the storms. Aside from " +
+                            "the usual materials, I've seen some interesting trinkets including " +
+                            "odd looking books and fish preservation barrels.",
                     )
-                } else {
-                    access.takeNet()
+                    chatNpc(
+                        neutral,
+                        "If you help in the fight against Tempoross, the Captain's said you can " +
+                            "help yourself to anything that washes up.",
+                    )
+                    chatPlayer(neutral, "I'll keep an eye out, thank you!")
+                    chatNpc(neutral, "Any time...")
+                    mesbox("His voice trails off as he stares back out to sea.")
                 }
-            }
-            2 -> {
-                chatNpc(
-                    neutral,
-                    "I might do... But it's going to cost you a hefty amount of spirit flakes, " +
-                        "here take a look.",
-                )
-                access.openOmnishop(TemporossConstants.SHOP)
+                1 -> {
+                    chatPlayer(neutral, "Do you have a spare fishing net I could have?")
+                    chatNpc(neutral, "...")
+                    chatPlayer(neutral, "...")
+                    if (TemporossRewards.hasNet(player)) {
+                        mesbox(
+                            "Without turning his head, the man shakes his finger at you. Maybe " +
+                                "because you already have a net.",
+                        )
+                    } else {
+                        mesbox("Without turning his head, the man holds up a fishing net.")
+                        if (access.takeNet()) {
+                            chatPlayer(neutral, "Thanks...")
+                        }
+                    }
+                }
+                2 -> {
+                    chatPlayer(
+                        neutral,
+                        "Do you have any of those useful trinkets you mentioned?",
+                    )
+                    chatNpc(
+                        neutral,
+                        "I might do... But it's going to cost you a hefty amount of spirit flakes, " +
+                            "here take a look.",
+                    )
+                    access.openOmnishop(TemporossConstants.SHOP)
+                    return
+                }
+                else -> {
+                    chatPlayer(neutral, "Goodbye.")
+                    return
+                }
             }
         }
     }
 
-    private fun ProtectedAccess.takeNet() {
-        TemporossRewards.giveNet(player)
-    }
+    private fun ProtectedAccess.takeNet(): Boolean = TemporossRewards.giveNet(player)
 
     private suspend fun Dialogue.gitaDialogue() {
         chatNpc(neutral, "Have ye come for an outfit like mine? Or else whatcha want?")

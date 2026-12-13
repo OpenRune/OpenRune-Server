@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
+import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Locale
@@ -156,7 +157,14 @@ constructor(
         if (isCastingOff(player) || instanceManager.sessionForPlayer(player) != null) return
         if (!TemporossConstants.isInLobbyArea(player.coords)) return
         if (player.baseFishingLvl < TemporossConstants.REQUIRED_FISHING_LEVEL) {
-            player.mes("You need a Fishing level of ${TemporossConstants.REQUIRED_FISHING_LEVEL} to board this boat.")
+            lobbyNpc(TemporossConstants.LOBBY_HOST)?.say(
+                "Sorry, it's pretty rough out there and you look like you could do with more " +
+                    "experience.",
+            )
+            player.mes(
+                "You need a Fishing level of ${TemporossConstants.REQUIRED_FISHING_LEVEL} to " +
+                    "fight Tempoross.",
+            )
             return
         }
         if (isOnDeck(player)) {
@@ -186,7 +194,14 @@ constructor(
     fun startSolo(player: Player, currentTick: Int) {
         if (isCastingOff(player) || instanceManager.sessionForPlayer(player) != null) return
         if (player.baseFishingLvl < TemporossConstants.REQUIRED_FISHING_LEVEL) {
-            player.mes("You need a Fishing level of ${TemporossConstants.REQUIRED_FISHING_LEVEL} to board this boat.")
+            lobbyNpc(TemporossConstants.LOBBY_HOST)?.say(
+                "Sorry, it's pretty rough out there and you look like you could do with more " +
+                    "experience.",
+            )
+            player.mes(
+                "You need a Fishing level of ${TemporossConstants.REQUIRED_FISHING_LEVEL} to " +
+                    "fight Tempoross.",
+            )
             return
         }
         player.coords = TemporossConstants.DECK_COORD
@@ -707,7 +722,6 @@ constructor(
         game.phaseStartTick = currentTick
         game.storm = 0
         game.poolsOpened = false
-        game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_READY)
         setSpiritPools(game, active = false)
         environment.beginEnergy(game, currentTick)
@@ -755,8 +769,8 @@ constructor(
         game.shots.clear()
         game.vulnerableStartTick = currentTick
         game.poolsOpened = false
-        game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
+        game.boss?.anim(TemporossConstants.BOSS_SUBMERGE_ANIM)
         clearSpecialSpot(game)
         game.hosts.getOrNull(0)?.say(TemporossConstants.HOST_SUBMERGE_LINE)
         showEnergyBar(game, 0)
@@ -799,8 +813,8 @@ constructor(
         game.phaseStartTick = currentTick
         game.storm = 0
         game.poolsOpened = false
-        game.instantHud = true
         transmogBoss(game, TemporossConstants.BOSS_READY)
+        game.boss?.anim(TemporossConstants.BOSS_REEMERGE_ANIM)
         setSpiritPools(game, active = false)
         environment.beginEnergy(game, currentTick)
         hideEssenceBar(game)
@@ -815,7 +829,6 @@ constructor(
         game.phase = TemporossPhase.ENRAGED
         game.phaseStartTick = currentTick
         game.storm = 0
-        game.instantHud = true
         setSpiritPools(game, active = false)
         hideEnergyBar(game)
         hideEssenceBar(game)
@@ -903,6 +916,7 @@ constructor(
         hideEnergyBar(game)
         hideEssenceBar(game)
         transmogBoss(game, TemporossConstants.BOSS_WHIRLPOOL)
+        game.boss?.anim(TemporossConstants.BOSS_DEATH_ANIM)
         setSpiritPools(game, active = false)
         clearSpecialSpot(game)
         transmogVictoryHosts(game)
@@ -1013,7 +1027,6 @@ constructor(
             game.shots.remove(shot)
             if (surfaced && game.energy > 0) {
                 game.energy = (game.energy - shot.ammo.damage).coerceAtLeast(0)
-                game.boss?.spotanim(TemporossConstants.HARPOONFISH_PROJECTILE_IMPACT)
                 damaged = true
             }
         }
@@ -1064,21 +1077,33 @@ constructor(
     private fun fireProjectile(game: TemporossEncounter, index: Int, ammo: TemporossAmmo) {
         val boss = game.boss ?: return
         val source = game.translate(TemporossConstants.CANNON_SOURCES[index])
+        val target =
+            boss.coords.translate(boss.size / 2, boss.size / 2)
         val projectile =
             ProjAnim(
                 spotanim = ammo.projectile.asRSCM(RSCMType.SPOTANIM),
-                startHeight = 40,
-                endHeight = 40,
+                startHeight = TemporossConstants.PROJECTILE_START_HEIGHT,
+                endHeight = TemporossConstants.PROJECTILE_END_HEIGHT,
                 startTime = 0,
-                endTime = TemporossConstants.PROJECTILE_TICKS * 30 - 1,
-                angle = 15,
+                endTime = TemporossConstants.PROJECTILE_END_CYCLES,
+                angle = 0,
                 progress = 0,
                 sourceIndex = 0,
                 targetIndex = boss.slotId + 1,
                 startCoord = source,
-                endCoord = boss.coords,
+                endCoord = target,
             )
         worldRepo.projAnim(projectile)
+        val impact =
+            SpotanimType(
+                TemporossConstants.HARPOONFISH_PROJECTILE_IMPACT.asRSCM(RSCMType.SPOTANIM),
+            )
+        worldRepo.spotanimMap(
+            impact,
+            target,
+            height = TemporossConstants.PROJECTILE_IMPACT_HEIGHT,
+            delay = TemporossConstants.PROJECTILE_END_CYCLES,
+        )
     }
 
     private fun updateCrateVisual(game: TemporossEncounter, index: Int) {
