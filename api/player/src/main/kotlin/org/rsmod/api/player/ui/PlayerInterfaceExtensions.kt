@@ -378,6 +378,12 @@ private fun Player.closeModal(interf: UserInterface, target: Component, eventBus
     // is aware, the interface was open on the "base" target component. (when applicable)
     val translated = ui.translate(target)
     client.write(IfCloseSub(translated.parent, translated.child))
+    // Continue already resets the chat state before resuming; interruption resets after close.
+    if (target.packed !in ui.closeQueue &&
+        interf.id == "interface.messagebox".asRSCM(RSCMType.INTERFACE)
+    ) {
+        resetMessageboxChatState()
+    }
 
     publishClosed(interf, target, eventBus)
 
@@ -536,8 +542,11 @@ internal fun Player.ifMesbox(text: String, pauseText: String, lineHeight: Int, e
     ifSetText("component.messagebox:text", text)
     ifSetTextAlign(this, "component.messagebox:text", alignH = 1, alignV = 1, lineHeight)
     ifSetPauseText("component.messagebox:continue", pauseText)
-    // TODO: Look into clientscript to name property and place in clientscript utility class.
-    runClientScript(1508, "0")
+    resetMessageboxChatState()
+}
+
+internal fun Player.resetMessageboxChatState() {
+    runClientScript("clientscript.[clientscript,script1508]".asRSCM(RSCMType.CLIENTSCRIPT), "0")
 }
 
 internal fun Player.ifObjbox(
