@@ -63,7 +63,9 @@ No Corp content scripts existed before this branch.
   "You get trampled under the Beast's massive legs."
 - Selector: in melee range melee 40%, each magic 20%; out of range melee unavailable, each magic
   33%. Implemented as one weighted selector (40/20/20/20) with `requires = WithinMeleeRange` on
-  the melee entry.
+  the melee entry. Attack cadence is a fixed 4 ticks: the handful of 3-tick gaps in the logs
+  (~1.8%) are surrounded by normal 4-tick attacks and match packet batching jitter, not a separate
+  mechanic.
 - Sound: projectile sounds come from the spotanim; boss hit sound `synth.sum2_spirit_beast_hit`
   (3893) via `param.defend_sound`; core launch `synth.sum2_dark_core_launch` (3901) as a sound
   area of radius 4.
@@ -227,6 +229,9 @@ Remaining / verification:
 
 - Confirm the exact occupied-peek text and the ironman lobby door arrival in-game.
 - Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
+- Ironman loot invalidation (the beast attacked another player) is not exercised; the generic
+  ironman combat XP/loot rules are in place but the exact Corp rule needs a two-player test.
+- Live-check the 20-tick stat regeneration with a drained stat and the 8+ player heal.
 - Private 200,000 coin portal/instance deferred.
 
 ## Decisions
