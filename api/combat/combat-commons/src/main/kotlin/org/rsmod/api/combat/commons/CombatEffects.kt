@@ -34,11 +34,12 @@ public object CombatEffects {
     }
 
     public fun stun(target: Player, ticks: Int) {
+        val lockTicks = maxOf(ticks, frozenTicks(target))
         target.frozen = true
         target.routeDestination.clear()
         target.clearInteraction()
         target.actionDelay = target.currentMapClock + ticks
-        target.timer("timer.combat_freeze", ticks)
+        target.timer("timer.combat_freeze", lockTicks)
     }
 
     public fun unfreeze(target: Player) {
