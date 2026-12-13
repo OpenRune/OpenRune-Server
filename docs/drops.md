@@ -322,6 +322,17 @@ derives the flag from `tools/wiki-dumping/src/main/resources/boosted-drops.toml`
   For testing, `::varp drop_rate_multiplier 500`. Rebuild the cache (`buildCache`) after pulling
   the varp definition.
 
+### Contribution-scaled rolls
+
+Group bosses whose loot scales with damage dealt (Yama, the Royal Titans) pass the player's share as
+`KillRollContext.contribution` (0.0..1.0, default 1.0) in the roll's `ArgMap`. Two scopes inside
+`rsPlayerWeightedTable` read it:
+
+- `contributionRate { }` — separate rolls only: the rate is multiplied by the share, so 1/120 at 50%
+  is 1/240. It combines with `boosted { }`: `1 / floor(denominator / (multiplier × share))`.
+- `contributionCount { }` — weighted entries and separate rolls: the quantity is multiplied by the
+  share, floored, minimum 1 (40,000 fire runes at 40% is 16,000).
+
 The clue-scroll boost from Mortimer's slayer modifier is separate and only applies to clue
 tertiaries; on a boosted clue tertiary it multiplies with the modifiers above.
 

@@ -5,7 +5,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
 public fun DropRollItem.requiresRollableWrapper(): Boolean =
-    killCondition != null || bonusDrops.isNotEmpty()
+    killCondition != null || bonusDrops.isNotEmpty() || contributionCount
 
 public class PendingDropItemConfig internal constructor(
     public val obj: String,
@@ -32,6 +32,7 @@ public class PendingDropItemConfig internal constructor(
 public abstract class PendingDropItemHandle {
     protected abstract val config: PendingDropItemConfig
     private var committed = false
+    internal var contributionCount = false
 
     public infix fun condition(predicate: (Player) -> Boolean) {
         config.condition = predicate
@@ -61,6 +62,6 @@ public abstract class PendingDropItemHandle {
             return
         }
         committed = true
-        onCommit(config.toItem())
+        onCommit(config.toItem().copy(contributionCount = contributionCount))
     }
 }

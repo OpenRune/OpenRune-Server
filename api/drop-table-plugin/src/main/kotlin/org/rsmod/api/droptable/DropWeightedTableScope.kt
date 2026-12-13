@@ -26,12 +26,15 @@ public class DropWeightedTableScope internal constructor(
 ) {
     private val pendingCounts = mutableListOf<PendingWeightedItemCount>()
     private val pendingSeparateItems = mutableListOf<PendingSeparateItem>()
+    private var countScope = false
 
     internal fun registerPendingCount(item: PendingWeightedItemCount) {
+        item.contributionCount = countScope
         pendingCounts += item
     }
 
     internal fun registerPendingSeparateItem(item: PendingSeparateItem) {
+        item.contributionCount = countScope
         pendingSeparateItems += item
     }
 
@@ -71,6 +74,24 @@ public class DropWeightedTableScope internal constructor(
         block()
         flushPendingItems()
         builder.boostScope = previous
+    }
+
+    public fun contributionRate(block: DropWeightedTableScope.() -> Unit) {
+        flushPendingItems()
+        val previous = builder.contributionScope
+        builder.contributionScope = true
+        block()
+        flushPendingItems()
+        builder.contributionScope = previous
+    }
+
+    public fun contributionCount(block: DropWeightedTableScope.() -> Unit) {
+        flushPendingItems()
+        val previous = countScope
+        countScope = true
+        block()
+        flushPendingItems()
+        countScope = previous
     }
 
     public fun group(tableName: String, block: DropWeightedTableScope.() -> Unit) {

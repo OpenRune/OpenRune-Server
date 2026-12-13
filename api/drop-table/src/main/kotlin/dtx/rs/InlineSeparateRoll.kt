@@ -7,6 +7,7 @@ public data class InlineSeparateRoll<T, R>(
     val denominator: Int,
     val rollable: Rollable<T, R>,
     val boosted: Boolean = false,
+    val contributionScaled: Boolean = false,
 )
 
 public data class SeparateRollAccess(

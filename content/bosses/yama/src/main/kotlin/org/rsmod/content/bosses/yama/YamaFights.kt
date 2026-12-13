@@ -14,6 +14,7 @@ import org.rsmod.api.droptable.KillRollContext
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.events.LootSource
 import org.rsmod.content.drops.LootDelivery
+import org.rsmod.content.drops.tables.monsters.yamaJunkDropTable
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.instances.InstanceManager
@@ -121,13 +122,15 @@ constructor(
             player.midiJingle(WIN_JINGLE)
         }
         deps.worldQueues.add(WIN_SAY_TICK) { throne?.say(WIN_LINE) }
-        deps.worldQueues.add(WIN_LOOT_TICK) { if (throne != null && inSession(session, player)) giveLoot(session, player, throne) }
+        deps.worldQueues.add(WIN_LOOT_TICK) { if (throne != null && inSession(session, player)) giveLoot(session, player, throne, yama) }
     }
 
-    private fun giveLoot(session: InstanceSession, player: Player, throne: Npc) {
-        val table = registry.forNpc(LOOT_TABLE) ?: return
+    private fun giveLoot(session: InstanceSession, player: Player, throne: Npc, yama: Npc) {
+        val share = yama.damageContributions.damageBy(player).toDouble() / yama.baseHitpointsLvl
+        val table = if (share < JUNK_SHARE) yamaJunkDropTable else registry.forNpc(LOOT_TABLE) ?: return
         val tile = instances.resolveCoord(session, YamaArena.LOOT_TILE) ?: return
-        val drops = table.roll(player, ArgMap(KillRollContext.npc with throne)).toDropList()
+        val args = ArgMap(KillRollContext.npc with throne, KillRollContext.contribution with share)
+        val drops = table.roll(player, args).toDropList()
         loot.give(player, LootSource.Npc(throne), drops, destination = null, coords = tile)
     }
 
@@ -158,6 +161,7 @@ constructor(
         const val WIN_THRONE_TICK = 5
         const val WIN_SAY_TICK = 9
         const val WIN_LOOT_TICK = 11
+        const val JUNK_SHARE = 0.15
 
         const val SUMMON_TICK = 2
         const val EMPTY_THRONE_TICK = 4
