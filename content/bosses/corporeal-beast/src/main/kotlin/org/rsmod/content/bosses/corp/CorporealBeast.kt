@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.corp
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
@@ -18,6 +19,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitType
@@ -60,6 +62,7 @@ constructor(
                 npc.type.isType(Corp.CORE) -> core.onCoreDeleted(npc)
             }
         }
+        onModifyNpcHit(coreType) { core.onModifyHit(npc, hit.damage) }
     }
 
     override val spec =
@@ -133,6 +136,9 @@ constructor(
         }
 
     private val bossId by lazy { Corp.NPC.asRSCM(RSCMType.NPC) }
+    private val coreType by lazy {
+        checkNotNull(ServerCacheManager.getNpc(Corp.CORE.asRSCM(RSCMType.NPC)))
+    }
 
     private fun onLethal(npc: Npc) {
         core.clear(npc)

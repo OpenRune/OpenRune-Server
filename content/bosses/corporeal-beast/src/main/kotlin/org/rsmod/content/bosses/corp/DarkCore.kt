@@ -26,6 +26,15 @@ class DarkCore
 @Inject
 constructor(private val deps: BossDeps, private val room: CorpRoomController) {
     private val owners = IdentityHashMap<Npc, Npc>()
+    private val midairDeathTiles = mutableSetOf<CoordGrid>()
+
+    fun onModifyHit(core: Npc, damage: Int) {
+        val boss = owners[core] ?: return
+        val state = room.state(boss)
+        if (state.coreMidair && core.hitpoints - damage <= 0) state.coreDeathMidair = true
+    }
+
+    fun consumeMidairAshes(coords: CoordGrid): Boolean = midairDeathTiles.remove(coords)
 
     fun maybeSpawnFromHit(boss: Npc, damage: Int) {
         if (damage < Corp.CORE_SPAWN_HIT_THRESHOLD) return
@@ -41,8 +50,12 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
         val boss = owners.remove(core) ?: return
         val state = room.state(boss)
         if (state.core === core) {
-            if (state.coreMidair && core.hitpoints <= 0) state.coreGone = true
+            if (state.coreDeathMidair) {
+                state.coreGone = true
+                midairDeathTiles += core.coords
+            }
             state.core = null
+            state.coreDeathMidair = false
         }
     }
 

@@ -26,6 +26,7 @@ class CorpRoomController @Inject constructor(private val deps: BossDeps) {
         var core: Npc? = null
         var coreGone: Boolean = false
         var coreMidair: Boolean = false
+        var coreDeathMidair: Boolean = false
         var nextDrain: Int = 0
         var nextJump: Int = 0
     }

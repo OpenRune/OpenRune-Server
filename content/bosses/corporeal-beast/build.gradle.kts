@@ -6,6 +6,7 @@ dependencies {
     implementation(projects.api.areaChecker)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.death)
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.pluginCommons)
