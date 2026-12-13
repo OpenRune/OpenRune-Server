@@ -4,14 +4,17 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.TeleportType
-import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.registry.region.RegionRegistry
+import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfOverlayButton
-import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onWorldMapClick
 import org.rsmod.content.interfaces.gameframe.script.GameframeScript.Companion.resolveGameframeMove
 import org.rsmod.content.interfaces.gameframe.script.gameframeTopLevel
@@ -21,6 +24,19 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+private const val MAP_INTERFACE = "interface.worldmap"
+private const val POSITION_TIMER = "timer.worldmap_position"
+private const val POSITION_INTERVAL = 3
+
+private var Player.lastMapPosition by intVarp("varp.worldmap_last_position")
+
+fun Player.openWorldMapOverlay(eventBus: EventBus) {
+    ClientScripts.worldMapTransmitData(this)
+    ifOpenOverlay(MAP_INTERFACE, eventBus)
+    lastMapPosition = coords.packed
+    softTimer(POSITION_TIMER, POSITION_INTERVAL)
+}
+
 class WorldMapScript @Inject constructor(
     private val eventBus: EventBus
 ) : PluginScript() {
@@ -28,7 +44,6 @@ class WorldMapScript @Inject constructor(
     private var Player.isFullScreenMap by boolVarBit("varbit.fullscreen_worldmap")
     private var Player.orbsMinimized by boolVarBit("varbit.minimap_toggle")
 
-    private val mapInterface = "interface.worldmap"
     private val synthSound = "synth.interface_select1"
 
     private val worldMapOrb = "component.orbs:worldmap"
@@ -44,17 +59,24 @@ class WorldMapScript @Inject constructor(
         onIfOverlayButton("component.orbs_nomap:worldmap") { player.openMap(it.op) }
 
         onIfOverlayButton(worldMapClose) { player.closeMap() }
-        onPlayerCoordsChanged { player.runClientScript(1749, player.coords.packed) }
+        onIfClose(MAP_INTERFACE) { player.clearSoftTimer(POSITION_TIMER) }
+        onPlayerSoftTimer(POSITION_TIMER) {
+            val coords = player.coords
+            if (coords.packed != player.lastMapPosition && !RegionRegistry.inWorkingArea(coords)) {
+                ClientScripts.worldMapTransmitData(player)
+                player.lastMapPosition = coords.packed
+            }
+        }
         onWorldMapClick(Rights.ADMINISTRATOR) { telejump(it.coord, TeleportType.Exempt) }
     }
 
     private fun Player.openMap(option: IfButtonOp) {
-        if (ui.contains(mapInterface)) return
+        if (ui.contains(MAP_INTERFACE)) return
 
         soundSynth(synthSound)
 
         when (option) {
-            IfButtonOp.Op2 -> openMapOverlay()
+            IfButtonOp.Op2 -> openWorldMapOverlay(eventBus)
             IfButtonOp.Op3 -> openFullscreen()
             IfButtonOp.Op4 -> {
                 this.ifOpenOverlay(if (orbsMinimized) "interface.orbs" else "interface.orbs_nomap", "component.toplevel_osrs_stretch:orbs", eventBus)
@@ -70,17 +92,12 @@ class WorldMapScript @Inject constructor(
             isFullScreenMap = false
             anim("seq.qip_watchtower_stop_reading_scroll")
         }
-        ifCloseOverlay(mapInterface, eventBus)
-    }
-
-    private fun Player.openMapOverlay() {
-        runClientScript(1749, coords.packed)
-        ifOpenOverlay(mapInterface, eventBus)
+        ifCloseOverlay(MAP_INTERFACE, eventBus)
     }
 
     private fun Player.openFullscreen() {
         anim("seq.qip_watchtower_read_scroll")
-        openMapOverlay()
+        openWorldMapOverlay(eventBus)
         moveGameframe(toFullscreen = true)
         isFullScreenMap = true
     }
