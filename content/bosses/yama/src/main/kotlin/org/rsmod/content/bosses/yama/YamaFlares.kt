@@ -21,12 +21,12 @@ internal object YamaFlares {
             "models.yama_voidflare_shadow03",
         )
 
-    private class Variant(val charge: Int, val roll: IntRange, val hp: Int?) {
+    private class Variant(val charge: Int, val roll: IntRange, val hp: Int = MAX_HP) {
         val explodeAt: Int = charge / CYCLES_PER_TICK + EXPLODE_OFFSET
-        val hpPercent: Int = if (hp == null) 100 else hp * 100 / MAX_HP
+        val hpPercent: Int = hp * 100 / MAX_HP
     }
 
-    private val ONE_TWO = Variant(CHARGE_CYCLES, 42..44, null)
+    private val ONE_TWO = Variant(CHARGE_CYCLES, 42..44)
     private val THREE_PAIR = Variant(CHARGE_PAIR_THREE, 23..25, THREE_HP)
     private val THREE_SINGLE = Variant(CHARGE_SINGLE_THREE, 23..25, THREE_HP)
 
@@ -95,7 +95,7 @@ internal object YamaFlares {
         sequence(
             hideOps(),
             if (element === SHADOW) SHADOW_SKIN else Effect.NoOp,
-            if (variant.hp != null) setHp(VarExpr.Const(variant.hp)) else Effect.NoOp,
+            if (variant.hp != MAX_HP) setHp(VarExpr.Const(variant.hp)) else Effect.NoOp,
             anim("seq.npc_voidflare_spawn"),
             after(
                 BAR_AT,
@@ -120,7 +120,7 @@ internal object YamaFlares {
             anim("seq.npc_voidflare_explode"),
             spotanim(element.flareExplodeSpot),
             oneOf(variant.roll.map { setVarn(FLARE_DAMAGE, it) }),
-            setVarn(FLARE_DAMAGE, (varn(FLARE_DAMAGE) - scale(CasterHpLost, 1, HP_PER_DAMAGE)) atLeast 0),
+            setVarn(FLARE_DAMAGE, (varn(FLARE_DAMAGE) - scale(VarExpr.Const(variant.hp) - Hp, 1, HP_PER_DAMAGE)) atLeast 0),
             healBoss(scale(varn(FLARE_DAMAGE), HEAL_MUL, HEAL_DIV)),
             // UNVERIFIED: whether a glyph-blocked explosion shows the absorb message.
             whenever(

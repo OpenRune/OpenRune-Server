@@ -27,7 +27,7 @@ internal object YamaPhaseTwo {
                 summon(
                     "npc.yama_meteor_npc",
                     radius = 0,
-                    centeredOn = CurrentTargetTile,
+                    centeredOn = offset(CurrentTargetTile, -METEOR_HALF, -METEOR_HALF),
                     mode = NpcMode.None,
                     duration = METEOR_LIFETIME,
                     owned = true,
@@ -114,8 +114,10 @@ internal object YamaPhaseTwo {
             else -> 40
         }
 
-    private fun distance(meteor: Npc, player: Player): Int = meteor.coords.chebyshevDistance(player.coords)
+    private fun distance(meteor: Npc, player: Player): Int =
+        meteor.coords.translate(METEOR_HALF, METEOR_HALF).chebyshevDistance(player.coords)
 
+    private const val METEOR_HALF = 3
     private const val METEOR_SPAWN = 2
     private const val BLAST_AT = 4
     private const val DESPAWN_AT = 8
