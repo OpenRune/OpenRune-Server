@@ -32,7 +32,6 @@ constructor(
     deps: BossDeps,
     private val room: CorpRoomController,
     private val core: DarkCore,
-    private val hud: CorpDamageHud,
 ) : BossPluginScript(deps) {
 
     override fun ScriptContext.startup() {
@@ -45,7 +44,6 @@ constructor(
                 room.touch(npc)
                 val player = hit.resolvePlayerSource(deps.playerList)
                 if (player != null && hit.damage > 0) {
-                    hud.addDamage(player, hit.damage)
                     core.maybeSpawnFromHit(npc, hit.damage)
                 }
             },
@@ -142,7 +140,6 @@ constructor(
 
     private fun onLethal(npc: Npc) {
         core.clear(npc)
-        hud.reset(room.playersInCave(npc))
         deps.clearOwnedNpcs(npc)
     }
 

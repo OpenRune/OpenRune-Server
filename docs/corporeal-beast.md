@@ -192,17 +192,29 @@ Done and committed on `feat/corporeal-beast`:
   7-tick stomp with the OSRS message, brazier on/off.
 - Dark core: launch, jumps, 2-tick drain + heal, permanent removal when killed mid-air (no ashes,
   no respawn), despawn on boss death.
-- Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek, exit,
-  Corp damage-counter HUD.
+- Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek (both
+  directions), exit, brazier on/off.
+- Boss HP bar (`param.boss_hp_bar_mode`) provides the OSRS "Your damage / Total damage" counter.
 - `::corp` debug command (lobby/room/iron/core/heal/hp/state), development worlds only.
 - Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
+
+Live verification (client via MCP):
+
+- Cave entrance, lobby, peek, passage, exit, lobby music (Shining Spirit) and boss room music
+  (Bane) all confirmed.
+- Boss HP bar and its "Your damage / Total damage" counter confirmed.
+- Attack cycle confirmed: melee 1683, drain 1680 + projectile 316, AoE 1681 + weak/strong
+  projectiles, defend 1677, drain magic/prayer messages.
+- Stomp confirmed: `::tele` under the boss produced "You get trampled under the Beast's massive
+  legs." on the 7-tick check.
+- Core launch projectile 319 and forced spawn confirmed; the first core test crashed the server on
+  a synthetic `compareBy` class (development classloader race), now rewritten without the inline
+  comparator.
 
 Remaining / verification:
 
 - Confirm the exact occupied-peek text and the ironman lobby door arrival in-game.
 - Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
-- Confirm whether the Corp HUD replaces the generic boss HP bar in the client; drop one of them if
-  they overlap.
 - Private 200,000 coin portal/instance deferred.
 
 ## Decisions
@@ -210,5 +222,6 @@ Remaining / verification:
 1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 10`, `respawnDir = North`,
    `giveChase = false`, `huntMode = 8`.
 2. Scope: public lair + ironman room in this task; private instance + portal as a follow-up.
-3. Damage-counter HUD (`interface.corp_beast` + `varbit.corp_beast_damage`) included.
+3. Boss HP bar (`param.boss_hp_bar_mode`) used for the damage counter; the empty corp interface
+   13 is not opened.
 4. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.

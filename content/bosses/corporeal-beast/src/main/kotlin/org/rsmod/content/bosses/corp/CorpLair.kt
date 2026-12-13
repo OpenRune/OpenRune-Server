@@ -21,6 +21,7 @@ import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.LocShape
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -31,14 +32,13 @@ constructor(
     private val locRepo: LocRepository,
     private val players: PlayerList,
     private val areaChecker: AreaChecker,
-    private val hud: CorpDamageHud,
 ) : PluginScript(), PlayerPostTickHook {
 
     private val insideLair = IdentityHashMap<Player, Boolean>()
 
     override fun ScriptContext.startup() {
         onOpLoc1(Corp.CAVE_ENTRANCE) { enterCave() }
-        onOpLoc1(Corp.PASSAGE) { enterLair(it.loc.coords.z) }
+        onOpLoc1(Corp.PASSAGE) { usePassage(it.loc.coords.z) }
         onOpLoc2(Corp.PASSAGE) { peek(it.loc.coords.z) }
         onOpLoc1(Corp.CAVE_EXIT) { leaveCave() }
         onPlayerLogout { insideLair.remove(player) }
@@ -49,13 +49,7 @@ constructor(
         if (inside == insideLair[player]) return
         insideLair[player] = inside
         if (player.coords.z >= IRONMAN_Z_OFFSET) return
-        if (inside) {
-            hud.open(player)
-            brazierOn()
-        } else {
-            hud.close(player)
-            brazierOffIfEmpty()
-        }
+        if (inside) brazierOn() else brazierOffIfEmpty()
     }
 
     private suspend fun ProtectedAccess.enterCave() {
@@ -76,9 +70,16 @@ constructor(
         telejump(destination, TeleportType.Exempt)
     }
 
-    private suspend fun ProtectedAccess.enterLair(locZ: Int) {
+    private suspend fun ProtectedAccess.usePassage(locZ: Int) {
+        val ironman = isIronmanSide(locZ)
+        val leaving = player.coords.x >= CorpRoom.BOSS_ROOM_MIN_X
         val destination =
-            if (isIronmanSide(locZ)) Corp.IRONMAN_DOOR_ARRIVAL else Corp.PUBLIC_DOOR_ARRIVAL
+            when {
+                leaving && ironman -> Corp.IRONMAN_PASSAGE_BACK
+                leaving -> Corp.PUBLIC_PASSAGE_BACK
+                ironman -> Corp.IRONMAN_DOOR_ARRIVAL
+                else -> Corp.PUBLIC_DOOR_ARRIVAL
+            }
         telejump(destination, TeleportType.Exempt)
     }
 

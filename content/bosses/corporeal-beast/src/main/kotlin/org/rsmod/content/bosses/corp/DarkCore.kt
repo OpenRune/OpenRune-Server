@@ -169,9 +169,15 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
         scheduleCoreTick(core, boss)
     }
 
-    private fun pickTarget(players: List<Player>): Player =
-        players.maxWithOrNull(compareBy<Player> { it.coords.z }.thenBy { it.coords.x })
-            ?: players.first()
+    private fun pickTarget(players: List<Player>): Player {
+        var best = players.first()
+        for (player in players) {
+            val betterZ = player.coords.z > best.coords.z
+            val sameZBetterX = player.coords.z == best.coords.z && player.coords.x > best.coords.x
+            if (betterZ || sameZBetterX) best = player
+        }
+        return best
+    }
 
     private fun drain(core: Npc, boss: Npc, players: List<Player>) {
         var healed = 0
