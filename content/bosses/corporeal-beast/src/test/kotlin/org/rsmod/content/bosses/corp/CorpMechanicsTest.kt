@@ -1,0 +1,47 @@
+package org.rsmod.content.bosses.corp
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rsmod.map.CoordGrid
+
+class CorpMechanicsTest {
+    @Test
+    fun `empty room heal escalates by ten each interval`() {
+        assertEquals(75, CorpRoomController.emptyHeal(1))
+        assertEquals(85, CorpRoomController.emptyHeal(2))
+        assertEquals(95, CorpRoomController.emptyHeal(3))
+        assertEquals(75 + 10 * 20, CorpRoomController.emptyHeal(21))
+    }
+
+    @Test
+    fun `stomp only covers the boss footprint`() {
+        val boss = CoordGrid(2994, 4255, 2)
+        assertTrue(CorpRoomController.underBoss(boss, 5, CoordGrid(2994, 4255, 2)))
+        assertTrue(CorpRoomController.underBoss(boss, 5, CoordGrid(2996, 4257, 2)))
+        assertTrue(CorpRoomController.underBoss(boss, 5, CoordGrid(2998, 4259, 2)))
+        assertFalse(CorpRoomController.underBoss(boss, 5, CoordGrid(2993, 4257, 2)))
+        assertFalse(CorpRoomController.underBoss(boss, 5, CoordGrid(2999, 4257, 2)))
+        assertFalse(CorpRoomController.underBoss(boss, 5, CoordGrid(2996, 4254, 2)))
+        assertFalse(CorpRoomController.underBoss(boss, 5, CoordGrid(2996, 4260, 2)))
+        assertFalse(CorpRoomController.underBoss(boss, 5, CoordGrid(2996, 4257, 1)))
+    }
+
+    @Test
+    fun `public and ironman copies resolve from the spawn tile`() {
+        assertEquals(CorpRoom.PUBLIC, CorpRoom.forSpawn(CoordGrid(2993, 4254, 2)))
+        assertEquals(CorpRoom.IRONMAN, CorpRoom.forSpawn(CoordGrid(2993, 4382, 2)))
+    }
+
+    @Test
+    fun `room bounds separate the lobby from the boss room`() {
+        val lobby = CoordGrid(2969, 4254, 2)
+        val room = CoordGrid(2974, 4257, 2)
+        assertTrue(CorpRoom.PUBLIC.contains(lobby))
+        assertFalse(CorpRoom.PUBLIC.inBossRoom(lobby))
+        assertTrue(CorpRoom.PUBLIC.inBossRoom(room))
+        assertFalse(CorpRoom.PUBLIC.contains(CoordGrid(2974, 4257, 0)))
+        assertTrue(CorpRoom.IRONMAN.inBossRoom(CoordGrid(2974, 4385, 2)))
+    }
+}

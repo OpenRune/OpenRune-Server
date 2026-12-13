@@ -53,12 +53,19 @@ constructor(
             mes("You already have a follower.")
             return
         }
+        if (petRefusedInCorpLair()) {
+            mes("Your follower hides in fear and won't come out.")
+            return
+        }
         val result = invDel(inv, form.obj, count = 1, slot = slot)
         if (!result.success) {
             return
         }
         followers.spawn(player, form)
     }
+
+    private fun ProtectedAccess.petRefusedInCorpLair(): Boolean =
+        inArea(CORP_LAIR_AREA, player.coords) || inArea(CORP_LOBBY_AREA, player.coords)
 
     private fun ProtectedAccess.pickUp(npc: Npc, form: PetForm) {
         if (!followers.requireOwned(this, npc)) {
@@ -96,5 +103,7 @@ constructor(
         const val PICK_UP_OP = "Pick-up"
         const val PET_MENU = "Select a pet"
         const val CANCEL = "Cancel"
+        const val CORP_LAIR_AREA = "area.corporeal_beast_lair"
+        const val CORP_LOBBY_AREA = "area.corporeal_beast_lobby"
     }
 }

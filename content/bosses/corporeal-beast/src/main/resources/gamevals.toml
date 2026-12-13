@@ -1,0 +1,7 @@
+[gamevals.area]
+corporeal_beast_lobby = 32456
+corporeal_beast_lair = 32457
+
+[gamevals.dbrow]
+music_modern_corporeal_beast_lobby = 59047
+music_modern_corporeal_beast_lair = 59048

@@ -1,0 +1,41 @@
+[[area]]
+name = "Corporeal Beast's Lair (lobby)"
+area_id = "area.corporeal_beast_lobby"
+levels = [2]
+
+[[area.polygons]]
+vertices = [
+    [2960, 4240],
+    [2974, 4240],
+    [2974, 4271],
+    [2960, 4271],
+]
+
+[[area.polygons]]
+vertices = [
+    [2960, 4368],
+    [2974, 4368],
+    [2974, 4399],
+    [2960, 4399],
+]
+
+[[area]]
+name = "Corporeal Beast's Lair"
+area_id = "area.corporeal_beast_lair"
+levels = [2]
+
+[[area.polygons]]
+vertices = [
+    [2974, 4240],
+    [3000, 4240],
+    [3000, 4271],
+    [2974, 4271],
+]
+
+[[area.polygons]]
+vertices = [
+    [2974, 4368],
+    [3000, 4368],
+    [3000, 4399],
+    [2974, 4399],
+]
