@@ -15,6 +15,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.random.GameRandom
@@ -116,15 +117,17 @@ class TemporossRewardsTransactionsTest {
         fixture.player.inv[0] = InvObj("obj.tempoross_reward_casket", 1)
         fixture.player.inv[1] = null
         every { fixture.random.of(19) } returns 0
+        ClueScrollDrops.resolve = { _, tier -> tier.boxObj }
         val main = fixture.cert("obj.rune_med_helm")
 
-        assertTrue(TemporossRewards.openCasket(fixture.player, fixture.random))
-        assertEquals(0, fixture.player.inv.count("obj.tempoross_reward_casket"))
-        assertEquals(1, fixture.player.inv.count(main))
-        val clues =
-            fixture.player.inv.count("obj.trail_clue_easy_simple001") +
-                fixture.player.inv.count("obj.league_clue_box_easy")
-        assertEquals(1, clues)
+        try {
+            assertTrue(TemporossRewards.openCasket(fixture.player, fixture.random))
+            assertEquals(0, fixture.player.inv.count("obj.tempoross_reward_casket"))
+            assertEquals(1, fixture.player.inv.count(main))
+            assertEquals(1, fixture.player.inv.count("obj.league_clue_box_easy"))
+        } finally {
+            ClueScrollDrops.resolve = { _, _ -> null }
+        }
     }
 
     @Test

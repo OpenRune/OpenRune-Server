@@ -547,9 +547,9 @@ The module registers `::tempoross` for development worlds:
 - Reward pool weights are the wiki's estimates.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should
-  come from the player's actual tier. The clues use representative steps
-  (`trail_clue_easy_simple001`, `trail_medium_emote_exp1`,
-  `trail_clue_hard_map001`) rather than a random step within each tier.
+  come from the player's actual tier. The hand-out itself goes through the
+  treasure-trails module (`ClueScrollDrops.resolve`), which decides between a
+  clue scroll, a scroll box, or nothing when the player is at their limit.
 - The stats board's global columns show `-` because this server has no
   aggregate Tempoross statistics feed.
 - The capture-derived fishing and spirit-pool rates are Leagues V rates (echo

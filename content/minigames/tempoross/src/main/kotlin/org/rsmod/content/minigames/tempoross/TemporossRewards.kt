@@ -4,6 +4,8 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import java.util.Locale
+import org.rsmod.api.droptable.ClueScrollDrops
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invAdd
@@ -20,8 +22,6 @@ import org.rsmod.api.table.TemporossRewardMainRow
 import org.rsmod.api.table.TemporossRewardUniquesRow
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.interfaces.collectionlog.collectionTransmit
-import org.rsmod.content.drops.ClueScrollTier
-import org.rsmod.content.drops.clueScrollTransformObj
 import org.rsmod.content.drops.easyClueDropDenominator
 import org.rsmod.content.drops.hardClueDropDenominator
 import org.rsmod.content.drops.mediumClueDropDenominator
@@ -182,15 +182,15 @@ object TemporossRewards {
         for (clue in CLUE_TIERS) {
             val denominator =
                 when (clue.tier) {
-                    ClueScrollTier.Easy -> player.easyClueDropDenominator(clue.baseDenominator)
-                    ClueScrollTier.Medium -> player.mediumClueDropDenominator(clue.baseDenominator)
-                    ClueScrollTier.Hard -> player.hardClueDropDenominator(clue.baseDenominator)
+                    ClueTier.Easy -> player.easyClueDropDenominator(clue.baseDenominator)
+                    ClueTier.Medium -> player.mediumClueDropDenominator(clue.baseDenominator)
+                    ClueTier.Hard -> player.hardClueDropDenominator(clue.baseDenominator)
                     else -> continue
                 }
             if (random.of(denominator) != 0) {
                 continue
             }
-            val obj = player.clueScrollTransformObj(clue.scrollObj) ?: clue.scrollObj
+            val obj = ClueScrollDrops.resolve(player, clue.tier) ?: continue
             clues += Reward(obj)
         }
         return clues
@@ -299,17 +299,16 @@ object TemporossRewards {
         return entries.last()
     }
 
-    private data class ClueTier(
-        val tier: ClueScrollTier,
+    private data class CasketClue(
+        val tier: ClueTier,
         val baseDenominator: Int,
-        val scrollObj: String,
     )
 
     private val CLUE_TIERS =
         listOf(
-            ClueTier(ClueScrollTier.Easy, 20, "obj.trail_clue_easy_simple001"),
-            ClueTier(ClueScrollTier.Medium, 33, "obj.trail_medium_emote_exp1"),
-            ClueTier(ClueScrollTier.Hard, 50, "obj.trail_clue_hard_map001"),
+            CasketClue(ClueTier.Easy, 20),
+            CasketClue(ClueTier.Medium, 33),
+            CasketClue(ClueTier.Hard, 50),
         )
 
     private data class FishReward(

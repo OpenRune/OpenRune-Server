@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(projects.api.attr)
     implementation(projects.api.config)
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.instances)
     implementation(projects.api.invtx)
     implementation(projects.api.player)

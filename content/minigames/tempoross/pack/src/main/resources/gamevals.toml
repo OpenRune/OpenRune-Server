@@ -14,8 +14,8 @@ tempoross_ishmael = 64510
 tempoross_best_points = 64426
 tempoross_best_ticks = 64427
 tempoross_reward_searches = 64428
-tempoross_outfit_unlocks = 64429
-tempoross_intro = 64430
+tempoross_outfit_unlocks = 64068
+tempoross_intro = 64069
 
 [gamevals.varbit]
 tempoross_spirit_angler_hat = 64490
