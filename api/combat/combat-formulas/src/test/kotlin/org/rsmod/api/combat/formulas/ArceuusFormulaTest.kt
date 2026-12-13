@@ -30,7 +30,8 @@ internal class ArceuusFormulaTest {
         private fun attackRoll(
             spell: EnumSet<CombatSpellAttributes>,
             npc: EnumSet<CombatNpcAttributes>,
-        ): Int = MagicAccuracyOperations.modifySpellAttackRoll(roll, 0, spell, npc)
+            vulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
+        ): Int = MagicAccuracyOperations.modifySpellAttackRoll(roll, 0, spell, npc, vulnerability)
 
         @Test
         fun `demonbane gives twenty percent against demons`() {
@@ -46,11 +47,19 @@ internal class ArceuusFormulaTest {
 
         @Test
         fun `demonbane resistant demons get the reduced bonus`() {
-            val demon = npc(CombatNpcAttributes.Demon, CombatNpcAttributes.DemonbaneResistance)
+            val demon = npc(CombatNpcAttributes.Demon)
             val plain = spell(CombatSpellAttributes.Demonbane)
             val marked = spell(CombatSpellAttributes.Demonbane, CombatSpellAttributes.MarkOfDarkness)
-            assertEquals(1140, attackRoll(plain, demon))
-            assertEquals(1280, attackRoll(marked, demon))
+            assertEquals(1140, attackRoll(plain, demon, vulnerability = 70))
+            assertEquals(1280, attackRoll(marked, demon, vulnerability = 70))
+        }
+
+        @Test
+        fun `vulnerable demons scale the bonus up`() {
+            val demon = npc(CombatNpcAttributes.Demon)
+            val marked = spell(CombatSpellAttributes.Demonbane, CombatSpellAttributes.MarkOfDarkness)
+            assertEquals(1480, attackRoll(marked, demon, vulnerability = 120))
+            assertEquals(1800, attackRoll(marked, demon, vulnerability = 200))
         }
 
         @Test

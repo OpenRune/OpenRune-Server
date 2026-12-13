@@ -2047,8 +2047,8 @@ Three conditions read it:
 
 Note: demonbane is decided by the hard-coded lists in
 `api/combat/combat-commons/.../DemonbaneChecks.kt`, not by an obj param. A `param.demonbane` was
-added and then removed again; `param.demonbane_resistant` on the npc still exists but only feeds
-the combat formulas.
+added and then removed again. How strongly demonbane hits an npc is the npc's
+`param.demonbane_vulnerability` (percent, unset = 100), which only feeds the combat formulas.
 
 Hit conditions only work in an incoming rule's condition or a hit reaction's `requires`. The
 validator rejects them anywhere else, and `BossEncounter.evaluate` throws `IllegalStateException`

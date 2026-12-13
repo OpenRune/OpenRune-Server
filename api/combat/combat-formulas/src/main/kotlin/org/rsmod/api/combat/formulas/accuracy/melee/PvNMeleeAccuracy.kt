@@ -7,6 +7,7 @@ import org.rsmod.api.combat.accuracy.npc.NpcMeleeAccuracy
 import org.rsmod.api.combat.accuracy.player.PlayerMeleeAccuracy
 import org.rsmod.api.combat.commons.styles.MeleeAttackStyle
 import org.rsmod.api.combat.commons.types.MeleeAttackType
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.accuracy.AccuracyOperations
 import org.rsmod.api.combat.formulas.attributes.CombatMeleeAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
@@ -63,8 +64,9 @@ constructor(
         val slayerTask = target.isSlayerTask(source)
         val npcAttributes = npcAttributes.collect(target, npc, targetCurrHp, targetMaxHp, slayerTask)
 
+        val demonbane = Demonbane.vulnerability(target)
         val baseAttackRoll =
-            computeAttackRoll(source, attackType, attackStyle, meleeAttributes, npcAttributes)
+            computeAttackRoll(source, attackType, attackStyle, meleeAttributes, npcAttributes, demonbane)
         val attackRoll = (baseAttackRoll * specialMultiplier).toInt()
 
         val amascutInvocationLvl = source.vars["varbit.toa_client_raid_level"]
@@ -75,6 +77,7 @@ constructor(
                 amascutInvocationLvl = amascutInvocationLvl,
                 blockType = blockType,
                 npcAttributes = npcAttributes,
+                npc = npc,
             )
 
         val hitChance = AccuracyOperations.calculateHitChance(attackRoll, defenceRoll, npcAttributes)
@@ -93,11 +96,17 @@ constructor(
         attackStyle: MeleeAttackStyle?,
         meleeAttributes: EnumSet<CombatMeleeAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         val effectiveAttack = MeleeAccuracyOperations.calculateEffectiveAttack(source, attackStyle)
         val attackBonus = source.getAttackBonus(attackType)
         val attackRoll = PlayerMeleeAccuracy.calculateBaseAttackRoll(effectiveAttack, attackBonus)
-        return MeleeAccuracyOperations.modifyAttackRoll(attackRoll, meleeAttributes, npcAttributes)
+        return MeleeAccuracyOperations.modifyAttackRoll(
+            attackRoll,
+            meleeAttributes,
+            npcAttributes,
+            demonbaneVulnerability,
+        )
     }
 
     private fun Player.getAttackBonus(attackType: MeleeAttackType?): Int =
@@ -114,9 +123,10 @@ constructor(
         amascutInvocationLvl: Int,
         blockType: MeleeAttackType?,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        npc: Npc? = null,
     ): Int {
         val effectiveDefence = NpcMeleeAccuracy.calculateEffectiveDefence(targetDefence)
-        val defenceBonus = target.getDefenceBonus(blockType)
+        val defenceBonus = target.getDefenceBonus(blockType) + npc.getDefenceBonusMod(blockType)
         val defenceRoll = NpcMeleeAccuracy.calculateBaseDefenceRoll(effectiveDefence, defenceBonus)
         return AccuracyOperations.modifyDefenceRoll(
             defenceRoll = defenceRoll,
@@ -132,4 +142,14 @@ constructor(
             MeleeAttackType.Crush -> param(BaseParams.defence_crush)
             null -> 0
         }
+
+    private fun Npc?.getDefenceBonusMod(attackType: MeleeAttackType?): Int {
+        val vars = this?.vars ?: return 0
+        return when (attackType) {
+            MeleeAttackType.Stab -> vars["varn.defence_stab_mod"]
+            MeleeAttackType.Slash -> vars["varn.defence_slash_mod"]
+            MeleeAttackType.Crush -> vars["varn.defence_crush_mod"]
+            null -> 0
+        }
+    }
 }

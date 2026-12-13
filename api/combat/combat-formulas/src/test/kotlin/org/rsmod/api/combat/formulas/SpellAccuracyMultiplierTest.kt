@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.types.NpcServerType
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.spyk
 import java.nio.file.Files
@@ -62,6 +63,8 @@ internal class SpellAccuracyMultiplierTest {
         val target = mockk<NpcServerType>(relaxed = true)
         mockkStatic(INTERNAL_HELPERS)
         every { target.isSlayerTask(any()) } returns false
+        mockkObject(Demonbane)
+        every { Demonbane.vulnerability(target) } returns Demonbane.STANDARD_VULNERABILITY
         return pvn.computeSpellHitChance(
             source = Player(),
             target = target,

@@ -271,7 +271,8 @@ defaultInt = 0
 isMembers = true
 
 [[params]]
-id = "param.demonbane_resistant"
+id = "param.demonbane_vulnerability"
+isServerOnly = true
 type = "INT"
 defaultInt = 0
 isMembers = true

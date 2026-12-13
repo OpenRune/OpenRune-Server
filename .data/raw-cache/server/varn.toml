@@ -378,3 +378,24 @@ id = "varn.yama_streak_rows"
 
 [[varn]]
 id = "varn.yama_flare_damage"
+
+[[varn]]
+id = "varn.defence_stab_mod"
+
+[[varn]]
+id = "varn.defence_slash_mod"
+
+[[varn]]
+id = "varn.defence_crush_mod"
+
+[[varn]]
+id = "varn.defence_magic_mod"
+
+[[varn]]
+id = "varn.defence_light_mod"
+
+[[varn]]
+id = "varn.defence_standard_mod"
+
+[[varn]]
+id = "varn.defence_heavy_mod"

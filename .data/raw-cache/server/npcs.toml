@@ -15659,6 +15659,7 @@ attackRange = 7
 "param.death_anim"="seq.npc_yama01_despawn01"
 "param.killcount_varp"="varp.total_yama_kills"
 "param.demon"=1
+"param.demonbane_vulnerability"=120
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
 
@@ -16679,7 +16680,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.demon"=1
-"param.demonbane_resistant"=1
+"param.demonbane_vulnerability"=70
 "param.boss_hp_bar_mode"=2
 
 
@@ -16945,35 +16946,35 @@ id = "npc.duke_sucellus_awake"
 inherit = "npc.duke_sucellus_awake"
 [npc.params]
 "param.demon"=1
-"param.demonbane_resistant"=1
+"param.demonbane_vulnerability"=70
 
 [[npc]]
 id = "npc.duke_sucellus_dead"
 inherit = "npc.duke_sucellus_dead"
 [npc.params]
 "param.demon"=1
-"param.demonbane_resistant"=1
+"param.demonbane_vulnerability"=70
 
 [[npc]]
 id = "npc.duke_sucellus_asleep_quest"
 inherit = "npc.duke_sucellus_asleep_quest"
 [npc.params]
 "param.demon"=1
-"param.demonbane_resistant"=1
+"param.demonbane_vulnerability"=70
 
 [[npc]]
 id = "npc.duke_sucellus_awake_quest"
 inherit = "npc.duke_sucellus_awake_quest"
 [npc.params]
 "param.demon"=1
-"param.demonbane_resistant"=1
+"param.demonbane_vulnerability"=70
 
 [[npc]]
 id = "npc.duke_sucellus_dead_quest"
 inherit = "npc.duke_sucellus_dead_quest"
 [npc.params]
 "param.demon"=1
-"param.demonbane_resistant"=1
+"param.demonbane_vulnerability"=70
 
 [[npc]]
 id = "npc.deadman_breach_superior_abyssal_demon"
@@ -17072,6 +17073,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.demon"=1
+"param.demonbane_vulnerability"=200
 "param.death_anim"="seq.npc_voidflare_death"
 
 [[npc]]
