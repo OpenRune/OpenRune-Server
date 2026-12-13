@@ -51,6 +51,7 @@ constructor(
         deps.extensionRegistry.register(AOE_HANDLER) { ctx -> launchAoe(ctx) }
         deps.extensionRegistry.register(DRAIN_HANDLER) { ctx -> drainStats(ctx) }
         deps.extensionRegistry.register(CORE_ROLL_HANDLER) { ctx -> core.maybeSpawnFromAttack(ctx.npc) }
+        onEvent<NpcStateEvents.Create> { if (npc.type.isType(Corp.NPC)) room.onSpawn(npc) }
         onEvent<NpcStateEvents.Spawn>(bossId) { room.onSpawn(npc) }
         onEvent<NpcStateEvents.Respawn> { if (npc.type.isType(Corp.NPC)) room.onSpawn(npc) }
         onEvent<NpcStateEvents.Delete> {

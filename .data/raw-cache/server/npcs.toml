@@ -6517,6 +6517,7 @@ giveChase = false
 "param.defend_anim"="seq.corpbeast_defend"
 "param.defend_sound"="synth.sum2_spirit_beast_hit"
 "param.death_sound"="synth.sum2_spirit_beast_death"
+"param.attack_melee"=50
 
 [[npc]]
 id = "npc.slayer_basilisk_baby"

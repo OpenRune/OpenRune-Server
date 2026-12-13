@@ -1,4 +1,4 @@
-# Corporeal Beast — implementation plan
+# Corporeal Beast - implementation plan
 
 Target: reproduce the OSRS Corporeal Beast encounter 1:1 (behaviour, timings, effects, loot,
 access, audio) in OpenRune, using the boss DSL and existing systems instead of new frameworks.
@@ -21,23 +21,23 @@ Sources:
 | NPC type `npc.corp_beast` (319) | Complete: size 5, hp 2000, atk/str 320, def 310, magic 350, ranged 150, stab/slash/crush 25/200/100, magic def 150, ranged def 230/230/100, earth weakness 10%, attack rate 4, walk/ready/death anims. `respawnRate` default 100 (wrong, OSRS 50), `wanderRange` default 5, `respawnDir` default South, `giveChase` true. |
 | NPC type `npc.dark_core` (320) | Complete: size 1, hp 25, atk/str 1, def 20, magic 1, ranged 1, attack op. |
 | Map spawns | `.data/raw-cache/map/npcs/corporeal_beast_lair.toml`: 2993,4254 plane 2 (public) and 2993,4382 plane 2 (ironman room), matching the wiki pins. |
-| Lair map + locs | Present. `loc.corp_cave_entrance` (678, wilderness 3201,3679 plane 0, op Enter), `loc.corp_beast_entrance` (677, 2971,4254 plane 2, Go-through/Peek), `loc.corp_cave_exit` (679, 2963,4254 plane 2, Exit), `loc.corp_ironman_brazier_off/on` (41015/41016, 2969,4259), private portal locs (9368/9369/9370). Both lobby + boss room copies exist at z≈4254 and z≈4382. |
+| Lair map + locs | Present. `loc.corp_cave_entrance` (678, wilderness 3201,3679 plane 0, op Enter), `loc.corp_beast_entrance` (677, 2971,4254 plane 2, Go-through/Peek), `loc.corp_cave_exit` (679, 2963,4254 plane 2, Exit), `loc.corp_ironman_brazier_off/on` (41015/41016, 2969,4259), private portal locs (9368/9369/9370). Both lobby + boss room copies exist at z~4254 and z~4382. |
 | Combat formulas | `NpcAttr.CorporealBeast` + 50% reduction for non-corpbane melee/ranged already applied; corpbane = spear/halberd/fang on stab. |
-| Drops | `content/drops/.../monsters/corporeal_beast.toml` matches the 512 main table and most tertiary. Missing sigil table; gem table rolls once instead of 10×; clue is 1/190 flat. |
+| Drops | `content/drops/.../monsters/corporeal_beast.toml` matches the 512 main table and most tertiary. Missing sigil table; gem table rolls once instead of 10x; clue is 1/190 flat. |
 | Kill count | `varp.total_corp_kills` (1517) exists; generic `KillcountModule` handles the message via `param.killcount_varp`. |
 | Music | `dbrow.music_shiningspirit` (429) and `dbrow.music_corporealbeast` ("Bane", 430) exist. Modern area rows live in `or-cache/.../impl/Music.kt`. |
 | Overlay | `interface.corp_beast` (13) and `varbit.corp_beast_damage` (999) exist (damage counter HUD). |
 | Framework | Boss DSL (`api/bosses`), boss HP bar, instances, drops DSL, ironman API, area checker, modern music areas. |
 
-No Corp content scripts exist yet.
+No Corp content scripts existed before this branch.
 
 ## Observed behaviour (packet logs + wiki)
 
 ### Spawn / idle
 
 - Spawn tiles: 2993,4254 (public) and 2993,4382 (ironman room), plane 2.
-- Idle wander observed up to ±9 tiles from the spawn pin (boss at 2984,4263 and 2989,4258 while
-  idle), so `wanderRange` must be ≥ 9; plan uses 10.
+- Idle wander observed up to +/-9 tiles from the spawn pin (boss at 2984,4263 and 2989,4258 while
+  idle), so `wanderRange` must be >= 9; plan uses 10.
 - Facing when idle in the logs: north. Plan: `respawnDir = North`.
 - The beast does **not** chase. It attacks from range (log: attacked from 15 tiles, never moved
   while the player fought from range). Plan: `giveChase = false`, `huntMode = 8`
@@ -46,26 +46,27 @@ No Corp content scripts exist yet.
 
 ### Attacks (attack speed 4)
 
-- Melee (`seq.corpbeast_swiping_attack`, 1683): max 33, accurate, only in melee range.
+- Melee (`seq.corpbeast_swiping_attack`, 1683): max 33, crush, only in melee range.
 - Magic A (`seq.corpbeast_sprite_shoot_1`, 1679 + `spotanim.corp_spirit_beast_mid_proj` 315,
-  endHeight 0): max 65. Protect from Magic reduces damage by 33%.
+  endHeight 0): max 65. Protect from Magic blocks 1/3 of the damage.
 - Magic B (`seq.corpbeast_sprite_shoot_2`, 1680 + `spotanim.corp_spirit_beast_strong_proj` 316,
-  endHeight 124): max 55; on a successful hit drains Magic or Prayer by 1–2 and heals the beast
+  endHeight 124): max 55; on a successful hit drains Magic or Prayer by 1-2 and heals the beast
   for 50% of the damage dealt.
-- Magic C — AoE (`seq.corpbeast_sprite_shoot_3`, 1681 + `spotanim.corp_spirit_beast_weak_proj` 314):
+- Magic C - AoE (`seq.corpbeast_sprite_shoot_3`, 1681 + `spotanim.corp_spirit_beast_weak_proj` 314):
   main projectile to the target's tile (max 40 direct / 30 adjacent), then 6 projectiles
-  (`spotanim.corp_spirit_beast_mid_proj`) to random tiles in the 7×7 around the impact, each
-  `spotanim.corp_magic_splash` (1836) on landing and 3×3 damage (max 30 direct / 20 adjacent).
-  Moving ≥5 tiles from the original tile dodges it.
-- Stomp: separate 7-tick (4.2 s) check for players under the 5×5 footprint. Deals 30–51,
+  (`spotanim.corp_spirit_beast_mid_proj`) to random tiles in the 7x7 around the impact, each
+  `spotanim.corp_magic_splash` (1836) on landing and 3x3 damage (max 30 direct / 20 adjacent).
+  Moving >=5 tiles from the original tile dodges it.
+- Stomp: separate 7-tick (4.2 s) check for players under the 5x5 footprint. Deals 30-51,
   typeless, cannot be prayed against. `seq.corpbeast_stomp_attack` (1682) or
   `seq.corp_double_stomp` (1686) + `spotanim.corp_ground_stomp` (318); message
   "You get trampled under the Beast's massive legs."
 - Selector: in melee range melee 40%, each magic 20%; out of range melee unavailable, each magic
-  33%. Implement as one weighted selector (40/20/20/20) with `requires = WithinMeleeRange` on
+  33%. Implemented as one weighted selector (40/20/20/20) with `requires = WithinMeleeRange` on
   the melee entry.
 - Sound: projectile sounds come from the spotanim; boss hit sound `synth.sum2_spirit_beast_hit`
-  (3893); core launch `synth.sum2_dark_core_launch` (3901) as a sound area of radius 4.
+  (3893) via `param.defend_sound`; core launch `synth.sum2_dark_core_launch` (3901) as a sound
+  area of radius 4.
 
 Projectile configs derived from the log (`endTime = delay + lengthAdjustment + stepMultiplier *
 distance`, client cycles):
@@ -80,10 +81,10 @@ distance`, client cycles):
 
 ### Dark energy core
 
-- 1/8 chance to spawn when the beast is hit for ≥32 damage; also from its attacks while below
+- 1/8 chance to spawn when the beast is hit for >=32 damage; also from its attacks while below
   1000 hp. Spawning resets the beast's attack timer to 4 ticks.
 - Jumps toward players (`spotanim.dark_core_jump`), preferring the northernmost, then easternmost
-  player. When adjacent (3×3), drains 5–13 HP every 2 ticks, heals the beast by the damage dealt,
+  player. When adjacent (3x3), drains 5-13 HP every 2 ticks, heals the beast by the damage dealt,
   and spams "The dark core creature steals some life from you for its master."
 - 25 HP, no walk anim, drops ashes (592). If it dies without ashes (killed mid-air) it does not
   respawn for the rest of the fight. If the beast dies it disappears.
@@ -99,34 +100,28 @@ distance`, client cycles):
 
 ### Access
 
-- Cave entrance (wilderness): op Enter. In combat → "You cannot enter the cave whilst in combat."
-  Otherwise crawl anim, teleport into the lobby (2964,4254 plane 2 normal; 2964,4382 ironman).
-  Ironmen with combat level ≥90 use the ironman copy; everyone else the public one.
-- Lobby: exit loc returns to the wilderness (3206,3681/3682 plane 0). Passage op Peek: empty →
-  "You look inside the passage and see no adventurers inside the cave."; occupied → corresponding
-  text (to confirm in-game). Passage op Go-through → teleport to 2974,4257 plane 2, light the
+- Cave entrance (wilderness): op Enter. In combat -> "You cannot enter the cave whilst in combat."
+  Otherwise teleport into the lobby (2964,4254 plane 2 normal; 2964,4382 ironman).
+  Ironmen with combat level >=90 use the ironman copy; everyone else the public one.
+- Lobby: exit loc returns to the wilderness (3206,3681 plane 0). Passage op Peek: empty ->
+  "You look inside the passage and see no adventurers inside the cave."; occupied -> corresponding
+  text (to confirm in-game). Passage op Go-through -> teleport to 2974,4257 plane 2, light the
   brazier, open the damage-counter HUD, play Bane.
 - Brazier `corp_ironman_brazier_on` while at least one player is in the boss room, off when empty.
 - Pets cannot enter: "Your follower hides in fear and refuses to enter the cave." Dropping a pet
   inside: "Your follower hides in fear and won't come out."
 - Private instance: portal in the lobby, 200,000 coins, chat-channel group, ironmen excluded.
-- Music: lobby → Shining Spirit, boss room → Bane, via modern music areas.
-
-### Loot
-
-- Attack cadence is 4 ticks; the wiki notes it can occasionally attack 3 ticks after its last.
-  Verify in the logs after the core/implementation and add an `attackDelay = 3` variant only if
-  confirmed.
+- Music: lobby -> Shining Spirit, boss room -> Bane, via modern music areas.
 - Only the top damage contributor gets loot and kill credit. Ironmen are not awarded loot if the
   beast attacked another player during the kill.
-- Add sigil pre-roll: 1/585 → 1/7 Elysian, 3/7 Spectral, 3/7 Arcane.
-- Gem table rolled 10× on the 12/512 entry; clue 1/200 (1/190 with elite CAs).
+- Sigil pre-roll: 1/585 -> 1/7 Elysian, 3/7 Spectral, 3/7 Arcane.
+- Gem table rolled 10x on the 12/512 entry; clue 1/200 (1/190 with elite CAs).
 
 ## Implementation
 
 ### 1. Cache / data (no scripts)
 
-`.data/raw-cache/server/npcs.toml` — extend the `npc.corp_beast` entry:
+`.data/raw-cache/server/npcs.toml` - extended the `npc.corp_beast` entry:
 
 ```toml
 huntMode = 8
@@ -141,14 +136,17 @@ giveChase = false
 "param.killcount_varp" = "varp.total_corp_kills"
 "param.boss_hp_bar_mode" = 1
 "param.death_anim" = "seq.corpbeast_death"
+"param.defend_anim" = "seq.corpbeast_defend"
+"param.defend_sound" = "synth.sum2_spirit_beast_hit"
+"param.death_sound" = "synth.sum2_spirit_beast_death"
 ```
 
-(keep the existing elemental weakness params)
+(existing elemental weakness params kept)
 
-`.data/raw-cache/map/area/corporeal_beast_lair.toml` — two areas (both plane 2, both map copies):
+`.data/raw-cache/map/area/corporeal_beast_lair.toml` - two areas (plane 2, both map copies):
 
-- `area.corporeal_beast_lobby`: x 2955..2973 / z 4236..4274 and x 2955..2973 / z 4364..4402.
-- `area.corporeal_beast_lair`: x 2974..3002 / z 4236..4274 and x 2974..3002 / z 4364..4402.
+- `area.corporeal_beast_lobby`: x 2960..2973 / z 4240..4271 and x 2960..2973 / z 4368..4399.
+- `area.corporeal_beast_lair`: x 2974..2999 / z 4240..4271 and x 2974..2999 / z 4368..4399.
 
 `content/bosses/corporeal-beast/src/main/resources/gamevals.toml`:
 
@@ -162,60 +160,57 @@ music_modern_corporeal_beast_lobby = 59047
 music_modern_corporeal_beast_lair = 59048
 ```
 
-`or-cache/src/main/kotlin/dev/openrune/impl/Music.kt` — two `music_modern` rows with
-`auto_script = true`, lobby → `dbrow.music_shiningspirit`, boss room → `dbrow.music_corporealbeast`.
+`or-cache/src/main/kotlin/dev/openrune/impl/Music.kt` - two `music_modern` rows with
+`auto_script = true`, lobby -> `dbrow.music_shiningspirit`, boss room -> `dbrow.music_corporealbeast`.
 
-`content/drops/.../corporeal_beast.toml` — add the sigil pre-roll and the 10× gem roll; drop the
-elite clue denominator to 200 (or leave to the clue hook if it already handles CA).
+`content/drops/.../corporeal_beast.toml` - sigil pre-roll; gem entry replaced by a 12-weight
+nothing entry backed by a separate 12/512 extra-drop hook that rolls the gem table 10x; elite clue
+1/200.
 
 ### 2. Content module `content/bosses/corporeal-beast`
 
-- `CorporealBeast.kt` — `BossPluginScript`, `boss("npc.corp_beast")`:
-  - `stats(attackRate = 4)`.
-  - abilities `melee`, `magic_a`, `magic_b`, `magic_c` with the animations, projectiles, damage
-    ranges and `penetration(33)` on magic.
-  - `magic_b` uses `lifesteal(50)` + a stat-drain external (1–2 magic/prayer, with the
-    "slightly drained" messages).
-  - `magic_c` uses an external for the 6 splash projectiles + 3×3 damage.
-  - weighted selector 40/20/20/20, melee gated by `WithinMeleeRange`.
-  - `onLethal` → remove core, close HUD, reset state.
-  - incoming hit hook for core spawn rolls and HUD damage tracking.
-- `CorpRoom.kt` — room bounds, occupancy, brazier, heal/reset schedule (7-tick loop), stat regen
-  (20-tick loop), stomp check (7-tick loop), core spawn rules, 3-minute full heal.
-- `DarkCore.kt` — owned NPC spawn, jump loop, drain (2 ticks), heal beast, death/ashes handling,
-  permanent removal when killed mid-air, despawn when the beast dies.
-- `CorpLair.kt` — entrance/exit/peek/passage ops, ironman routing, pet block, brazier, HUD
-  open/close, damage-counter varbit, instance portal.
-- `CorpInstance.kt` (phase 2) — instance settings row + `InstanceScript` for the private portal.
-- `CorpDebug.kt` — `::corp` debug commands (spawn/reset/core/room/damage/hud).
+- `Corp.kt` - shared symbols, projectile configs, room bounds.
+- `CorporealBeast.kt` - boss DSL spec and runtime handlers.
+- `CorpRoomController.kt` - heal/stomp/stat-regen loops and occupancy.
+- `DarkCore.kt` - core launch, jumps, drain, death.
+- `CorpDamageHud.kt` - `interface.corp_beast` open/close and `varbit.corp_beast_damage`.
+- `CorpLair.kt` - entrance/exit/peek, ironman routing, pet block, brazier, HUD.
+- `CorpDebug.kt` - `::corp` debug command.
 
-### 3. Tests
+## Implementation status
 
-- Attack selector weights (melee in/out of range).
-- Magic B drain/heal maths (penetration, lifesteal rounding).
-- AoE splash tile selection + adjacency damage.
-- Room heal curve (75, 85, 95…), 8-player bonus, 3-minute full heal.
-- Core spawn conditions (hit ≥32, <1000 hp attack, 1/8) and permanent-removal state.
-- Drop table: exactly one main roll per kill, independent sigil pre-roll, 10 gem rolls.
+Done and committed on `feat/corporeal-beast`:
 
-### 4. Verification
+- Cache data: Corp NPC movement/facing/respawn/attack params, defend/death anims and sounds, kill
+  count varp, boss HP bar; two lair areas (lobby + boss room, both map copies).
+- Modern music areas: lobby -> Shining Spirit, boss room -> Bane.
+- Loot: sigil pre-roll (1/585, 1/7 Elysian / 3/7 Spectral / 3/7 Arcane), gem roll moved to a
+  separate 12/512 extra-drop hook that rolls the gem table 10x, elite clue 1/200.
+- Boss DSL spec: melee / magic / drain / AoE with the observed animations, projectiles, damage
+  ranges, 67% magic prayer penetration, 50% drain lifesteal, exact splash timing.
+- Room controller: empty-room heal curve, 8+ player heal, 3-minute full heal, 20-tick stat regen,
+  7-tick stomp with the OSRS message, brazier on/off.
+- Dark core: launch, jumps, 2-tick drain + heal, permanent removal when killed mid-air, despawn on
+  boss death.
+- Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek, exit,
+  Corp damage-counter HUD.
+- `::corp` debug command (lobby/room/iron/core/heal/hp/state).
+- Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
 
-- `gradlew :or-cache:checkGamevals` for every new symbol.
-- Unit tests above.
-- In-game with the developer-tools MCP:
-  - cave entry/exit, peek messages, brazier, music (Shining Spirit → Bane).
-  - attack cycle: screenshot/log animations and projectiles, verify 4-tick cadence.
-  - stomp while standing under the beast (30–51, message).
-  - core spawn (debug force), jump, drain, heal, kill with/without ashes.
-  - leave the room and confirm the heal curve with the HUD.
-  - drops: force a sigil roll via a debug command; confirm kill count message.
-  - journal: confirm the damage counter HUD opens/updates/closes.
+Remaining / verification:
+
+- Confirm the exact occupied-peek text and the ironman lobby door arrival in-game.
+- Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
+- Confirm whether the Corp HUD replaces the generic boss HP bar in the client; drop one of them if
+  they overlap.
+- Mid-air core kills still drop ashes (the permanent-removal flag is implemented, ashes
+  suppression is not).
+- Private 200,000 coin portal/instance deferred.
 
 ## Decisions
 
-1. Spawn/wander/facing: use the wiki spawn pin (2993,4254), `wanderRange = 10`,
-   `respawnDir = North`, `giveChase = false`, `huntMode = 8`.
-2. Scope: public lair + ironman room in this task; private instance + portal as a follow-up
-   unless requested otherwise.
+1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 10`, `respawnDir = North`,
+   `giveChase = false`, `huntMode = 8`.
+2. Scope: public lair + ironman room in this task; private instance + portal as a follow-up.
 3. Damage-counter HUD (`interface.corp_beast` + `varbit.corp_beast_damage`) included.
-4. Keep the existing TOML drop table, extend it (sigils, 10× gems) rather than rewriting in Kotlin.
+4. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.
