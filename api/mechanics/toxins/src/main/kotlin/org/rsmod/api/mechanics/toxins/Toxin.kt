@@ -1,5 +1,8 @@
 package org.rsmod.api.mechanics.toxins
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.rsmod.api.mechanics.toxins.impl.PlayerBleed
 import org.rsmod.api.mechanics.toxins.impl.PlayerDisease
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
@@ -9,6 +12,18 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
 public object Toxin {
+
+    private val POISON_BUFF_STRUCT: Int = "struct.buff_poison".asRSCM(RSCMType.STRUCT)
+    private val POISON_BUFF_SCRIPT: Int =
+        "clientscript.[clientscript,buff_bar_start]".asRSCM(RSCMType.CLIENTSCRIPT)
+
+    internal fun checkPoisonBuff() {
+        checkNotNull(ServerCacheManager.getStruct(POISON_BUFF_STRUCT))
+    }
+
+    internal fun restartPoisonBuff(player: Player, clock: Int = player.currentMapClock) {
+        player.runClientScript(POISON_BUFF_SCRIPT, POISON_BUFF_STRUCT, clock)
+    }
 
     public fun syncStatusOrbs(
         player: Player,
