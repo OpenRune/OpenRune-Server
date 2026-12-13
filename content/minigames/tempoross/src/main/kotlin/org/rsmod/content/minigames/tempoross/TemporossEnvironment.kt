@@ -20,7 +20,6 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.ANCHORS
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.CANNON_LOC_COORDS
-import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.CANNON_SOURCES
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.FIRE_SITES
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants.TORRENT_SOURCE
 import org.rsmod.game.entity.Npc
