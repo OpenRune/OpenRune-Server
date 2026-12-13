@@ -4,6 +4,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.WithinMeleeRange
 import org.rsmod.api.bosses.dsl.interrupt
 import org.rsmod.api.bosses.dsl.boss
+import org.rsmod.api.bosses.dsl.InPhase
+import org.rsmod.api.bosses.dsl.Melee
+import org.rsmod.api.bosses.dsl.hitStyle
+import org.rsmod.api.bosses.dsl.not
+import org.rsmod.api.bosses.dsl.sequence
 import org.rsmod.api.bosses.dsl.oneOf
 import org.rsmod.api.bosses.dsl.setVarn
 import org.rsmod.api.bosses.dsl.transitionTo
@@ -17,6 +22,7 @@ import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.script.onEvent
 import org.rsmod.content.bosses.yama.YamaElements.FIRE
 import org.rsmod.content.bosses.yama.YamaElements.SHADOW
+import org.rsmod.game.entity.npc.NpcApproach
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -32,10 +38,15 @@ internal constructor(
         boss(YAMA_NPC) {
             stats(attackRate = ATTACK_RATE)
 
-            val phaseOneSetup =
-                ability("p1_setup", oneOf(YamaAttacks.phaseOneSetup(FIRE), YamaAttacks.phaseOneSetup(SHADOW)))
-            val phaseTwoSetup =
-                ability("p2_setup", oneOf(YamaAttacks.phaseOneSetup(FIRE), YamaAttacks.phaseOneSetup(SHADOW)))
+            val phaseSetup =
+                sequence(
+                    oneOf(YamaAttacks.phaseOneSetup(FIRE), YamaAttacks.phaseOneSetup(SHADOW)),
+                    YamaStance.melee,
+                )
+            val phaseOneSetup = ability("p1_setup", phaseSetup)
+            val phaseTwoSetup = ability("p2_setup", phaseSetup)
+            val meleeStance = ability("melee_stance", YamaStance.melee)
+            val rangedStance = ability("ranged_stance", YamaStance.ranged)
 
             ability(SUMMON_ABILITY) {
                 anim("seq.npc_yama_summon01")
@@ -73,7 +84,7 @@ internal constructor(
             ability(YamaJudge.RETURN_TWO, YamaIntermission.returning(PHASE_THREE, YamaPhaseThree.setup))
             val turn = ability("p3_turn", YamaPhaseThree.turn)
 
-            phase(PHASE_ONE) {
+            phase(PHASE_ONE, approach = NpcApproach.ChaseToMelee) {
                 weightedSelectorRandom { +random(standard, weight = 1) }
                 forceWhen(Condition.HpBelow(SECOND_PHASE_HP), toJudgeOne, once = true)
                 forceWhen(varnAtLeast(YamaVarns.SINCE_SPECIAL, 3), special)
@@ -83,7 +94,7 @@ internal constructor(
 
             phase(JUDGE_PHASE, lockMovement = true) {}
 
-            phase(PHASE_TWO) {
+            phase(PHASE_TWO, approach = NpcApproach.ChaseToMelee) {
                 weightedSelectorRandom { +random(standardTwo, weight = 1) }
                 forceWhen(Condition.HpBelow(THIRD_PHASE_HP), toJudgeTwo, once = true)
                 forceWhen(varnAtLeast(YamaVarns.SINCE_SPECIAL, 3), specialTwo)
@@ -101,6 +112,10 @@ internal constructor(
             }
 
             incoming { rule(varnIs(YamaVarns.RESIST, 1)) { scalePercent(RESIST_PERCENT) } }
+
+            val stanceChanges = InPhase(PHASE_ONE) or InPhase(PHASE_TWO)
+            onIncomingHit(meleeStance, requires = stanceChanges and hitStyle(Melee))
+            onIncomingHit(rangedStance, requires = stanceChanges and !hitStyle(Melee))
         }
 
     override fun ScriptContext.startup() {

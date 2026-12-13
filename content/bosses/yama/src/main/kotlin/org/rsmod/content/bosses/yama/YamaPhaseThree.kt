@@ -20,6 +20,7 @@ internal object YamaPhaseThree {
         sequence(
             setVarn(TURN, 0),
             oneOf(setVarn(ELEMENT, FIRE.value), setVarn(ELEMENT, SHADOW.value)),
+            YamaStance.phaseThree,
             nextAttackIn(FIRST_ATTACK),
         )
 
