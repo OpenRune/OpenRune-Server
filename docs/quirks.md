@@ -260,3 +260,9 @@ finished Black Arm player at the doors and NPCs (rev 232) and a Leagues auto-com
   Fossil Island topics come with those quests. King Roald only has the Shield of Arrav and
   lamp topics. Baraek has no Ring of Charos(a) or Treasure Trail dialogue.
 - Chathead expressions are chosen by hand.
+
+## Shooting star tablet
+
+Unlike OSRS, this server offers a custom tablet to reach the active shooting star
+as a travel convenience. It uses Standard teleport restrictions, not an exemption
+from Wilderness level limits or Tele Block.
