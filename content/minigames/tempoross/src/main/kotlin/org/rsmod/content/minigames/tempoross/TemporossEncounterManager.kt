@@ -925,7 +925,7 @@ constructor(
 
     private fun wearingAngler(player: Player): Boolean {
         val parts = TemporossConstants.OUTFIT_PARTS
-        return parts.all { it.trawler in player.worn } || parts.all { it.spirit in player.worn }
+        return parts.all { it.trawler in player.worn || it.spirit in player.worn }
     }
 
     private fun win(session: InstanceSession, game: TemporossEncounter, currentTick: Int) {
@@ -1132,6 +1132,22 @@ constructor(
                 endCoord = target,
             )
         worldRepo.projAnim(projectile)
+        worldRepo.soundArea(
+            source,
+            TemporossConstants.CANNON_FIRE_SOUND,
+            radius = 5,
+        )
+        worldRepo.soundArea(
+            source,
+            TemporossConstants.CANNON_HIT_SOUND,
+            delay = 9,
+            radius = 5,
+        )
+        worldRepo.soundArea(
+            target,
+            TemporossConstants.CANNON_BOSS_HIT_SOUND,
+            radius = 11,
+        )
         val impact =
             SpotanimType(
                 TemporossConstants.HARPOONFISH_PROJECTILE_IMPACT.asRSCM(RSCMType.SPOTANIM),

@@ -327,7 +327,8 @@ inside the instance with their cache wander range. The capture contains exactly
       for free; item-on-NPC conversions are supported as well as dialogue.
 - [x] Spirit Angler stats board (`41314`) opens `interface.tempoross_stats`
       and shows best points, completions, fastest time and permits spent.
-      Global columns show `-` (no central statistics feed).
+      Global columns show process-wide subdues and fastest time; a cross-world
+      feed is still pending.
 - [x] Collection log entries are granted for every reward item, including
       the pet.
 
@@ -576,11 +577,15 @@ The module registers `::tempoross` for development worlds:
 - Reward pool weights are the wiki's estimates.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should
-  come from the player's actual tier. The hand-out itself goes through the
+  come from the player's actual tier. Tempoross records the completed
+  per-fight CA bits in `varp.tempoross_ca_tasks`, but no CA rewards are granted
+  until the combat achievement system exists.
+- The hand-out itself goes through the
   treasure-trails module (`ClueScrollDrops.resolve`), which decides between a
   clue scroll, a scroll box, or nothing when the player is at their limit.
-- The stats board's global columns show `-` because this server has no
-  aggregate Tempoross statistics feed.
+- The stats board's global columns use a process-wide
+  `TemporossGlobalStats` (they reset on restart); a cross-world statistics
+  table is still pending.
 - The capture-derived fishing and spirit-pool rates are Leagues V rates (echo
   harpoon). The normal rates are 4 ticks for both; the exact echo-harpoon
   reduction (one or two ticks) is not needed for normal worlds.
