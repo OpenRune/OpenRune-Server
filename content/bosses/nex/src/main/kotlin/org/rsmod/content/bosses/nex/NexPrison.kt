@@ -11,6 +11,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
@@ -40,6 +41,9 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         }
         onOpLoc1("loc.nex_zaros_altar") { prayAtAltar() }
         onPlayerSoftTimer(ALTAR_TIMER) { player.tickAltarDelay() }
+        onPlayerLogin {
+            if (player.vars[ALTAR_DELAY] > 0) player.softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+        }
     }
 
     private suspend fun ProtectedAccess.prayAtAltar() {
@@ -50,7 +54,6 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         }
         val minutes = vars[ALTAR_DELAY]
         if (minutes > 0) {
-            softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
             val left = if (minutes == 1) "minute" else "$minutes minutes"
             mes("The gods blessed you recently. They will ignore your prayers for another $left.")
             return
