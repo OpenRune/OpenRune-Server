@@ -184,6 +184,7 @@ class HitBuilder internal constructor() {
     private var onHitEvenOnMiss: Boolean = false
     private var onHitImmediately: Boolean = false
     private var lifestealPercent: Int = 0
+    private var hitmarkGroup: HitmarkTypeGroup = hitmark_groups.regular_damage
 
     fun damage(expr: DamageExpr) {
         damageExpr = expr
@@ -255,6 +256,11 @@ class HitBuilder internal constructor() {
         lifestealPercent = percent
     }
 
+    /** Only for [hazard] hits. */
+    fun hitmark(group: HitmarkTypeGroup) {
+        hitmarkGroup = group
+    }
+
     fun noReaction() {
         reactFlag = false
     }
@@ -289,6 +295,7 @@ class HitBuilder internal constructor() {
             reactOnLanding = reactOnLandingFlag,
             react = reactFlag,
             onHitNow = onHitImmediately,
+            hitmark = hitmarkGroup,
         )
 }
 

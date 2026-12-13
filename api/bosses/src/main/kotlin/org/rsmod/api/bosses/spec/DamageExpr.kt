@@ -20,6 +20,9 @@ sealed interface DamageExpr {
     data class Min(val a: DamageExpr, val b: DamageExpr) : DamageExpr
     data class Max(val a: DamageExpr, val b: DamageExpr) : DamageExpr
 
+    /** [value] evaluated when the hit is queued, floored at 0. */
+    data class FromVar(val value: VarExpr) : DamageExpr
+
     data class NpcMaxHit(
         val meleeAttackType: MeleeAttackType? = null,
         val scale: Double = 1.0,

@@ -34,10 +34,12 @@ class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : Instanc
 
         onInstancePlayerJoin {
             player.multiway = true
+            player.npcViewDistance = NPC_VIEW_DISTANCE
             player.midiSong(MUSIC, fadeOutSpeed = MUSIC_FADE, fadeInDelay = MUSIC_FADE)
         }
         onInstancePlayerLeave {
             player.multiway = false
+            player.npcViewDistance = null
             player.throneState = 0
         }
 
@@ -124,6 +126,7 @@ class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : Instanc
         const val VOICE_MET = 2
         const val MUSIC = "midi.yama_combat"
         const val MUSIC_FADE = 60
+        const val NPC_VIEW_DISTANCE = 32
         const val ENTER_MESSAGE = "You enter Yama's Domain."
         const val REQUIREMENT_MESSAGE = "You must complete A Kingdom Divided to access Yama's domain."
         const val SUBSEQUENT_LINE =

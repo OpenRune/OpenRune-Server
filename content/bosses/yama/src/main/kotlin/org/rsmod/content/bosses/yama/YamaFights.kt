@@ -5,13 +5,22 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import dtx.core.ArgMap
+import dtx.core.with
+import java.util.IdentityHashMap
 import org.rsmod.api.bossbar.plugin.BossHpBarScript
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.KillRollContext
+import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.player.events.LootSource
+import org.rsmod.content.drops.LootDelivery
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -29,13 +38,18 @@ constructor(
     private val deps: BossDeps,
     private val instances: InstanceManager,
     private val hpBar: BossHpBarScript,
+    private val registry: DropTableRegistry,
+    private val loot: LootDelivery,
 ) {
     private val fights = HashMap<Long, Npc?>()
+    private val thrones = HashMap<Long, Npc>()
+    private val players = IdentityHashMap<Npc, Player>()
 
     fun challenge(player: Player, throne: Npc) {
         val session = instances.sessionForPlayer(player) ?: return
         if (session.id.value in fights) return
         fights[session.id.value] = null
+        thrones[session.id.value] = throne
 
         throne.anim(THRONE_SUMMON_SEQ)
         throne.spotanim(THRONE_SUMMON_SPOTANIM)
@@ -51,6 +65,7 @@ constructor(
 
     fun onDeleted(npc: Npc) {
         fights.entries.removeIf { it.value === npc }
+        players.remove(npc)
     }
 
     private fun yamaOf(session: InstanceSession): Npc? =
@@ -70,8 +85,10 @@ constructor(
         val yama = Npc(type, coords)
         yama.respawnDir = Direction.North
         deps.npcRepo.add(yama, Int.MAX_VALUE)
+        yama.respawns = false
         instances.registerSessionNpc(player, yama)
         fights[session.id.value] = yama
+        players[yama] = player
         deps.runAbility(yama, player, Yama.SUMMON_ABILITY)
     }
 
@@ -89,6 +106,39 @@ constructor(
         }
     }
 
+    /** Yama's killing blow: the fight's props clear straight away, the throne reacts five ticks on. */
+    fun win(yama: Npc) {
+        val player = players[yama] ?: return
+        val session = instances.sessionForPlayer(player) ?: return
+        val throne = thrones[session.id.value]
+        deps.runAbility(yama, player, Yama.DIE_ABILITY)
+        clearFirewall(session)
+        deps.worldQueues.add(WIN_THRONE_TICK) {
+            if (!inSession(session, player)) return@add
+            player.throneState = THRONE_OCCUPIED
+            throne?.anim(THRONE_WIN_SEQ)
+            throne?.spotanim(THRONE_WIN_SPOTANIM)
+            player.midiJingle(WIN_JINGLE)
+        }
+        deps.worldQueues.add(WIN_SAY_TICK) { throne?.say(WIN_LINE) }
+        deps.worldQueues.add(WIN_LOOT_TICK) { if (throne != null && inSession(session, player)) giveLoot(session, player, throne) }
+    }
+
+    private fun giveLoot(session: InstanceSession, player: Player, throne: Npc) {
+        val table = registry.forNpc(LOOT_TABLE) ?: return
+        val tile = instances.resolveCoord(session, YamaArena.LOOT_TILE) ?: return
+        val drops = table.roll(player, ArgMap(KillRollContext.npc with throne)).toDropList()
+        loot.give(player, LootSource.Npc(throne), drops, destination = null, coords = tile)
+    }
+
+    private fun clearFirewall(session: InstanceSession) {
+        for ((tile, _) in YamaArena.FIREWALL) {
+            val coords = instances.resolveCoord(session, tile) ?: continue
+            deps.locRepo.findExact(coords, LocShape.CentrepieceStraight)?.let { deps.locRepo.del(it, Int.MAX_VALUE) }
+        }
+    }
+
+
     private fun inSession(session: InstanceSession, player: Player): Boolean =
         player.isValidTarget() && instances.sessionForPlayer(player)?.id == session.id
 
@@ -99,6 +149,15 @@ constructor(
         const val MUSIC = "midi.yama_combat"
         const val MUSIC_FADE = 60
         const val THRONE_EMPTY = 1
+        const val THRONE_OCCUPIED = 0
+        const val THRONE_WIN_SEQ = "seq.npc_yama_noncombat_spawn02"
+        const val THRONE_WIN_SPOTANIM = "spotanim.vfx_yama_noncombat_spawn_spotanim02"
+        const val WIN_JINGLE = "jingle.arena_wave_complete"
+        const val WIN_LINE = "A satisfying warmup. Collect your loot and let us continue."
+        const val LOOT_TABLE = "npc.yama_throne_occupied"
+        const val WIN_THRONE_TICK = 5
+        const val WIN_SAY_TICK = 9
+        const val WIN_LOOT_TICK = 11
 
         const val SUMMON_TICK = 2
         const val EMPTY_THRONE_TICK = 4

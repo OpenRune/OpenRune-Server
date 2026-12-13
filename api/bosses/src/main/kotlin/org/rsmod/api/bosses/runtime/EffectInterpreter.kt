@@ -36,6 +36,7 @@ import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.output.spotanimMapPrivate
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statDrain
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -174,15 +175,19 @@ class EffectInterpreter internal constructor(
                     npc.spotanim(effect.spot, effect.delay, effect.height, effect.slot)
                 } else {
                     for (t in resolvePlayers(onTargets)) {
-                        t.spotanim(effect.spot, delay = effect.delay, height = effect.height)
+                        t.spotanim(effect.spot, delay = effect.delay, height = effect.height, slot = effect.slot)
                     }
                 }
             }
             is Effect.MapSpotanim -> {
                 val coord = resolveTile(effect.at)
-                val spot = SpotanimType(effect.spot.asRSCM(RSCMType.SPOTANIM))
+                val id = effect.spot.asRSCM(RSCMType.SPOTANIM)
                 val delay = effect.delayExpr?.let(::evaluateVar) ?: effect.delay
-                deps.worldRepo.spotanimMap(spot, coord, effect.height, delay)
+                if (effect.private) {
+                    target.spotanimMapPrivate(id, coord, effect.height, delay)
+                } else {
+                    deps.worldRepo.spotanimMap(SpotanimType(id), coord, effect.height, delay)
+                }
             }
             is Effect.Broadcast -> {
                 val radius = effect.radius
@@ -236,6 +241,11 @@ class EffectInterpreter internal constructor(
             is Effect.HealSelf -> {
                 val amount = evaluateVar(effect.amount)
                 if (amount > 0) npc.heal(amount, showHitsplat = true)
+            }
+            is Effect.HealBoss -> {
+                val amount = evaluateVar(effect.amount)
+                val boss = encounter.npc
+                if (amount > 0 && boss.isValidTarget()) boss.heal(amount, showHitsplat = true)
             }
             is Effect.Retire -> {
                 npc.mode = NpcMode.None
@@ -458,6 +468,8 @@ class EffectInterpreter internal constructor(
                 return
             }
             is Effect.DespawnSelf -> if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)
+            is Effect.SetBodyModels -> npc.setBodyModels(effect.models.map { it.asRSCM(RSCMType.MODELS) })
+            is Effect.ShowOps -> if (effect.visible) npc.showAllOps() else npc.hideAllOps()
         }
         onComplete()
     }
@@ -489,10 +501,12 @@ class EffectInterpreter internal constructor(
             is VarExpr.HitDamage -> hitDamage
             is VarExpr.Hp -> npc.hitpoints
             is VarExpr.BaseHp -> npc.baseHitpointsLvl
+            is VarExpr.CasterHpLost -> (npc.baseHitpointsLvl - npc.hitpoints).coerceAtLeast(0)
             is VarExpr.Minus -> evaluateVar(expr.a) - evaluateVar(expr.b)
             is VarExpr.Plus -> evaluateVar(expr.a) + evaluateVar(expr.b)
             is VarExpr.Min -> minOf(evaluateVar(expr.a), evaluateVar(expr.b))
             is VarExpr.Max -> maxOf(evaluateVar(expr.a), evaluateVar(expr.b))
+            is VarExpr.Scale -> (evaluateVar(expr.a).toLong() * expr.mul / expr.div).toInt()
             is VarExpr.PlayerVar -> target.vars[expr.varbit]
             is VarExpr.DistanceToFootprint -> footprintDistance(npc, resolveTile(expr.tile))
             is VarExpr.BearingTo -> Angles.bearing(resolveTile(expr.from), resolveTile(expr.to))
@@ -525,11 +539,19 @@ class EffectInterpreter internal constructor(
         index: Int,
         onComplete: () -> Unit,
     ) {
-        if (index >= effects.size) {
-            onComplete()
-            return
+        var i = index
+        while (i < effects.size) {
+            val next = i + 1
+            var running = true
+            var completedInline = false
+            run(access, effects[i]) {
+                if (running) completedInline = true else runSequence(access, effects, next, onComplete)
+            }
+            running = false
+            if (!completedInline) return
+            i = next
         }
-        run(access, effects[index]) { runSequence(access, effects, index + 1, onComplete) }
+        onComplete()
     }
 
     private fun runParallel(access: StandardNpcAccess?, effects: List<Effect>, onComplete: () -> Unit) {
@@ -584,7 +606,7 @@ class EffectInterpreter internal constructor(
                 }
             }
             if (hit.hazard) {
-                t.queueHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier)
+                t.queueHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier, hitmark = hit.hitmark)
                 continue
             }
             if (hit.resolveOnImpact) {
@@ -671,7 +693,7 @@ class EffectInterpreter internal constructor(
             endTime = ProjAnim.calculateEndTime(type, Bounds(from).distanceTo(Bounds(dest))),
             angle = type.angle,
             progress = type.progress,
-            sourceIndex = 0,
+            sourceIndex = if (proj.from is TargetExpr.Centre) npc.slotId + 1 else 0,
             targetIndex = player?.let { -(it.slotId + 1) } ?: 0,
             startCoord = from,
             endCoord = dest,
@@ -1293,6 +1315,7 @@ class EffectInterpreter internal constructor(
                 if (max <= 0) 0 else lo + deps.random.of(max - lo + 1)
             }
             is DamageExpr.PercentOfTargetHp -> (t.hitpoints * expr.fraction).toInt()
+            is DamageExpr.FromVar -> evaluateVar(expr.value).coerceAtLeast(0)
             is DamageExpr.Custom -> expr.roll(npc, t)
             is DamageExpr.Min -> minOf(evaluateDamage(expr.a, hitType, t), evaluateDamage(expr.b, hitType, t))
             is DamageExpr.Max -> maxOf(evaluateDamage(expr.a, hitType, t), evaluateDamage(expr.b, hitType, t))

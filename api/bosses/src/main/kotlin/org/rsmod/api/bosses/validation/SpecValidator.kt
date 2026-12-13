@@ -1,6 +1,7 @@
 package org.rsmod.api.bosses.validation
 
 import org.rsmod.api.bosses.spec.*
+import org.rsmod.api.config.refs.done.hitmark_groups
 
 data class ValidationError(val message: String)
 
@@ -262,6 +263,10 @@ object SpecValidator {
                     varExpr(expr.a, scope)
                     varExpr(expr.b, scope)
                 }
+                is VarExpr.Scale -> {
+                    if (expr.div == 0) error("${scope.prefix}scale divisor must not be 0.")
+                    varExpr(expr.a, scope)
+                }
                 is VarExpr.PlayerVar -> requireTarget(scope, "playerVar")
                 is VarExpr.Minus -> {
                     varExpr(expr.a, scope)
@@ -272,7 +277,8 @@ object SpecValidator {
                         error("${scope.prefix}HitDamage only works inside a hit's onHit, where there is a hit.")
                     }
                 is VarExpr.Hp,
-                is VarExpr.BaseHp -> {}
+                is VarExpr.BaseHp,
+                is VarExpr.CasterHpLost -> {}
                 is VarExpr.DistanceToFootprint -> target(expr.tile, scope, "distanceToFootprint")
                 is VarExpr.BearingTo -> {
                     target(expr.to, scope, "bearingTo")
@@ -427,6 +433,15 @@ object SpecValidator {
                     }
                     varExpr(amount, scope)
                 }
+                is Effect.SetBodyModels ->
+                    if (effect.models.isEmpty()) error("${scope.prefix}SetBodyModels needs at least one model.")
+                is Effect.HealBoss -> {
+                    val amount = effect.amount
+                    if (amount is VarExpr.Const && amount.value <= 0) {
+                        error("${scope.prefix}HealBoss amount '${amount.value}' must be greater than 0.")
+                    }
+                    varExpr(amount, scope)
+                }
                 is Effect.Headbar -> headbar(effect, scope)
                 is Effect.ClearHeadbar -> headbarRef(effect.headbar, scope)
                 is Effect.HeadIcon -> headIconSlot(effect.slot, scope)
@@ -522,6 +537,7 @@ object SpecValidator {
                 is Effect.SoundTo -> target(effect.target, scope, name)
                 is Effect.Sound -> effect.at?.let { target(it, scope, name) }
                 is Effect.MapSpotanim -> {
+                    if (effect.private) requireTarget(scope, "private $name")
                     target(effect.at, scope, name)
                     effect.delayExpr?.let { varExpr(it, scope) }
                 }
@@ -586,8 +602,32 @@ object SpecValidator {
             }
         }
 
+        private fun damageExpr(expr: DamageExpr, scope: Scope) {
+            when (expr) {
+                is DamageExpr.FromVar -> varExpr(expr.value, scope)
+                is DamageExpr.Accuracy -> {
+                    damageExpr(expr.on, scope)
+                    damageExpr(expr.miss, scope)
+                }
+                is DamageExpr.Min -> {
+                    damageExpr(expr.a, scope)
+                    damageExpr(expr.b, scope)
+                }
+                is DamageExpr.Max -> {
+                    damageExpr(expr.a, scope)
+                    damageExpr(expr.b, scope)
+                }
+                is DamageExpr.Custom,
+                is DamageExpr.Fixed,
+                is DamageExpr.Roll,
+                is DamageExpr.PercentOfTargetHp,
+                is DamageExpr.NpcMaxHit -> {}
+            }
+        }
+
         private fun hit(hit: Effect.Hit, scope: Scope, projectile: Effect.Projectile?) {
             target(hit.target, scope, "Hit")
+            damageExpr(hit.damage, scope)
             hit.penetrationWhen?.let { condition(it, scope) }
             if (!hit.react && (hit.resolveOnImpact || hit.reactOnLanding)) {
                 error("${scope.prefix}Hit noReaction cannot be combined with resolveOnImpact or reactOnLanding.")
@@ -602,6 +642,9 @@ object SpecValidator {
                         "resolveOnImpact = true; " +
                         "elsewhere the penetration would apply unconditionally."
                 )
+            }
+            if (!hit.hazard && hit.hitmark != hitmark_groups.regular_damage) {
+                error("${scope.prefix}hitmark(…) only works on a hazard() hit.")
             }
             if (!resolvedOnImpact && hit.spotanimUnlessPraying) {
                 error(

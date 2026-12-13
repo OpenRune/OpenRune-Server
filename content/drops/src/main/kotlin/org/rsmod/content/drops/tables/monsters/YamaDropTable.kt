@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.game.entity.Player
@@ -16,29 +15,6 @@ import org.rsmod.game.entity.Player
 public val yamaDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Yama Drops",
     npcs = npcs("npc.yama_throne_occupied", "npc.yama_throne_unoccupied"),
-    guaranteed = rsPlayerGuaranteedTable {
-        "obj.cosmic_soul_catalyst" count 2000
-        "obj.diabolic_worms" count 250
-        "obj.oathplate_shards" count 45
-        "obj.oathplate_helm" count 1 condition { player ->
-            // Drops Need Manual: Choice of Oathplate helm
-             true
-        }
-        "obj.oathplate_chest" count 1
-        "obj.oathplate_legs" count 1
-        "obj.soulflame_horn" count 1
-        "obj.yama_binding_contract" count 1
-        "obj.purifying_sigil_top" count 1
-        "obj.yama_special_contract" count 1
-        "obj.purifying_sigil_bottom" count 1
-        "obj.yama_spell_contract" count 1
-        "obj.purifying_sigil_left" count 1
-        "obj.yama_heavyranged_contract" count 1
-        "obj.purifying_sigil_right" count 1
-        "obj.yama_2h_contract" count 1
-        "obj.purifying_sigil_middle" count 1
-        "obj.yama_pet_contract" count 1
-    },
     mainTable = rsPlayerWeightedTable(total = 111) {
         name("Yama Drops")
         8 weight "obj.pineapple_pizza" count 3..4

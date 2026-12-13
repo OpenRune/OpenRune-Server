@@ -375,3 +375,6 @@ id = "varn.yama_glyph_east"
 
 [[varn]]
 id = "varn.yama_streak_rows"
+
+[[varn]]
+id = "varn.yama_flare_damage"

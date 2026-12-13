@@ -14,6 +14,7 @@ import org.rsmod.api.bosses.spec.PersonalHpSpec
 import org.rsmod.api.bosses.spec.PhaseSpec
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.bosses.spec.TimerSpec
+import org.rsmod.api.bosses.spec.VarExpr
 
 class SpecValidatorTest {
     private val arena = area(spawnTile(-5, -5), spawnTile(5, 5))
@@ -399,6 +400,39 @@ class SpecValidatorTest {
             spec(mapOf("subdued" to message("subdued")))
                 .copy(ambient = true, personalHp = PersonalHpSpec(500, onDeath = "subdued"))
         assertEquals(emptyList<String>(), SpecValidator.validate(ambient).map { it.message })
+    }
+
+    @Test
+    fun `scale by zero is reported and its operand is walked`() {
+        assertHasError(errorsFor(setVarn("varn.x", scale(varn("varn.y"), 8, 0))), "scale divisor")
+        assertHasError(errorsFor(setVarn("varn.x", scale(HitDamage, 8, 3))), "HitDamage only works")
+        assertEquals(emptyList<String>(), errorsFor(healBoss(scale(varn("varn.y"), 8, 3))))
+    }
+
+    @Test
+    fun `hit damage from a var is walked`() {
+        val outsideOnHit = hit { damage(fromVar(HitDamage)); type(Typeless) }
+        assertHasError(errorsFor(outsideOnHit), "HitDamage only works")
+        val flare = hit { damage(fromVar(varn("varn.base") - scale(CasterHpLost, 1, 4))); type(Typeless) }
+        assertEquals(emptyList<String>(), errorsFor(flare))
+    }
+
+    @Test
+    fun `setBodyModels needs a model`() {
+        assertHasError(errorsFor(setBodyModels()), "at least one model")
+    }
+
+    @Test
+    fun `healBoss rejects a non-positive constant`() {
+        assertHasError(errorsFor(healBoss(VarExpr.Const(0))), "HealBoss amount '0'")
+    }
+
+    @Test
+    fun `private map spotanim needs a target in an ambient spec`() {
+        val private = mapSpotanim("spotanim.x", spawnTile(1, 1), private = true)
+        assertHasError(ambientErrorsFor(private), "needs a current target")
+        assertEquals(emptyList<String>(), ambientErrorsFor(onEach(playersIn(arena), private)))
+        assertEquals(emptyList<String>(), ambientErrorsFor(mapSpotanim("spotanim.x", spawnTile(1, 1))))
     }
 
     private fun ambientErrorsFor(effect: Effect): List<String> =

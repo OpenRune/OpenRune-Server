@@ -47,11 +47,28 @@ fun camShake(axis: CamShakeAxis, random: IntRange, target: TargetExpr, amplitude
 
 fun camReset(target: TargetExpr = TargetExpr.CurrentTarget): Effect = Effect.CamReset(target)
 
-fun mapSpotanim(spot: String, at: TargetExpr.Single, height: Int = 0, delay: Int = 0): Effect =
-    Effect.MapSpotanim(spot, at, height, delay)
+/** With [private], only the current target sees it. */
+fun mapSpotanim(
+    spot: String,
+    at: TargetExpr.Single,
+    height: Int = 0,
+    delay: Int = 0,
+    private: Boolean = false,
+): Effect = Effect.MapSpotanim(spot, at, height, delay, private = private)
 
-fun mapSpotanim(spot: String, at: TargetExpr.Single, delay: VarExpr, height: Int = 0): Effect =
-    Effect.MapSpotanim(spot, at, height, delayExpr = delay)
+fun mapSpotanim(
+    spot: String,
+    at: TargetExpr.Single,
+    delay: VarExpr,
+    height: Int = 0,
+    private: Boolean = false,
+): Effect = Effect.MapSpotanim(spot, at, height, delayExpr = delay, private = private)
+
+/** Plays [spot] on the player(s) [target] resolves to, without a hit. */
+fun spotanimOn(target: TargetExpr, spot: String, height: Int = 0, delay: Int = 0, slot: Int = 0): Effect =
+    Effect.Spotanim(spot, height, delay, slot, target)
+
+fun scale(a: VarExpr, mul: Int, div: Int): VarExpr = VarExpr.Scale(a, mul, div)
 
 fun manhattan(a: TargetExpr.Single, b: TargetExpr.Single): VarExpr = VarExpr.Manhattan(a, b)
 
@@ -268,6 +285,18 @@ fun vulnerable(): Effect = Effect.Invulnerable(false)
 fun healSelf(amount: Int): Effect = Effect.HealSelf(VarExpr.Const(amount))
 
 fun healSelf(amount: VarExpr): Effect = Effect.HealSelf(amount)
+
+fun healBoss(amount: VarExpr): Effect = Effect.HealBoss(amount)
+
+fun setBodyModels(vararg models: String): Effect = Effect.SetBodyModels(models.toList())
+
+fun showOps(): Effect = Effect.ShowOps(true)
+
+fun hideOps(): Effect = Effect.ShowOps(false)
+
+fun fromVar(value: VarExpr): DamageExpr = DamageExpr.FromVar(value)
+
+val CasterHpLost: VarExpr = VarExpr.CasterHpLost
 
 fun retire(): Effect = Effect.Retire
 

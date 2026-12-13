@@ -64,6 +64,7 @@ sealed interface Effect {
         val height: Int = 0,
         val delay: Int = 0,
         val delayExpr: VarExpr? = null,
+        val private: Boolean = false,
     ) : Effect
 
     /** Fades the caster from [from] to [to] transparency (0 opaque, 255 invisible) over client cycles. */
@@ -126,6 +127,8 @@ sealed interface Effect {
         val react: Boolean = true,
         /** Runs [onHit] on the tick the hit is queued instead of the one after. */
         val onHitNow: Boolean = false,
+        /** Only for [hazard] hits. */
+        val hitmark: HitmarkTypeGroup = hitmark_groups.regular_damage,
     ) : Effect
 
     data class HitNpcs(
@@ -262,6 +265,15 @@ sealed interface Effect {
 
     /** Heals the caster by [amount], capped at its max hp, with a heal hitsplat. */
     data class HealSelf(val amount: VarExpr) : Effect
+
+    /** Heals the encounter's boss npc, not the caster, so an owned npc can heal it from `asNpc`. */
+    data class HealBoss(val amount: VarExpr) : Effect
+
+    /** Replaces the caster's body models (`models.*` symbols) for every viewer. */
+    data class SetBodyModels(val models: List<String>) : Effect
+
+    /** Shows or hides the caster's right-click ops on the client. */
+    data class ShowOps(val visible: Boolean) : Effect
 
     /**
      * Takes the caster out of combat for good: no more attacks or hunting, it can no longer
