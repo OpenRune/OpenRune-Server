@@ -6,17 +6,22 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.player.hook.PlayerPostTickHook
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.ironman.isAnyIronman
 import org.rsmod.api.player.isInCombat
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.table.MusicRow
 import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -33,6 +38,8 @@ constructor(
     private val players: PlayerList,
     private val areaChecker: AreaChecker,
     private val hud: CorpDamageHud,
+    private val instances: InstanceManager,
+    private val musicPlayer: MusicPlayer,
 ) : PluginScript(), PlayerPostTickHook {
 
     private val insideLair = IdentityHashMap<Player, Boolean>()
@@ -46,10 +53,13 @@ constructor(
     }
 
     override fun onPostTick(player: Player) {
-        val inside = areaChecker.inArea(LAIR_AREA, player.coords)
+        val session = corpSession(player)
+        updateInsideInstance(player, session != null)
+        val inside = session != null || areaChecker.inArea(LAIR_AREA, player.coords)
         if (inside == insideLair[player]) return
         insideLair[player] = inside
         if (inside) hud.open(player) else hud.close(player)
+        if (session != null) return
         if (player.coords.z >= IRONMAN_Z_OFFSET) return
         if (inside) brazierOn() else brazierOffIfEmpty()
     }
@@ -73,6 +83,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.usePassage(locZ: Int) {
+        val session = corpSession(player)
+        if (session != null) {
+            useInstancePassage(session)
+            return
+        }
         val ironman = isIronmanSide(locZ)
         val leaving = player.coords.x >= CorpRoom.BOSS_ROOM_MIN_X
         val destination =
@@ -85,7 +100,31 @@ constructor(
         telejump(destination, TeleportType.Exempt)
     }
 
+    private suspend fun ProtectedAccess.useInstancePassage(session: InstanceSession) {
+        val bossRoomWest = instances.resolveCoord(session, Corp.PUBLIC_DOOR_ARRIVAL)?.x ?: return
+        val leaving = player.coords.x >= bossRoomWest
+        val staticTarget =
+            if (leaving) Corp.PUBLIC_PASSAGE_BACK else Corp.PUBLIC_DOOR_ARRIVAL
+        val target = instances.resolveCoord(session, staticTarget) ?: return
+        val music = if (leaving) Corp.LOBBY_MUSIC else Corp.BOSS_MUSIC
+        musicPlayer.unlockAndPlay(player, MusicRow.getRow(music))
+        telejump(target, TeleportType.Exempt)
+    }
+
     private fun ProtectedAccess.peek(locZ: Int) {
+        val session = corpSession(player)
+        if (session != null) {
+            val bossRoomWest = instances.resolveCoord(session, Corp.PUBLIC_DOOR_ARRIVAL)?.x
+            val occupied =
+                bossRoomWest != null &&
+                    players.any { other ->
+                        other.uuid?.let(session.occupants::contains) == true &&
+                            other.coords.x >= bossRoomWest &&
+                            other.hitpoints > 0
+                    }
+            mes(if (occupied) PEEK_OCCUPIED_MESSAGE else PEEK_EMPTY_MESSAGE)
+            return
+        }
         val room = if (isIronmanSide(locZ)) CorpRoom.IRONMAN else CorpRoom.PUBLIC
         val occupied = players.any { it.coords.let(room::inBossRoom) && it.hitpoints > 0 }
         mes(if (occupied) PEEK_OCCUPIED_MESSAGE else PEEK_EMPTY_MESSAGE)
@@ -93,6 +132,15 @@ constructor(
 
     private suspend fun ProtectedAccess.leaveCave() {
         telejump(Corp.WILDERNESS_EXIT, TeleportType.Exempt)
+    }
+
+    private fun corpSession(player: Player): InstanceSession? =
+        instances.sessionForPlayer(player)?.takeIf { it.key == Corp.INSTANCE_KEY }
+
+    private fun updateInsideInstance(player: Player, inside: Boolean) {
+        val value = if (inside) 1 else 0
+        if (player.vars[Corp.INSIDE_INSTANCE] == value) return
+        VarPlayerIntMapSetter.set(player, Corp.INSIDE_INSTANCE, value)
     }
 
     private fun brazierOn() {

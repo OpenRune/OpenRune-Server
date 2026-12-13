@@ -29,9 +29,9 @@ constructor(
         onCommand("corp") {
             desc = "Corporeal Beast debug helper (development worlds only)"
             invalidArgs =
-                "lobby|room|iron|core|corekill|heal|hp <n>|state|proc - " +
+                "lobby|room|iron|core|corekill|drain <n>|heal|hp <n>|state|proc - " +
                     "lobby/room/iron teleport, core forces a core, corekill hits the active " +
-                    "core, heal resets, hp sets hitpoints"
+                    "core, drain lowers stats, heal resets, hp sets hitpoints"
             cheat {
                 if (!realm.config.devMode) {
                     player.mes("This command is only available on development worlds.")
@@ -84,6 +84,20 @@ constructor(
                     return
                 }
                 player.mes(core.debugInfo(boss))
+            }
+            "drain" -> {
+                val boss = findBoss()
+                val amount = args.getOrNull(1)?.toIntOrNull() ?: 10
+                if (boss == null || amount <= 0) {
+                    player.mes("Usage: ::corp drain <amount>")
+                    return
+                }
+                boss.attackLvl = (boss.attackLvl - amount).coerceAtLeast(1)
+                boss.strengthLvl = (boss.strengthLvl - amount).coerceAtLeast(1)
+                boss.defenceLvl = (boss.defenceLvl - amount).coerceAtLeast(1)
+                boss.magicLvl = (boss.magicLvl - amount).coerceAtLeast(1)
+                boss.rangedLvl = (boss.rangedLvl - amount).coerceAtLeast(1)
+                player.mes("Drained Corporeal Beast stats by $amount.")
             }
             "corekill" -> {
                 val boss = findBoss()

@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.IdentityHashMap
 import org.rsmod.api.bosses.runtime.BossDeps
+import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.npc.heal
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.hit.queueImpactHit
@@ -16,7 +17,9 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 
 @Singleton
-class CorpRoomController @Inject constructor(private val deps: BossDeps) {
+class CorpRoomController
+@Inject
+constructor(private val deps: BossDeps, private val instances: InstanceManager) {
     private val states = IdentityHashMap<Npc, FightState>()
 
     class FightState(val room: CorpRoom) {
@@ -70,6 +73,12 @@ class CorpRoomController @Inject constructor(private val deps: BossDeps) {
     }
 
     fun playersInArena(npc: Npc): List<Player> {
+        val session = instances.instanceForNpc(npc)?.let(instances::sessionForId)
+        if (session != null) {
+            return deps.playerList.filter {
+                it.uuid?.let(session.occupants::contains) == true && it.hitpoints > 0
+            }
+        }
         val room = state(npc).room
         return deps.playerList.filter { it.coords.let(room::inBossRoom) && it.hitpoints > 0 }
     }

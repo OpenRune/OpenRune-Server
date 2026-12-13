@@ -11,6 +11,13 @@ object Corp {
     const val CAVE_EXIT = "loc.corp_cave_exit"
     const val BRAZIER_OFF = "loc.corp_ironman_brazier_off"
     const val BRAZIER_ON = "loc.corp_ironman_brazier_on"
+    const val PRIVATE_PORTAL_OUTSIDE = "loc.corp_privateportal_outside"
+    const val PRIVATE_PORTAL_INSIDE = "loc.corp_privateportal_inside"
+    const val INSIDE_INSTANCE = "varbit.corp_beast_insideinstance"
+    const val INSTANCE_KEY = "corp"
+    const val LOBBY_MUSIC = "dbrow.music_shiningspirit"
+    const val BOSS_MUSIC = "dbrow.music_corporealbeast"
+
     const val HUD = "interface.corp_beast"
     const val HUD_TARGET = "component.toplevel_osrs_stretch:overlay_hud"
     const val DAMAGE_VARBIT = "varbit.corp_beast_damage"
@@ -39,6 +46,8 @@ object Corp {
     val IRONMAN_DOOR_ARRIVAL = CoordGrid(2974, 4385, 2)
     val PUBLIC_PASSAGE_BACK = CoordGrid(2970, 4257, 2)
     val IRONMAN_PASSAGE_BACK = CoordGrid(2970, 4385, 2)
+    val BOSS_SPAWN = CoordGrid(2993, 4254, 2)
+    const val LAIR_REGION = 11842
 
     const val ENTRY_ANIM = "seq.godwars_human_crawling"
     const val IRONMAN_COMBAT_REQUIREMENT = 90

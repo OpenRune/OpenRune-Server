@@ -197,9 +197,16 @@ Done and committed on `feat/corporeal-beast`:
   no respawn), despawn on boss death, tick loop survives mid-air hides.
 - Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek (both
   directions), exit, brazier on/off.
+- Private instance: the lair's private portal (multi-loc `loc.corp_privateportal` driven by
+  `varbit.corp_beast_insideinstance`) opens the shared instance menu; 200,000 coins, 100 players,
+  the copied lair region (boss spawn included), instance-aware passage/HUD/music/core, and
+  `destroyWhenEmpty` so it closes when the last player leaves. Ironmen can create and use their own
+  instance but are ejected from other players' instances (the chat-channel/rank key is replaced by
+  the shared Private/Friends/Code menu because the game has no chat-channel system).
 - Damage counter: `interface.corp_beast` opened as an overlay on entering the boss room, closed on
   leaving; `varbit.corp_beast_damage` accumulates the player's hits and resets on death and respawn.
-- `::corp` debug command (lobby/room/iron/core/corekill/heal/hp/state/proc), development worlds only.
+- `::corp` debug command (lobby/room/iron/core/corekill/drain/heal/hp/state/proc), development
+  worlds only.
 - Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
 
 Live verification (client via MCP):
@@ -219,6 +226,16 @@ Live verification (client via MCP):
   `gone=true`, drops no ashes and removes the core for the rest of the fight. The core is hidden
   client-side with `infoProtocol` (not the repo hide, which would pause its hits) to match the
   OSRS delete/re-add during a jump.
+- Private instance: create for 200,000 coins via the portal menu, entry into the mapped lair,
+  `varbit.corp_beast_insideinstance=1`, HUD open, passage to the instance boss room, boss combat
+  with the damage counter, kill count/drop/counter reset, 50-tick boss respawn in place, portal
+  `Exit`, varbit 0, HUD close, and instance destruction after the last player leaves. Lobby and
+  boss-room music are triggered manually in the instance.
+- Boss HP bar suppression: with `param.boss_hp_bar_mode=-1`, the server leaves
+  `varp.hpbar_hud_npc`/`hpbar_hud_hp`/`hpbar_hud_basehp`/`hpbar_hud_boss` unset while fighting; a
+  relog clears the stale client bar left behind by restarting the server mid-fight.
+- Stat regeneration: `::corp drain 10` lowered attack/strength/defence/magic to 310/310/300/340;
+  after 20 ticks they were 311/311/301/341.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
 - The first core test crashed the server on a synthetic `compareBy` class (development
@@ -229,16 +246,23 @@ Remaining / verification:
 
 - Confirm the exact occupied-peek text and the ironman lobby door arrival in-game.
 - Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
-- Ironman loot invalidation (the beast attacked another player) is not exercised; the generic
-  ironman combat XP/loot rules are in place but the exact Corp rule needs a two-player test.
-- Live-check the 20-tick stat regeneration with a drained stat and the 8+ player heal.
-- Private 200,000 coin portal/instance deferred.
+- Ironman loot invalidation (the beast attacked another player), the 8+ player heal and the
+  occupied-peek message need a second account/player; the single test client cannot exercise them.
+- Private instance group joining also needs a second account (create/enter/exit and the
+  portal/HUD/passage/boss handling were verified solo).
+- Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
+  menu until a chat-channel system exists.
 
 ## Decisions
 
 1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 10`, `respawnDir = North`,
    `giveChase = false`, `huntMode = 8`.
-2. Scope: public lair + ironman room in this task; private instance + portal as a follow-up.
+2. Scope: public lair, ironman room and the private portal instance.
 3. Corp uses its own damage-counter interface 13; the generic boss HP bar is deliberately not
    enabled (`param.boss_hp_bar_mode` removed, matching the packet logs).
 4. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.
+5. Private instance: the game has no chat-channel system (no join/rank/membership state or
+   packets), so the portal uses the shared Private / Friends-by-owner-name / 4-char-code instance
+   menu instead of the OSRS chat-channel key. Fee, is-ironman exclusions, "closes when empty" and
+   repeated boss respawns are preserved; channel rank enforcement and ejection on channel leave
+   cannot be represented until a chat-channel system exists.

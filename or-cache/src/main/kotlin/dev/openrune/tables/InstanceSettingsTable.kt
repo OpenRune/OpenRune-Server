@@ -78,6 +78,24 @@ object InstanceSettingsTable {
             columnRSCM(EXIT_OBJECT, "loc.dragonkingoutlever")
         }
 
+        row("dbrow.instance_corp") {
+            column(KEY, "corp")
+            columnCoord(EXIT_COORD, CoordGrid(2964, 4254, 2))
+            columnCoord(ENTER_COORD, CoordGrid(2964, 4254, 2))
+            column(FEE, 200000)
+            column(MAX_PLAYERS, 100)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.corp_beast")
+            column(BOSS_NAME, "Corporeal Beast")
+            column(RECOMMENDED_COMBAT, 90, 126)
+            column(TEAM_SIZE, 100)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "The Corporeal Beast's lair.")
+            columnRSCM(ENTER_OBJECT, "loc.corp_privateportal_outside")
+            columnRSCM(EXIT_OBJECT, "loc.corp_privateportal_inside")
+        }
+
         row("dbrow.instance_graardor") {
             column(KEY, "graardor")
             columnCoord(EXIT_COORD, CoordGrid(2862, 5354, 2))
