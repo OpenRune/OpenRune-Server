@@ -590,7 +590,18 @@ The module registers `::tempoross` for development worlds:
   harpoon). The normal rates are 4 ticks for both; the exact echo-harpoon
   reduction (one or two ticks) is not needed for normal worlds.
 - Wave push is 5 tiles from the `tsps` capture analysis; the branch previously
-  used 3. No direct sample was re-read in this audit.
+  used 3. No direct sample was re-read in this audit. The octant knockback,
+  knockdown animation and debris/splash placement come from the reference
+  implementation because every audited wave hit a tethered player.
+- Fires still drive the four HUD bits by region (north island, west ship, east
+  ship, south island). The captures are not self-consistent enough to prove a
+  primary-site mapping.
+- Harpoon charges use `varobj.charges_65535`; an active harpoon whose charge
+  var is still zero is treated as fresh and starts at its maximum on first
+  use. The infernal `Check`/`Toggle` op numbers and messages are inferred from
+  the wiki's item options.
+- Combat Achievement completion is recorded per fight, but no CA rewards,
+  points or interface entries are granted until the repo-wide CA system exists.
 - Attack cooldowns use the captured 46-57 tick range. The exact OSRS roll and
   the torrent/target selection remain inferred.
 - The Unkah gate warning uses the native 565 interface and varbit 3860. The
