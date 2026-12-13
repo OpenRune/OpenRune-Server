@@ -20,11 +20,11 @@ import org.rsmod.api.table.TemporossCasketRewardsRow
 import org.rsmod.api.table.TemporossFishBandsRow
 import org.rsmod.api.table.TemporossRewardMainRow
 import org.rsmod.api.table.TemporossRewardUniquesRow
-import org.rsmod.content.interfaces.collectionlog.CollectionLog
-import org.rsmod.content.interfaces.collectionlog.collectionTransmit
 import org.rsmod.content.drops.easyClueDropDenominator
 import org.rsmod.content.drops.hardClueDropDenominator
 import org.rsmod.content.drops.mediumClueDropDenominator
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.content.interfaces.collectionlog.collectionTransmit
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.entity.Player
 

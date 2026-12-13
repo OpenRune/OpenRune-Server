@@ -48,7 +48,6 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.headbar.Headbar
-import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.map.Direction
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid

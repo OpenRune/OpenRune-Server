@@ -7,7 +7,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.minigames.tempoross.TemporossEncounterManager
-import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.game.MapClock
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext

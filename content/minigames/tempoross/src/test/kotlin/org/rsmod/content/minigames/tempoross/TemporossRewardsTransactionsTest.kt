@@ -20,8 +20,8 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.random.GameRandom
 import org.rsmod.events.EventBus
-import org.rsmod.game.client.Client
 import org.rsmod.game.cheat.CheatCommandMap
+import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
