@@ -1,3 +1,6 @@
+[gamevals.inv]
+toa_retrieval = 64000
+
 [gamevals.varp]
 toa_personal_invocations_a = 64000
 toa_personal_invocations_b = 64001

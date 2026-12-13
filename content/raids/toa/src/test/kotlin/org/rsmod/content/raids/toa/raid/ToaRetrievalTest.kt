@@ -176,6 +176,22 @@ class ToaRetrievalTest {
     }
 
     @Test
+    fun `storing and discarding the chest leaves the player's gravestone alone`() {
+        val f = Fixture()
+        val grave = f.player.invMap.getOrPut("inv.gravestone")
+        grave[0] = InvObj(CANNONBALL, 500)
+        f.give(f.player.inv, MONKFISH, 5)
+
+        f.store(protectItem = false)
+        assertEquals(2, f.chest.count(MONKFISH))
+        assertEquals(500, grave.count(CANNONBALL))
+
+        ToaRetrieval.discard(f.player)
+        assertTrue(f.chest.isEmpty())
+        assertEquals(500, grave.count(CANNONBALL))
+    }
+
+    @Test
     fun `taking everything moves each item once`() {
         val f = Fixture()
         f.chest[0] = InvObj(SHARK, 1)

@@ -1,5 +1,6 @@
 package org.rsmod.content.raids.toa.raid
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -7,10 +8,10 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.market.MarketPrices
+import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
@@ -18,6 +19,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.objtx.isOk
 import org.rsmod.plugin.scripts.PluginScript
@@ -28,7 +30,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
 
     override fun ScriptContext.startup() {
         onOpLoc1(CHEST) { openChest() }
-        onIfClose(INTERFACE) { player.stopInvTransmit(player.retrievalChest) }
+        onIfClose(INTERFACE) { UpdateInventory.updateInvStopTransmit(player, clientView(player)) }
         onIfModalButton(BUTTON) { unlockOrTakeAll() }
         onIfModalButton(DISCARD) { discardAll() }
         onIfModalButton(ITEMS) { itemOp(it.comsub, it.op) }
@@ -46,9 +48,21 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
 
         player.runClientScript(SCRIPT_TRANSMIT_DATA.asRSCM(RSCMType.CLIENTSCRIPT), fee, COFFER)
         player.retrievalType = if (fee > 0) TYPE_LOCKED else TYPE_UNLOCKED
-        invTransmit(chest)
+        sendChest()
         ifOpenMainModal(INTERFACE)
         ifSetEvents(ITEMS, chest.indices, IfEvent.Op2, IfEvent.Op9, IfEvent.Op10)
+    }
+
+    private fun ProtectedAccess.sendChest() =
+        UpdateInventory.updateInvFull(player, clientView(player))
+
+    /**
+     * The interface's clientscripts only read the client's `gravestone` inv, which the player's own
+     * grave also uses, so the chest is stored apart from it and sent under its id.
+     */
+    private fun clientView(player: Player): Inventory {
+        val type = checkNotNull(ServerCacheManager.getInventory(CLIENT_INV.asRSCM(RSCMType.INV)))
+        return Inventory(type, player.retrievalChest.objs)
     }
 
     internal fun ProtectedAccess.unlockOrTakeAll() {
@@ -86,6 +100,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
         }
         invCompress(chest)
         if (chest.isNotEmpty()) {
+            sendChest()
             mes("Not enough space in your inventory to reclaim all of the items.")
             return
         }
@@ -138,6 +153,8 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
                 if (chest.isEmpty()) {
                     ifClose()
                     mes("You reclaim all of your items from the retrieval service.")
+                } else {
+                    sendChest()
                 }
             }
             IfButtonOp.Op9 -> {
@@ -156,6 +173,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
 
     private companion object {
         const val CHEST = "loc.toa_lobby_gravestone_chest"
+        const val CLIENT_INV = "inv.gravestone"
         const val INTERFACE = "interface.gravestone_retrieval"
         const val ITEMS = "component.gravestone_retrieval:items"
         const val BUTTON = "component.gravestone_retrieval:button"
