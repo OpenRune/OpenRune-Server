@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.corp
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -21,14 +22,16 @@ constructor(
     private val realm: Realm,
     private val room: CorpRoomController,
     private val core: DarkCore,
+    private val attackManager: PlayerAttackManager,
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
         onCommand("corp") {
             desc = "Corporeal Beast debug helper (development worlds only)"
             invalidArgs =
-                "lobby|room|iron|core|heal|hp <n>|state - " +
-                    "lobby/room/iron teleport, core forces a core, heal resets, hp sets hitpoints"
+                "lobby|room|iron|core|corekill|heal|hp <n>|state|proc - " +
+                    "lobby/room/iron teleport, core forces a core, corekill hits the active " +
+                    "core, heal resets, hp sets hitpoints"
             cheat {
                 if (!realm.config.devMode) {
                     player.mes("This command is only available on development worlds.")
@@ -73,6 +76,29 @@ constructor(
                 }
                 boss.hitpoints = value.coerceIn(1, boss.baseHitpointsLvl)
                 player.mes("Corporeal Beast hitpoints: ${boss.hitpoints}.")
+            }
+            "proc" -> {
+                val boss = findBoss()
+                if (boss == null) {
+                    player.mes("No Corporeal Beast nearby.")
+                    return
+                }
+                player.mes(core.debugInfo(boss))
+            }
+            "corekill" -> {
+                val boss = findBoss()
+                if (boss == null) {
+                    player.mes("No Corporeal Beast nearby.")
+                    return
+                }
+                val target = core.activeCore(boss)
+                if (target == null) {
+                    player.mes("No active dark energy core.")
+                    return
+                }
+                val midair = core.isMidair(boss)
+                attackManager.queueMeleeHit(player, target, target.hitpoints, delay = 1)
+                player.mes("Hit core for ${target.hitpoints} (midair=$midair).")
             }
             "state" -> {
                 val boss = findBoss()

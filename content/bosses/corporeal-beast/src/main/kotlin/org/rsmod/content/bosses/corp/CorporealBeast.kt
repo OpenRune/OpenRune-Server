@@ -19,7 +19,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitType
@@ -32,6 +32,7 @@ constructor(
     deps: BossDeps,
     private val room: CorpRoomController,
     private val core: DarkCore,
+    private val hud: CorpDamageHud,
 ) : BossPluginScript(deps) {
 
     override fun ScriptContext.startup() {
@@ -43,24 +44,27 @@ constructor(
             onHit = {
                 room.touch(npc)
                 val player = hit.resolvePlayerSource(deps.playerList)
-                if (player != null && hit.damage > 0) {
+                if (player != null && hit.damage > 0 && npc.hitpoints > 0) {
+                    hud.addDamage(player, hit.damage)
                     core.maybeSpawnFromHit(npc, hit.damage)
                 }
             },
         )
         deps.extensionRegistry.register(AOE_HANDLER) { ctx -> launchAoe(ctx) }
         deps.extensionRegistry.register(DRAIN_HANDLER) { ctx -> drainStats(ctx) }
-        deps.extensionRegistry.register(CORE_ROLL_HANDLER) { ctx -> core.maybeSpawnFromAttack(ctx.npc) }
-        onEvent<NpcStateEvents.Create> { if (npc.type.isType(Corp.NPC)) room.onSpawn(npc) }
-        onEvent<NpcStateEvents.Spawn>(bossId) { room.onSpawn(npc) }
-        onEvent<NpcStateEvents.Respawn> { if (npc.type.isType(Corp.NPC)) room.onSpawn(npc) }
+        deps.extensionRegistry.register(CORE_ROLL_HANDLER) { ctx ->
+            core.maybeSpawnFromAttack(ctx.npc)
+        }
+        onEvent<NpcStateEvents.Create> { if (npc.type.isType(Corp.NPC)) onBossSpawn(npc) }
+        onEvent<NpcStateEvents.Spawn>(bossId) { onBossSpawn(npc) }
+        onEvent<NpcStateEvents.Respawn> { if (npc.type.isType(Corp.NPC)) onBossSpawn(npc) }
         onEvent<NpcStateEvents.Delete> {
             when {
                 npc.type.isType(Corp.NPC) -> room.onDelete(npc)
                 npc.type.isType(Corp.CORE) -> core.onCoreDeleted(npc)
             }
         }
-        onModifyNpcHit(coreType) { core.onModifyHit(npc, hit.damage) }
+        onNpcHit(coreType) { core.onCoreImpact(npc) }
     }
 
     override val spec =
@@ -138,8 +142,14 @@ constructor(
         checkNotNull(ServerCacheManager.getNpc(Corp.CORE.asRSCM(RSCMType.NPC)))
     }
 
+    private fun onBossSpawn(npc: Npc) {
+        room.onSpawn(npc)
+        hud.reset(room.playersInArena(npc))
+    }
+
     private fun onLethal(npc: Npc) {
         core.clear(npc)
+        hud.reset(room.playersInArena(npc))
         deps.clearOwnedNpcs(npc)
     }
 

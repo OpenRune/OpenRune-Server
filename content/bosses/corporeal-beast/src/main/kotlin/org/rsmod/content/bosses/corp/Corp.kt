@@ -11,6 +11,9 @@ object Corp {
     const val CAVE_EXIT = "loc.corp_cave_exit"
     const val BRAZIER_OFF = "loc.corp_ironman_brazier_off"
     const val BRAZIER_ON = "loc.corp_ironman_brazier_on"
+    const val HUD = "interface.corp_beast"
+    const val HUD_TARGET = "component.toplevel_osrs_stretch:overlay_hud"
+    const val DAMAGE_VARBIT = "varbit.corp_beast_damage"
 
     const val MELEE_ANIM = "seq.corpbeast_swiping_attack"
     const val MAGIC_ANIM = "seq.corpbeast_sprite_shoot_1"

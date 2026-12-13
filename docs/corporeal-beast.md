@@ -134,7 +134,7 @@ respawnRate = 50
 giveChase = false
 [npc.params]
 "param.killcount_varp" = "varp.total_corp_kills"
-"param.boss_hp_bar_mode" = 1
+"param.dropped_remains" = -1
 "param.death_anim" = "seq.corpbeast_death"
 "param.defend_anim" = "seq.corpbeast_defend"
 "param.defend_sound" = "synth.sum2_spirit_beast_hit"
@@ -181,35 +181,47 @@ nothing entry backed by a separate 12/512 extra-drop hook that rolls the gem tab
 
 Done and committed on `feat/corporeal-beast`:
 
-- Cache data: Corp NPC movement/facing/respawn/attack params, defend/death anims and sounds, kill
-  count varp, boss HP bar; two lair areas (lobby + boss room, both map copies).
+- Cache data: Corp NPC movement/facing/respawn/attack params, dropped remains disabled, defend/death
+  anims and sounds, kill count varp; two lair areas (lobby + boss room, both map copies). No boss HP
+  bar: OSRS Corp uses its own damage counter HUD.
 - Modern music areas: lobby -> Shining Spirit, boss room -> Bane.
 - Loot: sigil pre-roll (1/585, 1/7 Elysian / 3/7 Spectral / 3/7 Arcane), gem roll moved to a
   separate 12/512 extra-drop hook that rolls the gem table 10x, elite clue 1/200.
 - Boss DSL spec: melee / magic / drain / AoE with the observed animations, projectiles, damage
   ranges, 67% magic prayer penetration, 50% drain lifesteal, exact splash timing.
-- Room controller: empty-room heal curve, 8+ player heal, 3-minute full heal, 20-tick stat regen,
-  7-tick stomp with the OSRS message, brazier on/off.
+- Room controller: empty-room heal curve keyed on the boss room (not the lobby), 8+ player heal,
+  3-minute full heal, 20-tick stat regen, 7-tick stomp with the OSRS message, brazier on/off.
 - Dark core: launch, jumps, 2-tick drain + heal, permanent removal when killed mid-air (no ashes,
-  no respawn), despawn on boss death.
+  no respawn), despawn on boss death, tick loop survives mid-air hides.
 - Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek (both
   directions), exit, brazier on/off.
-- Boss HP bar (`param.boss_hp_bar_mode`) provides the OSRS "Your damage / Total damage" counter.
-- `::corp` debug command (lobby/room/iron/core/heal/hp/state), development worlds only.
+- Damage counter: `interface.corp_beast` opened as an overlay on entering the boss room, closed on
+  leaving; `varbit.corp_beast_damage` accumulates the player's hits and resets on death and respawn.
+- `::corp` debug command (lobby/room/iron/core/corekill/heal/hp/state/proc), development worlds only.
 - Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
 
 Live verification (client via MCP):
 
-- Cave entrance, lobby, peek, passage, exit, lobby music (Shining Spirit) and boss room music
-  (Bane) all confirmed.
-- Boss HP bar and its "Your damage / Total damage" counter confirmed.
-- Attack cycle confirmed: melee 1683, drain 1680 + projectile 316, AoE 1681 + weak/strong
-  projectiles, defend 1677, drain magic/prayer messages.
-- Stomp confirmed: `::tele` under the boss produced "You get trampled under the Beast's massive
-  legs." on the 7-tick check.
-- Core launch projectile 319 and forced spawn confirmed; the first core test crashed the server on
-  a synthetic `compareBy` class (development classloader race), now rewritten without the inline
-  comparator.
+- Cave entrance, lobby, peek message, passage both ways, exit, lobby music (Shining Spirit) and boss
+  room music (Bane) all confirmed.
+- Corp damage counter HUD confirmed: opens in the room, `Your damage`/`Total damage` rows, varbit
+  0->16, closes on leaving. No boss HP bar is shown, matching OSRS.
+- Attack cycle confirmed: melee 1683, regular magic 1679, drain 1680 + projectile 316, AoE 1681 +
+  weak 314 main/315 splashes, defend 1677, drain magic/prayer messages.
+- Stomp confirmed: message "You get trampled under the Beast's massive legs." with animation 1682
+  and ground graphic 318 on the same tick.
+- Empty-room heal curve confirmed from the lobby: 500 -> 595 -> 700 -> 815 at heal stages 3/4/5
+  (95/105/115), proving the lobby does not block regeneration.
+- Dark core: forced spawn, jump to the player, 2-tick drain messages and boss heal confirmed.
+- Core deaths: normal death drops ashes and allows a respawn; a hit landing during the jump sets
+  `gone=true`, drops no ashes and removes the core for the rest of the fight. The core is hidden
+  client-side with `infoProtocol` (not the repo hide, which would pause its hits) to match the
+  OSRS delete/re-add during a jump.
+- Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
+  with full HP, damage counter reset all confirmed.
+- The first core test crashed the server on a synthetic `compareBy` class (development
+  classloader race), now rewritten without the inline comparator. The original tick chain also
+  stopped on the first early return; it now always reschedules.
 
 Remaining / verification:
 
@@ -222,6 +234,6 @@ Remaining / verification:
 1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 10`, `respawnDir = North`,
    `giveChase = false`, `huntMode = 8`.
 2. Scope: public lair + ironman room in this task; private instance + portal as a follow-up.
-3. Boss HP bar (`param.boss_hp_bar_mode`) used for the damage counter; the empty corp interface
-   13 is not opened.
+3. Corp uses its own damage-counter interface 13; the generic boss HP bar is deliberately not
+   enabled (`param.boss_hp_bar_mode` removed, matching the packet logs).
 4. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.

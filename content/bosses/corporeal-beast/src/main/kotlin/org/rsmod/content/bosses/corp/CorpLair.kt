@@ -32,6 +32,7 @@ constructor(
     private val locRepo: LocRepository,
     private val players: PlayerList,
     private val areaChecker: AreaChecker,
+    private val hud: CorpDamageHud,
 ) : PluginScript(), PlayerPostTickHook {
 
     private val insideLair = IdentityHashMap<Player, Boolean>()
@@ -48,6 +49,7 @@ constructor(
         val inside = areaChecker.inArea(LAIR_AREA, player.coords)
         if (inside == insideLair[player]) return
         insideLair[player] = inside
+        if (inside) hud.open(player) else hud.close(player)
         if (player.coords.z >= IRONMAN_Z_OFFSET) return
         if (inside) brazierOn() else brazierOffIfEmpty()
     }
@@ -99,7 +101,8 @@ constructor(
     }
 
     private fun brazierOffIfEmpty() {
-        val occupied = players.any { it.coords.let(CorpRoom.PUBLIC::inBossRoom) && it.hitpoints > 0 }
+        val occupied =
+            players.any { it.coords.let(CorpRoom.PUBLIC::inBossRoom) && it.hitpoints > 0 }
         if (occupied) return
         if (!locRepo.findLoc(Corp.BRAZIER_TILE, Corp.BRAZIER_ON)) return
         changeBrazier(Corp.BRAZIER_OFF)

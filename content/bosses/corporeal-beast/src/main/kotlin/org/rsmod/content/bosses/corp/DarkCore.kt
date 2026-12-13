@@ -28,10 +28,10 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
     private val owners = IdentityHashMap<Npc, Npc>()
     private val midairDeathTiles = mutableSetOf<CoordGrid>()
 
-    fun onModifyHit(core: Npc, damage: Int) {
+    fun onCoreImpact(core: Npc) {
         val boss = owners[core] ?: return
         val state = room.state(boss)
-        if (state.coreMidair && core.hitpoints - damage <= 0) state.coreDeathMidair = true
+        if (state.coreMidair && core.hitpoints <= 0) state.coreDeathMidair = true
     }
 
     fun consumeMidairAshes(coords: CoordGrid): Boolean = midairDeathTiles.remove(coords)
@@ -70,6 +70,24 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
         state.coreGone = false
         state.core?.let { if (it.isValidTarget()) return }
         spawn(boss)
+    }
+
+    fun activeCore(boss: Npc): Npc? = room.state(boss).core
+
+    fun isMidair(boss: Npc): Boolean = room.state(boss).coreMidair
+
+    fun debugInfo(boss: Npc): String {
+        val state = room.state(boss)
+        val core = state.core
+        val arena = room.playersInArena(boss)
+        val coreInfo =
+            core?.let {
+                "coreAt=${it.coords} valid=${it.isValidTarget()} delayed=${it.isDelayed} " +
+                    "slot=${it.isSlotAssigned} visible=${it.isVisible} hp=${it.hitpoints}"
+            } ?: "coreAt=null"
+        return "midair=${state.coreMidair} nextDrain=${state.nextDrain} " +
+            "nextJump=${state.nextJump} cycle=${deps.mapClock.cycle} arena=${arena.size} " +
+            "gone=${state.coreGone} $coreInfo"
     }
 
     fun deleteActive(boss: Npc) {
@@ -111,7 +129,7 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
         state.coreMidair = true
         deps.worldQueues.add(proj.serverCycles) {
             if (!boss.isValidTarget()) return@add
-            val core = deps.spawnOwnedNpc(boss, Corp.CORE, tile) ?: return@add
+            val core = deps.spawnOwnedNpc(boss, Corp.CORE, tile, CORE_LIFETIME) ?: return@add
             owners[core] = boss
             state.core = core
             state.coreMidair = false
@@ -146,9 +164,12 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
     }
 
     private fun coreTick(core: Npc, boss: Npc) {
-        if (!core.isValidTarget() || !boss.isValidTarget()) return
         val state = room.state(boss)
         if (state.core !== core) return
+        if (state.coreMidair || !core.isValidTarget() || !boss.isValidTarget()) {
+            scheduleCoreTick(core, boss)
+            return
+        }
         val players = room.playersInArena(boss)
         if (players.isEmpty()) {
             scheduleCoreTick(core, boss)
@@ -219,10 +240,11 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
         deps.worldRepo.soundArea(source, Corp.CORE_LAUNCH_SOUND, radius = 4)
         val state = room.state(boss)
         state.coreMidair = true
-        deps.npcRepo.hide(core, proj.serverCycles)
+        core.infoProtocol.hide()
         deps.worldQueues.add(proj.serverCycles) {
-            if (!core.isValidTarget()) return@add
+            if (state.core !== core || !boss.isValidTarget() || core.hitpoints <= 0) return@add
             core.teleport(deps.collision, destination)
+            core.infoProtocol.reveal()
             state.coreMidair = false
         }
     }
@@ -241,6 +263,7 @@ constructor(private val deps: BossDeps, private val room: CorpRoomController) {
     private fun spotanim(name: String): Int = name.asRSCM(RSCMType.SPOTANIM)
 
     private companion object {
+        private const val CORE_LIFETIME = 1_000_000
         private const val CORE_SPAWN_RADIUS = 5
         private const val TILE_ATTEMPTS = 24
         private const val DRAIN_MESSAGE =

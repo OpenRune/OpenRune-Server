@@ -69,11 +69,6 @@ class CorpRoomController @Inject constructor(private val deps: BossDeps) {
         npc.rangedLvl = npc.type.ranged
     }
 
-    fun playersInCave(npc: Npc): List<Player> {
-        val room = state(npc).room
-        return deps.playerList.filter { it.coords.let(room::contains) && it.hitpoints > 0 }
-    }
-
     fun playersInArena(npc: Npc): List<Player> {
         val room = state(npc).room
         return deps.playerList.filter { it.coords.let(room::inBossRoom) && it.hitpoints > 0 }
@@ -87,7 +82,7 @@ class CorpRoomController @Inject constructor(private val deps: BossDeps) {
         val state = states[npc] ?: return
         if (state.generation != generation) return
         if (!npc.isValidTarget()) return
-        val players = playersInCave(npc)
+        val players = playersInArena(npc)
         if (players.isEmpty()) {
             state.healStage++
             npc.heal(emptyHeal(state.healStage))
