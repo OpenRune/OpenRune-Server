@@ -25,7 +25,9 @@ import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.PlayerQueueEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
+import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.front
+import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.skilling.SkillingAwardResult
@@ -65,10 +67,22 @@ class HerbloreProductionTest {
         f.player.inv[1] = InvObj("obj.snape_grass")
         assertTrue(potion.brew(f.player, result.output, NO_SAVES))
         AmuletOfChemistry.applyBrewOutput(f.player, result)
-        assertEquals(0, f.player.chemistryChargeCount())
+        assertEquals(AmuletOfChemistry.MAX_CHARGES, f.player.chemistryChargeCount())
         assertNull(f.player.front)
         assertEquals(1, f.player.inv.physicalCount(result.output))
         assertEquals(0, f.player.inv.physicalCount("obj.snape_grass"))
+
+        f.player.front = InvObj("obj.amulet_of_chemistry")
+        f.player.inv[2] = InvObj("obj.ranarrvial")
+        f.player.inv[3] = InvObj("obj.snape_grass")
+        val replacement = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertTrue(replacement.extraDoseApplied)
+        assertFalse(replacement.crumbled)
+        assertTrue(potion.brew(f.player, replacement.output, NO_SAVES))
+        AmuletOfChemistry.applyBrewOutput(f.player, replacement)
+        assertEquals(AmuletOfChemistry.MAX_CHARGES - 1, f.player.chemistryChargeCount())
+        assertEquals(InvObj("obj.amulet_of_chemistry"), f.player.front)
+        assertEquals(2, f.player.inv.physicalCount(result.output))
     }
 
     @Test
@@ -160,6 +174,84 @@ class HerbloreProductionTest {
         assertEquals(0, f.player.inv.physicalCount(potion.outputPotion.internalName))
     }
 
+    @Test
+    fun `guam tar replaces the consumed herb even without an existing output stack`() {
+        for (freeSlots in listOf(0, 14)) {
+            val f = Fixture()
+            val inv = f.player.inv
+            f.fillWithSpades(28 - freeSlots)
+            inv[0] = InvObj("obj.swamp_tar", 16)
+            inv[1] = InvObj("obj.guam_leaf")
+            inv[2] = InvObj("obj.pestle_and_mortar")
+
+            f.use(0, 1)
+            f.processQueue()
+
+            assertEquals(15, inv.physicalCount("obj.salamander_tar_green"))
+            assertEquals(1, inv.physicalCount("obj.swamp_tar"))
+            assertEquals(0, inv.physicalCount("obj.guam_leaf"))
+            assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
+            assertEquals(25 - freeSlots, inv.physicalCount("obj.spade"))
+            assertEquals(300, f.xp())
+        }
+    }
+
+    @Test
+    fun `crushing replaces the ingredient in a full inventory`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        f.fillWithSpades()
+        inv[0] = InvObj("obj.pestle_and_mortar")
+        inv[1] = InvObj("obj.unicorn_horn")
+
+        f.use(0, 1)
+        f.processQueue()
+
+        assertEquals(1, inv.physicalCount("obj.unicorn_horn_dust"))
+        assertEquals(0, inv.physicalCount("obj.unicorn_horn"))
+        assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
+        assertEquals(26, inv.physicalCount("obj.spade"))
+    }
+
+    @Test
+    fun `barbarian mixing uses the slots freed by the potion and roe`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        f.fillWithSpades()
+        inv[0] = InvObj("obj.2dose1attack")
+        inv[1] = InvObj("obj.brut_roe")
+
+        f.use(0, 1, makeOne = true)
+        f.processQueue()
+
+        assertEquals(1, inv.physicalCount("obj.brutal_2dose1attack"))
+        assertEquals(0, inv.physicalCount("obj.2dose1attack"))
+        assertEquals(0, inv.physicalCount("obj.brut_roe"))
+        assertEquals(26, inv.physicalCount("obj.spade"))
+    }
+
+    @Test
+    fun `a capped guam tar stack rejects production without consuming items or granting XP`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        f.fillWithSpades()
+        inv[0] = InvObj("obj.swamp_tar", 16)
+        inv[1] = InvObj("obj.guam_leaf")
+        inv[2] = InvObj("obj.pestle_and_mortar")
+        inv[3] = InvObj("obj.salamander_tar_green", Int.MAX_VALUE)
+        val before = inv.indices.map { inv[it] }
+
+        f.use(0, 1)
+        f.processQueue()
+
+        assertEquals(before, inv.indices.map { inv[it] })
+        assertEquals(0, f.xp())
+        assertEquals(
+            "You don't have enough inventory space to make this tar.",
+            f.messages.filterIsInstance<MessageGame>().single().message,
+        )
+    }
+
     private fun prayerPotion() = HerbloreFinishedRow.getRow("dbrow.herblore_prayer_potion")
 
     private fun HerbloreFinishedRow.brew(
@@ -189,9 +281,11 @@ class HerbloreProductionTest {
         private val initialXp = player.statMap.getFineXP("stat.herblore")
 
         init {
-            with(CleaningHerbsEvents()) {
-                ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
-            }
+            val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
+            with(CleaningHerbsEvents()) { scripts.startup() }
+            with(SwampTarEvents()) { scripts.startup() }
+            with(CrushingEvents(emptySet())) { scripts.startup() }
+            with(BarbarianMixesEvents()) { scripts.startup() }
         }
 
         fun xp() = player.statMap.getFineXP("stat.herblore") - initialXp
@@ -202,6 +296,16 @@ class HerbloreProductionTest {
             assertTrue(events.publish(this, HeldObjEvents.Op1(slot, obj, type, player.inv)))
         }
 
+        fun fillWithSpades(count: Int = 28) {
+            repeat(count) { player.inv[it] = InvObj("obj.spade") }
+        }
+
+        fun use(first: Int, second: Int, makeOne: Boolean = false) = run(makeOne) {
+            val firstType = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[first]).id))
+            val secondType = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[second]).id))
+            assertTrue(events.publish(this, HeldUEvents.Type(firstType, first, secondType, second)))
+        }
+
         fun processQueue() {
             val iterator = checkNotNull(player.weakQueueList.iterator())
             val queue = iterator.next()
@@ -209,7 +313,7 @@ class HerbloreProductionTest {
             run { assertTrue(events.publish(this, PlayerQueueEvents.Protected(queue.args, queue.id))) }
         }
 
-        private fun run(action: suspend ProtectedAccess.() -> Unit) {
+        private fun run(makeOne: Boolean = false, action: suspend ProtectedAccess.() -> Unit) {
             player.activeCoroutine = coroutine
             val access = ProtectedAccess(player, coroutine, context)
             var outcome: Result<Unit>? = null
@@ -218,6 +322,10 @@ class HerbloreProductionTest {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { outcome = result }
             })
+            if (makeOne) {
+                assertTrue(player.ui.containsModal("interface.skillmulti"))
+                coroutine.resumeWith(ResumePauseButtonInput("component.skillmulti:a", 1))
+            }
             checkNotNull(outcome).getOrThrow()
         }
     }

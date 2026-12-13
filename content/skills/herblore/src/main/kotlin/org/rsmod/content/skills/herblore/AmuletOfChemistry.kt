@@ -14,16 +14,8 @@ object AmuletOfChemistry {
     const val CHARGES_VARBIT = "varbit.charges_alchemists_amulet_quantity"
     const val STOP_ON_CRUMBLE_VARBIT = "varbit.alchemy_anim_toggles"
 
-    val AMULET_TYPES = setOf(
-        "obj.amulet_of_chemistry",
-        "obj.amulet_of_chemistry_imbued_charged",
-        "obj.amulet_of_chemistry_imbued_uncharged"
-    )
-
-    private val WEARABLE_TYPES = setOf(
-        "obj.amulet_of_chemistry",
-        "obj.amulet_of_chemistry_imbued_charged"
-    )
+    const val AMULET = "obj.amulet_of_chemistry"
+    // TODO: Implement the alchemist's amulet's separate charges, Check, Charge, and non-crumbling bonus.
 
     private val ALWAYS_FOUR_DOSE_UNF_POTS = setOf("obj.torstol")
     private val DOSE_PATTERN = Regex("^obj\\.(\\d)dose(.+)$")
@@ -36,13 +28,12 @@ object AmuletOfChemistry {
     )
 
     fun isWearing(player: Player): Boolean {
-        val neck = player.front ?: return false
-        return WEARABLE_TYPES.any { neck.isType(it) }
+        return player.front?.isType(AMULET) == true
     }
 
     fun rollBrewOutput(player: Player, random: GameRandom, potion: HerbloreFinishedRow): BrewResult {
         val baseOutput = potion.outputPotion.internalName
-        if (!isWearing(player) || player.chemistryCharges <= 0) {
+        if (!isWearing(player)) {
             return BrewResult(baseOutput, extraDoseApplied = false, crumbled = false)
         }
 
@@ -57,12 +48,12 @@ object AmuletOfChemistry {
             return BrewResult(baseOutput, extraDoseApplied = false, crumbled = false)
         }
 
-        return BrewResult(upgraded, extraDoseApplied = true, crumbled = player.chemistryCharges == 1)
+        return BrewResult(upgraded, extraDoseApplied = true, crumbled = player.chemistryChargeCount() == 1)
     }
 
     fun applyBrewOutput(player: Player, result: BrewResult) {
         if (!result.extraDoseApplied) return
-        player.chemistryCharges = (player.chemistryCharges - 1).coerceAtLeast(0)
+        player.chemistryCharges = player.chemistryChargeCount() - 1
         if (result.crumbled) player.front = null
     }
 
@@ -120,4 +111,8 @@ internal var Player.chemistryStopOnCrumble by boolVarBit(AmuletOfChemistry.STOP_
 
 fun Player.shouldStopBrewingOnChemistryCrumble(): Boolean = chemistryStopOnCrumble
 
-fun Player.chemistryChargeCount(): Int = chemistryCharges.coerceIn(0, AmuletOfChemistry.MAX_CHARGES)
+// A stored 0 is a full allowance: the player's first amulet and the one after a crumble start full.
+fun Player.chemistryChargeCount(): Int {
+    val max = AmuletOfChemistry.MAX_CHARGES
+    return chemistryCharges.takeIf { it > 0 }?.coerceAtMost(max) ?: max
+}

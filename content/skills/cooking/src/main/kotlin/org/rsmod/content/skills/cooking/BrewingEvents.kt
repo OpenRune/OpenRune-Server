@@ -9,31 +9,60 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.stat.cookingLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
-import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.table.cooking.CookingAlesRow
 import org.rsmod.content.skills.Material
 import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
 import org.rsmod.content.skills.openSkillMulti
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class BrewingEvents @Inject constructor() : PluginScript() {
+class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScript() {
 
     private val ales = CookingAlesRow.all()
 
-    data class Brewery(
+    // Persist boot-independent deadlines; Int wraparound is fine because only differences are used.
+    private val epochTickOffset = (System.currentTimeMillis() / GAME_TICK_MILLIS).toInt() - clock.cycle
+
+    private data class Brewery(
         val vatVarbit: String,
         val barrelVarbit: String,
+        val pendingBatch: String,
+        val readyTick: String,
     )
 
     private val breweries = listOf(
-        Brewery("varbit.brewing_vat_varbit_1", "varbit.brewing_barrel_varbit_1"),
-        Brewery("varbit.brewing_vat_varbit_2", "varbit.brewing_barrel_varbit_2"),
-        Brewery("varbit.brewing_vat_varbit_3", "varbit.brewing_barrel_varbit_3"),
-        Brewery("varbit.brewing_vat_varbit_4", "varbit.brewing_barrel_varbit_4"),
+        Brewery(
+            "varbit.brewing_vat_varbit_1",
+            "varbit.brewing_barrel_varbit_1",
+            "varp.brewing_pending_batch_1",
+            "varp.brewing_ready_tick_1",
+        ),
+        Brewery(
+            "varbit.brewing_vat_varbit_2",
+            "varbit.brewing_barrel_varbit_2",
+            "varp.brewing_pending_batch_2",
+            "varp.brewing_ready_tick_2",
+        ),
+        Brewery(
+            "varbit.brewing_vat_varbit_3",
+            "varbit.brewing_barrel_varbit_3",
+            "varp.brewing_pending_batch_3",
+            "varp.brewing_ready_tick_3",
+        ),
+        Brewery(
+            "varbit.brewing_vat_varbit_4",
+            "varbit.brewing_barrel_varbit_4",
+            "varp.brewing_pending_batch_4",
+            "varp.brewing_ready_tick_4",
+        ),
     )
 
     private val vatChildLocs = buildList {
@@ -96,7 +125,8 @@ class BrewingEvents @Inject constructor() : PluginScript() {
             onOpLocU(barrel, "obj.beer_glass") { collectBeer(it.loc.id) }
         }
 
-        onPlayerQueueWithArgs<BrewFermentTask>("queue.brewing_ferment") { ferment(it.args) }
+        onPlayerLogin { processBatches(player) }
+        onPlayerSoftTimer(FERMENT_TIMER) { processBatches(player) }
     }
 
     private suspend fun ProtectedAccess.handleVatItemUse(baseLocId: Int, obj: String) {
@@ -255,8 +285,7 @@ class BrewingEvents @Inject constructor() : PluginScript() {
     }
 
     private fun ProtectedAccess.turnValve(baseLocId: Int) {
-        val breweryIndex = valveBaseToBrewery[baseLocId] ?: 0
-        val brewery = breweries[breweryIndex]
+        val brewery = breweries[valveBaseToBrewery[baseLocId] ?: 0]
         val vatState = vars[brewery.vatVarbit]
 
         val recipe = ales.firstOrNull { it.vatOffset + 1 == vatState }
@@ -264,37 +293,68 @@ class BrewingEvents @Inject constructor() : PluginScript() {
             mes("The vat isn't ready to transfer yet.")
             return
         }
-        if (vars[brewery.barrelVarbit] != 0) {
+        if (barrelState(brewery) != 0) {
             mes("The barrel is still in use. Collect the beer first.")
             return
         }
 
         vars[brewery.vatVarbit] = 0
-        vars[brewery.barrelVarbit] = 2
+        vars[brewery.barrelVarbit] = FERMENTING
+        vars[brewery.pendingBatch] = recipe.barrelOffset
+        vars[brewery.readyTick] = epochTickOffset + clock.cycle + FERMENT_TICKS
+        processBatches(player)
         mes("You turn the valve and the brew transfers to the barrel to ferment.")
-
-        weakQueue("queue.brewing_ferment", 50, BrewFermentTask(ales.indexOf(recipe), breweryIndex))
     }
 
-    private fun ProtectedAccess.ferment(task: BrewFermentTask) {
-        val brewery = breweries[task.breweryIndex]
-        val recipe = ales.getOrNull(task.recipeIndex) ?: return
+    private fun processBatches(player: Player) {
+        val now = epochTickOffset + clock.cycle
+        var next = Int.MAX_VALUE
+        for (brewery in breweries) {
+            val normal = player.vars[brewery.pendingBatch]
+            if (normal == 0) continue
 
-        if (vars[brewery.barrelVarbit] != 2) return
+            val remaining = player.vars[brewery.readyTick] - now
+            if (remaining > FERMENT_TICKS) {
+                VarPlayerIntMapSetter.set(player, brewery.readyTick, now + FERMENT_TICKS)
+                next = minOf(next, FERMENT_TICKS)
+                continue
+            }
+            if (remaining > 0) {
+                next = minOf(next, remaining)
+                continue
+            }
 
-        val mature = Random.nextInt(100) < 5
-        vars[brewery.barrelVarbit] = if (mature) recipe.barrelOffset + 1 else recipe.barrelOffset
+            val result = if (Random.nextInt(100) < 5) normal + 1 else normal
+            VarPlayerIntMapSetter.set(player, brewery.barrelVarbit, result)
+            VarPlayerIntMapSetter.set(player, brewery.pendingBatch, 0)
+            VarPlayerIntMapSetter.set(player, brewery.readyTick, 0)
+        }
+        if (next == Int.MAX_VALUE) {
+            player.clearSoftTimer(FERMENT_TIMER)
+        } else {
+            player.softTimer(FERMENT_TIMER, next)
+        }
+    }
+
+    private fun ProtectedAccess.barrelState(brewery: Brewery): Int {
+        val state = vars[brewery.barrelVarbit]
+        // Old saves could retain the fermenting state after losing the only copy of the recipe.
+        if (state == FERMENTING && vars[brewery.pendingBatch] == 0) {
+            vars[brewery.barrelVarbit] = 0
+            return 0
+        }
+        return state
     }
 
     private fun ProtectedAccess.collectBeer(baseLocId: Int) {
         val brewery = getBreweryFromBarrel(baseLocId)
-        val state = vars[brewery.barrelVarbit]
+        val state = barrelState(brewery)
 
         if (state == 0) {
             mes("The barrel is empty.")
             return
         }
-        if (state == 2) {
+        if (state == FERMENTING) {
             mes("The barrel is still fermenting. Come back later.")
             return
         }
@@ -330,8 +390,10 @@ class BrewingEvents @Inject constructor() : PluginScript() {
         mes("You collect the ale from the barrel.")
     }
 
-    data class BrewFermentTask(
-        val recipeIndex: Int,
-        val breweryIndex: Int,
-    )
+    private companion object {
+        const val FERMENTING = 2
+        const val FERMENT_TIMER = "timer.brewing_ferment"
+        const val FERMENT_TICKS = 50
+        const val GAME_TICK_MILLIS = 600L
+    }
 }

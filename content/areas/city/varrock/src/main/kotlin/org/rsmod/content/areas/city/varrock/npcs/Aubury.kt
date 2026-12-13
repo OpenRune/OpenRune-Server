@@ -11,6 +11,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.rmNotes
+import org.rsmod.content.quest.area.lumbridge.rmNotesGiven
 import org.rsmod.content.skills.runecrafting.essence.teleportToRuneEssenceMine
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -40,6 +41,9 @@ class Aubury @Inject constructor(
         when {
             stage in RuneMysteriesQuest.STAGE_PACKAGE..RuneMysteriesQuest.STAGE_AWAITING_NOTES ->
                 auburyDeliverPackage(npc)
+            // UNVERIFIED: Aubury's dialogue after the notes are delivered (wiki journal).
+            stage == RuneMysteriesQuest.STAGE_NOTES && player.rmNotesGiven ->
+                auburyShopDialogue(npc, includeTeleport = false)
             stage == RuneMysteriesQuest.STAGE_NOTES -> auburyNotesFollowUp(npc)
             quest.isQuestCompleted(player) -> auburyShopDialogue(npc, includeTeleport = true)
             else -> auburyShopDialogue(npc, includeTeleport = false)
