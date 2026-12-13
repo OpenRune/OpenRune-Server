@@ -35,13 +35,6 @@ class SwampTarEvents : PluginScript() {
             return
         }
 
-        val hasFinishedTar = inv.contains(recipe.finishedTar.internalName)
-        val neededSlots = if (hasFinishedTar) 0 else SWAMP_TAR_PER_BATCH
-        if (inv.freeSpace() < neededSlots) {
-            mes("You don't have enough inventory space to make this tar.")
-            return
-        }
-
         weakQueue("queue.herblore_swamp_tar", 1, SwampTarTask(recipe))
     }
 
@@ -53,11 +46,7 @@ class SwampTarEvents : PluginScript() {
             return
         }
 
-        if (
-            !inv.contains(recipe.herb.internalName) ||
-            inv.count(SWAMP_TAR) < SWAMP_TAR_PER_BATCH ||
-            (inv.freeSpace() < SWAMP_TAR_PER_BATCH && !inv.contains(recipe.finishedTar.internalName))
-        ) {
+        if (!inv.contains(recipe.herb.internalName) || inv.count(SWAMP_TAR) < SWAMP_TAR_PER_BATCH) {
             resetAnim()
             return
         }
