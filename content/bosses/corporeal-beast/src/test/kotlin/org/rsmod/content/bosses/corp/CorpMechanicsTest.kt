@@ -1,10 +1,12 @@
 package org.rsmod.content.bosses.corp
 
+import dev.openrune.types.NpcServerType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
 
 class CorpMechanicsTest {
@@ -96,5 +98,27 @@ class CorpMechanicsTest {
         credit.reset()
         assertNull(credit.starter)
         assertFalse(credit.interfered)
+    }
+
+    @Test
+    fun `returning to default mode restores hunt range so corp can re-aggro`() {
+        val type =
+            NpcServerType(
+                id = 319,
+                name = "Corporeal Beast",
+                size = 5,
+                huntMode = 8,
+                huntRange = 20,
+            )
+        val npc = Npc(type, CoordGrid(2993, 4254, 2))
+        npc.setHunt(0)
+        assertEquals(0, npc.huntRange)
+        npc.defaultMode()
+        assertEquals(20, npc.huntRange)
+        assertEquals(8, npc.huntMode)
+        npc.setHunt(0)
+        npc.resetMode()
+        assertEquals(20, npc.huntRange)
+        assertEquals(8, npc.huntMode)
     }
 }

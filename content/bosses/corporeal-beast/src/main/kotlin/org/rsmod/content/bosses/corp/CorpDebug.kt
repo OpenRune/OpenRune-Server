@@ -136,7 +136,9 @@ constructor(
                         "mag=${boss.magicLvl} core=${state.core != null} " +
                         "gone=${state.coreGone} healStage=${state.healStage} " +
                         "spawn=${boss.spawnCoords} dir=${boss.respawnDir} " +
-                        "wander=${boss.wanderRange} face=${boss.pendingFaceAngle.intValue}",
+                        "wander=${boss.wanderRange} hunt=${boss.type.huntMode}/${boss.huntRange} " +
+                        "atkRange=${boss.attackRange} maxRange=${boss.type.maxRange} " +
+                        "chase=${boss.type.giveChase} face=${boss.pendingFaceAngle.intValue}",
                 )
             }
             else -> player.mes("Unknown ::corp argument '${args.first()}'.")

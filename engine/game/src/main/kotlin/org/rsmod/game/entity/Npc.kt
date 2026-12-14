@@ -627,16 +627,19 @@ public class Npc(
             null
         }
 
+    @OptIn(InternalApi::class)
     public fun resetMode() {
         clearInteraction()
         resetFaceEntity()
+        resetHunt()
         mode = null
     }
 
+    @OptIn(InternalApi::class)
     public fun defaultMode() {
         clearInteraction()
         resetFaceEntity()
-
+        resetHunt()
         mode = defaultMode
     }
 

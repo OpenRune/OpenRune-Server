@@ -39,9 +39,14 @@ No Corp content scripts existed before this branch.
 - Idle wander observed up to +/-9 tiles from the spawn pin (boss at 2984,4263 and 2989,4258 while
   idle), so `wanderRange` must be >= 9; plan uses 10.
 - Facing when idle in the logs: north. Plan: `respawnDir = North`.
-- The beast does **not** chase. It attacks from range (log: attacked from 15 tiles, never moved
-  while the player fought from range). Plan: `giveChase = false`, `huntMode = 8`
-  (`stalk.aggressive_ranged`, AP), `huntRange = 20`, `maxRange = 40`, `attackRange = 2`.
+- The beast is **aggressive** (wiki infobox: Aggressive Yes). In every logged session it opened
+  with a magic attack before the player's first attack (log 3359 tick 19 vs player first op at
+  tick 29; log 3365 tick 14 vs tick 15). The maximum observed attack distance in the logs is a
+  15-tile bounds gap (log 3359, Corp at 2989,4258 to player at 2974,4255). In OpenRune the cache
+  `attackRange` is also the AP/attack reach, so it must be 15, not melee-sized: with 2 the beast
+  could only start attacking within 2 tiles and had to walk at the target first. It does not chase
+  a player who stays within that reach. Plan: `giveChase = false`, `huntMode = 8`
+  (`stalk.aggressive_ranged`, AP), `huntRange = 20`, `maxRange = 40`, `attackRange = 15`.
 - Respawn: 50 ticks (30 s).
 
 ### Attacks (attack speed 4)
@@ -129,7 +134,7 @@ distance`, client cycles):
 huntMode = 8
 huntRange = 20
 maxRange = 40
-attackRange = 2
+attackRange = 15
 wanderRange = 10
 respawnDir = "North"
 respawnRate = 50
@@ -210,6 +215,11 @@ Done and committed on `feat/corporeal-beast`:
   (`CorpFightCredit`). On the lethal hit, the NPC hero points and damage contributions are cleared
   so no kill count, drops or loot are awarded; `CorpIronmanLootHook` also suppresses the drop table
   as a fallback. Public rooms and private instances are unaffected.
+- Aggression: cache `huntMode=8` (`stalk.aggressive_ranged`), `huntRange=20`, `attackRange=15`,
+  `maxRange=40`, `giveChase=false`; `::corp state` reports
+  `hunt=8/20 atkRange=15 maxRange=40 chase=false`. `Npc.resetMode()`/`defaultMode()` now restore
+  hunt settings, so an aggressive NPC that loses its target can re-aggro instead of staying
+  passive until respawn (previously `huntRange` stayed 0).
 - `::corp` debug command (lobby/room/iron/core/corekill/drain/interfere/heal/hp/state/proc),
   development worlds only.
 - Unit tests for the empty/crowded heal curves, stomp footprint, room bounds, copy routing and the
@@ -246,6 +256,12 @@ Live verification (client via MCP):
   exactly `(2993,4254)`; `::corp state` reports `spawn=(2993,4254) dir=North wander=10`. Sampled
   wander positions stayed 1-9 tiles from the spawn (Chebyshev), within the configured 10, and the
   packet logs' `[add] ... spawnangle=north` matches the cache `respawnDir`.
+- Aggression live check: with the player at the safe boss-room entry `(2974,4257)` and Corp at
+  `(2989,4259)` (15 tiles away, `inCombat=false`, no attackers at arrival tick 3144), Corp opened
+  with animation 1681 on the next tick (3145) and kept attacking every 4 ticks; the player never
+  interacted and only started auto-retaliating at tick 3149. After teleporting to Lumbridge (target
+  invalid), `::corp state` showed `hunt=8/20` again, and returning to the entry tile re-triggered
+  the automatic attack at 15 tiles. The new cache config test asserts these NPC/hunt fields.
 - 3-minute full heal: with the player inside the room and not attacking (HP held at 1501), the
   boss fully healed to 2000 about 338 ticks after `::corp heal`. The full heal now resets its own
   timer, so it does not repeatedly re-heal every 7 ticks after the reset.
@@ -279,7 +295,8 @@ Remaining / verification:
 
 - The 8+ player heal formula/threshold is unit-tested (`crowdedHeal`: 0 below eight, 40 at eight,
   50 at ten); an eight-player live run still needs more clients. The unit tests also cover the
-  empty heal curve, stomp footprint, room bounds, copy routing and fight-credit tracker.
+  empty heal curve, stomp footprint, room bounds, copy routing, fight-credit tracker, hunt-reset
+  re-aggro and Corp's aggressive NPC/hunt cache fields.
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
   menu until a chat-channel system exists (user-approved deviation).
 - All other Corporeal Beast, lair, instance and ironman-loot requirements have been live-verified.
@@ -287,7 +304,7 @@ Remaining / verification:
 ## Decisions
 
 1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 10`, `respawnDir = North`,
-   `giveChase = false`, `huntMode = 8`.
+   `giveChase = false`, `huntMode = 8`, `attackRange = 15` (matches the logged 15-tile open).
 2. Scope: public lair, ironman room and the private portal instance.
 3. Corp uses its own damage-counter interface 13; the generic boss HP bar is deliberately not
    enabled (`param.boss_hp_bar_mode` removed, matching the packet logs).
