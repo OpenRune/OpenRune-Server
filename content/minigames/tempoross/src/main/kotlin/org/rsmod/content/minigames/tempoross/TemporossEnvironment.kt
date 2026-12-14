@@ -72,7 +72,7 @@ constructor(
                     TemporossConstants.ATTACK_INTERVAL_MIN_TICKS,
                     TemporossConstants.ATTACK_INTERVAL_MAX_TICKS,
                 )
-        game.nextAttackWave = true
+        game.attackStep = 0
         game.torrentImpact = -1
         game.torrentCannon = -1
         game.torrentCannoneerStarsTick = -1
@@ -126,21 +126,22 @@ constructor(
         if (game.phase != TemporossPhase.ENERGY) return
         if (game.energy * 10 <= game.energyMax) return
         if (tick < game.nextAttackTick) return
-        val torrent =
-            game.torrentImpact < 0 &&
-                random.of(100) < TemporossConstants.TORRENT_CHANCE_PERCENT
-        when {
-            torrent && startTorrent(game, players, tick) -> Unit
-            game.nextAttackWave -> startWave(game, players, tick)
-            else -> startLightning(game, players, tick)
+        when (TemporossConstants.attackForStep(game.attackStep)) {
+            TemporossConstants.Attack.Wave -> startWave(game, players, tick)
+            TemporossConstants.Attack.Lightning -> startLightning(game, players, tick)
+            TemporossConstants.Attack.Torrent -> {
+                if (!startTorrent(game, players, tick)) {
+                    startWave(game, players, tick)
+                }
+            }
         }
+        game.attackStep += 1
         game.nextAttackTick =
             tick +
                 random.of(
                     TemporossConstants.ATTACK_INTERVAL_MIN_TICKS,
                     TemporossConstants.ATTACK_INTERVAL_MAX_TICKS,
                 )
-        game.nextAttackWave = !game.nextAttackWave
     }
 
     private fun tickWave(

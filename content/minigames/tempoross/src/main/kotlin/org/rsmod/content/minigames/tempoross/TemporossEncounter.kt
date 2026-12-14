@@ -71,7 +71,7 @@ class TemporossEncounter(val instanceId: InstanceId) {
     val fireFlags: IntArray = intArrayOf(0, 0, 0, 0)
 
     var nextAttackTick: Int = 0
-    var nextAttackWave: Boolean = true
+    var attackStep: Int = 0
     var torrentImpact: Int = -1
     var torrentCannon: Int = -1
     var torrentCannoneerStarsTick: Int = -1

@@ -158,7 +158,6 @@ object TemporossConstants {
 
     const val ATTACK_INTERVAL_MIN_TICKS: Int = 46
     const val ATTACK_INTERVAL_MAX_TICKS: Int = 57
-    const val TORRENT_CHANCE_PERCENT: Int = 25
     const val TORRENT_WARNING_TICKS: Int = 6
     const val TORRENT_DISABLE_TICKS: Int = 24
     const val TORRENT_STUN_TICKS: Int = 8
@@ -703,6 +702,19 @@ object TemporossConstants {
     const val LIGHTNING_SHADOW_SHORT: String = "loc.tempoross_lightning_shadow_short"
 
     data class FireSite(val source: CoordGrid, val region: Int)
+
+    enum class Attack {
+        Wave,
+        Lightning,
+        Torrent,
+    }
+
+    fun attackForStep(step: Int): Attack =
+        when (step % 4) {
+            0, 2 -> Attack.Wave
+            1 -> Attack.Lightning
+            else -> Attack.Torrent
+        }
 
     val FIRE_SITES: List<FireSite> =
         listOf(

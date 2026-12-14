@@ -575,17 +575,22 @@ The module registers `::tempoross` for development worlds:
 
 ## Known deviations / open questions
 
-- Fishing-spot movement and the separate double spot are implemented from the
-  captured tiles and timings, but the per-spot 0-8 tick stagger is randomised
-  rather than replayed from the capture.
-- Torrent is implemented from the single captured event in 552. It now rolls a
-  25% chance on each attack cooldown instead of firing at storm 204; the
-  selection rule is inferred, not captured. The player stun duration/lock
-  follows the stun-star sequence because no capture shows a player caught
-  mid-load.
-- Fire HUD regions follow the four-site mapping; the captures are not fully
-  self-consistent for the north slot, so the exact per-site HUD assignment
-  still needs a dedicated capture.
+- Fishing-spot movement uses the captured 64-72 tick cycle (64 + 0-8) and the
+  captured double-spot interval/lifetime, but a single spot's telejumps in the
+  captures vary from 44 to 77 ticks and the first move shifts with the phase
+  state, so the exact trigger (timer vs. catches) is still open. The current
+  per-spot jitter reproduces the captured range, not a replayable schedule.
+- Attacks follow the captured four-step rotation `wave, lightning, wave,
+  torrent`, reset at each energy phase. 552's full phase ran 16347 wave (storm
+  53), 16402 lightning (107), 16456 wave (161) and 16499 torrent (205); the
+  1858 phases start with a wave and then lightning. The old 25% torrent roll is
+  removed. The stun duration/lock follows the stun-star sequence because no
+  capture shows a player caught mid-load.
+- The fire HUD mapping is capture-confirmed for west/east/south: at 16454 the
+  west fire (3036,2978) lit `fire_2`, the east fire (3059,2976) lit `fire_3`
+  and the south fire (3049,2963) lit `fire_4`; dousing the east fire at 16188
+  cleared `fire_3`. The north bit follows by elimination (region 0). The four
+  flags are region occupancy, not one flag per fire tile.
 - Both retreats are live-verified: the enraged path runs the out-of-control
   line, host line, transform and 29-tick retreat; the direct storm-max path runs
   the cannons mesbox, host retreat line, enraged transform, wave script, a
@@ -612,17 +617,15 @@ The module registers `::tempoross` for development worlds:
   used 3. No direct sample was re-read in this audit. The octant knockback,
   knockdown animation and debris/splash placement come from the reference
   implementation because every audited wave hit a tethered player.
-- Fires still drive the four HUD bits by region (north island, west ship, east
-  ship, south island). The captures are not self-consistent enough to prove a
-  primary-site mapping.
 - Harpoon charges use `varobj.charges_65535`; an active harpoon whose charge
   var is still zero is treated as fresh and starts at its maximum on first
   use. The infernal `Check` (CC_OP identifier 3) and `Toggle` (identifier 4)
   options are live-verified against the wiki's item options.
 - Combat Achievement completion is recorded per fight, but no CA rewards,
   points or interface entries are granted until the repo-wide CA system exists.
-- Attack cooldowns use the captured 46-57 tick range. The exact OSRS roll and
-  the torrent/target selection remain inferred.
+- Attack cooldowns keep the captured 46-57 tick range; the exact OSRS roll
+  remains inferred. Torrent target selection and the player stun window are
+  taken from the single 552 event.
 - The Unkah gate warning uses the native 565 interface and varbit 3860. The
   Doomsayer does not yet turn warnings back on, and the elite Desert Diary
   bypass and desert-robes task are not implemented.

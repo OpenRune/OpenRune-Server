@@ -151,8 +151,24 @@ class TemporossMathTest {
     }
 
     @Test
+    fun `attack rotation follows the captured wave lightning wave torrent order`() {
+        assertEquals(
+            listOf(
+                TemporossConstants.Attack.Wave,
+                TemporossConstants.Attack.Lightning,
+                TemporossConstants.Attack.Wave,
+                TemporossConstants.Attack.Torrent,
+                TemporossConstants.Attack.Wave,
+                TemporossConstants.Attack.Lightning,
+                TemporossConstants.Attack.Wave,
+                TemporossConstants.Attack.Torrent,
+            ),
+            (0 until 8).map(TemporossConstants::attackForStep),
+        )
+    }
+
+    @Test
     fun `torrent matches the captured cast and disable window`() {
-        assertEquals(25, TemporossConstants.TORRENT_CHANCE_PERCENT)
         assertEquals(6, TemporossConstants.TORRENT_WARNING_TICKS)
         assertEquals(24, TemporossConstants.TORRENT_DISABLE_TICKS)
         assertEquals(8, TemporossConstants.TORRENT_STUN_TICKS)
