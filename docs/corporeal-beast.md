@@ -117,7 +117,8 @@ distance`, client cycles):
 - Brazier `corp_ironman_brazier_on` while at least one player is in the boss room, off when empty.
 - Pets cannot enter: "Your follower hides in fear and refuses to enter the cave." Dropping a pet
   inside: "Your follower hides in fear and won't come out."
-- Private instance: portal in the lobby, 200,000 coins, chat-channel group, ironmen excluded.
+- Private instance: portal in the lobby, 200,000 coins, chat-channel group, ironmen excluded from
+  group instances but able to create their own private instance (full 200,000 coins, not shared).
 - Music: lobby -> Shining Spirit, boss room -> Bane, via modern music areas.
 - Only the top damage contributor gets loot and kill credit. Ironmen are not awarded loot if the
   beast attacked another player during the kill.
@@ -203,11 +204,20 @@ Done and committed on `feat/corporeal-beast`:
 - Access: cave in-combat block, pet refusal, ironman room routing, passage go-through/peek (both
   directions), exit, brazier on/off.
 - Private instance: the lair's private portal (multi-loc `loc.corp_privateportal` driven by
-  `varbit.corp_beast_insideinstance`) opens the shared instance menu; 200,000 coins, 100 players,
-  the copied lair region (boss spawn included), instance-aware passage/HUD/music/core, and
-  `destroyWhenEmpty` so it closes when the last player leaves. Ironmen can create and use their own
-  instance but are ejected from other players' instances (the chat-channel/rank key is replaced by
-  the shared Private/Friends/Code menu because the game has no chat-channel system).
+  `varbit.corp_beast_insideinstance`) drives a Corp-specific instance menu in `CorpInstance`
+  (extending `InstanceScript` via `onEnterObject`): 200,000 coins, 100 players, the copied lair
+  region (boss spawn included), instance-aware passage/HUD/music/core, and `destroyWhenEmpty` so it
+  closes when the last player leaves. Normal players get the shared Private/Friends/Code creation
+  menu and Join Friend's Instance / Join by Code. Ironmen get a private-only confirmation flow
+  (`Create a private ... instance?` -> `InstanceAccess.Private`, no access picker or join options),
+  are charged the full 200,000 coins, and own an instance other players cannot enter; they cannot
+  join another player's instance. Ironman ownership is recorded and rechecked against the owner's
+  live gamemode (with leave/logout snapshots): any ironman-owned session has its access forced to
+  `Private`, normal joiners receive `"You cannot enter an Ironman's instance."`, and an ironman
+  trying to join another player's instance receives
+  `"Ironmen cannot enter another player's instance."` as a server-side safety net. The
+  chat-channel rank key is replaced by the shared Private/Friends/Code menu because the game has no
+  chat-channel system.
 - Damage counter: `interface.corp_beast` opened as an overlay on entering the boss room, closed on
   leaving; `varbit.corp_beast_damage` accumulates the player's hits and resets on death and respawn.
 - Ironman kill credit: the first player to damage the beast or be attacked by it starts the fight;
@@ -278,9 +288,8 @@ Live verification (client via MCP):
     the cave."`
   - Group join: corp1 created a Friends instance (200k, region 41217), corp2 joined by owner name
     (`corp1`) and both appeared at the instance entry `(10324,94)`.
-  - Ironman ejection: corp1 recreated the instance as an ironman owner (region 41985); corp2 joined
-    by name and received `"Ironmen cannot enter another player's instance."`, returning to the
-    lobby `(2964,4254)`.
+  - Ironman ejection: superseded by the Corp-specific portal rework below; normal joiners to an
+    ironman-owned instance now receive `"You cannot enter an Ironman's instance."`.
   - Real two-player interference: both hit the ironman-room beast (corp1 6, corp2 18 damage) and
     corp1 killed it; both kill counts stayed 0, no drops and no kill-count messages. The respawned
     solo control then gave kill count 1, `"Your Corporeal Beast kill count is: 1."` and an
@@ -295,6 +304,24 @@ Live verification (client via MCP):
     varp moved 2 -> 3 only on corp9 (corp8 stayed 0), and `Runite ore` x20 dropped to corp9 only.
     This confirms top damage gets kill credit and loot even when a lower-damage player lands the
     killing blow.
+- Ironman private-instance ownership (corp9 via MCP 7780, corp8 via 7781, both normal at the public
+  lobby portal):
+  - Ironman creation: corp9 `::gamemode ironman` (`varbit.ironman` 1777 = 1); portal op Enter showed
+    only `Create a private Corporeal Beast instance?` with `Yes - pay 200.000 coins and create.` /
+    `No.` (no Private/Friends/Code picker, no Join Friend's Instance/Join by Code). Confirming
+    entered the instance at `(10324,94,2)` (region 41217) with
+    `varbit.corp_beast_insideinstance` 2185 = 1 and coins 1,000,000 -> 800,000 (full 200,000 fee).
+  - Normal joiner refused: corp8 (normal) opened the normal portal menu, chose Join Friend's
+    Instance, entered `corp9`, and received `"You cannot enter an Ironman's instance."` while
+    remaining in the lobby `(2966,4252,2)`.
+  - Pre-existing Friends instance changed to ironman: corp9 (normal) created a Friends instance
+    (coins 800,000 -> 600,000, region 41985), then ran `::gamemode ironman` while inside
+    (`varbit.ironman` = 1). Corp8 joined by name `corp9` and again received
+    `"You cannot enter an Ironman's instance."`, staying in the lobby, confirming the session was
+    forced private after the owner's gamemode change.
+  - Normal group join regression check: corp9 (normal) created a Friends instance (coins
+    600,000 -> 400,000, region 42753) and corp8 joined by name `corp9`; both arrived at
+    `(10708,94,2)` with `varbit.corp_beast_insideinstance` = 1.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
 - The first core test crashed the server on a synthetic `compareBy` class (development
@@ -305,8 +332,9 @@ Remaining / verification:
 
 - The 8+ player heal formula/threshold is unit-tested (`crowdedHeal`: 0 below eight, 40 at eight,
   50 at ten); an eight-player live run still needs more clients. The unit tests also cover the
-  empty heal curve, stomp footprint, room bounds, copy routing, fight-credit tracker, hunt-reset
-  re-aggro and Corp's aggressive NPC/hunt cache fields.
+  empty heal curve, stomp footprint, room bounds, copy routing, fight-credit tracker, ironman
+  private-instance access decisions, hunt-reset re-aggro and Corp's aggressive NPC/hunt cache
+  fields.
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
   menu until a chat-channel system exists (user-approved deviation).
 - All other Corporeal Beast, lair, instance and ironman-loot requirements have been live-verified.
@@ -321,6 +349,8 @@ Remaining / verification:
 4. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.
 5. Private instance: the game has no chat-channel system (no join/rank/membership state or
    packets), so the portal uses the shared Private / Friends-by-owner-name / 4-char-code instance
-   menu instead of the OSRS chat-channel key. Fee, is-ironman exclusions, "closes when empty" and
-   repeated boss respawns are preserved; channel rank enforcement and ejection on channel leave
-   cannot be represented until a chat-channel system exists.
+   menu instead of the OSRS chat-channel key. Fee, ironman ownership rules (ironmen can create/rejoin
+   their own private instance at the full fee, cannot share it or join another player's instance,
+   and other players cannot enter an ironman-owned instance), "closes when empty" and repeated boss
+   respawns are preserved; channel rank enforcement and ejection on channel leave cannot be
+   represented until a chat-channel system exists.

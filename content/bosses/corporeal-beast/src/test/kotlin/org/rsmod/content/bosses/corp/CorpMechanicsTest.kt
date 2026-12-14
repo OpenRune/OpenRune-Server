@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.instances.InstanceAccess
 import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
 
@@ -98,6 +99,93 @@ class CorpMechanicsTest {
         credit.reset()
         assertNull(credit.starter)
         assertFalse(credit.interfered)
+    }
+
+    @Test
+    fun `ironman instance creation is always private`() {
+        assertEquals(
+            InstanceAccess.Private,
+            CorpInstanceAccess.creationAccess(true, InstanceAccess.Friends),
+        )
+        assertEquals(
+            InstanceAccess.Private,
+            CorpInstanceAccess.creationAccess(true, InstanceAccess.Code("ABCD")),
+        )
+        assertEquals(
+            InstanceAccess.Friends,
+            CorpInstanceAccess.creationAccess(false, InstanceAccess.Friends),
+        )
+    }
+
+    @Test
+    fun `ironman owners cannot share an existing instance`() {
+        assertEquals(
+            InstanceAccess.Private,
+            CorpInstanceAccess.enforcedAccess(true, InstanceAccess.Friends),
+        )
+        assertEquals(
+            InstanceAccess.Private,
+            CorpInstanceAccess.enforcedAccess(true, InstanceAccess.Code("ABCD")),
+        )
+        assertEquals(
+            InstanceAccess.Code("ABCD"),
+            CorpInstanceAccess.enforcedAccess(false, InstanceAccess.Code("ABCD")),
+        )
+    }
+
+    @Test
+    fun `instance counts as ironman owned after owner changes gamemode`() {
+        assertTrue(CorpInstanceAccess.isIronmanOwned(recorded = true, onlineOwnerIronman = false))
+        assertTrue(CorpInstanceAccess.isIronmanOwned(recorded = false, onlineOwnerIronman = true))
+        assertTrue(CorpInstanceAccess.isIronmanOwned(recorded = null, onlineOwnerIronman = true))
+        assertFalse(CorpInstanceAccess.isIronmanOwned(recorded = false, onlineOwnerIronman = false))
+        assertFalse(CorpInstanceAccess.isIronmanOwned(recorded = null, onlineOwnerIronman = null))
+    }
+
+    @Test
+    fun `ironman cannot join another player's instance`() {
+        assertEquals(
+            CorpInstanceAccess.IRONMAN_JOIN_REFUSED,
+            CorpInstanceAccess.joinRefusal(
+                isOwner = false,
+                playerIronman = true,
+                ownerIronman = false,
+            ),
+        )
+        assertEquals(
+            CorpInstanceAccess.IRONMAN_JOIN_REFUSED,
+            CorpInstanceAccess.joinRefusal(
+                isOwner = false,
+                playerIronman = true,
+                ownerIronman = true,
+            ),
+        )
+        assertNull(
+            CorpInstanceAccess.joinRefusal(
+                isOwner = true,
+                playerIronman = true,
+                ownerIronman = true,
+            )
+        )
+    }
+
+    @Test
+    fun `normal player cannot join ironman owned instance`() {
+        assertEquals(
+            CorpInstanceAccess.IRONMAN_OWNED_REFUSED,
+            CorpInstanceAccess.joinRefusal(
+                isOwner = false,
+                playerIronman = false,
+                ownerIronman = true,
+            ),
+        )
+        assertNull(
+            CorpInstanceAccess.joinRefusal(
+                isOwner = false,
+                playerIronman = false,
+                ownerIronman = false,
+            )
+        )
     }
 
     @Test
