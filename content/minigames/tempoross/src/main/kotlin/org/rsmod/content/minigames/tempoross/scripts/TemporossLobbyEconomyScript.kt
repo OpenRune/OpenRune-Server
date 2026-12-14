@@ -525,6 +525,7 @@ constructor(
     }
 
     private fun ProtectedAccess.showStats() {
+        globalStats.refresh()
         ifOpenMain(TemporossConstants.STATS_INTERFACE)
         ifSetText(
             "component.tempoross_stats:text_mybestpoints_data",

@@ -508,6 +508,10 @@ The module registers `::tempoross` for development worlds:
   helping the Spirit Anglers?` / `Goodbye.` instead of returning to the
   top-level lore menu, matching the transcript; the initial and subsequent
   top-level menus still show the expected options.
+- 2026-12-14, global stats live: a forced 108s win wrote `total=1` and
+  `fastest=1:48` to `tempoross_global_stats`; restarting the server and
+  reopening interface 682 still showed `1` and `1:48`, and a second 120s win
+  changed the board to `2` and `1:48`.
 - 2026-11-28, M4 fishing spots: `::tempoross spots` moved the north spots and
   spawned a `10569` double spot; a second use left the normals at
   `(3038,2868)`/`(3037,2868)` with the double spot at `(3051,2867)` and played
@@ -609,9 +613,11 @@ The module registers `::tempoross` for development worlds:
 - The hand-out itself goes through the
   treasure-trails module (`ClueScrollDrops.resolve`), which decides between a
   clue scroll, a scroll box, or nothing when the player is at their limit.
-- The stats board's global columns use a process-wide
-  `TemporossGlobalStats` (they reset on restart); a cross-world statistics
-  table is still pending.
+- The stats board's global columns read and write the shared
+  `public.tempoross_global_stats` row through `GameDatabase`, so subdues and
+  fastest time survive restarts and are shared between worlds using the same
+  database. The table is created lazily; if the database is unavailable the
+  process keeps an in-memory cache until the next successful access.
 - The capture-derived fishing and spirit-pool rates are Leagues V rates (echo
   harpoon). The normal rates are 4 ticks for both; the exact echo-harpoon
   reduction (one or two ticks) is not needed for normal worlds.
