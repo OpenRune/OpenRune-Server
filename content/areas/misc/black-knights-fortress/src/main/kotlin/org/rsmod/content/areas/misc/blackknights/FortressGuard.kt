@@ -2,7 +2,6 @@ package org.rsmod.content.areas.misc.blackknights
 
 import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
-import org.rsmod.api.npc.aggression.AggressionTolerance
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -24,12 +23,10 @@ class FortressGuard
 @Inject
 constructor(
     private val locs: LocRepository,
-    private val tolerance: AggressionTolerance,
     private val npcs: NpcRepository,
     private val interactions: AiPlayerInteractions,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        for (knight in KNIGHTS) tolerance.enroll(knight)
         onOpLoc1("loc.bkfortressdoor1") { entrance(it.loc) }
         onOpLoc1("loc.bkfortressdoor2") { meetingRoom(it.loc) }
         onOpLoc1("loc.bkfortressdoor3") { crossDoor(it.loc) }
