@@ -35,6 +35,11 @@ class SwampTarEvents : PluginScript() {
             return
         }
 
+        if (!inv.contains(PESTLE_AND_MORTAR)) {
+            objbox(PESTLE_AND_MORTAR, "You need a pestle & mortar to mix the herb into the<br>swamp tar.")
+            return
+        }
+
         weakQueue("queue.herblore_swamp_tar", 1, SwampTarTask(recipe))
     }
 
@@ -46,7 +51,11 @@ class SwampTarEvents : PluginScript() {
             return
         }
 
-        if (!inv.contains(recipe.herb.internalName) || inv.count(SWAMP_TAR) < SWAMP_TAR_PER_BATCH) {
+        if (
+            !inv.contains(PESTLE_AND_MORTAR) ||
+            !inv.contains(recipe.herb.internalName) ||
+            inv.count(SWAMP_TAR) < SWAMP_TAR_PER_BATCH
+        ) {
             resetAnim()
             return
         }
@@ -95,6 +104,7 @@ class SwampTarEvents : PluginScript() {
     private data class SwampTarTask(val recipe: HerbloreSwampTarRow)
 
     companion object {
+        private const val PESTLE_AND_MORTAR = "obj.pestle_and_mortar"
         private const val SWAMP_TAR = "obj.swamp_tar"
         private const val SWAMP_TAR_PER_BATCH = 15
     }
