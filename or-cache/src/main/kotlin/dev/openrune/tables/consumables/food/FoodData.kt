@@ -1830,5 +1830,75 @@ internal enum class FoodData(
         combo = true,
         eatDelay = listOf(3),
         combatDelay = listOf(2),
+    ),
+    COX_PYSK_FISH(
+        row = "dbrow.cox_fish_0",
+        items = listOf("obj.raids_fish0_cooked"),
+        heal = 5,
+    ),
+    COX_SUPHI_FISH(
+        row = "dbrow.cox_fish_1",
+        items = listOf("obj.raids_fish1_cooked"),
+        heal = 8,
+    ),
+    COX_LECKISH_FISH(
+        row = "dbrow.cox_fish_2",
+        items = listOf("obj.raids_fish2_cooked"),
+        heal = 11,
+    ),
+    COX_BRAWK_FISH(
+        row = "dbrow.cox_fish_3",
+        items = listOf("obj.raids_fish3_cooked"),
+        heal = 14,
+    ),
+    COX_MYCIL_FISH(
+        row = "dbrow.cox_fish_4",
+        items = listOf("obj.raids_fish4_cooked"),
+        heal = 17,
+    ),
+    COX_ROQED_FISH(
+        row = "dbrow.cox_fish_5",
+        items = listOf("obj.raids_fish5_cooked"),
+        heal = 20,
+    ),
+    COX_KYREN_FISH(
+        row = "dbrow.cox_fish_6",
+        items = listOf("obj.raids_fish6_cooked"),
+        heal = 23,
+    ),
+    COX_GUANIC_BAT(
+        row = "dbrow.cox_bat_0",
+        items = listOf("obj.raids_bat0_cooked"),
+        heal = 5,
+    ),
+    COX_PRAEL_BAT(
+        row = "dbrow.cox_bat_1",
+        items = listOf("obj.raids_bat1_cooked"),
+        heal = 8,
+    ),
+    COX_GIRAL_BAT(
+        row = "dbrow.cox_bat_2",
+        items = listOf("obj.raids_bat2_cooked"),
+        heal = 11,
+    ),
+    COX_PHLUXIA_BAT(
+        row = "dbrow.cox_bat_3",
+        items = listOf("obj.raids_bat3_cooked"),
+        heal = 14,
+    ),
+    COX_KRYKET_BAT(
+        row = "dbrow.cox_bat_4",
+        items = listOf("obj.raids_bat4_cooked"),
+        heal = 17,
+    ),
+    COX_MURNG_BAT(
+        row = "dbrow.cox_bat_5",
+        items = listOf("obj.raids_bat5_cooked"),
+        heal = 20,
+    ),
+    COX_PSYKK_BAT(
+        row = "dbrow.cox_bat_6",
+        items = listOf("obj.raids_bat6_cooked"),
+        heal = 23,
     )
 }

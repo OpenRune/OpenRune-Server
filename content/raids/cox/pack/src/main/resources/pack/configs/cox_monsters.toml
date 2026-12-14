@@ -1,0 +1,501 @@
+[[npc]]
+id = "npc.raids_vanguard_dormant"
+inherit = "npc.raids_vanguard_dormant"
+hitpointsOverride = 180
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 160
+rangedOverride = 150
+magicOverride = 150
+[npc.params]
+"param.defend_anim" = "seq.vanguard_dormant"
+"param.death_anim" = "seq.vanguard_death"
+
+[[npc]]
+id = "npc.raids_vanguard_walking"
+inherit = "npc.raids_vanguard_walking"
+hitpointsOverride = 180
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 160
+rangedOverride = 150
+magicOverride = 150
+[npc.params]
+"param.defend_anim" = "seq.vanguard_idle_basic"
+"param.death_anim" = "seq.vanguard_death"
+
+[[npc]]
+id = "npc.raids_vanguard_melee"
+inherit = "npc.raids_vanguard_melee"
+hitpointsOverride = 180
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 160
+rangedOverride = 150
+magicOverride = 150
+[npc.params]
+"param.attack_anim" = "seq.vanguard_attack_melee"
+"param.defend_anim" = "seq.vanguard_defend_melee"
+"param.death_anim" = "seq.vanguard_death"
+
+[[npc]]
+id = "npc.raids_vanguard_ranged"
+inherit = "npc.raids_vanguard_ranged"
+hitpointsOverride = 180
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 160
+rangedOverride = 150
+magicOverride = 150
+[npc.params]
+"param.attack_anim" = "seq.vanguard_attack_ranged"
+"param.defend_anim" = "seq.vanguard_defend_ranged"
+"param.death_anim" = "seq.vanguard_death"
+
+[[npc]]
+id = "npc.raids_vanguard_magic"
+inherit = "npc.raids_vanguard_magic"
+hitpointsOverride = 180
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 160
+rangedOverride = 150
+magicOverride = 150
+[npc.params]
+"param.attack_anim" = "seq.vanguard_attack_magic"
+"param.defend_anim" = "seq.vanguard_defend_magic"
+"param.death_anim" = "seq.vanguard_death"
+
+[[npc]]
+id = "npc.raids_vespula_flying"
+inherit = "npc.raids_vespula_flying"
+hitpointsOverride = 200
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 88
+rangedOverride = 150
+magicOverride = 88
+[npc.params]
+"param.attack_anim" = "seq.vespula_attack_ranged_flying"
+"param.defend_anim" = "seq.vespula_defend_flying"
+"param.death_anim" = "seq.vespula_death_flying"
+
+[[npc]]
+id = "npc.raids_vespula_enraged"
+inherit = "npc.raids_vespula_enraged"
+hitpointsOverride = 200
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 88
+rangedOverride = 150
+magicOverride = 88
+[npc.params]
+"param.attack_anim" = "seq.vespula_attack_melee_flying"
+"param.defend_anim" = "seq.vespula_defend_flying"
+"param.death_anim" = "seq.vespula_death_flying"
+
+[[npc]]
+id = "npc.raids_vespula_walking"
+inherit = "npc.raids_vespula_walking"
+hitpointsOverride = 200
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 88
+rangedOverride = 150
+magicOverride = 88
+[npc.params]
+"param.attack_anim" = "seq.vespula_attack_ranged"
+"param.defend_anim" = "seq.vespula_defend"
+"param.death_anim" = "seq.vespula_death_walking"
+
+[[npc]]
+id = "npc.raids_vespula_portal"
+inherit = "npc.raids_vespula_portal"
+hitpointsOverride = 250
+defenceOverride = 176
+magicOverride = 176
+
+[[npc]]
+id = "npc.raids_vespula_vespine_flying"
+inherit = "npc.raids_vespula_vespine_flying"
+hitpointsOverride = 100
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 40
+magicOverride = 40
+[npc.params]
+"param.attack_anim" = "seq.vespula_attack_melee_flying"
+"param.defend_anim" = "seq.vespula_defend_flying"
+"param.death_anim" = "seq.vespula_death_flying"
+
+[[npc]]
+id = "npc.raids_vespula_vespine_walking"
+inherit = "npc.raids_vespula_vespine_walking"
+hitpointsOverride = 100
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 40
+magicOverride = 40
+[npc.params]
+"param.defend_anim" = "seq.vespula_defend"
+"param.death_anim" = "seq.vespula_death_walking"
+
+[[npc]]
+id = "npc.raids_tekton_waiting"
+inherit = "npc.raids_tekton_waiting"
+hitpointsOverride = 300
+attackOverride = 390
+strengthOverride = 390
+defenceOverride = 205
+magicOverride = 205
+[npc.params]
+"param.defend_anim" = "seq.tekton_ready_defend"
+"param.death_anim" = "seq.tekton_death"
+
+[[npc]]
+id = "npc.raids_tekton_walking_standard"
+inherit = "npc.raids_tekton_walking_standard"
+hitpointsOverride = 300
+attackOverride = 390
+strengthOverride = 390
+defenceOverride = 205
+magicOverride = 205
+[npc.params]
+"param.attack_anim" = "seq.tekton_attack_stab"
+"param.defend_anim" = "seq.tekton_ready_defend"
+"param.death_anim" = "seq.tekton_death"
+
+[[npc]]
+id = "npc.raids_tekton_fighting_standard"
+inherit = "npc.raids_tekton_fighting_standard"
+hitpointsOverride = 300
+attackOverride = 390
+strengthOverride = 390
+defenceOverride = 205
+magicOverride = 205
+[npc.params]
+"param.attack_anim" = "seq.tekton_attack_stab"
+"param.defend_anim" = "seq.tekton_ready_defend"
+"param.death_anim" = "seq.tekton_death"
+
+[[npc]]
+id = "npc.raids_tekton_walking_enraged"
+inherit = "npc.raids_tekton_walking_enraged"
+hitpointsOverride = 300
+attackOverride = 390
+strengthOverride = 390
+defenceOverride = 205
+magicOverride = 205
+[npc.params]
+"param.attack_anim" = "seq.tekton_attack_stab_enraged"
+"param.defend_anim" = "seq.tekton_ready_defend_enraged"
+"param.death_anim" = "seq.tekton_death"
+
+[[npc]]
+id = "npc.raids_tekton_fighting_enraged"
+inherit = "npc.raids_tekton_fighting_enraged"
+hitpointsOverride = 300
+attackOverride = 390
+strengthOverride = 390
+defenceOverride = 205
+magicOverride = 205
+[npc.params]
+"param.attack_anim" = "seq.tekton_attack_stab_enraged"
+"param.defend_anim" = "seq.tekton_ready_defend_enraged"
+"param.death_anim" = "seq.tekton_death"
+
+[[npc]]
+id = "npc.raids_tekton_hammering"
+inherit = "npc.raids_tekton_hammering"
+hitpointsOverride = 300
+attackOverride = 390
+strengthOverride = 390
+defenceOverride = 205
+magicOverride = 205
+[npc.params]
+"param.defend_anim" = "seq.tekton_ready_defend"
+"param.death_anim" = "seq.tekton_death"
+
+[[npc]]
+id = "npc.raids_scavenger_beast_a"
+inherit = "npc.raids_scavenger_beast_a"
+hitpointsOverride = 30
+attackOverride = 120
+strengthOverride = 120
+defenceOverride = 45
+[npc.params]
+"param.attack_anim" = "seq.skavid_attack"
+"param.defend_anim" = "seq.skavid_block"
+"param.death_anim" = "seq.skavid_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+
+[[npc]]
+id = "npc.raids_scavenger_beast_b"
+inherit = "npc.raids_scavenger_beast_b"
+hitpointsOverride = 30
+attackOverride = 120
+strengthOverride = 120
+defenceOverride = 45
+[npc.params]
+"param.attack_anim" = "seq.skavid_attack"
+"param.defend_anim" = "seq.skavid_block"
+"param.death_anim" = "seq.skavid_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+
+[[npc]]
+id = "npc.raids_tightrope_ranger"
+inherit = "npc.raids_tightrope_ranger"
+hitpointsOverride = 120
+defenceOverride = 155
+rangedOverride = 210
+magicOverride = 155
+[npc.params]
+"param.attack_anim" = "seq.human_bow"
+"param.defend_anim" = "seq.human_unarmed_def"
+"param.death_anim" = "seq.human_death"
+
+[[npc]]
+id = "npc.raids_tightrope_mage"
+inherit = "npc.raids_tightrope_mage"
+hitpointsOverride = 120
+defenceOverride = 155
+magicOverride = 210
+[npc.params]
+"param.attack_anim" = "seq.human_caststrike_staff"
+"param.defend_anim" = "seq.human_staff_block"
+"param.death_anim" = "seq.human_death"
+
+[[npc]]
+id = "npc.raids_dogodile_submerged"
+inherit = "npc.raids_dogodile_submerged"
+hitpointsOverride = 250
+attackOverride = 250
+strengthOverride = 250
+defenceOverride = 220
+rangedOverride = 250
+magicOverride = 250
+[npc.params]
+"param.defend_anim" = "seq.dohgadyle_defend"
+"param.death_anim" = "seq.dohgadyle_death"
+
+[[npc]]
+id = "npc.raids_dogodile_junior"
+inherit = "npc.raids_dogodile_junior"
+hitpointsOverride = 250
+attackOverride = 150
+strengthOverride = 150
+defenceOverride = 138
+rangedOverride = 150
+[npc.params]
+"param.attack_anim" = "seq.dohgadyle_bite"
+"param.defend_anim" = "seq.dohgadyle_defend"
+"param.death_anim" = "seq.dohgadyle_death"
+
+[[npc]]
+id = "npc.raids_dogodile"
+inherit = "npc.raids_dogodile"
+hitpointsOverride = 250
+attackOverride = 250
+strengthOverride = 250
+defenceOverride = 220
+rangedOverride = 250
+magicOverride = 250
+[npc.params]
+"param.attack_anim" = "seq.dohgadyle_bite"
+"param.defend_anim" = "seq.dohgadyle_defend"
+"param.death_anim" = "seq.dohgadyle_death"
+
+[[npc]]
+id = "npc.raids_vasanistirio_dormant"
+inherit = "npc.raids_vasanistirio_dormant"
+hitpointsOverride = 300
+defenceOverride = 175
+rangedOverride = 230
+magicOverride = 230
+[npc.params]
+"param.defend_anim" = "seq.vasa_dormant"
+"param.death_anim" = "seq.vasa_death"
+
+[[npc]]
+id = "npc.raids_vasanistirio_walking"
+inherit = "npc.raids_vasanistirio_walking"
+hitpointsOverride = 300
+defenceOverride = 175
+rangedOverride = 230
+magicOverride = 230
+[npc.params]
+"param.attack_anim" = "seq.vasa_attack"
+"param.defend_anim" = "seq.vasa_idle"
+"param.death_anim" = "seq.vasa_death"
+
+[[npc]]
+id = "npc.raids_vasanistirio_healing"
+inherit = "npc.raids_vasanistirio_healing"
+hitpointsOverride = 300
+defenceOverride = 175
+rangedOverride = 230
+magicOverride = 230
+[npc.params]
+"param.attack_anim" = "seq.vasa_attack"
+"param.defend_anim" = "seq.vasa_heal_idle"
+"param.death_anim" = "seq.vasa_death"
+
+[[npc]]
+id = "npc.raids_vasanistirio_crystal"
+inherit = "npc.raids_vasanistirio_crystal"
+hitpointsOverride = 120
+defenceOverride = 100
+magicOverride = 100
+
+[[npc]]
+id = "npc.raids_stoneguardians_left"
+inherit = "npc.raids_stoneguardians_left"
+hitpointsOverride = 250
+attackOverride = 140
+strengthOverride = 140
+defenceOverride = 100
+[npc.params]
+"param.attack_anim" = "seq.dragon_halberd_special_attack"
+"param.defend_anim" = "seq.human_spear_block"
+"param.death_anim" = "seq.human_death"
+
+[[npc]]
+id = "npc.raids_stoneguardians_right"
+inherit = "npc.raids_stoneguardians_right"
+hitpointsOverride = 250
+attackOverride = 140
+strengthOverride = 140
+defenceOverride = 100
+[npc.params]
+"param.attack_anim" = "seq.dragon_halberd_special_attack"
+"param.defend_anim" = "seq.human_spear_block"
+"param.death_anim" = "seq.human_death"
+
+[[npc]]
+id = "npc.raids_lizardshaman_a"
+inherit = "npc.raids_lizardshaman_a"
+hitpointsOverride = 190
+attackOverride = 130
+strengthOverride = 130
+defenceOverride = 210
+rangedOverride = 130
+magicOverride = 130
+[npc.params]
+"param.attack_anim" = "seq.shay_lizard_warrior_attack_melee"
+"param.defend_anim" = "seq.shay_lizard_warrior_defend"
+"param.death_anim" = "seq.shay_lizard_warrior_death"
+
+[[npc]]
+id = "npc.raids_lizardshaman_b"
+inherit = "npc.raids_lizardshaman_b"
+hitpointsOverride = 190
+attackOverride = 130
+strengthOverride = 130
+defenceOverride = 210
+rangedOverride = 130
+magicOverride = 130
+[npc.params]
+"param.attack_anim" = "seq.shay_lizard_warrior_attack_melee"
+"param.defend_anim" = "seq.shay_lizard_warrior_defend"
+"param.death_anim" = "seq.shay_lizard_warrior_death"
+
+[[npc]]
+id = "npc.raids_icedemon_noncombat"
+inherit = "npc.raids_icedemon_noncombat"
+hitpointsOverride = 140
+defenceOverride = 160
+rangedOverride = 390
+magicOverride = 390
+[npc.params]
+"param.attack_anim" = "seq.demon_casting"
+"param.defend_anim" = "seq.demon_block"
+"param.death_anim" = "seq.demon_death"
+
+[[npc]]
+id = "npc.raids_icedemon_combat"
+inherit = "npc.raids_icedemon_combat"
+hitpointsOverride = 140
+defenceOverride = 160
+rangedOverride = 390
+magicOverride = 390
+[npc.params]
+"param.attack_anim" = "seq.demon_casting"
+"param.defend_anim" = "seq.demon_block"
+"param.death_anim" = "seq.demon_death"
+
+[[npc]]
+id = "npc.raids_icefiend"
+inherit = "npc.raids_icefiend"
+[npc.params]
+"param.attack_anim" = "seq.pyrefiend_attack"
+"param.defend_anim" = "seq.pyrefiend_defend"
+"param.death_anim" = "seq.pyrefiend_death"
+
+[[npc]]
+id = "npc.raids_skeletonmystic_a"
+inherit = "npc.raids_skeletonmystic_a"
+hitpointsOverride = 160
+attackOverride = 140
+strengthOverride = 140
+defenceOverride = 187
+magicOverride = 140
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_sword"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.raids_skeletonmystic_b"
+inherit = "npc.raids_skeletonmystic_b"
+hitpointsOverride = 160
+attackOverride = 140
+strengthOverride = 140
+defenceOverride = 187
+magicOverride = 140
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_sword"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.raids_skeletonmystic_c"
+inherit = "npc.raids_skeletonmystic_c"
+hitpointsOverride = 160
+attackOverride = 140
+strengthOverride = 140
+defenceOverride = 187
+magicOverride = 140
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_sword"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.olm_head"
+inherit = "npc.olm_head"
+hitpointsOverride = 800
+attackOverride = 250
+strengthOverride = 250
+defenceOverride = 150
+rangedOverride = 250
+magicOverride = 250
+
+[[npc]]
+id = "npc.olm_hand_left"
+inherit = "npc.olm_hand_left"
+hitpointsOverride = 600
+attackOverride = 250
+strengthOverride = 250
+defenceOverride = 175
+rangedOverride = 250
+magicOverride = 175
+
+[[npc]]
+id = "npc.olm_hand_right"
+inherit = "npc.olm_hand_right"
+hitpointsOverride = 600
+attackOverride = 250
+strengthOverride = 250
+defenceOverride = 175
+rangedOverride = 250
+magicOverride = 175
