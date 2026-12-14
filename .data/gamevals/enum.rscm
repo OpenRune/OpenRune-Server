@@ -165,3 +165,6 @@ prepot_families_2dose=741
 potionstore_potions=4826
 potionstore_potion_names=4827
 potionstore_unfinished=4829
+mm_mixer_transition_seqs=65210
+omnishop_currency_varps=65211
+omnishop_currency_varbits=65212

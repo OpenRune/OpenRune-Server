@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.dbcol.DbHelper
 import dev.openrune.types.enums.enum
+import org.rsmod.api.player.ironman.isUltimateIronman
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
@@ -117,6 +118,13 @@ internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawD
     val buyable: Boolean
         get() = stock.bool(STOCK_BUYABLE) ?: true
 
+    fun restrictedFor(player: Player): Boolean =
+        when (stock.int(STOCK_RESTRICTED_UIM) ?: 0) {
+            UIM_ONLY_HIDDEN -> player.isUltimateIronman
+            UIM_ONLY_SHOWN -> !player.isUltimateIronman
+            else -> false
+        }
+
     val sellable: Boolean
         get() = stock.bool(STOCK_SELLABLE) ?: false
 
@@ -185,6 +193,9 @@ private const val STOCK_RESTRICTED = "dbcol.omnishop_stock_data:omnishop_stock_r
 private const val STOCK_RESTRICTED_CATEGORY =
     "dbcol.omnishop_stock_data:omnishop_stock_restricted_category"
 private const val STOCK_MAX_PURCHASE = "dbcol.omnishop_stock_data:omnishop_stock_max_purchase"
+private const val STOCK_RESTRICTED_UIM = "dbcol.omnishop_stock_data:omnishop_stock_restricted_uim"
+private const val UIM_ONLY_HIDDEN = 1
+private const val UIM_ONLY_SHOWN = 2
 private const val STOCK_BUYABLE = "dbcol.omnishop_stock_data:omnishop_stock_buyable"
 private const val STOCK_SELLABLE = "dbcol.omnishop_stock_data:omnishop_stock_sellable"
 private const val STOCK_SOLD_NOTED = "dbcol.omnishop_stock_data:omnishop_stock_sold_noted"

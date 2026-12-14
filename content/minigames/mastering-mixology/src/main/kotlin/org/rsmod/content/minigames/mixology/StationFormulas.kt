@@ -48,7 +48,9 @@ internal object StationFormulas {
 
     fun total(level: Int): Int = max(1, 45 - level / 3)
 
-    fun fill(progress: Int, total: Int): Int = progress * (BAR_SPAN / total)
+    fun agitatorCueMax(total: Int): Int = min(AGITATOR_CUE_MAX, max(AGITATOR_CUE_MIN, total / 3))
+
+    fun fill(progress: Int, total: Int): Int = progress * BAR_SPAN / total
 
     fun barTime(progress: Int, total: Int): Int = (total - progress) * BAR_TICK_TIME
 
@@ -125,6 +127,7 @@ internal object StationFormulas {
             if (outcome == StationOutcome.Miss && hits == 0 && !retried) {
                 retried = true
                 retryIn = ALEMBIC_RETRY_TICKS
+                cueProgress = 0
             } else if (retryIn > 0) {
                 retryIn--
                 if (retryIn == 0) cue = true

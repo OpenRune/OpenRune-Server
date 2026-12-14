@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.obj.charges.ObjChargeManager
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
@@ -34,6 +35,7 @@ class MixologyShopHooks @Inject constructor(private val charges: ObjChargeManage
     override fun purchased(player: Player, shopRow: Int, stockRow: Int, obj: Int, quantity: Int) {
         if (stockRow == POTION_STORAGE.asRSCM(RSCMType.DBROW)) {
             player.shopPotionStorageUnlocked = true
+            player.mes("You have unlocked potion storage within the bank!")
         }
         if (stockRow == AMULET.asRSCM(RSCMType.DBROW)) {
             chargeNewAmulets(player)

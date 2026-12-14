@@ -245,40 +245,14 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
 
     private fun ProtectedAccess.store(slot: Int, vials: Int) {
         val clicked = inv[slot] ?: return
-        val first = families.of(clicked.id) ?: return
-        val family = first.family
-        val barrel = player.chuggingBarrel()
-        val target = storedSlot(barrel, family)
-        if (target == null && barrel.indices.none { barrel[it] == null }) {
-            mes(full(itemName(clicked.id)))
-            return
-        }
-        var stored = target?.let { barrel[it]?.count } ?: 0
-        var movedDoses = 0
-        var left = vials
-        for (source in inv.indices) {
-            if (left <= 0) break
-            val obj = inv[source] ?: continue
-            if (obj.id != clicked.id) continue
-            if (stored + first.doses > ChuggingBarrel.MAX_DOSES) break
-            val result =
-                player.invTransaction(inv, barrel) {
-                    val from = select(inv)
-                    delete(from, obj.id, 1, source)
-                    emptyVialBack(family)?.let { add(from, it, 1, slot = source) }
-                    add(select(barrel), family.oneDose, first.doses)
-                }
-            if (!result.success) break
-            stored += first.doses
-            movedDoses += first.doses
-            left--
-        }
-        if (movedDoses == 0) {
+        val family = families.of(clicked.id)?.family ?: return
+        val moved = player.storeInBarrel(families, slot, vials, keepVials())
+        if (moved == 0) {
             mes(full(itemName(family.oneDose)))
             return
         }
-        mes(filled(movedDoses, itemName(family.oneDose)))
-        UpdateInventory.updateInvFull(player, barrel)
+        mes(filled(moved, itemName(family.oneDose)))
+        UpdateInventory.updateInvFull(player, player.chuggingBarrel())
     }
 
     private fun ProtectedAccess.fill(family: PotionFamily, requested: Int) {
@@ -289,33 +263,14 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
             mes(full(name))
             return
         }
-        var stored = target?.let { barrel[it]?.count } ?: 0
+        val stored = target?.let { barrel[it]?.count } ?: 0
         var room = min(requested, ChuggingBarrel.MAX_DOSES - stored)
         if (room <= 0) {
             mes(full(name))
             return
         }
-        var moved = 0
-        for (slot in inv.indices) {
-            if (room <= 0) break
-            val obj = inv[slot] ?: continue
-            val held = families.of(obj.id) ?: continue
-            if (held.family !== family) continue
-            val take = min(room, held.doses)
-            val remaining = held.doses - take
-            val leftover = if (remaining > 0) family.obj(remaining) else emptyVialBack(family)
-            val result =
-                player.invTransaction(inv, barrel) {
-                    val from = select(inv)
-                    delete(from, obj.id, 1, slot)
-                    leftover?.let { add(from, it, 1, slot = slot) }
-                    add(select(barrel), family.oneDose, take)
-                }
-            if (!result.success) continue
-            room -= take
-            moved += take
-            stored += take
-        }
+        var moved = player.fillBarrelFromInv(families, family, room, keepVials())
+        room -= moved
         if (room > 0) {
             moved += player.fillBarrel(families, null, family, room).moved
             bankCloseGaps()
@@ -333,38 +288,8 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         val stored = barrel[slot] ?: return
         val family = families.of(stored.id)?.family ?: return
         val name = itemName(family.oneDose)
-        var left = min(requested, stored.count)
-        val changes = ArrayList<Triple<Int, Int?, Int>>()
-        for (target in inv.indices) {
-            if (left <= 0) break
-            val held = inv[target]?.let { families.of(it.id) } ?: continue
-            if (held.family !== family || held.doses >= family.maxDoses) continue
-            val take = min(left, family.maxDoses - held.doses)
-            changes += Triple(target, inv[target]!!.id, family.obj(held.doses + take))
-            left -= take
-        }
-        for (target in inv.indices) {
-            if (left <= 0) break
-            if (inv[target] != null) continue
-            val take = min(left, family.maxDoses)
-            changes += Triple(target, null, family.obj(take))
-            left -= take
-        }
-        val moved = min(requested, stored.count) - left
-        if (moved <= 0) {
-            mes("You don't have space to deposit any doses of $name.")
-            return
-        }
-        val result =
-            player.invTransaction(barrel, inv) {
-                delete(select(barrel), stored.id, moved, slot)
-                val into = select(inv)
-                for ((target, removed, added) in changes) {
-                    removed?.let { delete(into, it, 1, target) }
-                    add(into, added, 1, slot = target)
-                }
-            }
-        if (!result.success) {
+        val moved = player.withdrawFromBarrel(families, slot, requested)
+        if (moved == 0) {
             mes("You don't have space to deposit any doses of $name.")
             return
         }
@@ -372,8 +297,7 @@ constructor(private val banks: BankProximity, private val drinking: PotionDrinki
         UpdateInventory.updateInvFull(player, barrel)
     }
 
-    private fun ProtectedAccess.emptyVialBack(family: PotionFamily): Int? =
-        if (vars[AUTO_SMASH_VIALS] == 1) null else family.vial
+    private fun ProtectedAccess.keepVials(): Boolean = vars[AUTO_SMASH_VIALS] != 1
 
     private fun itemName(objId: Int): String = ServerCacheManager.getItem(objId)?.name ?: "potion"
 

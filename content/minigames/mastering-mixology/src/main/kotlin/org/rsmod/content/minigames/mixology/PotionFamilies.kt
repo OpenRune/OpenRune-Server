@@ -40,11 +40,25 @@ internal class PotionFamilies private constructor(private val byObj: Map<Int, Po
                     if (doseObjs.isEmpty()) continue
                     val family = PotionFamily(vial, doseObjs)
                     doseObjs.forEachIndexed { index, obj ->
-                        byObj.putIfAbsent(obj, PotionDoses(family, index + 1))
+                        if (storable(obj)) byObj.putIfAbsent(obj, PotionDoses(family, index + 1))
                     }
                 }
             }
             return PotionFamilies(byObj)
+        }
+
+        private val UNSTORABLE_FAMILIES = setOf(0, 44, 49, 51, 54, 55, 56, 57, 58, 59)
+
+        private fun storable(objId: Int): Boolean {
+            val type = ServerCacheManager.getItem(objId) ?: return false
+            fun intParam(name: String): Int {
+                val param = ServerCacheManager.getParam(name.asRSCM(RSCMType.PARAM)) ?: return 0
+                return type.paramOrNull<Int>(param) ?: param.defaultInt
+            }
+            return intParam("param.prepot_family") !in UNSTORABLE_FAMILIES &&
+                intParam("param.activity_obj") == 0 &&
+                intParam("param.raids_obj") <= 0 &&
+                intParam("param.no_bank") != 1
         }
     }
 }

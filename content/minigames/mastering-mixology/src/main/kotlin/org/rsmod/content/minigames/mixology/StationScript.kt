@@ -267,7 +267,8 @@ constructor(
             if (kind == StationKind.Agitator) {
                 StationFormulas.AGITATOR_CUE_MIN +
                     random.of(
-                        StationFormulas.AGITATOR_CUE_MAX - StationFormulas.AGITATOR_CUE_MIN + 1
+                        StationFormulas.agitatorCueMax(total(player)) -
+                            StationFormulas.AGITATOR_CUE_MIN + 1
                     )
             } else {
                 0

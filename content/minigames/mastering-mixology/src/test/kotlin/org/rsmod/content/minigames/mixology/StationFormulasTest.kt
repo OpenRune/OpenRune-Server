@@ -26,11 +26,13 @@ class StationFormulasTest {
     }
 
     @Test
-    fun `fill is progress times the integer bar unit`() {
-        assertEquals(36, StationFormulas.fill(9, 12))
+    fun `fill is the proportion of the bar span`() {
+        assertEquals(37, StationFormulas.fill(9, 12))
         assertEquals(12, StationFormulas.fill(3, 12))
-        assertEquals(40, StationFormulas.fill(10, 12))
-        assertEquals(20, StationFormulas.fill(10, 20))
+        assertEquals(41, StationFormulas.fill(10, 12))
+        assertEquals(25, StationFormulas.fill(10, 20))
+        assertEquals(45, StationFormulas.fill(18, 20))
+        assertEquals(50, StationFormulas.fill(20, 20))
         assertEquals(330, StationFormulas.barTime(1, 12))
         assertEquals(60, StationFormulas.barTime(10, 12))
     }
@@ -146,6 +148,37 @@ class StationFormulasTest {
             step = plain(StationKind.Alembic, step, 1)
             assertFalse(step.cue)
         }
+    }
+
+    @Test
+    fun `alembic early miss disarms the original cue`() {
+        var step = StationFormulas.start(StationKind.Alembic)
+        step = plain(StationKind.Alembic, step, 3)
+        assertEquals(3, step.state.progress)
+
+        step = click(StationKind.Alembic, step)
+        assertEquals(StationOutcome.Miss, step.outcome)
+        assertEquals(1, step.state.progress)
+        assertEquals(0, step.state.cueProgress)
+
+        repeat(5) {
+            step = plain(StationKind.Alembic, step, 1)
+            assertFalse(step.cue)
+        }
+        step = plain(StationKind.Alembic, step, 1)
+        assertTrue(step.cue)
+    }
+
+    @Test
+    fun `agitator cue stays within the first third`() {
+        assertEquals(4, StationFormulas.agitatorCueMax(StationFormulas.total(99)))
+        assertEquals(5, StationFormulas.agitatorCueMax(StationFormulas.total(75)))
+        assertEquals(5, StationFormulas.agitatorCueMax(StationFormulas.total(60)))
+        assertEquals(2, StationFormulas.agitatorCueMax(5))
+
+        val total = StationFormulas.total(99)
+        val cue = StationFormulas.agitatorCueMax(total)
+        assertTrue(cue * 3 <= total)
     }
 
     @Test

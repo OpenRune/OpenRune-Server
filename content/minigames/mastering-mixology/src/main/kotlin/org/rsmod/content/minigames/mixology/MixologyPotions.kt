@@ -131,23 +131,8 @@ internal object MixologyPotions {
 
     val MIXER_COLOURS = listOf("clear", "blue", "green", "red")
 
-    private val MIXER_SEQS =
-        mapOf(
-            (0 to 1) to "seq.machinery_alchemy01_mixer_clear_to_blue01",
-            (0 to 2) to "seq.machinery_alchemy01_mixer_clear_to_green01",
-            (0 to 3) to "seq.machinery_alchemy01_mixer_clear_to_red01",
-            (1 to 0) to "seq.machinery_alchemy01_mixer_blue_to_clear01",
-            (1 to 2) to "seq.machinery_alchemy01_mixer_blue_to_green01",
-            (1 to 3) to "seq.machinery_alchemy01_mixer_blue_to_red01",
-            (2 to 0) to "seq.machinery_alchemy01_mixer_green_to_clear01",
-            (2 to 1) to "seq.machinery_alchemy01_mixer_green_to_blue01",
-            (2 to 3) to "seq.machinery_alchemy01_mixer_green_to_red01",
-            (3 to 0) to "seq.machinery_alchemy01_mixer_red_to_clear01",
-            (3 to 1) to "seq.machinery_alchemy01_mixer_red_to_blue01",
-            (3 to 2) to "seq.machinery_alchemy01_mixer_red_to_green01",
-        )
-
-    fun mixerSeq(from: Int, to: Int): String? = MIXER_SEQS[from to to]
+    fun mixerSeq(from: Int, to: Int): Int? =
+        NamedEnums.mm_mixer_transition_seqs[from * MIXER_COLOURS.size + to]?.id
 }
 
 internal data class Paste(

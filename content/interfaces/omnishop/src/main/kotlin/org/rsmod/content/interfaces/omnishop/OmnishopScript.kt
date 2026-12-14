@@ -57,7 +57,7 @@ class OmnishopScript @Inject constructor(
     internal fun ProtectedAccess.buy(shop: Int, index: Int, option: Int) {
         if (shop != player.omnishopLastShop) return
         val stock = OmnishopStock.find(shop, index) ?: return
-        if (!stock.buyable) return
+        if (!stock.buyable || stock.restrictedFor(player)) return
         val requested = stock.buyQuantity(option) ?: return
         if (requested > (stock.purchaseCap ?: Int.MAX_VALUE)) return
         for (hook in hooks) {

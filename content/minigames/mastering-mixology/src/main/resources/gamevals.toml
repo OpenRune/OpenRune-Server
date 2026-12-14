@@ -13,6 +13,12 @@ mm_potion_weight = 5549
 potionstore_potions = 4826
 potionstore_potion_names = 4827
 potionstore_unfinished = 4829
+mm_mixer_transition_seqs = 65210
+
+[gamevals.param]
+prepot_family = 468
+activity_obj = 403
+raids_obj = 181
 
 [gamevals.varobj]
 mm_potion_modifier = 65526

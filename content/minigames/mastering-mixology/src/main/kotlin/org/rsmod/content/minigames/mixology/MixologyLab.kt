@@ -93,8 +93,12 @@ class LabLocs @Inject constructor(private val locRepo: LocRepository) {
     }
 
     fun animate(player: Player, coords: CoordGrid, seq: String) {
+        animate(player, coords, seq.asRSCM(RSCMType.SEQ))
+    }
+
+    fun animate(player: Player, coords: CoordGrid, seq: Int) {
         val loc = centrepiece(coords) ?: return
-        player.locAnimSpecific(loc, seq.asRSCM(RSCMType.SEQ))
+        player.locAnimSpecific(loc, seq)
     }
 }
 

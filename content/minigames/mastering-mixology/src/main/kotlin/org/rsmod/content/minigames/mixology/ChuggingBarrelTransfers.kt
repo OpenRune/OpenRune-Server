@@ -174,6 +174,116 @@ internal fun Player.depositFromBarrel(
     return if (exchangeWithBank(barrel, adds) { from, _ -> delete(from, obj.id, take, slot) }) take else 0
 }
 
+private fun Inventory.slotOf(families: PotionFamilies, family: PotionFamily): Int? =
+    indices.firstOrNull { this[it]?.let { obj -> families.of(obj.id)?.family } === family }
+
+/** Stores up to [vials] potions matching the one in inventory [slot]. Returns the doses moved. */
+internal fun Player.storeInBarrel(families: PotionFamilies, slot: Int, vials: Int, keepVials: Boolean): Int {
+    val clicked = inv[slot] ?: return 0
+    val first = families.of(clicked.id) ?: return 0
+    val family = first.family
+    val barrel = chuggingBarrel()
+    val target = barrel.slotOf(families, family)
+    if (target == null && barrel.indices.none { barrel[it] == null }) return 0
+    var stored = target?.let { barrel[it]?.count } ?: 0
+    var moved = 0
+    var left = vials
+    for (source in inv.indices) {
+        if (left <= 0) break
+        val obj = inv[source] ?: continue
+        if (obj.id != clicked.id) continue
+        if (stored + first.doses > ChuggingBarrel.MAX_DOSES) break
+        val result =
+            invTransaction(inv, barrel) {
+                val from = select(inv)
+                delete(from, obj.id, 1, source)
+                if (keepVials) add(from, family.vial, 1, slot = source)
+                add(select(barrel), family.oneDose, first.doses)
+            }
+        if (!result.success) break
+        stored += first.doses
+        moved += first.doses
+        left--
+    }
+    return moved
+}
+
+/** Tops the barrel's [family] up by at most [room] doses from the inventory. Returns the doses moved. */
+internal fun Player.fillBarrelFromInv(
+    families: PotionFamilies,
+    family: PotionFamily,
+    room: Int,
+    keepVials: Boolean,
+): Int {
+    val barrel = chuggingBarrel()
+    var left = room
+    var moved = 0
+    for (slot in inv.indices) {
+        if (left <= 0) break
+        val obj = inv[slot] ?: continue
+        val held = families.of(obj.id) ?: continue
+        if (held.family !== family) continue
+        val take = minOf(left, held.doses)
+        val remaining = held.doses - take
+        val leftover =
+            when {
+                remaining > 0 -> family.obj(remaining)
+                keepVials -> family.vial
+                else -> null
+            }
+        val result =
+            invTransaction(inv, barrel) {
+                val from = select(inv)
+                delete(from, obj.id, 1, slot)
+                leftover?.let { add(from, it, 1, slot = slot) }
+                add(select(barrel), family.oneDose, take)
+            }
+        if (!result.success) continue
+        left -= take
+        moved += take
+    }
+    return moved
+}
+
+/**
+ * Withdraws up to [requested] doses of the barrel's [slot] into the inventory, topping up partial
+ * potions first. Returns the doses moved; 0 means nothing changed.
+ */
+internal fun Player.withdrawFromBarrel(families: PotionFamilies, slot: Int, requested: Int): Int {
+    val barrel = chuggingBarrel()
+    val stored = barrel[slot] ?: return 0
+    val family = families.of(stored.id)?.family ?: return 0
+    var left = minOf(requested, stored.count)
+    val changes = ArrayList<Triple<Int, Int?, Int>>()
+    for (target in inv.indices) {
+        if (left <= 0) break
+        val held = inv[target]?.let { families.of(it.id) } ?: continue
+        if (held.family !== family || held.doses >= family.maxDoses) continue
+        val take = minOf(left, family.maxDoses - held.doses)
+        changes += Triple(target, inv[target]!!.id, family.obj(held.doses + take))
+        left -= take
+    }
+    for (target in inv.indices) {
+        if (left <= 0) break
+        if (inv[target] != null) continue
+        val take = minOf(left, family.maxDoses)
+        changes += Triple(target, null, family.obj(take))
+        left -= take
+    }
+    val moved = minOf(requested, stored.count) - left
+    if (moved <= 0) return 0
+    val result =
+        invTransaction(barrel, inv) {
+            delete(select(barrel), stored.id, moved, slot)
+            val into = select(inv)
+            for ((target, removed, added) in changes) {
+                removed?.let { delete(into, it, 1, target) }
+                add(into, added, 1, slot = target)
+            }
+        }
+    return if (result.success) moved else 0
+}
+
 internal enum class FillOutcome {
     Filled,
     BarrelFull,
