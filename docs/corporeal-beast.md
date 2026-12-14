@@ -285,6 +285,16 @@ Live verification (client via MCP):
     corp1 killed it; both kill counts stayed 0, no drops and no kill-count messages. The respawned
     solo control then gave kill count 1, `"Your Corporeal Beast kill count is: 1."` and an
     `Adamant arrow` x750 drop.
+- Public-room top-damage credit (corp9 via MCP 7780, corp8 via 7781, both combat 126 with
+  auto-retaliate disabled):
+  - First kill: corp9 dealt 170, corp8 dealt 70 (total 241); kill count varp 1517 moved 1 -> 2 only
+    on corp9 (corp8 remained 0), and the drop (`Mystic robe top`) was visible to corp9 only.
+  - Controlled second kill: corp9 dealt 90 over three hits, then teleported to the safe entry tile
+    `(2974,4257)` and stopped attacking; corp8 dealt 30 with one hit, then `::corp hp 1`; corp8
+    teleported to `(2988,4258)` and landed the lethal hit on the beast at `(2989,4257)`. Kill count
+    varp moved 2 -> 3 only on corp9 (corp8 stayed 0), and `Runite ore` x20 dropped to corp9 only.
+    This confirms top damage gets kill credit and loot even when a lower-damage player lands the
+    killing blow.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
 - The first core test crashed the server on a synthetic `compareBy` class (development
