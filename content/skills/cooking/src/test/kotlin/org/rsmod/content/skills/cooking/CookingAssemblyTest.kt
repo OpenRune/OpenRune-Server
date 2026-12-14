@@ -23,8 +23,12 @@ import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Player
@@ -32,15 +36,17 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-class DoughMakingTest {
+class CookingAssemblyTest {
     @Test
     fun `full packs preserve both ingredients and every container`() {
         for ((water, _) in WATER_SOURCES) {
-            val f = Fixture(water, ingredients = 1, occupied = 28)
+            val f = doughFixture(water, ingredients = 1, occupied = 28)
             val before = f.snapshot()
             f.open()
             f.select("component.skillmulti:a", 1)
@@ -53,7 +59,7 @@ class DoughMakingTest {
     fun `one free slot produces each selected dough and both matching containers once`() {
         for ((water, empty) in WATER_SOURCES) {
             for ((button, dough) in DOUGHS) {
-                val f = Fixture(water, ingredients = 1, occupied = 27)
+                val f = doughFixture(water, ingredients = 1, occupied = 27)
                 f.open()
                 f.select(button, 1)
                 assertEquals(
@@ -67,7 +73,7 @@ class DoughMakingTest {
 
     @Test
     fun `bulk selection stops at output capacity and retries cannot consume the remainder`() {
-        val f = Fixture("obj.jug_water", ingredients = 3, occupied = 26)
+        val f = doughFixture("obj.jug_water", ingredients = 3, occupied = 26)
         f.open()
         f.select("component.skillmulti:b", 3)
         val expected = mapOf(
@@ -85,7 +91,7 @@ class DoughMakingTest {
     @Test
     fun `ingredients removed while menu awaits cannot create outputs or consume the other input`() {
         for (missingSlot in 0..1) {
-            val f = Fixture("obj.bucket_water", ingredients = 1, occupied = 2)
+            val f = doughFixture("obj.bucket_water", ingredients = 1, occupied = 2)
             f.open()
             f.player.inv[missingSlot] = null
             val before = f.snapshot()
@@ -95,27 +101,88 @@ class DoughMakingTest {
         }
     }
 
-    private class Fixture(private val water: String, ingredients: Int, occupied: Int) {
+    @Test
+    fun `slicing uses the freed pineapple slot and drops only excess rings`() {
+        for (freeBefore in listOf(0, 2, 3)) {
+            val repo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
+            val f = pineappleFixture(repo, occupied = 28 - freeBefore)
+            f.open()
+            f.select("component.skillmulti:b", 1)
+
+            val expectedInInventory = freeBefore + 1
+            assertEquals(
+                mapOf("obj.knife" to 1, "obj.spade" to 26 - freeBefore, "obj.pineapple_ring" to expectedInInventory),
+                f.snapshot(),
+            )
+            val ground = repo.findAll(f.player.coords).toList()
+            assertTrue(ground.all { it.type == "obj.pineapple_ring".asRSCM() })
+            assertEquals(4 - expectedInInventory, ground.sumOf { it.count })
+        }
+    }
+
+    @Test
+    fun `dicing a pineapple produces one chunk even in a full pack`() {
+        val repo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
+        val f = pineappleFixture(repo, occupied = 28)
+        f.open()
+        f.select("component.skillmulti:a", 1)
+
+        assertEquals(mapOf("obj.knife" to 1, "obj.spade" to 26, "obj.pineapple_chunks" to 1), f.snapshot())
+        assertTrue(repo.findAll(f.player.coords).none())
+    }
+
+    @Test
+    fun `a pineapple removed while choosing cannot produce rings`() {
+        val repo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
+        val f = pineappleFixture(repo, occupied = 2)
+        f.open()
+        f.player.inv[1] = null
+        f.select("component.skillmulti:b", 1)
+
+        assertEquals(mapOf("obj.knife" to 1), f.snapshot())
+        assertTrue(repo.findAll(f.player.coords).none())
+    }
+
+    private fun doughFixture(water: String, ingredients: Int, occupied: Int) =
+        Fixture(DoughMakingEvents(), "obj.pot_flour", water, ingredients, occupied)
+
+    private fun pineappleFixture(repo: ObjRepository, occupied: Int) =
+        Fixture(PizzaAssemblyEvents(repo), "obj.knife", "obj.pineapple", ingredients = 1, occupied)
+
+    private class Fixture(
+        script: PluginScript,
+        private val first: String,
+        private val second: String,
+        ingredients: Int,
+        occupied: Int,
+    ) {
         val messages = mutableListOf<Any>()
+
+        @OptIn(InternalApi::class)
         val player = Player().apply {
             client = RecordingClient(messages)
+            uuid = 1L
+            observerUUID = 1L
+            slotId = 1
+            assignUid()
+            coords = CoordGrid(3200, 3200, 0)
             inv = Inventory(
                 checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
                 arrayOfNulls(28),
             )
         }
         private val events = EventBus()
-        private val coroutine = GameCoroutine("dough-test")
+        private val coroutine = GameCoroutine("cooking-assembly-test")
         private val context = ProtectedAccessContextFactory.empty().copy(getEventBus = { events })
         private var outcome: Result<Unit>? = null
 
         init {
-            with(DoughMakingEvents()) {
+            with(script) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
             repeat(ingredients) {
-                player.inv[it * 2] = InvObj("obj.pot_flour")
-                player.inv[it * 2 + 1] = InvObj(water)
+                player.inv[it * 2] = InvObj(first)
+                player.inv[it * 2 + 1] = InvObj(second)
             }
             for (slot in ingredients * 2 until occupied) player.inv[slot] = InvObj("obj.spade")
         }
@@ -127,13 +194,13 @@ class DoughMakingTest {
         fun open() {
             outcome = null
             player.activeCoroutine = coroutine
-            val flourSlot = player.inv.objs.indexOfFirst { it?.id == "obj.pot_flour".asRSCM() }
-            val waterSlot = player.inv.objs.indexOfFirst { it?.id == water.asRSCM() }
-            val flourType = checkNotNull(ServerCacheManager.getItem("obj.pot_flour".asRSCM()))
-            val waterType = checkNotNull(ServerCacheManager.getItem(water.asRSCM()))
+            val firstType = checkNotNull(ServerCacheManager.getItem(first.asRSCM()))
+            val secondType = checkNotNull(ServerCacheManager.getItem(second.asRSCM()))
+            val firstSlot = player.inv.objs.indexOfFirst { it?.id == firstType.id }
+            val secondSlot = player.inv.objs.indexOfFirst { it?.id == secondType.id }
             val body: suspend () -> Unit = {
                 val access = ProtectedAccess(player, coroutine, context)
-                assertTrue(events.publish(access, HeldUEvents.Type(flourType, flourSlot, waterType, waterSlot)))
+                assertTrue(events.publish(access, HeldUEvents.Type(firstType, firstSlot, secondType, secondSlot)))
             }
             body.startCoroutine(object : Continuation<Unit> {
                 override val context = EmptyCoroutineContext
