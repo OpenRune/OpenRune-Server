@@ -15,7 +15,9 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpWorn2
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -47,7 +49,8 @@ object AlchemistsAmulet {
 class AlchemistsAmuletScript @Inject constructor(private val charges: ObjChargeManager) :
     PluginScript() {
     override fun ScriptContext.startup() {
-        onOpHeld3(AlchemistsAmulet.CHARGED) { check(it.slot) }
+        onOpHeld3(AlchemistsAmulet.CHARGED) { check(inv[it.slot]) }
+        onOpWorn2(AlchemistsAmulet.CHARGED) { check(player.worn[Wearpos.Front.slot]) }
         onOpHeld4(AlchemistsAmulet.CHARGED) { chargeMenu(it.slot) }
         onOpHeld4(AlchemistsAmulet.UNCHARGED) { chargeMenu(it.slot) }
         onOpHeld5(AlchemistsAmulet.CHARGED) { uncharge(it.slot) }
@@ -58,35 +61,28 @@ class AlchemistsAmuletScript @Inject constructor(private val charges: ObjChargeM
         }
     }
 
-    private fun ProtectedAccess.check(slot: Int) {
-        val count = charges.getCharges(inv[slot], AlchemistsAmulet.CHARGES)
-        mes("Your alchemist's amulet has $count ${if (count == 1) "charge" else "charges"}.")
+    private fun ProtectedAccess.check(amulet: InvObj?) {
+        val count = charges.getCharges(amulet, AlchemistsAmulet.CHARGES)
+        mes("Your Alchemist's amulet has $count charges left.")
     }
 
     private suspend fun ProtectedAccess.chargeMenu(slot: Int) {
         val held = chemistryHeld()
         if (held == 0) {
-            mes("You have no amulets of chemistry to charge it with.")
+            mes(
+                "You don't appear to have any Amulets of Chemistry which you can use to charge " +
+                    "your Alchemist's amulet."
+            )
             return
         }
         val room = AlchemistsAmulet.MAX_CHARGES - charges.getCharges(inv[slot], AlchemistsAmulet.CHARGES)
         if (room <= 0) {
-            mes("Your alchemist's amulet is already fully charged.")
+            mes("Your Alchemist's amulet is already fully charged.")
             return
         }
-        val amount = chooseAmount(minOf(held, ceilDiv(room, AlchemistsAmulet.CHARGES_PER_AMULET)))
-        if (amount > 0) charge(slot, amount)
-    }
-
-    private suspend fun ProtectedAccess.chooseAmount(cap: Int): Int {
-        if (cap == 1) return 1
-        val choice =
-            when {
-                cap < 5 -> choice2("1", 1, "X", -1, title = CHARGE_TITLE)
-                cap < 10 -> choice3("1", 1, "5", 5, "X", -1, title = CHARGE_TITLE)
-                else -> choice4("1", 1, "5", 5, "10", 10, "X", -1, title = CHARGE_TITLE)
-            }
-        return if (choice == -1) countDialog().coerceIn(0, cap) else choice
+        val cap = minOf(held, ceilDiv(room, AlchemistsAmulet.CHARGES_PER_AMULET))
+        val amount = countDialog("How many amulets do you want to apply? (Up to $cap)")
+        if (amount > 0) charge(slot, minOf(amount, cap))
     }
 
     private fun ProtectedAccess.chemistryHeld(): Int =
@@ -97,7 +93,8 @@ class AlchemistsAmuletScript @Inject constructor(private val charges: ObjChargeM
         if (!amulet.isType(AlchemistsAmulet.CHARGED) && !amulet.isType(AlchemistsAmulet.UNCHARGED)) {
             return
         }
-        val room = AlchemistsAmulet.MAX_CHARGES - charges.getCharges(amulet, AlchemistsAmulet.CHARGES)
+        val before = charges.getCharges(amulet, AlchemistsAmulet.CHARGES)
+        val room = AlchemistsAmulet.MAX_CHARGES - before
         val usable = minOf(requested, chemistryHeld(), ceilDiv(room, AlchemistsAmulet.CHARGES_PER_AMULET))
         if (usable <= 0) return
         val unnoted = minOf(usable, inv.count(AlchemistsAmulet.CHEMISTRY))
@@ -119,22 +116,45 @@ class AlchemistsAmuletScript @Inject constructor(private val charges: ObjChargeM
             }
             return
         }
-        mes("You add $usable amulet${if (usable == 1) "" else "s"} of chemistry to your alchemist's amulet. It now has ${result.total} charges.")
+        val applied = result.total - before
+        if (before == 0) {
+            mes("You apply $applied charges to your Alchemist's amulet.")
+        } else {
+            mes(
+                "You apply an additional $applied charges to your Alchemist's amulet. " +
+                    "It now has ${result.total} charges in total."
+            )
+        }
     }
 
-    private fun ProtectedAccess.uncharge(slot: Int) {
-        val count = charges.getCharges(inv[slot], AlchemistsAmulet.CHARGES)
-        val returned = count / AlchemistsAmulet.CHARGES_PER_AMULET
-        if (returned > 0 && invAdd(inv, AlchemistsAmulet.CHEMISTRY_NOTED, returned).failure) {
+    private suspend fun ProtectedAccess.uncharge(slot: Int) {
+        val returned =
+            charges.getCharges(inv[slot], AlchemistsAmulet.CHARGES) /
+                AlchemistsAmulet.CHARGES_PER_AMULET
+        val proceed =
+            choice2(
+                "Proceed.",
+                true,
+                "Cancel.",
+                false,
+                title = "Uncharge your amulet for all its charges? (regaining $returned amulets)",
+            )
+        if (!proceed) return
+        val amulet = inv[slot]
+        if (amulet == null || !amulet.isType(AlchemistsAmulet.CHARGED)) return
+        val regained =
+            charges.getCharges(amulet, AlchemistsAmulet.CHARGES) /
+                AlchemistsAmulet.CHARGES_PER_AMULET
+        if (regained > 0 && invAdd(inv, AlchemistsAmulet.CHEMISTRY_NOTED, regained).failure) {
             mes("You don't have enough inventory space.")
             return
         }
         charges.removeAllCharges(inv, slot, AlchemistsAmulet.CHARGES)
+        mes(
+            "You uncharge your Alchemist's amulet, regaining $regained amulets of chemistry in " +
+                "the process."
+        )
     }
 
     private fun ceilDiv(value: Int, divisor: Int): Int = (value + divisor - 1) / divisor
-
-    private companion object {
-        const val CHARGE_TITLE = "How many amulets of chemistry would you like to add?"
-    }
 }

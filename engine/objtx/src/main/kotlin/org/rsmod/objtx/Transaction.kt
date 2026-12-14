@@ -16,6 +16,7 @@ public class Transaction<T>(
     public var transformLookup: Map<Int, TransactionObjTemplate>? = null
     public var stackableLookup: Set<Int>? = null
     public var dummyitemLookup: Set<Int>? = null
+    public var neverStackLookup: Set<Int>? = null
 
     private val results = mutableListOf<TransactionResult>()
     private val inventories = mutableListOf<TransactionInventory<T>>()
@@ -88,6 +89,11 @@ public class Transaction<T>(
 
     private fun isDummyitem(obj: Int): Boolean {
         val lookup = dummyitemLookup ?: return false
+        return obj in lookup
+    }
+
+    private fun neverStacks(obj: Int): Boolean {
+        val lookup = neverStackLookup ?: return false
         return obj in lookup
     }
 
@@ -178,12 +184,18 @@ public class Transaction<T>(
                 val transform = if (uncert) template.link else obj
                 return when {
                     stackNone -> insertIndividual(transform, count, capacity)
+                    this@Transaction.neverStacks(transform) ->
+                        insertIndividual(transform, count, capacity)
                     transform == obj || stackAll -> insertStack(transform, count, capacity)
                     else -> insertIndividual(transform, count, capacity)
                 }
             }
             if (stackAll) {
-                return insertStack(obj, count, capacity)
+                return if (this@Transaction.neverStacks(obj)) {
+                    insertIndividual(obj, count, capacity)
+                } else {
+                    insertStack(obj, count, capacity)
+                }
             } else if (stackNone) {
                 return insertIndividual(obj, count, capacity)
             }
@@ -329,6 +341,9 @@ public class Transaction<T>(
         }
 
         private fun TransactionInventory<T>.delete(obj: Int, count: Int): TransactionResult {
+            if (this@Transaction.neverStacks(obj)) {
+                return deleteIndividual(obj, count)
+            }
             if (stackAll) {
                 return deleteStack(obj, count)
             }
@@ -429,12 +444,13 @@ public class Transaction<T>(
             } else if (obj.count < 1) {
                 return TransactionResult.NotEnoughObjCount
             }
+            val individual = obj.hasVars || this@Transaction.neverStacks(obj.id)
             // If only one count is requested, we have no need to calculate
             // total obj count in inventory.
             val count =
                 if (count == 1) {
                     1
-                } else if (obj.hasVars) {
+                } else if (individual) {
                     min(from.totalVarCount(obj.id), count)
                 } else {
                     min(from.totalCount(obj.id), count)
@@ -442,7 +458,7 @@ public class Transaction<T>(
             // When obj with var is selected and a count greater than 1 is requested,
             // we search for all objs of matching id individually so that their vars
             // can also be copied and transferred appropriately.
-            if (count > 1 && obj.hasVars) {
+            if (count > 1 && individual) {
                 val slots = from.indexesOf(obj.id, count, fromSlot, mutableListOf())
                 if (slots.isEmpty()) {
                     return TransactionResult.Exception(
@@ -740,7 +756,7 @@ public class Transaction<T>(
         }
 
         private fun TransactionInventory<T>.canStack(obj: Int): Boolean {
-            if (stackNone) {
+            if (stackNone || this@Transaction.neverStacks(obj)) {
                 return false
             } else if (stackAll) {
                 return true
