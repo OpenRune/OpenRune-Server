@@ -34,6 +34,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
     private data class Brewery(
         val vatVarbit: String,
         val barrelVarbit: String,
+        val pintsDrawn: String,
         val pendingBatch: String,
         val readyTick: String,
     )
@@ -42,24 +43,28 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         Brewery(
             "varbit.brewing_vat_varbit_1",
             "varbit.brewing_barrel_varbit_1",
+            "varp.brewing_pints_drawn_1",
             "varp.brewing_pending_batch_1",
             "varp.brewing_ready_tick_1",
         ),
         Brewery(
             "varbit.brewing_vat_varbit_2",
             "varbit.brewing_barrel_varbit_2",
+            "varp.brewing_pints_drawn_2",
             "varp.brewing_pending_batch_2",
             "varp.brewing_ready_tick_2",
         ),
         Brewery(
             "varbit.brewing_vat_varbit_3",
             "varbit.brewing_barrel_varbit_3",
+            "varp.brewing_pints_drawn_3",
             "varp.brewing_pending_batch_3",
             "varp.brewing_ready_tick_3",
         ),
         Brewery(
             "varbit.brewing_vat_varbit_4",
             "varbit.brewing_barrel_varbit_4",
+            "varp.brewing_pints_drawn_4",
             "varp.brewing_pending_batch_4",
             "varp.brewing_ready_tick_4",
         ),
@@ -121,8 +126,9 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         }
 
         barrelChildLocs.forEach { barrel ->
-            onOpLoc1(barrel) { collectBeer(it.loc.id) }
-            onOpLocU(barrel, "obj.beer_glass") { collectBeer(it.loc.id) }
+            onOpLoc1(barrel) { collectBeer(it.loc.id, BEER_GLASS) }
+            onOpLocU(barrel, BEER_GLASS) { collectBeer(it.loc.id, BEER_GLASS) }
+            onOpLocU(barrel, CALQUAT_KEG) { collectBeer(it.loc.id, CALQUAT_KEG) }
         }
 
         onPlayerLogin { processBatches(player) }
@@ -346,7 +352,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         return state
     }
 
-    private fun ProtectedAccess.collectBeer(baseLocId: Int) {
+    private fun ProtectedAccess.collectBeer(baseLocId: Int, container: String) {
         val brewery = getBreweryFromBarrel(baseLocId)
         val state = barrelState(brewery)
 
@@ -367,30 +373,56 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
             mes("The barrel is empty.")
             return
         }
-        if (!inv.contains("obj.beer_glass")) {
-            mes("You need a beer glass to collect the ale.")
+        if (!inv.contains(container)) {
+            if (container == BEER_GLASS) mes("You need a beer glass to collect the ale.")
             return
         }
 
-        val result = if (mature != null) recipe.matureResult.internalName else recipe.result.internalName
+        val isMature = mature != null
+        val isKeg = container == CALQUAT_KEG
+        val drawn = vars[brewery.pintsDrawn]
+        val pints = if (isKeg) KEG_PINTS else 1
+        val totalDrawn = drawn + pints
+        if (totalDrawn > BARREL_PINTS) {
+            // UNVERIFIED: partial keg withdrawal and its message (wiki describes full kegs).
+            mes("There isn't enough ale left to fill the keg.")
+            return
+        }
+        val result = if (isKeg) {
+            recipe.keg[if (isMature) 1 else 0]
+        } else if (isMature) {
+            recipe.matureResult
+        } else {
+            recipe.result
+        }
 
         val product =
             SkillingProduct(
                 player = player,
                 skill = "stat.cooking",
-                item = result,
-                experience = recipe.xp.toDouble(),
-                source = SkillingProductSource.Brewing(recipe, mature != null),
-                inputs = listOf(SkillingInput("obj.beer_glass")),
+                item = result.internalName,
+                // UNVERIFIED: exact XP timing (keeps the first-withdrawal award).
+                experience = if (drawn == 0) recipe.xp.toDouble() else 0.0,
+                source = SkillingProductSource.Brewing(recipe, isMature),
+                inputs = listOf(SkillingInput(container)),
             )
         if (awardSkillingProduct(product) != SkillingAwardResult.Success) {
             return
         }
-        vars[brewery.barrelVarbit] = 0
+        if (totalDrawn == BARREL_PINTS) {
+            vars[brewery.barrelVarbit] = 0
+            vars[brewery.pintsDrawn] = 0
+        } else {
+            vars[brewery.pintsDrawn] = totalDrawn
+        }
         mes("You collect the ale from the barrel.")
     }
 
     private companion object {
+        const val BEER_GLASS = "obj.beer_glass"
+        const val CALQUAT_KEG = "obj.calquat_fruit_keg_empty"
+        const val BARREL_PINTS = 8
+        const val KEG_PINTS = 4
         const val FERMENTING = 2
         const val FERMENT_TIMER = "timer.brewing_ferment"
         const val FERMENT_TICKS = 50

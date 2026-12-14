@@ -291,6 +291,8 @@ class DaddysHomeFurniture @Inject constructor(private val daddysHome: DaddysHome
     }
 
     private fun ProtectedAccess.openCrate() {
+        if (daddysHome.hasOpenedCrate(player)) return
+
         val opened =
             player.invTransaction(inv) {
                 val from = select(inv)

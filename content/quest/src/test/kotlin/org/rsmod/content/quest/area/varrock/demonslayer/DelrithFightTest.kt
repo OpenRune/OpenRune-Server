@@ -19,6 +19,7 @@ import org.rsmod.api.game.process.player.PlayerMovementProcessor
 import org.rsmod.api.game.process.player.PlayerRegionProcessor
 import org.rsmod.api.net.rsprot.handlers.MoveGameClickHandler
 import org.rsmod.api.net.rsprot.handlers.MoveMinimapClickHandler
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
@@ -193,6 +194,55 @@ class DelrithFightTest {
         f.player.cancelActiveCoroutine()
     }
 
+    @Test fun `walking away from the final banishment message completes the quest once`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.sayIncantation()
+        f.awaitDialogue()
+        assertEquals(0, f.player.vars[SEEN_SUMMONING])
+        assertTrue(f.player.ui.containsModal("interface.messagebox"))
+        assertEquals(DemonSlayerQuest.STAGE_KEYS, f.player.vars[QUEST_STAGE])
+
+        val nextTile = f.player.coords.translateX(1)
+        f.clickMap(minimap = false, dest = nextTile)
+
+        f.assertCompleted(region)
+        f.processRegion()
+        f.logout()
+        f.assertCompleted(region)
+    }
+
+    @Test fun `cancelling during the banishment animation does not complete the quest`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.sayIncantation()
+        f.tick()
+        f.player.cancelActiveCoroutine()
+
+        assertEquals(DemonSlayerQuest.STAGE_KEYS, f.player.vars[QUEST_STAGE])
+        assertEquals(0, f.player.vars["varp.qp"])
+        assertEquals(0, f.player.vars["varbit.quests_completed_count"])
+        assertEquals(1, f.player.vars[SEEN_SUMMONING])
+        assertFalse(f.player.ui.containsModal("interface.questscroll"))
+        assertTrue(f.npcs.any { it.isType("npc.delrith_weakened") && it.isSlotAssigned })
+        f.collectRegions()
+        assertTrue(f.regionRepo.isValid(region))
+        f.logout()
+    }
+
+    @Test fun `logout during the final message completes the quest before save`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.sayIncantation()
+        f.awaitDialogue()
+
+        f.logout()
+
+        f.assertCompleted(region)
+        f.events.publish(SessionStateEvent.PrepareLogin(f.player))
+        f.assertCompleted(region)
+    }
+
     private class Fixture {
         val client = RecordingClient()
 
@@ -230,7 +280,7 @@ class DelrithFightTest {
             getAreaChecker = { AreaChecker(regions, AreaIndex()) },
         )
         private val factory = mockk<ProtectedAccessContextFactory> { every { create() } returns context }
-        private val quest = mockk<DemonSlayerQuest> { every { isReadyForDelrith(player) } returns true }
+        private val quest = DemonSlayerQuest(mockk(), mockk())
         private val players = PlayerList()
         private val fight = DelrithFight(quest, mockk(relaxed = true), regionRepo,
             NpcRepository(clock, npcRegistry, npcs),
@@ -243,6 +293,8 @@ class DelrithFightTest {
             .get(fight) as Map<Long, *>
 
         init {
+            VarPlayerIntMapSetter.set(player, QUEST_STAGE, DemonSlayerQuest.STAGE_KEYS)
+            VarPlayerIntMapSetter.set(player, DemonSlayerQuest.SILVERLIGHT_CASE, 1)
             with(fight) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
             for (x in 3200..3255 step 8) for (z in 3344..3399 step 8) collision.allocateIfAbsent(x, z, 0)
             Cinematic.openTopLevelTabs(player, events)
@@ -264,7 +316,7 @@ class DelrithFightTest {
                 if (player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true) return
                 tick()
             }
-            fail<Unit>("Summoning did not reach dialogue")
+            fail<Unit>("Fight did not reach dialogue")
         }
 
         fun finishSummon() {
@@ -284,7 +336,23 @@ class DelrithFightTest {
             fail<Unit>("Summoning did not finish")
         }
 
-        private fun tick() {
+        fun sayIncantation() {
+            finishSummon()
+            player.clearPendingAction(events)
+            val words = DemonSlayerQuest.INCANTATION_VARBITS
+            words.forEachIndexed { i, varbit -> VarPlayerIntMapSetter.set(player, varbit, i) }
+            val delrith = npcs.single { it.isType("npc.delrith") && it.isSlotAssigned }
+            delrith.hitpoints = 0
+            events.publish(NpcHitEvents.Impact(delrith, mockk()))
+            player.resumeActiveCoroutine(ResumePauseButtonInput("component.chat_right:continue", -1))
+            for (i in words.indices) {
+                awaitDialogue()
+                assertTrue(player.ui.containsModal("interface.chatmenu"))
+                player.resumeActiveCoroutine(ResumePauseButtonInput("component.chatmenu:options", i + 1))
+            }
+        }
+
+        fun tick() {
             player.currentMapClock++
             player.processedMapClock = player.currentMapClock
             player.pendingSequence = EntitySeq.NULL
@@ -312,14 +380,21 @@ class DelrithFightTest {
             assertReleased(region)
         }
 
+        fun assertCompleted(region: Region) {
+            assertAborted(region)
+            assertEquals(DemonSlayerQuest.STAGE_COMPLETE, player.vars[QUEST_STAGE])
+            assertEquals(3, player.vars["varp.qp"])
+            assertEquals(1, player.vars["varbit.quests_completed_count"])
+        }
+
         fun assertTabs(open: Boolean) = assertEquals(open, player.ui.containsOverlay("interface.inventory"))
 
-        fun clickMap(minimap: Boolean) {
+        fun clickMap(minimap: Boolean, dest: CoordGrid = CoordGrid(3210, 3210)) {
             if (minimap) {
                 MoveMinimapClickHandler(mockk(), events, collision).handle(player,
-                    MoveMinimapClick(3210, 3210, 0, 0, 0, 0, 0, 0))
+                    MoveMinimapClick(dest.x, dest.z, 0, 0, 0, 0, 0, 0))
             } else {
-                MoveGameClickHandler(mockk(), events, collision).handle(player, MoveGameClick(3210, 3210, 0))
+                MoveGameClickHandler(mockk(), events, collision).handle(player, MoveGameClick(dest.x, dest.z, 0))
             }
         }
     }
@@ -338,6 +413,7 @@ class DelrithFightTest {
         private val RETURN_TILE = CoordGrid(3222, 3368)
         private const val SEEN_SUMMONING = "varbit.delrith_seen_summoning_cutscene"
         private const val CUTSCENE_STATUS = "varbit.cutscene_status"
+        private const val QUEST_STAGE = "varbit.demonslayer_main"
 
         @JvmStatic @BeforeAll fun cache() { ServerCacheManager.init(240).close() }
     }

@@ -1,6 +1,7 @@
 package org.rsmod.api.repo.obj
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
@@ -119,6 +120,11 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
     public fun findAll(zone: ZoneKey): Sequence<Obj> = registry.findAll(zone)
 
     public fun findAll(coords: CoordGrid): Sequence<Obj> = registry.findAll(coords)
+
+    public fun containsOwned(type: String, player: Player): Boolean {
+        val ownerId = player.observerUUID ?: return false
+        return registry.containsOwned(type.asRSCM(RSCMType.OBJ), ownerId)
+    }
 
     private fun addDurations(objs: Iterable<Obj>, duration: Int, reveal: Int) {
         for (obj in objs) {

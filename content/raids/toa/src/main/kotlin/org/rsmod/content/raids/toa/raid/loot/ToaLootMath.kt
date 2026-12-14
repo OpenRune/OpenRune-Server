@@ -11,6 +11,7 @@ internal object ToaLootMath {
 
     private const val UNIQUE_BASE_DIVISOR = 10_500.0
     private const val UNIQUE_LEVEL_STEP = 20.0
+    private const val UNIQUE_CHANCE_CAP = 0.55
     private const val BOOST_FROM_LEVEL = 300
     private const val BOOST_BASE = 1.15
     private const val BOOST_PER_FIVE_LEVELS = 0.01
@@ -35,9 +36,9 @@ internal object ToaLootMath {
             else -> 350 + (raidLevel - 430) / 6.0
         }
 
-    fun uniqueChance(points: Int, raidLevel: Int, boost: Double = 1.0): Double {
+    fun uniqueChance(points: Double, raidLevel: Int): Double {
         val perPercent = UNIQUE_BASE_DIVISOR - UNIQUE_LEVEL_STEP * uniqueLevel(raidLevel)
-        return min(1.0, 0.01 * points / perPercent * boost)
+        return min(UNIQUE_CHANCE_CAP, 0.01 * points / perPercent)
     }
 
     fun commonQuantity(points: Int, divisor: Int, raidLevel: Int): Int {

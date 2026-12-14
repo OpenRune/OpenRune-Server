@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.api.random.GameRandom
+import org.rsmod.content.raids.toa.raid.ToaPoints
+import org.rsmod.game.entity.Player
 
 class ToaLootRollerTest {
     @Test
@@ -16,17 +18,14 @@ class ToaLootRollerTest {
     }
 
     @Test
-    fun `unique chance is one percent per divisor and never exceeds one`() {
-        assertEquals(0.01, ToaLootMath.uniqueChance(3_700, 400), 1e-9)
-        assertEquals(0.1, ToaLootMath.uniqueChance(37_000, 400), 1e-9)
-        assertEquals(1.0, ToaLootMath.uniqueChance(64_000 * 8, 400), 1e-9)
-    }
-
-    @Test
-    fun `unique boost multiplies the chance and never exceeds one`() {
-        assertEquals(0.02, ToaLootMath.uniqueChance(3_700, 400, 2.0), 1e-9)
-        assertEquals(0.15, ToaLootMath.uniqueChance(37_000, 400, 1.5), 1e-9)
-        assertEquals(1.0, ToaLootMath.uniqueChance(64_000 * 8, 400, 4.0), 1e-9)
+    fun `raid unique chance is one percent per divisor and caps at 55 percent`() {
+        assertEquals(0.01, ToaLootMath.uniqueChance(3_700.0, 400), 1e-9)
+        assertEquals(0.1, ToaLootMath.uniqueChance(37_000.0, 400), 1e-9)
+        assertEquals(0.55, ToaLootMath.uniqueChance(512_000.0, 400), 1e-9)
+        val points = (1..8).associate { "$it" to 50_000 }
+        val roll = roller(doubles = listOf(0.55)).rollRaid(points, 400) { true }
+        assertNull(roll.unique)
+        assertEquals(points.keys, roll.commons.keys)
     }
 
     @Test
@@ -69,60 +68,76 @@ class ToaLootRollerTest {
     }
 
     @Test
-    fun `no unique when the chance roll fails`() {
-        val roller = roller(doubles = listOf(0.99))
-        assertNull(roller.rollUnique("a", 20_000, 400) { true })
+    fun `group points pass a roll neither player could pass alone`() {
+        val points = linkedMapOf("a" to 10_000, "b" to 30_000)
+        val beforeBoundary = roller(doubles = listOf(0.1, 0.249)).rollRaid(points, 400) { true }
+        assertEquals("a", beforeBoundary.unique?.winner)
+        val atBoundary = roller(doubles = listOf(0.1, 0.25)).rollRaid(points, 400) { true }
+        assertEquals("b", atBoundary.unique?.winner)
     }
 
     @Test
-    fun `every player rolls their own unique chance`() {
+    fun `a raid awards at most one unique`() {
         val points = linkedMapOf("a" to 20_000, "b" to 20_000)
-        val roll = roller(doubles = listOf(0.0, 0.99)).rollRaid(points, 400) { true }
-        assertEquals(setOf("a"), roll.uniques.keys)
+        val roll = roller(doubles = listOf(0.0, 0.0)).rollRaid(points, 400) { true }
+        assertEquals("a", roll.unique?.winner)
+        assertEquals("fang", roll.unique?.obj)
         assertEquals(setOf("b"), roll.commons.keys)
     }
 
     @Test
-    fun `several players can win a unique in the same raid`() {
-        val points = linkedMapOf("a" to 20_000, "b" to 20_000)
-        val roll = roller(doubles = listOf(0.0, 0.0)).rollRaid(points, 400) { true }
-        assertEquals(setOf("a", "b"), roll.uniques.keys)
-        assertTrue(roll.commons.isEmpty())
+    fun `configured boost raises the group win threshold`() {
+        val points = mapOf("a" to 20_000)
+        val boosted = roller(doubles = listOf(0.1), boost = 4.0)
+        assertEquals("a", boosted.rollRaid(points, 400) { true }.unique?.winner)
+        val plain = roller(doubles = listOf(0.1))
+        assertNull(plain.rollRaid(points, 400) { true }.unique)
     }
 
     @Test
-    fun `boost raises the win threshold`() {
-        val boosted = roller(doubles = listOf(0.1), boost = 4.0)
-        assertEquals("a", boosted.rollUnique("a", 20_000, 400) { true }?.winner)
-        val plain = roller(doubles = listOf(0.1))
-        assertNull(plain.rollUnique("a", 20_000, 400) { true })
+    fun `departed players contribute to chance but cannot receive loot`() {
+        val current = Player()
+        val departed = Player()
+        val scores = ToaPoints(listOf(current, departed))
+        scores.setLoot(current, 20_000)
+        scores.setLoot(departed, 30_000)
+        scores.remove(departed, 1.0)
+        scores.completeRoom(1, 5_000, false)
+        val roll =
+            roller(doubles = listOf(0.1))
+                .rollRaid(mapOf("a" to scores.lootPoints(current)), 400, scores.departedUniquePoints) { true }
+
+        assertEquals("a", roll.unique?.winner)
+        assertEquals(0, scores.lootPoints(departed))
+        assertEquals(30_000.0, scores.departedUniquePoints)
     }
 
     @Test
     fun `out of level unique is kept only on the one in fifty roll`() {
-        val kept = roller(doubles = listOf(0.0), ints = listOf(0))
-        assertFalse(requireNotNull(kept.rollUnique("a", 20_000, 500) { false }).consolation)
-        val lost = roller(doubles = listOf(0.0), ints = listOf(1))
-        assertTrue(requireNotNull(lost.rollUnique("a", 20_000, 500) { false }).consolation)
-    }
-
-    @Test
-    fun `consolation winners still get commons`() {
-        val roll =
-            roller(doubles = listOf(0.0), ints = listOf(1))
-                .rollRaid(mapOf("a" to 20_000), 500) { false }
-        assertTrue(requireNotNull(roll.uniques["a"]).consolation)
-        assertEquals(setOf("a"), roll.commons.keys)
+        val points = mapOf("a" to 20_000)
+        val kept = roller(doubles = listOf(0.0), ints = listOf(0)).rollRaid(points, 500) { false }
+        assertFalse(requireNotNull(kept.unique).consolation)
+        assertTrue(kept.commons.isEmpty())
+        val lost = roller(doubles = listOf(0.0), ints = listOf(1)).rollRaid(points, 500) { false }
+        assertTrue(requireNotNull(lost.unique).consolation)
+        assertEquals(setOf("a"), lost.commons.keys)
     }
 
     @Test
     fun `unique winner gets no commons and low points get dung instead`() {
         val points = linkedMapOf("winner" to 20_000, "dung" to 1_000, "common" to 20_000)
-        val roll = roller(doubles = listOf(0.0, 0.99)).rollRaid(points, 150) { true }
-        assertEquals(setOf("winner"), roll.uniques.keys)
+        val roll = roller(doubles = listOf(0.0, 0.0)).rollRaid(points, 150) { true }
+        assertEquals("winner", roll.unique?.winner)
         assertEquals(setOf("dung"), roll.dung)
         assertEquals(setOf("common"), roll.commons.keys)
         assertEquals(ToaLootMath.COMMON_ROLLS, roll.commons.getValue("common").size)
+    }
+
+    @Test
+    fun `forcing a unique does not make a dung chest eligible`() {
+        val roll = roller().rollRaid(mapOf("a" to 1_499), 400, 50_000.0, forceUnique = true) { true }
+        assertNull(roll.unique)
+        assertEquals(setOf("a"), roll.dung)
     }
 
     private fun roller(

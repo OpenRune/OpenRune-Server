@@ -12,7 +12,6 @@ import org.rsmod.api.npc.aggression.AggressionTolerance
 import org.rsmod.api.npc.isInCombat
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.PlayerList
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -24,7 +23,6 @@ data class Disguise(
     val huntMode: Int = AGGRESSIVE_MELEE,
     val wakeRange: Int = 1,
     val restTicks: Int = 20,
-    val tolerant: Boolean = true,
 )
 
 private const val AGGRESSIVE_MELEE = 6
@@ -34,15 +32,10 @@ class DisguisedNpcs
 constructor(
     private val hunt: Hunt,
     private val tolerance: AggressionTolerance,
-    private val players: PlayerList,
     private val collision: CollisionFlagMap,
 ) {
     fun ScriptContext.bind(disguise: Disguise) {
         val dormant = disguise.dormant.asRSCM(RSCMType.NPC)
-        if (disguise.tolerant) {
-            tolerance.enroll(disguise.dormant)
-            tolerance.enroll(disguise.awake)
-        }
         onAiTimer(disguise.dormant) { dormantTick(npc, disguise) }
         onAiTimer(disguise.awake) {
             if (npc.type.id == dormant) {
@@ -86,7 +79,6 @@ constructor(
         }
 
         if (npc.isEngaged()) {
-            npc.facingTarget(players)?.let { tolerance.isTolerant(it) }
             npc.vars[IDLE] = 0
             return
         }

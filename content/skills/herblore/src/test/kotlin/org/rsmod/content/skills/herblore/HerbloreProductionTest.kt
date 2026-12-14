@@ -7,6 +7,8 @@ import java.nio.file.Path
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import org.junit.jupiter.api.AfterAll
@@ -197,6 +199,78 @@ class HerbloreProductionTest {
     }
 
     @Test
+    fun `guam tar consumes the selected ground guam rather than a carried leaf`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        inv[0] = InvObj("obj.swamp_tar", 15)
+        inv[1] = InvObj("obj.ground_guam")
+        inv[2] = InvObj("obj.guam_leaf")
+        inv[3] = InvObj("obj.pestle_and_mortar")
+
+        f.use(0, 1)
+        f.processQueue()
+
+        assertEquals(0, inv.physicalCount("obj.ground_guam"))
+        assertEquals(1, inv.physicalCount("obj.guam_leaf"))
+        assertEquals(0, inv.physicalCount("obj.swamp_tar"))
+        assertEquals(15, inv.physicalCount("obj.salamander_tar_green"))
+        assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
+        assertEquals(300, f.xp())
+    }
+
+    @Test
+    fun `guam tar cannot start without a pestle and mortar`() {
+        for (herb in listOf("obj.guam_leaf", "obj.ground_guam")) {
+            val f = Fixture()
+            val inv = f.player.inv
+            inv[0] = InvObj("obj.swamp_tar", 15)
+            inv[1] = InvObj(herb)
+            val before = inv.indices.map { inv[it] }
+
+            f.use(0, 1) {
+                assertTrue(f.player.ui.containsModal("interface.objectbox"))
+                ResumePauseButtonInput("component.objectbox:universe", 0)
+            }
+
+            assertTrue(f.player.weakQueueList.isEmpty)
+            assertEquals(before, inv.indices.map { inv[it] })
+            assertEquals(0, f.xp())
+            assertEquals(
+                "You need a pestle & mortar to mix the herb into the swamp tar.",
+                f.messages.filterIsInstance<MessageGame>().single().message,
+            )
+            assertEquals(
+                "You need a pestle & mortar to mix the herb into the<br>swamp tar.",
+                f.messages.filterIsInstance<IfSetText>().single().text,
+            )
+            assertEquals(
+                IfSetObject("component.objectbox:item".asRSCM(), "obj.pestle_and_mortar".asRSCM(), 400),
+                f.messages.filterIsInstance<IfSetObject>().single(),
+            )
+        }
+    }
+
+    @Test
+    fun `dropping the pestle and mortar before a repeat batch preserves the remaining inputs`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        inv[0] = InvObj("obj.swamp_tar", 30)
+        inv[1] = InvObj("obj.guam_leaf")
+        inv[2] = InvObj("obj.guam_leaf")
+        inv[3] = InvObj("obj.pestle_and_mortar")
+        f.use(0, 1)
+        f.processQueue()
+        inv[3] = null
+        val before = inv.indices.map { inv[it] }
+
+        f.processQueue()
+
+        assertEquals(before, inv.indices.map { inv[it] })
+        assertEquals(300, f.xp())
+        assertTrue(f.player.weakQueueList.isEmpty)
+    }
+
+    @Test
     fun `crushing replaces the ingredient in a full inventory`() {
         val f = Fixture()
         val inv = f.player.inv
@@ -221,7 +295,10 @@ class HerbloreProductionTest {
         inv[0] = InvObj("obj.2dose1attack")
         inv[1] = InvObj("obj.brut_roe")
 
-        f.use(0, 1, makeOne = true)
+        f.use(0, 1) {
+            assertTrue(f.player.ui.containsModal("interface.skillmulti"))
+            ResumePauseButtonInput("component.skillmulti:a", 1)
+        }
         f.processQueue()
 
         assertEquals(1, inv.physicalCount("obj.brutal_2dose1attack"))
@@ -300,7 +377,7 @@ class HerbloreProductionTest {
             repeat(count) { player.inv[it] = InvObj("obj.spade") }
         }
 
-        fun use(first: Int, second: Int, makeOne: Boolean = false) = run(makeOne) {
+        fun use(first: Int, second: Int, resume: (() -> ResumePauseButtonInput)? = null) = run(resume) {
             val firstType = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[first]).id))
             val secondType = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[second]).id))
             assertTrue(events.publish(this, HeldUEvents.Type(firstType, first, secondType, second)))
@@ -313,7 +390,10 @@ class HerbloreProductionTest {
             run { assertTrue(events.publish(this, PlayerQueueEvents.Protected(queue.args, queue.id))) }
         }
 
-        private fun run(makeOne: Boolean = false, action: suspend ProtectedAccess.() -> Unit) {
+        private fun run(
+            resume: (() -> ResumePauseButtonInput)? = null,
+            action: suspend ProtectedAccess.() -> Unit,
+        ) {
             player.activeCoroutine = coroutine
             val access = ProtectedAccess(player, coroutine, context)
             var outcome: Result<Unit>? = null
@@ -322,9 +402,8 @@ class HerbloreProductionTest {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { outcome = result }
             })
-            if (makeOne) {
-                assertTrue(player.ui.containsModal("interface.skillmulti"))
-                coroutine.resumeWith(ResumePauseButtonInput("component.skillmulti:a", 1))
+            if (resume != null) {
+                coroutine.resumeWith(resume())
             }
             checkNotNull(outcome).getOrThrow()
         }

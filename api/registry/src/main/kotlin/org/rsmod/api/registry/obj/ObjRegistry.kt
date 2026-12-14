@@ -13,6 +13,11 @@ public class ObjRegistry @Inject constructor(private val updates: ZoneUpdateMap)
 
     public fun count(): Int = objs.objCount()
 
+    public fun containsOwned(type: Int, ownerId: Long): Boolean =
+        objs.entries.values.any { zone ->
+            zone.entries.any { it.type == type && it.ownerId == ownerId }
+        }
+
     public fun add(obj: Obj): ObjRegistryResult.Add {
         val type = getObj(obj)
 
