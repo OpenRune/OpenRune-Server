@@ -15,7 +15,6 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
-import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
@@ -43,6 +42,7 @@ private const val WARNING_BIT_START = 28
 private const val WARNING_MASK = 0x7
 private const val WARNING_COUNT_MAX = 6
 private const val WARNING_OFF = 7
+private const val WARNING_SHIFTED_MASK = WARNING_MASK shl WARNING_BIT_START
 
 private fun warningVarp() = checkNotNull(ServerCacheManager.getVarp(1045))
 
@@ -59,11 +59,13 @@ private fun Player.shantayWarningCount(): Int =
 
 private fun Player.setShantayWarningCount(count: Int) {
     val varp = warningVarp()
-    val packed =
-        (vars[varp] and WARNING_MASK.inv()) or
-            (count.coerceIn(0, WARNING_MASK) shl WARNING_BIT_START)
+    val packed = packShantayWarning(vars[varp], count)
     VarPlayerIntMapSetter.set(this, varp, packed)
 }
+
+internal fun packShantayWarning(current: Int, count: Int): Int =
+    (current and WARNING_SHIFTED_MASK.inv()) or
+        (count.coerceIn(0, WARNING_MASK) shl WARNING_BIT_START)
 
 internal fun nextShantayWarningState(current: Int): Int? =
     when {
@@ -116,7 +118,7 @@ constructor(
         onIfModalButton(WARNING_PROCEED) { proceedGate() }
         onIfModalButton(WARNING_STAY_OUT) { cancelGate() }
         onIfModalButton(WARNING_TOGGLE) { disableWarning() }
-        onIfOverlayButton(DOOMSAYER_SHANTAY_TOGGLE) { toggleShantayWarning() }
+        onIfModalButton(DOOMSAYER_SHANTAY_TOGGLE) { toggleShantayWarning() }
         onIfClose(DESERT_WARNING) { player.attr.remove(PENDING_SHANTAY_CROSSING) }
         onOpLoc1(TemporossConstants.MINING_STONE_PICK) { takePickaxe(it.loc) }
     }

@@ -1,10 +1,12 @@
 package org.rsmod.content.areas.city.lumbridge.npcs
 
+import dev.openrune.definition.type.widget.IfEvent
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onOpNpc2
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
@@ -15,6 +17,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 private var Player.countCheckTeleport by boolVarBit("varbit.count_check_stronghold_teleport")
 private var Player.adventurePaths by intVarBit("varbit.adventurepath_player_participating")
 private var Player.doomsayerIntro by boolVarBit("varbit.doomsayer_intro")
+
+private const val DOOMSAYER_SHANTAY_TOGGLE =
+    "component.cws_doomsayer:shantay_pass_38207543"
 
 /** The Doomsayer, Count Check, Nigel and Adventurer Jon, all north of Lumbridge Castle. */
 class LumbridgeAdvisors : PluginScript() {
@@ -31,7 +36,7 @@ class LumbridgeAdvisors : PluginScript() {
                     if (player.doomsayerIntro) subsequentDoomsayer() else initialDoomsayer()
                 }
             }
-            onOpNpc2(doomsayer) { ifOpenMain("interface.cws_doomsayer") }
+            onOpNpc3(doomsayer) { openDoomsayerWarnings() }
         }
         onOpNpc1("npc.count_check") { startDialogue(it.npc) { countCheck() } }
         for (nigel in listOf("npc.deadman_nigel", "npc.deadman_nigel_regular")) {
@@ -40,6 +45,11 @@ class LumbridgeAdvisors : PluginScript() {
         for (jon in listOf("npc.ap_guide_parent", "npc.ap_guide_active", "npc.ap_guide_opt_out")) {
             onOpNpc1(jon) { startDialogue(it.npc) { adventurerJon() } }
         }
+    }
+
+    private fun ProtectedAccess.openDoomsayerWarnings() {
+        ifOpenMainModal("interface.cws_doomsayer")
+        ifSetEvents(DOOMSAYER_SHANTAY_TOGGLE, -1..-1, IfEvent.Op1)
     }
 
     private suspend fun Dialogue.initialDoomsayer() {
@@ -86,7 +96,7 @@ class LumbridgeAdvisors : PluginScript() {
         if (option == 1) {
             chatPlayer(neutral, "I'd like to get rid of some of your warning signs.")
             chatNpc(neutral, "Oh... Very well.")
-            access.ifOpenMain("interface.cws_doomsayer")
+            access.openDoomsayerWarnings()
             return
         }
         if (includeThanks) {

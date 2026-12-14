@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
 import org.rsmod.content.minigames.tempoross.scripts.nextShantayWarningState
+import org.rsmod.content.minigames.tempoross.scripts.packShantayWarning
 
 class TemporossMathTest {
     @Test
@@ -119,6 +120,14 @@ class TemporossMathTest {
         assertNull(nextShantayWarningState(5))
         assertEquals(7, nextShantayWarningState(6))
         assertEquals(6, nextShantayWarningState(7))
+    }
+
+    @Test
+    fun `shantay warning packing clears the previous count`() {
+        assertEquals(6 shl 28, packShantayWarning(7 shl 28, 6))
+        assertEquals(0, packShantayWarning(6 shl 28, 0))
+        assertEquals(7 shl 28, packShantayWarning(0, 7))
+        assertEquals(0x02345678, packShantayWarning(0x12345678, 0))
     }
 
     @Test
