@@ -17,6 +17,14 @@ class CorpMechanicsTest {
     }
 
     @Test
+    fun `crowded heal starts at eight players and scales per player`() {
+        assertEquals(0, CorpRoomController.crowdedHeal(1))
+        assertEquals(0, CorpRoomController.crowdedHeal(7))
+        assertEquals(40, CorpRoomController.crowdedHeal(8))
+        assertEquals(50, CorpRoomController.crowdedHeal(10))
+    }
+
+    @Test
     fun `stomp only covers the boss footprint`() {
         val boss = CoordGrid(2994, 4255, 2)
         assertTrue(CorpRoomController.underBoss(boss, 5, CoordGrid(2994, 4255, 2)))

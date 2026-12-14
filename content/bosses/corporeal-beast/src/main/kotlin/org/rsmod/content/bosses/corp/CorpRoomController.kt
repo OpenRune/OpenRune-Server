@@ -136,8 +136,9 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
             npc.heal(emptyHeal(state.healStage))
         } else {
             state.healStage = 0
-            if (players.size >= CROWDED_PLAYERS) {
-                npc.heal(CROWDED_HEAL_PER_PLAYER * players.size)
+            val crowdedHeal = crowdedHeal(players.size)
+            if (crowdedHeal > 0) {
+                npc.heal(crowdedHeal)
             }
             stomp(npc, players)
         }
@@ -190,6 +191,9 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
         const val STOMP_MESSAGE = "You get trampled under the Beast's massive legs."
 
         fun emptyHeal(stage: Int): Int = EMPTY_HEAL_BASE + EMPTY_HEAL_STEP * (stage - 1)
+
+        fun crowdedHeal(players: Int): Int =
+            if (players >= CROWDED_PLAYERS) CROWDED_HEAL_PER_PLAYER * players else 0
 
         fun underBoss(bossCoords: CoordGrid, size: Int, tile: CoordGrid): Boolean {
             if (tile.level != bossCoords.level) return false

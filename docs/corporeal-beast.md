@@ -212,7 +212,8 @@ Done and committed on `feat/corporeal-beast`:
   as a fallback. Public rooms and private instances are unaffected.
 - `::corp` debug command (lobby/room/iron/core/corekill/drain/interfere/heal/hp/state/proc),
   development worlds only.
-- Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
+- Unit tests for the empty/crowded heal curves, stomp footprint, room bounds, copy routing and the
+  ironman fight-credit tracker.
 
 Live verification (client via MCP):
 
@@ -263,10 +264,12 @@ Live verification (client via MCP):
 
 Remaining / verification:
 
-- Deferred to a two-client session (user decision, 2026-12-14): the 8+ player heal (needs eight
-  players, left code-verified), the occupied-peek message, private group joining, ironman ejection,
-  and a real two-player ironman interference. The live ironman-credit suppression used
-  `::corp interfere`; the damage/target detection itself is unit-tested but not two-player tested.
+- Deferred to a two-client session (user decision, 2026-12-14): the occupied-peek message,
+  private group joining, ironman ejection, and a real two-player ironman interference. The live
+  ironman-credit suppression used `::corp interfere`; the damage/target detection itself is
+  unit-tested but not two-player tested.
+- The 8+ player heal formula/threshold is unit-tested (`crowdedHeal`: 0 below eight, 40 at eight,
+  50 at ten); an eight-player live run still needs more clients.
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
   menu until a chat-channel system exists.
 - Paused 2026-12-14; continue with the two-client checks above.
