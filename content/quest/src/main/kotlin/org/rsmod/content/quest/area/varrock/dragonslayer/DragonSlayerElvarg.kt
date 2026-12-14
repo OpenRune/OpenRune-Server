@@ -33,6 +33,7 @@ import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Compa
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_ELVARG_SLAIN
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_STARTED
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.foundSecretDoor
+import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType

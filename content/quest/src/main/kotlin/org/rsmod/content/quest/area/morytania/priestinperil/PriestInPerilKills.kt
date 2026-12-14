@@ -11,6 +11,8 @@ import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.NpcKillExtraDrops
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -35,7 +37,7 @@ import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Compan
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
-import org.rsmod.game.obj.Obj
+import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -54,9 +56,12 @@ constructor(
     private val interactions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
     private val areas: AreaChecker,
-) : PluginScript(), NpcDeathKillHook, NpcAttackValidateHook, PlayerPostTickHook {
-    private val goldenKeyDrops = mutableMapOf<Long, Obj>()
-
+) :
+    PluginScript(),
+    NpcDeathKillHook,
+    NpcAttackValidateHook,
+    NpcKillExtraDrops,
+    PlayerPostTickHook {
     override fun ScriptContext.startup() {
         for (monk in MONKS) {
             val type = checkNotNull(ServerCacheManager.getNpc(monk.asRSCM(RSCMType.NPC)))
@@ -121,12 +126,16 @@ constructor(
             }
             return
         }
-        if (npc.isType(LEADER) && needsGoldenKey(hero)) {
-            val key = checkNotNull(ServerCacheManager.getItem(GOLDEN_KEY.asRSCM(RSCMType.OBJ)))
-            val drop = objs.add(key, context.dropCoords, KEY_DESPAWN_TICKS, hero, reveal = NEVER)
-            hero.observerUUID?.let { goldenKeyDrops[it] = drop }
+        if (npc.isType(LEADER) && huntingKey(hero)) {
             VarPlayerIntMapSetter.set(hero, MONK_DEAD, 1)
         }
+    }
+
+    override fun drops(player: Player, npc: Npc): List<DropRollItem> {
+        if (!npc.isType(LEADER) || !needsGoldenKey(player)) return emptyList()
+        return listOf(
+            DropRollItem(GOLDEN_KEY, 1..1, duration = KEY_DESPAWN_TICKS, keepPrivate = true)
+        )
     }
 
     /**
@@ -135,23 +144,24 @@ constructor(
      */
     override fun onPostTick(player: Player) {
         if (player.vars[MONK_DEAD] == 0) return
-        if (priest.stage(player) !in ROALD_ANGRY until CELL_UNLOCKED) return
         if (!needsGoldenKey(player)) return
         VarPlayerIntMapSetter.set(player, MONK_DEAD, 0)
     }
 
     fun needsGoldenKey(player: Player): Boolean {
-        if (priest.stage(player) !in ROALD_ANGRY until CELL_UNLOCKED) return false
+        if (!huntingKey(player)) return false
         if (KEYS.any { ownsAnywhere(player, it) }) return false
         return !hasGroundKey(player)
     }
 
+    private fun huntingKey(player: Player): Boolean =
+        priest.stage(player) in ROALD_ANGRY until CELL_UNLOCKED
+
     private fun hasGroundKey(player: Player): Boolean {
-        val uuid = player.observerUUID ?: return false
-        val drop = goldenKeyDrops[uuid] ?: return false
-        if (objs.findAll(drop.coords).any { it === drop }) return true
-        goldenKeyDrops.remove(uuid)
-        return false
+        val key = GOLDEN_KEY.asRSCM(RSCMType.OBJ)
+        return TEMPLE_ZONES.any { zone ->
+            objs.findAll(zone).any { it.type == key && it.receiverId == player.observerUUID }
+        }
     }
 
     private fun ownsAnywhere(player: Player, obj: String): Boolean =
@@ -163,7 +173,10 @@ constructor(
         const val HUNT_INTERVAL = 2
         const val HUNT_RANGE = 5
         const val KEY_DESPAWN_TICKS = 400
-        const val NEVER = Int.MAX_VALUE
+        val TEMPLE_ZONES =
+            (3400..3424 step 8).flatMap { x ->
+                (3472..3504 step 8).map { z -> ZoneKey.from(CoordGrid(x, z, 0)) }
+            }
         val KEYS = listOf(GOLDEN_KEY, IRON_KEY)
         val MONKS =
             listOf("npc.priestperilevilmonk1", "npc.priestperilevilmonk2", LEADER)

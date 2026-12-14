@@ -40,6 +40,8 @@ public data class PlayerDeathHandling(
     val grave: DeathGrave? = null,
     /** Food, potions and phoenix necklaces that would be lost are deleted instead. */
     val deleteSupplies: Boolean = false,
+    /** Where items land that go to the ground, when the death tile would not outlive the player. */
+    val dropCoords: CoordGrid? = null,
 )
 
 public enum class UntradeableHandling {

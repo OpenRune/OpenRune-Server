@@ -2,12 +2,12 @@ package org.rsmod.content.quest.area.morytania.priestinperil
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
@@ -17,19 +17,33 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.PlayerDeathContext
-import org.rsmod.api.death.UntradeableHandling
+import org.rsmod.api.death.PlayerDeathDrops
+import org.rsmod.api.death.PlayerDeathHandlingResolver
+import org.rsmod.api.death.PlayerGraveHook
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.market.MarketPrices
+import org.rsmod.api.player.hook.GroundItemDropResolver
+import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.server.config.GameplayConfig
+import org.rsmod.api.server.config.GravestonesYaml
+import org.rsmod.api.server.config.ServerConfig
+import org.rsmod.api.table.PriestPerilMonumentsRow
 import org.rsmod.content.quest.manager.QuestRequirementMode
 import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
@@ -48,36 +62,34 @@ class PriestInPerilTest {
         for (i in 0..9) f.player.inv[i] = InvObj(RUNE, 1)
         for (i in 10..19) f.player.inv[i] = InvObj(PURE, 1)
         f.player.inv[20] = InvObj("obj.cert_blankrune", 500)
-        assertEquals(20, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(20, f.script.takeEssence(f.access))
         assertEquals(30, f.stage)
         assertEquals(0, f.player.inv.count(RUNE) + f.player.inv.count(PURE))
         assertEquals(500, f.player.inv.count("obj.cert_blankrune"))
         for (i in 0..27) f.player.inv[i] = InvObj(PURE, 1)
-        assertEquals(28, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(28, f.script.takeEssence(f.access))
         assertEquals(58, f.stage)
         for (i in 0..4) f.player.inv[i] = InvObj(RUNE, 1)
-        assertEquals(2, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(2, f.script.takeEssence(f.access))
         assertEquals(3, f.player.inv.count(RUNE))
         assertEquals(PriestInPeril.COMPLETE - 1, f.stage)
         assertEquals(1, f.player.vars[PriestInPeril.ALL_ESSENCE_DELIVERED])
         assertEquals(0, f.script.essenceRemaining(f.player))
         val before = f.snapshot()
-        assertEquals(0, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(0, f.script.takeEssence(f.access))
         assertEquals(before, f.snapshot())
     }
 
     @Test
-    fun `single hand-ins move exactly one piece per use`() {
-        val f = Fixture(PriestInPeril.ESSENCE_START)
-        f.player.inv[0] = InvObj(RUNE, 1)
-        f.player.inv[1] = InvObj(PURE, 1)
-        assertEquals(1, f.script.takeEssence(f.access, 1))
-        assertEquals(1, f.player.inv.count(RUNE) + f.player.inv.count(PURE))
-        assertEquals(PriestInPeril.ESSENCE_START + 1, f.stage)
-        assertEquals(1, f.script.takeEssence(f.access, 1))
-        assertEquals(0, f.player.inv.count(RUNE) + f.player.inv.count(PURE))
-        assertEquals(0, f.script.takeEssence(f.access, 1))
-        assertEquals(PriestInPeril.ESSENCE_START + 2, f.stage)
+    fun `using essence on Drezel hands in everything held and leaves the rest to bring`() {
+        val f = Fixture(32)
+        for (i in 0 until 22) f.player.inv[i] = InvObj(PURE, 1)
+        assertEquals(22, f.script.takeEssence(f.access))
+        assertEquals(0, f.player.inv.count(PURE))
+        assertEquals(54, f.stage)
+        assertEquals(6, f.script.essenceRemaining(f.player))
+        assertEquals(0, f.script.takeEssence(f.access))
+        assertEquals(54, f.stage)
     }
 
     @Test
@@ -87,13 +99,13 @@ class PriestInPerilTest {
         f.player.inv[1] = InvObj("obj.cert_blankrune_high", 50)
         f.player.invMap.getOrPut("inv.bank")[0] = InvObj(RUNE, 50)
         val before = f.snapshot()
-        assertEquals(0, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(0, f.script.takeEssence(f.access))
         assertEquals(before, f.snapshot())
         for (stage in 0 until PriestInPeril.ESSENCE_START) {
             val g = Fixture(stage)
             g.player.inv[0] = InvObj(RUNE, 1)
             val unchanged = g.snapshot()
-            assertEquals(0, g.script.takeEssence(g.access, Int.MAX_VALUE))
+            assertEquals(0, g.script.takeEssence(g.access))
             assertEquals(unchanged, g.snapshot())
         }
     }
@@ -102,9 +114,9 @@ class PriestInPerilTest {
     fun `reward is granted exactly once and a full inventory keeps the delivered essence`() {
         val f = Fixture(PriestInPeril.ESSENCE_START)
         for (i in 0 until 28) f.player.inv[i] = InvObj(RUNE, 1)
-        assertEquals(28, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(28, f.script.takeEssence(f.access))
         for (i in 0 until 28) f.player.inv[i] = InvObj(RUNE, 1)
-        assertEquals(22, f.script.takeEssence(f.access, Int.MAX_VALUE))
+        assertEquals(22, f.script.takeEssence(f.access))
         f.fill()
         val full = f.snapshot()
         assertFalse(f.script.quest.completeQuest(f.access))
@@ -135,14 +147,106 @@ class PriestInPerilTest {
         val travel = mockk<PriestInPerilTravel>()
         every { travel.isGuardianInstance(f.player) } returns true
         val hook = PriestInPerilDeathHook(travel)
-        val handling = hook.handleDeath(f.death(pvp = false))
-        assertNotNull(handling)
-        assertEquals(PriestInPerilTravel.SURFACE_ENTRY, handling!!.grave?.coords)
+        val handling = checkNotNull(hook.handleDeath(f.death()))
+        assertEquals(PriestInPerilTravel.SURFACE_ENTRY, handling.grave?.coords)
         assertEquals(f.player, handling.dropReceiver)
-        assertEquals(UntradeableHandling.DROP, handling.untradeableHandling)
-        assertNull(hook.handleDeath(f.death(pvp = true)))
+        assertNull(hook.handleDeath(f.death(pvp = true))?.grave)
+        assertNull(hook.handleDeath(f.death(uim = true))?.grave)
         every { travel.isGuardianInstance(f.player) } returns false
-        assertNull(hook.handleDeath(f.death(pvp = false)))
+        assertNull(hook.handleDeath(f.death()))
+    }
+
+    @Test
+    fun `without gravestones a guardian death drops every lost item outside the trapdoor`() {
+        assertEquals(3, keptAfterDeath(pvp = false, uim = false))
+        assertEquals(3, keptAfterDeath(pvp = true, uim = false))
+        assertEquals(0, keptAfterDeath(pvp = false, uim = true))
+    }
+
+    /** Runs a death with six items carried and returns how many the player kept. */
+    private fun keptAfterDeath(pvp: Boolean, uim: Boolean): Int {
+        val f = Fixture(PriestInPeril.DOG_REQUESTED)
+        val carried =
+            listOf(
+                "obj.rune_scimitar",
+                "obj.rune_platebody",
+                "obj.adamant_platelegs",
+                "obj.bronze_dagger",
+                "obj.lobster",
+                PriestInPeril.IRON_KEY,
+            )
+        for ((slot, obj) in carried.withIndex()) f.player.inv[slot] = InvObj(obj, 1)
+        val travel = mockk<PriestInPerilTravel>()
+        every { travel.isGuardianInstance(f.player) } returns true
+        val context = f.death(pvp, uim)
+        val handling =
+            PlayerDeathHandlingResolver(setOf(PriestInPerilDeathHook(travel))).resolve(context)
+        val graves = mockk<PlayerGraveHook>()
+        val market = mockk<MarketPrices>()
+        every { market[any()] } returns null
+        val config = mockk<ServerConfig>()
+        every { config.gameplay } returns
+            GameplayConfig(gravestones = GravestonesYaml(enabled = false))
+        val drops =
+            PlayerDeathDrops(
+                f.clock,
+                f.objs,
+                market,
+                GroundItemDropResolver(emptySet()),
+                setOf(graves),
+                config,
+            )
+        val result = drops.selectDrops(f.player, context, handling)
+        drops.applyDrops(f.player, result, handling, context.coords)
+        val kept = f.player.inv.filterNotNull { true }.map { it.id }
+        val outside = f.objs.findAll(PriestInPerilTravel.SURFACE_ENTRY).map { it.type }.toList()
+        assertEquals(0, f.objs.findAll(context.coords).count())
+        assertEquals(carried.map { it.asRSCM(RSCMType.OBJ) }.sorted(), (kept + outside).sorted())
+        return kept.size
+    }
+
+    @Test
+    fun `every account finds each monument item once and always in the same place`() {
+        val rows = PriestPerilMonumentsRow.all()
+        val key = rows.indexOfFirst { it.held.internalName == PriestInPeril.IRON_KEY }
+        val keyMonuments = mutableSetOf<Int>()
+        for (account in 1L..70L) {
+            val layout = rows.indices.map { PriestInPerilTravel.heldIndex(account, it, rows.size) }
+            assertEquals(rows.indices.toList(), layout.sorted())
+            assertEquals(
+                layout,
+                rows.indices.map { PriestInPerilTravel.heldIndex(account, it, rows.size) },
+            )
+            keyMonuments += layout.indexOf(key)
+        }
+        assertEquals(rows.indices.toSet(), keyMonuments)
+    }
+
+    @Test
+    fun `the golden key drops again only once the last one is gone`() {
+        val f = Fixture(PriestInPeril.ROALD_ANGRY)
+        val leader = mockk<Npc>()
+        every { leader.isType("npc.priestperilevilmonk3") } returns true
+        val kills = f.kills()
+        val drop = kills.drops(f.player, leader).single()
+        assertEquals(PriestInPeril.GOLDEN_KEY, drop.obj)
+        assertTrue(drop.keepPrivate)
+        val temple = CoordGrid(3411, 3492, 0)
+        val ground =
+            f.objs.add(drop.obj, temple, checkNotNull(drop.duration), f.player, reveal = Int.MAX_VALUE)
+        assertTrue(kills.drops(f.player, leader).isEmpty())
+        assertTrue(f.objs.del(ground))
+        for (key in listOf(PriestInPeril.GOLDEN_KEY, PriestInPeril.IRON_KEY)) {
+            f.player.inv[0] = InvObj(key, 1)
+            assertTrue(kills.drops(f.player, leader).isEmpty())
+            f.player.inv[0] = null
+            f.player.invMap.getOrPut("inv.bank")[0] = InvObj(key, 1)
+            assertTrue(kills.drops(f.player, leader).isEmpty())
+            f.player.invMap.getOrPut("inv.bank")[0] = null
+        }
+        assertEquals(1, kills.drops(f.player, leader).size)
+        VarPlayerIntMapSetter.set(f.player, PriestInPeril.PROGRESS, PriestInPeril.CELL_UNLOCKED)
+        assertTrue(kills.drops(f.player, leader).isEmpty())
     }
 
     private class Fixture(stage: Int) {
@@ -197,7 +301,23 @@ class PriestInPerilTest {
                 player.statMap.getXP("stat.prayer"),
             )
 
-        fun death(pvp: Boolean) =
+        val clock = MapClock(100)
+        val objs = ObjRepository(clock, ObjRegistry(ZoneUpdateMap()))
+
+        fun kills() =
+            PriestInPerilKills(
+                priest = script,
+                travel = mockk(),
+                instances = mockk(),
+                launcher = mockk(),
+                objs = objs,
+                players = mockk(),
+                interactions = mockk(),
+                collision = mockk(),
+                areas = mockk(),
+            )
+
+        fun death(pvp: Boolean = false, uim: Boolean = false) =
             PlayerDeathContext(
                 player = player,
                 coords = CoordGrid(3405, 9900, 0),
@@ -208,7 +328,7 @@ class PriestInPerilTest {
                 isSkulled = false,
                 hasProtectItem = false,
                 recentPvpDamage = pvp,
-                gamemode = 0,
+                gamemode = if (uim) PlayerGamemode.ULTIMATE_IRONMAN else 0,
                 killer = null,
             )
     }

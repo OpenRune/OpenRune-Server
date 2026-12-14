@@ -23,6 +23,7 @@ dependencies {
     implementation(projects.content.generic.genericLocs)
     implementation(projects.api.areaChecker)
     implementation(projects.api.death)
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)

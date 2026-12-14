@@ -796,8 +796,7 @@ class PriestInPeril :
     }
 
     private suspend fun Dialogue.essenceTalk() {
-        val held = ESSENCE.sumOf { player.inv.count(it) }
-        if (held == 0) {
+        if (ESSENCE.none { player.inv.contains(it) }) {
             if (NOTED_ESSENCE.any { player.inv.contains(it) }) {
                 chatPlayer(happy, "I brought you some rune essence.")
                 chatNpc(
@@ -823,14 +822,7 @@ class PriestInPeril :
         } else {
             chatPlayer(happy, "I brought you some more essence.")
         }
-        if (giveEssence(access, held) == 0) {
-            return
-        }
-        if (vars[ALL_ESSENCE_DELIVERED] == 1) {
-            finalDelivery()
-        } else {
-            chatNpc(neutral, "Thank you. I need ${essenceRemaining(player)} more.")
-        }
+        giveEssence()
     }
 
     private suspend fun Dialogue.useOnMausoleumDrezel(obj: String) {
@@ -842,28 +834,27 @@ class PriestInPeril :
             access.mes("Nothing interesting happens.")
             return
         }
-        if (giveEssence(access, 1) == 0) {
+        giveEssence()
+    }
+
+    private suspend fun Dialogue.giveEssence() {
+        if (takeEssence(access) == 0) {
             return
         }
+        objbox(ESSENCE_ICON, ZOOM, "You give Drezel some essence.")
         if (vars[ALL_ESSENCE_DELIVERED] == 1) {
             finalDelivery()
+        } else {
+            chatNpc(neutral, "Thank you. I need ${essenceRemaining(player)} more.")
         }
     }
 
-    private suspend fun Dialogue.giveEssence(access: ProtectedAccess, max: Int): Int {
-        val given = takeEssence(access, max)
-        if (given != 0) {
-            objbox(ESSENCE_ICON, ZOOM, "You give Drezel some essence.")
-        }
-        return given
-    }
-
-    fun takeEssence(access: ProtectedAccess, max: Int): Int {
+    fun takeEssence(access: ProtectedAccess): Int {
         val stage = stage(access.player)
         if (stage !in ESSENCE_START until COMPLETE || access.vars[ALL_ESSENCE_DELIVERED] == 1) {
             return 0
         }
-        var remaining = minOf(max, essenceRemaining(access.player))
+        var remaining = essenceRemaining(access.player)
         var given = 0
         for (essence in ESSENCE) {
             if (remaining == 0) break

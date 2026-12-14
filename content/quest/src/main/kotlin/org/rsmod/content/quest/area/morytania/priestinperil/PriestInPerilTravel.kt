@@ -14,7 +14,6 @@ import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.instances.RegionLocal
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -26,6 +25,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.table.PriestPerilMonumentsRow
+import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.BLESSED_WATER
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.CELL_DREZEL
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.CELL_UNLOCKED
@@ -48,12 +48,13 @@ import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Compan
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.TRIED_FAKE_KEY
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.ZOOM
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.content.quest.util.swingDoubleThrough
+import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -90,11 +91,12 @@ constructor(
         onOpLoc1(BARRIER) { passBarrier() }
         onOpLoc1(EAST_TRAPDOOR) { swapEastTrapdoor(it.loc, EAST_TRAPDOOR_OPEN, TRAPDOOR_SYNTH) }
         onOpLoc2(EAST_TRAPDOOR_OPEN) { swapEastTrapdoor(it.loc, EAST_TRAPDOOR, CLOSE_SYNTH) }
-        for (monument in PriestPerilMonumentsRow.all()) {
-            val loc = monument.loc
-            onOpLoc1(loc) { studyMonument(monument) }
-            onOpLoc2(loc) { takeFromMonument(monument) }
-            onOpLocU(loc) { useOnMonument(monument, it.objType.internalName) }
+        val monuments = PriestPerilMonumentsRow.all()
+        for ((index, row) in monuments.withIndex()) {
+            fun held(player: Player) = monuments[heldIndex(player.uuid, index, monuments.size)]
+            onOpLoc1(row.loc) { studyMonument(held(player)) }
+            onOpLoc2(row.loc) { takeFromMonument(held(player)) }
+            onOpLocU(row.loc) { useOnMonument(held(player), it.objType.internalName) }
         }
         val guardian = checkNotNull(ServerCacheManager.getNpc(GUARDIAN_NPC.asRSCM(RSCMType.NPC)))
         onEvent<NpcStateEvents.Spawn>(guardian.id.toLong()) { npc.vars[IMMUNE_MAGIC] = 1 }
@@ -191,28 +193,15 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openTempleDoor(outside: Boolean) {
-        for (z in TEMPLE_DOOR_ZS) {
-            val leaf = locs.findExact(CoordGrid(TEMPLE_DOOR_X, z, 0), LocShape.WallStraight)
-            if (leaf != null) {
-                locs.add(leaf.coords, INVISIBLE_WALL, DOOR_OPEN_TICKS, leaf.angle, leaf.shape)
-            }
-        }
-        locs.add(
-            CoordGrid(TEMPLE_DOOR_X + 1, TEMPLE_DOOR_ZS[0], 0),
-            "loc.inactivetempledoorr",
-            DOOR_OPEN_TICKS,
-            LocAngle.South,
-            LocShape.WallStraight,
+        swingDoubleThrough(
+            locs,
+            left = locs.findExact(TEMPLE_DOOR_LEFT_TILE, LocShape.WallStraight),
+            leftOpen = "loc.inactivetempledoorl",
+            right = locs.findExact(TEMPLE_DOOR_RIGHT_TILE, LocShape.WallStraight),
+            rightOpen = "loc.inactivetempledoorr",
+            across = coords.translateX(if (outside) 1 else -1),
+            sound = DOOR_SYNTH,
         )
-        locs.add(
-            CoordGrid(TEMPLE_DOOR_X + 1, TEMPLE_DOOR_ZS[1], 0),
-            "loc.inactivetempledoorl",
-            DOOR_OPEN_TICKS,
-            LocAngle.North,
-            LocShape.WallStraight,
-        )
-        soundSynth(DOOR_SYNTH)
-        forcedWalk(coords.translateX(if (outside) 1 else -1), 1)
     }
 
     private suspend fun Dialogue.templeVoicesFirstVisit() {
@@ -368,7 +357,7 @@ constructor(
             mesbox("The gate is securely locked.")
             return
         }
-        swingThrough(gate, MAUSOLEUM_GATE_LEAF, GATE_SYNTH)
+        passGate(gate, MAUSOLEUM_GATE_LEAF, GATE_SYNTH)
     }
 
     private fun canOpenMausoleumGate(player: Player): Boolean {
@@ -387,7 +376,7 @@ constructor(
             mesbox("The gate is securely locked.")
             return
         }
-        swingThrough(gate, MAUSOLEUM_GATE_LEAF, GATE_SYNTH)
+        passGate(gate, MAUSOLEUM_GATE_LEAF, GATE_SYNTH)
     }
 
     private suspend fun ProtectedAccess.cellGate(gate: BoundLocInfo) {
@@ -395,7 +384,7 @@ constructor(
         val inside = coords.x > gate.coords.x
         val stage = priest.stage(player)
         if (inside || stage >= CELL_UNLOCKED || priest.canEnterTemple(player) && stage < ROALD_ANGRY) {
-            swingThrough(gate, CELL_GATE_LEAF, CELL_SYNTH)
+            passGate(gate, CELL_GATE_LEAF, CELL_SYNTH)
             return
         }
         if (stage == MET_DREZEL && IRON_KEY in inv) {
@@ -445,18 +434,9 @@ constructor(
         startDialogue(drezel) { with(priest) { cellDrezel(drezel) } }
     }
 
-    private suspend fun ProtectedAccess.swingThrough(gate: BoundLocInfo, leaf: String, synth: String) {
-        soundSynth(synth)
-        locs.change(gate, INVISIBLE_WALL, DOOR_OPEN_TICKS)
-        locs.add(
-            gate.coords.leafTile(gate.angle),
-            leaf,
-            DOOR_OPEN_TICKS,
-            gate.angle.turn(1),
-            LocShape.WallStraight,
-        )
-        val across = if (coords == gate.coords) gate.coords.leafTile(gate.angle) else gate.coords
-        forcedWalk(across, 1)
+    private suspend fun ProtectedAccess.passGate(gate: BoundLocInfo, leaf: String, synth: String) {
+        val beyond = DoorTranslations.translateOpen(gate.coords, gate.shape, gate.angle)
+        swingThrough(locs, gate, leaf, if (coords == gate.coords) beyond else gate.coords, synth)
     }
 
     private suspend fun ProtectedAccess.useOnWell(obj: String) {
@@ -603,14 +583,6 @@ constructor(
     private fun ProtectedAccess.findNpc(type: String): Npc? =
         npcs.findAll(ZoneKey.from(coords), 1).firstOrNull { it.isType(type) }
 
-    private fun CoordGrid.leafTile(angle: LocAngle): CoordGrid =
-        when (angle) {
-            LocAngle.West -> translateX(-1)
-            LocAngle.North -> translateZ(1)
-            LocAngle.East -> translateX(1)
-            LocAngle.South -> translateZ(-1)
-        }
-
     private enum class DoorOption {
         Roald,
         NextDoor,
@@ -620,6 +592,13 @@ constructor(
     }
 
     companion object {
+        /**
+         * Which table row's item stands on monument [index] for an account. The seven items keep
+         * their order around the room and start from a different monument per account.
+         */
+        fun heldIndex(account: Long?, index: Int, count: Int): Int =
+            (index + (account ?: 0L).mod(count)) % count
+
         const val GUARDIAN_INSTANCE = "quest_priestinperil_guardian"
         const val SPELL_IMMUNE_MESSAGE = "Your spells do not seem to affect it."
         const val GUARDIAN_NPC = "npc.priestperilguarddog"
@@ -630,7 +609,8 @@ constructor(
         private val GUARDIAN_SPAWN = CoordGrid(3405, 9900, 0)
         private val MORYTANIA_EXIT = CoordGrid(3423, 3485, 0)
         private val COFFIN_TILES = listOf(CoordGrid(3413, 3486, 2), CoordGrid(3413, 3487, 2))
-        private val TEMPLE_DOOR_ZS = listOf(3488, 3489)
+        private val TEMPLE_DOOR_RIGHT_TILE = CoordGrid(3408, 3488, 0)
+        private val TEMPLE_DOOR_LEFT_TILE = CoordGrid(3408, 3489, 0)
         private const val TEMPLE_DOOR_X = 3408
         private const val MAUSOLEUM_REGION = (53 shl 8) or 154
         private const val INSTANCE_TICKS = 100
@@ -648,8 +628,6 @@ constructor(
         private const val EAST_TRAPDOOR = "loc.pipeastsidetrapdoor"
         private const val EAST_TRAPDOOR_OPEN = "loc.pipeastsidetrapdoor_open"
         private const val TRAPDOOR_TICKS = 500
-        private const val INVISIBLE_WALL = "loc.inviswall"
-        private const val DOOR_OPEN_TICKS = 2
 
         private const val MONUMENT_INTERFACE = "interface.priestperil_gravemonument"
         private const val MONUMENT_TEXT = "component.priestperil_gravemonument:monumenttext"

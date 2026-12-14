@@ -170,6 +170,18 @@ class LootDeliveryTest {
     }
 
     @Test
+    fun `a drop with its own duration stays private while the rest follow the defaults`() {
+        val f = Fixture()
+
+        f.kill(
+            DropRollItem(BONES, 1),
+            DropRollItem(COINS, 1..1, duration = 400, keepPrivate = true),
+        )
+
+        assertEquals(listOf(200 to 100, 400 to Int.MAX_VALUE), f.timers)
+    }
+
+    @Test
     fun `a whole roll arrives in one prepare and one received event`() {
         val seen = mutableListOf<List<String>>()
         val f = Fixture { seen += items.map { it.item } }
@@ -293,6 +305,7 @@ class LootDeliveryTest {
         val player = Player()
         val npc = mockk<Npc>(relaxed = true)
         val ground = mutableListOf<Pair<String, Int>>()
+        val timers = mutableListOf<Pair<Int, Int>>()
         val logged = mutableListOf<Pair<String, Int>>()
         val receivedEvents = mutableListOf<PlayerLootEvents.Received>()
         val received
@@ -321,6 +334,7 @@ class LootDeliveryTest {
             every { objRepo.add(any<String>(), any(), any(), any(), any(), any()) } answers
                 {
                     ground += firstArg<String>() to arg<Int>(4)
+                    timers += arg<Int>(2) to arg<Int>(5)
                     mockk(relaxed = true)
                 }
             every { CollectionLog.grant(any(), any<String>(), any()) } answers
