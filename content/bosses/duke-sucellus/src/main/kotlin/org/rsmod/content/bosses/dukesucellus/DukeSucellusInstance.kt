@@ -315,7 +315,9 @@ constructor(
             mes(INVENTORY_FULL_MESSAGE)
             return
         }
-        mes(message)
+        spam(message)
+        anim("seq.human_herbing_grind")
+        player.soundSynth("synth.grind")
     }
 
     private fun saltYield(miningLevel: Int): Int =

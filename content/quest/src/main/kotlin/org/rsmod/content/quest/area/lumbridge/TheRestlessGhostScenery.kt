@@ -162,12 +162,17 @@ internal class TheRestlessGhostScenery(
             return
         }
 
-        player.coffinSkullReturned = 1
-
-        delay(1)
-        cutscene.release(this)
-
-        locRepo.change(coffin, OpenCoffin, CoffinOpenTicks)
+        try {
+            player.coffinSkullReturned = 1
+            delay(1)
+            cutscene.release(this)
+            locRepo.change(coffin, OpenCoffin, CoffinOpenTicks)
+        } finally {
+            // The consumed skull commits the hand-in even if the release scene is cancelled.
+            if (!quest.isQuestCompleted(player)) {
+                quest.completeQuest(this)
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.searchAltar(altar: BoundLocInfo) {

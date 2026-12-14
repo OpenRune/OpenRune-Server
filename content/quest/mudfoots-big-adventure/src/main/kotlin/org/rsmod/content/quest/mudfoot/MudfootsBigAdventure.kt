@@ -152,6 +152,8 @@ constructor(
             return
         }
         quest.setQuestStage(access, MudfootStage.STARTED)
+        // UNVERIFIED: Visibility packet timing during the briefing (wiki description).
+        player.mudfootVis = MudfootVis.GOBLIN_HOUSE
         chatPlayer(quiz, "Sounds like a job for me. What do you know about these thieves?")
         chatNpc(
             neutral,
@@ -161,11 +163,14 @@ constructor(
         )
         chatPlayer(neutral, "I guess I'll start over there then.")
         quest.setQuestStage(access, MudfootStage.FIND_GOBLINS)
-        player.mudfootVis = MudfootVis.GOBLIN_HOUSE
         chatNpc(neutral, "Good luck, adventurer.")
     }
 
     private suspend fun Dialogue.aboutThieves() {
+        if (stage(player) == MudfootStage.STARTED) {
+            quest.setQuestStage(access, MudfootStage.FIND_GOBLINS)
+            player.mudfootVis = MudfootVis.GOBLIN_HOUSE
+        }
         chatPlayer(quiz, "So, about those thieves...")
         val stage = stage(player)
         when {

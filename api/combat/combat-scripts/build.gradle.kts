@@ -1,6 +1,6 @@
 plugins {
     id("base-conventions")
-
+    id("game-cache-test-conventions")
 }
 
 kotlin {
@@ -35,4 +35,9 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
+
+    testImplementation(libs.mockk)
+    testImplementation(projects.engine.annotations)
+    testImplementation(projects.engine.coroutine)
+    testImplementation(projects.engine.routefinder)
 }
