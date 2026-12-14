@@ -43,6 +43,7 @@ private const val WARNING_MASK = 0x7
 private const val WARNING_COUNT_MAX = 6
 private const val WARNING_OFF = 7
 private const val WARNING_SHIFTED_MASK = WARNING_MASK shl WARNING_BIT_START
+private const val DESERT_ROBES_TASK_BIT = 4
 
 private fun warningVarp() = checkNotNull(ServerCacheManager.getVarp(1045))
 
@@ -51,8 +52,29 @@ private fun desertEliteDiaryVarbit() =
         ServerCacheManager.getVarbit("varbit.desert_diary_elite_complete".asRSCM(RSCMType.VARBIT)),
     )
 
+private fun desertAchievementDiaryVarp() =
+    checkNotNull(
+        ServerCacheManager.getVarp("varp.desert_achievement_diary".asRSCM(RSCMType.VARP)),
+    )
+
 private fun Player.hasDesertEliteDiary(): Boolean =
     vars[desertEliteDiaryVarbit()] == 1
+
+internal fun markDesertRobesTask(current: Int): Int =
+    current or (1 shl DESERT_ROBES_TASK_BIT)
+
+private fun Player.markDesertRobesTask() {
+    val varp = desertAchievementDiaryVarp()
+    val marked = markDesertRobesTask(vars[varp])
+    if (marked != vars[varp]) {
+        VarPlayerIntMapSetter.set(this, varp, marked)
+    }
+}
+
+private fun Player.wearingDesertRobes(): Boolean =
+    worn.count("obj.desert_shirt") > 0 &&
+        worn.count("obj.desert_robe") > 0 &&
+        worn.count("obj.desert_boots") > 0
 
 private fun Player.shantayWarningCount(): Int =
     (vars[warningVarp()] ushr WARNING_BIT_START) and WARNING_MASK
@@ -160,6 +182,9 @@ constructor(
                 return
             }
             mes(PASS_TAKEN_MESSAGE)
+        }
+        if (crossing.enteringDesert && player.wearingDesertRobes()) {
+            player.markDesertRobesTask()
         }
         val route =
             if (player.coords == crossing.edge) {

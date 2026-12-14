@@ -649,7 +649,9 @@ The module registers `::tempoross` for development worlds:
   Shantay Pass tile toggles varbit 3860 between 6 (enabled) and 7 (disabled);
   below 6 it shows the locked message. The elite Desert Diary bypass checks
   `varbit.desert_diary_elite_complete` (4486) and skips the pass
-  requirement/consumption; the desert-robes diary task still depends on the
-  missing achievement-diary task system.
+  requirement/consumption. The desert-robes easy task sets bit 4 of
+  `varp.desert_achievement_diary` (1198) when entering the desert wearing the
+  desert shirt, robe and boots; the diary tier-completion and Jarr reward
+  system is still absent.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.

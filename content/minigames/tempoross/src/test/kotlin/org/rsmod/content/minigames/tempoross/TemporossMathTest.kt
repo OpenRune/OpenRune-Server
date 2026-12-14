@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
+import org.rsmod.content.minigames.tempoross.scripts.markDesertRobesTask
 import org.rsmod.content.minigames.tempoross.scripts.nextShantayWarningState
 import org.rsmod.content.minigames.tempoross.scripts.packShantayWarning
 
@@ -120,6 +121,13 @@ class TemporossMathTest {
         assertNull(nextShantayWarningState(5))
         assertEquals(7, nextShantayWarningState(6))
         assertEquals(6, nextShantayWarningState(7))
+    }
+
+    @Test
+    fun `desert robes task sets only its own diary bit`() {
+        assertEquals(1 shl 4, markDesertRobesTask(0))
+        assertEquals((1 shl 4) or (1 shl 2), markDesertRobesTask(1 shl 2))
+        assertEquals(1 shl 4, markDesertRobesTask(1 shl 4))
     }
 
     @Test

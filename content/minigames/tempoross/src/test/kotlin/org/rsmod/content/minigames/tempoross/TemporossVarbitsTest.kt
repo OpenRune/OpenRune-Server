@@ -46,6 +46,17 @@ class TemporossVarbitsTest {
         assertEquals(4486, varbit.id)
     }
 
+    @Test
+    fun `desert achievement diary varp is packed`() {
+        val varp =
+            checkNotNull(
+                ServerCacheManager.getVarp(
+                    "varp.desert_achievement_diary".asRSCM(RSCMType.VARP),
+                ),
+            )
+        assertEquals(1198, varp.id)
+    }
+
     companion object {
         @JvmStatic
         @BeforeAll
