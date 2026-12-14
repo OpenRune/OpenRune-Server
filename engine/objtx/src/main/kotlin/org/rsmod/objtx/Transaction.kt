@@ -525,6 +525,7 @@ public class Transaction<T>(
             totalCount: Int,
         ): TransactionResult {
             var sumCount = 0
+            var moved = 0
             for (slot in slots) {
                 val obj =
                     this[slot]
@@ -537,12 +538,13 @@ public class Transaction<T>(
                         "MultiVar search attempted to delete too many objects."
                     )
                 }
+                val lastCopy = indexesOf(obj.id, 2, 0, mutableListOf()).size == 1
                 val delete =
                     this@Transaction.DeleteQuery(
                             from = this,
                             obj = obj.id,
                             strictCount = obj.count,
-                            placehold = placehold,
+                            placehold = placehold && lastCopy,
                             preferredSlot = slot,
                         )
                         .result()
@@ -563,11 +565,19 @@ public class Transaction<T>(
                             untransform = untransform,
                         )
                         .result()
+                if (insert == TransactionResult.NotEnoughSpace && !strict) {
+                    this[slot] = obj
+                    break
+                }
                 if (insert is TransactionResult.Err) {
                     return insert
                 }
+                moved += obj.count
             }
-            return TransactionResult.Ok(requested = count, completed = count)
+            if (moved == 0) {
+                return TransactionResult.NotEnoughSpace
+            }
+            return TransactionResult.Ok(requested = totalCount, completed = moved)
         }
 
         private fun TransactionInventory<T>.totalCount(obj: Int): Int {

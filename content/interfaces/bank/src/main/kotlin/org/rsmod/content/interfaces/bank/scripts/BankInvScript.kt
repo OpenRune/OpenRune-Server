@@ -1,6 +1,7 @@
 package org.rsmod.content.interfaces.bank.scripts
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.ObjStackability
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -244,17 +245,26 @@ constructor(
 
         val bankType = uncert(objType)
         val placeholder = placeholder(bankType)
-        val containedObjSlot = bank.indexOfFirst { it?.id == bankType.id || it?.id == placeholder.id }
-        val prioritySlot =
-            if (containedObjSlot != -1) {
-                containedObjSlot
+        val individual = obj.vars != 0 || bankType.stacks == ObjStackability.Never
+        val placeholderSlot =
+            if (placeholder.id != bankType.id) bank.indexOfFirst { it?.id == placeholder.id }
+            else -1
+        val stackSlot = if (individual) -1 else bank.indexOfFirst { it?.id == bankType.id }
+        val newSlots =
+            if (individual) {
+                val moving = if (count == 1) 1 else min(count, inventory.count { it?.id == obj.id })
+                moving - if (placeholderSlot != -1) 1 else 0
+            } else if (stackSlot != -1 || placeholderSlot != -1) {
+                0
             } else {
-                tab.slotRange(this).firstOrNull { bank[it] == null }
+                1
             }
+        val emptyTabSlots = tab.slotRange(this).count { bank[it] == null }
+        val shiftSlots = if (tab.isMainTab) 0 else (newSlots - emptyTabSlots).coerceAtLeast(0)
 
         // Mainly done for emulation purposes - compress all other bank tabs. This is not done
         // for main bank tab.
-        if (prioritySlot == null && !tab.isMainTab) {
+        if (shiftSlots > 0) {
             val others = BankTab.entries - tab
             for (other in others) {
                 val slots = other.slotRange(this)
@@ -264,29 +274,48 @@ constructor(
         }
 
         val tabSlots = tab.slotRange(this)
+        var insertedSlots = 0
         val insertQuery =
             player.invTransaction(inventory, bank) {
                 val fromInv = select(inventory)
                 val bankInv = select(bank)
-                if (prioritySlot == null && !tab.isMainTab) {
+                if (shiftSlots > 0) {
                     rightShift {
                         this.from = bankInv
                         this.startSlot = tabSlots.last + 1
-                        this.shiftCount = 1
+                        this.shiftCount = shiftSlots
                     }
                 }
                 transfer {
                     this.from = fromInv
                     this.into = bankInv
                     this.fromSlot = slot
-                    this.intoSlot = prioritySlot ?: tabSlots.first
+                    this.intoSlot =
+                        when {
+                            stackSlot != -1 -> stackSlot
+                            placeholderSlot != -1 -> placeholderSlot
+                            else -> tabSlots.first
+                        }
                     this.intoCapacity = bankCapacity
                     this.count = count
                     this.uncert = true
                     this.strict = false
                 }
+                if (shiftSlots > 0) {
+                    val insertedRange = tabSlots.last + 1 until tabSlots.last + 1 + shiftSlots
+                    insertedSlots = insertedRange.count { bankInv.image[it] != null }
+                    val unusedSlots = shiftSlots - insertedSlots
+                    val nextTabStart = tabSlots.last + 1 + shiftSlots
+                    if (unusedSlots > 0 && nextTabStart < bank.size) {
+                        leftShift {
+                            this.from = bankInv
+                            this.startSlot = nextTabStart
+                            this.toSlot = nextTabStart - unusedSlots
+                        }
+                    }
+                }
             }
-        val result = insertQuery.results.last()
+        val result = insertQuery.results.getOrNull(if (shiftSlots > 0) 1 else 0)
 
         // TODO(content): This message may be incorrect.
         if (result == TransactionResult.NotEnoughSpace && bank.occupiedSpace() >= bankCapacity) {
@@ -303,12 +332,16 @@ constructor(
             return false
         }
 
-        val expectedSlot = tabSlots.last + 1
-        if (prioritySlot == null && bank[expectedSlot]?.id == bankType.id) {
-            tab.increaseSize(this)
+        if (tab.isMainTab) {
+            insertedSlots = (tabSlots.last + 1 until bank.size).count { bank[it] != null }
+        }
+        if (insertedSlots > 0) {
+            tab.increaseSize(this, insertedSlots)
         }
 
-        if (!result.fullSuccess) {
+        if (!result.fullSuccess && individual) {
+            mes("You don't have enough space in your bank account.")
+        } else if (!result.fullSuccess) {
             mes("You already have a full stack of that item in the bank.")
         }
 
@@ -428,13 +461,18 @@ constructor(
         val containedBankObjs = bank.mapNotNull { it?.id }.toHashSet()
 
         val uniqueInvObjs = mutableSetOf<Int>()
-        for (invObj in from) {
+        val individualInvObjs = mutableMapOf<Int, Int>()
+        for (invObj in from.filterNotNull()) {
             val type = getOrNull(invObj) ?: continue
             val uncert = uncert(type)
             if (uncert.param(params.no_bank) != 0) {
                 continue
             }
-            uniqueInvObjs += uncert.id
+            if (invObj.vars != 0 || uncert.stacks == ObjStackability.Never) {
+                individualInvObjs.merge(uncert.id, 1, Int::plus)
+            } else {
+                uniqueInvObjs += uncert.id
+            }
         }
 
         val containedObjMatches =
@@ -444,8 +482,12 @@ constructor(
                 val containsPlaceholder =
                     type.hasPlaceholder && placeholder(type).id in containedBankObjs
                 containsType || containsPlaceholder
-            }
-        val requiredSlots = uniqueInvObjs.count()
+            } +
+                individualInvObjs.keys.count { obj ->
+                    val type = untransform(ServerCacheManager.getItem(obj)!!)
+                    type.hasPlaceholder && placeholder(type).id in containedBankObjs
+                }
+        val requiredSlots = uniqueInvObjs.size + individualInvObjs.values.sum()
         val emptySlotCount = tab.slotRange(this).count { bank[it] == null }
         val requiredInsertSlots = (requiredSlots - containedObjMatches - emptySlotCount).coerceAtLeast(0)
 
