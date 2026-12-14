@@ -12,9 +12,12 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
+import org.rsmod.map.CoordGrid
 
 internal object ToaRetrieval {
     const val INV = "inv.toa_retrieval"
+    private const val LEGACY_INV = "inv.gravestone"
+    private const val GRAVE_COORD = "varp.gravestone_coord"
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
@@ -71,6 +74,27 @@ internal object ToaRetrieval {
         if (chest.isEmpty()) return
         chest.fillNulls()
         player.retrievalLocked = 0
+    }
+
+    /**
+     * The chest used to share the player's grave inv. Objs there belong to the chest when no grave
+     * stands, or when the chest is locked, which only storing objs in it does. With a grave standing
+     * and no lock the two look the same, so the objs stay in the grave, where they can be looted.
+     */
+    fun migrateLegacyChest(player: Player) {
+        val legacy = player.invMap[LEGACY_INV] ?: return
+        val chest = player.retrievalChest
+        if (legacy.isEmpty() || chest.isNotEmpty()) return
+        if (player.hasGrave() && player.retrievalLocked == 0) return
+        for (slot in legacy.indices) {
+            chest[slot] = legacy[slot]
+            legacy[slot] = null
+        }
+    }
+
+    private fun Player.hasGrave(): Boolean {
+        val coord = vars[GRAVE_COORD]
+        return coord != 0 && coord != CoordGrid.NULL.packed
     }
 
     fun fee(player: Player, prices: MarketPrices): Int {
