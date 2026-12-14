@@ -586,11 +586,12 @@ The module registers `::tempoross` for development worlds:
   1858 phases start with a wave and then lightning. The old 25% torrent roll is
   removed. The stun duration/lock follows the stun-star sequence because no
   capture shows a player caught mid-load.
-- The fire HUD mapping is capture-confirmed for west/east/south: at 16454 the
-  west fire (3036,2978) lit `fire_2`, the east fire (3059,2976) lit `fire_3`
-  and the south fire (3049,2963) lit `fire_4`; dousing the east fire at 16188
-  cleared `fire_3`. The north bit follows by elimination (region 0). The four
-  flags are region occupancy, not one flag per fire tile.
+- The fire HUD mapping is capture-confirmed for west/east/south: dousing the
+  east fire at (3059,2976) on 16188 cleared `fire_3`, dousing the south fire at
+  (3043,2962) on 16220 cleared `fire_4`, and removing the west fire at
+  (3036,2978) between 16454 and 16462 cleared `fire_2` while the east/south bits
+  stayed. The north bit follows by elimination (region 0). The four flags are
+  region occupancy, not one flag per fire tile.
 - Both retreats are live-verified: the enraged path runs the out-of-control
   line, host line, transform and 29-tick retreat; the direct storm-max path runs
   the cannons mesbox, host retreat line, enraged transform, wave script, a
