@@ -24,6 +24,7 @@ dependencies {
 }
 
 dependencies {
+    testImplementation(projects.api.account)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.gameProcess)
     testImplementation(projects.api.invStorage)

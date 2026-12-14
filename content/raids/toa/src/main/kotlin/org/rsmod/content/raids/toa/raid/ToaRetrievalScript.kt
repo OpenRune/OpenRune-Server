@@ -16,6 +16,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.game.entity.Player
@@ -29,6 +30,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
     private var Player.retrievalType by intVarp("varp.if1")
 
     override fun ScriptContext.startup() {
+        onPlayerLogin { ToaRetrieval.migrateLegacyChest(player) }
         onOpLoc1(CHEST) { openChest() }
         onIfClose(INTERFACE) { UpdateInventory.updateInvStopTransmit(player, clientView(player)) }
         onIfModalButton(BUTTON) { unlockOrTakeAll() }
