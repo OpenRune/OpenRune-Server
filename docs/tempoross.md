@@ -594,9 +594,11 @@ The module registers `::tempoross` for development worlds:
 - The fire HUD mapping is capture-confirmed for west/east/south: dousing the
   east fire at (3059,2976) on 16188 cleared `fire_3`, dousing the south fire at
   (3043,2962) on 16220 cleared `fire_4`, and removing the west fire at
-  (3036,2978) between 16454 and 16462 cleared `fire_2` while the east/south bits
-  stayed. The north bit follows by elimination (region 0). The four flags are
-  region occupancy, not one flag per fire tile.
+  (3036,2978) between 16454 and 16462 cleared `fire_2`. The 1858 captures repeat
+  the west result directly: removing (3034,2977) on 3962 and (3035,2978) on 4765
+  cleared `fire_2` while the other bits stayed. The north bit follows by
+  elimination (region 0). The four flags are region occupancy, not one flag per
+  fire tile.
 - Both retreats are live-verified: the enraged path runs the out-of-control
   line, host line, transform and 29-tick retreat; the direct storm-max path runs
   the cannons mesbox, host retreat line, enraged transform, wave script, a
@@ -631,9 +633,10 @@ The module registers `::tempoross` for development worlds:
   options are live-verified against the wiki's item options.
 - Combat Achievement completion is recorded per fight, but no CA rewards,
   points or interface entries are granted until the repo-wide CA system exists.
-- Attack cooldowns keep the captured 46-57 tick range; the exact OSRS roll
-  remains inferred. Torrent target selection and the player stun window are
-  taken from the single 552 event.
+- Attack cooldowns use the 46-57 tick range between attacks, but the captures
+  include a 43-tick wave-to-torrent gap and a 58-tick phase-start gap; the exact
+  roll and any type-specific delay remain inferred. Torrent target selection
+  and the player stun window are taken from the single 552 event.
 - The Unkah gate warning uses the native 565 interface and varbit 3860. The
   Doomsayer does not yet turn warnings back on, and the elite Desert Diary
   bypass and desert-robes task are not implemented.
