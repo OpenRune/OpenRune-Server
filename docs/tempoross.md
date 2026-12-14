@@ -602,8 +602,9 @@ The module registers `::tempoross` for development worlds:
   (3036,2978) between 16454 and 16462 cleared `fire_2`. The 1858 captures repeat
   the west result directly: removing (3034,2977) on 3962 and (3035,2978) on 4765
   cleared `fire_2` while the other bits stayed. The north bit follows by
-  elimination (region 0). The four flags are region occupancy, not one flag per
-  fire tile.
+  elimination (region 0); no north-only douse exists in the supplied logs, so it
+  is accepted as capture-limited. The four flags are region occupancy, not one
+  flag per fire tile.
 - Both retreats are live-verified: the enraged path runs the out-of-control
   line, host line, transform and 29-tick retreat; the direct storm-max path runs
   the cannons mesbox, host retreat line, enraged transform, wave script, a
@@ -611,12 +612,12 @@ The module registers `::tempoross` for development worlds:
   dismissing it opens Captain Pudi's failure dialogue and the player's
   `Aye aye, Cap'n!` reply, with the points varbit cleared five ticks after the
   teleport.
-- Reward pool weights are the wiki's estimates.
+- Reward pool weights are the wiki's estimates, kept by decision.
 - Casket clue rolls use the repo-wide Combat Achievement stubs, which assume
   every tier is unlocked; once CA points are tracked, the denominators should
   come from the player's actual tier. Tempoross records the completed
   per-fight CA bits in `varp.tempoross_ca_tasks`, but no CA rewards are granted
-  until the combat achievement system exists.
+  until the combat achievement system exists (deferred by decision).
 - The hand-out itself goes through the
   treasure-trails module (`ClueScrollDrops.resolve`), which decides between a
   clue scroll, a scroll box, or nothing when the player is at their limit.
@@ -632,7 +633,8 @@ The module registers `::tempoross` for development worlds:
 - Wave push is 5 tiles from the `tsps` capture analysis; the branch previously
   used 3. No direct sample was re-read in this audit. The octant knockback,
   knockdown animation and debris/splash placement come from the reference
-  implementation because every audited wave hit a tethered player.
+  implementation because every audited wave hit a tethered player. Accepted as
+  capture-limited: no untethered wave hit exists in the supplied logs.
 - Harpoon charges use `varobj.charges_65535`; an active harpoon whose charge
   var is still zero is treated as fresh and starts at its maximum on first
   use. The infernal `Check` (CC_OP identifier 3) and `Toggle` (identifier 4)
@@ -643,7 +645,7 @@ The module registers `::tempoross` for development worlds:
   starts in 52-58 ticks (552: 58, 52, 55, 56), later attacks in 43-55 ticks
   (53, 55, 54, 43, 50, 47). The exact per-type roll remains inferred. Torrent
   target selection and the player stun window are taken from the single 552
-  event.
+  event and accepted as capture-limited.
 - The Unkah gate warning uses the native 565 interface and varbit 3860. The
   Doomsayer opens the native 583 Reset Warning Messages interface, and the
   Shantay Pass tile toggles varbit 3860 between 6 (enabled) and 7 (disabled);
@@ -652,6 +654,6 @@ The module registers `::tempoross` for development worlds:
   requirement/consumption. The desert-robes easy task sets bit 4 of
   `varp.desert_achievement_diary` (1198) when entering the desert wearing the
   desert shirt, robe and boots; the diary tier-completion and Jarr reward
-  system is still absent.
+  system is deferred by decision, so only the task/bonus bits are handled.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.
