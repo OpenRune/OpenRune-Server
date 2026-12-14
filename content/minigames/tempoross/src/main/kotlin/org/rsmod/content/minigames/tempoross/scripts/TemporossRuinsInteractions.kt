@@ -1,6 +1,8 @@
 package org.rsmod.content.minigames.tempoross.scripts
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.output.clearMapFlag
@@ -43,6 +45,14 @@ private const val WARNING_COUNT_MAX = 6
 private const val WARNING_OFF = 7
 
 private fun warningVarp() = checkNotNull(ServerCacheManager.getVarp(1045))
+
+private fun desertEliteDiaryVarbit() =
+    checkNotNull(
+        ServerCacheManager.getVarbit("varbit.desert_diary_elite_complete".asRSCM(RSCMType.VARBIT)),
+    )
+
+private fun Player.hasDesertEliteDiary(): Boolean =
+    vars[desertEliteDiaryVarbit()] == 1
 
 private fun Player.shantayWarningCount(): Int =
     (vars[warningVarp()] ushr WARNING_BIT_START) and WARNING_MASK
@@ -119,7 +129,7 @@ constructor(
             crossGate(crossing)
             return
         }
-        if (player.inv.count(TemporossConstants.SHANTAY_PASS) < 1) {
+        if (player.inv.count(TemporossConstants.SHANTAY_PASS) < 1 && !player.hasDesertEliteDiary()) {
             mes(NO_PASS_MESSAGE)
             return
         }
@@ -142,7 +152,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.crossGate(crossing: ShantayGateCrossing) {
-        if (crossing.enteringDesert) {
+        if (crossing.enteringDesert && !player.hasDesertEliteDiary()) {
             if (invDel(player.inv, TemporossConstants.SHANTAY_PASS, 1).failure) {
                 mes(NO_PASS_MESSAGE)
                 return

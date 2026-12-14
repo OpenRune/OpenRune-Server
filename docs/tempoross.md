@@ -642,7 +642,9 @@ The module registers `::tempoross` for development worlds:
 - The Unkah gate warning uses the native 565 interface and varbit 3860. The
   Doomsayer opens the native 583 Reset Warning Messages interface, and the
   Shantay Pass tile toggles varbit 3860 between 6 (enabled) and 7 (disabled);
-  below 6 it shows the locked message. The elite Desert Diary bypass and the
-  desert-robes diary task still depend on the missing achievement-diary system.
+  below 6 it shows the locked message. The elite Desert Diary bypass checks
+  `varbit.desert_diary_elite_complete` (4486) and skips the pass
+  requirement/consumption; the desert-robes diary task still depends on the
+  missing achievement-diary task system.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.

@@ -35,6 +35,17 @@ class TemporossVarbitsTest {
         assertEquals(55, component.component)
     }
 
+    @Test
+    fun `desert elite diary bypass varbit is packed`() {
+        val varbit =
+            checkNotNull(
+                ServerCacheManager.getVarbit(
+                    "varbit.desert_diary_elite_complete".asRSCM(RSCMType.VARBIT),
+                ),
+            )
+        assertEquals(4486, varbit.id)
+    }
+
     companion object {
         @JvmStatic
         @BeforeAll
