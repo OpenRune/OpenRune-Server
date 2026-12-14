@@ -13,6 +13,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
@@ -38,6 +39,8 @@ private val PENDING_SHANTAY_CROSSING = AttributeKey<PendingShantayCrossing>(temp
 
 private const val WARNING_BIT_START = 28
 private const val WARNING_MASK = 0x7
+private const val WARNING_COUNT_MAX = 6
+private const val WARNING_OFF = 7
 
 private fun warningVarp() = checkNotNull(ServerCacheManager.getVarp(1045))
 
@@ -51,6 +54,13 @@ private fun Player.setShantayWarningCount(count: Int) {
             (count.coerceIn(0, WARNING_MASK) shl WARNING_BIT_START)
     VarPlayerIntMapSetter.set(this, varp, packed)
 }
+
+internal fun nextShantayWarningState(current: Int): Int? =
+    when {
+        current >= WARNING_OFF -> WARNING_COUNT_MAX
+        current >= WARNING_COUNT_MAX -> WARNING_OFF
+        else -> null
+    }
 
 internal fun shantayGateCrossing(
     player: CoordGrid,
@@ -96,6 +106,7 @@ constructor(
         onIfModalButton(WARNING_PROCEED) { proceedGate() }
         onIfModalButton(WARNING_STAY_OUT) { cancelGate() }
         onIfModalButton(WARNING_TOGGLE) { disableWarning() }
+        onIfOverlayButton(DOOMSAYER_SHANTAY_TOGGLE) { toggleShantayWarning() }
         onIfClose(DESERT_WARNING) { player.attr.remove(PENDING_SHANTAY_CROSSING) }
         onOpLoc1(TemporossConstants.MINING_STONE_PICK) { takePickaxe(it.loc) }
     }
@@ -168,6 +179,16 @@ constructor(
         mes(WARNING_DISABLED_MESSAGE)
     }
 
+    private fun ProtectedAccess.toggleShantayWarning() {
+        val next = nextShantayWarningState(player.shantayWarningCount())
+        if (next == null) {
+            mes(WARNING_LOCKED_MESSAGE)
+            return
+        }
+        player.setShantayWarningCount(next)
+        mes(if (next >= WARNING_OFF) WARNING_DISABLED_MESSAGE else WARNING_ENABLED_MESSAGE)
+    }
+
     private fun nearGate(coords: CoordGrid, pending: PendingShantayCrossing): Boolean =
         coords.level == pending.gate.level &&
             coords.x in pending.gate.x - 2..pending.gate.x + pending.width + 1 &&
@@ -204,8 +225,8 @@ constructor(
         private const val WARNING_PROCEED = "component.cws_warning_10:warn1"
         private const val WARNING_STAY_OUT = "component.cws_warning_10:warn2"
         private const val WARNING_TOGGLE = "component.cws_warning_10:cws_toggle_button"
-        private const val WARNING_COUNT_MAX = 6
-        private const val WARNING_OFF = 7
+        private const val DOOMSAYER_SHANTAY_TOGGLE =
+            "component.cws_doomsayer:shantay_pass_38207543"
 
         private const val NO_PASS_MESSAGE =
             "You need a Shantay pass to get through this gate. I'll sell you one for a very " +
@@ -215,6 +236,11 @@ constructor(
         private const val WARNING_DISABLED_MESSAGE =
             "You have toggled this warning screen off. You will not see this warning screen " +
                 "unless you speak to the Doomsayer in Lumbridge to turn it on again."
+        private const val WARNING_ENABLED_MESSAGE =
+            "You have toggled this warning screen on. You will now see this warning screen again."
+        private const val WARNING_LOCKED_MESSAGE =
+            "You cannot toggle this warning screen on or off. You need to go to the area it is " +
+                "linked to enough times to have the option to do so."
         private const val LOOK_AT_INTRO =
             "You look at the huge dilapidated gate.<br>Near the gate is a large billboard " +
                 "poster, it reads:"

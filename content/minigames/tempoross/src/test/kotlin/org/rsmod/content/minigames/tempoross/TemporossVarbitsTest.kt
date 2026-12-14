@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.tempoross
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -24,6 +25,14 @@ class TemporossVarbitsTest {
         assertNotNull(
             ServerCacheManager.getVarp("varp.tempoross_ca_tasks".asRSCM(RSCMType.VARP)),
         )
+    }
+
+    @Test
+    fun `doomsayer shantay toggle is component 583 55`() {
+        val component = ServerCacheManager.fromComponent(38207543)
+        assertNotNull(component)
+        assertEquals(583, component.interfaceId)
+        assertEquals(55, component.component)
     }
 
     companion object {

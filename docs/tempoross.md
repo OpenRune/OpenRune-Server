@@ -634,12 +634,15 @@ The module registers `::tempoross` for development worlds:
   options are live-verified against the wiki's item options.
 - Combat Achievement completion is recorded per fight, but no CA rewards,
   points or interface entries are granted until the repo-wide CA system exists.
-- Attack cooldowns use the 46-57 tick range between attacks, but the captures
-  include a 43-tick wave-to-torrent gap and a 58-tick phase-start gap; the exact
-  roll and any type-specific delay remain inferred. Torrent target selection
-  and the player stun window are taken from the single 552 event.
+- Attack cooldowns are capture-split: the first attack after an energy phase
+  starts in 52-58 ticks (552: 58, 52, 55, 56), later attacks in 43-55 ticks
+  (53, 55, 54, 43, 50, 47). The exact per-type roll remains inferred. Torrent
+  target selection and the player stun window are taken from the single 552
+  event.
 - The Unkah gate warning uses the native 565 interface and varbit 3860. The
-  Doomsayer does not yet turn warnings back on, and the elite Desert Diary
-  bypass and desert-robes task are not implemented.
+  Doomsayer opens the native 583 Reset Warning Messages interface, and the
+  Shantay Pass tile toggles varbit 3860 between 6 (enabled) and 7 (disabled);
+  below 6 it shows the locked message. The elite Desert Diary bypass and the
+  desert-robes diary task still depend on the missing achievement-diary system.
 - Component names and clientscript argument order are taken from the native
   interface (437 / 687) and must be re-checked with `dump_interface` in-game.

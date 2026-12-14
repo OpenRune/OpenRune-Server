@@ -1,9 +1,11 @@
 package org.rsmod.content.minigames.tempoross
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.content.minigames.tempoross.configs.TemporossConstants
+import org.rsmod.content.minigames.tempoross.scripts.nextShantayWarningState
 
 class TemporossMathTest {
     @Test
@@ -112,9 +114,19 @@ class TemporossMathTest {
     }
 
     @Test
+    fun `shantay warning toggle only unlocks after six sightings`() {
+        assertNull(nextShantayWarningState(0))
+        assertNull(nextShantayWarningState(5))
+        assertEquals(7, nextShantayWarningState(6))
+        assertEquals(6, nextShantayWarningState(7))
+    }
+
+    @Test
     fun `hazard timings match the captures`() {
-        assertEquals(46, TemporossConstants.ATTACK_INTERVAL_MIN_TICKS)
-        assertEquals(57, TemporossConstants.ATTACK_INTERVAL_MAX_TICKS)
+        assertEquals(43, TemporossConstants.ATTACK_INTERVAL_MIN_TICKS)
+        assertEquals(55, TemporossConstants.ATTACK_INTERVAL_MAX_TICKS)
+        assertEquals(52, TemporossConstants.ATTACK_FIRST_INTERVAL_MIN_TICKS)
+        assertEquals(58, TemporossConstants.ATTACK_FIRST_INTERVAL_MAX_TICKS)
         assertEquals(13, TemporossConstants.WAVE_WARNING_TICKS)
         assertEquals(16, TemporossConstants.LIGHTNING_WARNING_TICKS)
         assertEquals(15, TemporossConstants.LIGHTNING_STRIKE_OFFSET)

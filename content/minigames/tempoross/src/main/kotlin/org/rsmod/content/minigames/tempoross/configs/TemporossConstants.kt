@@ -155,8 +155,10 @@ object TemporossConstants {
     const val POOL_INTERVAL_TICKS: Int = 4
     const val REPAIR_INTERVAL_TICKS: Int = 3
 
-    const val ATTACK_INTERVAL_MIN_TICKS: Int = 46
-    const val ATTACK_INTERVAL_MAX_TICKS: Int = 57
+    const val ATTACK_FIRST_INTERVAL_MIN_TICKS: Int = 52
+    const val ATTACK_FIRST_INTERVAL_MAX_TICKS: Int = 58
+    const val ATTACK_INTERVAL_MIN_TICKS: Int = 43
+    const val ATTACK_INTERVAL_MAX_TICKS: Int = 55
     const val TORRENT_WARNING_TICKS: Int = 6
     const val TORRENT_DISABLE_TICKS: Int = 24
     const val TORRENT_STUN_TICKS: Int = 8

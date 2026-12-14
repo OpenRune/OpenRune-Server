@@ -69,8 +69,8 @@ constructor(
         game.nextAttackTick =
             tick +
                 random.of(
-                    TemporossConstants.ATTACK_INTERVAL_MIN_TICKS,
-                    TemporossConstants.ATTACK_INTERVAL_MAX_TICKS,
+                    TemporossConstants.ATTACK_FIRST_INTERVAL_MIN_TICKS,
+                    TemporossConstants.ATTACK_FIRST_INTERVAL_MAX_TICKS,
                 )
         game.attackStep = 0
         game.torrentImpact = -1

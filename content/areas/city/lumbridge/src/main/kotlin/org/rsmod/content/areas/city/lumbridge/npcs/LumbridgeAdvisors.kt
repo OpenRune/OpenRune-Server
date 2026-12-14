@@ -4,6 +4,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
@@ -13,6 +14,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 private var Player.countCheckTeleport by boolVarBit("varbit.count_check_stronghold_teleport")
 private var Player.adventurePaths by intVarBit("varbit.adventurepath_player_participating")
+private var Player.doomsayerIntro by boolVarBit("varbit.doomsayer_intro")
 
 /** The Doomsayer, Count Check, Nigel and Adventurer Jon, all north of Lumbridge Castle. */
 class LumbridgeAdvisors : PluginScript() {
@@ -23,8 +25,13 @@ class LumbridgeAdvisors : PluginScript() {
                 player.adventurePaths = ADVENTURE_PATHS_PARTICIPATING
             }
         }
-        for (doomsayer in listOf("npc.cws_doomsayer", "npc.doomsayer_normal")) {
-            onOpNpc1(doomsayer) { startDialogue(it.npc) { doomsayer() } }
+        for (doomsayer in listOf("npc.doomsayer_normal", "npc.doomsayer_deadman")) {
+            onOpNpc1(doomsayer) {
+                startDialogue(it.npc) {
+                    if (player.doomsayerIntro) subsequentDoomsayer() else initialDoomsayer()
+                }
+            }
+            onOpNpc2(doomsayer) { ifOpenMain("interface.cws_doomsayer") }
         }
         onOpNpc1("npc.count_check") { startDialogue(it.npc) { countCheck() } }
         for (nigel in listOf("npc.deadman_nigel", "npc.deadman_nigel_regular")) {
@@ -35,43 +42,60 @@ class LumbridgeAdvisors : PluginScript() {
         }
     }
 
-    private suspend fun Dialogue.doomsayer() {
-        chatNpc(scared, "Dooooom!")
-        chatPlayer(scared, "Where?")
-        chatNpc(neutral, "All around us! I can feel it in the air, hear it on the wind, smell it... also in the air!")
-        chatPlayer(scared, "Is there anything we can do about this doom?")
+    private suspend fun Dialogue.initialDoomsayer() {
+        chatNpc(neutral, "Dooooom!")
+        chatPlayer(neutral, "Where?")
         chatNpc(
             neutral,
-            "There is nothing you need to do my friend! I am the Doomsayer, although my real title " +
-                "could be something like the Danger Tutor.",
+            "All around us! I can feel it in the air, hear it on the wind, smell it... also in " +
+                "the air!",
         )
-        chatPlayer(quiz, "Danger Tutor?")
-        chatNpc(happy, "Yes! I roam the world sensing danger.")
+        chatPlayer(neutral, "Is there anything we can do about this doom?")
         chatNpc(
             neutral,
-            "If I find a dangerous area, then I put up warning signs that will tell you what is so " +
-                "dangerous about that area.",
+            "There is nothing you need to do my friend, for I am the Doomsayer! I roam the world " +
+                "sensing danger.",
         )
         chatNpc(
             neutral,
-            "If you see the signs often enough, then you can turn them off; by that time you likely " +
-                "know what the area has in store for you.",
+            "If I find a dangerous area, then I put up warning signs that will tell you what is " +
+                "so dangerous about that area.",
         )
-        chatPlayer(quiz, "But what if I want to see the warnings again?")
-        chatNpc(happy, "That's why I'm waiting here!")
-        chatNpc(neutral, "If you want to see the warning messages again, I can turn them back on for you.")
-        chatNpc(quiz, "Do you need to turn on any warnings right now?")
-        if (menu("Yes, I do." to true, "Not right now." to false)) {
-            chatPlayer(neutral, "Yes, I do.")
-            return
-        }
-        chatPlayer(neutral, "Not right now.")
-        chatNpc(neutral, "Ok, keep an eye out for the messages though!")
-        chatPlayer(neutral, "I will.")
+        player.doomsayerIntro = true
+        warningMenu(includeThanks = true)
     }
 
-    private val Dialogue.scared
-        get() = mesanim("mesanim.scared")
+    private suspend fun Dialogue.subsequentDoomsayer() {
+        chatNpc(neutral, "Dooooom!")
+        warningMenu(includeThanks = false)
+    }
+
+    private suspend fun Dialogue.warningMenu(includeThanks: Boolean) {
+        val option =
+            if (includeThanks) {
+                menu(
+                    "I'd like to get rid of some of your warning signs." to 1,
+                    "Thanks, I'll remember that if I see any warning signs." to 2,
+                )
+            } else {
+                menu(
+                    "I'd like to get rid of some of your warning signs." to 1,
+                    "I'd better be off." to 2,
+                )
+            }
+        if (option == 1) {
+            chatPlayer(neutral, "I'd like to get rid of some of your warning signs.")
+            chatNpc(neutral, "Oh... Very well.")
+            access.ifOpenMain("interface.cws_doomsayer")
+            return
+        }
+        if (includeThanks) {
+            chatPlayer(neutral, "Thanks, I'll remember that if I see any warning signs.")
+            chatNpc(neutral, "You're welcome!")
+        } else {
+            chatPlayer(neutral, "I'd better be off.")
+        }
+    }
 
     private suspend fun Dialogue.countCheck() {
         chatNpc(
