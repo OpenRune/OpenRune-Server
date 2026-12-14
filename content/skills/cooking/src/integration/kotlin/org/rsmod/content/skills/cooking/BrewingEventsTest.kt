@@ -48,19 +48,93 @@ class BrewingEventsTest {
             use(brewer, site.barrel, GLASS, deps.locUses)
             assertEquals(1, brewer.ales())
             assertEquals(1, brewer.inv.count(GLASS))
-            assertEquals(0, brewer.vars[BARREL])
-            val xp = brewer.statMap.getFineXP(COOKING)
+            assertNotEquals(0, brewer.vars[BARREL])
+        }
+
+    @Test
+    fun GameTestState.`a batch fills eight glasses but leaves the ninth glass untouched`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            val brewer = player
+            prepare(brewer, site, deps.locUses, glasses = 9)
+            transfer(brewer, site)
+            advance(50)
+            for (slot in brewer.inv.indices) {
+                if (brewer.inv[slot] == null) brewer.inv[slot] = InvObj(WATER)
+            }
+            val full = brewer.vars[BARREL]
+            assertNotEquals(0, full)
+            val before = brewer.statMap.getFineXP(COOKING)
             use(brewer, site.barrel, GLASS, deps.locUses)
-            assertEquals(1, brewer.ales())
+            val xp = brewer.statMap.getFineXP(COOKING)
+            assertNotEquals(before, xp)
+            repeat(6) {
+                use(brewer, site.barrel, GLASS, deps.locUses)
+                assertEquals(full, brewer.vars[BARREL])
+            }
+            use(brewer, site.barrel, GLASS, deps.locUses)
+            assertEquals(0, brewer.vars[BARREL])
+            use(brewer, site.barrel, GLASS, deps.locUses)
+            assertEquals(8, brewer.ales())
             assertEquals(1, brewer.inv.count(GLASS))
             assertEquals(xp, brewer.statMap.getFineXP(COOKING))
+        }
+
+    @Test
+    fun GameTestState.`two full kegs empty a batch and a third keg is retained`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            val brewer = player
+            prepare(brewer, site, deps.locUses, kegs = 3)
+            transfer(brewer, site)
+            advance(50)
+            use(brewer, site.barrel, KEG, deps.locUses)
+            assertEquals(1, brewer.fullKegs())
+            assertNotEquals(0, brewer.vars[BARREL])
+            use(brewer, site.barrel, KEG, deps.locUses)
+            assertEquals(0, brewer.vars[BARREL])
+            use(brewer, site.barrel, KEG, deps.locUses)
+            assertEquals(2, brewer.fullKegs())
+            assertEquals(1, brewer.inv.count(KEG))
 
             prepare(brewer, site, deps.locUses)
             transfer(brewer, site)
             advance(50)
             use(brewer, site.barrel, GLASS, deps.locUses)
-            assertEquals(2, brewer.ales())
-            assertEquals(0, brewer.vars[BARREL])
+            assertEquals(1, brewer.ales())
+            assertNotEquals(0, brewer.vars[BARREL])
+        }
+
+    @Test
+    fun GameTestState.`a partial barrel survives reload and cannot overfill a keg`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            val brewer = player
+            prepare(brewer, site, deps.locUses, glasses = 4, kegs = 2)
+            transfer(brewer, site)
+            advance(50)
+            use(brewer, site.barrel, GLASS, deps.locUses)
+            use(brewer, site.barrel, KEG, deps.locUses)
+            assertEquals(1, brewer.ales())
+            assertEquals(1, brewer.fullKegs())
+
+            val saved = deps.accounts.capture(brewer)
+            val uuid = brewer.uuid
+            unregisterPlayer(brewer)
+            val restored = registerPlayer(
+                player = Player().apply { vars.backing.putAll(saved.varps) },
+                uuid = uuid,
+            )
+            repeat(4) { restored.inv[it] = InvObj(GLASS) }
+            restored.inv[4] = InvObj(KEG)
+
+            use(restored, site.barrel, KEG, deps.locUses)
+            assertEquals(0, restored.fullKegs())
+            assertEquals(1, restored.inv.count(KEG))
+            repeat(4) { use(restored, site.barrel, GLASS, deps.locUses) }
+            assertEquals(3, restored.ales())
+            assertEquals(1, restored.inv.count(GLASS))
+            assertEquals(0, restored.vars[BARREL])
         }
 
     @Test
@@ -93,7 +167,7 @@ class BrewingEventsTest {
             use(restored, site.barrel, GLASS, deps.locUses)
             assertEquals(1, restored.ales())
             assertEquals(0, restored.inv.count(GLASS))
-            assertEquals(0, restored.vars[BARREL])
+            assertNotEquals(0, restored.vars[BARREL])
         }
 
     @Test
@@ -123,7 +197,7 @@ class BrewingEventsTest {
             advance()
             use(restored, site.barrel, GLASS, deps.locUses)
             assertEquals(1, restored.ales())
-            assertEquals(0, restored.vars[BARREL])
+            assertNotEquals(0, restored.vars[BARREL])
         }
 
     @Test
@@ -142,7 +216,7 @@ class BrewingEventsTest {
             advance(50)
             use(brewer, site.barrel, GLASS, deps.locUses)
             assertEquals(1, brewer.ales())
-            assertEquals(0, brewer.vars[BARREL])
+            assertNotEquals(0, brewer.vars[BARREL])
         }
 
     private fun GameTestScope.brewery(): Site {
@@ -154,10 +228,17 @@ class BrewingEventsTest {
         )
     }
 
-    private fun GameTestScope.prepare(brewer: Player, site: Site, locUses: LocUInteractions) {
+    private fun GameTestScope.prepare(
+        brewer: Player,
+        site: Site,
+        locUses: LocUInteractions,
+        glasses: Int = 2,
+        kegs: Int = 0,
+    ) {
         brewer.setBaseLevel(COOKING, 34)
         brewer.setCurrentLevel(COOKING, 34)
-        val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST, GLASS, GLASS)
+        val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST) +
+            List(glasses) { GLASS } + List(kegs) { KEG }
         for (item in ingredients) {
             brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
         }
@@ -187,6 +268,9 @@ class BrewingEventsTest {
     private fun Player.ales(): Int =
         inv.count("obj.wizards_mind_bomb") + inv.count("obj.mature_wizards_mind_bomb")
 
+    private fun Player.fullKegs(): Int =
+        inv.count("obj.keg_wizards_mind_bomb_4") + inv.count("obj.keg_mature_wizards_mind_bomb_4")
+
     private data class Site(val vat: BoundLocInfo, val valve: BoundLocInfo, val barrel: BoundLocInfo)
 
     class Dependencies @Inject constructor(
@@ -198,6 +282,7 @@ class BrewingEventsTest {
         const val BARREL = "varbit.brewing_barrel_varbit_1"
         const val COOKING = "stat.cooking"
         const val GLASS = "obj.beer_glass"
+        const val KEG = "obj.calquat_fruit_keg_empty"
         const val HOPS = "obj.yanillian_hops"
         const val MALT = "obj.barley_malt"
         const val WATER = "obj.bucket_water"
