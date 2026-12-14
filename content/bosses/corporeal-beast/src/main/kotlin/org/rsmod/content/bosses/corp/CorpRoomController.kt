@@ -95,17 +95,18 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
         if (players.isEmpty()) {
             state.healStage++
             npc.heal(emptyHeal(state.healStage))
-            val idleTicks = deps.mapClock.cycle - state.lastInteraction
-            if (idleTicks >= Corp.FULL_HEAL_TICKS) {
-                npc.hitpoints = npc.baseHitpointsLvl
-                state.healStage = 0
-            }
         } else {
             state.healStage = 0
             if (players.size >= CROWDED_PLAYERS) {
                 npc.heal(CROWDED_HEAL_PER_PLAYER * players.size)
             }
             stomp(npc, players)
+        }
+        val idleTicks = deps.mapClock.cycle - state.lastInteraction
+        if (idleTicks >= Corp.FULL_HEAL_TICKS) {
+            npc.hitpoints = npc.baseHitpointsLvl
+            state.healStage = 0
+            state.lastInteraction = deps.mapClock.cycle
         }
         scheduleRoomTick(npc, generation)
     }

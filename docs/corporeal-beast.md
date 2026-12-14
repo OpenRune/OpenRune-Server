@@ -236,6 +236,16 @@ Live verification (client via MCP):
   relog clears the stale client bar left behind by restarting the server mid-fight.
 - Stat regeneration: `::corp drain 10` lowered attack/strength/defence/magic to 310/310/300/340;
   after 20 ticks they were 311/311/301/341.
+- Spawn/wander: after a kill and respawn with no players in the boss room, the boss reappeared at
+  exactly `(2993,4254)`; `::corp state` reports `spawn=(2993,4254) dir=North wander=10`. Sampled
+  wander positions stayed 1-9 tiles from the spawn (Chebyshev), within the configured 10, and the
+  packet logs' `[add] ... spawnangle=north` matches the cache `respawnDir`.
+- 3-minute full heal: with the player inside the room and not attacking (HP held at 1501), the
+  boss fully healed to 2000 about 338 ticks after `::corp heal`. The full heal now resets its own
+  timer, so it does not repeatedly re-heal every 7 ticks after the reset.
+- Ironman access: `::gamemode ironman` (combat 126), then the wilderness cave entrance, routed to
+  the ironman lobby `(2964,4382)`; the ironman passage Go-through arrived at `(2974,4385)`;
+  gamemode restored to normal afterwards.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
 - The first core test crashed the server on a synthetic `compareBy` class (development
@@ -244,8 +254,6 @@ Live verification (client via MCP):
 
 Remaining / verification:
 
-- Confirm the exact occupied-peek text and the ironman lobby door arrival in-game.
-- Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
 - Deferred to a two-client session (user decision, 2026-12-14): the 8+ player heal (needs eight
   players, left code-verified), ironman loot invalidation (the beast attacked another player),
   the occupied-peek message, private group joining, and ironman ejection.
