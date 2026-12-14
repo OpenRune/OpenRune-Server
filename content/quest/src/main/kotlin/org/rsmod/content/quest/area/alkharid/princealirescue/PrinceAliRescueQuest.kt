@@ -23,8 +23,9 @@ class PrinceAliRescueQuest @Inject constructor() :
             item(COINS, COIN_REWARD, label = "$COIN_REWARD Coins")
             extra("Free passage through the toll gate")
         },
-        ItemRewardDisplay(KEY, zoom = 300),
+        ItemRewardDisplay(SKIN_PASTE, zoom = 400, x = 75, y = 128),
         questVarbit = "varbit.prince_ali_progress",
+        completeJingle = "jingle.quest_complete_2",
     ),
     FurnaceSmeltHook {
 
