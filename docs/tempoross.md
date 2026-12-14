@@ -512,6 +512,11 @@ The module registers `::tempoross` for development worlds:
   `fastest=1:48` to `tempoross_global_stats`; restarting the server and
   reopening interface 682 still showed `1` and `1:48`, and a second 120s win
   changed the board to `2` and `1:48`.
+- 2026-12-14, gate live: the Doomsayer dialogue now opens the native 583
+  interface, and clicking the Shantay Pass tile toggled varbit 3860 from 7 to 6
+  with `You have toggled this warning screen on...`, then back to 7 with
+  `You have toggled this warning screen off...`. The elite Desert Diary bypass
+  is unit-tested against varbit 4486.
 - 2026-11-28, M4 fishing spots: `::tempoross spots` moved the north spots and
   spawned a `10569` double spot; a second use left the normals at
   `(3038,2868)`/`(3037,2868)` with the double spot at `(3051,2867)` and played
