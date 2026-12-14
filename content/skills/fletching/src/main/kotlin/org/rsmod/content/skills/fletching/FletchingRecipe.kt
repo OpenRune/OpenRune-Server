@@ -1,0 +1,109 @@
+/*
+ * Ported from Lost City's skill_fletching scripts (https://github.com/LostCityRS/Content),
+ * Copyright (c) 2023-2026 Lost City, MIT License. See THIRD_PARTY_LICENSES.md.
+ */
+package org.rsmod.content.skills.fletching
+
+import dev.openrune.types.ItemServerType
+import dev.openrune.types.StatType
+import org.rsmod.api.table.Tuple2
+import org.rsmod.api.table.fletching.FletchingRecipesRow
+import org.rsmod.content.skills.Material
+
+data class FletchingRecipe(
+    val inputs: List<Material>,
+    val level: Int,
+    val fineXp: Int,
+    val output: String,
+    val outputAmount: Int,
+    val tool: String?,
+    val ticks: Int,
+    val anim: String,
+    val sound: String?,
+    val message: String,
+    val menu: Int,
+    /** When set, each craft yields a random amount from [outputAmount] to this, inclusive. */
+    val outputMax: Int? = null,
+    /** A Slayer reward bit (see `SlayerUnlockRow`) the player must have bought first. */
+    val slayerUnlock: Int? = null,
+) {
+    /**
+     * A set recipe (arrows, darts, bolts, ogre arrows) needs a whole number of each input per unit
+     * made, so it may craft a partial set from whatever is left, paying experience pro rata.
+     */
+    val isSet: Boolean
+        get() = outputMax == null && outputAmount > 1 && inputs.all { it.count % outputAmount == 0 }
+
+    private fun perUnit(material: Material): Int = material.count / outputAmount
+
+    fun unitsAvailable(count: (String) -> Int): Int =
+        if (isSet) {
+            minOf(outputAmount, inputs.minOf { count(it.internal) / perUnit(it) })
+        } else if (inputs.all { count(it.internal) >= it.count }) {
+            outputAmount
+        } else {
+            0
+        }
+
+    fun craftsAvailable(count: (String) -> Int): Int =
+        if (isSet) {
+            val units = inputs.minOf { count(it.internal) / perUnit(it) }
+            (units + outputAmount - 1) / outputAmount
+        } else {
+            inputs.minOf { count(it.internal) / it.count }
+        }
+
+    /** How many one craft makes, rolling [outputMax] recipes with [roll] (min..max inclusive). */
+    fun amountMade(count: (String) -> Int, roll: (Int, Int) -> Int): Int {
+        val units = unitsAvailable(count)
+        val max = outputMax ?: return units
+        return if (units <= 0) 0 else roll(outputAmount, max)
+    }
+
+    fun fineXpFor(made: Int): Double =
+        if (isSet || outputMax != null) {
+            fineXp.toDouble() * made / outputAmount
+        } else {
+            fineXp.toDouble()
+        }
+
+    fun inputCount(material: Material, made: Int): Int =
+        if (isSet) made * perUnit(material) else material.count
+}
+
+fun FletchingRecipesRow.toRecipe(): FletchingRecipe {
+    val inputObjs = objValues(input)
+    val amounts = intValues(inputAmount)
+    return FletchingRecipe(
+        inputs = inputObjs.mapIndexed { i, obj -> Material(obj.internalName, amounts.getOrElse(i) { 1 }) },
+        level = levelOf(statReq),
+        fineXp = intValues(xp).first(),
+        output = objValues(output).first().internalName,
+        outputAmount = intValues(outputAmount).firstOrNull() ?: 1,
+        tool = objValues(tool).firstOrNull()?.internalName,
+        ticks = intValues(ticks).firstOrNull() ?: 0,
+        anim = strValues(anim).first(),
+        sound = strValues(sound).firstOrNull(),
+        message = strValues(message).first(),
+        menu = intValues(menu).firstOrNull() ?: 0,
+        outputMax = intValues(outputMax).firstOrNull(),
+        slayerUnlock = intValues(slayerUnlock).firstOrNull(),
+    )
+}
+
+// Codegen types a column as a value or a list depending on the packed rows.
+private fun objValues(value: ItemServerType?): List<ItemServerType> = listOfNotNull(value)
+
+private fun objValues(value: List<ItemServerType>): List<ItemServerType> = value
+
+private fun intValues(value: Int?): List<Int> = listOfNotNull(value)
+
+private fun intValues(value: List<Int>): List<Int> = value
+
+private fun strValues(value: String?): List<String> = listOfNotNull(value)
+
+private fun strValues(value: List<String>): List<String> = value
+
+private fun levelOf(value: List<Tuple2<StatType, Int>>): Int = value.first().t1
+
+private fun levelOf(value: Tuple2<StatType, Int>): Int = value.t1
