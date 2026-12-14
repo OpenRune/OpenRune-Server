@@ -256,6 +256,19 @@ Live verification (client via MCP):
   kill count at 4 with no drops and no kill-count message. The respawned control kill then gave
   kill count 5, the message and `Pure essence` x2500, confirming normal credit still works. The
   starter/interference tracker is covered by unit tests.
+- Two-client checks (corp1 via MCP port 7780, corp2 via 7781):
+  - Occupied peek: corp2 in the boss room at `(2974,4257)`, corp1 peeking from the lobby at
+    `(2970,4254)` returned exactly `"You look inside the passage and see some adventurers inside
+    the cave."`
+  - Group join: corp1 created a Friends instance (200k, region 41217), corp2 joined by owner name
+    (`corp1`) and both appeared at the instance entry `(10324,94)`.
+  - Ironman ejection: corp1 recreated the instance as an ironman owner (region 41985); corp2 joined
+    by name and received `"Ironmen cannot enter another player's instance."`, returning to the
+    lobby `(2964,4254)`.
+  - Real two-player interference: both hit the ironman-room beast (corp1 6, corp2 18 damage) and
+    corp1 killed it; both kill counts stayed 0, no drops and no kill-count messages. The respawned
+    solo control then gave kill count 1, `"Your Corporeal Beast kill count is: 1."` and an
+    `Adamant arrow` x750 drop.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
 - The first core test crashed the server on a synthetic `compareBy` class (development
@@ -264,15 +277,12 @@ Live verification (client via MCP):
 
 Remaining / verification:
 
-- Deferred to a two-client session (user decision, 2026-12-14): the occupied-peek message,
-  private group joining, ironman ejection, and a real two-player ironman interference. The live
-  ironman-credit suppression used `::corp interfere`; the damage/target detection itself is
-  unit-tested but not two-player tested.
 - The 8+ player heal formula/threshold is unit-tested (`crowdedHeal`: 0 below eight, 40 at eight,
-  50 at ten); an eight-player live run still needs more clients.
+  50 at ten); an eight-player live run still needs more clients. The unit tests also cover the
+  empty heal curve, stomp footprint, room bounds, copy routing and fight-credit tracker.
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
-  menu until a chat-channel system exists.
-- Paused 2026-12-14; continue with the two-client checks above.
+  menu until a chat-channel system exists (user-approved deviation).
+- All other Corporeal Beast, lair, instance and ironman-loot requirements have been live-verified.
 
 ## Decisions
 
