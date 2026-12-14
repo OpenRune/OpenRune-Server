@@ -12,6 +12,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.registry.obj.isSuccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpObj4
@@ -159,7 +160,10 @@ public class BurnLogEvents @Inject constructor(
     }
 
     private fun ProtectedAccess.completeBurn(task: BurnTask) {
-        objRepo.del(task.obj)
+        if (!objRepo.del(task.obj).isSuccess()) {
+            resetAnim()
+            return
+        }
 
         val fireCoords = task.obj.coords
         val fireId = coloredFire[task.log.input.internalName] ?: "loc.fire"
