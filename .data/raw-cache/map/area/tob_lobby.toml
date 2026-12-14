@@ -1,0 +1,12 @@
+[[area]]
+name = "Ver Sinhaza"
+area_id = "area.tob_lobby"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3631, 3198],
+    [3699, 3198],
+    [3699, 3239],
+    [3631, 3239],
+]

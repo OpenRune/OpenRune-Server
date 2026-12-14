@@ -1,0 +1,32 @@
+plugins {
+    id("base-conventions")
+    id("integration-test-suite")
+}
+
+dependencies {
+    implementation(projects.api.pluginCommons)
+    implementation(projects.api.attr)
+    implementation(projects.api.bosses)
+    implementation(projects.api.bossHpBarPlugin)
+    implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.combat.combatFormulas)
+    implementation(projects.api.dropTable)
+    implementation(projects.api.dropTablePlugin)
+    implementation(projects.api.instances)
+    implementation(projects.api.invtx)
+    implementation(projects.api.player)
+    implementation(projects.api.playerOutput)
+    implementation(projects.api.shops)
+    implementation(projects.api.specials)
+    implementation(projects.engine.routefinder)
+    implementation(projects.content.drops)
+    implementation(projects.content.raids.party)
+    implementation(projects.content.interfaces.collectionLog)
+    implementation(projects.content.other.pets)
+    implementation(projects.api.mechanics.toxins)
+    implementation(libs.kotlin.inline.logger)
+    integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.content.raids.party)
+    integrationImplementation(projects.api.instances)
+}

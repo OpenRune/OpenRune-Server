@@ -1,0 +1,6 @@
+[gamevals.area]
+tob_lobby = 30021
+
+[gamevals.enum]
+tob_midway_stock = 1952
+tob_midway_costs = 1953
