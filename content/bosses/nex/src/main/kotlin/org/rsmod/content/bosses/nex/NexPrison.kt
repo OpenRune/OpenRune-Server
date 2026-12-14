@@ -69,6 +69,7 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         soundSynth("synth.prayer_recharge")
         statRestore("stat.prayer")
         vars[ALTAR_DELAY] = ALTAR_DELAY_MINUTES
+        vars[ALTAR_DELAY_TICKS] = 0
         softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
         spam("You recharge your Prayer.")
         if (player.worn.none { it != null && it.id in zarosianIds }) return
@@ -82,6 +83,7 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
     private fun Player.tickAltarDelay() {
         val remaining = (vars[ALTAR_DELAY] - 1).coerceAtLeast(0)
         VarPlayerIntMapSetter.set(this, ALTAR_DELAY, remaining)
+        VarPlayerIntMapSetter.set(this, ALTAR_DELAY_TICKS, 0)
         if (remaining == 0) {
             clearSoftTimer(ALTAR_TIMER)
         } else {
