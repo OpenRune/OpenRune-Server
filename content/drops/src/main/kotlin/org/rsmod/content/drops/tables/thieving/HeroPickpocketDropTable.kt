@@ -6,7 +6,8 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -25,8 +26,6 @@ public val heroPickpocketDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         1 weight "obj.gold_ore" count 1
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 900 weight "obj.trail_elite_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_elite_emote_exp1")
-        }
+        1 outOf 900 chance clue(ClueTier.Elite)
     },
 )

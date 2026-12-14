@@ -22,7 +22,7 @@ public val caveGoblinPickpocketDropTable: RSDropTable<Player, DropRollItem> = RS
         1 weight "obj.dorgesh_frog_spawn_gumbo" count 1
         1 weight "obj.dorgesh_green_gloop_soup" count 1
         1 weight "obj.bullseye_lantern_unlit" count 1
-        1 weight "obj.dorgesh_wire" count 1..2
+        1 weight CAVE_GOBLIN_WIRE
         1 weight "obj.iron_ore" count 1..4
         1 weight "obj.oil_lantern_unlit" count 1
         1 weight "obj.swamp_tar" count 1

@@ -11,9 +11,18 @@ import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.player.events.skilling.SkillingByproduct
+import org.rsmod.api.player.events.skilling.SkillingInput
+import org.rsmod.api.player.events.skilling.SkillingProduct
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.skilling.SkillingAwardResult
+import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.stat.skillCanBeCaught
+import org.rsmod.api.player.stat.skillNeedsSpace
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpHeld1
@@ -52,6 +61,7 @@ constructor(
 ) : PluginScript() {
     private val restockingUntil = HashMap<CoordGrid, Int>()
     private val logger = InlineLogger()
+    private var lootTrackerEventId = 0
 
     override fun ScriptContext.startup() {
         for (stall in ThievingStallRow.all()) {
@@ -128,28 +138,65 @@ constructor(
         if (restockingUntil.getOrDefault(loc.coords, 0) > mapClock) return
         val loot =
             player.rollDrops(table).map { (drop, obj) -> LootDrop(obj, drop.rollCount(random)) }
-        if (!player.addLoot(inv, loot, commit = false)) {
-            mes("You don't have enough inventory space.")
+        if (!player.addLoot(inv, loot, commit = false) && player.skillNeedsSpace(THIEVING)) {
+            mes(NO_SPACE)
             return
         }
         stall.attemptMessage?.let { mes(it, ChatType.Spam) }
-        val spotter = findSpotter(stall)
+        val spotter = if (player.skillCanBeCaught(THIEVING)) findSpotter(stall) else null
         if (spotter != null) {
             caughtAtStall(spotter, stall)
             return
         }
         anim(STALL_SEQ)
         delay(2)
-        if (!player.addLoot(inv, loot)) {
-            mes("You don't have enough inventory space.")
-            return
-        }
-        for (drop in loot) {
+        val source = SkillingProductSource.StallThieving(loc)
+        val awarded = awardLoot(loot, stall.experience, source) ?: return
+        for (drop in awarded.loot) {
             CollectionLog.grant(player, drop.obj, drop.count)
             mes("You steal ${describe(drop.obj, drop.count)}.")
         }
-        statAdvance(THIEVING, stall.experience)
-        restock(loc, stall)
+        petRewards.rollSkillingPet(player, ROCKY, THIEVING, stall.rockyChance)
+        if (awarded.depletes) {
+            restock(loc, stall)
+        }
+    }
+
+    private class Awarded(val loot: List<LootDrop>, val depletes: Boolean)
+
+    private fun ProtectedAccess.awardLoot(
+        loot: List<LootDrop>,
+        experience: Double,
+        source: SkillingProductSource,
+    ): Awarded? {
+        val main = loot.firstOrNull()
+        if (main == null) {
+            statAdvance(THIEVING, experience)
+            return Awarded(emptyList(), depletes = true)
+        }
+        val product =
+            SkillingProduct(
+                player = player,
+                skill = THIEVING,
+                item = main.obj,
+                count = main.count,
+                experience = experience,
+                source = source,
+                byproducts = loot.drop(1).map { SkillingByproduct(it.obj, it.count) },
+            )
+        if (!awardThieved(product)) return null
+        val awarded =
+            listOf(LootDrop(product.item, product.count)) +
+                product.byproducts.map { LootDrop(it.item, it.count) }
+        return Awarded(awarded, product.depletes)
+    }
+
+    private fun ProtectedAccess.awardThieved(product: SkillingProduct): Boolean {
+        val result = awardSkillingProduct(product)
+        if (result == SkillingAwardResult.InventoryFull) {
+            mes(NO_SPACE)
+        }
+        return result == SkillingAwardResult.Success
     }
 
     private fun ProtectedAccess.findSpotter(stall: ThievingStallRow): Npc? {
@@ -211,33 +258,32 @@ constructor(
         }
         val double = random.of(100) < ThievingEquipment.rogueDoubleChance(player)
         val loot = rollPickpocketLoot(table, target, double)
-        if (!player.addLoot(inv, loot, commit = false)) {
-            mes("You don't have enough inventory space.")
+        val subject = npc.visType.internalName
+        if (!player.addLoot(inv, loot, commit = false) && player.skillNeedsSpace(THIEVING, subject)) {
+            mes(NO_SPACE)
             return
         }
         faceEntitySquare(npc)
         mes("You attempt to pick $owner's pocket.", ChatType.Spam)
         delay(1)
         val rates = ThievingEquipment.rates(player, target.successLow, target.successHigh)
-        if (!statRandom(THIEVING, rates.low, rates.high, invisibleLevels)) {
+        if (!statRandom(THIEVING, rates.low, rates.high, invisibleLevels, subject)) {
             if (rates.glovesApplied) {
                 degradeGlovesOfSilence()
             }
             failPickpocket(npc, target, owner)
             return
         }
-        if (!player.addLoot(inv, loot)) {
-            mes("You don't have enough inventory space.")
-            return
-        }
-        loot.forEach { CollectionLog.grant(player, it.obj, it.count) }
+        val source = SkillingProductSource.Pickpocketing(npc)
+        val awarded = awardLoot(loot, target.experience, source) ?: return
+        awarded.loot.forEach { CollectionLog.grant(player, it.obj, it.count) }
         mes("You pick $owner's pocket.", ChatType.Spam)
         anim(PICKPOCKET_SEQ)
         soundSynth(PICK_SYNTH)
+        trackLoot(npc, awarded.loot)
         if (double) {
             mes("Your rogue clothing allows you to steal twice as much loot!", ChatType.Spam)
         }
-        statAdvance(THIEVING, target.experience)
         if (target.hotPocketDamage > 0 && player.hands?.isType(ICE_GLOVES) != true) {
             queueHit(delay = 1, type = HitType.Typeless, damage = target.hotPocketDamage)
         }
@@ -253,8 +299,10 @@ constructor(
         for ((drop, obj) in player.rollDrops(table)) {
             val rolled = LootDrop(obj, drop.rollCount(random))
             loot +=
-                if (double && !drop.obj.startsWith(CLUE_PREFIX)) {
-                    rolled.doubled(target.pouchObj) { random.of(target.pouchCoins) }
+                if (double && drop.clue == null) {
+                    rolled.doubled(target.pouchObj) {
+                        target.rogueBonusCoins ?: random.of(target.pouchCoins)
+                    }
                 } else {
                     listOf(rolled)
                 }
@@ -262,14 +310,38 @@ constructor(
         return loot
     }
 
+    private fun ProtectedAccess.trackLoot(npc: Npc, loot: List<LootDrop>) {
+        val eventId = nextLootTrackerEventId()
+        for (drop in loot) {
+            val obj = drop.obj.asRSCM(RSCMType.OBJ)
+            ClientScripts.lootTrackerAddLoot(player, npc.visType.id, eventId, obj, drop.count)
+        }
+    }
+
+    private fun nextLootTrackerEventId(): Int {
+        lootTrackerEventId = if (lootTrackerEventId == Int.MAX_VALUE) 1 else lootTrackerEventId + 1
+        return lootTrackerEventId
+    }
+
     private fun ProtectedAccess.openPouches(pouch: String, coins: IntRange, all: Boolean) {
         val count = if (all) inv.count(pouch) else 1
         if (count == 0) return
         val total = (1..count).sumOf { random.of(coins).toLong() }
-        if (!player.exchangePouches(inv, pouch, count, total)) {
-            mes("You don't have enough inventory space.")
+        if (total > Int.MAX_VALUE) {
+            mes(NO_SPACE)
             return
         }
+        val product =
+            SkillingProduct(
+                player = player,
+                skill = THIEVING,
+                item = COINS,
+                count = total.toInt(),
+                grantsExperience = false,
+                source = SkillingProductSource.CoinPouchOpening(pouch),
+                inputs = listOf(SkillingInput(pouch, count)),
+            )
+        if (!awardThieved(product)) return
         val message = if (count > 1) "You open all of the pouches." else "You open the coin pouch."
         mes(message, ChatType.Spam)
     }
@@ -337,7 +409,8 @@ constructor(
         const val STUN_BLOCK_SEQ = "seq.human_unarmedblock"
         const val STUN_SYNTH = "synth.stunned"
         const val FREEZE_TIMER = "timer.combat_freeze"
-        const val CLUE_PREFIX = "obj.trail_"
+        const val COINS = "obj.coins"
+        const val NO_SPACE = "You don't have enough inventory space."
         const val ROCKY = "obj.skillpetthieving"
         const val ICE_GLOVES = "obj.ice_gloves"
     }

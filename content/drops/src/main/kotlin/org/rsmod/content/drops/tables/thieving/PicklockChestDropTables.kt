@@ -6,7 +6,8 @@ import dtx.rs.locs
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.content.drops.tables.shared.uncommonSeedDropTable
 import org.rsmod.game.entity.Player
 
@@ -44,9 +45,7 @@ public val isleOfSoulsChestDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         15 weight "obj.mindrune" count 1..10
         20 weight "obj.naturerune" count 1..2
         20 weight "obj.deathrune" count 1..2
-        2 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        2 weight clue(ClueTier.Medium)
         1 weight "obj.sw_dungeon_chest_key" count 1
     },
 )
@@ -58,9 +57,7 @@ public val aldarinVillasChestDropTable: RSDropTable<Player, DropRollItem> = RSDr
     locs = locs("loc.aldarin_thieving_chest"),
     mainTable = rsPlayerWeightedTable(total = 90) {
         name("Chest, Aldarin Villas pre-roll (Thieving)")
-        1 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        1 weight clue(ClueTier.Medium)
         89 weight rsPlayerWeightedTable(total = 60) {
             name("Chest, Aldarin Villas (Thieving)")
             20 weight "obj.coins" count 100..200
@@ -103,9 +100,7 @@ public val stoneChestDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
             4 weight "obj.xbows_bolt_tips_dragonstone" count 4..12
             2 weight "obj.xbows_bolt_tips_onyx" count 4..12
         }
-        3 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        3 weight clue(ClueTier.Medium)
         1 weight "obj.xeric_talisman_empty" count 1
     },
 )

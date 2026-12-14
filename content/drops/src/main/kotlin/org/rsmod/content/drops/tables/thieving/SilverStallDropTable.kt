@@ -15,12 +15,22 @@ public val silverStallDropTable: RSDropTable<Player, DropRollItem> = RSDropTable
         locs(
             "loc.silverthiefstall",
             "loc.prif_marketstall_silver",
-            "loc.dwarf_market_silver",
         ),
     mainTable = rsPlayerWeightedTable(total = 20) {
         name("Silver Stall (Thieving)")
         16 weight "obj.silver_ore" count 1
         3 weight "obj.silver_bar" count 1
         1 weight "obj.tiara" count 1
+    },
+)
+
+@field:RegisterDropTable
+@JvmField
+public val keldagrimSilverStallDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
+    tableIdentifier = "Silver Stall, Keldagrim (Thieving)",
+    locs = locs("loc.dwarf_market_silver"),
+    mainTable = rsPlayerWeightedTable(total = 1) {
+        name("Silver Stall, Keldagrim (Thieving)")
+        1 weight "obj.silver_ore" count 1
     },
 )

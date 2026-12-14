@@ -6,7 +6,8 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -19,8 +20,6 @@ public val paladinPickpocketDropTable: RSDropTable<Player, DropRollItem> = RSDro
         "obj.chaosrune" count 2
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 500 weight "obj.trail_clue_hard_map001" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_clue_hard_map001")
-        }
+        1 outOf 500 chance clue(ClueTier.Hard)
     },
 )

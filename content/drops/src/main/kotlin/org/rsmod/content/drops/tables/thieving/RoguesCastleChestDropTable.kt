@@ -11,7 +11,8 @@ import kotlin.random.Random
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 private const val CLUE = "obj.trail_clue_hard_map001"
@@ -79,7 +80,7 @@ private fun Player.rollRoguesChest(args: ArgMap): RollResult<DropRollItem> {
     val clueChances = if ("obj.ring_of_wealth_i" in worn) 2 else 1
     if (Random.nextInt(CLUE_DENOMINATOR) < clueChances) {
         return RollResult.Single(
-            DropRollItem(CLUE, 1, transformObj = { it.clueScrollTransformObj(CLUE) })
+            clue(ClueTier.Hard)
         )
     }
     val hard = vars["varbit.wilderness_diary_hard_complete"] == 1

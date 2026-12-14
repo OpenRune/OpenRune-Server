@@ -6,7 +6,8 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -25,8 +26,6 @@ public val gnomePickpocketDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         2 weight "obj.fire_orb" count 1
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 150 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        1 outOf 150 chance clue(ClueTier.Medium)
     },
 )

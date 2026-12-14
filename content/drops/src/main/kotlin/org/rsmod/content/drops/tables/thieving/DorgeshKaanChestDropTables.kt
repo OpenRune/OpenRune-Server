@@ -7,7 +7,7 @@ import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.game.entity.Player
 
-private val CAVE_GOBLIN_WIRE =
+internal val CAVE_GOBLIN_WIRE =
     DropRollItem(
         obj = "obj.dorgesh_wire",
         count = 1,

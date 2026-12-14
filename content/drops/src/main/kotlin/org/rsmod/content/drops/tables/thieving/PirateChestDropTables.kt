@@ -7,7 +7,8 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 private val SAILING_FRAG_TABLE: RSWeightedTable<Player, DropRollItem> =
@@ -90,9 +91,7 @@ public val rustyChestDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         ),
     mainTable = rsPlayerWeightedTable(total = 200) {
         name("Rusty chest pre-roll (Thieving)")
-        1 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        1 weight clue(ClueTier.Medium)
         199 weight RUSTY_CHEST_TABLE
     },
 )
@@ -108,9 +107,7 @@ public val tarnishedChestDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         ),
     mainTable = rsPlayerWeightedTable(total = 150) {
         name("Tarnished chest pre-roll (Thieving)")
-        1 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        1 weight clue(ClueTier.Medium)
         149 weight TARNISHED_CHEST_TABLE
     },
 )
@@ -126,9 +123,7 @@ public val reinforcedChestDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         ),
     mainTable = rsPlayerWeightedTable(total = 140) {
         name("Reinforced chest pre-roll (Thieving)")
-        1 weight "obj.trail_clue_hard_map001" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_clue_hard_map001")
-        }
+        1 weight clue(ClueTier.Hard)
         139 weight REINFORCED_CHEST_TABLE
     },
 )

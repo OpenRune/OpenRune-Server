@@ -6,7 +6,8 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 private val hamMemberMainTable = rsPlayerWeightedTable(total = 102) {
@@ -63,9 +64,7 @@ public val hamMemberPickpocketDropTable: RSDropTable<Player, DropRollItem> = RSD
     pickpockets = pickpockets("ham_member"),
     mainTable = rsPlayerWeightedTable(total = 50) {
         name("H.A.M. Member pre-roll (Pickpocket)")
-        1 weight "obj.trail_clue_easy_simple001" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_clue_easy_simple001")
-        }
+        1 weight clue(ClueTier.Easy)
         1 weight nothing()
         48 weight hamMemberMainTable
     },

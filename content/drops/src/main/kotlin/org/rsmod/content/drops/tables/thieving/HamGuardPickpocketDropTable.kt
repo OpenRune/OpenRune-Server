@@ -5,7 +5,8 @@ import dtx.rs.pickpockets
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -49,9 +50,7 @@ public val hamGuardPickpocketDropTable: RSDropTable<Player, DropRollItem> = RSDr
         9 weight "obj.thread" count 1..10
         6 weight "obj.tinderbox" count 1
         6 weight "obj.uncut_opal" count 1
-        6 weight "obj.trail_clue_easy_simple001" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_clue_easy_simple001")
-        }
+        6 weight clue(ClueTier.Easy)
         6 weight "obj.coal" count 1
         9 weight "obj.cow_hide" count 1
         12 weight "obj.digsitearmour1" count 1

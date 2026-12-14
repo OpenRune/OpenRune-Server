@@ -20,6 +20,7 @@ import org.rsmod.api.table.thieving.ThievingChestConfigRow
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.uncert
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -210,7 +211,8 @@ constructor(
     private fun lootMessage(chest: ThievingChestConfigRow, loot: List<LootDrop>): String {
         val first = loot.firstOrNull()
         if (!chest.describeLoot || first == null) return "You find treasure inside!"
-        val name = ServerCacheManager.getItem(first.obj.asRSCM(RSCMType.OBJ))?.name ?: first.obj
+        val type = ServerCacheManager.getItem(first.obj.asRSCM(RSCMType.OBJ))
+        val name = type?.let { uncert(it).name } ?: first.obj
         return "You find some ${lootNoun(name, first.count)} inside."
     }
 

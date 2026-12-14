@@ -7,6 +7,7 @@ import dtx.core.RollResult
 import dtx.core.flatten
 import dtx.rs.RSDropTable
 import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.resolveObj
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.game.entity.Player
@@ -28,7 +29,7 @@ internal fun Player.rollDrops(table: ThievingDropTable): List<Pair<DropRollItem,
     return drops
         .flatMap { it.withBonusDrops() }
         .filter { !it.isNothing && it.condition(this) }
-        .map { it to (it.transformObj(this) ?: it.obj) }
+        .mapNotNull { drop -> drop.resolveObj(this)?.let { drop to it } }
 }
 
 private fun DropRollItem.withBonusDrops(): List<DropRollItem> =
@@ -53,26 +54,3 @@ internal fun Player.addLoot(inv: Inventory, loot: List<LootDrop>, commit: Boolea
             }
         }
         .success
-
-internal fun Player.exchangePouches(
-    inv: Inventory,
-    pouch: String,
-    count: Int,
-    coins: Long,
-): Boolean {
-    if (coins > Int.MAX_VALUE) return false
-    return invTransaction(inv) {
-            val from = select(inv)
-            delete {
-                this.from = from
-                obj = pouch.asRSCM(RSCMType.OBJ)
-                strictCount = count
-            }
-            insert {
-                into = from
-                obj = COINS.asRSCM(RSCMType.OBJ)
-                strictCount = coins.toInt()
-            }
-        }
-        .success
-}

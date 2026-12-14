@@ -53,34 +53,6 @@ class ThievingLootTest {
         assertEquals(emptyMap<String, Int>(), player.contents())
     }
 
-    @Test
-    fun `pouches swap for exactly the rolled coins`() {
-        val player = player(InvObj(POUCH, 5), InvObj(COINS, 100))
-        assertTrue(player.exchangePouches(player.inv, POUCH, count = 5, coins = 42))
-        assertEquals(mapOf(COINS to 142), player.contents())
-    }
-
-    @Test
-    fun `a full coin stack keeps the pouches`() {
-        val player = player(InvObj(POUCH, 5), InvObj(COINS, Int.MAX_VALUE - 10))
-        assertFalse(player.exchangePouches(player.inv, POUCH, count = 5, coins = 11))
-        assertEquals(mapOf(POUCH to 5, COINS to Int.MAX_VALUE - 10), player.contents())
-    }
-
-    @Test
-    fun `a coin total past the int range keeps the pouches`() {
-        val player = player(InvObj(POUCH, 5))
-        assertFalse(player.exchangePouches(player.inv, POUCH, 5, coins = Int.MAX_VALUE + 1L))
-        assertEquals(mapOf(POUCH to 5), player.contents())
-    }
-
-    @Test
-    fun `opening more pouches than held gives nothing`() {
-        val player = player(InvObj(POUCH, 2))
-        assertFalse(player.exchangePouches(player.inv, POUCH, count = 3, coins = 30))
-        assertEquals(mapOf(POUCH to 2), player.contents())
-    }
-
     private fun player(vararg objs: InvObj, free: Int = 28): Player =
         Player().apply {
             val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))

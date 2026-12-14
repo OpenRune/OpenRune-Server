@@ -24,6 +24,7 @@ object ThievingTable {
     const val COL_PROPER_NAME = 17
     const val COL_OP = 18
     const val COL_POCKET_NAME = 19
+    const val COL_ROGUE_BONUS_COINS = 20
 
     const val COL_STALL_LOC = 0
     const val COL_STALL_EMPTY_LOC = 1
@@ -33,10 +34,18 @@ object ThievingTable {
     const val COL_STALL_GUARDS = 5
     const val COL_STALL_ATTEMPT_MESSAGE = 6
     const val COL_STALL_OWNERS = 7
+    const val COL_STALL_ROCKY_CHANCE = 8
 
     private const val DEFAULT_OP = 3
     private const val DEFAULT_STUN_TICKS = 8
     private const val DEFAULT_ROCKY_CHANCE = 257_211
+    private const val DEFAULT_STALL_ROCKY_CHANCE = 36_490
+    private const val BAKERY_STALL_ROCKY_CHANCE = 124_066
+    private const val FRUIT_STALL_ROCKY_CHANCE = 124_066
+    private const val CRAFTING_STALL_ROCKY_CHANCE = 47_718
+    private const val SILK_STALL_ROCKY_CHANCE = 68_926
+    private const val TEA_STALL_ROCKY_CHANCE = 68_926
+    private const val VEG_STALL_ROCKY_CHANCE = 206_777
     private const val DEFAULT_CAUGHT_SHOUT = "What do you think you're doing?"
 
     fun pickpockets() =
@@ -61,6 +70,7 @@ object ThievingTable {
             column("proper_name", COL_PROPER_NAME, VarType.BOOLEAN)
             column("op", COL_OP, VarType.INT)
             column("pocket_name", COL_POCKET_NAME, VarType.STRING)
+            column("rogue_bonus_coins", COL_ROGUE_BONUS_COINS, VarType.INT)
 
             fun target(
                 row: String,
@@ -82,6 +92,7 @@ object ThievingTable {
                 properName: Boolean = false,
                 op: Int = DEFAULT_OP,
                 pocketName: String? = null,
+                rogueBonusCoins: Int? = null,
             ) =
                 row(row) {
                     column(COL_LOOT_TABLE, lootTable)
@@ -108,6 +119,7 @@ object ThievingTable {
                     column(COL_PROPER_NAME, properName)
                     column(COL_OP, op)
                     if (pocketName != null) column(COL_POCKET_NAME, pocketName)
+                    if (rogueBonusCoins != null) column(COL_ROGUE_BONUS_COINS, rogueBonusCoins)
                 }
 
             target(
@@ -181,7 +193,7 @@ object ThievingTable {
             target(
                 "dbrow.thieving_pickpocket_ham_member_2",
                 lootTable = "ham_member",
-                level = 20,
+                level = 15,
                 xp = 222,
                 low = 135,
                 high = 239,
@@ -434,6 +446,7 @@ object ThievingTable {
                 stunTicks = 10,
                 pouch = "obj.pickpocket_coin_pouch_hero",
                 pouchCoins = 200..300,
+                rogueBonusCoins = 200,
                 rockyChance = 99_175,
                 lowercaseName = true,
             )
@@ -449,6 +462,7 @@ object ThievingTable {
                 stunTicks = 10,
                 pouch = "obj.pickpocket_coin_pouch_vyre",
                 pouchCoins = 230..315,
+                rogueBonusCoins = 230,
                 rockyChance = 99_175,
                 properName = true,
             )
@@ -590,6 +604,7 @@ object ThievingTable {
             column("guards", COL_STALL_GUARDS, VarType.NPC)
             column("attempt_message", COL_STALL_ATTEMPT_MESSAGE, VarType.STRING)
             column("owners", COL_STALL_OWNERS, VarType.NPC)
+            column("rocky_chance", COL_STALL_ROCKY_CHANCE, VarType.INT)
 
             fun stall(
                 row: String,
@@ -601,6 +616,7 @@ object ThievingTable {
                 owners: List<String> = emptyList(),
                 guards: List<String> = emptyList(),
                 attemptMessage: String? = null,
+                rockyChance: Int = DEFAULT_STALL_ROCKY_CHANCE,
             ) =
                 row(row) {
                     columnRSCM(COL_STALL_LOC, loc)
@@ -611,6 +627,7 @@ object ThievingTable {
                     if (guards.isNotEmpty()) columnRSCM(COL_STALL_GUARDS, *guards.toTypedArray())
                     if (attemptMessage != null) column(COL_STALL_ATTEMPT_MESSAGE, attemptMessage)
                     if (owners.isNotEmpty()) columnRSCM(COL_STALL_OWNERS, *owners.toTypedArray())
+                    column(COL_STALL_ROCKY_CHANCE, rockyChance)
                 }
 
             stall(
@@ -643,6 +660,7 @@ object ThievingTable {
                 emptyLoc = "loc.bakerymarket",
                 owners = BAKERS,
                 guards = ARDOUGNE_MARKET_GUARDS,
+                rockyChance = BAKERY_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_varrock_tea",
@@ -652,6 +670,7 @@ object ThievingTable {
                 restockTicks = 4,
                 emptyLoc = "loc.market",
                 owners = listOf("npc.tea_seller"),
+                rockyChance = TEA_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_ardougne_silk",
@@ -662,6 +681,7 @@ object ThievingTable {
                 emptyLoc = "loc.market",
                 owners = listOf("npc.silk_merchant_ardougne", "npc.silk_merchant"),
                 guards = ARDOUGNE_MARKET_GUARDS,
+                rockyChance = SILK_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_ardougne_fur",
@@ -712,6 +732,7 @@ object ThievingTable {
                 emptyLoc = "loc.prif_marketstall_empty",
                 owners = listOf("npc.prif_silk"),
                 guards = PRIFDDINAS_GUARDS,
+                rockyChance = SILK_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_prif_silver",
@@ -780,6 +801,7 @@ object ThievingTable {
                 restockTicks = 2,
                 owners = listOf("npc.misc_veg_monger"),
                 guards = listOf("npc.royal_misc_guard"),
+                rockyChance = VEG_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_etceteria_fish",
@@ -798,6 +820,7 @@ object ThievingTable {
                 restockTicks = 2,
                 owners = listOf("npc.etc_veg_monger"),
                 guards = ETCETERIA_GUARDS,
+                rockyChance = VEG_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_keldagrim_bakery",
@@ -808,6 +831,7 @@ object ThievingTable {
                 emptyLoc = "loc.dwarf_market_empty_stall",
                 owners = listOf("npc.dwarf_city_shop_bakery"),
                 guards = KELDAGRIM_GUARDS,
+                rockyChance = BAKERY_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_keldagrim_crafting",
@@ -818,6 +842,7 @@ object ThievingTable {
                 emptyLoc = "loc.dwarf_market_empty_stall",
                 owners = listOf("npc.dwarf_city_shop_craft"),
                 guards = KELDAGRIM_GUARDS,
+                rockyChance = CRAFTING_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_ape_atoll_crafting",
@@ -825,6 +850,7 @@ object ThievingTable {
                 level = 5,
                 xp = 200,
                 restockTicks = 8,
+                rockyChance = CRAFTING_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_keldagrim_crossbow",
@@ -862,6 +888,7 @@ object ThievingTable {
                 xp = 160,
                 restockTicks = 4,
                 emptyLoc = "loc.hos_stall_empty",
+                rockyChance = BAKERY_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_hosidius_fruit",
@@ -871,6 +898,7 @@ object ThievingTable {
                 restockTicks = 4,
                 emptyLoc = "loc.hos_fruit_stall",
                 guards = listOf("npc.hosidius_guarddog"),
+                rockyChance = FRUIT_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_warrens_fish",
@@ -890,6 +918,7 @@ object ThievingTable {
                 emptyLoc = "loc.fortis_market_stall",
                 owners = listOf("npc.fortis_shop_baker"),
                 guards = FORTIS_GUARDS,
+                rockyChance = BAKERY_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_fortis_silk",
@@ -900,6 +929,7 @@ object ThievingTable {
                 emptyLoc = "loc.fortis_market_stall",
                 owners = listOf("npc.fortis_shop_silk"),
                 guards = FORTIS_GUARDS,
+                rockyChance = SILK_STALL_ROCKY_CHANCE,
             )
             stall(
                 "dbrow.thieving_stall_fortis_fur",
@@ -951,11 +981,39 @@ private val ARDOUGNE_MARKET_GUARDS =
 
 private val DRAYNOR_MARKET_GUARDS = listOf("npc.farming_market_guard")
 
-private val PRIFDDINAS_GUARDS = (0..7).map { "npc.prif_guard$it" } + "npc.prif_city_guard"
+private val PRIFDDINAS_GUARDS =
+    listOf(
+        "npc.prif_guard0",
+        "npc.prif_guard1",
+        "npc.prif_guard2",
+        "npc.prif_guard3",
+        "npc.prif_guard4",
+        "npc.prif_guard5",
+        "npc.prif_guard6",
+        "npc.prif_guard7",
+        "npc.prif_city_guard",
+    )
 
-private val KELDAGRIM_GUARDS = (1..4).map { "npc.dwarf_city_black_guard$it" }
+private val KELDAGRIM_GUARDS =
+    listOf(
+        "npc.dwarf_city_black_guard1",
+        "npc.dwarf_city_black_guard2",
+        "npc.dwarf_city_black_guard3",
+        "npc.dwarf_city_black_guard4",
+    )
 
 private val ETCETERIA_GUARDS = listOf("npc.etc_guard1", "npc.etc_guard2")
 
 private val FORTIS_GUARDS =
-    (1..5).flatMap { listOf("npc.varlamore_guard_m_$it", "npc.varlamore_guard_f_$it") }
+    listOf(
+        "npc.varlamore_guard_m_1",
+        "npc.varlamore_guard_f_1",
+        "npc.varlamore_guard_m_2",
+        "npc.varlamore_guard_f_2",
+        "npc.varlamore_guard_m_3",
+        "npc.varlamore_guard_f_3",
+        "npc.varlamore_guard_m_4",
+        "npc.varlamore_guard_f_4",
+        "npc.varlamore_guard_m_5",
+        "npc.varlamore_guard_f_5",
+    )

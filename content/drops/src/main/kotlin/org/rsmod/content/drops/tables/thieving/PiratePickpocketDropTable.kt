@@ -5,7 +5,8 @@ import dtx.rs.pickpockets
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.clueScrollTransformObj
+import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 private val pirateMainTable = rsPlayerWeightedTable(total = 200) {
@@ -24,9 +25,7 @@ public val piratePickpocketDropTable: RSDropTable<Player, DropRollItem> = RSDrop
     pickpockets = pickpockets("pirate"),
     mainTable = rsPlayerWeightedTable(total = 1000) {
         name("Pirate pre-roll (Pickpocket)")
-        1 weight "obj.trail_medium_emote_exp1" count 1 transformObj { player ->
-            player.clueScrollTransformObj("obj.trail_medium_emote_exp1")
-        }
+        1 weight clue(ClueTier.Medium)
         999 weight pirateMainTable
     },
 )
