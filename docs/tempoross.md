@@ -619,7 +619,8 @@ The module registers `::tempoross` for development worlds:
   `public.tempoross_global_stats` row through `GameDatabase`, so subdues and
   fastest time survive restarts and are shared between worlds using the same
   database. The table is created lazily; if the database is unavailable the
-  process keeps an in-memory cache until the next successful access.
+  board falls back to process-wide values, and a win recorded during the outage
+  is not backfilled.
 - The capture-derived fishing and spirit-pool rates are Leagues V rates (echo
   harpoon). The normal rates are 4 ticks for both; the exact echo-harpoon
   reduction (one or two ticks) is not needed for normal worlds.
