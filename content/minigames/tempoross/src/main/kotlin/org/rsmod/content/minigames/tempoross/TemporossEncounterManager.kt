@@ -663,7 +663,7 @@ constructor(
         game.fishingSpotMoveTicks +=
             List(game.fishingSpots.size) {
                 currentTick +
-                    TemporossConstants.FISHING_SPOT_FIRST_MOVE_TICKS +
+                    TemporossConstants.FISHING_SPOT_MOVE_TICKS +
                     random.of(TemporossConstants.FISHING_SPOT_MOVE_STAGGER + 1)
             }
         environment.start(game)

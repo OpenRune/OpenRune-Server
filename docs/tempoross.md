@@ -575,11 +575,12 @@ The module registers `::tempoross` for development worlds:
 
 ## Known deviations / open questions
 
-- Fishing-spot movement uses the captured 64-72 tick cycle (64 + 0-8) and the
-  captured double-spot interval/lifetime, but a single spot's telejumps in the
-  captures vary from 44 to 77 ticks and the first move shifts with the phase
-  state, so the exact trigger (timer vs. catches) is still open. The current
-  per-spot jitter reproduces the captured range, not a replayable schedule.
+- Fishing-spot movement is timer-based, not catch-based: the 1858 spots
+  telejump 66-73 ticks after creation and 58-73 ticks between later moves, and
+  spots move while the player is fishing a different spot. The first-move delay
+  uses the same 64 + 0-8 cycle; the 552's 44/52-tick first moves come from the
+  timer already running before the visible phase re-add. The double spot keeps
+  its captured 75-tick interval and 44-tick lifetime.
 - Attacks follow the captured four-step rotation `wave, lightning, wave,
   torrent`, reset at each energy phase. 552's full phase ran 16347 wave (storm
   53), 16402 lightning (107), 16456 wave (161) and 16499 torrent (205); the

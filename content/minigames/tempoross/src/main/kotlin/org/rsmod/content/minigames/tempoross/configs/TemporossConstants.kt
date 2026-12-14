@@ -144,7 +144,6 @@ object TemporossConstants {
     const val HUD_INTRO_ESSENCE_MAX: Int = 100
 
     const val FISH_INTERVAL_TICKS: Int = 4
-    const val FISHING_SPOT_FIRST_MOVE_TICKS: Int = 4
     const val FISHING_SPOT_MOVE_TICKS: Int = 64
     const val FISHING_SPOT_MOVE_STAGGER: Int = 8
     const val SPECIAL_FISHING_SPOT_FIRST_DELAY: Int = 74
