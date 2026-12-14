@@ -246,10 +246,9 @@ Remaining / verification:
 
 - Confirm the exact occupied-peek text and the ironman lobby door arrival in-game.
 - Confirm the spawn facing/wander against a live spawn (log evidence points north, +/-9 wander).
-- Ironman loot invalidation (the beast attacked another player), the 8+ player heal and the
-  occupied-peek message need a second account/player; the single test client cannot exercise them.
-- Private instance group joining also needs a second account (create/enter/exit and the
-  portal/HUD/passage/boss handling were verified solo).
+- Deferred to a two-client session (user decision, 2026-12-14): the 8+ player heal (needs eight
+  players, left code-verified), ironman loot invalidation (the beast attacked another player),
+  the occupied-peek message, private group joining, and ironman ejection.
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
   menu until a chat-channel system exists.
 
