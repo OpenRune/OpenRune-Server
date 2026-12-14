@@ -1,5 +1,18 @@
+[gamevals.area]
+woodcutting_guild = 32461
+sacred_grove = 32462
+
 [gamevals.param]
 woodcutting_fixed_yields = 65384
 
 [gamevals.enum]
 gauntlet_tree_axes = 65407
+woodcutting_felling_axes = 62920
+woodcutting_rate_aliases = 62921
+woodcutting_handle_ticks = 62922
+infernal_axe_log_xp = 62940
+woodcutting_axe_depleted = 62941
+
+[gamevals.varp]
+infernal_axe_burn_disabled = 62942
+woodcutting_roll_tick = 62943

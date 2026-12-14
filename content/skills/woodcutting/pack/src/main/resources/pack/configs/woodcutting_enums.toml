@@ -1,0 +1,47 @@
+[[enum]]
+isServerOnly = true
+id = "enum.woodcutting_felling_axes"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.bronze_axe_2h" = "obj.bronze_axe"
+"obj.iron_axe_2h" = "obj.iron_axe"
+"obj.steel_axe_2h" = "obj.steel_axe"
+"obj.black_axe_2h" = "obj.black_axe"
+"obj.mithril_axe_2h" = "obj.mithril_axe"
+"obj.adamant_axe_2h" = "obj.adamant_axe"
+"obj.rune_axe_2h" = "obj.rune_axe"
+"obj.dragon_axe_2h" = "obj.dragon_axe"
+"obj.3a_axe_2h" = "obj.3a_axe"
+"obj.crystal_axe_2h" = "obj.crystal_axe"
+"obj.crystal_axe_2h_inactive" = "obj.crystal_axe_inactive"
+
+[[enum]]
+isServerOnly = true
+id = "enum.woodcutting_rate_aliases"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.crystal_axe_inactive" = "obj.dragon_axe"
+"obj.infernal_axe_empty" = "obj.dragon_axe"
+"obj.trailblazer_axe_empty" = "obj.dragon_axe"
+"obj.trailblazer_reloaded_axe" = "obj.infernal_axe"
+"obj.trailblazer_reloaded_axe_empty" = "obj.dragon_axe"
+
+[[enum]]
+isServerOnly = true
+id = "enum.woodcutting_handle_ticks"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.bronze_axe" = 8
+"obj.iron_axe" = 3
+"obj.steel_axe" = 3
+"obj.black_axe" = 3
+"obj.mithril_axe" = 3
+"obj.adamant_axe" = 3
+"obj.rune_axe" = 3
+"obj.dragon_axe" = 3

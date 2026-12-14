@@ -267,6 +267,15 @@ Unlike OSRS, this server offers a custom tablet to reach the active shooting sta
 as a travel convenience. It uses Standard teleport restrictions, not an exemption
 from Wilderness level limits or Tele Block.
 
+## Woodcutting
+
+- Infernal axes can be recharged when depleted. Topping up a partially charged
+  axe is not supported.
+- The black felling axe uses the same three-tick conversion time as the steel
+  and mithril axes. Its exact anvil timing is unverified.
+- The combined Forestry basket's bank **Use** action deposits logs only. It
+  does not transfer leaves when the log compartment is empty.
+
 ## Charter fare quest policy
 
 Charter fares apply the Cabin Fever discount through the configured quest-requirements

@@ -1,21 +1,19 @@
 package org.rsmod.content.travel.canoe.scripts
 
-import dev.openrune.definition.type.VarBitType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.SequenceServerType
 import dev.openrune.types.enums.EnumTypeMap
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.enums.NamedEnums.canoe_station_axe_rates
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.righthand
-import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.enumVarBitOrNull
 import org.rsmod.api.player.vars.typeCoordVarp
 import org.rsmod.api.utils.vars.VarEnumDelegate
+import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
-import org.rsmod.game.type.getInvObj
 
 /* Canoe station helpers */
 var ProtectedAccess.stationCoords by typeCoordVarp("varp.canoe_station_coords")
@@ -143,35 +141,6 @@ internal fun axeSuccessRates(
     return AxeSuccessRate(low, high)
 }
 
-internal val ItemServerType.axeWoodcuttingReq: Int by objParam(params.levelrequire)
-
-internal fun findAxe(player: Player): InvObj? {
-    val worn = player.wornAxe()
-    val carried = player.carriedAxes()
-    val candidates =
-        buildList {
-            if (worn != null) {
-                add(worn)
-            }
-            addAll(carried)
-        }
-    return candidates.maxWithOrNull(axeComparator)
-}
-
-private val axeComparator: Comparator<InvObj> =
-    Comparator { left, right ->
-        getInvObj(left).axeWoodcuttingReq.compareTo(getInvObj(right).axeWoodcuttingReq)
-    }
-
-private fun Player.wornAxe(): InvObj? {
-    val righthand = righthand ?: return null
-    return righthand.takeIf { getInvObj(it).isUsableAxe(woodcuttingLvl) }
-}
-
-private fun Player.carriedAxes(): List<InvObj> =
-    inv.filterNotNull { getInvObj(it).isUsableAxe(woodcuttingLvl) }
-
-private fun ItemServerType.isUsableAxe(woodcuttingLevel: Int): Boolean =
-    isContentType("content.woodcutting_axe") && woodcuttingLevel >= axeWoodcuttingReq
+internal fun findAxe(player: Player): InvObj? = Woodcutting.bestAxe(player, canoe_station_axe_rates)
 
 internal val ItemServerType.axeWoodcuttingAnim: SequenceServerType by objParam(params.skill_anim)

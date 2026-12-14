@@ -4,7 +4,11 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.events.interact.HeldBanksideEvents
+import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenSub
 import org.rsmod.api.player.ui.ifSetEvents
@@ -25,6 +29,7 @@ import org.rsmod.content.interfaces.depositbox.hideDepositWornButton
 import org.rsmod.content.interfaces.depositbox.playDepositAnim
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -35,7 +40,7 @@ constructor(private val eventBus: EventBus, private val bankInv: BankInvScript) 
         onIfOpen(DepositBoxConstants.INTERFACE_MAIN) { player.onDepositBoxOpen() }
         onIfClose(DepositBoxConstants.INTERFACE_MAIN) { player.onDepositBoxClose() }
 
-        onIfModalButton(DepositBoxConstants.COMP_ITEMS) { itemOp(it.comsub, it.op) }
+        onIfModalButton(DepositBoxConstants.COMP_ITEMS) { itemOp(it) }
 
         onIfModalButton(DepositBoxConstants.COMP_QUANTITY_1) { depositQuantityMode = QuantityMode.One }
         onIfModalButton(DepositBoxConstants.COMP_QUANTITY_5) { depositQuantityMode = QuantityMode.Five }
@@ -105,28 +110,36 @@ constructor(private val eventBus: EventBus, private val bankInv: BankInvScript) 
             IfEvent.Op4,
             IfEvent.Op5,
             IfEvent.Op6,
+            IfEvent.Op9,
             IfEvent.Op10,
             IfEvent.Depth1,
         )
     }
 
-    /** op1 = selected quantity (mirrors the left-click), op2-4 = 1/5/10, op5 = X prompt, op6 = All, op10 = Examine. */
-    private suspend fun ProtectedAccess.itemOp(slot: Int, op: IfButtonOp) {
+    private suspend fun ProtectedAccess.itemOp(button: IfModalButton) {
+        val slot = button.comsub
         if (inv[slot] == null) {
             return
         }
-        when (op) {
+        when (button.op) {
             IfButtonOp.Op1 -> depositInventoryItem(bankInv, slot, depositOption1Qty())
             IfButtonOp.Op2 -> depositInventoryItem(bankInv, slot, 1)
             IfButtonOp.Op3 -> depositInventoryItem(bankInv, slot, 5)
             IfButtonOp.Op4 -> depositInventoryItem(bankInv, slot, 10)
-            IfButtonOp.Op5 -> { //x quantity
+            IfButtonOp.Op5 -> {
                 val input = countDialog()
                 if (input > 0) {
                     depositInventoryItem(bankInv, slot, input)
                 }
             }
             IfButtonOp.Op6 -> depositInventoryItem(bankInv, slot, Int.MAX_VALUE)
+            IfButtonOp.Op9 -> {
+                val type = button.obj ?: return resendSlot(inv, slot)
+                if (!inv[slot].isType(type)) return resendSlot(inv, slot)
+                if (type.param(params.bankside_extraop) == "Empty") {
+                    publish(HeldBanksideEvents.Type(player, slot, type))
+                }
+            }
             IfButtonOp.Op10 -> objExamine(inv, slot)
             else -> {}
         }

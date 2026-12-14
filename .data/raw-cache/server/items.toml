@@ -16913,9 +16913,12 @@ tradeable = false
 [[item]]
 id = "obj.infernal_axe_empty"
 inherit = "obj.infernal_axe_empty"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.human_woodcutting_infernal_axe"
+"param.levelrequire"=61
 "param.equipment_sound"=2229
 "param.attack_anim_stance1"="seq.human_axe_hack"
 "param.attack_sound_stance1"=2498
@@ -19957,9 +19960,12 @@ tradeable = false
 [[item]]
 id = "obj.crystal_axe_inactive"
 inherit = "obj.crystal_axe_inactive"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.human_woodcutting_crystal_axe"
+"param.levelrequire"=71
 "param.equipment_sound"=2229
 "param.attack_anim_stance1"="seq.human_axe_hack"
 "param.attack_sound_stance1"=2498
@@ -21499,9 +21505,12 @@ tradeable = false
 [[item]]
 id = "obj.trailblazer_axe_empty"
 inherit = "obj.trailblazer_axe_empty"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.human_woodcutting_trailblazer_axe"
+"param.levelrequire"=61
 "param.equipment_sound"=2229
 "param.attack_anim_stance1"="seq.human_axe_hack"
 "param.attack_sound_stance1"=2498
@@ -35329,8 +35338,11 @@ tradeable = false
 [[item]]
 id = "obj.bronze_axe_2h"
 inherit = "obj.bronze_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_bronze"
+"param.levelrequire"=1
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35338,8 +35350,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.iron_axe_2h"
 inherit = "obj.iron_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_iron"
+"param.levelrequire"=1
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35347,8 +35362,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.steel_axe_2h"
 inherit = "obj.steel_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_steel"
+"param.levelrequire"=6
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35356,8 +35374,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.black_axe_2h"
 inherit = "obj.black_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_black"
+"param.levelrequire"=11
 "param.equipment_sound"=2229
 "param.attackrate"=5
 
@@ -35365,8 +35386,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.mithril_axe_2h"
 inherit = "obj.mithril_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_mithril"
+"param.levelrequire"=21
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35374,8 +35398,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.adamant_axe_2h"
 inherit = "obj.adamant_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_adamant"
+"param.levelrequire"=31
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35383,8 +35410,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.rune_axe_2h"
 inherit = "obj.rune_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_rune"
+"param.levelrequire"=41
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35392,8 +35422,11 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.dragon_axe_2h"
 inherit = "obj.dragon_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_dragon"
+"param.levelrequire"=61
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35401,9 +35434,12 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.crystal_axe_2h"
 inherit = "obj.crystal_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_crystal"
+"param.levelrequire"=71
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35411,9 +35447,12 @@ tradeable = false
 [[item]]
 id = "obj.crystal_axe_2h_inactive"
 inherit = "obj.crystal_axe_2h_inactive"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_crystal_inactive"
+"param.levelrequire"=71
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -35421,8 +35460,11 @@ tradeable = false
 [[item]]
 id = "obj.3a_axe_2h"
 inherit = "obj.3a_axe_2h"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 [item.params]
+"param.skill_anim"="seq.forestry_2h_axe_chopping_3a"
+"param.levelrequire"=61
 "param.equipment_sound"=2229
 "param.attackrate"=7
 
@@ -49764,9 +49806,12 @@ tradeable = false
 [[item]]
 id = "obj.trailblazer_reloaded_axe"
 inherit = "obj.trailblazer_reloaded_axe"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.human_woodcutting_trailblazer_reloaded_axe"
+"param.levelrequire"=61
 "param.attackrate"=5
 
 
@@ -50006,9 +50051,12 @@ inherit = "obj.grapes"
 [[item]]
 id = "obj.trailblazer_reloaded_axe_empty"
 inherit = "obj.trailblazer_reloaded_axe_empty"
+contentGroup = "content.woodcutting_axe"
 weaponCategory="Axe"
 tradeable = false
 [item.params]
+"param.skill_anim"="seq.human_woodcutting_trailblazer_reloaded_axe"
+"param.levelrequire"=61
 "param.attackrate"=5
 
 

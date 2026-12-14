@@ -1,0 +1,19 @@
+[[area]]
+name = "The Sacred Grove"
+area_id = "area.sacred_grove"
+levels = [0]
+
+# The eight camphors between the deposit box and shrine, not all of Great Conch.
+[[area.polygons]]
+vertices = [
+    [3187, 2476],
+    [3187, 2489],
+    [3192, 2494],
+    [3210, 2494],
+    [3210, 2484],
+    [3204, 2478],
+    [3204, 2469],
+    [3202, 2467],
+    [3195, 2467],
+    [3190, 2470],
+]

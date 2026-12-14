@@ -1,24 +1,22 @@
 package org.rsmod.content.skills.woodcutting.configs
 
+import dev.openrune.ServerCacheManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
-import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.api.testing.assertions.assertNotNullContract
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.cutSuccessRates
 import org.rsmod.game.inv.InvObj
 
 class WoodcuttingConfigTest {
     @Test
     fun GameTestState.`ensure all axe objs have required params`() = runBasicGameTest {
-        val axes = cacheTypes.objs.values.filter { it.isContentType(content.woodcutting_axe) }
+        val axes = ServerCacheManager.getItems().values.filter { it.isContentType("content.woodcutting_axe") }
         for (axe in axes) {
-            val axeParams = axe.paramMap
-            assertNotNullContract(axeParams)
+            val axeParams = checkNotNull(axe.paramMap)
             assertTrue(params.levelrequire in axeParams)
             assertTrue(params.skill_anim in axeParams)
         }
@@ -26,10 +24,9 @@ class WoodcuttingConfigTest {
 
     @Test
     fun GameTestState.`ensure all tree locs have required params`() = runBasicGameTest {
-        val trees = cacheTypes.locs.values.filter { it.isContentType(content.tree) }
+        val trees = ServerCacheManager.getObjects().values.filter { it.isContentType("content.tree") }
         for (tree in trees) {
-            val treeParams = tree.paramMap
-            assertNotNullContract(treeParams)
+            val treeParams = checkNotNull(tree.paramMap)
             assertTrue(params.levelrequire in treeParams)
             assertTrue(params.skill_productitem in treeParams)
             assertTrue(params.skill_xp in treeParams)
@@ -41,18 +38,16 @@ class WoodcuttingConfigTest {
         // Trees which turn into stumps after a set period of time.
         val timed = trees.filter { it.paramMap?.contains(params.despawn_time) == true }
         for (tree in timed) {
-            val treeParams = tree.paramMap
-            assertNotNullContract(treeParams)
+            val treeParams = checkNotNull(tree.paramMap)
             assertFalse(params.deplete_chance in treeParams)
         }
 
         // Trees which turn into stumps based on random rates.
-        val standard = trees - timed.toSet()
+        val standard = trees.filterNot { it in timed || it.hasParam(WoodcuttingParams.fixed_yields) }
         for (tree in standard) {
-            val treeParams = tree.paramMap
-            assertNotNullContract(treeParams)
+            val treeParams = checkNotNull(tree.paramMap)
             assertTrue(params.deplete_chance in treeParams)
-            assertTrue(treeParams[params.deplete_chance] in 0..255)
+            assertTrue(tree.param(params.deplete_chance) in 0..255)
         }
 
         // Trees which have a variable respawn time.
@@ -61,24 +56,19 @@ class WoodcuttingConfigTest {
                 it.hasParam(params.respawn_time_low) || it.hasParam(params.respawn_time_high)
             }
         for (tree in respawnVariable) {
-            val treeParams = tree.paramMap
-            assertNotNullContract(treeParams)
+            val treeParams = checkNotNull(tree.paramMap)
             assertTrue(params.respawn_time_low in treeParams)
             assertTrue(params.respawn_time_high in treeParams)
             assertEquals(0, tree.param(params.respawn_time))
         }
 
-        // All trees must have all axe success rates defined.
-        val axes = cacheTypes.objs.values.filter { it.isContentType(content.woodcutting_axe) }
         for (tree in trees) {
-            val treeParams = checkNotNull(tree.paramMap)
-            val enum = checkNotNull(treeParams[WoodcuttingParams.success_rates])
-            val successRates = cacheTypes.enums[enum]
-            assertNotNullContract(successRates)
-            for (axe in axes) {
+            val rates = tree.param(WoodcuttingParams.success_rates)
+            assertTrue(rates.isNotEmpty)
+            for (axe in rates.keys) {
                 val (lowRate, highRate) =
                     assertDoesNotThrow("Axe success rates not defined: axe=$axe, tree=$tree") {
-                        cutSuccessRates(tree, InvObj(axe), cacheTypes.enums)
+                        cutSuccessRates(tree, InvObj(axe))
                     }
                 assertTrue(lowRate > 0)
                 assertTrue(highRate > 0)

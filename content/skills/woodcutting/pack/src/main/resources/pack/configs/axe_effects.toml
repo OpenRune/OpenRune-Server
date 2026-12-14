@@ -1,0 +1,49 @@
+[[varp]]
+id = "varp.infernal_axe_burn_disabled"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.woodcutting_roll_tick"
+isServerOnly = true
+scope = "Temp"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.woodcutting_axe_depleted"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.infernal_axe" = "obj.infernal_axe_empty"
+"obj.trailblazer_axe" = "obj.trailblazer_axe_empty"
+"obj.trailblazer_reloaded_axe" = "obj.trailblazer_reloaded_axe_empty"
+"obj.crystal_axe" = "obj.crystal_axe_inactive"
+"obj.crystal_axe_2h" = "obj.crystal_axe_2h_inactive"
+
+# Burnable products (Infernal axe), with normal Firemaking XP in tenths before halving.
+[[enum]]
+isServerOnly = true
+id = "enum.infernal_axe_log_xp"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.logs" = 400
+"obj.achey_tree_logs" = 400
+"obj.oak_logs" = 600
+"obj.willow_logs" = 900
+"obj.teak_logs" = 1050
+"obj.jatoba_logs" = 1200
+"obj.maple_logs" = 1350
+"obj.mahogany_logs" = 1575
+"obj.arctic_pine_log" = 1250
+"obj.yew_logs" = 2025
+"obj.blisterwood_logs" = 960
+"obj.camphor_logs" = 1800
+"obj.magic_logs" = 3038
+"obj.ironwood_logs" = 2205
+"obj.redwood_logs" = 3500
+"obj.rosewood_logs" = 2680

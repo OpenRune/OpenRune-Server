@@ -36,6 +36,13 @@ protect = false
 
 [[inventory]]
 isServerOnly = true
+id = "inv.forestry_kit"
+inherit = "inv.forestry_kit"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
 id = "inv.tradeoffer"
 inherit = "inv.tradeoffer"
 size = 28

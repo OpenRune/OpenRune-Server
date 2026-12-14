@@ -1,0 +1,13 @@
+[gamevals.enum]
+forestry_ration_log_leaves = 63000
+forestry_ration_leaf_yields = 63001
+forestry_ration_food_multipliers = 63002
+
+[gamevals.queue]
+forestry_make_rations = 63003
+
+[gamevals.category]
+log_basket_logs = 22
+
+[gamevals.inv]
+log_basket = 63050
