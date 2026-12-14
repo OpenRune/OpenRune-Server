@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.nex
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
+import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.abs
@@ -29,12 +30,11 @@ import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
-import dev.openrune.util.Wearpos
-import org.rsmod.game.inv.isType
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.EntityTinting
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType as EngineHitType
+import org.rsmod.game.inv.isType
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.map.CoordGrid
 

@@ -2,8 +2,8 @@ package org.rsmod.content.bosses.nex
 
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
-import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.bosses.runtime.encounter
+import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.script.onCommand
 import org.rsmod.game.cheat.Cheat
