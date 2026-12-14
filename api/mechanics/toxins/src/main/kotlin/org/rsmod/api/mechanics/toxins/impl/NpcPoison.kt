@@ -26,8 +26,11 @@ public object NpcPoison {
             if (incomingDamage < currentDamage) return false
             if (incomingDamage == currentDamage && severity <= current) return false
         }
-        queuePoisonHit(npc, PlayerPoison.damageForSeverity(severity))
-        setSeverity(npc, severity - 1)
+        if (current <= 0) {
+            setSeverity(npc, severity)
+        } else {
+            npc.vars["varn.poison_severity"] = severity
+        }
         return true
     }
 

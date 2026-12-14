@@ -5,7 +5,10 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.events.skilling.SkillingProduct
+import org.rsmod.api.player.events.skilling.SkillingProductPrepareEvent
 import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
@@ -295,16 +298,13 @@ constructor(
                 source = SkillingProductSource.Fishing(type),
             )
         val item = product.item
-        if (awardSkillingProduct(product) != SkillingAwardResult.Success) {
+        if (awardCatch(product, infernalHarpoon) != SkillingAwardResult.Success) {
             return
         }
 
         val name = type.name.lowercase().removePrefix("raw ")
         val article = if (active.article == "some") "some" else if (name.firstOrNull() in vowels) "an" else "a"
         spam("You catch $article $name.")
-        if (infernalHarpoon) {
-            cookInfernalCatch(item, product.count)
-        }
         if (caught.strXpTenths > 0) {
             statAdvance("stat.strength", caught.strXpTenths / 10.0 * xpMods.get(player, "stat.strength"))
         }
@@ -453,18 +453,37 @@ constructor(
             else -> 0.25
         }
 
-    /**
-     * The infernal harpoon cooks and destroys one in three catches, awarding half of the Cooking
-     * experience the fish would have given when cooked normally. Fish with no Cooking entry are
-     * left alone.
-     */
-    private fun ProtectedAccess.cookInfernalCatch(item: String, count: Int) {
-        val cookingXp = cookingXpByRaw()[item] ?: return
-        if (random.of(3) != 0) {
-            return
+    private fun ProtectedAccess.awardCatch(
+        product: SkillingProduct,
+        infernalHarpoon: Boolean,
+    ): SkillingAwardResult {
+        val cookingXp = if (infernalHarpoon) cookingXpByRaw()[product.item] else null
+        if (cookingXp == null || random.of(3) != 0) {
+            return awardSkillingProduct(product)
         }
-        invDel(inv, item, count)
-        statAdvance("stat.cooking", cookingXp / 2.0 * count * xpMods.get(player, "stat.cooking"))
+        publish(SkillingProductPrepareEvent(product))
+        if (product.cancelled) {
+            return SkillingAwardResult.Cancelled
+        }
+        val fishingXp = if (product.grantsExperience) product.experience else 0.0
+        if (fishingXp > 0.0) {
+            statAdvance(product.skill, fishingXp)
+        }
+        statAdvance("stat.cooking", cookingXp / 2.0 * product.count * xpMods.get(player, "stat.cooking"))
+        // Completion still credits the catch, but no raw product survives for storage.
+        publish(
+            SkillingActionCompleteEvent(
+                player,
+                SkillingActionContext.Product(
+                    skill = product.skill,
+                    item = product.item,
+                    count = 0,
+                    experienceGranted = fishingXp,
+                    source = product.source,
+                ),
+            )
+        )
+        return SkillingAwardResult.Success
     }
 
     private fun cookingXpByRaw(): Map<String, Int> =

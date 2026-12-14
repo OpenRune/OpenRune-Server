@@ -224,7 +224,7 @@ public class Dialogue(
     public fun chatNpcSpecificNp(
         title: String,
         type: String,
-        mesanim: MesAnimType,
+        mesanim: MesAnimType?,
         text: String,
     ) {
         access.chatNpcSpecificNp(title, type, mesanim, text)

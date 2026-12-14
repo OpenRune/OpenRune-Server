@@ -50,7 +50,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
 
         onEvent<SkillingActionCompleteEvent> {
             val ctx = context
-            if (ctx is SkillingActionContext.Product && ctx.source is SkillingProductSource.Fishing) {
+            if (ctx is SkillingActionContext.Product && ctx.source is SkillingProductSource.Fishing && ctx.count > 0) {
                 tryAutoDeposit(player, ctx.item)
             }
         }

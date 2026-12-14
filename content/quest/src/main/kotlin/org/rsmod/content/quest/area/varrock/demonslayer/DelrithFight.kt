@@ -8,6 +8,9 @@ import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.cinematic.Cinematic
+import org.rsmod.api.player.cinematic.MinimapState
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.CamShakeAxis
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -23,6 +26,7 @@ import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.SILVERLIGHT
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.WORDS
@@ -67,9 +71,10 @@ constructor(
     private val sessions = HashMap<Long, Session>()
 
     override fun ScriptContext.startup() {
-        onPlayerCoordsChanged { onMoved(player) }
+        onPlayerCoordsChanged { onMoved(player, lastKnownCoords) }
         onEvent<SessionStateEvent.PrepareLogin> { restoreLogin(player) }
         onPlayerLogin { scenes.releaseLeakedRegion(player) }
+        onPlayerLogout { player.uuid?.let(sessions::remove)?.let(::dispose) }
 
         val delrith = npcType(DELRITH)
         onModifyNpcHit(delrith) {
@@ -84,19 +89,24 @@ constructor(
     private fun restoreLogin(player: Player) {
         player.uuid?.let(sessions::remove)?.let(::dispose)
         val tile = player.demonSlayerReturnTile
-        if (tile == 0) return
-        player.coords = CoordGrid(tile)
-        player.demonSlayerReturnTile = 0
-        VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 0)
+        if (tile != 0) {
+            player.coords = CoordGrid(tile)
+            player.demonSlayerReturnTile = 0
+            VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 0)
+            Cinematic.setHideToplevel(player, hide = false)
+            VarPlayerIntMapSetter.set(player, "varbit.minimap_state", MinimapState.Normal.varValue)
+        }
+        if (inTriggerRing(player.coords)) player.lastKnownNormalCoord = player.coords
     }
 
-    private fun onMoved(player: Player) {
+    private fun onMoved(player: Player, lastKnownCoords: CoordGrid) {
         val uuid = player.uuid ?: return
         val session = sessions[uuid]
         if (session != null) {
             if (session.arrived && !session.banishing) leaveIfOutside(player, session)
             return
         }
+        if (!player.canProcess || player.coords == lastKnownCoords) return
         if (!quest.isReadyForDelrith(player) || !inTriggerRing(player.coords)) {
             return
         }
@@ -142,74 +152,95 @@ constructor(
         val r = session.scene
         val start = player.coords
         player.demonSlayerReturnTile = start.packed
-        delay(REGION_BUILD_TICKS)
-        telejump(r[start])
-        session.arrived = true
-        minimapHideMap()
-        midiSong("midi.delrith_summoning")
+        var finished = false
+        try {
+            hideTopLevel()
+            closeTopLevelTabsLenient()
+            delay(REGION_BUILD_TICKS)
+            telejump(r[start])
+            session.arrived = true
+            minimapHideMap()
+            midiSong("midi.delrith_summoning")
 
-        val wizards = WIZARDS.map { (type, tile) -> spawn(session, type, r[tile]) }
-        val denath = spawn(session, DENATH, r[DENATH_TILE])
-        for (npc in wizards + denath) {
-            npc.faceSquare(r[StoneCircle.Table], 2, 2)
-            npc.anim("seq.qip_ds_dark_wizard_chanting")
-        }
-        delay(1)
-        startDialogue {
-            chatNpcSpecific(DENATH_TITLE, DENATH, happy, "Arise, O mighty Delrith! Bring " +
-                "destruction to this soft, weak city!")
-            for (npc in wizards + denath) npc.say("Arise, Delrith!")
-            chatNpcSpecific("Dark wizards", "npc.qip_ds_young_dark_wizard2", happy, "Arise, Delrith!")
-        }
-        mesboxNp("The wizards cast an evil spell...")
-        val table = r[StoneCircle.Table]
-        locRepo.add(table, "loc.qip_ds_stone_table_explosion", SCENE_TICKS, LocAngle.West,
-            LocShape.CentrepieceStraight)
-        soundSynth("synth.summon_npc")
-        soundSynth("synth.ds_table_explosion")
-        delay(1)
-        locRepo.findAll(table).firstOrNull()?.let {
-            worldRepo.locAnim(it, "seq.qip_ds_table_explosion")
-        }
-        delay(1)
-        camShake(CamShakeAxis.LEFT_RIGHT, 15, 0, 0)
-        delay(1)
-        camShakeReset(CamShakeAxis.LEFT_RIGHT)
-        delay(3)
-        val delrith = spawn(session, DELRITH, table)
-        session.delrith = delrith
-        delrith.anim("seq.qip_ds_delrith_summoned")
-        locRepo.add(table, "loc.qip_ds_stone_table_summoning", SCENE_TICKS, LocAngle.West,
-            LocShape.CentrepieceStraight)
-        soundSynth("synth.ds_break_table", delay = 10)
-        soundSynth("synth.ds_delrith_appear")
-        delay(5)
-        locRepo.add(table, "loc.qip_ds_stone_table_destroyed", SCENE_TICKS, LocAngle.West,
-            LocShape.CentrepieceStraight)
-        delrith.walk(r[DELRITH_STAND])
-        delay(3)
-        for (npc in wizards + denath) {
-            npc.resetAnim()
-            npc.faceSquare(delrith.coords, 2, 2)
-        }
-        startDialogue {
-            chatNpcSpecific(DENATH_TITLE, DENATH, laugh, "Ha ha ha! At last you are free, my " +
-                "demonic brother! Rest now, and then have your revenge on this pitiful city!")
-            for (npc in wizards) npc.facePlayer(player)
-            chatNpcSpecific("Dark wizard", WIZARDS.first().first, shocked, "Who's that?")
-            chatNpcSpecific(DENATH_TITLE, DENATH, worried, "Noo! Not Silverlight! Delrith is " +
-                "not ready yet!")
-            chatNpcSpecific(DENATH_TITLE, DENATH, shifty, "I've got to get out of here...")
-        }
-        VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 1)
-        minimapReset()
-        camReset()
-        denath.walk(r[DENATH_ESCAPE])
-        npcRepo.del(denath, DENATH_ESCAPE_TICKS)
-        session.npcs.remove(denath)
-        for (npc in wizards + delrith) {
-            npc.defaultMode()
-            npc.opPlayer2(player, aiPlayerInteractions)
+            val wizards = WIZARDS.map { (type, tile) -> spawn(session, type, r[tile]) }
+            val denath = spawn(session, DENATH, r[DENATH_TILE])
+            for (npc in wizards + denath) {
+                npc.faceSquare(r[StoneCircle.Table], 2, 2)
+                npc.anim("seq.qip_ds_dark_wizard_chanting")
+            }
+            delay(1)
+            startDialogue {
+                chatNpcSpecific(DENATH_TITLE, DENATH, happy, "Arise, O mighty Delrith! Bring " +
+                    "destruction to this soft, weak city!")
+                for (npc in wizards + denath) npc.say("Arise, Delrith!")
+                chatNpcSpecific("Dark wizards", "npc.qip_ds_young_dark_wizard2", happy, "Arise, Delrith!")
+            }
+            mesboxNp("The wizards cast an evil spell...")
+            val table = r[StoneCircle.Table]
+            locRepo.add(table, "loc.qip_ds_stone_table_explosion", SCENE_TICKS, LocAngle.West,
+                LocShape.CentrepieceStraight)
+            soundSynth("synth.summon_npc")
+            soundSynth("synth.ds_table_explosion")
+            delay(1)
+            locRepo.findAll(table).firstOrNull()?.let {
+                worldRepo.locAnim(it, "seq.qip_ds_table_explosion")
+            }
+            delay(1)
+            camShake(CamShakeAxis.LEFT_RIGHT, 15, 0, 0)
+            delay(1)
+            camShakeReset(CamShakeAxis.LEFT_RIGHT)
+            delay(3)
+            val delrith = spawn(session, DELRITH, table)
+            session.delrith = delrith
+            delrith.anim("seq.qip_ds_delrith_summoned")
+            locRepo.add(table, "loc.qip_ds_stone_table_summoning", SCENE_TICKS, LocAngle.West,
+                LocShape.CentrepieceStraight)
+            soundSynth("synth.ds_break_table", delay = 10)
+            soundSynth("synth.ds_delrith_appear")
+            delay(5)
+            locRepo.add(table, "loc.qip_ds_stone_table_destroyed", SCENE_TICKS, LocAngle.West,
+                LocShape.CentrepieceStraight)
+            delrith.walk(r[DELRITH_STAND])
+            delay(3)
+            for (npc in wizards + denath) {
+                npc.resetAnim()
+                npc.faceSquare(delrith.coords, 2, 2)
+            }
+            startDialogue {
+                chatNpcSpecific(DENATH_TITLE, DENATH, laugh, "Ha ha ha! At last you are free, my " +
+                    "demonic brother! Rest now, and then have your revenge on this pitiful city!")
+                for (npc in wizards) npc.facePlayer(player)
+                chatNpcSpecific("Dark wizard", WIZARDS.first().first, shocked, "Who's that?")
+                chatNpcSpecific(DENATH_TITLE, DENATH, worried, "Noo! Not Silverlight! Delrith is " +
+                    "not ready yet!")
+                chatNpcSpecific(DENATH_TITLE, DENATH, shifty, "I've got to get out of here...")
+            }
+            VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 1)
+            showTopLevel()
+            openTopLevelTabs()
+            minimapReset()
+            camReset()
+            denath.walk(r[DENATH_ESCAPE])
+            npcRepo.del(denath, DENATH_ESCAPE_TICKS)
+            session.npcs.remove(denath)
+            for (npc in wizards + delrith) {
+                npc.defaultMode()
+                npc.opPlayer2(player, aiPlayerInteractions)
+            }
+            finished = true
+        } finally {
+            if (!finished) {
+                showTopLevel()
+                openTopLevelTabs()
+                minimapReset()
+                camShakeResetAll()
+                camReset()
+                player.delay = player.processedMapClock
+                if (sessions[uuid] === session) {
+                    telejump(start, TeleportType.Exempt)
+                    end(player)
+                }
+            }
         }
     }
 
