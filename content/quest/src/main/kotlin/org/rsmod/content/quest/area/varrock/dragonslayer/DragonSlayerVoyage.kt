@@ -28,8 +28,7 @@ import org.rsmod.map.zone.ZoneKey
 /**
  * The voyage to Crandor: Ned sails the Lady Lumbridge out, Elvarg sets the deck alight and the
  * ship runs aground. Played in a private copy of the ship-at-sea map, laid out as Jagex lays it
- * out (the five ship zones in the middle of an 8x8 sea). The stage moves to Crandor before the
- * scene starts, so a player who logs out mid-voyage still wakes up on the beach.
+ * out (the five ship zones in the middle of an 8x8 sea).
  */
 class DragonSlayerVoyage
 @Inject
@@ -43,21 +42,22 @@ constructor(
     suspend fun sail(access: ProtectedAccess) {
         val player = access.player
         val firstVoyage = quest.stage(player) == STAGE_NED_HIRED
-        player.shipOneThird = 0
-        player.shipTwoThirds = 0
-        player.shipFullyFixed = 0
-        if (firstVoyage) {
-            quest.setStage(access, STAGE_CRANDOR)
-        }
+        access.midiSong(SAILING_MUSIC)
+        access.ifOpenMain(CHART)
+        access.delay(CHART_TICKS)
+        access.ifClose()
         val region = regionRepo.add(TEMPLATE)
         region?.let(regionRepo::protect)
         val scene = VoyageScene(region)
         val crew = mutableListOf<Npc>()
         try {
-            access.midiSong(SAILING_MUSIC)
-            access.ifOpenMain(CHART)
-            access.delay(CHART_TICKS)
-            access.ifClose()
+            // Once lockedScene takes over, interruption still lands the player on Crandor.
+            player.shipOneThird = 0
+            player.shipTwoThirds = 0
+            player.shipFullyFixed = 0
+            if (firstVoyage) {
+                quest.setStage(access, STAGE_CRANDOR)
+            }
             access.lockedScene(
                 vantage = scene[PLAYER_TILE],
                 faceAt = scene[NED_TILE],
