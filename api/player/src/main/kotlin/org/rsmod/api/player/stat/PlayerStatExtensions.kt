@@ -222,8 +222,8 @@ public fun Player.statDrain(stat: String, constant: Int, percent: Int) {
  * Restores the player's stat level towards their **base** level.
  *
  * This function increases the player's stat level by a combination of a constant value and a
- * percentage of their **base** level. The restored level will never exceed the player's base level
- * and will not decrease their current level.
+ * percentage of their **base** level. Healing is capped at base level and leaves any existing
+ * boost intact.
  *
  * Commonly used to recover from temporary stat reductions or provide partial stat restoration.
  *
@@ -249,7 +249,7 @@ public fun Player.statHeal(internal: String, constant: Int, percent: Int) {
     val base = statBase(internal)
     val current = stat(internal)
     val calculated = current + (constant + (base * percent) / 100)
-    val cappedLevel = calculated.coerceIn(current, base)
+    val cappedLevel = calculated.coerceAtMost(base).coerceAtLeast(current)
 
     statMap.setCurrentLevel(internal, cappedLevel.toByte())
 
