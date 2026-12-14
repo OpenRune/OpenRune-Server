@@ -41,12 +41,21 @@ constructor(
             spec,
             deps,
             onLethal = { npc -> onLethal(npc) },
+            onCombatTick = { target -> room.recordBossTarget(npc, target) },
             onHit = {
                 room.touch(npc)
                 val player = hit.resolvePlayerSource(deps.playerList)
-                if (player != null && hit.damage > 0 && npc.hitpoints > 0) {
-                    hud.addDamage(player, hit.damage)
-                    core.maybeSpawnFromHit(npc, hit.damage)
+                if (player != null) {
+                    if (hit.damage > 0) {
+                        room.recordFightDamage(npc, player)
+                    }
+                    if (hit.damage > 0 && npc.hitpoints > 0) {
+                        hud.addDamage(player, hit.damage)
+                        core.maybeSpawnFromHit(npc, hit.damage)
+                    }
+                    if (npc.hitpoints <= 0) {
+                        room.invalidateLootIfNeeded(npc)
+                    }
                 }
             },
         )

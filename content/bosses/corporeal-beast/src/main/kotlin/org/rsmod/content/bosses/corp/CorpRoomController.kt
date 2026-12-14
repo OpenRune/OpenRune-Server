@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.corp
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Collections
 import java.util.IdentityHashMap
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.instances.InstanceManager
@@ -21,8 +22,11 @@ class CorpRoomController
 @Inject
 constructor(private val deps: BossDeps, private val instances: InstanceManager) {
     private val states = IdentityHashMap<Npc, FightState>()
+    private val invalidated: MutableSet<Npc> =
+        Collections.newSetFromMap(IdentityHashMap<Npc, Boolean>())
 
     class FightState(val room: CorpRoom) {
+        val credit = CorpFightCredit()
         var generation: Int = 0
         var healStage: Int = 0
         var lastInteraction: Int = 0
@@ -39,9 +43,11 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
 
     fun onSpawn(npc: Npc) {
         val state = state(npc)
+        invalidated.remove(npc)
         state.generation++
         state.healStage = 0
         state.lastInteraction = deps.mapClock.cycle
+        state.credit.reset()
         state.core = null
         state.coreGone = false
         state.coreMidair = false
@@ -58,6 +64,39 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
 
     fun touch(npc: Npc) {
         state(npc).lastInteraction = deps.mapClock.cycle
+    }
+
+    fun recordFightDamage(npc: Npc, player: Player) {
+        val uuid = player.uuid ?: return
+        state(npc).credit.damage(uuid)
+    }
+
+    fun recordBossTarget(npc: Npc, player: Player) {
+        val uuid = player.uuid ?: return
+        state(npc).credit.attacked(uuid)
+    }
+
+    fun markInterfered(npc: Npc) {
+        state(npc).credit.markInterfered()
+    }
+
+    fun isIronmanRoom(npc: Npc): Boolean {
+        if (instances.instanceForNpc(npc) != null) return false
+        return state(npc).room == CorpRoom.IRONMAN
+    }
+
+    fun invalidateLootIfNeeded(npc: Npc) {
+        if (!isIronmanRoom(npc)) return
+        val state = states[npc] ?: return
+        if (!state.credit.interfered) return
+        npc.heroPoints.clear()
+        npc.damageContributions.clear()
+        invalidated += npc
+    }
+
+    fun shouldSuppressLoot(npc: Npc): Boolean {
+        if (npc in invalidated) return true
+        return isIronmanRoom(npc) && states[npc]?.credit?.interfered == true
     }
 
     fun resetFight(npc: Npc) {

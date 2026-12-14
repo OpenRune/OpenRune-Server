@@ -29,9 +29,9 @@ constructor(
         onCommand("corp") {
             desc = "Corporeal Beast debug helper (development worlds only)"
             invalidArgs =
-                "lobby|room|iron|core|corekill|drain <n>|heal|hp <n>|state|proc - " +
+                "lobby|room|iron|core|corekill|drain <n>|interfere|heal|hp <n>|state|proc - " +
                     "lobby/room/iron teleport, core forces a core, corekill hits the active " +
-                    "core, drain lowers stats, heal resets, hp sets hitpoints"
+                    "core, drain lowers stats, interfere flags the ironman fight"
             cheat {
                 if (!realm.config.devMode) {
                     player.mes("This command is only available on development worlds.")
@@ -98,6 +98,15 @@ constructor(
                 boss.magicLvl = (boss.magicLvl - amount).coerceAtLeast(1)
                 boss.rangedLvl = (boss.rangedLvl - amount).coerceAtLeast(1)
                 player.mes("Drained Corporeal Beast stats by $amount.")
+            }
+            "interfere" -> {
+                val boss = findBoss()
+                if (boss == null) {
+                    player.mes("No Corporeal Beast nearby.")
+                    return
+                }
+                room.markInterfered(boss)
+                player.mes("Corporeal Beast fight marked as interfered.")
             }
             "corekill" -> {
                 val boss = findBoss()

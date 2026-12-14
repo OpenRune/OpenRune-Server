@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.corp
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.map.CoordGrid
@@ -43,5 +44,49 @@ class CorpMechanicsTest {
         assertTrue(CorpRoom.PUBLIC.inBossRoom(room))
         assertFalse(CorpRoom.PUBLIC.contains(CoordGrid(2974, 4257, 0)))
         assertTrue(CorpRoom.IRONMAN.inBossRoom(CoordGrid(2974, 4385, 2)))
+    }
+
+    @Test
+    fun `one player's fight keeps kill credit`() {
+        val credit = CorpFightCredit()
+        credit.damage(1L)
+        credit.attacked(1L)
+        credit.damage(1L)
+        assertFalse(credit.interfered)
+        assertEquals(1L, credit.starter)
+    }
+
+    @Test
+    fun `another player's damage invalidates kill credit`() {
+        val credit = CorpFightCredit()
+        credit.damage(1L)
+        credit.damage(2L)
+        assertTrue(credit.interfered)
+    }
+
+    @Test
+    fun `the beast attacking another player invalidates kill credit`() {
+        val credit = CorpFightCredit()
+        credit.damage(1L)
+        credit.attacked(2L)
+        assertTrue(credit.interfered)
+    }
+
+    @Test
+    fun `the beast attacking the starter does not invalidate kill credit`() {
+        val credit = CorpFightCredit()
+        credit.attacked(7L)
+        credit.damage(7L)
+        assertFalse(credit.interfered)
+    }
+
+    @Test
+    fun `reset clears the starter and interference`() {
+        val credit = CorpFightCredit()
+        credit.damage(1L)
+        credit.damage(2L)
+        credit.reset()
+        assertNull(credit.starter)
+        assertFalse(credit.interfered)
     }
 }

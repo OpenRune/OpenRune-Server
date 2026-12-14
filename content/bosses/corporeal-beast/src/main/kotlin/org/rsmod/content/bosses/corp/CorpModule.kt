@@ -7,6 +7,7 @@ import org.rsmod.plugin.module.PluginModule
 class CorpModule : PluginModule() {
     override fun bind() {
         addSetBinding<NpcDeathDropHook>(CorpCoreDropHook::class.java)
+        addSetBinding<NpcDeathDropHook>(CorpIronmanLootHook::class.java)
         addSetBinding<PlayerPostTickHook>(CorpLair::class.java)
     }
 }

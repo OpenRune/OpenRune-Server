@@ -205,8 +205,13 @@ Done and committed on `feat/corporeal-beast`:
   the shared Private/Friends/Code menu because the game has no chat-channel system).
 - Damage counter: `interface.corp_beast` opened as an overlay on entering the boss room, closed on
   leaving; `varbit.corp_beast_damage` accumulates the player's hits and resets on death and respawn.
-- `::corp` debug command (lobby/room/iron/core/corekill/drain/heal/hp/state/proc), development
-  worlds only.
+- Ironman kill credit: the first player to damage the beast or be attacked by it starts the fight;
+  any other player damaging it or being attacked by it invalidates kill credit in the ironman room
+  (`CorpFightCredit`). On the lethal hit, the NPC hero points and damage contributions are cleared
+  so no kill count, drops or loot are awarded; `CorpIronmanLootHook` also suppresses the drop table
+  as a fallback. Public rooms and private instances are unaffected.
+- `::corp` debug command (lobby/room/iron/core/corekill/drain/interfere/heal/hp/state/proc),
+  development worlds only.
 - Unit tests for the heal curve, stomp footprint, room bounds and copy routing.
 
 Live verification (client via MCP):
@@ -246,6 +251,10 @@ Live verification (client via MCP):
 - Ironman access: `::gamemode ironman` (combat 126), then the wilderness cave entrance, routed to
   the ironman lobby `(2964,4382)`; the ironman passage Go-through arrived at `(2974,4385)`;
   gamemode restored to normal afterwards.
+- Ironman kill credit: with `::corp interfere` set in the ironman room, the killed beast left the
+  kill count at 4 with no drops and no kill-count message. The respawned control kill then gave
+  kill count 5, the message and `Pure essence` x2500, confirming normal credit still works. The
+  starter/interference tracker is covered by unit tests.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
 - The first core test crashed the server on a synthetic `compareBy` class (development
@@ -255,10 +264,12 @@ Live verification (client via MCP):
 Remaining / verification:
 
 - Deferred to a two-client session (user decision, 2026-12-14): the 8+ player heal (needs eight
-  players, left code-verified), ironman loot invalidation (the beast attacked another player),
-  the occupied-peek message, private group joining, and ironman ejection.
+  players, left code-verified), the occupied-peek message, private group joining, ironman ejection,
+  and a real two-player ironman interference. The live ironman-credit suppression used
+  `::corp interfere`; the damage/target detection itself is unit-tested but not two-player tested.
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
   menu until a chat-channel system exists.
+- Paused 2026-12-14; continue with the two-client checks above.
 
 ## Decisions
 
