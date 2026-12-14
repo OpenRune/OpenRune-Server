@@ -73,8 +73,8 @@ constructor(
     private val spells: MagicSpellRegistry,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpLoc1(TEMPLE_DOOR_LEFT) { templeDoor() }
-        onOpLoc1(TEMPLE_DOOR_RIGHT) { templeDoor() }
+        onOpLoc1(TEMPLE_DOOR_LEFT) { templeDoor(leftClicked = true) }
+        onOpLoc1(TEMPLE_DOOR_RIGHT) { templeDoor(leftClicked = false) }
         onOpLoc1(MAUSOLEUM_GATE) { mausoleumGate(it.loc) }
         onOpLoc1(BARRIER_GATE) { barrierGate(it.loc) }
         onOpLoc1(CELL_GATE) { cellGate(it.loc) }
@@ -172,11 +172,11 @@ constructor(
         return true
     }
 
-    private suspend fun ProtectedAccess.templeDoor() {
+    private suspend fun ProtectedAccess.templeDoor(leftClicked: Boolean) {
         arriveDelay()
         val outside = coords.x <= TEMPLE_DOOR_X
         if (!outside || priest.canEnterTemple(player)) {
-            openTempleDoor(outside)
+            openTempleDoor(outside, leftClicked)
             return
         }
         faceSquare(coords.translateX(1))
@@ -192,13 +192,14 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.openTempleDoor(outside: Boolean) {
+    private suspend fun ProtectedAccess.openTempleDoor(outside: Boolean, leftClicked: Boolean) {
         swingDoubleThrough(
             locs,
             left = locs.findExact(TEMPLE_DOOR_LEFT_TILE, LocShape.WallStraight),
             leftOpen = "loc.inactivetempledoorl",
             right = locs.findExact(TEMPLE_DOOR_RIGHT_TILE, LocShape.WallStraight),
             rightOpen = "loc.inactivetempledoorr",
+            leftClicked = leftClicked,
             across = coords.translateX(if (outside) 1 else -1),
             sound = DOOR_SYNTH,
         )

@@ -161,6 +161,17 @@ class PriestInPerilTest {
         assertEquals(3, keptAfterDeath(pvp = false, uim = false))
         assertEquals(3, keptAfterDeath(pvp = true, uim = false))
         assertEquals(0, keptAfterDeath(pvp = false, uim = true))
+        assertEquals(0, keptAfterDeath(pvp = true, uim = true))
+    }
+
+    @Test
+    fun `a killer receives the drops of a guardian death whatever the account type`() {
+        val hook = PriestInPerilDeathHook(mockk { every { isGuardianInstance(any()) } returns true })
+        val killer = Player()
+        for (uim in listOf(false, true)) {
+            val death = Fixture(PriestInPeril.DOG_REQUESTED).death(uim = uim).copy(killer = killer)
+            assertEquals(killer, hook.handleDeath(death)?.dropReceiver)
+        }
     }
 
     /** Runs a death with six items carried and returns how many the player kept. */
@@ -199,7 +210,15 @@ class PriestInPerilTest {
         val result = drops.selectDrops(f.player, context, handling)
         drops.applyDrops(f.player, result, handling, context.coords)
         val kept = f.player.inv.filterNotNull { true }.map { it.id }
-        val outside = f.objs.findAll(PriestInPerilTravel.SURFACE_ENTRY).map { it.type }.toList()
+        val ground = f.objs.findAll(PriestInPerilTravel.SURFACE_ENTRY).toList()
+        val other = Player().apply { observerUUID = 105L }
+        for (obj in ground) {
+            assertTrue(obj.isVisibleTo(f.player))
+            assertTrue(obj.isOriginalOwner(f.player))
+            assertFalse(obj.isVisibleTo(other))
+            assertEquals(uim && !pvp, obj.neverBecomesPublic)
+        }
+        val outside = ground.map { it.type }
         assertEquals(0, f.objs.findAll(context.coords).count())
         assertEquals(carried.map { it.asRSCM(RSCMType.OBJ) }.sorted(), (kept + outside).sorted())
         return kept.size

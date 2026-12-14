@@ -26,19 +26,25 @@ internal suspend fun ProtectedAccess.swingThrough(
     forcedWalk(across, 1)
 }
 
-/** As [swingThrough], with the left leaf turned the other way so the pair folds apart. */
+/**
+ * As [swingThrough], with the left leaf turned the other way so the pair folds apart. The leaf the
+ * player clicked moves first.
+ */
 internal suspend fun ProtectedAccess.swingDoubleThrough(
     locRepo: LocRepository,
     left: LocInfo?,
     leftOpen: String,
     right: LocInfo?,
     rightOpen: String,
+    leftClicked: Boolean,
     across: CoordGrid,
     sound: String,
 ) {
     soundSynth(sound)
-    left?.let { locRepo.swing(it.coords, it.shape, it.angle, leftOpen, turns = 3) }
-    right?.let { locRepo.swing(it.coords, it.shape, it.angle, rightOpen, turns = 1) }
+    val leaves = listOf(Triple(left, leftOpen, 3), Triple(right, rightOpen, 1))
+    for ((leaf, open, turns) in if (leftClicked) leaves else leaves.asReversed()) {
+        leaf?.let { locRepo.swing(it.coords, it.shape, it.angle, open, turns) }
+    }
     forcedWalk(across, 1)
 }
 

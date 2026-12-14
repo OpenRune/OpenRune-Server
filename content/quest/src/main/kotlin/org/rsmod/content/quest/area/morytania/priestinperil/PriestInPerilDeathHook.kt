@@ -25,14 +25,9 @@ class PriestInPerilDeathHook @Inject constructor(private val travel: PriestInPer
             keepCount =
                 if (pvp) wildernessKeepCount(context.isSkulled, context.hasProtectItem)
                 else standardKeepCount(context.hasProtectItem),
-            dropReceiver =
-                when {
-                    context.isUIM -> null
-                    pvp -> context.killer ?: player
-                    else -> player
-                },
+            dropReceiver = if (pvp) context.killer ?: player else player,
             dropDuration = if (pvp) DROP_DURATION_PVP_EXTERNAL else DROP_DURATION_STANDARD,
-            revealDelay = if (context.isUIM) 0 else PVP_REVEAL_DELAY,
+            revealDelay = if (context.isUIM && !pvp) NEVER_PUBLIC else PVP_REVEAL_DELAY,
             supplyPile = false,
             untradeableHandling = UntradeableHandling.DROP,
             grave =
@@ -40,5 +35,9 @@ class PriestInPerilDeathHook @Inject constructor(private val travel: PriestInPer
                     .takeUnless { pvp || context.isUIM },
             dropCoords = PriestInPerilTravel.SURFACE_ENTRY,
         )
+    }
+
+    private companion object {
+        const val NEVER_PUBLIC = Int.MAX_VALUE
     }
 }
