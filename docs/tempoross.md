@@ -5,6 +5,23 @@ Implementation notes and OSRS parity checklist for the Tempoross fishing boss
 verified against the captures; unchecked items are still approximate or
 unverified.
 
+## Parity scope
+
+This implementation matches OSRS for every behavior covered by the supplied
+rev 227/234 captures and the live client checks. The objective is explicitly
+rescoped to these accepted limits, which are **not** claims of 1:1 parity:
+
+- Wave push/knockback is reference-derived; no untethered wave hit exists in
+  the supplied logs.
+- `fire_1` (north) is inferred by elimination; no north-only fire douse exists
+  in the supplied logs.
+- Torrent target selection and the caught-mid-load stun are taken from the
+  single captured torrent.
+- CA rewards are deferred to the repo-wide Combat Achievement system.
+- Diary tier completion and Jarr rewards are deferred; the desert-robes task
+  bit and elite-diary gate bypass are implemented.
+- Reward-pool weights remain the wiki estimates.
+
 ## Sources
 
 - Wiki: [Tempoross](https://oldschool.runescape.wiki/w/Tempoross),
