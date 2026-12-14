@@ -1,5 +1,7 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.DragonfireElvarg
 import org.rsmod.api.bosses.dsl.Melee
@@ -19,6 +21,9 @@ import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
+import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -241,25 +246,33 @@ constructor(
             return
         }
         val corner = npc.coords
-        launcher.launch(hero) { cutOffHead(corner, CORPSE_ANGLE) }
+        val lootEventId = context.lootTrackerEventId
+        launcher.launch(hero) { cutOffHead(corner, lootEventId) }
     }
 
-    private suspend fun ProtectedAccess.cutOffHead(corner: CoordGrid, angle: LocAngle) {
-        val body = locRepo.add(corner, FULL_BODY, CORPSE_TICKS, angle, LocShape.CentrepieceStraight)
+    private suspend fun ProtectedAccess.cutOffHead(corner: CoordGrid, lootEventId: Int) {
+        val body = locRepo.add(corner, FULL_BODY, CORPSE_TICKS, CORPSE_ANGLE, LocShape.CentrepieceStraight)
+        delay()
         quest.setStage(this, STAGE_ELVARG_SLAIN)
-        playerWalk(corner.translate(CUT_OFFSET_X, CUT_OFFSET_Z))
+        teleport(corner.translate(CUT_OFFSET_X, CUT_OFFSET_Z), TeleportType.Exempt)
+        delay(FACE_TICKS)
         faceSquare(corner.translate(0, CUT_OFFSET_Z))
-        delay(1)
+        delay()
         anim(REMOVE_HEAD_START)
         soundSynth(CUT_HEAD_START, delay = CUT_HEAD_START_DELAY)
         delay(CUT_TICKS)
         mes("You cut off Elvarg's head as proof of your victory!")
         anim(REMOVE_HEAD_END)
         locRepo.del(body, Int.MAX_VALUE)
-        locRepo.add(corner, HEADLESS_BODY, CORPSE_TICKS, angle, LocShape.CentrepieceStraight)
+        locRepo.add(corner, HEADLESS_BODY, CORPSE_TICKS, CORPSE_ANGLE, LocShape.CentrepieceStraight)
         soundSynth(CUT_HEAD_END)
-        if (invAdd(inv, ELVARGS_HEAD, 1).success) {
-            midiJingle(VICTORY_JINGLE)
+        midiSong("midi.silence")
+        player.midiJingle(VICTORY_JINGLE, VICTORY_JINGLE_MILLIS)
+        delay(HEAD_DELIVERY_TICKS)
+        if (invAdd(inv, ELVARGS_HEAD).success) {
+            val source = ELVARG_ALIVE.asRSCM(RSCMType.NPC)
+            runClientScript(REGISTER_LOOT_SOURCE.asRSCM(RSCMType.CLIENTSCRIPT), source, lootEventId, 1, -1)
+            ClientScripts.lootTrackerAddLoot(player, source, lootEventId, ELVARGS_HEAD.asRSCM(RSCMType.OBJ), 1)
         }
     }
 
@@ -271,8 +284,13 @@ constructor(
         const val CUT_HEAD_START = "synth.dragonslayer_cutoffhead1"
         const val CUT_HEAD_END = "synth.dragonslayer_cutoffhead2"
         const val VICTORY_JINGLE = "jingle.dragonslayer_victory"
+        const val VICTORY_JINGLE_MILLIS = 8_333
+        const val ELVARG_ALIVE = "npc.elvarg_alive"
+        const val REGISTER_LOOT_SOURCE = "clientscript.[clientscript,script7191]"
         const val CORPSE_TICKS = 50
+        const val FACE_TICKS = 3
         const val CUT_TICKS = 6
+        const val HEAD_DELIVERY_TICKS = 10
         const val CUT_HEAD_START_DELAY = 35
         const val CUT_OFFSET_X = -1
         const val CUT_OFFSET_Z = 1

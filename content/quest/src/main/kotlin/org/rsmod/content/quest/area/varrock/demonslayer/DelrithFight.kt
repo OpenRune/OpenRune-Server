@@ -74,7 +74,13 @@ constructor(
         onPlayerCoordsChanged { onMoved(player, lastKnownCoords) }
         onEvent<SessionStateEvent.PrepareLogin> { restoreLogin(player) }
         onPlayerLogin { scenes.releaseLeakedRegion(player) }
-        onPlayerLogout { player.uuid?.let(sessions::remove)?.let(::dispose) }
+        onPlayerLogout {
+            val uuid = player.uuid
+            if (uuid != null) {
+                if (sessions[uuid]?.banishing == true) player.cancelActiveCoroutine()
+                sessions.remove(uuid)?.let(::dispose)
+            }
+        }
 
         val delrith = npcType(DELRITH)
         onModifyNpcHit(delrith) {
@@ -302,11 +308,14 @@ constructor(
             locRepo.add(table, "loc.qip_ds_stone_table", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             soundSynth("synth.ds_replace_table")
-            mesbox("...back into the dark dimension from which he came.")
             val exit = StoneCircle.toStatic(session.region, player.coords)
-            end(player)
-            quest.completeBanishing(this)
-            telejump(exit)
+            try {
+                mesbox("...back into the dark dimension from which he came.")
+            } finally {
+                end(player)
+                quest.completeBanishing(this)
+                telejump(exit, TeleportType.Exempt)
+            }
             anim("seq.qip_ds_recieving_silverlight")
             spotanim("spotanim.qip_ds_sword_glint_spotanim")
             soundSynth("synth.equip_silverlight")

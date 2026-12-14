@@ -8,6 +8,10 @@ brewing_ready_tick_1 = 64466
 brewing_ready_tick_2 = 64467
 brewing_ready_tick_3 = 64468
 brewing_ready_tick_4 = 64469
+brewing_pints_drawn_1 = 64474
+brewing_pints_drawn_2 = 64475
+brewing_pints_drawn_3 = 64476
+brewing_pints_drawn_4 = 64477
 
 [gamevals.dbtable]
 cooking_foods =65531

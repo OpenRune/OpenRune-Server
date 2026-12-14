@@ -16,6 +16,7 @@ object Cooking {
 
     const val COL_VAT_OFFSET = 7
     const val COL_BARREL_OFFSET = 8
+    const val COL_KEG = 9
 
     fun ales() = productionTable(
         "dbtable.cooking_ales",
@@ -24,6 +25,7 @@ object Cooking {
         extraColumns = {
             column("vat_offset", COL_VAT_OFFSET, VarType.INT)
             column("barrel_offset", COL_BARREL_OFFSET, VarType.INT)
+            column("keg", COL_KEG, VarType.OBJ)
         },
     ) {
         row("dbrow.ale_dwarven_stout") {
@@ -36,6 +38,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 4)
             column(COL_BARREL_OFFSET, 4)
+            columnRSCM(COL_KEG, "obj.keg_dwarven_stout_4", "obj.keg_mature_dwarven_stout_4")
         }
         row("dbrow.ale_asgarnian_ale") {
             production {
@@ -47,6 +50,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 10)
             column(COL_BARREL_OFFSET, 6)
+            columnRSCM(COL_KEG, "obj.keg_asgarnian_ale_4", "obj.keg_mature_asgarnian_ale_4")
         }
         row("dbrow.ale_greenmans_ale") {
             production {
@@ -58,6 +62,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 16)
             column(COL_BARREL_OFFSET, 8)
+            columnRSCM(COL_KEG, "obj.keg_greenmans_ale_4", "obj.keg_mature_greenmans_ale_4")
         }
         row("dbrow.ale_wizards_mind_bomb") {
             production {
@@ -69,6 +74,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 22)
             column(COL_BARREL_OFFSET, 10)
+            columnRSCM(COL_KEG, "obj.keg_wizards_mind_bomb_4", "obj.keg_mature_wizards_mind_bomb_4")
         }
         row("dbrow.ale_dragon_bitter") {
             production {
@@ -80,6 +86,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 28)
             column(COL_BARREL_OFFSET, 12)
+            columnRSCM(COL_KEG, "obj.keg_dragon_bitter_4", "obj.keg_mature_dragon_bitter_4")
         }
         row("dbrow.ale_moonlight_mead") {
             production {
@@ -91,6 +98,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 34)
             column(COL_BARREL_OFFSET, 14)
+            columnRSCM(COL_KEG, "obj.keg_moonlight_mead_4", "obj.keg_mature_moonlight_mead_4")
         }
         row("dbrow.ale_axemans_folly") {
             production {
@@ -102,6 +110,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 40)
             column(COL_BARREL_OFFSET, 16)
+            columnRSCM(COL_KEG, "obj.keg_axemans_folly_4", "obj.keg_mature_axemans_folly_4")
         }
         row("dbrow.ale_chefs_delight") {
             production {
@@ -113,6 +122,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 46)
             column(COL_BARREL_OFFSET, 18)
+            columnRSCM(COL_KEG, "obj.keg_chefs_delight_4", "obj.keg_mature_chefs_delight_4")
         }
         row("dbrow.ale_slayers_respite") {
             production {
@@ -124,6 +134,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 52)
             column(COL_BARREL_OFFSET, 20)
+            columnRSCM(COL_KEG, "obj.keg_slayers_respite_4", "obj.keg_mature_slayers_respite_4")
         }
         row("dbrow.ale_cider") {
             production {
@@ -135,6 +146,7 @@ object Cooking {
             }
             column(COL_VAT_OFFSET, 58)
             column(COL_BARREL_OFFSET, 22)
+            columnRSCM(COL_KEG, "obj.keg_cider_4", "obj.keg_mature_cider_4")
         }
     }
 
