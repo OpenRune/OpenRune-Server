@@ -12,6 +12,7 @@ import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
@@ -42,7 +43,13 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         onOpLoc1("loc.nex_zaros_altar") { prayAtAltar() }
         onPlayerSoftTimer(ALTAR_TIMER) { player.tickAltarDelay() }
         onPlayerLogin {
-            if (player.vars[ALTAR_DELAY] > 0) player.softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+            if (player.vars[ALTAR_DELAY] == 0) return@onPlayerLogin
+            val saved = player.vars[ALTAR_DELAY_TICKS]
+            player.softTimer(ALTAR_TIMER, if (saved in 1..TICKS_PER_MINUTE) saved else TICKS_PER_MINUTE)
+        }
+        onPlayerLogout {
+            val ticks = player.softTimerMap.remainingCycles(ALTAR_TIMER, player.currentMapClock)
+            VarPlayerIntMapSetter.set(player, ALTAR_DELAY_TICKS, ticks)
         }
     }
 
@@ -75,12 +82,17 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
     private fun Player.tickAltarDelay() {
         val remaining = (vars[ALTAR_DELAY] - 1).coerceAtLeast(0)
         VarPlayerIntMapSetter.set(this, ALTAR_DELAY, remaining)
-        if (remaining == 0) clearSoftTimer(ALTAR_TIMER)
+        if (remaining == 0) {
+            clearSoftTimer(ALTAR_TIMER)
+        } else {
+            softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+        }
     }
 }
 
 private const val ALTAR_DELAY = "varbit.godwars_altar_delay"
 private const val ALTAR_TIMER = "timer.godwars_altar_delay"
+private const val ALTAR_DELAY_TICKS = "varp.godwars_altar_delay_ticks"
 private const val ALTAR_DELAY_MINUTES = 10
 private const val TICKS_PER_MINUTE = 100
 private const val MAX_SPECIAL_ENERGY = 1000
