@@ -908,12 +908,6 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
-id = "varp.aggression_tolerance_seen"
-scope = "Temp"
-transmit = "Never"
-
-[[varp]]
-isServerOnly = true
 id = "varp.brutus_deaths"
 scope = "Perm"
 transmit = "Never"

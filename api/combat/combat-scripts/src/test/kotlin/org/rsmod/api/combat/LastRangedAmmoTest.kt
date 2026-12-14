@@ -30,6 +30,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.events.PlayerAttackEvents
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.quiver
@@ -133,7 +134,11 @@ class LastRangedAmmoTest {
         }
         val ammunition = RangedAmmoManager(random, events, mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true))
         val weapons = mockk<WeaponRegistry> { every { getRanged(any()) } returns null }
-        val access = ProtectedAccess(player, coroutine, ProtectedAccessContextFactory.empty().copy(getEventBus = { events }))
+        val context = ProtectedAccessContextFactory.empty().copy(
+            getEventBus = { events },
+            getNpcInteractions = { NpcInteractions(events) },
+        )
+        val access = ProtectedAccess(player, coroutine, context)
         val attack = CombatAttack.Ranged(player.righthand!!, null, null)
         val results = mutableListOf<PlayerAttackEvents.AttackResult>()
         events.subscribeUnbound(PlayerAttackEvents.AttackResult::class.java) { results += this }

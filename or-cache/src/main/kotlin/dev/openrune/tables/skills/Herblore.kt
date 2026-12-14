@@ -1222,6 +1222,15 @@ object Herblore {
                     category("Swamp Tar")
                 }
             }
+            row("dbrow.herblore_ground_guam_tar") {
+                production {
+                    input("obj.ground_guam")
+                    statReq("stat.herblore", 19)
+                    xp(30)
+                    output("obj.salamander_tar_green")
+                    category("Swamp Tar")
+                }
+            }
             row("dbrow.herblore_marrentill_tar") {
                 production {
                     input("obj.marentill")

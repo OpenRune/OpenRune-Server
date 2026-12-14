@@ -1,0 +1,194 @@
+[[npc]]
+id = "npc.dragonslayer_giantrat_1_key"
+inherit = "npc.dragonslayer_giantrat_1_key"
+[npc.params]
+"param.attack_anim" = "seq.giant_rat_update_attack"
+"param.defend_anim" = "seq.giant_rat_update_defend"
+"param.death_anim" = "seq.giant_rat_update_death"
+"param.attack_sound" = "synth.rat_attack"
+"param.defend_sound" = "synth.rat_hit"
+"param.death_sound" = "synth.rat_death"
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_giantrat_2"
+inherit = "npc.dragonslayer_giantrat_2"
+[npc.params]
+"param.attack_anim" = "seq.giant_rat_update_attack"
+"param.defend_anim" = "seq.giant_rat_update_defend"
+"param.death_anim" = "seq.giant_rat_update_death"
+"param.attack_sound" = "synth.rat_attack"
+"param.defend_sound" = "synth.rat_hit"
+"param.death_sound" = "synth.rat_death"
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_giantrat_3"
+inherit = "npc.dragonslayer_giantrat_3"
+[npc.params]
+"param.attack_anim" = "seq.giant_rat_update_attack"
+"param.defend_anim" = "seq.giant_rat_update_defend"
+"param.death_anim" = "seq.giant_rat_update_death"
+"param.attack_sound" = "synth.rat_attack"
+"param.defend_sound" = "synth.rat_hit"
+"param.death_sound" = "synth.rat_death"
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_skeleton_1_key"
+inherit = "npc.dragonslayer_skeleton_1_key"
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_weapon"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+"param.defend_sound" = "synth.skelly_hit"
+"param.death_sound" = "synth.skeleton_death"
+"param.elemental_weakness_type" = 2
+"param.elemental_weakness_percent" = 35
+
+[[npc]]
+id = "npc.dragonslayer_skeleton_2"
+inherit = "npc.dragonslayer_skeleton_2"
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_sword"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+"param.defend_sound" = "synth.skelly_hit"
+"param.death_sound" = "synth.skeleton_death"
+"param.elemental_weakness_type" = 2
+"param.elemental_weakness_percent" = 35
+
+[[npc]]
+id = "npc.dragonslayer_skeleton_3"
+inherit = "npc.dragonslayer_skeleton_3"
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_sword"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+"param.defend_sound" = "synth.skelly_hit"
+"param.death_sound" = "synth.skeleton_death"
+"param.elemental_weakness_type" = 2
+"param.elemental_weakness_percent" = 35
+
+[[npc]]
+id = "npc.dragonslayer_ghost_1_key"
+inherit = "npc.dragonslayer_ghost_1_key"
+[npc.params]
+"param.attack_anim" = "seq.ghost_update_tendrill_attack"
+"param.defend_anim" = "seq.ghost_update_tendrill_defend"
+"param.death_anim" = "seq.ghost_update_tendrill_death"
+"param.attack_sound" = "synth.dragonslayer_ghost_attack"
+"param.defend_sound" = "synth.dragonslayer_ghost_hit"
+"param.death_sound" = "synth.dragonslayer_ghost_death"
+"param.elemental_weakness_type" = 0
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_ghost_2"
+inherit = "npc.dragonslayer_ghost_2"
+[npc.params]
+"param.attack_anim" = "seq.ghost_update_normal_attack"
+"param.defend_anim" = "seq.ghost_update_normal_defend"
+"param.death_anim" = "seq.ghost_update_normal_death"
+"param.attack_sound" = "synth.dragonslayer_ghost_attack"
+"param.defend_sound" = "synth.dragonslayer_ghost_hit"
+"param.death_sound" = "synth.dragonslayer_ghost_death"
+"param.elemental_weakness_type" = 0
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_ghost_3"
+inherit = "npc.dragonslayer_ghost_3"
+[npc.params]
+"param.attack_anim" = "seq.ghost_update_normal_attack"
+"param.defend_anim" = "seq.ghost_update_normal_defend"
+"param.death_anim" = "seq.ghost_update_normal_death"
+"param.attack_sound" = "synth.dragonslayer_ghost_attack"
+"param.defend_sound" = "synth.dragonslayer_ghost_hit"
+"param.death_sound" = "synth.dragonslayer_ghost_death"
+"param.elemental_weakness_type" = 0
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_ghost_4"
+inherit = "npc.dragonslayer_ghost_4"
+[npc.params]
+"param.attack_anim" = "seq.ghost_update_normal_attack"
+"param.defend_anim" = "seq.ghost_update_normal_defend"
+"param.death_anim" = "seq.ghost_update_normal_death"
+"param.attack_sound" = "synth.dragonslayer_ghost_attack"
+"param.defend_sound" = "synth.dragonslayer_ghost_hit"
+"param.death_sound" = "synth.dragonslayer_ghost_death"
+"param.elemental_weakness_type" = 0
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_ghost_5"
+inherit = "npc.dragonslayer_ghost_5"
+[npc.params]
+"param.attack_anim" = "seq.ghost_update_normal_attack"
+"param.defend_anim" = "seq.ghost_update_normal_defend"
+"param.death_anim" = "seq.ghost_update_normal_death"
+"param.attack_sound" = "synth.dragonslayer_ghost_attack"
+"param.defend_sound" = "synth.dragonslayer_ghost_hit"
+"param.death_sound" = "synth.dragonslayer_ghost_death"
+"param.elemental_weakness_type" = 0
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_zombie_1_key"
+inherit = "npc.dragonslayer_zombie_1_key"
+[npc.params]
+"param.attack_anim" = "seq.zombie_update_attack_weapon"
+"param.defend_anim" = "seq.zombie_update_defend_weapon"
+"param.death_anim" = "seq.zombie_update_death_weapon"
+"param.attack_sound" = "synth.dragonslayer_zombie_attack"
+"param.defend_sound" = "synth.dragonslayer_zombie_hit"
+"param.death_sound" = "synth.dragonslayer_zombie_death"
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_zombie_2"
+inherit = "npc.dragonslayer_zombie_2"
+[npc.params]
+"param.attack_anim" = "seq.zombie_update_attack_weapon"
+"param.defend_anim" = "seq.zombie_update_defend_weapon"
+"param.death_anim" = "seq.zombie_update_death_weapon"
+"param.attack_sound" = "synth.dragonslayer_zombie_attack"
+"param.defend_sound" = "synth.dragonslayer_zombie_hit"
+"param.death_sound" = "synth.dragonslayer_zombie_death"
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 50
+
+[[npc]]
+id = "npc.dragonslayer_demon"
+inherit = "npc.dragonslayer_demon"
+[npc.params]
+"param.attack_anim" = "seq.demon_attack"
+"param.defend_anim" = "seq.demon_block"
+"param.death_anim" = "seq.demon_death"
+"param.demon" = 1
+"param.elemental_weakness_type" = 1
+"param.elemental_weakness_percent" = 40
+
+[[npc]]
+id = "npc.elvarg_alive"
+inherit = "npc.elvarg_alive"
+[npc.params]
+"param.defend_anim" = "seq.dragon_block"
+"param.death_anim" = "seq.dragon_death_elvarg"
+"param.death_sound" = "synth.dragon_death"
+"param.elemental_weakness_type" = 1
+"param.elemental_weakness_percent" = 30
+
+[[npc]]
+id = "npc.elvarg"
+inherit = "npc.elvarg"
+[npc.params]
+"param.defend_anim" = "seq.dragon_block"
+"param.death_anim" = "seq.dragon_death_elvarg"
+"param.death_sound" = "synth.dragon_death"

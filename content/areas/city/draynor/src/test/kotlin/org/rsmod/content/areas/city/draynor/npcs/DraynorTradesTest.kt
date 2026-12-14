@@ -27,6 +27,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.quest.area.alkharid.princealirescue.DisguiseMakers
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
 import org.rsmod.content.quest.manager.QuestRequirementMode
 import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -180,7 +181,10 @@ class DraynorTradesTest {
 
         init {
             val disguises = mockk<DisguiseMakers> { every { offers(any()) } returns false }
-            with(DraynorVillageNpcs(Shops(events), disguises, mockk())) {
+            val dragonSlayer = mockk<DragonSlayerQuest> {
+                every { stage(any()) } returns DragonSlayerQuest.STAGE_COMPLETE
+            }
+            with(DraynorVillageNpcs(Shops(events), disguises, mockk(), dragonSlayer, mockk())) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
             player.inv[0] = InvObj("obj.coins", coins)

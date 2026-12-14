@@ -15,4 +15,5 @@ dependencies {
     implementation(projects.content.skills.utils)
     implementation(projects.engine.events)
     implementation(projects.engine.utilsBits)
+    integrationImplementation(projects.engine.coroutine)
 }

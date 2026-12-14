@@ -92,7 +92,7 @@ class CrabWorld {
             AiLocInteractions(BoundValidator(collision), events),
         )
     private val aiTimers = AiTimerProcessor(events)
-    private val disguises = DisguisedNpcs(hunt, tolerance, playerList, collision)
+    private val disguises = DisguisedNpcs(hunt, tolerance, collision)
     private var nextSlot = 1
 
     init {
@@ -129,6 +129,7 @@ class CrabWorld {
         val from = ZoneKey.from(player.coords)
         player.coords = to
         players.change(player, from, ZoneKey.from(to))
+        tolerance.onPostTick(player)
     }
 
     fun tick(count: Int = 1) {

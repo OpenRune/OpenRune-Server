@@ -315,7 +315,7 @@ class DaddysHomeInteractionTest {
     }
 
     @Test
-    fun `a full inventory drops the rewards instead of losing them`() {
+    fun `a full inventory drops the rewards and Marlo does not replace a crate still on the floor`() {
         val f = Fixture(DaddysHomeQuest.BUILT)
         f.setAll(Furniture.BUILT)
         VarPlayerIntMapSetter.set(f.player, "varbit.poh_house_location", 1)
@@ -325,8 +325,16 @@ class DaddysHomeInteractionTest {
         assertEquals(DaddysHomeQuest.COMPLETE, f.stage())
         assertEquals(400, f.xp())
         assertEquals(0, f.player.inv.count(DaddysHomeQuest.CRATE))
+        val dropTile = f.player.coords
         assertEquals(1, f.objsOnFloor(DaddysHomeQuest.CRATE))
         assertEquals(1_000, f.objsOnFloor("obj.coins"))
+
+        f.player.coords = dropTile.translateX(-1)
+        f.talkMarlo()
+        f.finish()
+        assertEquals(1, f.objsOnFloor(DaddysHomeQuest.CRATE, dropTile))
+        assertEquals(0, f.objsOnFloor(DaddysHomeQuest.CRATE))
+        assertEquals(0, f.player.inv.count(DaddysHomeQuest.CRATE))
     }
 
     @Test
@@ -358,6 +366,19 @@ class DaddysHomeInteractionTest {
         assertEquals(5, f.player.inv.count("obj.poh_tablet_teleporttohouse"))
         assertEquals(1, f.player.inv.count("obj.poh_tablet_faladorteleport"))
         assertEquals(1, f.player.vars["varbit.daddyshome_crate_opened"])
+    }
+
+    @Test
+    fun `a second crate cannot pay for a player who already opened one`() {
+        val f = Fixture(DaddysHomeQuest.COMPLETE)
+        f.give(DaddysHomeQuest.CRATE to 2)
+        f.openCrate(0)
+        assertEquals(1, f.player.inv.count(DaddysHomeQuest.CRATE))
+        assertEquals(25, f.player.inv.count("obj.cert_woodplank"))
+
+        val before = f.totals()
+        f.openCrate(1)
+        assertEquals(before, f.totals())
     }
 
     @Test
@@ -494,8 +515,8 @@ class DaddysHomeInteractionTest {
             }
         }
 
-        fun objsOnFloor(obj: String): Int =
-            objRepo.findAll(player.coords).filter { it.type == obj.asRSCM(RSCMType.OBJ) }.sumOf { it.count }
+        fun objsOnFloor(obj: String, coords: CoordGrid = player.coords): Int =
+            objRepo.findAll(coords).filter { it.type == obj.asRSCM(RSCMType.OBJ) }.sumOf { it.count }
 
         fun talkMarlo() = talk("npc.con_contractor_varrock")
 

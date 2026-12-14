@@ -261,6 +261,12 @@ finished Black Arm player at the doors and NPCs (rev 232) and a Leagues auto-com
   lamp topics. Baraek has no Ring of Charos(a) or Treasure Trail dialogue.
 - Chathead expressions are chosen by hand.
 
+## Shooting star tablet
+
+Unlike OSRS, this server offers a custom tablet to reach the active shooting star
+as a travel convenience. It uses Standard teleport restrictions, not an exemption
+from Wilderness level limits or Tele Block.
+
 ## Charter fare quest policy
 
 Charter fares apply the Cabin Fever discount through the configured quest-requirements

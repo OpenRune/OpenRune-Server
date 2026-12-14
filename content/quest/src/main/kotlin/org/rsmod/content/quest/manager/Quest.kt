@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCMType
 import java.util.Locale
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetPosition
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.enums.NamedEnums.quest_complete_jingle_millis
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
@@ -23,10 +24,7 @@ import org.rsmod.map.CoordGrid
 
 const val QUEST_COMPLETE_JINGLE = "jingle.quest_complete_1"
 
-internal const val QUEST_DIALOGUE_CLOSE_TIMER = "timer.quest_dialogue_close"
-internal const val QUEST_SCROLL_CLOSE_TIMER = "timer.quest_scroll_close"
-
-private val QUEST_REWARD_COMPONENTS = listOf(
+private val QUEST_REWARD_COMPONENTS = arrayOf(
     "component.questscroll:quest_reward1",
     "component.questscroll:quest_reward2",
     "component.questscroll:quest_reward3",
@@ -35,6 +33,8 @@ private val QUEST_REWARD_COMPONENTS = listOf(
     "component.questscroll:quest_reward6",
     "component.questscroll:quest_reward7",
 )
+internal const val QUEST_DIALOGUE_CLOSE_TIMER = "timer.quest_dialogue_close"
+internal const val QUEST_SCROLL_CLOSE_TIMER = "timer.quest_scroll_close"
 
 private fun scheduleClose(
     access: ProtectedAccess,
@@ -73,6 +73,9 @@ data class Quest(
     val closeScroll: QuestClose = QuestClose.Never,
     val completeJingle: String = QUEST_COMPLETE_JINGLE,
 ) {
+
+    private val completeJingleMillis =
+        quest_complete_jingle_millis.getValue(completeJingle.asRSCM(RSCMType.JINGLE))
 
     private var Player.questState: Int
         get() = vars[questVarbit ?: questVarp]
@@ -262,7 +265,7 @@ data class Quest(
         access.mes("Congratulations, you've completed a quest: @q_mes@$displayName</col>")
 
         access.player.midiSong("midi.silence")
-        access.player.midiJingle(completeJingle)
+        access.player.midiJingle(completeJingle, completeJingleMillis)
 
         access.ifSetText("component.questscroll:quest_title", "You have completed ${displayName}!")
         access.ifSetObj("component.questscroll:quest_model", obj = itemDisplay.item, zoom = itemDisplay.zoom)

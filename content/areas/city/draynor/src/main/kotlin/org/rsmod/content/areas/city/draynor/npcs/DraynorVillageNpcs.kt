@@ -20,6 +20,9 @@ import org.rsmod.content.areas.city.draynor.npcs.DiangoHolidayItems.Companion.op
 import org.rsmod.content.interfaces.omnishop.openOmnishop
 import org.rsmod.content.quest.area.alkharid.princealirescue.DisguiseMakers
 import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.askedNed
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerShip
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
@@ -32,6 +35,8 @@ constructor(
     private val shops: Shops,
     private val disguiseMakers: DisguiseMakers,
     private val vampyreSlayer: VampyreSlayerQuest,
+    private val dragonSlayer: DragonSlayerQuest,
+    private val ladyLumbridge: DragonSlayerShip,
 ) : PluginScript() {
     private var Player.morganThanked by intVarBit("varbit.morgan_postquest_dialogue")
     private var Player.metAggie by intVarBit("varbit.gobdip_met_aggie")
@@ -282,25 +287,40 @@ constructor(
     }
 
     private suspend fun Dialogue.ned() {
-        if (!QuestRequirements.hasCompleted(player, DRAGON_SLAYER)) {
-            chatNpc(
-                neutral,
-                "Why, hello there, ${if (isLad()) "lad" else "lass"}. Me friends call me Ned. I " +
-                    "was a man of the sea, but it's past me now. Could I be making or selling " +
-                    "you some rope?",
-            )
-            val topic =
-                menu(
-                    buildList {
-                        if (disguiseMakers.offers(player)) {
-                            add(NED_OTHER_THINGS to NedTopic.OtherThings)
-                        }
-                        add("Yes, I would like some rope." to NedTopic.Rope)
-                        add(NED_DECLINE to NedTopic.Leave)
-                    }
+        val stage = dragonSlayer.stage(player)
+        if (stage < DragonSlayerQuest.STAGE_CRANDOR) {
+            val questTopic = ladyLumbridge.nedHasQuestTopic(player)
+            val returning = questTopic && (player.askedNed == 1 || stage == DragonSlayerQuest.STAGE_NED_HIRED)
+            if (returning) {
+                chatNpc(
+                    neutral,
+                    "Hello again, ${if (isLad()) "lad" else "lass"}. Something I can help you with? " +
+                        "Want to buy some rope perhaps?",
                 )
-            when (topic) {
+            } else {
+                chatNpc(
+                    neutral,
+                    "Why, hello there, ${if (isLad()) "lad" else "lass"}. Me friends call me Ned. I " +
+                        "was a man of the sea, but it's past me now. Could I be making or selling " +
+                        "you some rope?",
+                )
+            }
+            val options = buildList {
+                if (disguiseMakers.offers(player)) {
+                    add(NED_OTHER_THINGS to NedTopic.OtherThings)
+                }
+                if (questTopic) {
+                    val label =
+                        if (returning) "Will you take me to Crandor now, then?"
+                        else "You're a sailor? Could you take me to Crandor?"
+                    add(label to NedTopic.Crandor)
+                }
+                add("Yes, I would like some rope." to NedTopic.Rope)
+                add(NED_DECLINE to NedTopic.Leave)
+            }
+            when (menu(options)) {
                 NedTopic.OtherThings -> with(disguiseMakers) { nedOtherThings() }
+                NedTopic.Crandor -> with(ladyLumbridge) { nedQuestTopic() }
                 NedTopic.Rope -> access.openRopeShop()
                 else -> nedDecline()
             }
@@ -1265,7 +1285,7 @@ constructor(
     }
 
     private companion object {
-        const val DRAGON_SLAYER = "quest_dragonslayer1"
+        const val PRINCE_ALI_RESCUE = "quest_princealirescue"
         const val FREMENNIK_ISLES = "quest_fremennikisles"
 
         const val COINS = "obj.coins"

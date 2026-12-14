@@ -591,11 +591,8 @@ object SlayerTaskManager {
             }
         }
 
-        val statReqs = task.minStatRequirementAny
-        if (statReqs.isEmpty()) return true
-
-        return statReqs.any { (reqLevel, statType) ->
-            access.statBase(statType.internalName) >= reqLevel
+        return meetsTaskStatRequirements(task.minStatRequirementAll, task.minStatRequirementAny) {
+            access.statBase(it.internalName)
         }
     }
 
