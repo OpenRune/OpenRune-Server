@@ -8,6 +8,7 @@ import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -20,6 +21,7 @@ internal object ToaRetrieval {
     private const val GRAVE_COORD = "varp.gravestone_coord"
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
+    private var Player.legacyChestMigrated by boolVarp("varp.toa_retrieval_migrated")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
     val Player.retrievalChest: Inventory
         get() = invMap.getOrPut(INV)
@@ -80,12 +82,17 @@ internal object ToaRetrieval {
      * The chest used to share the player's grave inv. Objs there belong to the chest when no grave
      * stands, or when the chest is locked, which only storing objs in it does. With a grave standing
      * and no lock the two look the same, so the objs stay in the grave, where they can be looted.
+     *
+     * Runs once per save even with nothing to move: a grave that expired on the shared inv left the
+     * lock set, which would otherwise claim the next grave's objs.
      */
     fun migrateLegacyChest(player: Player) {
+        if (player.legacyChestMigrated) return
+        player.legacyChestMigrated = true
         val legacy = player.invMap[LEGACY_INV] ?: return
-        val chest = player.retrievalChest
-        if (legacy.isEmpty() || chest.isNotEmpty()) return
+        if (legacy.isEmpty() || player.invMap[INV]?.isNotEmpty() == true) return
         if (player.hasGrave() && player.retrievalLocked == 0) return
+        val chest = player.retrievalChest
         for (slot in legacy.indices) {
             chest[slot] = legacy[slot]
             legacy[slot] = null

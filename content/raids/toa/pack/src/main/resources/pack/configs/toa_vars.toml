@@ -43,6 +43,12 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
+id = "varp.toa_retrieval_migrated"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
 id = "varp.toa_temp_state"
 scope = "Temp"
 transmit = "Never"

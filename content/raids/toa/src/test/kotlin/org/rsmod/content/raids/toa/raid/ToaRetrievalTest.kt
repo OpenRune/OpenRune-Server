@@ -449,6 +449,36 @@ class ToaRetrievalTest {
         assertEquals(0, f.chest.count(CANNONBALL))
     }
 
+    @Test
+    fun `a stale lock from an old save never claims a later grave`() {
+        val f = Fixture()
+        f.loadOldSave()
+        f.player.retrievalLocked = 1
+        f.login()
+
+        f.standGrave()
+        f.grave[0] = InvObj(CANNONBALL, 500)
+        ToaRetrieval.discard(f.player)
+        f.login()
+
+        assertEquals(500, f.grave.count(CANNONBALL))
+        assertEquals(0, f.chest.count(CANNONBALL))
+
+        ToaRetrieval.discard(f.player)
+        f.assertConserved(mapOf(CANNONBALL to 500))
+    }
+
+    @Test
+    fun `logging in without chest items creates no chest`() {
+        val f = Fixture()
+        f.loadOldSave(CANNONBALL to 500)
+        f.standGrave()
+
+        f.login()
+
+        assertFalse(ToaRetrieval.INV in f.player.invMap)
+    }
+
     private class Fixture(
         private val gamemode: Int = PlayerGamemode.NORMAL,
         private val prices: Map<String, Int> = emptyMap(),
@@ -489,7 +519,6 @@ class ToaRetrievalTest {
             get() = player.invMap.getOrPut("inv.bank")
 
         init {
-            chest.fillNulls()
             bank.fillNulls()
             with(script) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
