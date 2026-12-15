@@ -94,6 +94,7 @@ internal object YamaFlares {
     private fun life(element: Element, variant: Variant): Effect =
         sequence(
             hideOps(),
+            setVarn(FORCED_MAX_HIT_STYLES, RANGED_AND_MAGIC),
             if (element === SHADOW) SHADOW_SKIN else Effect.NoOp,
             if (variant.hp != MAX_HP) setHp(VarExpr.Const(variant.hp)) else Effect.NoOp,
             anim("seq.npc_voidflare_spawn"),
@@ -149,6 +150,8 @@ internal object YamaFlares {
     private const val MAX_HP = 140
     private const val EXPLODE_OFFSET = 5
     private const val HP_BAR = "headbar.health_40"
+    private const val FORCED_MAX_HIT_STYLES = "varn.forced_max_hit_styles"
+    private const val RANGED_AND_MAGIC = 6
     private const val HP_PER_DAMAGE = 4
     private const val HEAL_MUL = 8
     private const val HEAL_DIV = 3
