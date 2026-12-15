@@ -3,7 +3,7 @@ package org.rsmod.content.areas.misc.monastery.npcs
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.stat.basePrayerLvl
-import org.rsmod.api.player.stat.statHeal
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpNpc1
@@ -61,7 +61,7 @@ class MonasteryMonks @Inject constructor(private val worldRepo: WorldRepository)
                 chatPlayer(quiz, HEAL_OPTION)
                 chatNpc(neutral, "Ok.")
                 access.mesbox("Abbot Langley places his hands on your head. You feel a little better.")
-                access.statHeal("stat.hitpoints", constant = 0, percent = 100)
+                access.statHeal("stat.hitpoints", constant = 4 + player.hitpoints * 12 / 100, percent = 0)
             }
             2 -> outOfTheWay()
             else -> joinOrder()
@@ -110,7 +110,8 @@ class MonasteryMonks @Inject constructor(private val worldRepo: WorldRepository)
         npc.anim("seq.human_castentangle")
         access.spotanim("spotanim.heal_casting", height = HEAL_SPOT_HEIGHT)
         worldRepo.soundArea(npc.coords, HEAL_SOUND, radius = HEAL_SOUND_RADIUS)
-        access.statHeal("stat.hitpoints", constant = 0, percent = 100)
+        // UNVERIFIED: Rounding and base-level cap for both monastery heals (wiki description).
+        access.statHeal("stat.hitpoints", constant = 2 + player.hitpoints * 20 / 100, percent = 0)
         access.mes("You feel a little better.")
     }
 
