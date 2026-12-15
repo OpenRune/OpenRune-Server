@@ -110,8 +110,8 @@ class MonasteryMonks @Inject constructor(private val worldRepo: WorldRepository)
         npc.anim("seq.human_castentangle")
         access.spotanim("spotanim.heal_casting", height = HEAL_SPOT_HEIGHT)
         worldRepo.soundArea(npc.coords, HEAL_SOUND, radius = HEAL_SOUND_RADIUS)
-        // UNVERIFIED: Rounding and base-level cap for both monastery heals (wiki description).
-        access.statHeal("stat.hitpoints", constant = 2 + player.hitpoints * 20 / 100, percent = 0)
+        // UNVERIFIED: Percentage basis, rounding, and base-level cap (review feedback).
+        access.statHeal("stat.hitpoints", constant = 2, percent = 20)
         access.mes("You feel a little better.")
     }
 
