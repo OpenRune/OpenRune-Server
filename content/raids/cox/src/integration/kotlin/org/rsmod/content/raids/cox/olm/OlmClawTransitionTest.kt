@@ -2,9 +2,12 @@ package org.rsmod.content.raids.cox.olm
 
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
+import com.google.inject.multibindings.Multibinder
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import kotlin.math.min
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -16,8 +19,12 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.hook.PlayerPostTickHook
+import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.raids.cox.layout.CoxLayoutPool
@@ -26,19 +33,21 @@ import org.rsmod.content.raids.cox.party.CoxPartySettings
 import org.rsmod.content.raids.cox.raid.CoxHpFloor
 import org.rsmod.content.raids.cox.raid.CoxRaids
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.map.zone.ZoneKey
 
 @Execution(ExecutionMode.SAME_THREAD)
 class OlmClawTransitionTest {
     @Test
     fun GameTestState.`both claws dying on one tick advances one phase`() =
-        runInjectedGameTest(Olm::class, CombatModule, *COMBAT) { olm ->
+        runInjectedGameTest(Olm::class, null, *SCRIPTS, rootModule = RaidModule) { olm ->
             olm.bothClawsOnOneTick(this)
         }
 
     @Test
     fun GameTestState.`a claw dying while the other regrows starts one final stand`() =
-        runInjectedGameTest(Olm::class, CombatModule, *COMBAT) { olm ->
+        runInjectedGameTest(Olm::class, null, *SCRIPTS, rootModule = RaidModule) { olm ->
             olm.lethalHitDuringRegrowth(this)
         }
 
@@ -47,14 +56,14 @@ class OlmClawTransitionTest {
     constructor(
         private val raids: CoxRaids,
         private val parties: CoxParties,
-        private val floor: CoxHpFloor,
         private val modifier: StandardNpcHitModifier,
+        private val crystals: CrystalLog,
     ) {
         fun bothClawsOnOneTick(scope: GameTestScope) {
             val room = start(scope)
             val (left, right) = claws(room)
-            left.hitpoints = 0
-            right.hitpoints = 0
+            lethalHit(scope, left)
+            lethalHit(scope, right)
             scope.advance(TRANSITION)
 
             assertEquals(1, alive(room, HEAD))
@@ -71,23 +80,28 @@ class OlmClawTransitionTest {
             val room = start(scope)
             repeat(LAST_PHASE - 1) {
                 val (left, right) = claws(room)
-                left.hitpoints = 0
-                right.hitpoints = 0
+                lethalHit(scope, left)
+                lethalHit(scope, right)
                 scope.advance(TRANSITION)
             }
             val (left, right) = claws(room)
             lethalHit(scope, left)
-            scope.advance(1)
+            scope.advance(HIT_DELAY)
             assertEquals(1, left.hitpoints) { "The left claw should fall, not die." }
 
             scope.advance(CLAW_BACK + 1)
             assertEquals(left.baseHitpointsLvl, left.hitpoints) { "The left claw should regrow." }
             lethalHit(scope, right)
-            assertEquals(1, finalStandMessages(scope, FINAL_STAND + 2))
+            val ticks = watch(scope, HIT_DELAY + FINAL_STAND + VOLLEY_GAP)
+            val stand = ticks.indexOfFirst { it.finalStand }
+            assertEquals(1, ticks.count { it.finalStand })
+            assertEquals(listOf(1, 0, 3), ticks.drop(stand).take(3).map { it.crystals }) {
+                "One crystal falls with the message and three more two ticks later."
+            }
             assertEquals(0, alive(room, LEFT))
             assertEquals(0, alive(room, RIGHT))
 
-            assertEquals(0, finalStandMessages(scope, TRANSITION))
+            assertEquals(0, watch(scope, TRANSITION).count { it.finalStand })
             assertEquals(0, alive(room, LEFT))
             assertEquals(0, alive(room, RIGHT))
         }
@@ -117,10 +131,8 @@ class OlmClawTransitionTest {
             return room
         }
 
-        /** Lands a killing blow as the hit processor does, through the raid's hitpoints floor. */
         private fun lethalHit(scope: GameTestScope, claw: Npc) {
-            val hit = claw.queueHit(scope.player, 1, HitType.Typeless, claw.hitpoints, modifier)
-            claw.hitpoints -= min(hit.damage, claw.hitpoints - floor.floor(claw, hit))
+            claw.queueHit(scope.player, 1, HitType.Typeless, claw.hitpoints, modifier)
         }
 
         private fun claws(room: OlmRoom): Pair<Npc, Npc> =
@@ -131,18 +143,45 @@ class OlmClawTransitionTest {
 
         private fun alive(room: OlmRoom, type: String): Int = living(room, type).size
 
-        /** The capture client is cleared every tick, so the count is taken tick by tick. */
-        private fun finalStandMessages(scope: GameTestScope, ticks: Int): Int =
-            (1..ticks).sumOf {
+        /** The capture client and zone updates are cleared every tick, so ticks are read alone. */
+        private fun watch(scope: GameTestScope, ticks: Int): List<Tick> =
+            (1..ticks).map {
                 scope.advance()
-                scope.client.mapOf(MessageGame::message).count { it == FINAL_STAND_TEXT }
+                val messages = scope.client.mapOf(MessageGame::message)
+                Tick(finalStand = FINAL_STAND_TEXT in messages, crystals = crystals.lastTick)
             }
     }
 
-    private object CombatModule : AbstractModule() {
+    private data class Tick(val finalStand: Boolean, val crystals: Int)
+
+    class CrystalLog @Inject constructor(private val zones: ZoneUpdateMap) : PlayerPostTickHook {
+        var lastTick = 0
+            private set
+
+        override fun onPostTick(player: Player) {
+            lastTick =
+                (-ZONE_REACH..ZONE_REACH).sumOf { dx ->
+                    (-ZONE_REACH..ZONE_REACH).sumOf { dz ->
+                        val coords = player.coords.translate(dx * ZONE_SIZE, dz * ZONE_SIZE)
+                        val zone = ZoneKey.from(coords)
+                        zones[zone]?.count { it is MapProjAnimV2 && it.id == CRYSTAL } ?: 0
+                    }
+                }
+        }
+    }
+
+    private object RaidModule : AbstractModule() {
         override fun configure() {
             bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
             bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            bind(ZoneUpdateMap::class.java).`in`(Scopes.SINGLETON)
+            bind(CrystalLog::class.java).`in`(Scopes.SINGLETON)
+            Multibinder.newSetBinder(binder(), NpcHitpointsFloorHook::class.java)
+                .addBinding()
+                .to(CoxHpFloor::class.java)
+            Multibinder.newSetBinder(binder(), PlayerPostTickHook::class.java)
+                .addBinding()
+                .to(CrystalLog::class.java)
         }
     }
 
@@ -156,7 +195,17 @@ class OlmClawTransitionTest {
         const val LAST_PHASE = 3
         const val CLAW_BACK = 33
         const val FINAL_STAND = 4
-        val COMBAT = arrayOf(WeaponAttackStylesScript::class, WeaponAttackTypesScript::class)
+        const val HIT_DELAY = 2
+        const val VOLLEY_GAP = 2
+        const val ZONE_REACH = 4
+        const val ZONE_SIZE = 8
+        val CRYSTAL = "spotanim.olm_crystalrock_falling".asRSCM(RSCMType.SPOTANIM)
+        val SCRIPTS =
+            arrayOf(
+                NpcHitScript::class,
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+            )
         const val FINAL_STAND_TEXT = "The Great Olm is giving its all. This is its final stand."
     }
 }

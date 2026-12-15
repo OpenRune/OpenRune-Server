@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.kotlin.inline.logger)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.content.raids.party)
     integrationImplementation(projects.api.instances)
     integrationImplementation(projects.content.interfaces.bank)
