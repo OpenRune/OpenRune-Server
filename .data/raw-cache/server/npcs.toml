@@ -17075,6 +17075,7 @@ wanderRange = 0
 "param.demon"=1
 "param.demonbane_vulnerability"=200
 "param.death_anim"="seq.npc_voidflare_death"
+"param.headbar"="headbar.health_40"
 
 [[npc]]
 id = "npc.kittens_mew"
