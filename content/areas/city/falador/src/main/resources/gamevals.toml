@@ -5,3 +5,6 @@ falador_makeover = 64850
 falador_makeover_active = 64850
 falador_makeover_original_kit = 64851
 falador_makeover_original_colour = 64852
+
+[gamevals.enum]
+wyson_nest_boxes = 65467

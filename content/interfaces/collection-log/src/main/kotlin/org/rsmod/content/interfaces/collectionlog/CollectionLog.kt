@@ -9,6 +9,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.uncert
 
 public object CollectionLog {
     private const val LATEST_ITEM_SLOT_COUNT = 12
@@ -37,8 +38,7 @@ public object CollectionLog {
         if (count <= 0) {
             return
         }
-        // Noted drops (for example the Giant Mole's diary perk) must unlock their base item.
-        val baseId = ServerCacheManager.getItem(objId)?.certtemplate?.takeIf { it > 0 } ?: objId
+        val baseId = ServerCacheManager.getItem(objId)?.let { uncert(it).id } ?: objId
         if (!CollectionLogItems.contains(baseId)) {
             return
         }

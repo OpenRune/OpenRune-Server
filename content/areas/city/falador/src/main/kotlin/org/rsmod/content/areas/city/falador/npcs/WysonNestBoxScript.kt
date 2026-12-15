@@ -21,7 +21,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class WysonNestBoxScript @Inject constructor() : PluginScript() {
     override fun ScriptContext.startup() {
-        for (nest in WysonNest.entries) {
+        val nests = WysonNests.all()
+        require(nests.isNotEmpty()) { "Missing Wyson nest box mappings" }
+        for (nest in nests) {
             onOpHeld1(nest.box) { extract(nest, it.slot) }
             onOpHeld4(nest.box) { check(nest, it.slot) }
             onProtectedEvent<HeldBanksideEvents.Deposit>(nest.boxId) {

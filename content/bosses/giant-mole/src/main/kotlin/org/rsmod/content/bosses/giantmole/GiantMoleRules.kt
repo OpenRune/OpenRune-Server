@@ -1,5 +1,8 @@
 package org.rsmod.content.bosses.giantmole
 
+import org.rsmod.api.enums.NamedEnums
+import org.rsmod.api.table.GiantMoleBurrowPointsRow
+import org.rsmod.api.table.GiantMoleHillsRow
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.map.collision.get
 import org.rsmod.map.CoordGrid
@@ -13,61 +16,56 @@ internal object GiantMoleRules {
 
     val SPAWN = CoordGrid(1759, 5189)
 
-    val MOLE_HILLS =
-        listOf(
-            CoordGrid(2984, 3387),
-            CoordGrid(2987, 3387),
-            CoordGrid(2999, 3375),
-            CoordGrid(2996, 3377),
-            CoordGrid(3005, 3376),
-            CoordGrid(2989, 3378),
-        )
-
-    // The wiki strategy map lists the lair points; a size-3 footprint is measured from its
-    // south-west corner.
-    val BURROW_POINTS =
-        listOf(
-            CoordGrid(1739, 5220),
-            CoordGrid(1775, 5232),
-            CoordGrid(1737, 5208),
-            CoordGrid(1778, 5207),
-            CoordGrid(1753, 5197),
-            CoordGrid(1778, 5187),
-            CoordGrid(1741, 5177),
-            CoordGrid(1758, 5179),
-            CoordGrid(1746, 5170),
-            CoordGrid(1775, 5173),
-            CoordGrid(1778, 5164),
-            CoordGrid(1760, 5163),
-            CoordGrid(1753, 5150),
-        )
-
-    val OPEN_LIGHT_SOURCES =
-        mapOf(
-            "obj.lit_candle" to "obj.unlit_candle",
-            "obj.lit_black_candle" to "obj.unlit_black_candle",
-            "obj.torch_lit" to "obj.torch_unlit",
-            "obj.oil_lamp_lit" to "obj.oil_lamp_unlit",
-        )
+    private var started = false
+    private lateinit var moleHills: List<CoordGrid>
+    private lateinit var burrowPoints: List<CoordGrid>
+    private lateinit var openLights: Map<String, String>
 
     private const val LAIR_MIN_X = 1728
     private const val LAIR_MAX_X = 1791
     private const val LAIR_MIN_Z = 5120
     private const val LAIR_MAX_Z = 5247
 
+    fun startup() {
+        if (started) {
+            return
+        }
+        moleHills = GiantMoleHillsRow.all().map { it.coords }
+        burrowPoints = GiantMoleBurrowPointsRow.all().map { it.coords }
+        openLights =
+            NamedEnums.giant_mole_open_lights.backing.entries
+                .associate { (lit, unlit) ->
+                    val target = unlit ?: error("Missing unlit item for ${lit.internalName}")
+                    lit.internalName to target.internalName
+                }
+        require(moleHills.isNotEmpty()) { "Missing giant mole hill locations" }
+        require(burrowPoints.isNotEmpty()) { "Missing giant mole burrow points" }
+        require(openLights.isNotEmpty()) { "Missing giant mole open light sources" }
+        started = true
+    }
+
     fun inMoleLair(coords: CoordGrid): Boolean =
         coords.level == 0 &&
             coords.x in LAIR_MIN_X..LAIR_MAX_X &&
             coords.z in LAIR_MIN_Z..LAIR_MAX_Z
 
-    fun onMoleHill(coords: CoordGrid): Boolean =
-        coords.level == 0 && MOLE_HILLS.any { it.chebyshevDistance(coords) <= 1 }
+    fun onMoleHill(coords: CoordGrid): Boolean {
+        check(started) { "GiantMoleRules.startup() not called" }
+        return coords.level == 0 && moleHills.any { it.chebyshevDistance(coords) <= 1 }
+    }
 
     fun canBurrow(hitpoints: Int, maxHitpoints: Int): Boolean =
         hitpoints > maxHitpoints / 20 && hitpoints <= maxHitpoints / 2
 
     fun isMagicSplash(type: HitType, damage: Int): Boolean =
         type == HitType.Magic && damage == 0
+
+    fun shouldRollBurrow(
+        lastTick: Int,
+        lastAttacker: Int,
+        tick: Int,
+        attacker: Int,
+    ): Boolean = lastTick != tick || lastAttacker != attacker
 
     fun distance(origin: CoordGrid, size: Int, target: CoordGrid): Int {
         if (origin.level != target.level) {
@@ -101,12 +99,17 @@ internal object GiantMoleRules {
         collision: CollisionFlagMap,
         current: CoordGrid,
         blocked: Collection<CoordGrid> = emptyList(),
-    ): List<CoordGrid> =
-        BURROW_POINTS.filter { candidate ->
+    ): List<CoordGrid> {
+        check(started) { "GiantMoleRules.startup() not called" }
+        return burrowPoints.filter { candidate ->
             candidate != current &&
                 isWalkable(collision, candidate, NPC_SIZE) &&
                 blocked.none { it.chebyshevDistance(candidate) <= 2 }
         }
+    }
 
-    fun openLightTarget(lit: String): String? = OPEN_LIGHT_SOURCES[lit]
+    fun openLightTarget(lit: String): String? {
+        check(started) { "GiantMoleRules.startup() not called" }
+        return openLights[lit]
+    }
 }

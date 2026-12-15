@@ -1,0 +1,10 @@
+[[enum]]
+isServerOnly = true
+id = "enum.wyson_nest_boxes"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.bird_nest_decentseeds_jan2019" = "obj.nest_box_decentseeds_jan2019"
+"obj.bird_nest_ring" = "obj.nest_box_ring"
+"obj.bird_nest_empty" = "obj.nest_box_empty"

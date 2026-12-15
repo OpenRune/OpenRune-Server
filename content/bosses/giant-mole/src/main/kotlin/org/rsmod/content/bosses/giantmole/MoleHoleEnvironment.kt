@@ -1,8 +1,5 @@
 package org.rsmod.content.bosses.giantmole
 
-import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
@@ -11,7 +8,9 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenFullOverlay
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.table.GiantMoleExtraLightSourcesRow
 import org.rsmod.api.table.LightSourcesRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -32,33 +31,39 @@ private const val FIRE_OF_ETERNAL_LIGHT_VARBIT = "varbit.my2arm_fire_mole"
 private const val TINDERBOX = "obj.tinderbox"
 
 private var Player.darkness by intVarBit("varbit.darkness_level")
+private var Player.moleInside by boolVarBit("varbit.giant_mole_inside")
+private var Player.moleDark by boolVarBit("varbit.giant_mole_dark")
 
 @Singleton
 class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
-    private val inside = mutableSetOf<Int>()
-    private val dark = mutableSetOf<Int>()
+    private var started = false
+    private lateinit var lightSources: Set<String>
 
-    private val lightSources: Set<String> by lazy {
+    fun startup() {
+        if (started) {
+            return
+        }
         val cacheSources = LightSourcesRow.all().map { it.lit.internalName }
-        val extras =
-            EXTRA_LIGHT_SOURCES.filter {
-                ServerCacheManager.getItem(it.asRSCM(RSCMType.OBJ)) != null
-            }
-        (cacheSources + extras).toSet()
+        val extraSources = GiantMoleExtraLightSourcesRow.all().map { it.obj.internalName }
+        lightSources = (cacheSources + extraSources).toSet()
+        require(lightSources.isNotEmpty()) { "No giant mole light sources configured" }
+        started = true
     }
 
     fun onTick(player: Player) {
-        val uid = player.uid.packed
         val inLair = GiantMoleRules.inMoleLair(player.coords)
 
-        if (inLair && inside.add(uid)) {
+        if (inLair && !player.moleInside) {
+            player.moleInside = true
             enterLair(player, forceOverlay = true)
         }
         if (!inLair) {
-            if (inside.remove(uid)) {
+            if (player.moleInside) {
+                player.moleInside = false
                 leaveLair(player)
             }
-            if (dark.remove(uid)) {
+            if (player.moleDark) {
+                player.moleDark = false
                 clearInsectTimers(player)
             }
             return
@@ -68,17 +73,18 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
     }
 
     fun enter(player: Player) {
-        val uid = player.uid.packed
-        if (inside.add(uid)) {
+        if (!player.moleInside) {
+            player.moleInside = true
             enterLair(player, forceOverlay = true)
         }
         refresh(player)
     }
 
     fun onLogin(player: Player) {
-        val uid = player.uid.packed
-        val wasInside = inside.remove(uid)
-        val wasDark = dark.remove(uid)
+        val wasInside = player.moleInside
+        val wasDark = player.moleDark
+        player.moleInside = false
+        player.moleDark = false
         clearInsectTimers(player)
         if (!GiantMoleRules.inMoleLair(player.coords)) {
             if (wasInside || wasDark) {
@@ -86,20 +92,21 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
             }
             return
         }
-        inside.add(uid)
+        player.moleInside = true
         enterLair(player, forceOverlay = true)
         refresh(player)
     }
 
     fun leave(player: Player) {
-        inside.remove(player.uid.packed)
+        player.moleInside = false
         leaveLair(player)
     }
 
     fun onLogout(player: Player) {
-        val uid = player.uid.packed
-        val wasInside = inside.remove(uid)
-        val wasDark = dark.remove(uid)
+        val wasInside = player.moleInside
+        val wasDark = player.moleDark
+        player.moleInside = false
+        player.moleDark = false
         clearInsectTimers(player)
         if (wasInside || wasDark) {
             resetDarkness(player)
@@ -110,14 +117,15 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
         if (!GiantMoleRules.inMoleLair(player.coords)) {
             return
         }
-        val uid = player.uid.packed
         if (hasLightSource(player)) {
-            if (dark.remove(uid)) {
+            if (player.moleDark) {
+                player.moleDark = false
                 clearInsectTimers(player)
             }
             setDarkness(player, DARKNESS_LEVEL)
         } else {
-            if (dark.add(uid)) {
+            if (!player.moleDark) {
+                player.moleDark = true
                 player.softTimer(GIANT_MOLE_INSECT_WARNING_TIMER, WARNING_TICKS)
             }
             setDarkness(player, VERY_DARKNESS_LEVEL)
@@ -128,6 +136,7 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
         GiantMoleRules.inMoleLair(player.coords) && player.darkness > 0
 
     fun hasLightSource(player: Player): Boolean {
+        check(started) { "MoleHoleEnvironment.startup() not called" }
         if (GiantMoleRules.inMoleLair(player.coords) && hasPermanentLight(player)) {
             return true
         }
@@ -140,6 +149,7 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
     fun hasTinderbox(player: Player): Boolean = player.inv.count(TINDERBOX) > 0
 
     fun onWarningTimer(player: Player) {
+        player.clearSoftTimer(GIANT_MOLE_INSECT_WARNING_TIMER)
         if (!GiantMoleRules.inMoleLair(player.coords) || hasLightSource(player)) {
             clearInsectTimers(player)
             return
@@ -150,6 +160,7 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
     }
 
     fun onSwarmTimer(player: Player) {
+        player.clearSoftTimer(GIANT_MOLE_INSECT_SWARM_TIMER)
         if (!GiantMoleRules.inMoleLair(player.coords) || hasLightSource(player)) {
             clearInsectTimers(player)
             return
@@ -178,7 +189,7 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
         if (hasLightSource(player)) {
             setDarkness(player, DARKNESS_LEVEL, forceOverlay)
         } else {
-            dark.add(player.uid.packed)
+            player.moleDark = true
             player.softTimer(GIANT_MOLE_INSECT_WARNING_TIMER, WARNING_TICKS)
             setDarkness(player, VERY_DARKNESS_LEVEL, forceOverlay)
         }
@@ -186,7 +197,7 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
 
     private fun leaveLair(player: Player) {
         resetDarkness(player)
-        dark.remove(player.uid.packed)
+        player.moleDark = false
         clearInsectTimers(player)
     }
 
@@ -219,16 +230,5 @@ class MoleHoleEnvironment @Inject constructor(private val eventBus: EventBus) {
         player.clearSoftTimer(GIANT_MOLE_INSECT_WARNING_TIMER)
         player.clearSoftTimer(GIANT_MOLE_INSECT_SWARM_TIMER)
         player.clearSoftTimer(GIANT_MOLE_INSECT_DAMAGE_TIMER)
-    }
-
-    private companion object {
-        private val EXTRA_LIGHT_SOURCES =
-            listOf(
-                "obj.skillcape_firemaking",
-                "obj.skillcape_firemaking_trimmed",
-                "obj.skillcape_max",
-                "obj.jar_of_light",
-                "obj.abyssal_lantern",
-            )
     }
 }

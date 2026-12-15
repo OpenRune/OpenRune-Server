@@ -31,11 +31,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 class GiantMole
 @Inject
 constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : BossPluginScript(deps) {
-    private val moleNpcId by lazy {
-        ServerCacheManager.getNpc("npc.mole_giant".asRSCM(RSCMType.NPC))?.id
-            ?: error("Missing npc type: npc.mole_giant")
-    }
-
     override val spec =
         boss("npc.mole_giant") {
             stats(attackRate = 4)
@@ -56,6 +51,11 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
         }
 
     override fun ScriptContext.startup() {
+        GiantMoleRules.startup()
+        environment.startup()
+        val moleNpcId =
+            ServerCacheManager.getNpc("npc.mole_giant".asRSCM(RSCMType.NPC))?.id
+                ?: error("Missing npc type: npc.mole_giant")
         BossCombat.register(this, spec, deps, onHit = { maybeBurrow() })
         onEvent<NpcStateEvents.Spawn>(moleNpcId) {
             npc.spawnCoords = GiantMoleRules.SPAWN
@@ -71,6 +71,7 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
     private fun resetBurrowState(npc: Npc) {
         npc.vars[BURROW_LOCK] = 0
         npc.vars[LAST_BURROW_CHECK] = -1
+        npc.vars[LAST_BURROW_ATTACKER] = -1
     }
 
     private fun NpcHitEvents.Impact.maybeBurrow() {
@@ -90,13 +91,27 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
             return
         }
 
-        // A single attack can produce multiple hits (for example a scythe). The OSRS chance is
-        // per attack, so only roll once on a given tick.
+        // A single attack can produce multiple hits (for example a scythe), so roll once per
+        // attacker on a given tick.
         val tick = deps.mapClock.cycle
-        if (npc.vars[LAST_BURROW_CHECK] == tick) {
+        val attackerUid =
+            if (hit.isFromPlayer) {
+                hit.resolvePlayerSource(deps.playerList)?.uid?.packed ?: 0
+            } else {
+                0
+            }
+        if (
+            !GiantMoleRules.shouldRollBurrow(
+                npc.vars[LAST_BURROW_CHECK],
+                npc.vars[LAST_BURROW_ATTACKER],
+                tick,
+                attackerUid,
+            )
+        ) {
             return
         }
         npc.vars[LAST_BURROW_CHECK] = tick
+        npc.vars[LAST_BURROW_ATTACKER] = attackerUid
         if (deps.random.of(GiantMoleRules.BURROW_CHANCE) != 0) {
             return
         }
@@ -128,7 +143,6 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
             }
             stopPlayersChasing()
             telejump(deps.collision, destination)
-            spawnCoords = destination
             playBurrowUpVisual(destination)
             anim("seq.mole_burrow_up")
             defaultMode()
@@ -224,6 +238,7 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
     private companion object {
         private const val BURROW_LOCK = "varn.giant_mole_burrow_lock"
         private const val LAST_BURROW_CHECK = "varn.giant_mole_last_burrow_check"
+        private const val LAST_BURROW_ATTACKER = "varn.giant_mole_last_burrow_attacker"
         private const val BURROW_EDGE_SPOTANIM = "spotanim.mole_mud_cloud_spotanim"
         private const val BURROW_CENTER_SPOTANIM = "spotanim.mole_mude_hole_spotanim"
         private const val BURROW_UP_SPOTANIM = "spotanim.mole_mud_hole_up_spotanim"

@@ -1,30 +1,26 @@
 package org.rsmod.content.bosses.giantmole
 
 import jakarta.inject.Inject
-import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
-import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 private const val WARNING_INTERFACE = "interface.cws_warning_3"
-private const val WARNING_INTERFACE_ID = 568
-private const val WARNING_TEXT_COMPONENT = 14
-private const val WARNING_PROCEED_COMPONENT = 17
-private const val WARNING_CANCEL_COMPONENT = 18
+private const val WARNING_VARBIT = "varbit.cws_warning_3"
+private const val WARNING_VARBIT_MAX = 7
 
 private const val WARNING_TEXT =
     "It would probably be a good idea to bring a tinderbox<br>in case your light source is extinguished."
@@ -46,6 +42,8 @@ constructor(
     private val playerList: PlayerList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        GiantMoleRules.startup()
+        environment.startup()
         onOpLocU("loc.mole_hill", "obj.spade") { digFromHill() }
         onOpLoc1("loc.mole_hill") { peekMoleHole() }
         for (rope in ROPE_LOCS) {
@@ -53,10 +51,8 @@ constructor(
             onOpLoc2(rope) { leaveMoleHole() }
         }
 
-        onProtectedEvent<IfModalButton>(warningButton(WARNING_PROCEED_COMPONENT)) {
-            proceedWarning()
-        }
-        onProtectedEvent<IfModalButton>(warningButton(WARNING_CANCEL_COMPONENT)) { ifClose() }
+        onIfModalButton("component.cws_warning_3:warn1") { proceedWarning() }
+        onIfModalButton("component.cws_warning_3:warn2") { ifClose() }
 
         onPlayerLogin { environment.onLogin(player) }
         onPlayerLogout { environment.onLogout(player) }
@@ -110,9 +106,6 @@ constructor(
         mes("You look inside the mole hill and see $adventurers inside the mole tunnels.")
     }
 
-    private fun warningButton(component: Int): Long =
-        (WARNING_INTERFACE_ID.toLong() shl 16) or component.toLong()
-
     private companion object {
         private val ROPE_LOCS = listOf("loc.mole_rope_01", "loc.mole_rope_02")
     }
@@ -125,15 +118,15 @@ internal suspend fun ProtectedAccess.playDig() {
     resetAnim()
 }
 
+internal fun nextWarningCount(current: Int): Int =
+    (current + 1).coerceAtMost(WARNING_VARBIT_MAX)
+
 internal fun ProtectedAccess.openMoleWarning() {
-    player.client.write(IfSetText(WARNING_INTERFACE_ID, WARNING_TEXT_COMPONENT, WARNING_TEXT))
-    player.client.write(IfSetText(WARNING_INTERFACE_ID, WARNING_PROCEED_COMPONENT, PROCEED_TEXT))
-    player.client.write(IfSetText(WARNING_INTERFACE_ID, WARNING_CANCEL_COMPONENT, CANCEL_TEXT))
-    VarPlayerIntMapSetter.set(
-        player,
-        "varbit.cws_warning_3",
-        player.vars["varbit.cws_warning_3"] + 1,
-    )
+    ifSetText("component.cws_warning_3:cws_test_warning", WARNING_TEXT)
+    ifSetText("component.cws_warning_3:warn1", PROCEED_TEXT)
+    ifSetText("component.cws_warning_3:warn2", CANCEL_TEXT)
+    val warningCount = nextWarningCount(player.vars[WARNING_VARBIT])
+    VarPlayerIntMapSetter.set(player, WARNING_VARBIT, warningCount)
     ifOpenMainModal(WARNING_INTERFACE)
 }
 
