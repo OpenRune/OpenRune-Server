@@ -110,9 +110,7 @@ class HerbloreProductionTest {
         for (slot in 0..27) f.player.inv[slot] = InvObj("obj.spade")
         f.player.inv[0] = InvObj("obj.unidentified_huasca")
         f.clean(0)
-        f.clean(0)
-        f.processQueue()
-        f.processQueue()
+        f.clean(0, InvObj("obj.unidentified_huasca"))
         assertEquals(0, f.player.inv.physicalCount("obj.unidentified_huasca"))
         assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
         assertEquals(27, f.player.inv.physicalCount("obj.spade"))
@@ -122,16 +120,18 @@ class HerbloreProductionTest {
     }
 
     @Test
-    fun `vanished grimy herb cannot produce a clean herb or XP`() {
+    fun `vanished queued herb cannot produce another clean herb or XP`() {
         val f = Fixture()
         f.player.inv[0] = InvObj("obj.unidentified_huasca")
+        f.player.inv[1] = InvObj("obj.unidentified_huasca")
         f.clean(0)
-        f.player.inv[0] = null
+        f.player.inv[1] = null
         f.processQueue()
-        assertEquals(0, f.player.inv.physicalCount("obj.huasca"))
-        assertEquals(0, f.xp())
-        assertTrue(f.messages.filterIsInstance<MessageGame>().isEmpty())
-        assertTrue(f.messages.filterIsInstance<SynthSound>().isEmpty())
+        assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
+        assertEquals(0, f.player.inv.physicalCount("obj.unidentified_huasca"))
+        assertEquals(118, f.xp())
+        assertEquals(1, f.messages.filterIsInstance<MessageGame>().size)
+        assertEquals(1, f.messages.filterIsInstance<SynthSound>().size)
     }
 
     @Test
@@ -367,8 +367,7 @@ class HerbloreProductionTest {
 
         fun xp() = player.statMap.getFineXP("stat.herblore") - initialXp
 
-        fun clean(slot: Int) = run {
-            val obj = checkNotNull(player.inv[slot])
+        fun clean(slot: Int, obj: InvObj = checkNotNull(player.inv[slot])) = run {
             val type = checkNotNull(ServerCacheManager.getItem(obj.id))
             assertTrue(events.publish(this, HeldObjEvents.Op1(slot, obj, type, player.inv)))
         }
