@@ -70,6 +70,22 @@ class FletchingTimingTest {
             assertEquals(3, first[1] - first[0])
         }
 
+    @Test
+    fun GameTestState.`a fletching knife alone cannot carve a blowpipe`() =
+        runGameTest(FletchingScript::class) {
+            player.clearAllInvs()
+            setFletching()
+            player.inv[0] = InvObj("obj.fletching_knife")
+            repeat(2) { player.inv[1 + it] = InvObj("obj.camphor_logs") }
+            player.inv[3] = InvObj("obj.squid_beak")
+            val event = HeldUEvents.Type(item(player.inv[0]!!.id), 0, item(player.inv[1]!!.id), 1)
+            player.withProtectedAccess { eventBus.publish(this, event) }
+            select(button = 0, amount = 1)
+            advance(ticks = 6)
+            assertEquals(2, player.inv.count("obj.camphor_logs"))
+            assertEquals(0, player.inv.count("obj.camphor_blowpipe_empty"))
+        }
+
     private fun GameTestScope.cut(
         logs: String,
         count: Int,

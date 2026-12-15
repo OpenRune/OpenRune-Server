@@ -33,11 +33,22 @@ data class FletchingRecipe(
     val menuSlot: Int = 0,
     /** Crafts made at normal speed before the Fletching knife takes a tick off each one after. */
     val knifeAfter: Int? = null,
-    /** A quest the player must have started or finished. */
-    val questStarted: String? = null,
+    /** The quest that unlocks this, reached once [questVar] is at least [questStage]. */
+    val quest: String? = null,
+    val questVar: String? = null,
+    val questStage: Int = 0,
     /** The make menu's label, when it is not the output's name. */
     val menuLabel: String? = null,
+    /** Only [tool] itself works; no other tool can stand in for it. */
+    val exactTool: Boolean = false,
 ) {
+    /** What can serve as [tool]; the Fletching knife cuts for a knife unless [exactTool]. */
+    val toolOptions: List<String>
+        get() {
+            val tool = tool ?: return emptyList()
+            return if (exactTool) listOf(tool) else toolEquivalents(tool)
+        }
+
     /**
      * Ticks to the next craft once [made] crafts are done. The Fletching knife, held or worn, takes
      * a tick off every craft after the first [knifeAfter].
@@ -111,8 +122,11 @@ fun FletchingRecipesRow.toRecipe(): FletchingRecipe {
         firstTicks = intValues(firstTicks).firstOrNull() ?: intValues(ticks).firstOrNull() ?: 0,
         menuSlot = intValues(menuSlot).firstOrNull() ?: 0,
         knifeAfter = intValues(knifeAfter).firstOrNull(),
-        questStarted = strValues(questStarted).firstOrNull(),
+        quest = strValues(quest).firstOrNull(),
+        questVar = strValues(questVar).firstOrNull(),
+        questStage = intValues(questStage).firstOrNull() ?: 0,
         menuLabel = strValues(menuLabel).firstOrNull(),
+        exactTool = boolValues(exactTool).firstOrNull() ?: false,
     )
 }
 
@@ -128,6 +142,10 @@ private fun intValues(value: List<Int>): List<Int> = value
 private fun strValues(value: String?): List<String> = listOfNotNull(value)
 
 private fun strValues(value: List<String>): List<String> = value
+
+private fun boolValues(value: Boolean?): List<Boolean> = listOfNotNull(value)
+
+private fun boolValues(value: List<Boolean>): List<Boolean> = value
 
 private fun levelOf(value: List<Tuple2<StatType, Int>>): Int = value.first().t1
 

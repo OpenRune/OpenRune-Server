@@ -54,13 +54,15 @@ class FletchingScript : PluginScript() {
                 entries = recipes.map { SkillMultiEntry(it.output, it.inputs, it.menuLabel) },
                 maxCountProvider = { inventory, entry ->
                     val recipe = recipes.first { it.output == entry.internal }
-                    if (recipe.tool != null && toolEquivalents(recipe.tool).none { inventory.contains(it) }) {
+                    if (recipe.tool != null && recipe.toolOptions.none { inventory.contains(it) }) {
                         0
                     } else {
                         recipe.craftsAvailable { inventory.count(it) }
                     }
                 },
                 eventsAfterSetup = type == SkillingActionType.DEFAULT,
+                eventsEndAtMaxCount = type == SkillingActionType.DEFAULT,
+                padLabels = type == SkillingActionType.DEFAULT,
             )
         openSkillMulti(config) { selection ->
             val recipe = recipes.first { it.output == selection.entry.internal }
@@ -150,7 +152,7 @@ class FletchingScript : PluginScript() {
         if (stat(STAT) < recipe.level || !hasUnlocked(recipe)) {
             return false
         }
-        if (recipe.tool != null && toolEquivalents(recipe.tool).none { inv.contains(it) }) {
+        if (recipe.tool != null && recipe.toolOptions.none { inv.contains(it) }) {
             return false
         }
         return recipe.unitsAvailable { inv.count(it) } > 0
@@ -165,17 +167,17 @@ class FletchingScript : PluginScript() {
             mesbox("You don't know how to make that. A Slayer master could teach you.")
             return false
         }
-        val quest = recipe.questStarted
-        if (quest != null && !hasStarted(quest)) {
+        val quest = recipe.quest
+        if (quest != null && !hasReachedQuest(recipe)) {
             val name = QuestRow.getRow("dbrow.$quest").displayname
-            mesbox("You need to have started $name to make that.")
+            mesbox("You need to progress further in $name to make that.")
             return false
         }
         return true
     }
 
     private fun ProtectedAccess.hasUnlocked(recipe: FletchingRecipe): Boolean =
-        hasSlayerUnlock(recipe) && recipe.questStarted.let { it == null || hasStarted(it) }
+        hasSlayerUnlock(recipe) && hasReachedQuest(recipe)
 
     private fun ProtectedAccess.hasSlayerUnlock(recipe: FletchingRecipe): Boolean {
         val bit = recipe.slayerUnlock ?: return true
@@ -183,8 +185,11 @@ class FletchingScript : PluginScript() {
         return (vars[varp] and (1 shl (bit % 32))) != 0
     }
 
-    private fun ProtectedAccess.hasStarted(quest: String): Boolean =
-        QuestRequirements.hasCompleted(player, quest) || QuestRequirements.isOnQuest(player, quest)
+    private fun ProtectedAccess.hasReachedQuest(recipe: FletchingRecipe): Boolean {
+        val quest = recipe.quest ?: return true
+        val progress = recipe.questVar ?: return QuestRequirements.hasCompleted(player, quest)
+        return QuestRequirements.hasReached(player, quest, progress, recipe.questStage)
+    }
 
     private companion object {
         const val QUEUE = "queue.fletching_make"
@@ -222,10 +227,10 @@ internal fun groupByClickPair(recipes: List<FletchingRecipe>): Collection<ClickG
 private fun FletchingRecipe.clickPairs(): List<Pair<String, String>> {
     val objs = inputs.map { it.internal }
     val combined = objs.indices.flatMap { i -> (i + 1 until objs.size).map { objs[i] to objs[it] } }
-    val tool = tool ?: return combined
+    if (tool == null) return combined
     // The tool goes on the main input (knife on logs, hammer on a stock); with more than one
     // input, using the inputs on each other works too while the tool is held.
-    return toolEquivalents(tool).map { held -> held to objs.first() } + combined
+    return toolOptions.map { held -> held to objs.first() } + combined
 }
 
 private val TOOL_EQUIVALENTS: Map<String, List<String>> =

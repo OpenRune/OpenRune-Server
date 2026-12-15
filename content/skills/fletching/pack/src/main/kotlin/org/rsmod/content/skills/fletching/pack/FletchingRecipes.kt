@@ -28,7 +28,9 @@ import dev.openrune.tables.production.productionTable
  * - `menu_slot`: where the output sits in the make menu; the menu lists lower slots first.
  * - `knife_after`: crafts made at normal speed before the Fletching knife takes a tick off each
  *   later craft. Rows the knife does not speed up have none.
- * - `quest_started`: a quest the player must have started (or finished) to make it.
+ * - `quest`/`quest_var`/`quest_stage`: the quest that unlocks it, and the varp or varbit stage the
+ *   player must have reached (Grish teaches composite bows partway through Zogre Flesh Eaters).
+ * - `exact_tool`: only `tool` itself works; the Fletching knife cannot stand in for the knife.
  * - `output_max`: when set, each craft makes a random amount from the output amount up to this
  *   (ogre arrow shafts, wolfbone arrowtips). Experience is paid per item made.
  * - `slayer_unlock`: a Slayer reward bit the player must have bought (Broader Fletching).
@@ -49,8 +51,11 @@ object FletchingRecipes {
     const val COL_FIRST_TICKS = 15
     const val COL_MENU_SLOT = 16
     const val COL_KNIFE_AFTER = 17
-    const val COL_QUEST_STARTED = 18
+    const val COL_QUEST = 18
     const val COL_MENU_LABEL = 19
+    const val COL_QUEST_VAR = 20
+    const val COL_QUEST_STAGE = 21
+    const val COL_EXACT_TOOL = 22
 
     /** The Slayer reward bit for "Broader Fletching" (broad arrows and bolts). */
     const val BROADER_FLETCHING = 7
@@ -93,6 +98,7 @@ object FletchingRecipes {
                 menuSlot = 2,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Shortbow",
             )
             recipe(
                 "dbrow.fletching_logs_longbow_u",
@@ -109,6 +115,7 @@ object FletchingRecipes {
                 menuSlot = 3,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Longbow",
             )
             recipe(
                 "dbrow.fletching_oak_arrow_shaft",
@@ -142,6 +149,7 @@ object FletchingRecipes {
                 menuSlot = 2,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Oak shortbow",
             )
             recipe(
                 "dbrow.fletching_oak_longbow_u",
@@ -158,6 +166,7 @@ object FletchingRecipes {
                 menuSlot = 3,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Oak longbow",
             )
             recipe(
                 "dbrow.fletching_willow_arrow_shaft",
@@ -191,6 +200,7 @@ object FletchingRecipes {
                 menuSlot = 2,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Willow shortbow",
             )
             recipe(
                 "dbrow.fletching_willow_longbow_u",
@@ -207,6 +217,7 @@ object FletchingRecipes {
                 menuSlot = 3,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Willow longbow",
             )
             recipe(
                 "dbrow.fletching_maple_arrow_shaft",
@@ -240,6 +251,7 @@ object FletchingRecipes {
                 menuSlot = 2,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Maple shortbow",
             )
             recipe(
                 "dbrow.fletching_maple_longbow_u",
@@ -256,6 +268,7 @@ object FletchingRecipes {
                 menuSlot = 3,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Maple longbow",
             )
             recipe(
                 "dbrow.fletching_yew_arrow_shaft",
@@ -289,6 +302,7 @@ object FletchingRecipes {
                 menuSlot = 2,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Yew shortbow",
             )
             recipe(
                 "dbrow.fletching_yew_longbow_u",
@@ -305,6 +319,7 @@ object FletchingRecipes {
                 menuSlot = 3,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Yew longbow",
             )
             recipe(
                 "dbrow.fletching_magic_arrow_shaft",
@@ -338,6 +353,7 @@ object FletchingRecipes {
                 menuSlot = 2,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Magic shortbow",
             )
             recipe(
                 "dbrow.fletching_magic_longbow_u",
@@ -354,6 +370,7 @@ object FletchingRecipes {
                 menuSlot = 3,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Magic longbow",
             )
             recipe(
                 "dbrow.fletching_redwood_arrow_shaft",
@@ -1080,6 +1097,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_oak_crossbow_stock",
@@ -1096,6 +1114,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_willow_crossbow_stock",
@@ -1112,6 +1131,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_teak_crossbow_stock",
@@ -1128,6 +1148,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_maple_crossbow_stock",
@@ -1144,6 +1165,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_mahogany_crossbow_stock",
@@ -1160,6 +1182,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_yew_crossbow_stock",
@@ -1176,6 +1199,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_magic_crossbow_stock",
@@ -1192,6 +1216,7 @@ object FletchingRecipes {
                 menuSlot = 4,
                 firstTicks = 2,
                 knifeAfter = 1,
+                menuLabel = "Crossbow stock",
             )
             recipe(
                 "dbrow.fletching_bronze_crossbow_u",
@@ -1619,7 +1644,9 @@ object FletchingRecipes {
                 menu = 0,
                 outputMax = 6,
                 menuSlot = 0,
-                questStarted = "quest_bigchompybirdhunting",
+                quest = "quest_bigchompybirdhunting",
+                questVar = "varp.chompybird",
+                questStage = 1,
             )
             recipe(
                 "dbrow.fletching_unstrung_comp_bow",
@@ -1634,7 +1661,9 @@ object FletchingRecipes {
                 message = "You carefully cut the wood into an unstrung composite bow.",
                 menu = 0,
                 menuSlot = 3,
-                questStarted = "quest_zogreflesheaters",
+                quest = "quest_zogreflesheaters",
+                questVar = "varbit.thzfe_makecompozogrebow",
+                questStage = 1,
             )
             recipe(
                 "dbrow.fletching_flighted_ogre_arrow",
@@ -2323,6 +2352,7 @@ object FletchingRecipes {
                 anim = "seq.human_fletching",
                 message = "You carve the wood into a blowpipe.",
                 menu = 22,
+                exactTool = true,
             )
             recipe(
                 "dbrow.fletching_ironwood_blowpipe",
@@ -2336,6 +2366,7 @@ object FletchingRecipes {
                 anim = "seq.human_fletching",
                 message = "You carve the wood into a blowpipe.",
                 menu = 22,
+                exactTool = true,
             )
             recipe(
                 "dbrow.fletching_rosewood_blowpipe",
@@ -2349,6 +2380,7 @@ object FletchingRecipes {
                 anim = "seq.human_fletching",
                 message = "You carve the wood into a blowpipe.",
                 menu = 22,
+                exactTool = true,
             )
             recipe(
                 "dbrow.fletching_redwood_hiking_staff",
@@ -2380,8 +2412,11 @@ private fun DBTableBuilder.fletchingColumns() {
     column("first_ticks", FletchingRecipes.COL_FIRST_TICKS, VarType.INT)
     column("menu_slot", FletchingRecipes.COL_MENU_SLOT, VarType.INT)
     column("knife_after", FletchingRecipes.COL_KNIFE_AFTER, VarType.INT)
-    column("quest_started", FletchingRecipes.COL_QUEST_STARTED, VarType.STRING)
+    column("quest", FletchingRecipes.COL_QUEST, VarType.STRING)
     column("menu_label", FletchingRecipes.COL_MENU_LABEL, VarType.STRING)
+    column("quest_var", FletchingRecipes.COL_QUEST_VAR, VarType.STRING)
+    column("quest_stage", FletchingRecipes.COL_QUEST_STAGE, VarType.INT)
+    column("exact_tool", FletchingRecipes.COL_EXACT_TOOL, VarType.BOOLEAN)
 }
 
 private fun ProductionTableScope.recipe(
@@ -2402,8 +2437,11 @@ private fun ProductionTableScope.recipe(
     firstTicks: Int? = null,
     menuSlot: Int? = null,
     knifeAfter: Int? = null,
-    questStarted: String? = null,
+    quest: String? = null,
+    questVar: String? = null,
+    questStage: Int? = null,
     menuLabel: String? = null,
+    exactTool: Boolean = false,
 ) {
     row(row) {
         production {
@@ -2424,7 +2462,10 @@ private fun ProductionTableScope.recipe(
         firstTicks?.let { column(FletchingRecipes.COL_FIRST_TICKS, it) }
         menuSlot?.let { column(FletchingRecipes.COL_MENU_SLOT, it) }
         knifeAfter?.let { column(FletchingRecipes.COL_KNIFE_AFTER, it) }
-        questStarted?.let { column(FletchingRecipes.COL_QUEST_STARTED, it) }
+        quest?.let { column(FletchingRecipes.COL_QUEST, it) }
+        questVar?.let { column(FletchingRecipes.COL_QUEST_VAR, it) }
+        questStage?.let { column(FletchingRecipes.COL_QUEST_STAGE, it) }
         menuLabel?.let { column(FletchingRecipes.COL_MENU_LABEL, it) }
+        if (exactTool) column(FletchingRecipes.COL_EXACT_TOOL, true)
     }
 }

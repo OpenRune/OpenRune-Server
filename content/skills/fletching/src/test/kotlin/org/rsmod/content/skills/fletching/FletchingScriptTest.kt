@@ -294,14 +294,9 @@ class FletchingScriptTest {
 
     @Test
     @ResourceLock("QuestRequirements")
-    fun `ogre recipes follow the quest policy`() {
-        val previous = QuestRequirements.activePolicy()
-        try {
-            QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.RespectProgress))
-            val f = Fixture()
-            f.give(0, KNIFE)
-            f.give(1, "obj.achey_tree_logs", 2)
-            f.give(3, "obj.wolf_bones")
+    fun `saved quest progress unlocks the ogre recipes under respect-progress`() =
+        withPolicy(QuestRequirementPolicy(QuestRequirementMode.RespectProgress)) {
+            val f = ogreFixture()
             val items = f.snapshot()
             f.use(0, 1, button = 0)
             f.drain()
@@ -310,18 +305,52 @@ class FletchingScriptTest {
             assertEquals(items, f.snapshot())
             assertEquals(0, f.xp())
 
-            QuestRequirements.install(
-                QuestRequirementPolicy(
-                    QuestRequirementMode.VirtualCompletions,
-                    virtualCompletions = setOf("quest_bigchompybirdhunting", "quest_zogreflesheaters"),
-                )
+            VarPlayerIntMapSetter.set(f.player, "varp.chompybird", 1)
+            f.use(0, 1, button = 1)
+            f.drain()
+            assertEquals(items, f.snapshot())
+
+            VarPlayerIntMapSetter.set(f.player, "varbit.thzfe_makecompozogrebow", 1)
+            f.use(0, 1, button = 1)
+            f.drain()
+            assertEquals(1, f.count("obj.unstrung_zogre_bow"))
+            assertEquals(0, f.count("obj.wolf_bones"))
+            f.use(0, 2, button = 0)
+            f.drain()
+            assertTrue(f.count("obj.ogre_arrow_shaft") in 2..6)
+        }
+
+    @Test
+    @ResourceLock("QuestRequirements")
+    fun `virtual completions unlock the ogre recipes`() =
+        withPolicy(
+            QuestRequirementPolicy(
+                QuestRequirementMode.VirtualCompletions,
+                virtualCompletions = setOf("quest_bigchompybirdhunting", "quest_zogreflesheaters"),
             )
+        ) {
+            val f = ogreFixture()
             f.use(0, 1, button = 1)
             f.drain()
             assertEquals(1, f.count("obj.unstrung_zogre_bow"))
             f.use(0, 2, button = 0)
             f.drain()
             assertTrue(f.count("obj.ogre_arrow_shaft") in 2..6)
+        }
+
+    private fun ogreFixture(): Fixture {
+        val f = Fixture()
+        f.give(0, KNIFE)
+        f.give(1, "obj.achey_tree_logs", 2)
+        f.give(3, "obj.wolf_bones")
+        return f
+    }
+
+    private fun withPolicy(policy: QuestRequirementPolicy, block: () -> Unit) {
+        val previous = QuestRequirements.activePolicy()
+        try {
+            QuestRequirements.install(policy)
+            block()
         } finally {
             QuestRequirements.install(previous)
         }
