@@ -279,8 +279,7 @@ constructor(
         awarded.loot.forEach { CollectionLog.grant(player, it.obj, it.count) }
         mes("You pick $owner's pocket.", ChatType.Spam)
         anim(PICKPOCKET_SEQ)
-        soundSynth(PICK_SYNTH)
-        trackLoot(npc, awarded.loot)
+        trackPickpocketLoot(npc, awarded.loot)
         if (double) {
             mes("Your rogue clothing allows you to steal twice as much loot!", ChatType.Spam)
         }
@@ -310,11 +309,14 @@ constructor(
         return loot
     }
 
-    private fun ProtectedAccess.trackLoot(npc: Npc, loot: List<LootDrop>) {
+    private fun ProtectedAccess.trackPickpocketLoot(npc: Npc, loot: List<LootDrop>) {
         val eventId = nextLootTrackerEventId()
+        val npcId = npc.visType.id
+        ClientScripts.lootTrackerAddNpcSource(player, npcId, eventId, THIEVING_LOOT_SOURCE)
+        soundSynth(PICK_SYNTH)
         for (drop in loot) {
             val obj = drop.obj.asRSCM(RSCMType.OBJ)
-            ClientScripts.lootTrackerAddLoot(player, npc.visType.id, eventId, obj, drop.count)
+            ClientScripts.lootTrackerAddLoot(player, npcId, eventId, obj, drop.count)
         }
     }
 
@@ -404,6 +406,7 @@ constructor(
         const val STALL_SEQ = "seq.human_pickuptable"
         const val PICKPOCKET_SEQ = "seq.human_pickpocket"
         const val PICK_SYNTH = "synth.pick"
+        const val THIEVING_LOOT_SOURCE = 6
         const val STUN_SPOTANIM = "spotanim.stunned_thieving"
         const val STUN_SPOTANIM_HEIGHT = 124
         const val STUN_BLOCK_SEQ = "seq.human_unarmedblock"
