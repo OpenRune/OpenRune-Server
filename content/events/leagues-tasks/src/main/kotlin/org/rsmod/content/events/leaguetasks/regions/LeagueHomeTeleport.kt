@@ -87,13 +87,24 @@ constructor(
         const val BUSY = "varbit.busy"
         const val CANCEL_ANIM_WALK_TRIGGER = "walktrigger.emote_cancelanim"
 
-        const val STAGE_COUNT = 8
-
         val STAGES =
-            (1..STAGE_COUNT).map {
-                val stage = "%02d".format(it)
-                "seq.leagues_6_home_teleport_player_$stage" to
-                    "spotanim.leagues_6_home_teleport_spotanim_$stage"
-            }
+            listOf(
+                "seq.leagues_6_home_teleport_player_01" to
+                    "spotanim.leagues_6_home_teleport_spotanim_01",
+                "seq.leagues_6_home_teleport_player_02" to
+                    "spotanim.leagues_6_home_teleport_spotanim_02",
+                "seq.leagues_6_home_teleport_player_03" to
+                    "spotanim.leagues_6_home_teleport_spotanim_03",
+                "seq.leagues_6_home_teleport_player_04" to
+                    "spotanim.leagues_6_home_teleport_spotanim_04",
+                "seq.leagues_6_home_teleport_player_05" to
+                    "spotanim.leagues_6_home_teleport_spotanim_05",
+                "seq.leagues_6_home_teleport_player_06" to
+                    "spotanim.leagues_6_home_teleport_spotanim_06",
+                "seq.leagues_6_home_teleport_player_07" to
+                    "spotanim.leagues_6_home_teleport_spotanim_07",
+                "seq.leagues_6_home_teleport_player_08" to
+                    "spotanim.leagues_6_home_teleport_spotanim_08",
+            )
     }
 }

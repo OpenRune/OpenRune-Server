@@ -141,14 +141,14 @@ constructor(
         player.ifSetHide("component.league_tutorial:noclick", true)
         player.ifCloseOverlay(OVERLAY, eventBus)
         player.ifOpenOverlay("interface.orbs", "component.toplevel_osrs_stretch:orbs", eventBus)
-        pulse(player, "mastery_highlight", start = true)
+        pulse(player, "component.league_side_panel:mastery_highlight", start = true)
         Cinematic.setMinimapState(player, MinimapState.Normal)
     }
 
     private fun startTasksTour(player: Player) {
         setStep(player, TASKS_TOUR)
         player.ifCloseModal(MODAL, eventBus)
-        pulse(player, "tasks_highlight", start = false)
+        pulse(player, "component.league_side_panel:tasks_highlight", start = false)
         player.runClientScript("clientscript.[clientscript,script2446]".asRSCM(RSCMType.CLIENTSCRIPT))
         player.ifOpenOverlay("interface.league_tasks", eventBus)
         player.ifSetEvents("component.league_tasks:dropdown_tier", 1..7, IfEvent.Op1)
@@ -171,7 +171,7 @@ constructor(
     private fun startAreasTour(player: Player) {
         setStep(player, AREAS_TOUR)
         player.ifCloseModal(MODAL, eventBus)
-        pulse(player, "areas_highlight", start = false)
+        pulse(player, "component.league_side_panel:areas_highlight", start = false)
         player.ifOpenMainModal("interface.trailblazer_areas", eventBus, -1, -3)
         player.ifSetEvents("component.trailblazer_areas:league_menu_frame", 10..16, IfEvent.Op1)
         tours.start(player, areasTour)
@@ -180,17 +180,17 @@ constructor(
     private fun flashArea(player: Player, page: Int) {
         when (page) {
             VARLAMORE_PAGE -> {
-                flash(player, "karamja", start = false)
-                flash(player, "varlamore", start = true)
+                flash(player, KARAMJA_FLASH, start = false)
+                flash(player, VARLAMORE_FLASH, start = true)
             }
             KARAMJA_PAGE -> {
-                flash(player, "varlamore", start = false)
-                flash(player, "karamja", start = true)
+                flash(player, VARLAMORE_FLASH, start = false)
+                flash(player, KARAMJA_FLASH, start = true)
             }
             VARLAMORE_PAGE - 1,
             KARAMJA_PAGE + 1 -> {
-                flash(player, "varlamore", start = false)
-                flash(player, "karamja", start = false)
+                flash(player, VARLAMORE_FLASH, start = false)
+                flash(player, KARAMJA_FLASH, start = false)
             }
         }
     }
@@ -203,7 +203,7 @@ constructor(
     private fun startRelicsTour(player: Player) {
         setStep(player, RELICS_TOUR)
         player.ifCloseModal(MODAL, eventBus)
-        pulse(player, "relics_highlight", start = false)
+        pulse(player, "component.league_side_panel:relics_highlight", start = false)
         player.ifOpenMainModal("interface.league_relics", eventBus, -1, -3)
         player.ifSetEvents("component.league_relics:clickzones", 0..23, IfEvent.Op1)
         player.ifSetEvents("component.league_relics:league_menu_frame", 10..12, IfEvent.Op1)
@@ -233,7 +233,7 @@ constructor(
     private fun startPactsTour(player: Player) {
         setStep(player, PACTS_TOUR)
         player.ifCloseModal(MODAL, eventBus)
-        pulse(player, "mastery_highlight", start = false)
+        pulse(player, "component.league_side_panel:mastery_highlight", start = false)
         pacts.openTree(player)
         val page = if (pacts.isUnlocked(player, ROOT_PACT)) PACTS_AFTER_SPEND_PAGE else 0
         tours.start(player, pactsTour, page)
@@ -261,10 +261,14 @@ constructor(
                     "component.side_journal:tab_icon_5".asRSCM(RSCMType.COMPONENT),
                 )
             }
-            TASKS_BUTTON -> pulse(player, "tasks_highlight", start = true)
-            AREAS_BUTTON -> pulse(player, "areas_highlight", start = true)
-            RELICS_BUTTON -> pulse(player, "relics_highlight", start = true)
-            PACTS_BUTTON -> pulse(player, "mastery_highlight", start = true)
+            TASKS_BUTTON ->
+                pulse(player, "component.league_side_panel:tasks_highlight", start = true)
+            AREAS_BUTTON ->
+                pulse(player, "component.league_side_panel:areas_highlight", start = true)
+            RELICS_BUTTON ->
+                pulse(player, "component.league_side_panel:relics_highlight", start = true)
+            PACTS_BUTTON ->
+                pulse(player, "component.league_side_panel:mastery_highlight", start = true)
         }
         showModal(player, fade = true)
     }
@@ -293,23 +297,33 @@ constructor(
     }
 
     private fun pulse(player: Player, highlight: String, start: Boolean) {
-        val script = if (start) "league_border_pulse_start" else "league_border_pulse_stop"
+        val script =
+            if (start) {
+                "clientscript.[clientscript,league_border_pulse_start]"
+            } else {
+                "clientscript.[clientscript,league_border_pulse_stop]"
+            }
         player.runClientScript(
-            "clientscript.[clientscript,$script]".asRSCM(RSCMType.CLIENTSCRIPT),
-            "component.league_side_panel:$highlight".asRSCM(RSCMType.COMPONENT),
+            script.asRSCM(RSCMType.CLIENTSCRIPT),
+            highlight.asRSCM(RSCMType.COMPONENT),
         )
     }
 
-    private fun flash(player: Player, region: String, start: Boolean) {
-        val script = if (start) "league_area_flash_start" else "league_area_flash_stop"
+    private fun flash(player: Player, region: RegionFlash, start: Boolean) {
+        val script =
+            if (start) {
+                "clientscript.[clientscript,league_area_flash_start]"
+            } else {
+                "clientscript.[clientscript,league_area_flash_stop]"
+            }
         player.runClientScript(
-            "clientscript.[clientscript,$script]".asRSCM(RSCMType.CLIENTSCRIPT),
-            "component.trailblazer_areas:league_shield_${region}_highlight"
-                .asRSCM(RSCMType.COMPONENT),
-            "component.trailblazer_areas:league_name_${region}_highlight"
-                .asRSCM(RSCMType.COMPONENT),
+            script.asRSCM(RSCMType.CLIENTSCRIPT),
+            region.shield.asRSCM(RSCMType.COMPONENT),
+            region.name.asRSCM(RSCMType.COMPONENT),
         )
     }
+
+    internal data class RegionFlash(val shield: String, val name: String)
 
     internal fun step(player: Player): Int = player.vars[STEP]
 
@@ -394,5 +408,16 @@ constructor(
         const val BUSY = "varbit.busy"
         const val MODAL = "interface.league_tutorial_main"
         const val OVERLAY = "interface.league_tutorial"
+
+        val KARAMJA_FLASH =
+            RegionFlash(
+                shield = "component.trailblazer_areas:league_shield_karamja_highlight",
+                name = "component.trailblazer_areas:league_name_karamja_highlight",
+            )
+        val VARLAMORE_FLASH =
+            RegionFlash(
+                shield = "component.trailblazer_areas:league_shield_varlamore_highlight",
+                name = "component.trailblazer_areas:league_name_varlamore_highlight",
+            )
     }
 }
