@@ -15,6 +15,8 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.magic.MagicSpellChecks
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
+import org.rsmod.api.instances.InstanceId
+import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.player.events.interact.NpcTEvents
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
@@ -158,15 +160,16 @@ constructor(
     private val spellRegistry: MagicSpellRegistry,
     private val spellAttacks: SpellAttackManager,
     private val spellAttackRegistry: SpellAttackRegistry,
+    private val instances: InstanceManager,
 ) {
     private val logger = InlineLogger()
     private val walls: MutableMap<Npc, Wall> = IdentityHashMap()
 
-    /** Rows with a wall still in its four-tick telegraph, before any hitbox npc exists. */
-    private val pendingRows: MutableSet<Int> = HashSet()
+    /** Rows with a wall still in its four-tick telegraph, scoped to its instance. */
+    private val pendingRows: MutableMap<InstanceId, MutableSet<Int>> = HashMap()
 
-    /** Invalidates telegraphs that were queued before a phase transition or reset. */
-    private var castEpoch: Int = 0
+    /** Per-instance wall epoch; invalidates telegraphs queued before that run's reset. */
+    private val castEpochs: MutableMap<InstanceId, Int> = HashMap()
 
     private val ProtectedAccess.autocastEnabled by boolVarBit("varbit.autocast_set")
     private val ProtectedAccess.autocastSpellId by intVarBit("varbit.autocast_spell")
@@ -195,11 +198,12 @@ constructor(
         deps.extensionRegistry.register(CAST_HANDLER) { ctx -> cast(ctx.npc, ctx.params) }
     }
 
-    /** Removes every wall, e.g. when the fight enters phase two or resets. */
-    fun clearAll() {
-        castEpoch++
-        pendingRows.clear()
-        for (wall in walls.keys.toList()) {
+    /** Removes every wall belonging to [owner], e.g. when that fight resets. */
+    fun clearAll(owner: InstanceId) {
+        castEpochs[owner] = (castEpochs[owner] ?: 0) + 1
+        pendingRows.remove(owner)
+        val owned = walls.entries.filter { it.value.owner == owner }.map { it.key }
+        for (wall in owned) {
             despawn(wall)
         }
     }
@@ -230,11 +234,15 @@ constructor(
 
     private fun cast(npc: Npc, params: Any?) {
         val element = params as? TitanElement ?: return
+        val owner = instances.instanceForNpc(npc) ?: return
         val origin = npc.spawnCoords
         val level = origin.level
-        val epoch = castEpoch
+        val epoch = castEpochs[owner] ?: 0
         val occupiedRows =
-            walls.values.mapTo(HashSet()) { it.tile.z }.apply { addAll(pendingRows) }
+            walls.values
+                .filter { it.owner == owner }
+                .mapTo(HashSet()) { it.tile.z }
+                .apply { addAll(pendingRows[owner].orEmpty()) }
         val freeRows =
             (origin.z + RoyalTitansArena.WALL_ROW_MIN..origin.z + RoyalTitansArena.WALL_ROW_MAX)
                 .filter { it !in occupiedRows }
@@ -243,9 +251,10 @@ constructor(
             return
         }
         val row = freeRows[deps.random.of(freeRows.size)]
-        pendingRows += row
+        val pending = pendingRows.getOrPut(owner) { HashSet() }
+        pending += row
         val tiles = element.wallColumnOffsets.map { CoordGrid(origin.x + it, row, level) }
-        clearRow(tiles)
+        clearRow(tiles, owner)
         val spot = SpotanimType(element.spawnSpot.asRSCM(RSCMType.SPOTANIM))
         for (tile in tiles) {
             deps.worldRepo.spotanimMap(spot, tile)
@@ -253,10 +262,12 @@ constructor(
         }
         deps.worldQueues.add(FORMATION_TICKS) {
             // A transition/reset wipes pending telegraphs; don't let a stale cast form a wall.
-            if (epoch != castEpoch) return@add
-            pendingRows -= row
+            if (epoch != (castEpochs[owner] ?: 0)) return@add
+            pendingRows[owner]?.remove(row)
             if (!npc.isSlotAssigned || npc.hitpoints <= 0) return@add
-            val formed = tiles.count { form(element, npc, it) }
+            for (tile in tiles) {
+                form(element, npc, tile, owner)
+            }
         }
     }
 
@@ -266,7 +277,7 @@ constructor(
         deps.worldRepo.soundArea(tile, second, delay = if (element == TitanElement.Fire) 120 else 122, radius = 1)
     }
 
-    private fun form(element: TitanElement, npc: Npc, tile: CoordGrid): Boolean {
+    private fun form(element: TitanElement, npc: Npc, tile: CoordGrid, owner: InstanceId): Boolean {
         // Two telegraphs resolved in the same tick could otherwise both add a hitbox/loc here.
         if (walls.values.any { it.tile == tile }) return false
         val occupied = deps.playerList.any { it.isValidTarget() && it.coords == tile }
@@ -286,7 +297,7 @@ constructor(
         val wall = Npc(element.hitbox, tile)
         wall.mode = NpcMode.None
         deps.npcRepo.add(wall, WALL_LIFETIME + 2)
-        walls[wall] = Wall(element, tile)
+        walls[wall] = Wall(owner, element, tile)
         clearVisuals(tile)
         val loc =
             LocInfo(
@@ -298,7 +309,7 @@ constructor(
         if (!added) {
             logger.warn { "[royal-titans] wall visual rejected at (${tile.x}, ${tile.z})" }
         }
-        elementals.destroyAt(tile, element.opposite)
+        elementals.destroyAt(owner, tile, element.opposite)
         scheduleDespawn(wall, WALL_LIFETIME)
         return added
     }
@@ -323,13 +334,14 @@ constructor(
         if (walls.values.any { it === wall }) action()
     }
 
-    private fun clearRow(tiles: List<CoordGrid>) {
+    private fun clearRow(tiles: List<CoordGrid>, owner: InstanceId) {
         if (tiles.isEmpty()) return
         val row = tiles.first()
         val occupied =
             walls.entries
                 .filter { (_, wall) ->
-                    wall.tile.level == row.level &&
+                    wall.owner == owner &&
+                        wall.tile.level == row.level &&
                         wall.tile.z == row.z &&
                         wall.tile.x in tiles.first().x..tiles.last().x
                 }
@@ -347,7 +359,8 @@ constructor(
         val targets =
             walls.entries
                 .filter { (_, other) ->
-                    other.element == wall.element &&
+                    other.owner == wall.owner &&
+                        other.element == wall.element &&
                         other.tile.level == wall.tile.level &&
                         other.tile.z == wall.tile.z &&
                         abs(other.tile.x - wall.tile.x) <= 1
@@ -397,7 +410,7 @@ constructor(
         }
     }
 
-    private class Wall(val element: TitanElement, val tile: CoordGrid)
+    private class Wall(val owner: InstanceId, val element: TitanElement, val tile: CoordGrid)
 
     companion object {
         const val CAST_HANDLER: String = "rt.wall.cast"
@@ -409,8 +422,10 @@ constructor(
         private const val HIT_DELAY = 1
 
         private val FIRE_CAST_SOUNDS =
-            "synth.royal_titans_fire_cast_1" to "synth.royal_titans_fire_cast_2"
+            "synth.rt_branda_queen_loc_attack_spawn_01" to
+                "synth.rt_branda_queen_loc_attack_spawn_02"
         private val ICE_CAST_SOUNDS =
-            "synth.royal_titans_ice_cast_1" to "synth.royal_titans_ice_cast_2"
+            "synth.rt_eldric_ice_king_loc_attack_spawn_01" to
+                "synth.rt_eldric_ice_king_loc_attack_spikes_01"
     }
 }

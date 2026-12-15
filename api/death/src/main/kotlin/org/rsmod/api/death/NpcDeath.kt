@@ -60,6 +60,19 @@ constructor(
         return access.npc.spawnDeathDrops(dropCoords)
     }
 
+    public fun dispatchKillHooks(
+        hero: Player,
+        npc: Npc,
+        lootTrackerEventId: Int = 0,
+        dropCoords: CoordGrid = npc.coords,
+    ): NpcDeathKillContext {
+        val context = NpcDeathKillContext(hero, npc, lootTrackerEventId, dropCoords)
+        for (hook in deathKillHooks) {
+            hook.onKill(context)
+        }
+        return context
+    }
+
     private fun Npc.spawnDeathDrops(dropCoords: CoordGrid): NpcDeathKillContext? {
         // TODO: Drop tables.
         val hero = findHero(players)
@@ -101,17 +114,7 @@ constructor(
                 }
             }
 
-            val killCtx =
-                NpcDeathKillContext(
-                    hero = hero,
-                    npc = this,
-                    lootTrackerEventId = lootTrackerEventId,
-                    dropCoords = dropCoords,
-                )
-            for (hook in deathKillHooks) {
-                hook.onKill(killCtx)
-            }
-            return killCtx
+            return dispatchKillHooks(hero, this, lootTrackerEventId, dropCoords)
         }
         return null
     }

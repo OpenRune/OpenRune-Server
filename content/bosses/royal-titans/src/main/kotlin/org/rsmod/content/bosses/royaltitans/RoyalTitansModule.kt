@@ -2,6 +2,9 @@ package org.rsmod.content.bosses.royaltitans
 
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.NpcRangedAccuracyHook
+import org.rsmod.api.death.NpcDeathDropContext
+import org.rsmod.api.death.NpcDeathDropHook
+import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.spells.attack.NpcSpellHitHook
 import org.rsmod.game.entity.Npc
@@ -14,7 +17,18 @@ class RoyalTitansModule : PluginModule() {
         addSetBinding<PlayerRespawnHook>(RoyalTitansDeaths::class.java)
         addSetBinding<NpcRangedAccuracyHook>(RoyalTitansRangedAccuracy::class.java)
         addSetBinding<NpcSpellHitHook>(RoyalTitansElementalSpells::class.java)
+        addSetBinding<NpcDeathDropHook>(RoyalTitansDropHook::class.java)
     }
+}
+
+class RoyalTitansDropHook @Inject constructor() : NpcDeathDropHook {
+    override fun tryConsume(context: NpcDeathDropContext): Boolean = false
+
+    override fun suppressesDropTable(context: NpcDeathKillContext): Boolean =
+        context.npc.isType("npc.rt_fire_queen") ||
+            context.npc.isType("npc.rt_ice_king") ||
+            context.npc.isType("npc.rt_fire_queen_inactive") ||
+            context.npc.isType("npc.rt_ice_king_inactive")
 }
 
 /**

@@ -17,6 +17,7 @@ import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.DamageExpr
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.player.clearInteractionRoute
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
@@ -38,6 +39,7 @@ constructor(
     private val walls: RoyalTitansWalls,
     private val elementals: RoyalTitansElementals,
     private val encounter: RoyalTitansEncounter,
+    private val death: NpcDeath,
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
@@ -78,6 +80,20 @@ constructor(
         for (element in TitanElement.entries) {
             val type = ServerCacheManager.getNpc(element.titanId) ?: continue
             onNpcQueue(type, "queue.death") {
+                val run = encounter.runOf(npc)
+                val alreadyDead =
+                    run != null &&
+                        if (element == TitanElement.Fire) run.queenDead else run.kingDead
+                if (run != null && !alreadyDead) {
+                    npc.findHero(deps.playerList)?.let { hero ->
+                        death.dispatchKillHooks(
+                            hero = hero,
+                            npc = npc,
+                            lootTrackerEventId = run.lootEventId,
+                            dropCoords = npc.coords,
+                        )
+                    }
+                }
                 val deadType = ServerCacheManager.getNpc(element.inactiveId) ?: return@onNpcQueue
                 noneMode()
                 changeType(deadType, Int.MAX_VALUE)
@@ -332,8 +348,8 @@ private suspend fun ProtectedAccess.lootTitan(
     soundSynth(if (element == TitanElement.Fire) FIRE_LOOT_SOUND else ICE_LOOT_SOUND)
 }
 
-private const val FIRE_LOOT_SOUND = "synth.royal_titans_fire_loot"
-private const val ICE_LOOT_SOUND = "synth.royal_titans_ice_loot"
+private const val FIRE_LOOT_SOUND = "synth.rt_branda_loot_collect_01"
+private const val ICE_LOOT_SOUND = "synth.rt_eldric_loot_collect_01"
 private const val PICKUP_ANIM_PRIORITY = 100
 
 private val TitanElement.meleeSeq: String

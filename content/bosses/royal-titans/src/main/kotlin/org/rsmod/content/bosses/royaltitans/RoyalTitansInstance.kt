@@ -46,6 +46,8 @@ constructor(
 
     override fun runsPreludeOnFreshRun(): Boolean = true
 
+    override fun destroyWhenEmpty(): Boolean = true
+
     override fun recordsKillTime(player: Player): Boolean = false
 
     override fun bestTimeVarp(): String = BEST_TIME_VARP
@@ -136,13 +138,7 @@ constructor(
 
     private suspend fun ProtectedAccess.startFight() {
         val spec = buildSpec()
-        val session =
-            manager.createServerOwned(key, spec, InstanceAccess.Friends, worldClock.cycle)
-                ?: run {
-                    mes("No arena is available, try again shortly.")
-                    return
-                }
-        val result = manager.join(player, session, worldClock.cycle, code = null, forceAccess = true)
+        val result = manager.create(player, key, spec, InstanceAccess.Friends, worldClock.cycle)
         completeInstanceEntry(result)
     }
 
@@ -232,7 +228,7 @@ constructor(
         // (a giant-lore dbrow); passing that id here throws while loading the music row and
         // took the server down on entry.
         private const val MUSIC = "dbrow.music_in_the_pits"
-        private const val CRAWL_SOUND = "synth.raft_climb"
+        private const val CRAWL_SOUND = "synth.climbing_loop"
         private const val FADE_CLEAR = 255
         private const val FADE_BLACK = 0
         private const val FADE_CLIENT_CYCLES = 50

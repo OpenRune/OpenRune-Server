@@ -12,6 +12,8 @@ import kotlin.math.max
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.combat.commons.magic.MagicSpellChecks
 import org.rsmod.api.combat.manager.PlayerAttackManager
+import org.rsmod.api.instances.InstanceId
+import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.hit.queueHit
@@ -39,12 +41,13 @@ constructor(
     private val aiPlayerInteractions: AiPlayerInteractions,
     private val npcList: NpcList,
     private val playerAttackManager: PlayerAttackManager,
+    private val instances: InstanceManager,
 ) {
-    private val active: MutableMap<Npc, TitanElement> = IdentityHashMap()
+    private val active: MutableMap<Npc, ActiveElemental> = IdentityHashMap()
 
     internal fun isElemental(npc: Npc): Boolean = active.containsKey(npc)
 
-    internal fun elementOf(npc: Npc): TitanElement? = active[npc]
+    internal fun elementOf(npc: Npc): TitanElement? = active[npc]?.element
 
     fun register(script: ScriptContext, spawnFor: (Npc) -> CoordGrid) {
         deps.extensionRegistry.register(CAST_HANDLER) { ctx ->
@@ -56,26 +59,26 @@ constructor(
         }
     }
 
-    fun clearAll() {
-        for (npc in active.keys.toList()) {
+    fun clearAll(owner: InstanceId) {
+        val owned = active.entries.filter { it.value.owner == owner }.map { it.key }
+        for (npc in owned) {
             delete(npc)
         }
-        active.clear()
     }
 
     /**
-     * The titans' defeat wipes the remaining elementals; each one plays its death animation and
-     * spotanim before it is removed a couple of ticks later.
+     * The titans' defeat wipes the remaining elementals of [owner]; each one plays its death
+     * animation and spotanim before it is removed a couple of ticks later.
      */
-    internal fun killAll() {
-        for ((npc, element) in active.entries.toList()) {
+    internal fun killAll(owner: InstanceId) {
+        for ((npc, record) in active.entries.filter { it.value.owner == owner }.toList()) {
             active.remove(npc)
             if (!npc.isSlotAssigned) continue
             npc.clearInteraction()
             npc.ignoreCombatInteractions = true
             npc.hideAllOps()
-            npc.anim(element.minionDeath)
-            npc.spotanim(element.minionDeathSpot)
+            npc.anim(record.element.minionDeath)
+            npc.spotanim(record.element.minionDeathSpot)
             deps.worldQueues.add(MINION_DEATH_FADE_TICKS) {
                 if (npc.isSlotAssigned) {
                     deps.npcRepo.del(npc, Int.MAX_VALUE)
@@ -84,21 +87,23 @@ constructor(
         }
     }
 
-    internal fun destroyAt(tile: CoordGrid, element: TitanElement) {
+    internal fun destroyAt(owner: InstanceId, tile: CoordGrid, element: TitanElement) {
         val doomed =
             active.entries
-                .filter { (npc, activeElement) -> activeElement == element && npc.coords == tile }
+                .filter { (npc, record) ->
+                    record.owner == owner && record.element == element && npc.coords == tile
+                }
                 .map { it.key }
         for (npc in doomed) {
             delete(npc)
         }
     }
 
-    internal fun destroyIn(tiles: Collection<CoordGrid>, element: TitanElement) {
+    internal fun destroyIn(owner: InstanceId, tiles: Collection<CoordGrid>, element: TitanElement) {
         val doomed =
             active.entries
-                .filter { (npc, activeElement) ->
-                    activeElement == element && npc.coords in tiles
+                .filter { (npc, record) ->
+                    record.owner == owner && record.element == element && npc.coords in tiles
                 }
                 .map { it.key }
         for (npc in doomed) {
@@ -135,11 +140,14 @@ constructor(
         damage: Int,
         hitDelay: Int,
     ) {
-        val element = active[primary] ?: return
+        val primaryRecord = active[primary] ?: return
+        val element = primaryRecord.element
         if (!element.isCleavedBy(spell)) return
         val centre = primary.coords
-        for ((other, otherElement) in active.entries.toList()) {
-            if (other === primary || otherElement != element) continue
+        for ((other, record) in active.entries.toList()) {
+            if (other === primary || record.owner != primaryRecord.owner || record.element != element) {
+                continue
+            }
             if (!other.isSlotAssigned || other.hitpoints <= 0) continue
             if (other.coords.level != centre.level) continue
             if (other.coords.chebyshevDistance(centre) > 1) continue
@@ -157,6 +165,7 @@ constructor(
     private fun cast(caster: Npc, target: Player, params: Any?, spawn: CoordGrid) {
         val parsed = params as? ElementalParams
         val element = parsed?.element ?: params as? TitanElement ?: return
+        val owner = instances.instanceForNpc(caster) ?: return
         val phaseTwo = parsed?.phaseTwo ?: false
         val tiles = RoyalTitansArena.elementalSummonTiles(spawn, element, phaseTwo) { deps.random.of(it) }
 
@@ -164,22 +173,25 @@ constructor(
             if (!caster.isSlotAssigned || caster.hitpoints <= 0) return@add
             if (!target.isValidTarget()) return@add
             for (tile in tiles) {
-                spawn(element, tile, target)
+                spawn(owner, element, tile, target)
             }
         }
     }
 
-    private fun spawn(element: TitanElement, tile: CoordGrid, target: Player) {
+    private fun spawn(owner: InstanceId, element: TitanElement, tile: CoordGrid, target: Player) {
         if (active.keys.any { it.isSlotAssigned && it.coords == tile }) return
         if (deps.npcRepo.findAll(tile).any { it.isSlotAssigned }) return
         val npc = Npc(element.minion, tile)
         deps.npcRepo.add(npc, MINION_LIFETIME)
-        active[npc] = element
+        active[npc] = ActiveElemental(owner, element)
         npc.anim(element.minionSpawn)
         npc.spotanim(SPAWN_SPOTS.getValue(element))
         npc.apPlayer2(target, aiPlayerInteractions)
         deps.worldQueues.add(EXPLODE_MIN_TICKS + deps.random.of(EXPLODE_TICK_SPREAD)) {
-            if (active[npc] == element && npc.isSlotAssigned && npc.hitpoints > 0) {
+            val record = active[npc]
+            if (record != null && record.owner == owner && record.element == element &&
+                npc.isSlotAssigned && npc.hitpoints > 0
+            ) {
                 explode(element, npc)
             }
         }
@@ -204,6 +216,8 @@ constructor(
         active.remove(npc)
         deps.worldQueues.add(EXPLODE_FADE_TICKS) { delete(npc) }
     }
+
+    private data class ActiveElemental(val owner: InstanceId, val element: TitanElement)
 
     companion object {
         const val CAST_HANDLER: String = "rt.elementals.cast"

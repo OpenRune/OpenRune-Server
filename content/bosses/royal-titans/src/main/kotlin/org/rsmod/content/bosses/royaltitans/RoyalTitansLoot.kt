@@ -26,6 +26,7 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.game.entity.Player
 
 enum class RoyalTitansLootMode {
@@ -44,6 +45,7 @@ class RoyalTitansLoot
 constructor(
     private val deps: BossDeps,
     private val objRepo: ObjRepository,
+    private val pets: PetRewards,
 ) {
     private val Player.lootNotificationOn by boolVarBit("varbit.option_lootnotification_on")
     private val Player.lootNotificationUntradeables by
@@ -54,29 +56,35 @@ constructor(
         element: TitanElement,
         mode: RoyalTitansLootMode,
         player: Player,
-        percent: Int,
+        damage: Int,
+        total: Int,
     ): List<RolledLoot> {
         val tables = tablesFor(element)
         val rolled = mutableListOf<RolledLoot>()
+        val percent = RoyalTitansMath.contributionPercent(damage, total)
         when (mode) {
             RoyalTitansLootMode.Loot -> {
                 val uniques = rollTable(tables.uniques, player).filter { rollPercent(percent) }
                 if (uniques.isNotEmpty()) {
-                    rolled += uniques.map { RolledLoot(it, SCALE_FULL) }
+                    rolled += uniques.map { RolledLoot(it, Scale.Full) }
                 } else {
                     repeat(MAIN_ROLLS) {
                         rolled +=
-                            rollTable(tables.main, player).map { RolledLoot(it, percent) }
+                            rollTable(tables.main, player).map {
+                                RolledLoot(it, Scale.Main(damage, total))
+                            }
                     }
                 }
             }
             RoyalTitansLootMode.Sacrifice -> Unit
             RoyalTitansLootMode.Pages ->
                 rolled +=
-                    rollTable(tables.pages, player).map { RolledLoot(it, percent) }
+                    rollTable(tables.pages, player).map {
+                        RolledLoot(it, Scale.Pages(damage, total))
+                    }
         }
-        rolled += rollTable(tables.clues, player).map { RolledLoot(it, SCALE_FULL) }
-        rolled += rollTable(tables.pet(mode), player).map { RolledLoot(it, SCALE_FULL) }
+        rolled += rollTable(tables.clues, player).map { RolledLoot(it, Scale.Full) }
+        rolled += rollTable(tables.pet(mode), player).map { RolledLoot(it, Scale.Full) }
         return rolled
     }
 
@@ -89,9 +97,21 @@ constructor(
         if (obj.isEmpty()) {
             return
         }
-        val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return
         val base = item.rollCount(deps.random)
-        val count = scaleCount(base, rolled.scalePercent)
+        val count =
+            when (val scale = rolled.scale) {
+                is Scale.Full -> base
+                is Scale.Main -> RoyalTitansMath.mainQuantity(base, scale.damage, scale.total)
+                is Scale.Pages -> RoyalTitansMath.pageQuantity(base, scale.damage, scale.total)
+            }
+        if (count <= 0) {
+            return
+        }
+        if (pets.give(player, obj)) {
+            CollectionLog.grant(player, obj, count)
+            return
+        }
+        val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return
         CollectionLog.grant(player, obj, count)
         notifyValuableDrop(player, type, count)
         player.invAddOrDrop(objRepo, obj, count)
@@ -133,9 +153,6 @@ constructor(
     private fun rollPercent(percent: Int): Boolean =
         percent >= SCALE_FULL || deps.random.of(SCALE_FULL) < percent
 
-    private fun scaleCount(base: Int, percent: Int): Int =
-        RoyalTitansMath.scaleQuantity(base, percent)
-
     private fun tablesFor(element: TitanElement): TitanTables =
         if (element == TitanElement.Fire) BRANDA else ELDRIC
 
@@ -151,7 +168,15 @@ constructor(
             if (mode == RoyalTitansLootMode.Sacrifice) sacrificePet else normalPet
     }
 
-    data class RolledLoot(val item: DropRollItem, val scalePercent: Int)
+    data class RolledLoot(val item: DropRollItem, val scale: Scale)
+
+    sealed interface Scale {
+        data object Full : Scale
+
+        data class Main(val damage: Int, val total: Int) : Scale
+
+        data class Pages(val damage: Int, val total: Int) : Scale
+    }
 
     private companion object {
         private const val MAIN_ROLLS = 2

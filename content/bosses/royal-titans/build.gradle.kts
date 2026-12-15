@@ -26,7 +26,10 @@ dependencies {
     implementation(projects.api.spells)
     implementation(projects.content.drops)
     implementation(projects.content.interfaces.collectionLog)
+    implementation(projects.content.other.pets)
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
+
+    testImplementation(libs.mockk)
 }

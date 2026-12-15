@@ -10,6 +10,7 @@ import dev.openrune.types.aconverted.SynthType
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.commons.NpcRangedAccuracyHook
 import org.rsmod.api.combat.commons.fx.MeleeAnimationAndSound
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.magic.Spellbook
@@ -82,6 +83,7 @@ constructor(
     private val playerInteractions: PlayerInteractions,
     private val playerTInteractions: PlayerTInteractions,
     private val pvpPlayerHitHooks: Set<PvPPlayerHitHook>,
+    private val npcRangedAccuracyHooks: Set<NpcRangedAccuracyHook> = emptySet(),
 ) {
     public fun beginAttack(
         source: Player,
@@ -934,16 +936,20 @@ constructor(
         attackStyle: RangedAttackStyle?,
         blockType: RangedAttackType?,
         specMultiplier: Double,
-    ): Boolean =
-        accuracy.rollRangedAccuracy(
+    ): Boolean {
+        val accuracyMultiplier =
+            specMultiplier *
+                (npcRangedAccuracyHooks.maxOfOrNull { it.multiplier(source, target) } ?: 1.0)
+        return accuracy.rollRangedAccuracy(
             player = source,
             target = target,
             attackType = attackType,
             attackStyle = attackStyle,
             blockType = blockType,
-            specMultiplier = specMultiplier,
+            specMultiplier = accuracyMultiplier,
             random = random,
         )
+    }
 
     private fun rollRangedAccuracy(
         source: Player,

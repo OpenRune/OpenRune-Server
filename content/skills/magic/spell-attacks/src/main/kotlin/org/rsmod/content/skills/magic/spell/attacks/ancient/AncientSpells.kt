@@ -2,6 +2,7 @@ package org.rsmod.content.skills.magic.spell.attacks.ancient
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.ItemServerType
 import dev.openrune.types.hunt.HuntVis
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
@@ -26,6 +27,7 @@ import org.rsmod.api.spells.attack.SpellAttack
 import org.rsmod.api.spells.attack.SpellAttackManager
 import org.rsmod.api.spells.attack.SpellAttackMap
 import org.rsmod.api.spells.attack.SpellAttackRepository
+import org.rsmod.api.spells.attack.SpellCastFx
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -57,7 +59,7 @@ constructor(
     private inner class AncientSpellAttack(
         private val manager: SpellAttackManager,
         private val spell: AncientSpell,
-    ) : SpellAttack {
+    ) : SpellAttack, SpellCastFx {
         override suspend fun ProtectedAccess.attack(target: Npc, attack: CombatAttack.Spell) {
             cast(target, attack)
         }
@@ -66,23 +68,46 @@ constructor(
             cast(target, attack)
         }
 
+        override fun ProtectedAccess.playCast(
+            target: PathingEntity,
+            weapon: ItemServerType?,
+        ): ProjAnim {
+            player.anim(spell.tier.anim, priority = 6)
+            spell.launch?.let { spotanim(it, height = 92) }
+            soundSynth(spell.castSound)
+            val primary = baseProjectile(target)
+            sendTravel(target, primary)
+            return primary
+        }
+
+        override fun ProtectedAccess.playImpact(target: PathingEntity, clientDelay: Int) {
+            manager.playHitFx(
+                source = this,
+                target = target,
+                clientDelay = clientDelay,
+                castSound = null,
+                soundRadius = 8,
+                hitSpot = spell.impact,
+                hitSpotHeight = spell.impactHeight,
+                hitSound = spell.hitSound,
+            )
+        }
+
         private fun ProtectedAccess.cast(target: PathingEntity, attack: CombatAttack.Spell) {
             val castResult = manager.attemptCast(this, attack)
             if (castResult.isFailure()) {
                 return
             }
 
-            player.anim(spell.tier.anim, priority = 6)
-            spell.launch?.let { spotanim(it, height = 92) }
-            soundSynth(spell.castSound)
-
-            val primary = baseProjectile(target)
+            val primary = playCast(target, getOrNull(attack.weapon))
             val (serverDelay, clientDelay) = primary.durations
             val targets = if (spell.tier.multiTarget) collectTargets(target) else listOf(target)
             val sceptre = player.wieldsAncientSceptre()
 
             for (victim in targets) {
-                sendTravel(victim, primary)
+                if (victim !== target) {
+                    sendTravel(victim, primary)
+                }
                 hitTarget(victim, attack, castResult, clientDelay, serverDelay, sceptre)
             }
             manager.continueCombatIfAutocast(this, target)
@@ -105,16 +130,7 @@ constructor(
             }
 
             val damage = manager.rollMaxHit(this, target, attack, castResult, spell.maxHit)
-            manager.playHitFx(
-                source = this,
-                target = target,
-                clientDelay = clientDelay,
-                castSound = null,
-                soundRadius = 8,
-                hitSpot = spell.impact,
-                hitSpotHeight = spell.impactHeight,
-                hitSound = spell.hitSound,
-            )
+            playImpact(target, clientDelay)
             manager.giveCombatXp(this, target, attack, damage)
             manager.queueMagicHit(this, target, spellObj, damage, clientDelay, serverDelay)
 

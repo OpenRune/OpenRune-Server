@@ -268,13 +268,14 @@ constructor(
             return
         }
         val uuid = player.uuid ?: return
-        if (!run.looted.add(uuid)) {
+        if (!hasContribution(run, uuid) || uuid in run.looted) {
             player.mes(
                 "You do not feel worthy enough to loot ${element.displayName}.",
                 ChatType.GameMessage,
             )
             return
         }
+        run.looted.add(uuid)
         if (!run.lootStarted) {
             run.lootStarted = true
             if (!run.fadeStarted) {
@@ -285,8 +286,9 @@ constructor(
                 "<col=ef1020>The Royal Titans will reinvigorate themselves in 18 seconds.</col>",
             )
         }
-        val percent = contributionPercent(run, uuid)
-        val rolled = loot.roll(element, mode, player, percent)
+        val damage = run.damage[uuid] ?: 0
+        val total = run.damage.values.sum()
+        val rolled = loot.roll(element, mode, player, damage, total)
         for (entry in rolled) {
             loot.give(player, npc.visType.id, run.lootEventId, entry)
         }
@@ -303,8 +305,11 @@ constructor(
         val run = runOf(npc) ?: return false
         if (!run.queenDead || !run.kingDead) return false
         val uuid = player.uuid ?: return false
-        return uuid !in run.looted
+        return hasContribution(run, uuid) && uuid !in run.looted
     }
+
+    private fun hasContribution(run: Run, uuid: Long): Boolean =
+        (run.damage[uuid] ?: 0) > 0
 
     /**
      * Phase two is entered from two places: the 35% auto transition for the titan that crossed it,
@@ -431,8 +436,8 @@ constructor(
 
     private fun onPairKilled(run: Run) {
         val tick = deps.mapClock.cycle
-        walls.clearAll()
-        elementals.killAll()
+        walls.clearAll(run.session.id)
+        elementals.killAll(run.session.id)
         run.respawnAt = tick + RESPAWN_TICKS
         run.fadeStarted = false
         run.looted.clear()
@@ -524,6 +529,8 @@ constructor(
         runs.remove(run.session.id)
         clearPulse(run)
         removePhaseTwoLocs(run)
+        walls.clearAll(run.session.id)
+        elementals.clearAll(run.session.id)
     }
 
     private fun active(run: Run): Boolean {
@@ -659,7 +666,7 @@ constructor(
                 for (tile in tiles) {
                     deps.worldRepo.spotanimMap(spot, tile)
                 }
-                elementals.destroyIn(tiles, element.opposite)
+                elementals.destroyIn(run.session.id, tiles, element.opposite)
                 hitPlayers(run, npc, tiles)
             }
         }
@@ -682,8 +689,8 @@ constructor(
     private fun reset(run: Run) {
         clearPulse(run)
         removePhaseTwoLocs(run)
-        walls.clearAll()
-        elementals.clearAll()
+        walls.clearAll(run.session.id)
+        elementals.clearAll(run.session.id)
         val target = players(run).firstOrNull { it.isValidTarget() }
         // The corpses fade first, then the new pair appears a couple of ticks apart (OSRS).
         for (titan in listOf(run.queen, run.king)) {
@@ -870,9 +877,6 @@ constructor(
         }
     }
 
-    private fun contributionPercent(run: Run, uuid: Long): Int =
-        RoyalTitansMath.contributionPercent(run.damage[uuid] ?: 0, run.damage.values.sum())
-
     class Run(val session: InstanceSession, var queen: Npc, var king: Npc) {
         val damage = HashMap<Long, Int>()
         val looted = HashSet<Long>()
@@ -949,7 +953,8 @@ constructor(
         private const val RANGED_ACCURACY_BOOST = 6.0
         private const val RESPAWN_TICKS = 30
         private const val CORPSE_FADE_LEAD = 5
-        private const val AOE_WAVE_SOUND = "synth.royal_titans_aoe_wave"
+        private const val AOE_WAVE_SOUND =
+            "synth.rt_branda_fire_queen_special_aoe_attack_down_whoosh_impact_01"
         private const val AOE_WAVE_SOUND_DELAY = 28
         private const val AOE_WAVE_SOUND_GAP = 60
         private const val KNOCKBACK_MIN_HIT = 15

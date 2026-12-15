@@ -1,5 +1,6 @@
 package org.rsmod.api.combat.manager
 
+import org.rsmod.api.combat.commons.NpcRangedAccuracyHook
 import org.rsmod.api.combat.commons.magic.SpellQuestRequirement
 import org.rsmod.plugin.module.PluginModule
 
@@ -11,5 +12,6 @@ public class CombatManagerModule : PluginModule() {
         bindInstance<RangedAmmoManager>()
 
         newSetBinding<SpellQuestRequirement>()
+        newSetBinding<NpcRangedAccuracyHook>()
     }
 }
