@@ -466,14 +466,13 @@ constructor(
 
     /** The raid fails once every member in the fight is jailed (three ticks on, as tsps). */
     fun checkWipe(raid: TobRaid) {
-        if (raid.over) return
+        if (raid.over || raid.failed) return
         val inFight = fightMembers(raid)
         if (inFight.isEmpty() || inFight.any { !raid.member(it).jailed }) return
         deps.worldQueues.add(WIPE_DELAY) {
             val waiting = fightMembers(raid)
-            if (raid.over || waiting.isEmpty() || waiting.any { !raid.member(it).jailed }) {
-                return@add
-            }
+            val wiped = waiting.isNotEmpty() && waiting.all { raid.member(it).jailed }
+            if (raid.over || raid.failed || !wiped) return@add
             if (raid.isEntry) retryRoom(raid) else fail(raid)
         }
     }
@@ -496,15 +495,16 @@ constructor(
         }
     }
 
-    /** Wiki: an Entry Mode wipe hands out bandages; each raider is topped up to a chest's worth. */
+    /** Wiki: an Entry Mode wipe hands each raider three more bandages, as many as fit. */
     private fun giveRetryBandages(player: Player) {
-        val missing = RETRY_BANDAGES - player.inv.count(BANDAGES)
-        if (missing > 0) player.invAdd(player.inv, BANDAGES, missing, strict = false)
+        val room = minOf(RETRY_BANDAGES, player.inv.count { it == null })
+        if (room > 0) player.invAdd(player.inv, BANDAGES, room)
     }
 
     /** Wiki: a wipe outside Entry Mode costs everyone their unprotected items, kept to reclaim. */
     private fun fail(raid: TobRaid) {
-        if (raid.over) return
+        if (raid.over || raid.failed) return
+        raid.failed = true
         for (player in raid.players.toList()) {
             val member = raid.member(player)
             if (!raid.isEntry && member.jailed) retrieval.store(player, member.protectItem)
@@ -594,7 +594,7 @@ constructor(
         private const val COMPLETE_JINGLE = "jingle.tob_boss_killed_jingle"
         private const val DAWNBRINGER = "obj.verzik_special_weapon"
         private const val BANDAGES = "obj.tob_bandages"
-        private const val RETRY_BANDAGES = 10
+        private const val RETRY_BANDAGES = 3
 
         private const val PARTY_SLOT = "varbit.tob_client_partyslot"
         private const val BAR_KIND = "varbit.tob_client_waveprogress_type"

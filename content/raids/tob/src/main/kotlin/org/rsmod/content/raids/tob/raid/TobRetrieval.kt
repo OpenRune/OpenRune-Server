@@ -14,7 +14,7 @@ import org.rsmod.game.inv.Inventory
 /**
  * Wiki: when the whole party dies, everyone loses their unprotected items, untradeables included,
  * to the storage chest at Ver Sinhaza; they cost 100,000 coins to unlock. Each wipe replaces what
- * the chest held before.
+ * the chest held before, and dying anywhere else before claiming them loses them for good.
  */
 @Singleton
 class TobRetrieval @Inject constructor(private val drops: PlayerDeathDrops) {
@@ -63,6 +63,13 @@ class TobRetrieval @Inject constructor(private val drops: PlayerDeathDrops) {
         const val FEE = 100_000
 
         var Player.tobRetrievalLocked by intVarp("varp.tob_retrieval_locked")
+
+        fun discard(player: Player) {
+            val chest = player.invMap[INV] ?: return
+            if (chest.isEmpty()) return
+            chest.fillNulls()
+            player.tobRetrievalLocked = 0
+        }
         val Player.tobRetrieval: Inventory
             get() = invMap.getOrPut(INV)
     }

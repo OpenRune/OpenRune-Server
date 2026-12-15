@@ -22,6 +22,7 @@ class TobRaid(
     var totalTicks = 0
     var startCycle = 0
     var over = false
+    var failed = false
     var ticking = false
 
     val room: TobRoom?
