@@ -4,16 +4,20 @@ import dev.openrune.map.MapSingletons.collision
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.obj.isSuccess
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpObj4
 import org.rsmod.api.script.onPlayerQueueWithArgs
@@ -32,7 +36,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 import skillSuccess
 
 public class BurnLogEvents @Inject constructor(
-    private val objRepo: ObjRegistry,
+    private val objRepo: ObjRepository,
     private val objRegistry: ObjRegistry,
     private val locRepo: LocRepository,
     private val worldClock: MapClock,
@@ -53,7 +57,9 @@ public class BurnLogEvents @Inject constructor(
 
     override fun ScriptContext.startup() {
         FiremakingLogsRow.all().forEach { log ->
-            onOpHeldU("obj.tinderbox", log.input) { startBurn(log, method = BurnMethod.Tinderbox) }
+            onOpHeldU("obj.tinderbox", log.input) {
+                startBurn(log, method = BurnMethod.Tinderbox, logSlot = it.secondSlot)
+            }
             onOpHeldU(log.input) {
                 val barbarianAnim = it.second.paramOrNull(params.barbarian_firemaking_anim)
                     ?: return@onOpHeldU
@@ -61,7 +67,7 @@ public class BurnLogEvents @Inject constructor(
                 if (animName.isBlank()) {
                     return@onOpHeldU
                 }
-                startBurn(log, method = BurnMethod.Bow, burnAnim = animName)
+                startBurn(log, method = BurnMethod.Bow, burnAnim = animName, logSlot = it.firstSlot)
             }
             onOpObj4(log.input) { startBurn(log, it.obj, BurnMethod.Tinderbox) }
         }
@@ -74,30 +80,44 @@ public class BurnLogEvents @Inject constructor(
         groundObj: Obj? = null,
         method: BurnMethod,
         burnAnim: String = "seq.human_createfire",
+        logSlot: Int? = null,
     ) {
         if (!canBurn(log, groundObj, method)) {
             resetAnim()
             return
         }
 
-        var obj = groundObj
-
-        if (obj == null) {
-            invDel(player.inv, log.input.internalName)
-            obj = Obj.fromServer(worldClock, coords, log.input.internalName, 1)
-            objRegistry.add(obj)
-        }
+        val obj = groundObj ?: dropLog(log, checkNotNull(logSlot)) ?: return
 
         stopAction()
         anim(burnAnim)
-        player.mes(
+        player.spam(
             when (method) {
                 BurnMethod.Tinderbox -> "You attempt to light the logs."
+                // UNVERIFIED: bow attempt message type (guess)
                 BurnMethod.Bow -> "You attempt to light the logs with your bow."
             },
         )
 
-        weakQueue("queue.firemaking_light", player.skillCycles("stat.firemaking", 4), BurnTask(log, obj, method))
+        val cycles = player.skillCycles("stat.firemaking", 4)
+        // Ground ops run after this tick's queue pass; held ops run before it.
+        // UNVERIFIED: first-roll offset matches inventory lights for ground logs (guess)
+        val delay = if (groundObj == null) cycles else (cycles - 1).coerceAtLeast(1)
+        weakQueue("queue.firemaking_light", delay, BurnTask(log, obj, method, coords))
+    }
+
+    private fun ProtectedAccess.dropLog(log: FiremakingLogsRow, slot: Int): Obj? {
+        val name = log.input.internalName
+        val removal = invDel(inv, name, slot = slot, autoCommit = false, ignoreVirtualStorage = true)
+        if (!removal.success) {
+            return null
+        }
+        val obj = Obj.fromOwner(player, coords, name, 1)
+        if (!objRepo.add(obj, duration = 300)) {
+            return null
+        }
+        removal.commitAll()
+        return obj
     }
 
     private fun ProtectedAccess.canBurn(
@@ -105,7 +125,7 @@ public class BurnLogEvents @Inject constructor(
         obj: Obj?,
         method: BurnMethod,
     ): Boolean {
-        if (obj != null && !objRepo.isValid(player, obj)) {
+        if (obj != null && objRegistry.findAll(obj.coords).none { it === obj && it.isVisibleTo(player) }) {
             return false
         }
 
@@ -136,9 +156,19 @@ public class BurnLogEvents @Inject constructor(
         locRepo.findExact(tile, LocShape.CentrepieceStraight) != null ||
             locRepo.findExact(tile, LocShape.CentrepieceDiagonal) != null
 
+    @OptIn(InternalApi::class)
     private fun ProtectedAccess.processBurnTick(task: BurnTask) {
-        if (!canBurn(task.log, task.obj, task.method)) {
-            resetAnim()
+        val finishTile = task.finishTile
+        if (player.hitpoints == 0 || player.pendingLogout || player.isPendingLogout() ||
+            coords != (finishTile ?: task.startTile) || !canBurn(task.log, task.obj, task.method)
+        ) {
+            if (finishTile == null) {
+                resetAnim()
+            }
+            return
+        }
+        if (finishTile != null) {
+            completeBurn(task)
             return
         }
 
@@ -152,16 +182,25 @@ public class BurnLogEvents @Inject constructor(
             )
 
         if (!success) {
-            weakQueue("queue.firemaking_light", player.skillCycles("stat.firemaking", 4), task)
+            // A weak queue added here counts the current tick.
+            weakQueue("queue.firemaking_light", player.skillCycles("stat.firemaking", 4) + 1, task)
             return
         }
 
-        completeBurn(task)
+        resetAnim()
+        val step = if (coords == task.obj.coords && !player.bound && !player.isFrozen) {
+            collision.firstStepDestination(coords, walkDirections)
+        } else {
+            null
+        }
+        step?.let(::walk)
+        task.finishTile = step ?: coords
+        // The next log click must not cancel an ignition after its step.
+        queue("queue.firemaking_light", 1, task)
     }
 
     private fun ProtectedAccess.completeBurn(task: BurnTask) {
-        if (!objRepo.del(task.obj).isSuccess()) {
-            resetAnim()
+        if (!objRegistry.del(task.obj).isSuccess()) {
             return
         }
 
@@ -172,7 +211,7 @@ public class BurnLogEvents @Inject constructor(
             fireCoords,
             fireId,
             (100..200).random(),
-            LocAngle.West,
+            LocAngle.North,
             LocShape.CentrepieceStraight,
             onDespawn = {
                 val ashes = Obj.fromServer(worldClock, fireCoords, "obj.ashes", 1)
@@ -180,7 +219,10 @@ public class BurnLogEvents @Inject constructor(
             },
         )
 
-        resetAnim()
+        player.spam("The fire catches and the logs begin to burn.")
+        faceSquare(fireCoords)
+        soundSynth("synth.fire_lit")
+
         val xpModifier = xpMods.get(player, "stat.firemaking")
         val xp = task.log.xp * task.method.xpMultiplier(task.log.input.internalName) * xpModifier
         statAdvance("stat.firemaking", xp)
@@ -191,21 +233,14 @@ public class BurnLogEvents @Inject constructor(
                 usedBow = task.method == BurnMethod.Bow,
             )
         publish(SkillingActionCompleteEvent(player, context))
-        mes("The fire catches and the logs begin to burn.")
-
-        moveAwayFromFire(fireCoords)
-        faceSquare(fireCoords)
     }
 
-    private fun ProtectedAccess.moveAwayFromFire(coords: CoordGrid) {
-        val dest = collision.firstStepDestination(coords, walkDirections) ?: return
-        walk(dest)
-    }
-
-    data class BurnTask(
+    private class BurnTask(
         val log: FiremakingLogsRow,
         val obj: Obj,
         val method: BurnMethod,
+        val startTile: CoordGrid,
+        var finishTile: CoordGrid? = null,
     )
 
     enum class BurnMethod {
