@@ -1,4 +1,4 @@
-﻿package org.rsmod.api.game.process.npc.mode
+package org.rsmod.api.game.process.npc.mode
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.MoveRestrict
@@ -236,4 +236,3 @@ class NpcWanderModeProcessorTest {
         }
     }
 }
-

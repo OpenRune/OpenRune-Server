@@ -1,4 +1,4 @@
-﻿package org.rsmod.api.game.process.npc.mode
+package org.rsmod.api.game.process.npc.mode
 
 import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
