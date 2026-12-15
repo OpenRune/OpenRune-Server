@@ -149,6 +149,7 @@ constructor(
             return
         }
         anim(STALL_SEQ)
+        soundSynth(PICK_SYNTH)
         delay(2)
         val source = SkillingProductSource.StallThieving(loc)
         val awarded = awardLoot(loot, stall.experience, source) ?: return
@@ -156,6 +157,8 @@ constructor(
             CollectionLog.grant(player, drop.obj, drop.count)
             mes("You steal ${describe(drop.obj, drop.count)}.")
         }
+        trackStallLoot(loc, awarded.loot)
+        soundSynth(PICK_SYNTH)
         petRewards.rollSkillingPet(player, ROCKY, THIEVING, stall.rockyChance)
         if (awarded.depletes) {
             restock(loc, stall)
@@ -317,6 +320,15 @@ constructor(
         for (drop in loot) {
             val obj = drop.obj.asRSCM(RSCMType.OBJ)
             ClientScripts.lootTrackerAddLoot(player, npcId, eventId, obj, drop.count)
+        }
+    }
+
+    private fun ProtectedAccess.trackStallLoot(loc: BoundLocInfo, loot: List<LootDrop>) {
+        val eventId = nextLootTrackerEventId()
+        ClientScripts.lootTrackerAddLocSource(player, loc.id, eventId, THIEVING_LOOT_SOURCE)
+        for (drop in loot) {
+            val obj = drop.obj.asRSCM(RSCMType.OBJ)
+            ClientScripts.lootTrackerAddLocLoot(player, loc.id, eventId, obj, drop.count)
         }
     }
 
