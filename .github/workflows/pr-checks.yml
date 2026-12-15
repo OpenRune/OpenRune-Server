@@ -23,9 +23,11 @@ concurrency:
 
 jobs:
   formatting:
+    if: github.event.pull_request.draft != true
     uses: ./.github/workflows/format.yml
 
   check-revision:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -58,7 +60,7 @@ jobs:
           PY
 
   gameval-conflicts:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
     uses: ./.github/workflows/gameval-conflicts.yml
     permissions:
       actions: write
@@ -68,7 +70,7 @@ jobs:
   check-gamevals:
     # Keep this job name stable for the required status check.
     needs: [formatting, check-revision, gameval-conflicts]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
