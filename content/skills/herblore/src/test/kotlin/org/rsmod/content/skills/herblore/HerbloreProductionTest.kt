@@ -11,6 +11,8 @@ import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
+import net.rsprot.protocol.game.outgoing.varp.VarpLarge
+import net.rsprot.protocol.game.outgoing.varp.VarpSmall
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -102,6 +104,37 @@ class HerbloreProductionTest {
         assertEquals(0, f.player.inv.physicalCount("obj.ranarrvial"))
         assertEquals(1, f.player.inv.physicalCount("obj.snape_grass"))
         assertEquals(1, f.player.inv.physicalCount(potion.outputPotion.internalName))
+    }
+
+    @Test
+    fun `chemistry brews spend private charges without sharing or transmitting them`() {
+        val f = Fixture()
+        val alchemistCharges = "varbit.charges_alchemists_amulet_quantity"
+        VarPlayerIntMapSetter.set(f.player, alchemistCharges, 1)
+        f.player.chemistryStopOnCrumble = true
+        f.player.processedMapClock = 1
+        val potion = prayerPotion()
+        f.player.front = InvObj("obj.amulet_of_chemistry")
+        f.player.inv[0] = InvObj("obj.ranarrvial")
+        f.player.inv[1] = InvObj("obj.snape_grass")
+        assertEquals(AmuletOfChemistry.MAX_CHARGES, f.player.chemistryChargeCount())
+        val result = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertTrue(potion.brew(f.player, result.output, NO_SAVES))
+        AmuletOfChemistry.applyBrewOutput(f.player, result)
+
+        assertEquals(4, f.player.chemistryChargeCount())
+        assertTrue(f.player.shouldStopBrewingOnChemistryCrumble())
+        assertEquals(1, f.player.vars[alchemistCharges])
+        val privateVarp = "varp.herblore_amulet_chemistry".asRSCM()
+        val oldVarp = "varp.charges_toggle_quantity_18".asRSCM()
+        assertTrue(f.messages.none {
+            val varp = when (it) {
+                is VarpSmall -> it.id
+                is VarpLarge -> it.id
+                else -> return@none false
+            }
+            varp == privateVarp || varp == oldVarp
+        }) { "Unexpected charge packet in ${f.messages}" }
     }
 
     @Test
