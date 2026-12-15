@@ -276,7 +276,7 @@ class DelrithFightTest {
         private val context = ProtectedAccessContextFactory.empty().copy(
             getEventBus = { events }, getAlignment = { TextAlignment() },
             getCollision = { collision }, getNpcList = { npcs },
-            getTeleportValidator = { PlayerTeleportValidator(emptySet()) },
+            getTeleportValidator = { PlayerTeleportValidator(emptySet(), events) },
             getAreaChecker = { AreaChecker(regions, AreaIndex()) },
         )
         private val factory = mockk<ProtectedAccessContextFactory> { every { create() } returns context }
