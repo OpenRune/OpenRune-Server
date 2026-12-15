@@ -16,6 +16,7 @@ dependencies {
     implementation(projects.content.interfaces.collectionLog)
     testImplementation(libs.mockk)
     testImplementation(projects.api.deathPlugin)
+    testImplementation(projects.api.instances)
     testImplementation(projects.api.market)
     testImplementation(projects.api.registry)
     testImplementation(projects.api.repo)

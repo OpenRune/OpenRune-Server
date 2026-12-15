@@ -221,6 +221,9 @@ constructor(
 
     public fun sessionForId(id: InstanceId): InstanceSession? = sessions[id]
 
+    public fun exitFor(player: Player): CoordGrid? =
+        sessionForPlayer(player)?.placement?.exitCoord?.takeUnless { it == CoordGrid.ZERO }
+
     public fun sessionForRegion(regionId: Int): InstanceSession? =
         regionToInstance[regionId]?.let(sessions::get)
 

@@ -20,8 +20,10 @@ import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandlingResolver
+import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.plugin.StandardPvmDeathHook
 import org.rsmod.api.death.plugin.UimPlayerDeathHook
+import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.ironman.PlayerGamemode
@@ -54,14 +56,44 @@ class UimDeathDropsTest {
                 { it.copy(inWilderness = true, inInstance = true) },
             )
         for (death in deaths) {
-            val f = Fixture()
-            val context = death(f.context)
-            f.die(context)
-            f.assertPile(context, visibleTo = f.player, hiddenFrom = listOf(f.other))
+            for (gravestones in listOf(true, false)) {
+                val f = Fixture(gravestones)
+                val context = death(f.context)
+                f.die(context)
+                f.assertPile(context, visibleTo = f.player, hiddenFrom = listOf(f.other))
+                f.advance(PlayerDeathDrops.DROP_DURATION_STANDARD - 1)
+                f.assertPile(context, visibleTo = f.player, hiddenFrom = listOf(f.other))
+                f.advance(1)
+                assertTrue(f.ground().isEmpty(), "$context")
+            }
+        }
+    }
+
+    @Test
+    fun `an instance death leaves the pile outside the instance`() {
+        val f = Fixture()
+        val context = f.context.copy(inInstance = true)
+        f.die(context)
+        assertEquals(EXIT, f.pile)
+        f.assertPile(context, visibleTo = f.player, hiddenFrom = listOf(f.other))
+    }
+
+    @Test
+    fun `an encounter's own recovery tile keeps the pile private`() {
+        for (gravestones in listOf(true, false)) {
+            val f = Fixture(gravestones)
+            val encounter =
+                object : PlayerDeathHook {
+                    override val priority: Int = 10
+
+                    override fun handleDeath(context: PlayerDeathContext) =
+                        PlayerDeathDrops.ultimateIronmanPile(context.player, RECOVERY)
+                }
+            f.die(f.context, extraHooks = listOf(encounter))
+            assertEquals(RECOVERY, f.pile)
+            f.assertPile(f.context, visibleTo = f.player, hiddenFrom = listOf(f.other))
             f.advance(PlayerDeathDrops.DROP_DURATION_STANDARD - 1)
-            f.assertPile(context, visibleTo = f.player, hiddenFrom = listOf(f.other))
-            f.advance(1)
-            assertTrue(f.ground().isEmpty(), "$context")
+            f.assertPile(f.context, visibleTo = f.player, hiddenFrom = listOf(f.other))
         }
     }
 
@@ -83,7 +115,11 @@ class UimDeathDropsTest {
                     hiddenFrom = listOf(f.player, f.other),
                 )
                 f.advance(PlayerDeathDrops.PVP_REVEAL_DELAY)
-                assertTrue(f.ground().single { it.type == GEAR.id }.isVisibleTo(f.other))
+                for (obj in f.ground()) {
+                    val privateSupply = inWilderness && obj.type == SUPPLY.id
+                    assertEquals(!privateSupply, obj.isVisibleTo(f.other), "$obj $context")
+                    assertTrue(obj.isVisibleTo(f.killer), "$obj $context")
+                }
             }
         }
     }
@@ -95,7 +131,10 @@ class UimDeathDropsTest {
             val context = f.context.copy(inWilderness = inWilderness, recentPvpDamage = true)
             f.die(context)
             f.assertAccountedFor(context)
-            assertTrue(f.ground().single { it.type == GEAR.id }.isVisibleTo(f.other))
+            for (obj in f.ground()) {
+                val privateSupply = inWilderness && obj.type == SUPPLY.id
+                assertEquals(!privateSupply, obj.isVisibleTo(f.other), "$obj $context")
+            }
         }
     }
 
@@ -127,7 +166,7 @@ class UimDeathDropsTest {
     fun `other accounts keep their own death rules`() {
         val f = Fixture()
         val normal = f.context.copy(gamemode = PlayerGamemode.NORMAL, hasProtectItem = false)
-        assertNull(UimPlayerDeathHook().handleDeath(normal))
+        assertNull(UimPlayerDeathHook(mockk()).handleDeath(normal))
         val handlings =
             listOf(
                 StandardPvmDeathHook().handleDeath(normal),
@@ -139,7 +178,7 @@ class UimDeathDropsTest {
         }
     }
 
-    private class Fixture {
+    private class Fixture(private val gravestones: Boolean = true) {
         private val clock = MapClock(100)
         val objs = ObjRepository(clock, ObjRegistry(ZoneUpdateMap()))
         private val lifecycle =
@@ -169,6 +208,12 @@ class UimDeathDropsTest {
                 killer = null,
             )
 
+        private val instances =
+            mockk<InstanceManager>().also { every { it.exitFor(player) } returns EXIT }
+
+        var pile: CoordGrid = TILE
+            private set
+
         init {
             for ((slot, obj) in CARRIED.entries.withIndex()) {
                 player.inv[slot] = InvObj(obj.key, obj.value)
@@ -177,8 +222,14 @@ class UimDeathDropsTest {
         }
 
         /** Resolves the hooks in both orders, since they share a priority across modules. */
-        fun die(context: PlayerDeathContext) {
-            val hooks = listOf(UimPlayerDeathHook(), StandardPvmDeathHook(), WildernessDeathHook())
+        fun die(context: PlayerDeathContext, extraHooks: List<PlayerDeathHook> = emptyList()) {
+            val hooks =
+                extraHooks +
+                    listOf(
+                        UimPlayerDeathHook(instances),
+                        StandardPvmDeathHook(),
+                        WildernessDeathHook(),
+                    )
             val handling = PlayerDeathHandlingResolver(hooks.toSet()).resolve(context)
             val reversed = PlayerDeathHandlingResolver(hooks.reversed().toSet()).resolve(context)
             assertEquals(handling, reversed)
@@ -188,7 +239,7 @@ class UimDeathDropsTest {
             every { market[any()] } returns null
             val config = mockk<ServerConfig>()
             every { config.gameplay } returns
-                GameplayConfig(gravestones = GravestonesYaml(enabled = true))
+                GameplayConfig(gravestones = GravestonesYaml(enabled = gravestones))
             val drops =
                 PlayerDeathDrops(
                     clock,
@@ -200,6 +251,7 @@ class UimDeathDropsTest {
                 )
             val result = drops.selectDrops(player, context, handling)
             drops.applyDrops(player, result, handling, context.coords)
+            pile = handling.dropCoords ?: context.coords
         }
 
         fun advance(ticks: Int) {
@@ -209,7 +261,7 @@ class UimDeathDropsTest {
             }
         }
 
-        fun ground(): List<Obj> = objs.findAll(TILE).toList()
+        fun ground(): List<Obj> = objs.findAll(pile).toList()
 
         fun groundCount(obj: String): Int = ground().filter { it.type == obj.id }.sumOf { it.count }
 
@@ -226,6 +278,7 @@ class UimDeathDropsTest {
         fun assertAccountedFor(context: PlayerDeathContext) {
             assertTrue(player.inv.filterNotNull { true }.isEmpty(), "$context")
             assertTrue(player.worn.filterNotNull { true }.isEmpty(), "$context")
+            if (pile != TILE) assertTrue(objs.findAll(TILE).none(), "$context")
             val expected = (CARRIED + (WORN to 1)).mapKeys { it.key.id }
             val actual = ground().groupBy { it.type }.mapValues { (_, o) -> o.sumOf { it.count } }
             assertEquals(expected, actual, "$context")
@@ -250,7 +303,10 @@ class UimDeathDropsTest {
 
     private companion object {
         private val TILE = CoordGrid(3100, 3600, 0)
+        private val EXIT = CoordGrid(3104, 3600, 0)
+        private val RECOVERY = CoordGrid(3108, 3600, 0)
         private const val GEAR = "obj.rune_platebody"
+        private const val SUPPLY = "obj.lobster"
         private const val COINS = "obj.coins"
         private const val FEATHERS = "obj.feather"
         private const val WORN = "obj.rune_scimitar"
@@ -258,7 +314,7 @@ class UimDeathDropsTest {
             mapOf(
                 GEAR to 1,
                 "obj.tzhaar_cape_fire" to 1,
-                "obj.lobster" to 1,
+                SUPPLY to 1,
                 COINS to 5000,
                 FEATHERS to 200,
             )
