@@ -53,6 +53,7 @@ object Corp {
     const val IRONMAN_COMBAT_REQUIREMENT = 90
 
     const val ATTACK_RATE = 4
+    const val TARGET_DROP_DENOMINATOR = 10
     const val ROOM_TICK = 7
     const val FULL_HEAL_TICKS = 300
     const val STAT_REGEN_TICK = 20

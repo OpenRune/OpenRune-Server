@@ -21,6 +21,7 @@ class CorpAggressionConfigTest {
         assertEquals(20, npc.huntRange)
         assertEquals(15, npc.attackRange)
         assertEquals(40, npc.maxRange)
+        assertEquals(20, npc.wanderRange)
         assertFalse(npc.giveChase)
         val hunt = checkNotNull(ServerCacheManager.getHunt(8))
         assertEquals(HuntType.Player, hunt.type)

@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.corp
 
+import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Collections
@@ -15,6 +16,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.Interaction
 import org.rsmod.map.CoordGrid
 
 @Singleton
@@ -36,6 +38,8 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
         var coreDeathMidair: Boolean = false
         var nextDrain: Int = 0
         var nextJump: Int = 0
+        var savedInteraction: Interaction? = null
+        var savedMode: NpcMode? = null
     }
 
     fun state(npc: Npc): FightState =
@@ -53,6 +57,8 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
         state.coreMidair = false
         state.nextDrain = 0
         state.nextJump = 0
+        state.savedInteraction = null
+        state.savedMode = null
         scheduleRoomTick(npc, state.generation)
         scheduleStatTick(npc, state.generation)
     }
@@ -74,6 +80,39 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
     fun recordBossTarget(npc: Npc, player: Player) {
         val uuid = player.uuid ?: return
         state(npc).credit.attacked(uuid)
+    }
+
+    fun onAttack(npc: Npc) {
+        if (deps.random.of(Corp.TARGET_DROP_DENOMINATOR) != 0) return
+        val state = state(npc)
+        val generation = state.generation
+        deps.worldQueues.add(1) { beginTargetDrop(npc, state, generation) }
+    }
+
+    private fun beginTargetDrop(npc: Npc, state: FightState, generation: Int) {
+        if (states[npc] !== state || state.generation != generation) return
+        if (!npc.isValidTarget()) return
+        val interaction = npc.interaction ?: return
+        if (state.savedInteraction != null) return
+        state.savedInteraction = interaction
+        state.savedMode = npc.mode
+        npc.interaction = null
+        npc.routeRequest = null
+        npc.resetFaceEntity()
+        npc.mode = NpcMode.Wander
+        npc.setHunt(0)
+        deps.worldQueues.add(1) { restoreTarget(npc, state) }
+    }
+
+    private fun restoreTarget(npc: Npc, state: FightState) {
+        if (states[npc] !== state) return
+        val interaction = state.savedInteraction ?: return
+        val mode = state.savedMode
+        state.savedInteraction = null
+        state.savedMode = null
+        if (!npc.isValidTarget() || npc.interaction != null) return
+        npc.interaction = interaction
+        npc.mode = mode ?: NpcMode.ApPlayer2
     }
 
     fun markInterfered(npc: Npc) {

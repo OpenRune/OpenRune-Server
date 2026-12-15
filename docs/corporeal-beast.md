@@ -36,8 +36,8 @@ No Corp content scripts existed before this branch.
 ### Spawn / idle
 
 - Spawn tiles: 2993,4254 (public) and 2993,4382 (ironman room), plane 2.
-- Idle wander observed up to +/-9 tiles from the spawn pin (boss at 2984,4263 and 2989,4258 while
-  idle), so `wanderRange` must be >= 9; plan uses 10.
+- Idle wander observed up to 19 tiles west of the spawn pin (`2974,4254` from `2993,4254` in log
+  3365), so `wanderRange` is 20.
 - Facing when idle in the logs: north. Plan: `respawnDir = North`.
 - The beast is **aggressive** (wiki infobox: Aggressive Yes). In every logged session it opened
   with a magic attack before the player's first attack (log 3359 tick 19 vs player first op at
@@ -48,6 +48,32 @@ No Corp content scripts existed before this branch.
   a player who stays within that reach. Plan: `giveChase = false`, `huntMode = 8`
   (`stalk.aggressive_ranged`, AP), `huntRange = 20`, `maxRange = 40`, `attackRange = 15`.
 - Respawn: 50 ticks (30 s).
+
+### Random movement
+
+Idle wander follows the OSRS/Engine-TS model: a 1/8 roll per tick while in the default wandering
+state, a destination uniformly inside the Chebyshev square around spawn (including range 0 =
+spawn), naive validated stepping that pauses on a blocked tile without clearing the route, and no
+new route when the rolled destination is the current tile (preserves any residual route).
+`MoveRestrict.NOMOVE` skips the roll, and an NPC that has not moved for 500 ticks teleports back to
+spawn only when it is off spawn (the counter resets on spawn).
+
+Corp combat movement in logs 3359/3365:
+
+- 87/881 and 139/1523 attacks (~9.1-9.9%) cause a one-tick target/facing drop (`face_pathingentity
+  entity=null`), normal on the tick after an attack (`attack+1`); the player is faced again on the
+  following tick and the 4-tick attack cadence is unchanged. Plan/implementation uses the measured
+  1/10 chance.
+- All 59 combat moves in the two sessions occur on an `attack+1` target-drop tick. About 25% of
+  target-drop ticks move; at spawn without a route ~28/186 (~15%, matching a fresh 1/8 wander roll)
+  move, while off spawn most drops continue an existing residual wander destination for one tile
+  (e.g. log 3365 ticks 8298/8302/8314/8326 stepping south-west). A target-drop tick that does not
+  move still clears facing for that tick.
+- The residual route destination survives in-range combat/re-engagement; it is not cleared by each
+  in-range AP turn and only advances one tile on a target-drop tick. Under-target cardinal
+  `stepAwayFromTarget` movement is separate and unchanged.
+- The 11-step walls/cardinal runs without attacks in log 3365 (`1676..1684`, `9700..9704`, etc.) are
+  idle wander/residual routes or under-target steps, not chase; `giveChase = false` stays.
 
 ### Attacks (attack speed 4)
 
@@ -136,7 +162,7 @@ huntMode = 8
 huntRange = 20
 maxRange = 40
 attackRange = 15
-wanderRange = 10
+wanderRange = 20
 respawnDir = "North"
 respawnRate = 50
 giveChase = false
@@ -226,10 +252,26 @@ Done and committed on `feat/corporeal-beast`:
   so no kill count, drops or loot are awarded; `CorpIronmanLootHook` also suppresses the drop table
   as a fallback. Public rooms and private instances are unaffected.
 - Aggression: cache `huntMode=8` (`stalk.aggressive_ranged`), `huntRange=20`, `attackRange=15`,
-  `maxRange=40`, `giveChase=false`; `::corp state` reports
+  `maxRange=40`, `wanderRange=20`, `giveChase=false`; `::corp state` reports
   `hunt=8/20 atkRange=15 maxRange=40 chase=false`. `Npc.resetMode()`/`defaultMode()` now restore
   hunt settings, so an aggressive NPC that loses its target can re-aggro instead of staying
   passive until respawn (previously `huntRange` stayed 0).
+- Idle wander (API, generic): `NpcWanderModeProcessor` now matches OSRS closer - 1/8 roll on every
+  wandering tick (including `wanderRange = 0`), skips queuing when the roll lands on the current
+  tile so residual routes survive, skips the roll for `MoveRestrict.NoMove`, ignores `maxRange`,
+  resets the idle counter after the 500-tick respawn check and only teleports when off spawn.
+  `NpcInteractionProcessor`'s in-range AP trigger clears only `routeRequest` instead of aborting
+  the route, preserving residual `routeDestination` across AP turns. Covered by
+  `NpcWanderModeProcessorTest` and `NpcInteractionProcessorRouteTest`.
+- Corp combat random movement (content module, Corp only): every Corp attack includes the
+  `corp.combat_movement` external handler, which rolls `1/10` (`Corp.TARGET_DROP_DENOMINATOR`) and
+  schedules a next-tick world queue callback. That callback stashes the player interaction/mode,
+  clears interaction and `routeRequest`, resets entity facing, switches Corp to `NpcMode.Wander`
+  and disables hunt for the tick; the next tick restores the saved interaction/mode so Corp faces
+  and attacks the player again. The wander tick performs the normal 1/8 fresh-destination roll or
+  continues the residual route one tile, and movement processing only happens on that target-drop
+  tick anyway because in-range AP turns leave the route untouched. Other NPCs never register the
+  handler and are unaffected. Covered by `CorpCombatMovementTest`.
 - `::corp` debug command (lobby/room/iron/core/corekill/drain/interfere/heal/hp/state/proc),
   development worlds only.
 - Unit tests for the empty/crowded heal curves, stomp footprint, room bounds, copy routing and the
@@ -263,8 +305,9 @@ Live verification (client via MCP):
 - Stat regeneration: `::corp drain 10` lowered attack/strength/defence/magic to 310/310/300/340;
   after 20 ticks they were 311/311/301/341.
 - Spawn/wander: after a kill and respawn with no players in the boss room, the boss reappeared at
-  exactly `(2993,4254)`; `::corp state` reports `spawn=(2993,4254) dir=North wander=10`. Sampled
-  wander positions stayed 1-9 tiles from the spawn (Chebyshev), within the configured 10, and the
+  exactly `(2993,4254)`; `::corp state` reports `spawn=(2993,4254) dir=North wander=20` (raised
+  from 10 after the packet logs showed a 19-tile west idle run). Earlier sampling stayed 1-9 tiles
+  from spawn, within the old 10; the cache config test now asserts `wanderRange = 20` and the
   packet logs' `[add] ... spawnangle=north` matches the cache `respawnDir`.
 - Aggression live check: with the player at the safe boss-room entry `(2974,4257)` and Corp at
   `(2989,4259)` (15 tiles away, `inCombat=false`, no attackers at arrival tick 3144), Corp opened
@@ -324,6 +367,16 @@ Live verification (client via MCP):
     `(10708,94,2)` with `varbit.corp_beast_insideinstance` = 1.
 - Kill: kill count varp/message, drop spawn (no ashes), 50-tick respawn at the exact spawn tile
   with full HP, damage counter reset all confirmed.
+- Corp combat random movement (corp9 via MCP 7780, god mode on, player at the boss-room entry
+  `(2974,4257)`, Corp fighting at `(2989,4245..4248)`): polling `list_npcs` over 85 s showed three
+  one-tick target/interaction drops:
+  - 27.22 s: `interacting` disappeared at `(2989,4245)` with no movement and returned at 27.88 s.
+  - 46.64 s: `interacting` dropped and Corp moved one tile `(2989,4245)->(2989,4246)`; interaction
+    and facing returned at 47.19-47.28 s.
+  - 80.48 s: `interacting` dropped and Corp moved one tile `(2989,4247)->(2989,4248)` (residual
+    route continued north); re-engaged at 81.12-81.20 s.
+  Attack animation cadence continued through the drops; the two movement events confirm the
+  attack+1 one-step rule and residual destination preservation observed in the packet logs.
 - The first core test crashed the server on a synthetic `compareBy` class (development
   classloader race), now rewritten without the inline comparator. The original tick chain also
   stopped on the first early return; it now always reschedules.
@@ -333,21 +386,28 @@ Remaining / verification:
 - The 8+ player heal formula/threshold is unit-tested (`crowdedHeal`: 0 below eight, 40 at eight,
   50 at ten); an eight-player live run still needs more clients. The unit tests also cover the
   empty heal curve, stomp footprint, room bounds, copy routing, fight-credit tracker, ironman
-  private-instance access decisions, hunt-reset re-aggro and Corp's aggressive NPC/hunt cache
-  fields.
+  private-instance access decisions, hunt-reset re-aggro, Corp's aggressive NPC/hunt cache fields,
+  generic idle wander rules (`NpcWanderModeProcessorTest`), AP route preservation
+  (`NpcInteractionProcessorRouteTest`) and Corp's one-tick target-drop/restore state machine
+  (`CorpCombatMovementTest`).
 - Chat-channel rank/membership and ejection on channel leave are replaced by the shared instance
   menu until a chat-channel system exists (user-approved deviation).
 - All other Corporeal Beast, lair, instance and ironman-loot requirements have been live-verified.
 
 ## Decisions
 
-1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 10`, `respawnDir = North`,
-   `giveChase = false`, `huntMode = 8`, `attackRange = 15` (matches the logged 15-tile open).
-2. Scope: public lair, ironman room and the private portal instance.
-3. Corp uses its own damage-counter interface 13; the generic boss HP bar is deliberately not
+1. Spawn/wander/facing: wiki spawn pin (2993,4254), `wanderRange = 20` (logs show idle wander 19
+   tiles west), `respawnDir = North`, `giveChase = false`, `huntMode = 8`, `attackRange = 15`
+   (matches the logged 15-tile open).
+2. Random movement: generic OSRS idle wander rules go in the API (`NpcWanderModeProcessor` plus
+   AP route-request preservation); Corp combat target-drop/movement is Corp-only in the boss module
+   at the measured `1/10` per attack (`Corp.TARGET_DROP_DENOMINATOR`). Under-target `stepAway` is
+   untouched.
+3. Scope: public lair, ironman room and the private portal instance.
+4. Corp uses its own damage-counter interface 13; the generic boss HP bar is deliberately not
    enabled (`param.boss_hp_bar_mode` removed, matching the packet logs).
-4. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.
-5. Private instance: the game has no chat-channel system (no join/rank/membership state or
+5. Existing TOML drop table extended (sigils, 10x gems) rather than rewritten in Kotlin.
+6. Private instance: the game has no chat-channel system (no join/rank/membership state or
    packets), so the portal uses the shared Private / Friends-by-owner-name / 4-char-code instance
    menu instead of the OSRS chat-channel key. Fee, ironman ownership rules (ironmen can create/rejoin
    their own private instance at the full fee, cannot share it or join another player's instance,

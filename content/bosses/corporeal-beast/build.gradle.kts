@@ -19,4 +19,6 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.engine.game)
     implementation(projects.engine.map)
+
+    testImplementation(libs.mockk)
 }

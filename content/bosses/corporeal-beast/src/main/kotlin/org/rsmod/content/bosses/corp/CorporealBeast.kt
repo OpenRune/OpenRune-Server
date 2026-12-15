@@ -64,6 +64,9 @@ constructor(
         deps.extensionRegistry.register(CORE_ROLL_HANDLER) { ctx ->
             core.maybeSpawnFromAttack(ctx.npc)
         }
+        deps.extensionRegistry.register(COMBAT_MOVEMENT_HANDLER) { ctx ->
+            room.onAttack(ctx.npc)
+        }
         onEvent<NpcStateEvents.Create> { if (npc.type.isType(Corp.NPC)) onBossSpawn(npc) }
         onEvent<NpcStateEvents.Spawn>(bossId) { onBossSpawn(npc) }
         onEvent<NpcStateEvents.Respawn> { if (npc.type.isType(Corp.NPC)) onBossSpawn(npc) }
@@ -93,6 +96,7 @@ constructor(
                         type(Melee)
                     }
                     include(external(CORE_ROLL_HANDLER))
+                    include(external(COMBAT_MOVEMENT_HANDLER))
                 }
 
             val magic =
@@ -109,6 +113,7 @@ constructor(
                             ),
                     )
                     include(external(CORE_ROLL_HANDLER))
+                    include(external(COMBAT_MOVEMENT_HANDLER))
                 }
 
             val drain =
@@ -127,6 +132,7 @@ constructor(
                             ),
                     )
                     include(external(CORE_ROLL_HANDLER))
+                    include(external(COMBAT_MOVEMENT_HANDLER))
                 }
 
             val aoe =
@@ -134,6 +140,7 @@ constructor(
                     anim(Corp.AOE_ANIM)
                     include(external(AOE_HANDLER))
                     include(external(CORE_ROLL_HANDLER))
+                    include(external(COMBAT_MOVEMENT_HANDLER))
                 }
 
             phase(PHASE_COMBAT) {
@@ -279,5 +286,6 @@ constructor(
         private const val AOE_HANDLER = "corp.aoe"
         private const val DRAIN_HANDLER = "corp.drain"
         private const val CORE_ROLL_HANDLER = "corp.core_roll"
+        private const val COMBAT_MOVEMENT_HANDLER = "corp.combat_movement"
     }
 }
