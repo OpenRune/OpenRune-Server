@@ -45,7 +45,7 @@ public class LeaguePacts @Inject constructor(private val eventBus: EventBus) {
     public fun earned(player: Player): Int = player.vars["varp.talent_points_earned"]
 
     public fun available(player: Player): Int =
-        earned(player) - player.vars["varp.talent_points_spent"]
+        spendablePacts(earned(player), player.vars["varp.talent_points_spent"])
 
     public fun award(player: Player) {
         VarPlayerIntMapSetter.set(player, "varp.talent_points_earned", earned(player) + 1)
@@ -127,12 +127,26 @@ public class LeaguePacts @Inject constructor(private val eventBus: EventBus) {
         VarPlayerIntMapSetter.set(player, varbit, player.vars[varbit] + value)
     }
 
-    private fun unlockVarp(node: Int): String = "varp.combat_mastery_perm_${node / NODES_PER_VARP}"
+    private fun unlockVarp(node: Int): String = UNLOCK_VARPS[node / NODES_PER_VARP]
 
     private companion object {
         const val ROOT = 0
         const val NODES_PER_VARP = 32
         const val CLOSE_SUB = 11
         const val TREE_INIT_MODE = 1
+        val UNLOCK_VARPS =
+            listOf(
+                "varp.combat_mastery_perm_0",
+                "varp.combat_mastery_perm_1",
+                "varp.combat_mastery_perm_2",
+                "varp.combat_mastery_perm_3",
+                "varp.combat_mastery_perm_4",
+                "varp.combat_mastery_perm_5",
+            )
     }
 }
+
+internal const val MAX_SPENT_PACTS = 40
+
+internal fun spendablePacts(earned: Int, spent: Int): Int =
+    (minOf(earned, MAX_SPENT_PACTS) - spent).coerceAtLeast(0)
