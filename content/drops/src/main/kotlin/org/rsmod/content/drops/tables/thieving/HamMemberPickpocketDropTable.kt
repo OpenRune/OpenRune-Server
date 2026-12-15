@@ -2,12 +2,12 @@ package org.rsmod.content.drops.tables.thieving
 
 import dtx.rs.RSDropTable
 import dtx.rs.pickpockets
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.api.droptable.ClueTier
-import org.rsmod.api.droptable.clue
 import org.rsmod.game.entity.Player
 
 private val hamMemberMainTable = rsPlayerWeightedTable(total = 102) {

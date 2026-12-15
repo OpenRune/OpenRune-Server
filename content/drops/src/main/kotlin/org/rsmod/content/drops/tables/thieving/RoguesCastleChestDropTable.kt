@@ -8,11 +8,11 @@ import dtx.rs.RSWeightedTable
 import dtx.rs.locs
 import dtx.rs.rsGuaranteedTable
 import kotlin.random.Random
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.game.entity.Player
 
 private const val CLUE = "obj.trail_clue_hard_map001"

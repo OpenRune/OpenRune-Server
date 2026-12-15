@@ -3,11 +3,11 @@ package org.rsmod.content.drops.tables.thieving
 import dtx.rs.RSDropTable
 import dtx.rs.RSWeightedTable
 import dtx.rs.locs
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.uncommonSeedDropTable
 import org.rsmod.game.entity.Player
 
