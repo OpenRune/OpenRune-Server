@@ -23,55 +23,37 @@ object ExpeditiousBracelet {
         if (!isWearing(player)) {
             return 0
         }
-        val charges = player.expeditiousBraceletCharges
-        if (charges <= 0) {
-            return 0
-        }
         if (!random.randomBoolean(PROC_ROLL_EXCLUSIVE)) {
             return 0
         }
 
-        val remaining = charges - 1
-        player.expeditiousBraceletCharges = remaining.coerceAtLeast(0)
+        val remaining = charges(player) - 1
 
         val suffix =
             when {
                 remaining > 0 -> " It has $remaining charges left."
                 ELITE_COMBAT_ACHIEVEMENTS_COMPLETE &&
                     random.randomBoolean(COMBAT_ACHIEVEMENT_RECHARGE_ROLL) -> {
-                    player.expeditiousBraceletCharges = MAX_CHARGES
                     " It then regenerates itself to full charge!"
                 }
                 else -> {
-                    crumbleWornBracelet(player)
+                    player.invDel(player.worn, ITEM, slot = Wearpos.Hands.slot)
                     " It then crumbles to dust."
                 }
             }
-        player.mes("Your expeditious bracelet helps you progress your slayer task faster.$suffix",)
+        player.expeditiousBraceletCharges = if (remaining == 0) MAX_CHARGES else remaining
+        player.mes("Your expeditious bracelet helps you progress your slayer task faster.$suffix")
         return 1
     }
 
     fun checkCharges(player: Player) {
-        val charges = player.expeditiousBraceletCharges
-        if (charges <= 0) {
-            player.mes("Your expeditious bracelet has run out of charges.")
-            if (isWearing(player)) {
-                crumbleWornBracelet(player)
-            }
-            return
-        }
-        player.mes("Your expeditious bracelet has $charges charges left.")
+        player.mes("Your expeditious bracelet has ${charges(player)} charges left.")
     }
 
     fun prepareBreak(player: Player) {
         player.expeditiousBraceletCharges = MAX_CHARGES
     }
 
-    private fun crumbleWornBracelet(player: Player) {
-        val handsSlot = Wearpos.Hands.slot
-        if (player.worn[handsSlot]?.isType(ITEM) != true) {
-            return
-        }
-        player.invDel(player.worn, ITEM, count = 1, slot = handsSlot)
-    }
+    private fun charges(player: Player): Int =
+        player.expeditiousBraceletCharges.takeUnless { it == 0 } ?: MAX_CHARGES
 }

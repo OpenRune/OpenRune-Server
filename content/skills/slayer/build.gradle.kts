@@ -26,6 +26,9 @@ dependencies {
     implementation(projects.content.quest)
     implementation(projects.content.skills.utils)
 
+    testImplementation(projects.api.invStorage)
+    testImplementation(libs.rsprot.api)
+
     integrationImplementation(projects.api.generated)
     integrationImplementation(projects.engine.game)
 }
