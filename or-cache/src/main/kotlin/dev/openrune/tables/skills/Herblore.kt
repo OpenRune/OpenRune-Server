@@ -194,6 +194,7 @@ object Herblore {
                     output("obj.3dose1strength")
                     category("Potions")
                 }
+                column(COL_BREW_TICKS, 2, 3)
             }
             row("dbrow.herblore_restore_potion") {
                 production {
