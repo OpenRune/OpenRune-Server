@@ -5,7 +5,6 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -26,7 +25,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class NexAltarCooldownTest {
 
     @Test
-    fun `autosave after a resumed minute never shortens the cooldown`() {
+    fun `autosave after a resumed minute keeps the exact remaining ticks`() {
         val f = Fixture()
         val live = f.player(minutes = 3, ticks = 1)
         f.login(live)
@@ -36,10 +35,7 @@ class NexAltarCooldownTest {
 
         val restored = f.player(save.first, save.second)
         f.login(restored)
-        val recovered = f.ticksUntilReady(restored)
-
-        assertTrue(recovered >= actual, "recovered=$recovered actual=$actual")
-        assertTrue(recovered - actual < TICKS_PER_MINUTE, "recovered=$recovered actual=$actual")
+        assertEquals(actual, f.ticksUntilReady(restored))
     }
 
     @Test
@@ -101,6 +97,9 @@ class NexAltarCooldownTest {
             val packed = player.softTimerMap[key] ?: return
             if (player.currentMapClock < player.softTimerMap.extractExpiry(packed)) return
             events.publish(PlayerTimerEvent.Soft(player, key.toInt() and 0xFFFF))
+            val rearmed = player.softTimerMap[key] ?: return
+            val interval = player.softTimerMap.extractInterval(rearmed)
+            player.softTimerMap.put(key, player.currentMapClock, interval)
         }
     }
 
@@ -108,7 +107,6 @@ class NexAltarCooldownTest {
         private const val DELAY = "varbit.godwars_altar_delay"
         private const val DELAY_TICKS = "varp.godwars_altar_delay_ticks"
         private const val TIMER = "timer.godwars_altar_delay"
-        private const val TICKS_PER_MINUTE = 100
 
         @JvmStatic
         @BeforeAll

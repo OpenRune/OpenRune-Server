@@ -12,7 +12,6 @@ import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogin
-import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
@@ -43,13 +42,7 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         onOpLoc1("loc.nex_zaros_altar") { prayAtAltar() }
         onPlayerSoftTimer(ALTAR_TIMER) { player.tickAltarDelay() }
         onPlayerLogin {
-            if (player.vars[ALTAR_DELAY] == 0) return@onPlayerLogin
-            val saved = player.vars[ALTAR_DELAY_TICKS]
-            player.softTimer(ALTAR_TIMER, if (saved in 1..TICKS_PER_MINUTE) saved else TICKS_PER_MINUTE)
-        }
-        onPlayerLogout {
-            val ticks = player.softTimerMap.remainingCycles(ALTAR_TIMER, player.currentMapClock)
-            VarPlayerIntMapSetter.set(player, ALTAR_DELAY_TICKS, ticks)
+            if (player.vars[ALTAR_DELAY] > 0) player.softTimer(ALTAR_TIMER, 1)
         }
     }
 
@@ -69,8 +62,8 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         soundSynth("synth.prayer_recharge")
         statRestore("stat.prayer")
         vars[ALTAR_DELAY] = ALTAR_DELAY_MINUTES
-        vars[ALTAR_DELAY_TICKS] = 0
-        softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+        vars[ALTAR_DELAY_TICKS] = TICKS_PER_MINUTE
+        softTimer(ALTAR_TIMER, 1)
         spam("You recharge your Prayer.")
         if (player.worn.none { it != null && it.id in zarosianIds }) return
         statRestore("stat.hitpoints")
@@ -81,13 +74,18 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
     }
 
     private fun Player.tickAltarDelay() {
-        val remaining = (vars[ALTAR_DELAY] - 1).coerceAtLeast(0)
-        VarPlayerIntMapSetter.set(this, ALTAR_DELAY, remaining)
-        VarPlayerIntMapSetter.set(this, ALTAR_DELAY_TICKS, 0)
-        if (remaining == 0) {
+        val ticks = vars[ALTAR_DELAY_TICKS].takeIf { it in 1..TICKS_PER_MINUTE } ?: TICKS_PER_MINUTE
+        if (ticks > 1) {
+            VarPlayerIntMapSetter.set(this, ALTAR_DELAY_TICKS, ticks - 1)
+            return
+        }
+        val minutes = (vars[ALTAR_DELAY] - 1).coerceAtLeast(0)
+        VarPlayerIntMapSetter.set(this, ALTAR_DELAY, minutes)
+        if (minutes == 0) {
+            VarPlayerIntMapSetter.set(this, ALTAR_DELAY_TICKS, 0)
             clearSoftTimer(ALTAR_TIMER)
         } else {
-            softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+            VarPlayerIntMapSetter.set(this, ALTAR_DELAY_TICKS, TICKS_PER_MINUTE)
         }
     }
 }
