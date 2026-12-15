@@ -6,8 +6,7 @@ import java.nio.file.Path
 import kotlin.io.path.readLines
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -18,6 +17,7 @@ import org.rsmod.api.invtx.InvTransactions
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.objtx.TransactionResult
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -26,7 +26,7 @@ class RickPurchaseTest {
     fun `one crystal costs ten thousand coins and is not the Gauntlet item`() {
         val player = playerWithCoins(15_000)
 
-        assertTrue(player.buyRickCrystals(1))
+        assertNull(player.buyRickCrystals(1))
 
         assertEquals(5_000, player.inv.physicalCount("obj.coins"))
         assertEquals(1, player.inv.physicalCount("obj.tob_teleport"))
@@ -40,7 +40,7 @@ class RickPurchaseTest {
         player.inv[1] = InvObj("obj.tob_teleport", 1)
         fillPack(player)
 
-        assertTrue(player.buyRickCrystals(3))
+        assertNull(player.buyRickCrystals(3))
 
         assertEquals(5_000, player.inv.physicalCount("obj.coins"))
         assertEquals(4, player.inv.physicalCount("obj.tob_teleport"))
@@ -52,7 +52,7 @@ class RickPurchaseTest {
         val player = playerWithCoins(20_000)
         fillPack(player)
 
-        assertTrue(player.buyRickCrystals(Int.MAX_VALUE))
+        assertNull(player.buyRickCrystals(Int.MAX_VALUE))
 
         assertEquals(0, player.inv.physicalCount("obj.coins"))
         assertEquals(2, player.inv.physicalCount("obj.tob_teleport"))
@@ -65,7 +65,7 @@ class RickPurchaseTest {
         fillPack(player)
         val before = player.inv.objs.toList()
 
-        assertFalse(player.buyRickCrystals(2))
+        assertEquals(TransactionResult.NotEnoughSpace, player.buyRickCrystals(2))
 
         assertEquals(before, player.inv.objs.toList())
     }
@@ -76,7 +76,7 @@ class RickPurchaseTest {
         player.inv[1] = InvObj("obj.tob_teleport", Int.MAX_VALUE - 1)
         val before = player.inv.objs.toList()
 
-        assertFalse(player.buyRickCrystals(2))
+        assertEquals(TransactionResult.NotEnoughSpace, player.buyRickCrystals(2))
 
         assertEquals(before, player.inv.objs.toList())
     }
@@ -84,11 +84,12 @@ class RickPurchaseTest {
     @Test
     fun `cancelling or confirming after spending the coins grants nothing`() {
         val player = playerWithCoins(10_000)
-        assertFalse(player.buyRickCrystals(0))
+        assertEquals(TransactionResult.InvalidCountRequest, player.buyRickCrystals(0))
+        assertEquals(TransactionResult.InvalidCountRequest, player.buyRickCrystals(Int.MIN_VALUE))
         assertEquals(10_000, player.inv.physicalCount("obj.coins"))
         player.inv[0] = null
 
-        assertFalse(player.buyRickCrystals(1))
+        assertEquals(TransactionResult.NotEnoughObjCount, player.buyRickCrystals(1))
 
         assertEquals(0, player.inv.physicalCount("obj.tob_teleport"))
     }

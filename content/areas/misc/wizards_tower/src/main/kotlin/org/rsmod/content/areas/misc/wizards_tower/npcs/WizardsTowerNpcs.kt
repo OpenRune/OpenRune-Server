@@ -14,6 +14,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
+import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -402,8 +403,14 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
             return
         }
         val requested = access.countDialog("How many would you like to buy?")
-        if (player.buyRickCrystals(requested)) {
-            player.rickOpenedShop = 1
+        when (player.buyRickCrystals(requested)) {
+            null -> player.rickOpenedShop = 1
+            TransactionResult.NotEnoughObjCount -> cantAfford()
+            TransactionResult.NotEnoughSpace -> {
+                // UNVERIFIED: Rick's inventory-space message (standard shop behaviour).
+                access.mes("You don't have enough inventory space.")
+            }
+            else -> Unit
         }
     }
 
@@ -463,13 +470,14 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
 private const val COINS = "obj.coins"
 private const val CRYSTAL_PRICE = 10_000
 
-internal fun Player.buyRickCrystals(requested: Int): Boolean {
+internal fun Player.buyRickCrystals(requested: Int): TransactionResult.Err? {
+    if (requested <= 0) return TransactionResult.InvalidCountRequest
     val amount = minOf(requested, inv.physicalCount(COINS) / CRYSTAL_PRICE)
-    if (amount <= 0) return false
+    if (amount == 0) return TransactionResult.NotEnoughObjCount
 
     return invTransaction(inv) {
         val target = select(inv)
         delete(target, COINS.asRSCM(RSCMType.OBJ), amount * CRYSTAL_PRICE)
         add(target, "obj.tob_teleport".asRSCM(RSCMType.OBJ), amount)
-    }.success
+    }.err
 }
