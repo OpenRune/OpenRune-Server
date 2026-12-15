@@ -27,6 +27,9 @@ import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.DefaultGameRandom
 import org.rsmod.api.table.fletching.FletchingRecipesRow
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.validButtons
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
@@ -67,11 +70,48 @@ class FletchingScriptTest {
         val f = Fixture(fletching = 5)
         f.give(0, "obj.fletching_knife")
         f.give(1, LOGS)
-        // Arrow shafts, javelin shafts, shortbow, crossbow stock, longbow: by level.
         f.use(1, 0, button = 2)
         f.drain()
         assertEquals(1, f.count("obj.unstrung_shortbow"))
         assertEquals(50, f.xp())
+    }
+
+    @Test
+    fun `the log menus list the longbow before the crossbow stock`() {
+        val regular = Fixture()
+        regular.give(0, KNIFE)
+        regular.give(1, LOGS, 2)
+        regular.use(0, 1, button = 3)
+        regular.drain()
+        assertEquals(2, regular.count("obj.unstrung_longbow"))
+        regular.give(1, LOGS)
+        regular.use(0, 1, button = 4)
+        regular.drain()
+        assertEquals(1, regular.count("obj.xbows_crossbow_stock_wood"))
+
+        val maple = Fixture()
+        maple.give(0, KNIFE)
+        maple.give(1, "obj.maple_logs")
+        maple.use(0, 1, button = 2)
+        maple.drain()
+        assertEquals(1, maple.count("obj.unstrung_maple_longbow"))
+        maple.give(1, "obj.maple_logs")
+        maple.use(0, 1, button = 3)
+        maple.drain()
+        assertEquals(1, maple.count("obj.xbows_crossbow_stock_maple"))
+    }
+
+    @Test
+    fun `logs cut on the first delay then the repeat delay and the fletching knife only speeds repeats`() {
+        val shafts = recipe("dbrow.fletching_logs_arrow_shaft")
+        assertEquals(2, shafts.firstTicks)
+        assertEquals(listOf(3, 3, 3), (1..3).map { shafts.repeatTicks(it, fletchingKnife = false) })
+        assertEquals(listOf(3, 2, 2), (1..3).map { shafts.repeatTicks(it, fletchingKnife = true) })
+        val longbow = recipe("dbrow.fletching_maple_longbow_u")
+        assertEquals(2, longbow.firstTicks)
+        assertEquals(listOf(2, 2), (1..2).map { longbow.repeatTicks(it, fletchingKnife = true) })
+        val blowpipe = recipe("dbrow.fletching_camphor_blowpipe")
+        assertEquals(3, blowpipe.repeatTicks(1, fletchingKnife = true))
     }
 
     @Test
@@ -182,7 +222,7 @@ class FletchingScriptTest {
     @Test
     fun `every recipe row loads`() {
         val recipes = FletchingRecipesRow.all().map { it.toRecipe() }
-        assertEquals(199, recipes.size)
+        assertEquals(177, recipes.size)
         assertTrue(recipes.all { it.level in 1..99 && it.inputs.isNotEmpty() })
         assertTrue(groupByClickPair(recipes).isNotEmpty())
     }
@@ -228,6 +268,66 @@ class FletchingScriptTest {
     }
 
     @Test
+    fun `a comp bow takes one achey log and one wolf bone`() {
+        val f = Fixture()
+        f.give(0, KNIFE)
+        f.give(1, "obj.achey_tree_logs", 2)
+        f.give(3, "obj.wolf_bones")
+        f.use(0, 1, button = 1)
+        f.drain()
+        assertEquals(1, f.count("obj.unstrung_zogre_bow"))
+        assertEquals(1, f.count("obj.achey_tree_logs"))
+        assertEquals(0, f.count("obj.wolf_bones"))
+        assertEquals(450, f.xp())
+    }
+
+    @Test
+    fun `without wolf bones the achey menu offers ogre shafts alone`() {
+        val f = Fixture()
+        f.give(0, KNIFE)
+        f.give(1, "obj.achey_tree_logs")
+        f.use(0, 1, button = 0)
+        f.drain()
+        assertEquals(0, f.count("obj.unstrung_zogre_bow"))
+        assertTrue(f.count("obj.ogre_arrow_shaft") in 2..6)
+    }
+
+    @Test
+    @ResourceLock("QuestRequirements")
+    fun `ogre recipes follow the quest policy`() {
+        val previous = QuestRequirements.activePolicy()
+        try {
+            QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.RespectProgress))
+            val f = Fixture()
+            f.give(0, KNIFE)
+            f.give(1, "obj.achey_tree_logs", 2)
+            f.give(3, "obj.wolf_bones")
+            val items = f.snapshot()
+            f.use(0, 1, button = 0)
+            f.drain()
+            f.use(0, 1, button = 1)
+            f.drain()
+            assertEquals(items, f.snapshot())
+            assertEquals(0, f.xp())
+
+            QuestRequirements.install(
+                QuestRequirementPolicy(
+                    QuestRequirementMode.VirtualCompletions,
+                    virtualCompletions = setOf("quest_bigchompybirdhunting", "quest_zogreflesheaters"),
+                )
+            )
+            f.use(0, 1, button = 1)
+            f.drain()
+            assertEquals(1, f.count("obj.unstrung_zogre_bow"))
+            f.use(0, 2, button = 0)
+            f.drain()
+            assertTrue(f.count("obj.ogre_arrow_shaft") in 2..6)
+        } finally {
+            QuestRequirements.install(previous)
+        }
+    }
+
+    @Test
     fun `broad bolts need the broader fletching slayer unlock`() {
         val f = Fixture()
         f.give(0, "obj.slayer_broad_bolt_unfinished", 20)
@@ -256,6 +356,9 @@ class FletchingScriptTest {
         assertEquals(0, f.count("obj.squid_beak"))
         assertEquals(1400, f.xp())
     }
+
+    private fun recipe(row: String): FletchingRecipe =
+        FletchingRecipesRow.getRow(row.asRSCM()).toRecipe()
 
     @OptIn(InternalApi::class)
     private class Fixture(fletching: Int = 99) {

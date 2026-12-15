@@ -17,16 +17,36 @@ data class FletchingRecipe(
     val output: String,
     val outputAmount: Int,
     val tool: String?,
+    /** Ticks between crafts. */
     val ticks: Int,
     val anim: String,
     val sound: String?,
     val message: String,
-    val menu: Int,
+    /** The skill-multi action type, or null to craft on the click with no menu. */
+    val menu: Int?,
     /** When set, each craft yields a random amount from [outputAmount] to this, inclusive. */
     val outputMax: Int? = null,
     /** A Slayer reward bit (see `SlayerUnlockRow`) the player must have bought first. */
     val slayerUnlock: Int? = null,
+    /** Ticks from the menu pick to the first craft. */
+    val firstTicks: Int = ticks,
+    val menuSlot: Int = 0,
+    /** Crafts made at normal speed before the Fletching knife takes a tick off each one after. */
+    val knifeAfter: Int? = null,
+    /** A quest the player must have started or finished. */
+    val questStarted: String? = null,
+    /** The make menu's label, when it is not the output's name. */
+    val menuLabel: String? = null,
 ) {
+    /**
+     * Ticks to the next craft once [made] crafts are done. The Fletching knife, held or worn, takes
+     * a tick off every craft after the first [knifeAfter].
+     */
+    fun repeatTicks(made: Int, fletchingKnife: Boolean): Int {
+        val after = knifeAfter
+        return if (fletchingKnife && after != null && made >= after) ticks - 1 else ticks
+    }
+
     /**
      * A set recipe (arrows, darts, bolts, ogre arrows) needs a whole number of each input per unit
      * made, so it may craft a partial set from whatever is left, paying experience pro rata.
@@ -85,9 +105,14 @@ fun FletchingRecipesRow.toRecipe(): FletchingRecipe {
         anim = strValues(anim).first(),
         sound = strValues(sound).firstOrNull(),
         message = strValues(message).first(),
-        menu = intValues(menu).firstOrNull() ?: 0,
+        menu = intValues(menu).firstOrNull(),
         outputMax = intValues(outputMax).firstOrNull(),
         slayerUnlock = intValues(slayerUnlock).firstOrNull(),
+        firstTicks = intValues(firstTicks).firstOrNull() ?: intValues(ticks).firstOrNull() ?: 0,
+        menuSlot = intValues(menuSlot).firstOrNull() ?: 0,
+        knifeAfter = intValues(knifeAfter).firstOrNull(),
+        questStarted = strValues(questStarted).firstOrNull(),
+        menuLabel = strValues(menuLabel).firstOrNull(),
     )
 }
 

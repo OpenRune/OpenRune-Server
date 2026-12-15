@@ -18,10 +18,17 @@ import dev.openrune.tables.production.productionTable
  * Production columns hold the inputs, the Fletching level, the experience in tenths for one full
  * craft, and the output. Extra columns:
  * - `tool`: an obj that must be held and is never consumed (knife, chisel).
- * - `ticks`: ticks per craft. 0 crafts one set straight away on each click, with no make menu.
+ * - `ticks`: ticks between crafts. 0 crafts one set straight away on each click, with no make menu.
+ * - `first_ticks`: ticks from picking the menu option to the first craft, when it differs from
+ *   `ticks` (logs cut 2 ticks after the pick, then every 3).
  * - `anim`/`sound`: played as each craft starts.
  * - `message`: the game message after each craft. `{count}` becomes the number made.
- * - `menu`: the skill-multi action type id; 0 means no menu.
+ * - `menu`: the skill-multi action type id. A row without one crafts on the click, with no menu.
+ * - `menu_label`: the make menu's label when it is not the output's name ("15 arrow shafts").
+ * - `menu_slot`: where the output sits in the make menu; the menu lists lower slots first.
+ * - `knife_after`: crafts made at normal speed before the Fletching knife takes a tick off each
+ *   later craft. Rows the knife does not speed up have none.
+ * - `quest_started`: a quest the player must have started (or finished) to make it.
  * - `output_max`: when set, each craft makes a random amount from the output amount up to this
  *   (ogre arrow shafts, wolfbone arrowtips). Experience is paid per item made.
  * - `slayer_unlock`: a Slayer reward bit the player must have bought (Broader Fletching).
@@ -39,6 +46,11 @@ object FletchingRecipes {
     const val COL_MENU = 12
     const val COL_OUTPUT_MAX = 13
     const val COL_SLAYER_UNLOCK = 14
+    const val COL_FIRST_TICKS = 15
+    const val COL_MENU_SLOT = 16
+    const val COL_KNIFE_AFTER = 17
+    const val COL_QUEST_STARTED = 18
+    const val COL_MENU_LABEL = 19
 
     /** The Slayer reward bit for "Broader Fletching" (broad arrows and bolts). */
     const val BROADER_FLETCHING = 7
@@ -57,10 +69,14 @@ object FletchingRecipes {
                 xp = 50,
                 output = "obj.arrow_shaft" to 15,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "15 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_logs_shortbow_u",
@@ -73,7 +89,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shortbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 2,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_logs_longbow_u",
@@ -86,7 +105,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a longbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_oak_arrow_shaft",
@@ -96,10 +118,14 @@ object FletchingRecipes {
                 xp = 100,
                 output = "obj.arrow_shaft" to 30,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "30 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_oak_shortbow_u",
@@ -112,7 +138,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shortbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 2,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_oak_longbow_u",
@@ -125,7 +154,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a longbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_willow_arrow_shaft",
@@ -135,10 +167,14 @@ object FletchingRecipes {
                 xp = 150,
                 output = "obj.arrow_shaft" to 45,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "45 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_willow_shortbow_u",
@@ -151,7 +187,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shortbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 2,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_willow_longbow_u",
@@ -164,7 +203,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a longbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_maple_arrow_shaft",
@@ -174,10 +216,14 @@ object FletchingRecipes {
                 xp = 200,
                 output = "obj.arrow_shaft" to 60,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "60 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_maple_shortbow_u",
@@ -190,7 +236,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shortbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 2,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_maple_longbow_u",
@@ -203,7 +252,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a longbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_yew_arrow_shaft",
@@ -213,10 +265,14 @@ object FletchingRecipes {
                 xp = 250,
                 output = "obj.arrow_shaft" to 75,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "75 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_yew_shortbow_u",
@@ -229,7 +285,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shortbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 2,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_yew_longbow_u",
@@ -242,7 +301,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a longbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_magic_arrow_shaft",
@@ -252,10 +314,14 @@ object FletchingRecipes {
                 xp = 300,
                 output = "obj.arrow_shaft" to 90,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "90 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_magic_shortbow_u",
@@ -268,7 +334,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shortbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 2,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_magic_longbow_u",
@@ -281,7 +350,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a longbow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_redwood_arrow_shaft",
@@ -291,10 +363,14 @@ object FletchingRecipes {
                 xp = 350,
                 output = "obj.arrow_shaft" to 105,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 0,
+                firstTicks = 2,
+                knifeAfter = 2,
+                menuLabel = "105 arrow shafts",
             )
             recipe(
                 "dbrow.fletching_string_shortbow",
@@ -1000,7 +1076,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_oak_crossbow_stock",
@@ -1013,7 +1092,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_willow_crossbow_stock",
@@ -1026,7 +1108,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_teak_crossbow_stock",
@@ -1039,7 +1124,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_maple_crossbow_stock",
@@ -1052,7 +1140,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_mahogany_crossbow_stock",
@@ -1065,7 +1156,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_yew_crossbow_stock",
@@ -1078,7 +1172,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_magic_crossbow_stock",
@@ -1091,7 +1188,10 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a crossbow stock.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 4,
+                firstTicks = 2,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_bronze_crossbow_u",
@@ -1312,7 +1412,9 @@ object FletchingRecipes {
                 ticks = 7,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shield.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 5,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_willow_shield",
@@ -1325,7 +1427,9 @@ object FletchingRecipes {
                 ticks = 7,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shield.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 5,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_maple_shield",
@@ -1338,7 +1442,9 @@ object FletchingRecipes {
                 ticks = 7,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shield.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 5,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_yew_shield",
@@ -1351,7 +1457,9 @@ object FletchingRecipes {
                 ticks = 7,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shield.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 5,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_magic_shield",
@@ -1364,7 +1472,9 @@ object FletchingRecipes {
                 ticks = 7,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shield.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 5,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_redwood_shield",
@@ -1377,7 +1487,9 @@ object FletchingRecipes {
                 ticks = 7,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a shield.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 5,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_javelin_shaft",
@@ -1387,10 +1499,14 @@ object FletchingRecipes {
                 xp = 50,
                 output = "obj.javelin_shaft" to 15,
                 tool = "obj.knife",
-                ticks = 2,
+                ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into {count} javelin shafts.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 1,
+                firstTicks = 2,
+                knifeAfter = 1,
+                menuLabel = "15 javelin shafts",
             )
             recipe(
                 "dbrow.fletching_bronze_javelin",
@@ -1497,15 +1613,18 @@ object FletchingRecipes {
                 output = "obj.ogre_arrow_shaft" to 2,
                 tool = "obj.knife",
                 ticks = 2,
-                anim = "seq.human_fletching",
+                anim = "seq.human_ogre_fletching",
+                sound = "synth.fletch",
                 message = "You carefully cut the wood into {count} arrow shafts.",
-                menu = 22,
+                menu = 0,
                 outputMax = 6,
+                menuSlot = 0,
+                questStarted = "quest_bigchompybirdhunting",
             )
             recipe(
                 "dbrow.fletching_unstrung_comp_bow",
                 "Cut",
-                inputs = listOf("obj.achey_tree_logs" to 1),
+                inputs = listOf("obj.achey_tree_logs" to 1, "obj.wolf_bones" to 1),
                 level = 30,
                 xp = 450,
                 output = "obj.unstrung_zogre_bow" to 1,
@@ -1513,7 +1632,9 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into an unstrung composite bow.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 3,
+                questStarted = "quest_zogreflesheaters",
             )
             recipe(
                 "dbrow.fletching_flighted_ogre_arrow",
@@ -1949,6 +2070,7 @@ object FletchingRecipes {
                 anim = "seq.human_fletching",
                 message = "You fletch {count} hunter's spears.",
                 menu = 22,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_atlatl_dart_shaft",
@@ -1962,6 +2084,7 @@ object FletchingRecipes {
                 anim = "seq.human_fletching",
                 message = "You carefully cut the branch into {count} dart shafts.",
                 menu = 22,
+                knifeAfter = 1,
             )
             recipe(
                 "dbrow.fletching_atlatl_dart_tips",
@@ -2238,7 +2361,9 @@ object FletchingRecipes {
                 ticks = 3,
                 anim = "seq.human_fletching",
                 message = "You carefully cut the wood into a hiking staff.",
-                menu = 22,
+                menu = 0,
+                menuSlot = 6,
+                knifeAfter = 1,
             )
         }
 }
@@ -2252,6 +2377,11 @@ private fun DBTableBuilder.fletchingColumns() {
     column("menu", FletchingRecipes.COL_MENU, VarType.INT)
     column("output_max", FletchingRecipes.COL_OUTPUT_MAX, VarType.INT)
     column("slayer_unlock", FletchingRecipes.COL_SLAYER_UNLOCK, VarType.INT)
+    column("first_ticks", FletchingRecipes.COL_FIRST_TICKS, VarType.INT)
+    column("menu_slot", FletchingRecipes.COL_MENU_SLOT, VarType.INT)
+    column("knife_after", FletchingRecipes.COL_KNIFE_AFTER, VarType.INT)
+    column("quest_started", FletchingRecipes.COL_QUEST_STARTED, VarType.STRING)
+    column("menu_label", FletchingRecipes.COL_MENU_LABEL, VarType.STRING)
 }
 
 private fun ProductionTableScope.recipe(
@@ -2266,9 +2396,14 @@ private fun ProductionTableScope.recipe(
     anim: String,
     sound: String? = null,
     message: String,
-    menu: Int = 0,
+    menu: Int? = null,
     outputMax: Int? = null,
     slayerUnlock: Int? = null,
+    firstTicks: Int? = null,
+    menuSlot: Int? = null,
+    knifeAfter: Int? = null,
+    questStarted: String? = null,
+    menuLabel: String? = null,
 ) {
     row(row) {
         production {
@@ -2283,8 +2418,13 @@ private fun ProductionTableScope.recipe(
         column(FletchingRecipes.COL_ANIM, anim)
         sound?.let { column(FletchingRecipes.COL_SOUND, it) }
         column(FletchingRecipes.COL_MESSAGE, message)
-        column(FletchingRecipes.COL_MENU, menu)
+        menu?.let { column(FletchingRecipes.COL_MENU, it) }
         outputMax?.let { column(FletchingRecipes.COL_OUTPUT_MAX, it) }
         slayerUnlock?.let { column(FletchingRecipes.COL_SLAYER_UNLOCK, it) }
+        firstTicks?.let { column(FletchingRecipes.COL_FIRST_TICKS, it) }
+        menuSlot?.let { column(FletchingRecipes.COL_MENU_SLOT, it) }
+        knifeAfter?.let { column(FletchingRecipes.COL_KNIFE_AFTER, it) }
+        questStarted?.let { column(FletchingRecipes.COL_QUEST_STARTED, it) }
+        menuLabel?.let { column(FletchingRecipes.COL_MENU_LABEL, it) }
     }
 }
