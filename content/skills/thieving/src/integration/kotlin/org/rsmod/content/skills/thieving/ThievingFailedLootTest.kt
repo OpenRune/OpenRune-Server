@@ -96,6 +96,19 @@ class ThievingFailedLootTest {
             assertEquals(InvObj(COINS, 3), player.inv[0])
         }
 
+    @Test
+    fun GameTestState.`opening all of a pouch stack pays every pouch onto the coin stack`() =
+        runThievingTest {
+            player.inv[0] = InvObj(CITIZEN_POUCH, 5)
+            player.inv[1] = InvObj(COINS, 100)
+
+            openPouch(slot = 0, all = true)
+
+            assertEquals(0, player.inv.count(CITIZEN_POUCH))
+            assertEquals(115, player.inv.count(COINS))
+            assertMessageSent("You open all of the pouches and receive a total of 15 coins.")
+        }
+
     private fun GameTestState.runThievingTest(body: GameTestScope.() -> Unit) =
         runInjectedGameTest(DropTableRegistry::class, DropTableModule, ThievingScript::class) {
             player.clearAllInvs()

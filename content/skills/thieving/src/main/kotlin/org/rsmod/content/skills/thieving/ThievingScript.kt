@@ -356,8 +356,14 @@ constructor(
                 inputs = listOf(SkillingInput(pouch, count)),
             )
         if (!awardThieved(product)) return
-        val message = if (count > 1) "You open all of the pouches." else "You open the coin pouch."
+        val message =
+            if (all) {
+                "You open all of the pouches and receive a total of ${"%,d".format(total)} coins."
+            } else {
+                "You open the coin pouch."
+            }
         mes(message, ChatType.Spam)
+        soundSynth(COINS_SYNTH)
     }
 
     private suspend fun ProtectedAccess.failPickpocket(
@@ -418,6 +424,7 @@ constructor(
         const val STALL_SEQ = "seq.human_pickuptable"
         const val PICKPOCKET_SEQ = "seq.human_pickpocket"
         const val PICK_SYNTH = "synth.pick"
+        const val COINS_SYNTH = "synth.coins"
         const val THIEVING_LOOT_SOURCE = 6
         const val STUN_SPOTANIM = "spotanim.stunned_thieving"
         const val STUN_SPOTANIM_HEIGHT = 124
