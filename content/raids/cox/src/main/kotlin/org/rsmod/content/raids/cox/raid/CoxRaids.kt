@@ -154,7 +154,7 @@ constructor(
             admit(player, existing)
             return null
         }
-        val raid = build(player, party) ?: return "No instance space available, try again shortly."
+        val raid = build(party) ?: return "No instance space available, try again shortly."
         player.mes("Please wait a few moments as your raid is being constructed...")
         invite(party, player)
         deps.worldQueues.add(BUILD_DELAY) { admit(player, raid) }
@@ -171,14 +171,14 @@ constructor(
         }
     }
 
-    private fun build(owner: Player, party: RaidParty<CoxPartySettings>): CoxRaid? {
+    private fun build(party: RaidParty<CoxPartySettings>): CoxRaid? {
         val settings = party.settings
         val random = Random(deps.random.of(0, Int.MAX_VALUE - 1))
         val layout = CoxLayouts.forPool(settings.pool, settings.challenge, random)
         val map = CoxMap(layout, random)
-        val result =
-            manager.create(owner, KEY, spec(map), InstanceAccess.Private, deps.mapClock.cycle)
-        val session = (result as? InstanceManager.Result.Created)?.session ?: return null
+        val session =
+            manager.createServerOwned(KEY, spec(map), InstanceAccess.Private, deps.mapClock.cycle)
+                ?: return null
         val raid = CoxRaid(party, session, map, settings.pool, settings.challenge)
         raid.rooms =
             map.rooms.map { record ->

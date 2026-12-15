@@ -64,7 +64,7 @@ class ShamansRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
         for ((at, face) in BLOCKER_TILES[room.variant]) {
             val blocker = spawnNpc(SPAWN, tile(at.first, at.second), scale = false) ?: continue
             blocker.scripted()
-            blocker.faceSquare(tile(face.first, face.second), instant = true)
+            blocker.faceSquare(tile(face.first, face.second))
             blockers += blocker
         }
         blockerClip(true)
@@ -105,7 +105,7 @@ class ShamansRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
             }
             val spawn = spawnNpc(SPAWN, tile, scale = false) ?: return@repeat
             spawn.scripted()
-            spawn.faceSquare(at, instant = true)
+            spawn.faceSquare(at)
             later(SPAWN_FUSE) { explode(spawn, harmful = true, burstAfter = 2) }
         }
     }

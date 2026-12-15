@@ -17,6 +17,9 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.content.interfaces.bank.BankTab
+import org.rsmod.content.interfaces.bank.scripts.BankInvScript
+import org.rsmod.content.interfaces.bank.selectedTab
 import org.rsmod.content.raids.cox.raid.CoxRaid
 import org.rsmod.content.raids.cox.raid.CoxRaids
 import org.rsmod.plugin.scripts.PluginScript
@@ -29,6 +32,7 @@ constructor(
     private val raids: CoxRaids,
     private val rewards: CoxRewards,
     private val random: GameRandom,
+    private val bankInv: BankInvScript,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         raids.onComplete(::reward)
@@ -140,8 +144,15 @@ constructor(
     }
 
     private fun ProtectedAccess.bankAll() {
-        rewards.moveAll(player, bank, banking = true)
-        if (!rewards.isEmpty(player)) mes("You need more space in your bank.")
+        val previous = selectedTab
+        selectedTab = BankTab.Main
+        try {
+            rewards.bankAll(player) { slot, count, from ->
+                with(bankInv) { invDeposit(slot, count, from) }
+            }
+        } finally {
+            selectedTab = previous
+        }
         finishClaim()
     }
 

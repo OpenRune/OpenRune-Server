@@ -76,6 +76,21 @@ constructor(private val pets: PetRewards, private val objRepo: ObjRepository) {
         for (slot in rewards(player).objs.indices) move(player, slot, Int.MAX_VALUE, into, banking)
     }
 
+    /**
+     * Hands each slot to [deposit] (the bank's own deposit, which un-notes and respects capacity and
+     * tabs); whatever the bank refuses stays in the chest.
+     */
+    fun bankAll(player: Player, deposit: (slot: Int, count: Int, from: Inventory) -> Unit) {
+        val pile = rewards(player)
+        for (slot in pile.indices) {
+            val obj = pile[slot] ?: continue
+            deposit(slot, obj.count, pile)
+            val moved = obj.count - (pile[slot]?.takeIf { it.id == obj.id }?.count ?: 0)
+            if (moved > 0) log(player, obj.id, moved)
+        }
+        refreshIndicator(player, null)
+    }
+
     /** Moves as much of a slot as fits, leaving the rest in the chest. Banked notes are un-noted. */
     fun move(player: Player, slot: Int, amount: Int, into: Inventory, banking: Boolean) {
         val pile = rewards(player)

@@ -1,12 +1,22 @@
 package org.rsmod.content.raids.cox.reward
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.interfaces.bank.bankAdd
+import org.rsmod.content.interfaces.bank.bankCapacity
+import org.rsmod.content.interfaces.bank.scripts.BankInvScript
 import org.rsmod.content.raids.cox.raid.CoxStorage.coxPrivateStore
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -62,9 +72,91 @@ class CoxRewardsTest {
             assertEquals(1, rewards.rewards(player).count(RELIC))
         }
 
+    @Test
+    fun GameTestState.`banking into a full bank only stacks and leaves the rest in the chest`() =
+        runInjectedGameTest(Banking::class) { banking ->
+            val bank = player.invMap.getOrPut(BANK)
+            player.bankCapacity = SMALL_CAPACITY
+            bank[0] = InvObj(UNNOTED_COAL, 10)
+            FILLER.forEachIndexed { i, obj -> bank[i + 1] = InvObj(obj, 1) }
+            player.setVarBit(MAIN_TAB, SMALL_CAPACITY)
+            banking.rewards.stock(player, loot, unique = false)
+
+            banking.bankAll(this, player)
+
+            val left = banking.rewards.rewards(player)
+            assertEquals(3010, bank.count(UNNOTED_COAL))
+            assertEquals(0, left.count(COAL))
+            assertEquals(1, left.count(RELIC))
+            assertEquals(1, left.count(MAUL))
+            for (slot in SMALL_CAPACITY until bank.size) assertNull(bank[slot])
+            assertEquals(SMALL_CAPACITY, player.vars[MAIN_TAB])
+        }
+
+    @Test
+    fun GameTestState.`banking into a tabbed bank appends to the main tab and keeps unbankable items`() =
+        runInjectedGameTest(Banking::class) { banking ->
+            val bank = player.invMap.getOrPut(BANK)
+            player.bankCapacity = SMALL_CAPACITY
+            bank[0] = InvObj("obj.bronze_dagger", 1)
+            bank[1] = InvObj("obj.iron_dagger", 1)
+            bank[2] = InvObj("obj.steel_dagger", 1)
+            player.setVarBit(TAB_ONE, 2)
+            player.setVarBit(MAIN_TAB, 1)
+            banking.rewards.stock(player, loot, unique = false)
+
+            banking.bankAll(this, player)
+
+            val left = banking.rewards.rewards(player)
+            assertEquals(1, left.count(RELIC))
+            assertEquals(0, left.count(COAL))
+            assertEquals(0, left.count(MAUL))
+            assertEquals(2, player.vars[TAB_ONE])
+            assertEquals(3, player.vars[MAIN_TAB])
+            assertEquals(3000, bank.count(UNNOTED_COAL))
+            assertEquals(0, bank.count(RELIC))
+            assertEquals(1, bank.count(MAUL))
+            assertEquals(0, bank.count(COAL))
+            assertEquals(3000, bank[3]?.count)
+
+            val later = ServerCacheManager.getItem("obj.mithril_dagger".asRSCM(RSCMType.OBJ))!!
+            assertEquals(1, player.bankAdd(later, 1))
+            assertEquals(4, player.vars[MAIN_TAB])
+        }
+
+    class Banking
+    @Inject
+    constructor(val rewards: CoxRewards, private val bankInv: BankInvScript) {
+        fun bankAll(scope: GameTestScope, player: Player) {
+            with(scope) {
+                player.withProtectedAccess {
+                    rewards.bankAll(player) { slot, count, from ->
+                        with(bankInv) { invDeposit(slot, count, from) }
+                    }
+                }
+                advance()
+            }
+        }
+    }
+
     private companion object {
         const val COAL = "obj.cert_coal"
         const val RELIC = "obj.raids_ancient_relic"
         const val MAUL = "obj.elder_maul"
+        const val UNNOTED_COAL = "obj.coal"
+        const val BANK = "inv.bank"
+        const val MAIN_TAB = "varbit.bank_tab_main"
+        const val TAB_ONE = "varbit.bank_tab_1"
+        const val SMALL_CAPACITY = 8
+        val FILLER =
+            listOf(
+                "obj.bronze_dagger",
+                "obj.iron_dagger",
+                "obj.steel_dagger",
+                "obj.black_dagger",
+                "obj.mithril_dagger",
+                "obj.adamant_dagger",
+                "obj.rune_dagger",
+            )
     }
 }

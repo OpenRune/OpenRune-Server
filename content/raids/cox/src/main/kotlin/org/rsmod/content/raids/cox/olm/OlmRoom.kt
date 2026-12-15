@@ -72,7 +72,9 @@ class OlmRoom(raid: CoxRaid, raids: CoxRaids) : CoxRoom(raid, null, raids) {
 
     private class Bolt(var tile: CoordGrid, val north: Boolean)
 
-    private class Fall(val npc: Npc, val left: Boolean)
+    private class Fall(val npc: Npc, val left: Boolean) {
+        var rising = false
+    }
 
     private class Volleys {
         var stopped = false
@@ -89,6 +91,7 @@ class OlmRoom(raid: CoxRaid, raids: CoxRaids) : CoxRoom(raid, null, raids) {
     private var roseBefore = false
     private var rising = false
     private var transitioning = false
+    private var finalStandStarted = false
     private var dead = false
     private var rightGone = false
     private var direction = Zone.Middle
@@ -1192,15 +1195,19 @@ class OlmRoom(raid: CoxRaid, raids: CoxRaids) : CoxRoom(raid, null, raids) {
     private fun regrowClaw(npc: Npc) {
         val fall = fallen ?: return
         if (fall.npc !== npc || dead || !npc.isSlotAssigned) return
-        fallen = null
+        fall.rising = true
         val part = if (fall.left) Part.Left else Part.Right
         placePart(part, if (fall.left) LEFT_RISING else RIGHT_RISING)
         if (!fall.left) rightGone = false
         npc.transmog(npcType(if (fall.left) LEFT_DORMANT else RIGHT_DORMANT), Int.MAX_VALUE)
         npc.hitpoints = npc.baseHitpointsLvl
-        later(RISE_ANIM) { animate(part, if (fall.left) LEFT_CLAW_RISE else RIGHT_CLAW_RISE) }
+        later(RISE_ANIM) {
+            if (fallen !== fall) return@later
+            animate(part, if (fall.left) LEFT_CLAW_RISE else RIGHT_CLAW_RISE)
+        }
         later(RISEN) {
-            if (dead || !npc.isSlotAssigned) return@later
+            if (dead || !npc.isSlotAssigned || fallen !== fall) return@later
+            fallen = null
             npc.resetTransmog()
             down -= npc
             placePart(part, if (fall.left) LEFT_RISEN else RIGHT_RISEN)
@@ -1240,13 +1247,19 @@ class OlmRoom(raid: CoxRaid, raids: CoxRaids) : CoxRoom(raid, null, raids) {
             removeNpc(fall.npc)
             down -= fall.npc
             fallen = null
+            if (fall.rising) {
+                placePart(if (fall.left) Part.Left else Part.Right, if (fall.left) LEFT_GONE else RIGHT_GONE)
+            }
             if (fall.left) leftClaw = null else rightClaw = null
+            if (!fall.left) rightGone = true
         }
         if (isLastPhase) beginFinalStand() else switchSides()
     }
 
     /** rsprox captures: the message and the crystals 4 ticks after the second claw falls. */
     private fun beginFinalStand() {
+        if (finalStandStarted) return
+        finalStandStarted = true
         later(FINAL_STAND) {
             if (dead) return@later
             for (player in inside()) player.mes("The Great Olm is giving its all. This is its final stand.")
@@ -1256,6 +1269,7 @@ class OlmRoom(raid: CoxRaid, raids: CoxRaids) : CoxRoom(raid, null, raids) {
 
     /** The last claw down: the head falls 4 ticks later, goes at 6, crystals from 10, and it rises across at 38. */
     private fun switchSides() {
+        if (transitioning) return
         transitioning = true
         later(HEAD_FALL) {
             animate(Part.Head, HEAD_FALL_ANIM)

@@ -1,6 +1,7 @@
 package org.rsmod.content.raids.cox.raid
 
 import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -26,6 +27,10 @@ class CoxEntryTest {
     fun GameTestState.`entering builds a full raid`() =
         runInjectedGameTest(Entry::class) { it.enter(this, CoxLayoutPool.Full) }
 
+    @Test
+    fun GameTestState.`cancelling before anyone is admitted releases the instance`() =
+        runInjectedGameTest(Entry::class) { it.cancelBeforeAdmission(this) }
+
     class Entry @Inject constructor(private val raids: CoxRaids, private val parties: CoxParties) {
         fun enter(scope: GameTestScope, pool: CoxLayoutPool) {
             val leader = scope.player
@@ -33,6 +38,21 @@ class CoxEntryTest {
             assertNotNull(party)
             assertNull(raids.enter(leader, party!!))
             assertNotNull(raids.of(party))
+        }
+
+        fun cancelBeforeAdmission(scope: GameTestScope) {
+            val leader = scope.player
+            val party = parties.create(leader, CoxPartySettings(pool = CoxLayoutPool.Small), 0)
+            assertNotNull(party)
+            assertNull(raids.enter(leader, party!!))
+            val raid = raids.of(party)
+            assertNotNull(raid)
+            val sessionId = raid!!.session.id
+            raids.destroy(raid, null)
+            scope.advance(10)
+            assertNull(raids.manager.sessionForId(sessionId))
+            assertNull(raids.manager.sessionForPlayer(leader))
+            assertFalse(raid.has(leader))
         }
     }
 }
