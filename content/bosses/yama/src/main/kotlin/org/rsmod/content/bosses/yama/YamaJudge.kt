@@ -99,7 +99,7 @@ constructor(
                     once = true,
                 )
             }
-            phase("platform", lockMovement = true, attackRate = PLATFORM_RATE) {
+            phase("platform", lockMovement = true, interactUnderTarget = true, attackRate = PLATFORM_RATE) {
                 weightedSelectorRandom { +random(fireball, weight = 1) }
             }
         }
