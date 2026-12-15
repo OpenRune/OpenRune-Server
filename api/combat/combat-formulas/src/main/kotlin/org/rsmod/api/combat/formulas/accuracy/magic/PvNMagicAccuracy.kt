@@ -8,6 +8,7 @@ import org.rsmod.api.combat.accuracy.npc.NpcMagicAccuracy
 import org.rsmod.api.combat.accuracy.player.PlayerMagicAccuracy
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.commons.styles.MagicAttackStyle
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.accuracy.AccuracyOperations
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatSpellAttributes
@@ -82,6 +83,7 @@ constructor(
                 targetWeaknessPercent = targetWeaknessPercent,
                 spellAttributes = spellAttributes,
                 npcAttributes = npcAttributes,
+                demonbaneVulnerability = Demonbane.vulnerability(target),
             )
         val attackRoll = (baseAttackRoll * specialMultiplier).toInt()
 
@@ -94,6 +96,7 @@ constructor(
                 amascutInvocationLvl = amascutInvocationLvl,
                 npcAttributes = npcAttributes,
                 magicDefenceDrain = npc?.vars?.get("varn.magic_defence_drain") ?: 0,
+                magicDefenceMod = npc?.vars?.get("varn.defence_magic_mod") ?: 0,
             )
         val defenceRoll = modifySpellDefenceRoll(baseDefenceRoll, spellAttributes)
 
@@ -105,6 +108,7 @@ constructor(
         targetWeaknessPercent: Int,
         spellAttributes: EnumSet<CombatSpellAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         val effectiveMagic = MagicAccuracyOperations.calculateEffectiveMagic(source, null)
         val magicBonus = bonuses.offensiveMagicBonus(source)
@@ -114,6 +118,7 @@ constructor(
             targetWeaknessPercent = targetWeaknessPercent,
             spellAttributes = spellAttributes,
             npcAttributes = npcAttributes,
+            demonbaneVulnerability = demonbaneVulnerability,
         )
     }
 
@@ -164,6 +169,7 @@ constructor(
                 amascutInvocationLvl = amascutInvocationLvl,
                 npcAttributes = npcAttributes,
                 magicDefenceDrain = npc?.vars?.get("varn.magic_defence_drain") ?: 0,
+                magicDefenceMod = npc?.vars?.get("varn.defence_magic_mod") ?: 0,
             )
         val defenceRoll = modifyStaffDefenceRoll(baseDefenceRoll, staffAttributes)
 
@@ -193,6 +199,7 @@ constructor(
         amascutInvocationLvl: Int,
         npcAttributes: EnumSet<CombatNpcAttributes>,
         magicDefenceDrain: Int = 0,
+        magicDefenceMod: Int = 0,
     ): Int {
         val defenceLevel =
             if (target.param(params.magic_defence_uses_defence_level)) {
@@ -201,7 +208,7 @@ constructor(
                 targetMagic
             }
         val effectiveDefence = NpcMagicAccuracy.calculateEffectiveDefence(defenceLevel)
-        val baseDefenceBonus = target.param(params.defence_magic)
+        val baseDefenceBonus = target.param(params.defence_magic) + magicDefenceMod
         val defenceBonus = MagicAccuracyOperations.drainDefenceBonus(baseDefenceBonus, magicDefenceDrain)
         val defenceRoll = NpcMagicAccuracy.calculateBaseDefenceRoll(effectiveDefence, defenceBonus)
         return AccuracyOperations.modifyDefenceRoll(

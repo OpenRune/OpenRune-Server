@@ -61,6 +61,17 @@ public fun Npc.heal(amount: Int, showHitsplat: Boolean = false): Int {
     return healed
 }
 
+/** Shows [hitmark] and the headbar for the npc's current hitpoints, as a landed hit does. */
+public fun Npc.showHitmarkAndHeadbar(hitmark: Hitmark) {
+    showHitmark(hitmark)
+    if (visType.paramOrNull(params.headbar_hidden) == true) return
+    val inverted = visType.paramOrNull(params.headbar_inverted) == true
+    val currHp = if (inverted) baseHitpointsLvl - hitpoints else hitpoints
+    showHeadbar(
+        InternalNpcHeadbars.createFromHitmark(hitmark, currHp, baseHitpointsLvl, visHeadbar(params.headbar))
+    )
+}
+
 public fun Npc.isOutOfCombat(): Boolean = !isInCombat()
 
 public fun Npc.isInCombat(): Boolean {

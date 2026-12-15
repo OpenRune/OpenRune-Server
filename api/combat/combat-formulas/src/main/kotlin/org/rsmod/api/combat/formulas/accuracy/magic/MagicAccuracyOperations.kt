@@ -6,6 +6,7 @@ import org.rsmod.api.combat.accuracy.player.PlayerMagicAccuracy
 import org.rsmod.api.combat.commons.styles.AttackStyle
 import org.rsmod.api.combat.commons.styles.MagicAttackStyle
 import org.rsmod.api.combat.formulas.accuracy.AccuracyOperations
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatSpellAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatStaffAttributes
@@ -40,6 +41,7 @@ public object MagicAccuracyOperations {
         targetWeaknessPercent: Int,
         spellAttributes: EnumSet<CombatSpellAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         var modified = attackRoll
 
@@ -81,18 +83,15 @@ public object MagicAccuracyOperations {
         }
 
         if (SpellAttr.Demonbane in spellAttributes && NpcAttr.Demon in npcAttributes) {
-            var percent =
-                if (NpcAttr.DemonbaneResistance in npcAttributes) {
-                    if (SpellAttr.MarkOfDarkness in spellAttributes) 28 else 14
-                } else {
-                    if (SpellAttr.MarkOfDarkness in spellAttributes) 40 else 20
-                }
+            val marked = SpellAttr.MarkOfDarkness in spellAttributes
+            val standard = if (marked) Demonbane.MARKED_SPELL else Demonbane.SPELL
+            var bonus = Demonbane.bonus(standard, demonbaneVulnerability)
 
             if (SpellAttr.PurgingStaff in spellAttributes) {
-                percent *= 2
+                bonus *= 2
             }
 
-            modified = scale(modified, 100 + percent, divisor = 100)
+            modified = scale(modified, Demonbane.PERMILLE + bonus, Demonbane.PERMILLE)
         }
 
         if (SpellAttr.RevenantWeapon in spellAttributes && NpcAttr.Revenant in npcAttributes) {

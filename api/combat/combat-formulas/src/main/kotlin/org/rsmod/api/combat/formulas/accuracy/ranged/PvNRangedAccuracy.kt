@@ -8,6 +8,7 @@ import org.rsmod.api.combat.accuracy.npc.NpcRangedAccuracy
 import org.rsmod.api.combat.accuracy.player.PlayerRangedAccuracy
 import org.rsmod.api.combat.commons.styles.RangedAttackStyle
 import org.rsmod.api.combat.commons.types.RangedAttackType
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.accuracy.AccuracyOperations
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatRangedAttributes
@@ -81,6 +82,7 @@ constructor(
                 attackStyle = attackStyle,
                 rangeAttributes = rangeAttributes,
                 npcAttributes = npcAttributes,
+                demonbaneVulnerability = Demonbane.vulnerability(target),
             )
         val attackRoll = (baseAttackRoll * specialMultiplier).toInt()
 
@@ -92,6 +94,7 @@ constructor(
                 amascutInvocationLvl = amascutInvocationLvl,
                 blockType = blockType,
                 npcAttributes = npcAttributes,
+                npc = npc,
             )
 
         return AccuracyOperations.calculateHitChance(attackRoll, defenceRoll, npcAttributes)
@@ -104,6 +107,7 @@ constructor(
         attackStyle: RangedAttackStyle?,
         rangeAttributes: EnumSet<CombatRangedAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         val effectiveRanged = RangedAccuracyOperations.calculateEffectiveRanged(source, attackStyle)
         val rangedBonus = bonuses.offensiveRangedBonus(source)
@@ -114,6 +118,7 @@ constructor(
             targetDistance = targetDistance,
             rangeAttributes = rangeAttributes,
             npcAttributes = npcAttributes,
+            demonbaneVulnerability = demonbaneVulnerability,
         )
     }
 
@@ -123,9 +128,10 @@ constructor(
         amascutInvocationLvl: Int,
         blockType: RangedAttackType?,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        npc: Npc? = null,
     ): Int {
         val effectiveDefence = NpcRangedAccuracy.calculateEffectiveDefence(targetDefence)
-        val defenceBonus = target.getDefenceBonus(blockType)
+        val defenceBonus = target.getDefenceBonus(blockType) + npc.getDefenceBonusMod(blockType)
         val defenceRoll = NpcRangedAccuracy.calculateBaseDefenceRoll(effectiveDefence, defenceBonus)
         return AccuracyOperations.modifyDefenceRoll(
             defenceRoll = defenceRoll,
@@ -141,4 +147,14 @@ constructor(
             RangedAttackType.Heavy -> param(BaseParams.defence_heavy)
             null -> 0
         }
+
+    private fun Npc?.getDefenceBonusMod(attackType: RangedAttackType?): Int {
+        val vars = this?.vars ?: return 0
+        return when (attackType) {
+            RangedAttackType.Light -> vars["varn.defence_light_mod"]
+            RangedAttackType.Standard -> vars["varn.defence_standard_mod"]
+            RangedAttackType.Heavy -> vars["varn.defence_heavy_mod"]
+            null -> 0
+        }
+    }
 }

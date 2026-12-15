@@ -13,6 +13,7 @@ import dev.openrune.types.NpcServerType
 import dev.openrune.util.BlockWalk
 import org.rsmod.annotations.InternalApi
 import org.rsmod.game.damage.DamageContributions
+import org.rsmod.game.entity.npc.NpcApproach
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.entity.npc.OpVisibility
@@ -115,6 +116,17 @@ public class Npc(
      * continually resetting the Npc's route.
      */
     public var movementLocked: Boolean = false
+
+    /**
+     * Whether scripts own this Npc's movement and facing. Its ai interactions (e.g. combat) still
+     * trigger from wherever it stands, but never route it toward or face the target, abort its
+     * current route, step it out from under the target, or end because it moved; and it keeps
+     * walking its own route on cycles an interaction triggers.
+     */
+    public var scriptedMovement: Boolean = false
+
+    /** See [NpcApproach]. Only applies to ap-range interactions, and not under [scriptedMovement]. */
+    public var approach: NpcApproach = NpcApproach.StopInRange
 
     /**
      * Whether this Npc keeps interacting (e.g. attacking) with a target standing on top of it

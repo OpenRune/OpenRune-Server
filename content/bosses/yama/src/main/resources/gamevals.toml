@@ -1,0 +1,34 @@
+[gamevals.dbrow]
+instance_yama = 63227
+
+[gamevals.varp]
+yama_contract = 63228
+yama_dossier_rite_pity = 63229
+
+[gamevals.varn]
+yama_element = 102
+yama_since_special = 103
+yama_hazard = 104
+yama_shadow_specials_to_flare = 105
+yama_flare_cursor = 106
+yama_turn = 107
+yama_resist = 108
+yama_fire_immune_until = 109
+yama_shadow_immune_until = 110
+yama_fire_rearm_at = 111
+yama_shadow_rearm_at = 112
+yama_glyph_throne_west = 113
+yama_glyph_throne_east = 114
+yama_glyph_south = 115
+yama_glyph_west = 116
+yama_glyph_east = 117
+yama_streak_rows = 118
+yama_flare_damage = 119
+
+[gamevals.headbar]
+yama_voidflare_charge = 75
+
+[gamevals.models]
+yama_voidflare_shadow01 = 17003
+yama_voidflare_shadow02 = 17006
+yama_voidflare_shadow03 = 17009

@@ -2,14 +2,13 @@ package org.rsmod.api.npc.hit.processor
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.HealthBarServerType
 import jakarta.inject.Inject
 import kotlin.math.max
 import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcHitEvents
-import org.rsmod.api.npc.headbar.InternalNpcHeadbars
+import org.rsmod.api.npc.showHitmarkAndHeadbar
 import org.rsmod.api.npc.hit.NpcDamageContributor
 import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.events.publishAttackImpact
@@ -18,7 +17,6 @@ import org.rsmod.api.player.output.soundSynth
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hit.Hit
 
 public class StandardNpcHitProcessor
@@ -106,14 +104,7 @@ constructor(
             queueDeath()
         }
 
-        npc.showHitmark(hit.hitmark)
-
-        if (npc.visType.paramOrNull(params.headbar_hidden) != true) {
-            val inverted = npc.visType.paramOrNull(params.headbar_inverted) == true
-            val currHp = if (inverted) npc.baseHitpointsLvl - npc.hitpoints else npc.hitpoints
-            val visHeadbar = npc.visHeadbar(params.headbar)
-            npc.showHeadbar(hit.createHeadbar(currHp, npc.baseHitpointsLvl, visHeadbar))
-        }
+        npc.showHitmarkAndHeadbar(hit.hitmark)
 
         npc.publishHitEvent(hit)
         eventBus.publishAttackImpact(npc, hit, playerList)
@@ -130,9 +121,6 @@ constructor(
         val defendSound = npc.visType.paramOrNull(params.defend_sound) ?: return
         source.soundSynth(defendSound)
     }
-
-    private fun Hit.createHeadbar(currHp: Int, maxHp: Int, headbar: HealthBarServerType): Headbar =
-        InternalNpcHeadbars.createFromHitmark(hitmark, currHp, maxHp, headbar)
 
     private fun Npc.publishHitEvent(hit: Hit) {
         val event = NpcHitEvents.Impact(this, hit)

@@ -4,6 +4,7 @@ import dev.openrune.util.Wearpos
 import java.util.EnumSet
 import kotlin.math.max
 import org.rsmod.api.combat.commons.styles.MeleeAttackStyle
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.attributes.CombatMeleeAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.scale
@@ -24,6 +25,7 @@ public object MeleeMaxHitOperations {
         baseDamage: Int,
         meleeAttributes: EnumSet<CombatMeleeAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         var modified = baseDamage
 
@@ -39,21 +41,11 @@ public object MeleeMaxHitOperations {
         }
 
         if (MeleeAttr.Arclight in meleeAttributes && NpcAttr.Demon in npcAttributes) {
-            modified =
-                if (NpcAttr.DemonbaneResistance in npcAttributes) {
-                    scale(modified, multiplier = 149, divisor = 100)
-                } else {
-                    scale(modified, multiplier = 170, divisor = 100)
-                }
+            modified = Demonbane.apply(modified, Demonbane.ARCLIGHT, demonbaneVulnerability)
         }
 
         if (MeleeAttr.BurningClaws in meleeAttributes && NpcAttr.Demon in npcAttributes) {
-            modified =
-                if (NpcAttr.DemonbaneResistance in npcAttributes) {
-                    scale(modified, multiplier = 207, divisor = 200)
-                } else {
-                    scale(modified, multiplier = 210, divisor = 200)
-                }
+            modified = Demonbane.apply(modified, Demonbane.BURNING_CLAWS, demonbaneVulnerability)
         }
 
         if (MeleeAttr.Obsidian in meleeAttributes && MeleeAttr.TzHaarWeapon in meleeAttributes) {
@@ -89,12 +81,7 @@ public object MeleeMaxHitOperations {
         }
 
         if (MeleeAttr.Silverlight in meleeAttributes && NpcAttr.Demon in npcAttributes) {
-            modified =
-                if (NpcAttr.DemonbaneResistance in npcAttributes) {
-                    scale(modified, multiplier = 71, divisor = 50)
-                } else {
-                    scale(modified, multiplier = 80, divisor = 50)
-                }
+            modified = Demonbane.apply(modified, Demonbane.SILVERLIGHT, demonbaneVulnerability)
         }
 
         if (MeleeAttr.LeafBladed in meleeAttributes && NpcAttr.Leafy in npcAttributes) {

@@ -5,6 +5,7 @@ import java.util.EnumSet
 import kotlin.math.max
 import kotlin.math.min
 import org.rsmod.api.combat.commons.styles.RangedAttackStyle
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatRangedAttributes
 import org.rsmod.api.combat.formulas.scale
@@ -29,6 +30,7 @@ public object RangedMaxHitOperations {
         targetMagic: Int,
         rangeAttributes: EnumSet<CombatRangedAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         var modified = baseDamage
 
@@ -75,7 +77,9 @@ public object RangedMaxHitOperations {
 
             if (applyDemonbaneMod) {
                 applyDemonbaneMod = false
-                multiplier += 6
+                multiplier = multiplier * Demonbane.PERMILLE / divisor +
+                    Demonbane.bonus(Demonbane.SCORCHING_BOW, demonbaneVulnerability)
+                divisor = Demonbane.PERMILLE
             }
 
             modified = scale(modified, multiplier, divisor)
@@ -105,12 +109,7 @@ public object RangedMaxHitOperations {
         }
 
         if (applyDemonbaneMod) {
-            modified =
-                if (NpcAttr.DemonbaneResistance in npcAttributes) {
-                    scale(modified, multiplier = 121, divisor = 100)
-                } else {
-                    scale(modified, multiplier = 130, divisor = 100)
-                }
+            modified = Demonbane.apply(modified, Demonbane.SCORCHING_BOW, demonbaneVulnerability)
         }
 
         if (RangeAttr.RatBoneWeapon in rangeAttributes && NpcAttr.Rat in npcAttributes) {

@@ -324,3 +324,78 @@ id = "varn.protect_ranged"
 
 [[varn]]
 id = "varn.protect_magic"
+
+[[varn]]
+id = "varn.yama_element"
+
+[[varn]]
+id = "varn.yama_since_special"
+
+[[varn]]
+id = "varn.yama_hazard"
+
+[[varn]]
+id = "varn.yama_shadow_specials_to_flare"
+
+[[varn]]
+id = "varn.yama_flare_cursor"
+
+[[varn]]
+id = "varn.yama_turn"
+
+[[varn]]
+id = "varn.yama_resist"
+
+[[varn]]
+id = "varn.yama_fire_immune_until"
+
+[[varn]]
+id = "varn.yama_shadow_immune_until"
+
+[[varn]]
+id = "varn.yama_fire_rearm_at"
+
+[[varn]]
+id = "varn.yama_shadow_rearm_at"
+
+[[varn]]
+id = "varn.yama_glyph_throne_west"
+
+[[varn]]
+id = "varn.yama_glyph_throne_east"
+
+[[varn]]
+id = "varn.yama_glyph_south"
+
+[[varn]]
+id = "varn.yama_glyph_west"
+
+[[varn]]
+id = "varn.yama_glyph_east"
+
+[[varn]]
+id = "varn.yama_streak_rows"
+
+[[varn]]
+id = "varn.yama_flare_damage"
+
+[[varn]]
+id = "varn.defence_stab_mod"
+
+[[varn]]
+id = "varn.defence_slash_mod"
+
+[[varn]]
+id = "varn.defence_crush_mod"
+
+[[varn]]
+id = "varn.defence_magic_mod"
+
+[[varn]]
+id = "varn.defence_light_mod"
+
+[[varn]]
+id = "varn.defence_standard_mod"
+
+[[varn]]
+id = "varn.defence_heavy_mod"

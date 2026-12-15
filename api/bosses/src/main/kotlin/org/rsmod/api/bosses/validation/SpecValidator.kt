@@ -1,6 +1,7 @@
 package org.rsmod.api.bosses.validation
 
 import org.rsmod.api.bosses.spec.*
+import org.rsmod.api.config.refs.done.hitmark_groups
 
 data class ValidationError(val message: String)
 
@@ -41,6 +42,8 @@ object SpecValidator {
         val deferred: Boolean = false,
         val hitAware: Boolean = false,
         val targetless: Boolean = false,
+        val hitDamageBound: Boolean = false,
+        val asNpc: Boolean = false,
     ) {
         val prefix: String
             get() = if (label.isNotEmpty()) "$label: " else ""
@@ -149,6 +152,9 @@ object SpecValidator {
             if (timer.ticks.isEmpty() || timer.ticks.first <= 0) {
                 error("${scope.prefix}ticks '${timer.ticks}' must be a non-empty range of positive ticks.")
             }
+            if (timer.firstAfter != null && timer.firstAfter < 1) {
+                error("${scope.prefix}firstAfter '${timer.firstAfter}' must be at least 1.")
+            }
             effect(timer.effect, scope)
         }
 
@@ -183,6 +189,7 @@ object SpecValidator {
                 is Condition.VarnIn -> varn(condition.varn, scope)
                 is Condition.VarnExpired -> varn(condition.varn, scope)
                 is Condition.TilesEmpty -> boundSet(condition.name, scope, "tilesEmpty")
+                is Condition.TilesInFootprint -> boundSet(condition.name, scope, "tilesInFootprint")
                 is Condition.PhaseTicksAtLeast ->
                     if (condition.ticks < 0) {
                         error("${scope.prefix}phaseTicksAtLeast ticks '${condition.ticks}' must not be negative.")
@@ -198,6 +205,7 @@ object SpecValidator {
                     }
                 is Condition.TargetInArc -> varn(condition.bearingVarn, scope)
                 is Condition.TargetWithin -> target(condition.of, scope, "TargetWithin")
+                is Condition.TileInFootprint -> target(condition.tile, scope, "TileInFootprint")
                 is Condition.Not -> condition(condition.c, scope)
                 is Condition.And -> {
                     condition(condition.a, scope)
@@ -255,10 +263,30 @@ object SpecValidator {
                     varExpr(expr.a, scope)
                     varExpr(expr.b, scope)
                 }
+                is VarExpr.Scale -> {
+                    if (expr.div == 0) error("${scope.prefix}scale divisor must not be 0.")
+                    varExpr(expr.a, scope)
+                }
                 is VarExpr.PlayerVar -> requireTarget(scope, "playerVar")
+                is VarExpr.Minus -> {
+                    varExpr(expr.a, scope)
+                    varExpr(expr.b, scope)
+                }
+                is VarExpr.HitDamage ->
+                    if (!scope.hitDamageBound) {
+                        error("${scope.prefix}HitDamage only works inside a hit's onHit, where there is a hit.")
+                    }
+                is VarExpr.Hp,
+                is VarExpr.BaseHp,
+                is VarExpr.CasterHpLost -> {}
+                is VarExpr.DistanceToFootprint -> target(expr.tile, scope, "distanceToFootprint")
                 is VarExpr.BearingTo -> {
                     target(expr.to, scope, "bearingTo")
                     target(expr.from, scope, "bearingTo")
+                }
+                is VarExpr.Manhattan -> {
+                    target(expr.a, scope, "manhattan")
+                    target(expr.b, scope, "manhattan")
                 }
             }
         }
@@ -328,11 +356,15 @@ object SpecValidator {
             when (expr) {
                 is TargetExpr.PlayersOn -> tilesIn(expr.tile)
                 is TargetExpr.PlayersIn -> tilesIn(expr.area.sw) + tilesIn(expr.area.ne)
+                is TargetExpr.PlayersInExcept ->
+                    tilesIn(expr.area.sw) + tilesIn(expr.area.ne) + tilesIn(expr.except)
                 is TargetExpr.AllInRadius -> tilesIn(expr.of)
                 is TargetExpr.TopN -> tilesIn(expr.by)
                 is TargetExpr.RandomWalkableTile -> listOf(expr) + tilesIn(expr.of)
                 is TargetExpr.Offset -> listOf(expr) + tilesIn(expr.of)
                 is TargetExpr.Toward -> listOf(expr) + tilesIn(expr.from) + tilesIn(expr.to)
+                is TargetExpr.RandomPlayer -> tilesIn(expr.area.sw) + tilesIn(expr.area.ne)
+                is TargetExpr.NearestPlayer -> tilesIn(expr.area.sw) + tilesIn(expr.area.ne)
                 is TargetExpr.Single -> listOf(expr)
                 is TargetExpr.FacingQuadrant -> emptyList()
             }
@@ -355,6 +387,10 @@ object SpecValidator {
                     requireTarget(scope, "custom $what")
                     area(tiles.area, scope, what)
                 }
+                is TileSet.CustomAt -> {
+                    area(tiles.area, scope, what)
+                    target(tiles.at, scope, what)
+                }
                 is TileSet.Plus -> {
                     tileSet(tiles.a, scope)
                     tileSet(tiles.b, scope)
@@ -363,7 +399,13 @@ object SpecValidator {
                     tileSet(tiles.a, scope)
                     tileSet(tiles.b, scope)
                 }
+                is TileSet.Take -> {
+                    if (tiles.count < 1) error("${scope.prefix}takeTiles count '${tiles.count}' must be at least 1.")
+                    tileSet(tiles.tiles, scope)
+                }
                 is TileSet.Bound -> boundSet(tiles.name, scope, what)
+                is TileSet.OwnedLocs,
+                is TileSet.Tagged -> {}
             }
         }
 
@@ -372,31 +414,47 @@ object SpecValidator {
             when (effect) {
                 is Effect.Run -> requireAbility(effect.ability, scope, "Run")
                 is Effect.ForceNext -> requireAbility(effect.ability, scope, "ForceNext")
-                is Effect.TransitionTo ->
+                is Effect.TransitionTo -> {
                     if (effect.phase !in phaseNames) {
                         error("${scope.prefix}TransitionTo references phase '${effect.phase}' which does not exist.")
                     }
+                    if (scope.asNpc) error("${scope.prefix}TransitionTo is not allowed when acting as another npc.")
+                }
                 is Effect.Wait ->
                     if (effect.ticks <= 0) error("${scope.prefix}Wait ticks '${effect.ticks}' must be greater than 0.")
                 is Effect.NextAttackIn ->
                     if (effect.ticks < 0) {
                         error("${scope.prefix}NextAttackIn ticks '${effect.ticks}' must not be negative.")
                     }
-                is Effect.HealSelf ->
-                    if (effect.amount <= 0) {
-                        error("${scope.prefix}HealSelf amount '${effect.amount}' must be greater than 0.")
+                is Effect.HealSelf -> {
+                    val amount = effect.amount
+                    if (amount is VarExpr.Const && amount.value <= 0) {
+                        error("${scope.prefix}HealSelf amount '${amount.value}' must be greater than 0.")
                     }
+                    varExpr(amount, scope)
+                }
+                is Effect.SetBodyModels ->
+                    if (effect.models.isEmpty()) error("${scope.prefix}SetBodyModels needs at least one model.")
+                is Effect.HealBoss -> {
+                    val amount = effect.amount
+                    if (amount is VarExpr.Const && amount.value <= 0) {
+                        error("${scope.prefix}HealBoss amount '${amount.value}' must be greater than 0.")
+                    }
+                    varExpr(amount, scope)
+                }
                 is Effect.Headbar -> headbar(effect, scope)
                 is Effect.ClearHeadbar -> headbarRef(effect.headbar, scope)
                 is Effect.HeadIcon -> headIconSlot(effect.slot, scope)
                 is Effect.ClearHeadIcon -> headIconSlot(effect.slot, scope)
-                is Effect.Interrupt ->
+                is Effect.Interrupt -> {
                     if (scope.deferred) {
                         error(
                             "${scope.prefix}Interrupt inside After/onImpact/onHit fires on a later tick and " +
                                 "would cancel whichever ability happens to be running then."
                         )
                     }
+                    if (scope.asNpc) error("${scope.prefix}Interrupt is not allowed when acting as another npc.")
+                }
                 is Effect.Sequence -> effect.effects.forEach { effect(it, scope) }
                 is Effect.Parallel ->
                     for (child in effect.effects) {
@@ -478,7 +536,11 @@ object SpecValidator {
                 is Effect.Message -> target(effect.target, scope, name)
                 is Effect.SoundTo -> target(effect.target, scope, name)
                 is Effect.Sound -> effect.at?.let { target(it, scope, name) }
-                is Effect.MapSpotanim -> target(effect.at, scope, name)
+                is Effect.MapSpotanim -> {
+                    if (effect.private) requireTarget(scope, "private $name")
+                    target(effect.at, scope, name)
+                    effect.delayExpr?.let { varExpr(it, scope) }
+                }
                 is Effect.Spotanim -> effect.target?.let { target(it, scope, name) }
                 is Effect.CamShake -> effect.target?.let { target(it, scope, name) }
                 is Effect.CamReset -> target(effect.target, scope, name)
@@ -498,8 +560,41 @@ object SpecValidator {
                     area(effect.within, scope, name)
                 }
                 is Effect.Debris -> target(effect.center, scope, name)
-                is Effect.Summon -> target(effect.centeredOn, scope, name)
+                is Effect.Summon -> {
+                    target(effect.centeredOn, scope, name)
+                    effect.behaviour?.let { effect(it, scope.copy(asNpc = true)) }
+                }
+                is Effect.SetHp -> {
+                    varExpr(effect.current, scope)
+                    effect.base?.let { varExpr(it, scope) }
+                }
+                is Effect.DamageSelf -> varExpr(effect.amount, scope)
+                is Effect.SetFocus -> target(effect.who, scope, name)
+                is Effect.MessageParty -> area(effect.area, scope, name)
+                is Effect.Song -> area(effect.area, scope, name)
+                is Effect.ExactMove -> {
+                    target(effect.to, scope, name)
+                    if (effect.baseCycles < 1) {
+                        error("${scope.prefix}ExactMove baseCycles '${effect.baseCycles}' must be at least 1.")
+                    }
+                    if (effect.perTile < 0) {
+                        error("${scope.prefix}ExactMove perTile '${effect.perTile}' must not be negative.")
+                    }
+                }
+                is Effect.ReplaceLoc -> target(effect.at, scope, name)
+                is Effect.RemoveLoc -> target(effect.at, scope, name)
+                is Effect.TagTile -> target(effect.at, scope, name)
+                is Effect.UntagTile -> target(effect.at, scope, name)
+                is Effect.AsNpc -> {
+                    (effect.who as? NpcExpr.NearestOwned)?.let { target(it.of, scope, name) }
+                    if (effect.who is NpcExpr.Custom) requireTarget(scope, "customNpcs")
+                    effect(effect.effect, scope.copy(asNpc = true))
+                }
                 is Effect.Teleport -> target(effect.to, scope, name)
+                is Effect.WalkTo -> {
+                    target(effect.to, scope, name)
+                    effect(effect.onArrival, scope.copy(deferred = true))
+                }
                 is Effect.FaceTile -> target(effect.at, scope, name)
                 is Effect.External ->
                     effect.at?.let { target(it, scope, "External '${effect.handler}'") }
@@ -507,8 +602,32 @@ object SpecValidator {
             }
         }
 
+        private fun damageExpr(expr: DamageExpr, scope: Scope) {
+            when (expr) {
+                is DamageExpr.FromVar -> varExpr(expr.value, scope)
+                is DamageExpr.Accuracy -> {
+                    damageExpr(expr.on, scope)
+                    damageExpr(expr.miss, scope)
+                }
+                is DamageExpr.Min -> {
+                    damageExpr(expr.a, scope)
+                    damageExpr(expr.b, scope)
+                }
+                is DamageExpr.Max -> {
+                    damageExpr(expr.a, scope)
+                    damageExpr(expr.b, scope)
+                }
+                is DamageExpr.Custom,
+                is DamageExpr.Fixed,
+                is DamageExpr.Roll,
+                is DamageExpr.PercentOfTargetHp,
+                is DamageExpr.NpcMaxHit -> {}
+            }
+        }
+
         private fun hit(hit: Effect.Hit, scope: Scope, projectile: Effect.Projectile?) {
             target(hit.target, scope, "Hit")
+            damageExpr(hit.damage, scope)
             hit.penetrationWhen?.let { condition(it, scope) }
             if (!hit.react && (hit.resolveOnImpact || hit.reactOnLanding)) {
                 error("${scope.prefix}Hit noReaction cannot be combined with resolveOnImpact or reactOnLanding.")
@@ -524,6 +643,9 @@ object SpecValidator {
                         "elsewhere the penetration would apply unconditionally."
                 )
             }
+            if (!hit.hazard && hit.hitmark != hitmark_groups.regular_damage) {
+                error("${scope.prefix}hitmark(…) only works on a hazard() hit.")
+            }
             if (!resolvedOnImpact && hit.spotanimUnlessPraying) {
                 error(
                     "${scope.prefix}spotanim(unlessPraying = true) only works on a projectile with " +
@@ -533,7 +655,7 @@ object SpecValidator {
             if (projectile != null && hit.hazard) {
                 error("${scope.prefix}hazard() has no effect on a projectile hit, which always resolves as combat.")
             }
-            hit.onHit?.let { effect(it, scope.copy(deferred = true)) }
+            hit.onHit?.let { effect(it, scope.copy(deferred = true, hitDamageBound = true)) }
         }
 
         private fun projectile(proj: Effect.Projectile, scope: Scope) {

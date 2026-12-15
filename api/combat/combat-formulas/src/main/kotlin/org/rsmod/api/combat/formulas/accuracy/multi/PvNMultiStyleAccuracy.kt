@@ -9,6 +9,7 @@ import org.rsmod.api.combat.commons.styles.MeleeAttackStyle
 import org.rsmod.api.combat.commons.styles.RangedAttackStyle
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.combat.commons.types.RangedAttackType
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.accuracy.AccuracyOperations
 import org.rsmod.api.combat.formulas.accuracy.magic.PvNMagicAccuracy
 import org.rsmod.api.combat.formulas.accuracy.melee.PvNMeleeAccuracy
@@ -71,7 +72,14 @@ constructor(
         val npcAttributes = npcAttributes.collect(target, npc, targetCurrHp, targetMaxHp, slayerTask)
 
         val baseAttackRoll =
-            melee.computeAttackRoll(source, attackType, attackStyle, meleeAttributes, npcAttributes)
+            melee.computeAttackRoll(
+                source,
+                attackType,
+                attackStyle,
+                meleeAttributes,
+                npcAttributes,
+                Demonbane.vulnerability(target),
+            )
         val attackRoll = (baseAttackRoll * specialMultiplier).toInt()
 
         val amascutInvocationLvl = source.vars["varbit.toa_client_raid_level"]
@@ -82,6 +90,7 @@ constructor(
                 targetMagic = targetMagic,
                 amascutInvocationLvl = amascutInvocationLvl,
                 npcAttributes = npcAttributes,
+                magicDefenceMod = npc?.vars?.get("varn.defence_magic_mod") ?: 0,
             )
 
         return AccuracyOperations.calculateHitChance(attackRoll, defenceRoll)
@@ -127,7 +136,14 @@ constructor(
         val npcAttributes = npcAttributes.collect(target, npc, targetCurrHp, targetMaxHp, slayerTask)
 
         val baseAttackRoll =
-            melee.computeAttackRoll(source, attackType, attackStyle, meleeAttributes, npcAttributes)
+            melee.computeAttackRoll(
+                source,
+                attackType,
+                attackStyle,
+                meleeAttributes,
+                npcAttributes,
+                Demonbane.vulnerability(target),
+            )
         val attackRoll = (baseAttackRoll * specialMultiplier).toInt()
 
         val amascutInvocationLvl = source.vars["varbit.toa_client_raid_level"]
@@ -138,6 +154,7 @@ constructor(
                 amascutInvocationLvl = amascutInvocationLvl,
                 blockType = blockType,
                 npcAttributes = npcAttributes,
+                npc = npc,
             )
 
         return AccuracyOperations.calculateHitChance(attackRoll, defenceRoll)
@@ -191,6 +208,7 @@ constructor(
                 amascutInvocationLvl = amascutInvocationLvl,
                 blockType = blockType,
                 npcAttributes = npcAttributes,
+                npc = npc,
             )
 
         return AccuracyOperations.calculateHitChance(attackRoll, defenceRoll)
@@ -247,6 +265,7 @@ constructor(
                 attackStyle = attackStyle,
                 rangeAttributes = rangeAttributes,
                 npcAttributes = npcAttributes,
+                demonbaneVulnerability = Demonbane.vulnerability(target),
             )
         val attackRoll = (baseAttackRoll * specialMultiplier).toInt()
 
@@ -258,6 +277,7 @@ constructor(
                 targetMagic = targetMagic,
                 amascutInvocationLvl = amascutInvocationLvl,
                 npcAttributes = npcAttributes,
+                magicDefenceMod = npc?.vars?.get("varn.defence_magic_mod") ?: 0,
             )
 
         return AccuracyOperations.calculateHitChance(attackRoll, defenceRoll)

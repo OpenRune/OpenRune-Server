@@ -31,6 +31,7 @@ public class RateBoostChanceRollable<T, R>(
     override fun chanceFor(target: T, otherArgs: ArgMap): Double {
         val boost = multiplier(target, otherArgs)
         if (boost == 1.0) return chance
+        if (boost <= 0.0) return 0.0
         val adjustedDenom = floor(denominator / boost).toInt().coerceAtLeast(1)
         return (numerator.toDouble() / adjustedDenom.toDouble() * 100.0).coerceAtMost(100.0)
     }

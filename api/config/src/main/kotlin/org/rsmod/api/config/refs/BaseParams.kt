@@ -146,7 +146,7 @@ object BaseParams {
     val td_shield_active: ParamBool = param("td_shield_active")
     val tormented_demon: ParamInt = param("tormented_demon")
     val shade: ParamInt = param("shade")
-    val demonbane_resistant: ParamInt = param("demonbane_resistant")
+    val demonbane_vulnerability: ParamInt = param("demonbane_vulnerability")
     val slayer_helm: ParamInt = param("slayer_helm")
     val blackmask: ParamInt = param("blackmask")
     val leafy: ParamInt = param("leafy")

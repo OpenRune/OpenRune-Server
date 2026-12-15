@@ -2,6 +2,7 @@ package org.rsmod.api.droptable
 
 import dtx.core.RollResult
 import dtx.core.flatten
+import kotlin.math.floor
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.random.GameRandom
 import org.rsmod.game.entity.Npc
@@ -17,6 +18,7 @@ public data class DropRollItem(
     public val bonusDrops: List<DropRollItem> = emptyList(),
     public val isNothing: Boolean = false,
     public val clue: ClueTier? = null,
+    public val contributionCount: Boolean = false,
 ) {
     public constructor(
         obj: String,
@@ -67,6 +69,17 @@ public fun DropRollItem.rollCount(random: GameRandom): Int {
         return count.first
     }
     return random.of(count.first, count.last)
+}
+
+public fun DropRollItem.scaledByContribution(share: Double): DropRollItem {
+    if (!contributionCount || share >= 1.0) {
+        return this
+    }
+    fun scale(n: Int): Int = floor(n * share).toInt().coerceAtLeast(1)
+    return copy(
+        count = scale(count.first)..scale(count.last),
+        countChoices = countChoices?.map(::scale),
+    )
 }
 
 public fun RollResult<DropRollItem>.toDropList(): List<DropRollItem> =

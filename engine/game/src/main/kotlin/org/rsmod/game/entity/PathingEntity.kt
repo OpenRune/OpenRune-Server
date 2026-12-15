@@ -308,12 +308,18 @@ public sealed class PathingEntity {
 
     /**
      * Sets the [pendingFaceSquare] for [target] to face as soon as this [PathingEntity] is not
-     * moving, whenever that may be.
+     * moving, whenever that may be. With [instant], npcs snap to the angle instead of turning.
      */
-    public fun faceSquare(target: CoordGrid, targetWidth: Int = 1, targetLength: Int = 1) {
+    public fun faceSquare(
+        target: CoordGrid,
+        targetWidth: Int = 1,
+        targetLength: Int = 1,
+        instant: Boolean = false,
+    ) {
         pendingFaceSquare = target
         pendingFaceWidth = targetWidth
         pendingFaceLength = targetLength
+        pendingFaceInstant = instant
     }
 
     /** @see [faceSquare] */

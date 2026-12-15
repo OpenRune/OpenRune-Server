@@ -953,3 +953,15 @@ isServerOnly = true
 id = "varp.clue_drop_rate_percent"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.yama_contract"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.yama_dossier_rite_pity"
+scope = "Perm"
+transmit = "Never"

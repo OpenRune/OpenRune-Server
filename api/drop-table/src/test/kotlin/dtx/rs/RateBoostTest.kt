@@ -4,6 +4,7 @@ import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.Single
 import dtx.core.flatten
+import dtx.core.with
 import dtx.impl.chance.RateBoostChanceRollable
 import dtx.impl.chance.RateBoosts
 import org.junit.jupiter.api.AfterEach
@@ -93,6 +94,55 @@ class RateBoostTest {
             if ("rare" in results) hits++
         }
         assertRate(1.0 / 102, hits.toDouble() / samples)
+    }
+
+    @Test
+    fun `contribution-scaled separate roll scales linearly with share`() {
+        val drop = separateRollTable(boosted = false, scaled = true)
+        assertRate(1.0 / 120, separateRate(drop, share = 1.0), tolerance = 0.0005)
+        assertRate(1.0 / 240, separateRate(drop, share = 0.5), tolerance = 0.0005)
+        assertEquals(0.0, separateRate(drop, share = 0.0))
+    }
+
+    @Test
+    fun `contribution share multiplies with the boost`() {
+        val drop = separateRollTable(boosted = true, scaled = true)
+        RateBoosts.multiplier = { _, _ -> 2.0 }
+        assertRate(1.0 / 120, separateRate(drop, share = 0.5), tolerance = 0.0005)
+    }
+
+    @Test
+    fun `unscaled separate roll ignores the share`() {
+        val drop = separateRollTable(boosted = false, scaled = false)
+        assertRate(1.0 / 120, separateRate(drop, share = 0.2), tolerance = 0.0005)
+    }
+
+    private fun separateRollTable(boosted: Boolean, scaled: Boolean): RSDropTable<String, String> =
+        RSDropTable(
+            tableIdentifier = "test",
+            mainTable =
+                rsWeightedTable(total = 1) {
+                    1 weight "a"
+                    boostScope = boosted
+                    contributionScope = scaled
+                    (1 outOf 120) separate "rare"
+                },
+        )
+
+    private fun separateRate(drop: RSDropTable<String, String>, share: Double): Double {
+        val samples = 400_000
+        val args = ArgMap(RollContribution.SHARE with share)
+        var hits = 0
+        repeat(samples) {
+            val results =
+                when (val result = drop.roll("p", args).flatten()) {
+                    is RollResult.ListOf -> result.results
+                    is RollResult.Single -> listOf(result.result)
+                    else -> emptyList()
+                }
+            if ("rare" in results) hits++
+        }
+        return hits.toDouble() / samples
     }
 
     private fun weightedTable(boostedFirst: Boolean): RSWeightedTable<String, String> =

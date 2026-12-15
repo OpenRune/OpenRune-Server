@@ -1,0 +1,12 @@
+[[area]]
+name = "Yama's Domain"
+area_id = "area.multiway"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1408, 10048],
+    [1535, 10048],
+    [1535, 10111],
+    [1408, 10111],
+]

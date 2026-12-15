@@ -7,6 +7,7 @@ import org.rsmod.api.combat.accuracy.player.PlayerRangedAccuracy
 import org.rsmod.api.combat.commons.styles.AttackStyle
 import org.rsmod.api.combat.commons.styles.RangedAttackStyle
 import org.rsmod.api.combat.formulas.accuracy.AccuracyOperations
+import org.rsmod.api.combat.formulas.Demonbane
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatRangedAttributes
 import org.rsmod.api.combat.formulas.scale
@@ -34,6 +35,7 @@ public object RangedAccuracyOperations {
         targetDistance: Int,
         rangeAttributes: EnumSet<CombatRangedAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
+        demonbaneVulnerability: Int = Demonbane.STANDARD_VULNERABILITY,
     ): Int {
         var modified = attackRoll
 
@@ -109,12 +111,7 @@ public object RangedAccuracyOperations {
         }
 
         if (RangeAttr.ScorchingBow in rangeAttributes && NpcAttr.Demon in npcAttributes) {
-            modified =
-                if (NpcAttr.DemonbaneResistance in npcAttributes) {
-                    scale(modified, multiplier = 121, divisor = 100)
-                } else {
-                    scale(modified, multiplier = 130, divisor = 100)
-                }
+            modified = Demonbane.apply(modified, Demonbane.SCORCHING_BOW, demonbaneVulnerability)
         }
 
         return modified
