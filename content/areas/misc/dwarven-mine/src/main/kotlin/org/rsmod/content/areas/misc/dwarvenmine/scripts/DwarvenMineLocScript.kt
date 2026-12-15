@@ -14,6 +14,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -23,6 +24,7 @@ class DwarvenMineLocScript
 constructor(
     private val locRepo: LocRepository,
     private val worldRepo: WorldRepository,
+    private val worldQueues: WorldQueueList,
     private val dragonSlayer: DragonSlayerQuest,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -100,8 +102,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.passMagicDoor(door: BoundLocInfo) {
-        val fromWest = coords.x < door.coords.x
-        val centre = door.coords.translateZ(1)
+        val doorCoords = door.coords
+        val fromWest = coords.x < doorCoords.x
+        val centre = doorCoords.translateZ(1)
         val approach = centre.translateX(if (fromWest) -1 else 1)
         val exit = centre.translateX(if (fromWest) 1 else -1)
 
@@ -109,30 +112,38 @@ constructor(
             playerWalk(approach)
             delay(1)
         }
+        if (!locRepo.findLoc(doorCoords, MAGIC_DOOR)) {
+            return
+        }
         mes("The door opens...")
         worldRepo.locAnim(door, "seq.dragon_slayer_qip_magic_door_open")
         delay(MAGIC_DOOR_OPEN_CYCLES)
+        if (!locRepo.findLoc(doorCoords, MAGIC_DOOR)) {
+            return
+        }
 
-        val closedDoor = LocInfo(door.layer, door.coords, door.entity)
-        val leftPanel = spawn(door.coords.translateZ(2), "loc.dragon_slayer_qip_magic_door_left", LocAngle.North, LocShape.CentrepieceStraight)
+        val closedDoor = LocInfo(door.layer, doorCoords, door.entity)
+        val leftPanel = spawn(doorCoords.translateZ(2), "loc.dragon_slayer_qip_magic_door_left", LocAngle.North, LocShape.CentrepieceStraight)
         val middlePanel = spawn(centre, "loc.dragon_slayer_qip_magic_door2", LocAngle.South, LocShape.WallStraight)
         val eastWall = spawn(centre.translateX(1), INVISIBLE_WALL, LocAngle.West, LocShape.WallL)
         val westWall = spawn(centre.translateX(-1), INVISIBLE_WALL, LocAngle.East, LocShape.WallL)
         locRepo.del(closedDoor, Int.MAX_VALUE)
-        spawn(door.coords, "loc.dragon_slayer_qip_magic_door_right", LocAngle.North, LocShape.CentrepieceStraight)
+        spawn(doorCoords, "loc.dragon_slayer_qip_magic_door_right", LocAngle.North, LocShape.CentrepieceStraight)
+
+        worldQueues.add(PANEL_CYCLES) {
+            locRepo.del(leftPanel, Int.MAX_VALUE)
+            locRepo.del(middlePanel, Int.MAX_VALUE)
+            spawn(doorCoords, "loc.dragon_slayer_qip_magic_door_open", LocAngle.North, LocShape.CentrepieceStraight)
+        }
+        worldQueues.add(PANEL_CYCLES + 1) {
+            locRepo.del(eastWall, Int.MAX_VALUE)
+            locRepo.del(westWall, Int.MAX_VALUE)
+        }
+        worldQueues.add(PANEL_CYCLES + 2) {
+            locRepo.add(closedDoor, Int.MAX_VALUE)
+        }
         teleport(exit)
-        delay(PANEL_CYCLES)
-
-        locRepo.del(leftPanel, Int.MAX_VALUE)
-        locRepo.del(middlePanel, Int.MAX_VALUE)
-        spawn(door.coords, "loc.dragon_slayer_qip_magic_door_open", LocAngle.North, LocShape.CentrepieceStraight)
-        delay(1)
-
-        locRepo.del(eastWall, Int.MAX_VALUE)
-        locRepo.del(westWall, Int.MAX_VALUE)
-        delay(1)
-
-        locRepo.add(closedDoor, Int.MAX_VALUE)
+        delay(PANEL_CYCLES + 2)
     }
 
     private fun spawn(coords: CoordGrid, loc: String, angle: LocAngle, shape: LocShape): LocInfo =
