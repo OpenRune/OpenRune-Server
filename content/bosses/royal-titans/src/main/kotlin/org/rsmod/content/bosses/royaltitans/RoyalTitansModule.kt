@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.royaltitans
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.combat.commons.NpcRangedAccuracyHook
 import org.rsmod.api.death.NpcDeathDropContext
 import org.rsmod.api.death.NpcDeathDropHook
@@ -47,8 +48,9 @@ class RoyalTitansDeaths @Inject constructor(private val encounter: RoyalTitansEn
 }
 
 /** The titans are far more vulnerable to ranged attacks while they are out of melee reach. */
-class RoyalTitansRangedAccuracy @Inject constructor(private val encounter: RoyalTitansEncounter) :
-    NpcRangedAccuracyHook {
+class RoyalTitansRangedAccuracy @Inject constructor(
+    private val encounter: Provider<RoyalTitansEncounter>,
+) : NpcRangedAccuracyHook {
     override fun multiplier(player: Player, npc: Npc): Double =
-        encounter.rangedAccuracyMultiplier(npc)
+        encounter.get().rangedAccuracyMultiplier(npc)
 }
