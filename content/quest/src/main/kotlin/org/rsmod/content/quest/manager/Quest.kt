@@ -21,6 +21,7 @@ import org.rsmod.api.table.QuestRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.objtx.TransactionResultList
 
 const val QUEST_COMPLETE_JINGLE = "jingle.quest_complete_1"
 
@@ -215,10 +216,25 @@ data class Quest(
         return true
     }
 
+    fun canReceiveItemRewards(access: ProtectedAccess): Boolean =
+        itemRewards.isEmpty() ||
+            itemRewardTransaction(access, emptyList(), trackModifiedSlots = false).success
+
     private fun grantItemRewards(access: ProtectedAccess, additionalRewards: List<InvObj>): Boolean {
         if (itemRewards.isEmpty() && additionalRewards.isEmpty()) return true
-        val transaction = access.player.invTransaction(access.inv, autoCommit = false) {
-            val inventory = select(access.inv)
+        val transaction = itemRewardTransaction(access, additionalRewards, trackModifiedSlots = true)
+        if (transaction.failure) return false
+        transaction.commitAll()
+        return true
+    }
+
+    private fun itemRewardTransaction(
+        access: ProtectedAccess,
+        additionalRewards: List<InvObj>,
+        trackModifiedSlots: Boolean,
+    ): TransactionResultList<InvObj> =
+        access.player.invTransaction(access.inv, autoCommit = false) {
+            val inventory = select(access.inv, trackModifiedSlots)
             for (reward in additionalRewards) {
                 add(inventory, reward.id, reward.count, vars = reward.vars)
             }
@@ -226,10 +242,6 @@ data class Quest(
                 add(inventory, reward.id, reward.count, vars = reward.vars)
             }
         }
-        if (transaction.failure) return false
-        transaction.commitAll()
-        return true
-    }
 
     fun <T> attribute(
         name: String,
