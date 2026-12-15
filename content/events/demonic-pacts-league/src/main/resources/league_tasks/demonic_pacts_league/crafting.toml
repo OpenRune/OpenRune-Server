@@ -1,6 +1,20 @@
 [[league_task_craft_some_pottery_in_sophanem]]
 trigger = "product"
 stat = "stat.crafting"
+obj = [
+    "obj.pot_unfired",
+    "obj.cup_unfired",
+    "obj.piedish_unfired",
+    "obj.bowl_unfired",
+    "obj.plantpot_unfired",
+    "obj.potlid_unfired",
+    "obj.pot_empty",
+    "obj.cup_empty",
+    "obj.piedish",
+    "obj.bowl_empty",
+    "obj.plantpot_empty",
+    "obj.potlid",
+]
 area = "area.league_sophanem"
 
 [[league_task_craft_100_blood_runes]]
