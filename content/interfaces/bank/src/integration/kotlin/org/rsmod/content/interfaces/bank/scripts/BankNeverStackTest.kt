@@ -107,6 +107,32 @@ class BankNeverStackTest {
             assertEquals(2, player.bankTabSizeMain)
         }
 
+    @Test
+    fun GameTestState.`withdraw 5 spanning tabs shrinks every emptied tab`() =
+        runBankTest {
+            val bank = openBank(player)
+            repeat(3) { bank[it] = InvObj(BASE) }
+            player.bankTabSize1 = 1
+            player.bankTabSize2 = 1
+            player.bankTabSizeMain = 1
+            player.selectedTab = BankTab.Tab1
+            for (slot in 2 until player.inv.size) {
+                player.inv[slot] = InvObj("obj.bronze_sword")
+            }
+
+            val main = ServerCacheManager.fromComponent("component.bankmain:items")
+            player.ifButton(main, comsub = 0, op = MAIN_INV_WITHDRAW_5)
+            advance()
+
+            assertEquals(2, player.inv.count { it == InvObj(BASE) })
+            assertEquals(1, bank.count { it == InvObj(BASE) })
+            assertEquals(InvObj(BASE), bank[0])
+            assertEquals(0, player.bankTabSize1)
+            assertEquals(0, player.bankTabSize2)
+            assertEquals(1, player.bankTabSizeMain)
+            assertEquals(BankTab.Main, player.selectedTab)
+        }
+
     private companion object {
         const val BASE = "obj.mm_potion_aaa_unfinished"
     }

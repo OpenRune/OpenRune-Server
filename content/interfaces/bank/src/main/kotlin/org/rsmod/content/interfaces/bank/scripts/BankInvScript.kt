@@ -37,6 +37,7 @@ import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.QuantityMode
 import org.rsmod.content.interfaces.bank.alwaysPlacehold
 import org.rsmod.content.interfaces.bank.bankCapacity
+import org.rsmod.content.interfaces.bank.bankCloseGaps
 import org.rsmod.content.interfaces.bank.compactEmptyTabs
 import org.rsmod.content.interfaces.bank.configs.bank_comsubs
 import org.rsmod.content.interfaces.bank.configs.bank_constants
@@ -184,9 +185,7 @@ constructor(
             mes("You don't have enough inventory space to withdraw that many.")
         }
 
-        if (bank[slot] == null) {
-            notifySlotUpdate(slot)
-        }
+        bankCloseGaps()
 
         setBanksideExtraOps()
     }
