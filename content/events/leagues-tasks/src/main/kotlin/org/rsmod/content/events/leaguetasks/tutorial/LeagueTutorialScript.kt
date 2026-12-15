@@ -22,7 +22,7 @@ constructor(
     private val tutorial: LeagueTutorial,
     private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
-    override val worldTypes = WorldType.entries.filter { it.isLeague }
+    override val worldTypes = listOf(WorldType.DEMONIC_PACTS_LEAGUE)
 
     override fun ScriptContext.startup() {
         onPlayerLogin {
