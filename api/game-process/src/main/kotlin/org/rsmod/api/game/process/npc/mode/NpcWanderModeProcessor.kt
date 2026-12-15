@@ -1,5 +1,6 @@
-package org.rsmod.api.game.process.npc.mode
+﻿package org.rsmod.api.game.process.npc.mode
 
+import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import org.rsmod.api.random.CoreRandom
 import org.rsmod.api.random.GameRandom
@@ -13,14 +14,8 @@ constructor(@CoreRandom private val random: GameRandom, private val collision: C
         get() = wanderIdleCycles >= RESPAWN_IDLE_REQUIREMENT
 
     public fun process(npc: Npc) {
-        val wanderRange = npc.wanderRange
-        if (wanderRange > 0) {
-            npc.updateIdleCycles()
-            npc.processWanderRange(wanderRange)
-        } else {
-            npc.updateIdleCycles()
-            npc.processSpawnRetreat()
-        }
+        npc.updateIdleCycles()
+        npc.processWander()
     }
 
     private fun Npc.updateIdleCycles() {
@@ -31,30 +26,19 @@ constructor(@CoreRandom private val random: GameRandom, private val collision: C
         }
     }
 
-    private fun Npc.processWanderRange(wanderRadius: Int) {
-        if (shouldRespawn) {
-            respawn()
-            return
-        }
-        if (random.randomBoolean(8)) {
-            val dest = random.of(spawnCoords, wanderRadius)
-            walk(dest)
-        }
-    }
-
-    private fun Npc.processSpawnRetreat() {
-        if (coords == spawnCoords) {
-            return
+    private fun Npc.processWander() {
+        if (moveRestrict != MoveRestrict.NoMove && random.randomBoolean(8)) {
+            val dest = random.of(spawnCoords, wanderRange)
+            if (dest != coords) {
+                walk(dest)
+            }
         }
         if (shouldRespawn) {
-            respawn()
-            return
+            wanderIdleCycles = 0
+            if (coords != spawnCoords) {
+                teleport(collision, spawnCoords)
+            }
         }
-        walk(spawnCoords)
-    }
-
-    private fun Npc.respawn() {
-        teleport(collision, spawnCoords)
     }
 
     public companion object {

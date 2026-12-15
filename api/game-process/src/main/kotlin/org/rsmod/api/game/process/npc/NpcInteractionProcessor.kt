@@ -133,15 +133,16 @@ constructor(
         interaction: Interaction,
         step: InteractionStep,
         keepRoute: Boolean = false,
-    ): Any =
-        with(interaction) {
+    ): Any {
+        val npc = this
+        return with(interaction) {
             when (step) {
                 InteractionStep.TriggerScriptOp -> {
                     triggerOp(interaction)
                     interacted = true
                 }
                 InteractionStep.TriggerScriptAp -> {
-                    if (!keepRoute) abortRoute()
+                    if (!keepRoute) npc.routeRequest = null
                     triggerAp(interaction)
                     interacted = true
                 }
@@ -157,6 +158,7 @@ constructor(
                 }
             }
         }
+    }
 
     private fun Npc.determinePreMovementStep(interaction: Interaction): InteractionStep =
         when (interaction) {

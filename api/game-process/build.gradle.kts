@@ -42,5 +42,6 @@ dependencies {
 
     testImplementation(projects.api.areaChecker)
     testImplementation(projects.api.market)
+    testImplementation(projects.engine.annotations)
     testImplementation(projects.engine.coroutine)
 }
