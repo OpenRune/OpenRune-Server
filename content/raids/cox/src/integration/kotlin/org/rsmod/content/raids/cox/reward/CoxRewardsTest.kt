@@ -1,8 +1,10 @@
 package org.rsmod.content.raids.cox.reward
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.interfaces.bank.bankAdd
@@ -124,6 +127,30 @@ class CoxRewardsTest {
             assertEquals(4, player.vars[MAIN_TAB])
         }
 
+    @Test
+    fun GameTestState.`the chest's bank-all fills the main tab and keeps the selected tab`() =
+        runInjectedGameTest(CoxRewards::class, null, CoxRewardsScript::class) { rewards ->
+            val bank = player.invMap.getOrPut(BANK)
+            player.bankCapacity = SMALL_CAPACITY
+            bank[0] = InvObj("obj.bronze_dagger", 1)
+            player.setVarBit(TAB_ONE, 1)
+            player.setVarBit(CURRENT_TAB, 1)
+            val loot = listOf(CoxLootItem(COAL, 3000), CoxLootItem(MAUL, 1))
+            rewards.stock(player, loot, unique = false)
+            player.ifOpenMain(REWARD_INTERFACE)
+            player.ifSetEvents(BANK_ALL, -1..-1, IfEvent.Op6)
+
+            player.ifButton(ServerCacheManager.fromComponent(BANK_ALL), op = IfButtonOp.Op6)
+            advance()
+
+            assertTrue(rewards.isEmpty(player))
+            assertEquals("obj.bronze_dagger".asRSCM(RSCMType.OBJ), bank[0]?.id)
+            assertEquals(3000, bank.count(UNNOTED_COAL))
+            assertEquals(1, bank.count(MAUL))
+            assertEquals(1, player.vars[TAB_ONE])
+            assertEquals(1, player.vars[CURRENT_TAB])
+        }
+
     class Banking
     @Inject
     constructor(val rewards: CoxRewards, private val bankInv: BankInvScript) {
@@ -147,6 +174,9 @@ class CoxRewardsTest {
         const val BANK = "inv.bank"
         const val MAIN_TAB = "varbit.bank_tab_main"
         const val TAB_ONE = "varbit.bank_tab_1"
+        const val CURRENT_TAB = "varbit.bank_currenttab"
+        const val REWARD_INTERFACE = "interface.raids_rewards"
+        const val BANK_ALL = "component.raids_rewards:bank"
         const val SMALL_CAPACITY = 8
         val FILLER =
             listOf(
