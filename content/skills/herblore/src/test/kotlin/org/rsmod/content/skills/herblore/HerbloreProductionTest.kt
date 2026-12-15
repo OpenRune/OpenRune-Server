@@ -49,6 +49,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -228,6 +229,40 @@ class HerbloreProductionTest {
             assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
             assertEquals(25 - freeSlots, inv.physicalCount("obj.spade"))
             assertEquals(300, f.xp())
+        }
+    }
+
+    @Test
+    fun `irit tar requires level 55 and awards 85 experience per batch`() {
+        for (level in 54..55) {
+            val f = Fixture()
+            val inv = f.player.inv
+            f.fillWithSpades()
+            inv[0] = InvObj("obj.swamp_tar", 16)
+            inv[1] = InvObj("obj.irit_leaf")
+            inv[2] = InvObj("obj.pestle_and_mortar")
+            val stat = "stat.herblore"
+            f.player.statMap.setXP(stat, PlayerSkillXPTable.getXPFromLevel(level))
+            f.player.statMap.setBaseLevel(stat, level.toByte())
+            f.player.statMap.setCurrentLevel(stat, level.toByte())
+            val beforeXp = f.player.statMap.getFineXP(stat)
+
+            if (level == 54) {
+                val before = inv.indices.map { inv[it] }
+                f.use(0, 1) { ResumePauseButtonInput("component.messagebox:continue", -1) }
+                assertTrue(f.player.weakQueueList.isEmpty)
+                assertEquals(before, inv.indices.map { inv[it] })
+                assertEquals(beforeXp, f.player.statMap.getFineXP(stat))
+            } else {
+                f.use(0, 1)
+                f.processQueue()
+                assertEquals(15, inv.physicalCount("obj.salamander_tar_mountain"))
+                assertEquals(1, inv.physicalCount("obj.swamp_tar"))
+                assertEquals(0, inv.physicalCount("obj.irit_leaf"))
+                assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
+                assertEquals(25, inv.physicalCount("obj.spade"))
+                assertEquals(850, f.player.statMap.getFineXP(stat) - beforeXp)
+            }
         }
     }
 
