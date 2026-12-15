@@ -82,6 +82,30 @@ public val Player.overheadsLocked: Boolean
 
 public fun Player.disablePrayers() {
     enabledPrayers = 0
+    resetPrayerState()
+}
+
+public fun Player.disablePrayersIndividually(): Int {
+    var active = enabledPrayers
+    if (active == 0) return 0
+
+    if (vars["varbit.prayer_rapidheal"] != 0) {
+        softTimer("timer.health_regen", constants.health_regen_interval)
+    }
+    if (vars["varbit.prayer_preserve"] != 0) {
+        softTimer("timer.stat_boost_restore", constants.stat_boost_restore_interval)
+    }
+
+    val count = active.countOneBits()
+    while (active != 0) {
+        active = active and (active - 1)
+        enabledPrayers = active
+    }
+    resetPrayerState()
+    return count
+}
+
+private fun Player.resetPrayerState() {
     prayerDrainCounter = 0
 
     if (usingQuickPrayers) {
