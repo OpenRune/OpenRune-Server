@@ -18,3 +18,18 @@ area = "area.ferox_enclave"
 trigger = "var"
 value = 1
 varp = "varp.kc_crystal_chest"
+
+[[league_task_open_1_grubby_chest]]
+trigger = "var"
+value = 1
+varp = "varp.kc_grubby_chest"
+
+[[league_task_open_10_grubby_chests]]
+trigger = "var"
+value = 10
+varp = "varp.kc_grubby_chest"
+
+[[league_task_open_25_grubby_chests]]
+trigger = "var"
+value = 25
+varp = "varp.kc_grubby_chest"

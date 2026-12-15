@@ -81,25 +81,6 @@ trigger = "interact"
 npc = "npc.darkm_bloodveld_pet"
 option = 1
 
-[[league_task_open_1_grubby_chest]]
-trigger = "interact"
-loc = "loc.hosdun_grubby_chest_closed"
-option = 1
-
-[[league_task_open_10_grubby_chests]]
-trigger = "interact"
-loc = "loc.hosdun_grubby_chest_closed"
-times = 10
-counter = "varbit.league_counter_open_grubby_chests"
-option = 1
-
-[[league_task_open_25_grubby_chests]]
-trigger = "interact"
-loc = "loc.hosdun_grubby_chest_closed"
-times = 25
-counter = "varbit.league_counter_open_grubby_chests"
-option = 1
-
 [[league_task_open_a_bronze_chest]]
 trigger = "interact"
 loc = [
