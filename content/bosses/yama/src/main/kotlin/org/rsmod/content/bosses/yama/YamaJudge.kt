@@ -18,7 +18,10 @@ import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.npc.apPlayer2
+import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.npc.showHitmarkAndHeadbar
 import org.rsmod.api.npc.hit.FULL_STYLE_PROTECTION
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.isValidTarget
@@ -27,6 +30,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.EntityExactMove
+import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
@@ -46,14 +50,16 @@ constructor(
     private val eventBus: EventBus,
     private val hpBar: BossHpBarScript,
 ) {
-    private class Intermission(val yama: Npc, val player: Player, val returnAbility: String)
+    private class Intermission(val yama: Npc, val player: Player, val returnAbility: String) {
+        var partner: Npc? = null
+    }
 
     private val judges = IdentityHashMap<Npc, Intermission>()
 
     val spec: BossSpec = buildSpec()
 
     fun register(ctx: ScriptContext) {
-        BossCombat.register(ctx, spec, deps, onLethal = ::onJudgeLethal)
+        BossCombat.register(ctx, spec, deps, onLethal = ::onJudgeLethal, onHit = { sharePool(npc, hit.hitmark) })
         ctx.onApLoc1(STONE_LOC) { if (isWithinApRange(it.loc, JUMP_REACH)) jump(player, it.loc.coords) }
         deps.extensionRegistry.register(SEND) { send(it.npc, it.target, it.params as String) }
         deps.extensionRegistry.register(LEAVE) { leave(it.npc, it.target) }
@@ -194,17 +200,31 @@ constructor(
             ),
         )
 
+    /**
+     * Each challenger gets their own corridor and Judge: the instance's creator the west one, a
+     * duo partner the east one, which is the same layout 50 tiles east. The two Judges share one
+     * pool of hitpoints.
+     */
     fun send(yama: Npc, player: Player, returnAbility: String) {
         val session = instances.sessionForPlayer(player) ?: return
         player.transitionPhase = 1
-        dropIn(player)
-        val existing = judges.values.firstOrNull { it.yama === yama }
-        if (existing == null) spawnJudge(yama, player, session.id, returnAbility)
+        val shift = if (sentEast(yama, player, session)) EAST_SHIFT else 0
+        dropIn(player, shift)
+        if (judges.values.none { it.yama === yama && it.player === player }) {
+            spawnJudge(yama, player, session, returnAbility, shift)
+        }
     }
 
-    private fun spawnJudge(yama: Npc, player: Player, id: org.rsmod.api.instances.InstanceId, returnAbility: String) {
-        val session = instances.sessionForId(id) ?: return
-        val coords = instances.resolveCoord(session, JUDGE_SPAWN) ?: return
+    private fun sentEast(yama: Npc, player: Player, session: InstanceSession): Boolean {
+        if (player.uuid == session.owner) return false
+        val ownerPresent = deps.playerList.any {
+            it.uuid == session.owner && instances.sessionForPlayer(it)?.id == session.id
+        }
+        return ownerPresent || judges.values.any { it.yama === yama }
+    }
+
+    private fun spawnJudge(yama: Npc, player: Player, session: InstanceSession, returnAbility: String, shift: Int) {
+        val coords = instances.resolveCoord(session, JUDGE_SPAWN.translateX(shift)) ?: return
         val type = ServerCacheManager.getNpc(JUDGE_NPC.asRSCM(RSCMType.NPC)) ?: return
         val judge = Npc(type, coords)
         judge.respawnDir = Direction.South
@@ -213,19 +233,37 @@ constructor(
         judge.hitpoints = JUDGE_HP
         deps.npcRepo.add(judge, Int.MAX_VALUE)
         judge.respawns = false
-        instances.attachNpc(id, judge)
+        instances.attachNpc(session.id, judge)
         judge.apRangeOverride = JUDGE_RANGE
         judge.apRequiresLineOfSight = false
-        judges[judge] = Intermission(yama, player, returnAbility)
+        val intermission = Intermission(yama, player, returnAbility)
+        val partner = judges.entries.firstOrNull { it.value.yama === yama }
+        if (partner != null) {
+            intermission.partner = partner.key
+            partner.value.partner = judge
+            judge.hitpoints = partner.key.hitpoints
+        }
+        judges[judge] = intermission
         judge.vars["varn.forced_max_hit_styles"] = ALL_STYLES
         deps.runAbility(judge, player, PRAY_MELEE)
         judge.apPlayer2(player, deps.interactions)
     }
 
-    private fun dropIn(player: Player) {
+    /** A hit on either Judge lands on both: the partner takes the same hitsplat and hitpoints. */
+    private fun sharePool(judge: Npc, hitmark: Hitmark) {
+        val partner = judges[judge]?.partner ?: return
+        val partnerPlayer = judges[partner]?.player ?: return
+        if (!partner.isSlotAssigned || partner.hitpoints <= 0) return
+        partner.hitpoints = minOf(partner.hitpoints, judge.hitpoints)
+        partner.showHitmarkAndHeadbar(hitmark)
+        if (partnerPlayer.isValidTarget()) hpBar.onUpdate(partnerPlayer, partner)
+        if (partner.hitpoints == 0) partner.queueDeath()
+    }
+
+    private fun dropIn(player: Player, shift: Int) {
         if (!player.isValidTarget()) return
         val session = instances.sessionForPlayer(player) ?: return
-        val stones = instances.resolveCoord(session, STONES_START) ?: return
+        val stones = instances.resolveCoord(session, STONES_START.translateX(shift)) ?: return
         PathingEntityCommon.telejump(player, deps.collision, stones)
         player.anim("seq.human_yama_portal_fall_on_face")
         player.spotanim("spotanim.vfx_yama_floor_portal_spotanim02", height = PORTAL_HEIGHT)
@@ -235,8 +273,7 @@ constructor(
 
     private fun onJudgeLethal(judge: Npc) {
         val intermission = judges[judge] ?: return
-        val (yama, player) = intermission.yama to intermission.player
-        deps.runAbility(yama, player, intermission.returnAbility)
+        deps.runAbility(intermission.yama, intermission.player, intermission.returnAbility)
     }
 
     private fun leave(yama: Npc, player: Player) {
@@ -296,6 +333,7 @@ constructor(
         private const val STONE_LOC = "loc.yama_steppingstone"
         private val JUDGE_SPAWN = CoordGrid(1478, 10098, 0)
         private val STONES_START = CoordGrid(1479, 10077, 0)
+        private const val EAST_SHIFT = 50
 
         private const val ALL_STYLES = 7
         private const val PRAY_MELEE = "pray_melee"

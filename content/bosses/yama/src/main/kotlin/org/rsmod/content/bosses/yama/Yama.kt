@@ -10,6 +10,8 @@ import org.rsmod.api.bosses.dsl.hitStyle
 import org.rsmod.api.bosses.dsl.not
 import org.rsmod.api.bosses.dsl.sequence
 import org.rsmod.api.bosses.dsl.oneOf
+import org.rsmod.api.bosses.dsl.randomPlayer
+import org.rsmod.api.bosses.dsl.setFocus
 import org.rsmod.api.bosses.dsl.setVarn
 import org.rsmod.api.bosses.dsl.transitionTo
 import org.rsmod.api.bosses.dsl.varnAtLeast
@@ -23,6 +25,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.content.bosses.yama.YamaElements.FIRE
 import org.rsmod.content.bosses.yama.YamaElements.SHADOW
 import org.rsmod.game.entity.npc.NpcApproach
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -83,6 +86,8 @@ internal constructor(
                 }
             ability(YamaJudge.RETURN_TWO, YamaIntermission.returning(PHASE_THREE, YamaPhaseThree.setup))
             val turn = ability("p3_turn", YamaPhaseThree.turn)
+            // UNVERIFIED: the interval and the line he says with it; no duo fight has been recorded.
+            val swapTarget = setFocus(randomPlayer(YamaHazards.ARENA))
 
             phase(PHASE_ONE, approach = NpcApproach.ChaseToMelee) {
                 weightedSelectorRandom { +random(standard, weight = 1) }
@@ -90,6 +95,7 @@ internal constructor(
                 forceWhen(varnAtLeast(YamaVarns.SINCE_SPECIAL, 3), special)
                 forceWhen(WithinMeleeRange, swing)
                 every(1, YamaAttacks.glyphTick)
+                every(SWAP_TICKS, swapTarget, skipWhileBusy = true)
             }
 
             phase(JUDGE_PHASE, lockMovement = true) {}
@@ -100,10 +106,12 @@ internal constructor(
                 forceWhen(varnAtLeast(YamaVarns.SINCE_SPECIAL, 3), specialTwo)
                 forceWhen(WithinMeleeRange, swingTwo)
                 every(1, YamaAttacks.glyphTick)
+                every(SWAP_TICKS, swapTarget, skipWhileBusy = true)
             }
 
             phase(PHASE_THREE, lockMovement = true, attackRate = P3_RATE) {
                 weightedSelectorRandom { +random(turn, weight = 1) }
+                every(SWAP_TICKS, swapTarget, skipWhileBusy = true)
             }
 
             triggers {
@@ -113,7 +121,7 @@ internal constructor(
 
             incoming { rule(varnIs(YamaVarns.RESIST, 1)) { scalePercent(RESIST_PERCENT) } }
 
-            val stanceChanges = InPhase(PHASE_ONE) or InPhase(PHASE_TWO)
+            val stanceChanges = (InPhase(PHASE_ONE) or InPhase(PHASE_TWO)) and attackerIsTarget
             onIncomingHit(meleeStance, requires = stanceChanges and hitStyle(Melee))
             onIncomingHit(rangedStance, requires = stanceChanges and !hitStyle(Melee))
         }
@@ -137,5 +145,9 @@ internal constructor(
         private const val ATTACK_RATE = 8
         private const val SECOND_PHASE_HP = 0.666
         private const val RESIST_PERCENT = 50
+        private val SWAP_TICKS = 20..30
+
+        private val attackerIsTarget =
+            Condition.Custom { yama, attacker -> (yama.interaction as? InteractionPlayer)?.target === attacker }
     }
 }

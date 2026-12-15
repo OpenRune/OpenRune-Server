@@ -7,7 +7,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import dtx.core.ArgMap
 import dtx.core.with
-import java.util.IdentityHashMap
+import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.bossbar.plugin.BossHpBarScript
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.KillRollContext
@@ -44,7 +44,6 @@ constructor(
 ) {
     private val fights = HashMap<Long, Npc?>()
     private val thrones = HashMap<Long, Npc>()
-    private val players = IdentityHashMap<Npc, Player>()
 
     fun challenge(player: Player, throne: Npc) {
         val session = instances.sessionForPlayer(player) ?: return
@@ -55,19 +54,24 @@ constructor(
         throne.anim(THRONE_SUMMON_SEQ)
         throne.spotanim(THRONE_SUMMON_SPOTANIM)
         placeFirewall(session)
-        player.midiSong(MUSIC, fadeOutSpeed = MUSIC_FADE, fadeInDelay = MUSIC_FADE)
+        for (challenger in playersOf(session)) {
+            challenger.midiSong(MUSIC, fadeOutSpeed = MUSIC_FADE, fadeInDelay = MUSIC_FADE)
+        }
 
         deps.worldQueues.add(SUMMON_TICK) { summon(session, player) }
         deps.worldQueues.add(EMPTY_THRONE_TICK) {
-            if (yamaOf(session) != null && inSession(session, player)) player.throneState = THRONE_EMPTY
+            if (yamaOf(session) != null) playersOf(session).forEach { it.throneState = THRONE_EMPTY }
         }
-        deps.worldQueues.add(ENGAGE_TICK) { engage(session, player) }
+        deps.worldQueues.add(ENGAGE_TICK) { engage(session) }
     }
 
     fun onDeleted(npc: Npc) {
         fights.entries.removeIf { it.value === npc }
-        players.remove(npc)
     }
+
+    /** Everyone in [session]'s domain: one challenger, or two in a duo. */
+    fun playersOf(session: InstanceSession): List<Player> =
+        deps.playerList.filter { inSession(session, it) }
 
     private fun yamaOf(session: InstanceSession): Npc? =
         fights[session.id.value]?.takeIf { it.isSlotAssigned }
@@ -89,15 +93,15 @@ constructor(
         yama.respawns = false
         instances.registerSessionNpc(player, yama)
         fights[session.id.value] = yama
-        players[yama] = player
         deps.runAbility(yama, player, Yama.SUMMON_ABILITY)
     }
 
-    private fun engage(session: InstanceSession, player: Player) {
+    private fun engage(session: InstanceSession) {
         val yama = yamaOf(session) ?: return
-        if (!inSession(session, player)) return
-        hpBar.onOpen(player, yama)
-        yama.apPlayer2(player, deps.interactions)
+        val challengers = playersOf(session)
+        if (challengers.isEmpty()) return
+        challengers.forEach { hpBar.onOpen(it, yama) }
+        yama.apPlayer2(challengers[deps.random.of(challengers.size)], deps.interactions)
     }
 
     private fun placeFirewall(session: InstanceSession) {
@@ -109,20 +113,24 @@ constructor(
 
     /** Yama's killing blow: the fight's props clear straight away, the throne reacts five ticks on. */
     fun win(yama: Npc) {
-        val player = players[yama] ?: return
-        val session = instances.sessionForPlayer(player) ?: return
-        val throne = thrones[session.id.value]
-        deps.runAbility(yama, player, Yama.DIE_ABILITY)
+        val sessionId = fights.entries.firstOrNull { it.value === yama }?.key ?: return
+        val session = instances.sessionForId(InstanceId(sessionId)) ?: return
+        val challengers = playersOf(session)
+        val throne = thrones[sessionId]
+        deps.runAbility(yama, challengers.firstOrNull() ?: return, Yama.DIE_ABILITY)
         clearFirewall(session)
         deps.worldQueues.add(WIN_THRONE_TICK) {
-            if (!inSession(session, player)) return@add
-            player.throneState = THRONE_OCCUPIED
             throne?.anim(THRONE_WIN_SEQ)
             throne?.spotanim(THRONE_WIN_SPOTANIM)
-            player.midiJingle(WIN_JINGLE)
+            for (player in playersOf(session)) {
+                player.throneState = THRONE_OCCUPIED
+                player.midiJingle(WIN_JINGLE)
+            }
         }
         deps.worldQueues.add(WIN_SAY_TICK) { throne?.say(WIN_LINE) }
-        deps.worldQueues.add(WIN_LOOT_TICK) { if (throne != null && inSession(session, player)) giveLoot(session, player, throne, yama) }
+        deps.worldQueues.add(WIN_LOOT_TICK) {
+            if (throne != null) playersOf(session).forEach { giveLoot(session, it, throne, yama) }
+        }
     }
 
     private fun giveLoot(session: InstanceSession, player: Player, throne: Npc, yama: Npc) {

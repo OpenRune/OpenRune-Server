@@ -234,8 +234,8 @@ class YamaThrone @Inject internal constructor(private val fights: YamaFights) : 
 
         private const val CONTRACT_NONE = 0
         private const val CONTRACT_OFFERED = 1
-        private const val CONTRACT_SIGNED = 2
+        const val CONTRACT_SIGNED = 2
     }
 }
 
-private var Player.yamaContract by intVarp("varp.yama_contract")
+internal var Player.yamaContract by intVarp("varp.yama_contract")

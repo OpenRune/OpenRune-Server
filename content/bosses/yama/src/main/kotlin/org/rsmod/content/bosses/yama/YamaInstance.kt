@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.yama
 
 import jakarta.inject.Inject
 import org.rsmod.api.instances.BossInstanceRegistry
+import org.rsmod.api.instances.InstanceAccess
 import org.rsmod.api.instances.InstanceArea
 import org.rsmod.api.instances.InstanceEnterTransition
 import org.rsmod.api.instances.InstanceNpc
@@ -10,7 +11,6 @@ import org.rsmod.api.instances.withInstanceLeaveTransition
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
@@ -20,7 +20,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
-class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : InstanceScript(registry) {
+class YamaInstance @Inject constructor(private val bossInstances: BossInstanceRegistry) :
+    InstanceScript(bossInstances) {
 
     override fun settingsRow(): String = "dbrow.instance_yama"
 
@@ -33,19 +34,57 @@ class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : Instanc
         onExitObject { withInstanceLeaveTransition { defaultLeaveFlow() } }
 
         onInstancePlayerJoin {
-            player.multiway = true
             player.npcViewDistance = NPC_VIEW_DISTANCE
             player.midiSong(MUSIC, fadeOutSpeed = MUSIC_FADE, fadeInDelay = MUSIC_FADE)
         }
         onInstancePlayerLeave {
-            player.multiway = false
             player.npcViewDistance = null
             player.throneState = 0
         }
 
         onOpNpc1(VOICE) { talkToVoice(it.npc) }
         onOpNpc3(VOICE) { travel() }
-        onOpNpc4(VOICE) { mes("Yama does not accept challengers in pairs yet.") }
+        onOpNpc4(VOICE) { join() }
+    }
+
+    private suspend fun ProtectedAccess.enterOwnDomain() {
+        if (manager.sessionForPlayer(player) != null) {
+            mes("You are already inside an instance.")
+            return
+        }
+        val spec = bossInstances.get(key) ?: return
+        val owned = player.uuid?.let { manager.sessionOwnedBy(key, it) }
+        val result =
+            if (owned != null) {
+                manager.join(player, owned, worldClock.cycle, forceAccess = true)
+            } else {
+                manager.create(player, key, spec, InstanceAccess.Private, worldClock.cycle)
+            }
+        completeInstanceEntry(result)
+    }
+
+    private suspend fun ProtectedAccess.join() {
+        if (!QuestRequirements.hasCompleted(player, KINGDOM_DIVIDED)) {
+            mes(REQUIREMENT_MESSAGE)
+            return
+        }
+        // UNVERIFIED: the real gate and its message; the wiki only says both challengers have signed.
+        if (player.yamaContract != YamaThrone.CONTRACT_SIGNED) {
+            mes("You must sign Yama's contract before you can join another challenger.")
+            return
+        }
+        if (manager.sessionForPlayer(player) != null) {
+            mes("You are already inside an instance.")
+            return
+        }
+        val name = stringDialog("Enter the name of the challenger you wish to join:").trim()
+        if (name.isEmpty()) return
+        val session = manager.sessionForKeyAndMemberName(key, name)
+        if (session == null) {
+            mes("$name is not in Yama's domain.")
+            return
+        }
+        completeInstanceEntry(manager.join(player, session, worldClock.cycle, forceAccess = true))
     }
 
     private suspend fun ProtectedAccess.talkToVoice(npc: Npc) {
@@ -58,7 +97,7 @@ class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : Instanc
             if (player.voiceProgress < VOICE_MET) firstMeeting() else chatNpc(angry, SUBSEQUENT_LINE)
             enter = enterOrStay()
         }
-        if (enter) defaultInstanceEntry()
+        if (enter) enterOwnDomain()
     }
 
     private suspend fun ProtectedAccess.travel() {
@@ -66,7 +105,7 @@ class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : Instanc
             mes(REQUIREMENT_MESSAGE)
             return
         }
-        defaultInstanceEntry()
+        enterOwnDomain()
     }
 
     private suspend fun Dialogue.firstMeeting() {
@@ -141,5 +180,4 @@ class YamaInstance @Inject constructor(registry: BossInstanceRegistry) : Instanc
 }
 
 private var Player.voiceProgress by intVarBit("varbit.chasm_voice_progress")
-private var Player.multiway by boolVarBit("varbit.multiway_indicator")
 internal var Player.throneState by intVarBit("varbit.yama_throne_state")

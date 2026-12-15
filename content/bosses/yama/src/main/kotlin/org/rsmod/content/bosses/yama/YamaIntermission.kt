@@ -7,7 +7,8 @@ import org.rsmod.content.bosses.yama.YamaElements.SHADOW
 
 /** What Yama does on the way into and out of a Judge of Yama intermission. */
 internal object YamaIntermission {
-    private val JUDGE_AREA = area(spawnTile(-26, 0), spawnTile(-18, 24))
+    private val JUDGE_AREAS =
+        listOf(area(spawnTile(-26, 0), spawnTile(-18, 24)), area(spawnTile(24, 0), spawnTile(32, 24)))
 
     val flaresDie: Effect =
         asNpc(ownedNpcs("npc.yama_voidflare"), sequence(anim("seq.npc_voidflare_death"), after(FLARE_GONE, despawnSelf())))
@@ -29,8 +30,13 @@ internal object YamaIntermission {
     /** Runs when the Judge dies: everyone goes back to the arena and Yama is fightable again. */
     fun returning(next: String, setup: Effect): Effect =
         sequence(
-            onEach(playersIn(JUDGE_AREA), spotanimOn(CurrentTarget, FLOOR_PORTAL, delay = DEATH_PORTAL_DELAY)),
-            after(LEAVE_AT, onEach(playersIn(JUDGE_AREA), external(YamaJudge.LEAVE))),
+            *JUDGE_AREAS.map { judgeArea ->
+                    sequence(
+                        onEach(playersIn(judgeArea), spotanimOn(CurrentTarget, FLOOR_PORTAL, delay = DEATH_PORTAL_DELAY)),
+                        after(LEAVE_AT, onEach(playersIn(judgeArea), external(YamaJudge.LEAVE))),
+                    )
+                }
+                .toTypedArray(),
             after(
                 RESUME_AT,
                 sequence(vulnerable(), setVarn(YamaVarns.RESIST, 0), setup, transitionTo(next)),
