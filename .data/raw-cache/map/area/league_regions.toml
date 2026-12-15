@@ -88,8 +88,19 @@ levels = [0, 1, 2, 3]
 [[area.polygons]]
 vertices = [[2944, 3520], [3391, 3520], [3391, 3967], [2944, 3967]]
 
+# The Revenant Caves (3136-3263, 10048-10239) are left out: their zones already carry the
+# five areas a zone can hold.
 [[area.polygons]]
-vertices = [[2944, 9920], [3391, 9920], [3391, 10367], [2944, 10367]]
+vertices = [[2944, 9920], [3135, 9920], [3135, 10367], [2944, 10367]]
+
+[[area.polygons]]
+vertices = [[3264, 9920], [3391, 9920], [3391, 10367], [3264, 10367]]
+
+[[area.polygons]]
+vertices = [[3136, 9920], [3263, 9920], [3263, 10047], [3136, 10047]]
+
+[[area.polygons]]
+vertices = [[3136, 10240], [3263, 10240], [3263, 10367], [3136, 10367]]
 
 [[area]]
 name = "League region: Varlamore"
