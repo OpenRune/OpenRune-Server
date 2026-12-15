@@ -18,7 +18,7 @@ trigger = "var"
 value = 1
 varp = "varp.total_royal_titan_kills"
 
-[[league_task_defeat_the_abyssal_sire]]
+[[action_defeat_the_abyssal_sire]]
 trigger = "var"
 value = 1
 varp = "varp.total_abyssalsire_kills"
@@ -33,7 +33,7 @@ trigger = "var"
 value = 1
 varp = "varp.total_callisto_kills"
 
-[[league_task_defeat_cerberus]]
+[[action_defeat_cerberus]]
 trigger = "var"
 value = 1
 varp = "varp.total_cerberus_kills"
@@ -68,12 +68,12 @@ trigger = "var"
 value = 1
 varp = "varp.total_leviathan_kills"
 
-[[league_task_defeat_nex]]
+[[action_defeat_nex]]
 trigger = "var"
 value = 1
 varp = "varp.total_nex_kills"
 
-[[league_task_defeat_phantom_muspah]]
+[[action_defeat_phantom_muspah]]
 trigger = "var"
 value = 1
 varp = "varp.total_muspah_kills"
@@ -123,7 +123,7 @@ trigger = "var"
 value = 1
 varp = "varp.total_chaosele_kills"
 
-[[league_task_defeat_the_corporeal_beast]]
+[[action_defeat_the_corporeal_beast]]
 trigger = "var"
 value = 1
 varp = "varp.total_corp_kills"
@@ -418,7 +418,7 @@ npc = "npc.shade_level6"
 trigger = "kill"
 npc = "npc.barbassault_pen_queen_new"
 
-[[league_task_defeat_phosanis_nightmare]]
+[[action_defeat_phosanis_nightmare]]
 trigger = "kill"
 npc = [
     "npc.nightmare_challenge_dead",

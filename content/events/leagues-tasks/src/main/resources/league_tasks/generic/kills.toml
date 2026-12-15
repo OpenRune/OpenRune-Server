@@ -1,4 +1,4 @@
-[[league_task_defeat_the_king_black_dragon]]
+[[action_defeat_the_king_black_dragon]]
 trigger = "kill"
 npc = "npc.king_dragon"
 

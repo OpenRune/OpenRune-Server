@@ -118,7 +118,7 @@ trigger = "var"
 value = 68
 varbit = "varbit.vmq4"
 
-[[league_task_complete_beneath_cursed_sands]]
+[[action_complete_beneath_cursed_sands]]
 trigger = "var"
 value = 108
 varbit = "varbit.bcs"
@@ -133,7 +133,7 @@ trigger = "var"
 value = 50
 varbit = "varbit.pog"
 
-[[league_task_complete_sins_of_the_father]]
+[[action_complete_sins_of_the_father]]
 trigger = "var"
 value = 138
 varbit = "varbit.myq5"

@@ -340,117 +340,117 @@ stat = [
 ]
 value = 95
 
-[[league_task_reach_level_99_attack]]
+[[action_reach_level_99_attack]]
 trigger = "level"
 stat = "stat.attack"
 value = 99
 
-[[league_task_reach_level_99_strength]]
+[[action_reach_level_99_strength]]
 trigger = "level"
 stat = "stat.strength"
 value = 99
 
-[[league_task_reach_level_99_defence]]
+[[action_reach_level_99_defence]]
 trigger = "level"
 stat = "stat.defence"
 value = 99
 
-[[league_task_reach_level_99_magic]]
+[[action_reach_level_99_magic]]
 trigger = "level"
 stat = "stat.magic"
 value = 99
 
-[[league_task_reach_level_99_ranged]]
+[[action_reach_level_99_ranged]]
 trigger = "level"
 stat = "stat.ranged"
 value = 99
 
-[[league_task_reach_level_99_hitpoints]]
+[[action_reach_level_99_hitpoints]]
 trigger = "level"
 stat = "stat.hitpoints"
 value = 99
 
-[[league_task_reach_level_99_prayer]]
+[[action_reach_level_99_prayer]]
 trigger = "level"
 stat = "stat.prayer"
 value = 99
 
-[[league_task_reach_level_99_cooking]]
+[[action_reach_level_99_cooking]]
 trigger = "level"
 stat = "stat.cooking"
 value = 99
 
-[[league_task_reach_level_99_woodcutting]]
+[[action_reach_level_99_woodcutting]]
 trigger = "level"
 stat = "stat.woodcutting"
 value = 99
 
-[[league_task_reach_level_99_fletching]]
+[[action_reach_level_99_fletching]]
 trigger = "level"
 stat = "stat.fletching"
 value = 99
 
-[[league_task_reach_level_99_fishing]]
+[[action_reach_level_99_fishing]]
 trigger = "level"
 stat = "stat.fishing"
 value = 99
 
-[[league_task_reach_level_99_firemaking]]
+[[action_reach_level_99_firemaking]]
 trigger = "level"
 stat = "stat.firemaking"
 value = 99
 
-[[league_task_reach_level_99_crafting]]
+[[action_reach_level_99_crafting]]
 trigger = "level"
 stat = "stat.crafting"
 value = 99
 
-[[league_task_reach_level_99_smithing]]
+[[action_reach_level_99_smithing]]
 trigger = "level"
 stat = "stat.smithing"
 value = 99
 
-[[league_task_reach_level_99_mining]]
+[[action_reach_level_99_mining]]
 trigger = "level"
 stat = "stat.mining"
 value = 99
 
-[[league_task_reach_level_99_herblore]]
+[[action_reach_level_99_herblore]]
 trigger = "level"
 stat = "stat.herblore"
 value = 99
 
-[[league_task_reach_level_99_agility]]
+[[action_reach_level_99_agility]]
 trigger = "level"
 stat = "stat.agility"
 value = 99
 
-[[league_task_reach_level_99_thieving]]
+[[action_reach_level_99_thieving]]
 trigger = "level"
 stat = "stat.thieving"
 value = 99
 
-[[league_task_reach_level_99_slayer]]
+[[action_reach_level_99_slayer]]
 trigger = "level"
 stat = "stat.slayer"
 value = 99
 
-[[league_task_reach_level_99_farming]]
+[[action_reach_level_99_farming]]
 trigger = "level"
 stat = "stat.farming"
 value = 99
 
-[[league_task_reach_level_99_runecraft]]
+[[action_reach_level_99_runecraft]]
 trigger = "level"
 stat = "stat.runecrafting"
 value = 99
 
-[[league_task_reach_level_99_hunter]]
+[[action_reach_level_99_hunter]]
 trigger = "level"
 stat = "stat.hunter"
 value = 99
 
-[[league_task_reach_level_99_construction]]
+[[action_reach_level_99_construction]]
 trigger = "level"
 stat = "stat.construction"
 value = 99

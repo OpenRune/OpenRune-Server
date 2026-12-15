@@ -103,7 +103,7 @@ trigger = "var"
 value = 300
 varp = "varp.total_vardorvis_kills"
 
-[[league_task_1_araxxor_kill]]
+[[action_defeat_araxxor]]
 trigger = "var"
 value = 1
 varp = "varp.total_araxxor_kills"
@@ -138,17 +138,17 @@ trigger = "var"
 value = 300
 varp = "varp.total_callisto_kills"
 
-[[league_task_defeat_cerberus_50_times]]
+[[action_defeat_cerberus_50_times]]
 trigger = "var"
 value = 50
 varp = "varp.total_cerberus_kills"
 
-[[league_task_defeat_cerberus_150_times]]
+[[action_defeat_cerberus_150_times]]
 trigger = "var"
 value = 150
 varp = "varp.total_cerberus_kills"
 
-[[league_task_defeat_cerberus_300_times]]
+[[action_defeat_cerberus_300_times]]
 trigger = "var"
 value = 300
 varp = "varp.total_cerberus_kills"
@@ -183,32 +183,32 @@ trigger = "var"
 value = 300
 varp = "varp.total_leviathan_kills"
 
-[[league_task_defeat_nex_50_times]]
+[[action_defeat_nex_50_times]]
 trigger = "var"
 value = 50
 varp = "varp.total_nex_kills"
 
-[[league_task_defeat_nex_100_times]]
+[[action_defeat_nex_100_times]]
 trigger = "var"
 value = 100
 varp = "varp.total_nex_kills"
 
-[[league_task_defeat_nex_200_times]]
+[[action_defeat_nex_200_times]]
 trigger = "var"
 value = 200
 varp = "varp.total_nex_kills"
 
-[[league_task_defeat_phantom_muspah_50_times]]
+[[action_defeat_phantom_muspah_50_times]]
 trigger = "var"
 value = 50
 varp = "varp.total_muspah_kills"
 
-[[league_task_defeat_phantom_muspah_150_times]]
+[[action_defeat_phantom_muspah_150_times]]
 trigger = "var"
 value = 150
 varp = "varp.total_muspah_kills"
 
-[[league_task_defeat_phantom_muspah_300_times]]
+[[action_defeat_phantom_muspah_300_times]]
 trigger = "var"
 value = 300
 varp = "varp.total_muspah_kills"
@@ -333,7 +333,7 @@ trigger = "var"
 value = 300
 varp = "varp.total_snakeboss_kills"
 
-[[league_task_1_alchemical_hydra_kill]]
+[[action_defeat_the_alchemical_hydra]]
 trigger = "var"
 value = 1
 varp = "varp.total_hydraboss_kills"
@@ -352,21 +352,6 @@ varp = "varp.total_hydraboss_kills"
 trigger = "var"
 value = 300
 varp = "varp.total_hydraboss_kills"
-
-[[league_task_defeat_the_corporeal_beast_50_times]]
-trigger = "var"
-value = 50
-varp = "varp.total_corp_kills"
-
-[[league_task_defeat_the_corporeal_beast_150_times]]
-trigger = "var"
-value = 150
-varp = "varp.total_corp_kills"
-
-[[league_task_defeat_the_corporeal_beast_250_times]]
-trigger = "var"
-value = 250
-varp = "varp.total_corp_kills"
 
 [[league_task_defeat_the_grotesque_guardians_50_times]]
 trigger = "var"
@@ -413,17 +398,17 @@ trigger = "var"
 value = 5
 varp = "varp.total_mimic_kills"
 
-[[league_task_defeat_the_abyssal_sire_50_times]]
+[[action_defeat_the_abyssal_sire_50_times]]
 trigger = "var"
 value = 50
 varp = "varp.total_abyssalsire_kills"
 
-[[league_task_defeat_the_abyssal_sire_150_times]]
+[[action_defeat_the_abyssal_sire_150_times]]
 trigger = "var"
 value = 150
 varp = "varp.total_abyssalsire_kills"
 
-[[league_task_defeat_the_abyssal_sire_300_times]]
+[[action_defeat_the_abyssal_sire_300_times]]
 trigger = "var"
 value = 300
 varp = "varp.total_abyssalsire_kills"
