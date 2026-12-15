@@ -11,6 +11,8 @@ import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
+import net.rsprot.protocol.game.outgoing.varp.VarpLarge
+import net.rsprot.protocol.game.outgoing.varp.VarpSmall
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -47,6 +49,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -105,14 +108,43 @@ class HerbloreProductionTest {
     }
 
     @Test
+    fun `chemistry brews spend private charges without sharing or transmitting them`() {
+        val f = Fixture()
+        val alchemistCharges = "varbit.charges_alchemists_amulet_quantity"
+        VarPlayerIntMapSetter.set(f.player, alchemistCharges, 1)
+        f.player.chemistryStopOnCrumble = true
+        f.player.processedMapClock = 1
+        val potion = prayerPotion()
+        f.player.front = InvObj("obj.amulet_of_chemistry")
+        f.player.inv[0] = InvObj("obj.ranarrvial")
+        f.player.inv[1] = InvObj("obj.snape_grass")
+        assertEquals(AmuletOfChemistry.MAX_CHARGES, f.player.chemistryChargeCount())
+        val result = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertTrue(potion.brew(f.player, result.output, NO_SAVES))
+        AmuletOfChemistry.applyBrewOutput(f.player, result)
+
+        assertEquals(4, f.player.chemistryChargeCount())
+        assertTrue(f.player.shouldStopBrewingOnChemistryCrumble())
+        assertEquals(1, f.player.vars[alchemistCharges])
+        val privateVarp = "varp.herblore_amulet_chemistry".asRSCM()
+        val oldVarp = "varp.charges_toggle_quantity_18".asRSCM()
+        assertTrue(f.messages.none {
+            val varp = when (it) {
+                is VarpSmall -> it.id
+                is VarpLarge -> it.id
+                else -> return@none false
+            }
+            varp == privateVarp || varp == oldVarp
+        }) { "Unexpected charge packet in ${f.messages}" }
+    }
+
+    @Test
     fun `huasca cleaning replaces a full inventory slot and awards fractional XP once`() {
         val f = Fixture()
         for (slot in 0..27) f.player.inv[slot] = InvObj("obj.spade")
         f.player.inv[0] = InvObj("obj.unidentified_huasca")
         f.clean(0)
-        f.clean(0)
-        f.processQueue()
-        f.processQueue()
+        f.clean(0, InvObj("obj.unidentified_huasca"))
         assertEquals(0, f.player.inv.physicalCount("obj.unidentified_huasca"))
         assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
         assertEquals(27, f.player.inv.physicalCount("obj.spade"))
@@ -122,16 +154,18 @@ class HerbloreProductionTest {
     }
 
     @Test
-    fun `vanished grimy herb cannot produce a clean herb or XP`() {
+    fun `vanished queued herb cannot produce another clean herb or XP`() {
         val f = Fixture()
         f.player.inv[0] = InvObj("obj.unidentified_huasca")
+        f.player.inv[1] = InvObj("obj.unidentified_huasca")
         f.clean(0)
-        f.player.inv[0] = null
+        f.player.inv[1] = null
         f.processQueue()
-        assertEquals(0, f.player.inv.physicalCount("obj.huasca"))
-        assertEquals(0, f.xp())
-        assertTrue(f.messages.filterIsInstance<MessageGame>().isEmpty())
-        assertTrue(f.messages.filterIsInstance<SynthSound>().isEmpty())
+        assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
+        assertEquals(0, f.player.inv.physicalCount("obj.unidentified_huasca"))
+        assertEquals(118, f.xp())
+        assertEquals(1, f.messages.filterIsInstance<MessageGame>().size)
+        assertEquals(1, f.messages.filterIsInstance<SynthSound>().size)
     }
 
     @Test
@@ -195,6 +229,40 @@ class HerbloreProductionTest {
             assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
             assertEquals(25 - freeSlots, inv.physicalCount("obj.spade"))
             assertEquals(300, f.xp())
+        }
+    }
+
+    @Test
+    fun `irit tar requires level 55 and awards 85 experience per batch`() {
+        for (level in 54..55) {
+            val f = Fixture()
+            val inv = f.player.inv
+            f.fillWithSpades()
+            inv[0] = InvObj("obj.swamp_tar", 16)
+            inv[1] = InvObj("obj.irit_leaf")
+            inv[2] = InvObj("obj.pestle_and_mortar")
+            val stat = "stat.herblore"
+            f.player.statMap.setXP(stat, PlayerSkillXPTable.getXPFromLevel(level))
+            f.player.statMap.setBaseLevel(stat, level.toByte())
+            f.player.statMap.setCurrentLevel(stat, level.toByte())
+            val beforeXp = f.player.statMap.getFineXP(stat)
+
+            if (level == 54) {
+                val before = inv.indices.map { inv[it] }
+                f.use(0, 1) { ResumePauseButtonInput("component.messagebox:continue", -1) }
+                assertTrue(f.player.weakQueueList.isEmpty)
+                assertEquals(before, inv.indices.map { inv[it] })
+                assertEquals(beforeXp, f.player.statMap.getFineXP(stat))
+            } else {
+                f.use(0, 1)
+                f.processQueue()
+                assertEquals(15, inv.physicalCount("obj.salamander_tar_mountain"))
+                assertEquals(1, inv.physicalCount("obj.swamp_tar"))
+                assertEquals(0, inv.physicalCount("obj.irit_leaf"))
+                assertEquals(1, inv.physicalCount("obj.pestle_and_mortar"))
+                assertEquals(25, inv.physicalCount("obj.spade"))
+                assertEquals(850, f.player.statMap.getFineXP(stat) - beforeXp)
+            }
         }
     }
 
@@ -367,8 +435,7 @@ class HerbloreProductionTest {
 
         fun xp() = player.statMap.getFineXP("stat.herblore") - initialXp
 
-        fun clean(slot: Int) = run {
-            val obj = checkNotNull(player.inv[slot])
+        fun clean(slot: Int, obj: InvObj = checkNotNull(player.inv[slot])) = run {
             val type = checkNotNull(ServerCacheManager.getItem(obj.id))
             assertTrue(events.publish(this, HeldObjEvents.Op1(slot, obj, type, player.inv)))
         }

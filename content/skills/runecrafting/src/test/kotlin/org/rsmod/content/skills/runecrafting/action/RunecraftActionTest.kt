@@ -27,6 +27,10 @@ import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftAether
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombination
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
+import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
+import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -151,6 +155,41 @@ class RunecraftActionTest {
         }
         assertEquals(60, boosted.count("obj.aetherrune") - baseline.count("obj.aetherrune"))
         assertEquals(0, boosted.count("obj.scar_extract_scarred"))
+    }
+
+    @Test
+    fun `repair preserves essence in degraded and intact pouches`() {
+        val f = Fixture()
+        val player = f.player
+        player.mediumPouchDegradeThreshold = 400
+        player.largePouchDegradeThreshold = 400
+        player.giantPouchDegradeThreshold = 100
+        f.give(checkNotNull(Tier.Medium.degradedItem))
+        f.give(Tier.Giant.intactItem)
+        f.fill()
+
+        EssencePouch.depositUpTo(player, Tier.Medium, 3)
+        EssencePouch.setStoredEssenceType(player, Tier.Medium, EssencePouch.PURE_ESSENCE)
+        EssencePouch.depositUpTo(player, Tier.Giant, 5)
+        EssencePouch.setStoredEssenceType(player, Tier.Giant, EssencePouch.DAEYALT_ESSENCE)
+
+        f.run {
+            bank[0] = InvObj(checkNotNull(Tier.Large.degradedItem))
+            repeat(2) {
+                EssencePouch.repairPouches(this, includeColossal = false)
+
+                assertEquals(Tier.Medium.intactItem.asRSCM(), inv[0]?.id)
+                assertEquals(Tier.Giant.intactItem.asRSCM(), inv[1]?.id)
+                assertEquals(Tier.Large.intactItem.asRSCM(), bank[0]?.id)
+                assertEquals(0, player.mediumPouchDegradeThreshold)
+                assertEquals(0, player.largePouchDegradeThreshold)
+                assertEquals(0, player.giantPouchDegradeThreshold)
+                assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+                assertEquals(5, EssencePouch.storedAmount(player, Tier.Giant))
+                assertEquals(EssencePouch.PURE_ESSENCE, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+                assertEquals(EssencePouch.DAEYALT_ESSENCE, EssencePouch.storedEssenceTypeName(player, Tier.Giant))
+            }
+        }
     }
 
     @OptIn(InternalApi::class)

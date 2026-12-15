@@ -191,8 +191,12 @@ class HisFaithfulServants :
         chatNpc(happy, "Oh, and don't forget your prize! He made it very clear you had to have a prize!")
         completeMiniquest()
         access.invAdd(access.inv, "obj.hfs_reward_lamp")
-        access.invAdd(access.inv, "obj.barrows_map")
-        doubleobjbox("obj.hfs_reward_lamp", "obj.barrows_map", "The Strange Old Man gives you a lamp and a map.")
+        val mapAdded = access.invAdd(access.inv, "obj.barrows_map").success
+        if (mapAdded) {
+            doubleobjbox("obj.hfs_reward_lamp", "obj.barrows_map", "The Strange Old Man gives you a lamp and a map.")
+        } else {
+            objbox("obj.hfs_reward_lamp", "The Strange Old Man gives you a lamp.")
+        }
         chatPlayer(confused, "Thanks... I guess.")
     }
 

@@ -261,7 +261,7 @@ transmit = "Never"
 [[varp]]
 isServerOnly = true
 id = "varp.ecto_grinder_recipe"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]
@@ -897,13 +897,13 @@ transmit = "Never"
 [[varp]]
 isServerOnly = true
 id = "varp.aggression_tolerance_start"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]
 isServerOnly = true
 id = "varp.aggression_tolerance_anchor"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]

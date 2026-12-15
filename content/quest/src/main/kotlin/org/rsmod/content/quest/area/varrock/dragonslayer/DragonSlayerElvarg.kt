@@ -1,5 +1,6 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
@@ -18,10 +19,12 @@ import org.rsmod.api.combat.commons.DragonfireProtection
 import org.rsmod.api.config.Constants
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcDeathKillContext
-import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.player.disablePrayersIndividually
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
@@ -29,8 +32,10 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.ELVARGS_HEAD
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_COMPLETE
@@ -38,6 +43,7 @@ import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Compa
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_ELVARG_SLAIN
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_STARTED
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.foundSecretDoor
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -231,36 +237,62 @@ class ElvargAttackHook @Inject constructor(private val quest: DragonSlayerQuest)
     }
 }
 
-/** Elvarg falls: the killer cuts off her head as proof, and the quest moves on. */
-class ElvargKillHook
+class ElvargDeath
 @Inject
 constructor(
     private val quest: DragonSlayerQuest,
     private val locRepo: LocRepository,
     private val launcher: ProtectedAccessLauncher,
-) : NpcDeathKillHook {
-    override fun onKill(context: NpcDeathKillContext) {
-        val npc = context.npc
-        val hero = context.hero
-        if (!npc.isType(Elvarg.ELVARG) || quest.stage(hero) != STAGE_CRANDOR) {
-            return
+    private val death: NpcDeath,
+    private val eventBus: EventBus,
+) : PluginScript() {
+    override fun ScriptContext.startup() {
+        val elvarg = checkNotNull(ServerCacheManager.getNpc(Elvarg.ELVARG.asRSCM(RSCMType.NPC)))
+        onNpcQueue(elvarg, "queue.death") {
+            var kill: NpcDeathKillContext? = null
+            kill = death.deathWithDrops(this, DEATH_ANIM_DELAY, DEATH_EXTRA_TICKS) { hero, ticks ->
+                if (!canContinueCutscene(hero) || quest.stage(hero) != STAGE_CRANDOR) {
+                    return@deathWithDrops
+                }
+                hero.ifClose(eventBus)
+                if (hero.vars[BUSY] != 0) return@deathWithDrops
+                launcher.launch(hero) {
+                    stopAction()
+                    vars[BUSY] = 1
+                    try {
+                        delay(ticks)
+                        // NPC processing finishes the death before the player resumes this tick.
+                        val completed = kill ?: return@launch
+                        if (completed.hero !== player || !canContinueCutscene(player) ||
+                            quest.stage(player) != STAGE_CRANDOR
+                        ) return@launch
+                        cutOffHead(completed.npc.coords, completed.lootTrackerEventId)
+                    } finally {
+                        if (vars[BUSY] != 0) vars[BUSY] = 0
+                    }
+                }
+            }
         }
-        val corner = npc.coords
-        val lootEventId = context.lootTrackerEventId
-        launcher.launch(hero) { cutOffHead(corner, lootEventId) }
     }
+
+    private fun canContinueCutscene(player: Player): Boolean =
+        player.isValidTarget() && !player.pendingShutdown
 
     private suspend fun ProtectedAccess.cutOffHead(corner: CoordGrid, lootEventId: Int) {
         val body = locRepo.add(corner, FULL_BODY, CORPSE_TICKS, CORPSE_ANGLE, LocShape.CentrepieceStraight)
         delay()
+        if (!canContinueCutscene(player)) return
         quest.setStage(this, STAGE_ELVARG_SLAIN)
         teleport(corner.translate(CUT_OFFSET_X, CUT_OFFSET_Z), TeleportType.Exempt)
         delay(FACE_TICKS)
+        if (!canContinueCutscene(player)) return
         faceSquare(corner.translate(0, CUT_OFFSET_Z))
         delay()
+        if (!canContinueCutscene(player)) return
         anim(REMOVE_HEAD_START)
         soundSynth(CUT_HEAD_START, delay = CUT_HEAD_START_DELAY)
         delay(CUT_TICKS)
+        if (!canContinueCutscene(player)) return
         mes("You cut off Elvarg's head as proof of your victory!")
         anim(REMOVE_HEAD_END)
         locRepo.del(body, Int.MAX_VALUE)
@@ -269,14 +301,29 @@ constructor(
         midiSong("midi.silence")
         player.midiJingle(VICTORY_JINGLE, VICTORY_JINGLE_MILLIS)
         delay(HEAD_DELIVERY_TICKS)
-        if (invAdd(inv, ELVARGS_HEAD).success) {
-            val source = ELVARG_ALIVE.asRSCM(RSCMType.NPC)
-            runClientScript(REGISTER_LOOT_SOURCE.asRSCM(RSCMType.CLIENTSCRIPT), source, lootEventId, 1, -1)
-            ClientScripts.lootTrackerAddLoot(player, source, lootEventId, ELVARGS_HEAD.asRSCM(RSCMType.OBJ), 1)
+        if (!canContinueCutscene(player)) return
+        clearQueue("queue.prayer_toggle")
+        clearQueue("queue.quick_prayer_toggle")
+        val prayers = player.disablePrayersIndividually()
+        vars[BUSY] = 0
+        val headAdded = invAdd(inv, ELVARGS_HEAD).success
+        if (headAdded || prayers > 0) {
+            player.afterInventoryUpdates {
+                if (headAdded) {
+                    val source = ELVARG_ALIVE.asRSCM(RSCMType.NPC)
+                    runClientScript(REGISTER_LOOT_SOURCE.asRSCM(RSCMType.CLIENTSCRIPT), source, lootEventId, 1, -1)
+                    ClientScripts.lootTrackerAddLoot(player, source, lootEventId, ELVARGS_HEAD.asRSCM(RSCMType.OBJ), 1)
+                }
+                repeat(prayers) {
+                    soundSynth("synth.cancel_prayer")
+                    ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
+                }
+            }
         }
     }
 
     private companion object {
+        const val BUSY = "varbit.busy"
         const val FULL_BODY = "loc.dragon_slayer_qip_elvarg_full_body"
         const val HEADLESS_BODY = "loc.dragon_slayer_qip_elvarg_body_no_head"
         const val REMOVE_HEAD_START = "seq.dragon_slayer_qip_remove_head_part1"
@@ -287,6 +334,8 @@ constructor(
         const val VICTORY_JINGLE_MILLIS = 8_333
         const val ELVARG_ALIVE = "npc.elvarg_alive"
         const val REGISTER_LOOT_SOURCE = "clientscript.[clientscript,script7191]"
+        const val DEATH_ANIM_DELAY = 7
+        const val DEATH_EXTRA_TICKS = 1
         const val CORPSE_TICKS = 50
         const val FACE_TICKS = 3
         const val CUT_TICKS = 6

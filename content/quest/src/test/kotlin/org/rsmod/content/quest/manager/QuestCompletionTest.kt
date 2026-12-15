@@ -60,6 +60,40 @@ class QuestCompletionTest {
     }
 
     @Test
+    fun `reward preview accounts for a coin stack but does not reserve inventory`() {
+        val f = Fixture(items = listOf("obj.mba_lamp" to 4, "obj.coins" to 500))
+        f.fillLeaving(4)
+        assertFalse(f.quest.canReceiveItemRewards(f.access))
+
+        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 499)
+        assertFalse(f.quest.canReceiveItemRewards(f.access))
+
+        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 500)
+        f.player.inv.clearModifiedSlots()
+        val before = f.snapshot()
+        assertTrue(f.quest.canReceiveItemRewards(f.access))
+        assertEquals(before, f.snapshot())
+        assertFalse(f.player.inv.hasModifiedSlots())
+
+        f.player.inv[24] = InvObj("obj.black_bead", 1)
+        val reduced = f.snapshot()
+        assertFalse(f.quest.canReceiveItemRewards(f.access))
+        assertFalse(f.quest.completeQuest(f.access))
+        assertEquals(reduced, f.snapshot())
+
+        f.player.inv[24] = null
+        assertTrue(f.quest.completeQuest(f.access))
+        f.assertCompleted()
+        assertEquals(4, f.player.inv.count("obj.mba_lamp"))
+        assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins"))
+        assertEquals(0, f.player.inv.freeSpace())
+
+        val completed = f.snapshot()
+        assertTrue(f.quest.completeQuest(f.access))
+        assertEquals(completed, f.snapshot())
+    }
+
+    @Test
     fun `coin overflow rolls back the whole bundle even with ample empty slots`() {
         val f = Fixture(items = GEMS.map { it to 1 } + ("obj.coins" to 50))
         f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 49)

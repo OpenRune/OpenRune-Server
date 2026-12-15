@@ -32,5 +32,6 @@ dependencies {
     implementation(projects.api.shops)
     implementation(libs.rsprot.api)
     integrationImplementation(projects.api.death)
+    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(libs.rsprot.api)
 }
