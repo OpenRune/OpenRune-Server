@@ -30,6 +30,12 @@ class TobRaid(
     val isEntry: Boolean
         get() = mode == TobMode.Entry
 
+    /** The first party member still inside leads: one who left or never came in can't. */
+    val leader: Player?
+        get() = party.members.firstOrNull { member -> players.any { it === member } }
+
+    fun isLeader(player: Player): Boolean = leader === player
+
     fun member(player: Player): TobMember = members.getOrPut(player) { TobMember() }
 
     fun memberOrNull(player: Player): TobMember? = members[player]
@@ -71,6 +77,7 @@ class TobMember {
     var jailed = false
     var inFight = false
     var deaths = 0
+    var protectItem = false
     var beforeBarrier: CoordGrid? = null
     var deathTile: CoordGrid? = null
     var supplyPoints = 0

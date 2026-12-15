@@ -46,8 +46,8 @@ class TobRaidScript @Inject constructor(private val raids: TobRaids) : PluginScr
         when {
             fight.isCompleted -> raids.cross(player, loc.coords, loc.angleId)
             fight.isStarted -> raids.enterFight(player, fight, loc.coords, loc.angleId)
-            !raid.party.isLeader(player) ->
-                mesbox("Your leader, ${raid.party.leader?.displayName}, must go first.")
+            !raid.isLeader(player) ->
+                mesbox("Your leader, ${raid.leader?.displayName}, must go first.")
             else -> {
                 val abandoned = raid.players.any { raid.member(it).room != fight.room }
                 if (abandoned) {

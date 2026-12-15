@@ -31,6 +31,9 @@ class TobVaultFight(
     private var uniqueSlot = -1
 
     override fun onBuild() {
+        TobRoom.Verzik.exit?.let {
+            placeLoc(VAULT_DOOR, it.coords, it.angle, LocShape.CentrepieceStraight)
+        }
         raid.players.take(CHESTS.size).forEachIndexed { slot, player -> slots[player] = slot }
         val raiders =
             slots.keys.map {
@@ -98,6 +101,7 @@ class TobVaultFight(
 
     companion object {
         const val OPENED = "loc.tob_treasureroom_chest_open"
+        private const val VAULT_DOOR = "loc.tob_dungeon_verzik_throne_door_opened"
         const val OPENED_UNIQUE = "loc.tob_treasureroom_chest_open_rare"
         val CHEST_LOCS =
             listOf(

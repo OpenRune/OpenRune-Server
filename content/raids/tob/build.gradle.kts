@@ -7,6 +7,7 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.attr)
     implementation(projects.api.bosses)
+    implementation(projects.api.death)
     implementation(projects.api.bossHpBarPlugin)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
@@ -29,4 +30,6 @@ dependencies {
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.content.raids.party)
     integrationImplementation(projects.api.instances)
+    integrationImplementation(projects.api.death)
+    integrationImplementation(libs.guice)
 }

@@ -70,6 +70,25 @@ class TobLootRollerTest {
     }
 
     @Test
+    fun `a raider who dealt no damage can never win the unique`() {
+        val raiders = listOf(TobRaider("idle", 0, 0), TobRaider("a", 0, 100))
+        val roll = roller(Doubles(0.0, 0.0)).roll(raiders, TobLootRates.NORMAL)
+        assertEquals("a", roll.winner)
+        assertEquals(
+            listOf(TobLootItem(TobLootRoller.CABBAGE, 1), TobLootItem(TobLootRoller.MESSAGE, 1)),
+            roll.loot["idle"],
+        )
+    }
+
+    @Test
+    fun `no unique is rolled when nobody dealt damage`() {
+        val raiders = listOf(TobRaider("a", 0, 0), TobRaider("b", 0, 0))
+        val roll = roller(Doubles(0.0, 0.0)).roll(raiders, TobLootRates.NORMAL)
+        assertNull(roll.winner)
+        assertNull(roll.unique)
+    }
+
+    @Test
     fun `a raider who dealt no damage gets the cabbage and the message`() {
         val raiders = listOf(TobRaider("a", 0, 0))
         val roll = roller(Doubles(NEVER)).roll(raiders, TobLootRates.NORMAL)

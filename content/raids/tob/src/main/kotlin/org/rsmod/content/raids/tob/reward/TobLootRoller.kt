@@ -30,7 +30,7 @@ object TobLootMath {
     fun teamStanding(raiders: List<TobRaider<*>>): Double =
         if (raiders.isEmpty()) 0.0 else raiders.sumOf { standing(it.deaths) } / raiders.size
 
-    fun share(raider: TobRaider<*>): Double = standing(raider.deaths) * maxOf(1, raider.damage)
+    fun share(raider: TobRaider<*>): Double = standing(raider.deaths) * raider.damage
 
     fun commonCount(base: Int, scale: Double): Int = maxOf(1, (base * scale).toInt())
 }
@@ -46,9 +46,10 @@ class TobLootRoller<K>(
 ) {
     fun roll(raiders: List<TobRaider<K>>, rates: TobLootRates): TobLootRoll<K> {
         val team = TobLootMath.teamStanding(raiders)
+        val eligible = raiders.filter { TobLootMath.share(it) > 0 }
         val winner =
-            if (raiders.isNotEmpty() && random.randomDouble() < rates.unique * team) {
-                pickWinner(raiders)
+            if (eligible.isNotEmpty() && random.randomDouble() < rates.unique * team) {
+                pickWinner(eligible)
             } else {
                 null
             }

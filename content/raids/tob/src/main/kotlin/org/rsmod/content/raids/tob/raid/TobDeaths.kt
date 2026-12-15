@@ -14,6 +14,7 @@ import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.death.DEATH_CAUSE_ATTR
 import org.rsmod.api.player.deathResetTimers
 import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.player.hasProtectItemPrayer
 import org.rsmod.api.player.hook.PlayerTeleportValidateHook
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -47,6 +48,7 @@ class TobDeathOverrideHook @Inject constructor(private val raids: TobRaids) :
         delay(4)
         combatClearQueue()
         resetAnim()
+        raids.of(player)?.member(player)?.protectItem = player.hasProtectItemPrayer()
         val dest = raids.died(player, player.coords)
         player.disablePrayers()
         player.cureAllToxins()

@@ -3,6 +3,7 @@ package org.rsmod.content.raids.tob.raid
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.IdentityHashMap
@@ -15,12 +16,14 @@ import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.instances.RegionLocal
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statRestore
@@ -39,6 +42,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.inv.isType
 import org.rsmod.map.CoordGrid
 
 private var Player.specEnergy by intVarp("varp.sa_energy")
@@ -57,6 +61,7 @@ constructor(
     private val encounters: TobEncounters,
     private val eventBus: EventBus,
     private val rewards: TobRewards,
+    private val retrieval: TobRetrieval,
 ) {
     private val bySession = HashMap<InstanceId, TobRaid>()
     private val byPlayer = IdentityHashMap<Player, TobRaid>()
@@ -485,14 +490,26 @@ constructor(
                 player.frozen = false
             }
             restore(player)
+            giveRetryBandages(player)
             arrive(player, raid, rebuilt)
             player.mes("You may retry this challenge. Entry Mode has unlimited attempts.")
         }
     }
 
+    /** Wiki: an Entry Mode wipe hands out bandages; each raider is topped up to a chest's worth. */
+    private fun giveRetryBandages(player: Player) {
+        val missing = RETRY_BANDAGES - player.inv.count(BANDAGES)
+        if (missing > 0) player.invAdd(player.inv, BANDAGES, missing, strict = false)
+    }
+
+    /** Wiki: a wipe outside Entry Mode costs everyone their unprotected items, kept to reclaim. */
     private fun fail(raid: TobRaid) {
         if (raid.over) return
-        for (player in raid.players.toList()) leave(player, "Your party has failed.", heal = true)
+        for (player in raid.players.toList()) {
+            val member = raid.member(player)
+            if (!raid.isEntry && member.jailed) retrieval.store(player, member.protectItem)
+            leave(player, "Your party has failed.", heal = true)
+        }
     }
 
     // ---------------------------------------------------------------- leaving
@@ -516,6 +533,10 @@ constructor(
         if (member?.jailed == true) player.frozen = false
         val dawnbringer = player.inv.count(DAWNBRINGER)
         if (dawnbringer > 0) player.invDel(player.inv, DAWNBRINGER, dawnbringer)
+        if (player.righthand?.isType(DAWNBRINGER) == true) {
+            player.invDel(player.worn, DAWNBRINGER, 1, slot = Wearpos.RightHand.slot)
+            player.rebuildAppearance()
+        }
         byPlayer.remove(player)
         raid.remove(player)
         closeHud(player)
@@ -539,7 +560,7 @@ constructor(
         raid.fight = null
         bySession.remove(raid.session.id)
         byPlayer.values.removeIf { it === raid }
-        if (parties.parties.any { it === raid.party }) parties.disband(raid.party)
+        lobby.disband(raid.party)
     }
 
     private fun spec(): InstanceSpec =
@@ -572,6 +593,8 @@ constructor(
         private const val ENTER_SOUND = "synth.down_stone_stairs"
         private const val COMPLETE_JINGLE = "jingle.tob_boss_killed_jingle"
         private const val DAWNBRINGER = "obj.verzik_special_weapon"
+        private const val BANDAGES = "obj.tob_bandages"
+        private const val RETRY_BANDAGES = 10
 
         private const val PARTY_SLOT = "varbit.tob_client_partyslot"
         private const val BAR_KIND = "varbit.tob_client_waveprogress_type"
