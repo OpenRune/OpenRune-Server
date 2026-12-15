@@ -61,6 +61,7 @@ class MonasteryMonks @Inject constructor(private val worldRepo: WorldRepository)
                 chatPlayer(quiz, HEAL_OPTION)
                 chatNpc(neutral, "Ok.")
                 access.mesbox("Abbot Langley places his hands on your head. You feel a little better.")
+                // UNVERIFIED: Rounding and base-level cap (wiki description).
                 access.statHeal("stat.hitpoints", constant = 4 + player.hitpoints * 12 / 100, percent = 0)
             }
             2 -> outOfTheWay()
