@@ -10,7 +10,10 @@ import jakarta.inject.Inject
 import java.text.NumberFormat
 import java.util.Locale
 import org.rsmod.api.bosses.runtime.BossDeps
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.resolveObj
 import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
@@ -22,7 +25,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.content.drops.clueScrollTransformObj
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.entity.Player
 
@@ -83,7 +85,7 @@ constructor(
         if (item.isNothing || !item.condition(player)) {
             return
         }
-        val obj = item.transformObj(player) ?: item.obj
+        val obj = item.resolveObj(player) ?: return
         if (obj.isEmpty()) {
             return
         }
@@ -263,12 +265,8 @@ constructor(
 
         private fun cluesTable() =
             rsPlayerTertiaryTable {
-                1 outOf 25 weight "obj.trail_clue_hard_map001" count 1 transformObj { player ->
-                    player.clueScrollTransformObj("obj.trail_clue_hard_map001")
-                }
-                1 outOf 100 weight "obj.trail_elite_emote_exp1" count 1 transformObj { player ->
-                    player.clueScrollTransformObj("obj.trail_elite_emote_exp1")
-                }
+                1 outOf 25 chance clue(ClueTier.Hard)
+                1 outOf 100 chance clue(ClueTier.Elite)
             }
 
         private fun pageTable() =
