@@ -9,10 +9,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerGraveHook
 import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.raids.toa.raid.ToaRetrievalDeathHook
 import org.rsmod.content.raids.tob.party.TobMode
 import org.rsmod.content.raids.tob.party.TobParties
 import org.rsmod.content.raids.tob.party.TobPartySettings
@@ -20,6 +23,11 @@ import org.rsmod.content.raids.tob.raid.TobRetrieval.Companion.tobRetrieval
 import org.rsmod.content.raids.tob.raid.TobRetrieval.Companion.tobRetrievalLocked
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
+
+private var Player.toaRetrievalLocked by intVarp("varp.toa_retrieval_locked")
+private val Player.toaRetrieval: Inventory
+    get() = invMap.getOrPut("inv.gravestone")
 
 @Execution(ExecutionMode.SAME_THREAD)
 class TobWipeTest {
@@ -61,26 +69,41 @@ class TobWipeTest {
         }
 
     @Test
-    fun GameTestState.`a Normal Mode death loses the unclaimed retrieval items`() =
+    fun GameTestState.`a Normal Mode death loses every raid's unclaimed retrieval items`() =
         runInjectedGameTest(Wipe::class, DeathHooks()) { wipe ->
             wipe.entered(this, TobMode.Normal)
             wipe.stash(player)
-            wipe.raids.died(player, player.coords)
+            wipe.die(this)
             assertTrue(player.tobRetrieval.isEmpty())
             assertEquals(0, player.tobRetrievalLocked)
+            assertTrue(player.toaRetrieval.isEmpty())
+            assertEquals(0, player.toaRetrievalLocked)
         }
 
     @Test
-    fun GameTestState.`an Entry Mode death keeps the unclaimed retrieval items`() =
+    fun GameTestState.`an Entry Mode death keeps every raid's unclaimed retrieval items`() =
         runInjectedGameTest(Wipe::class, DeathHooks()) { wipe ->
             wipe.entered(this, TobMode.Entry)
             wipe.stash(player)
-            wipe.raids.died(player, player.coords)
+            wipe.die(this)
             assertEquals(1, player.tobRetrieval.count(BODIES.first()))
             assertEquals(1, player.tobRetrievalLocked)
+            assertEquals(1, player.toaRetrieval.count(BODIES.last()))
+            assertEquals(1, player.toaRetrievalLocked)
         }
 
-    class Wipe @Inject constructor(val raids: TobRaids, private val parties: TobParties) {
+    class Wipe
+    @Inject
+    constructor(
+        val raids: TobRaids,
+        private val parties: TobParties,
+        private val death: TobDeathOverrideHook,
+    ) {
+        fun die(scope: GameTestScope) {
+            with(scope) { player.withProtectedAccess { with(death) { override() } } }
+            scope.advance(DEATH_TICKS)
+        }
+
         fun jailed(scope: GameTestScope, mode: TobMode): TobRaid {
             val raid = entered(scope, mode)
             raid.member(scope.player).jailed = true
@@ -90,6 +113,8 @@ class TobWipeTest {
         fun stash(player: Player) {
             player.tobRetrieval[0] = InvObj(BODIES.first(), 1)
             player.tobRetrievalLocked = 1
+            player.toaRetrieval[0] = InvObj(BODIES.last(), 1)
+            player.toaRetrievalLocked = 1
         }
 
         fun entered(scope: GameTestScope, mode: TobMode): TobRaid {
@@ -111,11 +136,15 @@ class TobWipeTest {
     private class DeathHooks : AbstractModule() {
         override fun configure() {
             Multibinder.newSetBinder(binder(), PlayerGraveHook::class.java)
+            val cleanup = Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
+            cleanup.addBinding().to(TobRetrievalDeathHook::class.java)
+            cleanup.addBinding().to(ToaRetrievalDeathHook::class.java)
         }
     }
 
     private companion object {
         const val ARRIVE = 3
+        const val DEATH_TICKS = 8
         const val SETTLE = 8
         const val KEPT = 3
         const val CARRIED = 2

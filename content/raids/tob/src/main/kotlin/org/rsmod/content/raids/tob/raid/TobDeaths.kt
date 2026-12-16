@@ -7,7 +7,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
+import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathOverrideHook
+import org.rsmod.api.death.PlayerDeathRetrievalHook
 import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
 import org.rsmod.api.npc.hit.NpcDamageContributor
 import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
@@ -34,9 +36,14 @@ private val ALL_STATS: List<String> by lazy {
 /**
  * Wiki: deaths in the Theatre lose nothing while the party fights on; the dead wait in the room's
  * jail until the wave is won, and anyone dying outside a fight gets up at their room's entrance.
+ * A Normal Mode death is still unsafe, so it loses whatever any raid's retrieval chest holds.
  */
-class TobDeathOverrideHook @Inject constructor(private val raids: TobRaids) :
+class TobDeathOverrideHook
+@Inject
+constructor(private val raids: TobRaids, cleanupHooks: Set<PlayerDeathCleanupHook>) :
     PlayerDeathOverrideHook {
+    private val retrievalHooks = cleanupHooks.filterIsInstance<PlayerDeathRetrievalHook>()
+
     override suspend fun ProtectedAccess.override(): Boolean {
         if (raids.of(player) == null) return false
         player.attr.remove(DEATH_CAUSE_ATTR)
@@ -48,7 +55,9 @@ class TobDeathOverrideHook @Inject constructor(private val raids: TobRaids) :
         delay(4)
         combatClearQueue()
         resetAnim()
-        raids.of(player)?.member(player)?.protectItem = player.hasProtectItemPrayer()
+        val raid = raids.of(player)
+        raid?.member(player)?.protectItem = player.hasProtectItemPrayer()
+        if (raid != null && !raid.isEntry) retrievalHooks.forEach { it.cleanup(player) }
         val dest = raids.died(player, player.coords)
         player.disablePrayers()
         player.cureAllToxins()

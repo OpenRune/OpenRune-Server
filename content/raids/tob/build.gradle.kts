@@ -33,5 +33,6 @@ dependencies {
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.content.raids.toa)
     integrationImplementation(libs.guice)
 }

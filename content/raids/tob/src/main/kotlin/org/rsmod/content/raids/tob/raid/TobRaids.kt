@@ -408,12 +408,10 @@ constructor(
 
     /**
      * Where a death in the Theatre leaves a player (tsps `onPlayerDied`): mid-fight, the room's
-     * jail until the wave is won; anywhere else, back at their room's entrance. A Normal Mode death
-     * is unsafe, so it loses whatever an earlier wipe left unclaimed in the retrieval chest.
+     * jail until the wave is won; anywhere else, back at their room's entrance.
      */
     fun died(player: Player, deathTile: CoordGrid): CoordGrid? {
         val raid = of(player) ?: return null
-        if (!raid.isEntry) TobRetrieval.discard(player)
         val member = raid.member(player)
         val fight = raid.fight
         val room = member.room ?: fight?.room ?: TobRoom.Maiden
