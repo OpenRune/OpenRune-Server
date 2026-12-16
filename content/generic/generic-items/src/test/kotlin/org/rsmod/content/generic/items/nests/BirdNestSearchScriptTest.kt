@@ -20,9 +20,9 @@ import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
-import org.rsmod.api.table.WysonNestRewardsRow
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.table.WysonNestRewardsRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client

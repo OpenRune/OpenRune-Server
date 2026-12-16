@@ -13,6 +13,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.hit.resolveAttackId
 
 internal object InternalPlayerHits {
     fun createBuilder(
@@ -74,6 +75,7 @@ internal object InternalPlayerHits {
         ).also {
             it.origin = source.hitOrigin
             it.penetration = source.attackRecord?.prayerPenetration ?: 0
+            it.attackId = source.resolveAttackId()
         }
     }
 

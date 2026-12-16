@@ -38,7 +38,10 @@ public fun Player.hardClueDropDenominator(baseDenominator: Int): Int =
     if (hasUnlockedHardCombat()) combatAchievementClueDenominator(baseDenominator) else baseDenominator
 
 public fun Player.eliteClueDropDenominator(baseDenominator: Int): Int =
-    if (hasUnlockedEliteCombat()) combatAchievementClueDenominator(baseDenominator) else baseDenominator
+    eliteClueDropDenominator(baseDenominator, hasUnlockedEliteCombat())
+
+internal fun eliteClueDropDenominator(baseDenominator: Int, unlocked: Boolean): Int =
+    if (unlocked) combatAchievementClueDenominator(baseDenominator) else baseDenominator
 
 public fun Player.masterClueDropDenominator(baseDenominator: Int): Int =
     if (hasUnlockedMasterCombat()) combatAchievementClueDenominator(baseDenominator) else baseDenominator

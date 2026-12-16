@@ -60,12 +60,7 @@ internal object GiantMoleRules {
     fun isMagicSplash(type: HitType, damage: Int): Boolean =
         type == HitType.Magic && damage == 0
 
-    fun shouldRollBurrow(
-        lastTick: Int,
-        lastAttacker: Int,
-        tick: Int,
-        attacker: Int,
-    ): Boolean = lastTick != tick || lastAttacker != attacker
+    fun shouldRollBurrow(lastAttack: Int, attack: Int): Boolean = lastAttack != attack
 
     fun distance(origin: CoordGrid, size: Int, target: CoordGrid): Int {
         if (origin.level != target.level) {

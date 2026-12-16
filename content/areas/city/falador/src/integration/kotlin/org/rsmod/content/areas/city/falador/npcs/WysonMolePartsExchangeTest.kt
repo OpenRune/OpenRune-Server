@@ -177,4 +177,3 @@ class WysonMolePartsExchangeTest {
         const val PART_IMMACULATE = "obj.immaculate_mole_skin"
     }
 }
-

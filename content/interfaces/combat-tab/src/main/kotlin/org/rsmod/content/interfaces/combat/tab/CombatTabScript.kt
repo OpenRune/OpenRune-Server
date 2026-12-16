@@ -54,6 +54,7 @@ import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.spells.autocast.AutocastWeapons
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.withAttackId
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.getOrNull
 import org.rsmod.plugin.scripts.PluginScript
@@ -535,7 +536,7 @@ constructor(
         }
 
         eventBus.beginAttackRecord(player, null, AttackKind.Instant, getInvObj(righthand), null)
-        val activated = special.activate(this)
+        val activated = player.withAttackId { special.activate(this) }
         if (!specializedEnergyReq && activated) {
             energy.takeSpecialEnergy(player, special.energyInHundreds)
         }

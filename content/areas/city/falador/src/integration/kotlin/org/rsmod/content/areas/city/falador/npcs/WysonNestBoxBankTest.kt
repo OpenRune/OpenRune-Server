@@ -250,4 +250,3 @@ class WysonNestBoxBankTest {
         const val NEST = "obj.bird_nest_decentseeds_jan2019"
     }
 }
-

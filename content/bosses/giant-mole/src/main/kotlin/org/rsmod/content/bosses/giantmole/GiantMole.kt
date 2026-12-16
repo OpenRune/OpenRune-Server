@@ -70,8 +70,7 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
 
     private fun resetBurrowState(npc: Npc) {
         npc.vars[BURROW_LOCK] = 0
-        npc.vars[LAST_BURROW_CHECK] = -1
-        npc.vars[LAST_BURROW_ATTACKER] = -1
+        npc.vars[LAST_BURROW_ATTACK] = 0
     }
 
     private fun NpcHitEvents.Impact.maybeBurrow() {
@@ -92,26 +91,11 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
         }
 
         // A single attack can produce multiple hits (for example a scythe), so roll once per
-        // attacker on a given tick.
-        val tick = deps.mapClock.cycle
-        val attackerUid =
-            if (hit.isFromPlayer) {
-                hit.resolvePlayerSource(deps.playerList)?.uid?.packed ?: 0
-            } else {
-                0
-            }
-        if (
-            !GiantMoleRules.shouldRollBurrow(
-                npc.vars[LAST_BURROW_CHECK],
-                npc.vars[LAST_BURROW_ATTACKER],
-                tick,
-                attackerUid,
-            )
-        ) {
+        // attack rather than per hit.
+        if (!GiantMoleRules.shouldRollBurrow(npc.vars[LAST_BURROW_ATTACK], hit.attackId)) {
             return
         }
-        npc.vars[LAST_BURROW_CHECK] = tick
-        npc.vars[LAST_BURROW_ATTACKER] = attackerUid
+        npc.vars[LAST_BURROW_ATTACK] = hit.attackId
         if (deps.random.of(GiantMoleRules.BURROW_CHANCE) != 0) {
             return
         }
@@ -237,8 +221,7 @@ constructor(deps: BossDeps, private val environment: MoleHoleEnvironment) : Boss
 
     private companion object {
         private const val BURROW_LOCK = "varn.giant_mole_burrow_lock"
-        private const val LAST_BURROW_CHECK = "varn.giant_mole_last_burrow_check"
-        private const val LAST_BURROW_ATTACKER = "varn.giant_mole_last_burrow_attacker"
+        private const val LAST_BURROW_ATTACK = "varn.giant_mole_last_burrow_attack"
         private const val BURROW_EDGE_SPOTANIM = "spotanim.mole_mud_cloud_spotanim"
         private const val BURROW_CENTER_SPOTANIM = "spotanim.mole_mude_hole_spotanim"
         private const val BURROW_UP_SPOTANIM = "spotanim.mole_mud_hole_up_spotanim"

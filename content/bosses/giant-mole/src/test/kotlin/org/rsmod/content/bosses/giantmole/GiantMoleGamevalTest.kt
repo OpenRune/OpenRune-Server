@@ -77,8 +77,7 @@ class GiantMoleGamevalTest {
         assertEquals(12027, RSCM.getRSCM("models.mole_go_splat_model"))
 
         assertEquals(64430, RSCM.getRSCM("varn.giant_mole_burrow_lock"))
-        assertEquals(64431, RSCM.getRSCM("varn.giant_mole_last_burrow_check"))
-        assertEquals(64550, RSCM.getRSCM("varn.giant_mole_last_burrow_attacker"))
+        assertEquals(64431, RSCM.getRSCM("varn.giant_mole_last_burrow_attack"))
         assertEquals(64420, RSCM.getRSCM("timer.giant_mole_insect_warning"))
         assertEquals(64421, RSCM.getRSCM("timer.giant_mole_insect_swarm"))
         assertEquals(64422, RSCM.getRSCM("timer.giant_mole_insect_damage"))

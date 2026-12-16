@@ -94,11 +94,10 @@ class GiantMoleRulesTest {
     }
 
     @Test
-    fun `burrow roll deduplicates one attacker on a tick but not separate attackers`() {
-        assertFalse(GiantMoleRules.shouldRollBurrow(10, 100, 10, 100))
-        assertTrue(GiantMoleRules.shouldRollBurrow(10, 100, 10, 200))
-        assertTrue(GiantMoleRules.shouldRollBurrow(10, 100, 11, 100))
-        assertTrue(GiantMoleRules.shouldRollBurrow(-1, -1, 0, 100))
+    fun `burrow roll deduplicates only hits from the same attack`() {
+        assertFalse(GiantMoleRules.shouldRollBurrow(100, 100))
+        assertTrue(GiantMoleRules.shouldRollBurrow(100, 200))
+        assertTrue(GiantMoleRules.shouldRollBurrow(0, 100))
     }
 
     @Test

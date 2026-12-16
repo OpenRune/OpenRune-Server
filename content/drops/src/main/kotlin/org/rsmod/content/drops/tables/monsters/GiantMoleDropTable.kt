@@ -1,8 +1,16 @@
 package org.rsmod.content.drops.tables.monsters
 
+import dtx.core.ArgMap
+import dtx.core.RollResult
+import dtx.core.Rollable
+import dtx.core.RollableHooks
+import dtx.core.Single
+import dtx.impl.chance.ChanceRollable
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
+import kotlin.math.floor
 import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.DropRateBoosts
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
@@ -10,8 +18,38 @@ import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.eliteClueDropDenominator
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
+
+internal const val GIANT_MOLE_ELITE_CLUE_DENOMINATOR = 500
+
+internal fun giantMoleEliteClueChance(): ChanceRollable<Player, DropRollItem> =
+    GiantMoleEliteClueChance()
+
+private class GiantMoleEliteClueChance :
+    ChanceRollable<Player, DropRollItem>,
+    RollableHooks<Player, DropRollItem> by RollableHooks.Default() {
+    private val item = Single<Player, DropRollItem>(clue(ClueTier.Elite))
+
+    override val chance: Double = 100.0 / GIANT_MOLE_ELITE_CLUE_DENOMINATOR
+    override val rollable: Rollable<Player, DropRollItem> = item
+
+    override fun chanceFor(target: Player, otherArgs: ArgMap): Double {
+        val denominator = target.eliteClueDropDenominator(GIANT_MOLE_ELITE_CLUE_DENOMINATOR)
+        val boost =
+            1.0 +
+                DropRateBoosts.clueScrollBoostPercent(target, otherArgs).coerceAtLeast(0) / 100.0
+        val adjusted = floor(denominator / boost).toInt().coerceAtLeast(1)
+        return (100.0 / adjusted).coerceAtMost(100.0)
+    }
+
+    override fun includeInRoll(onTarget: Player, otherArgs: ArgMap): Boolean =
+        rollable.includeInRoll(onTarget, otherArgs)
+
+    override fun selectResult(target: Player, otherArgs: ArgMap): RollResult<DropRollItem> =
+        rollable.roll(target, otherArgs)
+}
 
 internal fun notedMolePart(noted: String, hardDiary: Boolean): String? =
     if (hardDiary) noted else null
@@ -68,7 +106,9 @@ public val giantMoleDropTable: RSDropTable<Player, DropRollItem> =
                 1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
                 1 outOf 3000 weight "obj.molepet" count 1
                 1 outOf 5013 weight "obj.dorgesh_construction_bone_curved" count 1
-                1 outOf 475 chance clue(ClueTier.Elite)
-                onBuilder { brimstoneKeyRoll() }
+                onBuilder {
+                    addEntry(giantMoleEliteClueChance())
+                    brimstoneKeyRoll()
+                }
             },
     )

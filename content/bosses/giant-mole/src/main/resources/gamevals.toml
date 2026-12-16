@@ -7,8 +7,7 @@ giant_mole_dark = 65901
 
 [gamevals.varn]
 giant_mole_burrow_lock = 64430
-giant_mole_last_burrow_check = 64431
-giant_mole_last_burrow_attacker = 64550
+giant_mole_last_burrow_attack = 64431
 
 [gamevals.timer]
 giant_mole_insect_warning = 64420
