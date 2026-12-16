@@ -1,9 +1,9 @@
 [gamevals.varp]
-bryophyta_lair = 63601
+bryophyta_lair = 63228
 bryophyta_chests_opened = 63227
 
 [gamevals.varbit]
-bryophyta_lair_unlocked = 63601
+bryophyta_lair_unlocked = 63228
 
 [gamevals.varn]
 bryophyta_growthling_cooldown = 64690
