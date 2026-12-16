@@ -5,16 +5,19 @@ import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.invtx.invMoveAll
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.content.other.gravestones.graveCoords
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 
 internal object ToaRetrieval {
     const val INV = "inv.toa_retrieval"
+    const val LEGACY_INV = "inv.gravestone"
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
@@ -65,6 +68,17 @@ internal object ToaRetrieval {
             supplyPile = false,
             untradeableHandling = UntradeableHandling.DROP,
         )
+
+    /**
+     * Saves from before the chest had its own inventory hold its items in the gravestone's. With no
+     * active grave, anything left there can only be the chest's, so it moves across; with one, the
+     * items belong to the grave and stay.
+     */
+    fun migrateLegacy(player: Player) {
+        val legacy = player.invMap[LEGACY_INV] ?: return
+        if (legacy.isEmpty() || player.graveCoords != null) return
+        player.invMoveAll(from = legacy, into = player.retrievalChest)
+    }
 
     fun discard(player: Player) {
         val chest = player.invMap[INV] ?: return

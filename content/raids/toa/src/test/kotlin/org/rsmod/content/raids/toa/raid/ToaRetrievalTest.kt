@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import io.mockk.mockk
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -22,6 +23,7 @@ import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.content.other.gravestones.graveCoords
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.coroutine.GameCoroutine
@@ -230,6 +232,61 @@ class ToaRetrievalTest {
     }
 
     @Test
+    fun `a partial claim redraws the chest on the gravestone screen and leaves the grave alone`() {
+        val f = Fixture()
+        f.grave[0] = InvObj(LOBSTER, 1)
+        for (slot in 0 until f.player.inv.size - 1) f.player.inv[slot] = InvObj(MONKFISH, 1)
+        for (slot in 0 until 2) f.chest[slot] = InvObj(SHARK, 1)
+
+        f.unlockOrTakeAll()
+
+        val redraw = f.client.messages.filterIsInstance<UpdateInvFull>().last()
+        assertEquals(f.grave.type.id, redraw.inventoryId)
+        assertEquals(1, f.chest.count(SHARK))
+        assertEquals(1, f.grave.count(LOBSTER))
+    }
+
+    @Test
+    fun `storing a death leaves an ordinary grave's items alone`() {
+        val f = Fixture()
+        f.grave[0] = InvObj(LOBSTER, 1)
+        f.give(f.player.inv, MONKFISH, 5)
+
+        assertTrue(f.store(protectItem = false))
+
+        assertEquals(2, f.chest.count(MONKFISH))
+        assertEquals(1, f.grave.count(LOBSTER))
+    }
+
+    @Test
+    fun `an old save's chest items move out of the gravestone inventory at login`() {
+        val f = Fixture()
+        f.grave[0] = InvObj(SHARK, 1)
+        f.grave[1] = InvObj(COINS, 5_000)
+        f.player.retrievalLocked = 1
+
+        f.migrate()
+        f.migrate()
+
+        assertTrue(f.grave.isEmpty())
+        assertEquals(1, f.chest.count(SHARK))
+        assertEquals(5_000, f.chest.count(COINS))
+        assertEquals(1, f.player.retrievalLocked)
+    }
+
+    @Test
+    fun `an old save with an active grave keeps its items in the grave`() {
+        val f = Fixture()
+        f.player.graveCoords = CoordGrid(3222, 3218, 0)
+        f.grave[0] = InvObj(SHARK, 1)
+
+        f.migrate()
+
+        assertEquals(1, f.grave.count(SHARK))
+        assertTrue(f.chest.isEmpty())
+    }
+
+    @Test
     fun `a stack that would overflow stays in the chest`() {
         val f = Fixture()
         f.player.inv[0] = InvObj(COINS, Int.MAX_VALUE)
@@ -356,7 +413,7 @@ class ToaRetrievalTest {
         private val prices: Map<String, Int> = emptyMap(),
     ) {
         private val events = EventBus()
-        private val client = RecordingClient()
+        val client = RecordingClient()
         private val coroutine = GameCoroutine("toa-retrieval-test")
         private val context =
             ProtectedAccessContextFactory.empty().copy(getEventBus = { events })
@@ -387,14 +444,20 @@ class ToaRetrievalTest {
         val bank: Inventory
             get() = player.invMap.getOrPut("inv.bank")
 
+        val grave: Inventory
+            get() = player.invMap.getOrPut(ToaRetrieval.LEGACY_INV)
+
         init {
             chest.fillNulls()
             bank.fillNulls()
+            grave.fillNulls()
         }
 
         private fun access() = ProtectedAccess(player, coroutine, context)
 
         fun fee(): Int = ToaRetrieval.fee(player, marketPrices)
+
+        fun migrate() = ToaRetrieval.migrateLegacy(player)
 
         fun store(protectItem: Boolean): Boolean {
             val drops = PlayerDeathDrops(mockk<MapClock>(), mockk(), marketPrices, mockk(), emptySet(), mockk())
