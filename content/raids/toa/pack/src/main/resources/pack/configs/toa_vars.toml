@@ -30,6 +30,13 @@ scope = "Perm"
 protect = false
 
 [[inventory]]
+id = "inv.toa_retrieval"
+size = 50
+scope = "Perm"
+stack = "Normal"
+protect = false
+
+[[inventory]]
 isServerOnly = true
 id = "inv.toa_chests"
 inherit = "inv.toa_chests"

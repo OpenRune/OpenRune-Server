@@ -7,10 +7,10 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.market.MarketPrices
+import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
@@ -28,7 +28,9 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
 
     override fun ScriptContext.startup() {
         onOpLoc1(CHEST) { openChest() }
-        onIfClose(INTERFACE) { player.stopInvTransmit(player.retrievalChest) }
+        onIfClose(INTERFACE) {
+            UpdateInventory.updateInvStopTransmit(player, CHEST_SCREEN_INV.asRSCM(RSCMType.INV))
+        }
         onIfModalButton(BUTTON) { unlockOrTakeAll() }
         onIfModalButton(DISCARD) { discardAll() }
         onIfModalButton(ITEMS) { itemOp(it.comsub, it.op) }
@@ -46,9 +48,14 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
 
         player.runClientScript(SCRIPT_TRANSMIT_DATA.asRSCM(RSCMType.CLIENTSCRIPT), fee, COFFER)
         player.retrievalType = if (fee > 0) TYPE_LOCKED else TYPE_UNLOCKED
-        invTransmit(chest)
+        showChest()
         ifOpenMainModal(INTERFACE)
         ifSetEvents(ITEMS, chest.indices, IfEvent.Op2, IfEvent.Op9, IfEvent.Op10)
+    }
+
+    private fun ProtectedAccess.showChest() {
+        val screenInv = CHEST_SCREEN_INV.asRSCM(RSCMType.INV)
+        UpdateInventory.updateInvFull(player, player.retrievalChest, screenInv)
     }
 
     internal fun ProtectedAccess.unlockOrTakeAll() {
@@ -86,6 +93,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
         }
         invCompress(chest)
         if (chest.isNotEmpty()) {
+            showChest()
             mes("Not enough space in your inventory to reclaim all of the items.")
             return
         }
@@ -138,6 +146,8 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
                 if (chest.isEmpty()) {
                     ifClose()
                     mes("You reclaim all of your items from the retrieval service.")
+                } else {
+                    showChest()
                 }
             }
             IfButtonOp.Op9 -> {
@@ -157,6 +167,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
     private companion object {
         const val CHEST = "loc.toa_lobby_gravestone_chest"
         const val INTERFACE = "interface.gravestone_retrieval"
+        const val CHEST_SCREEN_INV = "inv.gravestone"
         const val ITEMS = "component.gravestone_retrieval:items"
         const val BUTTON = "component.gravestone_retrieval:button"
         const val DISCARD = "component.gravestone_retrieval:discard"

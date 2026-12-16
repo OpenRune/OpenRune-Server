@@ -27,6 +27,8 @@ import org.rsmod.game.inv.Inventory
 
 private var Player.toaRetrievalLocked by intVarp("varp.toa_retrieval_locked")
 private val Player.toaRetrieval: Inventory
+    get() = invMap.getOrPut("inv.toa_retrieval")
+private val Player.grave: Inventory
     get() = invMap.getOrPut("inv.gravestone")
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -69,7 +71,7 @@ class TobWipeTest {
         }
 
     @Test
-    fun GameTestState.`a Normal Mode death loses every raid's unclaimed retrieval items`() =
+    fun GameTestState.`a Normal Mode death loses every raid's retrieval items but not an ordinary grave`() =
         runInjectedGameTest(Wipe::class, DeathHooks()) { wipe ->
             wipe.entered(this, TobMode.Normal)
             wipe.stash(player)
@@ -78,10 +80,11 @@ class TobWipeTest {
             assertEquals(0, player.tobRetrievalLocked)
             assertTrue(player.toaRetrieval.isEmpty())
             assertEquals(0, player.toaRetrievalLocked)
+            assertEquals(1, player.grave.count(GRAVE_ITEM))
         }
 
     @Test
-    fun GameTestState.`an Entry Mode death keeps every raid's unclaimed retrieval items`() =
+    fun GameTestState.`an Entry Mode death keeps every raid's retrieval items and an ordinary grave`() =
         runInjectedGameTest(Wipe::class, DeathHooks()) { wipe ->
             wipe.entered(this, TobMode.Entry)
             wipe.stash(player)
@@ -90,6 +93,7 @@ class TobWipeTest {
             assertEquals(1, player.tobRetrievalLocked)
             assertEquals(1, player.toaRetrieval.count(BODIES.last()))
             assertEquals(1, player.toaRetrievalLocked)
+            assertEquals(1, player.grave.count(GRAVE_ITEM))
         }
 
     class Wipe
@@ -115,6 +119,7 @@ class TobWipeTest {
             player.tobRetrievalLocked = 1
             player.toaRetrieval[0] = InvObj(BODIES.last(), 1)
             player.toaRetrievalLocked = 1
+            player.grave[0] = InvObj(GRAVE_ITEM, 1)
         }
 
         fun entered(scope: GameTestScope, mode: TobMode): TobRaid {
@@ -151,6 +156,7 @@ class TobWipeTest {
         const val RETRY = 3
         const val BANDAGES = "obj.tob_bandages"
         const val FILLER = "obj.bronze_dagger"
+        const val GRAVE_ITEM = "obj.abyssal_whip"
         val BODIES =
             listOf(
                 "obj.rune_platebody",

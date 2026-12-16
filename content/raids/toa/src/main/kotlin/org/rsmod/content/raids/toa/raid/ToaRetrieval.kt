@@ -14,7 +14,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 
 internal object ToaRetrieval {
-    const val INV = "inv.gravestone"
+    const val INV = "inv.toa_retrieval"
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
