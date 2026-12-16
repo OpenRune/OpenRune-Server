@@ -160,7 +160,7 @@ constructor(
             player.mes("Some supplies have been dropped where you died.")
         }
         val dropped = storeInGrave(player, coords, handling, lost)
-        val dropCoords = handling.dropCoords ?: coords
+        val dropAt = handling.dropCoords ?: coords
 
         player.inv.fillNulls()
         player.worn.fillNulls()
@@ -170,16 +170,16 @@ constructor(
         }
 
         for (item in result.supplyPile) {
-            dropItem(player, item, dropCoords, handling, receiver = null)
+            dropItem(player, item, dropAt, handling, receiver = null)
         }
 
         for (item in dropped) {
-            dropItem(player, item, dropCoords, handling, handling.dropReceiver)
+            dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
         if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
             val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            dropItem(player, InvObj(COINS_OBJ, count), dropCoords, handling, handling.dropReceiver)
+            dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
     }
 

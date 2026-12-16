@@ -199,8 +199,7 @@ constructor(
             soundSynth(LOCKED_SOUND)
             return
         }
-        val across = if (fromCrandor) door.coords.translateZ(-1) else door.coords
-        swingThrough(locRepo, door, SECRET_DOOR_OPEN, across, SECRET_DOOR_SOUND)
+        swingThrough(locRepo, door, SECRET_DOOR_OPEN, SECRET_DOOR_SOUND)
     }
 
     private companion object {

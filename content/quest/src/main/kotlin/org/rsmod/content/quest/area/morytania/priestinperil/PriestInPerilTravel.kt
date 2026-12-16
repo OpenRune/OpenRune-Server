@@ -25,7 +25,6 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.table.PriestPerilMonumentsRow
-import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.BLESSED_WATER
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.CELL_DREZEL
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.CELL_UNLOCKED
@@ -73,8 +72,8 @@ constructor(
     private val spells: MagicSpellRegistry,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpLoc1(TEMPLE_DOOR_LEFT) { templeDoor(leftClicked = true) }
-        onOpLoc1(TEMPLE_DOOR_RIGHT) { templeDoor(leftClicked = false) }
+        onOpLoc1(TEMPLE_DOOR_LEFT) { templeDoor(it.loc) }
+        onOpLoc1(TEMPLE_DOOR_RIGHT) { templeDoor(it.loc) }
         onOpLoc1(MAUSOLEUM_GATE) { mausoleumGate(it.loc) }
         onOpLoc1(BARRIER_GATE) { barrierGate(it.loc) }
         onOpLoc1(CELL_GATE) { cellGate(it.loc) }
@@ -172,11 +171,11 @@ constructor(
         return true
     }
 
-    private suspend fun ProtectedAccess.templeDoor(leftClicked: Boolean) {
+    private suspend fun ProtectedAccess.templeDoor(clicked: BoundLocInfo) {
         arriveDelay()
-        val outside = coords.x <= TEMPLE_DOOR_X
-        if (!outside || priest.canEnterTemple(player)) {
-            openTempleDoor(outside, leftClicked)
+        val inside = coords.x > TEMPLE_DOOR_X
+        if (inside || priest.canEnterTemple(player)) {
+            openTempleDoor(clicked)
             return
         }
         faceSquare(coords.translateX(1))
@@ -192,15 +191,14 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.openTempleDoor(outside: Boolean, leftClicked: Boolean) {
+    private suspend fun ProtectedAccess.openTempleDoor(clicked: BoundLocInfo) {
         swingDoubleThrough(
             locs,
             left = locs.findExact(TEMPLE_DOOR_LEFT_TILE, LocShape.WallStraight),
             leftOpen = "loc.inactivetempledoorl",
             right = locs.findExact(TEMPLE_DOOR_RIGHT_TILE, LocShape.WallStraight),
             rightOpen = "loc.inactivetempledoorr",
-            leftClicked = leftClicked,
-            across = coords.translateX(if (outside) 1 else -1),
+            clicked = clicked,
             sound = DOOR_SYNTH,
         )
     }
@@ -436,8 +434,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.passGate(gate: BoundLocInfo, leaf: String, synth: String) {
-        val beyond = DoorTranslations.translateOpen(gate.coords, gate.shape, gate.angle)
-        swingThrough(locs, gate, leaf, if (coords == gate.coords) beyond else gate.coords, synth)
+        swingThrough(locs, gate, leaf, synth)
     }
 
     private suspend fun ProtectedAccess.useOnWell(obj: String) {

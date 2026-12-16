@@ -8,9 +8,9 @@ import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quest.manager.ItemRewardDisplay
-import org.rsmod.content.quest.manager.QuestClose
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
+import org.rsmod.content.quest.manager.afterQuestScroll
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
@@ -29,7 +29,6 @@ class PriestInPeril :
         },
         ItemRewardDisplay(WOLFBANE, zoom = 400),
         questVarbit = PROGRESS,
-        closeDialogue = QuestClose.Never,
     ) {
     override fun ScriptContext.init() {
         check(quest.maxSteps == COMPLETE)
@@ -708,16 +707,24 @@ class PriestInPeril :
             stage == MEET_UNDERGROUND -> mausoleumIntro()
             stage < COMPLETE && vars[ALL_ESSENCE_DELIVERED] == 0 -> essenceTalk()
             stage <= COMPLETE -> {
-                if (stage < COMPLETE && !quest.completeQuest(access)) return
-                if (vars[ENDING_DIALOGUE] == 0) {
-                    zamorakiansUpstairs()
-                } else {
-                    chatPlayer(quiz, "So can I pass through that barrier now?")
-                }
-                blessPlayer(npc)
+                if (stage < COMPLETE) completeThenAskAboutBarrier(npc) else askAboutBarrier(npc)
             }
             else -> postQuestDrezel()
         }
+    }
+
+    private fun Dialogue.completeThenAskAboutBarrier(npc: Npc) {
+        if (!quest.completeQuest(access)) return
+        access.afterQuestScroll { startDialogue(npc) { askAboutBarrier(npc) } }
+    }
+
+    private suspend fun Dialogue.askAboutBarrier(npc: Npc) {
+        if (vars[ENDING_DIALOGUE] == 0) {
+            zamorakiansUpstairs()
+        } else {
+            chatPlayer(quiz, "So can I pass through that barrier now?")
+        }
+        blessPlayer(npc)
     }
 
     private suspend fun Dialogue.zamorakiansUpstairs() {
@@ -895,9 +902,7 @@ class PriestInPeril :
                 "for generations and is filled with the power of Saradomin. Consider it a small " +
                 "thank you for your help here.",
         )
-        if (!quest.completeQuest(access)) return
-        chatPlayer(quiz, "So can I pass through that barrier now?")
-        blessPlayer(drezel)
+        completeThenAskAboutBarrier(drezel)
     }
 
     private suspend fun Dialogue.blessPlayer(npc: Npc) {

@@ -111,6 +111,10 @@ public class ObjRegistry @Inject constructor(private val updates: ZoneUpdateMap)
         if (!stackable) {
             return false
         }
+        // The merged obj takes on the new timers, which would reveal an obj meant to stay private.
+        if (neverBecomesPublic != other.neverBecomesPublic) {
+            return false
+        }
         val totalCount = count.toLong() + other.count
         return totalCount <= Int.MAX_VALUE
     }

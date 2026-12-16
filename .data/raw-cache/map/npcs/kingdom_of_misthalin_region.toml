@@ -227,15 +227,7 @@ npc = "npc.devious_monk_dead"
 coords = "0_53_54_13_36"
 
 [[spawn]]
-npc = "npc.devious_monk_dead_visable"
-coords = "0_53_54_13_36"
-
-[[spawn]]
 npc = "npc.devious_monk_hooded"
-coords = "0_53_54_14_36"
-
-[[spawn]]
-npc = "npc.devious_monk_hooded_visable"
 coords = "0_53_54_14_36"
 
 [[spawn]]

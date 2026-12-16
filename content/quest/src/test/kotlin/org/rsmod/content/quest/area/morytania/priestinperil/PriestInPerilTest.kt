@@ -38,6 +38,7 @@ import org.rsmod.api.table.PriestPerilMonumentsRow
 import org.rsmod.content.quest.manager.QuestRequirementMode
 import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.content.quest.util.doorCrossing
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
@@ -48,6 +49,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -222,6 +225,47 @@ class PriestInPerilTest {
         assertEquals(0, f.objs.findAll(context.coords).count())
         assertEquals(carried.map { it.asRSCM(RSCMType.OBJ) }.sorted(), (kept + outside).sorted())
         return kept.size
+    }
+
+    @Test
+    fun `a later drop never reveals or shortens an ultimate ironman pile`() {
+        val f = Fixture(PriestInPeril.DOG_REQUESTED)
+        val travel = mockk<PriestInPerilTravel>()
+        every { travel.isGuardianInstance(f.player) } returns true
+        val pile = checkNotNull(PriestInPerilDeathHook(travel).handleDeath(f.death(uim = true)))
+        val tile = PriestInPerilTravel.SURFACE_ENTRY
+        f.objs.add("obj.coins", tile, pile.dropDuration, f.player, 1000, pile.revealDelay)
+        f.objs.add("obj.coins", tile, duration = 300, receiver = f.player, count = 5)
+        val (private, ordinary) = f.objs.findAll(tile).toList().partition { it.neverBecomesPublic }
+        assertEquals(1000, private.single().count)
+        assertEquals(f.clock.cycle + pile.dropDuration, private.single().despawnCycle)
+        assertTrue(private.single().isOriginalOwner(f.player))
+        assertFalse(private.single().isVisibleTo(105L))
+        assertEquals(5, ordinary.single().count)
+        assertEquals(f.clock.cycle + 300, ordinary.single().despawnCycle)
+        f.objs.add("obj.coins", tile, 300, f.player, 7, pile.revealDelay)
+        assertEquals(1007, private.single().count)
+        assertEquals(f.clock.cycle + pile.dropDuration, private.single().despawnCycle)
+        assertEquals(1012, f.objs.findAll(tile).sumOf { it.count })
+    }
+
+    @Test
+    fun `a door is always crossed through its own tile from either side`() {
+        val door = CoordGrid(3408, 3488, 0)
+        val inside = door.translateX(1)
+        for (beside in -1..1) {
+            val outer = door.translateZ(beside)
+            val inner = inside.translateZ(beside)
+            val wall = LocShape.WallStraight
+            assertEquals(door to inside, doorCrossing(outer, door, wall, LocAngle.East))
+            assertEquals(inside to door, doorCrossing(inner, door, wall, LocAngle.East))
+        }
+        for (angle in LocAngle.entries) {
+            val wall = LocShape.WallStraight
+            val (near, far) = doorCrossing(door, door, wall, angle)
+            assertEquals(door, near)
+            assertEquals(far to door, doorCrossing(far, door, wall, angle))
+        }
     }
 
     @Test
