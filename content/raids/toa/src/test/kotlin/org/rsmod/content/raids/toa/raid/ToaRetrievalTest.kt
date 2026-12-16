@@ -265,8 +265,8 @@ class ToaRetrievalTest {
         f.grave[1] = InvObj(COINS, 5_000)
         f.player.retrievalLocked = 1
 
-        f.migrate()
-        f.migrate()
+        assertFalse(f.migrate())
+        assertFalse(f.migrate())
 
         assertTrue(f.grave.isEmpty())
         assertEquals(1, f.chest.count(SHARK))
@@ -275,14 +275,39 @@ class ToaRetrievalTest {
     }
 
     @Test
-    fun `an old save with an active grave keeps its items in the grave`() {
+    fun `an old Tombs wipe saved beside a grave moves to the chest and drops the empty grave`() {
         val f = Fixture()
         f.player.graveCoords = CoordGrid(3222, 3218, 0)
         f.grave[0] = InvObj(SHARK, 1)
+        f.player.retrievalLocked = 1
 
+        assertTrue(f.migrate())
+
+        assertTrue(f.grave.isEmpty())
+        assertEquals(1, f.chest.count(SHARK))
+        assertEquals(1, f.player.retrievalLocked)
+    }
+
+    @Test
+    fun `an old save pointing at an emptied grave drops it`() {
+        val f = Fixture()
+        f.player.graveCoords = CoordGrid(3222, 3218, 0)
+
+        assertTrue(f.migrate())
+
+        assertTrue(f.chest.isEmpty())
+    }
+
+    @Test
+    fun `a grave made after the move stays a grave`() {
+        val f = Fixture()
         f.migrate()
+        f.player.graveCoords = CoordGrid(3222, 3218, 0)
+        f.grave[0] = InvObj(LOBSTER, 1)
 
-        assertEquals(1, f.grave.count(SHARK))
+        assertFalse(f.migrate())
+
+        assertEquals(1, f.grave.count(LOBSTER))
         assertTrue(f.chest.isEmpty())
     }
 
@@ -445,7 +470,7 @@ class ToaRetrievalTest {
             get() = player.invMap.getOrPut("inv.bank")
 
         val grave: Inventory
-            get() = player.invMap.getOrPut(ToaRetrieval.LEGACY_INV)
+            get() = player.invMap.getOrPut("inv.gravestone")
 
         init {
             chest.fillNulls()

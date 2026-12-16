@@ -10,6 +10,7 @@ import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.content.other.gravestones.grave
 import org.rsmod.content.other.gravestones.graveCoords
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -17,9 +18,9 @@ import org.rsmod.game.type.getInvObj
 
 internal object ToaRetrieval {
     const val INV = "inv.toa_retrieval"
-    const val LEGACY_INV = "inv.gravestone"
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
+    private var Player.legacyMigrated by intVarp("varp.toa_retrieval_migrated")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
     val Player.retrievalChest: Inventory
         get() = invMap.getOrPut(INV)
@@ -70,14 +71,21 @@ internal object ToaRetrieval {
         )
 
     /**
-     * Saves from before the chest had its own inventory hold its items in the gravestone's. With no
-     * active grave, anything left there can only be the chest's, so it moves across; with one, the
-     * items belong to the grave and stay.
+     * Saves from before the chest had its own inventory keep its items in the gravestone's. The
+     * old death sequence emptied that inventory straight after every ordinary death, so anything
+     * such a save holds there is the chest's, even beside a grave's coordinates. The move runs
+     * once per account; after it the inventory belongs to graves alone. Returns whether the save
+     * still points at a grave that is now empty.
      */
-    fun migrateLegacy(player: Player) {
-        val legacy = player.invMap[LEGACY_INV] ?: return
-        if (legacy.isEmpty() || player.graveCoords != null) return
-        player.invMoveAll(from = legacy, into = player.retrievalChest)
+    fun migrateLegacy(player: Player): Boolean {
+        if (player.legacyMigrated == 1) return false
+        val legacy = player.grave
+        if (legacy.isNotEmpty()) {
+            val moved = player.invMoveAll(from = legacy, into = player.retrievalChest)
+            if (moved.failure) return false
+        }
+        player.legacyMigrated = 1
+        return player.graveCoords != null
     }
 
     fun discard(player: Player) {

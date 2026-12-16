@@ -15,7 +15,6 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.game.entity.Player
@@ -28,7 +27,6 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
     private var Player.retrievalType by intVarp("varp.if1")
 
     override fun ScriptContext.startup() {
-        onPlayerLogin { ToaRetrieval.migrateLegacy(player) }
         onOpLoc1(CHEST) { openChest() }
         onIfClose(INTERFACE) {
             UpdateInventory.updateInvStopTransmit(player, CHEST_SCREEN_INV.asRSCM(RSCMType.INV))
@@ -170,7 +168,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
     private companion object {
         const val CHEST = "loc.toa_lobby_gravestone_chest"
         const val INTERFACE = "interface.gravestone_retrieval"
-        const val CHEST_SCREEN_INV = ToaRetrieval.LEGACY_INV
+        const val CHEST_SCREEN_INV = "inv.gravestone"
         const val GRAVE_INTERFACE = "interface.gravestone_generic"
         const val ITEMS = "component.gravestone_retrieval:items"
         const val BUTTON = "component.gravestone_retrieval:button"
