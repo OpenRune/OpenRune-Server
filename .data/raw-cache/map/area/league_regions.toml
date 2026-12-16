@@ -84,12 +84,11 @@ vertices = [[1152, 3392], [1855, 3392], [1855, 4095], [1152, 4095]]
 name = "League region: Wilderness"
 area_id = "area.league_region_wilderness"
 levels = [0, 1, 2, 3]
+includes = ["area.revenant_caves"]
 
 [[area.polygons]]
 vertices = [[2944, 3520], [3391, 3520], [3391, 3967], [2944, 3967]]
 
-# The Revenant Caves (3136-3263, 10048-10239) are left out: their zones already carry the
-# five areas a zone can hold.
 [[area.polygons]]
 vertices = [[2944, 9920], [3135, 9920], [3135, 10367], [2944, 10367]]
 

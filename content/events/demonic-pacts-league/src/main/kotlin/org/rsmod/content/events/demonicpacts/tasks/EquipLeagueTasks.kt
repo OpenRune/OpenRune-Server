@@ -3,12 +3,12 @@ package org.rsmod.content.events.demonicpacts.tasks
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.player.events.PlayerAreaEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerEquip
 import org.rsmod.content.events.leaguetasks.LeagueTasks
-import org.rsmod.content.events.leaguetasks.regions.LeagueRegions
 import org.rsmod.game.entity.Player
 import org.rsmod.game.world.WorldType
 import org.rsmod.plugin.scripts.PluginScript
@@ -16,7 +16,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class EquipLeagueTasks
 @Inject
-constructor(private val tasks: LeagueTasks, private val regions: LeagueRegions) : PluginScript() {
+constructor(private val tasks: LeagueTasks, private val areas: AreaChecker) : PluginScript() {
     override val worldTypes = listOf(WorldType.DEMONIC_PACTS_LEAGUE)
 
     private class InRegion(val task: Int, val area: Int, val objs: Set<Int>)
@@ -229,7 +229,7 @@ constructor(private val tasks: LeagueTasks, private val regions: LeagueRegions) 
 
     private fun Player.onEquip(obj: Int) {
         for (entry in inRegion) {
-            if (obj in entry.objs && regions.inRegionArea(entry.area, coords)) {
+            if (obj in entry.objs && areas.inArea(entry.area, coords)) {
                 tasks.complete(this, entry.task)
             }
         }

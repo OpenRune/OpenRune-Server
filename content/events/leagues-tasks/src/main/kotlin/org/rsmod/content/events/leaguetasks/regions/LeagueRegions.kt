@@ -32,8 +32,6 @@ public class LeagueRegions @Inject constructor(private val areas: AreaChecker) {
             RSCM.getReverseMapping(RSCMType.SPOTANIM, it.value)
         }
     private val slotThresholds: List<Int> = loadSlotThresholds()
-    private val wilderness = "area.league_region_wilderness".asRSCM(RSCMType.AREA)
-    private val revenantCaves = "area.revenant_caves".asRSCM(RSCMType.AREA)
 
     public val selectable: Collection<RegionDataRow>
         get() = rowByRegion.values
@@ -45,15 +43,10 @@ public class LeagueRegions @Inject constructor(private val areas: AreaChecker) {
     public fun isUnlocked(player: Player, region: Int): Boolean =
         SELECTIONS.any { player.vars[it] == region }
 
-    // The caves' zones are already at the five area limit, so they cannot carry the league area.
-    public fun inRegionArea(area: Int, coords: CoordGrid): Boolean =
-        areas.inArea(area, coords) ||
-            (area == wilderness && areas.inArea(revenantCaves, coords))
-
     public fun lockedRegion(player: Player, coords: CoordGrid): RegionDataRow? {
         var locked: Int? = null
         for ((region, area) in areaByRegion) {
-            if (!inRegionArea(area, coords)) {
+            if (!areas.inArea(area, coords)) {
                 continue
             }
             if (isUnlocked(player, region)) {
