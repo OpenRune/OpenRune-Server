@@ -320,10 +320,6 @@ constructor(
             return if (hasProtectItem) base + 1 else base
         }
 
-        /**
-         * An Ultimate Ironman death without player combat: no grave and nothing kept, and the
-         * pile at [dropCoords] (or the death tile) is only ever shown to [player].
-         */
         public fun ultimateIronmanPile(
             player: Player,
             dropCoords: CoordGrid? = null,

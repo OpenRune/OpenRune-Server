@@ -4,6 +4,8 @@ import dev.openrune.ServerCacheManager
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -23,7 +25,7 @@ class MoonsDeathHookTest {
     private val context =
         PlayerDeathContext(
             player = player,
-            coords = Moon.ANTECHAMBER,
+            coords = Moon.Blood.centre,
             inWilderness = false,
             wildernessLevel = 0,
             inRevenantCaves = false,
@@ -37,10 +39,11 @@ class MoonsDeathHookTest {
 
     @Test
     fun `an ultimate ironman gets a private pile in the antechamber instead of a grave`() {
-        assertEquals(
-            PlayerDeathDrops.ultimateIronmanPile(player, Moon.ANTECHAMBER),
-            MoonsDeathHook(fights).handleDeath(context),
-        )
+        assertTrue(Moon.Blood.inArena(context.coords))
+        assertFalse(Moon.entries.any { it.inArena(Moon.ANTECHAMBER) })
+        val handling = checkNotNull(MoonsDeathHook(fights).handleDeath(context))
+        assertEquals(Moon.ANTECHAMBER, handling.dropCoords)
+        assertEquals(PlayerDeathDrops.ultimateIronmanPile(player, Moon.ANTECHAMBER), handling)
     }
 
     @Test

@@ -98,6 +98,18 @@ class UimDeathDropsTest {
     }
 
     @Test
+    fun `a killer's loot from an instance death lands outside the instance`() {
+        for (inWilderness in listOf(false, true)) {
+            val f = Fixture()
+            val context =
+                f.context.copy(inWilderness = inWilderness, inInstance = true, killer = f.killer)
+            f.die(context)
+            assertEquals(EXIT, f.pile)
+            f.assertPile(context, visibleTo = f.killer, hiddenFrom = listOf(f.player, f.other))
+        }
+    }
+
+    @Test
     fun `a killer receives every item before it turns public`() {
         for (inWilderness in listOf(false, true)) {
             for (recentPvp in listOf(false, true)) {
