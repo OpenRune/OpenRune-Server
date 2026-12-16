@@ -1,0 +1,72 @@
+package org.rsmod.api.mechanics.burn
+
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Test
+import org.rsmod.api.game.process.npc.NpcTimerProcessor
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.factory.npcTypeFactory
+import org.rsmod.game.hit.Hit
+import org.rsmod.map.CoordGrid
+
+class BurnTimingTest {
+    @Test
+    fun GameTestState.`staggered burns pulse together and consumption stops the timer`() =
+        runInjectedGameTest(Dependencies::class, null, BurnTimerScript::class) { (burn, timers) ->
+            val npc = spawnNpc(
+                CoordGrid(0, 50, 50, 0, 0),
+                npcTypeFactory.create { hitpoints = 100 },
+            )
+            assertTrue(burn.inflict(npc))
+
+            for (tick in 1..8) {
+                timers.process(npc)
+                if (tick == 1) {
+                    assertTrue(burn.inflict(npc))
+                }
+                if (tick == 4 || tick == 8) {
+                    assertEquals(1, npc.queueList.size)
+                    assertEquals(2, (npc.queueList.iterator()!!.next().args as Hit).damage)
+                    npc.queueList.clear()
+                } else {
+                    assertTrue(npc.queueList.isEmpty) { "Unexpected burn hit on tick $tick" }
+                }
+            }
+
+            assertEquals(16, burn.remainingDamage(npc))
+            assertEquals(16, burn.consume(npc))
+            assertEquals(0, burn.remainingDamage(npc))
+            repeat(4) { timers.process(npc) }
+            assertTrue(npc.queueList.isEmpty)
+        }
+
+    @Test
+    fun GameTestState.`a burn added after a pulse gets ten pulses of its own`() =
+        runInjectedGameTest(Dependencies::class, null, BurnTimerScript::class) { (burn, timers) ->
+            val npc = spawnNpc(
+                CoordGrid(0, 50, 50, 0, 0),
+                npcTypeFactory.create { hitpoints = 100 },
+            )
+            assertTrue(burn.inflict(npc))
+
+            val damage = mutableListOf<Int>()
+            for (tick in 1..48) {
+                timers.process(npc)
+                if (tick == 5) {
+                    assertTrue(burn.inflict(npc))
+                }
+                if (npc.queueList.size > 0) {
+                    assertEquals(1, npc.queueList.size)
+                    damage += (npc.queueList.iterator()!!.next().args as Hit).damage
+                    npc.queueList.clear()
+                }
+            }
+
+            assertEquals(listOf(1) + List(9) { 2 } + listOf(1), damage)
+            assertEquals(0, burn.consume(npc))
+        }
+
+    private data class Dependencies @Inject constructor(
+        val burn: Burn,
+        val timers: NpcTimerProcessor,
+    )
+}

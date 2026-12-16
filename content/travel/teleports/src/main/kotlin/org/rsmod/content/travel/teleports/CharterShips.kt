@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import java.util.Locale
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpNpc1
@@ -11,7 +12,9 @@ import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.api.table.CharterFaresRow
 import org.rsmod.api.table.CharteringDestinationsRow
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.travel.teleports.TravelRequirements.checkReach
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -51,6 +54,17 @@ object CharterShips {
     private val ports: Map<String, TeleportDestination> by lazy {
         TeleportNetworks.of(NETWORK).associateBy { it.name }
     }
+    private val FARES =
+        CharterFaresRow.getRow("dbrow.charter_fares").routes
+            .groupBy { it.t0.id }
+            .mapValues { (_, routes) ->
+                buildMap {
+                    for ((_, destination, coins) in routes) {
+                        check(coins > 0)
+                        check(put(destination.id, coins) == null) { "Duplicate charter fare: ${destination.id}" }
+                    }
+                }
+            }
 
     fun ProtectedAccess.chooseCharter() {
         vars[SAILING_CONTENT] = 1
@@ -107,15 +121,35 @@ object CharterShips {
         if (actionDelay > mapClock) {
             return
         }
+        val origin = rows.firstOrNull { isAt(it) }
+        val baseFare = FARES[origin?.rowId]?.get(row.rowId)
+        if (baseFare == null) {
+            // UNVERIFIED: unavailable-route refusal message and interface (wiki description).
+            mes("The crew won't sail there.")
+            return
+        }
+        var fare = baseFare
+        // UNVERIFIED: fractional-coin discount rounding (wiki description).
+        if (QuestRequirements.hasCompleted(player, "quest_cabinfever")) {
+            fare /= 2
+        }
+        if (worn.count("obj.ring_of_charos_unlocked") > 0) {
+            fare /= 2
+        }
+        if (!invDel(inv, "obj.coins", fare, ignoreVirtualStorage = true).success) {
+            // UNVERIFIED: insufficient-fare message and interface (wiki description).
+            mes("You don't have enough coins to charter this ship.")
+            return
+        }
         actionDelay = mapClock + MINIMAP_TICKS + LAND_TICKS + CLOSE_TICKS
         vars[PREVIOUS] = row.charteringDestinationId
+        vars["varp.tracking_coins_lost"] += fare
+        spam("You pay ${"%,d".format(Locale.US, fare)} coins and sail to $name.")
         midiJingle(JINGLE)
         fadeOverlay(0, 255, 0, 0, FADE_CYCLES)
         delay(MINIMAP_TICKS)
         minimapHideMap()
         delay(LAND_TICKS)
-        // UNVERIFIED: live says "You pay N coins and sail to X."; charters are free here
-        mes("You sail to $name.")
         telejump(dock)
         delay(1)
         minimapReset()

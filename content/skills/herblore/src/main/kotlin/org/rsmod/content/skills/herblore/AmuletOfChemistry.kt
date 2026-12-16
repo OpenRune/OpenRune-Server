@@ -11,7 +11,7 @@ import org.rsmod.game.inv.isType
 object AmuletOfChemistry {
     const val PROC_CHANCE_PERCENT = 5
     const val MAX_CHARGES = 5
-    const val CHARGES_VARBIT = "varbit.charges_alchemists_amulet_quantity"
+    const val CHARGES_VARBIT = "varbit.herblore_amulet_chemistry_charges"
     const val STOP_ON_CRUMBLE_VARBIT = "varbit.alchemy_anim_toggles"
 
     const val AMULET = "obj.amulet_of_chemistry"

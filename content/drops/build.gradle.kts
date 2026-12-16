@@ -28,5 +28,6 @@ dependencies {
 
     testImplementation(libs.mockk)
     testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.registry)
     testImplementation(projects.engine.annotations)
 }

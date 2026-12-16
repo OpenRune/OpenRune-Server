@@ -32,6 +32,7 @@ public object MagicRunes {
      * back to using the combo rune - even if it only fulfills a single requirement.
      *
      * This dual-pass structure ensures both priority and fallback behavior are reproduced.
+     * Accepted sources reserve their inventory slot or pouch quantity across every pass.
      */
     public fun validateRequirements(
         inv: Inventory,
@@ -90,6 +91,7 @@ public object MagicRunes {
                     unlimited = unlimited,
                     subs = runeSubs,
                     fakes = fakes,
+                    validations = validationList,
                 )
             if (validation.isValid) {
                 validationList += validation
@@ -126,6 +128,7 @@ public object MagicRunes {
                     unlimited = unlimited,
                     subs = runeSubs,
                     fakes = fakes,
+                    validations = validationList,
                 )
 
             // If this rune result is invalid, we defer handling it in case a combo rune can still
@@ -171,6 +174,7 @@ public object MagicRunes {
                     unlimited = unlimited,
                     subs = runeSubs,
                     fakes = fakes,
+                    validations = validationList,
                 )
 
             // Only include the combo rune if its validation is successful.
@@ -224,6 +228,7 @@ public object MagicRunes {
         unlimited: UnlimitedRuneRepository,
         subs: RuneSubstituteRepository,
         fakes: FakeRuneRepository,
+        validations: List<Validation>,
     ): Validation {
         require(required > 0) { "`required` must be greater than 0. (required=$required)" }
 
@@ -245,7 +250,10 @@ public object MagicRunes {
             if (fake != null) {
                 val invFakeSlot = inv.indexOfFirst { it.isType(fake) }
                 val invFakeRune = inv[invFakeSlot]
-                val count = invFakeRune?.count ?: 0
+                val count =
+                    (invFakeRune?.count ?: 0) - allocatedCount(validations) {
+                        it is Source.InvSource && it.slot == invFakeSlot
+                    }
                 return if (count >= required) {
 
                     val internalName = RSCM.getReverseMapping(RSCMType.OBJ, fake.id)
@@ -264,9 +272,13 @@ public object MagicRunes {
 
         val invRuneSlot = inv.indexOfFirst { it.isType(rune) }
         val invRuneObj = inv[invRuneSlot]
+        val invRuneCount =
+            (invRuneObj?.count ?: 0) - allocatedCount(validations) {
+                it is Source.InvSource && it.slot == invRuneSlot
+            }
 
         // Fast-path: return single-list `HasEnough` validation when inv has enough runes.
-        if (invRuneObj != null && invRuneObj.count >= required) {
+        if (invRuneCount >= required) {
             val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
             val sources = listOf(Source.InvSource(internalName, invRuneSlot, required))
             return Validation.Valid.HasEnough(sources)
@@ -276,10 +288,10 @@ public object MagicRunes {
         var remaining = required
 
         // Reduce remaining count from existing inv rune (if available).
-        if (invRuneObj != null) {
-            remaining -= invRuneObj.count
+        if (invRuneCount > 0) {
+            remaining -= invRuneCount
             val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
-            sources += Source.InvSource(internalName, invRuneSlot, invRuneObj.count)
+            sources += Source.InvSource(internalName, invRuneSlot, invRuneCount)
         }
 
         if (pouch != null) {
@@ -317,7 +329,11 @@ public object MagicRunes {
                 }
             }
 
-            if (pouchCountVarBit != null && pouchRuneCount >= remaining) {
+            val availablePouchCount =
+                pouchRuneCount - allocatedCount(validations) {
+                    it is Source.VarBitSource && it.varbit == pouchCountVarBit
+                }
+            if (pouchCountVarBit != null && availablePouchCount >= remaining) {
                 val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
                 sources += Source.VarBitSource(pouchCountVarBit, remaining, internalName)
                 return Validation.Valid.HasEnough(sources)
@@ -341,6 +357,7 @@ public object MagicRunes {
                         unlimited = unlimited,
                         subs = subs,
                         fakes = fakes,
+                        validations = validations,
                     )
                 val validResult = validate as? Validation.Valid ?: continue
                 return when (validResult) {
@@ -360,6 +377,20 @@ public object MagicRunes {
         }
 
         return Validation.Invalid.NotEnoughRunes(rune)
+    }
+
+    private inline fun allocatedCount(
+        validations: List<Validation>,
+        matches: (Source) -> Boolean,
+    ): Int {
+        var count = 0
+        for (validation in validations) {
+            if (validation !is Validation.Valid.HasEnough) continue
+            for (source in validation.sources) {
+                if (matches(source)) count += source.count
+            }
+        }
+        return count
     }
 
     // Note: We _could_ use an enum config and repository to define these "rune packs," but since

@@ -300,6 +300,27 @@ class TheRestlessGhostInteractionTest {
         assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
     }
 
+    @Test fun `interrupting the skull hand-in completes the quest and rewards only once`() {
+        for (duringScene in listOf(false, true)) {
+            val f = Fixture(TheRestlessGhostStage.SkullFound)
+            f.useSkull("loc.openghostcoffin")
+            f.untilPlacement()
+            if (duringScene) f.tick()
+            assertEquals(0, f.player.inv.count("obj.ghostskull"))
+            assertEquals(if (duringScene) 1 else 0, f.player.vars["varbit.cutscene_status"])
+            assertFalse(f.quest.isQuestCompleted(f.player))
+            f.cancel()
+            assertTrue(f.quest.isQuestCompleted(f.player))
+            assertEquals(0, f.player.inv.count("obj.ghostskull"))
+            assertEquals(1, f.player.vars["varp.qp"])
+            assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
+            restoreRestlessGhostLogin(f.player)
+            f.quest.completeQuest(f.access())
+            assertEquals(1, f.player.vars["varp.qp"])
+            assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
+        }
+    }
+
     @Test fun `closing a reward scroll preserves a fade owned by an active scene`() {
         val f = Fixture()
         f.access().ifOpenMain("interface.questscroll")
@@ -484,22 +505,25 @@ class TheRestlessGhostInteractionTest {
             val selections = options.iterator()
             repeat(400) {
                 if (coroutine.isIdle) return
-                if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
-                    val parent = listOf("chat_left", "chat_right", "messagebox", "chatmenu", "objectbox")
-                        .firstOrNull { player.ui.containsModal("interface.$it") }
-                        ?: error("Unknown dialogue: ${output()}")
-                    val input = when (parent) {
-                        "chatmenu" -> ResumePauseButtonInput("component.chatmenu:options", if (selections.hasNext()) selections.next() else 1)
-                        "objectbox" -> ResumePauseButtonInput("component.objectbox:universe", -1)
-                        else -> ResumePauseButtonInput("component.$parent:continue", -1)
-                    }
-                    coroutine.resumeWith(input)
-                } else {
-                    tick()
-                }
-                result?.getOrThrow()
+                advance(selections)
             }
             fail<Unit>("Interaction did not finish: ${output()}")
+        }
+
+        private fun advance(selections: Iterator<Int>) {
+            if (!coroutine.isAwaiting(ResumePauseButtonInput::class)) return tick()
+            val parent = listOf("interface.chat_left", "interface.chat_right", "interface.messagebox", "interface.chatmenu", "interface.objectbox")
+                .firstOrNull { player.ui.containsModal(it) }
+                ?: error("Unknown dialogue: ${output()}")
+            val input = when (parent) {
+                "interface.chatmenu" -> ResumePauseButtonInput("component.chatmenu:options", if (selections.hasNext()) selections.next() else 1)
+                "interface.objectbox" -> ResumePauseButtonInput("component.objectbox:universe", -1)
+                "interface.chat_left" -> ResumePauseButtonInput("component.chat_left:continue", -1)
+                "interface.chat_right" -> ResumePauseButtonInput("component.chat_right:continue", -1)
+                else -> ResumePauseButtonInput("component.messagebox:continue", -1)
+            }
+            coroutine.resumeWith(input)
+            result?.getOrThrow()
         }
 
         private fun dispatch(event: OpEvent) {

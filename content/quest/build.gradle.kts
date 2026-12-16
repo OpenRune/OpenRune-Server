@@ -34,5 +34,6 @@ dependencies {
     implementation(projects.api.spells)
     implementation(libs.rsprot.api)
     integrationImplementation(projects.api.death)
+    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(libs.rsprot.api)
 }
