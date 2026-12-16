@@ -61,12 +61,23 @@ class OlmClawTransitionTest {
     ) {
         fun bothClawsOnOneTick(scope: GameTestScope) {
             val room = start(scope)
+            val oldHead = living(room, HEAD).single().coords
             val (left, right) = claws(room)
             lethalHit(scope, left)
             lethalHit(scope, right)
+            val landed =
+                (1..HIT_DELAY + 1).map {
+                    scope.advance()
+                    left.hitpoints to right.hitpoints
+                }
+            val tick = landed.indexOfFirst { (l, r) -> l == 0 || r == 0 }
+            assertTrue(tick >= 0) { "Neither claw died: $landed" }
+            assertEquals(0 to 0, landed[tick]) { "Both claws should die on the same tick." }
             scope.advance(TRANSITION)
 
             assertEquals(1, alive(room, HEAD))
+            val newHead = living(room, HEAD).single().coords
+            assertTrue(newHead.x != oldHead.x) { "The head should rise on the other side." }
             assertEquals(1, alive(room, LEFT))
             assertEquals(1, alive(room, RIGHT))
 
@@ -93,15 +104,15 @@ class OlmClawTransitionTest {
             assertEquals(left.baseHitpointsLvl, left.hitpoints) { "The left claw should regrow." }
             lethalHit(scope, right)
             val ticks = watch(scope, HIT_DELAY + FINAL_STAND + VOLLEY_GAP)
-            val stand = ticks.indexOfFirst { it.finalStand }
-            assertEquals(1, ticks.count { it.finalStand })
+            val stand = ticks.indexOfFirst { it.finalStand > 0 }
+            assertEquals(1, ticks.sumOf { it.finalStand })
             assertEquals(listOf(1, 0, 3), ticks.drop(stand).take(3).map { it.crystals }) {
                 "One crystal falls with the message and three more two ticks later."
             }
             assertEquals(0, alive(room, LEFT))
             assertEquals(0, alive(room, RIGHT))
 
-            assertEquals(0, watch(scope, TRANSITION).count { it.finalStand })
+            assertEquals(0, watch(scope, TRANSITION).sumOf { it.finalStand })
             assertEquals(0, alive(room, LEFT))
             assertEquals(0, alive(room, RIGHT))
         }
@@ -148,11 +159,11 @@ class OlmClawTransitionTest {
             (1..ticks).map {
                 scope.advance()
                 val messages = scope.client.mapOf(MessageGame::message)
-                Tick(finalStand = FINAL_STAND_TEXT in messages, crystals = crystals.lastTick)
+                Tick(finalStand = messages.count { it == FINAL_STAND_TEXT }, crystals = crystals.lastTick)
             }
     }
 
-    private data class Tick(val finalStand: Boolean, val crystals: Int)
+    private data class Tick(val finalStand: Int, val crystals: Int)
 
     class CrystalLog @Inject constructor(private val zones: ZoneUpdateMap) : PlayerPostTickHook {
         var lastTick = 0
