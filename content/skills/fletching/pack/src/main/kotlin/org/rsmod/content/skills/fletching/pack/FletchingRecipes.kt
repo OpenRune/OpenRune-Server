@@ -25,6 +25,8 @@ import dev.openrune.tables.production.productionTable
  * - `message`: the game message after each craft. `{count}` becomes the number made.
  * - `menu`: the skill-multi action type id. A row without one crafts on the click, with no menu.
  * - `menu_label`: the make menu's label when it is not the output's name ("15 arrow shafts").
+ * - `menu_title`: the make menu's title when it is not the default ("How many logs do you wish to
+ *   fletch?" for achey logs).
  * - `menu_slot`: where the output sits in the make menu; the menu lists lower slots first.
  * - `knife_after`: crafts made at normal speed before the Fletching knife takes a tick off each
  *   later craft. Rows the knife does not speed up have none.
@@ -56,6 +58,9 @@ object FletchingRecipes {
     const val COL_QUEST_VAR = 20
     const val COL_QUEST_STAGE = 21
     const val COL_EXACT_TOOL = 22
+    const val COL_MENU_TITLE = 23
+
+    private const val ACHEY_MENU_TITLE = "How many logs do you wish to fletch?"
 
     /** The Slayer reward bit for "Broader Fletching" (broad arrows and bolts). */
     const val BROADER_FLETCHING = 7
@@ -1644,6 +1649,8 @@ object FletchingRecipes {
                 menu = 0,
                 outputMax = 6,
                 menuSlot = 0,
+                menuLabel = "Ogre arrow shafts",
+                menuTitle = ACHEY_MENU_TITLE,
                 quest = "quest_bigchompybirdhunting",
                 questVar = "varp.chompybird",
                 questStage = 1,
@@ -1661,6 +1668,8 @@ object FletchingRecipes {
                 message = "You carefully cut the wood into an unstrung composite bow.",
                 menu = 0,
                 menuSlot = 3,
+                menuLabel = "Unstrung composite bow",
+                menuTitle = ACHEY_MENU_TITLE,
                 quest = "quest_zogreflesheaters",
                 questVar = "varbit.thzfe_makecompozogrebow",
                 questStage = 1,
@@ -2417,6 +2426,7 @@ private fun DBTableBuilder.fletchingColumns() {
     column("quest_var", FletchingRecipes.COL_QUEST_VAR, VarType.STRING)
     column("quest_stage", FletchingRecipes.COL_QUEST_STAGE, VarType.INT)
     column("exact_tool", FletchingRecipes.COL_EXACT_TOOL, VarType.BOOLEAN)
+    column("menu_title", FletchingRecipes.COL_MENU_TITLE, VarType.STRING)
 }
 
 private fun ProductionTableScope.recipe(
@@ -2442,6 +2452,7 @@ private fun ProductionTableScope.recipe(
     questStage: Int? = null,
     menuLabel: String? = null,
     exactTool: Boolean = false,
+    menuTitle: String? = null,
 ) {
     row(row) {
         production {
@@ -2467,5 +2478,6 @@ private fun ProductionTableScope.recipe(
         questStage?.let { column(FletchingRecipes.COL_QUEST_STAGE, it) }
         menuLabel?.let { column(FletchingRecipes.COL_MENU_LABEL, it) }
         if (exactTool) column(FletchingRecipes.COL_EXACT_TOOL, true)
+        menuTitle?.let { column(FletchingRecipes.COL_MENU_TITLE, it) }
     }
 }

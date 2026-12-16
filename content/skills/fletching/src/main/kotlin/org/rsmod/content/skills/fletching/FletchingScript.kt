@@ -63,6 +63,7 @@ class FletchingScript : PluginScript() {
                 eventsAfterSetup = type == SkillingActionType.DEFAULT,
                 eventsEndAtMaxCount = type == SkillingActionType.DEFAULT,
                 padLabels = type == SkillingActionType.DEFAULT,
+                titleOverride = recipes.firstNotNullOfOrNull { it.menuTitle },
             )
         openSkillMulti(config) { selection ->
             val recipe = recipes.first { it.output == selection.entry.internal }

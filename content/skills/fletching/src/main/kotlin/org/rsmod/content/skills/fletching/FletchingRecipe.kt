@@ -41,6 +41,8 @@ data class FletchingRecipe(
     val menuLabel: String? = null,
     /** Only [tool] itself works; no other tool can stand in for it. */
     val exactTool: Boolean = false,
+    /** The make menu's title, when it is not the default. */
+    val menuTitle: String? = null,
 ) {
     /** What can serve as [tool]; the Fletching knife cuts for a knife unless [exactTool]. */
     val toolOptions: List<String>
@@ -127,6 +129,7 @@ fun FletchingRecipesRow.toRecipe(): FletchingRecipe {
         questStage = intValues(questStage).firstOrNull() ?: 0,
         menuLabel = strValues(menuLabel).firstOrNull(),
         exactTool = boolValues(exactTool).firstOrNull() ?: false,
+        menuTitle = strValues(menuTitle).firstOrNull(),
     )
 }
 
