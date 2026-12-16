@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
+import java.util.Locale
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -150,15 +151,14 @@ constructor(
         }
         anim(STALL_SEQ)
         soundSynth(PICK_SYNTH)
-        delay(2)
+        delay(1)
         val source = SkillingProductSource.StallThieving(loc)
         val awarded = awardLoot(loot, stall.experience, source) ?: return
         for (drop in awarded.loot) {
             CollectionLog.grant(player, drop.obj, drop.count)
-            mes("You steal ${describe(drop.obj, drop.count)}.")
+            mes("You steal ${describe(drop.obj, drop.count)}.", ChatType.Spam)
         }
         trackStallLoot(loc, awarded.loot)
-        soundSynth(PICK_SYNTH)
         petRewards.rollSkillingPet(player, ROCKY, THIEVING, stall.rockyChance)
         if (awarded.depletes) {
             restock(loc, stall)
@@ -358,7 +358,8 @@ constructor(
         if (!awardThieved(product)) return
         val message =
             if (all) {
-                "You open all of the pouches and receive a total of ${"%,d".format(total)} coins."
+                val amount = String.format(Locale.US, "%,d", total)
+                "You open all of the pouches and receive a total of $amount coins."
             } else {
                 "You open the coin pouch."
             }
