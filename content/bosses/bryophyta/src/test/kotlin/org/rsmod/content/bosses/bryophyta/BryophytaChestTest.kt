@@ -10,6 +10,7 @@ import dtx.core.RollResult
 import dtx.rs.RSDropTable
 import io.mockk.every
 import io.mockk.mockk
+import jakarta.inject.Provider
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.coroutines.Continuation
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
@@ -38,10 +40,16 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.content.drops.LootDelivery
+import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Player
@@ -65,12 +73,20 @@ class BryophytaChestTest {
 
         f.start(chest)
         assertFalse(f.isFinished)
+        assertEquals(1, f.inventoryCount(MOSSY_KEY_ID))
+        assertEquals(emptyList<Pair<Int, Int>>(), f.groundItems())
+
         f.clickWhileOpening(chest)
+        assertEquals(1, f.inventoryCount(MOSSY_KEY_ID))
+        assertEquals(emptyList<Pair<Int, Int>>(), f.groundItems())
+        assertEquals(0, f.chestsOpened())
+
         f.finish()
 
         assertEquals(0, f.keyCount())
+        assertEquals(0, f.inventoryCount(COINS_ID))
+        assertEquals(listOf(COINS_ID to 100), f.groundItems())
         assertEquals(1, f.chestsOpened())
-        f.verifyLootDelivered()
     }
 
     @Test
@@ -86,7 +102,7 @@ class BryophytaChestTest {
         assertEquals(0, f.keyCount())
         assertEquals(0, f.chestsOpened())
         assertEquals(1, f.worldQueues.size)
-        f.verifyNoLootDelivered()
+        assertEquals(emptyList<Pair<Int, Int>>(), f.groundItems())
     }
 
     @Test
@@ -102,7 +118,8 @@ class BryophytaChestTest {
         assertEquals(0, f.keyCount())
         assertEquals(1, f.chestsOpened())
         assertEquals(FILLER_COUNT, f.fillerCount())
-        f.verifyLootDelivered()
+        assertEquals(0, f.inventoryCount(COINS_ID))
+        assertEquals(listOf(COINS_ID to 100), f.groundItems())
     }
 
     private class Fixture {
@@ -144,14 +161,23 @@ class BryophytaChestTest {
         val worldQueues = WorldQueueList()
         private val deps = mockk<BossDeps>().apply { every { worldQueues } returns this@Fixture.worldQueues }
         private val locRepo = mockk<LocRepository>(relaxed = true)
+        private val objRegistry = ObjRegistry(ZoneUpdateMap())
+        private val objRepo = ObjRepository(MapClock(100), objRegistry)
         private val table = mockk<RSDropTable<Player, DropRollItem>>()
         private val dropRegistry =
             mockk<DropTableRegistry>().apply {
                 every { forLoc(BRYOPHYTA_CHEST_CLOSED) } returns table
             }
-        val loot = mockk<LootDelivery>()
-        private val deliveredDrops = mutableListOf<List<DropRollItem>>()
-        private val deliveredDestinations = mutableListOf<Inventory?>()
+        val loot =
+            LootDelivery(
+                areaChecker = mockk<AreaChecker>(relaxed = true),
+                objRepo = objRepo,
+                random = mockk<GameRandom>(relaxed = true),
+                pets = mockk<PetRewards>().apply { every { give(any(), any()) } returns false },
+                deathDropHooks = Provider { emptySet() },
+                receiveHooks = Provider { emptySet() },
+                eventBus = EventBus(),
+            )
 
         private val script =
             BryophytaChest(
@@ -165,14 +191,6 @@ class BryophytaChestTest {
 
         init {
             every { table.roll(player, any()) } returns RollResult.ListOf(listOf(DropRollItem(COINS, 100)))
-            every {
-                loot.give(any(), any(), any(), null, any(), any(), any())
-            } answers
-                {
-                    deliveredDrops += thirdArg<List<DropRollItem>>()
-                    deliveredDestinations += args[3] as Inventory?
-                    emptyList()
-                }
         }
 
         val isFinished: Boolean
@@ -192,9 +210,15 @@ class BryophytaChestTest {
             }
         }
 
-        fun keyCount(): Int = player.inv.count { it != null && it.id == MOSSY_KEY_ID }
+        fun keyCount(): Int = inventoryCount(MOSSY_KEY_ID)
 
-        fun fillerCount(): Int = player.inv.count { it != null && it.id == FILLER_ID }
+        fun fillerCount(): Int = inventoryCount(FILLER_ID)
+
+        fun inventoryCount(id: Int): Int =
+            player.inv.filterNotNull().filter { it.id == id }.sumOf { it.count }
+
+        fun groundItems(): List<Pair<Int, Int>> =
+            objRegistry.findAll(player.coords).map { it.type to it.count }.toList()
 
         fun chestsOpened(): Int = player.vars["varp.bryophyta_chests_opened"]
 
@@ -245,15 +269,6 @@ class BryophytaChestTest {
             }
             fail<Unit>("Chest interaction did not finish")
         }
-
-        fun verifyLootDelivered() {
-            assertEquals(listOf(listOf(DropRollItem(COINS, 100))), deliveredDrops)
-            assertEquals(listOf<Inventory?>(null), deliveredDestinations)
-        }
-
-        fun verifyNoLootDelivered() {
-            assertEquals(emptyList<List<DropRollItem>>(), deliveredDrops)
-        }
     }
 
     private class SilentClient : Client<Any, Any> {
@@ -277,6 +292,7 @@ class BryophytaChestTest {
         private const val FILLER_COUNT = 27
         private val MOSSY_KEY_ID by lazy { MOSSY_KEY.asRSCM(RSCMType.OBJ) }
         private val FILLER_ID by lazy { FILLER.asRSCM(RSCMType.OBJ) }
+        private val COINS_ID by lazy { COINS.asRSCM(RSCMType.OBJ) }
         private val RESTORED = mutableListOf<() -> Unit>()
 
         @OptIn(InternalApi::class)

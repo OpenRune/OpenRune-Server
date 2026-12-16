@@ -23,9 +23,13 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     testImplementation(libs.mockk)
+    testImplementation(projects.api.areaChecker)
+    testImplementation(projects.api.death)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.invtx)
+    testImplementation(projects.api.random)
     testImplementation(projects.api.registry)
     testImplementation(projects.api.testing.testRandom)
+    testImplementation(projects.content.other.pets)
     testImplementation(projects.content.quest)
 }
