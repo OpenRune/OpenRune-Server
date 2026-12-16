@@ -43,6 +43,7 @@ import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Compa
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_ELVARG_SLAIN
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_STARTED
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.foundSecretDoor
+import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -198,8 +199,7 @@ constructor(
             soundSynth(LOCKED_SOUND)
             return
         }
-        val across = if (fromCrandor) door.coords.translateZ(-1) else door.coords
-        swingThrough(locRepo, door, SECRET_DOOR_OPEN, across, SECRET_DOOR_SOUND)
+        swingThrough(locRepo, door, SECRET_DOOR_OPEN, SECRET_DOOR_SOUND)
     }
 
     private companion object {

@@ -12,5 +12,6 @@ class QuestPluginPack : PluginPack() {
             PerilousMoonsRuinsTables.parts(),
             PerilousMoonsRuinsTables.spawns(),
             ApothecaryPotionsTable.potions(),
+            PriestInPerilMonumentsTable.monuments(),
         )
 }

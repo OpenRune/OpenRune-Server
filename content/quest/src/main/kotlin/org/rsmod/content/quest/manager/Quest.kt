@@ -290,7 +290,7 @@ data class Quest(
         val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
         access.ifSetText(QUEST_REWARD_COMPONENTS[0], "$questPoints $questPointLabel")
 
-        val rewardLines = mutableListOf<String>()
+        val rewardLines = rewards.leadingLines.toMutableList()
 
         rewards.xp.forEach { (skill, amount) ->
             val stat = ServerCacheManager.getStats(skill.asRSCM(RSCMType.STAT))

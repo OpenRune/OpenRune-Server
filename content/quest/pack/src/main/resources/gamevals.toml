@@ -59,6 +59,7 @@ pirates_treasure_gardener = 64626
 pirates_treasure_progress = 64627
 pirates_treasure_rum_retrieved = 64628
 dragon_slayer_progress = 64640
+priest_peril_progress = 64790
 black_knights_progress = 64780
 notarrav_call_wait = 64630
 witchs_house_shed_unlocked = 64760
@@ -89,6 +90,7 @@ pmoon_ruins_spawns = 64802
 daddys_home_furniture = 65472
 daddys_home_crate = 65473
 glarial_restrictions = 65495
+priest_peril_monuments = 64790
 witchs_house_boxes = 63440
 
 [gamevals.dbrow]
@@ -117,6 +119,13 @@ daddys_home_crate_falador_tablet = 63436
 glarial_forbidden_names = 63685
 glarial_forbidden_parts = 63684
 glarial_allowed_parts = 63679
+priest_peril_monument_tinderbox = 63000
+priest_peril_monument_candle = 63001
+priest_peril_monument_pot = 63002
+priest_peril_monument_hammer = 63003
+priest_peril_monument_feather = 63004
+priest_peril_monument_needle = 63005
+priest_peril_monument_key = 63006
 witchs_house_boxes_cabbage = 63440
 witchs_house_boxes_needle = 63441
 witchs_house_boxes_boots = 63442
@@ -146,6 +155,9 @@ pmoon_ruins_ancient_prison = 32449
 pmoon_ruins_earthbound_cavern = 32450
 pmoon_ruins_streambound_cavern = 32451
 pmoon_ruins_vault = 32452
+
+[gamevals.mesanim]
+priest_peril_concerned = 64790
 
 [gamevals.npc]
 notarrav = 64630
