@@ -5,6 +5,7 @@ import dev.openrune.util.WeaponCategory
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.abs
+import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.righthand
@@ -60,15 +61,19 @@ class WebCutter @Inject constructor(private val locRepo: LocRepository) {
             return false
         }
 
-        val fromInventory = player.righthand?.id != item.id
+        val fromInventory =
+            usedItem != null ||
+                (player.righthand?.id != item.id && player.lefthand?.id != item.id)
         WebInteraction.slash(this, item, fromInventory)
-        delay(2)
-        if (random.of(100) >= slashChance(WebInteraction.slashBonus(item), item)) {
+        val success = random.of(100) < slashChance(WebInteraction.slashBonus(item), item)
+        if (success) {
+            mes(SUCCESS_MESSAGE)
+        } else {
             mes(FAIL_MESSAGE)
-            return false
         }
+        delay(2)
+        if (!success) return false
 
-        mes(SUCCESS_MESSAGE)
         if (slashedLoc != null) {
             cutWeb(web, slashedLoc)
         }

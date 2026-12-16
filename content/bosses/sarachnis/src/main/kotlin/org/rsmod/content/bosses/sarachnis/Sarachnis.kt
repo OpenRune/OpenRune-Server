@@ -44,7 +44,7 @@ constructor(
 ) : BossPluginScript(deps) {
 
     override fun ScriptContext.startup() {
-        BossCombat.register(this, spec, deps, onLethal = { npc -> scheduleMinionDeath(npc) })
+        BossCombat.register(this, spec, deps, onHit = { if (npc.hitpoints <= 0) handleDefeat(npc) })
         registerExtensions()
     }
 
@@ -281,6 +281,13 @@ constructor(
     private fun isDefeated(npc: Npc): Boolean {
         val encounter = deps.encounter(npc)
         return encounter.lethalHandled || npc.hitpoints <= 0
+    }
+
+    private fun handleDefeat(npc: Npc) {
+        val encounter = deps.encounter(npc)
+        if (encounter.lethalHandled) return
+        encounter.lethalHandled = true
+        scheduleMinionDeath(npc)
     }
 
     private fun scheduleMinionDeath(npc: Npc) {

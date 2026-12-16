@@ -6,6 +6,7 @@ import dev.openrune.types.ItemServerType
 import dev.openrune.util.WeaponCategory
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.feet
+import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.game.inv.isType
@@ -26,9 +27,13 @@ object WebInteraction {
     }
 
     fun bestSlashItem(access: ProtectedAccess): ItemServerType? = with(access) {
-        val equipped = getOrNull(player.righthand)
-        if (equipped != null && isEligible(equipped)) {
-            return equipped
+        val right = getOrNull(player.righthand)
+        if (right != null && isEligible(right)) {
+            return right
+        }
+        val left = getOrNull(player.lefthand)
+        if (left != null && isEligible(left)) {
+            return left
         }
         return player.inv
             .mapNotNull { getOrNull(it) }
@@ -58,13 +63,14 @@ object WebInteraction {
 
     fun slashBonus(item: ItemServerType): Int = item.param(params.attack_slash)
 
-    fun isKnife(item: ItemServerType): Boolean =
-        item.name.equals("knife", ignoreCase = true)
+    fun isKnife(item: ItemServerType): Boolean = item.isType(KNIFE) || item.isType(FLETCHING_KNIFE)
 
     private const val ARANEA_BOOTS = "obj.aranea_boots"
+    private const val KNIFE = "obj.knife"
+    private const val FLETCHING_KNIFE = "obj.fletching_knife"
     private const val WADE_SEQ = "seq.human_aranea_boots_wade"
     private const val WADE_SOUND = "synth.climbing_loop"
     private const val SLASH_SEQ = "seq.human_sword_slash"
-    private const val KNIFE_SLASH_SEQ = "seq.human_knife_slash"
-    private const val SLASH_SOUND = "synth.stabsword_slash"
+    private const val KNIFE_SLASH_SEQ = "seq.human_knife_chop"
+    private const val SLASH_SOUND = "synth.hacksword_slash"
 }

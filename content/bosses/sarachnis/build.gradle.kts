@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -14,4 +15,7 @@ dependencies {
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.instances)
     implementation(projects.api.random)
+
+    integrationImplementation(projects.api.bosses)
+    integrationImplementation(projects.api.hitPlugin)
 }
