@@ -228,7 +228,7 @@ constructor(
         val obj =
             when {
                 effectiveReceiver != null && effectiveReceiver !== player ->
-                    Obj.fromPvp(effectiveReceiver, player, item)
+                    Obj.fromPvp(effectiveReceiver, player, item, coords)
                 effectiveReceiver != null -> Obj.fromOwner(effectiveReceiver, coords, item)
                 else -> Obj.fromServer(mapClock, coords, item)
             }

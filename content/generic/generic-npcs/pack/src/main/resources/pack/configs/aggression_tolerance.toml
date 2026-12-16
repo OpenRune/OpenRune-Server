@@ -1,7 +1,7 @@
 [[varp]]
 isServerOnly = true
 id = "varp.aggression_tolerance_older_centre"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[enum]]

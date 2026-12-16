@@ -21,6 +21,9 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.shop.Shop
 
+private val STANDARD_ITEM_EVENTS =
+    arrayOf(IfEvent.Op1, IfEvent.Op2, IfEvent.Op3, IfEvent.Op4, IfEvent.Op5, IfEvent.Op6, IfEvent.Op10)
+
 public class Shops @Inject constructor(private val eventBus: EventBus) {
     public val globalInvs: MutableMap<String, Inventory> = mutableMapOf()
 
@@ -76,6 +79,7 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         sellPercentage: Double,
         changePercentage: Double,
         currency: String = "currency.standard_gp",
+        itemEvents: Array<out IfEvent> = STANDARD_ITEM_EVENTS,
     ) {
         val inv = shopInv.toInventory(player)
         open(
@@ -87,6 +91,7 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
             buyPercentage = buyPercentage,
             sellPercentage = sellPercentage,
             changePercentage = changePercentage,
+            itemEvents = itemEvents,
         )
     }
 
@@ -101,6 +106,7 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         changePercentage: Double,
         refundable: Set<String> = emptySet(),
         refusalMessages: Map<String, String> = emptyMap(),
+        itemEvents: Array<out IfEvent> = STANDARD_ITEM_EVENTS,
     ) {
         val refundableIds = refundable.mapTo(mutableSetOf()) { it.asRSCM(RSCMType.OBJ) }
         val refusalIds = refusalMessages.entries.associate { it.key.asRSCM(RSCMType.OBJ) to it.value }
@@ -129,13 +135,7 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         player.ifSetEvents(
             "component.shopmain:items",
             1..shopInv.size,
-            IfEvent.Op1,
-            IfEvent.Op2,
-            IfEvent.Op3,
-            IfEvent.Op4,
-            IfEvent.Op5,
-            IfEvent.Op6,
-            IfEvent.Op10,
+            *itemEvents,
         )
 
         player.initShopSideInv(sideInv)

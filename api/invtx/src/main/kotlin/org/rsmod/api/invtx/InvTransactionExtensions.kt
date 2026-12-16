@@ -558,11 +558,18 @@ public fun Player.invCompress(
     }
 }
 
-public fun Transaction<InvObj>.select(inv: Inventory): TransactionInventory<InvObj> {
+public fun Transaction<InvObj>.select(inv: Inventory): TransactionInventory<InvObj> =
+    select(inv, trackModifiedSlots = true)
+
+public fun Transaction<InvObj>.select(
+    inv: Inventory,
+    trackModifiedSlots: Boolean,
+): TransactionInventory<InvObj> {
     val image = Array(inv.objs.size) { input(inv.objs[it]) }
     val stack = inv.type.stack.toTransactionStackType()
+    val modifiedSlots = if (trackModifiedSlots) inv.modifiedSlots else null
     val transformed =
-        TransactionInventory(stack, inv.objs, image, inv.type.placeholders, inv.modifiedSlots)
+        TransactionInventory(stack, inv.objs, image, inv.type.placeholders, modifiedSlots)
     register(transformed)
     return transformed
 }

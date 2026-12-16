@@ -115,7 +115,14 @@ constructor(
                 return
             }
             val item = drop.resolveObj(player) ?: return
-            items += LootItem(item, drop.rollCount(random), destination)
+            items +=
+                LootItem(
+                    item,
+                    drop.rollCount(random),
+                    destination,
+                    drop.duration,
+                    drop.keepPrivate,
+                )
             drop.bonusDrops.forEach(::add)
         }
         drops.forEach(::add)
@@ -127,12 +134,13 @@ constructor(
         source: LootSource,
         loot: LootItem,
         coords: CoordGrid,
-        duration: Int,
+        defaultDuration: Int,
         lootTrackerEventId: Int?,
         collectionLog: Boolean,
     ): ReceivedLoot {
         val obj = loot.item
         val count = loot.count
+        val duration = loot.duration ?: defaultDuration
         if (pets.give(player, obj)) {
             CollectionLog.grant(player, obj, count)
             return ReceivedLoot(obj, count, null)
@@ -146,7 +154,9 @@ constructor(
         }
         val inventory = loot.destination?.takeIf { player.add(it, obj, count) }
         if (inventory == null) {
-            objRepo.add(obj, coords, duration, player, count)
+            val reveal =
+                if (loot.keepPrivate) Int.MAX_VALUE else ObjRepository.DEFAULT_REVEAL_DELAY
+            objRepo.add(obj, coords, duration, player, count, reveal)
         }
         if (npc != null && lootTrackerEventId != null) {
             trackLoot(player, npc, lootTrackerEventId, obj, count)

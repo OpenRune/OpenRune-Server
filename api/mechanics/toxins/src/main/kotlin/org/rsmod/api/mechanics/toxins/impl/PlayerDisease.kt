@@ -93,6 +93,17 @@ public object PlayerDisease {
         }
     }
 
+    internal fun snapshotImmunityOnLogout(player: Player, clock: Int) {
+        val remaining = player.vars[IMMUNITY_VARP]
+        if (remaining <= 0) {
+            return
+        }
+        val elapsed = immunityTimerDelay(remaining) - player.timerMap.remainingCycles(IMMUNITY_TIMER, clock)
+        if (elapsed > 0) {
+            VarPlayerIntMapSetter.set(player, IMMUNITY_VARP, remaining - elapsed)
+        }
+    }
+
     public fun rearmImmunityAfterLogin(player: Player, clock: Int) {
         val remaining = player.vars[IMMUNITY_VARP]
         if (remaining <= 0) {

@@ -194,6 +194,7 @@ object Herblore {
                     output("obj.3dose1strength")
                     category("Potions")
                 }
+                column(COL_BREW_TICKS, 2, 3)
             }
             row("dbrow.herblore_restore_potion") {
                 production {
@@ -1261,8 +1262,8 @@ object Herblore {
             row("dbrow.herblore_irit_tar") {
                 production {
                     input("obj.irit_leaf")
-                    statReq("stat.herblore", 50)
-                    xp(84)
+                    statReq("stat.herblore", 55)
+                    xp(85)
                     output("obj.salamander_tar_mountain")
                     category("Swamp Tar")
                 }

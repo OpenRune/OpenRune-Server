@@ -82,9 +82,7 @@ internal class ZebakPoison(private val room: ZebakEncounter) {
     private fun hurt(player: Player) {
         if (room.stage != ToaStage.STARTED || player !in room.targets()) return
         val damage = room.maxHit(deps.random.of(MIN_DAMAGE, MAX_DAMAGE))
-        if (!PlayerPoison.isPoisoned(player)) {
-            PlayerPoison.tryPoison(player, severity = POISON_SEVERITY)
-        }
+        PlayerPoison.tryPoison(player, severity = POISON_SEVERITY, notifyOnRefresh = false)
         PlayerPoison.incidentalPoisonHit(player, damage)
     }
 
