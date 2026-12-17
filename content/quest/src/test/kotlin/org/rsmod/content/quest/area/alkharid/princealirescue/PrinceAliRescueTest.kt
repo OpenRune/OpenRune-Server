@@ -15,6 +15,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -27,6 +28,7 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.BRONZE_BAR
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY_PRINT
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_HASSAN
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_LEELA
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_OSMAN
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_PRINCE_CELL
@@ -34,10 +36,12 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.SKIN_PASTE
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_ALI_ESCAPED
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_BRIEFED
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_COMPLETE
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_JOE_DRUNK
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_JOE_ONE_BEER
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_KELI_TIED
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_PREPARED
+import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.Hassan
 import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.Leela
 import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.Osman
 import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.PrinceAli
@@ -57,6 +61,35 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class PrinceAliRescueTest {
+    @Test
+    fun `Hassan keeps the key on coin overflow and pays once after banking`() {
+        val f = Fixture(STAGE_ALI_ESCAPED)
+        val player = f.player
+        val coins = Int.MAX_VALUE - 100
+        player.inv[0] = InvObj(KEY)
+        player.inv[1] = InvObj("obj.coins", coins)
+
+        f.talk(NPC_HASSAN)
+        assertEquals(STAGE_ALI_ESCAPED, f.quest.stage(player))
+        assertEquals(1, player.inv.count(KEY))
+        assertEquals(coins, player.inv.count("obj.coins"))
+        assertEquals(0, player.vars["varp.qp"])
+        assertFalse(player.ui.containsModal("interface.questscroll"))
+
+        val bank = player.invMap.getOrPut("inv.bank")
+        assertTrue(player.invTransfer(player.inv, fromSlot = 1, count = coins, into = bank).success)
+        f.talk(NPC_HASSAN)
+        assertEquals(STAGE_COMPLETE, f.quest.stage(player))
+        assertEquals(0, player.inv.count(KEY))
+        assertEquals(700, player.inv.count("obj.coins"))
+        assertEquals(coins, bank.count("obj.coins"))
+        assertEquals(3, player.vars["varp.qp"])
+
+        f.talk(NPC_HASSAN)
+        assertEquals(700, player.inv.count("obj.coins"))
+        assertEquals(3, player.vars["varp.qp"])
+    }
+
     @Test fun `the disguise cannot free Ali before Keli is tied up`() {
         for (stage in listOf(STAGE_BRIEFED, STAGE_PREPARED, STAGE_JOE_ONE_BEER, STAGE_JOE_DRUNK)) {
             val f = Fixture(stage, DISGUISE)
@@ -181,6 +214,7 @@ class PrinceAliRescueTest {
             with(PrinceAli(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
             with(Osman(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
             with(Leela(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            with(Hassan(quest)) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
             VarPlayerIntMapSetter.set(player, "varbit.prince_ali_progress", stage)
         }
 
