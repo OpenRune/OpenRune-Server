@@ -10,6 +10,7 @@ import kotlin.coroutines.startCoroutine
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import net.rsprot.protocol.game.outgoing.varp.VarpLarge
 import net.rsprot.protocol.game.outgoing.varp.VarpSmall
@@ -57,9 +58,13 @@ import org.rsmod.plugin.scripts.ScriptContext
 @ResourceLock("ServerCacheManager")
 class HerbloreProductionTest {
     @Test
-    fun `extra dose preparation cannot consume last chemistry charge before successful brew`() {
+    fun `successful final chemistry brew consumes the amulet and refreshes PvP range once`() {
         val f = Fixture()
+        val refreshId = 5224
+        fun pvpRangeScripts() = f.messages.filter { it is RunClientScript && it.id == refreshId }
+
         val potion = prayerPotion()
+        f.player.statMap.setBaseLevel("stat.attack", 80)
         f.player.front = InvObj("obj.amulet_of_chemistry")
         VarPlayerIntMapSetter.set(f.player, AmuletOfChemistry.CHARGES_VARBIT, 1)
         f.player.inv[0] = InvObj("obj.ranarrvial")
@@ -69,14 +74,19 @@ class HerbloreProductionTest {
         assertEquals(1, f.player.chemistryChargeCount())
         assertEquals(InvObj("obj.amulet_of_chemistry"), f.player.front)
         assertEquals(1, f.player.inv.physicalCount("obj.ranarrvial"))
+        assertTrue(pvpRangeScripts().isEmpty())
 
         f.player.inv[1] = InvObj("obj.snape_grass")
         assertTrue(potion.brew(f.player, result.output, NO_SAVES))
+        val combatLevel = f.player.combatLevel
+        assertTrue(combatLevel > 3)
+        val refresh = RunClientScript(refreshId, listOf(combatLevel))
         AmuletOfChemistry.applyBrewOutput(f.player, result)
         assertEquals(AmuletOfChemistry.MAX_CHARGES, f.player.chemistryChargeCount())
         assertNull(f.player.front)
         assertEquals(1, f.player.inv.physicalCount(result.output))
         assertEquals(0, f.player.inv.physicalCount("obj.snape_grass"))
+        assertEquals(listOf(refresh), pvpRangeScripts())
 
         f.player.front = InvObj("obj.amulet_of_chemistry")
         f.player.inv[2] = InvObj("obj.ranarrvial")
@@ -89,6 +99,7 @@ class HerbloreProductionTest {
         assertEquals(AmuletOfChemistry.MAX_CHARGES - 1, f.player.chemistryChargeCount())
         assertEquals(InvObj("obj.amulet_of_chemistry"), f.player.front)
         assertEquals(2, f.player.inv.physicalCount(result.output))
+        assertEquals(listOf(refresh), pvpRangeScripts())
     }
 
     @Test
