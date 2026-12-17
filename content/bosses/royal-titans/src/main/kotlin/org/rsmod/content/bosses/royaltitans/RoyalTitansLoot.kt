@@ -114,7 +114,7 @@ constructor(
         val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return
         CollectionLog.grant(player, obj, count)
         notifyValuableDrop(player, type, count)
-        player.invAddOrDrop(objRepo, obj, count)
+        player.invAddOrDrop(objRepo, obj, count, duration = LOOT_DURATION)
         ClientScripts.lootTrackerAddLoot(player, npcId, eventId, type.id, count)
     }
 
@@ -181,6 +181,7 @@ constructor(
     private companion object {
         private const val MAIN_ROLLS = 2
         private const val SCALE_FULL = 100
+        private const val LOOT_DURATION = 18000
         private val NUMBER = NumberFormat.getIntegerInstance(Locale.UK)
 
         private val BRANDA =
@@ -220,8 +221,11 @@ constructor(
                 uniques =
                     rsPlayerPrerollTable {
                         1 outOf 75 weight "obj.twinflame_piece_2" count 1
-                        1 outOf 75 weight "obj.mystic_vigour_prayer_scroll" count 1
-                        1 outOf 16 weight "obj.giantsoul_amulet_charged" count 1
+                        1 outOf 75 weight "obj.mystic_vigour_prayer_scroll" count 1 condition {
+                            player ->
+                            player.vars["varbit.prayer_mystic_vigour_unlocked"] == 0
+                        }
+                        1 outOf 16 weight "obj.giantsoul_amulet_uncharged" count 1
                     },
                 clues = cluesTable(),
                 normalPet =
@@ -273,17 +277,19 @@ constructor(
                 uniques =
                     rsPlayerPrerollTable {
                         1 outOf 75 weight "obj.twinflame_piece_1" count 1
-                        1 outOf 75 weight "obj.deadeye_prayer_scroll" count 1
-                        1 outOf 16 weight "obj.giantsoul_amulet_charged" count 1
+                        1 outOf 75 weight "obj.deadeye_prayer_scroll" count 1 condition { player ->
+                            player.vars["varbit.prayer_deadeye_unlocked"] == 0
+                        }
+                        1 outOf 16 weight "obj.giantsoul_amulet_uncharged" count 1
                     },
                 clues = cluesTable(),
                 normalPet =
                     rsPlayerTertiaryTable {
-                        1 outOf 3000 weight "obj.rteldricpet" count 1
+                        1 outOf 3000 weight "obj.rtbrandapet" count 1
                     },
                 sacrificePet =
                     rsPlayerTertiaryTable {
-                        1 outOf 1500 weight "obj.rteldricpet" count 1
+                        1 outOf 1500 weight "obj.rtbrandapet" count 1
                     },
                 pages = pageTable(),
             )

@@ -971,3 +971,9 @@ isServerOnly = true
 id = "varp.royal_titans_dontaskagain"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.royal_titans_giantsoul_intro"
+scope = "Perm"
+transmit = "Never"

@@ -40,6 +40,8 @@ public data class PlayerDeathHandling(
     val grave: DeathGrave? = null,
     /** Food, potions and phoenix necklaces that would be lost are deleted instead. */
     val deleteSupplies: Boolean = false,
+    /** Obj ids retained in addition to [keepCount], without deducting from it. */
+    val alwaysKeptItemIds: Set<Int> = emptySet(),
 )
 
 public enum class UntradeableHandling {

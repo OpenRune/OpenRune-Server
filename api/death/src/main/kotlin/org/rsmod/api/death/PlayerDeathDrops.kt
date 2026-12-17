@@ -51,12 +51,13 @@ constructor(
             return selectUimDrops(allCarried, handling, rules)
         }
 
-        val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) }
+        val alwaysKept = allCarried.filter { it.id in handling.alwaysKeptItemIds }
+        val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) && it !in alwaysKept }
         val neverKept = allCarried.filter { isNeverKeptInternal(it, rules) }
-        val normal = allCarried - slotlessKept.toSet() - neverKept.toSet()
+        val normal = allCarried - alwaysKept.toSet() - slotlessKept.toSet() - neverKept.toSet()
 
         if (handling.untradeableHandling == UntradeableHandling.KEEP) {
-            return selectInstanceDrops(slotlessKept, normal, handling)
+            return selectInstanceDrops(alwaysKept, slotlessKept, normal, handling)
         }
 
         val keptNormal = normal.take(handling.keepCount)
@@ -75,7 +76,7 @@ constructor(
         } else 0L
 
         return DeathDropResult(
-            kept = slotlessKept + keptNormal,
+            kept = alwaysKept + slotlessKept + keptNormal,
             supplyPile = supply,
             lostTradeable = lostTradeable,
             lostUntradeable = lostUntradeable,
@@ -89,6 +90,7 @@ constructor(
     )
 
     private fun selectInstanceDrops(
+        alwaysKept: List<InvObj>,
         slotlessKept: List<InvObj>,
         normal: List<InvObj>,
         handling: PlayerDeathHandling,
@@ -97,7 +99,7 @@ constructor(
         val keptTradeables = tradeables.take(handling.keepCount)
         val lostTradeables = tradeables.drop(handling.keepCount)
         return DeathDropResult(
-            kept = slotlessKept + untradeablesKept + keptTradeables,
+            kept = alwaysKept + slotlessKept + untradeablesKept + keptTradeables,
             supplyPile = emptyList(),
             lostTradeable = lostTradeables,
             lostUntradeable = emptyList(),
@@ -110,9 +112,10 @@ constructor(
         handling: PlayerDeathHandling,
         rules: DeathDropRules,
     ): DeathDropResult {
-        val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) }
+        val alwaysKept = allCarried.filter { it.id in handling.alwaysKeptItemIds }
+        val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) && it !in alwaysKept }
         val neverKept = allCarried.filter { isNeverKeptInternal(it, rules) }
-        val rest = allCarried - slotlessKept.toSet() - neverKept.toSet()
+        val rest = allCarried - alwaysKept.toSet() - slotlessKept.toSet() - neverKept.toSet()
 
         val (supply, remaining) = if (handling.supplyPile) {
             rest.partition { isSupplyPileItem(it) }
@@ -121,7 +124,7 @@ constructor(
         }
 
         return DeathDropResult(
-            kept = slotlessKept,
+            kept = alwaysKept + slotlessKept,
             supplyPile = supply,
             lostTradeable = remaining,
             lostUntradeable = emptyList(),

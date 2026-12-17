@@ -5,6 +5,8 @@ import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.IdentityHashMap
+import kotlin.math.abs
+import kotlin.math.max
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.npc.apPlayer2
@@ -17,25 +19,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionStrategy
 import org.rsmod.routefinder.flag.CollisionFlag
 
-/**
- * Keeps each titan patrolling its own half of the arena. While engaged it holds the player
- * interaction so the encounter can attack; once it has attacked for a while it drops the
- * interaction, walks to another point in its strip, then re-engages. The titans never leave their
- * strip, so they never chase a player out of the arena.
- *
- * The arena map is walkable only down the five-wide corridor: the two side ledges the titans patrol
- * are `BLOCK_WALK`. They therefore walk with [MoveRestrict.Blocked], which is the engine's
- * "moves only across blocked tiles" restriction, so no collision is carved out of the map and
- * players stay confined to the corridor. The walkable rows are measured from the collision map
- * ([measureStrip]) rather than assumed, and every destination is checked with the same greedy
- * stepper the movement processor uses ([canReach]): the ledge narrows at its ends, so a row that
- * fits at the titan's current column is not necessarily reachable from every other column.
- * While engaged the restriction is [MoveRestrict.Normal].
- *
- * The interaction has to be dropped through [Npc.ignoreCombatInteractions]: an active `ApPlayer2`
- * interaction aborts the npc's route every cycle and re-applies its facing, so a plain
- * `clearInteraction()` walk never survives the first tick.
- */
 @Singleton
 class RoyalTitansPatrol
 @Inject
@@ -47,16 +30,22 @@ constructor(
     private val logger = InlineLogger()
     private val states: MutableMap<Npc, State> = IdentityHashMap()
 
-    fun start(npc: Npc, target: Player, westStrip: Boolean) {
-        val state = states.getOrPut(npc) { State(target, westStrip) }
-        state.target = target
-        if (state.started) return
-        state.started = true
-        state.since = deps.mapClock.cycle
-        state.dwell = FIRST_DWELL
+    fun start(
+        npc: Npc,
+        target: Player,
+        westStrip: Boolean,
+        spawnTick: Int = deps.mapClock.cycle,
+    ) {
+        val state = State(target, westStrip)
+        states[npc] = state
         state.playableZ = measureStrip(npc)
+        val origin = npc.spawnCoords
+        state.edgeX = origin.x
+        state.backX =
+            if (westStrip) origin.x - STRIP_HALF_WIDTH else origin.x + STRIP_HALF_WIDTH
         npc.moveRestrict = MoveRestrict.Normal
         lockFacing(npc, state)
+        scheduleInitialWalk(npc, state, spawnTick)
         tick(npc)
     }
 
@@ -64,12 +53,144 @@ constructor(
         states.remove(npc)
     }
 
-    /**
-     * The rows of the ledge the titan can stand on, i.e. the contiguous band of `BLOCK_WALK` tiles
-     * its whole body fits in at its current column. Walking with [MoveRestrict.Blocked] only
-     * accepts blocked tiles, so the band is both what the map allows and what the restriction
-     * accepts.
-     */
+    internal fun onAttack(npc: Npc, choice: TitanAttackChoice) {
+        val state = states[npc] ?: return
+        if (state.mode != Mode.Engaged) return
+        val tick = deps.mapClock.cycle
+        val spot = spotOf(npc, state)
+        if (
+            spot == Spot.Edge &&
+                choice == TitanAttackChoice.Stomp &&
+                deps.random.of(100) < STAY_AFTER_STOMP_PERCENT
+        ) {
+            return
+        }
+        val advance = spot == Spot.Back && deps.random.of(100) < ADVANCE_PERCENT
+        val x = if (spot == Spot.Edge || !advance) state.backX else state.edgeX
+        val here = npc.coords
+        val dest =
+            if (advance) {
+                val aim = state.target.coords.z - 1
+                val y = aim.coerceIn(state.playableZ)
+                CoordGrid(x, y, here.level)
+            } else {
+                val candidates = mutableListOf<CoordGrid>()
+                for (y in state.playableZ) {
+                    val steps = max(abs(x - here.x), abs(y - here.z))
+                    if (steps !in WALK_MIN_STEPS..WALK_MAX_STEPS) continue
+                    val candidate = CoordGrid(x, y, here.level)
+                    if (pathTo(npc, candidate) != null) {
+                        candidates += candidate
+                    }
+                }
+                if (candidates.isEmpty()) {
+                    return
+                }
+                candidates[deps.random.of(candidates.size)]
+            }
+        planWalk(npc, state, dest, advance, tick)
+    }
+
+    private fun scheduleInitialWalk(npc: Npc, state: State, spawnTick: Int) {
+        val here = npc.coords
+        val dest = CoordGrid(state.backX, here.z, here.level)
+        val steps = max(abs(dest.x - here.x), abs(dest.z - here.z))
+        deps.encounter(npc).nextAttackTick = spawnTick + INITIAL_WALK_DELAY + steps + 1
+        if (steps <= 0) return
+        val plan =
+            WalkPlan(
+                startAt = spawnTick + INITIAL_WALK_DELAY,
+                dest = dest,
+                advance = false,
+                steps = steps,
+            )
+        state.plan = plan
+        schedulePlan(npc, state, plan, INITIAL_WALK_DELAY)
+    }
+
+    private fun planWalk(
+        npc: Npc,
+        state: State,
+        dest: CoordGrid,
+        advance: Boolean,
+        tick: Int,
+    ): Boolean {
+        val here = npc.coords
+        val steps = max(abs(dest.x - here.x), abs(dest.z - here.z))
+        if (steps <= 0 || pathTo(npc, dest) == null) return false
+        val startAt = tick + WALK_DELAY_TICKS
+        val plan = WalkPlan(startAt, dest, advance, steps)
+        state.plan = plan
+        schedulePlan(npc, state, plan, WALK_DELAY_TICKS)
+        deps.encounter(npc).nextAttackTick = startAt + steps + 1
+        return true
+    }
+
+    private fun schedulePlan(npc: Npc, state: State, plan: WalkPlan, delay: Int) {
+        deps.worldQueues.add(delay.coerceAtLeast(1)) { beginWalk(npc, state, plan) }
+    }
+
+    private fun beginWalk(npc: Npc, state: State, plan: WalkPlan) {
+        if (states[npc] !== state || state.mode != Mode.Engaged || state.plan !== plan) return
+        state.plan = null
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()) return
+        if (npc.movementLocked) {
+            deps.encounter(npc).nextAttackTick = deps.mapClock.cycle
+            return
+        }
+        val path = pathTo(npc, plan.dest)
+        if (path.isNullOrEmpty()) {
+            deps.encounter(npc).nextAttackTick = deps.mapClock.cycle
+            return
+        }
+        if (plan.advance) {
+            TitanElement.of(npc)?.let { element ->
+                npc.say(RoyalTitansSpeech.flavor(element, deps.random))
+            }
+        }
+        state.mode = Mode.Walking
+        state.since = deps.mapClock.cycle
+        state.walkFrom = npc.coords
+        state.walkDest = plan.dest
+        npc.ignoreCombatInteractions = true
+        npc.clearInteraction()
+        npc.moveRestrict = MoveRestrict.Blocked
+        npc.walk(path) { arrive(npc, state) }
+    }
+
+    private fun arrive(npc: Npc, state: State) {
+        if (state.mode != Mode.Walking) return
+        state.mode = Mode.Engaged
+        state.since = deps.mapClock.cycle
+        state.plan = null
+        npc.abortRoute()
+        npc.moveRestrict = MoveRestrict.Normal
+        npc.ignoreCombatInteractions = false
+        if (
+            states[npc] !== state ||
+                !npc.isSlotAssigned ||
+                npc.hitpoints <= 0 ||
+                !state.target.isValidTarget()
+        ) {
+            return
+        }
+        lockFacing(npc, state)
+        deps.worldQueues.add(SETTLE_TICKS) {
+            if (states[npc] !== state || state.mode != Mode.Engaged) return@add
+            if (
+                !npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()
+            ) {
+                return@add
+            }
+            if (!npc.isFacingLocked) {
+                lockFacing(npc, state)
+            }
+            state.since = deps.mapClock.cycle
+            deps.encounter(npc).nextAttackTick = deps.mapClock.cycle
+            npc.apPlayer2(state.target, aiPlayerInteractions)
+        }
+    }
+
     private fun measureStrip(npc: Npc): IntRange {
         val level = npc.coords.level
         val baseX = npc.coords.x
@@ -112,31 +233,9 @@ constructor(
         }
     }
 
-    /** Leaves the titan in a fighting state when the patrol itself breaks, never half-walking. */
-    private fun recover(npc: Npc, state: State) {
-        npc.abortRoute()
-        npc.ignoreCombatInteractions = false
-        npc.moveRestrict = MoveRestrict.Normal
-        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()) return
-        npc.apPlayer2(state.target, aiPlayerInteractions)
-    }
-
     private fun advance(npc: Npc, state: State) {
         val tick = deps.mapClock.cycle
         when (state.mode) {
-            Mode.Engaged -> {
-                if (!npc.isFacingLocked) {
-                    lockFacing(npc, state)
-                }
-                val busy = tick < deps.encounter(npc).busyUntil
-                val waited = tick - state.since
-                when {
-                    !busy && waited >= state.dwell -> beginWalk(npc, state, tick)
-                    waited >= MAX_STAND_TICKS -> {
-                        beginWalk(npc, state, tick)
-                    }
-                }
-            }
             Mode.Walking -> {
                 when {
                     npc.routeDestination.isEmpty() -> arrive(npc, state)
@@ -152,36 +251,64 @@ constructor(
                     }
                 }
             }
+            Mode.Engaged -> {
+                if (!npc.isFacingLocked) {
+                    lockFacing(npc, state)
+                }
+                if (state.plan != null) {
+                    return
+                }
+                if (spotOf(npc, state) != Spot.Edge) {
+                    if (state.tracking) {
+                        restoreAfterTrack(npc, state)
+                    }
+                    return
+                }
+                val due = nextAttackDue(npc)
+                val delay = due - tick
+                val aim = (state.target.coords.z - 1).coerceIn(state.playableZ)
+                val step = (aim - npc.coords.z).coerceIn(-1, 1)
+                if (delay > 1 && step != 0 && !npc.movementLocked) {
+                    npc.ignoreCombatInteractions = true
+                    npc.clearInteraction()
+                    npc.moveRestrict = MoveRestrict.Blocked
+                    state.tracking = true
+                    npc.walk(CoordGrid(npc.coords.x, npc.coords.z + step, npc.coords.level))
+                } else if (state.tracking) {
+                    restoreAfterTrack(npc, state)
+                }
+            }
         }
     }
 
-    private fun beginWalk(npc: Npc, state: State, tick: Int) {
-        if (npc.movementLocked) return
-        val dest =
-            destination(npc, state)
-                ?: run {
-                    // No reachable tile right now (e.g. the player is on a row where the ledge
-                    // narrows); stay engaged and try again after the normal dwell instead of
-                    // walking into a wall and stalling until the walk timeout.
-                    state.since = tick
-                    return
-                }
-        state.mode = Mode.Walking
-        state.since = tick
-        state.walkFrom = npc.coords
-        state.walkDest = dest
-        npc.ignoreCombatInteractions = true
-        npc.clearInteraction()
-        npc.moveRestrict = MoveRestrict.Blocked
-        npc.walk(dest) { arrive(npc, state) }
+    private fun restoreAfterTrack(npc: Npc, state: State) {
+        state.tracking = false
+        npc.abortRoute()
+        npc.moveRestrict = MoveRestrict.Normal
+        npc.ignoreCombatInteractions = false
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()) return
+        lockFacing(npc, state)
+        npc.apPlayer2(state.target, aiPlayerInteractions)
     }
 
-    /**
-     * [StepFactory.createPath] is the same greedy stepper the npc movement processor runs, so a
-     * path that ends on [dest] is exactly a walk the engine will complete this cycle.
-     */
-    private fun canReach(npc: Npc, dest: CoordGrid): Boolean {
-        if (dest == npc.coords) return true
+    private fun nextAttackDue(npc: Npc): Int {
+        val encounter = deps.encounter(npc)
+        return encounter.nextAttackTick ?: (encounter.lastAbilityTick + ATTACK_RATE)
+    }
+
+    private fun spotOf(npc: Npc, state: State): Spot =
+        if (npc.coords.x == state.edgeX) Spot.Edge else Spot.Back
+
+    private fun recover(npc: Npc, state: State) {
+        npc.abortRoute()
+        npc.ignoreCombatInteractions = false
+        npc.moveRestrict = MoveRestrict.Normal
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()) return
+        npc.apPlayer2(state.target, aiPlayerInteractions)
+    }
+
+    private fun pathTo(npc: Npc, dest: CoordGrid): List<CoordGrid>? {
+        if (dest == npc.coords) return emptyList()
         val selfFlag = npc.blockWalkCollisionFlag
         if (selfFlag != null) {
             npc.removeBlockWalkCollision(deps.collision, npc.coords)
@@ -200,77 +327,13 @@ constructor(
                     npc.addBlockWalkCollision(deps.collision, npc.coords)
                 }
             }
-        return path.lastOrNull() == dest
+        return path.takeIf { it.lastOrNull() == dest }
     }
 
-    /**
-     * The titan attacks one to two ticks after its last step in the capture, never on the same tick
-     * it stops walking, and it turns before the first attack. The interaction is therefore resumed
-     * [SETTLE_TICKS] after the route ends, which is also when the front/back dwell starts counting.
-     */
-    private fun arrive(npc: Npc, state: State) {
-        if (state.mode != Mode.Walking) return
-        state.mode = Mode.Engaged
-        state.since = deps.mapClock.cycle
-        state.dwell = SETTLE_TICKS
-        npc.abortRoute()
-        npc.moveRestrict = MoveRestrict.Normal
-        npc.ignoreCombatInteractions = false
-        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()) return
-        lockFacing(npc, state)
-        deps.worldQueues.add(SETTLE_TICKS) {
-            if (states[npc] !== state || state.mode != Mode.Engaged) return@add
-            if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !state.target.isValidTarget()) return@add
-            if (!npc.isFacingLocked) {
-                lockFacing(npc, state)
-            }
-            val front = isAtFront(npc, state)
-            state.since = deps.mapClock.cycle
-            state.dwell = if (front) FRONT_DWELL else BACK_DWELL
-            logger.debug {
-                "[royal-titans] patrol re-engage ${npc.type.internalName} " +
-                    "(${npc.coords.x}, ${npc.coords.z}) front=$front dwell=${state.dwell}"
-            }
-            npc.apPlayer2(state.target, aiPlayerInteractions)
-        }
-    }
-
-    private fun isAtFront(npc: Npc, state: State): Boolean {
-        val spawnX = npc.spawnCoords.x
-        return if (state.westStrip) npc.coords.x >= spawnX else npc.coords.x <= spawnX
-    }
-
-    /**
-     * Pins the titan's facing to its own arena half instead of the player it is fighting. The lock
-     * square sits well outside the strip so the angle stays cardinal while it walks, and it is
-     * re-applied whenever something (e.g. a phase transition) clears it.
-     */
     private fun lockFacing(npc: Npc, state: State) {
         val offset = if (state.westStrip) FACE_DISTANCE else -FACE_DISTANCE
         val target = CoordGrid(npc.coords.x + offset, npc.coords.z, npc.coords.level)
         npc.lockFacing(target, targetWidth = 1, targetLength = 1)
-    }
-
-    private fun destination(npc: Npc, state: State): CoordGrid? {
-        val origin = npc.spawnCoords
-        val lowX = if (state.westStrip) origin.x - STRIP_HALF_WIDTH else origin.x
-        val highX = if (state.westStrip) origin.x else origin.x + STRIP_HALF_WIDTH
-        val preferred = if (deps.random.of(2) == 0) lowX else highX
-        val x = if (preferred == npc.coords.x) (if (preferred == lowX) highX else lowX) else preferred
-        val otherX = if (x == lowX) highX else lowX
-        val z = (state.target.coords.z + deps.random.of(-1, 1)).coerceIn(state.playableZ)
-        // Prefer the requested row, then nearby rows, then the other column. A row can be
-        // walkable at one column but blocked at another where the ledge narrows, so only offer
-        // destinations with a complete route for the titan's own size and walk restriction.
-        for (candidateX in intArrayOf(x, otherX)) {
-            for (offset in Z_OFFSETS) {
-                val candidateZ = z + offset
-                if (candidateZ !in state.playableZ) continue
-                val candidate = CoordGrid(candidateX, candidateZ, origin.level)
-                if (canReach(npc, candidate)) return candidate
-            }
-        }
-        return null
     }
 
     private enum class Mode {
@@ -278,25 +341,40 @@ constructor(
         Walking,
     }
 
+    private enum class Spot {
+        Edge,
+        Back,
+    }
+
+    private class WalkPlan(
+        val startAt: Int,
+        val dest: CoordGrid,
+        val advance: Boolean,
+        val steps: Int,
+    )
+
     private class State(var target: Player, val westStrip: Boolean) {
         var mode: Mode = Mode.Engaged
         var since: Int = 0
-        var dwell: Int = STAND_TICKS
-        var started: Boolean = false
         var playableZ: IntRange = 0..0
+        var edgeX: Int = 0
+        var backX: Int = 0
         var walkFrom: CoordGrid = CoordGrid.NULL
         var walkDest: CoordGrid = CoordGrid.NULL
+        var plan: WalkPlan? = null
+        var tracking: Boolean = false
     }
 
     private companion object {
         private const val STRIP_HALF_WIDTH = 2
-        private val Z_OFFSETS = intArrayOf(0, -1, 1, -2, 2, -3, 3, -4, 4)
-        private const val STAND_TICKS = 14
-        private const val FIRST_DWELL = 4
-        private const val FRONT_DWELL = 30
-        private const val BACK_DWELL = 14
+        private const val INITIAL_WALK_DELAY = 5
+        private const val WALK_DELAY_TICKS = 9
+        private const val WALK_MIN_STEPS = 2
+        private const val WALK_MAX_STEPS = 6
+        private const val STAY_AFTER_STOMP_PERCENT = 83
+        private const val ADVANCE_PERCENT = 45
         private const val SETTLE_TICKS = 2
-        private const val MAX_STAND_TICKS = 60
+        private const val ATTACK_RATE = 7
         private const val MAX_WALK_TICKS = 20
         private const val FACE_DISTANCE = 8
         private const val MAX_Z = 16383

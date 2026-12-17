@@ -22,8 +22,8 @@ internal object RoyalTitansArena {
     const val CENTRE_NORTH = 2
     const val MINION_ROW_MIN = -5
     const val MINION_ROW_MAX = 5
-    const val WALL_ROW_MIN = -5
-    const val WALL_ROW_MAX = 7
+    const val WALL_ROW_MIN = -4
+    const val WALL_ROW_MAX = 6
 
     fun columns(spawn: CoordGrid, element: TitanElement): IntRange =
         if (element == TitanElement.Fire) {
@@ -55,6 +55,17 @@ internal object RoyalTitansArena {
             for (x in xs) {
                 for (z in zs) {
                     add(CoordGrid(x, z, level))
+                }
+            }
+        }
+    }
+
+    fun phaseTwoFootprint(spawn: CoordGrid, element: TitanElement): List<CoordGrid> {
+        val corner = phaseTwoPosition(spawn, element)
+        return buildList(9) {
+            for (dx in 0..2) {
+                for (dz in 0..2) {
+                    add(CoordGrid(corner.x + dx, corner.z + dz, corner.level))
                 }
             }
         }
@@ -175,13 +186,11 @@ internal object RoyalTitansArena {
         // side ledges. Roll within the titan's own column strip instead of a raw offset range.
         val column = columns(spawn, element).first + roll(0..4)
         val startRow =
-            if (phaseTwo) {
-                // Phase two elementals stay inside the seven-row middle band and must never
-                // spawn on the blocked end-zone tiles.
-                val south = spawn.z + BAND_SOUTH
-                south + roll(0..(BAND_NORTH - BAND_SOUTH - 2))
-            } else {
-                spawn.z + roll(MINION_ROW_MIN..MINION_ROW_MAX)
+            when {
+                phaseTwo && element == TitanElement.Fire -> spawn.z + 2 + roll(0..2)
+                phaseTwo -> spawn.z - 2 + roll(0..2)
+                element == TitanElement.Fire -> spawn.z + 3 + roll(0..2)
+                else -> spawn.z - 5 + roll(0..2)
             }
         return List(3) { CoordGrid(column, startRow + it, spawn.level) }
     }

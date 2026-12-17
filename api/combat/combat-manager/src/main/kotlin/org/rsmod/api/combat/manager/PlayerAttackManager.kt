@@ -2193,11 +2193,12 @@ constructor(
         target: PathingEntity,
         spotanim: String,
         projanim: String,
+        endTimeOffset: Int = 0,
     ): ProjAnim {
         val spotanimType = SpotanimType(spotanim.asRSCM(RSCMType.SPOTANIM))
         return when (target) {
-            is Npc -> spawnProjectile(source, target, spotanimType, projanim)
-            is Player -> spawnProjectile(source, target, spotanimType, projanim)
+            is Npc -> spawnProjectile(source, target, spotanimType, projanim, endTimeOffset)
+            is Player -> spawnProjectile(source, target, spotanimType, projanim, endTimeOffset)
         }
     }
 
@@ -2206,9 +2207,10 @@ constructor(
         target: Npc,
         spotanim: SpotanimType,
         projanim: String,
+        endTimeOffset: Int = 0,
     ): ProjAnim {
         source.attackRecord?.addProjectile(spotanim.id, projanim)
-        return worldRepo.projAnim(source, target, spotanim, projanim)
+        return worldRepo.projAnim(source, target, spotanim, projanim, endTimeOffset)
     }
 
     public fun spawnProjectile(
@@ -2216,9 +2218,10 @@ constructor(
         target: Player,
         spotanim: SpotanimType,
         projanim: String,
+        endTimeOffset: Int = 0,
     ): ProjAnim {
         source.attackRecord?.addProjectile(spotanim.id, projanim)
-        return worldRepo.projAnim(source, target, spotanim, projanim)
+        return worldRepo.projAnim(source, target, spotanim, projanim, endTimeOffset)
     }
 
     public fun soundArea(

@@ -1,5 +1,7 @@
 package org.rsmod.content.bosses.royaltitans
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -15,12 +17,11 @@ import org.rsmod.game.entity.Player
 
 /**
  * The Royal Titans elementals use their own spell rules:
- * - hit chance is magic attack bonus + 30, with a 30% floor and x1.45 from the void mage set;
+ * - Wind Strike always hits;
+ * - other spells hit with magic attack bonus + 30, with a 30% floor and x1.45 from the void mage
+ *   set;
  * - the opposing-element spell (water on fire, fire on ice) always deals its maximum damage;
- * - that spell cleaves every same-element elemental in the 3x3 around the primary target.
- *
- * The cleave itself lives in [RoyalTitansElementals]; this hook supplies the accuracy, max-hit and
- * hit-queued rules.
+ * - water and fire spells splash every other live elemental in the 3x3 around the primary target.
  */
 class RoyalTitansElementalSpells
 @Inject
@@ -31,6 +32,7 @@ constructor(
 ) : NpcSpellHitHook {
     override fun rollHit(player: Player, npc: Npc, spell: ItemServerType): Boolean? {
         if (!elementals.isElemental(npc)) return null
+        if (spell.id == WIND_STRIKE) return true
         val chance = hitChancePercent(player)
         return deps.random.of(100) < chance
     }
@@ -40,15 +42,11 @@ constructor(
         return element.isCleavedBy(spell)
     }
 
-    override fun onHitQueued(
+    override fun splashTargets(
         player: Player,
         npc: Npc,
         spell: ItemServerType,
-        damage: Int,
-        hitDelay: Int,
-    ) {
-        elementals.cleave(player, npc, spell, damage, hitDelay)
-    }
+    ): Collection<Npc> = elementals.splashTargets(npc, spell)
 
     private fun hitChancePercent(player: Player): Int {
         val base = (bonuses.offensiveMagicBonus(player) + 30).coerceAtLeast(30)
@@ -61,4 +59,8 @@ constructor(
             EquipmentChecks.isVoidTop(torso) &&
             EquipmentChecks.isVoidRobe(legs) &&
             EquipmentChecks.isVoidGloves(hands)
+
+    private companion object {
+        private val WIND_STRIKE = "obj.01_wind_strike".asRSCM(RSCMType.OBJ)
+    }
 }

@@ -8,6 +8,8 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import org.junit.jupiter.api.Test
+import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.player.disablePrayersIndividually
 import org.rsmod.api.player.hook.PrayerEnableHook
 import org.rsmod.api.player.ui.ifOpenTop
 import org.rsmod.api.player.ui.ifSetEvents
@@ -62,6 +64,100 @@ class PrayerCollisionTest {
             player.ifButton(ServerCacheManager.fromComponent(ORB))
             advance()
             assertActive(repo)
+        }
+
+    @Test
+    fun GameTestState.`unlocked deadeye and mystic vigour set and clear upgraded active varbits`() =
+        prayerTest { repo ->
+            player.setVarBit(DEADEYE_UNLOCKED, 1)
+            player.setVarBit(MYSTIC_VIGOUR_UNLOCKED, 1)
+
+            select(repo, EAGLE_EYE)
+            assertEquals(1, player.vars[EAGLE_EYE])
+            assertEquals(1, player.vars[DEADEYE])
+
+            select(repo, EAGLE_EYE)
+            assertEquals(0, player.vars[EAGLE_EYE])
+            assertEquals(0, player.vars[DEADEYE])
+
+            select(repo, MYSTIC_MIGHT)
+            assertEquals(1, player.vars[MYSTIC_MIGHT])
+            assertEquals(1, player.vars[MYSTIC_VIGOUR])
+
+            select(repo, EAGLE_EYE)
+            assertEquals(1, player.vars[DEADEYE])
+            assertEquals(0, player.vars[MYSTIC_MIGHT])
+            assertEquals(0, player.vars[MYSTIC_VIGOUR])
+
+            player.setVarBit(DEADEYE_UNLOCKED, 0)
+            select(repo, EAGLE_EYE)
+            assertEquals(0, player.vars[EAGLE_EYE])
+            select(repo, EAGLE_EYE)
+            assertEquals(1, player.vars[EAGLE_EYE])
+            assertEquals(0, player.vars[DEADEYE])
+        }
+
+    @Test
+    fun GameTestState.`unlocked upgraded prayers use their own level and name`() =
+        prayerTest { repo ->
+            val eagleEye = repo.prayerList.single { it.enabled == EAGLE_EYE }
+            val mysticMight = repo.prayerList.single { it.enabled == MYSTIC_MIGHT }
+            assertEquals(44, eagleEye.effectiveLevel(player))
+            assertEquals("Eagle Eye", eagleEye.effectiveName(player))
+            assertEquals(45, mysticMight.effectiveLevel(player))
+            assertEquals("Mystic Might", mysticMight.effectiveName(player))
+
+            player.setVarBit(DEADEYE_UNLOCKED, 1)
+            player.setVarBit(MYSTIC_VIGOUR_UNLOCKED, 1)
+            assertEquals(62, eagleEye.effectiveLevel(player))
+            assertEquals("Deadeye", eagleEye.effectiveName(player))
+            assertEquals(63, mysticMight.effectiveLevel(player))
+            assertEquals("Mystic Vigour", mysticMight.effectiveName(player))
+
+            player.setBaseLevel("stat.prayer", 61)
+            player.setCurrentLevel("stat.prayer", 61)
+            select(repo, EAGLE_EYE)
+            assertEquals(0, player.vars[EAGLE_EYE])
+            assertEquals(0, player.vars[DEADEYE])
+        }
+
+    @Test
+    fun GameTestState.`disabling all prayers clears upgraded active varbits`() =
+        prayerTest { repo ->
+            player.setVarBit(DEADEYE_UNLOCKED, 1)
+            player.setVarBit(MYSTIC_VIGOUR_UNLOCKED, 1)
+            select(repo, EAGLE_EYE)
+            assertEquals(1, player.vars[EAGLE_EYE])
+            assertEquals(1, player.vars[DEADEYE])
+            player.disablePrayers()
+            assertEquals(0, player.vars[EAGLE_EYE])
+            assertEquals(0, player.vars[DEADEYE])
+
+            select(repo, MYSTIC_MIGHT)
+            assertEquals(1, player.vars[MYSTIC_MIGHT])
+            assertEquals(1, player.vars[MYSTIC_VIGOUR])
+            player.disablePrayersIndividually()
+            assertEquals(0, player.vars[MYSTIC_MIGHT])
+            assertEquals(0, player.vars[MYSTIC_VIGOUR])
+        }
+
+    @Test
+    fun GameTestState.`quick prayers activate and clear upgraded active varbits`() =
+        prayerTest { repo ->
+            player.setVarBit(DEADEYE_UNLOCKED, 1)
+            player.ifButton(ServerCacheManager.fromComponent(ORB), op = IfButtonOp.Op2)
+            advance()
+            select(repo, EAGLE_EYE, quick = true)
+            player.ifButton(ServerCacheManager.fromComponent("component.quickprayer:close"))
+            advance()
+            player.ifButton(ServerCacheManager.fromComponent(ORB))
+            advance()
+            assertEquals(1, player.vars[EAGLE_EYE])
+            assertEquals(1, player.vars[DEADEYE])
+            player.ifButton(ServerCacheManager.fromComponent(ORB))
+            advance()
+            assertEquals(0, player.vars[EAGLE_EYE])
+            assertEquals(0, player.vars[DEADEYE])
         }
 
     private fun GameTestState.prayerTest(test: GameTestScope.(PrayerRepository) -> Unit) {
@@ -122,5 +218,10 @@ class PrayerCollisionTest {
         const val SUPERHUMAN = "varbit.prayer_superhumanstrength"
         const val REFLEXES = "varbit.prayer_incrediblereflexes"
         const val EAGLE_EYE = "varbit.prayer_eagleeye"
+        const val MYSTIC_MIGHT = "varbit.prayer_mysticmight"
+        const val DEADEYE = "varbit.prayer_deadeye"
+        const val MYSTIC_VIGOUR = "varbit.prayer_mysticvigour"
+        const val DEADEYE_UNLOCKED = "varbit.prayer_deadeye_unlocked"
+        const val MYSTIC_VIGOUR_UNLOCKED = "varbit.prayer_mystic_vigour_unlocked"
     }
 }

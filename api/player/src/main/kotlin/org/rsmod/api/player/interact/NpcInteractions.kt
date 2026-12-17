@@ -11,6 +11,7 @@ import org.rsmod.api.player.events.interact.NpcDefaultEvents
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.events.interact.NpcUnimplementedEvents
 import org.rsmod.api.player.events.interact.OpEvent
+import org.rsmod.api.player.hook.PlayerNpcInteractHook
 import org.rsmod.api.player.hook.PlayerNpcOpHook
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
@@ -26,6 +27,7 @@ public class NpcInteractions
 constructor(
     private val eventBus: EventBus,
     private val opHooks: Set<@JvmSuppressWildcards PlayerNpcOpHook> = emptySet(),
+    private val interactHooks: Set<@JvmSuppressWildcards PlayerNpcInteractHook> = emptySet(),
 ) {
     public fun interact(player: Player, npc: Npc, op: InteractionOp) {
         val opTrigger = hasOpTrigger(player, npc, op)
@@ -41,6 +43,13 @@ constructor(
         player.faceNpc(npc)
         player.interaction = interaction
         player.routeRequest = routeRequest
+        notifyInteract(player, npc, op)
+    }
+
+    public fun notifyInteract(player: Player, npc: Npc, op: InteractionOp) {
+        for (hook in interactHooks) {
+            hook.onInteract(player, npc, op)
+        }
     }
 
     public fun opTrigger(

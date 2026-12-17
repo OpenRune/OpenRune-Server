@@ -73,6 +73,7 @@ constructor(
         player.interaction = interaction
         player.routeRequest = routeRequest
         player.tempMoveSpeed = speed
+        npcInteractions.notifyInteract(player, npc, message.interactionOp)
         logger.debug { "OpNpc: op=${message.op}, npc=$npc" }
     }
 }

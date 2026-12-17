@@ -5,6 +5,7 @@ instance_royal_titans = 63232
 royal_titans_deaths = 65000
 royal_titans_best_time = 65001
 royal_titans_dontaskagain = 65002
+royal_titans_giantsoul_intro = 65003
 
 [gamevals.headbar]
 royal_titans_area_attack_timer = 78

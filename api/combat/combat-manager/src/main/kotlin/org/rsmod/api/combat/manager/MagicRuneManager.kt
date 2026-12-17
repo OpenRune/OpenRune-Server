@@ -106,6 +106,25 @@ constructor(
     }
 
     /**
+     * Returns `true` if the player meets all requirements needed to cast [spell], and if [book]
+     * matches the spell's required [MagicSpell.spellbook]. Unlike [canCastSpell], this function
+     * does not send any failure messages.
+     *
+     * **Note:** This does **not** consume any objs or modify varp values (e.g., rune pouch
+     * quantities).
+     */
+    public fun canCastSpellSilently(
+        player: Player,
+        spell: MagicSpell,
+        book: Spellbook = player.spellbook,
+    ): Boolean {
+        if (validateAccess(player, spell, book, sendMessages = false) != null) {
+            return false
+        }
+        return validateSpell(player, spell).none(MagicRunes.Validation::isInvalid)
+    }
+
+    /**
      * Returns `true` if the player has all the consumable requirements needed to cast [spell].
      * Otherwise, sends the appropriate missing-requirement message to [player] and returns `false`.
      */
@@ -315,19 +334,24 @@ constructor(
         player: Player,
         spell: MagicSpell,
         book: Spellbook,
+        sendMessages: Boolean = true,
     ): CastResult.Failure? {
         if (spell.spellbook != book) {
             // Official behavior: This does not send a message - it simply no-ops.
             return CastResult.Failure.IncorrectSpellbook
         }
         if (player.magicLvl < spell.levelReq) {
-            player.mes("Your Magic level is not high enough for this spell.")
+            if (sendMessages) {
+                player.mes("Your Magic level is not high enough for this spell.")
+            }
             return CastResult.Failure.MissingLevelRequirement
         }
         val quest = spell.questReq
         if (quest != null && questRequirements.any { !it.hasCompleted(player, quest) }) {
-            val name = QuestRow.getRow("dbrow.$quest").displayname
-            player.mes("You need to complete $name to cast this spell.")
+            if (sendMessages) {
+                val name = QuestRow.getRow("dbrow.$quest").displayname
+                player.mes("You need to complete $name to cast this spell.")
+            }
             return CastResult.Failure.MissingQuestRequirement
         }
         return null

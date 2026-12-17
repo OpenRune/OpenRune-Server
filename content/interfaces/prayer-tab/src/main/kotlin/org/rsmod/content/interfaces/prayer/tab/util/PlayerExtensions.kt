@@ -1,6 +1,5 @@
 package org.rsmod.content.interfaces.prayer.tab.util
 
-import dev.openrune.types.varp.isType
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
@@ -8,6 +7,13 @@ import org.rsmod.content.interfaces.prayer.tab.Prayer
 import org.rsmod.game.entity.Player
 
 internal var Player.drainCounter by intVarBit("varbit.prayer_drain_counter")
+
+internal fun ProtectedAccess.setPrayerActive(prayer: Prayer, active: Boolean) {
+    vars[prayer.enabled] = if (active) 1 else 0
+    val upgradedActive = prayer.upgradedActive ?: return
+    val upgradedUnlock = prayer.upgradedUnlock ?: return
+    vars[upgradedActive] = if (active && vars[upgradedUnlock] != 0) 1 else 0
+}
 
 internal fun ProtectedAccess.enablePrayerStatRegen(prayer: Prayer) {
     when {

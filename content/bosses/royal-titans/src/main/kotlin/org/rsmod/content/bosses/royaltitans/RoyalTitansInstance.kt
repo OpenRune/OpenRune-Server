@@ -1,6 +1,8 @@
 ﻿package org.rsmod.content.bosses.royaltitans
 
 import jakarta.inject.Inject
+import org.rsmod.api.db.gateway.GameDbManager
+import org.rsmod.api.db.gateway.model.GameDbResult
 import org.rsmod.api.instances.BossInstanceRegistry
 import org.rsmod.api.instances.InstanceAccess
 import org.rsmod.api.instances.InstanceArea
@@ -9,6 +11,8 @@ import org.rsmod.api.instances.InstanceNpc
 import org.rsmod.api.instances.InstanceScript
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.instances.SessionState
+import org.rsmod.api.net.central.CentralSocialService
+import org.rsmod.api.net.central.OpenRuneCentralWorldLink
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.mes
@@ -20,6 +24,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.table.MusicRow
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -36,6 +41,9 @@ constructor(
     private val encounter: RoyalTitansEncounter,
     private val locInteractions: LocInteractions,
     private val musicPlayer: MusicPlayer,
+    private val playerList: PlayerList,
+    private val social: CentralSocialService,
+    private val db: GameDbManager,
 ) : InstanceScript(registry) {
 
     private var Player.dontAskAgain by boolVarp("varp.royal_titans_dontaskagain")
@@ -62,9 +70,10 @@ constructor(
                     else -> return@onEnterPrelude
                 }
             val fresh = result.isFreshRun()
-            enterPrelude(enter)
-            if (fresh) {
-                engageTitans(session, player)
+            enterPrelude(enter) {
+                if (fresh) {
+                    engageTitans(session, player)
+                }
             }
         }
         onEnterObject { openEntryMenu() }
@@ -81,14 +90,19 @@ constructor(
         onApLoc2(ESCAPE_LOC_SYMBOL) { quickEscape() }
     }
 
-    private suspend fun ProtectedAccess.enterPrelude(enter: suspend ProtectedAccess.() -> Unit) {
+    private suspend fun ProtectedAccess.enterPrelude(
+        enter: suspend ProtectedAccess.() -> Unit,
+        onEntered: () -> Unit,
+    ) {
         anim("seq.human_longcrawl")
         soundSynth(CRAWL_SOUND, loops = 2, delay = 4)
         fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, FADE_CLIENT_CYCLES)
-        delay(2)
+        delay(1)
         minimapHideMap()
-        enter()
         delay(2)
+        enter()
+        onEntered()
+        delay(1)
         minimapReset()
         closeFadeOverlay(cycles = 2)
         musicPlayer.unlockAndPlay(player, MusicRow.getRow(MUSIC))
@@ -109,34 +123,41 @@ constructor(
                 3,
                 title = "Select an option",
             )
-        if (pick == 3) {
-            return
+        when (pick) {
+            1 -> startFight()
+            2 -> joinFight()
         }
-        if (!player.dontAskAgain) {
-            startDialogue { mesbox(ENTRY_WARNING) }
-            val confirm =
-                choice3(
-                    "Yes.",
-                    1,
-                    "Yes, and don't ask again.",
-                    2,
-                    "No.",
-                    3,
-                    title = "Are you sure you wish to proceed?",
-                )
-            when (confirm) {
-                2 -> player.dontAskAgain = true
-                3 -> return
+    }
+
+    private suspend fun ProtectedAccess.confirmEntry(): Boolean {
+        if (player.dontAskAgain) {
+            return true
+        }
+        startDialogue { mesbox(ENTRY_WARNING) }
+        val confirm =
+            choice3(
+                "Yes.",
+                1,
+                "Yes, and don't ask again.",
+                2,
+                "No.",
+                3,
+                title = CONFIRM_TITLE,
+            )
+        return when (confirm) {
+            2 -> {
+                player.dontAskAgain = true
+                true
             }
-        }
-        if (pick == 1) {
-            startFight()
-        } else {
-            joinFight()
+            3 -> false
+            else -> true
         }
     }
 
     private suspend fun ProtectedAccess.startFight() {
+        if (!confirmEntry()) {
+            return
+        }
         val spec = buildSpec()
         val result = manager.create(player, key, spec, InstanceAccess.Friends, worldClock.cycle)
         completeInstanceEntry(result)
@@ -155,39 +176,116 @@ constructor(
             mes("You are already inside an instance.")
             return
         }
-        val name = stringDialog("Enter the player's name:")
+        val name = nameDialogMode8(JOIN_PROMPT)
         if (name.isBlank()) {
             mes("No player name entered.")
             return
         }
-        val session = manager.sessionForKeyAndMemberName(key, name.trim())
-        if (session == null) {
-            mes("No fight found for '${name.trim()}'.")
+        val trimmed = name.trim()
+        val owner = findPlayerByName(trimmed)
+        val session =
+            owner?.uuid?.let { uuid ->
+                manager.sessionsForKey(key).firstOrNull { it.owner == uuid }
+            }
+        if (owner == null || session == null) {
+            mes("No fight found for '$trimmed'.")
             return
         }
-        if (session.state is SessionState.Grace) {
+        if (!isFriendOnOwnerList(owner, player)) {
+            mes(NOT_FRIENDS_MESSAGE)
+            return
+        }
+        if (manager.sessionForPlayer(player) != null) {
+            mes("You are already inside an instance.")
+            return
+        }
+        val currentOwner = findPlayerByName(trimmed)
+        val currentSession =
+            currentOwner?.uuid?.let { uuid ->
+                manager.sessionsForKey(key).firstOrNull { it.owner == uuid }
+            }
+        if (currentOwner == null || currentSession == null) {
+            mes("No fight found for '$trimmed'.")
+            return
+        }
+        if (currentSession.state is SessionState.Grace) {
             mes("That fight has already ended.")
             return
         }
-        if (session.isFull()) {
+        if (currentSession.isFull()) {
             mes("That fight is full.")
             return
         }
         val uuid = player.uuid
-        if (session.occupants.isNotEmpty() && uuid != null && uuid in session.departed) {
+        if (currentSession.occupants.isNotEmpty() && uuid != null && uuid in currentSession.departed) {
             mes("You cannot re-join a fight you have already left.")
             return
         }
-        if (session.occupants.isNotEmpty()) {
-            val failure = ongoingFightJoinFailure(session)
+        if (currentSession.occupants.isNotEmpty()) {
+            val failure = ongoingFightJoinFailure(currentSession)
             if (failure != null) {
                 mes(failure)
                 return
             }
         }
-        val result = manager.join(player, session, worldClock.cycle, code = null, forceAccess = false)
+        if (!confirmEntry()) {
+            return
+        }
+        val result =
+            manager.join(player, currentSession, worldClock.cycle, code = null, forceAccess = false)
         completeInstanceEntry(result)
     }
+
+    private fun findPlayerByName(name: String): Player? =
+        playerList.firstOrNull { it.uuid != null && nameMatches(it, name) }
+
+    private fun nameMatches(player: Player, name: String): Boolean =
+        matchesName(player.displayName, name) || matchesName(player.username, name)
+
+    private suspend fun ProtectedAccess.isFriendOnOwnerList(
+        owner: Player,
+        player: Player,
+    ): Boolean {
+        if (owner.characterId <= 0) {
+            return false
+        }
+        val response =
+            arrayOfNulls<GameDbResult<OpenRuneCentralWorldLink.CentralSocialSnapshotResult>>(1)
+        db.request(
+            request = { social.socialSnapshot(owner.characterId) },
+            response = { result -> response[0] = result },
+        )
+        var waited = 0
+        while (response[0] == null && waited < FRIEND_LOOKUP_TIMEOUT_TICKS) {
+            delay(1)
+            waited++
+        }
+        val result =
+            when (val completed = response[0]) {
+                is GameDbResult.Ok -> completed.value
+                else -> return false
+            }
+        val snapshot =
+            when (result) {
+                is OpenRuneCentralWorldLink.CentralSocialSnapshotResult.Ok -> result.snapshot
+                is OpenRuneCentralWorldLink.CentralSocialSnapshotResult.Failed -> return false
+            }
+        val playerNames =
+            listOf(player.displayName, player.username, player.previousDisplayName)
+                .filter { it.isNotBlank() }
+                .mapTo(mutableSetOf(), ::normaliseName)
+        return snapshot.friends.any { friend ->
+            listOf(friend.displayName, friend.previousDisplayName)
+                .filterNotNull()
+                .any { normaliseName(it) in playerNames }
+        }
+    }
+
+    private fun matchesName(first: String, second: String): Boolean =
+        normaliseName(first) == normaliseName(second)
+
+    private fun normaliseName(name: String): String =
+        name.trim().replace('_', ' ').lowercase()
 
     /** OSRS allows a late join until both titans have lost more than 25% of their health. */
     private fun ongoingFightJoinFailure(session: InstanceSession): String? {
@@ -229,6 +327,12 @@ constructor(
         // took the server down on entry.
         private const val MUSIC = "dbrow.music_in_the_pits"
         private const val CRAWL_SOUND = "synth.climbing_loop"
+        private const val JOIN_PROMPT =
+            "Whose fight would you like to join? You must be on their friends' list."
+        private const val CONFIRM_TITLE = "Are you sure you wish to proceed?"
+        private const val NOT_FRIENDS_MESSAGE =
+            "You must be on their friends' list to join their fight."
+        private const val FRIEND_LOOKUP_TIMEOUT_TICKS = 100
         private const val FADE_CLEAR = 255
         private const val FADE_BLACK = 0
         private const val FADE_CLIENT_CYCLES = 50

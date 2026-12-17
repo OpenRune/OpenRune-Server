@@ -46,14 +46,32 @@ constructor(
         }
     }
 
+    public fun onTarget(player: Player, npc: Npc) {
+        expireStale()
+        if (npcBarMode(npc) != BossHpBarMode.ON_ATTACK) return
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        val key = player.uuid ?: return
+        val existing = tracked[key]
+        if (existing != null && existing.npc === npc) {
+            existing.lastTick = worldClock.cycle
+            script.onUpdate(player, npc)
+            return
+        }
+        tracked[key] = AttackEntry(player, npc, worldClock.cycle)
+        if (existing == null) {
+            player.softTimer(COMBAT_CHECK_TIMER, ATTACK_TIMEOUT_TICKS)
+        }
+        script.onTarget(player, npc)
+        script.onUpdate(player, npc)
+    }
+
     private fun handleOnAttack(player: Player, npc: Npc) {
         val key = player.uuid ?: return
         val existing = tracked[key]
 
         if (existing == null || existing.npc !== npc) {
-            if (existing != null) script.onClose(existing.player, existing.npc)
             tracked[key] = AttackEntry(player, npc, worldClock.cycle)
-            script.onOpen(player, npc)
+            script.onTarget(player, npc)
             if (existing == null) {
                 player.softTimer(COMBAT_CHECK_TIMER, ATTACK_TIMEOUT_TICKS)
             }

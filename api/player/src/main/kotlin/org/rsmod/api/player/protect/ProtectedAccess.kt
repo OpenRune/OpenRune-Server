@@ -64,6 +64,7 @@ import org.rsmod.api.player.hit.takeInstantHit
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.api.player.input.ResumePLongDialogInput
+import org.rsmod.api.player.input.ResumePNameDialogInput
 import org.rsmod.api.player.input.ResumePObjDialogInput
 import org.rsmod.api.player.input.ResumePStringDialogInput
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -83,6 +84,7 @@ import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.ClientScripts.chatDefaultRestoreInput
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode14
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode7
+import org.rsmod.api.player.output.ClientScripts.mesLayerMode8
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode9
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.output.clearMapFlag
@@ -2899,6 +2901,13 @@ public class ProtectedAccess(
         val modal = player.ui.getModalOrNull("component.toplevel_osrs_stretch:mainmodal")
         val input = coroutine.pause(ResumePStringDialogInput::class)
         return resumeWithMainModalProtectedAccess(input.text, modal)
+    }
+
+    public suspend fun nameDialogMode8(title: String): String {
+        mesLayerMode8(player, title)
+        val modal = player.ui.getModalOrNull("component.toplevel_osrs_stretch:mainmodal")
+        val input = coroutine.pause(ResumePNameDialogInput::class)
+        return resumeWithMainModalProtectedAccess(input.name, modal)
     }
 
     /**

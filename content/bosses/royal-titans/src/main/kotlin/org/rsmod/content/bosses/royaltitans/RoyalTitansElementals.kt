@@ -11,7 +11,6 @@ import java.util.IdentityHashMap
 import kotlin.math.max
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.combat.commons.magic.MagicSpellChecks
-import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.npc.apPlayer2
@@ -40,7 +39,6 @@ constructor(
     private val deps: BossDeps,
     private val aiPlayerInteractions: AiPlayerInteractions,
     private val npcList: NpcList,
-    private val playerAttackManager: PlayerAttackManager,
     private val instances: InstanceManager,
 ) {
     private val active: MutableMap<Npc, ActiveElemental> = IdentityHashMap()
@@ -49,9 +47,25 @@ constructor(
 
     internal fun elementOf(npc: Npc): TitanElement? = active[npc]?.element
 
-    fun register(script: ScriptContext, spawnFor: (Npc) -> CoordGrid) {
+    internal fun hasOwnElementals(npc: Npc): Boolean {
+        val owner = instances.instanceForNpc(npc) ?: return false
+        val element = TitanElement.of(npc) ?: return false
+        return active.entries.any { (other, record) ->
+            other.isSlotAssigned &&
+                other.hitpoints > 0 &&
+                record.owner == owner &&
+                record.element == element
+        }
+    }
+
+    fun register(
+        script: ScriptContext,
+        spawnFor: (Npc) -> CoordGrid,
+        onCast: (Npc) -> Unit = {},
+    ) {
         deps.extensionRegistry.register(CAST_HANDLER) { ctx ->
             cast(ctx.npc, ctx.target, ctx.params, spawnFor(ctx.npc))
+            onCast(ctx.npc)
         }
         script.onEvent<NpcStateEvents.Delete> { active.remove(npc) }
         for (element in TitanElement.entries) {
@@ -124,41 +138,23 @@ constructor(
         ctx.onNpcHit(type) {
             if (npc.hitpoints > 0 || !hit.isFromPlayer) return@onNpcHit
             val player = hit.resolvePlayerSource(deps.playerList) ?: return@onNpcHit
+            npc.spotanim(element.minionDeathSpot)
             player.actionDelay = max(player.currentMapClock, player.actionDelay - 1)
         }
     }
 
-    /**
-     * Water spells cleave fire elementals and fire spells cleave ice elementals. Every elemental of
-     * the primary target's element within the 3x3 around it is hit; the cleave hits reuse the
-     * primary hit's impact delay so they land on the same tick.
-     */
-    internal fun cleave(
-        player: Player,
-        primary: Npc,
-        spell: ItemServerType,
-        damage: Int,
-        hitDelay: Int,
-    ) {
-        val primaryRecord = active[primary] ?: return
-        val element = primaryRecord.element
-        if (!element.isCleavedBy(spell)) return
+    internal fun splashTargets(primary: Npc, spell: ItemServerType): List<Npc> {
+        if (!MagicSpellChecks.isWaterSpell(spell) && !MagicSpellChecks.isFireSpell(spell)) {
+            return emptyList()
+        }
+        val primaryRecord = active[primary] ?: return emptyList()
         val centre = primary.coords
-        for ((other, record) in active.entries.toList()) {
-            if (other === primary || record.owner != primaryRecord.owner || record.element != element) {
-                continue
-            }
-            if (!other.isSlotAssigned || other.hitpoints <= 0) continue
-            if (other.coords.level != centre.level) continue
-            if (other.coords.chebyshevDistance(centre) > 1) continue
-            playerAttackManager.queueMagicHit(
-                source = player,
-                target = other,
-                spell = null,
-                damage = damage,
-                clientDelay = 0,
-                hitDelay = hitDelay,
-            )
+        return active.entries.mapNotNull { (other, record) ->
+            if (other === primary || record.owner != primaryRecord.owner) return@mapNotNull null
+            if (!other.isSlotAssigned || other.hitpoints <= 0) return@mapNotNull null
+            if (other.coords.level != centre.level) return@mapNotNull null
+            if (other.coords.chebyshevDistance(centre) > 1) return@mapNotNull null
+            other
         }
     }
 
@@ -179,13 +175,12 @@ constructor(
     }
 
     private fun spawn(owner: InstanceId, element: TitanElement, tile: CoordGrid, target: Player) {
-        if (active.keys.any { it.isSlotAssigned && it.coords == tile }) return
-        if (deps.npcRepo.findAll(tile).any { it.isSlotAssigned }) return
         val npc = Npc(element.minion, tile)
         deps.npcRepo.add(npc, MINION_LIFETIME)
         active[npc] = ActiveElemental(owner, element)
         npc.anim(element.minionSpawn)
         npc.spotanim(SPAWN_SPOTS.getValue(element))
+        deps.worldRepo.soundArea(tile, element.minionSpawnSound, radius = MINION_SOUND_RANGE)
         npc.apPlayer2(target, aiPlayerInteractions)
         deps.worldQueues.add(EXPLODE_MIN_TICKS + deps.random.of(EXPLODE_TICK_SPREAD)) {
             val record = active[npc]
@@ -224,13 +219,14 @@ constructor(
 
         private const val SUMMON_TICKS = 2
         private const val MINION_LIFETIME = 200
-        private const val EXPLODE_MIN_TICKS = 30
-        private const val EXPLODE_TICK_SPREAD = 11
+        private const val EXPLODE_MIN_TICKS = 16
+        private const val EXPLODE_TICK_SPREAD = 26
         private const val EXPLODE_FADE_TICKS = 2
         private const val MINION_DEATH_FADE_TICKS = 2
         private const val EXPLODE_RADIUS = 1
-        private const val EXPLODE_MIN_HIT = 8
-        private const val EXPLODE_MAX_HIT = 10
+        private const val EXPLODE_MIN_HIT = 1
+        private const val EXPLODE_MAX_HIT = 12
+        private const val MINION_SOUND_RANGE = 5
 
         private val SPAWN_SPOTS =
             mapOf(

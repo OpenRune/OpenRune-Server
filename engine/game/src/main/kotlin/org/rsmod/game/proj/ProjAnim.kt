@@ -106,7 +106,8 @@ public data class ProjAnim(
             target: Npc,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+            endTimeOffset: Int = 0,
+        ): ProjAnim {
 
             val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
                 ?: error("Projectile not found: $internal")
@@ -116,7 +117,7 @@ public data class ProjAnim(
                 startHeight = type.startHeight,
                 endHeight = type.endHeight,
                 startTime = type.delay,
-                endTime = calculateEndTime(source, target, type),
+                endTime = calculateEndTime(source, target, type) + endTimeOffset,
                 angle = type.angle,
                 progress = type.progress,
                 sourceIndex = noSourceSlot,
@@ -131,7 +132,8 @@ public data class ProjAnim(
             target: Player,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+            endTimeOffset: Int = 0,
+        ): ProjAnim {
 
             val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
                 ?: error("Projectile not found: $internal")
@@ -141,7 +143,7 @@ public data class ProjAnim(
                 startHeight = type.startHeight,
                 endHeight = type.endHeight,
                 startTime = type.delay,
-                endTime = calculateEndTime(source, target, type),
+                endTime = calculateEndTime(source, target, type) + endTimeOffset,
                 angle = type.angle,
                 progress = type.progress,
                 sourceIndex = noSourceSlot,
@@ -216,7 +218,7 @@ public data class ProjAnim(
             target: CoordGrid,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+        ): ProjAnim {
 
             val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
                 ?: error("Projectile not found: $internal")
@@ -266,7 +268,7 @@ public data class ProjAnim(
             target: Player,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+        ): ProjAnim {
 
             val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
                 ?: error("Projectile not found: $internal")

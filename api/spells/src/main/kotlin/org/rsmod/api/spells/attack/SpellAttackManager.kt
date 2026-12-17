@@ -13,6 +13,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.proj.ProjAnim
 
@@ -56,6 +57,8 @@ constructor(
      * @see [MagicRuneManager.attemptCast]
      * @see [stopCombat]
      */
+    public fun isAutocastEnabled(access: ProtectedAccess): Boolean = access.autocastEnabled
+
     /** Runs the registered [SpellCastHook.afterSpell] hooks. */
     public suspend fun afterSpell(
         access: ProtectedAccess,
@@ -160,6 +163,15 @@ constructor(
             sunfireRune = castResult.consumedRune() && castResult.usedSunfire,
         )
     }
+
+    public fun splashTargets(
+        player: Player,
+        target: Npc,
+        spell: ItemServerType,
+    ): List<Npc> =
+        npcSpellHitHooks
+            .flatMap { it.splashTargets(player, target, spell) }
+            .distinctBy { it.slotId }
 
     /** @see [PlayerAttackManager.rollSpellMaxHit] */
     public fun rollMaxHit(
@@ -307,5 +319,7 @@ constructor(
         target: PathingEntity,
         spotanim: String,
         projanim: String,
-    ): ProjAnim = manager.spawnProjectile(source.player, target, spotanim, projanim)
+        endTimeOffset: Int = 0,
+    ): ProjAnim =
+        manager.spawnProjectile(source.player, target, spotanim, projanim, endTimeOffset)
 }

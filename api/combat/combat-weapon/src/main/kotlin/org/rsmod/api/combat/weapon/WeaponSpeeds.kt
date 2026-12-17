@@ -10,6 +10,7 @@ import org.rsmod.api.player.worn.EquipmentChecks
 import org.rsmod.api.player.worn.MoonSet
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.getInvObj
+import org.rsmod.game.type.getOrNull
 
 public class WeaponSpeeds @Inject constructor(private val styles: AttackStyles) {
     public fun base(player: Player): Int {
@@ -39,6 +40,18 @@ public class WeaponSpeeds @Inject constructor(private val styles: AttackStyles) 
 
     // Avoids needing the [AttackStyle] dependency when calling `actual` unless explicitly required.
     public fun actual(player: Player): Int = actual(player, player.currentAttackStyle())
+
+    public fun spellCast(player: Player): Int {
+        val weapon = player.righthand
+        if (!EquipmentChecks.isTwinflameStaff(weapon)) {
+            return constants.combat_spell_attackrate
+        }
+        val type = getOrNull(weapon) ?: return constants.combat_spell_attackrate
+        if (!type.isCategoryType("category.staff")) {
+            return constants.combat_spell_attackrate
+        }
+        return type.paramOrNull(params.attackrate) ?: constants.combat_spell_attackrate
+    }
 
     private fun Player.currentAttackStyle(): AttackStyle? = styles.get(this)
 }

@@ -25,6 +25,16 @@ public interface NpcSpellHitHook {
     public fun alwaysMaxHit(player: Player, npc: Npc, spell: ItemServerType): Boolean = false
 
     /**
+     * Extra live [Npc] targets that the same [spell] cast should also strike around [npc]. Each
+     * extra target is rolled independently through [rollHit] and [alwaysMaxHit].
+     */
+    public fun splashTargets(
+        player: Player,
+        npc: Npc,
+        spell: ItemServerType,
+    ): Collection<Npc> = emptyList()
+
+    /**
      * Called after a successful [spell] hit has been queued on [npc], before it impacts. [hitDelay]
      * is the impact delay in cycles used for the primary hit, so cleave-style hits can be queued
      * with the same delay and land on the same tick.

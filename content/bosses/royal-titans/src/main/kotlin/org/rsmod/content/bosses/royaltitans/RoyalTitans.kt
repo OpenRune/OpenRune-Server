@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
+import dev.openrune.types.aconverted.SynthType
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.bosses.dsl.AbilityBuilder
@@ -19,6 +20,7 @@ import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.player.clearInteractionRoute
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
@@ -43,11 +45,16 @@ constructor(
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        walls.register(this)
-        elementals.register(this) { npc -> encounter.spawnFor(npc) }
+        walls.register(this) { npc -> encounter.onAttack(npc, TitanAttackChoice.Wall) }
+        elementals.register(
+            this,
+            { npc -> encounter.spawnFor(npc) },
+            { npc -> encounter.onAttack(npc, TitanAttackChoice.Elementals) },
+        )
         deps.extensionRegistry.register(STOMP_HANDLER) { ctx ->
             val params = ctx.params as? StompParams ?: return@register
             stompWave(deps, ctx.npc, params, encounter.spawnFor(ctx.npc))
+            encounter.onAttack(ctx.npc, TitanAttackChoice.Stomp)
             encounter.faceEachOther(ctx.npc)
         }
         deps.extensionRegistry.register(PHASE_TWO_HANDLER) { ctx -> encounter.phaseTwo(ctx.npc) }
@@ -71,6 +78,7 @@ constructor(
             onNpcHit(type) {
                 if (!hit.isFromPlayer) return@onNpcHit
                 val player = hit.resolvePlayerSource(deps.playerList) ?: return@onNpcHit
+                player.soundSynth(SynthType(TITAN_HIT_SOUND))
                 encounter.recordDamage(player, npc, hit.damage)
             }
         }
@@ -137,6 +145,9 @@ constructor(
     private fun backedOff(element: TitanElement): Condition = Condition.Not(atFront(element))
 
     private fun survivor(): Condition = Condition.Custom { npc, _ -> encounter.isSurvivor(npc) }
+
+    private fun ownElementalsAlive(): Condition =
+        Condition.Custom { npc, _ -> elementals.hasOwnElementals(npc) }
 
     private fun AbilityBuilder.stompAttack(
         element: TitanElement,
@@ -211,30 +222,58 @@ constructor(
             val pulse = pulseAbility(element)
             phase(PHASE_ONE) {
                 weightedSelectorRandom {
-                    +random(stomp, weight = STOMP_WEIGHT, requires = atFront(element))
+                    +random(stomp, weight = EDGE_STOMP_WEIGHT, requires = atFront(element))
+                    +random(wall, weight = EDGE_WALL_WEIGHT, requires = atFront(element))
                     +random(
                         wall,
-                        weight = WALL_WEIGHT,
-                        cooldown = WALL_COOLDOWN,
-                        requires = backedOff(element),
+                        weight = EDGE_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(atFront(element), ownElementalsAlive()),
                     )
                     +random(
                         elementalCast,
-                        weight = ELEMENTALS_WEIGHT,
-                        cooldown = ELEMENTALS_COOLDOWN,
-                        requires = backedOff(element),
+                        weight = EDGE_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(atFront(element), Condition.Not(ownElementalsAlive())),
+                    )
+                    +random(wall, weight = BACK_WALL_WEIGHT, requires = backedOff(element))
+                    +random(
+                        wall,
+                        weight = BACK_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(backedOff(element), ownElementalsAlive()),
+                    )
+                    +random(
+                        elementalCast,
+                        weight = BACK_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(backedOff(element), Condition.Not(ownElementalsAlive())),
                     )
                 }
             }
             phase(PHASE_TWO, entryHp = PHASE_TWO_HP, lockMovement = true) {
                 entry = RoyalTitansEncounter.PHASE_TWO_ENTRY_ABILITY
                 weightedSelectorRandom {
-                    +random(stompTwo, weight = STOMP_WEIGHT, requires = Condition.Not(survivor()))
-                    +random(survivorStomp, weight = STOMP_WEIGHT, requires = survivor())
+                    +random(
+                        stompTwo,
+                        weight = STOMP_WEIGHT,
+                        requires = Condition.And(Condition.Not(survivor()), Condition.Not(ownElementalsAlive())),
+                    )
+                    +random(
+                        stompTwo,
+                        weight = ELEMENTALS_WEIGHT,
+                        requires = Condition.And(Condition.Not(survivor()), ownElementalsAlive()),
+                    )
+                    +random(
+                        survivorStomp,
+                        weight = STOMP_WEIGHT,
+                        requires = Condition.And(survivor(), Condition.Not(ownElementalsAlive())),
+                    )
+                    +random(
+                        survivorStomp,
+                        weight = ELEMENTALS_WEIGHT,
+                        requires = Condition.And(survivor(), ownElementalsAlive()),
+                    )
                     +random(
                         elementalTwo,
                         weight = ELEMENTALS_WEIGHT,
-                        cooldown = ELEMENTALS_COOLDOWN,
+                        requires = Condition.Not(ownElementalsAlive()),
                     )
                 }
             }
@@ -254,30 +293,58 @@ constructor(
             val pulse = pulseAbility(element)
             phase(PHASE_ONE) {
                 weightedSelectorRandom {
-                    +random(stomp, weight = STOMP_WEIGHT, requires = atFront(element))
+                    +random(stomp, weight = EDGE_STOMP_WEIGHT, requires = atFront(element))
+                    +random(wall, weight = EDGE_WALL_WEIGHT, requires = atFront(element))
                     +random(
                         wall,
-                        weight = WALL_WEIGHT,
-                        cooldown = WALL_COOLDOWN,
-                        requires = backedOff(element),
+                        weight = EDGE_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(atFront(element), ownElementalsAlive()),
                     )
                     +random(
                         elementalCast,
-                        weight = ELEMENTALS_WEIGHT,
-                        cooldown = ELEMENTALS_COOLDOWN,
-                        requires = backedOff(element),
+                        weight = EDGE_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(atFront(element), Condition.Not(ownElementalsAlive())),
+                    )
+                    +random(wall, weight = BACK_WALL_WEIGHT, requires = backedOff(element))
+                    +random(
+                        wall,
+                        weight = BACK_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(backedOff(element), ownElementalsAlive()),
+                    )
+                    +random(
+                        elementalCast,
+                        weight = BACK_ELEMENTALS_WEIGHT,
+                        requires = Condition.And(backedOff(element), Condition.Not(ownElementalsAlive())),
                     )
                 }
             }
             phase(PHASE_TWO, entryHp = PHASE_TWO_HP, lockMovement = true) {
                 entry = RoyalTitansEncounter.PHASE_TWO_ENTRY_ABILITY
                 weightedSelectorRandom {
-                    +random(stompTwo, weight = STOMP_WEIGHT, requires = Condition.Not(survivor()))
-                    +random(survivorStomp, weight = STOMP_WEIGHT, requires = survivor())
+                    +random(
+                        stompTwo,
+                        weight = STOMP_WEIGHT,
+                        requires = Condition.And(Condition.Not(survivor()), Condition.Not(ownElementalsAlive())),
+                    )
+                    +random(
+                        stompTwo,
+                        weight = ELEMENTALS_WEIGHT,
+                        requires = Condition.And(Condition.Not(survivor()), ownElementalsAlive()),
+                    )
+                    +random(
+                        survivorStomp,
+                        weight = STOMP_WEIGHT,
+                        requires = Condition.And(survivor(), Condition.Not(ownElementalsAlive())),
+                    )
+                    +random(
+                        survivorStomp,
+                        weight = ELEMENTALS_WEIGHT,
+                        requires = Condition.And(survivor(), ownElementalsAlive()),
+                    )
                     +random(
                         elementalTwo,
                         weight = ELEMENTALS_WEIGHT,
-                        cooldown = ELEMENTALS_COOLDOWN,
+                        requires = Condition.Not(ownElementalsAlive()),
                     )
                 }
             }
@@ -300,11 +367,14 @@ constructor(
 
         private const val STOMP_MAX_HIT = 26
         private const val SURVIVOR_MAX_HIT = 10
-        private const val STOMP_WEIGHT = 6
-        private const val WALL_WEIGHT = 3
-        private const val WALL_COOLDOWN = 14
-        private const val ELEMENTALS_WEIGHT = 2
-        private const val ELEMENTALS_COOLDOWN = 30
+        private const val EDGE_STOMP_WEIGHT = 82
+        private const val EDGE_WALL_WEIGHT = 15
+        private const val EDGE_ELEMENTALS_WEIGHT = 3
+        private const val BACK_WALL_WEIGHT = 75
+        private const val BACK_ELEMENTALS_WEIGHT = 25
+        private const val STOMP_WEIGHT = 2
+        private const val ELEMENTALS_WEIGHT = 1
+        private const val TITAN_HIT_SOUND = 10139
 
         private const val STOMP_HIT_DELAY = 1
         private const val WALL_SPOT = "spotanim.vfx_fire_giant_branda_queen_attack_summon01"

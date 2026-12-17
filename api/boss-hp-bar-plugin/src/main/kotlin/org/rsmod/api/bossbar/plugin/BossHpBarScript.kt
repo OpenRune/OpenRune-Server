@@ -101,6 +101,11 @@ public class BossHpBarScript @Inject constructor(
         openScripts(player)
     }
 
+    public fun onTarget(player: Player, npc: Npc) {
+        if (player.bossHudDisabled) return
+        onOpen(player, npc)
+    }
+
     public fun onRecolour(player: Player, npc: Npc) {
         if (player.bossHudDisabled) return
         applyColours(player, npc)

@@ -159,21 +159,28 @@ public object AccuracyOperations {
             else -> 8
         }
 
-    internal fun defensivePrayerBonus(vars: VarPlayerIntMap): Double =
-        when {
-            vars["varbit.prayer_piety"] == 1 -> 1.25
-            vars["varbit.prayer_rigour"] == 1 -> 1.25
-            vars["varbit.prayer_augury"] == 1 -> 1.25
-            vars["varbit.prayer_chivalry"] == 1 -> 1.20
-            vars["varbit.prayer_steelskin"] == 1 -> 1.15
-            vars["varbit.prayer_rockskin"] == 1 -> 1.10
-            vars["varbit.prayer_thickskin"] == 1 -> 1.05
-            vars["varbit.prayer_hawkeye"] == 1 && vars["varbit.prayer_deadeye_unlocked"] == 1 -> {
-                1.05
+    internal fun defensivePrayerBonus(vars: VarPlayerIntMap): Double {
+        val base =
+            when {
+                vars["varbit.prayer_piety"] == 1 -> 1.25
+                vars["varbit.prayer_rigour"] == 1 -> 1.25
+                vars["varbit.prayer_augury"] == 1 -> 1.25
+                vars["varbit.prayer_chivalry"] == 1 -> 1.20
+                vars["varbit.prayer_steelskin"] == 1 -> 1.15
+                vars["varbit.prayer_rockskin"] == 1 -> 1.10
+                vars["varbit.prayer_thickskin"] == 1 -> 1.05
+                else -> 1.0
             }
-            vars["varbit.prayer_mysticmight"] == 1 && vars["varbit.prayer_mystic_vigour_unlocked"] == 1 -> {
-                1.05
-            }
-            else -> 1.0
+        var bonus = base
+        if (vars["varbit.prayer_eagleeye"] == 1 && vars["varbit.prayer_deadeye_unlocked"] == 1) {
+            bonus += 0.05
         }
+        if (
+            vars["varbit.prayer_mysticmight"] == 1 &&
+                vars["varbit.prayer_mystic_vigour_unlocked"] == 1
+        ) {
+            bonus += 0.05
+        }
+        return bonus
+    }
 }

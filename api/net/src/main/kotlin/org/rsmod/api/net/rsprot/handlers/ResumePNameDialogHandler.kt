@@ -10,7 +10,7 @@ class ResumePNameDialogHandler @Inject constructor(private val playerList: Playe
     MessageHandler<ResumePNameDialog> {
     override fun handle(player: Player, message: ResumePNameDialog) {
         val result = find(message.name)
-        val input = ResumePNameDialogInput(result)
+        val input = ResumePNameDialogInput(result, message.name)
         player.resumeActiveCoroutine(input)
     }
 

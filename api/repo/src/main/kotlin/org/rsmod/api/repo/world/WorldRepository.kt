@@ -35,6 +35,17 @@ public class WorldRepository @Inject constructor(private val zoneUpdates: ZoneUp
     }
 
     public fun soundArea(
+        source: CoordGrid,
+        synth: Int,
+        delay: Int = 0,
+        loops: Int = 1,
+        radius: Int = 5,
+        size: Int = 0,
+    ) {
+        zoneUpdates.soundArea(source, synth, delay, loops, radius, size)
+    }
+
+    public fun soundArea(
         source: PathingEntity,
         synth: String,
         delay: Int = 0,
@@ -62,8 +73,10 @@ public class WorldRepository @Inject constructor(private val zoneUpdates: ZoneUp
         target: Npc,
         spotanim: SpotanimType,
         type: String,
+        endTimeOffset: Int = 0,
     ): ProjAnim {
-        val projAnim = ProjAnim.fromBoundsToNpc(source.bounds(), target, spotanim.id, type)
+        val projAnim =
+            ProjAnim.fromBoundsToNpc(source.bounds(), target, spotanim.id, type, endTimeOffset)
         projAnim(projAnim)
         return projAnim
     }
@@ -84,8 +97,10 @@ public class WorldRepository @Inject constructor(private val zoneUpdates: ZoneUp
         target: Player,
         spotanim: SpotanimType,
         type: String,
+        endTimeOffset: Int = 0,
     ): ProjAnim {
-        val projAnim = ProjAnim.fromBoundsToPlayer(source.bounds(), target, spotanim.id, type)
+        val projAnim =
+            ProjAnim.fromBoundsToPlayer(source.bounds(), target, spotanim.id, type, endTimeOffset)
         projAnim(projAnim)
         return projAnim
     }

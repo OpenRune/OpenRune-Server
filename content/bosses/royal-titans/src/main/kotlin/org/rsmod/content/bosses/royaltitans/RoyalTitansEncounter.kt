@@ -69,33 +69,31 @@ constructor(
             }
         if (!run.started) {
             run.started = true
-            run.fightStart = deps.mapClock.cycle
+            val startTick = deps.mapClock.cycle
+            run.fightStart = startTick + FIGHT_START_OFFSET
             run.phaseAnchor =
                 resolveAnchor(run.queen.spawnCoords)
                     ?: resolveAnchor(run.king.spawnCoords)
                     ?: resolveExitAnchor(run.queen.spawnCoords)
-            if (run.phaseAnchor != null) {
-                for ((titan, element) in listOf(run.queen to TitanElement.Fire, run.king to TitanElement.Ice)) {
-                    if (!titan.isSlotAssigned) continue
-                    val spawn = run.spawnFor(element)
-                    titan.spawnCoords = spawn
-                    PathingEntityCommon.teleport(titan, deps.collision, spawn)
-                }
+            val queenSpawn = run.spawnFor(TitanElement.Fire)
+            if (run.queen.isSlotAssigned) {
+                run.queen.spawnCoords = queenSpawn
+                PathingEntityCommon.teleport(run.queen, deps.collision, queenSpawn)
+                run.queen.anim(TitanElement.Fire.spawnSeq)
+                TitanElement.Fire.titanSpawnSpot?.let { run.queen.spotanim(it) }
+                engageTitan(run, run.queen, TitanElement.Fire, player, startTick)
             }
-            for (titan in listOf(run.queen, run.king)) {
-                if (!titan.isSlotAssigned) continue
-                val element = TitanElement.of(titan) ?: continue
-                titan.anim(element.spawnSeq)
-                element.titanSpawnSpot?.let { titan.spotanim(it) }
+            val oldKing = run.king
+            if (oldKing.isSlotAssigned) {
+                manager.detachNpc(oldKing)
+                runCatching { deps.npcRepo.del(oldKing, Int.MAX_VALUE) }
+                    .onFailure {
+                        logger.warn(it) { "[royal-titans] failed to delay ${TitanElement.Ice.displayName}" }
+                    }
             }
-        }
-        engage(run, player)
-        val firstAttack = deps.mapClock.cycle + FIRST_ATTACK_DELAY
-        for (titan in listOf(run.queen, run.king)) {
-            if (!titan.isSlotAssigned) continue
-            val encounter = deps.encounterRegistry.of(titan)
-            encounter.busyUntil = firstAttack
-            encounter.nextAttackTick = firstAttack
+            deps.worldQueues.add(INITIAL_STAGGER_TICKS) {
+                spawnTitan(run, TitanElement.Ice, player.takeIf { it.isValidTarget() })
+            }
         }
         if (!run.loopRunning) {
             run.loopRunning = true
@@ -205,21 +203,24 @@ constructor(
         val npc = if (element == TitanElement.Fire) run.queen else run.king
         val dead = if (element == TitanElement.Fire) run.queenDead else run.kingDead
         if (dead || !npc.isSlotAssigned) return
-        // Packet capture: Branda faces south (angle 0), Eldric faces north (angle 1024). The
-        // post-tick hook applies this override instantly each tick, so the combat AI cannot turn
-        // them towards the player.
-        npc.resetFaceEntity()
-        npc.pendingFaceAngle = EntityFaceAngle.NULL
-        npc.faceAngleOverride =
-            if (element == TitanElement.Fire) FIRE_FACE_ANGLE else ICE_FACE_ANGLE
+        setFixedFacing(
+            npc,
+            if (element == TitanElement.Fire) FIRE_FACE_ANGLE else ICE_FACE_ANGLE,
+        )
     }
 
     /** Keeps a titan facing across the corridor while it waits for its delayed phase-two entry. */
     private fun setWaitFacing(npc: Npc, element: TitanElement) {
+        setFixedFacing(
+            npc,
+            if (element == TitanElement.Fire) FIRE_WAIT_FACE_ANGLE else ICE_WAIT_FACE_ANGLE,
+        )
+    }
+
+    private fun setFixedFacing(npc: Npc, angle: Int) {
         npc.resetFaceEntity()
         npc.pendingFaceAngle = EntityFaceAngle.NULL
-        npc.faceAngleOverride =
-            if (element == TitanElement.Fire) FIRE_WAIT_FACE_ANGLE else ICE_WAIT_FACE_ANGLE
+        npc.faceAngleOverride = angle
     }
 
     fun onTitanDeath(npc: Npc) {
@@ -235,7 +236,10 @@ constructor(
         deps.encounterRegistry.remove(npc)
         patrol.stop(npc)
         run.pendingEntry -= element
-        npc.faceAngleOverride = null
+        setFixedFacing(
+            npc,
+            if (element == TitanElement.Fire) FIRE_FACE_ANGLE else ICE_FACE_ANGLE,
+        )
 
         if (run.queenDead && run.kingDead) {
             run.survivorElement = null
@@ -255,7 +259,7 @@ constructor(
         }
         deps.worldQueues.add(SURVIVOR_SPEECH_DELAY) {
             if (survivorNpc.isSlotAssigned) {
-                survivorNpc.say(survivor.survivorSpeech(deps.random.of(2)))
+                survivorNpc.say(RoyalTitansSpeech.survivor(deps.random))
             }
         }
     }
@@ -382,7 +386,7 @@ constructor(
         setWaitFacing(npc, element)
         npc.anim(element.teleportSeq)
         element.teleportSpot?.let { npc.spotanim(it) }
-        npc.say(element.phaseTwoSpeech(deps.random.of(2)))
+        npc.say(RoyalTitansSpeech.teleport(deps.random))
         val spawn = run.spawnFor(element)
         for (tile in RoyalTitansArena.endTiles(spawn, element)) {
             deps.worldRepo.spotanimMap(element.endSpawnSpot, tile)
@@ -498,17 +502,29 @@ constructor(
         worldStats.addDeath()
     }
 
-    private fun engage(run: Run, player: Player) {
-        for (titan in listOf(run.queen, run.king)) {
-            if (!titan.isSlotAssigned) continue
-            val element = TitanElement.of(titan) ?: continue
-            titan.faceAngleOverride = null
-            titan.movementLocked = false
-            titan.apRequiresLineOfSight = false
-            titan.apRangeOverride = ARENA_AP_RANGE
-            titan.apPlayer2(player, aiPlayerInteractions)
-            patrol.start(titan, player, westStrip = element == TitanElement.Fire)
-        }
+    private fun engageTitan(
+        run: Run,
+        npc: Npc,
+        element: TitanElement,
+        target: Player,
+        spawnTick: Int,
+    ) {
+        npc.faceAngleOverride = null
+        npc.movementLocked = false
+        npc.apRequiresLineOfSight = false
+        npc.apRangeOverride = ARENA_AP_RANGE
+        npc.ignoreCombatInteractions = false
+        npc.apPlayer2(target, aiPlayerInteractions)
+        val encounter = deps.encounterRegistry.of(npc)
+        val firstAttack = spawnTick + FIRST_ATTACK_DELAY
+        encounter.busyUntil = firstAttack
+        encounter.nextAttackTick = firstAttack
+        patrol.start(
+            npc,
+            target,
+            westStrip = element == TitanElement.Fire,
+            spawnTick = spawnTick,
+        )
     }
 
     private fun tick(run: Run) {
@@ -594,17 +610,16 @@ constructor(
     }
 
     /**
-     * OSRS knocks any player standing on a titan's phase-two landing strip (the full five-by-three
-     * end zone, not just the titan's own three-by-three body) three tiles back towards the middle
-     * of the arena. The player plays the troll flyback, faces the teleporting titan, and takes a
-     * 15-30 typeless hit on the following tick.
+     * OSRS knocks any player standing on a titan's own three-by-three landing footprint three
+     * tiles back towards the middle of the arena. The player plays the troll flyback, faces the
+     * teleporting titan, and takes a 15-30 typeless hit on the following tick.
      */
     private fun knockPlayersOffLandingTiles(run: Run, alive: List<Npc>) {
         for (titan in alive) {
             if (!titan.isSlotAssigned || titan.hitpoints <= 0) continue
             val element = TitanElement.of(titan) ?: continue
             val spawn = run.spawnFor(element)
-            val landing = RoyalTitansArena.endTiles(spawn, element).toHashSet()
+            val landing = RoyalTitansArena.phaseTwoFootprint(spawn, element).toHashSet()
             val step = if (element == TitanElement.Fire) -KNOCKBACK_TILES else KNOCKBACK_TILES
             val face = if (element == TitanElement.Fire) Direction.North else Direction.South
             for (player in players(run)) {
@@ -634,9 +649,17 @@ constructor(
     }
 
     fun charge(npc: Npc, element: TitanElement) {
-        npc.say(element.castSpeech(deps.random.of(3)))
+        deps.worldQueues.add(1) {
+            if (npc.isSlotAssigned && npc.hitpoints > 0) {
+                npc.say(RoyalTitansSpeech.blastCharge(element, deps.random))
+            }
+        }
         deps.encounterRegistry.of(npc).nextAttackTick = deps.mapClock.cycle + PULSE_TOTAL_TICKS
         faceEachOther(npc)
+    }
+
+    internal fun onAttack(npc: Npc, choice: TitanAttackChoice) {
+        patrol.onAttack(npc, choice)
     }
 
     fun release(npc: Npc, element: TitanElement) {
@@ -712,7 +735,6 @@ constructor(
         run.pendingEntry.clear()
         run.nextPulse = 0
         run.pulseUntil = 0
-        run.fightStart = deps.mapClock.cycle
         deps.worldQueues.add(RESPAWN_DELAY) { spawnTitan(run, TitanElement.Fire, target) }
         deps.worldQueues.add(RESPAWN_DELAY + RESPAWN_STAGGER) {
             spawnTitan(run, TitanElement.Ice, target)
@@ -723,7 +745,8 @@ constructor(
     private fun spawnTitan(run: Run, element: TitanElement, target: Player?) {
         if (!active(run)) return
         val fightType = ServerCacheManager.getNpc(element.titanId) ?: return
-        val npc = Npc(fightType, run.spawnFor(element))
+        val spawn = run.spawnFor(element)
+        val npc = Npc(fightType, spawn)
         npc.copyStats(fightType)
         npc.hitpoints = npc.baseHitpointsLvl
         npc.moveRestrict = fightType.moveRestrict
@@ -743,18 +766,17 @@ constructor(
         npc.anim(element.spawnSeq)
         element.titanSpawnSpot?.let { npc.spotanim(it) }
         manager.attachNpc(run.session.id, npc)
+        val spawnTick = deps.mapClock.cycle
         if (element == TitanElement.Fire) {
             run.queen = npc
+            run.fightStart = spawnTick + FIGHT_START_OFFSET
         } else {
             run.king = npc
         }
-        val firstAttack = deps.mapClock.cycle + FIRST_ATTACK_DELAY
-        val encounter = deps.encounterRegistry.of(npc)
-        encounter.busyUntil = firstAttack
-        encounter.nextAttackTick = firstAttack
-        if (target != null) {
-            engage(run, target)
-        }
+        val engaging = target?.takeIf { it.isValidTarget() }
+            ?: players(run).firstOrNull { it.isValidTarget() }
+            ?: return
+        engageTitan(run, npc, element, engaging, spawnTick)
     }
 
     private fun playCorpseDeath(run: Run, npc: Npc) {
@@ -936,6 +958,8 @@ constructor(
         private const val FIRST_PULSE_DELAY = PHASE_TWO_ENTRY_TICKS - PHASE_TWO_SPAWN_DELAY
         private const val RESPAWN_DELAY = 2
         private const val RESPAWN_STAGGER = 2
+        private const val INITIAL_STAGGER_TICKS = 2
+        private const val FIGHT_START_OFFSET = 3
         private const val FIRST_ATTACK_DELAY = 8
         private const val FIRE_FACE_ANGLE = 0
         private const val ICE_FACE_ANGLE = 1024
@@ -951,7 +975,7 @@ constructor(
         private const val WAVE_GAP = 2
         private const val BLAST_MAX_HIT = 30
         private const val RANGED_ACCURACY_BOOST = 6.0
-        private const val RESPAWN_TICKS = 30
+        private const val RESPAWN_TICKS = 25
         private const val CORPSE_FADE_LEAD = 5
         private const val AOE_WAVE_SOUND =
             "synth.rt_branda_fire_queen_special_aoe_attack_down_whoosh_impact_01"
@@ -1044,40 +1068,5 @@ constructor(
 
         private val TitanElement.aoeWaveSpot: SpotanimType
             get() = SpotanimType(aoeWave.asRSCM(RSCMType.SPOTANIM))
-
-        private fun TitanElement.phaseTwoSpeech(index: Int): String =
-            if (this == TitanElement.Fire) {
-                listOf("You'll regret provoking me!", "Time to face your doom!")[index % 2]
-            } else {
-                listOf("Let's end this fight!", "Tremble before the strength of ice!")[index % 2]
-            }
-
-        private fun TitanElement.castSpeech(index: Int): String =
-            if (this == TitanElement.Fire) {
-                listOf(
-                    "Behold the power of fire!",
-                    "Time to face your doom!",
-                    "I'm coming for you!",
-                )[index % 3]
-            } else {
-                listOf(
-                    "Feel the wrath of the ice!",
-                    "Tremble before the strength of ice!",
-                    "No more running, face me now!",
-                )[index % 3]
-            }
-
-        private fun TitanElement.survivorSpeech(index: Int): String =
-            if (this == TitanElement.Fire) {
-                listOf(
-                    "No more holding back! Prepare to feel my full strength!",
-                    "Time to show you my full strength!",
-                )[index % 2]
-            } else {
-                listOf(
-                    "No more holding back! Prepare to feel my full strength!",
-                    "Time to show you my full strength!",
-                )[index % 2]
-            }
     }
 }

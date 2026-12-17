@@ -243,7 +243,7 @@ constructor(
             return
         }
 
-        val attackRate = MAGIC_SPELL_ATTACK_RATE
+        val attackRate = speeds.spellCast(player)
         manager.setNextAttackDelay(player, attackRate)
 
         val spell = spellsReg[RSCM.getReverseMapping(RSCMType.OBJ, attack.spell.obj.id)]

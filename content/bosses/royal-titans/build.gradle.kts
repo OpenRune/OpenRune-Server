@@ -1,5 +1,7 @@
 plugins {
     id("base-conventions")
+    id("game-cache-test-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -15,6 +17,7 @@ dependencies {
     implementation(projects.api.dropTablePlugin)
     implementation(projects.api.instances)
     implementation(projects.api.invtx)
+    implementation(projects.api.net)
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
@@ -30,6 +33,9 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
+    implementation(projects.engine.utilsBits)
 
     testImplementation(libs.mockk)
+    integrationImplementation(projects.engine.coroutine)
+    integrationImplementation(projects.engine.utilsBits)
 }

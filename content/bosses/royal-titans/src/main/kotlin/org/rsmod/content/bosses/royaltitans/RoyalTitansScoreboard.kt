@@ -109,6 +109,7 @@ class RoyalTitansScoreboard @Inject constructor(private val worldStats: RoyalTit
         val worldBest =
             worldStats.bestTicks.let { if (it == 0) NO_TIME else formatInstanceKillTime(it, precise) }
         ifOpenMainModal(INTERFACE)
+        ifSetText("$INTERFACE_COM:title_text", "Royal Titans Statistics")
         ifSetText("$INTERFACE_COM:pkc_content", number(vars[KILLS].toLong()))
         ifSetText("$INTERFACE_COM:pd_content", number(vars[DEATHS].toLong()))
         ifSetText("$INTERFACE_COM:pbt_content", personalBest)

@@ -44,6 +44,8 @@ private var Player.overheadLockExpiration by intVarp("varp.overhead_lock_expirat
 private var Player.protectFromMelee by intVarBit("varbit.prayer_protectfrommelee")
 private var Player.protectFromMissiles by intVarBit("varbit.prayer_protectfrommissiles")
 private var Player.protectFromMagic by intVarBit("varbit.prayer_protectfrommagic")
+private var Player.deadeyeActive by intVarBit("varbit.prayer_deadeye")
+private var Player.mysticVigourActive by intVarBit("varbit.prayer_mysticvigour")
 private var Player.quickPrayerActive by intVarBit("varbit.quickprayer_active")
 
 public val overheadProtectionPrayerVarbits: List<String> =
@@ -107,6 +109,8 @@ public fun Player.disablePrayersIndividually(): Int {
 
 private fun Player.resetPrayerState() {
     prayerDrainCounter = 0
+    deadeyeActive = 0
+    mysticVigourActive = 0
 
     if (usingQuickPrayers) {
         usingQuickPrayers = false

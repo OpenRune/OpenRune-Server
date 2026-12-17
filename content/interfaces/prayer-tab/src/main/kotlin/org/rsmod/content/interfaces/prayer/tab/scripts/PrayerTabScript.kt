@@ -22,6 +22,7 @@ import org.rsmod.content.interfaces.prayer.tab.util.disablePrayerDrain
 import org.rsmod.content.interfaces.prayer.tab.util.disablePrayerStatRegen
 import org.rsmod.content.interfaces.prayer.tab.util.enablePrayerDrain
 import org.rsmod.content.interfaces.prayer.tab.util.enablePrayerStatRegen
+import org.rsmod.content.interfaces.prayer.tab.util.setPrayerActive
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -83,7 +84,7 @@ private constructor(
             return
         }
         disableCollisions(prayer)
-        vars[prayer.enabled] = 1
+        setPrayerActive(prayer, true)
         soundSynth(prayer.sound)
         ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
         enablePrayerDrain()
@@ -95,7 +96,7 @@ private constructor(
     }
 
     private fun ProtectedAccess.disablePrayer(prayer: Prayer) {
-        vars[prayer.enabled] = 0
+        setPrayerActive(prayer, false)
         soundSynth("synth.cancel_prayer")
         ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
         disablePrayerStatRegen(prayer)
@@ -115,7 +116,7 @@ private constructor(
             if (player.vars[collision.enabled] == 0) {
                 continue
             }
-            vars[collision.enabled] = 0
+            setPrayerActive(collision, false)
             disablePrayerStatRegen(collision)
         }
     }
@@ -124,15 +125,17 @@ private constructor(
 
     private fun Player.failedRequirementMessage(prayer: Prayer): String =
         if (prayer.hasBaseRequirement(this)) {
-            prayer.lockedMessage()
+            prayer.lockedMessage(this)
         } else {
-            prayer.levelReqMessage()
+            prayer.levelReqMessage(this)
         }
 
     private fun Player.canQueuePrayer(): Boolean = queueList.count("queue.prayer_toggle") < 10
 
-    private fun Prayer.levelReqMessage(): String =
-        "You need a <col=000080>Prayer</col> level of $level to use <col=000080>$name</col>."
+    private fun Prayer.levelReqMessage(player: Player): String =
+        "You need a <col=000080>Prayer</col> level of ${effectiveLevel(player)} to use " +
+            "<col=000080>${effectiveName(player)}</col>."
 
-    private fun Prayer.lockedMessage(): String = lockedMessage ?: levelReqMessage()
+    private fun Prayer.lockedMessage(player: Player): String =
+        lockedMessage ?: levelReqMessage(player)
 }

@@ -29,6 +29,7 @@ import org.rsmod.content.interfaces.prayer.tab.util.disablePrayerDrain
 import org.rsmod.content.interfaces.prayer.tab.util.disablePrayerStatRegen
 import org.rsmod.content.interfaces.prayer.tab.util.enablePrayerDrain
 import org.rsmod.content.interfaces.prayer.tab.util.enablePrayerStatRegen
+import org.rsmod.content.interfaces.prayer.tab.util.setPrayerActive
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -119,6 +120,7 @@ constructor(
 
         val enabledPrayers = repo.toPrayerList(vars["varbit.prayer_allactive"])
         for (prayer in enabledPrayers) {
+            setPrayerActive(prayer, false)
             disablePrayerStatRegen(prayer)
         }
         disableOverhead()
@@ -126,7 +128,7 @@ constructor(
         vars["varbit.quickprayer_active"] = 1
 
         for (prayer in grantedPrayers) {
-            vars[prayer.enabled] = 1
+            setPrayerActive(prayer, true)
             soundSynth(prayer.sound)
             enablePrayerStatRegen(prayer)
             if (prayer.overhead != null) {
@@ -143,6 +145,7 @@ constructor(
     private fun ProtectedAccess.disableQuickPrayers() {
         val enabledPrayers = repo.toPrayerList(vars["varbit.prayer_allactive"])
         for (prayer in enabledPrayers) {
+            setPrayerActive(prayer, false)
             disablePrayerStatRegen(prayer)
         }
         disablePrayerDrain()
@@ -225,14 +228,16 @@ constructor(
 
     private fun Player.failedRequirementMessage(prayer: Prayer): String =
         if (prayer.hasBaseRequirement(this)) {
-            prayer.lockedMessage()
+            prayer.lockedMessage(this)
         } else {
-            prayer.levelReqMessage()
+            prayer.levelReqMessage(this)
         }
 
-    private fun Prayer.levelReqMessage(): String = "You need a Prayer level of $level to use $name."
+    private fun Prayer.levelReqMessage(player: Player): String =
+        "You need a Prayer level of ${effectiveLevel(player)} to use ${effectiveName(player)}."
 
-    private fun Prayer.lockedMessage(): String = plainLockedMessage ?: levelReqMessage()
+    private fun Prayer.lockedMessage(player: Player): String =
+        plainLockedMessage ?: levelReqMessage(player)
 }
 
 private var Player.selectedQuickPrayers by intVarBit("varbit.quickprayer_selected")

@@ -59,6 +59,23 @@ class RoyalTitansArenaTest {
     }
 
     @Test
+    fun `elementals use the captured mobile and static row ranges`() {
+        fun startRows(element: TitanElement, phaseTwo: Boolean): List<Int> {
+            val spawn = if (element == TitanElement.Fire) queenSpawn else kingSpawn
+            val first =
+                RoyalTitansArena.elementalSummonTiles(spawn, element, phaseTwo) { it.first }
+            val last =
+                RoyalTitansArena.elementalSummonTiles(spawn, element, phaseTwo) { it.last }
+            return listOf(first.first().z, last.first().z)
+        }
+
+        assertEquals(listOf(9569, 9571), startRows(TitanElement.Fire, phaseTwo = false))
+        assertEquals(listOf(9561, 9563), startRows(TitanElement.Ice, phaseTwo = false))
+        assertEquals(listOf(9568, 9570), startRows(TitanElement.Fire, phaseTwo = true))
+        assertEquals(listOf(9564, 9566), startRows(TitanElement.Ice, phaseTwo = true))
+    }
+
+    @Test
     fun `elementals only spawn inside the five column corridor`() {
         val fireTiles =
             (0..20).flatMap {
@@ -72,6 +89,28 @@ class RoyalTitansArenaTest {
         assertTrue(iceTiles.all { it.x in 2909..2913 })
         assertTrue(fireTiles.all { it.z in 9561..9573 })
         assertTrue(iceTiles.all { it.z in 9561..9573 })
+    }
+
+    @Test
+    fun `the phase two landing footprint is the titan's own three by three`() {
+        val fire = RoyalTitansArena.phaseTwoFootprint(queenSpawn, TitanElement.Fire)
+        val ice = RoyalTitansArena.phaseTwoFootprint(kingSpawn, TitanElement.Ice)
+        assertEquals(9, fire.size)
+        assertEquals(9, ice.size)
+        assertEquals(2910, fire.minOf { it.x })
+        assertEquals(2912, fire.maxOf { it.x })
+        assertEquals(9571, fire.minOf { it.z })
+        assertEquals(9573, fire.maxOf { it.z })
+        assertEquals(2910, ice.minOf { it.x })
+        assertEquals(2912, ice.maxOf { it.x })
+        assertEquals(9561, ice.minOf { it.z })
+        assertEquals(9563, ice.maxOf { it.z })
+    }
+
+    @Test
+    fun `wall rows span offsets minus four through six`() {
+        assertEquals(9562, queenSpawn.z + RoyalTitansArena.WALL_ROW_MIN)
+        assertEquals(9572, queenSpawn.z + RoyalTitansArena.WALL_ROW_MAX)
     }
 
     @Test

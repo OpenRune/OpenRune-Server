@@ -62,6 +62,7 @@ enum class TitanElement(
     val minionExplode: String,
     val minionDeath: String,
     val minionDeathSpot: String,
+    val minionSpawnSound: Int,
     val wallColumnOffsets: IntRange,
     val aoeCharge: String,
     val aoeRelease: String,
@@ -81,6 +82,7 @@ enum class TitanElement(
         minionExplode = "seq.fire_minion_explode01",
         minionDeath = "seq.fire_minion_death01",
         minionDeathSpot = "spotanim.fire_minion_death_spotanim",
+        minionSpawnSound = 10190,
         wallColumnOffsets = 3..7,
         aoeCharge = "seq.fire_giant_branda_queen_attack_aoe01",
         aoeRelease = "seq.fire_giant_branda_queen_attack_aoe02",
@@ -100,6 +102,7 @@ enum class TitanElement(
         minionExplode = "seq.ice_minion_explode01",
         minionDeath = "seq.ice_minion_death01",
         minionDeathSpot = "spotanim.ice_minion_death_spotanim",
+        minionSpawnSound = 10172,
         wallColumnOffsets = -5..-1,
         aoeCharge = "seq.ice_giant_edric_king_attack_aoe01",
         aoeRelease = "seq.ice_giant_edric_king_attack_aoe02",
@@ -165,16 +168,13 @@ constructor(
     private val logger = InlineLogger()
     private val walls: MutableMap<Npc, Wall> = IdentityHashMap()
 
-    /** Rows with a wall still in its four-tick telegraph, scoped to its instance. */
-    private val pendingRows: MutableMap<InstanceId, MutableSet<Int>> = HashMap()
-
     /** Per-instance wall epoch; invalidates telegraphs queued before that run's reset. */
     private val castEpochs: MutableMap<InstanceId, Int> = HashMap()
 
     private val ProtectedAccess.autocastEnabled by boolVarBit("varbit.autocast_set")
     private val ProtectedAccess.autocastSpellId by intVarBit("varbit.autocast_spell")
 
-    fun register(script: ScriptContext) {
+    fun register(script: ScriptContext, onCast: (Npc) -> Unit = {}) {
         for (element in TitanElement.entries) {
             script.onApNpc1(element.hitbox) {
                 val spell = autocastDousingSpell(element)
@@ -195,13 +195,15 @@ constructor(
             }
         }
         script.onEvent<NpcStateEvents.Delete> { remove(npc) }
-        deps.extensionRegistry.register(CAST_HANDLER) { ctx -> cast(ctx.npc, ctx.params) }
+        deps.extensionRegistry.register(CAST_HANDLER) { ctx ->
+            cast(ctx.npc, ctx.params)
+            onCast(ctx.npc)
+        }
     }
 
     /** Removes every wall belonging to [owner], e.g. when that fight resets. */
     fun clearAll(owner: InstanceId) {
         castEpochs[owner] = (castEpochs[owner] ?: 0) + 1
-        pendingRows.remove(owner)
         val owned = walls.entries.filter { it.value.owner == owner }.map { it.key }
         for (wall in owned) {
             despawn(wall)
@@ -238,23 +240,10 @@ constructor(
         val origin = npc.spawnCoords
         val level = origin.level
         val epoch = castEpochs[owner] ?: 0
-        val occupiedRows =
-            walls.values
-                .filter { it.owner == owner }
-                .mapTo(HashSet()) { it.tile.z }
-                .apply { addAll(pendingRows[owner].orEmpty()) }
-        val freeRows =
-            (origin.z + RoyalTitansArena.WALL_ROW_MIN..origin.z + RoyalTitansArena.WALL_ROW_MAX)
-                .filter { it !in occupiedRows }
-        if (freeRows.isEmpty()) {
-            logger.debug { "[royal-titans] ${element.name.lowercase()} wall skipped: no free row" }
-            return
-        }
-        val row = freeRows[deps.random.of(freeRows.size)]
-        val pending = pendingRows.getOrPut(owner) { HashSet() }
-        pending += row
+        val row =
+            origin.z +
+                deps.random.of(RoyalTitansArena.WALL_ROW_MIN..RoyalTitansArena.WALL_ROW_MAX)
         val tiles = element.wallColumnOffsets.map { CoordGrid(origin.x + it, row, level) }
-        clearRow(tiles, owner)
         val spot = SpotanimType(element.spawnSpot.asRSCM(RSCMType.SPOTANIM))
         for (tile in tiles) {
             deps.worldRepo.spotanimMap(spot, tile)
@@ -263,7 +252,6 @@ constructor(
         deps.worldQueues.add(FORMATION_TICKS) {
             // A transition/reset wipes pending telegraphs; don't let a stale cast form a wall.
             if (epoch != (castEpochs[owner] ?: 0)) return@add
-            pendingRows[owner]?.remove(row)
             if (!npc.isSlotAssigned || npc.hitpoints <= 0) return@add
             for (tile in tiles) {
                 form(element, npc, tile, owner)
@@ -278,8 +266,18 @@ constructor(
     }
 
     private fun form(element: TitanElement, npc: Npc, tile: CoordGrid, owner: InstanceId): Boolean {
-        // Two telegraphs resolved in the same tick could otherwise both add a hitbox/loc here.
-        if (walls.values.any { it.tile == tile }) return false
+        val opposing =
+            walls.entries
+                .filter { (_, wall) ->
+                    wall.owner == owner && wall.tile == tile && wall.element != element
+                }
+                .map { it.key }
+        if (opposing.isNotEmpty()) {
+            for (wall in opposing) {
+                despawn(wall)
+            }
+            return false
+        }
         val occupied = deps.playerList.any { it.isValidTarget() && it.coords == tile }
         if (occupied) {
             for (player in deps.playerList) {
@@ -303,7 +301,7 @@ constructor(
             LocInfo(
                 LocLayerConstants.of(SHAPE.id),
                 tile,
-                LocEntity(element.visualId, SHAPE.id, LocAngle.North.id),
+                LocEntity(element.visualId, SHAPE.id, LocAngle.West.id),
             )
         val added = deps.locRepo.add(loc, Int.MAX_VALUE)
         if (!added) {
@@ -319,8 +317,13 @@ constructor(
             val owner = walls[wall] ?: return@add
             val spot = SpotanimType(owner.element.despawnSpot.asRSCM(RSCMType.SPOTANIM))
             deps.worldRepo.spotanimMap(spot, owner.tile)
+            playDespawnSound(owner.element, owner.tile, cleared = false)
             deps.worldQueues.add(1) {
-                unlessCleared(owner) { removeVisual(owner.tile, owner.element) }
+                unlessCleared(owner) {
+                    if (walls.values.none { it !== owner && it.tile == owner.tile && it.element == owner.element }) {
+                        removeVisual(owner.tile, owner.element)
+                    }
+                }
                 deps.worldQueues.add(1) {
                     if (walls.remove(wall) != null) {
                         deleteNpc(wall)
@@ -334,24 +337,13 @@ constructor(
         if (walls.values.any { it === wall }) action()
     }
 
-    private fun clearRow(tiles: List<CoordGrid>, owner: InstanceId) {
-        if (tiles.isEmpty()) return
-        val row = tiles.first()
-        val occupied =
-            walls.entries
-                .filter { (_, wall) ->
-                    wall.owner == owner &&
-                        wall.tile.level == row.level &&
-                        wall.tile.z == row.z &&
-                        wall.tile.x in tiles.first().x..tiles.last().x
-                }
-                .map { it.key }
-        for (wall in occupied) {
-            despawn(wall)
-        }
-        for (tile in tiles) {
-            clearVisuals(tile)
-        }
+    private fun playDespawnSound(element: TitanElement, tile: CoordGrid, cleared: Boolean) {
+        val (sound, delay) =
+            when (element) {
+                TitanElement.Fire -> 10146 to 0
+                TitanElement.Ice -> (if (cleared) 10117 else 10119) to 4
+            }
+        deps.worldRepo.soundArea(tile, sound, delay = delay, radius = 1)
     }
 
     private fun douse(npc: Npc) {
@@ -374,14 +366,19 @@ constructor(
     /** The npc is already out of the npc list when this event fires, so only the visual is left. */
     private fun remove(npc: Npc) {
         val wall = walls.remove(npc) ?: return
-        removeVisual(wall.tile, wall.element)
+        if (walls.values.none { it.tile == wall.tile && it.element == wall.element }) {
+            removeVisual(wall.tile, wall.element)
+        }
     }
 
     private fun despawn(npc: Npc) {
         val wall = walls.remove(npc) ?: return
         val spot = SpotanimType(wall.element.despawnSpot.asRSCM(RSCMType.SPOTANIM))
         deps.worldRepo.spotanimMap(spot, wall.tile)
-        removeVisual(wall.tile, wall.element)
+        playDespawnSound(wall.element, wall.tile, cleared = true)
+        if (walls.values.none { it.tile == wall.tile && it.element == wall.element }) {
+            removeVisual(wall.tile, wall.element)
+        }
         deleteNpc(npc)
     }
 

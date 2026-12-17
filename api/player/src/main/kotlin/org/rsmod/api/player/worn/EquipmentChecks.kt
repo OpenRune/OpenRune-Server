@@ -8,6 +8,8 @@ public object EquipmentChecks {
     public fun isSmokeStaff(obj: InvObj?): Boolean =
         obj.isAnyType("obj.smoke_battlestaff", "obj.mystic_smoke_battlestaff", "obj.twinflame_staff")
 
+    public fun isTwinflameStaff(obj: InvObj?): Boolean = obj.isType("obj.twinflame_staff")
+
     public fun isSoulreaperAxe(obj: InvObj?): Boolean = obj.isType("obj.soulreaper")
 
     public fun isTumekensShadow(obj: InvObj?): Boolean = obj.isType("obj.tumekens_shadow")
