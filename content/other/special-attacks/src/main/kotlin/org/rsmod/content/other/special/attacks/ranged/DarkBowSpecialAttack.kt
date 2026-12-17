@@ -3,7 +3,6 @@ package org.rsmod.content.other.special.attacks.ranged
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.manager.RangedAmmoManager
@@ -11,6 +10,7 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.quiver
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.specials.SpecialAttackManager
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.specials.SpecialAttackRepository
@@ -29,12 +29,13 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
         registerRanged("obj.darkbow_blue", DarkBow(manager, ammunition))
         registerRanged("obj.darkbow_yellow", DarkBow(manager, ammunition))
         registerRanged("obj.darkbow_white", DarkBow(manager, ammunition))
-        registerRanged("obj.bh_darkbow_imbue", DarkBow(manager, ammunition))
+        registerRanged("obj.bh_darkbow_imbue", DarkBow(manager, ammunition, imbued = true))
     }
 
     private class DarkBow(
         private val manager: SpecialAttackManager,
         private val ammunition: RangedAmmoManager,
+        private val imbued: Boolean = false,
     ) : RangedSpecialAttack {
         override suspend fun ProtectedAccess.attack(
             target: Npc,
@@ -96,7 +97,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
             anim("seq.human_bow")
             soundSynth("synth.darkbow_doublefire")
             soundSynth("synth.darkbow_shadow_attack")
-            spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM,launchSpot!!.id), height = 96, slot = constants.spotanim_slot_combat)
+            spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM, launchSpot!!.id), height = 96, slot = constants.spotanim_slot_combat)
 
             val descentTravel = "spotanim.darkbow_generic_smoke_arrow_flight"
             val descentImpact = "spotanim.darkbow_smoke_arrow_impact"
@@ -114,8 +115,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
 
             target.spotanim(descentImpact, height = 96, delay = clientDelay2)
 
-            val damage =
-                calculateDamage(target, attack, damageRange = 5..Int.MAX_VALUE, multiplier = 1.3)
+            val damage = calculateDamage(target, attack, dragonArrows = false)
             val hitDelay1 = proj1.serverCycles
             val hitDelay2 = proj2.serverCycles
 
@@ -128,7 +128,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
                 dropDelay = hitDelay1,
             )
 
-            manager.queueRangedHit(this, target, quiverType, damage[0], clientDelay2, hitDelay1)
+            manager.queueRangedHit(this, target, quiverType, damage.first, clientDelay2, hitDelay1)
 
             ammunition.useQuiverAmmo(
                 player = player,
@@ -137,7 +137,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
                 dropDelay = hitDelay2,
             )
 
-            manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
+            manager.queueRangedDamage(this, target, quiverType, damage.second, hitDelay2)
 
             if (player.quiver?.count == 1) {
                 mes("You now have only 1 arrow left in your quiver.")
@@ -154,7 +154,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
             anim("seq.human_bow")
             soundSynth("synth.darkbow_doublefire")
             soundSynth("synth.darkbow_dragon_attack")
-            spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM,launchSpot!!.id), height = 96, slot = constants.spotanim_slot_combat)
+            spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM, launchSpot!!.id), height = 96, slot = constants.spotanim_slot_combat)
 
             val descentTravel = "spotanim.darkbow_dragon_head_flying_projanim"
             val descentImpact = "spotanim.darkbow_dragon_head_flying_impact_anim"
@@ -172,7 +172,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
 
             target.spotanim(descentImpact, height = 96, delay = clientDelay2)
 
-            val damage = calculateDamage(target, attack, damageRange = 8..48, multiplier = 1.5)
+            val damage = calculateDamage(target, attack, dragonArrows = true)
             val hitDelay1 = proj1.serverCycles
             val hitDelay2 = proj2.serverCycles
 
@@ -185,7 +185,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
                 dropDelay = hitDelay1,
             )
 
-            manager.queueRangedHit(this, target, quiverType, damage[0], clientDelay2, hitDelay1)
+            manager.queueRangedHit(this, target, quiverType, damage.first, clientDelay2, hitDelay1)
 
             ammunition.useQuiverAmmo(
                 player = player,
@@ -194,7 +194,7 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
                 dropDelay = hitDelay2,
             )
 
-            manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
+            manager.queueRangedDamage(this, target, quiverType, damage.second, hitDelay2)
 
             if (player.quiver?.count == 1) {
                 mes("You now have only 1 arrow left in your quiver.")
@@ -204,11 +204,19 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
         private fun ProtectedAccess.calculateDamage(
             target: PathingEntity,
             attack: CombatAttack.Ranged,
-            damageRange: IntRange,
-            multiplier: Double,
+            dragonArrows: Boolean,
         ): DescentHit {
-            fun accuracySuccess(): Boolean {
-                return manager.rollRangedAccuracy(
+            val maxHit =
+                manager.calculateRangedMaxHit(
+                    source = this,
+                    target = target,
+                    attackType = attack.type,
+                    attackStyle = attack.style,
+                    multiplier = if (dragonArrows) 1.5 else 1.3,
+                    boltSpecDamage = 0,
+                )
+            return rollDescentHits(random, maxHit, dragonArrows, imbued) {
+                manager.rollRangedAccuracy(
                     source = this,
                     target = target,
                     attackType = attack.type,
@@ -217,30 +225,27 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
                     multiplier = 1.0,
                 )
             }
-            val damage =
-                manager.calculateRangedMaxHit(
-                    source = this,
-                    target = target,
-                    attackType = attack.type,
-                    attackStyle = attack.style,
-                    multiplier = multiplier,
-                    boltSpecDamage = 0,
-                )
-            val first = if (!accuracySuccess()) 0 else random.of(0..damage).coerceIn(damageRange)
-            val second = if (!accuracySuccess()) 0 else random.of(0..damage).coerceIn(damageRange)
-            return DescentHit(first, second)
-        }
-
-        private data class DescentHit(val first: Int, val second: Int) {
-            val total: Int
-                get() = first + second
-
-            operator fun get(index: Int): Int =
-                when (index) {
-                    0 -> first
-                    1 -> second
-                    else -> throw ArrayIndexOutOfBoundsException()
-                }
         }
     }
+}
+
+internal inline fun rollDescentHits(
+    random: GameRandom,
+    maxHit: Int,
+    dragonArrows: Boolean,
+    imbued: Boolean,
+    accuracySuccess: () -> Boolean,
+): DescentHit {
+    val minHit = (if (dragonArrows) 8 else 5) + (if (imbued) 2 else 0)
+    val cap = if (dragonArrows) 48 else Int.MAX_VALUE
+    val rollMin = if (imbued) minHit else 0
+    val rollMax = maxHit.coerceAtLeast(rollMin)
+    val first = if (accuracySuccess()) random.of(rollMin, rollMax).coerceIn(minHit, cap) else minHit
+    val second = if (accuracySuccess()) random.of(rollMin, rollMax).coerceIn(minHit, cap) else minHit
+    return DescentHit(first, second)
+}
+
+internal data class DescentHit(val first: Int, val second: Int) {
+    val total: Int
+        get() = first + second
 }
