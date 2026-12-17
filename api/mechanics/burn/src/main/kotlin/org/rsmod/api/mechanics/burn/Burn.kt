@@ -81,7 +81,7 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
             is Npc ->
                 target.queueHit(
                     delay = 1,
-                    type = HitType.Typeless,
+                    type = HitType.Ranged,
                     damage = damage,
                     modifier = npcModifier,
                     hitmark = hitmark_groups.burn,
