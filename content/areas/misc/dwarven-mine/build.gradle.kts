@@ -14,4 +14,6 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.content.other.dwarfMulticannon)
     implementation(projects.content.quest)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.content.quest)
 }
