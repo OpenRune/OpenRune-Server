@@ -15,7 +15,9 @@ import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.content.minigames.gauntlet.GauntletRewards
+import org.rsmod.content.minigames.gauntlet.GauntletRun
 import org.rsmod.content.minigames.gauntlet.GauntletRuns
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitType
 import org.rsmod.plugin.scripts.ScriptContext
@@ -85,8 +87,13 @@ internal constructor(
         ServerCacheManager.getNpc(deathType.asRSCM(RSCMType.NPC))?.let { changeType(it, Int.MAX_VALUE) }
         delay(EXIT_DELAY)
         deps.npcRepo.del(npc, Int.MAX_VALUE)
-        if (player != null) {
-            protectedAccess.launch(player) { with(runs) { leave() } }
+        if (run != null && player != null) leave(player, run)
+    }
+
+    private fun leave(player: Player, run: GauntletRun) {
+        if (runs.runFor(player) !== run) return
+        if (!protectedAccess.launch(player) { with(runs) { leave() } }) {
+            deps.worldQueues.add(1) { leave(player, run) }
         }
     }
 
