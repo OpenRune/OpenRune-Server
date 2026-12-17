@@ -5,6 +5,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.constants
 import org.rsmod.api.enums.NamedEnums
+import org.rsmod.api.player.hit.DeferredPlayerHit
 import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.stat.hitpoints
@@ -13,7 +14,9 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.prayerDrainCounter
 import org.rsmod.api.player.vars.usingQuickPrayers
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.inv.Inventory
 
 public fun Player.forceDisconnect() {
@@ -35,6 +38,11 @@ public fun Player.combatClearQueue() {
     clearQueue("queue.com_retaliate_player")
     clearQueue("queue.hit")
     clearQueue("queue.impact_hit")
+}
+
+public fun Player.clearQueuedHits(source: Npc) {
+    clearQueue("queue.hit") { (it as? Hit)?.isFrom(source) == true }
+    clearQueue("queue.impact_hit") { (it as? DeferredPlayerHit)?.builder?.isFrom(source) == true }
 }
 
 public fun Player.hasProtectItemPrayer(): Boolean = vars["varbit.prayer_protectitem"] == 1

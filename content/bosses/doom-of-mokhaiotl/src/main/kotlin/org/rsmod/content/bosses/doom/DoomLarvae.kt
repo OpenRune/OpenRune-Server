@@ -75,6 +75,8 @@ constructor(
 ) {
     private val larvae: MutableMap<Npc, Larva> = IdentityHashMap()
 
+    private val struck: MutableSet<Npc> = java.util.Collections.newSetFromMap(IdentityHashMap())
+
     private val explosion by lazy { SpotanimType(EXPLOSION_SPOTANIM.asRSCM(RSCMType.SPOTANIM)) }
 
     private class Larva(val boss: Npc, val player: Player, val kind: LarvaKind, val delve: DoomDelve)
@@ -86,10 +88,17 @@ constructor(
             script.onNpcQueue(type, "queue.death") { onDeath(this) }
             script.onModifyNpcHit(type) { modifyHit(npc, hit) }
         }
-        script.onEvent<NpcStateEvents.Delete> { larvae.remove(npc) }
+        script.onEvent<NpcStateEvents.Delete> {
+            larvae.remove(npc)
+            struck.remove(npc)
+        }
     }
 
     private fun spawn(boss: Npc, player: Player, delve: DoomDelve) {
+        val giants = larvae.count { (larva, state) ->
+            state.boss === boss && state.kind.potency > 1 && larva.isSlotAssigned && larva.hitpoints > 0
+        }
+        if (!mayHatch(delve, giants)) return
         val tile = spawnTile(boss, player) ?: return
         val neighbours =
             ringTiles(boss, SPAWN_RING).filter { it != tile && it.chebyshevDistance(tile) == 1 }.toMutableList()
@@ -103,7 +112,7 @@ constructor(
     fun retarget(boss: Npc) {
         val centre = centreOf(boss)
         for ((larva, state) in larvae) {
-            if (state.boss !== boss || !larva.isSlotAssigned || larva.hitpoints <= 0) continue
+            if (state.boss !== boss || !larva.isSlotAssigned || larva.hitpoints <= 0 || larva in struck) continue
             larva.faceSquare(centre)
             larva.walk(routeTo(larva, centre)) { deps.worldQueues.add(1) { reach(larva, centre) } }
         }
@@ -122,18 +131,34 @@ constructor(
                 if (encounter.currentPhaseName != DoomShield.PHASE || encounter.phaseEnteredTick != phaseStart) {
                     return@repeatTick false
                 }
+                if (boss.vars[DoomVarns.CHARGE] == DoomVarns.CHARGE_SHIELD_BROKEN) return@repeatTick false
                 if (--due > 0) return@repeatTick true
                 due = deps.random.of(rate)
-                val side = ringTiles(boss, SHIELD_SPAWN_RING).filter { it.x <= centreOf(boss).x }
+                val side = ringTiles(boss, SHIELD_SPAWN_RING)
                 var tile = anchor?.let { pickNear(side, it) }
                 if (tile == null) {
-                    anchor = deps.random.pickOrNull(side.filter { centreOf(boss).chebyshevDistance(it) in SHIELD_ANCHOR_RING })
+                    anchor = shieldAnchor(boss, side)
                     tile = anchor?.let { pickNear(side, it) }
                 }
                 tile?.let { spawn(boss, player, delve, shieldKindFor(delve), it) }
                 true
             },
         )
+    }
+
+    private fun shieldAnchor(boss: Npc, ring: List<CoordGrid>): CoordGrid? {
+        val centre = centreOf(boss)
+        val candidates = ring.filter { centre.chebyshevDistance(it) in SHIELD_ANCHOR_RING }
+        if (candidates.isEmpty()) return null
+        var roll = deps.random.of(SHIELD_SIDE_WEIGHTS.sum())
+        val sector = SHIELD_SIDE_WEIGHTS.indexOfFirst { weight -> (roll < weight).also { if (!it) roll -= weight } }
+        val inSector = candidates.filter { sectorOf(centre, it) == sector }
+        return deps.random.pickOrNull(inSector.ifEmpty { candidates })
+    }
+
+    private fun sectorOf(centre: CoordGrid, tile: CoordGrid): Int {
+        val degrees = Math.toDegrees(kotlin.math.atan2((tile.z - centre.z).toDouble(), (tile.x - centre.x).toDouble()))
+        return (((degrees + 382.5) % 360.0) / 45.0).toInt()
     }
 
     private fun pickNear(tiles: List<CoordGrid>, anchor: CoordGrid): CoordGrid? =
@@ -153,7 +178,7 @@ constructor(
         larva.faceSquare(centre)
         larvae[larva] = Larva(boss, player, kind, delve)
         deps.worldQueues.add(1) {
-            if (larva !in larvae) return@add
+            if (larva !in larvae || larva in struck) return@add
             larva.walk(routeTo(larva, centre)) { deps.worldQueues.add(1) { reach(larva, centre) } }
         }
         deps.worldQueues.add(STRANDED_DESPAWN_TICKS) { if (larva in larvae) remove(larva) }
@@ -244,6 +269,8 @@ constructor(
             return
         }
         hit.damage = if (demonbaneOrEye) DEMONBANE_DAMAGE else REGULAR_DAMAGE
+        struck += larva
+        larva.abortRoute()
     }
 
     private suspend fun onDeath(access: StandardNpcAccess) {
@@ -256,7 +283,7 @@ constructor(
         val blast = reach.flatMap { dx -> reach.map { dz -> larva.coords.translate(dx, dz) } }
         blast.forEach { deps.worldRepo.spotanimMap(explosion, it) }
         if (state != null) explode(state, blast)
-        access.delay(1)
+        access.delay(DEATH_TICKS)
         deps.npcRepo.del(larva, Int.MAX_VALUE)
     }
 
@@ -288,19 +315,24 @@ constructor(
         const val SPAWN_EXT = "doom.spawn_larva"
         const val SPAWN_ONE_IN = 5
 
+        fun mayHatch(delve: DoomDelve, giantsAlive: Int): Boolean = !delve.giantLarva || giantsAlive == 0
+
         private val SPAWN_RING = 8..12
         private const val SPAWN_ARC = 171
         private val SPAWN_ARCS = listOf(SPAWN_ARC, SPAWN_ARC * 2, Angles.FULL_TURN / 2)
-        private const val STRANDED_DESPAWN_TICKS = 33
+        private const val STRANDED_DESPAWN_TICKS = 30
 
         private const val SHIELD_FIRST_SPAWN_DELAY = 5
         private val SHIELD_SPAWN_RING = 6..12
         private val SHIELD_ANCHOR_RING = 8..10
         private const val SHIELD_SPREAD = 2
 
+        private val SHIELD_SIDE_WEIGHTS = listOf(21, 24, 34, 56, 41, 65, 27, 29)
+
         private const val HEAD_ICON_SLOT = 0
         private const val HEAD_ICON_GRAPHIC = 440
 
+        private const val DEATH_TICKS = 2
         private const val DEMONBANE_DAMAGE = 2
         private const val REGULAR_DAMAGE = 1
 

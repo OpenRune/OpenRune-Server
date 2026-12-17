@@ -2,6 +2,7 @@ package org.rsmod.game.hit
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.ItemServerType
+import org.rsmod.game.entity.Npc
 
 public class HitBuilder(
     public val type: HitType,
@@ -29,6 +30,8 @@ public class HitBuilder(
     public var penetration: Int = 0
 
     public var forceMaxHitmark: Boolean = false
+
+    public fun isFrom(npc: Npc): Boolean = isFromNpc && sourceUid == npc.uid.packed
 
     public var origin: HitOrigin? = null
 

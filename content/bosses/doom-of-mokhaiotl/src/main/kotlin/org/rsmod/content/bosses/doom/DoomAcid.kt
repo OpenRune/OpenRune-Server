@@ -16,6 +16,7 @@ import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.mechanics.toxins.impl.PlayerVenom
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.random.GameRandom
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.Hit
@@ -26,16 +27,24 @@ import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.map.CoordGrid
 
 /**
- * Bleeds per damaging hitsplat. The first always lands just outside the boss's edge in the
- * cardinal direction rolled for that delve level; the rest go the same way, inside the core box or, [scatterPercent] of the
- * time, the wider scatter box.
+ * Bleeds per damaging hitsplat, all on the cardinal side rolled for that delve level. The first
+ * lands just outside the middle of the boss's edge; each later one lands within [STEP_RADIUS] of
+ * the tile one further out than the bleed before it, never on that tile itself.
  */
-internal data class AcidSpread(
-    val maxBleeds: Int,
-    val scatterPercent: Int = 0,
-    val scatterAlong: IntRange = DoomAcid.CORE_ALONG,
-    val scatterLateral: Int = DoomAcid.CORE_LATERAL,
-)
+internal data class AcidSpread(val maxBleeds: Int) {
+    fun bleeds(random: GameRandom, free: (along: Int, lateral: Int) -> Boolean = { _, _ -> true }): List<Pair<Int, Int>?> {
+        val tiles = mutableListOf<Pair<Int, Int>?>(DoomAcid.BASE_ALONG to 0)
+        var last = DoomAcid.BASE_ALONG to 0
+        repeat(maxBleeds - 1) {
+            val (along, lateral) = last
+            val open = DoomAcid.STEPS.map { (da, dl) -> along + da to lateral + dl }.filter { free(it.first, it.second) }
+            val next = if (open.isEmpty()) null else open[random.of(open.size)]
+            tiles += next
+            if (next != null) last = next
+        }
+        return tiles
+    }
+}
 
 /**
  * Acid blood. It belongs to the run, not the encounter: the pool outlives each boss and carries
@@ -86,9 +95,13 @@ internal class DoomAcid @Inject constructor(private val deps: BossDeps) {
         pool.tiles.toList().forEach { clear(player, it) }
     }
 
+    fun quench(player: Player, tile: CoordGrid) {
+        pools[player]?.tiles?.remove(tile)
+    }
+
     fun clear(player: Player, tile: CoordGrid) {
         val pool = pools[player] ?: return
-        if (!pool.tiles.remove(tile)) return
+        pool.tiles.remove(tile)
         deps.locRepo.findExact(tile, LocShape.CentrepieceStraight)
             ?.takeIf { it.id == ACID_LOC.asRSCM(RSCMType.LOC) }
             ?.let { deps.locRepo.del(it, Int.MAX_VALUE) }
@@ -103,13 +116,11 @@ internal class DoomAcid @Inject constructor(private val deps: BossDeps) {
     private fun spray(pool: Pool, boss: Npc, spread: AcidSpread) {
         val centre = boss.coords.translate(BOSS_HALF, BOSS_HALF)
         val (dx, dz) = pool.direction
-        val tiles =
-            List(spread.maxBleeds) { index ->
-                val (along, lateral) = if (index == 0) BASE_ALONG to 0 else bleedOffset(spread)
-                centre.translate(dx * along - dz * lateral, dz * along + dx * lateral)
-            }
-        for (tile in tiles) {
-            if (!DoomArena.onFloor(boss.spawnCoords, tile)) continue
+        fun tile(along: Int, lateral: Int) = centre.translate(dx * along - dz * lateral, dz * along + dx * lateral)
+        val bleeds = spread.bleeds(deps.random) { along, lateral -> landable(boss, tile(along, lateral)) }
+        for ((index, bleed) in bleeds.withIndex()) {
+            val tile = bleed?.let { tile(it.first, it.second) } ?: continue
+            if (index == 0 && !DoomArena.onFloor(boss.spawnCoords, tile)) continue
             val rotation = deps.random.of(SPLATS.size)
             val travel = TRAVEL_BASE + TRAVEL_PER_TILE * max(abs(tile.x - centre.x), abs(tile.z - centre.z))
             deps.bossProjectile(projectile, centre, tile, START_HEIGHT, 0, delay = 0, travel = travel, curve = 0)
@@ -118,12 +129,9 @@ internal class DoomAcid @Inject constructor(private val deps: BossDeps) {
         }
     }
 
-    private fun bleedOffset(spread: AcidSpread): Pair<Int, Int> {
-        val scatter = deps.random.of(100) < spread.scatterPercent
-        val along = if (scatter) spread.scatterAlong else CORE_ALONG
-        val lateral = if (scatter) spread.scatterLateral else CORE_LATERAL
-        return deps.random.of(along) to deps.random.of(-lateral..lateral)
-    }
+    private fun landable(boss: Npc, tile: CoordGrid): Boolean =
+        DoomArena.onFloor(boss.spawnCoords, tile) && !deps.locRepo.findLoc(tile, ROCK_LOC) &&
+            !deps.collision.isWalkBlocked(tile)
 
     private fun land(pool: Pool, tile: CoordGrid, rotation: Int) {
         if (pools[pool.player] !== pool) return
@@ -132,7 +140,7 @@ internal class DoomAcid @Inject constructor(private val deps: BossDeps) {
             return
         }
         if (deps.collision.isWalkBlocked(tile)) return
-        pool.tiles += tile
+        if (!pool.tiles.add(tile)) return
         deps.locRepo.add(tile, ACID_LOC, Int.MAX_VALUE, LocAngle[rotation], LocShape.CentrepieceStraight)
     }
 
@@ -166,8 +174,13 @@ internal class DoomAcid @Inject constructor(private val deps: BossDeps) {
         player.isValidTarget() && player.coords in pool.tiles && !deps.locRepo.findLoc(player.coords, ROCK_LOC)
 
     companion object {
-        val CORE_ALONG = 2..6
-        const val CORE_LATERAL = 2
+        const val BASE_ALONG = 3
+        const val STEP_RADIUS = 2
+
+        val STEPS: List<Pair<Int, Int>> =
+            (-STEP_RADIUS..STEP_RADIUS).flatMap { da ->
+                (-STEP_RADIUS..STEP_RADIUS).mapNotNull { dl -> if (da == 0 && dl == 0) null else da + 1 to dl }
+            }
 
         private const val ACID_LOC = "loc.dom_acidpool"
         private const val ROCK_LOC = "loc.dom_rock"
@@ -184,7 +197,6 @@ internal class DoomAcid @Inject constructor(private val deps: BossDeps) {
         private val CARDINALS = listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0)
 
         private const val BOSS_HALF = 2
-        private const val BASE_ALONG = 3
         private const val START_HEIGHT = 100
         private const val TRAVEL_BASE = 15
         private const val TRAVEL_PER_TILE = 3

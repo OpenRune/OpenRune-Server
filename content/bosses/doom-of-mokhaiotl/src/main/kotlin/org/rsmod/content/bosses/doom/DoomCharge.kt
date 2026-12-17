@@ -14,6 +14,8 @@ internal object DoomVarns {
     const val CHARGE_LOOP_FROM = "varn.dom_charge_loop_from"
     const val ROTATION_STEP = "varn.dom_rotation_step"
     const val STEP_ATTACKS = "varn.dom_step_attacks"
+    const val STANDARDS = "varn.dom_standards"
+    const val ROCK_THROWN = "varn.dom_rock_thrown"
     const val PROTECT_MELEE = "varn.protect_melee"
     const val PROTECT_RANGED = "varn.protect_ranged"
     const val PROTECT_MAGIC = "varn.protect_magic"
@@ -56,6 +58,8 @@ internal object DoomCharge {
     private const val BEAM_IMPACT_DELAY = 30
     private const val BEAM_RECOVERY_TICKS = 2
 
+    val hideBar: Effect = headbar(CHARGE_BAR, fromPercent = 0, toPercent = 0, cycles = 1)
+
     private val clearCharge: Effect =
         sequence(
             setVarn(DoomVarns.CHARGE, DoomVarns.CHARGE_NONE),
@@ -63,7 +67,7 @@ internal object DoomCharge {
             setVarn(DoomVarns.PROTECT_MAGIC, 0),
             setVarn(DoomVarns.GUARANTEED_HIT, 0),
             clearHeadIcon(HEAD_ICON_SLOT),
-            clearHeadbar(CHARGE_BAR),
+            hideBar,
         )
 
     fun meleeCharge(delve: DoomDelve): Effect =

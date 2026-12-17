@@ -8,9 +8,12 @@ import jakarta.inject.Singleton
 import kotlin.math.abs
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.npc.access.StandardNpcAccess
+import org.rsmod.api.config.refs.done.hitmark_groups
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 
@@ -64,8 +67,15 @@ constructor(
     private fun land(player: Player, restored: MutableSet<Player>, tile: CoordGrid) {
         mapAnim(SPLASH, tile, 0)
         for (dx in -1..1) for (dz in -1..1) acid.clear(player, tile.translate(dx, dz))
-        if (!player.isSlotAssigned || !inSplash(player.coords, tile) || !restored.add(player)) return
+        if (!player.isSlotAssigned || !inSplash(player.coords, tile)) return
+        val before = player.hitpoints
         player.statHeal("stat.hitpoints", HEAL, 0)
+        val healed = player.hitpoints - before
+        if (healed > 0) {
+            val hitmark = hitmark_groups.heal.lit.asRSCM(RSCMType.HITMARK)
+            player.showHitmark(Hitmark.fromNoSource(self = hitmark, source = hitmark, public = hitmark, damage = healed, delay = 0))
+        }
+        if (!restored.add(player)) return
         player.statHeal("stat.prayer", PRAYER, 0)
         player.specialEnergy = minOf(MAX_SPEC, player.specialEnergy + SPEC_RESTORE)
     }
@@ -86,7 +96,7 @@ constructor(
         private const val START_HEIGHT = 600
         private const val ANGLE = 10
         private const val SHADOW_LEAD = 60
-        private const val HEAL = 28
+        private const val HEAL = 4
         private const val PRAYER = 14
         private const val SPEC_RESTORE = 250
         private const val MAX_SPEC = 1000

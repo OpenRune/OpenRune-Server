@@ -49,22 +49,23 @@ constructor(
         val player = access.player
         access.vars[CURRENT_LEVEL_VARP] = level - 1
         access.mes("@mes_hl_red@Delve level: $level</col>")
-        if (DoomDelve.of(level).freshArena) clearArena(player, session)
+        clearRocks(player, session, level)
+        if (DoomDelve.of(level).freshArena) acid.wipe(player)
         deps.worldQueues.add(SPAWN_DELAY) {
             if (instances.sessionForPlayer(player)?.id != session.id) return@add
             spawn(player, session, DoomDelve.of(level))
         }
     }
 
-    private fun clearArena(player: Player, session: InstanceSession) {
-        acid.wipe(player)
-        val spawn = instances.resolveCoord(session, DoomArena.BOSS_SPAWN) ?: return
+    private fun clearRocks(player: Player, session: InstanceSession, level: Int) {
+        val spawn = instances.resolveCoord(session, DoomArena.bossSpawn(level)) ?: return
         val rock = ROCK_LOC.asRSCM(RSCMType.LOC)
         for (dx in DoomArena.FLOOR_MIN_X..DoomArena.FLOOR_MAX_X) {
             for (dz in DoomArena.FLOOR_MIN_Z..DoomArena.FLOOR_MAX_Z) {
-                deps.locRepo.findExact(spawn.translate(dx, dz), LocShape.CentrepieceStraight)
-                    ?.takeIf { it.id == rock }
-                    ?.let { deps.locRepo.del(it, Int.MAX_VALUE) }
+                val tile = spawn.translate(dx, dz)
+                val loc = deps.locRepo.findExact(tile, LocShape.CentrepieceStraight)?.takeIf { it.id == rock } ?: continue
+                deps.locRepo.del(loc, Int.MAX_VALUE)
+                acid.restore(player, tile)
             }
         }
     }
@@ -74,8 +75,8 @@ constructor(
         deps.locRepo.add(coords, EXIT_LOC, Int.MAX_VALUE, LocAngle.North, LocShape.CentrepieceStraight)
     }
 
-    fun removeHoles(session: InstanceSession) {
-        val spawn = instances.resolveCoord(session, DoomArena.BOSS_SPAWN) ?: return
+    fun removeHoles(session: InstanceSession, level: Int) {
+        val spawn = instances.resolveCoord(session, DoomArena.bossSpawn(level)) ?: return
         val holes = setOf(HOLE_LOC.asRSCM(RSCMType.LOC), UNIQUE_HOLE_LOC.asRSCM(RSCMType.LOC))
         for (dx in DoomArena.FLOOR_MIN_X..DoomArena.FLOOR_MAX_X) {
             for (dz in DoomArena.FLOOR_MIN_Z..DoomArena.FLOOR_MAX_Z) {
@@ -87,7 +88,7 @@ constructor(
     }
 
     private fun spawn(player: Player, session: InstanceSession, delve: DoomDelve) {
-        val coords = instances.resolveCoord(session, DoomArena.BOSS_SPAWN) ?: return
+        val coords = instances.resolveCoord(session, DoomArena.bossSpawn(delve.level)) ?: return
         val type = ServerCacheManager.getNpc(DoomNpcs.BOSS.asRSCM(RSCMType.NPC)) ?: return
         val npc = Npc(type, coords)
         npc.baseHitpointsLvl = delve.hitpoints
