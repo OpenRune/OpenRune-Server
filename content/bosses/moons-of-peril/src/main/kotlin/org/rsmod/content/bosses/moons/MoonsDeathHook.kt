@@ -6,6 +6,7 @@ import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops.Companion.DROP_DURATION_STANDARD
 import org.rsmod.api.death.PlayerDeathDrops.Companion.PVP_REVEAL_DELAY
 import org.rsmod.api.death.PlayerDeathDrops.Companion.standardKeepCount
+import org.rsmod.api.death.PlayerDeathDrops.Companion.ultimateIronmanPile
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.UntradeableHandling
@@ -16,6 +17,7 @@ class MoonsDeathHook @Inject constructor(private val fights: MoonsFights) : Play
     override fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling? {
         val player = context.player
         if (context.recentPvpDamage || fights.of(player) == null) return null
+        if (context.isUIM) return ultimateIronmanPile(player, Moon.ANTECHAMBER)
         return PlayerDeathHandling(
             keepCount = standardKeepCount(context.hasProtectItem),
             dropReceiver = player,

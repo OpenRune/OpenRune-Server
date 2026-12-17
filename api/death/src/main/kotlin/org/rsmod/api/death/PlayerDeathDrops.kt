@@ -319,5 +319,19 @@ constructor(
             val base = if (isSkulled) 0 else 3
             return if (hasProtectItem) base + 1 else base
         }
+
+        public fun ultimateIronmanPile(
+            player: Player,
+            dropCoords: CoordGrid? = null,
+        ): PlayerDeathHandling =
+            PlayerDeathHandling(
+                keepCount = 0,
+                dropReceiver = player,
+                dropDuration = DROP_DURATION_STANDARD,
+                revealDelay = Int.MAX_VALUE,
+                supplyPile = false,
+                untradeableHandling = UntradeableHandling.DROP,
+                dropCoords = dropCoords,
+            )
     }
 }
