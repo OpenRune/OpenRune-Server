@@ -6,6 +6,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 
 object SmithingUtils {
     private val SMITHS_UNIFORM_PIECES = listOf(
@@ -65,9 +66,10 @@ object SmithingUtils {
             else -> count.toString()
         }
 
-    fun ProtectedAccess.hasHammer(): Boolean = inv.contains("obj.hammer") ||
-        inv.contains("obj.imcando_hammer") ||
-        inv.contains("obj.imcando_hammer_offhand")
+    fun ProtectedAccess.hasHammer(): Boolean = inv.hasHammer()
+
+    internal fun Inventory.hasHammer(): Boolean =
+        "obj.hammer" in this || "obj.imcando_hammer" in this || "obj.imcando_hammer_offhand" in this
 
     fun anvilActionDelay(player: Player): Int {
         val piecesWorn = SMITHS_UNIFORM_PIECES.count { it in player.worn }

@@ -1,0 +1,7 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.log_basket"
+size = 28
+scope = "Perm"
+stack = "Never"
+protect = false

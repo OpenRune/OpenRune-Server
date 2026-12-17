@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.ObjectServerType
 import dev.openrune.types.SequenceServerType
+import dev.openrune.types.enums.EnumTypeMap
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.config.Constants
@@ -12,6 +13,9 @@ import org.rsmod.api.config.locXpParam
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.controller.vars.intVarCon
+import org.rsmod.api.enums.WoodcuttingEnums.woodcutting_felling_axes
+import org.rsmod.api.enums.WoodcuttingEnums.woodcutting_rate_aliases
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -22,15 +26,18 @@ import org.rsmod.api.repo.controller.ControllerRepository
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.player.PlayerRepository
 import org.rsmod.api.script.onAiConTimer
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpContentLoc1
 import org.rsmod.api.script.onOpContentLoc3
 import org.rsmod.api.script.onOpContentU
 import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.content.skills.woodcutting.WoodcuttingLevelBoosts
 import org.rsmod.content.skills.woodcutting.configs.WoodcuttingParams
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Controller
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.isAnyType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
@@ -38,8 +45,6 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-// TODO:
-// - axe effects/charges
 class Woodcutting
 @Inject
 constructor(
@@ -47,6 +52,7 @@ constructor(
     private val conRepo: ControllerRepository,
     private val playerRepo: PlayerRepository,
     private val cutting: TreeCutting,
+    private val boosts: WoodcuttingLevelBoosts,
     private val mapClock: MapClock,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -54,6 +60,7 @@ constructor(
         onOpContentLoc3("content.tree") { cut(it.loc, it.type) }
         onOpContentU("content.tree", "content.woodcutting_axe") { cut(it.loc, it.type) }
         onAiConTimer("controller.woodcutting_tree_duration") { controller.treeDespawnTick() }
+        onEvent<GameLifecycle.LateCycle> { boosts.endTick() }
     }
 
     private fun ProtectedAccess.attempt(tree: BoundLocInfo, type: ObjectServerType) {
@@ -62,6 +69,9 @@ constructor(
         }
 
         if (actionDelay < mapClock) {
+            if (type.hasDespawnTimer && findAxe(player, type) != null) {
+                recordTreeActivity(tree, type)
+            }
             actionDelay = mapClock + 3
             skillAnimDelay = mapClock + 3
             opLoc1(tree)
@@ -80,24 +90,28 @@ constructor(
                     tree = tree,
                     type = type,
                     depletes = { cutLogs ->
-                        val despawn: Boolean
-                        if (type.hasDespawnTimer) {
-                            treeSwingDespawnTick(tree, type)
-                            despawn = cutLogs && isTreeDespawnRequired(tree)
-                        } else if (type.treeFixedYields > 0) {
-                            despawn = cutLogs && countYield(tree, type.treeFixedYields)
-                        } else {
-                            despawn = cutLogs && random.of(1, 255) > type.treeDepleteChance
+                        when {
+                            type.hasDespawnTimer -> {
+                                val timer = recordTreeActivity(tree, type)
+                                cutLogs && timer.treeActivelyCutTicks >= timer.durationStart
+                            }
+                            !cutLogs -> false
+                            type.treeFixedYields > 0 -> countYield(tree, type.treeFixedYields)
+                            else -> {
+                                val odds = type.treeDepleteChance
+                                odds == 0 || random.of(odds) == 0
+                            }
                         }
-                        despawn
                     },
                     onDeplete = {
                         val respawnTime = type.resolveRespawnTime(random)
-                        locRepo.change(tree, type.treeStump, respawnTime)
+                        val stump = type.treeStump
+                        locRepo.change(tree, stump, respawnTime)
                         resetAnim()
                         soundSynth("synth.tree_fall")
                         if (respawnTime != Int.MAX_VALUE) {
-                            sendLocalOverlayLoc(tree, type, respawnTime)
+                            // The post-tick loc pass consumes the first cycle before the stump is visible.
+                            sendLocalOverlayLoc(tree, stump, respawnTime - 1)
                         }
                     },
                 )
@@ -119,28 +133,26 @@ constructor(
             return
         }
 
-        // If tree is actively being cut down by a player, increment the associated varcon.
-        if (treeLastCut == mapClock.cycle - 1) {
-            treeActivelyCutTicks++
-        } else {
-            treeActivelyCutTicks--
-        }
+        // Controllers run before players. All cutters share the previous cycle's activity marker.
+        treeActivelyCutTicks =
+            if (treeLastCut == mapClock.cycle - 1) {
+                val nearby = playerRepo.findAll(ZoneKey.from(coords), zoneRadius = 1)
+                boosts.snapshot(BoundLocInfo(tree, type), type, nearby)
+                (treeActivelyCutTicks + 1).coerceAtMost(durationStart)
+            } else {
+                treeActivelyCutTicks - 1
+            }
 
-        // If the tree has been idle (not cut) for a duration equal to or longer than the time it
-        // was actively cut, the controller is no longer needed and can be safely deleted.
         if (treeActivelyCutTicks <= 0) {
             conRepo.del(this)
             return
         }
 
-        // Reset the timer for next tick.
         aiTimer(1)
-
-        // Keep the controller alive.
         resetDuration()
     }
 
-    private fun treeSwingDespawnTick(tree: BoundLocInfo, type: ObjectServerType) {
+    private fun recordTreeActivity(tree: BoundLocInfo, type: ObjectServerType): Controller {
         val controller = conRepo.findExact(tree.coords, "controller.woodcutting_tree_duration")
         if (controller != null) {
             check(controller.treeLocId == tree.id) {
@@ -148,7 +160,7 @@ constructor(
                     "controller=$controller, treeLoc=$tree, treeType=$type"
             }
             controller.treeLastCut = mapClock.cycle
-            return
+            return controller
         }
 
         val spawn = Controller("controller.woodcutting_tree_duration", tree.coords)
@@ -158,6 +170,7 @@ constructor(
         spawn.treeLastCut = mapClock.cycle
         spawn.treeActivelyCutTicks = 0
         spawn.aiTimer(1)
+        return spawn
     }
 
     private fun ProtectedAccess.countYield(tree: BoundLocInfo, yields: Int): Boolean {
@@ -171,18 +184,13 @@ constructor(
         return true
     }
 
-    private fun isTreeDespawnRequired(tree: BoundLocInfo): Boolean {
-        val controller = conRepo.findExact(tree.coords, "controller.woodcutting_tree_duration")
-        return controller != null && controller.treeActivelyCutTicks >= controller.durationStart
-    }
-
-    private fun sendLocalOverlayLoc(tree: BoundLocInfo, type: ObjectServerType, respawnTime: Int) {
+    private fun sendLocalOverlayLoc(tree: BoundLocInfo, stump: ObjectServerType, respawnTime: Int) {
         val players = playerRepo.findAll(ZoneKey.from(tree.coords), zoneRadius = 3)
         for (player in players) {
             ClientScripts.addOverlayTimerLoc(
                 player = player,
                 coords = tree.coords,
-                loc = type,
+                loc = stump,
                 shape = tree.shape,
                 timer = Constants.overlay_timer_woodcutting,
                 ticks = respawnTime,
@@ -218,56 +226,55 @@ constructor(
             get() = hasParam(params.despawn_time)
 
         fun findAxe(player: Player, tree: ObjectServerType): InvObj? {
-            val worn = player.wornAxe()
-            val carried = player.carriedAxes()
-            val candidates =
-                buildList {
-                    if (worn != null) {
-                        add(worn)
-                    }
-                    addAll(carried)
-                }
-            val best = candidates.maxWithOrNull(axeComparator(tree))
+            val best = bestAxe(player, tree.param(WoodcuttingParams.success_rates))
             return player.skillTool("stat.woodcutting", best, tree.internalName)
         }
 
-        private fun axeComparator(tree: ObjectServerType): Comparator<InvObj> =
-            Comparator { left, right ->
-                axeAverageRate(tree, left).compareTo(axeAverageRate(tree, right))
-            }
-
-        private fun axeAverageRate(tree: ObjectServerType, axe: InvObj): Int {
-            val (low, high) = cutSuccessRates(tree, axe)
-            return (low + high) / 2
+        fun bestAxe(player: Player, rates: EnumTypeMap<ItemServerType, Int>): InvObj? {
+            val level = player.woodcuttingLvl
+            val candidates = sequenceOf(player.righthand) + player.inv.asSequence()
+            return candidates.filterNotNull().mapNotNull { axe ->
+                val type = getInvObj(axe)
+                if (!type.isContentType("content.woodcutting_axe") || level < type.axeWoodcuttingReq) {
+                    return@mapNotNull null
+                }
+                if (axe.isCrystalAxe() && !QuestRequirements.hasCompleted(player, SONG_OF_THE_ELVES)) {
+                    return@mapNotNull null
+                }
+                val effective = type.rateAxe
+                val packed = rates[effective] ?: return@mapNotNull null
+                val score = (packed ushr 16) + (packed and 0xFFFF)
+                AxeChoice(axe, score, effective.axeWoodcuttingReq, type in woodcutting_felling_axes)
+            }.maxWithOrNull(AXE_PRIORITY)?.axe
         }
 
-        private fun Player.wornAxe(): InvObj? {
-            val righthand = righthand ?: return null
-            return righthand.takeIf { getInvObj(it).isUsableAxe(this) }
-        }
+        private data class AxeChoice(
+            val axe: InvObj,
+            val score: Int,
+            val tier: Int,
+            val felling: Boolean,
+        )
 
-        private fun Player.carriedAxes(): List<InvObj> =
-            inv.filterNotNull { getInvObj(it).isUsableAxe(this) }
+        // Some trees give adjacent tiers identical rates. Rations affect the cut, not axe priority.
+        private val AXE_PRIORITY = compareBy<AxeChoice>({ it.score }, { it.tier }, { it.felling })
 
-        private fun ItemServerType.isUsableAxe(player: Player): Boolean {
-            if (!isContentType("content.woodcutting_axe") || player.woodcuttingLvl < axeWoodcuttingReq) {
-                return false
+        private val ItemServerType.rateAxe: ItemServerType
+            get() {
+                val standard = woodcutting_felling_axes[this] ?: this
+                return woodcutting_rate_aliases[standard] ?: standard
             }
-            return when (internalName) {
+
+        private fun InvObj?.isCrystalAxe(): Boolean =
+            isAnyType(
                 "obj.crystal_axe",
-                "obj.crystal_axe_inactive", ->
-                    QuestRequirements.hasCompleted(player, SONG_OF_THE_ELVES)
-                else -> true
-            }
-        }
+                "obj.crystal_axe_inactive",
+                "obj.crystal_axe_2h",
+                "obj.crystal_axe_2h_inactive",
+            )
 
         internal fun Player.hasBlockedCrystalAxe(): Boolean =
-            (ownsAxe("obj.crystal_axe") || ownsAxe("obj.crystal_axe_inactive")) &&
+            (righthand.isCrystalAxe() || inv.any { it.isCrystalAxe() }) &&
                 !QuestRequirements.hasCompleted(this, SONG_OF_THE_ELVES)
-
-        private fun Player.ownsAxe(name: String): Boolean =
-            (righthand != null && getInvObj(righthand!!).internalName == name) ||
-                inv.any { it != null && getInvObj(it).internalName == name }
 
         private fun ObjectServerType.resolveRespawnTime(random: GameRandom): Int {
             val fixed = treeRespawnTime
@@ -279,8 +286,8 @@ constructor(
 
         fun cutSuccessRates(treeType: ObjectServerType, axe: InvObj): Pair<Int, Int> {
             val axes = treeType.param(WoodcuttingParams.success_rates)
-            val rates = axes.find { it.key.id == axe.id }?.value ?: error("Unable to get axe rates")
-            val low = rates shr 16
+            val rates = axes.getValue(getInvObj(axe).rateAxe)
+            val low = rates ushr 16
             val high = rates and 0xFFFF
             return low to high
         }

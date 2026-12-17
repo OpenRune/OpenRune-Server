@@ -1,0 +1,68 @@
+[[enum]]
+isServerOnly = true
+id = "enum.forestry_ration_log_leaves"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.oak_logs" = "obj.leaves_oak"
+"obj.willow_logs" = "obj.leaves_willow"
+"obj.maple_logs" = "obj.leaves_maple"
+"obj.yew_logs" = "obj.leaves_yew"
+"obj.magic_logs" = "obj.leaves_magic"
+
+[[enum]]
+isServerOnly = true
+id = "enum.forestry_ration_leaf_yields"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.leaves" = 2
+"obj.leaves_oak" = 4
+"obj.leaves_willow" = 6
+"obj.leaves_maple" = 8
+"obj.leaves_yew" = 10
+"obj.leaves_magic" = 12
+
+[[enum]]
+isServerOnly = true
+id = "enum.forestry_ration_food_multipliers"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.shrimp" = 1
+"obj.anchovies" = 1
+"obj.sardine" = 1
+"obj.herring" = 1
+"obj.mackerel" = 1
+"obj.trout" = 1
+"obj.pike" = 1
+"obj.cod" = 1
+"obj.salmon" = 1
+"obj.mort_slimey_eel_cooked" = 1
+"obj.cooked_chicken" = 2
+"obj.cooked_meat" = 2
+"obj.tbone_steak" = 2
+"obj.tuna" = 2
+"obj.tbwt_cooked_karambwan" = 2
+"obj.hunting_fish_special" = 2
+"obj.cave_eel" = 2
+"obj.lobster" = 2
+"obj.bass" = 2
+"obj.swordfish" = 2
+"obj.monkfish" = 2
+"obj.giant_krill" = 2
+"obj.red_crab_meat" = 3
+"obj.blue_crab_meat" = 3
+"obj.haddock" = 3
+"obj.yellowfin" = 3
+"obj.shark" = 3
+"obj.seaturtle" = 3
+"obj.halibut" = 3
+"obj.anglerfish" = 3
+"obj.bluefin" = 3
+"obj.dark_crab" = 3
+"obj.mantaray" = 3
+"obj.marlin" = 3

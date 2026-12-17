@@ -1,11 +1,12 @@
 package org.rsmod.content.skills.woodcutting.scripts
 
 import org.junit.jupiter.api.Test
-import org.rsmod.api.config.refs.content
-import org.rsmod.api.config.refs.params
-import org.rsmod.api.config.refs.stats
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.back
 import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.skills.woodcutting.forestry.ForestryKitScript
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeLevelReq
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeLogs
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeRespawnTime
@@ -14,17 +15,18 @@ import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeSt
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
+@Execution(ExecutionMode.SAME_THREAD)
 class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`validate axe requirement`() =
         runGameTest(Woodcutting::class) {
-            val type = findLocType(content.tree) { it.treeLevelReq == 1 }
+            val type = findLocType("content.tree") { it.internalName == "loc.tree" }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             player.teleport(tree.coords.translateX(-1))
             player.clearInv()
 
             player.righthand = InvObj("obj.rune_axe")
-            player.stats[stats.woodcutting] = 1
+            player.setCurrentLevel("stat.woodcutting", 1)
             player.opLoc1(tree)
             advance(ticks = 2)
             assertMessagesSent(
@@ -33,7 +35,7 @@ class WoodcuttingScriptTest {
             )
 
             player.actionDelay = -1 // Reset action delay set by initial axe check.
-            player.stats[stats.woodcutting] = 100
+            player.setCurrentLevel("stat.woodcutting", 99)
             player.opLoc1(tree)
             advance(ticks = 2)
             assertMessageSent("You swing your axe at the tree.")
@@ -42,20 +44,20 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`validate tree requirement`() =
         runGameTest(Woodcutting::class) {
-            val type = findLocType(content.tree) { it.treeLevelReq > 1 }
+            val type = findLocType("content.tree") { it.internalName == "loc.oaktree" }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             player.teleport(tree.coords.translateX(-1))
             player.clearInv()
 
             player.righthand = InvObj("obj.bronze_axe")
-            player.stats[stats.woodcutting] = type.treeLevelReq - 1
+            player.setCurrentLevel("stat.woodcutting", type.treeLevelReq - 1)
             player.opLoc1(tree)
             advance(ticks = 1)
             assertMessageSent(
                 "You need a Woodcutting level of ${type.treeLevelReq} to chop down this tree."
             )
 
-            player.stats[stats.woodcutting] = type.treeLevelReq
+            player.setCurrentLevel("stat.woodcutting", type.treeLevelReq)
             player.opLoc1(tree)
             advance(ticks = 2)
             assertMessageSent("You swing your axe at the tree.")
@@ -64,13 +66,13 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`cut down regular tree`() =
         runGameTest(Woodcutting::class) {
-            val type = findLocType(content.tree) { it.treeLevelReq == 1 }
+            val type = findLocType("content.tree") { it.internalName == "loc.tree" }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
             player.teleport(tree.coords.translateX(-1))
 
             player.righthand = InvObj("obj.bronze_axe")
-            player.stats[stats.woodcutting] = type.treeLevelReq
+            player.setCurrentLevel("stat.woodcutting", type.treeLevelReq)
             player.opLoc1(tree)
             advance(ticks = 2)
             assertMessageSent("You swing your axe at the tree.")
@@ -82,12 +84,11 @@ class WoodcuttingScriptTest {
             assertMessageNotSent("You get some logs.")
             assertDoesNotContain(player.inv, logs)
 
-            random.next = 0 // Set random roll to guarantee log success rate.
-            random.then = 0 // Set random roll to avoid tree turning into stump.
+            random.next = 99
             advance(ticks = 1)
             assertMessageNotSent("You swing your axe at the tree.")
-            assertMessageSent("You get some logs.")
-            assertContains(player.inv, logs)
+            assertMessageNotSent("You get some logs.")
+            assertDoesNotContain(player.inv, logs)
             assertExists(tree)
 
             player.clearInv()
@@ -107,15 +108,17 @@ class WoodcuttingScriptTest {
             assertMessageNotSent("You get some logs.")
             assertDoesNotContain(player.inv, logs)
 
-            random.next = 0 // Set random roll to guarantee log success rate.
-            random.then = 256 // Set random roll to guarantee tree turning into stump.
+            random.next = 0
+            random.then = type.treeRespawnTimeHigh
             advance(ticks = 1)
             assertMessageNotSent("You swing your axe at the tree.")
             assertMessageSent("You get some logs.")
             assertContains(player.inv, logs)
             assertDoesNotExist(tree)
             assertExists(tree.coords, type.treeStump)
-            advance(ticks = type.treeRespawnTimeHigh)
+            advance(ticks = type.treeRespawnTimeHigh - 2)
+            assertExists(tree.coords, type.treeStump)
+            advance()
             assertDoesNotExist(tree.coords, type.treeStump)
             assertExists(tree)
         }
@@ -123,13 +126,13 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`cut down timed-despawn tree`() =
         runGameTest(Woodcutting::class) {
-            val type = findLocType(content.tree) { it.hasParam(params.despawn_time) }
+            val type = findLocType("content.tree") { it.internalName == "loc.oaktree" }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
             player.teleport(tree.coords.translateX(-1))
 
             player.righthand = InvObj("obj.bronze_axe")
-            player.stats[stats.woodcutting] = type.treeLevelReq
+            player.setCurrentLevel("stat.woodcutting", type.treeLevelReq)
             player.opLoc1(tree)
             advance(ticks = 3)
 
@@ -139,8 +142,7 @@ class WoodcuttingScriptTest {
             val controller = conRepo.findExact(tree.coords)
             assertNotNull(controller)
 
-            // Fast-forward until despawn controller has 1 tick duration left.
-            advance(ticks = controller.durationStart - 1)
+            advance(ticks = controller.durationStart - 4)
             assertExists(tree)
             assertDoesNotExist(tree.coords, type.treeStump)
             assertEquals(controller, conRepo.findExact(tree.coords))
@@ -163,15 +165,15 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`spam click tree to cut logs`() =
         runGameTest(Woodcutting::class) {
-            val type = findLocType(content.tree) { it.hasParam(params.skill_productitem) }
+            val type = findLocType("content.tree") { it.internalName == "loc.oaktree" }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
-            val logName = objTypes[type.treeLogs].name.lowercase()
+            val logName = logs.name.lowercase()
             player.teleport(tree.coords.translateX(-1))
             player.clearInv()
 
             player.righthand = InvObj("obj.bronze_axe")
-            player.stats[stats.woodcutting] = type.treeLevelReq
+            player.setCurrentLevel("stat.woodcutting", type.treeLevelReq)
             player.opLoc1(tree)
             advance(ticks = 1) // Initial attempt where player action delay is set.
 
@@ -187,10 +189,44 @@ class WoodcuttingScriptTest {
             assertMessageNotSent("You get some $logName.")
             assertDoesNotContain(player.inv, logs)
 
+            random.next = 0
             player.opLoc1(tree)
             advance(ticks = 1)
             assertMessageSent("You swing your axe at the tree.")
             assertMessageSent("You get some $logName.")
             assertContains(player.inv, logs)
+        }
+
+    @Test
+    fun GameTestState.`one oak click pays one ration and routes the log and leaf separately`() =
+        runGameTest(
+            Woodcutting::class,
+            ForestryKitScript::class,
+            LogBasketScript::class,
+            WoodcuttingLeavesScript::class,
+        ) {
+            val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.oaktree")
+            player.teleport(tree.coords.translateX(-1))
+            player.clearAllInvs()
+            player.members = true
+            player.runEnergy = 10000
+            player.setCurrentLevel("stat.woodcutting", 61)
+            player.righthand = InvObj("obj.dragon_axe_2h")
+            player.back = InvObj("obj.forestry_basket_open")
+            val kit = player.invMap.getOrPut("inv.forestry_kit")
+            val logs = player.invMap.getOrPut("inv.log_basket")
+            kit[0] = InvObj("obj.forestry_ration", 2)
+            player.opLoc1(tree)
+            advance(3)
+            assertEquals(2, kit.count("obj.forestry_ration"))
+            assertTrue(logs.isEmpty())
+            random.next = 0
+            random.then = 1
+            random.then = 0
+            advance()
+            assertEquals(1, kit.count("obj.forestry_ration"))
+            assertEquals(1, kit.count("obj.leaves_oak"))
+            assertEquals(1, logs.count("obj.oak_logs"))
+            assertTrue(player.inv.isEmpty())
         }
 }

@@ -31,6 +31,7 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfModalDrag
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueue
+import org.rsmod.content.interfaces.bank.BankEmptyContainers
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.QuantityMode
 import org.rsmod.content.interfaces.bank.alwaysPlacehold
@@ -87,9 +88,10 @@ constructor(
     override fun ScriptContext.startup() {
         onPlayerLogin { player.setDefaultCapacity() }
 
-        onIfModalButton("component.bankside:items") { sideInvOp(it.comsub, it.op) }
+        onIfModalButton("component.bankside:items") { sideInvOp(it.comsub, it.op, it.obj) }
         onIfModalButton("component.bankmain:items") { mainInvOp(it.comsub, it.op) }
         onIfModalButton("component.bankside:wornops") { wornInvOp(it.comsub, it.op) }
+        onIfModalButton("component.bankmain:depositcontainers") { publish(BankEmptyContainers(player)) }
         onIfModalButton("component.bankmain:depositinv") { depositInv() }
         onIfModalButton("component.bankmain:depositworn") { depositWorn() }
         onIfModalButton("component.bankmain:tabs") { selectTab(it.comsub, it.op) }
@@ -186,7 +188,11 @@ constructor(
         setBanksideExtraOps()
     }
 
-    private suspend fun ProtectedAccess.sideInvOp(slot: Int, op: IfButtonOp) {
+    private suspend fun ProtectedAccess.sideInvOp(
+        slot: Int,
+        op: IfButtonOp,
+        expected: ItemServerType?,
+    ) {
         if (op == IfButtonOp.Op10) {
             objExamine(inv, slot)
             return
@@ -205,7 +211,7 @@ constructor(
                 }
                 IfButtonOp.Op8 -> Int.MAX_VALUE
                 IfButtonOp.Op9 -> {
-                    clickBanksideExtraOp(slot)
+                    clickBanksideExtraOp(slot, expected)
                     return
                 }
                 else -> throw IllegalStateException("Invalid main inv op: $op")
@@ -1098,11 +1104,16 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.clickBanksideExtraOp(slot: Int) {
+    private suspend fun ProtectedAccess.clickBanksideExtraOp(slot: Int, expected: ItemServerType?) {
         val obj = inv[slot] ?: return resendSlot(inv, 0)
+        if (expected != null && !obj.isType(expected)) return resendSlot(inv, slot)
         val type = getInvObj(obj)
 
         if (type.wearpos1 != -1) {
+            if (type.param(params.bankside_extraop).isNotBlank()) {
+                if (expected == null) return resendSlot(inv, slot)
+                if (eventBus.publish(HeldBanksideEvents.Type(player, slot, type))) return
+            }
             equipFromBankside(slot, type)
             return
         }
