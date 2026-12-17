@@ -124,6 +124,10 @@ public object MeleeAccuracyOperations {
         meleeAttributes: EnumSet<CombatMeleeAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
     ): Int {
+        if (NpcAttr.GuaranteedHit in npcAttributes) {
+            return hitChance
+        }
+
         var modified = hitChance
 
         if (MeleeAttr.OsmumtensFang in meleeAttributes && MeleeAttr.Stab in meleeAttributes) {
