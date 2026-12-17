@@ -27,6 +27,7 @@ import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.player.cinematic.lockedScene
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.PlayerTimerEvent
 import org.rsmod.api.player.events.interact.NpcEvents
@@ -56,7 +57,6 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.BoundValidator
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.StepFactory
-import org.rsmod.content.quest.area.misthalin.lockedScene
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.content.quest.manager.QuestEvents

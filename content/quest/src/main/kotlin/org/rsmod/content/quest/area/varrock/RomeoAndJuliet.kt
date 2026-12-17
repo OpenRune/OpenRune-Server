@@ -10,6 +10,11 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.cinematic.SceneCamera
+import org.rsmod.api.player.cinematic.SceneFadeDuration
+import org.rsmod.api.player.cinematic.SceneFadeTicks
+import org.rsmod.api.player.cinematic.SceneRegion
+import org.rsmod.api.player.cinematic.lockedScene
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -31,11 +36,6 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.table.ApothecaryPotionsRow
-import org.rsmod.content.quest.area.misthalin.SceneCamera
-import org.rsmod.content.quest.area.misthalin.SceneFadeDuration
-import org.rsmod.content.quest.area.misthalin.SceneFadeTicks
-import org.rsmod.content.quest.area.misthalin.SceneRegion
-import org.rsmod.content.quest.area.misthalin.lockedScene
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.chooseLampSkill
