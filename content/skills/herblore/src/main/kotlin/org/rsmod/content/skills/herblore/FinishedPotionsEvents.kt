@@ -105,7 +105,14 @@ constructor(
             return
         }
 
-        weakQueue("queue.herblore_finished", potion.brewTicks.getOrNull(0) ?: 1, FinishedPotionTask(potion, amount, 0))
+        // Weak queues count the tick that starts the brew.
+        queueFinishedPotion(FinishedPotionTask(potion, amount, 0), potion.brewTicks.getOrNull(0) ?: 2)
+    }
+
+    private fun ProtectedAccess.queueFinishedPotion(task: FinishedPotionTask, delay: Int) {
+        anim("seq.human_herbing_vial")
+        soundSynth("synth.grind")
+        weakQueue("queue.herblore_finished", delay, task)
     }
 
     private suspend fun ProtectedAccess.processFinishedTick(task: FinishedPotionTask) {
@@ -144,7 +151,6 @@ constructor(
             }
         }
         AmuletOfChemistry.applyBrewOutput(player, brewResult)
-        anim("seq.human_herbing_vial")
 
         val itemForMessage = if (potion.secondaries.size > 1) {
             potion.unfPot
@@ -165,10 +171,9 @@ constructor(
         }
 
         val created = task.created + 1
-        if (created < task.amount) {
-            weakQueue("queue.herblore_finished", player.skillCycles("stat.herblore", potion.brewTicks.getOrNull(1) ?: 4), FinishedPotionTask(potion, task.amount, created))
-        } else {
-            resetAnim()
+        if (created < task.amount && potion.hasRequiredMaterials(inv)) {
+            val delay = player.skillCycles("stat.herblore", potion.brewTicks.getOrNull(1) ?: 4)
+            queueFinishedPotion(task.copy(created = created), delay)
         }
     }
 
