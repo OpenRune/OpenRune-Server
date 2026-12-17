@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.royaltitans
 
 import com.github.michaelbull.logging.InlineLogger
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -12,9 +13,12 @@ import java.util.IdentityHashMap
 import kotlin.math.abs
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.commons.magic.ElementalSpellTier
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.magic.MagicSpellChecks
+import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
+import org.rsmod.api.config.constants
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.player.events.interact.NpcTEvents
@@ -25,6 +29,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.player.worn.EquipmentChecks
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onProtectedEvent
@@ -38,6 +43,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.PathingEntity.Companion.INVALID_SLOT
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
@@ -62,7 +68,7 @@ enum class TitanElement(
     val minionExplode: String,
     val minionDeath: String,
     val minionDeathSpot: String,
-    val minionSpawnSound: Int,
+    val minionSpawnSound: String,
     val wallColumnOffsets: IntRange,
     val aoeCharge: String,
     val aoeRelease: String,
@@ -82,7 +88,7 @@ enum class TitanElement(
         minionExplode = "seq.fire_minion_explode01",
         minionDeath = "seq.fire_minion_death01",
         minionDeathSpot = "spotanim.fire_minion_death_spotanim",
-        minionSpawnSound = 10190,
+        minionSpawnSound = "synth.rt_fire_minion_spawn_01",
         wallColumnOffsets = 3..7,
         aoeCharge = "seq.fire_giant_branda_queen_attack_aoe01",
         aoeRelease = "seq.fire_giant_branda_queen_attack_aoe02",
@@ -102,7 +108,7 @@ enum class TitanElement(
         minionExplode = "seq.ice_minion_explode01",
         minionDeath = "seq.ice_minion_death01",
         minionDeathSpot = "spotanim.ice_minion_death_spotanim",
-        minionSpawnSound = 10172,
+        minionSpawnSound = "synth.rt_ice_minion_spawn_01",
         wallColumnOffsets = -5..-1,
         aoeCharge = "seq.ice_giant_edric_king_attack_aoe01",
         aoeRelease = "seq.ice_giant_edric_king_attack_aoe02",
@@ -145,6 +151,40 @@ enum class TitanElement(
     }
 }
 
+internal fun selectDousingSpell(
+    player: Player,
+    element: TitanElement,
+    selected: MagicSpell,
+    spellRegistry: MagicSpellRegistry,
+    runes: MagicRuneManager,
+): MagicSpell? {
+    if (
+        EquipmentChecks.isTwinflameStaff(player.righthand) &&
+            MagicSpellChecks.isWaveSpell(selected.obj)
+    ) {
+        val blast = dousingBlastSpell(element, spellRegistry)
+        if (blast != null && runes.canCastSpellSilently(player, blast)) {
+            return blast
+        }
+    }
+    return selected.takeIf { element.isDousedBy(it.obj) }
+}
+
+private fun dousingBlastSpell(
+    element: TitanElement,
+    spellRegistry: MagicSpellRegistry,
+): MagicSpell? {
+    val weakness =
+        when (element) {
+            TitanElement.Fire -> constants.elemental_weakness_water
+            TitanElement.Ice -> constants.elemental_weakness_fire
+        }
+    val spellName =
+        MagicSpellChecks.elementalSpellFor(weakness, ElementalSpellTier.Blast) ?: return null
+    val obj = ServerCacheManager.getItem(spellName.asRSCM(RSCMType.OBJ)) ?: return null
+    return spellRegistry.getObjSpell(obj)
+}
+
 /**
  * Fire and icicle walls. A cast telegraphs five tiles, and four ticks later each unoccupied tile
  * turns into a blocking hitbox npc with a decorative loc. A tile a player is standing on is not
@@ -164,6 +204,7 @@ constructor(
     private val spellAttacks: SpellAttackManager,
     private val spellAttackRegistry: SpellAttackRegistry,
     private val instances: InstanceManager,
+    private val runes: MagicRuneManager,
 ) {
     private val logger = InlineLogger()
     private val walls: MutableMap<Npc, Wall> = IdentityHashMap()
@@ -201,9 +242,19 @@ constructor(
         }
     }
 
-    /** Removes every wall belonging to [owner], e.g. when that fight resets. */
+    /** Removes every wall belonging to [owner] and cancels pending formations on reset. */
     fun clearAll(owner: InstanceId) {
         castEpochs[owner] = (castEpochs[owner] ?: 0) + 1
+        removeOwned(owner)
+    }
+
+    /** Final cleanup once the instance ends, dropping the generation counter with its walls. */
+    fun clearOnDiscard(owner: InstanceId) {
+        castEpochs.remove(owner)
+        removeOwned(owner)
+    }
+
+    private fun removeOwned(owner: InstanceId) {
         val owned = walls.entries.filter { it.value.owner == owner }.map { it.key }
         for (wall in owned) {
             despawn(wall)
@@ -227,11 +278,11 @@ constructor(
         }
     }
 
-    /** The wall's click op douses with whatever spell the player is autocasting, if it matches. */
+    /** The wall's click op douses with the player's autocast spell, or its Blast on Twinflame. */
     private fun ProtectedAccess.autocastDousingSpell(element: TitanElement): MagicSpell? {
         if (!autocastEnabled) return null
         val spell = spellRegistry.getAutocastSpell(autocastSpellId) ?: return null
-        return spell.takeIf { element.isDousedBy(it.obj) }
+        return selectDousingSpell(player, element, spell, spellRegistry, runes)
     }
 
     private fun cast(npc: Npc, params: Any?) {
@@ -239,7 +290,7 @@ constructor(
         val owner = instances.instanceForNpc(npc) ?: return
         val origin = npc.spawnCoords
         val level = origin.level
-        val epoch = castEpochs[owner] ?: 0
+        val epoch = castEpochs.getOrPut(owner) { 0 }
         val row =
             origin.z +
                 deps.random.of(RoyalTitansArena.WALL_ROW_MIN..RoyalTitansArena.WALL_ROW_MAX)
@@ -250,8 +301,10 @@ constructor(
             playCastSounds(element, tile)
         }
         deps.worldQueues.add(FORMATION_TICKS) {
+            if (instances.sessionForId(owner) == null) return@add
             // A transition/reset wipes pending telegraphs; don't let a stale cast form a wall.
-            if (epoch != (castEpochs[owner] ?: 0)) return@add
+            val liveEpoch = castEpochs[owner] ?: return@add
+            if (epoch != liveEpoch) return@add
             if (!npc.isSlotAssigned || npc.hitpoints <= 0) return@add
             for (tile in tiles) {
                 form(element, npc, tile, owner)
@@ -340,8 +393,13 @@ constructor(
     private fun playDespawnSound(element: TitanElement, tile: CoordGrid, cleared: Boolean) {
         val (sound, delay) =
             when (element) {
-                TitanElement.Fire -> 10146 to 0
-                TitanElement.Ice -> (if (cleared) 10117 else 10119) to 4
+                TitanElement.Fire -> "synth.rt_branda_queen_loc_attack_despawn_02" to 0
+                TitanElement.Ice ->
+                    (if (cleared) {
+                            "synth.rt_eldric_ice_king_loc_attack_explode_01"
+                        } else {
+                            "synth.rt_eldric_ice_king_loc_attack_despawn_01"
+                        }) to 4
             }
         deps.worldRepo.soundArea(tile, sound, delay = delay, radius = 1)
     }

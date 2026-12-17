@@ -231,6 +231,11 @@ constructor(
         if (!confirmEntry()) {
             return
         }
+        val lateJoinFailure = ongoingFightJoinFailure(currentSession)
+        if (lateJoinFailure != null) {
+            mes(lateJoinFailure)
+            return
+        }
         val result =
             manager.join(player, currentSession, worldClock.cycle, code = null, forceAccess = false)
         completeInstanceEntry(result)

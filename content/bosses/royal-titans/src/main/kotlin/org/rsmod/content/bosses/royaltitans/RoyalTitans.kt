@@ -4,7 +4,6 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
-import dev.openrune.types.aconverted.SynthType
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.bosses.dsl.AbilityBuilder
@@ -78,7 +77,7 @@ constructor(
             onNpcHit(type) {
                 if (!hit.isFromPlayer) return@onNpcHit
                 val player = hit.resolvePlayerSource(deps.playerList) ?: return@onNpcHit
-                player.soundSynth(SynthType(TITAN_HIT_SOUND))
+                player.soundSynth(TITAN_HIT_SOUND)
                 encounter.recordDamage(player, npc, hit.damage)
             }
         }
@@ -374,7 +373,7 @@ constructor(
         private const val BACK_ELEMENTALS_WEIGHT = 25
         private const val STOMP_WEIGHT = 2
         private const val ELEMENTALS_WEIGHT = 1
-        private const val TITAN_HIT_SOUND = 10139
+        private const val TITAN_HIT_SOUND = "synth.rt_bosses_defend_01"
 
         private const val STOMP_HIT_DELAY = 1
         private const val WALL_SPOT = "spotanim.vfx_fire_giant_branda_queen_attack_summon01"

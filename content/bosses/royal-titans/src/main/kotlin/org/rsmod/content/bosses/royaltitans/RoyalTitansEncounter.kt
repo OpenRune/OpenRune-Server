@@ -545,7 +545,7 @@ constructor(
         runs.remove(run.session.id)
         clearPulse(run)
         removePhaseTwoLocs(run)
-        walls.clearAll(run.session.id)
+        walls.clearOnDiscard(run.session.id)
         elementals.clearAll(run.session.id)
     }
 

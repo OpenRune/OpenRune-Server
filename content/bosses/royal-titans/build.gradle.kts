@@ -36,6 +36,11 @@ dependencies {
     implementation(projects.engine.utilsBits)
 
     testImplementation(libs.mockk)
+    integrationImplementation(libs.mockk)
+    integrationImplementation(projects.api.db)
+    integrationImplementation(projects.api.dbGateway)
+    integrationImplementation(projects.api.instances)
+    integrationImplementation(projects.api.net)
     integrationImplementation(projects.engine.coroutine)
     integrationImplementation(projects.engine.utilsBits)
 }
