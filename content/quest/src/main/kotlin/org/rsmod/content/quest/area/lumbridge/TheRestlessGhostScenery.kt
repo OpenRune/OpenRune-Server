@@ -21,6 +21,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.content.quest.manager.Quest
+import org.rsmod.content.quest.manager.questScrollClosesFade
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -158,21 +159,26 @@ internal class TheRestlessGhostScenery(
         mes("You put the skull in the coffin.")
         anim(PlaceSkullAnim)
         soundSynth(PlaceSkullSound)
+        delay(1)
         if (invDel(inv, GhostSkull).failure) {
             return
         }
 
+        player.coffinSkullReturned = 1
+
+        quest.deferCompletion(this, RESTLESS_GHOST_REWARDS_PENDING)
+        var sceneFinished = false
         try {
-            player.coffinSkullReturned = 1
-            delay(1)
             cutscene.release(this)
-            locRepo.change(coffin, OpenCoffin, CoffinOpenTicks)
+            sceneFinished = true
         } finally {
-            // The consumed skull commits the hand-in even if the release scene is cancelled.
-            if (!quest.isQuestCompleted(player)) {
-                quest.completeQuest(this)
+            // UNVERIFIED: Interrupted-release reward presentation (wiki description).
+            if (quest.completeDeferredQuest(this, RESTLESS_GHOST_REWARDS_PENDING) && sceneFinished) {
+                player.questScrollClosesFade = true
             }
         }
+
+        locRepo.change(coffin, OpenCoffin, CoffinOpenTicks)
     }
 
     private suspend fun ProtectedAccess.searchAltar(altar: BoundLocInfo) {

@@ -171,6 +171,45 @@ class QuestCompletionTest {
         }
     }
 
+    @Test
+    fun `deferred completion retains entitlement and retries an atomic reward bundle once`() {
+        for (native in listOf(false, true)) {
+            val f = Fixture(native = native)
+            f.fillLeaving(1)
+            assertTrue(f.quest.deferCompletion(f.access, PENDING_VARP))
+            assertEquals(f.quest.maxSteps, f.quest.getQuestStage(f.player))
+            assertEquals(1, f.player.vars[PENDING_VARP])
+            assertEquals(0, f.player.vars["varp.qp"])
+            assertEquals(0, f.player.statMap.getXP("stat.crafting"))
+            assertFalse(f.player.ui.containsModal("interface.questscroll"))
+            val pending = f.snapshot()
+            assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+            assertEquals(pending, f.snapshot())
+            assertEquals(1, f.player.vars[PENDING_VARP])
+            f.player.inv[25] = null
+            f.player.inv[26] = null
+            assertTrue(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+            f.assertCompleted()
+            GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
+            assertEquals(0, f.player.vars[PENDING_VARP])
+            val completed = f.snapshot()
+            assertFalse(f.quest.deferCompletion(f.access, PENDING_VARP))
+            assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+            assertTrue(f.quest.completeQuest(f.access))
+            assertEquals(completed, f.snapshot())
+        }
+    }
+
+    @Test
+    fun `previously completed characters have no deferred entitlement`() {
+        val f = Fixture()
+        assertTrue(f.quest.completeQuest(f.access))
+        val before = f.snapshot()
+        assertFalse(f.quest.deferCompletion(f.access, PENDING_VARP))
+        assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+        assertEquals(before, f.snapshot())
+    }
+
     private enum class Entry {
         SetStage,
         Complete,
@@ -287,6 +326,7 @@ class QuestCompletionTest {
     }
 
     companion object {
+        private const val PENDING_VARP = "varp.restless_ghost_rewards_pending"
         private val GEMS = listOf("obj.uncut_ruby", "obj.uncut_emerald", "obj.uncut_sapphire")
         private val restored = mutableListOf<() -> Unit>()
 
