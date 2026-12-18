@@ -178,7 +178,7 @@ private class RawRow(id: Int) {
     private val helper = DbHelper.row(id)
 
     private fun values(column: String): List<Any> {
-        val decoded = runCatching { helper.getColumn(column).column.values.toList() }.getOrNull()
+        val decoded = runCatching { helper.getColumn(column).column.values?.toList() }.getOrNull()
         if (decoded != null) return decoded
         val fallback =
             ServerCacheManager.getDbtable(helper.tableId)
