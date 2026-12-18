@@ -5,8 +5,8 @@ fletching_anims=65408
 fletching_cutting=65501
 fletching_stringing=65500
 fletching_attaching=65499
-fletching_gem_tips=65498
-fletching_assembly=65497
+fletching_gem_tips=65408
+fletching_assembly=65407
 
 [gamevals.queue]
 fletching_produce = 62
