@@ -1,0 +1,100 @@
+package org.rsmod.content.skills.fletching
+
+import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.script.onOpHeld1
+import org.rsmod.api.script.onOpHeld2
+import org.rsmod.api.script.onOpHeldSubOp
+import org.rsmod.api.script.onOpHeldU
+import org.rsmod.game.entity.Player
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+internal var Player.spoolStrings by intVarBit("varbit.bowstring_spool_charges")
+private var Player.spoolsCombined by intVarBit("varbit.bowstring_spool_size")
+
+/**
+ * Base capacity with one spool, rising as further spools are combined in. Only the first and last
+ * figures are documented on the wiki; the steps between want checking against a live spool.
+ */
+private val SPOOL_CAPACITIES = intArrayOf(250, 1_000, 5_000, 20_000, 50_000, 100_000)
+
+internal fun spoolCapacity(player: Player): Int =
+    SPOOL_CAPACITIES[player.spoolsCombined.coerceIn(0, SPOOL_CAPACITIES.size - 1)]
+
+/**
+ * The spool's strings are stored against the account rather than the item, which is why they live
+ * in a varbit and survive losing the spool itself.
+ */
+class BowstringSpoolScript : PluginScript() {
+    override fun ScriptContext.startup() {
+        onOpHeld1(SPOOL) { fill() }
+        onOpHeld2(SPOOL) { check() }
+        onOpHeldSubOp(SPOOL) { event ->
+            if (event.op.slot == EMPTY_OP) {
+                when (event.subop) {
+                    SUBOP_STRINGS -> empty(noted = false)
+                    SUBOP_NOTES -> empty(noted = true)
+                }
+            }
+        }
+        onOpHeldU(SPOOL, STRING) { fill() }
+        onOpHeldU(SPOOL, CERT_STRING) { fill() }
+    }
+
+    private fun ProtectedAccess.fill() {
+        val room = spoolCapacity(player) - player.spoolStrings
+        if (room <= 0) {
+            mes("Your spool is already full.", ChatType.Spam)
+            return
+        }
+        val loose = minOf(room, inv.count(STRING))
+        val noted = minOf(room - loose, inv.count(CERT_STRING))
+        if (loose + noted <= 0) {
+            mes("You don't have any bow strings to put on the spool.", ChatType.Spam)
+            return
+        }
+        if (loose > 0 && invDel(inv, STRING, loose).failure) return
+        if (noted > 0 && invDel(inv, CERT_STRING, noted).failure) {
+            if (loose > 0) invAdd(inv, STRING, loose)
+            return
+        }
+        val added = loose + noted
+        player.spoolStrings += added
+        mes("You add $added bow ${strings(added)} to the spool.", ChatType.Spam)
+    }
+
+    private fun ProtectedAccess.check() {
+        val stored = player.spoolStrings
+        val max = spoolCapacity(player)
+        mes("Your spool holds $stored bow ${strings(stored)} of a possible $max.")
+    }
+
+    private fun ProtectedAccess.empty(noted: Boolean) {
+        val stored = player.spoolStrings
+        if (stored <= 0) {
+            mes("Your spool is empty.", ChatType.Spam)
+            return
+        }
+        val obj = if (noted) CERT_STRING else STRING
+        val taking = if (noted) stored else minOf(stored, inv.freeSpace() + inv.count(STRING))
+        if (taking <= 0 || invAdd(inv, obj, taking).failure) {
+            mes("You don't have enough inventory space.", ChatType.Spam)
+            return
+        }
+        player.spoolStrings = stored - taking
+        mes("You take $taking bow ${strings(taking)} from the spool.", ChatType.Spam)
+    }
+
+    private fun strings(count: Int) = if (count == 1) "string" else "strings"
+
+    private companion object {
+        private const val SPOOL = "obj.bowstring_spool"
+        private const val STRING = "obj.bow_string"
+        private const val CERT_STRING = "obj.cert_bow_string"
+        private const val EMPTY_OP = 3
+        private const val SUBOP_STRINGS = 1
+        private const val SUBOP_NOTES = 2
+    }
+}
