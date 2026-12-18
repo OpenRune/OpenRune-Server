@@ -11,6 +11,7 @@ import org.rsmod.api.player.ironman.isAnyIronman
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.IfModalButton
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
@@ -22,6 +23,7 @@ import org.rsmod.api.script.onOpObj3
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.getInvObj
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -30,6 +32,8 @@ class LootChestScript @Inject internal constructor(
     private val drops: LootKeyDrops,
     private val areas: AreaChecker,
 ) : PluginScript() {
+    private var Player.pendingDestroyTab by intVarp("varp.if1")
+
     override fun ScriptContext.startup() {
         for (tab in LOOT_TABS) {
             onOpObj3(tab.key) { drops.take(player, it.obj) }
@@ -37,14 +41,15 @@ class LootChestScript @Inject internal constructor(
             onOpHeld5(tab.key) { destroyKey(tab, it.slot) }
         }
         for (chest in CHESTS) {
-            onOpLoc1(chest) { openChest() }
+            onOpLoc1(chest) { openChest(it.loc.coords) }
             for (tab in LOOT_TABS) {
                 onOpLocU(chest, tab.key) {
-                    if (inv[it.invSlot].isType(tab.key)) openChest(tab)
+                    if (inv[it.invSlot].isType(tab.key)) openChest(it.loc.coords, tab)
                 }
             }
         }
         onIfClose(CHEST) {
+            player.pendingDestroyTab = -1
             player.chestHasLoot = false
             for (tab in LOOT_TABS) {
                 player.invMap[tab.inventory]?.let { player.stopInvTransmit(it) }
@@ -56,8 +61,12 @@ class LootChestScript @Inject internal constructor(
         onIfModalButton(NOTE) { player.lootNotes = true }
         onIfModalButton(INVENTORY) { withdraw(bank = false) }
         onIfModalButton(BANK) { withdraw(bank = true) }
+        onIfModalButton(DESTROY) { player.pendingDestroyTab = player.lootTab }
+        onIfModalButton(DESTROY_CANCEL) { player.pendingDestroyTab = -1 }
         onIfModalButton(DESTROY_CONFIRM) {
-            if (keys.destroyLoot(player)) refresh()
+            val confirmed = player.pendingDestroyTab == player.lootTab
+            player.pendingDestroyTab = -1
+            if (confirmed && keys.destroyLoot(player)) refresh()
         }
     }
 
@@ -67,26 +76,37 @@ class LootChestScript @Inject internal constructor(
     }
 
     private suspend fun ProtectedAccess.destroyKey(tab: LootTab, slot: Int) {
-        val contents = player.invMap[tab.inventory]
-        if (contents == null || contents.isEmpty()) {
+        val key = inv[slot]
+        if (!key.isType(tab.key)) return
+        val contents = tab.contents(player)
+        if (contents == null) {
             mes("This key has no loot.")
             return
         }
-        if (player.coords.isInWilderness(areas) && keys.value(contents) > LootKeys.DESTROY_LIMIT) {
+        val dangerous = player.coords.isInWilderness(areas)
+        if (dangerous && keys.value(contents) > LootKeys.DESTROY_LIMIT) {
             mes("This key is too valuable to destroy here. Go somewhere safe first.")
             return
         }
         val warning = "This will also destroy ${player.displayValue(tab)} gp worth of loot."
         if (!confirmDestroy(tab.key.internalName, 1, "Destroy this loot key?", warning)) return
-        if (!keys.destroyKey(player, tab, slot, player.coords.isInWilderness(areas))) {
+        if (dangerous) delay(1)
+        if (inv[slot] !== key || !keys.destroyKey(player, tab, slot, player.coords.isInWilderness(areas))) {
             mes("You can no longer destroy that loot key.")
         }
     }
 
-    private fun ProtectedAccess.openChest(requested: LootTab? = null) {
+    private suspend fun ProtectedAccess.openChest(coords: CoordGrid, requested: LootTab? = null) {
         val held = LOOT_TABS.filter { it.contents(player) != null }
         if (held.isEmpty()) {
-            mes("You have no loot keys. Speak to Skully in the Ferox Enclave to learn more.")
+            if (areas.inArea("area.ferox_enclave", coords)) {
+                startDialogue {
+                    val hint = if (player.keysUnlocked) "" else " Talk to me to unlock them."
+                    chatNpcSpecific("Skully", SKULLY, neutral, "You haven't got any loot keys.$hint")
+                }
+            } else {
+                mes("You have no loot keys. Speak to Skully in the Ferox Enclave to learn more.")
+            }
             return
         }
         val selected = requested ?: held.firstOrNull { it.index == player.lootTab } ?: held.first()
@@ -95,6 +115,7 @@ class LootChestScript @Inject internal constructor(
             return
         }
         ifOpenMainModal(CHEST)
+        player.pendingDestroyTab = -1
         player.chestHasLoot = true
         for (tab in held) {
             val contents = player.invMap.getValue(tab.inventory)
@@ -102,18 +123,29 @@ class LootChestScript @Inject internal constructor(
             if (tab != selected) showValue(tab, keys.value(contents))
         }
         ifSetEvents(TABS, LOOT_TABS.indices, IfEvent.Op1)
-        ifSetEvents(
-            ITEMS, 0 until LOOT_TABS.size * TAB_SIZE,
-            IfEvent.Op1, IfEvent.Op2, IfEvent.Op3, IfEvent.Op4, IfEvent.Op5,
-            IfEvent.Op6, IfEvent.Op7, IfEvent.Op8, IfEvent.Op9, IfEvent.Op10,
-        )
-        for (button in listOf(ITEM, NOTE, INVENTORY, BANK, DESTROY_CONFIRM)) {
+        val slots = 0 until LOOT_TABS.size * TAB_SIZE
+        if (player.isAnyIronman) {
+            ifSetEvents(ITEMS, slots, IfEvent.Op10)
+            ifSetHide("component.wildy_loot_chest:withdraw_as", true)
+            ifSetHide(ITEM, true)
+            ifSetHide(NOTE, true)
+            ifSetHide("component.wildy_loot_chest:withdrawinv_layer", true)
+            ifSetHide("component.wildy_loot_chest:withdrawbank_layer", true)
+        } else {
+            ifSetEvents(
+                ITEMS, slots,
+                IfEvent.Op1, IfEvent.Op2, IfEvent.Op3, IfEvent.Op4, IfEvent.Op5,
+                IfEvent.Op6, IfEvent.Op7, IfEvent.Op8, IfEvent.Op9, IfEvent.Op10,
+            )
+        }
+        for (button in listOf(ITEM, NOTE, INVENTORY, BANK, DESTROY, DESTROY_CONFIRM, DESTROY_CANCEL)) {
             ifSetEvents(button, -1..-1, IfEvent.Op1)
         }
         refresh()
     }
 
     private fun ProtectedAccess.switchTab(index: Int) {
+        player.pendingDestroyTab = -1
         val tab = LOOT_TABS.getOrNull(index)
         if (tab == null || !keys.open(player, tab)) {
             player.resyncVar("varp.deadman_loot")
@@ -150,6 +182,7 @@ class LootChestScript @Inject internal constructor(
     }
 
     private suspend fun ProtectedAccess.itemAction(button: IfModalButton) {
+        if (player.pendingDestroyTab != -1) return
         val tab = LOOT_TABS[player.lootTab]
         val slot = button.comsub - tab.index * TAB_SIZE
         val contents = tab.contents(player) ?: return
@@ -185,6 +218,7 @@ class LootChestScript @Inject internal constructor(
     }
 
     private fun ProtectedAccess.withdraw(bank: Boolean, slot: Int? = null, count: Int = Int.MAX_VALUE) {
+        if (player.pendingDestroyTab != -1) return
         if (player.isAnyIronman) {
             mes("Iron players cannot claim another player's loot.")
         } else if (!keys.withdraw(player, bank, slot, count)) {
@@ -213,7 +247,9 @@ class LootChestScript @Inject internal constructor(
         const val NOTE = "component.wildy_loot_chest:withdrawnote"
         const val INVENTORY = "component.wildy_loot_chest:withdrawinv"
         const val BANK = "component.wildy_loot_chest:withdrawbank"
+        const val DESTROY = "component.wildy_loot_chest:destroy"
         const val DESTROY_CONFIRM = "component.wildy_loot_chest:destroy_confirm"
+        const val DESTROY_CANCEL = "component.wildy_loot_chest:destroy_cancel"
         const val VALUE_UPDATE = "clientscript.wildy_loot_value_update"
     }
 }

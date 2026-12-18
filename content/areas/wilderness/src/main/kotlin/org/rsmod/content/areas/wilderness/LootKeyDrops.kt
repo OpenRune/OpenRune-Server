@@ -86,7 +86,9 @@ internal class LootKeyDrops @Inject constructor(
     }
 
     private fun give(player: Player, coords: CoordGrid, tab: LootTab, items: List<InvObj>): Boolean {
-        if (player.inv.hasFreeSpace()) {
+        val trading = player.ui.containsModal("interface.trademain") ||
+            player.ui.containsModal("interface.tradeconfirm")
+        if (!trading && player.inv.hasFreeSpace()) {
             if (player.invAdd(player.inv, tab.key.id, 1).failure) return false
             store(player, tab, items)
             player.mes("You receive a loot key.")
@@ -95,7 +97,7 @@ internal class LootKeyDrops @Inject constructor(
         val key = Obj.fromOwner(player, coords, InvObj(tab.key, 1))
         if (!objs.add(key, GROUND_KEY_TICKS, Int.MAX_VALUE)) return false
         groundKeys[key] = GroundKey(checkNotNull(player.uuid), items)
-        player.mes("Your inventory is full. Your loot key is on the ground.")
+        player.mes("Your loot key is on the ground where your opponent died.")
         return true
     }
 

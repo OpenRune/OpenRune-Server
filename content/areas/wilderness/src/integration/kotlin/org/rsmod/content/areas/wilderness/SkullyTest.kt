@@ -74,6 +74,108 @@ class SkullyTest {
     }
 
     @Test
+    fun GameTestState.`price questions and declining return to the right menus without charging`() =
+        runGameTest(SkullyScript::class) {
+            val skully = Npc("npc.wildy_hub_refugee1", player.coords.translateZ(1))
+            player.clearInv()
+            player.inv[0] = InvObj("obj.coins", 1_000_000)
+            player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(skully))) }
+            respond()
+            respond(2)
+            playerPage("keys")
+            npcPage("keys")
+            npcPage("million")
+            respond(3)
+            playerPage("much")
+            npcPage("million")
+            playerPage("why")
+            npcPage("runes")
+            npcPage("beer")
+            playerPage("beer")
+            npcPage("brews")
+            npcPage("coins")
+            npcPage("million")
+            respond(2)
+            playerPage("not now")
+            npcPage("else")
+            respond(3)
+            playerPage("claimed")
+            npcPage("yet")
+            respond(4)
+            playerPage("who")
+            npcPage("monsters")
+            npcPage("Wilderness")
+            npcPage("skull")
+            playerPage("happened")
+            npcPage("hunter")
+            npcPage("Bone Yard")
+            npcPage("spear")
+            playerPage("survive")
+            npcPage("ring of life")
+            npcPage("lost")
+            npcPage("Ferox")
+            playerPage("Wilderness")
+            npcPage("shop")
+            npcPage("else")
+            respond(5)
+            playerPage("goodbye")
+            npcPage("keys")
+            assertModalNotOpen("interface.chatmenu")
+            assertEquals(0, player.vars["varbit.wildy_keys_unlocked"])
+            assertEquals(1_000_000, player.inv.physicalCount("obj.coins"))
+        }
+
+    @Test
+    fun GameTestState.`unlocked talk explains all settings and both threshold outcomes return to settings`() =
+        runGameTest(SkullyScript::class) {
+            val skully = Npc("npc.wildy_hub_refugee1", player.coords.translateZ(1))
+            player.setVarBit("varbit.wildy_keys_unlocked", 1)
+            player.setVarp("varp.wildy_key_threshold", 100_000)
+            player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(skully))) }
+            respond()
+            respond(2)
+            playerPage("settings")
+            npcPage("free")
+            npcPage("potions")
+            npcPage("valuable")
+            for (enabled in listOf(1, 0)) {
+                respond(1)
+                respond()
+                assertEquals(enabled, player.vars["varbit.wildy_keys_enabled"])
+                respond(2)
+                npcPage("potions")
+                assertEquals(enabled, player.vars["varbit.wildy_keys_drop_supplies"])
+                respond(3)
+                npcPage("valuable")
+                assertEquals(enabled, player.vars["varbit.wildy_keys_drop_valuables"])
+            }
+            for (threshold in listOf(100_000, 250_000)) {
+                respond(4)
+                npcPage("threshold")
+                player.resumeCountDialog(threshold)
+                advance()
+                npcPage(if (threshold == 100_000) "already" else "valuable")
+                assertEquals(threshold, player.vars["varp.wildy_key_threshold"])
+                assertModalOpen("interface.chatmenu")
+            }
+        }
+
+    @Test
+    fun GameTestState.`Skully rechecks the coins after the last purchase prompt`() =
+        runGameTest(SkullyScript::class) {
+            val skully = Npc("npc.wildy_hub_refugee1", player.coords.translateZ(1))
+            player.clearInv()
+            player.inv[0] = InvObj("obj.coins", 2_000_000)
+            offer(skully)
+            player.inv[0] = InvObj("obj.coins", 999_999)
+            respond(1)
+            npcPage("million")
+            assertEquals(999_999, player.inv.physicalCount("obj.coins"))
+            assertEquals(0, player.vars["varbit.wildy_keys_unlocked"])
+            assertEquals(0, player.vars["varbit.wildy_keys_enabled"])
+        }
+
+    @Test
     fun GameTestState.`settings cannot sell keys and talk requires a separate payment confirmation`() =
         runGameTest(SkullyScript::class) {
             val skully = Npc("npc.wildy_hub_refugee1", player.coords.translateZ(1))
@@ -112,6 +214,7 @@ class SkullyTest {
         assertModalOpen("interface.chat_right")
         repeat(3) { respond() }
         respond(1)
+        playerPage("pay")
         assertModalOpen("interface.chat_left")
         respond()
         assertModalOpen("interface.chatmenu")

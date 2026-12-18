@@ -168,13 +168,17 @@ so their animations and sounds share the player's work tick.
 
 ## Wilderness loot keys
 
-Skully's chest explanation follows the [dialogue branches](https://oldschool.runescape.wiki/w/Transcript:Skully)
+Skully follows the [dialogue branches](https://oldschool.runescape.wiki/w/Transcript:Skully)
 with original wording rather than a verbatim transcript.
 
-The server keeps the 28 most valuable stacks in a key. Extra stacks and counts above
+The server uses its item prices rather than live Grand Exchange prices and keeps the 28 most
+valuable stacks in a key. Extra stacks and counts above
 `Int.MAX_VALUE` stay on the death tile. Bulk withdrawals are all-or-nothing, and items with
 individual state must be withdrawn directly as items rather than banked or noted.
-The chest does not check bank PINs or restrict members' items on free worlds.
+
+Kill credit follows the server's death recipient, without a separate 30-tick disengagement
+rule. The six-tick recent-death window and one-tick Wilderness destruction delay are estimates.
+The chest does not check bank PINs.
 
 ## Foundry item safety
 

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.config.constants
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.inv.storage.PlayerItemStorage
@@ -19,6 +20,8 @@ import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.ironman.PlayerGamemode
+import org.rsmod.api.player.ui.ifClose
+import org.rsmod.api.player.ui.ifOpenMain
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
@@ -138,6 +141,49 @@ class LootKeysTest {
     }
 
     @Test
+    fun `both trade screens put loot at the death tile even when the killer has room`() {
+        val events = EventBus()
+        val deathTile = TILE.translateX(1)
+        for (screen in listOf("interface.trademain", "interface.tradeconfirm")) {
+            val trader = player(16)
+            enable(trader)
+            trader.ifOpenMain(screen, events)
+            val loot = listOf(InvObj(COINS, 250))
+            assertTrue(drops.distribute(victim, trader, deathTile, loot).isEmpty())
+            assertTrue(trader.inv.isEmpty())
+            val key = objs.findAll(deathTile).single()
+            assertTrue(key.neverBecomesPublic)
+            assertFalse(key.isVisibleTo(victim))
+            trader.ifClose(events)
+            drops.take(trader, key)
+            assertEquals(loot, trader.invMap.getValue(first.inventory).filterNotNull { true })
+            assertTrue(objs.findAll(deathTile).none())
+        }
+    }
+
+    @Test
+    fun `only a skulled player shows key count and partial withdrawal preserves the icon`() {
+        val hook = WildernessLootKeySkullHook()
+        give(killer, InvObj(COINS, 5))
+        hook.onInvUpdated(killer, killer.inv)
+        assertEquals(null, killer.skullIcon)
+        killer.applySkull()
+        assertEquals(constants.skullicon_loot_key_1, killer.skullIcon)
+        give(killer, InvObj(GEAR))
+        killer.applySkull(SkullSource.FORINTHRY_SURGE, constants.skullicon_forinthry_surge)
+        assertEquals(constants.skullicon_forinthry_surge_keys_2, killer.skullIcon)
+        assertTrue(keys.open(killer, first))
+        assertTrue(keys.withdraw(killer, bank = false, slot = 0, count = 1))
+        hook.onInvUpdated(killer, killer.inv)
+        assertEquals(constants.skullicon_forinthry_surge_keys_2, killer.skullIcon)
+        assertTrue(keys.withdraw(killer, bank = false))
+        hook.onInvUpdated(killer, killer.inv)
+        assertEquals(constants.skullicon_forinthry_surge_keys_1, killer.skullIcon)
+        killer.clearSkull()
+        assertEquals(null, killer.skullIcon)
+    }
+
+    @Test
     fun `a private ground key expires at tick 200 and cannot be picked up afterwards`() {
         val lifecycle = EntityLifecycleProcess(
             npcRepo = mockk(relaxed = true),
@@ -189,6 +235,22 @@ class LootKeysTest {
         assertTrue(killer.inv.isEmpty())
         assertTrue(victim.invMap.getValue(first.inventory).isEmpty())
         assertTrue(objs.findAll(TILE).any { it.type == InvObj(GEAR).id })
+    }
+
+    @Test
+    fun `a recently respawned killer receives neither new nor inherited keys`() {
+        enable(killer)
+        die(killer, null)
+        killer.currentMapClock++
+        give(victim, InvObj(COINS, 20))
+        victim.inv[1] = InvObj(GEAR)
+        die(victim, killer)
+        assertTrue(killer.inv.isEmpty())
+        assertTrue(victim.invMap.getValue(first.inventory).isEmpty())
+        assertEquals(1, objs.findAll(TILE).count { it.type == InvObj(GEAR).id })
+        killer.currentMapClock += 30
+        give(killer, InvObj(COINS, 10))
+        assertEquals(10, killer.invMap.getValue(first.inventory).physicalCount(COINS))
     }
 
     @Test

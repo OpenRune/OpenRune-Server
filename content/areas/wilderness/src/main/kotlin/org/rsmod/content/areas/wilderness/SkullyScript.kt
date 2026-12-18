@@ -9,6 +9,8 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+internal const val SKULLY = "npc.wildy_hub_refugee1"
+
 class SkullyScript @Inject constructor() : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(SKULLY) { startDialogue(it.npc) { talk() } }
@@ -34,11 +36,9 @@ class SkullyScript @Inject constructor() : PluginScript() {
                 2 -> {
                     chatPlayer(quiz, accessOption)
                     if (player.keysUnlocked) {
-                        chatNpc(
-                            neutral,
-                            "You can switch keys on or off for free, or leave supplies and " +
-                                "valuables on the ground.",
-                        )
+                        chatNpc(neutral, "You can switch keys off and on again for free.")
+                        chatNpc(neutral, "I can leave food and potions where they fall, ready to use.")
+                        chatNpc(neutral, "I can leave valuables there too. You decide what counts as valuable.")
                         return settings()
                     }
                     if (offerKeys()) return
@@ -47,10 +47,7 @@ class SkullyScript @Inject constructor() : PluginScript() {
                     chatPlayer(quiz, "How much loot have I claimed?")
                     totals()
                 }
-                4 -> {
-                    chatNpc(neutral, "I used to hunt other adventurers. Never went far without a skull over my head.")
-                    chatNpc(neutral, "These days I put my storage magic to work here. Much safer for my back.")
-                }
+                4 -> tellStory()
                 else -> {
                     chatPlayer(neutral, "Goodbye.")
                     chatNpc(happy, "Mind those keys on your way out!")
@@ -58,6 +55,24 @@ class SkullyScript @Inject constructor() : PluginScript() {
                 }
             }
         }
+    }
+
+    private suspend fun Dialogue.tellStory() {
+        chatPlayer(quiz, "Who were you before you took charge of this chest?")
+        chatNpc(neutral, "A hunter. Monsters at first, until I found more interesting prey.")
+        chatNpc(neutral, "I made a tidy fortune fighting adventurers in the Wilderness.")
+        chatNpc(happy, "Most folks saw the skull before they saw my face. The name stuck.")
+        chatPlayer(quiz, "What happened to you?")
+        chatNpc(neutral, "Even a good hunter leaves tracks.")
+        chatNpc(neutral, "I had a hideout near the Bone Yard. Came home one day to find it in ashes.")
+        chatNpc(neutral, "I was still staring at the ruins when a spear caught me in the back.")
+        chatPlayer(shocked, "How did you survive that?")
+        chatNpc(happy, "A ring of life. Best investment I ever made!")
+        chatNpc(sad, "I lost everything else. My back still aches when it rains.")
+        chatNpc(neutral, "Ferox gave me a place here, and my old storage spells gave me a job.")
+        chatPlayer(quiz, "Why stay in the Wilderness after all that?")
+        chatNpc(laugh, "And miss all the excitement to mind a shop somewhere?")
+        chatNpc(neutral, "Enough of my adventures. Anything else I can help with?")
     }
 
     private suspend fun Dialogue.explainChest() {
@@ -107,16 +122,30 @@ class SkullyScript @Inject constructor() : PluginScript() {
         while (true) {
             when (choice3("I'll pay for that.", 1, "Not now, thanks.", 2, "Why so much?", 3)) {
                 1 -> {
+                    chatPlayer(neutral, "I'll pay for the enchantment.")
                     confirmPurchase()
                     return true
                 }
                 2 -> {
+                    chatPlayer(neutral, "Not now, thanks.")
                     chatNpc(neutral, "No rush. Anything else?")
                     return false
                 }
-                3 -> chatNpc(neutral, "Runes aren't cheap, and getting them delivered out here costs even more.")
+                3 -> explainPrice()
             }
         }
+    }
+
+    private suspend fun Dialogue.explainPrice() {
+        chatPlayer(shocked, "How much did you say?")
+        chatNpc(neutral, "One million coins.")
+        chatPlayer(quiz, "Why does a single spell cost so much?")
+        chatNpc(neutral, "It's the runes. Try finding a courier willing to bring them out here!")
+        chatNpc(neutral, "Once I've paid for delivery there's barely enough left for a beer.")
+        chatPlayer(quiz, "Doesn't the beer cost a fortune to bring here too?")
+        chatNpc(shifty, "The barman brews it himself. Best not to ask what goes in the barrel.")
+        chatNpc(happy, "For two coins a pint, I'm not complaining.")
+        chatNpc(neutral, "Anyway, it's a million for the enchantment. Still interested?")
     }
 
     private suspend fun Dialogue.confirmPurchase() {
@@ -134,6 +163,10 @@ class SkullyScript @Inject constructor() : PluginScript() {
     }
 
     private suspend fun Dialogue.totals() {
+        if (player.keysClaimed == 0 && player.lootClaimed == 0L) {
+            chatNpc(neutral, "You haven't claimed a key yet, so your total is 0 gp.")
+            return
+        }
         val claimed = if (player.keysClaimed == 1) "1 key" else "${player.keysClaimed} keys"
         val destroyed = when (player.lootDestroyed) {
             0L -> "You haven't destroyed any loot of value."
@@ -188,9 +221,5 @@ class SkullyScript @Inject constructor() : PluginScript() {
                 }
             }
         }
-    }
-
-    private companion object {
-        const val SKULLY = "npc.wildy_hub_refugee1"
     }
 }

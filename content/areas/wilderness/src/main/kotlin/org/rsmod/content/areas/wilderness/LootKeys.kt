@@ -28,7 +28,7 @@ internal const val UNLOCK_PRICE = 1_000_000
 internal const val TAB_SIZE = 28
 
 internal data class LootTab(val index: Int, val key: ItemServerType, val inventory: String) {
-    fun heldBy(player: Player): Boolean = player.inv.physicalCount(key.internalName) > 0
+    fun heldBy(player: Player): Boolean = key in player.inv
 
     fun contents(player: Player): Inventory? =
         player.invMap[inventory]?.takeIf { it.isNotEmpty() && heldBy(player) }

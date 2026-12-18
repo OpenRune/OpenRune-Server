@@ -175,4 +175,4 @@ internal fun Player.refreshSkullIconIfLootKeysChanged() {
     refreshSkullIcon()
 }
 
-private fun Player.countWildyLootKeys(): Int = LOOT_TABS.sumOf { inv.physicalCount(it.key.internalName) }
+private fun Player.countWildyLootKeys(): Int = LOOT_TABS.count { it.heldBy(this) }
