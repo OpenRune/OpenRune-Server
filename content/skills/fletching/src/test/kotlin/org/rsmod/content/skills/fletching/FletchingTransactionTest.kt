@@ -166,7 +166,7 @@ class FletchingTransactionTest {
                 FletchingDefinitions.attaching +
                 FletchingDefinitions.gemTips +
                 FletchingDefinitions.assembly
-        assertEquals(215, all.size)
+        assertEquals(214, all.size)
         for (recipe in all) {
             val name = recipe.output.internalName
             assertTrue(recipe.message.isNotEmpty()) { "$name has no message" }

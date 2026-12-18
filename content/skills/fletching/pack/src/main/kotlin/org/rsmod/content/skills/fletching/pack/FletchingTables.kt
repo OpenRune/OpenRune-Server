@@ -829,18 +829,6 @@ object FletchingTables {
                 questStage = 1,
             ),
             Recipe(
-                "dbrow.fletching_battlestaff_from_celastrus_wood",
-                listOf("obj.celastrus_wood" to 1),
-                "obj.battlestaff",
-                1,
-                level = 40,
-                xp = 80.0,
-                ticks = 4,
-                message = "You carefully cut the wood into a battlestaff.",
-                menu = 22,
-                knifeAfter = 1,
-            ),
-            Recipe(
                 "dbrow.fletching_vmq4_root_kindling_from_vmq4_roots",
                 listOf("obj.vmq4_roots" to 1),
                 "obj.vmq4_root_kindling",
