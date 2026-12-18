@@ -144,16 +144,24 @@ suspend fun ProtectedAccess.openFletchMenu(
     // Sorted by menu slot, then by level, because a trigger can now gather recipes from more than
     // one place in the table - a knife on teak logs reaches both the teak stock and the hunter's
     // spear - and the make-X menu should still read in the order the client expects.
+    val held = recipes.map { it.withHeldFeather(inv, preferredFeather) }
     val affordable =
-        recipes
-            .map { it.withHeldFeather(inv, preferredFeather) }
+        held
             .filter { hasRequirements(it) && it.craftsAvailable(inv, spoolSupply()) > 0 }
             .sortedWith(compareBy({ it.menuSlot }, { it.fletchingLevel() }))
     val candidates = affordable.filter { it.hasTool(inv) }
     if (candidates.isEmpty()) {
-        // Only complain when the tool is the sole thing standing in the way; an empty menu for any
-        // other reason stays silent, as it did before.
-        affordable.firstNotNullOfOrNull { it.tool }?.let { mes(missingToolMessage(it)) }
+        // Nothing can be offered, but the player still clicked two things that go together. Run
+        // the one they have the materials for through the single-recipe path so the level, slayer
+        // and quest checks get to say why, rather than the click doing nothing at all.
+        val blocked =
+            held.filter { it.craftsAvailable(inv, spoolSupply()) > 0 }
+                .minByOrNull { it.fletchingLevel() }
+        if (blocked != null) {
+            startFletching(blocked, 1, xpMods)
+            return
+        }
+        held.firstNotNullOfOrNull { it.tool }?.let { mes(missingToolMessage(it)) }
         return
     }
 
