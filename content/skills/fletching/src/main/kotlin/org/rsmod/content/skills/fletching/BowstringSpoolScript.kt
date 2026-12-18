@@ -14,11 +14,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 internal var Player.spoolStrings by intVarBit("varbit.bowstring_spool_charges")
 private var Player.spoolsCombined by intVarBit("varbit.bowstring_spool_size")
 
-/**
- * Base capacity with one spool, rising as further spools are combined in. Only the first and last
- * figures are documented on the wiki; the steps between want checking against a live spool.
- */
-private val SPOOL_CAPACITIES = intArrayOf(250, 1_000, 5_000, 20_000, 50_000, 100_000)
+/** Capacity with one spool, rising as further spools are combined in, up to six in total. */
+private val SPOOL_CAPACITIES = intArrayOf(250, 500, 2_000, 5_000, 10_000, 100_000)
 
 internal fun spoolCapacity(player: Player): Int =
     SPOOL_CAPACITIES[player.spoolsCombined.coerceIn(0, SPOOL_CAPACITIES.size - 1)]

@@ -40,12 +40,12 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
         for (row in styles) {
             val leaf = row.leafRequired?.internalName ?: continue
             for (mask in masks) {
-                onOpHeldU(leaf, mask) { unlock(row) }
+                onOpHeldU(leaf, mask) { unlock(row, mask, it.secondSlot) }
             }
         }
     }
 
-    private suspend fun ProtectedAccess.unlock(row: GreenmanMaskRow) {
+    private suspend fun ProtectedAccess.unlock(row: GreenmanMaskRow, mask: String, slot: Int) {
         val bit = row.unlockedBit ?: return
         val leaf = row.leafRequired ?: return
         val needed = row.leafRequiredAmount ?: return
@@ -63,14 +63,31 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
                 true,
                 "Leave it for now.",
                 false,
-                title = "You cannot get your leaves back once they are used on the mask.",
+                title =
+                    "You cannot get your leaves back once they are used on the mask. " +
+                        "Are you sure you wish to use $needed leaves?",
             )
         if (!proceed) return
         if (inv.count(leaf.internalName) < needed) return
+        if (inv[slot]?.id != mask.asRSCM(RSCMType.OBJ)) return
         if (invDel(inv, leaf.internalName, needed).failure) return
         player.greenmanStyles = player.greenmanStyles or (1 shl bit)
         statAdvance("stat.fletching", UNLOCK_XP * xpMods.get(player, "stat.fletching"))
-        mes("You weave the leaves into the mask, unlocking a new style.")
+        if (wear(slot, mask, row.maskObject.internalName)) {
+            mes(FORM_CHANGED)
+        }
+    }
+
+    /** Unlocking a style puts the mask into it, so both paths swap the held obj the same way. */
+    private fun ProtectedAccess.wear(slot: Int, current: String, style: String): Boolean {
+        if (style == current) return true
+        if (inv[slot]?.id != current.asRSCM(RSCMType.OBJ)) return false
+        if (invDel(inv, current, 1, slot).failure) return false
+        if (invAdd(inv, style, 1).failure) {
+            invAdd(inv, current, 1)
+            return false
+        }
+        return true
     }
 
     private suspend fun ProtectedAccess.changeStyle(slot: Int, current: String) {
@@ -93,16 +110,12 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
                 titleOverride = "Which style would you like?",
             )
         ) { selection ->
-            val chosen = rowByEntry[selection.entry]?.maskObject?.internalName
-            if (chosen == null || chosen == current) return@openSkillMulti
+            val row = rowByEntry[selection.entry] ?: return@openSkillMulti
+            val chosen = row.maskObject.internalName
             // The mask may have moved or been dropped while the picker was open.
-            if (inv[slot]?.id != current.asRSCM(RSCMType.OBJ)) return@openSkillMulti
-            if (invDel(inv, current, 1, slot).failure) return@openSkillMulti
-            if (invAdd(inv, chosen, 1).failure) {
-                invAdd(inv, current, 1)
-                return@openSkillMulti
+            if (wear(slot, current, chosen) && chosen != current) {
+                mes(FORM_CHANGED, ChatType.Spam)
             }
-            mes("Your mask takes on a new style.", ChatType.Spam)
         }
     }
 
@@ -113,6 +126,7 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
         TRANSMOG_NAMES[row.maskObject.id]
 
     private companion object {
+        private const val FORM_CHANGED = "Your greenman mask takes another form."
         private val TRANSMOG_NAMES: Map<Int, String> by lazy {
             ItemTransmogRow.all()
                 .filter { it.group == TRANSMOG_GROUP }
