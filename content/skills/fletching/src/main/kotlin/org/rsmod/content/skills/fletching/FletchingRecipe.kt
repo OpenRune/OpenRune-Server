@@ -42,25 +42,31 @@ data class FletchingRecipe(
 
     private fun perUnit(material: Material): Int = material.count / outputAmount
 
-    fun unitsAvailable(inv: Inventory): Int =
+    /** Bow strings on the spool count towards a recipe just as held ones do. */
+    private fun Inventory.supply(material: Material, spool: Int): Int {
+        val held = count(material.obj.internalName)
+        return if (material.obj.internalName == BOW_STRING) held + spool else held
+    }
+
+    fun unitsAvailable(inv: Inventory, spool: Int = 0): Int =
         if (isSet) {
-            minOf(outputAmount, inputs.minOf { inv.count(it.obj.internalName) / perUnit(it) })
-        } else if (inputs.all { inv.count(it.obj.internalName) >= it.count }) {
+            minOf(outputAmount, inputs.minOf { inv.supply(it, spool) / perUnit(it) })
+        } else if (inputs.all { inv.supply(it, spool) >= it.count }) {
             outputAmount
         } else {
             0
         }
 
-    fun craftsAvailable(inv: Inventory): Int =
+    fun craftsAvailable(inv: Inventory, spool: Int = 0): Int =
         if (isSet) {
-            val units = inputs.minOf { inv.count(it.obj.internalName) / perUnit(it) }
+            val units = inputs.minOf { inv.supply(it, spool) / perUnit(it) }
             (units + outputAmount - 1) / outputAmount
         } else {
-            inputs.minOf { inv.count(it.obj.internalName) / it.count }
+            inputs.minOf { inv.supply(it, spool) / it.count }
         }
 
-    fun amountMade(inv: Inventory, roll: (Int, Int) -> Int): Int {
-        val units = unitsAvailable(inv)
+    fun amountMade(inv: Inventory, spool: Int = 0, roll: (Int, Int) -> Int): Int {
+        val units = unitsAvailable(inv, spool)
         val max = outputMax ?: return units
         return if (units <= 0) 0 else roll(outputAmount, max)
     }
@@ -83,7 +89,10 @@ data class FletchingRecipe(
         }
 }
 
-fun FletchingRecipe.hasMaterials(inv: Inventory): Boolean = unitsAvailable(inv) > 0
+fun FletchingRecipe.hasMaterials(inv: Inventory, spool: Int = 0): Boolean =
+    unitsAvailable(inv, spool) > 0
+
+internal const val BOW_STRING = "obj.bow_string"
 
 /**
  * The tool is held rather than consumed, so it is a presence check and never limits how many can be

@@ -12,5 +12,8 @@ class StringingEvents @Inject constructor(private val xpMods: XpModifiers) : Plu
         for ((pair, recipes) in pairsFor(FletchingDefinitions.stringing)) {
             onOpHeldU(pair.first, pair.second) { openFletchMenu(recipes, xpMods) }
         }
+        for ((target, recipes) in spoolPairs(FletchingDefinitions.stringing)) {
+            onOpHeldU("obj.bowstring_spool", target) { openFletchMenu(recipes, xpMods) }
+        }
     }
 }

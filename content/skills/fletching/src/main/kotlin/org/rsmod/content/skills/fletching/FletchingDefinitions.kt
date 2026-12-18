@@ -178,6 +178,19 @@ fun pairsFor(recipes: List<FletchingRecipe>): Map<Pair<String, String>, List<Fle
     return byPair
 }
 
+/**
+ * Groups stringing recipes by the item the spool is used on, so a held spool triggers the same
+ * flow a held bow string would.
+ */
+fun spoolPairs(recipes: List<FletchingRecipe>): Map<String, List<FletchingRecipe>> =
+    recipes
+        .mapNotNull { recipe ->
+            val names = recipe.inputs.map { it.obj.internalName }
+            if (BOW_STRING !in names) return@mapNotNull null
+            names.firstOrNull { it != BOW_STRING }?.let { it to recipe }
+        }
+        .groupBy({ it.first }, { it.second })
+
 private fun variantsOf(item: String): Set<String> =
     if (item in FletchingDefinitions.feathers) FletchingDefinitions.feathers else setOf(item)
 

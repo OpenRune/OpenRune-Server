@@ -25,6 +25,7 @@ private const val FLETCH_QUEUE = "queue.fletching_produce"
 private const val SLAYER_UNLOCKS = "varp.slayer_rewards_unlocks"
 private const val SLAYER_UNLOCKS_EXTRA = "varp.slayer_rewards_unlocks1"
 private const val UNLOCK_BITS_PER_VARP = 32
+private const val SPOOL = "obj.bowstring_spool"
 
 data class FletchingTask(val recipe: FletchingRecipe, val amount: Int, val created: Int)
 
@@ -92,6 +93,10 @@ private fun missingToolMessage(tool: String): String =
 private fun FletchingRecipe.fletchingLevel(): Int =
     statReq.firstOrNull { it.t0.internalName == "stat.fletching" }?.t1 ?: 0
 
+/** Spool strings are only usable while the spool itself is carried. */
+private fun ProtectedAccess.spoolSupply(): Int =
+    if (inv.count(SPOOL) > 0) player.spoolStrings else 0
+
 private fun ProtectedAccess.hasFletchingKnife(): Boolean =
     inv.contains(FletchingDefinitions.FLETCHING_KNIFE) ||
         worn.contains(FletchingDefinitions.FLETCHING_KNIFE)
@@ -107,11 +112,11 @@ suspend fun ProtectedAccess.startFletching(
         mes(missingToolMessage(tool))
         return
     }
-    if (!recipe.hasMaterials(inv)) {
+    if (!recipe.hasMaterials(inv, spoolSupply())) {
         mes("You don't have the materials needed to make that.")
         return
     }
-    val capped = minOf(amount, recipe.craftsAvailable(inv))
+    val capped = minOf(amount, recipe.craftsAvailable(inv, spoolSupply()))
     if (capped <= 0) return
 
     if (recipe.ticks <= 0) {
@@ -142,7 +147,7 @@ suspend fun ProtectedAccess.openFletchMenu(
     val affordable =
         recipes
             .map { it.withHeldFeather(inv, preferredFeather) }
-            .filter { hasRequirements(it) && it.craftsAvailable(inv) > 0 }
+            .filter { hasRequirements(it) && it.craftsAvailable(inv, spoolSupply()) > 0 }
             .sortedWith(compareBy({ it.menuSlot }, { it.fletchingLevel() }))
     val candidates = affordable.filter { it.hasTool(inv) }
     if (candidates.isEmpty()) {
@@ -172,7 +177,7 @@ suspend fun ProtectedAccess.openFletchMenu(
             verb = if (actionType == SkillingActionType.STRING) "string" else "make",
             entries = entries,
             maxCountProvider = { inventory, entry ->
-                recipeByEntry[entry]?.craftsAvailable(inventory) ?: 0
+                recipeByEntry[entry]?.craftsAvailable(inventory, spoolSupply()) ?: 0
             },
             titleOverride = candidates.firstNotNullOfOrNull { it.menuTitle },
             eventsEndAtMaxCount = actionType == SkillingActionType.DEFAULT,
@@ -204,25 +209,37 @@ private fun loopingAnim(recipe: FletchingRecipe, amount: Int): Boolean =
     FletchingAnims.forOutput(recipe.output) == null && recipe.ticks > 0 && amount > 1
 
 private fun ProtectedAccess.fletchOnce(recipe: FletchingRecipe, xpMods: XpModifiers): Boolean {
-    if (!recipe.hasMaterials(inv)) return false
-    val made = recipe.amountMade(inv) { min, max -> random.of(min, max) }
+    val spool = spoolSupply()
+    if (!recipe.hasMaterials(inv, spool)) return false
+    val made = recipe.amountMade(inv, spool) { min, max -> random.of(min, max) }
     if (made <= 0) return false
 
+    // Strings the spool covers never enter the inventory, so they are taken off the varbit once
+    // the transaction has gone through rather than deleted alongside the held materials.
+    var fromSpool = 0
     val transaction =
         player.invTransaction(inv) {
             val inventory = select(inv)
             for (material in recipe.inputs) {
-                delete(
-                    inventory,
-                    material.obj.internalName.asRSCM(RSCMType.OBJ),
-                    recipe.inputCount(material, made),
-                )
+                val needed = recipe.inputCount(material, made)
+                var taking = needed
+                if (material.obj.internalName == BOW_STRING) {
+                    val held = minOf(needed, inv.count(BOW_STRING))
+                    fromSpool = needed - held
+                    taking = held
+                }
+                if (taking > 0) {
+                    delete(inventory, material.obj.internalName.asRSCM(RSCMType.OBJ), taking)
+                }
             }
             add(inventory, recipe.output.internalName.asRSCM(RSCMType.OBJ), made)
         }
     if (!transaction.success) {
         mes("You don't have enough inventory space to make that.")
         return false
+    }
+    if (fromSpool > 0) {
+        player.spoolStrings -= fromSpool
     }
 
     statAdvance("stat.fletching", recipe.xpFor(made) * xpMods.get(player, "stat.fletching"))
@@ -242,7 +259,7 @@ private fun ProtectedAccess.processFletchTick(task: FletchingTask, xpMods: XpMod
     }
 
     val created = task.created + 1
-    if (created >= task.amount || !recipe.hasMaterials(inv)) {
+    if (created >= task.amount || !recipe.hasMaterials(inv, spoolSupply())) {
         // Only the looping animation needs stopping; a one-shot would be cut short instead.
         if (looping) resetAnim()
         return

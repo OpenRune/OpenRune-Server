@@ -179,6 +179,52 @@ class FletchingTransactionTest {
         }
     }
 
+    @Test
+    fun `a spool strings bows without the strings passing through the inventory`() {
+        val f = Fixture()
+        f.give(0, SPOOL)
+        f.give(1, UNSTRUNG_SHORTBOW, 3)
+        f.spoolStrings(10)
+        f.use(0, 1)
+        f.drain()
+
+        assertEquals(3, f.count(SHORTBOW))
+        assertEquals(0, f.count(UNSTRUNG_SHORTBOW))
+        assertEquals(0, f.count(STRING))
+        assertEquals(7, f.spoolStrings())
+    }
+
+    @Test
+    fun `held strings are spent before the spool's`() {
+        val f = Fixture()
+        f.give(0, SPOOL)
+        f.give(1, UNSTRUNG_SHORTBOW)
+        f.give(2, STRING)
+        f.spoolStrings(5)
+        f.use(0, 1)
+        f.drain()
+
+        assertEquals(1, f.count(SHORTBOW))
+        assertEquals(0, f.count(STRING))
+        assertEquals(5, f.spoolStrings())
+    }
+
+    @Test
+    fun `an empty spool strings nothing and spends nothing`() {
+        val f = Fixture()
+        f.give(0, SPOOL)
+        f.give(1, UNSTRUNG_SHORTBOW)
+        f.spoolStrings(0)
+        val before = f.snapshot()
+
+        f.use(0, 1)
+        f.drain()
+
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.count(SHORTBOW))
+        assertEquals(0, f.spoolStrings())
+    }
+
     private class Fixture {
         private val events = EventBus()
         private val coroutine = GameCoroutine()
@@ -215,10 +261,17 @@ class FletchingTransactionTest {
             val xpMods = XpModifiers(emptySet())
             with(CuttingEvents(xpMods)) { scripts.startup() }
             with(AttachingEvents(xpMods)) { scripts.startup() }
+            with(StringingEvents(xpMods)) { scripts.startup() }
             with(FletchingQueues(xpMods)) { scripts.startup() }
         }
 
         fun fineXp(stat: String) = player.statMap.getFineXP(stat) - initialXp
+
+        fun spoolStrings() = player.spoolStrings
+
+        fun spoolStrings(count: Int) {
+            player.spoolStrings = count
+        }
 
         fun count(obj: String) = player.inv.count(obj)
 
@@ -343,6 +396,10 @@ class FletchingTransactionTest {
         private const val HEADLESS = "obj.headless_arrow"
         private const val BRONZE_HEADS = "obj.bronze_arrowheads"
         private const val BRONZE_ARROW = "obj.bronze_arrow"
+        private const val SPOOL = "obj.bowstring_spool"
+        private const val STRING = "obj.bow_string"
+        private const val UNSTRUNG_SHORTBOW = "obj.unstrung_shortbow"
+        private const val SHORTBOW = "obj.shortbow"
         private val restored = mutableListOf<() -> Unit>()
 
         @OptIn(InternalApi::class)
