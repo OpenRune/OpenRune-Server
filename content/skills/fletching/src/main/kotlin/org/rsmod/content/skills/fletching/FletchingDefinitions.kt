@@ -15,8 +15,8 @@ import org.rsmod.game.inv.Inventory
  * The five generated row types have no common supertype, so each gets a one-line adapter into this
  * shared builder rather than repeating the body five times.
  *
- * The tables store XP in tenths — see the header comment on Fletching.kt. This is the only place
- * that divides; no script should ever read a row's xp property directly.
+ * The tables store XP in tenths — see the header comment on FletchingTables.kt. This is the only
+ * place that divides; no script should ever read a row's xp property directly.
  */
 private fun recipe(
     input: List<ItemServerType>,
@@ -27,7 +27,21 @@ private fun recipe(
     xpTenths: Int,
     ticks: Int,
     category: String,
+    message: String?,
     tool: ItemServerType?,
+    menu: Int?,
+    sound: String?,
+    firstTicks: Int?,
+    menuSlot: Int?,
+    menuLabel: String?,
+    menuTitle: String?,
+    knifeAfter: Int?,
+    outputMax: Int?,
+    slayerUnlock: Int?,
+    quest: String?,
+    questVar: String?,
+    questStage: Int?,
+    exactTool: Boolean?,
 ) =
     FletchingRecipe(
         inputs =
@@ -40,23 +54,57 @@ private fun recipe(
         xp = xpTenths / 10.0,
         ticks = ticks,
         category = category,
+        message = message.orEmpty(),
         tool = tool?.internalName,
+        menu = menu,
+        sound = sound,
+        firstTicks = firstTicks ?: ticks,
+        menuSlot = menuSlot ?: 0,
+        menuLabel = menuLabel,
+        menuTitle = menuTitle,
+        knifeAfter = knifeAfter,
+        outputMax = outputMax,
+        slayerUnlock = slayerUnlock,
+        quest = quest,
+        questVar = questVar,
+        questStage = questStage ?: 0,
+        exactTool = exactTool ?: false,
     )
 
 private fun FletchingCuttingRow.toRecipe() =
-    recipe(input, inputAmount, output, outputAmount, statReq, xp, ticks, category, tool)
+    recipe(
+        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message, tool, menu,
+        sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax, slayerUnlock,
+        quest, questVar, questStage, exactTool,
+    )
 
 private fun FletchingGemTipsRow.toRecipe() =
-    recipe(input, inputAmount, output, outputAmount, statReq, xp, ticks, category, tool)
+    recipe(
+        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message, tool, menu,
+        sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax, slayerUnlock,
+        quest, questVar, questStage, exactTool,
+    )
 
 private fun FletchingStringingRow.toRecipe() =
-    recipe(input, inputAmount, output, outputAmount, statReq, xp, ticks, category, tool = null)
+    recipe(
+        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message,
+        tool = null, menu, sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax,
+        slayerUnlock, quest, questVar, questStage, exactTool,
+    )
 
 private fun FletchingAttachingRow.toRecipe() =
-    recipe(input, inputAmount, output, outputAmount, statReq, xp, ticks, category, tool = null)
+    recipe(
+        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message,
+        tool = null, menu, sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax,
+        slayerUnlock, quest, questVar, questStage, exactTool,
+    )
 
 private fun FletchingAssemblyRow.toRecipe() =
-    recipe(input, inputAmount, output, outputAmount, statReq, xp, ticks, category, tool)
+    recipe(
+        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message, tool, menu,
+        sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax, slayerUnlock,
+        quest, questVar, questStage, exactTool,
+    )
 
 object FletchingDefinitions {
     val cutting: List<FletchingRecipe> = FletchingCuttingRow.all().map { it.toRecipe() }
@@ -104,21 +152,6 @@ object FletchingDefinitions {
             "obj.knife" to setOf("obj.knife", FLETCHING_KNIFE),
         )
 
-    private val NO_KNIFE_SPEEDUP: Set<String> =
-        setOf(
-            "obj.camphor_blowpipe_empty",
-            "obj.ironwood_blowpipe_empty",
-            "obj.rosewood_blowpipe_empty",
-            "obj.blisterwood_stake",
-            "obj.blisterwood_sickle",
-            "obj.blisterwood_sickle_enhanced",
-            "obj.brew_scrapey_bark",
-        )
-
-    /** https://oldschool.runescape.wiki/w/Fletching_knife */
-    fun speedsUpWithFletchingKnife(recipe: FletchingRecipe) =
-        recipe.tool == "obj.knife" && recipe.output.internalName !in NO_KNIFE_SPEEDUP
-
     fun toolVariants(tool: String): Set<String> = TOOL_VARIANTS[tool] ?: setOf(tool)
 }
 
@@ -164,10 +197,8 @@ fun byToolAndPrimary(
 ): Map<Pair<String, String>, List<FletchingRecipe>> =
     recipes
         .mapNotNull { recipe ->
-            val tool = recipe.tool ?: return@mapNotNull null
-            FletchingDefinitions.toolVariants(tool).map {
-                (recipe.inputs.first().obj.internalName to it) to recipe
-            }
+            if (recipe.tool == null) return@mapNotNull null
+            recipe.toolOptions.map { (recipe.inputs.first().obj.internalName to it) to recipe }
         }
         .flatten()
         .groupBy({ it.first }, { it.second })

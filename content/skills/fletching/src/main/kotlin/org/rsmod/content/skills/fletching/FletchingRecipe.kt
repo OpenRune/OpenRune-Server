@@ -20,21 +20,76 @@ data class FletchingRecipe(
     val xp: Double,
     val ticks: Int,
     val category: String,
+    val message: String,
     /** Held, never consumed, so deliberately not one of [inputs]. Null when none is needed. */
     val tool: String? = null,
-)
+    val menu: Int? = null,
+    val sound: String? = null,
+    val firstTicks: Int = ticks,
+    val menuSlot: Int = 0,
+    val menuLabel: String? = null,
+    val menuTitle: String? = null,
+    val knifeAfter: Int? = null,
+    val outputMax: Int? = null,
+    val slayerUnlock: Int? = null,
+    val quest: String? = null,
+    val questVar: String? = null,
+    val questStage: Int = 0,
+    val exactTool: Boolean = false,
+) {
+    val isSet: Boolean
+        get() = outputMax == null && outputAmount > 1 && inputs.all { it.count % outputAmount == 0 }
 
-fun FletchingRecipe.hasMaterials(inv: Inventory): Boolean =
-    inputs.all { inv.count(it.obj.internalName) >= it.count }
+    private fun perUnit(material: Material): Int = material.count / outputAmount
 
-fun FletchingRecipe.maxProducible(inv: Inventory): Int =
-    inputs.minOfOrNull { inv.count(it.obj.internalName) / it.count } ?: 0
+    fun unitsAvailable(inv: Inventory): Int =
+        if (isSet) {
+            minOf(outputAmount, inputs.minOf { inv.count(it.obj.internalName) / perUnit(it) })
+        } else if (inputs.all { inv.count(it.obj.internalName) >= it.count }) {
+            outputAmount
+        } else {
+            0
+        }
+
+    fun craftsAvailable(inv: Inventory): Int =
+        if (isSet) {
+            val units = inputs.minOf { inv.count(it.obj.internalName) / perUnit(it) }
+            (units + outputAmount - 1) / outputAmount
+        } else {
+            inputs.minOf { inv.count(it.obj.internalName) / it.count }
+        }
+
+    fun amountMade(inv: Inventory, roll: (Int, Int) -> Int): Int {
+        val units = unitsAvailable(inv)
+        val max = outputMax ?: return units
+        return if (units <= 0) 0 else roll(outputAmount, max)
+    }
+
+    fun xpFor(made: Int): Double =
+        if (isSet || outputMax != null) xp * made / outputAmount else xp
+
+    fun inputCount(material: Material, made: Int): Int =
+        if (isSet) made * perUnit(material) else material.count
+
+    fun repeatTicks(made: Int, fletchingKnife: Boolean): Int {
+        val after = knifeAfter
+        return if (fletchingKnife && after != null && made >= after) ticks - 1 else ticks
+    }
+
+    val toolOptions: Set<String>
+        get() {
+            val tool = tool ?: return emptySet()
+            return if (exactTool) setOf(tool) else FletchingDefinitions.toolVariants(tool)
+        }
+}
+
+fun FletchingRecipe.hasMaterials(inv: Inventory): Boolean = unitsAvailable(inv) > 0
 
 /**
  * The tool is held rather than consumed, so it is a presence check and never limits how many can be
- * made - which is why it is not folded into [maxProducible].
+ * made - which is why it is not folded into [FletchingRecipe.craftsAvailable].
  */
 fun FletchingRecipe.hasTool(inv: Inventory): Boolean {
-    val tool = tool ?: return true
-    return FletchingDefinitions.toolVariants(tool).any { inv.count(it) > 0 }
+    if (tool == null) return true
+    return toolOptions.any { inv.count(it) > 0 }
 }
