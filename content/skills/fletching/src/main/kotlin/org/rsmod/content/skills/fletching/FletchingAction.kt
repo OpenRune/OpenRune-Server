@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.QuestRow
 import org.rsmod.api.table.Tuple2
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -27,8 +28,8 @@ private const val UNLOCK_BITS_PER_VARP = 32
 
 data class FletchingTask(val recipe: FletchingRecipe, val amount: Int, val created: Int)
 
-fun ScriptContext.registerFletchingQueue() {
-    onPlayerQueueWithArgs<FletchingTask>(FLETCH_QUEUE) { processFletchTick(it.args) }
+fun ScriptContext.registerFletchingQueue(xpMods: XpModifiers) {
+    onPlayerQueueWithArgs<FletchingTask>(FLETCH_QUEUE) { processFletchTick(it.args, xpMods) }
 }
 
 /**
@@ -95,7 +96,11 @@ private fun ProtectedAccess.hasFletchingKnife(): Boolean =
     inv.contains(FletchingDefinitions.FLETCHING_KNIFE) ||
         worn.contains(FletchingDefinitions.FLETCHING_KNIFE)
 
-suspend fun ProtectedAccess.startFletching(recipe: FletchingRecipe, amount: Int) {
+suspend fun ProtectedAccess.startFletching(
+    recipe: FletchingRecipe,
+    amount: Int,
+    xpMods: XpModifiers,
+) {
     if (!meetsRequirements(recipe)) return
     val tool = recipe.tool
     if (tool != null && !recipe.hasTool(inv)) {
@@ -112,7 +117,7 @@ suspend fun ProtectedAccess.startFletching(recipe: FletchingRecipe, amount: Int)
     if (recipe.ticks <= 0) {
         repeat(capped) {
             beginCycle(recipe, looping = false)
-            if (!fletchOnce(recipe)) return
+            if (!fletchOnce(recipe, xpMods)) return
         }
         return
     }
@@ -128,6 +133,7 @@ suspend fun ProtectedAccess.startFletching(recipe: FletchingRecipe, amount: Int)
  */
 suspend fun ProtectedAccess.openFletchMenu(
     recipes: List<FletchingRecipe>,
+    xpMods: XpModifiers,
     preferredFeather: String? = null,
 ) {
     // Sorted by menu slot, then by level, because a trigger can now gather recipes from more than
@@ -148,7 +154,7 @@ suspend fun ProtectedAccess.openFletchMenu(
 
     val single = candidates.singleOrNull()
     if (single != null && single.menu == null) {
-        startFletching(single, 1)
+        startFletching(single, 1, xpMods)
         return
     }
 
@@ -175,7 +181,7 @@ suspend fun ProtectedAccess.openFletchMenu(
         )
     ) { selection ->
         val recipe = recipeByEntry[selection.entry] ?: return@openSkillMulti
-        startFletching(recipe, selection.amount)
+        startFletching(recipe, selection.amount, xpMods)
     }
 }
 
@@ -197,7 +203,7 @@ private fun ProtectedAccess.beginCycle(recipe: FletchingRecipe, looping: Boolean
 private fun loopingAnim(recipe: FletchingRecipe, amount: Int): Boolean =
     FletchingAnims.forOutput(recipe.output) == null && recipe.ticks > 0 && amount > 1
 
-private fun ProtectedAccess.fletchOnce(recipe: FletchingRecipe): Boolean {
+private fun ProtectedAccess.fletchOnce(recipe: FletchingRecipe, xpMods: XpModifiers): Boolean {
     if (!recipe.hasMaterials(inv)) return false
     val made = recipe.amountMade(inv) { min, max -> random.of(min, max) }
     if (made <= 0) return false
@@ -219,18 +225,18 @@ private fun ProtectedAccess.fletchOnce(recipe: FletchingRecipe): Boolean {
         return false
     }
 
-    statAdvance("stat.fletching", recipe.xpFor(made))
+    statAdvance("stat.fletching", recipe.xpFor(made) * xpMods.get(player, "stat.fletching"))
     if (recipe.message.isNotEmpty()) {
         mes(recipe.message.replace("{count}", made.toString()), ChatType.Spam)
     }
     return true
 }
 
-private fun ProtectedAccess.processFletchTick(task: FletchingTask) {
+private fun ProtectedAccess.processFletchTick(task: FletchingTask, xpMods: XpModifiers) {
     val recipe = task.recipe
     val looping = loopingAnim(recipe, task.amount)
 
-    if (!hasRequirements(recipe) || !recipe.hasTool(inv) || !fletchOnce(recipe)) {
+    if (!hasRequirements(recipe) || !recipe.hasTool(inv) || !fletchOnce(recipe, xpMods)) {
         resetAnim()
         return
     }

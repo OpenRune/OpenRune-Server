@@ -24,6 +24,7 @@ import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.validButtons
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
@@ -211,9 +212,10 @@ class FletchingTransactionTest {
 
         init {
             val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
-            with(CuttingEvents()) { scripts.startup() }
-            with(AttachingEvents()) { scripts.startup() }
-            with(FletchingQueues()) { scripts.startup() }
+            val xpMods = XpModifiers(emptySet())
+            with(CuttingEvents(xpMods)) { scripts.startup() }
+            with(AttachingEvents(xpMods)) { scripts.startup() }
+            with(FletchingQueues(xpMods)) { scripts.startup() }
         }
 
         fun fineXp(stat: String) = player.statMap.getFineXP(stat) - initialXp
