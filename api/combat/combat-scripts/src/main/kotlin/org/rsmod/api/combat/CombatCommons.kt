@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.discardAttackRecord
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.specials.SpecialAttackType
 import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.hit.clearAttackId
 
 internal const val ACTIVE_COMBAT_DELAY = constants.combat_activecombat_delay
 
@@ -38,6 +39,7 @@ internal inline fun PlayerAttackManager.recordingAttack(
     try {
         block()
     } catch (t: Throwable) {
+        player.clearAttackId()
         player.discardAttackRecord()
         throw t
     }

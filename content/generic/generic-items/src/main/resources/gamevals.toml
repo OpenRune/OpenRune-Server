@@ -13,6 +13,33 @@ bird_nest_search=64470
 
 [gamevals.dbtable]
 books = 65492
+wyson_nest_rewards = 65486
 
 [gamevals.dbrow]
 book_on_baxtorian = 63675
+wyson_nest_acorn = 63664
+wyson_nest_sweetcorn_seed = 63665
+wyson_nest_strawberry_seed = 63666
+wyson_nest_limpwurt_seed = 63667
+wyson_nest_watermelon_seed = 63668
+wyson_nest_snape_grass_seed = 63669
+wyson_nest_willow_seed = 63676
+wyson_nest_maple_seed = 63677
+wyson_nest_pineapple_seed = 63678
+wyson_nest_cadantine_seed = 63686
+wyson_nest_lantadyme_seed = 63687
+wyson_nest_dwarf_weed_seed = 63695
+wyson_nest_teak_seed = 63696
+wyson_nest_mahogany_seed = 63697
+wyson_nest_torstol_seed = 63698
+wyson_nest_calquat_seed = 63699
+wyson_nest_papaya_seed = 63743
+wyson_nest_palm_seed = 63744
+wyson_nest_dragonfruit_seed = 63745
+wyson_nest_ranarr_seed = 63746
+wyson_nest_snapdragon_seed = 63747
+wyson_nest_yew_seed = 63748
+wyson_nest_magic_seed = 63749
+wyson_nest_spirit_seed = 63753
+wyson_nest_celastrus_seed = 63754
+wyson_nest_redwood_seed = 63755

@@ -221,6 +221,7 @@ public class Player(
 
     public val attr: AttributeMap = AttributeMap()
     public var hitOrigin: HitOrigin? = null
+    public var currentAttackId: Int = 0
     public var xpRate: Double = 1.0
     public var globalXpRate: Double = 1.0
 

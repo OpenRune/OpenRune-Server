@@ -1,0 +1,52 @@
+[gamevals.varp]
+giant_mole_temp_state = 65900
+
+[gamevals.varbit]
+giant_mole_inside = 65900
+giant_mole_dark = 65901
+
+[gamevals.varn]
+giant_mole_burrow_lock = 64430
+giant_mole_last_burrow_attack = 64431
+
+[gamevals.timer]
+giant_mole_insect_warning = 64420
+giant_mole_insect_swarm = 64421
+giant_mole_insect_damage = 64422
+
+[gamevals.models]
+mole_go_splat_model = 12027
+
+[gamevals.dbtable]
+giant_mole_hills = 65489
+giant_mole_burrow_points = 65488
+giant_mole_extra_light_sources = 65487
+
+[gamevals.dbrow]
+giant_mole_hill_2984_3387 = 63928
+giant_mole_hill_2987_3387 = 63816
+giant_mole_hill_2999_3375 = 63815
+giant_mole_hill_2996_3377 = 63814
+giant_mole_hill_3005_3376 = 63813
+giant_mole_hill_2989_3378 = 63812
+giant_mole_burrow_1739_5220 = 63811
+giant_mole_burrow_1775_5232 = 63810
+giant_mole_burrow_1737_5208 = 63809
+giant_mole_burrow_1778_5207 = 63808
+giant_mole_burrow_1753_5197 = 63807
+giant_mole_burrow_1778_5187 = 63806
+giant_mole_burrow_1741_5177 = 63805
+giant_mole_burrow_1758_5179 = 63804
+giant_mole_burrow_1746_5170 = 63803
+giant_mole_burrow_1775_5173 = 63802
+giant_mole_burrow_1778_5164 = 63801
+giant_mole_burrow_1760_5163 = 63800
+giant_mole_burrow_1753_5150 = 63799
+giant_mole_light_skillcape_firemaking = 63796
+giant_mole_light_skillcape_firemaking_trimmed = 63794
+giant_mole_light_skillcape_max = 63793
+giant_mole_light_jar_of_light = 63792
+giant_mole_light_abyssal_lantern = 63784
+
+[gamevals.enum]
+giant_mole_open_lights = 65468

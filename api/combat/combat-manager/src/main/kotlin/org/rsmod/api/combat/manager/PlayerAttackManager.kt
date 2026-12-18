@@ -61,6 +61,8 @@ import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.hit.clearAttackId
+import org.rsmod.game.hit.startAttackId
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.type.getInvObj
@@ -90,11 +92,13 @@ constructor(
         spell: ItemServerType?,
         specialRequested: Boolean = false,
     ) {
+        source.startAttackId()
         val weapon = getOrNull(source.righthand)
         eventBus.beginAttackRecord(source, target, kind, weapon, spell, specialRequested)
     }
 
     public fun finishAttack(source: Player) {
+        source.clearAttackId()
         eventBus.finishAttackRecord(source)
     }
 

@@ -32,6 +32,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitOrigin
+import org.rsmod.game.hit.withAttackId
 import org.rsmod.game.hit.withHitOrigin
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.WorldQueueList
@@ -128,6 +129,51 @@ class AttackResultBounceTest {
         }
 
         assertNull(f.player.hitOrigin)
+    }
+
+    @Test
+    fun `hits queued in one attack share an attack id while separate attacks get new ids`() {
+        val f = Fixture()
+        val target = f.victims[0]
+
+        f.manager.beginAttack(f.player, target, AttackKind.Melee, spell = null)
+        val first = f.manager.queueMeleeHit(f.player, target, 1)
+        val second = f.manager.queueMeleeHit(f.player, target, 2)
+        f.manager.finishAttack(f.player)
+
+        assertEquals(first.attackId, second.attackId)
+        assertTrue(first.attackId != 0)
+
+        f.manager.beginAttack(f.player, target, AttackKind.Melee, spell = null)
+        val next = f.manager.queueMeleeHit(f.player, target, 3)
+        f.manager.finishAttack(f.player)
+
+        assertTrue(next.attackId != first.attackId)
+    }
+
+    @Test
+    fun `a hit outside an attack gets its own attack id`() {
+        val f = Fixture()
+        val target = f.victims[0]
+
+        val direct = f.manager.queueMeleeHit(f.player, target, 1)
+        f.manager.beginAttack(f.player, target, AttackKind.Melee, spell = null)
+        val attack = f.manager.queueMeleeHit(f.player, target, 2)
+        f.manager.finishAttack(f.player)
+
+        assertTrue(direct.attackId != 0)
+        assertTrue(direct.attackId != attack.attackId)
+    }
+
+    @Test
+    fun `withAttackId scopes hits and clears afterwards`() {
+        val f = Fixture()
+        val target = f.victims[0]
+
+        val hit = f.player.withAttackId { f.manager.queueMeleeHit(f.player, target, 1) }
+
+        assertTrue(hit.attackId != 0)
+        assertEquals(0, f.player.currentAttackId)
     }
 
     @Test

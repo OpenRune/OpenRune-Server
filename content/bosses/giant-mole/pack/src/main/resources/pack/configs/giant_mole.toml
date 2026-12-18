@@ -1,0 +1,28 @@
+[[varp]]
+id = "varp.giant_mole_temp_state"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.giant_mole_inside"
+varp = "varp.giant_mole_temp_state"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.giant_mole_dark"
+varp = "varp.giant_mole_temp_state"
+startBit = 1
+endBit = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.giant_mole_open_lights"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.lit_candle" = "obj.unlit_candle"
+"obj.lit_black_candle" = "obj.unlit_black_candle"
+"obj.torch_lit" = "obj.torch_unlit"
+"obj.oil_lamp_lit" = "obj.oil_lamp_unlit"

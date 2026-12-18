@@ -23,6 +23,17 @@ public class HeldBanksideEvents {
         public val type: ItemServerType,
         override val id: Long = type.id.toLong(),
     ) : KeyedEvent, PlayerEvent
+
+    /**
+     * Published before [Type] for a bankside extra op. Handlers receive protected access so they
+     * can move objects between the player's inventory and bank.
+     */
+    public class Deposit(
+        public val player: Player,
+        public val slot: Int,
+        public val type: ItemServerType,
+        override val id: Long = type.id.toLong(),
+    ) : SuspendEvent<ProtectedAccess>
 }
 
 public class HeldDropEvents {

@@ -9,6 +9,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.uncert
 
 public object CollectionLog {
     private const val LATEST_ITEM_SLOT_COUNT = 12
@@ -37,14 +38,15 @@ public object CollectionLog {
         if (count <= 0) {
             return
         }
-        if (!CollectionLogItems.contains(objId)) {
+        val baseId = ServerCacheManager.getItem(objId)?.let { uncert(it).id } ?: objId
+        if (!CollectionLogItems.contains(baseId)) {
             return
         }
-        val isNewItem = player.collectionTransmit.countOf(objId) == 0
-        player.invAdd(player.collectionTransmit, objId, count)
-        checkCategoryCompletion(player, objId)
+        val isNewItem = player.collectionTransmit.countOf(baseId) == 0
+        player.invAdd(player.collectionTransmit, baseId, count)
+        checkCategoryCompletion(player, baseId)
         if (isNewItem) {
-            onNewItemObtained(player, objId)
+            onNewItemObtained(player, baseId)
         }
     }
 

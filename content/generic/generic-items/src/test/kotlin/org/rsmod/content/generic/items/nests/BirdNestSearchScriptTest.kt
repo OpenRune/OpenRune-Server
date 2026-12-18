@@ -22,6 +22,7 @@ import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.table.WysonNestRewardsRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
@@ -58,6 +59,37 @@ class BirdNestSearchScriptTest {
             f.open(0)
             assertEquals(totals(EMPTY to 1, reward to 1), f.totals())
             assertEquals(EMPTY.asRSCM(), f.player.inv[0]?.id)
+        }
+    }
+
+    @Test
+    fun `wyson reward table has osrs weights and quantities`() {
+        val rows = WysonNestRewardsRow.all()
+        assertEquals(684, rows.sumOf { it.weight })
+        assertEquals(26, rows.size)
+        assertEquals(6, rows.single { it.obj.internalName == "obj.sweetcorn_seed" }.count)
+        assertEquals(2, rows.single { it.obj.internalName == "obj.snape_grass_seed" }.count)
+        assertEquals(1, rows.single { it.obj.internalName == "obj.cadantine_seed" }.count)
+    }
+
+    @Test
+    fun `wyson seed nests use wyson reward weights and quantities`() {
+        for ((roll, reward) in listOf(
+            0 to "obj.acorn",
+            80 to "obj.sweetcorn_seed",
+            182 to "obj.strawberry_seed",
+            282 to "obj.limpwurt_seed",
+            510 to "obj.cadantine_seed",
+            683 to "obj.redwood_tree_seed",
+        )) {
+            val count = when (reward) {
+                "obj.sweetcorn_seed", "obj.strawberry_seed" -> 6
+                "obj.limpwurt_seed" -> 2
+                else -> 1
+            }
+            val f = Fixture(WYSON_SEEDS, roll = roll)
+            assertTrue(f.open(0))
+            assertEquals(totals(EMPTY to 1, reward to count), f.totals())
         }
     }
 
@@ -186,12 +218,12 @@ class BirdNestSearchScriptTest {
             return totals
         }
 
-        fun open(slot: Int, stale: InvObj? = null) {
+        fun open(slot: Int, stale: InvObj? = null): Boolean {
             val obj = stale ?: checkNotNull(player.inv[slot])
             val type = checkNotNull(ServerCacheManager.getItem(obj.id))
-            assertTrue(launcher.launch(player) {
+            return launcher.launch(player) {
                 check(events.publish(this, HeldObjEvents.Op1(slot, obj, type, player.inv)))
-            })
+            }
         }
 
         fun tick() {
@@ -202,6 +234,7 @@ class BirdNestSearchScriptTest {
 
     companion object {
         private const val SEEDS = "obj.bird_nest_seeds_jan2019"
+        private const val WYSON_SEEDS = "obj.bird_nest_decentseeds_jan2019"
         private const val RING = "obj.bird_nest_ring"
         private const val RED = "obj.bird_nest_egg_red"
         private const val EMPTY = "obj.bird_nest_empty"
