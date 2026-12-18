@@ -80,9 +80,6 @@ misthalin_gem_ruby = 2586
 misthalin_gem_sapphire = 32345
 misthalin_gem_emerald = 32334
 
-[gamevals.queue]
-corscurs_curse_drain = 110
-
 [gamevals.timer]
 restless_ghost_coffin_ghost = 123
 restless_skeleton_attack = 124
@@ -174,5 +171,6 @@ notarrav_blackarm_museum = 64633
 phoenixdoor_open = 64630
 
 [gamevals.queue]
+corscurs_curse_drain = 110
 witchs_house_caught = 64760
 witchs_house_experiment_dead = 64761

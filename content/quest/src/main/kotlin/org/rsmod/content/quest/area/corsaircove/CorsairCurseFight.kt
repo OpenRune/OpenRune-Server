@@ -12,6 +12,7 @@ import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.combat.formulas.MaxHitFormulae
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
@@ -97,6 +98,9 @@ constructor(
         onNpcQueue(ithoi, "queue.death") {
             say("Awww!")
             val owner = sessions.values.firstOrNull { it.npc === npc }?.player
+            if (owner != null && paramOrNull(CorsairCurseDeathSound) == null) {
+                owner.soundSynth(HumanDeathSound)
+            }
             death.get().deathNoDrops(this)
             if (owner != null) completeFight(owner, npc)
         }
@@ -153,6 +157,7 @@ constructor(
             npc.apRangeOverride = IthoiMagicRange
             npcRepo.add(npc, IthoiLifespanTicks)
             npc.noneMode()
+            npc.aggressivePlayer = player.uid
             session.npc = npc
             telejump(scene[FighterSpawn])
         } catch (t: Throwable) {
@@ -263,6 +268,7 @@ constructor(
 
         npc.lastAttack = mapClock
         npc.attackingPlayer = target.uid
+        npc.aggressivePlayer = target.uid
         target.lastCombat = mapClock
         target.aggressiveNpc = npc.uid
 
@@ -390,11 +396,17 @@ private var Npc.lastAttack by intVarn("varn.lastattack")
 
 private var Npc.attackingPlayer by typePlayerUidVarn("varn.attacking_player")
 
+private var Npc.aggressivePlayer by typePlayerUidVarn("varn.aggressive_player")
+
 private var Player.lastCombat by intVarp("varp.lastcombat")
 
 private var Player.aggressiveNpc by typeNpcUidVarp("varp.aggressive_npc")
 
 private const val StrikeAnim = "seq.human_caststrike_walkmerge"
+
+private const val HumanDeathSound = "synth.human_death"
+
+private val CorsairCurseDeathSound = params.death_sound
 
 internal enum class CorsairCurseSpell(
     val castAnim: String,

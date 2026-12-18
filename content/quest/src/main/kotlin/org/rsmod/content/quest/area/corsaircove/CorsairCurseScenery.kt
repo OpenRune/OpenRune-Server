@@ -1,5 +1,6 @@
 package org.rsmod.content.quest.area.corsaircove
 
+import dev.openrune.types.MoveRestrict
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.mesanims
 import org.rsmod.api.player.hook.SpadeDigHook
@@ -116,7 +117,7 @@ internal class CorsairCurseScenery(
         player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = TelescopeMusicFade)
         val line =
             if (player.hasCompletedBigChompy()) {
-                "That doesn't look anything like a mermaid. That's Bugs, the son of that chompy " +
+                "That doesn't look anything like a mermaid.<br>That's Bugs, the son of that chompy " +
                     "hunter, Rantz!"
             } else {
                 OgreRevealLine
@@ -139,10 +140,10 @@ internal class CorsairCurseScenery(
 
         val line =
             if (statBase(CraftingStat) >= CraftingLevelForClockwork) {
-                "That's not possessed. That sounds more like clockwork. In fact I've got the " +
+                "That's not possessed.<br>That sounds more like clockwork. In fact I've got the " +
                     "Crafting level to make those."
             } else {
-                "That's not possessed. That sounds more like clockwork."
+                "That's not possessed.<br>That sounds more like clockwork."
             }
 
         val doll = spawnDoll()
@@ -160,9 +161,8 @@ internal class CorsairCurseScenery(
             }
         }
 
-        delay(1)
         doll.walk(DollFinalStep)
-        delay(1)
+        delay(2)
 
         resetAnim()
 
@@ -178,6 +178,7 @@ internal class CorsairCurseScenery(
         doll.respawnDir = Direction.NorthEast
         npcRepo.add(doll, DollLifespanTicks)
         doll.noneMode()
+        doll.moveRestrict = MoveRestrict.Normal
         doll.faceSquare(DollRoute[DollLineIndex])
         return doll
     }

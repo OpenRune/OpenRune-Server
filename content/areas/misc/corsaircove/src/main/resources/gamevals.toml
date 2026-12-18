@@ -1,2 +1,7 @@
 [gamevals.area]
 corsair_cove = 32612
+feldip_hills = 32613
+
+[gamevals.dbrow]
+music_modern_corsair_cove = 58001
+music_modern_feldip_hills = 58002

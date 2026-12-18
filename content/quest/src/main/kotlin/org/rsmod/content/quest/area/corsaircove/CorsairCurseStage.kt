@@ -235,4 +235,8 @@ internal object CorsairCurseRefs {
     const val TelescopeAnim: String = "seq.human_use_wom_telecope"
 
     const val StopMusic: String = "midi.silence"
+
+    const val CoveArea: String = "area.corsair_cove"
+
+    const val FeldipHillsArea: String = "area.feldip_hills"
 }

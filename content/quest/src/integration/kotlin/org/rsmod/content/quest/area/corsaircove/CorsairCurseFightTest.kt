@@ -43,19 +43,27 @@ class CorsairCurseFightTest {
             assertTrue(player.coords.level == 1)
             assertTrue(ithoi.hitpoints > 0)
 
+            val sounds = mutableListOf<SynthSound>()
             ithoi.queue("queue.death", 1)
             advance()
+            sounds += client.filterIsInstance<SynthSound>()
             assertEquals(KillOrdered, progress())
             assertNotNull(findIthoi())
 
             advance()
+            sounds += client.filterIsInstance<SynthSound>()
             assertEquals(KillOrdered, progress())
             assertNotNull(findIthoi())
 
             advance()
+            sounds += client.filterIsInstance<SynthSound>()
             assertEquals(IthoiSlain, progress())
             assertEquals(CoordGrid(2529, 2837, 1), player.coords)
             assertNull(findIthoi())
+            assertTrue(
+                sounds.any { it.id == 512 },
+                "Human death sound 512 should play when Ithoi dies.",
+            )
         }
 
     @Test

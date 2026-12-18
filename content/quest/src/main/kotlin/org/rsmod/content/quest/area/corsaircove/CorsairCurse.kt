@@ -2,11 +2,13 @@ package org.rsmod.content.quest.area.corsaircove
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.SpadeDigHook
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onArea
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
@@ -22,6 +24,7 @@ constructor(
     private val regionRepo: RegionRepository,
     private val collision: CollisionFlagMap,
     private val worldRepo: WorldRepository,
+    private val music: MusicPlayer,
     private val fight: CorsairCurseFight,
 ) :
     QuestScript(
@@ -41,7 +44,7 @@ constructor(
     private val cutscene = CorsairCurseCutscene(regionRepo, npcRepo, collision, worldRepo)
     private val dialogue = CorsairCurseDialogue(quest, cutscene)
     private val scenery = CorsairCurseScenery(quest, locRepo, npcRepo, collision, worldRepo, cutscene)
-    private val ferry = CorsairCurseFerry(quest, fight, dialogue)
+    private val ferry = CorsairCurseFerry(quest, fight, dialogue, music)
     private val bank = CorsairCurseBank(quest)
 
     override fun claims(player: Player): Boolean = scenery.claims(player)
@@ -64,6 +67,13 @@ constructor(
         with(bank) { register() }
         with(fight) { register() }
         with(cutscene) { register() }
+
+        onArea(CorsairCurseRefs.CoveArea) {
+            music.enterArea(player, CorsairCurseRefs.CoveArea)
+        }
+        onArea(CorsairCurseRefs.FeldipHillsArea) {
+            music.enterArea(player, CorsairCurseRefs.FeldipHillsArea)
+        }
     }
 
     override fun subTitle(): String =

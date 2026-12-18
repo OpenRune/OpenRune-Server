@@ -11,6 +11,7 @@ import org.rsmod.api.player.cinematic.SceneRegion
 import org.rsmod.api.player.cinematic.SceneSnapRate
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -131,6 +132,7 @@ internal class CorsairCurseCutscene(
         val copy = Copy(access, CorsairCurseRegions.CoveHut, local = false, returnTo)
         try {
             with(access) {
+                player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = CutsceneMusicFade)
                 fadeOverlay(FadeOut)
                 delay(2)
             }
@@ -153,7 +155,7 @@ internal class CorsairCurseCutscene(
                     rate2 = 1,
                 )
                 faceSquare(copy.map(ColinScene.Anchor))
-                player.midiJingle(SceneOpenJingle)
+                playCorsairJingle(SceneOpenJingle)
                 npcLine("Cabin Boy Colin", colinType, laugh, "Such a beautiful night!")
 
                 emptyBox()
@@ -181,7 +183,7 @@ internal class CorsairCurseCutscene(
                     "Cabin Boy Colin",
                     colinType,
                     confused,
-                    "What was that? I'd better have another look.",
+                    "What was that?<br>I'd better have another look.",
                 )
 
                 emptyBox()
@@ -210,7 +212,7 @@ internal class CorsairCurseCutscene(
                     "Cabin Boy Colin",
                     colinType,
                     shocked,
-                    "It's so dark out there, but I think... ... yes, I'm quite sure...",
+                    "It's so dark out there, but I think...<br>... yes, I'm quite sure...",
                 )
 
                 emptyBox()
@@ -225,7 +227,7 @@ internal class CorsairCurseCutscene(
                     rate = 1,
                     rate2 = 1,
                 )
-                player.midiJingle(ColinMermaidJingle)
+                playCorsairJingle(ColinMermaidJingle)
                 npcLine(
                     "Cabin Boy Colin",
                     colinType,
@@ -248,7 +250,7 @@ internal class CorsairCurseCutscene(
                 emptyBox()
                 delay(2)
                 colin.anim(CheerAnim)
-                player.midiJingle(ColinCheerJingle)
+                playCorsairJingle(ColinCheerJingle)
                 npcLine(
                     "Cabin Boy Colin",
                     colinType,
@@ -292,7 +294,7 @@ internal class CorsairCurseCutscene(
                     "Cabin Boy Colin",
                     colinType,
                     sad,
-                    "Oh, no, I think she's gone away. Did I put her off?",
+                    "Oh, no, I think she's gone away.<br>Did I put her off?",
                 )
 
                 npcLine(
@@ -311,12 +313,12 @@ internal class CorsairCurseCutscene(
                     rate2 = 2,
                 )
                 fadeOverlay(NightOut)
-                player.midiJingle(SceneCloseJingle)
+                playCorsairJingle(SceneCloseJingle)
                 npcLine(
                     "Cabin Boy Colin",
                     colinType,
                     sad,
-                    "I hope she's not angry. Ithoi says mermaids can be dangerous.",
+                    "I hope she's not angry.<br>Ithoi says mermaids can be dangerous.",
                 )
             }
 
@@ -349,6 +351,7 @@ internal class CorsairCurseCutscene(
         val copy = Copy(access, CorsairCurseRegions.CoveShore, local = false, returnTo)
         try {
             with(access) {
+                player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = CutsceneMusicFade)
                 fadeOverlay(FadeOut)
                 delay(2)
             }
@@ -372,7 +375,7 @@ internal class CorsairCurseCutscene(
                     rate = 3,
                     rate2 = 3,
                 )
-                player.midiJingle(SceneOpenJingle)
+                playCorsairJingle(SceneOpenJingle)
                 faceSquare(copy.map(GnocciScene.Anchor))
                 npcLine(
                     "Gnocci the Cook",
@@ -412,14 +415,14 @@ internal class CorsairCurseCutscene(
                 )
 
                 emptyBox()
-                player.midiJingle(SceneOpenJingle)
+                playCorsairJingle(SceneOpenJingle)
                 fadeOverlay(FadeIn)
                 delay(1)
                 npcLine(
                     "Gnocci the Cook",
                     gnocciType,
                     sad,
-                    "C'mon little lobsters. We don't want to keep the Captain waiting! He'll " +
+                    "C'mon little lobsters.<br>We don't want to keep the Captain waiting!<br>He'll " +
                         "get angry with me again.",
                 )
 
@@ -437,7 +440,7 @@ internal class CorsairCurseCutscene(
                     "Gnocci the Cook",
                     gnocciType,
                     quiz,
-                    "Ooh, what's this? This isn't a lobster.",
+                    "Ooh, what's this?<br>This isn't a lobster.",
                 )
 
                 emptyBox()
@@ -454,7 +457,7 @@ internal class CorsairCurseCutscene(
                     "Gnocci the Cook",
                     gnocciType,
                     confused,
-                    "Looks more like a child's toy. But - no, it can't be...",
+                    "Looks more like a child's toy.<br>But - no, it can't be...",
                 )
 
                 npcLine("Gnocci the Cook", gnocciType, shocked, "Is it moving?")
@@ -464,11 +467,11 @@ internal class CorsairCurseCutscene(
                     "Gnocci the Cook",
                     gnocciType,
                     worried,
-                    "She's moving! SHE'S POSSESSED! HELP!",
+                    "She's moving!<br>SHE'S POSSESSED!<br>HELP!",
                 )
                 delay(1)
                 gnocci.anim(PanicAnim)
-                player.midiJingle(GnocciPanicJingle)
+                playCorsairJingle(GnocciPanicJingle)
                 soundSynth(ClockworkSound, loops = ClockworkLoops, delay = ClockworkDelay)
                 delay(1)
                 runClientScript(DollJumpscareScript.asRSCM(RSCMType.CLIENTSCRIPT))
@@ -491,7 +494,7 @@ internal class CorsairCurseCutscene(
                 gnocci.teleport(collision, copy.map(CoordGrid(2511, 2839, 0)))
                 delay(1)
                 gnocci.teleport(collision, copy.map(CoordGrid(2513, 2839, 0)))
-                player.midiJingle(SceneCloseJingle)
+                playCorsairJingle(SceneCloseJingle)
             }
             copy.exit(FadeOut, teleportDelay = 2, restoreDelay = 1)
         } finally {
@@ -517,7 +520,7 @@ internal class CorsairCurseCutscene(
             copy.openState(TelescopeScene.Vantage)
             with(access) {
                 delay(1)
-                player.midiJingle(SceneOpenJingle)
+                playCorsairJingle(SceneOpenJingle)
                 delay(1)
                 val bugs = copy.spawn(CorsairCurseRefs.Ogre, TelescopeScene.Ogre)
                 bugs.faceSquare(copy.map(CoordGrid(22, 32, 0)))
@@ -532,7 +535,7 @@ internal class CorsairCurseCutscene(
                     rate2 = 1,
                 )
                 delay(6)
-                player.midiJingle(TelescopeRevealJingle)
+                playCorsairJingle(TelescopeRevealJingle)
                 delay(2)
                 chatPlayerHeld(revealLine, laugh)
                 delay(7)
@@ -919,6 +922,7 @@ internal class CorsairCurseCutscene(
 
     private companion object {
         private const val SnapRate2 = 100
+        private const val CutsceneMusicFade = 50
 
         private const val SceneOpenJingle = "jingle.brain_op_jingle"
         private const val SceneCloseJingle = "jingle.grim_wrong_answer"
@@ -995,8 +999,8 @@ internal class CorsairCurseCutscene(
         private const val ChatRightContinue = "component.chat_right:continue"
 
         private const val GnocciBuriedIt =
-            "I buried Her in the sand, by that tree, to the west. But I still feel Her eyes " +
-                "staring into my soul. Please find Her, and kill the demon inside!"
+            "I buried Her in the sand, by that tree, to the west.<br>But I still feel Her eyes " +
+                "staring into my soul.<br>Please find Her, and kill the demon inside!"
 
         private const val SceneLifespanTicks = 500
         private const val SceneNpcViewDistance = 48
@@ -1016,6 +1020,11 @@ private var ProtectedAccess.areaSoundsOption by intVarp("varp.option_areasounds"
 private var ProtectedAccess.areaSoundsOverride by intVarp("varp.option_areasounds_override")
 private var ProtectedAccess.areaSoundsActive by intVarp("varp.areasounds_override")
 
+internal fun ProtectedAccess.playCorsairJingle(jingle: String) {
+    player.midiSong(CorsairCurseRefs.StopMusic)
+    player.midiJingle(jingle)
+}
+
 internal const val OgreRevealLine =
-    "That doesn't look anything like a mermaid. That's an ogre!"
+    "That doesn't look anything like a mermaid.<br>That's an ogre!"
 private var ProtectedAccess.chatModalUnclamp by intVarBit("varbit.chatmodal_unclamp")

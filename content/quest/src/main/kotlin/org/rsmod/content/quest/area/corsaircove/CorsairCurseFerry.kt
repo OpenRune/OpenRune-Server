@@ -4,7 +4,7 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
-import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.table.TeleportRouteRow
 import org.rsmod.content.quest.manager.Quest
+import org.rsmod.content.quest.manager.afterQuestScroll
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -21,6 +22,7 @@ internal class CorsairCurseFerry(
     private val quest: Quest,
     private val fight: CorsairCurseFight,
     private val dialogue: CorsairCurseDialogue,
+    private val music: MusicPlayer,
 ) {
 
     fun ScriptContext.register() {
@@ -407,8 +409,8 @@ internal class CorsairCurseFerry(
 
         chatNpc(
             angry,
-            "Arrr! So he was never sick at all! An' here's me been feeling sorry for him. A " +
-                "trickster he be indeed! Kill him fer me.",
+            "Arrr! So he was never sick at all!<br>An' here's me been feeling sorry for him.<br>A " +
+                "trickster he be indeed!<br>Kill him fer me.",
         )
 
         tockKillObjections()
@@ -468,6 +470,7 @@ internal class CorsairCurseFerry(
         chatNpc(happy, TockBankAccess)
 
         quest.completeQuest(access)
+        access.afterQuestScroll { music.resume(player) }
     }
 
     private suspend fun Dialogue.cabinBoyFerry() {
@@ -524,7 +527,7 @@ internal class CorsairCurseFerry(
                 clientDuration = FadeDuration,
             )
             mesboxNp("The ship sails to $name...")
-            player.midiJingle(CorsairCurseRefs.SailingJingle)
+            playCorsairJingle(CorsairCurseRefs.SailingJingle)
             clearHealthHud()
 
             delay(TeleportDelayTicks)

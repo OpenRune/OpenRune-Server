@@ -236,7 +236,7 @@ internal class CorsairCurseDialogue(
         )
         chatPlayer(
             happy,
-            "West of Rimmington, you say? Okay, I'll meet you on board your ship there.",
+            "West of Rimmington, you say?<br>Okay, I'll meet you on board your ship there.",
         )
 
         quest.setQuestStage(access, CorsairCurseStage.TockSailedAhead)
@@ -269,7 +269,7 @@ internal class CorsairCurseDialogue(
     }
 
     private suspend fun Dialogue.ithoiInterview() {
-        chatNpc(sad, "Arrr, we be cursed, we be CURSED! It be a curse upon us!")
+        chatNpc(sad, "Arrr, we be cursed, we be CURSED!<br>It be a curse upon us!")
 
         val ask = choice2(CursedOpener, true, "I think I'll leave you to get on with it.", false)
         if (!ask) {
@@ -279,7 +279,7 @@ internal class CorsairCurseDialogue(
         }
 
         chatPlayer(happy, CursedOpener)
-        chatNpc(angry, "Aye? D'ye think so? Really? Am I not a picture of health an' beauty?")
+        chatNpc(angry, "Aye? D'ye think so? Really?<br>Am I not a picture of health an' beauty?")
         chatNpc(angry, "YES - WE'VE BEEN CURSED!")
         chatNpc(
             sad,
@@ -526,7 +526,7 @@ internal class CorsairCurseDialogue(
     }
 
     private suspend fun Dialogue.colinPreIthoi() {
-        chatNpc(worried, "I'm sorry! Tell her I'm sorry! Then maybe she'll make the pain stop...")
+        chatNpc(worried, "I'm sorry! Tell her I'm sorry!<br>Then maybe she'll make the pain stop...")
         val ask =
             choice2(CursedOpener, true, "Perhaps you can tell me about it another time.", false)
         if (!ask) {
@@ -547,7 +547,7 @@ internal class CorsairCurseDialogue(
     }
 
     private suspend fun Dialogue.colinInterview() {
-        chatNpc(worried, "I'm sorry! Tell her I'm sorry! Then maybe she'll make the pain stop...")
+        chatNpc(worried, "I'm sorry! Tell her I'm sorry!<br>Then maybe she'll make the pain stop...")
 
         val ask =
             choice2(CursedOpener, true, "Perhaps you can tell me about it another time.", false)
@@ -718,7 +718,7 @@ internal class CorsairCurseDialogue(
         chatNpc(worried, ColinGreeting)
         chatPlayer(
             laugh,
-            "I've looked through that telescope myself. That wasn't a mermaid. That was a wet " +
+            "I've looked through that telescope myself.<br>That wasn't a mermaid.<br>That was a wet " +
                 "ogre.",
         )
         chatNpc(shocked, "What?")
@@ -798,7 +798,7 @@ internal class CorsairCurseDialogue(
         }
         chatNpc(
             worried,
-            "Yes, I think She did this to us. I should have left Her alone. Ithoi told us to " +
+            "Yes, I think She did this to us.<br>I should have left Her alone.<br>Ithoi told us to " +
                 "beware of this kind of thing.",
         )
         chatNpc(
@@ -825,13 +825,13 @@ internal class CorsairCurseDialogue(
 
         chatNpc(
             worried,
-            "Yes, I think She did this to us. I should have left Her alone. Ithoi told us to " +
+            "Yes, I think She did this to us.<br>I should have left Her alone.<br>Ithoi told us to " +
                 "beware of this kind of thing.",
         )
         chatPlayer(neutral, MetIthoi)
         chatNpc(
             worried,
-            "It's all my fault, I know it is. I've awoken Her, and now She's done " + "this to us!",
+            "It's all my fault, I know it is.<br>I've awoken Her, and now She's done " + "this to us!",
         )
         chatPlayer(quiz, "Who are you talking about?")
         chatNpc(
@@ -1025,7 +1025,7 @@ internal class CorsairCurseDialogue(
         chatNpc(sad, GnocciGreeting)
         chatPlayer(
             laugh,
-            "Well, sort of. That doll wasn't possessed at all. It was a clockwork toy. They're " +
+            "Well, sort of. That doll wasn't possessed at all.<br>It was a clockwork toy. They're " +
                 "supposed to move.",
         )
 
@@ -1034,7 +1034,7 @@ internal class CorsairCurseDialogue(
 
         chatNpc(
             confused,
-            "Clockwork? Oh, that would explain how it moved. Ahem. Well, I suppose the curse " +
+            "Clockwork? Oh, that would explain how it moved.<br>Ahem.<br>Well, I suppose the curse " +
                 "didn't come from Her.",
         )
 
@@ -1199,7 +1199,7 @@ internal class CorsairCurseDialogue(
 
         chatNpc(
             confused,
-            "Oh. That's a relief, I guess. Um... thank you for your help. But I do wonder where " +
+            "Oh. That's a relief, I guess.<br>Um... thank you for your help.<br>But I do wonder where " +
                 "the curse really came from.",
         )
 
@@ -1415,7 +1415,7 @@ internal class CorsairCurseDialogue(
             "He skinny man who climb down vine the other day, yah? He big fool. You see " +
                 "what he stole?",
         )
-        chatPlayer(happy, "Arsen says he's very sorry for stealing from you. Here it is...")
+        chatPlayer(happy, "Arsen says he's very sorry for stealing from you.<br>Here it is...")
 
         objbox(CorsairCurseRefs.Relic, "You present Tess with Arsen's loot.")
 
@@ -1426,7 +1426,7 @@ internal class CorsairCurseDialogue(
         )
         chatPlayer(
             confused,
-            "You're saying this is a tooth-pick? Not a sacred relic of the ogres? Did your " +
+            "You're saying this is a tooth-pick?<br>Not a sacred relic of the ogres?<br>Did your " +
                 "shamans curse the Corsairs for stealing it?",
         )
 
@@ -1470,18 +1470,18 @@ internal class CorsairCurseDialogue(
 
         private const val NotDoneInvestigating = "I'm not done investigating yet."
 
-        private const val ColinGreeting = "Have you found the mermaid yet? Will she forgive me?"
+        private const val ColinGreeting = "Have you found the mermaid yet?<br>Will she forgive me?"
 
         private const val GnocciGreeting =
-            "Have you tried to destroy Her yet? Her eyes, those terrible eyes!"
+            "Have you tried to destroy Her yet?<br>Her eyes, those terrible eyes!"
 
         private const val ArsenGreeting =
             "Have you returned the sacred relic to the ogres? Will they forgive me and lift the " +
                 "curse?"
 
         private const val GnocciBuriedIt =
-            "I buried Her in the sand, by that tree, to the west. But I still feel Her eyes " +
-                "staring into my soul. Please find Her, and kill the demon inside!"
+            "I buried Her in the sand, by that tree, to the west.<br>But I still feel Her eyes " +
+                "staring into my soul.<br>Please find Her, and kill the demon inside!"
 
         private const val WalkOffSound = "synth.royal_footsteps"
     }
@@ -1496,8 +1496,8 @@ internal val Dialogue.tockThanks: String
             "in the arm and full in the bowels, an' I be grateful to ye."
 
 internal const val TockBankAccess: String =
-    "Tell ye what, I'll have a word with Yusuf, in the bank. Ye've earned the right to use his " +
-        "services. An' thanks again, very much."
+    "Tell ye what, I'll have a word with Yusuf, in the bank.<br>Ye've earned the right to use his " +
+        "services.<br>An' thanks again, very much."
 
 internal fun ProtectedAccess.checkTheoriesRuledOut() {
     val quest = Quest.get(CorsairCurseRefs.QuestKey) ?: return

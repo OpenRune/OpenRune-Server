@@ -1,0 +1,13 @@
+[[area]]
+name = "Feldip Hills"
+area_id = "area.feldip_hills"
+levels = [0]
+excludes = ["area.corsair_cove"]
+
+[[area.polygons]]
+vertices = [
+    [2496, 2816],
+    [2559, 2816],
+    [2559, 2879],
+    [2496, 2879],
+]

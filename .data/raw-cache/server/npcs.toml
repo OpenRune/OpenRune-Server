@@ -17462,3 +17462,9 @@ id = "npc.corscurs_banker_multi"
 inherit = "npc.corscurs_banker_multi"
 defaultMode = "None"
 respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_navigator_combat"
+inherit = "npc.corscurs_navigator_combat"
+[npc.params]
+"param.death_sound"=512
