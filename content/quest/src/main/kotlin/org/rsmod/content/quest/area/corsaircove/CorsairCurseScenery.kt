@@ -1,11 +1,9 @@
 package org.rsmod.content.quest.area.corsaircove
 
-import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.mesanims
 import org.rsmod.api.player.hook.SpadeDigHook
 import org.rsmod.api.player.midiSong
-import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.repo.loc.LocRepository
@@ -31,19 +29,55 @@ internal class CorsairCurseScenery(
     private val cutscene: CorsairCurseCutscene,
 ) : SpadeDigHook {
 
-    override fun claims(player: Player): Boolean =
-        player.coords.level == CorsairCurseRefs.SandCoords.level &&
+    override fun claims(player: Player): Boolean {
+        val stage = quest.getQuestStage(player)
+        if (stage != CorsairCurseStage.AtTheCove && stage != CorsairCurseStage.TheoriesRuledOut) {
+            return false
+        }
+        return player.coords.level == DigTile.level &&
             player.coords in dollDigTiles() &&
             player.vars["varbit.corscurs_cook"] == CorsairCurseCounts.GnocciInterviewed
+    }
+
+    override suspend fun ProtectedAccess.beforeDig(): Boolean {
+        if (!claims(player)) {
+            return true
+        }
+        faceSquare(CorsairCurseRefs.SandCoords)
+        var searched = false
+        startDialogue {
+            chatPlayer(worried, "Okay, he said he buried the possessed doll in the sand...")
+            searched =
+                choice2(
+                    "Search for the possessed doll and face the consequences.",
+                    true,
+                    "Leave the thing alone.",
+                    false,
+                )
+        }
+        if (!searched) {
+            startDialogue { chatPlayer(neutral, "Actually, it sounds scary.") }
+            return false
+        }
+        anim(DigAnim)
+        soundSynth(CorsairCurseRefs.DigSound)
+        delay(1)
+        digForDoll()
+        return false
+    }
 
     override suspend fun ProtectedAccess.dig() {
-        digForDoll()
+        if (corscursCook == CorsairCurseCounts.GnocciInterviewed) {
+            digForDoll()
+        }
     }
 
     fun ScriptContext.register() {
         onOpLoc1(CorsairCurseRefs.Telescope) { useTelescope() }
 
         onOpLocU(CorsairCurseRefs.Driftwood, CorsairCurseRefs.Tinderbox) { lightDriftwood() }
+        onOpLocU(CorsairCurseRefs.DriftwoodDry, CorsairCurseRefs.Tinderbox) { lightDriftwood() }
+        onOpLocU(CorsairCurseRefs.DriftwoodDamp, CorsairCurseRefs.Tinderbox) { lightDriftwood() }
 
         onOpLoc1(CorsairCurseRefs.SpareTinderbox) { takeTinderbox(it.loc) }
         onOpLoc1(CorsairCurseRefs.SandWithSpade) { takeSpade(it.loc) }
@@ -52,6 +86,14 @@ internal class CorsairCurseScenery(
     private suspend fun ProtectedAccess.useTelescope() {
         arriveDelay()
 
+        val stage = quest.getQuestStage(player)
+        if (stage >= CorsairCurseStage.Complete) {
+            return
+        }
+        if (stage >= CorsairCurseStage.TockToldOfDinner) {
+            mesbox(SeaNoCloser)
+            return
+        }
         when {
             corscursCabinBoy == CorsairCurseCounts.ColinInterviewed -> observeTheOgre()
             corscursCabinBoy >= CorsairCurseCounts.ColinTelescopeSeen -> {
@@ -72,18 +114,17 @@ internal class CorsairCurseScenery(
 
         anim(CorsairCurseRefs.TelescopeAnim)
         player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = TelescopeMusicFade)
-
-        cutscene.telescopeView(this)
-
-        corscursCabinBoy = CorsairCurseCounts.ColinTelescopeSeen
-
         val line =
             if (player.hasCompletedBigChompy()) {
                 "That doesn't look anything like a mermaid. That's Bugs, the son of that chompy " +
                     "hunter, Rantz!"
             } else {
-                OgreRevealLineWrapped
+                OgreRevealLine
             }
+
+        cutscene.telescopeView(this, line)
+
+        corscursCabinBoy = CorsairCurseCounts.ColinTelescopeSeen
         startDialogue {
             chatPlayer(laugh, line)
         }
@@ -94,32 +135,6 @@ internal class CorsairCurseScenery(
     }
 
     private suspend fun ProtectedAccess.digForDoll() {
-        if (corscursCook != CorsairCurseCounts.GnocciInterviewed) {
-            return
-        }
-
-        faceSquare(CorsairCurseRefs.SandCoords)
-
-        var searched = false
-        startDialogue {
-            chatPlayer(worried, "Okay, he said he buried the possessed doll in the sand...")
-            searched =
-                choice2(
-                    "Search for the possessed doll and face the consequences.",
-                    true,
-                    "Leave the thing alone.",
-                    false,
-                )
-        }
-
-        if (!searched) {
-            resetAnim()
-            startDialogue {
-                chatPlayer(neutral, "Actually, it sounds scary.")
-            }
-            return
-        }
-
         corscursCook = CorsairCurseCounts.GnocciDollDug
 
         val line =
@@ -159,7 +174,7 @@ internal class CorsairCurseScenery(
     }
 
     private fun spawnDoll(): Npc {
-        val doll = Npc(CorsairCurseRefs.Doll, GnocciScene.BurialMark)
+        val doll = Npc(CorsairCurseRefs.DollMulti, GnocciScene.BurialMark)
         doll.respawnDir = Direction.NorthEast
         npcRepo.add(doll, DollLifespanTicks)
         doll.noneMode()
@@ -178,23 +193,27 @@ internal class CorsairCurseScenery(
         arriveDelay()
 
         val stage = quest.getQuestStage(player)
-        if (stage < CorsairCurseStage.IthoiChallenged) {
-            startDialogue {
-                chatPlayer(
-                    neutral,
-                    "Maybe I should try to get more information out of him before trying to make " +
-                        "his hut catch fire.",
-                )
-            }
+        if (stage >= CorsairCurseStage.IthoiExposed) {
+            mes(TooWetToLight)
             return
         }
         if (stage != CorsairCurseStage.IthoiChallenged) {
-            mes(constants.dm_default, ChatType.Engine)
+            if (stage >= CorsairCurseStage.AtTheCove &&
+                stage < CorsairCurseStage.IthoiChallenged
+            ) {
+                startDialogue {
+                    chatPlayer(
+                        neutral,
+                        "Maybe I should try to get more information out of him before trying " +
+                            "to make his hut catch fire.",
+                    )
+                }
+            }
             return
         }
 
         anim(LightFireAnim)
-        mes("You light the driftwood...", ChatType.Mesbox)
+        mesboxNp("You light the driftwood...")
 
         delay(FireCatchTicks)
         resetAnim()
@@ -211,6 +230,7 @@ internal class CorsairCurseScenery(
                     "some magic too.",
             )
         }
+        closeFadeOverlayNow()
     }
 
     private suspend fun ProtectedAccess.takeTinderbox(loc: BoundLocInfo) {
@@ -218,12 +238,22 @@ internal class CorsairCurseScenery(
             return
         }
         arriveDelay()
+        if (inv.count(CorsairCurseRefs.Tinderbox) > 0) {
+            return
+        }
+        if (inv.isFull()) {
+            mes(NoInventorySpace)
+            return
+        }
 
         anim(TakeAnim)
         delay(1)
+        if (inv.count(CorsairCurseRefs.Tinderbox) > 0) {
+            return
+        }
 
         if (invAdd(inv, CorsairCurseRefs.Tinderbox, 1).failure) {
-            mes(constants.dm_take_invspace)
+            mes(NoInventorySpace)
             return
         }
         soundSynth(CorsairCurseRefs.TakeTinderboxSound)
@@ -234,30 +264,46 @@ internal class CorsairCurseScenery(
             return
         }
         arriveDelay()
+        if (inv.count(CorsairCurseRefs.Spade) > 0) {
+            return
+        }
+        if (inv.isFull()) {
+            mes(NoInventorySpace)
+            return
+        }
 
         anim(TakeSpadeAnim)
 
         if (invAdd(inv, CorsairCurseRefs.Spade, 1).failure) {
-            mes(constants.dm_take_invspace)
+            mes(NoInventorySpace)
             return
         }
         soundSynth(CorsairCurseRefs.TakeSpadeSound)
         locRepo.change(loc, CorsairCurseRefs.SandWithoutSpade, duration = SpadeRespawnTicks)
     }
 
-    private fun dollDigTiles(): List<CoordGrid> {
-        val centre = CorsairCurseRefs.SandCoords
-        return buildList {
-            for (dx in -1..1) {
-                for (dz in -1..1) {
-                    add(CoordGrid(centre.x + dx, centre.z + dz, centre.level))
+    private fun dollDigTiles(): List<CoordGrid> =
+        buildList {
+            for (dx in -DigRadius..DigRadius) {
+                for (dz in -DigRadius..DigRadius) {
+                    add(CoordGrid(DigTile.x + dx, DigTile.z + dz, DigTile.level))
                 }
             }
         }
-    }
 
     private companion object {
+        private val DigTile: CoordGrid = CoordGrid(2503, 2839, 0)
+        private const val DigRadius = 3
+
         private const val NoReasonToLook = "I have no reason to do that."
+
+        private const val TooWetToLight = "The driftwood is too wet to light."
+
+        private const val NoInventorySpace = "You don't have enough inventory space."
+
+        private const val SeaNoCloser =
+            "You don't feel you need to see the sea any closer up. It's right in front of you " +
+                "already."
 
         private const val TelescopeMusicFade = 50
 
@@ -266,6 +312,8 @@ internal class CorsairCurseScenery(
         private const val TakeSpadeAnim = "seq.human_pickuptable"
 
         private const val LightFireAnim = "seq.human_createfire"
+
+        private const val DigAnim = "seq.human_dig"
 
         private val DollRoute: List<CoordGrid> =
             listOf(

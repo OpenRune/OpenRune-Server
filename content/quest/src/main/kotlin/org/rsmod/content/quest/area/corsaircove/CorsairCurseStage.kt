@@ -2,6 +2,7 @@ package org.rsmod.content.quest.area.corsaircove
 
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.map.CoordGrid
 
 internal object CorsairCurseStage {
@@ -74,6 +75,37 @@ internal var ProtectedAccess.corscursThief by intVarBit("varbit.corscurs_thief")
 
 internal var ProtectedAccess.corscursNavigator by intVarBit("varbit.corscurs_navigator")
 
+internal const val TraitorGnocci: Int = 1
+
+internal const val TraitorArsen: Int = 1 shl 1
+
+internal const val TraitorArsenFirst: Int = 1 shl 3
+
+private const val TraitorShift = 14
+
+private const val CorscursVarLowMask = (1 shl TraitorShift) - 1
+
+private var ProtectedAccess.corscursVarp by intVarp("varp.corscurs")
+
+internal var ProtectedAccess.corscursTraitorFlags: Int
+    get() = (corscursVarp ushr TraitorShift) and 0xF
+    set(value) {
+        corscursVarp = (corscursVarp and CorscursVarLowMask) or ((value and 0xF) shl TraitorShift)
+    }
+
+internal fun ProtectedAccess.recordTraitorReport(flag: Int) {
+    val current = corscursTraitorFlags
+    if (current and flag != 0) {
+        return
+    }
+    val arsenFirst =
+        if (flag == TraitorArsen && current and TraitorGnocci == 0) TraitorArsenFirst else 0
+    corscursTraitorFlags = current or flag or arsenFirst
+}
+
+internal val ProtectedAccess.arsenReportedFirst: Boolean
+    get() = corscursTraitorFlags and TraitorArsenFirst != 0
+
 internal object CorsairCurseRefs {
     const val QuestKey: String = "quest_corsaircurse"
 
@@ -138,6 +170,10 @@ internal object CorsairCurseRefs {
 
     const val Driftwood: String = "loc.corscurs_driftwood_multi"
 
+    const val DriftwoodDry: String = "loc.corscurs_driftwood_dry"
+
+    const val DriftwoodDamp: String = "loc.corscurs_driftwood_damp"
+
     const val Telescope: String = "loc.corscurs_telescope"
 
     const val SpareTinderbox: String = "loc.raids_icedemon_tinderbox"
@@ -154,7 +190,7 @@ internal object CorsairCurseRefs {
 
     val CoveShipDeck: CoordGrid = CoordGrid(2578, 2837, 1)
 
-    val RimmingtonShipDeck: CoordGrid = CoordGrid(2909, 3229, 1)
+    val RimmingtonShipDeck: CoordGrid = CoordGrid(2909, 3230, 1)
 
     val SandCoords: CoordGrid = CoordGrid(2504, 2839, 0)
 
@@ -166,11 +202,11 @@ internal object CorsairCurseRefs {
 
     const val RecommendedCombatLevel: Int = 20
 
-    const val CompletionJingle: String = "jingle.high_seas"
+    const val CompletionJingle: String = "jingle.quest_complete_3"
 
     const val SailingJingle: String = "jingle.sailing_journey_short"
 
-    const val TakeSpadeSound: String = "synth.take_axe"
+    const val TakeSpadeSound: String = "synth.remove_axe"
 
     const val TakeTinderboxSound: String = "synth.pick2"
 
@@ -183,6 +219,8 @@ internal object CorsairCurseRefs {
     const val SplashSpotanim: String = "spotanim.watersplash"
 
     const val Doll: String = "npc.corscurs_doll"
+
+    const val DollMulti: String = "npc.corscurs_doll_multi"
 
     const val FireLitSound: String = "synth.fire_lit"
 

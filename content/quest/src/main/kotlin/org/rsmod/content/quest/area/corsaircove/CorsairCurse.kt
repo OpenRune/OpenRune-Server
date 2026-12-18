@@ -1,18 +1,13 @@
 package org.rsmod.content.quest.area.corsaircove
 
 import jakarta.inject.Inject
-import org.rsmod.api.combat.formulas.AccuracyFormulae
-import org.rsmod.api.combat.formulas.MaxHitFormulae
-import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hook.SpadeDigHook
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.content.quest.manager.ItemRewardDisplay
-import org.rsmod.content.quest.manager.QuestJournalBuilder
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.game.entity.Player
@@ -25,24 +20,24 @@ constructor(
     private val locRepo: LocRepository,
     private val npcRepo: NpcRepository,
     private val regionRepo: RegionRepository,
-    private val random: GameRandom,
-    private val playerHitModifier: PlayerHitModifier,
     private val collision: CollisionFlagMap,
     private val worldRepo: WorldRepository,
-    private val accuracy: AccuracyFormulae,
-    private val maxHits: MaxHitFormulae,
+    private val fight: CorsairCurseFight,
 ) :
     QuestScript(
         CorsairCurseRefs.QuestKey,
         CorsairCurseRefs.QuestVarp,
-        rewards { extra("Corsair Cove Bank Access") },
+        rewards {
+            xp("stat.firemaking", 1200.0)
+            extra("Corsair Cove Bank Access")
+            extra("The ability to dock your boat at the Corsair Cove Port")
+        },
         ItemRewardDisplay("obj.poison", zoom = 400, x = 78, y = 128),
         questVarbit = CorsairCurseRefs.StageVarbit,
         completeJingle = CorsairCurseRefs.CompletionJingle,
     ),
     SpadeDigHook {
 
-    private val fight = CorsairCurseFight(quest, npcRepo, random, playerHitModifier, worldRepo, accuracy, maxHits)
     private val cutscene = CorsairCurseCutscene(regionRepo, npcRepo, collision, worldRepo)
     private val dialogue = CorsairCurseDialogue(quest, cutscene)
     private val scenery = CorsairCurseScenery(quest, locRepo, npcRepo, collision, worldRepo, cutscene)
@@ -52,6 +47,8 @@ constructor(
     override fun claims(player: Player): Boolean = scenery.claims(player)
 
     override suspend fun ProtectedAccess.dig() = with(scenery) { dig() }
+
+    override suspend fun ProtectedAccess.beforeDig() = with(scenery) { beforeDig() }
 
     override fun ScriptContext.init() {
         check(quest.maxSteps == CorsairCurseStage.Complete) {
@@ -73,236 +70,319 @@ constructor(
         "talking to <col=800000>Captain Tock<col=000080> north of " +
             "<col=800000>Port Sarim<col=000080>."
 
-    override fun questLog(player: ProtectedAccess) =
-        questJournal(player) {
-            val stage = quest.getQuestStage(player.player)
+    override fun questLog(player: ProtectedAccess): String =
+        CorsairCurseJournal.build(player, completed = false).joinToString("\n")
 
-            strike(MetTheCaptain)
-            strike(AgreedToSail)
+    override fun completedLog(player: ProtectedAccess): String =
+        CorsairCurseJournal.build(player, completed = true).joinToString("\n")
+}
 
-            if (stage >= CorsairCurseStage.TheoriesRuledOut) {
-                strike(SailedToTheCove)
-            } else {
-                line(SailedToTheCove)
-            }
+internal object CorsairCurseJournal {
+    private const val RedOpen = "<red>"
+    private const val RedClose = "</red>"
 
-            colinBlock(player)
-            ithoiBlock(player, stage)
-            arsenBlock(player)
-            gnocciBlock(player)
-            endgameBlock(stage)
-        }
+    private data class Block(
+        val active: String,
+        val struck: String = active.replace(RedOpen, "").replace(RedClose, ""),
+    )
 
-    private fun QuestJournalBuilder.colinBlock(player: ProtectedAccess) {
-        val counter = player.corscursCabinBoy
-        if (counter < CorsairCurseCounts.ColinInterviewed) {
-            return
-        }
-        line("")
-        block(counter, CorsairCurseCounts.ColinInterviewed, ColinMermaid)
-        block(counter, CorsairCurseCounts.ColinTelescopeSeen, ColinTelescope)
-        block(counter, CorsairCurseCounts.ColinReassured, ColinReassured)
+    private val IntroMet =
+        Block(
+            "I met the Corsair Captain at the crossroads north of Port Sarim. He wanted help " +
+                "with a curse that was afflicting his crew. I agreed to go to his ship, moored " +
+                "west of Rimmington."
+        )
+
+    private val IntroSailed =
+        Block(
+            "The ${red("Corsair Captain")} told me that ${red("four")} of his crew had been " +
+                "affected by a ${red("curse")}: ${red("Gnocci")}, ${red("Ithoi")}, " +
+                "${red("Arsen")} and ${red("Colin")}, all of whom were ${red("in their beds")}. " +
+                "He sailed me south to ${red("Corsair Cove")} to ${red("meet them")} and " +
+                "investigate."
+        )
+
+    private val Colin =
+        listOf(
+            Block(
+                "${red("Cabin Boy Colin")} thought the ${red("curse")} might have come because " +
+                    "he offended a ${red("mermaid")} he saw through " +
+                    "${red("Ithoi's telescope")}."
+            ),
+            Block(
+                "However, I looked through that ${red("telescope")} myself, and saw an " +
+                    "${red("ogre")} rather than a ${red("mermaid")}."
+            ),
+            Block(
+                "I told Colin that there was no mermaid there, to reassure him that the curse " +
+                    "was not his fault."
+            ),
+        )
+
+    private val Ithoi =
+        Block(
+            "${red("Ithoi the Navigator")} said he knew a lot about ${red("curses")}. He said " +
+                "there were ${red("any number of things")} that could cause one."
+        )
+
+    private val Arsen =
+        listOf(
+            Block(
+                "Arsen the Thief told me he had been exploring a cave to the west of the cove. " +
+                    "In there, he found fearsome ogres. He quickly stole an artefact from them, " +
+                    "and fled. When the curse began, Arsen thought the ogres had cursed him " +
+                    "for stealing a sacred relic from them."
+            ),
+            Block(
+                "He asked me to retrieve the relic from Captain Tock and return it to the ogre " +
+                    "chief with his apologies."
+            ),
+            Block(
+                "I retrieved the ogre artefact from Captain Tock to return it to the ogre chief " +
+                    "in their cave to the west of the cove."
+            ),
+            Block(
+                "${red("Tess")}, the ogre chief, said the artefact was a ${red("tooth-pick")}, " +
+                    "and she didn't care about it being stolen. She said her shamans had not " +
+                    "${red("cursed")} the crew."
+            ),
+            Block(
+                "I returned to Arsen and began telling him what Tess had told me."
+            ),
+            Block(
+                "I was able to reassure ${red("Arsen")} that the ${red("curse")} was not his " +
+                    "fault."
+            ),
+        )
+
+    private val Gnocci =
+        listOf(
+            Block(
+                "Gnocci the Cook thought the curse might have come because he awakened a " +
+                    "possessed doll he found while fishing. He buried the doll in the sand but " +
+                    "was afraid that its possessor might have cursed them."
+            ),
+            Block(
+                "However, I dug up the ${red("doll")} and found that it was " +
+                    "${red("clockwork")}, and did not appear to be ${red("possessed")}. It fell " +
+                    "in the ${red("sea")} and was lost again."
+            ),
+            Block(
+                "I told ${red("Gnocci")} that the doll was not ${red("possessed")}, to reassure " +
+                    "him that the ${red("curse")} was not his fault."
+            ),
+        )
+
+    private val RuledOut =
+        Block(
+            "I had ruled out all the corsairs' ${red("theories")} about how they had become " +
+                "${red("cursed")}."
+        )
+
+    private val TockDinner =
+        Block(
+            "${red("Captain Tock")} mentioned that the ${red("curse")} had begun straight after " +
+                "the ${red("crew's dinner")}, although ${red("Ithoi")} wasn't there to eat that " +
+                "meal."
+        )
+
+    private val GnocciMeal =
+        Block(
+            "${red("Gnocci the Cook")} told me that the ${red("Ithoi")} had prepared the " +
+                "${red("meal")} that the ${red("crew")} ate immediately before becoming sick, " +
+                "though ${red("Ithoi")} himself did not eat that meal."
+        )
+
+    private val ArsenFired =
+        Block(
+            "${red("Arsen the Thief")} told me that ${red("Ithoi")} might be about to get " +
+                "${red("fired")} from the crew."
+        )
+
+    private val Confessed =
+        Block(
+            "${red("Ithoi the Navigator")} admitted ${red("poisoning the dinner")} and " +
+                "${red("pretending to be sick")} so that the ${red("Corsairs")} would think they " +
+                "were ${red("cursed")}, and would therefore want him to stay on the crew."
+        )
+
+    private val Challenged =
+        Block(
+            "He challenged me to ${red("prove")} that he was faking his own ${red("illness")}.",
+            "He challenged me to prove he was faking his own illness.",
+        )
+
+    private val Driftwood =
+        Block(
+            "By ${red("igniting the driftwood")} under ${red("Ithoi's hut")}, I made him run out, " +
+                "proving he'd ${red("faked his illness")}. I also saw him cast a " +
+                "${red("magic spell")}, showing he has some ${red("magical combat ability")}."
+        )
+
+    private val KillOrder =
+        Block(
+            "When I told Captain Tock that I'd seen Ithoi running around, thus proving he'd " +
+                "faked his illness, the Captain told me to kill Ithoi."
+        )
+
+    private val Killed =
+        Block("I fought ${red("Ithoi")} and successfully ${red("killed him")}.")
+
+    private val TockThanked = Block("Captain Tock thanked me for all my help.")
+
+    private fun red(text: String): String = "$RedOpen$text$RedClose"
+
+    private fun active(block: Block): String = "<blue>${block.active}</blue>"
+
+    private fun struck(block: Block): String = "<str>${block.struck}</str>"
+
+    private fun addBlock(out: MutableList<String>, block: Block, struckThrough: Boolean) {
+        out += if (struckThrough) struck(block) else active(block)
     }
 
-    private fun QuestJournalBuilder.ithoiBlock(player: ProtectedAccess, stage: Int) {
-        if (player.corscursNavigator < CorsairCurseCounts.IthoiInterviewed) {
-            return
+    private fun addSection(
+        out: MutableList<String>,
+        blocks: List<Block>,
+        shown: Int,
+        done: Boolean,
+    ): Boolean {
+        val count = minOf(shown, blocks.size)
+        if (count <= 0) {
+            return false
         }
-        line("")
-        if (stage >= CorsairCurseStage.TheoriesRuledOut) {
-            strike(IthoiTheory)
-        } else {
-            line(IthoiTheory)
+        for (index in 0 until count) {
+            addBlock(out, blocks[index], done || index < count - 1)
         }
+        out += ""
+        return true
     }
 
-    private fun QuestJournalBuilder.arsenBlock(player: ProtectedAccess) {
-        val counter = player.corscursThief
-        if (counter < CorsairCurseCounts.ArsenTellingStory) {
-            return
-        }
-        line("")
-        block(counter, CorsairCurseCounts.ArsenTellingStory, ArsenStory)
-        block(counter, CorsairCurseCounts.ArsenInterviewed, ArsenAskedForRelic)
-        block(counter, CorsairCurseCounts.ArsenRelicTaken, ArsenRelicTaken)
-        block(counter, CorsairCurseCounts.ArsenRelicReturned, ArsenTess)
-        block(counter, CorsairCurseCounts.ArsenToldOfTess, ArsenToldOfTess)
-        block(counter, CorsairCurseCounts.ArsenReassured, ArsenReassured)
-    }
-
-    private fun QuestJournalBuilder.gnocciBlock(player: ProtectedAccess) {
-        val counter = player.corscursCook
-        if (counter < CorsairCurseCounts.GnocciInterviewed) {
-            return
-        }
-        line("")
-        block(counter, CorsairCurseCounts.GnocciInterviewed, GnocciDoll)
-        block(counter, CorsairCurseCounts.GnocciDollDug, GnocciDug)
-        block(counter, CorsairCurseCounts.GnocciReassured, GnocciReassured)
-    }
-
-    private fun QuestJournalBuilder.endgameBlock(stage: Int) {
+    private fun addEndgame(
+        out: MutableList<String>,
+        traitorFlags: Int,
+        stage: Int,
+        completed: Boolean,
+    ) {
         if (stage < CorsairCurseStage.TheoriesRuledOut) {
             return
         }
-        line("")
-        stageBlock(stage, CorsairCurseStage.TheoriesRuledOut, RuledOut)
-        stageBlock(stage, CorsairCurseStage.TockToldOfDinner, DinnerTiming)
-        stageBlock(stage, CorsairCurseStage.GnocciNamedIthoi, IthoiCooked)
-        stageBlock(stage, CorsairCurseStage.ArsenNamedMotive, IthoiMotive)
-        stageBlock(stage, CorsairCurseStage.IthoiConfessed, IthoiConfession)
-        stageBlock(stage, CorsairCurseStage.IthoiChallenged, IthoiChallenge)
-        stageBlock(stage, CorsairCurseStage.IthoiExposed, DriftwoodProof)
-        stageBlock(stage, CorsairCurseStage.KillOrdered, KillOrdered)
-        stageBlock(stage, CorsairCurseStage.IthoiSlain, IthoiKilled)
+        val gnocciReported = traitorFlags and TraitorGnocci != 0
+        val arsenReported = traitorFlags and TraitorArsen != 0
+        val arsenFirst = traitorFlags and TraitorArsenFirst != 0
+
+        addBlock(out, RuledOut, completed || stage >= CorsairCurseStage.TockToldOfDinner)
+        if (stage >= CorsairCurseStage.TockToldOfDinner) {
+            addBlock(out, TockDinner, completed || stage >= CorsairCurseStage.GnocciNamedIthoi)
+        }
+
+        val told = buildList {
+            if (gnocciReported) add(GnocciMeal)
+            if (arsenReported) add(ArsenFired)
+            if (arsenFirst) reverse()
+        }
+        told.forEachIndexed { index, block ->
+            addBlock(
+                out,
+                block,
+                completed || stage >= CorsairCurseStage.IthoiConfessed || index < told.size - 1,
+            )
+        }
+
+        if (stage >= CorsairCurseStage.IthoiConfessed) {
+            addBlock(out, Confessed, completed || stage >= CorsairCurseStage.IthoiExposed)
+        }
+        if (stage >= CorsairCurseStage.IthoiChallenged) {
+            addBlock(out, Challenged, completed || stage >= CorsairCurseStage.IthoiExposed)
+        }
+        if (stage >= CorsairCurseStage.IthoiExposed) {
+            addBlock(out, Driftwood, completed || stage >= CorsairCurseStage.KillOrdered)
+        }
+        if (stage >= CorsairCurseStage.KillOrdered) {
+            addBlock(out, KillOrder, completed || stage >= CorsairCurseStage.IthoiSlain)
+        }
+        if (stage >= CorsairCurseStage.IthoiSlain) {
+            addBlock(out, Killed, completed)
+        }
+        if (completed) {
+            addBlock(out, TockThanked, struckThrough = true)
+        }
     }
 
-    override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(MetTheCaptain)
-            line(AgreedToSail)
-            line(SailedToTheCove)
-            line("")
-            line(ColinMermaid)
-            line(ColinTelescope)
-            line(ColinReassured)
-            line("")
-            line(IthoiTheory)
-            line("")
-            line(ArsenStory)
-            line(ArsenAskedForRelic)
-            line(ArsenRelicTaken)
-            line(ArsenTess)
-            line(ArsenToldOfTess)
-            line(ArsenReassured)
-            line("")
-            line(GnocciDoll)
-            line(GnocciDug)
-            line(GnocciReassured)
-            line("")
-            line(RuledOut)
-            line(DinnerTiming)
-            line(IthoiCooked)
-            line(IthoiMotive)
-            line(IthoiConfession)
-            line(IthoiChallenge)
-            line(DriftwoodProof)
-            line(KillOrdered)
-            line(IthoiKilled)
-            line(TockThanked)
+    private fun addCompletionFooter(out: MutableList<String>) {
+        out += ""
+        out += "<col=ff0000>QUEST COMPLETE!"
+        out += ""
+        out +=
+            "<col=000080>For helping the Corsairs, I received <col=800000>2 Quest Points" +
+                "<col=000080> and"
+        out += "<col=000080>access to the facilities of <col=800000>Corsair Cove<col=000080>."
+        out += ""
+        out +=
+            "<col=000080>I can travel to <col=800000>Corsair Cove<col=000080> via the Corsairs' " +
+                "ship, which is"
+        out += "<col=000080>moored west of <col=800000>Rimmington<col=000080>."
+    }
+
+    fun build(player: ProtectedAccess, completed: Boolean): List<String> =
+        build(
+            progress = player.questStageForJournal(completed),
+            cabinBoy = player.corscursCabinBoy,
+            cook = player.corscursCook,
+            thief = player.corscursThief,
+            navigator = player.corscursNavigator,
+            traitorFlags = player.corscursTraitorFlags,
+            completed = completed,
+        )
+
+    fun build(
+        progress: Int,
+        cabinBoy: Int,
+        cook: Int,
+        thief: Int,
+        navigator: Int,
+        traitorFlags: Int,
+        completed: Boolean,
+    ): List<String> {
+        val stage = if (completed) CorsairCurseStage.Complete else progress
+        if (stage <= 0) {
+            return listOf(
+                "<blue>I can start this quest by talking to <red>Captain Tock</red> north of " +
+                    "<red>Port Sarim</red>.</blue>"
+            )
         }
-
-    private companion object {
-        private fun QuestJournalBuilder.block(counter: Int, required: Int, text: String) {
-            when {
-                counter > required -> strike(text)
-                counter == required -> line(text)
-            }
+        val out = mutableListOf<String>()
+        val sailed = stage >= CorsairCurseStage.AtTheCove
+        addBlock(out, IntroMet, sailed)
+        if (sailed) {
+            addBlock(out, IntroSailed, stage >= CorsairCurseStage.TheoriesRuledOut)
         }
+        out += ""
 
-        private fun QuestJournalBuilder.stageBlock(stage: Int, required: Int, text: String) {
-            when {
-                stage > required -> strike(text)
-                stage == required -> line(text)
-            }
+        val crewDone = stage >= CorsairCurseStage.TheoriesRuledOut
+        addSection(out, Colin, cabinBoy, crewDone)
+        if (navigator > 0) {
+            addBlock(out, Ithoi, crewDone)
+            out += ""
         }
+        addSection(out, Arsen, thief, crewDone)
+        addSection(out, Gnocci, cook, crewDone)
+        addEndgame(out, traitorFlags, stage, completed)
+        if (completed) {
+            addCompletionFooter(out)
+        }
+        while (out.isNotEmpty() && out.last().isEmpty()) {
+            out.removeAt(out.lastIndex)
+        }
+        return out
+    }
 
-        private const val MetTheCaptain =
-            "I met the Corsair Captain at the crossroads north of Port Sarim. He wanted help with " +
-                "a curse that was afflicting his crew."
+    private fun ProtectedAccess.questStageForJournal(completed: Boolean): Int {
+        val stage = questStageOrZero()
+        return if (completed) CorsairCurseStage.Complete else stage
+    }
 
-        private const val AgreedToSail = "I agreed to go to his ship, moored west of Rimmington."
-
-        private const val SailedToTheCove =
-            "The Corsair Captain told me that four of his crew had been affected by a curse: " +
-                "Gnocci, Ithoi, Arsen and Colin, all of whom were in their beds. He sailed me " +
-                "south to Corsair Cove to meet them and investigate."
-
-        private const val ColinMermaid =
-            "Cabin Boy Colin thought the curse might have come because he offended a mermaid he " +
-                "saw through Ithoi's telescope."
-
-        private const val ColinTelescope =
-            "However, I looked through that telescope myself, and saw an ogre rather than a mermaid."
-
-        private const val ColinReassured =
-            "I told Colin that there was no mermaid there, to reassure him that the curse was not " +
-                "his fault."
-
-        private const val IthoiTheory =
-            "Ithoi the Navigator said he knew a lot about curses. He said there were any number of " +
-                "things that could cause one."
-
-        private const val ArsenStory =
-            "Arsen the Thief told me he had been exploring a cave to the west of the cove. In " +
-                "there, he found fearsome ogres. He quickly stole an artefact from them, and fled. " +
-                "When the curse began, Arsen thought the ogres had cursed him for stealing a " +
-                "sacred relic from them."
-
-        private const val ArsenAskedForRelic =
-            "He asked me to retrieve the relic from Captain Tock and return it to the ogre chief " +
-                "with his apologies."
-
-        private const val ArsenRelicTaken =
-            "I retrieved the ogre artefact from Captain Tock to return it to the ogre chief in " +
-                "their cave to the west of the cove."
-
-        private const val ArsenTess =
-            "Tess, the ogre chief, said the artefact was a tooth-pick, and she didn't care about " +
-                "it being stolen. She said her shamans had not cursed the crew."
-
-        private const val ArsenToldOfTess =
-            "I returned to Arsen and began telling him what Tess had told me."
-
-        private const val ArsenReassured =
-            "I was able to reassure Arsen that the curse was not his fault."
-
-        private const val GnocciDoll =
-            "Gnocci the Cook thought the curse might have come because he awakened a possessed " +
-                "doll he found while fishing. He buried the doll in the sand but was afraid that " +
-                "its possessor might have cursed them."
-
-        private const val GnocciDug =
-            "However, I dug up the doll and found that it was clockwork, and did not appear to be " +
-                "possessed. It fell in the sea and was lost again."
-
-        private const val GnocciReassured =
-            "I told Gnocci that the doll was not possessed, to reassure him that the curse was not " +
-                "his fault."
-
-        private const val RuledOut =
-            "I had ruled out all the corsairs' theories about how they had become cursed."
-
-        private const val DinnerTiming =
-            "Captain Tock mentioned that the curse had begun straight after the crew's dinner, " +
-                "although Ithoi wasn't there to eat that meal."
-
-        private const val IthoiCooked =
-            "Gnocci the Cook told me that the Ithoi had prepared the meal that the crew ate " +
-                "immediately before becoming sick, though Ithoi himself did not eat that meal."
-
-        private const val IthoiMotive =
-            "Arsen the Thief told me that Ithoi might be about to get fired from the crew."
-
-        private const val IthoiConfession =
-            "Ithoi the Navigator admitted poisoning the dinner and pretending to be sick so that " +
-                "the Corsairs would think they were cursed, and would therefore want him to stay " +
-                "on the crew."
-
-        private const val IthoiChallenge =
-            "He challenged me to prove he was faking his own illness."
-
-        private const val DriftwoodProof =
-            "By igniting the driftwood under Ithoi's hut, I made him run out, proving he'd faked " +
-                "his illness. I also saw him cast a magic spell, showing he has some magical " +
-                "combat ability."
-
-        private const val KillOrdered =
-            "When I told Captain Tock that I'd seen Ithoi running around, thus proving he'd faked " +
-                "his illness, the Captain told me to kill Ithoi."
-
-        private const val IthoiKilled = "I fought Ithoi and successfully killed him."
-
-        private const val TockThanked = "Captain Tock thanked me for all my help."
+    private fun ProtectedAccess.questStageOrZero(): Int {
+        val quest = org.rsmod.content.quest.manager.Quest.get(CorsairCurseRefs.QuestKey)
+        return quest?.getQuestStage(player) ?: 0
     }
 }

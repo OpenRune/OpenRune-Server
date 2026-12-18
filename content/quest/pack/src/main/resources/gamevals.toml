@@ -86,6 +86,7 @@ corscurs_curse_drain = 110
 [gamevals.timer]
 restless_ghost_coffin_ghost = 123
 restless_skeleton_attack = 124
+corscurs_lobster = 125
 
 [gamevals.dbtable]
 apothecary_potions = 64720

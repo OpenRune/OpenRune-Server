@@ -32,6 +32,7 @@ dependencies {
     implementation(projects.api.shops)
     implementation(projects.api.spells)
     implementation(libs.rsprot.api)
+    integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.hitPlugin)

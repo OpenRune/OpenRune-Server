@@ -59,37 +59,23 @@ internal class CorsairCurseFerry(
             return
         }
 
-        val route = crossing.route(player.coords).dropWhile { it.sameColumn(player.coords) }
-        if (route.isEmpty()) {
-            return
-        }
-
-        val nearLeg = route.takeWhile { it.level == player.coords.level }
-        val farLeg = route.drop(nearLeg.size)
-
-        if (nearLeg.isNotEmpty()) {
-            forcedWalk(nearLeg, crossTiles = tiles(nearLeg))
-        }
-
-        if (farLeg.isNotEmpty()) {
-            telejump(farLeg.first())
-            val remainder = farLeg.drop(1)
-            if (remainder.isNotEmpty()) {
-                forcedWalk(remainder, crossTiles = tiles(remainder))
+        if (player.coords.level == crossing.upper.level) {
+            if (player.coords != crossing.upper) {
+                forcedWalk(listOf(crossing.upper), crossTiles = crossing.distance(player.coords))
+            }
+            telejump(crossing.lower)
+            crossing.lowerExit?.let { exit ->
+                forcedWalk(listOf(exit), crossTiles = exit.chebyshevDistance(crossing.lower))
+            }
+        } else {
+            if (player.coords != crossing.lower) {
+                forcedWalk(listOf(crossing.lower), crossTiles = crossing.distance(player.coords))
+            }
+            telejump(crossing.upper)
+            crossing.upperExit?.let { exit ->
+                forcedWalk(listOf(exit), crossTiles = exit.chebyshevDistance(crossing.upper))
             }
         }
-    }
-
-    private fun CoordGrid.sameColumn(other: CoordGrid): Boolean = x == other.x && z == other.z
-
-    private fun ProtectedAccess.tiles(route: List<CoordGrid>): Int {
-        var total = 0
-        var from = player.coords
-        for (waypoint in route) {
-            total += from.chebyshevDistance(waypoint)
-            from = waypoint
-        }
-        return maxOf(1, total)
     }
 
     private suspend fun Dialogue.helmsman() {
@@ -97,7 +83,6 @@ internal class CorsairCurseFerry(
         when {
             stage >= CorsairCurseStage.Complete -> cabinBoyFerry()
             stage >= CorsairCurseStage.IthoiSlain -> tockFinale()
-            stage >= CorsairCurseStage.KillOrdered -> tockAfterKillOrder()
             stage >= CorsairCurseStage.IthoiExposed -> tockOrdersTheKill()
             stage >= CorsairCurseStage.AtTheCove -> tockInvestigationHub(stage)
             stage >= CorsairCurseStage.TockSailedAhead -> tockFirstBoarding()
@@ -170,18 +155,23 @@ internal class CorsairCurseFerry(
         while (true) {
             chatNpc(quiz, "Have ye any idea about how to lift the curse?")
 
-            val relicReady = access.corscursThief == CorsairCurseCounts.ArsenInterviewed
-            val allSpoken = allCrewSpoken
-            val anySpoken = anyCrewSpoken
+            val relicReady =
+                access.corscursThief == CorsairCurseCounts.ArsenTellingStory ||
+                    access.corscursThief == CorsairCurseCounts.ArsenInterviewed ||
+                    (access.corscursThief == CorsairCurseCounts.ArsenRelicTaken &&
+                        !player.ownsRelic())
+            val anyTheoryHeard =
+                access.corscursThief >= CorsairCurseCounts.ArsenTellingStory ||
+                    access.corscursCabinBoy >= CorsairCurseCounts.ColinInterviewed ||
+                    access.corscursCook >= CorsairCurseCounts.GnocciInterviewed
 
             val choice =
                 when {
                     relicReady -> choice3(AskForRelic, 1, travelOptionText(), 2, TalkLater, 3)
-                    allSpoken -> {
+                    anyTheoryHeard -> {
                         choice3(TheoriesHint, 1, travelOptionText(), 2, TalkLater, 3)
                     }
-                    anySpoken -> choice3(SpokenToSome, 1, travelOptionText(), 2, TalkLater, 3)
-                    else -> choice2(travelOptionText(), 2, TalkLater, 3)
+                    else -> choice3(SpokenToSome, 1, travelOptionText(), 2, TalkLater, 3)
                 }
 
             when (choice) {
@@ -191,7 +181,7 @@ internal class CorsairCurseFerry(
                             tockHandsOverRelic()
                             return
                         }
-                        allSpoken -> {
+                        anyTheoryHeard -> {
                             tockTheoriesHint()
                             return
                         }
@@ -319,10 +309,22 @@ internal class CorsairCurseFerry(
         if (!access.takeRelicFromTock()) {
             return
         }
-        mesbox("Captain Tock gives you the loot that Arsen stole from the ogre chief.")
+        objbox(CorsairCurseRefs.Relic, "Captain Tock gives you the loot that Arsen stole from the ogre chief.")
     }
 
     private suspend fun Dialogue.tockHearsTheories() {
+        chatNpc(quiz, "Have ye any idea about how to lift the curse?")
+        when (choice3(RuledOutTheories, 1, travelOptionText(), 2, TalkLater, 3)) {
+            2 -> {
+                chatPlayer(neutral, travelOptionText())
+                access.sailAway()
+                return
+            }
+            3 -> {
+                chatPlayer(neutral, TalkLater)
+                return
+            }
+        }
         chatPlayer(confused, RuledOutTheories)
         chatPlayer(
             shifty,
@@ -353,7 +355,11 @@ internal class CorsairCurseFerry(
         val ask = choice2("So what do I do now?", true, "Can I give up and go home?", false)
         if (!ask) {
             chatPlayer(quiz, "Can I give up and go home?")
-            chatNpc(neutral, "If ye wants a ride back to Rimmington, I'll take ye there any time.")
+            chatNpc(
+                neutral,
+                "If ye wants a ride back to Rimmington, I'll take ye there any time, but I do hope " +
+                    "ye can help my poor crew.",
+            )
             return
         }
 
@@ -394,15 +400,16 @@ internal class CorsairCurseFerry(
 
         chatPlayer(angry, SeenIthoiRunning)
 
-        quest.setQuestStage(access, CorsairCurseStage.KillOrdered)
+        val stage = quest.getQuestStage(player)
+        if (stage < CorsairCurseStage.KillOrdered) {
+            quest.setQuestStage(access, CorsairCurseStage.KillOrdered)
+        }
 
         chatNpc(
             angry,
             "Arrr! So he was never sick at all! An' here's me been feeling sorry for him. A " +
                 "trickster he be indeed! Kill him fer me.",
         )
-
-        fight.placeIthoi(access.player)
 
         tockKillObjections()
     }
@@ -432,12 +439,6 @@ internal class CorsairCurseFerry(
             }
             else -> chatPlayer(angry, "I'll be back.")
         }
-    }
-
-    private suspend fun Dialogue.tockAfterKillOrder() {
-        chatNpc(quiz, WhatsHappening)
-        fight.placeIthoi(access.player)
-        tockKillObjections()
     }
 
     private suspend fun Dialogue.tockFinale() {
@@ -498,20 +499,6 @@ internal class CorsairCurseFerry(
         access.sailAway()
     }
 
-    private val Dialogue.allCrewSpoken: Boolean
-        get() =
-            access.corscursNavigator >= CorsairCurseCounts.IthoiInterviewed &&
-                access.corscursCabinBoy >= CorsairCurseCounts.ColinInterviewed &&
-                access.corscursCook >= CorsairCurseCounts.GnocciInterviewed &&
-                access.corscursThief >= CorsairCurseCounts.ArsenInterviewed
-
-    private val Dialogue.anyCrewSpoken: Boolean
-        get() =
-            access.corscursNavigator >= CorsairCurseCounts.IthoiInterviewed ||
-                access.corscursCabinBoy >= CorsairCurseCounts.ColinInterviewed ||
-                access.corscursCook >= CorsairCurseCounts.GnocciInterviewed ||
-                access.corscursThief >= CorsairCurseCounts.ArsenInterviewed
-
     private suspend fun ProtectedAccess.travelOp() {
         if (quest.getQuestStage(player) < CorsairCurseStage.AtTheCove) {
             return
@@ -529,9 +516,6 @@ internal class CorsairCurseFerry(
 
     private suspend fun ProtectedAccess.sailTo(destination: CoordGrid, name: String) {
         try {
-            mesboxNp("The ship sails to $name...")
-
-            player.midiJingle(CorsairCurseRefs.SailingJingle)
             fadeOverlay(
                 startColour = 0,
                 startTransparency = 255,
@@ -539,6 +523,8 @@ internal class CorsairCurseFerry(
                 endTransparency = 0,
                 clientDuration = FadeDuration,
             )
+            mesboxNp("The ship sails to $name...")
+            player.midiJingle(CorsairCurseRefs.SailingJingle)
             clearHealthHud()
 
             delay(TeleportDelayTicks)
@@ -552,11 +538,11 @@ internal class CorsairCurseFerry(
                 endTransparency = 255,
                 clientDuration = FadeDuration,
             )
-            minimapReset()
             clearHealthHud()
 
-            delay(FadeCloseTicks)
+            delay(BoxCloseTicks)
             ifCloseSub(MessageBox)
+            delay(1)
             closeFadeOverlayNow()
         } catch (cancelled: Throwable) {
             telejump(destination)
@@ -574,15 +560,19 @@ internal class CorsairCurseFerry(
         if (atRimmington()) "Please take me to Corsair Cove."
         else "Please take me back to Rimmington."
 
-    private data class PlankCrossing(val x: Int, val plankZ: IntRange, val tiles: List<CoordGrid>) {
+    private data class PlankCrossing(
+        val x: Int,
+        val plankZ: IntRange,
+        val upper: CoordGrid,
+        val lower: CoordGrid,
+        val upperExit: CoordGrid? = null,
+        val lowerExit: CoordGrid? = null,
+    ) {
         fun covers(coords: CoordGrid): Boolean = coords.x == x && coords.z in plankZ
 
-        fun route(here: CoordGrid): List<CoordGrid> = buildList {
-            if (here.x != x) {
-                add(CoordGrid(x, here.z, here.level))
-            }
-            val goingUp = here.z <= plankZ.first
-            addAll(if (goingUp) tiles else tiles.reversed())
+        fun distance(here: CoordGrid): Int {
+            val target = if (here.level == upper.level) upper else lower
+            return maxOf(1, here.chebyshevDistance(target))
         }
     }
 
@@ -601,24 +591,16 @@ internal class CorsairCurseFerry(
                 PlankCrossing(
                     x = 2578,
                     plankZ = 2838..2839,
-                    tiles =
-                        listOf(
-                            CoordGrid(2578, 2837, 1),
-                            CoordGrid(2578, 2838, 1),
-                            CoordGrid(2578, 2839, 0),
-                            CoordGrid(2578, 2840, 0),
-                        ),
+                    upper = CoordGrid(2578, 2838, 1),
+                    lower = CoordGrid(2578, 2839, 0),
+                    upperExit = CoordGrid(2578, 2837, 1),
+                    lowerExit = CoordGrid(2578, 2840, 0),
                 ),
                 PlankCrossing(
                     x = 2909,
                     plankZ = 3227..3228,
-                    tiles =
-                        listOf(
-                            CoordGrid(2909, 3226, 0),
-                            CoordGrid(2909, 3227, 0),
-                            CoordGrid(2909, 3228, 1),
-                            CoordGrid(2909, 3229, 1),
-                        ),
+                    upper = CoordGrid(2909, 3229, 1),
+                    lower = CoordGrid(2909, 3226, 0),
                 ),
             )
 
@@ -650,7 +632,7 @@ internal class CorsairCurseFerry(
 
         private const val TeleportDelayTicks = 3
 
-        private const val FadeCloseTicks = 2
+        private const val BoxCloseTicks = 1
 
         private const val FadeDuration = 50
 

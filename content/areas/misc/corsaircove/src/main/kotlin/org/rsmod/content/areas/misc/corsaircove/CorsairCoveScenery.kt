@@ -1,18 +1,26 @@
 package org.rsmod.content.areas.misc.corsaircove
 
+import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.content.quest.area.corsaircove.CorsairCurseFight
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class CorsairCoveScenery : PluginScript() {
+class CorsairCoveScenery
+@Inject
+constructor(private val fight: CorsairCurseFight) : PluginScript() {
     override fun ScriptContext.startup() {
         // Shared loc types must be registered once; dispatch placement differences through the table.
         onOpLoc1(StairsUp) { climbStairs(it.loc, STAIRS_UP) }
         onOpLoc1(StairsDown) { climbStairs(it.loc, STAIRS_DOWN) }
-        onOpLoc1(StairsRamp) { climbStairs(it.loc, RAMPS) }
+        onOpLoc1(StairsRamp) {
+            if (!fight.handleStairsRamp(this, it.loc)) {
+                climbStairs(it.loc, RAMPS)
+            }
+        }
 
         onOpLoc1(VineLadderEntrance) { enterHole(it.loc) }
         onOpLoc1(VineLadder) { climbVineLadder(it.loc) }

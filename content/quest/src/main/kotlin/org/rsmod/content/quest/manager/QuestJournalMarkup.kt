@@ -47,7 +47,9 @@ private fun journalLine(source: String): List<String> {
         }
         index = tag.range.last + 1
     }
-    return segments.flatMap(::wrap).map { render(it, struck) }
+    return segments.flatMap { segment ->
+        wrap(segment).mapIndexed { index, line -> render(line, struck, continuation = index > 0) }
+    }
 }
 
 // Same break rules as the client's text wrapper: last space (or hyphen) before the width is passed.
@@ -101,7 +103,7 @@ private fun FontType.kerning(previous: Char, char: Char): Int {
     return kerning[(glyphIndex(previous) shl 8) or glyphIndex(char)].toInt()
 }
 
-private fun render(glyphs: List<Glyph>, struck: Boolean): String {
+private fun render(glyphs: List<Glyph>, struck: Boolean, continuation: Boolean): String {
     val visible = glyphs.filter { it.visible }
     val text = visible.joinToString("") { it.text }.trimEnd()
     if (text.isBlank()) {
@@ -113,7 +115,8 @@ private fun render(glyphs: List<Glyph>, struck: Boolean): String {
     val out = StringBuilder()
     var written: String? = null
     val base = visible.first().base
-    if (base != null) {
+    val opening = visible.first().colour
+    if (base != null && (continuation || opening == null || opening == base)) {
         out.append("<col=").append(base).append('>')
         written = base
     }

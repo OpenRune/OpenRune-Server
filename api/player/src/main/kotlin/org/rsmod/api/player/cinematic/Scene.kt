@@ -2,10 +2,16 @@ package org.rsmod.api.player.cinematic
 
 import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.intVarp
+import org.rsmod.game.entity.Player
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 
 private val logger = InlineLogger()
+
+private var Player.optionAreaSounds by intVarp("varp.option_areasounds")
+private var Player.optionAreaSoundsOverride by intVarp("varp.option_areasounds_override")
+private var Player.areaSoundsOverride by intVarp("varp.areasounds_override")
 
 public const val SceneSnapRate: Int = 232
 
@@ -137,6 +143,9 @@ public suspend fun ProtectedAccess.enterScene(
     syncDrawDistance()
 
     camShakeResetAll()
+
+    player.optionAreaSoundsOverride = player.optionAreaSounds
+    player.areaSoundsOverride = 1
 
     telejump(vantage)
     rebuildAppearance()
@@ -326,4 +335,7 @@ private fun ProtectedAccess.restoreSceneState(closeInterfaces: Boolean = true) {
     openTopLevelTabs()
 
     syncDrawDistance()
+
+    player.optionAreaSoundsOverride = 0
+    player.areaSoundsOverride = 0
 }

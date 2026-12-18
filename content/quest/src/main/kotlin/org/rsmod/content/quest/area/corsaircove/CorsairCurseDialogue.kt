@@ -158,7 +158,7 @@ internal class CorsairCurseDialogue(
                     "Arrr... well, ye can boast of yer ignorance if ye likes, but it don't make ye " +
                         "sound smarter.",
                 )
-                chatPlayer(neutral, "...")
+                chatPlayer(angry, "...")
                 chatNpc(
                     neutral,
                     "Well, as I were saying, young $ladOrLass, I be in a spot of bother, and I " +
@@ -216,15 +216,24 @@ internal class CorsairCurseDialogue(
                 "the heart and stiff in the spine.",
         )
 
-        chatNpc(neutral, TockShipLine)
+        access.chatNpcSpecificNp(
+            "Captain Tock",
+            CorsairCurseRefs.Captain1Op,
+            neutral,
+            TockShipLine,
+        )
         tockSetsOff()
     }
 
     private suspend fun Dialogue.tockSetsOff() {
-        access.closeChat()
         cutscene.rimmingtonFlyby(access)
 
-        chatNpc(neutral, TockShipLine)
+        chatNpcSpecific(
+            "Captain Tock",
+            CorsairCurseRefs.Captain1Op,
+            neutral,
+            TockShipLine,
+        )
         chatPlayer(
             happy,
             "West of Rimmington, you say? Okay, I'll meet you on board your ship there.",
@@ -233,6 +242,7 @@ internal class CorsairCurseDialogue(
         quest.setQuestStage(access, CorsairCurseStage.TockSailedAhead)
         access.soundSynth(WalkOffSound)
         mesbox("Captain Tock swaggers off towards Rimmington.")
+        access.closeFadeOverlayNow()
     }
 
     private suspend fun Dialogue.ithoi() {
@@ -505,7 +515,7 @@ internal class CorsairCurseDialogue(
             stage >= CorsairCurseStage.IthoiSlain -> colinIthoiKilled()
             stage >= CorsairCurseStage.IthoiExposed -> colinIthoiExposed()
             stage >= CorsairCurseStage.IthoiConfessed -> colinIthoiConfessed()
-            stage >= CorsairCurseStage.GnocciNamedIthoi -> colinFiringQuestion()
+            stage >= CorsairCurseStage.ArsenNamedMotive -> colinFiringQuestion()
             stage >= CorsairCurseStage.TockToldOfDinner -> colinDinnerQuestion()
             access.corscursCabinBoy >= CorsairCurseCounts.ColinReassured -> colinAfterwards()
             access.corscursCabinBoy == CorsairCurseCounts.ColinTelescopeSeen -> colinReassured()
@@ -566,17 +576,14 @@ internal class CorsairCurseDialogue(
                 "what happened...",
         )
 
-        chatNpc(neutral, "I was using Ithoi's telescope...")
+        access.chatNpcSpecificNp(
+            "Cabin Boy Colin",
+            CorsairCurseRefs.CabinBoySick,
+            neutral,
+            "I was using Ithoi's telescope...",
+        )
 
         cutscene.colinFlashback(access)
-
-        access.corscursCabinBoy = CorsairCurseCounts.ColinInterviewed
-
-        chatNpc(
-            sad,
-            "Perhaps you can find the mermaid and tell her I'm very sorry I was rude to her. Then " +
-                "maybe she'll lift the curse.",
-        )
     }
 
     private suspend fun Dialogue.colinWaiting() {
@@ -726,13 +733,13 @@ internal class CorsairCurseDialogue(
         }
 
         access.corscursCabinBoy = CorsairCurseCounts.ColinReassured
+        access.checkTheoriesRuledOut()
 
         chatNpc(
             confused,
             "Oh. Oh, I see. Okay... I guess that means I didn't upset a mermaid after all. So the " +
                 "curse isn't my fault! Thank you!",
         )
-        access.checkTheoriesRuledOut()
 
         colinAfterwards()
     }
@@ -765,7 +772,7 @@ internal class CorsairCurseDialogue(
             stage >= CorsairCurseStage.IthoiSlain -> gnocciIthoiKilled()
             stage >= CorsairCurseStage.IthoiExposed -> gnocciIthoiExposed()
             stage >= CorsairCurseStage.IthoiConfessed -> gnocciIthoiConfessed()
-            stage >= CorsairCurseStage.GnocciNamedIthoi -> gnocciNamingQuestion()
+            stage >= CorsairCurseStage.ArsenNamedMotive -> gnocciNamingQuestion()
             stage >= CorsairCurseStage.TockToldOfDinner -> gnocciDinnerQuestion()
             access.corscursCook >= CorsairCurseCounts.GnocciReassured -> gnocciAfterwards()
             access.corscursCook == CorsairCurseCounts.GnocciDollDug -> gnocciReassured()
@@ -833,13 +840,23 @@ internal class CorsairCurseDialogue(
                 "as cooking it...",
         )
 
-        chatNpc(neutral, "I was fishing...")
+        access.chatNpcSpecificNp(
+            "Gnocci the Cook",
+            CorsairCurseRefs.CookSick,
+            neutral,
+            "I was fishing...",
+        )
 
         cutscene.gnocciFlashback(access)
 
         access.corscursCook = CorsairCurseCounts.GnocciInterviewed
-
-        chatNpc(sad, GnocciBuriedIt)
+        access.chatNpcSpecific(
+            "Gnocci the Cook",
+            CorsairCurseRefs.Cook,
+            sad,
+            GnocciBuriedIt,
+        )
+        access.closeFadeOverlayNow()
     }
 
     private suspend fun Dialogue.gnocciWaiting() {
@@ -871,7 +888,7 @@ internal class CorsairCurseDialogue(
     private suspend fun Dialogue.gnocciDinnerQuestion() {
         chatNpc(sad, "Have you solved the curse yet?")
         val options =
-            if (access.corscursThief >= CorsairCurseCounts.ArsenInterviewed) {
+            if (access.corscursTraitorFlags and TraitorArsen != 0) {
                 choice3(
                     "I hear it happened straight after dinner.",
                     1,
@@ -894,7 +911,13 @@ internal class CorsairCurseDialogue(
                 chatPlayer(laugh, "You mean the clockwork doll?")
                 chatNpc(angry, "It's an easy mistake to make!")
 
-                if (stage == CorsairCurseStage.TockToldOfDinner) {
+                access.recordTraitorReport(TraitorGnocci)
+                val flags = access.corscursTraitorFlags
+                if (flags and TraitorGnocci != 0 && flags and TraitorArsen != 0) {
+                    if (stage < CorsairCurseStage.ArsenNamedMotive) {
+                        quest.setQuestStage(access, CorsairCurseStage.ArsenNamedMotive)
+                    }
+                } else if (stage == CorsairCurseStage.TockToldOfDinner) {
                     quest.setQuestStage(access, CorsairCurseStage.GnocciNamedIthoi)
                 }
 
@@ -1007,13 +1030,13 @@ internal class CorsairCurseDialogue(
         )
 
         access.corscursCook = CorsairCurseCounts.GnocciReassured
+        access.checkTheoriesRuledOut()
 
         chatNpc(
             confused,
             "Clockwork? Oh, that would explain how it moved. Ahem. Well, I suppose the curse " +
                 "didn't come from Her.",
         )
-        access.checkTheoriesRuledOut()
 
         gnocciAfterwards()
     }
@@ -1033,9 +1056,12 @@ internal class CorsairCurseDialogue(
             stage >= CorsairCurseStage.IthoiSlain -> arsenIthoiKilled()
             stage >= CorsairCurseStage.IthoiExposed -> arsenIthoiExposed()
             stage >= CorsairCurseStage.IthoiConfessed -> arsenIthoiConfessed()
-            stage >= CorsairCurseStage.GnocciNamedIthoi -> arsenMotive()
+            stage in CorsairCurseStage.TockToldOfDinner..CorsairCurseStage.ArsenNamedMotive ->
+                arsenMotive()
             access.corscursThief >= CorsairCurseCounts.ArsenReassured -> arsenAfterwards()
+            access.corscursThief == CorsairCurseCounts.ArsenToldOfTess -> arsenReassured()
             access.corscursThief == CorsairCurseCounts.ArsenRelicReturned -> arsenReassured()
+            access.corscursThief == CorsairCurseCounts.ArsenTellingStory -> arsenWaitingForTock()
             access.corscursThief == CorsairCurseCounts.ArsenRelicTaken -> arsenWaitingForTess()
             access.corscursThief == CorsairCurseCounts.ArsenInterviewed -> arsenWaitingForTock()
             access.corscursNavigator == 0 -> arsenPreIthoi()
@@ -1169,12 +1195,13 @@ internal class CorsairCurseDialogue(
             "She didn't care - she's got lots of tooth-picks, and she just thought you were some " +
                 "kind of weirdo when you stole one. They never cursed you at all.",
         )
+        access.checkTheoriesRuledOut()
+
         chatNpc(
             confused,
             "Oh. That's a relief, I guess. Um... thank you for your help. But I do wonder where " +
                 "the curse really came from.",
         )
-        access.checkTheoriesRuledOut()
 
         chatPlayer(sad, NotDoneInvestigating)
     }
@@ -1215,8 +1242,13 @@ internal class CorsairCurseDialogue(
                 "Ithoi might not be in our crew much longer.",
         )
 
-        if (stage == CorsairCurseStage.GnocciNamedIthoi) {
-            quest.setQuestStage(access, CorsairCurseStage.ArsenNamedMotive)
+        access.recordTraitorReport(TraitorArsen)
+        val flags = access.corscursTraitorFlags
+        val nextStage =
+            if (flags and TraitorGnocci != 0) CorsairCurseStage.ArsenNamedMotive
+            else CorsairCurseStage.GnocciNamedIthoi
+        if (stage < nextStage && stage >= CorsairCurseStage.TockToldOfDinner) {
+            quest.setQuestStage(access, nextStage)
         }
 
         chatNpc(
@@ -1300,8 +1332,11 @@ internal class CorsairCurseDialogue(
         chatNpc(quiz, "What you want, skinny creature?")
 
         val returnOption = access.invTotal(access.inv, CorsairCurseRefs.Relic) > 0
+        val thief = access.corscursThief
         val arsenOption =
-            !returnOption && access.corscursThief >= CorsairCurseCounts.ArsenInterviewed
+            !returnOption &&
+                (thief == CorsairCurseCounts.ArsenInterviewed ||
+                    thief == CorsairCurseCounts.ArsenRelicTaken)
 
         when {
             returnOption -> {
@@ -1382,11 +1417,7 @@ internal class CorsairCurseDialogue(
         )
         chatPlayer(happy, "Arsen says he's very sorry for stealing from you. Here it is...")
 
-        if (!access.returnRelicToTess()) {
-            return
-        }
-
-        mesbox("You present Tess with Arsen's loot.")
+        objbox(CorsairCurseRefs.Relic, "You present Tess with Arsen's loot.")
 
         chatNpc(
             laugh,
@@ -1398,6 +1429,10 @@ internal class CorsairCurseDialogue(
             "You're saying this is a tooth-pick? Not a sacred relic of the ogres? Did your " +
                 "shamans curse the Corsairs for stealing it?",
         )
+
+        if (!access.returnRelicToTess()) {
+            return
+        }
 
         chatNpc(
             confused,

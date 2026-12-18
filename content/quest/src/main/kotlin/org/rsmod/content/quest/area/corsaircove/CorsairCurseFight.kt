@@ -4,49 +4,84 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import kotlin.math.abs
+import jakarta.inject.Provider
+import jakarta.inject.Singleton
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.commons.npc.attackRate
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.combat.formulas.MaxHitFormulae
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.npc.access.StandardNpcAccess
+import org.rsmod.api.npc.apPlayer2
+import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.isInCombat
+import org.rsmod.api.npc.vars.intVarn
+import org.rsmod.api.npc.vars.typePlayerUidVarn
+import org.rsmod.api.player.cinematic.SceneRegion
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.player.vars.typeNpcUidVarp
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiApPlayer2
 import org.rsmod.api.script.onAiOpPlayer2
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftQueue
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.proj.ProjAnim
-import org.rsmod.map.zone.ZoneKey
+import org.rsmod.game.region.Region
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
-internal class CorsairCurseFight(
-    private val quest: Quest,
+@Singleton
+class CorsairCurseFight
+@Inject
+constructor(
+    private val regionRepo: RegionRepository,
     private val npcRepo: NpcRepository,
+    private val objRegistry: ObjRegistry,
     private val random: GameRandom,
     private val playerHitModifier: PlayerHitModifier,
     private val worldRepo: WorldRepository,
     private val accuracy: AccuracyFormulae,
     private val maxHits: MaxHitFormulae,
+    private val interactions: AiPlayerInteractions,
+    private val death: Provider<NpcDeath>,
+    private val launcher: ProtectedAccessLauncher,
 ) {
+    private class Session(val player: Player, val region: Region) {
+        val scene = SceneRegion(region)
+        var npc: Npc? = null
+    }
+
+    private val sessions = HashMap<Long, Session>()
+
     private val spellProjectile by lazy {
         ServerCacheManager.getProjectile(SpellProjectile.asRSCM(RSCMType.PROJANIM))
             ?: error("Missing projectile type: $SpellProjectile")
@@ -59,41 +94,156 @@ internal class CorsairCurseFight(
 
         onAiOpPlayer2(ithoi) { castAtTarget(it.target) }
         onAiApPlayer2(ithoi) { castAtTarget(it.target) }
+        onNpcQueue(ithoi, "queue.death") {
+            say("Awww!")
+            val owner = sessions.values.firstOrNull { it.npc === npc }?.player
+            death.get().deathNoDrops(this)
+            if (owner != null) completeFight(owner, npc)
+        }
 
         onPlayerSoftQueue(DrainQueue) { player.curseDrain() }
 
-        onPlayerLogin { placeIthoi(player) }
+        onEvent<SessionStateEvent.PrepareLogin> {
+            player.uuid?.let(sessions::remove)?.let(::dispose)
+        }
+        onPlayerLogin {
+            player.uuid?.let(sessions::remove)?.let(::dispose)
+        }
+        onPlayerLogout { logout(player) }
         onPlayerCoordsChanged {
-            if (player.coords != lastKnownCoords && player.onIthoiPlateau()) {
-                placeIthoi(player)
+            if (player.coords != lastKnownCoords) {
+                onMoved(player)
             }
         }
     }
 
-    fun placeIthoi(player: Player) {
-        if (quest.getQuestStage(player) != CorsairCurseStage.KillOrdered) {
-            return
+    suspend fun handleStairsRamp(access: ProtectedAccess, loc: BoundLocInfo): Boolean {
+        val uuid = access.player.uuid
+        if (uuid != null && sessions.containsKey(uuid)) {
+            with(access) { leaveFight() }
+            return true
         }
-        if (findIthoi() != null) {
-            return
-        }
-        val ithoi = Npc(CorsairCurseRefs.NavigatorCombat, CorsairCurseRefs.IthoiHut)
-        npcRepo.add(ithoi, IthoiLifespanTicks)
-    }
-
-    private fun Player.onIthoiPlateau(): Boolean {
-        val hut = CorsairCurseRefs.IthoiHut
-        if (coords.level != hut.level) {
+        val quest = Quest.get(CorsairCurseRefs.QuestKey) ?: return false
+        if (quest.getQuestStage(access.player) != CorsairCurseStage.KillOrdered) {
             return false
         }
-        return abs(coords.x - hut.x) <= IthoiHutArrivalRadius &&
-            abs(coords.z - hut.z) <= IthoiHutArrivalRadius
+        if (access.player.coords.level != 0) {
+            return false
+        }
+        if (loc.coords.x != StairsColumn.x || loc.coords.z != StairsColumn.z) {
+            return false
+        }
+        with(access) { enterFight() }
+        return true
     }
 
-    private fun findIthoi(): Npc? =
-        npcRepo.findAll(ZoneKey.from(CorsairCurseRefs.IthoiHut), zoneRadius = 1).firstOrNull {
-            it.isType(CorsairCurseRefs.NavigatorCombat)
+    private suspend fun ProtectedAccess.enterFight() {
+        val uuid = player.uuid ?: return
+        if (sessions.containsKey(uuid)) {
+            return
         }
+        val region = regionRepo.add(CorsairCurseRegions.CoveFight) ?: return
+        regionRepo.protect(region)
+        val session = Session(player, region)
+        sessions[uuid] = session
+        player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = FightEntryExit.packed
+        try {
+            val scene = session.scene
+            val npc = Npc(CorsairCurseRefs.NavigatorCombat, scene[IthoiSpawn])
+            npc.apRangeOverride = IthoiMagicRange
+            npcRepo.add(npc, IthoiLifespanTicks)
+            npc.noneMode()
+            session.npc = npc
+            telejump(scene[FighterSpawn])
+        } catch (t: Throwable) {
+            sessions.remove(uuid)
+            player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
+            dispose(session)
+            throw t
+        }
+        val sessionNpc = session.npc ?: return
+        delay(1)
+        if (sessions[uuid] !== session) {
+            return
+        }
+        sessionNpc.faceSquare(player.coords)
+        delay(1)
+        if (sessions[uuid] !== session) {
+            return
+        }
+        sessionNpc.apPlayer2(player, interactions)
+    }
+
+    private fun ProtectedAccess.leaveFight() {
+        val uuid = player.uuid ?: return
+        val session = sessions.remove(uuid) ?: return
+        val killed = (session.npc?.hitpoints ?: 1) <= 0
+        player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
+        dispose(session)
+        telejump(FightEntryExit)
+        if (killed) {
+            Quest.get(CorsairCurseRefs.QuestKey)?.setQuestStage(this, CorsairCurseStage.IthoiSlain)
+        }
+    }
+
+    private fun logout(player: Player) {
+        val uuid = player.uuid ?: return
+        sessions.remove(uuid)?.let(::dispose)
+    }
+
+    private fun onMoved(player: Player) {
+        val uuid = player.uuid ?: return
+        val session = sessions[uuid] ?: return
+        val coords = player.coords
+        val region = session.region
+        val inside =
+            coords.x in region.southWest.x..region.northEast.x &&
+                coords.z in region.southWest.z..region.northEast.z &&
+                coords.level in 0..3
+        if (!inside) {
+            sessions.remove(uuid)
+            player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
+            dispose(session)
+        }
+    }
+
+    @OptIn(InternalApi::class)
+    private fun completeFight(player: Player, npc: Npc) {
+        launcher.launchLenient(player) {
+            val uuid = player.uuid ?: return@launchLenient
+            val session = sessions[uuid]
+            val quest = Quest.get(CorsairCurseRefs.QuestKey) ?: return@launchLenient
+            if (session != null && session.npc === npc) {
+                sessions.remove(uuid)
+                quest.setQuestStage(this, CorsairCurseStage.IthoiSlain)
+                player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
+                telejump(DeathReturn)
+                dispose(session)
+            } else if (quest.getQuestStage(player) == CorsairCurseStage.KillOrdered) {
+                quest.setQuestStage(this, CorsairCurseStage.IthoiSlain)
+                player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
+            }
+        }
+    }
+
+    private fun dispose(session: Session) {
+        session.npc?.let { npc ->
+            if (npc.isSlotAssigned) {
+                npcRepo.del(npc, Int.MAX_VALUE)
+            }
+        }
+        session.npc = null
+        clearRegionItems(session.region)
+        regionRepo.unprotect(session.region)
+    }
+
+    private fun clearRegionItems(region: Region) {
+        for (zone in region.toZoneList()) {
+            for (obj in objRegistry.findAll(zone).toList()) {
+                objRegistry.del(obj)
+            }
+        }
+    }
 
     private fun StandardNpcAccess.castAtTarget(target: Player) {
         if (!target.isValidTarget()) {
@@ -111,18 +261,26 @@ internal class CorsairCurseFight(
 
         val spell = rollSpell()
 
+        npc.lastAttack = mapClock
+        npc.attackingPlayer = target.uid
+        target.lastCombat = mapClock
+        target.aggressiveNpc = npc.uid
+
         anim(spell.castAnim)
         spotanim(spell.castSpotanim, height = CastSpotanimHeight)
         say(random.pick(Taunts))
         target.soundSynth(spell.castSound)
 
-        val projectile =
+        val baseProjectile =
             ProjAnim.fromNpcToPlayer(
                 npc,
                 target,
                 spell.travelSpotanim.asRSCM(RSCMType.SPOTANIM),
                 spellProjectile,
             )
+        val distance = npc.distanceTo(target)
+        val endTime = spellProjectileEndTime(baseProjectile.startTime, distance)
+        val projectile = baseProjectile.copy(endTime = endTime)
         worldRepo.projAnim(projectile)
 
         val landed = accuracy.rollMagicAccuracy(npc, target, random)
@@ -145,8 +303,15 @@ internal class CorsairCurseFight(
             return
         }
 
-        val damage = if (landed) random.of(maxHits.getMagicMaxHit(npc, target) + 1) else 0
-        target.queueHit(npc, projectile.serverCycles, HitType.Magic, damage, modifier = playerHitModifier)
+        val maxHit = minOf(MaxStrikeHit, maxHits.getMagicMaxHit(npc, target))
+        val damage = if (landed) random.of(maxHit + 1) else 0
+        target.queueHit(
+            npc,
+            projectile.serverCycles,
+            HitType.Magic,
+            damage,
+            modifier = playerHitModifier,
+        )
     }
 
     private fun rollSpell(): CorsairCurseSpell =
@@ -158,21 +323,30 @@ internal class CorsairCurseFight(
 
     private fun Player.curseDrain() {
         val base = statBase(Defence)
-        val drain = base - (base * DrainNumerator) / DrainDenominator
-        if (drain <= 0) {
+        val current = stat(Defence)
+        if (current < base) {
             return
         }
+        val drain = curseDrainAmount(current)
         statSub(Defence, constant = drain, percent = 0)
         mes("You feel weakened.")
     }
 
-    private companion object {
+    internal fun completeForHook(player: Player, npc: Npc) {
+        completeFight(player, npc)
+    }
+
+    internal companion object {
         private const val Defence = "stat.defence"
 
         // The fight queue must run while the player is protected by eating or another action.
         private const val DrainQueue = "queue.corscurs_curse_drain"
 
         private const val SpellProjectile = "projanim.magic_spell"
+
+        private const val SpellMinProjectileEnd = 90
+
+        private const val SpellCyclesPerTile = 10
 
         private const val CastSpotanimHeight = 92
 
@@ -184,18 +358,41 @@ internal class CorsairCurseFight(
 
         private const val CurseOdds = 10
 
+        private const val MaxStrikeHit = 6
+
+        private const val CurseDrainPercent = 5
+
+        internal fun spellProjectileEndTime(startTime: Int, distance: Int): Int =
+            maxOf(SpellMinProjectileEnd, startTime + SpellCyclesPerTile * distance)
+
+        internal fun curseDrainAmount(level: Int): Int =
+            maxOf(1, level * CurseDrainPercent / 100)
+
         private val Taunts =
             arrayOf("Curse 'em all!", "Curse you!", "Arrr, land-lubber!", "Ye'll pay!")
 
-        private const val DrainNumerator = 95
-
-        private const val DrainDenominator = 100
-
         private const val IthoiLifespanTicks = 3000
 
-        private const val IthoiHutArrivalRadius = 8
+        private const val IthoiMagicRange = 10
+
+        private const val StairsX = 2531
+        private const val StairsZ = 2833
+
+        private val StairsColumn = CoordGrid(StairsX, StairsZ, 0)
+        private val FighterSpawn = CoordGrid(2529, 2835, 1)
+        private val IthoiSpawn = CoordGrid(2529, 2839, 1)
+        private val FightEntryExit = CoordGrid(2532, 2833, 0)
+        private val DeathReturn = CoordGrid(2529, 2837, 1)
     }
 }
+
+private var Npc.lastAttack by intVarn("varn.lastattack")
+
+private var Npc.attackingPlayer by typePlayerUidVarn("varn.attacking_player")
+
+private var Player.lastCombat by intVarp("varp.lastcombat")
+
+private var Player.aggressiveNpc by typeNpcUidVarp("varp.aggressive_npc")
 
 private const val StrikeAnim = "seq.human_caststrike_walkmerge"
 
@@ -257,7 +454,7 @@ internal enum class CorsairCurseSpell(
 
 internal class CorsairCurseIthoiKillHook
 @Inject
-constructor(private val protectedAccess: ProtectedAccessLauncher) : NpcDeathKillHook {
+constructor(private val fight: CorsairCurseFight) : NpcDeathKillHook {
     private val ithoiId by lazy { CorsairCurseRefs.NavigatorCombat.asRSCM(RSCMType.NPC) }
 
     override fun onKill(context: NpcDeathKillContext) {
@@ -271,6 +468,6 @@ constructor(private val protectedAccess: ProtectedAccessLauncher) : NpcDeathKill
             return
         }
 
-        protectedAccess.launch(player) { quest.setQuestStage(this, CorsairCurseStage.IthoiSlain) }
+        fight.completeForHook(player, context.npc)
     }
 }

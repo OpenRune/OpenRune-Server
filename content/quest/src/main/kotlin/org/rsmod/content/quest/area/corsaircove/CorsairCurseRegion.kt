@@ -9,21 +9,47 @@ import org.rsmod.map.zone.ZoneKey
 internal object CorsairCurseRegions {
     val CoveHut: RegionTemplate =
         RegionTemplate.create {
-            copyAllLevels(HutZoneX, HutZoneZ) {
-                regionZoneX = BlockOffsetZones
-                regionZoneZ = BlockOffsetZones
-                zoneWidth = HutZoneWidth
-                zoneLength = HutZoneLength
+            for (level in 0..2) {
+                copy(HutZoneX, HutZoneZ, level) {
+                    regionZoneX = BlockOffsetZones
+                    regionZoneZ = BlockOffsetZones
+                    zoneWidth = HutZoneWidth
+                    zoneLength = HutZoneLength
+                }
             }
         }
 
     val CoveShore: RegionTemplate =
         RegionTemplate.create {
-            copyAllLevels(ShoreZoneX, ShoreZoneZ) {
+            for (level in 0..2) {
+                copy(ShoreZoneX, ShoreZoneZ, level) {
+                    regionZoneX = BlockOffsetZones
+                    regionZoneZ = BlockOffsetZones
+                    zoneWidth = ShoreZoneWidth
+                    zoneLength = ShoreZoneLength
+                }
+            }
+        }
+
+    val CoveFire: RegionTemplate =
+        RegionTemplate.create {
+            for (level in 0..1) {
+                copy(FireZoneX, FireZoneZ, level) {
+                    regionZoneX = BlockOffsetZones
+                    regionZoneZ = BlockOffsetZones
+                    zoneWidth = FireZoneWidth
+                    zoneLength = FireZoneLength
+                }
+            }
+        }
+
+    val CoveFight: RegionTemplate =
+        RegionTemplate.create {
+            copyAllLevels(FightZoneX, FightZoneZ) {
                 regionZoneX = BlockOffsetZones
                 regionZoneZ = BlockOffsetZones
-                zoneWidth = ShoreZoneWidth
-                zoneLength = ShoreZoneLength
+                zoneWidth = FightZoneWidth
+                zoneLength = FightZoneLength
             }
         }
 
@@ -37,15 +63,25 @@ internal object CorsairCurseRegions {
             }
         }
 
-    const val HutZoneX: Int = 314
-    const val HutZoneZ: Int = 351
-    const val HutZoneWidth: Int = 14
-    const val HutZoneLength: Int = 16
+    const val HutZoneX: Int = 313
+    const val HutZoneZ: Int = 353
+    const val HutZoneWidth: Int = 7
+    const val HutZoneLength: Int = 7
 
     const val ShoreZoneX: Int = 311
-    const val ShoreZoneZ: Int = 353
-    const val ShoreZoneWidth: Int = 13
-    const val ShoreZoneLength: Int = 13
+    const val ShoreZoneZ: Int = 352
+    const val ShoreZoneWidth: Int = 6
+    const val ShoreZoneLength: Int = 6
+
+    const val FireZoneX: Int = 313
+    const val FireZoneZ: Int = 352
+    const val FireZoneWidth: Int = 7
+    const val FireZoneLength: Int = 7
+
+    const val FightZoneX: Int = 312
+    const val FightZoneZ: Int = 351
+    const val FightZoneWidth: Int = 8
+    const val FightZoneLength: Int = 8
 
     const val SeaZoneX: Int = 316
     const val SeaZoneZ: Int = 352
@@ -60,10 +96,14 @@ internal object CorsairCurseRegions {
 internal fun assertCorsairCurseSceneCoords() {
     val hut: RegionTemplate = CorsairCurseRegions.CoveHut
     val shore: RegionTemplate = CorsairCurseRegions.CoveShore
+    val fire: RegionTemplate = CorsairCurseRegions.CoveFire
+    val fight: RegionTemplate = CorsairCurseRegions.CoveFight
     val sea: RegionTemplate = CorsairCurseRegions.CoveSea
     check(
         hut === CorsairCurseRegions.CoveHut &&
             shore === CorsairCurseRegions.CoveShore &&
+            fire === CorsairCurseRegions.CoveFire &&
+            fight === CorsairCurseRegions.CoveFight &&
             sea === CorsairCurseRegions.CoveSea
     ) {
         "The Corsair Curse cutscene region templates failed to build."
@@ -75,7 +115,16 @@ internal fun assertCorsairCurseSceneCoords() {
         originZ = CorsairCurseRegions.HutZoneZ * ZoneSize,
         width = CorsairCurseRegions.HutZoneWidth * ZoneSize,
         length = CorsairCurseRegions.HutZoneLength * ZoneSize,
-        coords = ColinScene.coords() + DriftwoodScene.coords(),
+        coords = ColinScene.coords(),
+    )
+
+    assertInside(
+        block = "CoveFire",
+        originX = CorsairCurseRegions.FireZoneX * ZoneSize,
+        originZ = CorsairCurseRegions.FireZoneZ * ZoneSize,
+        width = CorsairCurseRegions.FireZoneWidth * ZoneSize,
+        length = CorsairCurseRegions.FireZoneLength * ZoneSize,
+        coords = DriftwoodScene.coords(),
     )
 
     assertInside(
@@ -130,8 +179,8 @@ private const val ZoneSize = 8
 private const val OgreSize = 5
 
 internal object ColinScene {
-    val Anchor: CoordGrid = CoordGrid(2528, 2836, 1)
-    val Vantage: CoordGrid = CoordGrid(2527, 2823, 1)
+    val Anchor: CoordGrid = CoordGrid(2527, 2836, 1)
+    val Vantage: CoordGrid = CoordGrid(2528, 2841, 1)
 
     val Opening: SceneFrame =
         SceneFrame(CoordGrid(2527, 2824, 1), 700, CoordGrid(2527, 2839, 1), 350)
@@ -162,7 +211,7 @@ internal object ColinScene {
 
 internal object GnocciScene {
     val Anchor: CoordGrid = CoordGrid(2505, 2836, 0)
-    val Vantage: CoordGrid = CoordGrid(2498, 2832, 0)
+    val Vantage: CoordGrid = CoordGrid(2500, 2840, 0)
 
     val BurialMark: CoordGrid = CoordGrid(2505, 2839, 0)
 
