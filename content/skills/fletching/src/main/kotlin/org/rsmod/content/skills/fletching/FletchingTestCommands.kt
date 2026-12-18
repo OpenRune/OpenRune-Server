@@ -12,16 +12,16 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Spawns whatever a fletching flow needs, read straight off the packed tables so it cannot drift
  * from the recipes it is meant to test.
  *
- * `::fletchkit` on its own gives the tools. `::fletchkit <filter> [sets]` matches the filter
- * against each recipe's output and category, then gives every input those recipes want, enough
- * for the requested number of crafts, along with their tools.
+ * `::fk` on its own gives the tools. `::fk <filter> [page] [sets]` matches the filter against each
+ * recipe's output and category, then gives the inputs those recipes want. A filter usually wants
+ * more materials than an inventory holds, so they are handed out a page at a time.
  */
 class FletchingTestCommands : PluginScript() {
     override fun ScriptContext.startup() {
-        onCommand("fletchkit") {
+        onCommand("fk") {
             requiredRights = Rights.ADMINISTRATOR
             desc = "Spawn the materials and tools for a fletching flow"
-            invalidArgs = "Use as ::fletchkit [filter] [sets] (ex: ::fletchkit crossbow_stock 10)"
+            invalidArgs = "Use as ::fk [filter] [page] [sets] (ex: ::fk crossbow_stock 2)"
             cheat { kit() }
         }
         onCommand("fletchspool") {
@@ -40,11 +40,12 @@ class FletchingTestCommands : PluginScript() {
 
     private fun Cheat.kit() {
         val filter = args.getOrNull(0)?.lowercase()
-        val sets = args.getOrNull(1)?.toIntOrNull() ?: DEFAULT_SETS
+        val page = args.getOrNull(1)?.toIntOrNull() ?: 1
+        val sets = args.getOrNull(2)?.toIntOrNull() ?: DEFAULT_SETS
         if (filter == null || filter == "tools") {
             TOOLS.forEach { player.invAdd(player.inv, it, 1, strict = false) }
             player.mes("Spawned the fletching tools. Filters: ${FAMILIES.keys.joinToString(", ")}")
-            player.mes("Or any output name, e.g. ::fletchkit shortbow, ::fletchkit bolts")
+            player.mes("Or any output name, e.g. ::fk shortbow, ::fk bolts")
             return
         }
 
@@ -63,15 +64,21 @@ class FletchingTestCommands : PluginScript() {
             }
         }
 
-        var given = 0
-        var skipped = 0
-        for ((obj, count) in wanted) {
-            val result = player.invAdd(player.inv, obj, count, strict = false)
-            if (result.completed() > 0) given++ else skipped++
+        val materials = wanted.entries.toList()
+        val perPage = player.inv.freeSpace()
+        if (perPage <= 0) {
+            player.mes("Your inventory is full - clear it before spawning materials.")
+            return
         }
-        player.mes("Spawned $given of ${wanted.size} materials for '$filter' (x$sets each).")
-        if (skipped > 0) {
-            player.mes("$skipped did not fit - narrow the filter or clear your inventory.")
+        val pages = (materials.size + perPage - 1) / perPage
+        val current = page.coerceIn(1, pages)
+        for ((obj, count) in materials.drop((current - 1) * perPage).take(perPage)) {
+            player.invAdd(player.inv, obj, count, strict = false)
+        }
+        player.mes("'$filter' page $current/$pages, x$sets each.")
+        if (pages > 1) {
+            val next = if (current < pages) current + 1 else 1
+            player.mes("Empty your inventory, then ::fk $filter $next for the next page.")
         }
     }
 
