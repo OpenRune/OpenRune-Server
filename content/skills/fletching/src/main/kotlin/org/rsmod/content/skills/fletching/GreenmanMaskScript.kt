@@ -20,7 +20,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-internal var Player.greenmanStyles by intVarp("varp.greenman_mask")
+private var Player.greenmanStyles by intVarp("varp.greenman_mask")
 
 private const val TRANSMOG_GROUP = 26
 private const val UNLOCK_XP = 20.0
