@@ -38,6 +38,7 @@ class Scorpia @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
             val callGuardians =
                 ability("call_guardians") {
+                    // UNVERIFIED: overhead text.
                     say("Scssss!")
                     transitionTo(PHASE_GUARDED)
                     include(summonGuardians())
@@ -47,8 +48,7 @@ class Scorpia @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
             phase(PHASE_GUARDED) { rotationSelector { +then(sting) } }
 
             incoming {
-                // Rules see her hitpoints before the hit, so the attack that takes her below half
-                // doesn't call them; the next one does, even on a splash.
+                // Sees hitpoints before the hit, so only the attack after crossing half calls them.
                 rule(InPhase(PHASE_ALONE) and HpBelow(0.5)) { run(callGuardians) }
             }
         }

@@ -11732,8 +11732,8 @@ moveRestrict = "PassThru"
 "param.attack_anim"="seq.scorpion_update_attack_tail"
 "param.defend_anim"="seq.scorpion_update_defend"
 "param.death_anim"="seq.scorpion_update_death"
-"param.defend_sound"=3612
-"param.death_sound"=3610
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
 "param.attack_melee"=60
 "param.defence_light"=284
 "param.defence_standard"=284
@@ -11752,11 +11752,11 @@ respawnRate = 5
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
 "param.dropped_remains"=-1
-"param.attack_anim"="seq.scorpion_update_attack_tail"
-"param.defend_anim"="seq.scorpion_update_defend"
-"param.death_anim"="seq.scorpion_update_death"
-"param.defend_sound"=3612
-"param.death_sound"=3610
+"param.attack_anim"="seq.small_scorpion_update_attack"
+"param.defend_anim"="seq.small_scorpion_update_defend"
+"param.death_anim"="seq.small_scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
 
 [[npc]]
 id = "npc.scorpia_guardian"
@@ -11766,11 +11766,11 @@ moveRestrict = "PassThru"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
 "param.dropped_remains"=-1
-"param.attack_anim"="seq.scorpion_update_attack_tail"
-"param.defend_anim"="seq.scorpion_update_defend"
-"param.death_anim"="seq.scorpion_update_death"
-"param.defend_sound"=3612
-"param.death_sound"=3610
+"param.attack_anim"="seq.small_scorpion_update_attack"
+"param.defend_anim"="seq.small_scorpion_update_defend"
+"param.death_anim"="seq.small_scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
 "param.npc_com_xp_multiplier"=25
 
 [[npc]]

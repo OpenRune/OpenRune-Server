@@ -12,9 +12,9 @@ import org.rsmod.api.bosses.runtime.ownerOf
 import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.npc.heal
 import org.rsmod.api.route.RouteFactory
+import org.rsmod.api.route.walkTo
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.proj.ProjAnim
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
 class ScorpiaGuardian
@@ -26,8 +26,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
             ambient()
             stats(attackRate = HEAL_RATE)
 
-            // Re-entering the phase restarts its exit timer, so only a guardian that has gone
-            // [ABANDON_TICKS] without healing leaves.
+            // Re-entering the phase restarts its exit timer, so each heal postpones leaving.
             val mend =
                 ability("mend") {
                     include(external(MEND))
@@ -41,19 +40,19 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
             phase(PHASE_LEAVING) { entry = "leave" }
 
             every(1, external(FOLLOW))
-            triggers { on(!queenAlive) runs run(leave) }
+            triggers { on(!scorpiaAlive) runs run(leave) }
         }
 
-    private val queenAlive: Condition
-        get() = Condition.Custom { guardian, _ -> queenOf(guardian) != null }
+    private val scorpiaAlive: Condition
+        get() = Condition.Custom { guardian, _ -> scorpiaOf(guardian) != null }
 
     private val canMend: Condition
         get() =
             Condition.Custom { guardian, _ ->
-                val queen = queenOf(guardian)
-                queen != null &&
-                    queen.hitpoints < queen.baseHitpointsLvl &&
-                    guardian.distanceTo(queen) in HEAL_REACH
+                val scorpia = scorpiaOf(guardian)
+                scorpia != null &&
+                    scorpia.hitpoints < scorpia.baseHitpointsLvl &&
+                    guardian.distanceTo(scorpia) in HEAL_REACH
             }
 
     override fun ScriptContext.startup() {
@@ -63,25 +62,24 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
         deps.extensionRegistry.register(LEAVE) { context -> leave(context.npc) }
     }
 
-    private fun queenOf(guardian: Npc): Npc? =
+    private fun scorpiaOf(guardian: Npc): Npc? =
         deps.ownerOf(guardian)?.takeIf { it.isSlotAssigned && it.hitpoints > 0 }
 
     private fun mend(guardian: Npc) {
-        val queen = queenOf(guardian) ?: return
+        val scorpia = scorpiaOf(guardian) ?: return
         val curse = "spotanim.curse_travel".asRSCM(RSCMType.SPOTANIM)
-        guardian.faceNpc(queen)
-        deps.worldRepo.projAnim(ProjAnim.fromNpcToNpc(guardian, queen, curse, HEAL_FLIGHT))
-        queen.heal(HEAL_AMOUNT, showHitsplat = true)
+        guardian.faceNpc(scorpia)
+        deps.worldRepo.projAnim(ProjAnim.fromNpcToNpc(guardian, scorpia, curse, HEAL_FLIGHT))
+        scorpia.heal(HEAL_AMOUNT, showHitsplat = true)
     }
 
     private fun follow(guardian: Npc) {
-        val queen = queenOf(guardian) ?: return
-        if (guardian.distanceTo(queen) == 1) {
+        val scorpia = scorpiaOf(guardian) ?: return
+        if (guardian.distanceTo(scorpia) == 1) {
             guardian.abortRoute()
             return
         }
-        val route = routeFactory.create(guardian.avatar, queen.avatar)
-        guardian.walk(route.map { CoordGrid(it.x, it.z, it.level) })
+        guardian.walkTo(routeFactory, scorpia.avatar)
     }
 
     private fun leave(guardian: Npc) {

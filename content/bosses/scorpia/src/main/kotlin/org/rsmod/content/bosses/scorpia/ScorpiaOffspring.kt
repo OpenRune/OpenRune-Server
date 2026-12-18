@@ -16,7 +16,7 @@ class ScorpiaOffspring @Inject constructor(deps: BossDeps) : BossPluginScript(de
 
             val spit =
                 ability("spit") {
-                    anim("seq.scorpion_update_attack_tail")
+                    anim("seq.small_scorpion_update_attack")
                     soundTo("synth.scorpion_attack")
                     hit {
                         damage(Accuracy(NpcMaxHit()))
