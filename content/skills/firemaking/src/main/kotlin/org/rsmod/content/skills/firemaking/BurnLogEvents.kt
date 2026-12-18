@@ -14,6 +14,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.skillCycles
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.obj.isSuccess
 import org.rsmod.api.repo.loc.LocRepository
@@ -25,6 +26,8 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.FiremakingColoredLogsRow
 import org.rsmod.api.table.FiremakingLogsRow
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.map.Direction
@@ -58,7 +61,7 @@ public class BurnLogEvents @Inject constructor(
     override fun ScriptContext.startup() {
         FiremakingLogsRow.all().forEach { log ->
             onOpHeldU("obj.tinderbox", log.input) {
-                startBurn(log, method = BurnMethod.Tinderbox, logSlot = it.secondSlot)
+                startTinderboxBurn(log, it.secondSlot)
             }
             onOpHeldU(log.input) {
                 val barbarianAnim = it.second.paramOrNull(params.barbarian_firemaking_anim)
@@ -72,14 +75,41 @@ public class BurnLogEvents @Inject constructor(
             onOpObj4(log.input) { startBurn(log, it.obj, BurnMethod.Tinderbox) }
         }
 
-        onPlayerQueueWithArgs("queue.firemaking_light") { processBurnTick(it.args) }
+        onPlayerQueueWithArgs<BurnAction>("queue.firemaking_light") {
+            when (val action = it.args) {
+                is BufferedRelight -> beginBufferedRelight(action)
+                is BurnTask -> processBurnTick(action)
+            }
+        }
+    }
+
+    private fun ProtectedAccess.startTinderboxBurn(log: FiremakingLogsRow, slot: Int) {
+        if ("queue.firemaking_light" in player.queueList) {
+            val item = inv[slot] ?: return
+            // Held input runs before the previous fire catches on this tick.
+            val buffered = BufferedRelight(log, slot, item, coords, worldClock.cycle + 1)
+            weakQueue("queue.firemaking_light", 2, buffered)
+            return
+        }
+        startBurn(log, method = BurnMethod.Tinderbox, logSlot = slot)
+    }
+
+    @OptIn(InternalApi::class)
+    private fun ProtectedAccess.beginBufferedRelight(action: BufferedRelight) {
+        if (player.hitpoints == 0 || player.pendingLogout || player.isPendingLogout() ||
+            worldClock.cycle != action.startCycle || coords != action.tile ||
+            inv[action.slot] !== action.item
+        ) {
+            return
+        }
+        startBurn(action.log, method = BurnMethod.Tinderbox, logSlot = action.slot)
     }
 
     private fun ProtectedAccess.startBurn(
         log: FiremakingLogsRow,
         groundObj: Obj? = null,
         method: BurnMethod,
-        burnAnim: String = "seq.human_createfire",
+        burnAnim: String = TINDERBOX_ANIM,
         logSlot: Int? = null,
     ) {
         if (!canBurn(log, groundObj, method)) {
@@ -90,20 +120,27 @@ public class BurnLogEvents @Inject constructor(
         val obj = groundObj ?: dropLog(log, checkNotNull(logSlot)) ?: return
 
         stopAction()
-        anim(burnAnim)
-        player.spam(
-            when (method) {
-                BurnMethod.Tinderbox -> "You attempt to light the logs."
-                // UNVERIFIED: bow attempt message type (guess)
-                BurnMethod.Bow -> "You attempt to light the logs with your bow."
-            },
-        )
-
-        val cycles = player.skillCycles("stat.firemaking", 4)
-        // Ground ops run after this tick's queue pass; held ops run before it.
-        // UNVERIFIED: first-roll offset matches inventory lights for ground logs (guess)
-        val delay = if (groundObj == null) cycles else (cycles - 1).coerceAtLeast(1)
-        weakQueue("queue.firemaking_light", delay, BurnTask(log, obj, method, coords))
+        val relightDelay = player.firemakingRelightUntil - worldClock.cycle
+        val fastRelight = groundObj == null && method == BurnMethod.Tinderbox &&
+            relightDelay in 1 until BURN_CYCLES
+        val delay = if (fastRelight) {
+            relightDelay
+        } else {
+            anim(burnAnim)
+            player.spam(
+                when (method) {
+                    BurnMethod.Tinderbox -> "You attempt to light the logs."
+                    // UNVERIFIED: bow attempt message type (guess)
+                    BurnMethod.Bow -> "You attempt to light the logs with your bow."
+                },
+            )
+            val cycles = player.skillCycles("stat.firemaking", BURN_CYCLES)
+            // Ground ops run after this tick's queue pass; held ops run before it.
+            // UNVERIFIED: first-roll offset matches inventory lights for ground logs (guess)
+            if (groundObj == null) cycles else (cycles - 1).coerceAtLeast(1)
+        }
+        val task = BurnTask(log, obj, method, coords, animateOnFailure = fastRelight)
+        weakQueue("queue.firemaking_light", delay, task)
     }
 
     private fun ProtectedAccess.dropLog(log: FiremakingLogsRow, slot: Int): Obj? {
@@ -162,7 +199,7 @@ public class BurnLogEvents @Inject constructor(
         if (player.hitpoints == 0 || player.pendingLogout || player.isPendingLogout() ||
             coords != (finishTile ?: task.startTile) || !canBurn(task.log, task.obj, task.method)
         ) {
-            if (finishTile == null) {
+            if (finishTile == null && !task.animateOnFailure) {
                 resetAnim()
             }
             return
@@ -182,8 +219,12 @@ public class BurnLogEvents @Inject constructor(
             )
 
         if (!success) {
+            if (task.animateOnFailure) {
+                anim(TINDERBOX_ANIM)
+                task.animateOnFailure = false
+            }
             // A weak queue added here counts the current tick.
-            weakQueue("queue.firemaking_light", player.skillCycles("stat.firemaking", 4) + 1, task)
+            weakQueue("queue.firemaking_light", player.skillCycles("stat.firemaking", BURN_CYCLES) + 1, task)
             return
         }
 
@@ -219,6 +260,7 @@ public class BurnLogEvents @Inject constructor(
             },
         )
 
+        player.firemakingRelightUntil = worldClock.cycle + BURN_CYCLES
         player.spam("The fire catches and the logs begin to burn.")
         faceSquare(fireCoords)
         soundSynth("synth.fire_lit")
@@ -235,13 +277,24 @@ public class BurnLogEvents @Inject constructor(
         publish(SkillingActionCompleteEvent(player, context))
     }
 
+    private sealed interface BurnAction
+
+    private class BufferedRelight(
+        val log: FiremakingLogsRow,
+        val slot: Int,
+        val item: InvObj,
+        val tile: CoordGrid,
+        val startCycle: Int,
+    ) : BurnAction
+
     private class BurnTask(
         val log: FiremakingLogsRow,
         val obj: Obj,
         val method: BurnMethod,
         val startTile: CoordGrid,
+        var animateOnFailure: Boolean,
         var finishTile: CoordGrid? = null,
-    )
+    ) : BurnAction
 
     enum class BurnMethod {
         Tinderbox,
@@ -259,5 +312,12 @@ public class BurnLogEvents @Inject constructor(
                 else -> 1.0
             }
         }
+    }
+
+    private companion object {
+        const val BURN_CYCLES = 4
+        const val TINDERBOX_ANIM = "seq.human_createfire"
+
+        var Player.firemakingRelightUntil by intVarp("varp.firemaking_relight_until")
     }
 }

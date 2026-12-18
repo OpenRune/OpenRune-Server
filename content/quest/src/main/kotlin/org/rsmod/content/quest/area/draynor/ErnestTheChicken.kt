@@ -9,10 +9,15 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.table.StatComponentsRow
+import org.rsmod.content.quest.area.draynor.ErnestProgress.Companion.COIN_REWARD
+import org.rsmod.content.quest.area.draynor.ErnestProgress.Companion.LAMP
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestProgressState
 import org.rsmod.content.quest.manager.QuestScript
+import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.PathingEntityCommon
@@ -33,16 +38,19 @@ constructor(
         "quest_ernestthechicken",
         "varp.haunted",
         rewards {
-            item("obj.coins", ErnestProgress.CoinReward, label = "${ErnestProgress.CoinReward} Coins")
+            item(LAMP, label = "An Antique Lamp")
+            item("obj.coins", COIN_REWARD, label = "$COIN_REWARD Coins")
         },
-        ItemRewardDisplay("obj.coins"),
+        ItemRewardDisplay("obj.feather", zoom = 400),
     ) {
 
     private val logger = InlineLogger()
+    private val lampSkillLabels = StatComponentsRow.all().associate { it.stat.id to it.levelupLabel }
 
     override fun ScriptContext.init() {
         onOpNpc1("npc.veronica") { startVeronica(it.npc) }
         onOpNpc1("npc.professor_oddenstein") { startOddenstein(it.npc) }
+        onOpHeld1(LAMP) { rubLamp(it.slot) }
     }
 
     override fun subTitle(): String =
@@ -104,7 +112,14 @@ constructor(
 
     private suspend fun Dialogue.veronica() {
         if (quest.isQuestCompleted(player)) {
-            chatNpc(happy, "Thank you again for finding my Ernest.")
+            when {
+                !progress.canReclaimLamp(player) ->
+                    chatNpc(happy, "Thank you again for finding my Ernest.")
+                // UNVERIFIED: replacement dialogue and presentation (wiki description)
+                access.invAdd(access.inv, LAMP, ignoreVirtualStorage = true).success ->
+                    chatNpc(happy, "Here, take another antique lamp.")
+                else -> mesbox("You don't have enough inventory space.")
+            }
             return
         }
         if (quest.questState(player) == QuestProgressState.IN_PROGRESS) {
@@ -137,6 +152,19 @@ constructor(
         quest.advanceQuestStage(access)
         chatPlayer(neutral, "Ok, I'll see what I can do.")
         chatNpc(happy, "Thank you, thank you. I'm very grateful.")
+    }
+
+    private suspend fun ProtectedAccess.rubLamp(slot: Int) {
+        if (!progress.canUseLamp(player)) return
+        val stat = chooseLampSkill("Choose the stat you wish to be advanced!", minLevel = 1) ?: return
+        val name = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
+        if (!progress.spendLamp(this, slot)) return
+        statAdvance(stat, LAMP_XP.toDouble())
+        soundSynth("synth.found_gem")
+        mesbox(
+            "<col=0000ff>Your wish has been granted!</col><br>" +
+                "You have been awarded $LAMP_XP $name experience!"
+        )
     }
 
     private suspend fun Dialogue.oddenstein(npc: Npc) {
@@ -346,6 +374,7 @@ constructor(
     }
 
     private companion object {
+        const val LAMP_XP = 500
         private const val RubberTube = "obj.rubber_tube"
         private const val PressureGauge = "obj.pressure_gauge"
         private const val OilCan = "obj.oil_can"

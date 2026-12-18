@@ -203,11 +203,10 @@ class PrinceAliRescueQuest @Inject constructor() :
         setStage(access, STAGE_STARTED)
     }
 
-    fun complete(access: ProtectedAccess) {
-        if (KEY in access.inv) {
-            access.invDel(access.inv, KEY)
+    fun complete(access: ProtectedAccess): Boolean = quest.completeQuest(access) {
+        if (KEY in inv) {
+            invDel(inv, KEY)
         }
-        setStage(access, STAGE_COMPLETE)
     }
 
     fun keliAsked(player: Player): Boolean = player.keliAsked

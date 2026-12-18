@@ -36,44 +36,34 @@ internal fun Player.invDelWithVirtualStorage(
 
     val physical = inv.physicalCount(type)
     val virtual = storage.additionalCount(this, inv, type)
-    val total = physical + virtual
-
-    if (strict && total < count) {
-        return raw(inv, type, count, slot, strict, placehold, autoCommit)
-    }
-
     val policy = storage.consumePolicy(this, inv, type)
     val (fromInv, fromStorage) =
         when (policy) {
             VirtualItemConsumePolicy.InventoryFirst -> {
-                minOf(count, physical) to (count - minOf(count, physical))
+                val fromSlots = minOf(count, physical)
+                fromSlots to minOf(count - fromSlots, virtual)
             }
             VirtualItemConsumePolicy.StorageFirst -> {
                 val fromStore = minOf(count, virtual)
-                (count - fromStore) to fromStore
+                minOf(count - fromStore, physical) to fromStore
             }
         }
+
+    if (fromStorage <= 0 || (strict && fromInv + fromStorage < count)) {
+        return raw(inv, type, count, slot, strict, placehold, autoCommit)
+    }
 
     if (fromInv > 0) {
         val invResult = raw(inv, type, fromInv, slot, true, placehold, autoCommit)
         if (invResult.failure) {
             return invResult
         }
-        if (fromStorage <= 0) {
-            return invResult.withCompletedCount(count)
-        }
         val removed = storage.removeFromStorage(this, inv, type, fromStorage)
-        if (removed < fromStorage) {
-            return invResult
-        }
-        return invResult.withCompletedCount(count)
+        return invResult.withCounts(count, fromInv + removed)
     }
 
     val removed = storage.removeFromStorage(this, inv, type, fromStorage)
-    if (removed < fromStorage) {
-        return raw(inv, type, count, slot, strict, placehold, autoCommit)
-    }
-    return virtualOnlyTransactionResult(count, autoCommit)
+    return virtualOnlyTransactionResult(count, autoCommit, completed = removed)
 }
 
 internal fun Player.invAddWithVirtualStorage(
@@ -116,12 +106,13 @@ internal fun Player.invAddWithVirtualStorage(
 private fun virtualOnlyTransactionResult(
     count: Int,
     autoCommit: Boolean,
+    completed: Int = count,
 ): TransactionResultList<InvObj> {
     val result =
         TransactionResultList<InvObj>(
             output = { null },
             inventories = emptyList(),
-            results = listOf(TransactionResult.Ok(requested = count, completed = count)),
+            results = listOf(TransactionResult.Ok(requested = count, completed = completed)),
         )
     if (autoCommit) {
         result.commitAll()
@@ -129,14 +120,13 @@ private fun virtualOnlyTransactionResult(
     return result
 }
 
-private fun TransactionResultList<InvObj>.withCompletedCount(
+private fun TransactionResultList<InvObj>.withCounts(
+    requested: Int,
     completed: Int,
-): TransactionResultList<InvObj> {
-    val requested = results.firstOrNull() as? TransactionResult.Ok ?: return this
-    return TransactionResultList(
+): TransactionResultList<InvObj> =
+    TransactionResultList(
         output = output,
         inventories = inventories,
-        results = listOf(TransactionResult.Ok(requested = requested.requested, completed = completed)),
+        results = listOf(TransactionResult.Ok(requested = requested, completed = completed)),
         err = err,
     )
-}

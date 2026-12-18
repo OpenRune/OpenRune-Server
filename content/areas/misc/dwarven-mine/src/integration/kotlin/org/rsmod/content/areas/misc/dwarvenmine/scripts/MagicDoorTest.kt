@@ -1,18 +1,82 @@
 package org.rsmod.content.areas.misc.dwarvenmine.scripts
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.util.CombinedId
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
+import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.player.interact.LocUInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.areas.misc.dwarvenmine.npcs.IceMountainNpcs
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.MAGIC_DOOR_ITEMS
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.STAGE_TASK
+import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.secretTold
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.map.CoordGrid
 
+@Execution(ExecutionMode.SAME_THREAD)
 class MagicDoorTest {
+    @Test
+    fun GameTestState.`Thalzar door takes items only after the Oracle speaks and stays unlocked`() =
+        runInjectedGameTest(LocUInteractions::class, null, DwarvenMineLocScript::class, IceMountainNpcs::class) { locUses ->
+            val previousPolicy = QuestRequirements.activePolicy()
+            QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.RespectProgress))
+            try {
+                val door = placeDoor()
+                player.placeAt(WEST)
+                player.setVarBit("varbit.dragon_slayer_progress", STAGE_TASK)
+                for ((slot, item) in MAGIC_DOOR_ITEMS.withIndex()) {
+                    player.inv[slot] = InvObj(item, 1)
+                    useOnDoor(door, locUses, item, slot)
+                    advance()
+                }
+                for (item in MAGIC_DOOR_ITEMS) {
+                    assertEquals(1, player.inv.count(item), "$item before the riddle")
+                }
+                player.opLoc1(door)
+                advance(15)
+                assertEquals(WEST, player.coords)
+                assertExists(door)
+
+                val oracle = Npc("npc.oracle", WEST.translateZ(1))
+                player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(oracle))) }
+                resumeDialogue("component.chatmenu:options", sub = 1)
+                assertEquals(0, player.secretTold)
+                resumeDialogue("component.chat_right:continue")
+                assertEquals(1, player.secretTold)
+                player.clearPendingAction()
+
+                for ((slot, item) in MAGIC_DOOR_ITEMS.withIndex()) {
+                    useOnDoor(door, locUses, item, slot)
+                    advance()
+                    assertEquals(0, player.inv.count(item), "$item after the riddle")
+                }
+                advanceUntil({ player.coords == EAST }, timeoutTicks = 15)
+                assertRestoration(door)
+
+                player.secretTold = 0
+                crossDoor(player, door, WEST)
+            } finally {
+                QuestRequirements.install(previousPolicy)
+            }
+        }
+
     @Test
     fun GameTestState.`uninterrupted crossings restore the door in stages from either side`() =
         runGameTest(DwarvenMineLocScript::class) {
@@ -41,6 +105,27 @@ class MagicDoorTest {
             crossDoor(other, door, WEST)
             assertRestoration(door)
         }
+
+    private fun GameTestScope.useOnDoor(
+        door: BoundLocInfo,
+        locUses: LocUInteractions,
+        item: String,
+        slot: Int,
+    ) {
+        val objType = checkNotNull(ServerCacheManager.getItem(item.asRSCM(RSCMType.OBJ)))
+        val locType = checkNotNull(ServerCacheManager.getObject(door.id))
+        player.withProtectedAccess {
+            locUses.interactOp(this, door, door, locType, objType, inv, slot)
+        }
+    }
+
+    private fun GameTestScope.resumeDialogue(component: String, sub: Int = -1) {
+        val packed = component.asRSCM(RSCMType.COMPONENT)
+        ResumePauseButtonHandler().handle(
+            player,
+            ResumePauseButton(CombinedId(packed ushr 16, packed and 0xffff), sub),
+        )
+    }
 
     private fun GameTestScope.placeDoor(): BoundLocInfo =
         placeMapLoc(DOOR, "loc.dragon_slayer_qip_magic_door", angle = LocAngle.North)

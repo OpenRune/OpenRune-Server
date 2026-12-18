@@ -14,8 +14,6 @@ import org.rsmod.content.quest.area.misthalin.SceneCamera
 import org.rsmod.content.quest.area.misthalin.SceneCreepRate
 import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.misthalin.lockedScene
-import org.rsmod.content.quest.manager.Quest
-import org.rsmod.content.quest.manager.questScrollClosesFade
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
@@ -68,7 +66,6 @@ internal object ReleaseScene {
 }
 
 internal class TheRestlessGhostCutscene(
-    private val quest: Quest,
     private val regionRepo: RegionRepository,
     private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
@@ -131,10 +128,6 @@ internal class TheRestlessGhostCutscene(
                 )
                 delay(HoldTicks)
             }
-        }
-
-        if (quest.completeQuest(access)) {
-            access.player.questScrollClosesFade = true
         }
     }
 

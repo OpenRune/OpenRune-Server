@@ -1,7 +1,10 @@
 package org.rsmod.api.mechanics.burn
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.game.process.npc.NpcTimerProcessor
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.npcTypeFactory
@@ -63,6 +66,36 @@ class BurnTimingTest {
 
             assertEquals(listOf(1) + List(9) { 2 } + listOf(1), damage)
             assertEquals(0, burn.consume(npc))
+        }
+
+    @Test
+    fun GameTestState.`burn pulses respect current NPC ranged protection and immunity`() =
+        runInjectedGameTest(Dependencies::class, null, BurnTimerScript::class) { (burn, timers) ->
+            val npc = spawnNpc(
+                CoordGrid(0, 50, 50, 0, 0),
+                npcTypeFactory.create { hitpoints = 100 },
+            )
+            repeat(2) { assertTrue(burn.inflict(npc)) }
+
+            fun assertPulseDamage(expected: Int) {
+                repeat(4) { timers.process(npc) }
+                assertEquals(1, npc.queueList.size)
+                val hit = npc.queueList.iterator()!!.next().args as Hit
+                assertEquals(expected, hit.damage)
+                assertEquals(hitmark_groups.burn.lit.asRSCM(RSCMType.HITMARK), hit.hitmark.public)
+                npc.queueList.clear()
+            }
+
+            assertPulseDamage(2)
+            npc.vars["varn.protect_ranged"] = 50
+            assertPulseDamage(1)
+            npc.vars["varn.protect_ranged"] = 100
+            assertPulseDamage(0)
+            npc.vars["varn.protect_ranged"] = 0
+            npc.vars["varn.immune_ranged"] = 1
+            assertPulseDamage(0)
+            npc.vars["varn.immune_ranged"] = 0
+            assertPulseDamage(2)
         }
 
     private data class Dependencies @Inject constructor(

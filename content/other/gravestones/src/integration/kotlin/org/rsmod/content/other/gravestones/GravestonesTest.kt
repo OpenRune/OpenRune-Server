@@ -26,6 +26,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 
 /* Obj transaction system is not thread-safe. */
@@ -283,6 +284,100 @@ class GravestonesTest {
         }
 
     @Test
+    fun GameTestState.`standard death keeps an equipped item when bonds fill the inventory`() =
+        runGraveTest { deps ->
+            val bond = InvObj("obj.osrs_bond_untradeable")
+            val staff = InvObj("obj.dramen_staff")
+            val wornSlot = getInvObj(staff).wearpos1
+            for (slot in player.inv.indices) {
+                player.inv[slot] = bond
+            }
+            player.worn[wornSlot] = staff
+            val context = deathContext(inInstance = false)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(List(28) { bond }, player.inv.objs.toList())
+            assertEquals(staff, player.worn[wornSlot])
+            assertEquals(1, player.worn.occupiedSpace())
+            assertTrue(player.grave.isEmpty())
+            assertTrue(deps.objs.findAll(DEATH).none { it.type == bond.id || it.type == staff.id })
+        }
+
+    @Test
+    fun GameTestState.`instance death keeps a full inventory and equipped untradeable`() =
+        runGraveTest { deps ->
+            val staff = InvObj("obj.dramen_staff")
+            val wornSlot = getInvObj(staff).wearpos1
+            for (slot in player.inv.indices) {
+                player.inv[slot] = InvObj(staff)
+            }
+            player.worn[wornSlot] = staff
+            val context = deathContext(inInstance = true)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(List(28) { staff }, player.inv.filterNotNull { true })
+            assertEquals(staff, player.worn[wornSlot])
+            assertEquals(1, player.worn.occupiedSpace())
+            assertTrue(player.grave.isEmpty())
+            assertTrue(deps.objs.findAll(DEATH).none { it.type == staff.id })
+        }
+
+    @Test
+    fun GameTestState.`instance death moves a kept worn item into the last free inventory slot`() =
+        runGraveTest { deps ->
+            val staff = InvObj("obj.dramen_staff")
+            for (slot in 1 until player.inv.size) {
+                player.inv[slot] = InvObj(staff)
+            }
+            player.worn[getInvObj(staff).wearpos1] = staff
+            val context = deathContext(inInstance = true)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(List(28) { staff }, player.inv.objs.toList())
+            assertTrue(player.worn.isEmpty())
+            assertTrue(player.grave.isEmpty())
+            assertTrue(deps.objs.findAll(DEATH).none { it.type == staff.id })
+        }
+
+    @Test
+    fun GameTestState.`instance death leaves only the lowest priority worn overflow equipped`() =
+        runGraveTest { deps ->
+            val staff = InvObj("obj.dramen_staff")
+            val amulet = InvObj("obj.amulet_of_ghostspeak")
+            val boots = InvObj("obj.leather_boots")
+            for (slot in 1 until player.inv.size) {
+                player.inv[slot] = InvObj(staff)
+            }
+            player.worn[getInvObj(staff).wearpos1] = staff
+            player.worn[getInvObj(amulet).wearpos1] = amulet
+            player.worn[getInvObj(boots).wearpos1] = boots
+            val context = deathContext(inInstance = true)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context)).copy(keepCount = 0)
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            val overflow = result.kept.last { it === staff || it === amulet }
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(result.kept.filterNot { it === overflow }, player.inv.objs.toList())
+            assertEquals(28, player.inv.occupiedSpace())
+            assertEquals(1, player.worn.occupiedSpace())
+            assertEquals(overflow, player.worn[getInvObj(overflow).wearpos1])
+            assertTrue(player.grave.isEmpty())
+            val ground = deps.objs.findAll(DEATH)
+            assertTrue(ground.none { it.type == staff.id || it.type == amulet.id })
+            assertEquals(1, ground.single { it.type == boots.id }.count)
+        }
+
+    @Test
     fun GameTestState.`food forms a supply pile while the setting is on`() =
         runGraveTest { deps ->
             val held = standardDeath(deps, supplyPilesDisabled = false)
@@ -479,25 +574,27 @@ class GravestonesTest {
         player.inv[0] = InvObj(pricey, 1)
         player.inv[1] = InvObj(cheap, 1)
         player.inv[2] = InvObj(food, 1)
-        val context =
-            PlayerDeathContext(
-                player = player,
-                coords = DEATH,
-                inWilderness = false,
-                wildernessLevel = 0,
-                inRevenantCaves = false,
-                inInstance = false,
-                isSkulled = false,
-                hasProtectItem = false,
-                recentPvpDamage = false,
-                gamemode = 0,
-                killer = null,
-            )
+        val context = deathContext(inInstance = false)
         val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context)).copy(keepCount = 1)
         val result = deps.drops.selectDrops(player, context, handling)
         deps.drops.applyDrops(player, result, handling, DEATH)
         return player.inv.filterNotNull { true } + player.grave.filterNotNull { true }
     }
+
+    private fun GameTestScope.deathContext(inInstance: Boolean) =
+        PlayerDeathContext(
+            player = player,
+            coords = DEATH,
+            inWilderness = false,
+            wildernessLevel = 0,
+            inRevenantCaves = false,
+            inInstance = inInstance,
+            isSkulled = false,
+            hasProtectItem = false,
+            recentPvpDamage = false,
+            gamemode = 0,
+            killer = null,
+        )
 
     private fun GameTestScope.openGrave() {
         player.ifOpenOverlay(Gravestones.INTERFACE, "component.toplevel_osrs_stretch:floater")

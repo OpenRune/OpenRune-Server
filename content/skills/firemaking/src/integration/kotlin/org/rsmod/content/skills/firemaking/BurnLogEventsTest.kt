@@ -7,26 +7,33 @@ import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.events.PlayerSkillRollEvents
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.ObjEvents
 import org.rsmod.api.player.queueDeath
+import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.obj.isSuccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.events.EventBus
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.obj.Obj
+import org.rsmod.game.seq.EntitySeq
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
+@ResourceLock("PlayerSkillXP.eventBus")
 class BurnLogEventsTest {
     @Test
     fun GameTestState.`one chosen inventory log becomes private and burns a tick after the step`() =
@@ -57,6 +64,8 @@ class BurnLogEventsTest {
 
             player.clearPendingAction()
             lightInventoryLog(slot = 1)
+            val relightTile = player.coords
+            assertEquals(1, player.inv[1]?.count)
             advance()
             val fire = locs.findExact(TILE, LocShape.CentrepieceStraight)
             assertNotNull(fire)
@@ -64,7 +73,140 @@ class BurnLogEventsTest {
             assertTrue(objs.findAll(TILE).none())
             assertEquals(xpBefore + PlayerStatMap.toFineXP(40.0).toInt(), firemakingXp())
             assertEquals(SynthSound("synth.fire_lit".asRSCM(RSCMType.SYNTH), 1, 0), client.single<SynthSound>())
-            assertTrue(objs.findAll(player.coords).single().isOriginalOwner(player))
+            assertEquals(1, player.inv[1]?.count)
+            assertTrue(objs.findAll(relightTile).none())
+
+            advance()
+            assertNull(player.inv[1])
+            assertTrue(objs.findAll(relightTile).single().isOriginalOwner(player))
+            assertMessageNotSent(ATTEMPT)
+            advance(ticks = 2)
+            assertEquals(relightTile.translateX(-1), player.coords)
+            assertNull(locs.findExact(relightTile, LocShape.CentrepieceStraight))
+            advance()
+            assertNotNull(locs.findExact(relightTile, LocShape.CentrepieceStraight))
+            assertEquals(xpBefore + PlayerStatMap.toFineXP(80.0).toInt(), firemakingXp())
+        }
+
+    @ParameterizedTest
+    @ValueSource(ints = [1, 2, 3, 4])
+    fun `relight timing depends on when its log drops`(offset: Int, state: GameTestState) =
+        state.runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs) ->
+            seedBurner()
+            player.inv[1] = InvObj("obj.logs")
+            player.inv[2] = InvObj("obj.logs")
+            lightInventoryLog(slot = 1)
+            advance(ticks = 5)
+            val tile = player.coords
+            val xpBefore = firemakingXp()
+
+            advance(ticks = offset - 1)
+            client.clearOutgoing()
+            lightInventoryLog(slot = 2)
+            assertNull(player.inv[2])
+            assertTrue(objs.findAll(tile).single().isOriginalOwner(player))
+            val untilStep = if (offset < 4) {
+                assertMessageNotSent(ATTEMPT)
+                4 - offset
+            } else {
+                assertMessageSent(ATTEMPT)
+                4
+            }
+
+            advance(ticks = untilStep - 1)
+            assertEquals(tile, player.coords)
+            advance()
+            assertEquals(tile.translateX(-1), player.coords)
+            assertEquals(xpBefore, firemakingXp())
+            assertNull(locs.findExact(tile, LocShape.CentrepieceStraight))
+
+            advance()
+            assertNotNull(locs.findExact(tile, LocShape.CentrepieceStraight))
+            assertTrue(objs.findAll(tile).none())
+            assertEquals(xpBefore + PlayerStatMap.toFineXP(40.0).toInt(), firemakingXp())
+        }
+
+    @Test
+    fun GameTestState.`failed fast roll starts the animation and retries without another drop`() =
+        runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs, events) ->
+            seedBurner()
+            player.inv[1] = InvObj("obj.logs")
+            player.inv[2] = InvObj("obj.logs")
+            lightInventoryLog(slot = 1)
+            advance(ticks = 5)
+            val tile = player.coords
+            val xpBefore = firemakingXp()
+            val oldBus = PlayerSkillXP.eventBus
+            var rolls = 0
+            var sequence = -1
+            events.subscribeUnbound(GameLifecycle.UpdateInfo::class.java) {
+                sequence = player.pendingSequence.id
+            }
+            PlayerSkillXP.eventBus = EventBus().apply {
+                subscribeUnbound(PlayerSkillRollEvents.Modify::class.java) {
+                    success = ++rolls > 1
+                }
+            }
+            try {
+                lightInventoryLog(slot = 2)
+                val log = objs.findAll(tile).single()
+                advance()
+                assertEquals(EntitySeq.NULL.id, sequence)
+                advance(ticks = 2)
+                assertEquals(tile, player.coords)
+                assertEquals(xpBefore, firemakingXp())
+                assertMessageNotSent(ATTEMPT)
+                assertEquals("seq.human_createfire".asRSCM(RSCMType.SEQ), sequence)
+                assertEquals(1, rolls)
+
+                advance(ticks = 4)
+                assertEquals(tile.translateX(-1), player.coords)
+                assertEquals(log, objs.findAll(tile).single())
+                assertEquals(xpBefore, firemakingXp())
+                advance()
+                assertNotNull(locs.findExact(tile, LocShape.CentrepieceStraight))
+                assertTrue(objs.findAll(tile).none())
+                assertEquals(xpBefore + PlayerStatMap.toFineXP(40.0).toInt(), firemakingXp())
+                assertEquals(2, rolls)
+            } finally {
+                PlayerSkillXP.eventBus = oldBus
+            }
+        }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["click", "blocked tile", "replacement", "missing tinderbox"])
+    fun `buffered relight rechecks the click before dropping its log`(interruption: String, state: GameTestState) =
+        state.runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs) ->
+            seedBurner()
+            player.inv[1] = InvObj("obj.logs")
+            player.inv[2] = InvObj("obj.logs")
+            lightInventoryLog(slot = 1)
+            advance(ticks = 4)
+            player.clearPendingAction()
+            lightInventoryLog(slot = 2)
+            val tile = player.coords
+            advance()
+            val xpBefore = firemakingXp()
+
+            when (interruption) {
+                "click" -> player.clearPendingAction()
+                "blocked tile" -> placeMapLoc(tile, "loc.fire")
+                "replacement" -> player.inv[2] = InvObj("obj.logs")
+                "missing tinderbox" -> player.inv[0] = null
+            }
+            advance()
+            if (interruption == "blocked tile") {
+                assertMessageSent("You can't light a fire here.")
+            }
+            if (interruption == "missing tinderbox") {
+                assertMessageSent("You do not have any fire source to light this.")
+            }
+            advance(ticks = 5)
+            assertNotNull(locs.findExact(TILE, LocShape.CentrepieceStraight))
+            assertEquals(tile, player.coords)
+            assertEquals(1, player.inv[2]?.count)
+            assertTrue(objs.findAll(tile).none())
+            assertEquals(xpBefore, firemakingXp())
         }
 
     @ParameterizedTest
@@ -138,9 +280,10 @@ class BurnLogEventsTest {
 
     private fun GameTestScope.firemakingXp(): Int = player.statMap.getFineXP("stat.firemaking")
 
-    data class Deps @Inject constructor(val objs: ObjRegistry, val locs: LocRepository)
+    data class Deps @Inject constructor(val objs: ObjRegistry, val locs: LocRepository, val events: EventBus)
 
     private companion object {
+        const val ATTEMPT = "You attempt to light the logs."
         val TILE = CoordGrid(0, 50, 50, 10, 10)
     }
 }

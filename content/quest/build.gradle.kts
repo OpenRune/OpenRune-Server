@@ -34,6 +34,10 @@ dependencies {
     implementation(projects.api.spells)
     implementation(libs.rsprot.api)
     integrationImplementation(projects.api.death)
+    integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.objPlugin)
+    integrationImplementation(projects.api.registry)
     integrationImplementation(libs.rsprot.api)
 }
