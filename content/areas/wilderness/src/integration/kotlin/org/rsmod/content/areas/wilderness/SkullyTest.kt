@@ -3,6 +3,7 @@ package org.rsmod.content.areas.wilderness
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -18,38 +19,59 @@ import org.rsmod.game.inv.InvObj
 @Execution(ExecutionMode.SAME_THREAD)
 class SkullyTest {
     @Test
-    fun GameTestState.`only regular players without a Wilderness kill need the extra loot explanation`() =
+    fun GameTestState.`all chest explanations cover key loss and transfer before returning to the menu`() =
         runGameTest(SkullyScript::class) {
             val skully = Npc("npc.wildy_hub_refugee1", player.coords.translateZ(1))
-            fun explainChest() {
+            fun explainChest(newcomer: Boolean, iron: Boolean) {
                 player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(skully))) }
                 respond()
                 respond(1)
-                respond()
-                assertModalOpen("interface.chat_right")
-                respond()
+                npcPage("loot")
+                playerPage(if (newcomer) "haven't" else "yes")
+                if (newcomer) npcPage("loot")
+                npcPage("enchantment")
+                playerPage("how")
+                npcPage("chest")
+                playerPage("lose")
+                npcPage("key")
+                npcPage("skull")
+                playerPage("their key")
+                npcPage("open")
+                if (iron) {
+                    npcPage("Iron")
+                } else {
+                    npcPage("worth")
+                    npcPage("destroy")
+                }
+                npcPage("food")
+                npcPage("fee")
+                assertModalOpen("interface.chatmenu")
+                player.clearPendingAction()
             }
 
-            explainChest()
-            assertModalOpen("interface.chat_left")
-            respond()
-            assertModalOpen("interface.chat_left")
-            respond()
-            assertModalOpen("interface.chat_right")
-            player.clearPendingAction()
-
+            explainChest(newcomer = true, iron = false)
             player.setVarBit("varbit.wildy_has_player_kill", 1)
-            explainChest()
-            respond()
-            assertModalOpen("interface.chat_right")
-            player.clearPendingAction()
-
+            explainChest(newcomer = false, iron = false)
             player.setVarBit("varbit.wildy_has_player_kill", 0)
             player.gamemode = PlayerGamemode.IRONMAN
-            explainChest()
-            respond()
-            assertModalOpen("interface.chat_right")
+            explainChest(newcomer = false, iron = true)
         }
+
+    private fun GameTestScope.npcPage(topic: String) {
+        assertModalOpen("interface.chat_left")
+        checkPage(topic)
+    }
+
+    private fun GameTestScope.playerPage(topic: String) {
+        assertModalOpen("interface.chat_right")
+        checkPage(topic)
+    }
+
+    private fun GameTestScope.checkPage(topic: String) {
+        val text = client.filterIsInstance<MessageGame>().last().message.substringAfter('|')
+        check(text.contains(topic, ignoreCase = true)) { "Expected '$topic' in '$text'" }
+        respond()
+    }
 
     @Test
     fun GameTestState.`settings cannot sell keys and talk requires a separate payment confirmation`() =

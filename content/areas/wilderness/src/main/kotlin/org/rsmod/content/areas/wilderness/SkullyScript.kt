@@ -61,24 +61,44 @@ class SkullyScript @Inject constructor() : PluginScript() {
     }
 
     private suspend fun Dialogue.explainChest() {
-        chatNpc(quiz, "Ever tried picking up a fallen player's loot before the next fight starts?")
+        chatNpc(quiz, "Ever won a fight out there, then had to scramble to pick up all the loot?")
         if (!player.isAnyIronman && !player.hasWildernessKill) {
-            chatPlayer(neutral, "I haven't beaten another player in the Wilderness yet.")
-            chatNpc(neutral, "When you do, their loot lands at your feet. Picking it all up takes time.")
+            chatPlayer(neutral, "I haven't killed another player in the Wilderness.")
+            chatNpc(
+                neutral,
+                "Ah. Well, the loot ends up on the ground. Not much fun sorting it with " +
+                    "someone on your heels.",
+            )
         } else {
-            chatPlayer(quiz, "Aye. What about it?")
+            chatPlayer(neutral, "Yes, and I'd rather not hang about out there.")
         }
-        chatNpc(neutral, "My enchantment whisks the loot away for safekeeping.")
-        chatPlayer(quiz, "How do I get it back?")
+        chatNpc(happy, "My enchantment tucks it all away in a pocket of another dimension.")
+        chatPlayer(quiz, "How am I meant to reach it there?")
+        chatNpc(neutral, "You get a key instead. Take it to a loot chest to get at your haul.")
+        chatPlayer(worried, "Is it safe there? What if I lose the key?")
+        chatNpc(neutral, "The loot stays put, but without the key you've no way back in.")
+        chatNpc(
+            shifty,
+            "Carry up to five if you like, but that skull over your head gives the game away. " +
+                "Whoever kills you gets your keys.",
+        )
+        chatPlayer(quiz, "So if I kill someone carrying a key, I can use their key here?")
+        chatNpc(shifty, "Aye. The chest opens for the key, not the name of its last owner.")
+        if (player.isAnyIronman) {
+            chatNpc(
+                neutral,
+                "As an Iron player you can inspect the loot or destroy it, but you can't take it.",
+            )
+        } else {
+            chatNpc(neutral, "Ask me any time and I'll tell you what your takings were worth.")
+            chatNpc(neutral, "You can also tell the chest to destroy anything you don't want.")
+        }
+        chatNpc(happy, "Mind you, I rescue the food. No sense wasting a good pie.")
         chatNpc(
             neutral,
-            "You get a key for the loot chest instead. You can carry five, but whoever kills " +
-                "you gets the keys and whatever's left in them.",
+            "Found keys work for free. There's a one-off fee if you want me to make keys " +
+                "for your own kills.",
         )
-        if (player.isAnyIronman) {
-            chatNpc(neutral, "As an Iron player, you can look at the loot or destroy it, but you can't take it.")
-        }
-        chatNpc(neutral, "I'll keep a tally of what you claim and what you destroy.")
     }
 
     private suspend fun Dialogue.offerKeys(): Boolean {
