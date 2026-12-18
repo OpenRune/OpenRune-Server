@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+  <!-- See logback.novice.xml: duplicate configs on the classpath make logback dump its status. -->
+  <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+
+  <conversionRule conversionWord="ts" class="org.rsmod.server.logging.TimestampColorConverter" />
+  <conversionRule conversionWord="lvl" class="org.rsmod.server.logging.LevelColorConverter" />
+  <conversionRule conversionWord="hlmsg" class="org.rsmod.server.logging.MessageColorConverter" />
+  <conversionRule conversionWord="dim" class="org.rsmod.server.logging.DimConverter" />
+
   <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <filter class="org.rsmod.server.logging.NoopMigrationFilter" />
     <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} %M - %msg%n</pattern>
+      <pattern>%ts{yyyy-MM-dd HH:mm:ss.SSS} %lvl %dim([%thread] %logger{36} %M) - %hlmsg%n</pattern>
       <charset>utf8</charset>
     </encoder>
   </appender>

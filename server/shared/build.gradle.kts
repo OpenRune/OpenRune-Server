@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.engine.map)
     implementation(projects.engine.module)
     implementation(projects.engine.plugin)
+    implementation(projects.server.logging)
 }
 
 fun findPlugins(): List<Project> =

@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+  <!--
+    The runtime classpath carries several logback.xml copies (this one, or-cache's and
+    openrune-central's). Logback uses the first it finds and prints its whole startup status as a
+    warning because of the duplicates; the configs are equivalent, so silence the status printer
+    rather than the boot output.
+  -->
+  <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+
+  <conversionRule conversionWord="ts" class="org.rsmod.server.logging.TimestampColorConverter" />
+  <conversionRule conversionWord="lvl" class="org.rsmod.server.logging.LevelColorConverter" />
+  <conversionRule conversionWord="hlmsg" class="org.rsmod.server.logging.MessageColorConverter" />
+
   <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <filter class="org.rsmod.server.logging.NoopMigrationFilter" />
     <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-      <pattern>%d{HH:mm:ss} [%level] - %msg%n</pattern>
+      <pattern>%ts %lvl %hlmsg%n</pattern>
       <charset>utf8</charset>
     </encoder>
   </appender>
@@ -17,4 +30,24 @@
   <logger name="org.flywaydb" level="WARN" />
   <logger name="com.zaxxer.hikari" level="WARN" />
   <logger name="org.reflections" level="WARN" />
+
+  <!-- One INFO line per definition table (25+ lines) every time the cache is opened for reading. -->
+  <logger name="dev.openrune.cache.filestore.definition" level="WARN" />
+
+  <!-- "Autoreload is disabled..." and "Responding at http://..." from the central HTTP server. -->
+  <logger name="io.ktor" level="WARN" />
+
+  <!--
+    Bind time, ports, revision and client types; reported together in the server-ready line.
+    rsprot logs them from a companion object, whose logger carries the `$Companion` suffix.
+  -->
+  <logger name="net.rsprot.protocol.api.NetworkService" level="WARN" />
+  <logger name="net.rsprot.protocol.api.NetworkService$Companion" level="WARN" />
+
+  <!--
+    Central's boot chatter: the bound ports and its bare ready marker (CentralApplication still
+    logs "OpenRune Central is online (http=..., world-link=...)"), and the NOTIFY channel count.
+  -->
+  <logger name="dev.or2.central.embed.CentralEmbeddedServer" level="WARN" />
+  <logger name="dev.or2.central.notify.PgNotifyService" level="WARN" />
 </configuration>
