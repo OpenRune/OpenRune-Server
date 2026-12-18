@@ -5,9 +5,7 @@ plugins {
 dependencies {
     findValidApiSubProjects().forEach { api(it) }
     findPlugins().forEach { api(it) }
-    implementation(libs.guice)
     implementation(libs.kotlin.reflect)
-    implementation(libs.openrs2.cache)
     implementation(projects.api.gameProcess)
     implementation(projects.api.parsers.json)
     implementation(projects.engine.annotations)

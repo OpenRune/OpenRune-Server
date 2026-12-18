@@ -51,6 +51,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.spells.autocast.MagicSpellbookManager
 import org.rsmod.api.utils.format.formatAmount
+import org.rsmod.api.utils.format.levenshteinSimilarity
 import org.rsmod.api.utils.system.SafeServiceExit
 import org.rsmod.game.GameUpdate
 import org.rsmod.game.cheat.Cheat
@@ -74,7 +75,6 @@ import org.rsmod.plugin.loader.PluginStatus
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.loc.LocLayerConstants
-import org.simmetrics.metrics.StringMetrics
 
 class AdminCommands
 @Inject
@@ -92,8 +92,6 @@ constructor(
     private val spellbooks: MagicSpellbookManager,
 ) : PluginScript() {
     private val logger = InlineLogger()
-
-    private val levenshteinMetric = StringMetrics.levenshtein()
 
     private var Player.insideWilderness by boolVarBit("varbit.inside_wilderness")
 
@@ -1096,7 +1094,7 @@ constructor(
         var bestMatchScore = 0.0f
         var bestMatchName: String? = null
         for (name in names) {
-            val score = levenshteinMetric.compare(normalizedInput, name.replace("_", " "))
+            val score = normalizedInput.levenshteinSimilarity(name.replace("_", " "))
             if (score > bestMatchScore) {
                 bestMatchScore = score
                 bestMatchName = name

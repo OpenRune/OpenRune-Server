@@ -57,6 +57,36 @@ jobs:
           sys.exit(failed)
           PY
 
+  module-deps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check dependency declarations in changed modules
+        id: check
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
+        run: |
+          report_dir="$RUNNER_TEMP/module-deps"
+          mkdir -p "$report_dir"
+          printf '%s\n' "${{ github.event.pull_request.number || inputs.pull_request }}" \
+            > "$report_dir/pr-number.txt"
+          git fetch --no-tags --depth=0 origin "$BASE_REF"
+          python3 tools/scripts/check_module_deps.py \
+            --base "origin/$BASE_REF" --report "$report_dir/report.txt"
+
+      - name: Upload dependency report
+        if: ${{ !cancelled() && steps.check.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: module-deps-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/module-deps
+          if-no-files-found: error
+
   gameval-conflicts:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/gameval-conflicts.yml

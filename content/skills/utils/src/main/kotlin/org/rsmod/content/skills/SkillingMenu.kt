@@ -23,6 +23,7 @@ data class SkillMultiSelection(
 data class SkillMultiEntry(
     val internal: String,
     val materials: List<Material> = emptyList(),
+    val label: String? = null,
 ) {
 
     val item: ItemServerType
@@ -269,7 +270,7 @@ private fun skillmultiSetupArgs(
 
         available.forEach { (entry, _) ->
             append('|')
-            append(entry.item.name)
+            append(entry.label ?: entry.item.name)
         }
 
         if (config.padLabels) {
