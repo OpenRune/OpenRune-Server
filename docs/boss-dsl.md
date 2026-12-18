@@ -790,7 +790,7 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | Member | `Effect.Hit` field | Meaning |
 |---|---|---|
 | `damage(expr: DamageExpr)` / `damage(range).roll()` / `damage(range).random()` | `damage` | Required. See "Targets, tiles, conditions and expressions" for damage expressions. |
-| `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `WyvernIce`, `Typeless`. |
+| `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `DragonfireElvarg`, `DragonfireVorkath`, `WyvernIce`, `Typeless`. |
 | `target = ...` | `target` | Default `CurrentTarget`. `Single` or `Multi` player expression. |
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
 | `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying` | Graphic on the struck player. |
@@ -798,10 +798,12 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
 | `onHit(effect, evenOnMiss = false)` | `onHit`, `onHitEvenOnMiss` | Effect run when the hit lands. |
-| `lifesteal(percent)` | `lifesteal` | Heals the boss for `percent` of the landed damage. |
+| `lifesteal(percent, showHitsplat = false)` | `lifesteal`, `lifestealHitsplat` | Heals the boss for `percent` of the landed damage, optionally with a heal splat. |
 
 `HitType`s `Dragonfire`, `DragonfireMetal` and `WyvernIce` roll through
 `DragonfireProtection.resolveMaxHit` (shields, potions) instead of using the expression directly.
+So do `DragonfireElvarg` and `DragonfireVorkath`, with those two bosses' own caps. Vorkath's prayer
+cap is part of that, so give his breath `penetration(100)` or Protect from Magic blocks it as well.
 
 Runtime (`applyHit`), for each resolved player:
 
@@ -847,6 +849,8 @@ fun projectile(
     onImpact: Effect? = null,
     from: TargetExpr.Single? = null,
     impactRounding: ImpactRounding = ImpactRounding.Down,
+    landing: LandingFx? = null,
+    onImpactWithHit: Boolean = false,
 ): Effect
 // AbilityBuilder: the same parameters, plus projectile { spotanim = "..."; ...; hit { ... } }
 ```
@@ -864,6 +868,8 @@ fun projectile(
 | `onImpact` | Effect run on the impact tick with `ImpactTile` bound to the destination. |
 | `from` | Launch tile without an entity anchor (e.g. `toward(Centre, CurrentTarget, 2.0)`); the caster when null. |
 | `impactRounding` | Which tick a flight ending mid-tick resolves on. |
+| `landing` | `landingFx(spotanim, height, synth)` on the target player as the flight ends, whatever the hit rolls and even with no `hit`. |
+| `onImpactWithHit` | Runs `onImpact` on the tick a `hit` of this projectile would land, one earlier than the default. |
 
 `ProjectileConfig` (`spec/BossSpec.kt`):
 
@@ -973,7 +979,9 @@ fun venom(chance: Int = 1, outOf: Int = 1): Effect
 fun venom(odds: Odds): Effect
 fun freeze(ticks: Int, chance: Int = 1, outOf: Int = 1): Effect
 fun freeze(ticks: Int, odds: Odds): Effect
-// AbilityBuilder has all six.
+fun freeze(ticks: Int, force: Boolean, notify: Boolean = true): Effect
+fun unfreeze(): Effect
+// AbilityBuilder has the first six; `include(...)` the others.
 ```
 
 Rolls `random.of(outOf) < chance` and applies `CombatEffects.poison(target, damage)` /
@@ -981,6 +989,11 @@ Rolls `random.of(outOf) < chance` and applies `CombatEffects.poison(target, dama
 target, same tick. `Odds` is `chance chancesIn outOf`, e.g. `poison(6, 1 chancesIn 4)`. Venom
 respects toxin immunity and does nothing to an already-envenomed player. To roll it only when an
 attack lands, put it in the hit's `onHit(venom(1, 3))`.
+
+`freeze` does nothing to a player who is already frozen or still immune from an earlier freeze.
+`force = true` ignores both, for a freeze that is part of the mechanic itself. `notify = false`
+leaves out the standard "You have been frozen!" when the attack has a message of its own.
+`unfreeze()` ends the current target's freeze early and starts the usual immunity.
 
 `poison(damage)` starts ongoing poison without an immediate hit. Its first hit is queued after
 30 ticks; upgrading an existing poison keeps the running timer. Immediate poison-type contact
@@ -1745,6 +1758,7 @@ Where each call site gets its target:
 | `Custom(test)` | `Condition.Custom { npc, target -> … }` | the lambda returns true |
 | `HitStyle(type)` | `hitStyle(type)` | the incoming hit's type matches |
 | `HitDemonbane` | `hitDemonbane()` | the incoming hit is demonbane |
+| `HitWithObj` | `hitWithObj(obj)` | the incoming hit's spell or ammo is `obj`; a splashed spell counts too, with 0 damage |
 | `HitDamageAtLeast(damage)` | `hitDamageAtLeast(damage)` | the incoming hit's damage `>= damage` |
 | `Not(c)` | `!c` | `c` is false |
 | `And(a, b)` | `a and b` | both hold (short-circuits) |
@@ -1790,7 +1804,7 @@ val behind = targetInArc("varn.boss_facing", offset = Angles.FULL_TURN / 2, half
 
 #### Hit-aware conditions
 
-`HitStyle`, `HitDemonbane` and `HitDamageAtLeast` need an incoming hit. They are valid only in an
+`HitStyle`, `HitDemonbane`, `HitWithObj` and `HitDamageAtLeast` need an incoming hit. They are valid only in an
 incoming rule's condition and a hit reaction's `requires`; the validator rejects them anywhere
 else, including inside the effect a hit reaction runs. Evaluated without a hit they throw. See
 Incoming hits for how the hit context is built.
@@ -1963,6 +1977,7 @@ looked at. Actions of that rule apply in order:
 | `cap(max, style = null)` | `IncomingAction.Cap` | `min(damage, max)` |
 | `scalePercent(percent, style = null)` | `IncomingAction.ScalePercent` | `damage * percent / 100` (integer division, truncates) |
 | `floorPercentOfMaxHit(percent, style)` | `IncomingAction.FloorPercentOfMaxHit` | If damage is below `ceil(maxHit * percent / 100)`, raises it to that floor. `style` is required and must be `Ranged` or `Melee` |
+| `lethal(style = null)` | `IncomingAction.Lethal` | Raises the damage to all the hitpoints the boss has left |
 | `run(ability)` | `IncomingAction.Run` | None; runs the ability with the attacker as target, before the damage is settled |
 
 `style` filters a single action: an action with a style is skipped when the hit's engine style
@@ -2367,7 +2382,7 @@ Values and references:
 - Head icon slots within `0..7`; `spawnLoc` angle within `0..3`.
 
 Hits:
-- `hitStyle`, `hitDemonbane`, `hitDamageAtLeast` only in an incoming rule condition or a hit
+- `hitStyle`, `hitDemonbane`, `hitWithObj`, `hitDamageAtLeast` only in an incoming rule condition or a hit
   reaction `requires`.
 - An incoming rule must have at least one action; `floorPercentOfMaxHit` only for `Ranged` or
   `Melee`.

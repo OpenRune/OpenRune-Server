@@ -119,7 +119,8 @@ object SpecValidator {
                             }
                         is IncomingAction.Cap,
                         is IncomingAction.ScalePercent,
-                        is IncomingAction.DivideMinOne -> {}
+                        is IncomingAction.DivideMinOne,
+                        is IncomingAction.Lethal -> {}
                     }
                 }
             }
@@ -189,6 +190,7 @@ object SpecValidator {
                     }
                 is Condition.HitStyle,
                 is Condition.HitDemonbane,
+                is Condition.HitWithObj,
                 is Condition.HitDamageAtLeast ->
                     if (!scope.hitAware) {
                         error(
@@ -489,6 +491,7 @@ object SpecValidator {
                 }
                 is Effect.Poison,
                 is Effect.Freeze,
+                is Effect.Unfreeze,
                 is Effect.DisablePrayers,
                 is Effect.StatDrain,
                 is Effect.FaceTarget,

@@ -101,6 +101,7 @@ sealed interface Effect {
         val onHit: Effect? = null,
         val onHitEvenOnMiss: Boolean = false,
         val lifesteal: Int = 0,
+        val lifestealHitsplat: Boolean = false,
         /**
          * Show [spotanim] only when the target isn't praying against [type], even on a 0. Needs a
          * projectile with [Projectile.resolveOnImpact].
@@ -151,6 +152,12 @@ sealed interface Effect {
         /** Launch tile, without an entity anchor; the caster itself when null. */
         val from: TargetExpr.Single? = null,
         val impactRounding: ImpactRounding = ImpactRounding.Down,
+        val landing: LandingFx? = null,
+        /**
+         * Runs [onImpact] on the tick a [hit] fired with it would land. Otherwise it runs at the
+         * start of the tick after, like the rest of the deferred effects.
+         */
+        val onImpactWithHit: Boolean = false,
     ) : Effect
 
     data class TileAoE(
@@ -257,7 +264,20 @@ sealed interface Effect {
 
     /** Envenoms the current target with probability [chance]/[outOf], unless they are immune. */
     data class Venom(val chance: Int = 1, val outOf: Int = 1) : Effect
-    data class Freeze(val ticks: Int, val chance: Int = 1, val outOf: Int = 1) : Effect
+
+    /**
+     * With [force] it replaces a running freeze and ignores freeze immunity. [notify] sends the
+     * standard freeze message; turn it off when the attack has its own.
+     */
+    data class Freeze(
+        val ticks: Int,
+        val chance: Int = 1,
+        val outOf: Int = 1,
+        val force: Boolean = false,
+        val notify: Boolean = true,
+    ) : Effect
+
+    data object Unfreeze : Effect
     data class DisablePrayers(val overheadsOnly: Boolean = false) : Effect
     data class StatDrain(val entries: List<StatDrainEntry>) : Effect {
         init {
@@ -349,6 +369,12 @@ sealed interface Effect {
     data class Knockback(val anim: String, val within: Area) : Effect
 }
 
+/**
+ * A graphic and sound on the struck player, timed to the projectile's flight. Unlike
+ * [Effect.Hit.spotanim] they play whatever the hit rolls, and without a hit at all.
+ */
+data class LandingFx(val spotanim: String, val height: Int = 0, val synth: String? = null)
+
 enum class HitType {
     Melee,
     Ranged,
@@ -356,6 +382,7 @@ enum class HitType {
     Dragonfire,
     DragonfireMetal,
     DragonfireElvarg,
+    DragonfireVorkath,
     WyvernIce,
     Typeless,
 }

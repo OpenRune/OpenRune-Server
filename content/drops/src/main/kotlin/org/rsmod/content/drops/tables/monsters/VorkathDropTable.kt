@@ -21,6 +21,8 @@ public val vorkathDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     npcs = npcs("npc.vorkath", "npc.vorkath_quest", "npc.vorkath_sleeping", "npc.vorkath_sleeping_noop"),
     guaranteed = rsPlayerGuaranteedTable {
         "obj.dragonhide_blue" count 2
+        // His dropped_remains param drops the other one.
+        "obj.dragon_bones_superior" count 1
     },
     mainTable = rsPlayerWeightedTable(total = 150) {
         name("Vorkath Drops")
