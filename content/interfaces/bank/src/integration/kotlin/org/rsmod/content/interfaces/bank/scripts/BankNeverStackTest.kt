@@ -133,6 +133,46 @@ class BankNeverStackTest {
             assertEquals(BankTab.Main, player.selectedTab)
         }
 
+    @Test
+    fun GameTestState.`emptying an earlier tab keeps the selection on the surviving tab`() =
+        runBankTest {
+            val bank = openBank(player)
+            bank[0] = InvObj(BASE)
+            bank[1] = InvObj(BASE)
+            bank[2] = InvObj("obj.bronze_sword")
+            bank[3] = InvObj("obj.bronze_dagger")
+            player.bankTabSize1 = 1
+            player.bankTabSize2 = 2
+            player.bankTabSize3 = 1
+            player.selectedTab = BankTab.Tab2
+
+            val main = ServerCacheManager.fromComponent("component.bankmain:items")
+            player.ifButton(main, comsub = 1, op = MAIN_INV_WITHDRAW_5)
+            advance()
+
+            assertEquals(2, player.inv.count { it == InvObj(BASE) })
+            assertEquals(
+                listOf(InvObj("obj.bronze_sword"), InvObj("obj.bronze_dagger")),
+                bank.toList().take(2),
+            )
+            assertEquals(1, player.bankTabSize1)
+            assertEquals(1, player.bankTabSize2)
+            assertEquals(0, player.bankTabSize3)
+            assertEquals(BankTab.Tab1, player.selectedTab)
+
+            player.inv[2] = InvObj("obj.lobster")
+            val side = ServerCacheManager.fromComponent("component.bankside:items")
+            player.ifButton(side, comsub = 2, op = SIDE_INV_DEPOSIT_1)
+            advance()
+
+            assertEquals(
+                listOf(InvObj("obj.bronze_sword"), InvObj("obj.lobster")),
+                bank.toList().take(player.bankTabSize1),
+            )
+            assertEquals(InvObj("obj.bronze_dagger"), bank[2])
+            assertEquals(1, player.bankTabSize2)
+        }
+
     private companion object {
         const val BASE = "obj.mm_potion_aaa_unfinished"
     }

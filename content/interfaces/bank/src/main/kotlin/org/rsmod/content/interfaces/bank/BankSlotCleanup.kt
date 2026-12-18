@@ -30,10 +30,6 @@ internal fun ProtectedAccess.notifySlotUpdate(tab: BankTab) {
 
     if (tab.isEmpty(this) && !tab.isMainTab) {
         compactEmptyTabs(tab.index)
-
-        if (selectedTab == tab) {
-            selectedTab = BankTab.Main
-        }
     }
 }
 
@@ -84,4 +80,11 @@ internal fun ProtectedAccess.compactEmptyTabs(startTabIndex: Int) {
         val nextSize = next?.occupiedSpace(this) ?: 0
         vars[curr.sizeVarBit] = nextSize
     }
+
+    val selected = selectedTab
+    if (selected.isMainTab || selected.index < startTabIndex) {
+        return
+    }
+    selectedTab =
+        if (selected.index == startTabIndex) BankTab.Main else BankTab.tabs[selected.index - 1]
 }

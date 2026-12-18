@@ -1002,9 +1002,6 @@ constructor(
         }
 
         compactEmptyTabs(tab.index)
-        if (selectedTab == tab) {
-            selectedTab = BankTab.Main
-        }
     }
 
     private fun ProtectedAccess.compressTabObjs(tab: BankTab) {
