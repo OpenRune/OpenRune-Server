@@ -11,7 +11,6 @@ kotlin {
 }
 
 dependencies {
-    testImplementation(libs.jackson.databind)
     jmh(libs.jackson.databind)
     jmh(libs.kotlin.coroutines.core)
 }

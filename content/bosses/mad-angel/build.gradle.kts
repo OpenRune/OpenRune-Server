@@ -10,7 +10,6 @@ dependencies {
     implementation(projects.api.instances)
     implementation(projects.api.npc)
     implementation(projects.api.player)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.repo)
     implementation(projects.api.script)
     implementation(projects.content.quest)

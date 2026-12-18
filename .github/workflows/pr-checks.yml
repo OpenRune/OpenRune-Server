@@ -57,6 +57,36 @@ jobs:
           sys.exit(failed)
           PY
 
+  module-deps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check dependency declarations in changed modules
+        id: check
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
+        run: |
+          report_dir="$RUNNER_TEMP/module-deps"
+          mkdir -p "$report_dir"
+          printf '%s\n' "${{ github.event.pull_request.number || inputs.pull_request }}" \
+            > "$report_dir/pr-number.txt"
+          git fetch --no-tags --depth=0 origin "$BASE_REF"
+          python3 tools/scripts/check_module_deps.py \
+            --base "origin/$BASE_REF" --report "$report_dir/report.txt"
+
+      - name: Upload dependency report
+        if: ${{ !cancelled() && steps.check.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: module-deps-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/module-deps
+          if-no-files-found: error
+
   gameval-conflicts:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/gameval-conflicts.yml
@@ -110,12 +140,34 @@ jobs:
           mkdir -p "$report_dir"
           printf '%s\n' "$PR_NUMBER" > "$report_dir/pr-number.txt"
 
+          # Maven Central rate-limits GitHub runners (HTTP 429), which fails the build during
+          # dependency resolution with nothing of ours checked. Retry those, and if they persist
+          # pass the job with a warning rather than reporting a gameval failure nobody can act on.
+          dependency_failure() {
+            grep -qE 'Could not resolve all (dependencies|artifacts)|Could not determine the dependencies of task|status code 429|Could not GET|Read timed out|Connection reset' "$1"
+          }
+
           status=0
           report=or-cache/build/reports/gamevals/gameval-report.txt
           if [[ "$SNAPSHOT_RESULT" == success ]]; then
-            ./gradlew :or-cache:checkGamevals -PfailOnMissing \
-              "-PbaseGamevalsDir=$RUNNER_TEMP/osrs-gamevals" --console=plain 2>&1 |
-              tee "$report_dir/check.log" || status=$?
+            attempt=1
+            while true; do
+              status=0
+              ./gradlew :or-cache:checkGamevals -PfailOnMissing \
+                "-PbaseGamevalsDir=$RUNNER_TEMP/osrs-gamevals" --console=plain 2>&1 |
+                tee "$report_dir/check.log" || status=$?
+              if [[ "$status" -eq 0 ]] || ! dependency_failure "$report_dir/check.log"; then
+                break
+              fi
+              if [[ "$attempt" -ge 3 ]]; then
+                echo "::warning::Skipping the gameval check: dependency resolution failed after $attempt attempt(s), usually a Maven Central rate limit. Nothing was verified."
+                status=0
+                break
+              fi
+              echo "Dependency resolution failed; retrying in $((attempt * 30))s."
+              sleep "$((attempt * 30))"
+              attempt=$((attempt + 1))
+            done
           else
             tail -40 "$RUNNER_TEMP/osrs-gamevals-download.log" |
               tee "$report_dir/check.log"

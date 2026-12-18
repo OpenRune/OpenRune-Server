@@ -5,6 +5,5 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.pluginCommons)
 }

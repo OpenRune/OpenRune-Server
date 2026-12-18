@@ -5,7 +5,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.content.quest)
     implementation(projects.content.skills.runecrafting)
     integrationImplementation(projects.api.net)

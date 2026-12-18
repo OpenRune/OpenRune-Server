@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
@@ -14,11 +13,9 @@ dependencies {
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.route)
     implementation(projects.engine.game)
     implementation(projects.engine.plugin)
-    testImplementation(libs.mockk)
     testImplementation(libs.rsprot.api)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.invtx)
