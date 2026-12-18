@@ -1,8 +1,13 @@
 package org.rsmod.content.skills.fletching
 
+import org.rsmod.api.invtx.invDel
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeldSubOp
@@ -38,6 +43,27 @@ class BowstringSpoolScript : PluginScript() {
         }
         onOpHeldU(SPOOL, STRING) { fill() }
         onOpHeldU(SPOOL, CERT_STRING) { fill() }
+
+        // Strings spun from flax land on the spool by themselves, so a spinning run never fills
+        // the inventory. They are moved after the award rather than diverted before it, which
+        // leaves the flax and the experience to the spinning flow that owns them.
+        onEvent<SkillingActionCompleteEvent> {
+            val made = context as? SkillingActionContext.Product ?: return@onEvent
+            val source = made.source as? SkillingProductSource.Crafting ?: return@onEvent
+            if (source.section != SPINNING || made.item != STRING || made.count <= 0) {
+                return@onEvent
+            }
+            player.absorbSpunStrings(made.count)
+        }
+    }
+
+    private fun Player.absorbSpunStrings(spun: Int) {
+        if (inv.count(SPOOL) <= 0) return
+        val room = spoolCapacity(this) - spoolStrings
+        val moving = minOf(spun, room, inv.count(STRING))
+        if (moving <= 0) return
+        if (invDel(inv, STRING, moving).failure) return
+        spoolStrings += moving
     }
 
     private fun ProtectedAccess.fill() {
@@ -94,6 +120,7 @@ class BowstringSpoolScript : PluginScript() {
         private const val SPOOL = "obj.bowstring_spool"
         private const val STRING = "obj.bow_string"
         private const val CERT_STRING = "obj.cert_bow_string"
+        private const val SPINNING = "Spinning"
         private const val EMPTY_OP = 3
         // The client numbers subops from zero; the obj config lists them from one.
         private const val SUBOP_STRINGS = 0
