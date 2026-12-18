@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.SupplyItems
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.entity.Player
@@ -19,6 +20,8 @@ import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 
 private var Player.lastLootDeath by intVarp("varp.wildy_last_death")
+internal var Player.hasWildernessKill by boolVarBit("varbit.wildy_has_player_kill")
+    private set
 
 @Singleton
 internal class LootKeyDrops @Inject constructor(
@@ -37,7 +40,11 @@ internal class LootKeyDrops @Inject constructor(
         items: List<InvObj>,
     ): List<InvObj> {
         victim.lastLootDeath = victim.currentMapClock
-        val killer = receiver?.takeIf { it !== victim && it.canReceiveKeys() }
+        val attacker = receiver?.takeUnless { it === victim }
+        if (attacker != null && victim.vars["varbit.inside_wilderness"] != 0) {
+            attacker.hasWildernessKill = true
+        }
+        val killer = attacker?.takeIf { it.canReceiveKeys() }
         val free = if (killer == null) emptyList() else LOOT_TABS.filterNot { it.heldBy(killer) }
         var next = 0
         var dropped = items

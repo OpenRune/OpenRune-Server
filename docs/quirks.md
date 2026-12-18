@@ -168,19 +168,10 @@ so their animations and sounds share the player's work tick.
 
 ## Wilderness loot keys
 
-Use Talk-to on Skully in Ferox Enclave to unlock new keys for 1,000,000 carried coins.
-Settings only works after purchase. The five key items
-correspond to the native loot chest's five inventories. A key keeps the 28 most valuable
-stacks; excess stacks and counts above `Int.MAX_VALUE` stay on the death tile with the normal
-drop rules. A full inventory puts the key on the ground for its killer alone for two minutes.
-
-Each held key has its own tab. Opening the chest, switching tabs and taking some of the loot
-leave the key in your inventory. Withdrawing or destroying the last item consumes only that
-key, and an emptied tab stays selected until you choose another. Any loot left in a key is
-still at risk on death. [Iron players](ironman.md#wilderness-loot-keys) can only preview or
-destroy their keys. Bulk withdrawals are atomic;
-take smaller quantities if space is limited, and withdraw items with individual state
-directly as items. Bank PIN checks and free-world members-item restrictions are not available.
+The server keeps the 28 most valuable stacks in a key. Extra stacks and counts above
+`Int.MAX_VALUE` stay on the death tile. Bulk withdrawals are all-or-nothing, and items with
+individual state must be withdrawn directly as items rather than banked or noted.
+The chest does not check bank PINs or restrict members' items on free worlds.
 
 ## Foundry item safety
 

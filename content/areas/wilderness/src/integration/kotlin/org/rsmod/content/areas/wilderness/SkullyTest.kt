@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -16,6 +17,40 @@ import org.rsmod.game.inv.InvObj
 
 @Execution(ExecutionMode.SAME_THREAD)
 class SkullyTest {
+    @Test
+    fun GameTestState.`only regular players without a Wilderness kill need the extra loot explanation`() =
+        runGameTest(SkullyScript::class) {
+            val skully = Npc("npc.wildy_hub_refugee1", player.coords.translateZ(1))
+            fun explainChest() {
+                player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(skully))) }
+                respond()
+                respond(1)
+                respond()
+                assertModalOpen("interface.chat_right")
+                respond()
+            }
+
+            explainChest()
+            assertModalOpen("interface.chat_left")
+            respond()
+            assertModalOpen("interface.chat_left")
+            respond()
+            assertModalOpen("interface.chat_right")
+            player.clearPendingAction()
+
+            player.setVarBit("varbit.wildy_has_player_kill", 1)
+            explainChest()
+            respond()
+            assertModalOpen("interface.chat_right")
+            player.clearPendingAction()
+
+            player.setVarBit("varbit.wildy_has_player_kill", 0)
+            player.gamemode = PlayerGamemode.IRONMAN
+            explainChest()
+            respond()
+            assertModalOpen("interface.chat_right")
+        }
+
     @Test
     fun GameTestState.`settings cannot sell keys and talk requires a separate payment confirmation`() =
         runGameTest(SkullyScript::class) {

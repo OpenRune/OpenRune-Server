@@ -61,11 +61,19 @@ class SkullyScript @Inject constructor() : PluginScript() {
     }
 
     private suspend fun Dialogue.explainChest() {
-        chatNpc(neutral, "With my enchantment, you get one key instead of a pile of loot.")
+        chatNpc(quiz, "Ever tried picking up a fallen player's loot before the next fight starts?")
+        if (!player.isAnyIronman && !player.hasWildernessKill) {
+            chatPlayer(neutral, "I haven't beaten another player in the Wilderness yet.")
+            chatNpc(neutral, "When you do, their loot lands at your feet. Picking it all up takes time.")
+        } else {
+            chatPlayer(quiz, "Aye. What about it?")
+        }
+        chatNpc(neutral, "My enchantment whisks the loot away for safekeeping.")
+        chatPlayer(quiz, "How do I get it back?")
         chatNpc(
             neutral,
-            "Bring the key to a loot chest. You can carry five, but whoever kills you gets " +
-                "the keys and whatever's left in them.",
+            "You get a key for the loot chest instead. You can carry five, but whoever kills " +
+                "you gets the keys and whatever's left in them.",
         )
         if (player.isAnyIronman) {
             chatNpc(neutral, "As an Iron player, you can look at the loot or destroy it, but you can't take it.")

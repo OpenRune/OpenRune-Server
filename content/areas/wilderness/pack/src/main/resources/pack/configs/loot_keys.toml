@@ -67,6 +67,12 @@ varp = "varp.wildy_key_settings"
 startBit = 3
 endBit = 3
 
+[[varbit]]
+id = "varbit.wildy_has_player_kill"
+varp = "varp.wildy_key_settings"
+startBit = 4
+endBit = 4
+
 [[varp]]
 id = "varp.wildy_key_threshold"
 scope = "Perm"

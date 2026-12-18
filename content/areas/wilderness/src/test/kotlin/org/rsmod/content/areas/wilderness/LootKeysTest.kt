@@ -19,6 +19,7 @@ import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.ironman.PlayerGamemode
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.EntityLifecycleProcess
@@ -63,6 +64,21 @@ class LootKeysTest {
         assertFalse(killer.unlockKeys())
         assertTrue(killer.keysEnabled)
         assertEquals(1_000_000, killer.inv.physicalCount(COINS))
+    }
+
+    @Test
+    fun `only a Wilderness player kill counts for Skully even without loot or an unlock`() {
+        drops.distribute(victim, killer, TILE, emptyList())
+        assertEquals(0, killer.vars["varbit.wildy_has_player_kill"])
+        VarPlayerIntMapSetter.set(victim, "varbit.inside_wilderness", 1)
+        drops.distribute(victim, victim, TILE, emptyList())
+        assertEquals(0, victim.vars["varbit.wildy_has_player_kill"])
+
+        die(victim, killer)
+        assertEquals(1, killer.vars["varbit.wildy_has_player_kill"])
+        assertEquals(0, victim.vars["varbit.wildy_has_player_kill"])
+        assertFalse(killer.keysUnlocked)
+        assertTrue(killer.inv.isEmpty())
     }
 
     @Test

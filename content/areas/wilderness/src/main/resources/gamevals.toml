@@ -20,3 +20,4 @@ wildy_keys_unlocked = 64520
 wildy_keys_enabled = 64521
 wildy_keys_drop_supplies = 64522
 wildy_keys_drop_valuables = 64523
+wildy_has_player_kill = 64524
