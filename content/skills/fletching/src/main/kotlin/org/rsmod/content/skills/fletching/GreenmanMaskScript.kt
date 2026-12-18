@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.fletching
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -9,18 +10,16 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.stats.xpmod.XpModifiers
-import org.rsmod.content.skills.SkillMultiConfig
-import org.rsmod.content.skills.SkillMultiEntry
-import org.rsmod.content.skills.SkillingActionType
-import org.rsmod.content.skills.openSkillMulti
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 private var Player.greenmanStyles by intVarp("varp.greenman_mask")
+private var Player.transmogActiveObj by intVarp("varp.item_transmog_active_obj")
 
 private const val TRANSMOG_GROUP = 26
 private const val UNLOCK_XP = 20.0
@@ -30,7 +29,8 @@ private data class MaskStyle(
     val leaf: ItemServerType?,
     val leafAmount: Int,
     val bit: Int?,
-    val uiName: String?,
+    /** Its slot in the transmog interface, which is what a click reports back. */
+    val groupId: Int?,
 )
 
 /**
@@ -48,8 +48,9 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
     override fun ScriptContext.startup() {
         val masks = styles.map { it.mask.internalName }.distinct()
         for (mask in masks) {
-            onOpHeld3(mask) { changeStyle(it.slot, mask) }
+            onOpHeld3(mask) { changeStyle(mask) }
         }
+        onIfModalButton(TRANSMOG_CLICKZONES) { select(it.comsub) }
         for (style in styles) {
             val leaf = style.leaf?.internalName ?: continue
             for (mask in masks) {
@@ -103,30 +104,46 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
         return true
     }
 
-    private suspend fun ProtectedAccess.changeStyle(slot: Int, current: String) {
-        val available = styles.filter { style -> style.bit?.let { isUnlocked(it) } ?: true }
-        if (available.size <= 1) {
-            mes("You haven't unlocked any other styles for this mask.", ChatType.Spam)
+    /**
+     * The interface builds itself from `dbtable.item_transmog` once the client script is told
+     * which group to draw, so the server only sets the active obj, opens it and listens for the
+     * click. A click reports the style's `group_id` as its subcomponent.
+     */
+    private fun ProtectedAccess.changeStyle(current: String) {
+        player.transmogActiveObj = current.asRSCM(RSCMType.OBJ)
+        ifOpenMainModal(TRANSMOG_INTERFACE)
+        runClientScript(TRANSMOG_INIT.asRSCM(RSCMType.CLIENTSCRIPT), TRANSMOG_GROUP)
+        ifSetEvents(TRANSMOG_CLICKZONES, 0..styles.size, IfEvent.Op1)
+    }
+
+    private fun ProtectedAccess.select(groupId: Int) {
+        val style = styles.firstOrNull { it.groupId == groupId } ?: return
+        val bit = style.bit
+        if (bit != null && !isUnlocked(bit)) {
+            val leaf = style.leaf ?: return
+            val name =
+                if (leaf.internalName == PLAIN_LEAVES) {
+                    "normal tree leaves"
+                } else {
+                    leaf.name.lowercase()
+                }
+            mes("You need to use ${style.leafAmount} $name on the mask to unlock this version.")
             return
         }
-        val entries =
-            available.map { SkillMultiEntry(it.mask.internalName, emptyList(), it.uiName) }
-        val styleByEntry = entries.zip(available).toMap()
-        openSkillMulti(
-            SkillMultiConfig(
-                actionType = SkillingActionType.DEFAULT,
-                verb = "wear",
-                entries = entries,
-                maxCountProvider = { _, _ -> 1 },
-                titleOverride = "Which style would you like?",
-            )
-        ) { selection ->
-            val chosen = styleByEntry[selection.entry]?.mask?.internalName
-            // The mask may have moved or been dropped while the picker was open.
-            if (chosen != null && wear(slot, current, chosen) && chosen != current) {
-                mes(FORM_CHANGED, ChatType.Spam)
-            }
+        val chosen = style.mask.internalName
+        val slot = maskSlot() ?: return
+        val current = inv[slot]?.id ?: return
+        if (current == chosen.asRSCM(RSCMType.OBJ)) return
+        val worn = styles.first { it.mask.id == current }.mask.internalName
+        if (wear(slot, worn, chosen)) {
+            player.transmogActiveObj = chosen.asRSCM(RSCMType.OBJ)
+            mes(FORM_CHANGED, ChatType.Spam)
         }
+    }
+
+    private fun ProtectedAccess.maskSlot(): Int? {
+        val ids = styles.map { it.mask.id }.toSet()
+        return inv.indices.firstOrNull { inv[it]?.id in ids }
     }
 
     private fun ProtectedAccess.isUnlocked(bit: Int): Boolean =
@@ -142,10 +159,14 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
         private const val COL_UNLOCKED_BIT = "dbcol.greenman_mask:unlocked_bit"
         private const val COL_GROUP = "dbcol.item_transmog:group"
         private const val COL_NAMEDOBJ = "dbcol.item_transmog:namedobj"
-        private const val COL_UI_NAME = "dbcol.item_transmog:ui_name"
+        private const val COL_GROUP_ID = "dbcol.item_transmog:group_id"
+        private const val TRANSMOG_INTERFACE = "interface.item_transmog"
+        private const val TRANSMOG_CLICKZONES = "component.item_transmog:entries_clickzones"
+        private const val TRANSMOG_INIT = "clientscript.[clientscript,item_transmog_init]"
+        private const val PLAIN_LEAVES = "obj.leaves"
 
         private fun loadStyles(): List<MaskStyle> {
-            val names = transmogNames()
+            val groupIds = transmogGroupIds()
             return rows(MASK_TABLE).mapNotNull { row ->
                 val maskId = row.int(COL_MASK_OBJ) ?: return@mapNotNull null
                 val mask = ServerCacheManager.getItem(maskId) ?: return@mapNotNull null
@@ -154,17 +175,17 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
                     leaf = row.int(COL_LEAF)?.let { ServerCacheManager.getItem(it) },
                     leafAmount = row.int(COL_LEAF_AMOUNT) ?: 0,
                     bit = row.int(COL_UNLOCKED_BIT),
-                    uiName = names[mask.id],
+                    groupId = groupIds[mask.id],
                 )
             }
         }
 
-        private fun transmogNames(): Map<Int, String> =
+        private fun transmogGroupIds(): Map<Int, Int> =
             rows(TRANSMOG_TABLE)
                 .filter { it.int(COL_GROUP) == TRANSMOG_GROUP }
                 .mapNotNull { row ->
                     val obj = row.int(COL_NAMEDOBJ) ?: return@mapNotNull null
-                    row.string(COL_UI_NAME)?.let { obj to it }
+                    row.int(COL_GROUP_ID)?.let { obj to it }
                 }
                 .toMap()
 
