@@ -82,11 +82,12 @@ object FletchingTables {
             serverOnly = true,
             defaultCategory = category,
             extraColumns = {
+                // Declared for every family, with no gaps and in id order: a missing id shifts the
+                // types the generated row properties are given, which silently mistypes every
+                // column after it.
                 column("ticks", COL_TICKS, VarType.INT)
+                column("tool", COL_TOOL, VarType.OBJ)
                 column("message", COL_MESSAGE, VarType.STRING)
-                // Declared only where it is used, so the two toolless families don't generate a
-                // column that no row of theirs could ever fill.
-                if (recipes.any { it.tool != null }) column("tool", COL_TOOL, VarType.OBJ)
                 column("menu", COL_MENU, VarType.INT)
                 column("sound", COL_SOUND, VarType.STRING)
                 column("first_ticks", COL_FIRST_TICKS, VarType.INT)

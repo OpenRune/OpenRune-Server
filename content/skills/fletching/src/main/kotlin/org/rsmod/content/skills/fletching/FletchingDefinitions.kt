@@ -12,8 +12,9 @@ import org.rsmod.content.skills.Material
 import org.rsmod.game.inv.Inventory
 
 /**
- * The five generated row types have no common supertype, so each gets a one-line adapter into this
- * shared builder rather than repeating the body five times.
+ * The five generated row types have no common supertype, so each gets an adapter into this shared
+ * builder. The adapters name every argument: the generated property types depend on how the pack
+ * declares its columns, so a positional call would quietly bind the wrong ones.
  *
  * The tables store XP in tenths — see the header comment on FletchingTables.kt. This is the only
  * place that divides; no script should ever read a row's xp property directly.
@@ -73,37 +74,137 @@ private fun recipe(
 
 private fun FletchingCuttingRow.toRecipe() =
     recipe(
-        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message, tool, menu,
-        sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax, slayerUnlock,
-        quest, questVar, questStage, exactTool,
+        input = input,
+        inputAmount = inputAmount,
+        output = output,
+        outputAmount = outputAmount,
+        statReq = statReq,
+        xpTenths = xp,
+        ticks = ticks,
+        category = category,
+        message = message,
+        tool = tool,
+        menu = menu,
+        sound = sound,
+        firstTicks = firstTicks,
+        menuSlot = menuSlot,
+        menuLabel = menuLabel,
+        menuTitle = menuTitle,
+        knifeAfter = knifeAfter,
+        outputMax = outputMax,
+        slayerUnlock = slayerUnlock,
+        quest = quest,
+        questVar = questVar,
+        questStage = questStage,
+        exactTool = exactTool,
     )
 
 private fun FletchingGemTipsRow.toRecipe() =
     recipe(
-        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message, tool, menu,
-        sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax, slayerUnlock,
-        quest, questVar, questStage, exactTool,
+        input = input,
+        inputAmount = inputAmount,
+        output = output,
+        outputAmount = outputAmount,
+        statReq = statReq,
+        xpTenths = xp,
+        ticks = ticks,
+        category = category,
+        message = message,
+        tool = tool,
+        menu = menu,
+        sound = sound,
+        firstTicks = firstTicks,
+        menuSlot = menuSlot,
+        menuLabel = menuLabel,
+        menuTitle = menuTitle,
+        knifeAfter = knifeAfter,
+        outputMax = outputMax,
+        slayerUnlock = slayerUnlock,
+        quest = quest,
+        questVar = questVar,
+        questStage = questStage,
+        exactTool = exactTool,
     )
 
 private fun FletchingStringingRow.toRecipe() =
     recipe(
-        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message,
-        tool = null, menu, sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax,
-        slayerUnlock, quest, questVar, questStage, exactTool,
+        input = input,
+        inputAmount = inputAmount,
+        output = output,
+        outputAmount = outputAmount,
+        statReq = statReq,
+        xpTenths = xp,
+        ticks = ticks,
+        category = category,
+        message = message,
+        tool = tool,
+        menu = menu,
+        sound = sound,
+        firstTicks = firstTicks,
+        menuSlot = menuSlot,
+        menuLabel = menuLabel,
+        menuTitle = menuTitle,
+        knifeAfter = knifeAfter,
+        outputMax = outputMax,
+        slayerUnlock = slayerUnlock,
+        quest = quest,
+        questVar = questVar,
+        questStage = questStage,
+        exactTool = exactTool,
     )
 
 private fun FletchingAttachingRow.toRecipe() =
     recipe(
-        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message,
-        tool = null, menu, sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax,
-        slayerUnlock, quest, questVar, questStage, exactTool,
+        input = input,
+        inputAmount = inputAmount,
+        output = output,
+        outputAmount = outputAmount,
+        statReq = statReq,
+        xpTenths = xp,
+        ticks = ticks,
+        category = category,
+        message = message,
+        tool = tool,
+        menu = menu,
+        sound = sound,
+        firstTicks = firstTicks,
+        menuSlot = menuSlot,
+        menuLabel = menuLabel,
+        menuTitle = menuTitle,
+        knifeAfter = knifeAfter,
+        outputMax = outputMax,
+        slayerUnlock = slayerUnlock,
+        quest = quest,
+        questVar = questVar,
+        questStage = questStage,
+        exactTool = exactTool,
     )
 
 private fun FletchingAssemblyRow.toRecipe() =
     recipe(
-        input, inputAmount, output, outputAmount, statReq, xp, ticks, category, message, tool, menu,
-        sound, firstTicks, menuSlot, menuLabel, menuTitle, knifeAfter, outputMax, slayerUnlock,
-        quest, questVar, questStage, exactTool,
+        input = input,
+        inputAmount = inputAmount,
+        output = output,
+        outputAmount = outputAmount,
+        statReq = statReq,
+        xpTenths = xp,
+        ticks = ticks,
+        category = category,
+        message = message,
+        tool = tool,
+        menu = menu,
+        sound = sound,
+        firstTicks = firstTicks,
+        menuSlot = menuSlot,
+        menuLabel = menuLabel,
+        menuTitle = menuTitle,
+        knifeAfter = knifeAfter,
+        outputMax = outputMax,
+        slayerUnlock = slayerUnlock,
+        quest = quest,
+        questVar = questVar,
+        questStage = questStage,
+        exactTool = exactTool,
     )
 
 object FletchingDefinitions {
