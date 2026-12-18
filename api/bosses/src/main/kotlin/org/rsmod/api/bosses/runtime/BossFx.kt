@@ -211,6 +211,8 @@ fun BossDeps.spawnOwnedNpc(
     return spawned
 }
 
+fun BossDeps.ownerOf(npc: Npc): Npc? = encounterRegistry.ownerOf(npc)
+
 fun BossDeps.clearOwnedNpcs(owner: Npc) {
     removeNpcs(encounterRegistry.of(owner).releaseOwnedNpcs())
 }

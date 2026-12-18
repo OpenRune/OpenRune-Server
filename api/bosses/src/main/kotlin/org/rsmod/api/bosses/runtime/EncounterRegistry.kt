@@ -43,6 +43,10 @@ class EncounterRegistry @Inject constructor(private val mapClock: MapClock) {
 
     fun isActive(encounter: BossEncounter): Boolean = encounters[encounter.npc.slotId] === encounter
 
+    /** The boss whose encounter owns [npc] (see `summon(owned = true)`), or null if none does. */
+    fun ownerOf(npc: Npc): Npc? =
+        encounters.values.firstOrNull { it.hasOwnedNpc { owned -> owned === npc } }?.npc
+
     private fun registration(npc: Npc): Registration =
         registrations[npc.type.id] ?: error("No boss spec registered for npc type ${npc.type.id}.")
 }
