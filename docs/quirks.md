@@ -166,6 +166,21 @@ moves a timer between phases; clearing it removes either registration.
 Global effects tied to player work use `StartCycle`, before the map clock advances,
 so their animations and sounds share the player's work tick.
 
+## Wilderness loot keys
+
+Skully in Ferox Enclave unlocks new keys for 1,000,000 carried coins. The five key items
+correspond to the native loot chest's five inventories. A key keeps the 28 most valuable
+stacks; excess stacks and counts above `Int.MAX_VALUE` stay on the death tile with the normal
+drop rules. A full inventory instead puts the key on the ground for its killer alone.
+
+Each held key has its own tab. Opening the chest, switching tabs and taking some of the loot
+leave the key in your inventory. Withdrawing or destroying the last item consumes only that
+key, and an emptied tab stays selected until you choose another. Any loot left in a key is
+still at risk on death. [Iron players](ironman.md#wilderness-loot-keys) can only preview or
+destroy their keys. Bulk withdrawals are atomic;
+take smaller quantities if space is limited, and withdraw items with individual state
+directly as items. Bank PIN checks and free-world members-item restrictions are not available.
+
 ## Foundry item safety
 
 `PlayerDeathPreDropHook` runs before carried items are captured for death drops,

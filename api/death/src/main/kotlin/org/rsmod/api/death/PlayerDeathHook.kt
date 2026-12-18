@@ -3,6 +3,7 @@ package org.rsmod.api.death
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 public val DEATH_KILLER_ATTR: AttributeKey<Player> = AttributeKey()
@@ -60,4 +61,14 @@ public interface PlayerDeathHook {
         get() = 0
 
     public fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling?
+}
+
+/** Routes lost items before carried inventories are cleared. Return only items still to drop. */
+public fun interface PlayerDeathLootHook {
+    public fun distribute(
+        victim: Player,
+        receiver: Player?,
+        coords: CoordGrid,
+        items: List<InvObj>,
+    ): List<InvObj>
 }

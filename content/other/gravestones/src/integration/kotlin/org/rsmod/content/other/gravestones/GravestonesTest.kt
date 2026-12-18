@@ -16,6 +16,7 @@ import org.rsmod.api.death.DeathGrave
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
+import org.rsmod.api.death.PlayerDeathLootHook
 import org.rsmod.api.death.PlayerGraveHook
 import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.death.plugin.StandardPvmDeathHook
@@ -550,6 +551,7 @@ class GravestonesTest {
 
     private class GraveHookModule : AbstractModule() {
         override fun configure() {
+            Multibinder.newSetBinder(binder(), PlayerDeathLootHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerGraveHook::class.java)
                 .addBinding()
                 .to(Gravestones::class.java)

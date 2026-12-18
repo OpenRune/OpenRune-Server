@@ -19,6 +19,30 @@ import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 
+/** Stacks death loot by value, keeping count and slot overflow separate for ground drops. */
+public fun stackDeathLoot(
+    items: List<InvObj>,
+    capacity: Int,
+    value: (InvObj) -> Long,
+): Pair<List<InvObj>, List<InvObj>> {
+    val stacks = mutableListOf<InvObj>()
+    val overflow = mutableListOf<InvObj>()
+    for (item in items) {
+        // Item variables belong to an individual slot; transfers take those objects one at a time.
+        val index = if (item.vars == 0) stacks.indexOfFirst { it.id == item.id && it.vars == 0 } else -1
+        if (index == -1) {
+            stacks += item
+            continue
+        }
+        val stack = stacks[index]
+        val added = minOf(item.count, Int.MAX_VALUE - stack.count)
+        stacks[index] = stack.copy(count = stack.count + added)
+        if (added < item.count) overflow += item.copy(count = item.count - added)
+    }
+    val sorted = stacks.sortedByDescending(value)
+    return sorted.take(capacity) to (overflow + sorted.drop(capacity))
+}
+
 @Singleton
 public class PlayerDeathDrops
 @Inject
@@ -29,6 +53,7 @@ constructor(
     private val groundItemDrops: GroundItemDropResolver,
     private val graveHooks: Set<PlayerGraveHook>,
     private val config: ServerConfig,
+    private val lootHooks: Set<PlayerDeathLootHook> = emptySet(),
 ) {
     public fun selectDrops(
         player: Player,
@@ -160,8 +185,15 @@ constructor(
         if (result.supplyPile.isNotEmpty()) {
             player.mes("Some supplies have been dropped where you died.")
         }
-        val dropped = storeInGrave(player, coords, handling, lost)
+        var dropped = storeInGrave(player, coords, handling, lost)
         val dropAt = handling.dropCoords ?: coords
+        if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
+            val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            dropped = dropped + InvObj(COINS_OBJ, count)
+        }
+        for (hook in lootHooks) {
+            dropped = hook.distribute(player, handling.dropReceiver, dropAt, dropped)
+        }
 
         val kept =
             if (result.kept.size > player.inv.size) {
@@ -181,11 +213,6 @@ constructor(
 
         for (item in dropped) {
             dropItem(player, item, dropAt, handling, handling.dropReceiver)
-        }
-
-        if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
-            val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
     }
 

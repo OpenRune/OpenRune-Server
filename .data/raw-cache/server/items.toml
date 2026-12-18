@@ -44243,6 +44243,7 @@ id = "obj.wildy_loot_key0"
 inherit = "obj.wildy_loot_key0"
 tradeable = false
 [item.params]
+"param.death_never_kept"=1
 "param.destroy_note_desc"="The loot inside will be destroyed with it!"
 
 
@@ -44251,6 +44252,7 @@ id = "obj.wildy_loot_key1"
 inherit = "obj.wildy_loot_key1"
 tradeable = false
 [item.params]
+"param.death_never_kept"=1
 "param.destroy_note_desc"="The loot inside will be destroyed with it!"
 
 
@@ -44259,6 +44261,7 @@ id = "obj.wildy_loot_key2"
 inherit = "obj.wildy_loot_key2"
 tradeable = false
 [item.params]
+"param.death_never_kept"=1
 "param.destroy_note_desc"="The loot inside will be destroyed with it!"
 
 
@@ -44267,6 +44270,7 @@ id = "obj.wildy_loot_key3"
 inherit = "obj.wildy_loot_key3"
 tradeable = false
 [item.params]
+"param.death_never_kept"=1
 "param.destroy_note_desc"="The loot inside will be destroyed with it!"
 
 
@@ -44275,6 +44279,7 @@ id = "obj.wildy_loot_key4"
 inherit = "obj.wildy_loot_key4"
 tradeable = false
 [item.params]
+"param.death_never_kept"=1
 "param.destroy_note_desc"="The loot inside will be destroyed with it!"
 
 
