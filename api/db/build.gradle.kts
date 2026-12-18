@@ -8,6 +8,7 @@ kotlin {
 
 dependencies {
     implementation(libs.embedded.postgres)
+    runtimeOnly(libs.postgres.linux.arm64)
     implementation(libs.openrune.central.common)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
