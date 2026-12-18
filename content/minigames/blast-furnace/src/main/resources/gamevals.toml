@@ -1,0 +1,40 @@
+[gamevals.area]
+blast_furnace = 32739
+
+[gamevals.varp]
+blast_furnace_session = 63000
+blast_furnace_foreman_until = 63001
+
+[gamevals.varbit]
+blast_furnace_belt_ticks = 63000
+blast_furnace_dispenser_ticks = 63001
+
+[gamevals.timer]
+blast_furnace = 63000
+
+[gamevals.dbtable]
+blast_furnace_ores = 63000
+blast_furnace_bars = 63001
+
+[gamevals.dbrow]
+blast_furnace_ore_coal = 63000
+blast_furnace_ore_tin = 63001
+blast_furnace_ore_copper = 63002
+blast_furnace_ore_iron = 63003
+blast_furnace_ore_silver = 63004
+blast_furnace_ore_gold = 63005
+blast_furnace_ore_mithril = 63006
+blast_furnace_ore_adamantite = 63007
+blast_furnace_ore_runite = 63008
+blast_furnace_ore_lead = 63009
+blast_furnace_ore_nickel = 63010
+blast_furnace_bar_runite = 63020
+blast_furnace_bar_adamantite = 63021
+blast_furnace_bar_mithril = 63022
+blast_furnace_bar_steel = 63023
+blast_furnace_bar_iron = 63024
+blast_furnace_bar_gold = 63025
+blast_furnace_bar_silver = 63026
+blast_furnace_bar_lead = 63027
+blast_furnace_bar_cupronickel = 63028
+blast_furnace_bar_bronze = 63029

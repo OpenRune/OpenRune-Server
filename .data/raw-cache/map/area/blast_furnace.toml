@@ -1,0 +1,12 @@
+[[area]]
+name = "Blast Furnace"
+area_id = "area.blast_furnace"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1934, 4955],
+    [1959, 4955],
+    [1959, 4976],
+    [1934, 4976],
+]
