@@ -91,7 +91,8 @@ class BowstringSpoolScript : PluginScript() {
         private const val STRING = "obj.bow_string"
         private const val CERT_STRING = "obj.cert_bow_string"
         private const val EMPTY_OP = 3
-        private const val SUBOP_STRINGS = 1
-        private const val SUBOP_NOTES = 2
+        // The client numbers subops from zero; the obj config lists them from one.
+        private const val SUBOP_STRINGS = 0
+        private const val SUBOP_NOTES = 1
     }
 }
