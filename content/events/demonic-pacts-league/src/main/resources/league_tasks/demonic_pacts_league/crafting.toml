@@ -1,0 +1,40 @@
+[[league_task_craft_some_pottery_in_sophanem]]
+trigger = "product"
+stat = "stat.crafting"
+obj = [
+    "obj.pot_unfired",
+    "obj.cup_unfired",
+    "obj.piedish_unfired",
+    "obj.bowl_unfired",
+    "obj.plantpot_unfired",
+    "obj.potlid_unfired",
+    "obj.pot_empty",
+    "obj.cup_empty",
+    "obj.piedish",
+    "obj.bowl_empty",
+    "obj.plantpot_empty",
+    "obj.potlid",
+]
+area = "area.league_sophanem"
+
+[[league_task_craft_100_blood_runes]]
+trigger = "product"
+stat = "stat.runecrafting"
+obj = "obj.bloodrune"
+area = "area.league_region_kourend"
+times = 100
+counter = "varbit.league_task_craft_blood_runes"
+
+[[league_task_fill_a_bucket_with_sand_at_the_sunset_coast]]
+trigger = "product"
+stat = "stat.crafting"
+obj = "obj.bucket_sand"
+area = "area.league_region_varlamore"
+
+[[league_task_fill_up_20_buckets_of_sand_in_rellekka]]
+trigger = "product"
+stat = "stat.crafting"
+obj = "obj.bucket_sand"
+area = "area.league_region_fremennik"
+times = 20
+counter = "varbit.league_counter_fill_sand_in_rellekka"

@@ -14,8 +14,8 @@ constructor(
     private val teleportValidator: PlayerTeleportValidator,
     private val areaChecker: AreaChecker,
 ) {
-    public fun ProtectedAccess.canTeleport(type: TeleportType): Boolean {
-        val denial = teleportValidator.validate(player, type, areaChecker)
+    public fun ProtectedAccess.canTeleport(type: TeleportType, target: CoordGrid): Boolean {
+        val denial = teleportValidator.validate(player, target, type, areaChecker)
         if (denial == null) {
             return true
         }
@@ -30,7 +30,7 @@ constructor(
         style: TeleportStyle = TeleportStyle.Standard,
         commit: ProtectedAccess.() -> Boolean = { true },
     ) {
-        if (!canTeleport(type)) {
+        if (!canTeleport(type, target)) {
             return
         }
         actionDelay = mapClock + ACTION_DELAY
@@ -38,7 +38,7 @@ constructor(
         spotanim(style.spotanim, height = style.spotanimHeight)
         soundSynth(style.sound)
         delay(TELEPORT_DELAY)
-        if (!canTeleport(type) || !commit()) {
+        if (!canTeleport(type, target) || !commit()) {
             resetAnim()
             resetSpotanim()
             return

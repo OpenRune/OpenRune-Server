@@ -21,6 +21,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.wilderness.WildernessTeleportHook
 import org.rsmod.content.skills.shootingstars.ShootingStarManager
+import org.rsmod.events.EventBus
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
@@ -158,7 +159,7 @@ class StarTeleportScriptTest {
         override fun configure() {
             bind(ShootingStarManager::class.java).toInstance(stars)
             bind(PlayerTeleportValidator::class.java)
-                .toInstance(PlayerTeleportValidator(setOf(WildernessTeleportHook())))
+                .toInstance(PlayerTeleportValidator(setOf(WildernessTeleportHook()), EventBus()))
         }
     }
 

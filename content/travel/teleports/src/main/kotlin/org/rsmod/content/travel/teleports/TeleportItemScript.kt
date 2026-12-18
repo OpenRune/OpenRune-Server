@@ -233,7 +233,8 @@ constructor(
         if (destination.wilderness && !confirmWilderness(destination)) {
             return
         }
-        val denial = teleportValidator.validate(player, item.teleportType, areaChecker)
+        val denial =
+            teleportValidator.validate(player, destination.coords, item.teleportType, areaChecker)
         if (denial != null) {
             mes(denial, ChatType.Engine)
             return
