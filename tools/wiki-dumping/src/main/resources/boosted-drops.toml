@@ -59,3 +59,8 @@ npcs = ["npc.slayer_infernal_mage_*"]
 
 [[boosted]]
 objs = ["obj.aranea_boots"]
+
+[[boosted]]
+objs = ["obj.sarachnis_cudgel"]
+npcs = ["npc.sarachnis"]
+rolls = ["pre_roll"]
