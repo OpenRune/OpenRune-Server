@@ -177,13 +177,16 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
 private class RawRow(id: Int) {
     private val helper = DbHelper.row(id)
 
-    private fun values(column: String): List<Any> =
-        runCatching { helper.getColumn(column).column.values }.getOrNull()
-            ?: ServerCacheManager.getDbtable(helper.tableId)
+    private fun values(column: String): List<Any> {
+        val decoded = runCatching { helper.getColumn(column).column.values.toList() }.getOrNull()
+        if (decoded != null) return decoded
+        val fallback =
+            ServerCacheManager.getDbtable(helper.tableId)
                 ?.columns
                 ?.get(column.asRSCM() and 0xFFFF)
                 ?.values
-            ?: emptyList()
+        return fallback?.toList().orEmpty()
+    }
 
     fun int(column: String): Int? = (values(column).firstOrNull() as? Number)?.toInt()
 
