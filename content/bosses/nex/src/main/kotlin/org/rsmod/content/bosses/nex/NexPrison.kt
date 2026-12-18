@@ -1,6 +1,8 @@
 package org.rsmod.content.bosses.nex
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
@@ -42,7 +44,7 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         onOpLoc1("loc.nex_zaros_altar") { prayAtAltar() }
         onPlayerSoftTimer(ALTAR_TIMER) { player.tickAltarDelay() }
         onPlayerLogin {
-            if (player.vars[ALTAR_DELAY] > 0) player.softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+            if (player.vars[ALTAR_DELAY] > 0) player.softTimer(ALTAR_TIMER, 1)
         }
     }
 
@@ -62,7 +64,8 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
         soundSynth("synth.prayer_recharge")
         statRestore("stat.prayer")
         vars[ALTAR_DELAY] = ALTAR_DELAY_MINUTES
-        softTimer(ALTAR_TIMER, TICKS_PER_MINUTE)
+        vars[ALTAR_DELAY_TICKS] = ALTAR_DELAY_MINUTES * TICKS_PER_MINUTE
+        softTimer(ALTAR_TIMER, 1)
         spam("You recharge your Prayer.")
         if (player.worn.none { it != null && it.id in zarosianIds }) return
         statRestore("stat.hitpoints")
@@ -73,13 +76,17 @@ constructor(private val specials: NexSpecials, private val bonuses: WornBonuses)
     }
 
     private fun Player.tickAltarDelay() {
-        val remaining = (vars[ALTAR_DELAY] - 1).coerceAtLeast(0)
-        VarPlayerIntMapSetter.set(this, ALTAR_DELAY, remaining)
-        if (remaining == 0) clearSoftTimer(ALTAR_TIMER)
+        val ticks = (vars[ALTAR_DELAY_TICKS] - 1).coerceAtLeast(0)
+        // Every save reads the backing map, but going through the setter would queue one each tick.
+        vars.backing[ALTAR_DELAY_TICKS.asRSCM(RSCMType.VARP)] = ticks
+        val minutes = (ticks + TICKS_PER_MINUTE - 1) / TICKS_PER_MINUTE
+        if (vars[ALTAR_DELAY] != minutes) VarPlayerIntMapSetter.set(this, ALTAR_DELAY, minutes)
+        if (ticks == 0) clearSoftTimer(ALTAR_TIMER)
     }
 }
 
 private const val ALTAR_DELAY = "varbit.godwars_altar_delay"
+private const val ALTAR_DELAY_TICKS = "varp.godwars_altar_delay_ticks"
 private const val ALTAR_TIMER = "timer.godwars_altar_delay"
 private const val ALTAR_DELAY_MINUTES = 10
 private const val TICKS_PER_MINUTE = 100

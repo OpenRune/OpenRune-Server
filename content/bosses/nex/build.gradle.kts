@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.fastutil)
     implementation(libs.guice)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
@@ -25,8 +26,10 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
+    testImplementation(projects.api.account)
+    testImplementation(projects.api.attr)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.invtx)
-    testImplementation(libs.fastutil)
+    testImplementation(projects.server.services)
     testImplementation(libs.mockk)
 }
