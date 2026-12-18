@@ -23,6 +23,3 @@ zarosian_items = 65311
 
 [gamevals.timer]
 godwars_altar_delay = 64850
-
-[gamevals.varp]
-godwars_altar_delay_ticks = 65420

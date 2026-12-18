@@ -1,5 +1,0 @@
-[[varp]]
-isServerOnly = true
-id = "varp.godwars_altar_delay_ticks"
-scope = "Perm"
-transmit = "Never"
