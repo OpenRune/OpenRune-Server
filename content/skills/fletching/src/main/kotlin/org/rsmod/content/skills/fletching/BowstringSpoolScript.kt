@@ -12,7 +12,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 internal var Player.spoolStrings by intVarBit("varbit.bowstring_spool_charges")
-private var Player.spoolsCombined by intVarBit("varbit.bowstring_spool_size")
+internal var Player.spoolsCombined by intVarBit("varbit.bowstring_spool_size")
 
 /** Capacity with one spool, rising as further spools are combined in, up to six in total. */
 private val SPOOL_CAPACITIES = intArrayOf(250, 500, 2_000, 5_000, 10_000, 100_000)
