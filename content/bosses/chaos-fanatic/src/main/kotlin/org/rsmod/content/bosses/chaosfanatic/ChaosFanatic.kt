@@ -7,6 +7,7 @@ import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.spec.Effect
+import org.rsmod.api.bosses.spec.ImpactRounding
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.bosses.spec.TargetExpr
 import org.rsmod.api.player.isValidTarget
@@ -38,7 +39,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                         hit {
                             damage(Accuracy(Roll(0..MAGIC_MAX_HIT)))
                             type(Magic)
-                            spotanim(MAGIC_IMPACT)
+                            spotanim(MAGIC_IMPACT, height = MAGIC_IMPACT_HEIGHT)
                             missSpotanim(MAGIC_IMPACT)
                         }
                     }
@@ -48,17 +49,8 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 ability("explosion") {
                     anim(ATTACK_ANIM)
                     include(quote)
-                    include(
-                        blast(CurrentTargetTile, CENTRE_IMPACT, Roll(0..EXPLOSION_MAX_HIT))
-                    )
-                    include(
-                        oneOf(
-                            outerBlasts(1 to 0, 0 to 1),
-                            outerBlasts(0 to 1, -1 to 0),
-                            outerBlasts(-1 to 0, 0 to -1),
-                            outerBlasts(0 to -1, 1 to 0),
-                        )
-                    )
+                    include(blast(CurrentTargetTile))
+                    include(oneOf(outerBlastPairs()))
                     transitionTo(PHASE_RECHARGE)
                 }
 
@@ -69,6 +61,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                     projectile {
                         spotanim = SPECIAL_PROJECTILE
                         config = SPECIAL_PROJECTILE_CONFIG
+                        impactRounding = ImpactRounding.Up
                         onImpact = external(DISARM_IMPACT)
                     }
                 }
@@ -98,24 +91,27 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         deps.extensionRegistry.register(DISARM_IMPACT) { context -> disarm(context.target) }
     }
 
-    private fun outerBlasts(vararg offsets: Pair<Int, Int>): Effect =
-        parallel(
-            *offsets
-                .map { (dx, dz) ->
-                    blast(offset(CurrentTargetTile, dx, dz), OUTER_IMPACT, Roll(OUTER_DAMAGE))
-                }
-                .toTypedArray()
-        )
+    private fun outerBlastPairs(): List<Effect> {
+        val blasts =
+            SURROUNDING_OFFSETS.map { (dx, dz) -> blast(offset(CurrentTargetTile, dx, dz)) }
+        return blasts.flatMapIndexed { index, first ->
+            blasts.drop(index + 1).map { second -> parallel(first, second) }
+        }
+    }
 
-    private fun blast(tile: TargetExpr.Single, impact: String, damage: Roll): Effect =
+    private fun blast(tile: TargetExpr.Single): Effect =
         projectile(
             spotanim = SPECIAL_PROJECTILE,
             config = SPECIAL_PROJECTILE_CONFIG,
             target = tile,
+            impactRounding = ImpactRounding.Up,
             onImpact =
                 parallel(
-                    mapSpotanim(impact, ImpactTile),
-                    whenever(targetWithin(0, of = ImpactTile), hit(damage, Typeless)),
+                    mapSpotanim(EXPLOSION_IMPACT, ImpactTile, height = EXPLOSION_IMPACT_HEIGHT),
+                    whenever(
+                        targetWithin(0, of = ImpactTile),
+                        hit(Roll(0..EXPLOSION_MAX_HIT), Typeless),
+                    ),
                 ),
         )
 
@@ -142,19 +138,21 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
 
         private const val MAGIC_MAX_HIT = 21
         private const val EXPLOSION_MAX_HIT = 31
-        private val OUTER_DAMAGE = 12..22
+        private val SURROUNDING_OFFSETS =
+            listOf(-1 to -1, -1 to 0, -1 to 1, 0 to -1, 0 to 1, 1 to -1, 1 to 0, 1 to 1)
 
         private const val ATTACK_ANIM = "seq.human_caststrike"
 
         private const val MAGIC_PROJECTILE = "spotanim.chaoselemental_spotanim_confusion_travel"
         private const val MAGIC_IMPACT = "spotanim.castlewars_catapult_splash"
+        private const val MAGIC_IMPACT_HEIGHT = 100
 
         private const val SPECIAL_PROJECTILE = "spotanim.chaoselemental_spotanim_madness_travel"
-        private const val CENTRE_IMPACT = "spotanim.chaoselemental_spotanim_madness_impact"
-        private const val OUTER_IMPACT = "spotanim.firewave_impact"
+        private const val EXPLOSION_IMPACT = "spotanim.firewave_impact"
+        private const val EXPLOSION_IMPACT_HEIGHT = 50
 
         private const val DISARM_IMPACT = "chaosfanatic.disarm_impact"
-        private const val DISARM_MESSAGE = "The Chaos Fanatic disarms you!"
+        private const val DISARM_MESSAGE = "You have been disarmed!"
 
         private val QUOTES =
             listOf(
@@ -168,24 +166,23 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
 
         private val MAGIC_PROJECTILE_CONFIG =
             ProjectileConfig(
-                startHeight = 168,
-                endHeight = 120,
-                startDelay = 55,
-                travelTime = 29,
-                angle = 15,
-                progress = 32,
-                stepMultiplier = 5,
+                startHeight = 124,
+                endHeight = 172,
+                startDelay = 62,
+                travelTime = 5,
+                angle = 16,
+                progress = 64,
+                stepMultiplier = 10,
             )
 
         private val SPECIAL_PROJECTILE_CONFIG =
-            ProjectileConfig(
-                startHeight = 168,
-                endHeight = 120,
-                startDelay = 55,
-                travelTime = 60,
-                angle = 55,
-                progress = 32,
-                stepMultiplier = 5,
+            ProjectileConfig.fixed(
+                startHeight = 124,
+                endHeight = 172,
+                delay = 40,
+                travel = 40,
+                angle = 16,
+                progress = 64,
             )
     }
 }
