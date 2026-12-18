@@ -102,6 +102,13 @@ hardcode raw numeric ids in content code.
   the cache. `gradlew :or-cache:checkGamevals` it reports every
   `"<table>.<name>"` literal that no gamevals table defines, and
   `-PfailOnMissing` makes it exit non-zero for CI.
+- Never resolve a symbol *from* an id in a loop. `RSCM.getReverseMapping(table, id)` (and
+  anything wrapping it, e.g. a module's `ItemServerType.symbol()`) is a linear scan of the
+  whole table — ~35k entries for `obj`, ~39µs a call — so one call per cache type costs
+  seconds at boot. Compare ids instead: resolve the known symbols once with
+  `"obj.x".asRSCM(RSCMType.OBJ)` into a `Set<Int>` and test `type.id in set`. For handler
+  registration pass the type itself (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads
+  subscribe by `type.id`, while the `String` overloads are for literal gamevals.
 - Custom symbols for new content: add a `gamevals.toml` in the content module's
   `src/main/resources` with `[gamevals.<table>]` sections:
 
