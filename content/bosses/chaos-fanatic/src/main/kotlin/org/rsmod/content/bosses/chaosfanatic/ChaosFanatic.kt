@@ -13,7 +13,9 @@ import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
+import org.rsmod.api.random.GameRandom
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.ScriptContext
 
 class ChaosFanatic
@@ -119,17 +121,11 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
 
     private fun disarm(player: Player) {
         if (!player.isValidTarget()) return
-        val slot = disarmSlot(player) ?: return
+        val slot = disarmSlot(player.worn, player.inv, deps.random) ?: return
         val result = wornUnequipOp.unequip(player, slot, player.worn, player.inv)
         if (result is WornUnequipResult.Fail) return
         if (slot == Wearpos.RightHand.slot) player.clearInteraction()
         player.mes(DISARM_MESSAGE)
-    }
-
-    private fun disarmSlot(player: Player): Int? {
-        val worn = Wearpos.entries.filter { !it.isClientOnly && player.worn[it.slot] != null }
-        if (Wearpos.RightHand in worn) return Wearpos.RightHand.slot
-        return if (worn.isEmpty()) null else worn[deps.random.of(worn.size)].slot
     }
 
     private companion object {
@@ -192,4 +188,12 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 stepMultiplier = 5,
             )
     }
+}
+
+internal fun disarmSlot(worn: Inventory, inv: Inventory, random: GameRandom): Int? {
+    if (inv.freeSpace() == 0) return null
+    val equipped = Wearpos.entries.filter { !it.isClientOnly && worn[it.slot] != null }
+    if (equipped.isEmpty()) return null
+    if (Wearpos.RightHand in equipped) return Wearpos.RightHand.slot
+    return equipped[random.of(equipped.size)].slot
 }
