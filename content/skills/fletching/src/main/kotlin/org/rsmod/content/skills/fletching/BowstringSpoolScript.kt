@@ -74,14 +74,18 @@ class BowstringSpoolScript : PluginScript() {
             mes("Your spool is empty.", ChatType.Spam)
             return
         }
+        // Bow strings take a slot each, so only free slots can hold them; the notes stack, and
+        // invAdd will find room in an existing stack when there is no free slot at all.
         val obj = if (noted) CERT_STRING else STRING
-        val taking = if (noted) stored else minOf(stored, inv.freeSpace() + inv.count(STRING))
-        if (taking <= 0 || invAdd(inv, obj, taking).failure) {
+        val taking = if (noted) stored else minOf(stored, inv.freeSpace())
+        val handed = if (taking <= 0) 0 else invAdd(inv, obj, taking).completed()
+        if (handed <= 0) {
             mes("You don't have enough inventory space.", ChatType.Spam)
             return
         }
-        player.spoolStrings = stored - taking
-        mes("You take $taking bow ${strings(taking)} from the spool.", ChatType.Spam)
+        // Charged for what actually landed, so a partial hand-over cannot lose strings.
+        player.spoolStrings = stored - handed
+        mes("You take $handed bow ${strings(handed)} from the spool.", ChatType.Spam)
     }
 
     private fun strings(count: Int) = if (count == 1) "string" else "strings"
