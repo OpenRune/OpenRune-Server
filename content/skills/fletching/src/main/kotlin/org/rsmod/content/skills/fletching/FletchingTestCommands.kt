@@ -56,9 +56,10 @@ class FletchingTestCommands : PluginScript() {
 
         val wanted = LinkedHashMap<String, Int>()
         for (recipe in matches) {
-            recipe.tool?.let { wanted.merge(it, 1, ::maxOf) }
+            recipe.tool?.let { tool -> wanted[tool] = maxOf(wanted[tool] ?: 0, 1) }
             for (material in recipe.inputs) {
-                wanted.merge(material.obj.internalName, material.count * sets, ::maxOf)
+                val obj = material.obj.internalName
+                wanted[obj] = maxOf(wanted[obj] ?: 0, material.count * sets)
             }
         }
 

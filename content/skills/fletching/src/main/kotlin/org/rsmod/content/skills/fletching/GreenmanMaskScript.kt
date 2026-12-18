@@ -91,7 +91,7 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
     }
 
     private suspend fun ProtectedAccess.changeStyle(slot: Int, current: String) {
-        val available = styles.filter { it.unlockedBit?.let(::isUnlocked) ?: true }
+        val available = styles.filter { row -> row.unlockedBit?.let { isUnlocked(it) } ?: true }
         if (available.size <= 1) {
             mes("You haven't unlocked any other styles for this mask.", ChatType.Spam)
             return
