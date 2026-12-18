@@ -2,7 +2,6 @@ package org.rsmod.content.raids.toa.raid.encounter
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.droptable.DropRateModifiers
 import org.rsmod.api.instances.InstanceSession
@@ -58,21 +57,19 @@ class ToaRewardEncounter(
                 random = deps.random,
                 pickCommon = ToaChestTables::rollCommon,
                 pickUnique = ToaChestTables::rollUnique,
-                uniqueBoost = {
-                    if (forceUnique) FORCED_BOOST else DropRateModifiers.multiplierFor(it) * UNIQUE_BOOST
-                },
+                uniqueBoost = DropRateModifiers::multiplierFor,
             )
-        val roll = roller.rollRaid(points, level) { true }
-        val winners = roll.uniques.filterValues { !it.consolation }
-        sarcophagusWinner = winners.keys.toList().takeIf { it.isNotEmpty() }?.let(deps.random::pick)
-        sarcophagusObj = sarcophagusWinner?.let { winners.getValue(it).obj }
+        val roll = roller.rollRaid(points, level, raid.points.departedUniquePoints, forceUnique) { true }
+        val unique = roll.unique?.takeUnless { it.consolation }
+        val uniqueObj = unique?.obj
+        sarcophagusWinner = unique?.winner
+        sarcophagusObj = uniqueObj
 
         for (player in raid.players) {
             val chest = player.rewardChest
             chest.fillNulls()
             for (slot in chest.indices) chest[slot] = null
-            val unique = roll.uniques[player]?.obj
-            if (unique != null) store(player, unique, 1)
+            if (uniqueObj != null && player === sarcophagusWinner) store(player, uniqueObj, 1)
             if (player in roll.dung) store(player, DUNG, 1)
             for (item in roll.commons[player].orEmpty()) store(player, item.obj, item.count)
         }
@@ -154,7 +151,7 @@ class ToaRewardEncounter(
     private fun announceRare() {
         val winner = sarcophagusWinner ?: return
         val obj = sarcophagusObj ?: return
-        val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: return
+        val name = ServerCacheManager.getItem(obj)?.name ?: return
         for (player in players) {
             player.mes(
                 "<col=ef1020>${winner.displayName}</col> found something special: " +
@@ -169,7 +166,7 @@ class ToaRewardEncounter(
     }
 
     private fun locType(loc: String) =
-        checkNotNull(ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC)))
+        checkNotNull(ServerCacheManager.getObject(loc))
 
     private fun spawnOsmumten() {
         val tile = room.osmumtenTile ?: return
@@ -240,8 +237,6 @@ class ToaRewardEncounter(
 
         private var Player.shouldHaveLoot by intVarBit("varbit.toa_should_have_loot")
 
-        private const val UNIQUE_BOOST = 2.0
-        private const val FORCED_BOOST = 1_000_000.0
         private const val DUNG = "obj.cert_toa_loot_poo"
         private const val OSMUMTEN = "npc.toa_osmumten_vis"
         private const val JINGLE = "jingle.toa_boss_complete_jingle"

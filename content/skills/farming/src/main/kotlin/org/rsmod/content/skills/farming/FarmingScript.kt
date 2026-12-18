@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
@@ -49,7 +47,7 @@ class FarmingScript @Inject constructor(
 
     private suspend fun ProtectedAccess.op(patch: PatchDef, loc: String, op: Int, bound: BoundLocInfo) {
         val state = farming.state(player, patch)
-        val parent = ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC))
+        val parent = ServerCacheManager.getObject(loc)
         val shown = parent?.multiLoc?.getOrNull(state.transmit(state.crop))
         val action = shown?.let(ServerCacheManager::getObject)?.actions?.getOpOrNull(op - 1)?.lowercase()
         with(farming) {

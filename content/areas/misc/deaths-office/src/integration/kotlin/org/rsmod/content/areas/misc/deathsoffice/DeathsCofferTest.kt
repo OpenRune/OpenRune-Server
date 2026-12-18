@@ -2,8 +2,6 @@ package org.rsmod.content.areas.misc.deathsoffice
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -72,7 +70,7 @@ class DeathsCofferTest {
     @Test
     fun GameTestState.`an untradeable obj is refused and kept`() =
         runCofferTest {
-            val staff = checkNotNull(ServerCacheManager.getItem("obj.ibanstaff".asRSCM(RSCMType.OBJ)))
+            val staff = checkNotNull(ServerCacheManager.getItem("obj.ibanstaff"))
             player.inv[0] = InvObj(staff, 1)
             openCoffer()
 
@@ -138,10 +136,10 @@ class DeathsCofferTest {
         get() = firstObjType { !it.isStackable && it.tradeable && it.cost in 100 until 5_000 }
 
     private val untradeable: ItemServerType
-        get() = checkNotNull(ServerCacheManager.getItem("obj.osrs_bond".asRSCM(RSCMType.OBJ)))
+        get() = checkNotNull(ServerCacheManager.getItem("obj.osrs_bond"))
 
     private fun component(name: String) =
-        ServerCacheManager.fromComponent(name.asRSCM(RSCMType.COMPONENT))
+        ServerCacheManager.fromComponent(name)
 
     private companion object {
         const val SIDE_ITEMS = "component.death_coffer_side:items"

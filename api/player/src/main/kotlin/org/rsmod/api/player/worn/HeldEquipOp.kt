@@ -45,9 +45,7 @@ constructor(
             // Cache objs to publish as events after successful transaction.
             val unequipObjs =
                 allWearpos.associateWith { pos ->
-                    into[pos.slot]?.let { id ->
-                        ServerCacheManager.getItems().values.firstOrNull { it.id == id.id }
-                    }
+                    into[pos.slot]?.let { obj -> ServerCacheManager.getItem(obj.id) }
                 }
             val unequipPrimary = into[primaryWearpos.slot] != null
 

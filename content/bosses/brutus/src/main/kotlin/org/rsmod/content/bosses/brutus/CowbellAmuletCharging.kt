@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.brutus
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import java.text.NumberFormat
@@ -102,7 +100,7 @@ class CowbellAmuletCharging @Inject constructor(private val charges: ObjChargeMa
         private const val UNCHARGE_SYNTH = "synth.crystal_armour_5"
 
         private val chargeBits by lazy {
-            checkNotNull(ServerCacheManager.getVarObj(CHARGES.asRSCM(RSCMType.VAROBJ))).bits
+            checkNotNull(ServerCacheManager.getVarObj(CHARGES)).bits
         }
 
         fun afterTeleport(amulet: InvObj, left: Int): InvObj =

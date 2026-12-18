@@ -201,8 +201,7 @@ class CookingEvents @Inject constructor(
             return
         }
         anim(cookAnim(surface))
-        val cycle = player.skillCycles("stat.cooking", food.cookTicks ?: DEFAULT_COOK_TICKS)
-        weakQueue("queue.cooking_cook", cycle, CookTask(food, surface, amount, 0))
+        weakQueue("queue.cooking_cook", 1, CookTask(food, surface, amount, 0))
     }
 
     private fun ProtectedAccess.processCookTick(task: CookTask) {
@@ -220,8 +219,9 @@ class CookingEvents @Inject constructor(
         val cooked = task.cooked + 1
         if (cooked < task.amount && inv.contains(food.raw.internalName)) {
             anim(cookAnim(task.surface))
-            val cycle = maxOf(food.cookTicks ?: DEFAULT_COOK_TICKS, MIN_REQUEUE_TICKS)
-            val delay = player.skillCycles("stat.cooking", cycle)
+            val cycle = player.skillCycles("stat.cooking", food.cookTicks ?: DEFAULT_COOK_TICKS)
+            // Keep the first short interval; later queues compensate for the same-pass decrement.
+            val delay = maxOf(cycle + if (cooked == 1) 0 else 1, MIN_REQUEUE_TICKS)
             weakQueue("queue.cooking_cook", delay, CookTask(food, task.surface, task.amount, cooked))
         }
     }

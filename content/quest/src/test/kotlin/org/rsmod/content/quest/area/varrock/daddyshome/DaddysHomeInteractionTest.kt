@@ -315,7 +315,7 @@ class DaddysHomeInteractionTest {
     }
 
     @Test
-    fun `a full inventory drops the rewards instead of losing them`() {
+    fun `a full inventory drops the rewards and Marlo does not replace a crate still on the floor`() {
         val f = Fixture(DaddysHomeQuest.BUILT)
         f.setAll(Furniture.BUILT)
         VarPlayerIntMapSetter.set(f.player, "varbit.poh_house_location", 1)
@@ -325,8 +325,16 @@ class DaddysHomeInteractionTest {
         assertEquals(DaddysHomeQuest.COMPLETE, f.stage())
         assertEquals(400, f.xp())
         assertEquals(0, f.player.inv.count(DaddysHomeQuest.CRATE))
+        val dropTile = f.player.coords
         assertEquals(1, f.objsOnFloor(DaddysHomeQuest.CRATE))
         assertEquals(1_000, f.objsOnFloor("obj.coins"))
+
+        f.player.coords = dropTile.translateX(-1)
+        f.talkMarlo()
+        f.finish()
+        assertEquals(1, f.objsOnFloor(DaddysHomeQuest.CRATE, dropTile))
+        assertEquals(0, f.objsOnFloor(DaddysHomeQuest.CRATE))
+        assertEquals(0, f.player.inv.count(DaddysHomeQuest.CRATE))
     }
 
     @Test
@@ -358,6 +366,19 @@ class DaddysHomeInteractionTest {
         assertEquals(5, f.player.inv.count("obj.poh_tablet_teleporttohouse"))
         assertEquals(1, f.player.inv.count("obj.poh_tablet_faladorteleport"))
         assertEquals(1, f.player.vars["varbit.daddyshome_crate_opened"])
+    }
+
+    @Test
+    fun `a second crate cannot pay for a player who already opened one`() {
+        val f = Fixture(DaddysHomeQuest.COMPLETE)
+        f.give(DaddysHomeQuest.CRATE to 2)
+        f.openCrate(0)
+        assertEquals(1, f.player.inv.count(DaddysHomeQuest.CRATE))
+        assertEquals(25, f.player.inv.count("obj.cert_woodplank"))
+
+        val before = f.totals()
+        f.openCrate(1)
+        assertEquals(before, f.totals())
     }
 
     @Test
@@ -429,15 +450,9 @@ class DaddysHomeInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         private val objRepo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
@@ -485,7 +500,7 @@ class DaddysHomeInteractionTest {
 
         fun give(vararg objs: Pair<String, Int>) {
             for ((obj, count) in objs) {
-                val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+                val type = checkNotNull(ServerCacheManager.getItem(obj))
                 val stacks = if (type.stackable) listOf(count) else List(count) { 1 }
                 for (amount in stacks) {
                     val slot = (0 until 28).first { player.inv[it] == null }
@@ -494,8 +509,8 @@ class DaddysHomeInteractionTest {
             }
         }
 
-        fun objsOnFloor(obj: String): Int =
-            objRepo.findAll(player.coords).filter { it.type == obj.asRSCM(RSCMType.OBJ) }.sumOf { it.count }
+        fun objsOnFloor(obj: String, coords: CoordGrid = player.coords): Int =
+            objRepo.findAll(coords).filter { it.type == obj.asRSCM(RSCMType.OBJ) }.sumOf { it.count }
 
         fun talkMarlo() = talk("npc.con_contractor_varrock")
 
@@ -523,14 +538,14 @@ class DaddysHomeInteractionTest {
         }
 
         fun crates() {
-            val type = checkNotNull(ServerCacheManager.getObject(DaddysHomeQuest.CRATES.asRSCM(RSCMType.LOC)))
+            val type = checkNotNull(ServerCacheManager.getObject(DaddysHomeQuest.CRATES))
             val loc = BoundLocInfo(LocInfo(0, CoordGrid(3243, 3398, 0), LocEntity(type.id, 10, 0)), type)
             start { assertTrue(events.publish(this, LocEvents.Op1(loc, loc, type))) }
             finish()
         }
 
         fun openCrate(slot: Int) {
-            val type = checkNotNull(ServerCacheManager.getItem(DaddysHomeQuest.CRATE.asRSCM(RSCMType.OBJ)))
+            val type = checkNotNull(ServerCacheManager.getItem(DaddysHomeQuest.CRATE))
             start {
                 val event = HeldObjEvents.Op1(slot, checkNotNull(inv[slot]), type, inv)
                 assertTrue(events.publish(this, event))
@@ -539,7 +554,7 @@ class DaddysHomeInteractionTest {
         }
 
         fun openCrateTwice(slot: Int) {
-            val type = checkNotNull(ServerCacheManager.getItem(DaddysHomeQuest.CRATE.asRSCM(RSCMType.OBJ)))
+            val type = checkNotNull(ServerCacheManager.getItem(DaddysHomeQuest.CRATE))
             val crate = checkNotNull(player.inv[slot])
             repeat(2) {
                 start { events.publish(this, HeldObjEvents.Op1(slot, crate, type, inv)) }

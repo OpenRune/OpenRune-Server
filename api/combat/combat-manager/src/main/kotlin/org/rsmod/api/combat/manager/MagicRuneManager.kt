@@ -1,8 +1,6 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import kotlin.collections.any
@@ -170,7 +168,9 @@ constructor(
 
         // Ensure player has enough varbits to be removed.
         val varbitSources = sources.filterIsInstance<MagicRunes.Source.VarBitSource>()
-        val enoughVarBits = varbitSources.all { player.vars[it.varbit] >= it.count }
+        val varbitCounts =
+            varbitSources.groupingBy { it.varbit }.fold(0L) { count, source -> count + source.count }
+        val enoughVarBits = varbitCounts.all { (varbit, count) -> player.vars[varbit] >= count }
         if (!enoughVarBits) {
             return CastResult.Failure.NotEnoughVarBit
         }
@@ -332,7 +332,7 @@ constructor(
     }
 
     private fun runeType(obj: String): ItemServerType? =
-        ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))
+        ServerCacheManager.getItem(obj)
 
     private fun Player.useFakeRunes(): Boolean {
         return vars["varbit.barbassault_areaexit_pending"] == 1 || vars["varbit.br_ingame"] == 1

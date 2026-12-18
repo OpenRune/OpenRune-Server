@@ -2,8 +2,6 @@ package org.rsmod.api.npc.interact
 
 import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.npc.access.StandardNpcAccess
@@ -73,7 +71,7 @@ public class AiLocUInteractions @Inject private constructor(private val eventBus
             return defaultTypeScript
         }
 
-        val type = ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))?: return null
+        val type = ServerCacheManager.getItem(internal)?: return null
 
         val objContentEvent = AiLocUContentEvents.OpContent(target, locType, type, invSlot)
         if (eventBus.contains(objContentEvent::class.java, objContentEvent.id)) {
@@ -133,7 +131,7 @@ public class AiLocUInteractions @Inject private constructor(private val eventBus
             return defaultTypeScript
         }
 
-        val type = ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))?: return null
+        val type = ServerCacheManager.getItem(internal)?: return null
 
         val objContentEvent = AiLocUContentEvents.ApContent(target, locType, type, invSlot)
         if (eventBus.contains(objContentEvent::class.java, objContentEvent.id)) {

@@ -1,6 +1,7 @@
 [gamevals.varp]
 restless_ghost_rising_tile = 63703
 restless_ghost_return_tile = 63704
+restless_ghost_rewards_pending = 64490
 quest_scroll_closes_fade = 64491
 misthalin_return_tile = 63700
 gobdip_return_tile = 65471
@@ -16,6 +17,8 @@ demon_slayer_state = 64610
 demon_slayer_return_tile = 64611
 pirates_treasure_state = 64620
 romeo_juliet_return_tile = 64720
+shield_of_arrav_state = 64630
+witchs_house_state = 64760
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -57,6 +60,11 @@ pirates_treasure_gardener = 64626
 pirates_treasure_progress = 64627
 pirates_treasure_rum_retrieved = 64628
 dragon_slayer_progress = 64640
+priest_peril_progress = 64790
+black_knights_progress = 64780
+notarrav_call_wait = 64630
+witchs_house_shed_unlocked = 64760
+witchs_house_progress = 64761
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -83,6 +91,8 @@ pmoon_ruins_spawns = 64802
 daddys_home_furniture = 65472
 daddys_home_crate = 65473
 glarial_restrictions = 65495
+priest_peril_monuments = 64790
+witchs_house_boxes = 63440
 
 [gamevals.dbrow]
 apothecary_strength = 63236
@@ -110,6 +120,18 @@ daddys_home_crate_falador_tablet = 63436
 glarial_forbidden_names = 63685
 glarial_forbidden_parts = 63684
 glarial_allowed_parts = 63679
+priest_peril_monument_tinderbox = 63000
+priest_peril_monument_candle = 63001
+priest_peril_monument_pot = 63002
+priest_peril_monument_hammer = 63003
+priest_peril_monument_feather = 63004
+priest_peril_monument_needle = 63005
+priest_peril_monument_key = 63006
+witchs_house_boxes_cabbage = 63440
+witchs_house_boxes_needle = 63441
+witchs_house_boxes_boots = 63442
+witchs_house_boxes_thread = 63443
+witchs_house_boxes_gloves = 63444
 
 [gamevals.enum]
 daddys_home_hammers = 65460
@@ -120,6 +142,7 @@ gobdip_mail_dyes = 65469
 druidic_ritual_meats = 64680
 quest_complete_jingle_millis = 64490
 dragon_slayer_wear_locked = 64640
+witchs_house_gloves = 64760
 
 [gamevals.clientscript]
 poh_furniture_creation_entry_old = 7988
@@ -133,3 +156,19 @@ pmoon_ruins_ancient_prison = 32449
 pmoon_ruins_earthbound_cavern = 32450
 pmoon_ruins_streambound_cavern = 32451
 pmoon_ruins_vault = 32452
+
+[gamevals.mesanim]
+priest_peril_concerned = 64790
+
+[gamevals.npc]
+notarrav = 64630
+notarrav_blackarm = 64631
+notarrav_phoenix = 64632
+notarrav_blackarm_museum = 64633
+
+[gamevals.loc]
+phoenixdoor_open = 64630
+
+[gamevals.queue]
+witchs_house_caught = 64760
+witchs_house_experiment_dead = 64761

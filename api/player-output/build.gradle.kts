@@ -7,7 +7,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.rsprot.api)
+    api(libs.rsprot.api)
     implementation(projects.api.config)
     implementation(projects.engine.game)
     implementation(projects.engine.map)

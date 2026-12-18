@@ -61,6 +61,7 @@ private class RuinsCopy(val part: PmoonRuinsPartsRow, val region: Region) {
     val campSpot = mutableListOf<LocInfo>()
     var attala: Npc? = null
     var zuma: Npc? = null
+    var returningFromEclipse = false
 
     private val southWest = part.southWest()
     private val origin = region.normal[southWest]
@@ -197,9 +198,20 @@ constructor(
 
     override suspend fun ProtectedAccess.beforeFight(moon: NeypotzliMoon) {
         if (moon == NeypotzliMoon.Eclipse && player.pmoonStage == PmoonStage.FIGHT_MOONS) {
-            scenes.eclipseMoon(this)
+            val copy = copies[player]
+            // The scene can fall back to the shared map before it teleports back.
+            copy?.returningFromEclipse = true
+            try {
+                scenes.eclipseMoon(this)
+            } finally {
+                copy?.returningFromEclipse = false
+            }
             player.pmoonStage = PmoonStage.ECLIPSE_SEEN
         }
+    }
+
+    internal fun leaveOnSharedMap(player: Player) {
+        if (copies[player]?.returningFromEclipse == false) leave(player)
     }
 
     fun leave(player: Player) {

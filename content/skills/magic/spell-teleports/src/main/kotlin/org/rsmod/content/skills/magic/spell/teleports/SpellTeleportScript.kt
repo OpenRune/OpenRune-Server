@@ -2,7 +2,6 @@ package org.rsmod.content.skills.magic.spell.teleports
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
@@ -56,7 +55,7 @@ constructor(
     }
 
     private fun SpellTeleport.resolveSpell(): MagicSpell? {
-        val spellObj = ServerCacheManager.getItem(spellObj.asRSCM(RSCMType.OBJ)) ?: return null
+        val spellObj = ServerCacheManager.getItem(spellObj) ?: return null
         return spells.getObjSpell(spellObj)
     }
 
@@ -196,7 +195,7 @@ constructor(
     ): Boolean {
         val castSpell =
             if (teleport == SpellTeleport.ApeAtoll) {
-                val banana = ServerCacheManager.getItem(Banana.asRSCM(RSCMType.OBJ)) ?: return false
+                val banana = ServerCacheManager.getItem(Banana) ?: return false
                 val spellWithoutBanana = spell.copy(objReqs = spell.objReqs.withoutBananaReq())
                 if (!runes.canCastSpell(player, spellWithoutBanana)) {
                     return false

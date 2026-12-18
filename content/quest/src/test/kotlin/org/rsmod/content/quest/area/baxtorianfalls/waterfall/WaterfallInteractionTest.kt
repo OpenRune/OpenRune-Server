@@ -2,7 +2,6 @@ package org.rsmod.content.quest.area.baxtorianfalls.waterfall
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -443,7 +442,7 @@ class WaterfallInteractionTest {
         assertEquals(0, f.total(URN_FULL))
         assertEquals(0, f.ground("obj.diamond") + f.ground("obj.gold_bar") + f.ground("obj.mithril_seed"))
 
-        f.player.inv[f.player.inv.indexOfFirst { it?.id == "obj.logs".asRSCM() }] = null
+        f.player.inv[f.player.inv.indexOfFirst { it.isType("obj.logs") }] = null
         f.give(URN_FULL)
         f.useOnLoc(CHALICE, CHALICE_COORDS, URN_FULL)
         f.finish()
@@ -527,15 +526,9 @@ class WaterfallInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         val quest = WaterfallQuest()
@@ -571,7 +564,7 @@ class WaterfallInteractionTest {
         fun count(obj: String) = player.inv.count(obj)
 
         fun give(obj: String, count: Int = 1) {
-            val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+            val type = checkNotNull(ServerCacheManager.getItem(obj))
             if (type.stackable) {
                 player.inv[freeSlot()] = InvObj(obj, count)
             } else {
@@ -608,7 +601,7 @@ class WaterfallInteractionTest {
             shape: LocShape,
             angle: LocAngle,
         ): Pair<BoundLocInfo, dev.openrune.types.ObjectServerType> {
-            val type = checkNotNull(ServerCacheManager.getObject(symbol.asRSCM(RSCMType.LOC)))
+            val type = checkNotNull(ServerCacheManager.getObject(symbol))
             val loc =
                 BoundLocInfo(
                     LocInfo(if (shape == LocShape.WallStraight) 0 else 2, coords, LocEntity(type.id, shape.id, angle.id)),
@@ -640,7 +633,7 @@ class WaterfallInteractionTest {
             absent: Boolean = false,
         ) {
             val (loc, type) = boundLoc(symbol, coords, LocShape.CentrepieceStraight, LocAngle.West)
-            val item = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+            val item = checkNotNull(ServerCacheManager.getItem(obj))
             val slot = if (absent) 0 else (0 until 28).first { player.inv[it]?.id == item.id }
             run {
                 val event = LocUEvents.Op(loc, loc, type, item, slot)
@@ -650,7 +643,7 @@ class WaterfallInteractionTest {
 
         fun read(obj: String) {
             val slot = (0 until 28).first { player.inv[it]?.id == obj.asRSCM() }
-            val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getItem(obj))
             run {
                 val event = HeldObjEvents.Op1(slot, checkNotNull(player.inv[slot]), type, player.inv)
                 assertTrue(events.publish(this, event))

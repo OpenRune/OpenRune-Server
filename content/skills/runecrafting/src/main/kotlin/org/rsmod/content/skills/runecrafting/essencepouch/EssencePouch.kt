@@ -79,7 +79,6 @@ object EssencePouch {
         }
     }
 
-
     fun isEssence(itemInternal: String): Boolean = itemInternal in fillableEssences
 
     fun tierForInvObj(obj: InvObj): Tier? =
@@ -87,7 +86,6 @@ object EssencePouch {
 
     fun hasPouchInInventory(player: Player): Boolean =
         player.inv.any { obj -> obj != null && tierForInvObj(obj) != null }
-
 
     fun shouldIntercept(player: Player, itemInternal: String): Boolean =
         isEssence(itemInternal) &&
@@ -299,7 +297,7 @@ object EssencePouch {
             }
 
         for (tier in tiers) {
-            resetTier(player, tier)
+            tier.setDegradeThreshold(player, 0)
             replaceDegradedWithIntact(access.inv, tier)
             replaceDegradedWithIntact(access.bank, tier)
         }
@@ -307,7 +305,7 @@ object EssencePouch {
 
     private fun replaceDegradedWithIntact(inventory: org.rsmod.game.inv.Inventory, tier: Tier) {
         val degraded = tier.degradedItem ?: return
-        val intactType = ServerCacheManager.getItem(tier.intactItem.asRSCM(RSCMType.OBJ)) ?: return
+        val intactType = ServerCacheManager.getItem(tier.intactItem) ?: return
         for (slot in inventory.indices) {
             val obj = inventory[slot] ?: continue
             if (obj.isType(degraded)) {

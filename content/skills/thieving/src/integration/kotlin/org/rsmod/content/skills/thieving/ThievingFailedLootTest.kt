@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.thieving
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -122,7 +120,7 @@ class ThievingFailedLootTest {
         }
 
     private fun GameTestScope.spawnTarget(npc: String) =
-        spawnNpc(TARGET, ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC))!!).also {
+        spawnNpc(TARGET, ServerCacheManager.getNpc(npc)!!).also {
             allocZoneCollision(TARGET)
         }
 

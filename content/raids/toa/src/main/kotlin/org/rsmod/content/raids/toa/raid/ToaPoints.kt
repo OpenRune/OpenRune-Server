@@ -2,11 +2,15 @@ package org.rsmod.content.raids.toa.raid
 
 import kotlin.math.floor
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.content.raids.toa.raid.loot.ToaLootMath
 import org.rsmod.game.entity.Player
 
 class ToaPoints(members: List<Player>) {
     private val totals = LinkedHashMap<Player, Int>()
     private val room = HashMap<Player, Int>()
+
+    internal var departedUniquePoints = 0.0
+        private set
 
     init {
         for (member in members) totals[member] = START
@@ -32,7 +36,11 @@ class ToaPoints(members: List<Player>) {
         room.clear()
     }
 
-    fun remove(player: Player) {
+    internal fun remove(player: Player, uniqueBoost: Double) {
+        val points = lootPoints(player)
+        if (points >= ToaLootMath.DUNG_BELOW_POINTS) {
+            departedUniquePoints += points * uniqueBoost.coerceAtLeast(0.0)
+        }
         totals.remove(player)
         room.remove(player)
     }

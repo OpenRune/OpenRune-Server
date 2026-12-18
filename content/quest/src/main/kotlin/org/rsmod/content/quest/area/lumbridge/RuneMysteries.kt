@@ -9,9 +9,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 @Singleton
 class RuneMysteriesQuest : QuestScript(
-    "quest_runemysteries", "varp.runemysteries", rewards {
-    extra("Access to the Rune Essence Mine") },
-    ItemRewardDisplay(AIR_TALISMAN)
+    "quest_runemysteries",
+    "varp.runemysteries",
+    rewards {
+        // UNVERIFIED: Exact XP reward scroll wording and position (wiki description).
+        xp("stat.runecrafting", 500.0)
+        extra("Access to the Rune Essence Mine")
+    },
+    ItemRewardDisplay(AIR_TALISMAN),
 ) {
 
     val doubtedIdentity = quest.attribute(name = "DOUBTED_IDENTITY", default = false)

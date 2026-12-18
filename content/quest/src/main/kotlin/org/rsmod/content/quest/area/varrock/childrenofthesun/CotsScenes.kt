@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.varrock.childrenofthesun
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
@@ -26,7 +24,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 internal interface CotsScenes {
     suspend fun delegation(access: ProtectedAccess)
 
-    suspend fun eavesdrop(access: ProtectedAccess)
+    suspend fun eavesdrop(access: ProtectedAccess, onHeard: () -> Unit)
 
     suspend fun toRoof(access: ProtectedAccess)
 
@@ -338,7 +336,7 @@ constructor(
         }
     }
 
-    override suspend fun eavesdrop(access: ProtectedAccess) {
+    override suspend fun eavesdrop(access: ProtectedAccess, onHeard: () -> Unit) {
         access.ifCloseChat()
         music.unlockAndPlay(access.player, MusicRow.getRow("dbrow.music_plots_and_plans"))
         val player = access.player
@@ -364,6 +362,7 @@ constructor(
                 access.cutTo(CotsPlaces.EavesdropCamera)
                 eavesdropClosing()
             }
+            onHeard()
         }
     }
 
@@ -431,7 +430,7 @@ constructor(
     }
 
     private fun openCellGate() {
-        val type = ServerCacheManager.getObject(CellGateType.asRSCM(RSCMType.LOC)) ?: return
+        val type = ServerCacheManager.getObject(CellGateType) ?: return
         val gate = locRepo.findExact(CotsPlaces.CellGate, type) ?: return
         locRepo.del(gate, CellGateOpenTicks)
     }

@@ -51,3 +51,27 @@ isServerOnly = true
 id = "varp.brewing_ready_tick_4"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.brewing_pints_drawn_1"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.brewing_pints_drawn_2"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.brewing_pints_drawn_3"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.brewing_pints_drawn_4"
+scope = "Perm"
+transmit = "Never"

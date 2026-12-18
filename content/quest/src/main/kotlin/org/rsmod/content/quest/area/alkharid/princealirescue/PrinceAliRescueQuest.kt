@@ -21,10 +21,12 @@ class PrinceAliRescueQuest @Inject constructor() :
             xp("stat.smithing", SMITHING_XP)
             xp("stat.crafting", CRAFTING_XP)
             item(COINS, COIN_REWARD, label = "$COIN_REWARD Coins")
-            extra("Free passage through the toll gate")
+            extra("Free use of the")
+            extra("Al Kharid Toll Gate")
         },
-        ItemRewardDisplay(KEY, zoom = 300),
+        ItemRewardDisplay(SKIN_PASTE, zoom = 400, x = 75, y = 128),
         questVarbit = "varbit.prince_ali_progress",
+        completeJingle = "jingle.quest_complete_2",
     ),
     FurnaceSmeltHook {
 
@@ -201,11 +203,10 @@ class PrinceAliRescueQuest @Inject constructor() :
         setStage(access, STAGE_STARTED)
     }
 
-    fun complete(access: ProtectedAccess) {
-        if (KEY in access.inv) {
-            access.invDel(access.inv, KEY)
+    fun complete(access: ProtectedAccess): Boolean = quest.completeQuest(access) {
+        if (KEY in inv) {
+            invDel(inv, KEY)
         }
-        setStage(access, STAGE_COMPLETE)
     }
 
     fun keliAsked(player: Player): Boolean = player.keliAsked
@@ -222,11 +223,9 @@ class PrinceAliRescueQuest @Inject constructor() :
 
     fun keyOrdered(player: Player): Boolean = player.keyOrdered
 
-    fun orderKey(player: Player, ordered: Boolean) {
-        player.keyOrdered = ordered
+    fun clearKeyOrder(player: Player) {
+        player.keyOrdered = false
     }
-
-    fun keyObtained(player: Player): Boolean = player.keyObtained
 
     fun setKeyObtained(player: Player) {
         player.keyObtained = true

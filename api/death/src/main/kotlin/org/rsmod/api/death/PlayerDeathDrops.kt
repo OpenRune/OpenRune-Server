@@ -14,6 +14,7 @@ import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
@@ -160,25 +161,31 @@ constructor(
             player.mes("Some supplies have been dropped where you died.")
         }
         val dropped = storeInGrave(player, coords, handling, lost)
+        val dropAt = handling.dropCoords ?: coords
 
+        val kept =
+            if (result.kept.size > player.inv.size) {
+                retainWornOverflow(player.worn, result.kept, player.inv.size)
+            } else {
+                player.worn.fillNulls()
+                result.kept
+            }
         player.inv.fillNulls()
-        player.worn.fillNulls()
-
-        for (item in result.kept) {
-            addToInvDirect(player, item)
+        for (slot in 0 until minOf(kept.size, player.inv.size)) {
+            player.inv[slot] = kept[slot]
         }
 
         for (item in result.supplyPile) {
-            dropItem(player, item, coords, handling, receiver = null)
+            dropItem(player, item, dropAt, handling, receiver = null)
         }
 
         for (item in dropped) {
-            dropItem(player, item, coords, handling, handling.dropReceiver)
+            dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
         if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
             val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            dropItem(player, InvObj(COINS_OBJ, count), coords, handling, handling.dropReceiver)
+            dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
     }
 
@@ -227,18 +234,37 @@ constructor(
         val obj =
             when {
                 effectiveReceiver != null && effectiveReceiver !== player ->
-                    Obj.fromPvp(effectiveReceiver, player, item)
+                    Obj.fromPvp(effectiveReceiver, player, item, coords)
                 effectiveReceiver != null -> Obj.fromOwner(effectiveReceiver, coords, item)
                 else -> Obj.fromServer(mapClock, coords, item)
             }
         objRepo.add(obj, dropParams.duration, dropParams.reveal)
     }
 
-    private fun addToInvDirect(player: Player, item: InvObj) {
-        val freeSlot = player.inv.objs.indexOfFirst { it == null }
-        if (freeSlot >= 0) {
-            player.inv[freeSlot] = item
+    private fun retainWornOverflow(
+        worn: Inventory,
+        items: List<InvObj>,
+        inventorySize: Int,
+    ): List<InvObj> {
+        val kept = items.toMutableList()
+        val reserved = BooleanArray(worn.size)
+        // UNVERIFIED: Which equipped items stay equipped when kept items overflow (guess).
+        for (index in kept.indices.reversed()) {
+            val item = kept[index]
+            val slot = worn.indices.firstOrNull { !reserved[it] && worn[it] === item } ?: continue
+            reserved[slot] = true
+            kept.removeAt(index)
+            if (kept.size == inventorySize) {
+                break
+            }
         }
+
+        for (slot in worn.indices) {
+            if (!reserved[slot] && worn[slot] != null) {
+                worn[slot] = null
+            }
+        }
+        return kept
     }
 
     private fun sortedCarriedObjs(player: Player): List<InvObj> =
@@ -318,5 +344,19 @@ constructor(
             val base = if (isSkulled) 0 else 3
             return if (hasProtectItem) base + 1 else base
         }
+
+        public fun ultimateIronmanPile(
+            player: Player,
+            dropCoords: CoordGrid? = null,
+        ): PlayerDeathHandling =
+            PlayerDeathHandling(
+                keepCount = 0,
+                dropReceiver = player,
+                dropDuration = DROP_DURATION_STANDARD,
+                revealDelay = Int.MAX_VALUE,
+                supplyPile = false,
+                untradeableHandling = UntradeableHandling.DROP,
+                dropCoords = dropCoords,
+            )
     }
 }

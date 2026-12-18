@@ -17,24 +17,12 @@ class CleaningHerbsEvents : PluginScript() {
 
     override fun ScriptContext.startup() {
         HerbloreDefinitions.cleaningHerbs.forEach { row ->
-            onOpHeld1(row.input) { startCleanHerb(row) }
+            onOpHeld1(row.input) { processCleanHerbTick(CleanHerbTask(row), 1) }
         }
         onPlayerQueueWithArgs<CleanHerbTask>("queue.herblore_clean") { processCleanHerbTick(it.args) }
     }
 
-    private suspend fun ProtectedAccess.startCleanHerb(row: HerbloreCleaningRow) {
-        if (!meetsStatReqs(row.statReq)) {
-            return
-        }
-
-        if (!inv.contains(row.input.internalName)) {
-            return
-        }
-
-        weakQueue("queue.herblore_clean", 1, CleanHerbTask(row))
-    }
-
-    private suspend fun ProtectedAccess.processCleanHerbTick(task: CleanHerbTask) {
+    private suspend fun ProtectedAccess.processCleanHerbTick(task: CleanHerbTask, cycles: Int = 2) {
         val row = task.row
 
         if (!meetsStatReqs(row.statReq)) {
@@ -71,9 +59,18 @@ class CleaningHerbsEvents : PluginScript() {
         }
 
         if (inv.contains(row.input.internalName)) {
-            weakQueue("queue.herblore_clean", player.skillCycles("stat.herblore", 2), task)
+            weakQueue(
+                "queue.herblore_clean",
+                player.skillCycles("stat.herblore", cycles) + SAME_TICK_QUEUE,
+                task,
+            )
         }
     }
 
     private data class CleanHerbTask(val row: HerbloreCleaningRow)
+
+    private companion object {
+        // A weak queue added before or during queue processing is decremented on that same tick.
+        const val SAME_TICK_QUEUE = 1
+    }
 }

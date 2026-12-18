@@ -50,7 +50,7 @@ public class Npc(
     }
 
     public constructor(type: String, coords: CoordGrid) : this(
-        requireNotNull(ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC))) {
+        requireNotNull(ServerCacheManager.getNpc(type)) {
             "NPC type '$type' not found in cache"
         },
     ) {
@@ -507,9 +507,16 @@ public class Npc(
         faceSquare(target, targetWidth, targetLength)
     }
 
-    /** Pins this npc's facing toward the tile one step in [direction]. @see [lockFacing] */
+    /**
+     * Pins this npc's facing toward the tile one step in [direction]. The target square is the
+     * npc's own size, so a multi-tile npc faces the exact cardinal or ordinal angle instead of
+     * skewing towards the corner of a one-tile target.
+     *
+     * @see [lockFacing]
+     */
     public fun lockFacingDirection(direction: Direction) {
-        lockFacing(coords.translate(direction.xOff, direction.zOff))
+        val target = coords.translate(direction.xOff, direction.zOff)
+        lockFacing(target, targetWidth = size, targetLength = size)
     }
 
     public fun clearFacingLock() {
@@ -689,6 +696,12 @@ public class Npc(
     public fun isType(type: String): Boolean = this.type.isType(type)
 
     public fun isVisType(type: String): Boolean = this.visType.isType(type)
+
+    public val gameval: String
+        get() = type.gameval
+
+    public val visGameval: String
+        get() = visType.gameval
 
     /**
      * Returns the headbar associated with [headbar] param for the **current** npc [visType].

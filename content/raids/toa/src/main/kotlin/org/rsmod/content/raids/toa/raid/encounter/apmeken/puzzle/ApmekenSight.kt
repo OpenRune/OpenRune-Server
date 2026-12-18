@@ -262,7 +262,7 @@ internal class ApmekenSight(private val room: ApmekenPuzzleEncounter) {
             player.soundSynth(ApmekenSynths.ROOF_COLLAPSE_TAIL)
             rubble(player.coords)
         }
-        val shaking = ServerCacheManager.getObject(ApmekenLocs.PILLAR_SHAKING.asRSCM(RSCMType.LOC))
+        val shaking = ServerCacheManager.getObject(ApmekenLocs.PILLAR_SHAKING)
         val idle = ApmekenLocs.PILLAR.asRSCM(RSCMType.LOC)
         if (shaking == null) return
         for (tile in ApmekenCoords.SUPPORTS) {

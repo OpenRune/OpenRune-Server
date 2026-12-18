@@ -34,7 +34,7 @@ constructor(tomlResolver: DropTableTomlResolver) {
         val scan = PluginClasspathScan.scan
         val (tomlCount, tomlDuration) = measureTimedValue { loadTomlTables(scan, tomlResolver) }
         val (annotatedCount, annotatedDuration) = measureTimedValue { loadAnnotatedTables(scan) }
-        logger.info {
+        logger.debug {
             "DropTableRegistry: $tomlCount toml table(s) loaded in $tomlDuration; " +
                 "$annotatedCount annotated table(s) loaded in $annotatedDuration"
         }

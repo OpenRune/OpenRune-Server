@@ -112,7 +112,7 @@ constructor(
             return
         }
 
-        val spellObj = ServerCacheManager.getItem(spell.obj.asRSCM(RSCMType.OBJ)) ?: return
+        val spellObj = ServerCacheManager.getItem(spell.obj) ?: return
         val magicSpell = spells.getObjSpell(spellObj) ?: return
         if (runes.attemptCast(player, magicSpell).isFailure()) {
             return

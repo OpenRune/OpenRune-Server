@@ -105,6 +105,7 @@ constructor(
 
     private fun Player.processInvUpdates() {
         invUpdates.process(this)
+        flushAfterInventoryUpdates()
     }
 
     private fun Player.processStatUpdates() {

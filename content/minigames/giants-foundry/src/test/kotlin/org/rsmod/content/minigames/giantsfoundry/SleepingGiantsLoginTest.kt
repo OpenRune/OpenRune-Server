@@ -2,7 +2,6 @@ package org.rsmod.content.minigames.giantsfoundry
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterEach
@@ -107,10 +106,7 @@ class SleepingGiantsLoginTest {
     }
 
     private fun login(player: Player) {
-        player.worn = Inventory(
-            checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-            arrayOfNulls(14),
-        )
+        player.worn = Inventory("inv.worn", 14)
         val events = EventBus()
         with(SleepingGiantsQuest(mockk())) {
             ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()

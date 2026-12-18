@@ -163,6 +163,7 @@ constructor(
                 }
                 InteractionStep.TriggerScriptAp -> {
                     val cachedWaypoints = routeDestination.toList()
+                    val cachedMoveSpeed = tempMoveSpeed
                     abortRoute()
 
                     apRangeCalled = false
@@ -174,6 +175,7 @@ constructor(
                         abortRoute()
                     } else if (apRangeCalled) {
                         routeDestination.addAll(cachedWaypoints)
+                        tempMoveSpeed = cachedMoveSpeed
                         interacted = false
                     }
                 }

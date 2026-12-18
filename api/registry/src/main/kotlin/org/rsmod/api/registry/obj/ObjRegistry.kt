@@ -13,6 +13,11 @@ public class ObjRegistry @Inject constructor(private val updates: ZoneUpdateMap)
 
     public fun count(): Int = objs.objCount()
 
+    public fun containsOwned(type: Int, ownerId: Long): Boolean =
+        objs.entries.values.any { zone ->
+            zone.entries.any { it.type == type && it.ownerId == ownerId }
+        }
+
     public fun add(obj: Obj): ObjRegistryResult.Add {
         val type = getObj(obj)
 
@@ -104,6 +109,10 @@ public class ObjRegistry @Inject constructor(private val updates: ZoneUpdateMap)
             return false
         }
         if (!stackable) {
+            return false
+        }
+        // The merged obj takes on the new timers, which would reveal an obj meant to stay private.
+        if (neverBecomesPublic != other.neverBecomesPublic) {
             return false
         }
         val totalCount = count.toLong() + other.count

@@ -7,7 +7,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.config)
     implementation(projects.api.generated)
     implementation(projects.api.combat.combatCommons)
@@ -15,5 +14,4 @@ dependencies {
 
     implementation(projects.engine.game)
     implementation(projects.engine.plugin)
-    testImplementation(libs.fastutil)
 }

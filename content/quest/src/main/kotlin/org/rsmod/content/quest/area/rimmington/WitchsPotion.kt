@@ -18,6 +18,7 @@ import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.game.entity.Player
+import org.rsmod.game.obj.Obj
 import org.rsmod.plugin.scripts.ScriptContext
 
 private const val PROGRESS_VARBIT = "varbit.witchs_potion_progress"
@@ -238,7 +239,13 @@ class WitchsPotionRatTail @Inject constructor(private val objRepo: ObjRepository
         val player = context.hero
         val stage = player.vars[PROGRESS_VARBIT]
         if (stage < STARTED || stage >= COMPLETE) return
-        objRepo.add(RATS_TAIL, context.dropCoords, constants.lootdrop_duration, player)
+        objRepo.add(
+            RATS_TAIL,
+            context.dropCoords,
+            constants.lootdrop_duration,
+            player,
+            reveal = Obj.NO_TIMER,
+        )
     }
 
     private companion object {

@@ -340,6 +340,10 @@ Reference them by weight in a main table:
 
 Herb rolls with multiple sizes (1× / 2× / 3× herb) are inlined by the wiki dumper as nested `rsWeightedTable` blocks.
 
+The gem table's mega-rare slot requires Legends' Quest completion under the configured quest-requirements policy. Otherwise it gives the same location-dependent talisman as the table's ordinary talisman slot. Both slots use the player's position: chaos inside x 1920–3903, z 9474–11263 (inclusive), nature everywhere else, including underground areas outside that region. Direct rare-table access to the mega-rare table is not quest-gated.
+
+The talisman region is packed into the server cache. Rebuild it with `./gradlew buildCache` after changing map-area data or its encoding. Map-area zone counts use a short to support all 256 zones across four planes.
+
 ---
 
 ## When to use `DropRollItem(...)` / `dropRollable(...)`

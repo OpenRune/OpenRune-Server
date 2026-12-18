@@ -5,6 +5,8 @@ import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.itemType
@@ -167,6 +169,32 @@ class BankInvScriptTest {
             assertEquals(InvObj(2, 99), player.inv[3])
             assertEquals(1, bank.occupiedSpace())
             assertEquals(5, player.inv.occupiedSpace())
+        }
+
+    @ParameterizedTest
+    @ValueSource(ints = [0, 2])
+    fun `deposit notes into another tab preserves tab boundaries`(stackSlot: Int, state: GameTestState) =
+        state.runBankTest {
+            val bank = openBank(player)
+            val contents = mutableListOf(InvObj("obj.bronze_dagger"), InvObj("obj.bronze_sword"), InvObj("obj.airrune", 7))
+            contents[stackSlot] = InvObj("obj.lobster", 10)
+            contents.forEachIndexed { slot, obj -> bank[slot] = obj }
+            player.bankTabSize1 = 1
+            player.bankTabSize2 = 1
+            player.bankTabSize3 = 1
+            player.selectedTab = BankTab.Tab2
+            player.inv[0] = InvObj("obj.cert_lobster", 5)
+            val tabSizes = BankTab.entries.map { it.occupiedSpace(player) }
+
+            val component = ServerCacheManager.fromComponent("component.bankside:items")
+            player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_ALL)
+            advance()
+
+            contents[stackSlot] = InvObj("obj.lobster", 15)
+            assertNull(player.inv[0])
+            assertEquals(tabSizes, BankTab.entries.map { it.occupiedSpace(player) })
+            assertEquals(contents, bank.toList().take(contents.size))
+            assertEquals(contents.size, bank.occupiedSpace())
         }
 
     @Test

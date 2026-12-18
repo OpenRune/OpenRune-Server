@@ -162,8 +162,8 @@ class WitchsHouseBallTest {
             coords = CoordGrid(2928, 3455, 0)
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(INV_SIZE))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", INV_SIZE)
+            worn = Inventory("inv.worn", 14)
             inv[0] = InvObj(BALL)
         }
         val script = WitchsHouseQuest()
@@ -244,7 +244,7 @@ class WitchsHouseBallTest {
     @OptIn(InternalApi::class)
     private fun player() =
         Player().apply {
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(INV_SIZE))
+            inv = Inventory("inv.inv", INV_SIZE)
             coords = SHED_TILE
         }
 

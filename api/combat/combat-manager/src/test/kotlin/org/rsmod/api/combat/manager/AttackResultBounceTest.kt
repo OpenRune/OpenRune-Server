@@ -1,8 +1,6 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InventoryServerType
 import dev.openrune.types.aconverted.SpotanimType
 import io.mockk.every
@@ -359,7 +357,7 @@ class AttackResultBounceTest {
         }
 
         private fun npc(slot: Int): Npc {
-            val type = ServerCacheManager.getNpc("npc.bob".asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc("npc.bob")!!
             return Npc(type, CoordGrid.ZERO).apply {
                 slotId = slot
                 assignUid()

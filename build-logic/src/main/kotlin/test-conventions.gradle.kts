@@ -8,12 +8,16 @@ plugins {
 dependencies {
     testImplementation(platform("org.junit:junit-bom:${junitVersion}"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation(catalogs.findLibrary("mockk").get())
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
-    maxHeapSize = "2048m"
+    // Gradle runs one test task per module in parallel, so this is multiplied by the worker
+    // count. Plain unit tests fit well inside 1GB; `game-cache-test-conventions` raises it for
+    // the suites that load the real server cache.
+    maxHeapSize = "1024m"
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

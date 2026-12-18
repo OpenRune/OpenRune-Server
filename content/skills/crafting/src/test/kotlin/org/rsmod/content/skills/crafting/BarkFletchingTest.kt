@@ -259,15 +259,9 @@ class BarkFletchingTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
                 statMap.setXP(CRAFTING, 0)
                 statMap.setBaseLevel(CRAFTING, 1)
                 statMap.setCurrentLevel(CRAFTING, 1)

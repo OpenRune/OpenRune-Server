@@ -7,10 +7,10 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.jackson.databind)
     implementation(libs.openrune.central.common)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
-    implementation(libs.guice)
     implementation(projects.api.db)
     implementation(projects.api.serverConfig)
     implementation(projects.api.gameProcess)

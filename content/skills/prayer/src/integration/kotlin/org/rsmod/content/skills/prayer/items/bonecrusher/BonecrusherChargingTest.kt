@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.prayer.items.bonecrusher
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -91,7 +89,7 @@ class BonecrusherChargingTest {
 
     private fun GameTestScope.charge(tokenSlot: Int = 1) {
         val crusher = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[0]).id))
-        val token = checkNotNull(ServerCacheManager.getItem(TOKENS.asRSCM(RSCMType.OBJ)))
+        val token = checkNotNull(ServerCacheManager.getItem(TOKENS))
         player.withProtectedAccess { publish(HeldUEvents.Type(crusher, 0, token, tokenSlot)) }
         advance()
     }

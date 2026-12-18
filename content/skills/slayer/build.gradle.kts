@@ -15,7 +15,6 @@ dependencies {
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
     implementation(projects.api.repo)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.api.route)
     implementation(projects.api.random)
@@ -25,6 +24,9 @@ dependencies {
     implementation(projects.api.invtx)
     implementation(projects.content.quest)
     implementation(projects.content.skills.utils)
+
+    testImplementation(projects.api.invStorage)
+    testImplementation(libs.rsprot.api)
 
     integrationImplementation(projects.api.generated)
     integrationImplementation(projects.engine.game)

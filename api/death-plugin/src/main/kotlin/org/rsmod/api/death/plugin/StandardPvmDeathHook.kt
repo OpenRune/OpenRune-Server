@@ -20,7 +20,7 @@ private val Player.supplyPilesDisabled by boolVarBit("varbit.gravestone_supplypi
 
 public class StandardPvmDeathHook @Inject constructor() : PlayerDeathHook {
     override fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling? {
-        if (context.inWilderness) return null
+        if (context.inWilderness || context.isUIM) return null
         if (context.recentPvpDamage) return pvpOutsideWilderness(context)
         if (context.inInstance) return instancePvmDeath(context)
         return standardPvmDeath(context)

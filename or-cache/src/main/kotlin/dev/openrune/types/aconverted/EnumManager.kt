@@ -5,7 +5,6 @@ import dev.openrune.definition.type.EnumType
 import dev.openrune.definition.util.BaseVarType
 import dev.openrune.definition.util.VarType
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.dbcol.DbColumnCodec
 import dev.openrune.types.dbcol.decodeEnumSlotForEnum
@@ -101,7 +100,7 @@ public class EnumHelper private constructor(public val enum: EnumType) {
 
         public fun load(name: String): EnumType {
             RSCM.requireRSCM(RSCMType.ENUM, name)
-            return ServerCacheManager.getEnum(name.asRSCM())
+            return ServerCacheManager.getEnum(name)
                 ?: throw NoSuchElementException("Enum '$name' not found")
         }
 

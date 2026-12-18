@@ -5,7 +5,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.content.skills.utils)
     implementation(projects.content.generic.genericLocs)
@@ -14,5 +13,6 @@ dependencies {
     testImplementation(libs.rsprot.api)
     integrationImplementation(libs.fastutil)
     integrationImplementation(projects.api.account)
+    integrationImplementation(projects.api.net)
     integrationImplementation(projects.content.interfaces.settings)
 }
