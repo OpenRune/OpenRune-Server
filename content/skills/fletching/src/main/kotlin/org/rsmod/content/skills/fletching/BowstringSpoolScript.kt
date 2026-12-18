@@ -1,5 +1,7 @@
 package org.rsmod.content.skills.fletching
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
@@ -43,6 +45,7 @@ class BowstringSpoolScript : PluginScript() {
         }
         onOpHeldU(SPOOL, STRING) { fill() }
         onOpHeldU(SPOOL, CERT_STRING) { fill() }
+        onOpHeldU(SPOOL, SPOOL) { combine(it.firstSlot, it.secondSlot) }
 
         // Strings spun from flax land on the spool by themselves, so a spinning run never fills
         // the inventory. They are moved after the award rather than diverted before it, which
@@ -64,6 +67,23 @@ class BowstringSpoolScript : PluginScript() {
         if (moving <= 0) return
         if (invDel(inv, STRING, moving).failure) return
         spoolStrings += moving
+    }
+
+    /**
+     * Spools are consumed into the one kept, up to six in all. The strings themselves are account
+     * wide, so only the capacity changes; nothing is carried across.
+     */
+    private fun ProtectedAccess.combine(firstSlot: Int, secondSlot: Int) {
+        if (firstSlot == secondSlot) return
+        val spoolId = SPOOL.asRSCM(RSCMType.OBJ)
+        if (inv[firstSlot]?.id != spoolId || inv[secondSlot]?.id != spoolId) return
+        if (player.spoolsCombined >= SPOOL_CAPACITIES.size - 1) {
+            mes("Your spool already holds as much as it can.", ChatType.Spam)
+            return
+        }
+        if (invDel(inv, SPOOL, 1, secondSlot).failure) return
+        player.spoolsCombined++
+        mes("You combine the spools. It now holds up to ${spoolCapacity(player)} bow strings.")
     }
 
     private fun ProtectedAccess.fill() {
