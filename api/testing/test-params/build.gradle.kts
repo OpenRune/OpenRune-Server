@@ -7,5 +7,5 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.jupiter.params)
+    api(libs.jupiter.params)
 }

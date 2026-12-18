@@ -225,6 +225,7 @@ class FletchingTransactionTest {
         assertEquals(0, f.spoolStrings())
     }
 
+    @OptIn(InternalApi::class)
     private class Fixture {
         private val events = EventBus()
         private val coroutine = GameCoroutine()

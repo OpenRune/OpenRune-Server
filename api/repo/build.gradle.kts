@@ -8,7 +8,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(libs.fastutil)
     implementation(projects.api.registry)
     implementation(projects.engine.game)
