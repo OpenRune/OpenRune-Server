@@ -52,7 +52,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
                 val scorpia = scorpiaOf(guardian)
                 scorpia != null &&
                     scorpia.hitpoints < scorpia.baseHitpointsLvl &&
-                    guardian.distanceTo(scorpia) in HEAL_REACH
+                    guardian.distanceTo(scorpia) == HEAL_DISTANCE
             }
 
     override fun ScriptContext.startup() {
@@ -75,7 +75,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
 
     private fun follow(guardian: Npc) {
         val scorpia = scorpiaOf(guardian) ?: return
-        if (guardian.distanceTo(scorpia) == 1) {
+        if (guardian.distanceTo(scorpia) == HEAL_DISTANCE) {
             guardian.abortRoute()
             return
         }
@@ -98,8 +98,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
         private const val HEAL_AMOUNT = 8
         private const val ABANDON_TICKS = 25
 
-        /** Starts at 1: a guardian underneath her can't heal her. */
-        private val HEAL_REACH = 1..3
+        private const val HEAL_DISTANCE = 1
 
         // UNVERIFIED: flight heights and timing.
         private val HEAL_FLIGHT =
