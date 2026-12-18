@@ -1,7 +1,7 @@
 package org.rsmod.content.other.treasuretrails
 
 import dev.openrune.definition.type.DBRowType
-import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 import dev.openrune.types.dbcol.DbColumnCodec
@@ -277,7 +277,7 @@ object ClueSteps {
 
     fun isPuzzleBox(step: ClueStep): Boolean {
         val row = step.challenge
-        if (row != null && RSCM.getReverseMapping(RSCMType.DBROW, row) == PUZZLE_BOX_ROW) {
+        if (row != null && row == PUZZLE_BOX_ROW.asRSCM(RSCMType.DBROW)) {
             return true
         }
         return ClueBoxes.isBoxChallenge(step) || ClueSlidePuzzle.boxFor(step) != null
@@ -292,15 +292,15 @@ object ClueSteps {
 
     /** Mirrors `[proc,script6657]`: some targets move once a quest is far enough along. */
     private fun targetIndex(player: Player, firstTarget: Int): Int =
-        when (RSCM.getReverseMapping(RSCMType.DBROW, firstTarget)) {
-            "dbrow.cluehelper_target_coord_1_25_83_40_54",
-            "dbrow.cluehelper_target_npc_jardric_camp" ->
+        when (firstTarget) {
+            "dbrow.cluehelper_target_coord_1_25_83_40_54".asRSCM(RSCMType.DBROW),
+            "dbrow.cluehelper_target_npc_jardric_camp".asRSCM(RSCMType.DBROW) ->
                 completedIndex(player, "quest_dragonslayer2")
-            "dbrow.cluehelper_target_npc_eluned_lletya" ->
+            "dbrow.cluehelper_target_npc_eluned_lletya".asRSCM(RSCMType.DBROW) ->
                 completedIndex(player, "quest_songoftheelves")
-            "dbrow.cluehelper_target_npc_radimus_erkle_hut" ->
+            "dbrow.cluehelper_target_npc_radimus_erkle_hut".asRSCM(RSCMType.DBROW) ->
                 completedIndex(player, "quest_legends")
-            "dbrow.cluehelper_target_npc_viggora_1" ->
+            "dbrow.cluehelper_target_npc_viggora_1".asRSCM(RSCMType.DBROW) ->
                 (player.vars["varbit.secret_ghost_randomiser"] - 1).coerceAtLeast(0)
             else -> 0
         }

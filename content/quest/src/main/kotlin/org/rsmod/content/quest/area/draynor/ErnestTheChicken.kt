@@ -363,7 +363,7 @@ constructor(
         }
 
     private fun spawnHumanErnest(coords: CoordGrid) {
-        val type = ServerCacheManager.getNpc(HumanErnest.asRSCM(RSCMType.NPC))
+        val type = ServerCacheManager.getNpc(HumanErnest)
         if (type == null) {
             logger.warn {
                 "No npc type '$HumanErnest'; Ernest will vanish instead of turning human."

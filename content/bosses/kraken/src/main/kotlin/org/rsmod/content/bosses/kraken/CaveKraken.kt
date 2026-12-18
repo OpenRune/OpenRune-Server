@@ -47,7 +47,7 @@ class CaveKraken @Inject constructor(
             onCombatTick = { whirlpools.touchCombat(npc) },
         )
 
-        val krakenType = ServerCacheManager.getNpc(CAVE_KRAKEN.asRSCM(RSCMType.NPC))!!
+        val krakenType = ServerCacheManager.getNpc(CAVE_KRAKEN)!!
         onNpcQueue(krakenType, "queue.death") {
             npcDeath.deathWithDrops(this, findHero(deps.playerList)?.coords ?: coords)
         }

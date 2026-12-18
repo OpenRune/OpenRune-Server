@@ -1,7 +1,6 @@
 package org.rsmod.api.game.process.player
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.BeforeAll
@@ -117,7 +116,7 @@ class RunAutoEnableTest {
 
     private fun player(threshold: Int): Player =
         Player().apply {
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            worn = Inventory("inv.worn", 14)
             VarPlayerIntMapSetter.set(this, "varbit.runenergy_autoenable", threshold)
         }
 

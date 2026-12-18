@@ -2,7 +2,6 @@ package org.rsmod.api.bottomless.milk
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -87,10 +86,10 @@ public object MilkSources {
     }
 
     private fun varObjBits(name: String) =
-        checkNotNull(ServerCacheManager.getVarObj(name.asRSCM(RSCMType.VAROBJ))).bits
+        checkNotNull(ServerCacheManager.getVarObj(name)).bits
 
     private fun enumValues(name: String): Map<Int, Any> =
-        checkNotNull(ServerCacheManager.getEnum(name.asRSCM(RSCMType.ENUM))) { "Missing $name." }
+        checkNotNull(ServerCacheManager.getEnum(name)) { "Missing $name." }
             .values
             .entries
             .associate { (it.key as Number).toInt() to it.value!! }

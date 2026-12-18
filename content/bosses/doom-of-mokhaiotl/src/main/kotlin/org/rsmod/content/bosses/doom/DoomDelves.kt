@@ -88,7 +88,7 @@ constructor(
 
     private fun spawn(player: Player, session: InstanceSession, delve: DoomDelve) {
         val coords = instances.resolveCoord(session, DoomArena.BOSS_SPAWN) ?: return
-        val type = ServerCacheManager.getNpc(DoomNpcs.BOSS.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(DoomNpcs.BOSS) ?: return
         val npc = Npc(type, coords)
         npc.baseHitpointsLvl = delve.hitpoints
         npc.hitpoints = delve.hitpoints

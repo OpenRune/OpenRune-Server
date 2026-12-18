@@ -1,8 +1,6 @@
 package org.rsmod.content.raids.toa.raid
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfSubType
 import org.rsmod.api.droptable.DropRateModifiers
 import org.rsmod.api.instances.DEFAULT_EMPTY_INSTANCE_RECLAIM_TICKS
@@ -145,7 +143,7 @@ class ToaRaid(
 
     internal fun makeGhost(player: Player) {
         if (!ghosts.add(player)) return
-        player.transmog = ServerCacheManager.getNpc(GHOST_NPC.asRSCM(RSCMType.NPC))
+        player.transmog = ServerCacheManager.getNpc(GHOST_NPC)
         player.rebuildAppearance()
         for ((interf, _) in GHOST_TABS) player.ifCloseOverlay(interf, deps.eventBus)
     }

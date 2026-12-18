@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.fishing
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -58,7 +56,7 @@ class InfernalBarrelCatchTest {
             val target = CoordGrid(0, 50, 50, 0, 1)
             allocZoneCollision(player.coords)
             allocZoneCollision(target)
-            val type = checkNotNull(ServerCacheManager.getNpc("npc.0_37_59_lobster".asRSCM(RSCMType.NPC)))
+            val type = checkNotNull(ServerCacheManager.getNpc("npc.0_37_59_lobster"))
             val spot = spawnNpc(target, type)
             val fishingBefore = player.statMap.getFineXP("stat.fishing")
             val cookingBefore = player.statMap.getFineXP("stat.cooking")

@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.woodcutting
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -110,8 +109,8 @@ class WoodcuttingSideDropsScriptTest {
         val player = Player().apply {
             client = SilentClient()
             coords = CoordGrid(3200, 3200, 0)
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             inv[0] = InvObj("obj.bronze_dagger")
         }
         private val events = EventBus()
@@ -128,7 +127,7 @@ class WoodcuttingSideDropsScriptTest {
 
         fun publish(logs: String = "obj.oak_logs", bonus: Boolean = false, skill: String = "stat.woodcutting") {
             val source = SkillingProductSource.Woodcutting(
-                mockk(), checkNotNull(ServerCacheManager.getItem(logs.asRSCM())),
+                mockk(), checkNotNull(ServerCacheManager.getItem(logs)),
             )
             events.publish(SkillingActionCompleteEvent(player,
                 SkillingActionContext.Product(skill, logs, 1, 37.5, source, bonus)))

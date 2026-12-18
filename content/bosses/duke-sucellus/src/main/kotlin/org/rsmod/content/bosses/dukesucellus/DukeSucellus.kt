@@ -95,7 +95,7 @@ constructor(
 
     private fun glowComponent(): Int = GLOW_COMPONENT.asRSCM(RSCMType.COMPONENT)
 
-    private fun seq(name: String) = ServerCacheManager.getAnim(name.asRSCM(RSCMType.SEQ))
+    private fun seq(name: String) = ServerCacheManager.getAnim(name)
 
     private fun openGaze(npc: Npc, target: Player) {
         npc.setBodyModels(listOf(DUKE_BODY_MODEL, DUKE_OPEN_EYE_MODEL))
@@ -183,7 +183,7 @@ constructor(
     }
 
     private fun spawnGasVent(npc: Npc, centre: CoordGrid) {
-        val ventType = ServerCacheManager.getNpc(GAS_VENT_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val ventType = ServerCacheManager.getNpc(GAS_VENT_NPC) ?: return
         val vent = Npc(ventType, centre.translate(-1, -1))
         vent.mode = NpcMode.None
         deps.npcRepo.add(vent, GAS_VENT_DESPAWN_DURATION)

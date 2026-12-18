@@ -310,7 +310,7 @@ data class Quest(
         val rewardLines = rewards.leadingLines.toMutableList()
 
         rewards.xp.forEach { (skill, amount) ->
-            val stat = ServerCacheManager.getStats(skill.asRSCM(RSCMType.STAT))
+            val stat = ServerCacheManager.getStats(skill)
                 ?: error("No stat found for $skill")
 
             access.statAdvance(skill, amount)
@@ -319,7 +319,7 @@ data class Quest(
         }
 
         rewards.items.forEach { (item, amount) ->
-            val type = ServerCacheManager.getItem(item.asRSCM(RSCMType.OBJ)) ?: error("No item found for $item")
+            val type = ServerCacheManager.getItem(item) ?: error("No item found for $item")
             rewardLines.add(rewards.itemLabels[item] ?: "$amount x ${type.name}")
         }
 

@@ -166,10 +166,7 @@ class CookingAssemblyTest {
             slotId = 1
             assignUid()
             coords = CoordGrid(3200, 3200, 0)
-            inv = Inventory(
-                checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                arrayOfNulls(28),
-            )
+            inv = Inventory("inv.inv", 28)
         }
         private val events = EventBus()
         private val coroutine = GameCoroutine("cooking-assembly-test")
@@ -194,8 +191,8 @@ class CookingAssemblyTest {
         fun open() {
             outcome = null
             player.activeCoroutine = coroutine
-            val firstType = checkNotNull(ServerCacheManager.getItem(first.asRSCM()))
-            val secondType = checkNotNull(ServerCacheManager.getItem(second.asRSCM()))
+            val firstType = checkNotNull(ServerCacheManager.getItem(first))
+            val secondType = checkNotNull(ServerCacheManager.getItem(second))
             val firstSlot = player.inv.objs.indexOfFirst { it?.id == firstType.id }
             val secondSlot = player.inv.objs.indexOfFirst { it?.id == secondType.id }
             val body: suspend () -> Unit = {

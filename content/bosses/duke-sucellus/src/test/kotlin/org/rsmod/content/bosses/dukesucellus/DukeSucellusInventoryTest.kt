@@ -1,7 +1,6 @@
 package org.rsmod.content.bosses.dukesucellus
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -192,8 +191,8 @@ class DukeSucellusInventoryTest {
         uuid = 4242L
         slotId = 1
         assignUid()
-        inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(INV_SIZE))
-        worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+        inv = Inventory("inv.inv", INV_SIZE)
+        worn = Inventory("inv.worn", 14)
     }
 
     private fun grind(player: Player, mushroom: String, powder: String) {

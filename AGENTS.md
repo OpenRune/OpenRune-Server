@@ -91,7 +91,9 @@ hardcode raw numeric ids in content code.
 - Storage: `.data/gamevals/*.rscm` text tables (`obj`, `area`, `category`, `content`,
   `currency`, `enum`, `dbtable`/`dbrow`, `param`, `stat`, `varbit`/`varp`/`varn`/
   `varobj`/`varcon`, `clientscript`, `timer`, `queue`, `controller`, `walktrigger`,
-  etc.), one `name=id` per line. NPC/loc/interface-component symbols live in the
+  `hunt`, etc.), one `name=id` per line. The file name *is* the table name
+  (`GameValProvider` reads `file.nameWithoutExtension`), so renaming a `.rscm` renames
+  the prefix every reference must use. NPC/loc/interface-component symbols live in the
   binary dumps under `.data/gamevals-binary/` (`gamevals.dat`,
   `gamevals_components.dat`, `max-ids.toml`), produced from the cache.
 - Reference format in scripts: `"<table>.<name>"`, e.g. `onOpNpc1("npc.bob")`,
@@ -102,10 +104,24 @@ hardcode raw numeric ids in content code.
   the cache. `gradlew :or-cache:checkGamevals` it reports every
   `"<table>.<name>"` literal that no gamevals table defines, and
   `-PfailOnMissing` makes it exit non-zero for CI.
-- Never resolve a symbol *from* an id in a loop. `RSCM.getReverseMapping(table, id)` (and
-  anything wrapping it, e.g. a module's `ItemServerType.symbol()`) is a linear scan of the
-  whole table — ~35k entries for `obj`, ~39µs a call — so one call per cache type costs
-  seconds at boot. Compare ids instead: resolve the known symbols once with
+- Comparing a cache type against a known symbol: use `type.gameval` (every cache type exposes
+  it — `ItemServerType`, `NpcServerType`, `ObjectServerType`, `SequenceServerType`, `StatType`,
+  `SpotanimType`, `AreaType`, `MidiType`, `CategoryType`, `InventoryServerType`,
+  `VarpServerType`, plus extensions in `dev.openrune.rscm.Gamevals` for `DBRowType`,
+  `DBTableType`, `VarBitType`, `InterfaceType`, `ComponentType`):
+
+  ```kotlin
+  if (npc.visType.gameval == "npc.wild_cave_superior") { ... }
+  when (ore.gameval) { "obj.enakh_sandstone_tiny" -> ... }
+  ```
+
+  Generated dbtable rows carry the same thing per column: a typed column `rockObject` gets a
+  sibling `rockObjectGameval` (or `rockObjectGamevals: List<String>` for list columns).
+  These keep the full literal in source, so `checkGamevals` still verifies it.
+- Don't call `RSCM.getReverseMapping(table, id)` directly. It is cached per `(table, id)`, but
+  the first call for an id is a linear scan of the whole table — ~35k entries for `obj`,
+  ~39µs — so a fresh pass over every type in the cache still costs seconds at boot. Never
+  build such a pass: to test membership in a known set, resolve the symbols once with
   `"obj.x".asRSCM(RSCMType.OBJ)` into a `Set<Int>` and test `type.id in set`. For handler
   registration pass the type itself (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads
   subscribe by `type.id`, while the `String` overloads are for literal gamevals.

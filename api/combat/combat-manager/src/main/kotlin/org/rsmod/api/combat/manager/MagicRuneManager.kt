@@ -1,8 +1,6 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import kotlin.collections.any
@@ -334,7 +332,7 @@ constructor(
     }
 
     private fun runeType(obj: String): ItemServerType? =
-        ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))
+        ServerCacheManager.getItem(obj)
 
     private fun Player.useFakeRunes(): Boolean {
         return vars["varbit.barbassault_areaexit_pending"] == 1 || vars["varbit.br_ingame"] == 1

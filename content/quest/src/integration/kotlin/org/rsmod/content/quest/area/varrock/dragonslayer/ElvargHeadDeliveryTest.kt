@@ -132,7 +132,7 @@ class ElvargHeadDeliveryTest {
     }
 
     private fun GameTestScope.killElvarg() {
-        val type = checkNotNull(ServerCacheManager.getNpc(Elvarg.ELVARG.asRSCM(RSCMType.NPC)))
+        val type = checkNotNull(ServerCacheManager.getNpc(Elvarg.ELVARG))
         val npc = spawnNpc(CORNER, type)
         advance()
         npc.queueHit(player, 1, HitType.Melee, npc.hitpoints)
