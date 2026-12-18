@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
 import org.rsmod.annotations.InternalApi
-import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathLootHook
 import org.rsmod.api.death.stackDeathLoot
 import org.rsmod.api.invtx.invAdd
@@ -47,7 +46,8 @@ internal class LootKeyDrops @Inject constructor(
                 killer.mes(KEY_LIMIT)
             } else {
                 val (eligible, excluded) = items.partition { killer.includeInKey(it) }
-                val (stacks, overflow) = stackDeathLoot(eligible, TAB_SIZE, keys::value)
+                val (stacks, overflow) =
+                    stackDeathLoot(eligible, TAB_SIZE, stackStatefulItems = false, value = keys::value)
                 if (stacks.isNotEmpty() && give(killer, coords, free.first(), stacks)) {
                     next++
                     dropped = excluded + overflow
@@ -86,7 +86,7 @@ internal class LootKeyDrops @Inject constructor(
             return true
         }
         val key = Obj.fromOwner(player, coords, InvObj(tab.key, 1))
-        if (!objs.add(key, PlayerDeathDrops.DROP_DURATION_PVP, Int.MAX_VALUE)) return false
+        if (!objs.add(key, GROUND_KEY_TICKS, Int.MAX_VALUE)) return false
         groundKeys[key] = GroundKey(checkNotNull(player.uuid), items)
         player.mes("Your inventory is full. Your loot key is on the ground.")
         return true
@@ -125,6 +125,7 @@ internal class LootKeyDrops @Inject constructor(
 
     private companion object {
         const val KEY_LIMIT = "You have reached the limit of 5 loot keys."
+        const val GROUND_KEY_TICKS = 200
         const val DEATH_TICKS = 6
     }
 }

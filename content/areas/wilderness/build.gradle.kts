@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.content.drops)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.interfaces.collectionLog)
+    integrationImplementation(projects.api.net)
     testImplementation(projects.api.deathPlugin)
     testImplementation(projects.api.instances)
     testImplementation(projects.api.invStorage)

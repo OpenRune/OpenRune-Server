@@ -11,7 +11,12 @@ import org.rsmod.game.inv.Inventory
  * valuable slots past the grave's size.
  */
 internal fun storeInGrave(grave: Inventory, items: List<InvObj>, value: (InvObj) -> Long): List<InvObj> {
-    val (held, unheld) = stackDeathLoot(grave.filterNotNull { true } + items, grave.size, value)
+    val (held, unheld) = stackDeathLoot(
+        grave.filterNotNull { true } + items,
+        grave.size,
+        stackStatefulItems = true,
+        value = value,
+    )
     grave.fillNulls()
     for ((slot, obj) in held.withIndex()) grave[slot] = obj
     return unheld

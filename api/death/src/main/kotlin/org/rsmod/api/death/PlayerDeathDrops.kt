@@ -23,13 +23,17 @@ import org.rsmod.map.CoordGrid
 public fun stackDeathLoot(
     items: List<InvObj>,
     capacity: Int,
+    stackStatefulItems: Boolean,
     value: (InvObj) -> Long,
 ): Pair<List<InvObj>, List<InvObj>> {
     val stacks = mutableListOf<InvObj>()
     val overflow = mutableListOf<InvObj>()
     for (item in items) {
-        // Item variables belong to an individual slot; transfers take those objects one at a time.
-        val index = if (item.vars == 0) stacks.indexOfFirst { it.id == item.id && it.vars == 0 } else -1
+        val index = if (item.vars != 0 && !stackStatefulItems) {
+            -1
+        } else {
+            stacks.indexOfFirst { it.id == item.id && it.vars == item.vars }
+        }
         if (index == -1) {
             stacks += item
             continue

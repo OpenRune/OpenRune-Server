@@ -168,10 +168,11 @@ so their animations and sounds share the player's work tick.
 
 ## Wilderness loot keys
 
-Skully in Ferox Enclave unlocks new keys for 1,000,000 carried coins. The five key items
+Use Talk-to on Skully in Ferox Enclave to unlock new keys for 1,000,000 carried coins.
+Settings only works after purchase. The five key items
 correspond to the native loot chest's five inventories. A key keeps the 28 most valuable
 stacks; excess stacks and counts above `Int.MAX_VALUE` stay on the death tile with the normal
-drop rules. A full inventory instead puts the key on the ground for its killer alone.
+drop rules. A full inventory puts the key on the ground for its killer alone for two minutes.
 
 Each held key has its own tab. Opening the chest, switching tabs and taking some of the loot
 leave the key in your inventory. Withdrawing or destroying the last item consumes only that

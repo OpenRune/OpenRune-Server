@@ -409,6 +409,26 @@ class GravestonesTest {
         }
 
     @Test
+    fun GameTestState.`a full Death's Office stacks matching charges without losing another item`() =
+        runGraveTest { deps ->
+            val office = player.deathOffice
+            val charged = InvObj("obj.wild_cave_sceptre_charged", vars = 17)
+            val otherCharge = charged.copy(vars = 18)
+            val fillers = firstObjTypes(office.size - 2) { it.isStackable && it.cost > 0 }
+            for ((slot, type) in fillers.withIndex()) office[slot] = InvObj(type)
+            office[office.size - 2] = otherCharge
+            office[office.size - 1] = charged
+            deps.graves.store(player, DEATH, DeathGrave(), listOf(charged))
+
+            deps.graves.expire(player)
+
+            assertTrue(player.grave.isEmpty())
+            assertEquals(office.size, office.occupiedSpace())
+            val expected = fillers.map { InvObj(it) } + otherCharge + charged.copy(count = 2)
+            assertEquals(expected.toSet(), office.filterNotNull { true }.toSet())
+        }
+
+    @Test
     fun GameTestState.`the grave expires when its timer runs out`() =
         runGraveTest { deps ->
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(cheap, 1)))

@@ -21,6 +21,7 @@ import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.EntityLifecycleProcess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.server.config.GameplayConfig
 import org.rsmod.api.server.config.ServerConfig
@@ -43,7 +44,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 @ResourceLock("ServerCacheManager")
 class LootKeysTest {
     private val prices = mockk<MarketPrices>().also { every { it[any()] } returns 100 }
-    private val objs = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
+    private val clock = MapClock(100)
+    private val objs = ObjRepository(clock, ObjRegistry(ZoneUpdateMap()))
     private val keys = LootKeys(prices)
     private val drops = LootKeyDrops(keys, objs)
     private val killer = player(10)
@@ -117,6 +119,34 @@ class LootKeysTest {
         assertTrue(objs.findAll(TILE).none())
         assertEquals(27, killer.inv.occupiedSpace())
         assertEquals(123, killer.invMap.getValue(first.inventory).physicalCount(COINS))
+    }
+
+    @Test
+    fun `a private ground key expires at tick 200 and cannot be picked up afterwards`() {
+        val lifecycle = EntityLifecycleProcess(
+            npcRepo = mockk(relaxed = true),
+            locRepo = mockk(relaxed = true),
+            objRepo = objs,
+            conRepo = mockk(relaxed = true),
+        )
+        for (slot in killer.inv.indices) killer.inv[slot] = InvObj(GEAR)
+        give(killer, InvObj(COINS, 123))
+        val key = objs.findAll(TILE).single()
+        repeat(199) {
+            clock.tick()
+            lifecycle.process()
+        }
+        assertEquals(key, objs.findAll(TILE).single())
+        assertTrue(key.isVisibleTo(killer))
+        assertFalse(key.isVisibleTo(victim))
+
+        clock.tick()
+        lifecycle.process()
+        assertTrue(objs.findAll(TILE).none())
+        killer.inv[0] = null
+        drops.take(killer, key)
+        assertFalse(first.heldBy(killer))
+        assertFalse(first.inventory in killer.invMap)
     }
 
     @Test
