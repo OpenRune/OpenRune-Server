@@ -793,8 +793,9 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `WyvernIce`, `Typeless`. |
 | `target = ...` | `target` | Default `CurrentTarget`. `Single` or `Multi` player expression. |
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
-| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying` | Graphic on the struck player. |
-| `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0 (uses `spotanimHeight`). |
+| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false, onAccuracy = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying`, `spotanimOnAccuracy` | Graphic on the struck player, by default on a non-zero hit. `onAccuracy` shows it whenever the accuracy roll passes, even on a 0; it needs `damage(Accuracy(...))`. |
+| `spotanimSound(synth, radius = 1)` | `spotanimSound`, `spotanimSoundRadius` | Area sound at the struck player, played whenever `spotanim` shows and with the same delay. |
+| `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0, or with `onAccuracy` when the accuracy roll fails (uses `spotanimHeight`). |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
 | `onHit(effect, evenOnMiss = false)` | `onHit`, `onHitEvenOnMiss` | Effect run when the hit lands. |
@@ -806,13 +807,13 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 Runtime (`applyHit`), for each resolved player:
 
 1. Damage is rolled now.
-2. If rolled damage > 0 and `spotanim` is set, the spotanim is sent now with client delay
-   `spotanimDelay ?: 0`.
+2. If rolled damage > 0 (with `onAccuracy`: if the accuracy roll passed) and `spotanim` is set, the
+   spotanim and `spotanimSound` are sent now with client delay `spotanimDelay ?: 0`.
 3. `hazard`: `queueHit(npc, delay, ...)` and stop. Penetration, `missSpotanim`, `onHit` and
    `lifesteal` are all ignored for hazard hits.
 4. Otherwise `finishNpcHit(npc, delay, type, damage, modifier, penetration)` applies prayer,
    retaliation and the defend anim as a normal npc hit; the miss spotanim is sent if rolled damage
-   is 0; `onHit`/`lifesteal` are scheduled `delay` ticks later (skipped if the boss has died).
+   is 0 (with `onAccuracy`: if the accuracy roll failed); `onHit`/`lifesteal` are scheduled `delay` ticks later (skipped if the boss has died).
 
 Target resolution: `CurrentTarget` is the interpreter's target; tile-only expressions (`Self`,
 `CurrentTile`, `tile("x")`, ...) resolve to no player, so the hit does nothing. Use
@@ -893,8 +894,9 @@ Runtime (`fireProjectile`), all on the launch tick unless stated:
 3. Queue `impact` (map spotanim at the destination) and `onImpact` for `ticks` later. `onImpact`
    runs in a child interpreter with `ImpactTile` bound to the destination; it is a deferred scope
    (no `interrupt()`), and `ImpactTile` is only valid inside it (validated).
-4. If there is a `hit` and a target player: roll damage now. If > 0 and not `unlessPraying`, send
-   the hit spotanim now with client delay `spotanimDelay ?: projAnim.clientCycles`, so it appears
+4. If there is a `hit` and a target player: roll damage now. If > 0 (with `onAccuracy`: if the
+   accuracy roll passed) and not `unlessPraying`, send the hit spotanim and `spotanimSound` now
+   with client delay `spotanimDelay ?: projAnim.clientCycles`, so it appears
    as the projectile lands.
 5. Without `resolveOnImpact`: `finishNpcHit(npc, ticks, ...)`, so prayer and penetration are
    decided **at launch** (switching prayer mid-flight does nothing), then `onHit`/`lifesteal` are
@@ -1071,7 +1073,7 @@ players. This is how Araxxor's cleave hits his own araxytes. Players are still h
 | `resetAnim()` | `ResetAnim` | Stops the caster's current anim. |
 | `spotanim(spot, height = 0, delay = 0)` | `Spotanim` | Plays on the **caster**, not the target. For the target use the hit's `spotanim(...)`; for a tile use `mapSpotanim`. |
 | `mapSpotanim(spot, at, height = 0, delay = 0)` | `MapSpotanim` | Map (tile) spotanim at the resolved `at`. Top-level only. |
-| `sound(synth, radius = 10, at = null, delay = 0)` | `Sound` | Area sound to everyone within `radius` of `at` (the caster's tile when null). The `AbilityBuilder` member only takes `synth` and `radius`. |
+| `sound(synth, radius = 10, at = null, delay = 0)` | `Sound` | Area sound to everyone within `radius` of `at` (the caster's tile when null). The `AbilityBuilder` member takes `synth`, `radius` and `loops = 1`. |
 | `soundTo(synth, target = CurrentTarget, loops = 1, delay = 0)` | `SoundTo` | Plays to each resolved player only. |
 | `say(text)` | `Say` | Overhead chat on the caster. |
 | `message(text, target = CurrentTarget)` | `Message` | Game message to each resolved player. |

@@ -530,6 +530,15 @@ object SpecValidator {
                         "resolveOnImpact = true."
                 )
             }
+            if (hit.spotanimOnAccuracy && hit.damage !is DamageExpr.Accuracy) {
+                error("${scope.prefix}spotanim(onAccuracy = true) needs damage(Accuracy(…)).")
+            }
+            if (hit.spotanimSound != null && (hit.spotanim == null || hit.spotanimUnlessPraying)) {
+                error(
+                    "${scope.prefix}spotanimSound(…) needs a spotanim(…) without unlessPraying, " +
+                        "otherwise it never plays."
+                )
+            }
             if (projectile != null && hit.hazard) {
                 error("${scope.prefix}hazard() has no effect on a projectile hit, which always resolves as combat.")
             }
