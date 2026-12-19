@@ -123,6 +123,7 @@ class LastRangedAmmoTest {
             playerInteractions = mockk(relaxed = true),
             playerTInteractions = mockk(relaxed = true),
             pvpPlayerHitHooks = emptySet(),
+            enchantedBolts = mockk(relaxed = true),
         ))
         val projectileFlight = mockk<ProjAnim> {
             every { durations } returns ProjAnim.Duration(serverDelay = 2, clientDelay = 30)
