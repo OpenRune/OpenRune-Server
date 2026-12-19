@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.thieving
 
-import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -36,6 +35,7 @@ import org.rsmod.api.script.onOpWorn2
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.table.thieving.ThievingPickpocketRow
 import org.rsmod.api.table.thieving.ThievingStallRow
@@ -69,9 +69,9 @@ constructor(
     private val petRewards: PetRewards,
     private val invisibleLevels: InvisibleLevels,
     private val clock: MapClock,
+    private val config: ServerConfig,
 ) : PluginScript() {
     private val restockingUntil = HashMap<CoordGrid, Int>()
-    private val logger = InlineLogger()
     private var lootTrackerEventId = 0
 
     override fun ScriptContext.startup() {
@@ -98,7 +98,6 @@ constructor(
                 }
             }
         }
-        warnUnboundPickpockets(bound)
         onOpHeld3(GLOVES_OF_SILENCE) { mes(ThievingEquipment.glovesCondition(player)) }
         onOpWorn2(GLOVES_OF_SILENCE) { mes(ThievingEquipment.glovesCondition(player)) }
         onOpHeldU(DARK_KEBBIT_FUR, GLOVES_OF_SILENCE) { repairGlovesOfSilence(it.secondSlot) }
@@ -115,20 +114,6 @@ constructor(
     private fun ThievingPickpocketRow.dropTable(): ThievingDropTable =
         dropRegistry.forPickpocket(lootTable)
             ?: error("No pickpocket drop table registered for '$lootTable'.")
-
-    private fun warnUnboundPickpockets(bound: Set<Int>) {
-        val questOwned = questPickpocketIds()
-        val unbound =
-            ServerCacheManager.getNpcs().values.filter {
-                it.id !in bound && it.id !in questOwned && it.isPickpocketable()
-            }
-        if (unbound.isEmpty()) return
-        val names = unbound.map { it.name }.distinct().sorted()
-        logger.warn {
-            "${unbound.size} pickpocketable npc type(s) have no thieving target: " +
-                names.joinToString()
-        }
-    }
 
     private fun ScriptContext.onPickpocketOp(
         type: NpcServerType,
@@ -184,6 +169,22 @@ constructor(
         if (awarded.depletes) {
             restock(loc, stall)
         }
+        repeatStallTheft(loc, stall)
+    }
+
+    /**
+     * Re-opens the stall the player is standing at, timed to its restock: an emptied stall cannot
+     * be robbed again, and its stocked loc is not even there to click while it is out. Nothing
+     * routes, since they never left. Being spotted, filling up or walking away all return before
+     * this and end the run.
+     */
+    private suspend fun ProtectedAccess.repeatStallTheft(
+        loc: BoundLocInfo,
+        stall: ThievingStallRow,
+    ) {
+        if (!config.gameplay.autoStallTheft) return
+        delay(stall.restockTicks + 1)
+        opLoc2(loc)
     }
 
     private class Awarded(val loot: List<LootDrop>, val depletes: Boolean)
@@ -334,6 +335,17 @@ constructor(
             queueHit(delay = 1, type = HitType.Typeless, damage = target.hotPocketDamage)
         }
         petRewards.rollSkillingPet(player, ROCKY, THIEVING, target.rockyChance)
+        repeatPickpocket(npc, target)
+    }
+
+    /**
+     * Re-issues the op the player used, so the engine walks them back to the target and runs this
+     * handler again two ticks after the last theft. Every refusal above returns before this, which
+     * is what ends the run: a stun, a full inventory, a pouch cap or the target leaving.
+     */
+    private fun ProtectedAccess.repeatPickpocket(npc: Npc, target: ThievingPickpocketRow) {
+        if (!config.gameplay.autoPickpocket || !npc.isSlotAssigned) return
+        if (target.op == 1) opNpc1(npc) else opNpc3(npc)
     }
 
     private fun ProtectedAccess.rollPickpocketLoot(
