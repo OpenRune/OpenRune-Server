@@ -257,6 +257,18 @@ object ThievingTable {
                 pocketName = "the warrior",
             )
             target(
+                "dbrow.thieving_pickpocket_villager",
+                lootTable = "villager",
+                level = 30,
+                xp = 80,
+                low = 180,
+                high = 240,
+                stunDamage = 2..2,
+                caughtShout = "Get your hands out of my pockets!",
+                npcs = VILLAGERS,
+                lowercaseName = true,
+            )
+            target(
                 "dbrow.thieving_pickpocket_rogue",
                 lootTable = "rogue",
                 level = 32,
@@ -630,6 +642,26 @@ object ThievingTable {
                     column(COL_STALL_ROCKY_CHANCE, rockyChance)
                 }
 
+            /** Port Roberts' stalls never empty, so they restock on the tick they are robbed. */
+            fun portRoberts(
+                row: String,
+                loc: String,
+                level: Int,
+                xp: Int,
+                owner: String,
+                rockyChance: Int = DEFAULT_STALL_ROCKY_CHANCE,
+            ) =
+                stall(
+                    row = row,
+                    loc = loc,
+                    level = level,
+                    xp = xp,
+                    restockTicks = 0,
+                    owners = listOf(owner),
+                    guards = PORT_ROBERTS_GUARDS,
+                    rockyChance = rockyChance,
+                )
+
             stall(
                 "dbrow.thieving_stall_seed",
                 loc = "loc.seed_stall",
@@ -961,6 +993,152 @@ object ThievingTable {
                 owners = listOf("npc.fortis_shop_gems"),
                 guards = FORTIS_GUARDS,
             )
+            stall(
+                "dbrow.thieving_stall_sophanem_tea",
+                loc = "loc.icthalarins_tea_stall",
+                level = 5,
+                xp = 160,
+                restockTicks = 4,
+                emptyLoc = "loc.icthalarins_market",
+                rockyChance = TEA_STALL_ROCKY_CHANCE,
+            )
+            stall(
+                "dbrow.thieving_stall_contact_tea",
+                loc = "loc.contact_tea_stall",
+                level = 5,
+                xp = 160,
+                restockTicks = 4,
+                emptyLoc = "loc.contact_market",
+                rockyChance = TEA_STALL_ROCKY_CHANCE,
+            )
+            stall(
+                "dbrow.thieving_stall_shayzien_silk",
+                loc = "loc.shayzien_silk_stall",
+                level = 20,
+                xp = 240,
+                restockTicks = 8,
+                rockyChance = SILK_STALL_ROCKY_CHANCE,
+            )
+            stall(
+                "dbrow.thieving_stall_ape_atoll_food",
+                loc = "loc.mm_stall_food",
+                level = 5,
+                xp = 160,
+                restockTicks = 6,
+            )
+            stall(
+                "dbrow.thieving_stall_ape_atoll_general",
+                loc = "loc.mm_stall_general",
+                level = 5,
+                xp = 250,
+                restockTicks = 8,
+            )
+            stall(
+                "dbrow.thieving_stall_ape_atoll_magic",
+                loc = "loc.mm_stall_magic",
+                level = 65,
+                xp = 900,
+                restockTicks = 12,
+            )
+            stall(
+                "dbrow.thieving_stall_ape_atoll_scimitar",
+                loc = "loc.mm_stall_scimitar",
+                level = 65,
+                xp = 2100,
+                restockTicks = 32,
+            )
+            stall(
+                "dbrow.thieving_stall_gutanoth_counter",
+                loc = "loc.rockcounter_withcakes",
+                level = 15,
+                xp = 64,
+                restockTicks = 12,
+                emptyLoc = "loc.empty_rock_cake_counter",
+                owners = listOf("npc.ogre_merchant"),
+            )
+            stall(
+                "dbrow.thieving_stall_mor_ul_rek_gem",
+                loc = "loc.tzhaar_shopcounter_gem",
+                level = 75,
+                xp = 4080,
+                restockTicks = 175,
+                emptyLoc = "loc.tzhaar_shopcounter_empty",
+                owners = TZHAAR_MERCHANTS,
+            )
+            stall(
+                "dbrow.thieving_stall_mor_ul_rek_ore",
+                loc = "loc.tzhaar_shopcounter_ore",
+                level = 82,
+                xp = 3500,
+                restockTicks = 50,
+                emptyLoc = "loc.tzhaar_shopcounter_empty",
+                owners = TZHAAR_MERCHANTS,
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_veg",
+                loc = "loc.port_roberts_market_stall_veg",
+                level = 2,
+                xp = 50,
+                owner = "npc.port_roberts_veg_trader",
+                rockyChance = VEG_STALL_ROCKY_CHANCE,
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_silk",
+                loc = "loc.port_roberts_market_stall_silk",
+                level = 20,
+                xp = 240,
+                owner = "npc.port_roberts_silk_trader",
+                rockyChance = SILK_STALL_ROCKY_CHANCE,
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_fur",
+                loc = "loc.port_roberts_market_stall_fur",
+                level = 35,
+                xp = 385,
+                owner = "npc.port_roberts_fur_trader",
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_fish",
+                loc = "loc.port_roberts_market_stall_fish",
+                level = 42,
+                xp = 495,
+                owner = "npc.port_roberts_fish_trader",
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_silver",
+                loc = "loc.port_roberts_market_stall_silver",
+                level = 50,
+                xp = 800,
+                owner = "npc.port_roberts_silver_trader",
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_spice",
+                loc = "loc.port_roberts_market_stall_spice",
+                level = 65,
+                xp = 1100,
+                owner = "npc.port_roberts_spice_trader",
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_gem",
+                loc = "loc.port_roberts_market_stall_gems",
+                level = 75,
+                xp = 1295,
+                owner = "npc.port_roberts_gem_trader",
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_ore",
+                loc = "loc.port_roberts_market_stall_ore",
+                level = 82,
+                xp = 1910,
+                owner = "npc.port_roberts_ore_trader",
+            )
+            portRoberts(
+                "dbrow.thieving_stall_port_roberts_cannonball",
+                loc = "loc.port_roberts_market_stall_cball",
+                level = 87,
+                xp = 2230,
+                owner = "npc.port_roberts_cannonball_trader",
+            )
         }
 }
 
@@ -1004,6 +1182,13 @@ private val KELDAGRIM_GUARDS =
 
 private val ETCETERIA_GUARDS = listOf("npc.etc_guard1", "npc.etc_guard2")
 
+private val PORT_ROBERTS_GUARDS =
+    listOf(
+        "npc.port_roberts_market_guard",
+        "npc.port_roberts_market_guard_2",
+        "npc.port_roberts_market_guard_3",
+    )
+
 private val FORTIS_GUARDS =
     listOf(
         "npc.varlamore_guard_m_1",
@@ -1016,4 +1201,20 @@ private val FORTIS_GUARDS =
         "npc.varlamore_guard_f_4",
         "npc.varlamore_guard_m_5",
         "npc.varlamore_guard_f_5",
+    )
+
+private val TZHAAR_MERCHANTS =
+    listOf("npc.tzhaar_merchant_cityoreandgem", "npc.tzhaar_merchant_oreandgem")
+
+private val VILLAGERS =
+    listOf(
+        "npc.feud_villager_1_1",
+        "npc.feud_villager_1_2",
+        "npc.feud_villager_1_3",
+        "npc.feud_villager_2_1",
+        "npc.feud_villager_2_2",
+        "npc.feud_villager_2_3",
+        "npc.feud_villager_3_1",
+        "npc.feud_villager_3_2",
+        "npc.feud_villager_3_3",
     )

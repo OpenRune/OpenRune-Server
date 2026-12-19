@@ -8,6 +8,7 @@ import dtx.core.flatten
 import dtx.rs.RSDropTable
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.resolveObj
+import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.game.entity.Player
@@ -41,6 +42,14 @@ internal fun LootDrop.doubled(pouch: String?, pouchCoins: () -> Int): List<LootD
     } else {
         listOf(copy(count = count * 2))
     }
+
+internal fun Player.takeGloveRepairMaterials(inv: Inventory): Boolean =
+    invTransaction(inv) {
+            val target = select(inv)
+            delete(target, ThievingEquipment.DARK_KEBBIT_FUR.asRSCM(RSCMType.OBJ), 1)
+            delete(target, ThievingEquipment.THREAD.asRSCM(RSCMType.OBJ), 1)
+        }
+        .success
 
 internal fun Player.addLoot(inv: Inventory, loot: List<LootDrop>, commit: Boolean = true): Boolean =
     invTransaction(inv, autoCommit = commit) {

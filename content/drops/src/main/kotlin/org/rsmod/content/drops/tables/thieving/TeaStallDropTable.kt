@@ -11,7 +11,7 @@ import org.rsmod.game.entity.Player
 @JvmField
 public val teaStallDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Tea Stall (Thieving)",
-    locs = locs("loc.tea_stall"),
+    locs = locs("loc.tea_stall", "loc.icthalarins_tea_stall", "loc.contact_tea_stall"),
     guaranteed = rsPlayerGuaranteedTable {
         "obj.cup_of_tea" count 1
     },

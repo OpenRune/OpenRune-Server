@@ -29,17 +29,23 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpWorn2
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.table.thieving.ThievingPickpocketRow
 import org.rsmod.api.table.thieving.ThievingStallRow
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.other.pets.PetRewards
+import org.rsmod.content.skills.thieving.ThievingEquipment.DARK_KEBBIT_FUR
 import org.rsmod.content.skills.thieving.ThievingEquipment.DODGY_NECKLACE
 import org.rsmod.content.skills.thieving.ThievingEquipment.GLOVES_OF_SILENCE
+import org.rsmod.content.skills.thieving.ThievingEquipment.breakDodgyNecklace
 import org.rsmod.content.skills.thieving.ThievingEquipment.degradeGlovesOfSilence
+import org.rsmod.content.skills.thieving.ThievingEquipment.repairGlovesOfSilence
 import org.rsmod.content.skills.thieving.ThievingEquipment.tryDodgyNecklace
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
@@ -74,6 +80,7 @@ constructor(
         onOpLoc2(KELDAGRIM_CLOTHES_STALL) {
             mes("You don't really see anything you'd want to steal from this stall.")
         }
+        onPlayerSoftTimer(StallTheft.TIMER) { player.stolenStallRow = 0 }
         val bound = HashSet<Int>()
         for (target in ThievingPickpocketRow.all()) {
             val table = target.dropTable()
@@ -86,7 +93,9 @@ constructor(
         warnUnboundPickpockets(bound)
         onOpHeld3(GLOVES_OF_SILENCE) { mes(ThievingEquipment.glovesCondition(player)) }
         onOpWorn2(GLOVES_OF_SILENCE) { mes(ThievingEquipment.glovesCondition(player)) }
+        onOpHeldU(DARK_KEBBIT_FUR, GLOVES_OF_SILENCE) { repairGlovesOfSilence(it.secondSlot) }
         onOpHeld3(DODGY_NECKLACE) { mes(ThievingEquipment.dodgyCondition(player)) }
+        onOpHeld4(DODGY_NECKLACE) { breakDodgyNecklace(it.slot) }
         onOpWorn2(DODGY_NECKLACE) { mes(ThievingEquipment.dodgyCondition(player)) }
         for (target in ThievingPickpocketRow.all().distinctBy { it.pouchObj }) {
             val pouch = target.pouchObj ?: continue
@@ -159,6 +168,7 @@ constructor(
             mes("You steal ${describe(drop.obj, drop.count)}.", ChatType.Spam)
         }
         trackStallLoot(loc, awarded.loot)
+        refuseOwners(stall)
         petRewards.rollSkillingPet(player, ROCKY, THIEVING, stall.rockyChance)
         if (awarded.depletes) {
             restock(loc, stall)
@@ -234,6 +244,12 @@ constructor(
         guard?.opPlayer2(player, aiPlayerInteractions)
     }
 
+    private fun ProtectedAccess.refuseOwners(stall: ThievingStallRow) {
+        if (stall.owners.isEmpty()) return
+        player.stolenStallRow = stall.rowId
+        softTimer(StallTheft.TIMER, StallTheft.REFUSAL_TICKS)
+    }
+
     private fun ProtectedAccess.restock(loc: BoundLocInfo, stall: ThievingStallRow) {
         val emptyLoc = stall.emptyLoc
         if (emptyLoc != null) {
@@ -248,7 +264,10 @@ constructor(
         target: ThievingPickpocketRow,
         table: ThievingDropTable,
     ) {
-        if (player.isFrozen) return
+        if (player.isFrozen) {
+            mes("You're still stunned.", ChatType.Spam)
+            return
+        }
         val owner = pocketOwner(npc, target)
         if (stat(THIEVING) < target.level) {
             mes("You need to be level ${target.level} to pickpocket $owner.")
@@ -269,6 +288,7 @@ constructor(
         faceEntitySquare(npc)
         mes("You attempt to pick $owner's pocket.", ChatType.Spam)
         delay(1)
+        if (!npc.isSlotAssigned) return
         val rates = ThievingEquipment.rates(player, target.successLow, target.successHigh)
         if (!statRandom(THIEVING, rates.low, rates.high, invisibleLevels, subject)) {
             if (rates.glovesApplied) {
@@ -386,7 +406,12 @@ constructor(
             spotanim(STUN_SPOTANIM, height = STUN_SPOTANIM_HEIGHT)
             anim(STUN_BLOCK_SEQ)
             soundSynth(STUN_SYNTH)
-            queueHit(delay = 1, type = HitType.Typeless, damage = random.of(target.stunDamage))
+            queueHit(
+                source = npc,
+                delay = 1,
+                type = HitType.Typeless,
+                damage = random.of(target.stunDamage),
+            )
             delay(1)
             mes("You've been stunned!", ChatType.Spam)
         } finally {

@@ -16,6 +16,8 @@ public val silkStallDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
             "loc.silkthiefstall",
             "loc.prif_marketstall_silk",
             "loc.fortis_market_stall_silk",
+            "loc.shayzien_silk_stall",
+            "loc.port_roberts_market_stall_silk",
         ),
     guaranteed = rsPlayerGuaranteedTable {
         "obj.silk" count 1

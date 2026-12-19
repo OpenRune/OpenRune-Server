@@ -43,6 +43,7 @@ class ThievingEquipmentTest {
     fun `both thieving capes add ten percent and stack with the hard diary`() {
         assertEquals(PickpocketRates(198, 264, false), player(CAPE).rates())
         assertEquals(PickpocketRates(198, 264, false), player(TRIMMED_CAPE).rates())
+        assertEquals(PickpocketRates(198, 264, false), player(MAX_CAPE).rates())
         val player = player(CAPE).apply { hardDiary = true }
         assertEquals(PickpocketRates(217, 290, glovesApplied = false), player.rates())
     }
@@ -117,6 +118,7 @@ class ThievingEquipmentTest {
         private const val GLOVES = ThievingEquipment.GLOVES_OF_SILENCE
         private const val CAPE = "obj.skillcape_thieving"
         private const val TRIMMED_CAPE = "obj.skillcape_thieving_trimmed"
+        private const val MAX_CAPE = "obj.skillcape_max"
         private val ROGUE =
             listOf(
                 "obj.roguesden_helm",

@@ -41,6 +41,10 @@ tal_teklan_citizen_rich = 2258
 [gamevals.varp]
 gloves_of_silence_failures = 63250
 dodgy_necklace_uses = 63251
+thieving_stall_theft_row = 63252
+
+[gamevals.timer]
+thieving_stall_theft = 64920
 
 [gamevals.dbtable]
 thieving_pickpocket = 64000
@@ -128,3 +132,23 @@ thieving_chest_tarnished_crown_jewel = 62776
 thieving_chest_tarnished_shimmering_atoll = 62777
 thieving_chest_reinforced_ynysdail = 62778
 thieving_chest_reinforced_brittle = 62779
+thieving_pickpocket_villager = 62780
+thieving_stall_shayzien_silk = 62781
+thieving_stall_ape_atoll_food = 62782
+thieving_stall_ape_atoll_general = 62783
+thieving_stall_ape_atoll_magic = 62784
+thieving_stall_ape_atoll_scimitar = 62785
+thieving_stall_gutanoth_counter = 62786
+thieving_stall_mor_ul_rek_gem = 62787
+thieving_stall_mor_ul_rek_ore = 62788
+thieving_stall_port_roberts_veg = 62789
+thieving_stall_port_roberts_silk = 62790
+thieving_stall_port_roberts_fur = 62791
+thieving_stall_port_roberts_fish = 62792
+thieving_stall_port_roberts_silver = 62793
+thieving_stall_port_roberts_spice = 62794
+thieving_stall_port_roberts_gem = 62795
+thieving_stall_port_roberts_ore = 62796
+thieving_stall_port_roberts_cannonball = 62797
+thieving_stall_sophanem_tea = 62798
+thieving_stall_contact_tea = 62799
