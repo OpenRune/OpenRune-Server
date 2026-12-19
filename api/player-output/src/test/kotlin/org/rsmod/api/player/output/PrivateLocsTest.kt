@@ -1,8 +1,8 @@
 package org.rsmod.api.player.output
 
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialFollows
-import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialFollowsV2
 import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV4
 import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -17,11 +17,11 @@ class PrivateLocsTest {
         val (player, sent) = player(buildArea = CoordGrid(3160, 3416, 0))
         PrivateLocs.addChange(player, CoordGrid(3205, 3471, 2), loc = 50053, shape = 0, angle = 1)
         assertEquals(2, sent.size)
-        val zone = sent[0] as UpdateZonePartialFollows
+        val zone = sent[0] as UpdateZonePartialFollowsV2
         assertEquals(3200 - 3160, zone.zoneX)
         assertEquals(3464 - 3416, zone.zoneZ)
         assertEquals(2, zone.level)
-        val loc = sent[1] as LocAddChangeV2
+        val loc = sent[1] as LocAddChangeV3
         assertEquals(50053, loc.id)
         assertEquals(5, loc.xInZone)
         assertEquals(7, loc.zInZone)
@@ -33,7 +33,7 @@ class PrivateLocsTest {
         val (player, sent) = player(buildArea = CoordGrid(3160, 3416, 0))
         val loc = LocEntity(id = 0xEDCBA9, shape = 10, angle = 3)
         PrivateLocs.addChange(player, CoordGrid(3205, 3471, 2), loc.id, loc.shape, loc.angle)
-        val packet = sent[1] as LocAddChangeV3
+        val packet = sent[1] as LocAddChangeV4
         assertEquals(0xEDCBA9, packet.id)
         assertEquals(10, packet.shape)
         assertEquals(3, packet.rotation)
