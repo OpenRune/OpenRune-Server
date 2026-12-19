@@ -35,8 +35,6 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         obj.setTimers(mapClock.cycle, mapClock + reveal, mapClock + duration)
         val register = registry.add(obj)
         when (register) {
-            // TODO: Check how the duration is supposed to be calculated. Does it take the
-            //  greater duration comparing the existing obj vs `duration` input from this call?
             is ObjRegistryResult.Add.Merge -> updateDurations(register.merged, duration, reveal)
             is ObjRegistryResult.Add.Split -> addDurations(register.split, duration, reveal)
             is ObjRegistryResult.Add.Stack -> addDuration(obj, duration, reveal)
@@ -147,7 +145,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
             return
         }
         val oldDuration = addDurations.firstOrNull { it.obj === obj } ?: return
-        oldDuration.triggerCycle = mapClock + newDuration
+        oldDuration.triggerCycle = maxOf(oldDuration.triggerCycle, mapClock + newDuration)
         oldDuration.revealCycle = mapClock + newReveal
         obj.setTimers(mapClock.cycle, oldDuration.revealCycle, oldDuration.triggerCycle)
     }

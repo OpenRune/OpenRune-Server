@@ -2,6 +2,7 @@ package org.rsmod.content.quest.area.varrock.demonslayer
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.InventoryServerType
+import dev.openrune.util.Wearpos
 import io.mockk.every
 import io.mockk.mockk
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
@@ -19,7 +20,11 @@ import org.rsmod.api.game.process.player.PlayerMovementProcessor
 import org.rsmod.api.game.process.player.PlayerRegionProcessor
 import org.rsmod.api.net.rsprot.handlers.MoveGameClickHandler
 import org.rsmod.api.net.rsprot.handlers.MoveMinimapClickHandler
+import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
+import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
@@ -50,11 +55,14 @@ import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.ControllerList
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.entity.util.EntityFaceAngle
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.map.LocZoneStorage
@@ -106,6 +114,40 @@ class DelrithFightTest {
         assertTrue(f.npcs.any { it.isType("npc.delrith") && it.isSlotAssigned })
         f.collectRegions()
         assertTrue(f.regionRepo.isValid(region))
+        f.logout()
+    }
+
+    @Test fun `Delrith cannot be weakened without Silverlight equipped at impact`() {
+        val f = Fixture()
+        f.summon()
+        f.finishSummon()
+        val delrith = f.npcs.single { it.isType("npc.delrith") && it.isSlotAssigned }
+
+        val delayedHit = f.queueHit(delrith, 2)
+        f.land(delrith, f.queueHit(delrith, delrith.hitpoints - 2))
+        assertEquals(2, delrith.hitpoints)
+        f.land(delrith, delayedHit)
+        assertEquals(1, delrith.hitpoints)
+        f.land(delrith, f.queueHit(delrith, 2))
+        assertEquals(1, delrith.hitpoints)
+        assertTrue(delrith.isSlotAssigned)
+
+        val silverlight = f.player.inv[0]
+        f.player.inv[0] = null
+        f.player.worn[Wearpos.RightHand.slot] = silverlight
+        val silverlightHit = f.queueHit(delrith, 1)
+        assertEquals(2, silverlightHit.damage)
+        f.player.worn[Wearpos.RightHand.slot] = null
+        f.player.inv[0] = silverlight
+        f.land(delrith, silverlightHit)
+        assertEquals(1, delrith.hitpoints)
+        assertTrue(delrith.isSlotAssigned)
+
+        f.player.inv[0] = null
+        f.player.worn[Wearpos.RightHand.slot] = silverlight
+        f.land(delrith, f.queueHit(delrith, 1))
+        assertEquals(0, delrith.hitpoints)
+        assertTrue(f.npcs.any { it.isType("npc.delrith_weakened") && it.isSlotAssigned })
         f.logout()
     }
 
@@ -281,7 +323,10 @@ class DelrithFightTest {
         )
         private val factory = mockk<ProtectedAccessContextFactory> { every { create() } returns context }
         private val quest = DemonSlayerQuest(mockk(), mockk())
-        private val players = PlayerList()
+        private val players = PlayerList().also { it[player.slotId] = player }
+        private val hitModifier = StandardNpcHitModifier(events)
+        private val hitProcessor =
+            StandardNpcHitProcessor(players, events, emptySet(), setOf(DelrithHitpointsFloor(players)))
         private val fight = DelrithFight(quest, mockk(relaxed = true), regionRepo,
             NpcRepository(clock, npcRegistry, npcs),
             LocRepository(clock, LocRegistry(storage, normal, LocRegistryRegion(updates, collision, storage, regions)), regions),
@@ -334,6 +379,13 @@ class DelrithFightTest {
                 } else tick()
             }
             fail<Unit>("Summoning did not finish")
+        }
+
+        fun queueHit(npc: Npc, damage: Int): Hit =
+            npc.queueHit(player, 1, HitType.Melee, damage, hitModifier)
+
+        fun land(npc: Npc, hit: Hit) {
+            with(hitProcessor) { StandardNpcAccess(npc, mockk(), mockk()).process(hit) }
         }
 
         fun sayIncantation() {

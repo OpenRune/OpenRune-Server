@@ -35,7 +35,7 @@ class BirdNestSearchScript @Inject constructor(private val random: GameRandom) :
     private val searchableIds by lazy { searchable.map { it.id }.toSet() }
     private val emptyNest by lazy { "obj.bird_nest_empty".asRSCM() }
 
-    private fun item(name: String) = checkNotNull(ServerCacheManager.getItem(name.asRSCM()))
+    private fun item(name: String) = checkNotNull(ServerCacheManager.getItem(name))
 
     override fun ScriptContext.startup() {
         searchable.forEach { nest -> onOpHeld1(nest) { search(it.slot, it.obj) } }

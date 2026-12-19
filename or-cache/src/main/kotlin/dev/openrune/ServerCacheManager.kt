@@ -34,6 +34,7 @@ import dev.openrune.filesystem.Cache
 import dev.openrune.gamevals.GameValProvider
 import dev.openrune.net.CacheJs5GroupProvider
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.*
 import dev.openrune.types.VarConType
 import dev.openrune.types.varp.VarpServerType
@@ -282,6 +283,56 @@ object ServerCacheManager {
 
     fun getMesAnim(id: Int) = mesanim[id]
 
+    fun getNpc(gameval: String) = getNpc(gameval.asRSCM(RSCMType.NPC))
+
+    fun getObject(gameval: String) = getObject(gameval.asRSCM(RSCMType.LOC))
+
+    fun getItem(gameval: String) = getItem(gameval.asRSCM(RSCMType.OBJ))
+
+    fun getVarbit(gameval: String) = getVarbit(gameval.asRSCM(RSCMType.VARBIT))
+
+    fun getVarp(gameval: String) = getVarp(gameval.asRSCM(RSCMType.VARP))
+
+    fun getAnim(gameval: String) = getAnim(gameval.asRSCM(RSCMType.SEQ))
+
+    fun getEnum(gameval: String) = getEnum(gameval.asRSCM(RSCMType.ENUM))
+
+    fun getStruct(gameval: String) = getStruct(gameval.asRSCM(RSCMType.STRUCT))
+
+    fun getDbrow(gameval: String) = getDbrow(gameval.asRSCM(RSCMType.DBROW))
+
+    fun getDbtable(gameval: String) = getDbtable(gameval.asRSCM(RSCMType.DBTABLE))
+
+    fun getStats(gameval: String) = getStats(gameval.asRSCM(RSCMType.STAT))
+
+    fun getInterface(gameval: String) = getInterface(gameval.asRSCM(RSCMType.INTERFACE))
+
+    fun getParam(gameval: String) = getParam(gameval.asRSCM(RSCMType.PARAM))
+
+    fun getInventory(gameval: String) = getInventory(gameval.asRSCM(RSCMType.INV))
+
+    fun getWalkTrigger(gameval: String) = getWalkTrigger(gameval.asRSCM(RSCMType.WALKTRIGGER))
+
+    fun getVarn(gameval: String) = getVarn(gameval.asRSCM(RSCMType.VARN))
+
+    fun getVarCon(gameval: String) = getVarCon(gameval.asRSCM(RSCMType.VARCON))
+
+    fun getVarObj(gameval: String) = getVarObj(gameval.asRSCM(RSCMType.VAROBJ))
+
+    fun getBas(gameval: String) = getBas(gameval.asRSCM(RSCMType.BAS))
+
+    fun getHunt(gameval: String) = getHunt(gameval.asRSCM(RSCMType.HUNT))
+
+    fun getFont(gameval: String) = getFont(gameval.asRSCM(RSCMType.FONT))
+
+    fun getMesAnim(gameval: String) = getMesAnim(gameval.asRSCM(RSCMType.MESANIM))
+
+    fun getHealthBar(gameval: String) = getHealthBar(gameval.asRSCM(RSCMType.HEADBAR))
+
+    fun getHitSplats(gameval: String) = getHitSplats(gameval.asRSCM(RSCMType.HITMARK))
+
+    fun getProjectile(gameval: String) = getProjectile(gameval.asRSCM(RSCMType.PROJANIM))
+
     /** The fallback is only constructed on a miss, not on every lookup. */
     private inline fun <T> lookupOrDefault(map: Map<Int, T>, id: Int, typeName: String, default: () -> T): T {
         if (id == -1) println("$typeName with id $id is missing.")
@@ -308,6 +359,25 @@ object ServerCacheManager {
     fun getDbrowOrDefault(id: Int) = lookupOrDefault(dbrows, id, "DBRow") { DBRowType() }
 
     fun getDbtableOrDefault(id: Int) = lookupOrDefault(dbtables, id, "DBTable") { DBTableType() }
+
+    fun getNpcOrDefault(gameval: String) = getNpcOrDefault(gameval.asRSCM(RSCMType.NPC))
+
+    fun getObjectOrDefault(gameval: String) = getObjectOrDefault(gameval.asRSCM(RSCMType.LOC))
+
+    fun getItemOrDefault(gameval: String) = getItemOrDefault(gameval.asRSCM(RSCMType.OBJ))
+
+    fun getVarbitOrDefault(gameval: String) = getVarbitOrDefault(gameval.asRSCM(RSCMType.VARBIT))
+
+    fun getVarpOrDefault(gameval: String) = getVarpOrDefault(gameval.asRSCM(RSCMType.VARP))
+
+    fun getEnumOrDefault(gameval: String) = getEnumOrDefault(gameval.asRSCM(RSCMType.ENUM))
+
+    fun getStructOrDefault(gameval: String) = getStructOrDefault(gameval.asRSCM(RSCMType.STRUCT))
+
+    fun getDbrowOrDefault(gameval: String) = getDbrowOrDefault(gameval.asRSCM(RSCMType.DBROW))
+
+    fun getDbtableOrDefault(gameval: String) =
+        getDbtableOrDefault(gameval.asRSCM(RSCMType.DBTABLE))
 
     // Size methods
     fun npcSize() = npcs.size

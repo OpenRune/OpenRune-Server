@@ -11,7 +11,7 @@ public class WeaponRepository @Inject constructor(private val registry: WeaponRe
     private val mappedContentGroups by lazy { loadMappedContentGroups() }
 
     public fun <T : CombatAttack> register(internal: String, weapon: Weapon<T>) {
-        val obj = ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))
+        val obj = ServerCacheManager.getItem(internal)
             ?: error("No item mapped: $internal")
 
         val result = registry.add(obj, weapon)

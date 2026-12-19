@@ -20,9 +20,8 @@ public class NpcUOpScript @Inject private constructor(private val interactions: 
 
     private suspend fun ProtectedAccess.opNpcU(op: NpcTDefaultEvents.Op) {
         val objType =
-            op.objType?.let { id ->
-                ServerCacheManager.getItems().values.firstOrNull { it.id == id.id }
-            } ?: return resendSlot(inv, 0)
+            op.objType?.let { obj -> ServerCacheManager.getItem(obj.id) }
+                ?: return resendSlot(inv, 0)
 
         interactions.interactOp(this, op.npc, inv, op.comsub, op.npcType, objType)
     }

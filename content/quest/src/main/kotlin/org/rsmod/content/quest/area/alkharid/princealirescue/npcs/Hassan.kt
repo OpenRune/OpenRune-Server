@@ -15,6 +15,7 @@ import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+// TODO(content): Correct mesanims. The dialogue is from the wiki transcript.
 class Hassan @Inject constructor(private val princeAli: PrinceAliRescueQuest) : PluginScript() {
 
     override fun ScriptContext.startup() {
@@ -130,7 +131,10 @@ class Hassan @Inject constructor(private val princeAli: PrinceAliRescueQuest) : 
             "Prince Ali is home safe. You have the eternal gratitude of the Emir for rescuing his " +
                 "son. Please, take this payment as a thank you.",
         )
-        princeAli.complete(access)
+        if (!princeAli.complete(access)) {
+            // UNVERIFIED: Overflow refusal wording (guess).
+            chatNpc(neutral, "Please bank some coins, then speak to me again.")
+        }
     }
 
     private enum class Topic {

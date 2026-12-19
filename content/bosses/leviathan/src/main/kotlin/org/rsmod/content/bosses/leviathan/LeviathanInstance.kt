@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.leviathan
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -160,7 +158,7 @@ constructor(
             LeviathanArena.TAILS.mapNotNull { tail ->
                 val coords = instances.resolveCoord(session, tail.coords) ?: return@mapNotNull null
                 val faces = instances.resolveCoord(session, tail.faces) ?: return@mapNotNull null
-                val type = ServerCacheManager.getNpc(tail.npc.asRSCM(RSCMType.NPC)) ?: return@mapNotNull null
+                val type = ServerCacheManager.getNpc(tail.npc) ?: return@mapNotNull null
                 val npc = Npc(type, coords)
                 npc.mode = NpcMode.None
                 deps.npcRepo.add(npc, Int.MAX_VALUE)

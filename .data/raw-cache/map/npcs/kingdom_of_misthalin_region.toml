@@ -227,15 +227,7 @@ npc = "npc.devious_monk_dead"
 coords = "0_53_54_13_36"
 
 [[spawn]]
-npc = "npc.devious_monk_dead_visable"
-coords = "0_53_54_13_36"
-
-[[spawn]]
 npc = "npc.devious_monk_hooded"
-coords = "0_53_54_14_36"
-
-[[spawn]]
-npc = "npc.devious_monk_hooded_visable"
 coords = "0_53_54_14_36"
 
 [[spawn]]
@@ -1319,11 +1311,11 @@ npc = "npc.priestperilevilmonk3"
 coords = "0_53_54_19_33"
 
 [[spawn]]
-npc = "npc.priestperilevilmonk3"
+npc = "npc.priestperilevilmonk2"
 coords = "0_53_54_23_29"
 
 [[spawn]]
-npc = "npc.priestperilevilmonk3"
+npc = "npc.priestperilevilmonk1"
 coords = "1_53_54_24_35"
 
 [[spawn]]

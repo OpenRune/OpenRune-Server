@@ -1,5 +1,9 @@
 package org.rsmod.game.loc
 
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+
 /**
  * A packed scenery id, shape and rotation used by the map and loc registries.
  * The id occupies 24 bits so revision 242 scenery ids can round-trip through the registry.
@@ -8,6 +12,11 @@ package org.rsmod.game.loc
 public value class LocEntity(public val packed: Int) {
     public val id: Int
         get() = (packed shr ID_BIT_OFFSET) and ID_BIT_MASK
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.LOC, id)
+
+    public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.LOC)
 
     public val shape: Int
         get() = (packed shr SHAPE_BIT_OFFSET) and SHAPE_BIT_MASK

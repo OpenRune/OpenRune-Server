@@ -161,23 +161,23 @@
 2458 2855 2	2729 3367 0	Enter Portal of Legends loc.ds2_guild_portal_legend		Dragon Slayer II			1	Legends' Guild
 2458 2854 2	2729 3367 0	Enter Portal of Legends loc.ds2_guild_portal_legend		Dragon Slayer II			1	Legends' Guild
 2458 2853 2	2729 3367 0	Enter Portal of Legends loc.ds2_guild_portal_legend		Dragon Slayer II			1	Legends' Guild
-# Castle Drakan - Vampyrium
-3160 7710 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3160 7711 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3160 7712 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3162 7710 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3162 7711 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3162 7712 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3161 7709 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-3161 7713 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal		The Blood Moon Rises			1
-2525 7837 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2525 7838 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2525 7839 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2527 7837 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2527 7838 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2527 7839 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2526 7836 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
-2526 7840 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest		The Blood Moon Rises			1
+# Castle Drakan - Vampyrium courtyard after The Blood Moon Rises
+3160 7710 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3160 7711 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3160 7712 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3162 7710 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3162 7711 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3162 7712 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3161 7709 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+3161 7713 0	2527 7838 0	Enter Portal loc.myq6_vampyrium_portal			varbit.myq6=178		1
+2525 7837 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2525 7838 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2525 7839 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2527 7837 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2527 7838 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2527 7839 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2526 7836 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
+2526 7840 0	3162 7711 0	Enter Portal loc.myq6_vampyrium_return_portal_postquest			varbit.myq6=178		1
 # The Scar - blue neural teleporters
 1731 6435 0	1788 6418 0	Enter Neural Teleporter loc.dt2_scar_maze_teleporter_1_2					2
 1788 6418 0	1731 6435 0	Enter Neural Teleporter loc.dt2_scar_maze_teleporter_1_1					2
@@ -193,3 +193,155 @@
 # The Scar - third puzzle green neural teleporters
 1892 6456 0	1862 6408 0	Enter Neural Teleporter loc.dt2_scar_maze_teleporter_2_2					2
 1862 6409 0	1892 6455 0	Enter Neural Teleporter loc.dt2_scar_maze_teleporter_2_1					2
+
+# Lassar Undercity - The Palace
+2593 6425 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2593 6425 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2593 6425 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2593 6425 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2593 6425 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2593 6425 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2593 6423 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2593 6423 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2593 6423 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2593 6423 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2593 6423 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2593 6423 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_palace			varbit.dt2_lassar_teleporter_palace=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+# Lassar Undercity - The Plaza
+2617 6418 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2617 6418 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2617 6418 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2617 6418 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2617 6418 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2617 6418 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2618 6417 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2618 6417 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2618 6417 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2618 6417 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2618 6417 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2618 6417 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2617 6416 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2617 6416 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2617 6416 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2617 6416 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2617 6416 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2617 6416 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2616 6417 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2616 6417 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2616 6417 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2616 6417 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2616 6417 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2616 6417 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_plaza			varbit.dt2_lassar_teleporter_plaza=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+# Lassar Undercity - The Cathedral
+2652 6406 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2652 6406 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2652 6406 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2652 6406 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2652 6406 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2652 6406 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2653 6405 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2653 6405 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2653 6405 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2653 6405 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2653 6405 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2653 6405 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2652 6404 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2652 6404 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2652 6404 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2652 6404 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2652 6404 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2652 6404 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2651 6405 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2651 6405 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2651 6405 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2651 6405 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2651 6405 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2651 6405 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_cathedral			varbit.dt2_lassar_teleporter_cathedral=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+# Lassar Undercity - Northern Science District
+2611 6380 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2611 6380 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2611 6380 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2611 6380 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2611 6380 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2611 6380 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2612 6379 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2612 6379 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2612 6379 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2612 6379 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2612 6379 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2612 6379 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2611 6378 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2611 6378 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2611 6378 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2611 6378 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2611 6378 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2611 6378 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2610 6379 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2610 6379 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2610 6379 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2610 6379 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2610 6379 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2610 6379 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_north			varbit.dt2_lassar_teleporter_science_north=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+# Lassar Undercity - Southern Science District
+2599 6342 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2599 6342 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2599 6342 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2599 6342 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2599 6342 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2599 6342 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2600 6341 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2600 6341 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2600 6341 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2600 6341 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2600 6341 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2600 6341 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2599 6340 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2599 6340 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2599 6340 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2599 6340 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2599 6340 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2599 6340 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2598 6341 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2598 6341 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2598 6341 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2598 6341 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2598 6341 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2598 6341 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_science_south			varbit.dt2_lassar_teleporter_science_south=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+# Lassar Undercity - Western Residential District
+2643 6435 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2643 6435 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2643 6435 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2643 6435 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2643 6435 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2643 6435 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2644 6434 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2644 6434 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2644 6434 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2644 6434 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2644 6434 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2644 6434 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+2643 6433 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2643 6433 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2643 6433 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2643 6433 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2643 6433 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2643 6433 0	2690 6415 0	Use Teleporter loc.dt2_lassar_teleporter_residential_west			varbit.dt2_lassar_teleporter_residential_west=1;varbit.dt2_lassar_teleporter_residential_east=1		1	Eastern Residential District
+# Lassar Undercity - Eastern Residential District
+2692 6415 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2692 6415 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2692 6415 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2692 6415 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2692 6415 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2692 6415 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2691 6414 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2691 6414 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2691 6414 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2691 6414 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2691 6414 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2691 6414 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District
+2690 6415 0	2593 6425 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_palace=1		1	The Palace
+2690 6415 0	2616 6417 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_plaza=1		1	The Plaza
+2690 6415 0	2653 6405 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_cathedral=1		1	The Cathedral
+2690 6415 0	2612 6379 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_science_north=1		1	Northern Science District
+2690 6415 0	2598 6341 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_science_south=1		1	Southern Science District
+2690 6415 0	2644 6434 0	Use Teleporter loc.dt2_lassar_teleporter_residential_east			varbit.dt2_lassar_teleporter_residential_east=1;varbit.dt2_lassar_teleporter_residential_west=1		1	Western Residential District

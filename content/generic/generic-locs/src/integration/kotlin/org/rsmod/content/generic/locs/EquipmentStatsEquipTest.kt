@@ -67,7 +67,7 @@ class EquipmentStatsEquipTest {
     }
 
     private fun component(name: String) =
-        ServerCacheManager.fromComponent(name.asRSCM(RSCMType.COMPONENT))
+        ServerCacheManager.fromComponent(name)
 
     private val GameTestScope.offhand: Int
         get() = checkNotNull(ServerCacheManager.getItem(id(KNIFE))).wearpos1

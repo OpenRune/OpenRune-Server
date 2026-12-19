@@ -9,7 +9,7 @@ endBit=2
 isServerOnly=true
 id="npc.aggressive_black_knight"
 inherit="npc.aggressive_black_knight"
-huntMode="stalk.constant_melee"
+huntMode="hunt.constant_melee"
 huntRange=5
 attackRange=1
 [npc.params]
@@ -23,7 +23,7 @@ attackRange=1
 isServerOnly=true
 id="npc.aggressive_black_knight_f"
 inherit="npc.aggressive_black_knight_f"
-huntMode="stalk.constant_melee"
+huntMode="hunt.constant_melee"
 huntRange=5
 attackRange=1
 [npc.params]
@@ -37,7 +37,7 @@ attackRange=1
 isServerOnly=true
 id="npc.kr_aggressive_black_knight"
 inherit="npc.kr_aggressive_black_knight"
-huntMode="stalk.constant_melee"
+huntMode="hunt.constant_melee"
 huntRange=5
 attackRange=1
 [npc.params]

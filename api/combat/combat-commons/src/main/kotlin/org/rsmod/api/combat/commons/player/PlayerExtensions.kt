@@ -1,6 +1,5 @@
 package org.rsmod.api.combat.commons.player
 
-import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -90,9 +89,7 @@ private fun resolveDefendAnim(righthand: ItemServerType?, lefthand: ItemServerTy
 }
 
 public fun Player.combatPlayDefendSpot(ammo: ItemServerType?, clientDelay: Int) {
-    val type =
-        ammo?.let { id -> ServerCacheManager.getItems().values.firstOrNull { it.id == id.id } }
-            ?: return
+    val type = ammo ?: return
     if (!type.isCategoryType("category.javelin")) {
         return
     }

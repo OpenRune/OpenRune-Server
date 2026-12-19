@@ -1,7 +1,12 @@
 package org.rsmod.content.areas.misc.ver_sinhaza
 
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
@@ -92,10 +97,10 @@ constructor(private val care: DogCare, private val followers: PetFollowers) : Pl
             return
         }
         chatPlayer(happy, "I'll accept your offer.")
-        if (!access.takeDog(dog)) {
+        if (!exchangeDog(player, dog, runes)) {
+            // UNVERIFIED: Dialogue when the rune payment does not fit (absent from wiki transcript).
             return
         }
-        access.invAdd(access.inv, BLOOD_RUNE, runes)
         objbox(dog.obj, "You exchange your $name for $runes blood runes.")
         chatNpc(
             happy,
@@ -104,15 +109,27 @@ constructor(private val care: DogCare, private val followers: PetFollowers) : Pl
         )
     }
 
-    private fun ProtectedAccess.takeDog(dog: DogForm): Boolean {
-        if (dog.obj in inv) {
-            return invDel(inv, dog.obj, 1).success
+    internal fun exchangeDog(player: Player, dog: DogForm, runes: Int): Boolean {
+        val inv = player.inv
+        val dogId = dog.form.objId
+        val slot = inv.objs.indexOfFirst { it?.id == dogId }.takeIf { it >= 0 }
+        if (slot == null && care.following(player) !== dog) {
+            return false
         }
-        if (care.following(player) === dog) {
+        val trade = player.invTransaction(inv) {
+            val target = select(inv)
+            if (slot != null) {
+                delete(target, dogId, count = 1, slot = slot)
+            }
+            add(target, BLOOD_RUNE.asRSCM(), count = runes, slot = slot)
+        }
+        if (!trade.success) {
+            return false
+        }
+        if (slot == null) {
             followers.dismiss(player)
-            return true
         }
-        return false
+        return true
     }
 
     private fun dogWithPlayer(player: Player): DogForm? {

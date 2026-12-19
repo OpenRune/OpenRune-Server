@@ -175,8 +175,8 @@ class FarmingNatureAmuletTest {
                 override fun flushHighPriority() {}
                 override fun unregister(service: Any, player: Player) {}
             }
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             inv[0] = InvObj(FarmingNatureAmulet.AMULET)
         }
         val patch = FarmingPatches.all.first {
@@ -205,7 +205,7 @@ class FarmingNatureAmuletTest {
         fun bind(target: PatchDef = patch) {
             val type = checkNotNull(ServerCacheManager.getObject(target.locs.first().asRSCM(RSCMType.LOC)))
             val loc = BoundLocInfo(target.coords.first(), LocEntity(type.id, 10, 0), 2, 1, 1, 0)
-            val amulet = checkNotNull(ServerCacheManager.getItem(FarmingNatureAmulet.AMULET.asRSCM()))
+            val amulet = checkNotNull(ServerCacheManager.getItem(FarmingNatureAmulet.AMULET))
             val coroutine = GameCoroutine("farming-nature-amulet-test")
             player.activeCoroutine = coroutine
             val access = ProtectedAccess(

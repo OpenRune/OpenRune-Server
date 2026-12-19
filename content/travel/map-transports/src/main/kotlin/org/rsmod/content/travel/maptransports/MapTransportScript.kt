@@ -30,7 +30,7 @@ class MapTransportScript @Inject constructor(private val table: MapTransportTabl
                 else -> onProtectedEvent<LocUnimplementedEvents.Op5>(locId) { use(transports) }
             }
         }
-        logger.info {
+        logger.debug {
             "Map transports: ${table.rows.size} rows, ${table.byLocAndOp.size} loc ops served."
         }
     }

@@ -22,7 +22,7 @@ public class CombatNpcAttributeCollector {
     ): EnumSet<CombatNpcAttributes> {
         val attributes = EnumSet.noneOf(CombatNpcAttributes::class.java)
 
-        if (currHp < maxHp / 4) {
+        if (currHp * 4L < maxHp) {
             attributes += CombatNpcAttributes.QuarterHealth
         }
 

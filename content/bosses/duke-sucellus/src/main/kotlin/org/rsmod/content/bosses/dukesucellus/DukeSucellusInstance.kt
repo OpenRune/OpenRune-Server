@@ -83,7 +83,7 @@ constructor(
 ) : InstanceScript(registry) {
 
     private val pendingAwakened = HashSet<Player>()
-    private val feedProgress: MutableMap<Npc, Int> = IdentityHashMap()
+    private val feedProgress = HashMap<InstanceId, Int>()
     private val hazardsActive: MutableSet<Npc> = Collections.newSetFromMap(IdentityHashMap())
     private val vats: MutableMap<VatKey, VatState> = HashMap()
 
@@ -103,7 +103,7 @@ constructor(
         onExitObject { defaultLeaveFlow() }
         onOpLoc5(ESCAPE_LOC) { quickEscape() }
         onOpNpc1(SLEEP_NPC) { feed(it.npc) }
-        val awakeType = ServerCacheManager.getNpc(BOSS_NPC.asRSCM(RSCMType.NPC))!!
+        val awakeType = ServerCacheManager.getNpc(BOSS_NPC)!!
         onNpcQueue(awakeType, "queue.death") { dukeDeath() }
 
         onOpLoc1(ARDER_MUSHROOM_LOC) { pickMushroom(ARDER_MUSHROOM_ITEM) }
@@ -131,9 +131,13 @@ constructor(
             if (extra > 0) player.invAdd(player.inv, SALT_ITEM, extra)
         }
 
-        onInstanceEnded { vats.keys.removeIf { it.instanceId == instanceId } }
+        onInstanceEnded {
+            feedProgress.remove(instanceId)
+            vats.keys.removeIf { it.instanceId == instanceId }
+        }
 
         onInstanceStarted {
+            feedProgress.remove(instanceId)
             val session = manager.sessionForId(instanceId) ?: return@onInstanceStarted
             activateLocs(session)
         }
@@ -186,21 +190,25 @@ constructor(
 
     private fun awakened(npc: Npc): Boolean = npc.vars["varn.awakened_state"] == 1
 
-    private suspend fun ProtectedAccess.feed(npc: Npc) {
-        if (POISON_ITEM !in inv) {
+    internal fun ProtectedAccess.feed(npc: Npc) {
+        if (!npc.isVisType(SLEEP_NPC)) return
+        val instanceId = manager.instanceForNpc(npc) ?: return
+        val required = if (awakened(npc)) AWAKENED_FEED_COUNT else NORMAL_FEED_COUNT
+        val fed = feedProgress[instanceId] ?: 0
+        if (fed >= required) return
+        if (invDel(inv, POISON_ITEM, 1, ignoreVirtualStorage = true).failure) {
             mes(NO_POISON_MESSAGE)
             return
         }
-        invDel(inv, POISON_ITEM, 1)
 
-        val required = if (awakened(npc)) AWAKENED_FEED_COUNT else NORMAL_FEED_COUNT
-        val progress = (feedProgress[npc] ?: 0) + 1
+        val progress = fed + 1
+        feedProgress[instanceId] = progress
         if (progress < required) {
-            feedProgress[npc] = progress
             mes(FEED_PROGRESS_MESSAGE)
             return
         }
-        feedProgress.remove(npc)
+        // UNVERIFIED: Wake option visibility and timing (wiki description).
+        npc.hideAllOps()
         hazardsActive.remove(npc)
         mes(WAKE_MESSAGE)
         npc.anim(WAKE_SEQ)
@@ -211,10 +219,11 @@ constructor(
     @OptIn(InternalApi::class)
     private fun wake(npc: Npc, target: Player) {
         if (!npc.isSlotAssigned) return
-        val awake = ServerCacheManager.getNpc(BOSS_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val awake = ServerCacheManager.getNpc(BOSS_NPC) ?: return
         val wasAwakened = awakened(npc)
         npc.resetAnim()
         npc.transmog(awake, Int.MAX_VALUE)
+        npc.showAllOps()
         npc.copyStats(awake)
         npc.assignUid()
         if (wasAwakened) {
@@ -255,9 +264,10 @@ constructor(
         }
     }
 
-    private suspend fun StandardNpcAccess.dukeDeath() {
-        val dead = ServerCacheManager.getNpc(DEAD_NPC.asRSCM(RSCMType.NPC)) ?: return
-        val asleep = ServerCacheManager.getNpc(SLEEP_NPC.asRSCM(RSCMType.NPC)) ?: return
+    internal suspend fun StandardNpcAccess.dukeDeath() {
+        manager.instanceForNpc(npc)?.let(feedProgress::remove)
+        val dead = ServerCacheManager.getNpc(DEAD_NPC) ?: return
+        val asleep = ServerCacheManager.getNpc(SLEEP_NPC) ?: return
         noneMode()
         changeType(dead, Int.MAX_VALUE)
         hideAllOps()
@@ -370,7 +380,7 @@ constructor(
         state.stage = VatStage.FERMENTING
         mes(VAT_FERMENTING_MESSAGE)
         anim(VAT_FILL_SEQ)
-        ServerCacheManager.getNpc(VAT_NPC.asRSCM(RSCMType.NPC))?.let { type ->
+        ServerCacheManager.getNpc(VAT_NPC)?.let { type ->
             val timer = Npc(type, state.loc.coords)
             timer.mode = NpcMode.None
             deps.npcRepo.add(timer, FERMENT_TICKS)
@@ -479,7 +489,7 @@ constructor(
     }
 
     private fun rampVent(npc: Npc, session: InstanceSession, tile: CoordGrid) {
-        val ventType = ServerCacheManager.getNpc(GAS_VENT_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val ventType = ServerCacheManager.getNpc(GAS_VENT_NPC) ?: return
         val vent = Npc(ventType, tile.translate(GAS_VENT_NPC_OFFSET, GAS_VENT_NPC_OFFSET))
         vent.mode = NpcMode.None
         deps.npcRepo.add(vent, GAS_VENT_LIFESPAN)
@@ -572,7 +582,7 @@ constructor(
         val tile = resolve(session, base)
         animateEye(session, base, coneIndex, direction)
         val coneType =
-            ServerCacheManager.getNpc(EXTREMITY_CONE_NPCS[coneIndex - 1].asRSCM(RSCMType.NPC))
+            ServerCacheManager.getNpc(EXTREMITY_CONE_NPCS[coneIndex - 1])
                 ?: return
         val cone = Npc(coneType, tile)
         cone.mode = NpcMode.None

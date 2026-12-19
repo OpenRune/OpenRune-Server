@@ -2,8 +2,6 @@ package org.rsmod.api.player.vars
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.VarBitType
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.VarpServerType
 import dev.openrune.types.varp.baseVar
 import dev.openrune.types.varp.bits
@@ -39,9 +37,9 @@ public object VarPlayerIntMapSetter {
 
     public fun set(player: Player, varp: String, value: Int) {
         if (varp.startsWith("varp.")) {
-            set(player, ServerCacheManager.getVarp(varp.asRSCM(RSCMType.VARP))!!, value)
+            set(player, ServerCacheManager.getVarp(varp)!!, value)
         } else {
-            set(player, ServerCacheManager.getVarbit(varp.asRSCM(RSCMType.VARBIT))!!, value)
+            set(player, ServerCacheManager.getVarbit(varp)!!, value)
         }
     }
 
@@ -74,9 +72,9 @@ public object VarPlayerIntMapSetter {
 
     public fun toggle(player: Player, varp: String) {
         if (varp.startsWith("varp.")) {
-            toggle(player, ServerCacheManager.getVarp(varp.asRSCM(RSCMType.VARP))!!)
+            toggle(player, ServerCacheManager.getVarp(varp)!!)
         } else {
-            toggle(player, ServerCacheManager.getVarbit(varp.asRSCM(RSCMType.VARBIT))!!)
+            toggle(player, ServerCacheManager.getVarbit(varp)!!)
         }
     }
 

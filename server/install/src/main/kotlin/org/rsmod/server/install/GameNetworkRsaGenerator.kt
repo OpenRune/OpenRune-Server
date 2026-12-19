@@ -11,15 +11,12 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.security.KeyPairGenerator
-import java.security.Security
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
+import java.util.Base64
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
-import org.bouncycastle.jce.provider.BouncyCastleProvider
-import org.bouncycastle.util.io.pem.PemObject
-import org.bouncycastle.util.io.pem.PemWriter
 
 fun main(args: Array<String>): Unit = GameNetworkRsaGenerator().main(args)
 
@@ -50,9 +47,7 @@ class GameNetworkRsaGenerator : CliktCommand(name = "generate-rsa") {
     }
 
     private fun create(privateKeyFile: Path, pubModFile: Path, bitLength: Int = 1024) {
-        Security.addProvider(BouncyCastleProvider())
-
-        val keyPairGenerator = KeyPairGenerator.getInstance("RSA", "BC")
+        val keyPairGenerator = KeyPairGenerator.getInstance("RSA")
         keyPairGenerator.initialize(bitLength)
         val keyPair = keyPairGenerator.generateKeyPair()
 
@@ -62,8 +57,15 @@ class GameNetworkRsaGenerator : CliktCommand(name = "generate-rsa") {
         val publicExponent = publicKey.publicExponent.toString(16)
         val publicModulus = publicKey.modulus.toString(16)
 
-        PemWriter(Files.newBufferedWriter(privateKeyFile)).use { writer ->
-            writer.writeObject(PemObject("RSA PRIVATE KEY", privateKey.encoded))
+        Files.newBufferedWriter(privateKeyFile).use { writer ->
+            writer.write("-----BEGIN RSA PRIVATE KEY-----")
+            writer.newLine()
+            for (line in Base64.getEncoder().encodeToString(privateKey.encoded).chunked(64)) {
+                writer.write(line)
+                writer.newLine()
+            }
+            writer.write("-----END RSA PRIVATE KEY-----")
+            writer.newLine()
         }
 
         Files.newBufferedWriter(pubModFile).use { writer ->

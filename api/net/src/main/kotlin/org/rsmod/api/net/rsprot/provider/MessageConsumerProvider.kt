@@ -10,13 +10,13 @@ import net.rsprot.protocol.game.incoming.buttons.IfButtonT
 import net.rsprot.protocol.game.incoming.buttons.IfScriptTrigger
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
 import net.rsprot.protocol.game.incoming.events.EventKeyboard
-import net.rsprot.protocol.game.incoming.events.EventMouseClickV1
-import net.rsprot.protocol.game.incoming.events.EventMouseClickV2
+import net.rsprot.protocol.game.incoming.events.EventMouseClick
 import net.rsprot.protocol.game.incoming.events.EventMouseScroll
-import net.rsprot.protocol.game.incoming.locs.OpLoc6V1
-import net.rsprot.protocol.game.incoming.locs.OpLoc6V2
-import net.rsprot.protocol.game.incoming.locs.OpLocTV1
+import net.rsprot.protocol.game.incoming.events.EventNativeMouseClickV2
+import net.rsprot.protocol.game.incoming.locs.ExamineLoc
+import net.rsprot.protocol.game.incoming.locs.ExamineLocV2
 import net.rsprot.protocol.game.incoming.locs.OpLocTV2
+import net.rsprot.protocol.game.incoming.locs.OpLocTV3
 import net.rsprot.protocol.game.incoming.locs.OpLocV2
 import net.rsprot.protocol.game.incoming.locs.OpLocV3
 import net.rsprot.protocol.game.incoming.messaging.MessagePrivate
@@ -30,14 +30,14 @@ import net.rsprot.protocol.game.incoming.misc.user.CloseModal
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
 import net.rsprot.protocol.game.incoming.misc.user.SetChatFilterSettings
-import net.rsprot.protocol.game.incoming.npcs.OpNpc6
-import net.rsprot.protocol.game.incoming.npcs.OpNpcT
+import net.rsprot.protocol.game.incoming.npcs.ExamineNpc
+import net.rsprot.protocol.game.incoming.npcs.OpNpcTV2
 import net.rsprot.protocol.game.incoming.npcs.OpNpcV2
-import net.rsprot.protocol.game.incoming.objs.OpObj6
-import net.rsprot.protocol.game.incoming.objs.OpObjT
+import net.rsprot.protocol.game.incoming.objs.ExamineObjV2
+import net.rsprot.protocol.game.incoming.objs.OpObjTV2
 import net.rsprot.protocol.game.incoming.objs.OpObjV2
 import net.rsprot.protocol.game.incoming.players.OpPlayer
-import net.rsprot.protocol.game.incoming.players.OpPlayerT
+import net.rsprot.protocol.game.incoming.players.OpPlayerTV2
 import net.rsprot.protocol.game.incoming.resumed.ResumePCountDialog
 import net.rsprot.protocol.game.incoming.resumed.ResumePLongDialog
 import net.rsprot.protocol.game.incoming.resumed.ResumePNameDialog
@@ -53,6 +53,9 @@ import net.rsprot.protocol.message.codec.incoming.provider.DefaultGameMessageCon
 import org.rsmod.api.net.rsprot.handlers.ClickWorldMapHandler
 import org.rsmod.api.net.rsprot.handlers.ClientCheatHandler
 import org.rsmod.api.net.rsprot.handlers.CloseModalHandler
+import org.rsmod.api.net.rsprot.handlers.ExamineLocHandler
+import org.rsmod.api.net.rsprot.handlers.ExamineNpcHandler
+import org.rsmod.api.net.rsprot.handlers.ExamineObjHandler
 import org.rsmod.api.net.rsprot.handlers.FriendListAddHandler
 import org.rsmod.api.net.rsprot.handlers.FriendListDeleteHandler
 import org.rsmod.api.net.rsprot.handlers.IdleHandler
@@ -70,13 +73,10 @@ import org.rsmod.api.net.rsprot.handlers.MessagePrivateHandler
 import org.rsmod.api.net.rsprot.handlers.MessagePublicHandler
 import org.rsmod.api.net.rsprot.handlers.MoveGameClickHandler
 import org.rsmod.api.net.rsprot.handlers.MoveMinimapClickHandler
-import org.rsmod.api.net.rsprot.handlers.OpLoc6Handler
 import org.rsmod.api.net.rsprot.handlers.OpLocHandler
 import org.rsmod.api.net.rsprot.handlers.OpLocTHandler
-import org.rsmod.api.net.rsprot.handlers.OpNpc6Handler
 import org.rsmod.api.net.rsprot.handlers.OpNpcHandler
 import org.rsmod.api.net.rsprot.handlers.OpNpcTHandler
-import org.rsmod.api.net.rsprot.handlers.OpObj6Handler
 import org.rsmod.api.net.rsprot.handlers.OpObjHandler
 import org.rsmod.api.net.rsprot.handlers.OpObjTHandler
 import org.rsmod.api.net.rsprot.handlers.OpPlayerHandler
@@ -102,11 +102,11 @@ constructor(
     private val clickWorldMap: ClickWorldMapHandler,
     private val opLoc: OpLocHandler,
     private val opLocT: OpLocTHandler,
-    private val opLoc6: OpLoc6Handler,
+    private val examineLoc: ExamineLocHandler,
     private val clientCheat: ClientCheatHandler,
     private val opNpc: OpNpcHandler,
     private val opNpcT: OpNpcTHandler,
-    private val opNpc6: OpNpc6Handler,
+    private val examineNpc: ExamineNpcHandler,
     private val opPlayer: OpPlayerHandler,
     private val opPlayerT: OpPlayerTHandler,
     private val messagePublic: MessagePublicHandler,
@@ -122,7 +122,7 @@ constructor(
     private val idle: IdleHandler,
     private val resumePauseButton: ResumePauseButtonHandler,
     private val opObj: OpObjHandler,
-    private val opObj6: OpObj6Handler,
+    private val examineObj: ExamineObjHandler,
     private val opObjT: OpObjTHandler,
     private val ifSubOp: IfSubOpHandler,
     private val resumePCountDialog: ResumePCountDialogHandler,
@@ -143,17 +143,17 @@ constructor(
         builder.addListener(MoveMinimapClick::class.java, moveMinimapClick)
         builder.addListener(OpLocV2::class.java, opLoc)
         builder.addListener(OpLocV3::class.java, opLoc.v3)
-        builder.addListener(OpLocTV1::class.java, opLocT.v1)
-        builder.addListener(OpLocTV2::class.java, opLocT.v2)
-        builder.addListener(OpLoc6V1::class.java, opLoc6.v1)
-        builder.addListener(OpLoc6V2::class.java, opLoc6.v2)
+        builder.addListener(OpLocTV2::class.java, opLocT.v1)
+        builder.addListener(OpLocTV3::class.java, opLocT.v2)
+        builder.addListener(ExamineLoc::class.java, examineLoc.v1)
+        builder.addListener(ExamineLocV2::class.java, examineLoc.v2)
         builder.addListener(ClientCheat::class.java, clientCheat)
         builder.addListener(ClickWorldMap::class.java, clickWorldMap)
         builder.addListener(OpNpcV2::class.java, opNpc)
-        builder.addListener(OpNpcT::class.java, opNpcT)
-        builder.addListener(OpNpc6::class.java, opNpc6)
+        builder.addListener(OpNpcTV2::class.java, opNpcT)
+        builder.addListener(ExamineNpc::class.java, examineNpc)
         builder.addListener(OpPlayer::class.java, opPlayer)
-        builder.addListener(OpPlayerT::class.java, opPlayerT)
+        builder.addListener(OpPlayerTV2::class.java, opPlayerT)
         builder.addListener(MessagePublic::class.java, messagePublic)
         builder.addListener(MessagePrivate::class.java, messagePrivate)
         builder.addListener(FriendListAdd::class.java, friendListAdd)
@@ -167,8 +167,8 @@ constructor(
         builder.addListener(Idle::class.java, idle)
         builder.addListener(ResumePauseButton::class.java, resumePauseButton)
         builder.addListener(OpObjV2::class.java, opObj)
-        builder.addListener(OpObj6::class.java, opObj6)
-        builder.addListener(OpObjT::class.java, opObjT)
+        builder.addListener(ExamineObjV2::class.java, examineObj)
+        builder.addListener(OpObjTV2::class.java, opObjT)
         builder.addListener(IfSubOp::class.java, ifSubOp)
         builder.addListener(ResumePCountDialog::class.java, resumePCountDialog)
         builder.addListener(ResumePLongDialog::class.java, resumePLongDialog)
@@ -179,8 +179,8 @@ constructor(
         builder.addListener(IfButtonT::class.java, ifButtonT)
         builder.addListener(MapBuildComplete::class.java, mapBuildComplete)
         builder.addListener(IfScriptTrigger::class.java, scriptTriggerHandler)
-        builder.addListener(EventMouseClickV1::class.java, InputEventHandler(eventBus))
-        builder.addListener(EventMouseClickV2::class.java, InputEventHandler(eventBus))
+        builder.addListener(EventMouseClick::class.java, InputEventHandler(eventBus))
+        builder.addListener(EventNativeMouseClickV2::class.java, InputEventHandler(eventBus))
         builder.addListener(EventMouseScroll::class.java, InputEventHandler(eventBus))
         builder.addListener(EventKeyboard::class.java, InputEventHandler(eventBus))
         return DefaultGameMessageConsumerRepositoryProvider(builder.build())

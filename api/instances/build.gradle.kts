@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.attr)
     implementation(projects.api.player)
     implementation(projects.api.registry)

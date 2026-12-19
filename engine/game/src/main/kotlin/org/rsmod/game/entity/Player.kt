@@ -242,6 +242,7 @@ public class Player(
     public val invMap: InventoryMap = InventoryMap()
     public val transmittedInvs: IntArraySet = IntArraySet()
     public val transmittedInvAddQueue: IntArraySet = IntArraySet()
+    private var afterInventoryOutput: (() -> Unit)? = null
     public var openedShop: Shop? = null
 
     // Cache for commonly accessed inventories
@@ -513,6 +514,21 @@ public class Player(
     public fun engineQueueAreaExit(area: Short) {
         // We do not support "default" area engine queues - `args` not required.
         engineQueueList.add(EngineQueueType.AreaExit, args = null, label = area.toInt())
+    }
+
+    public fun afterInventoryUpdates(output: () -> Unit) {
+        val previous = afterInventoryOutput
+        afterInventoryOutput = if (previous == null) output else ({
+            previous()
+            output()
+        })
+    }
+
+    @InternalApi
+    public fun flushAfterInventoryUpdates() {
+        val output = afterInventoryOutput
+        afterInventoryOutput = null
+        output?.invoke()
     }
 
     @InternalApi

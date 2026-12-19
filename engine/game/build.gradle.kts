@@ -7,7 +7,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.fastutil)
+    api(libs.fastutil)
     api(libs.openrune.central.common)
     implementation(projects.engine.annotations)
     implementation(projects.api.attr)

@@ -21,6 +21,7 @@ import org.rsmod.api.table.QuestRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.objtx.TransactionResultList
 
 const val QUEST_COMPLETE_JINGLE = "jingle.quest_complete_1"
 
@@ -177,6 +178,23 @@ data class Quest(
         return setQuestStage(access, attemptedStage.coerceIn(0, maxSteps))
     }
 
+    internal fun deferCompletion(access: ProtectedAccess, pendingVarp: String): Boolean {
+        if (isQuestCompleted(access.player)) return false
+        VarPlayerIntMapSetter.set(access.player, pendingVarp, 1)
+        storeQuestStage(access, maxSteps)
+        access.player.questState = maxSteps
+        return true
+    }
+
+    internal fun completeDeferredQuest(access: ProtectedAccess, pendingVarp: String): Boolean {
+        if (access.player.vars[pendingVarp] == 0) return false
+        check(isQuestCompleted(access.player))
+        if (!grantItemRewards(access, emptyList())) return false
+        VarPlayerIntMapSetter.set(access.player, pendingVarp, 0)
+        completedQuest(access)
+        return true
+    }
+
     fun completeQuest(
         access: ProtectedAccess,
         additionalRewards: List<InvObj> = emptyList(),
@@ -215,10 +233,25 @@ data class Quest(
         return true
     }
 
+    fun canReceiveItemRewards(access: ProtectedAccess): Boolean =
+        itemRewards.isEmpty() ||
+            itemRewardTransaction(access, emptyList(), trackModifiedSlots = false).success
+
     private fun grantItemRewards(access: ProtectedAccess, additionalRewards: List<InvObj>): Boolean {
         if (itemRewards.isEmpty() && additionalRewards.isEmpty()) return true
-        val transaction = access.player.invTransaction(access.inv, autoCommit = false) {
-            val inventory = select(access.inv)
+        val transaction = itemRewardTransaction(access, additionalRewards, trackModifiedSlots = true)
+        if (transaction.failure) return false
+        transaction.commitAll()
+        return true
+    }
+
+    private fun itemRewardTransaction(
+        access: ProtectedAccess,
+        additionalRewards: List<InvObj>,
+        trackModifiedSlots: Boolean,
+    ): TransactionResultList<InvObj> =
+        access.player.invTransaction(access.inv, autoCommit = false) {
+            val inventory = select(access.inv, trackModifiedSlots)
             for (reward in additionalRewards) {
                 add(inventory, reward.id, reward.count, vars = reward.vars)
             }
@@ -226,10 +259,6 @@ data class Quest(
                 add(inventory, reward.id, reward.count, vars = reward.vars)
             }
         }
-        if (transaction.failure) return false
-        transaction.commitAll()
-        return true
-    }
 
     fun <T> attribute(
         name: String,
@@ -278,10 +307,10 @@ data class Quest(
         val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
         access.ifSetText(QUEST_REWARD_COMPONENTS[0], "$questPoints $questPointLabel")
 
-        val rewardLines = mutableListOf<String>()
+        val rewardLines = rewards.leadingLines.toMutableList()
 
         rewards.xp.forEach { (skill, amount) ->
-            val stat = ServerCacheManager.getStats(skill.asRSCM(RSCMType.STAT))
+            val stat = ServerCacheManager.getStats(skill)
                 ?: error("No stat found for $skill")
 
             access.statAdvance(skill, amount)
@@ -290,7 +319,7 @@ data class Quest(
         }
 
         rewards.items.forEach { (item, amount) ->
-            val type = ServerCacheManager.getItem(item.asRSCM(RSCMType.OBJ)) ?: error("No item found for $item")
+            val type = ServerCacheManager.getItem(item) ?: error("No item found for $item")
             rewardLines.add(rewards.itemLabels[item] ?: "$amount x ${type.name}")
         }
 

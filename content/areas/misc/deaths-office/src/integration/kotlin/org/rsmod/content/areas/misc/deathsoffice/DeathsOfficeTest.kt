@@ -2,8 +2,6 @@ package org.rsmod.content.areas.misc.deathsoffice
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -178,7 +176,7 @@ class DeathsOfficeTest {
         get() = firstObjType { it.isStackable && it.cost in 1 until 100 && it.tradeable }
 
     private fun component(name: String) =
-        ServerCacheManager.fromComponent(name.asRSCM(RSCMType.COMPONENT))
+        ServerCacheManager.fromComponent(name)
 
     private companion object {
         const val ITEMS = "component.death_office:items"

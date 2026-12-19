@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.magic.arceuus
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
@@ -23,7 +21,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
     }
 
     private fun ProtectedAccess.cast(spell: NoopSpell) {
-        val spellObj = ServerCacheManager.getItem(spell.obj.asRSCM(RSCMType.OBJ)) ?: return
+        val spellObj = ServerCacheManager.getItem(spell.obj) ?: return
         val magicSpell = spells.getObjSpell(spellObj) ?: return
 
         if (runes.attemptCast(player, magicSpell).isFailure()) {

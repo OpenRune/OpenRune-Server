@@ -5,6 +5,9 @@ firemaking_colored_logs = 55537
 [gamevals.varcon]
 firemaking_campfire_expiry_cycle = 3
 
+[gamevals.varp]
+firemaking_relight_until = 64479
+
 [gamevals.queue]
 firemaking_light = 40
 firemaking_campfire_tend = 41

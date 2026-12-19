@@ -62,15 +62,9 @@ class BlueFixture {
             slotId = 1
             assignUid()
             inv =
-                Inventory(
-                    checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                    arrayOfNulls(28),
-                )
+                Inventory("inv.inv", 28)
             worn =
-                Inventory(
-                    checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                    arrayOfNulls(14),
-                )
+                Inventory("inv.worn", 14)
         }
 
     val holding: Inventory
@@ -90,7 +84,7 @@ class BlueFixture {
         player.ui.modals.backing.put(1, 1)
     }
 
-    fun type(name: String): ItemServerType = checkNotNull(ServerCacheManager.getItem(name.asRSCM()))
+    fun type(name: String): ItemServerType = checkNotNull(ServerCacheManager.getItem(name))
 
     fun fillInv(name: String = "obj.black_bead") {
         for (slot in 0 until 28) player.inv[slot] = InvObj(name, 1)

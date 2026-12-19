@@ -53,7 +53,7 @@ constructor(
     }
 
     private fun AlchemySpell.resolveSpell(): MagicSpell? {
-        val type = ServerCacheManager.getItem(spellObj.asRSCM(RSCMType.OBJ)) ?: return null
+        val type = ServerCacheManager.getItem(spellObj) ?: return null
         return spells.getObjSpell(type)
     }
 

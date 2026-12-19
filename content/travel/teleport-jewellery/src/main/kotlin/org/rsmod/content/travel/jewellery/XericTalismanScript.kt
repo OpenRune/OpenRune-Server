@@ -1,8 +1,6 @@
 package org.rsmod.content.travel.jewellery
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.ItemTeleportCaster
@@ -39,7 +37,7 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
             chargedName = CHARGED,
             inertName = INERT,
             fangName = FANG,
-            bits = checkNotNull(ServerCacheManager.getVarObj(CHARGE_VAR.asRSCM(RSCMType.VAROBJ)))
+            bits = checkNotNull(ServerCacheManager.getVarObj(CHARGE_VAR))
                 .bits,
             max = MAX_CHARGES,
         )

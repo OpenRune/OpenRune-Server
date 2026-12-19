@@ -4,6 +4,5 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.content.quest)
 }

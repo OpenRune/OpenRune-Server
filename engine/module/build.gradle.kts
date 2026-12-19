@@ -7,5 +7,5 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
+    api(libs.guice)
 }

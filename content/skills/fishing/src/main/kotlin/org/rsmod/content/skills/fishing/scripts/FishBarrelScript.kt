@@ -73,7 +73,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         var full = false
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            val type = checkNotNull(ServerCacheManager.getItem(entry.key.asRSCM(RSCMType.OBJ)))
+            val type = checkNotNull(ServerCacheManager.getItem(entry.key))
             val added = player.bankAdd(type, entry.value)
             if (added >= entry.value) {
                 iterator.remove()
@@ -150,7 +150,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
     private suspend fun ProtectedAccess.check(barrel: String) {
         val entries =
             contents().map { (name, count) ->
-                val display = ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ))?.name ?: name
+                val display = ServerCacheManager.getItem(name)?.name ?: name
                 display to count
             }
         for (text in FishBarrelMessages.checkTexts(entries)) {
