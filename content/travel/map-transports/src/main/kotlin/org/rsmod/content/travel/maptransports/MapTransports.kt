@@ -1,5 +1,6 @@
 package org.rsmod.content.travel.maptransports
 
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.map.CoordGrid
 
 data class MapTransport(
@@ -9,6 +10,7 @@ data class MapTransport(
     val loc: String,
     val skills: List<Pair<String, Int>>,
     val duration: Int,
+    val teleportType: TeleportType = TeleportType.Exempt,
 )
 
 /**
@@ -18,7 +20,12 @@ data class MapTransport(
  * gamevals. Item, quest and var conditions remain metadata for the transport fallback.
  */
 object MapTransports {
-    fun parse(text: String): List<MapTransport> {
+    private val TELEPORT_LEVERS = setOf("loc.magearena_lever_in", "loc.magearena_lever_out")
+
+    fun parse(
+        text: String,
+        teleportType: TeleportType = TeleportType.Exempt,
+    ): List<MapTransport> {
         val lines = text.lines()
         val header = lines.firstOrNull { it.startsWith("# Origin") } ?: return emptyList()
         val columns = header.removePrefix("#").split('\t').map { it.trim().lowercase() }
@@ -43,6 +50,7 @@ object MapTransports {
                 loc = loc,
                 skills = skillsOf(cells.getOrNull(skills)),
                 duration = cells.getOrNull(duration)?.trim()?.toIntOrNull() ?: 1,
+                teleportType = if (loc in TELEPORT_LEVERS) TeleportType.WildernessLevelExempt else teleportType,
             )
         }
     }

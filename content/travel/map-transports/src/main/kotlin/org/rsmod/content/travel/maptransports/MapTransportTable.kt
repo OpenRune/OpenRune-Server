@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 
 /**
@@ -13,7 +14,10 @@ import org.rsmod.api.player.protect.ProtectedAccess
  */
 @Singleton
 class MapTransportTable @Inject constructor() {
-    val rows: List<MapTransport> = FILES.flatMap { file -> MapTransports.parse(read(file)) }
+    val rows: List<MapTransport> =
+        WALKED_FILES.flatMap { MapTransports.parse(read(it), TeleportType.Exempt) } +
+            MapTransports.parse(read(LEVER_FILE), TeleportType.WildernessLevelExempt) +
+            MapTransports.parse(read(PORTAL_FILE), TeleportType.Standard)
 
     val byLocAndOp: Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
         for (row in rows) {
@@ -43,7 +47,7 @@ class MapTransportTable @Inject constructor() {
             }
         }
         arriveDelay()
-        telejump(transport.destination)
+        telejump(transport.destination, transport.teleportType)
     }
 
     private fun read(file: String): String =
@@ -53,12 +57,8 @@ class MapTransportTable @Inject constructor() {
             .orEmpty()
 
     private companion object {
-        val FILES =
-            listOf(
-                "transports.tsv",
-                "agility_shortcuts.tsv",
-                "teleportation_levers.tsv",
-                "teleportation_portals.tsv",
-            )
+        val WALKED_FILES = listOf("transports.tsv", "agility_shortcuts.tsv")
+        const val LEVER_FILE = "teleportation_levers.tsv"
+        const val PORTAL_FILE = "teleportation_portals.tsv"
     }
 }
