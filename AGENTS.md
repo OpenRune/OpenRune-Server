@@ -10,6 +10,15 @@ touching.
 - First-time setup: `gradlew install`
 - Run the server: `gradlew run` (delegates to `:server:app:run`, main class
   `org.rsmod.server.app.GameServerKt`). Success prints "OpenRune Server Successfully initialized".
+- Stopping it: `gradlew run` forks the server as a grandchild of the Gradle daemon, so cancelling
+  the build (an IDE's Stop button) reaches it as `Process.destroy()` — `TerminateProcess` on
+  Windows. **No JVM shutdown hooks run**, so players are not saved and the embedded postmaster is
+  left orphaned holding `.data/postgres` until the next boot reuses it. Use a direct-JVM run
+  configuration (`Game Server (graceful stop)`, main class above, working dir = repo root) when
+  the orderly path matters; Stop then sends Ctrl+C and `GameBootstrap` stops services in order
+  before Central and PostgreSQL. A leftover postmaster is survivable — boot reuses it — but can be
+  cleared with `pg_ctl -D .data/postgres -m fast stop` (binaries under `%TEMP%/embedded-pg/PG-*/bin`);
+  a clean stop removes `postmaster.pid`.
 - Tests: JUnit 5, parallel by default. Run with `gradlew test` or per-module.
 - Cache tasks (or-cache module): `buildCache`, `freshCache`, `cleanCs2`,
   `mergePluginGamevals`, `dumpLocs`, `dumpSeqs`. Cache data comes from OpenRS2 `.data/`.
