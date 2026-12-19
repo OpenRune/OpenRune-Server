@@ -105,7 +105,10 @@ class LootChestScript @Inject internal constructor(
                     chatNpcSpecific("Skully", SKULLY, neutral, "You haven't got any loot keys.$hint")
                 }
             } else {
-                mes("You have no loot keys. Speak to Skully in the Ferox Enclave to learn more.")
+                mes(
+                    "You do not currently have any Wilderness Loot Keys. " +
+                        "For more information, speak to Skully in the Ferox Enclave.",
+                )
             }
             return
         }

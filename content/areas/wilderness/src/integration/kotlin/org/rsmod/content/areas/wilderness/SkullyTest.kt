@@ -86,7 +86,9 @@ class SkullyTest {
             npcPage("keys")
             npcPage("million")
             respond(3)
-            playerPage("much")
+            assertModalOpen("interface.chat_right")
+            assertMessageSent("${player.displayName}|How much?!")
+            respond()
             npcPage("million")
             playerPage("why")
             npcPage("runes")
@@ -230,6 +232,7 @@ class SkullyTest {
             else -> error("No dialogue to continue")
         }
         val packed = component.asRSCM(RSCMType.COMPONENT)
+        client.clearOutgoing()
         ResumePauseButtonHandler().handle(
             player,
             ResumePauseButton(CombinedId(packed ushr 16, packed and 0xffff), option),

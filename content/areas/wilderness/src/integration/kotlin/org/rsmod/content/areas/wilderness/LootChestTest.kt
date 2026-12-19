@@ -41,13 +41,17 @@ class LootChestTest {
             assertTrue(client.anyOf<MessageGame> { it.message.startsWith("Skully|") && "unlock" in it.message })
             player.clearPendingAction()
             player.setVarBit("varbit.wildy_keys_unlocked", 1)
+            client.clearOutgoing()
             player.opLoc1(ferox)
             advanceUntil({ player.ui.containsModal("interface.chat_left") }, timeoutTicks = 4)
             assertTrue(client.anyOf<MessageGame> { it.message.startsWith("Skully|") && "unlock" !in it.message })
             player.clearPendingAction()
             player.placeAt(edgeville.coords.translateZ(1))
+            val expected = "You do not currently have any Wilderness Loot Keys. " +
+                "For more information, speak to Skully in the Ferox Enclave."
+            client.clearOutgoing()
             player.opLoc1(edgeville)
-            advanceUntil({ client.anyOf<MessageGame> { "Skully" in it.message } }, timeoutTicks = 4)
+            advanceUntil({ client.anyOf<MessageGame> { it.message == expected } }, timeoutTicks = 4)
             assertModalNotOpen("interface.chat_left")
             assertModalNotOpen("interface.wildy_loot_chest")
         }

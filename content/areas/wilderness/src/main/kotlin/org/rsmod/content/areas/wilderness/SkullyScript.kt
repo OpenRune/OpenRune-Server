@@ -120,7 +120,7 @@ class SkullyScript @Inject constructor() : PluginScript() {
         chatNpc(neutral, "You can already use any keys you take from another player.")
         chatNpc(neutral, "For a million coins, I can make new keys for your kills.")
         while (true) {
-            when (choice3("I'll pay for that.", 1, "Not now, thanks.", 2, "Why so much?", 3)) {
+            when (choice3("I'll pay for that.", 1, "Not now, thanks.", 2, "How much?!", 3)) {
                 1 -> {
                     chatPlayer(neutral, "I'll pay for the enchantment.")
                     confirmPurchase()
@@ -137,7 +137,7 @@ class SkullyScript @Inject constructor() : PluginScript() {
     }
 
     private suspend fun Dialogue.explainPrice() {
-        chatPlayer(shocked, "How much did you say?")
+        chatPlayer(shocked, "How much?!")
         chatNpc(neutral, "One million coins.")
         chatPlayer(quiz, "Why does a single spell cost so much?")
         chatNpc(neutral, "It's the runes. Try finding a courier willing to bring them out here!")
