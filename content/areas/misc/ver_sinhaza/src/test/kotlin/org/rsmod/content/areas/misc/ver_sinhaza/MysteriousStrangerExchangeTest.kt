@@ -117,7 +117,7 @@ class MysteriousStrangerExchangeTest {
         private val restored = mutableListOf<() -> Unit>()
 
         private fun inventoryType(name: String) =
-            checkNotNull(ServerCacheManager.getInventory(name.asRSCM()))
+            checkNotNull(ServerCacheManager.getInventory(name))
 
         @OptIn(InternalApi::class)
         @JvmStatic

@@ -103,3 +103,5 @@ mm_station_retried=64706
 mm_digweed_threshold=64707
 mm_digweed_due=64708
 mm_digweed_life=64709
+fletching_cape_uses=65300
+fletching_cape_day=65301

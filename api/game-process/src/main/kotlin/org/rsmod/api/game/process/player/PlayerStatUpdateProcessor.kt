@@ -1,9 +1,6 @@
 package org.rsmod.api.game.process.player
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.StatType
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.UpdateStat
@@ -25,18 +22,18 @@ constructor(private val invisibleLevels: InvisibleLevels) {
     private fun Player.updatePendingStats() {
         var nextStat = pendingStatUpdates.nextSetBit(0)
         while (nextStat >= 0) {
-            val statName = RSCM.getReverseMapping(RSCMType.STAT,ServerCacheManager.getStats().getValue(nextStat).id)
-            updateStatXp(statName)
+            updateStatXp(ServerCacheManager.getStats().getValue(nextStat))
             nextStat = pendingStatUpdates.nextSetBit(nextStat + 1)
         }
         pendingStatUpdates.clear()
         PlayerPersistenceHints.notify(this)
     }
 
-    private fun Player.updateStatXp(stat: String) {
+    private fun Player.updateStatXp(type: StatType) {
+        val stat = type.internalName
         val currXp = statMap.getXP(stat)
         val currLvl = stat(stat)
         val hiddenLevel = currLvl + invisibleLevels.get(this, stat)
-        UpdateStat.update(this, ServerCacheManager.getStats(stat.asRSCM(RSCMType.STAT))!!, currXp, currLvl, hiddenLevel)
+        UpdateStat.update(this, type, currXp, currLvl, hiddenLevel)
     }
 }

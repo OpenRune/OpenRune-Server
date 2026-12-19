@@ -7,7 +7,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.route)
     implementation(projects.api.registry)
     implementation(projects.engine.game)

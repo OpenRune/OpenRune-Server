@@ -1,8 +1,6 @@
 package org.rsmod.content.drops
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.VarpServerType
 import dtx.core.RollResult
 import dtx.core.Rollable
@@ -36,7 +34,7 @@ private val DT2_AWAKENED_KILLCOUNT_VARPS: List<VarpServerType> by lazy {
         "varp.total_leviathan_awakened_kills",
         "varp.total_vardorvis_awakened_kills",
         "varp.total_whisperer_awakened_kills",
-    ).map { ServerCacheManager.getVarp(it.asRSCM(RSCMType.VARP))!! }
+    ).map { ServerCacheManager.getVarp(it)!! }
 }
 
 public fun Npc.isDt2AwakenedEncounter(): Boolean = vars["varn.awakened_state"] == 1

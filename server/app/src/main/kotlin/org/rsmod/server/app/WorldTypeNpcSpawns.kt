@@ -5,7 +5,6 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.DirectoryConstants
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import java.nio.file.Files
 import java.nio.file.Path
@@ -70,7 +69,7 @@ constructor(
     private fun addSpawn(spawn: TomlNpcSpawn, file: Path, worldType: String): Boolean =
         try {
             val type =
-                ServerCacheManager.getNpc(spawn.npc.asRSCM(RSCMType.NPC))
+                ServerCacheManager.getNpc(spawn.npc)
                     ?: error("no such npc type")
             val npc = Npc(type, parseCoordGrid(spawn.coords))
             npcRepo.addDelayed(npc, spawnDelay = 0, duration = Int.MAX_VALUE)

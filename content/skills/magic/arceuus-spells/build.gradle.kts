@@ -9,7 +9,6 @@ dependencies {
     implementation(projects.api.generated)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.script)
     implementation(projects.api.specials)
     implementation(projects.api.spells)

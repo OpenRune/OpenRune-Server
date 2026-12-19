@@ -17,7 +17,6 @@ dependencies {
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.random)
     implementation(projects.api.registry)
     implementation(projects.api.repo)

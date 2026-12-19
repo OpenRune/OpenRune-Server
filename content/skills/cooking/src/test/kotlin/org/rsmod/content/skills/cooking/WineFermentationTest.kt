@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.cooking
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.AfterAll
@@ -48,7 +47,7 @@ class WineFermentationTest {
         assertEquals(0, bank.count(UNFERMENTED))
         assertEquals(100, bank.count(WINE))
         assertEquals(0, bank.count(BAD_WINE))
-        assertEquals(bank.size - 1, bank.objs.count { it?.id == "obj.spade".asRSCM() })
+        assertEquals(bank.size - 1, bank.objs.count { it.isType("obj.spade") })
         assertEquals(200_000, player.statMap.getFineXP(COOKING) - xp)
         val after = snapshot(bank)
         ferment(player)
@@ -134,8 +133,8 @@ class WineFermentationTest {
     }
 
     private fun player(level: Int = 99): Player = Player().apply {
-        inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-        worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+        inv = Inventory("inv.inv", 28)
+        worn = Inventory("inv.worn", 14)
         statMap.setXP(COOKING, 13_034_431)
         statMap.setBaseLevel(COOKING, 99)
         statMap.setCurrentLevel(COOKING, level.toByte())

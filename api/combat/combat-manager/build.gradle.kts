@@ -8,7 +8,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
     implementation(projects.api.config)
@@ -31,11 +30,6 @@ dependencies {
     implementation(projects.engine.plugin)
     implementation(projects.engine.routefinder)
 
-    testImplementation(libs.mockk)
     testImplementation(projects.engine.annotations)
     testImplementation(projects.api.invStorage)
-}
-
-dependencies {
-    testImplementation(libs.mockk)
 }

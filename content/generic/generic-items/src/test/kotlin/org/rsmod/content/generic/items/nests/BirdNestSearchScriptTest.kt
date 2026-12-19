@@ -145,8 +145,8 @@ class BirdNestSearchScriptTest {
     private class Fixture(vararg items: String, roll: Int = 0) {
         val player = Player().apply {
             client = SilentClient()
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
         private val events = EventBus()
         private val launcher = ProtectedAccessLauncher(

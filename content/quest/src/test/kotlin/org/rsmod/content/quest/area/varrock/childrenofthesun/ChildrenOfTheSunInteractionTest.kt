@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.varrock.childrenofthesun
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
@@ -510,14 +509,14 @@ class ChildrenOfTheSunInteractionTest {
                 "guard_7_noop",
             ) + (1..6).map { "knight_$it" }
         for (name in names) {
-            assertNotNull(ServerCacheManager.getNpc("npc.vmq1_$name".asRSCM()), name)
+            assertNotNull(ServerCacheManager.getNpc("npc.vmq1_$name"), name)
         }
-        assertNotNull(ServerCacheManager.getNpc("npc.vmq1_bag_guard".asRSCM()))
+        assertNotNull(ServerCacheManager.getNpc("npc.vmq1_bag_guard"))
     }
 
     @Test fun `static quest npcs keep the recorded facing and wander`() {
         fun type(name: String) =
-            checkNotNull(ServerCacheManager.getNpc("npc.vmq1_$name".asRSCM())) { name }
+            checkNotNull(ServerCacheManager.getNpc("npc.vmq1_$name")) { name }
         assertEquals(Direction.North, type("alina").respawnDir)
         assertEquals(Direction.East, type("noah").respawnDir)
         assertEquals(Direction.South, type("guard_sergeant").respawnDir)
@@ -651,15 +650,9 @@ class ChildrenOfTheSunInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         val scenes = FakeScenes { this }

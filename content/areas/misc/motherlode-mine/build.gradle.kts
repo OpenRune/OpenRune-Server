@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.attr)
     implementation(projects.api.utils.utilsSkills)
     implementation(projects.content.generic.genericLocs)
@@ -17,6 +16,4 @@ dependencies {
     testImplementation(projects.api.random)
     testImplementation(projects.api.repo)
     testImplementation(projects.api.stats.xpmod)
-    testImplementation(libs.fastutil)
-    testImplementation(libs.mockk)
 }

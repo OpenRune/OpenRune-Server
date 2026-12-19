@@ -1,7 +1,5 @@
 package org.rsmod.content.skills.mining.scripts
 
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.SkillingProductPrepareEvent
 import org.rsmod.api.player.events.skilling.SkillingProductSource
@@ -47,9 +45,8 @@ class MiningProductPrepareScript @Inject constructor(private val random: GameRan
 
     private fun SkillingProductPrepareEvent.applySandstoneOrGranite(data: MiningRocksRow) {
         val ore = data.oreItem ?: return
-        val key = RSCM.getReverseMapping(RSCMType.OBJ, ore.id)
         val xpMod = if (data.miningXp > 0) product.experience / data.miningXp else 1.0
-        when (key) {
+        when (ore.gameval) {
             "obj.enakh_sandstone_tiny" -> {
                 val (item, xp) = random.pick(SANDSTONE_SIZES)
                 product.item = item
@@ -98,7 +95,7 @@ class MiningProductPrepareScript @Inject constructor(private val random: GameRan
 
     private fun isSoftClayRock(data: MiningRocksRow): Boolean {
         val ore = data.oreItem ?: return false
-        return RSCM.getReverseMapping(RSCMType.OBJ, ore.id) == "obj.softclay"
+        return ore.gameval == "obj.softclay"
     }
 
     private companion object {

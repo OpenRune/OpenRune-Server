@@ -349,7 +349,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a stash unit stores and returns exactly the outfit`() {
         val f = Fixture(EASY)
-        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT.asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         val outfit = listOf("obj.plainstaff", "obj.studded_body", "obj.bronze_platelegs")
         outfit.forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj(obj, 1) }
         f.player.inv[3] = InvObj(FILLER, 1)
@@ -373,7 +373,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `the barrows stash unit stores any one full set`() {
         val f = Fixture(MASTER)
-        val unit = checkNotNull(ServerCacheManager.getObject("loc.hh_master003".asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject("loc.hh_master003"))
         val set = listOf("barrows_verac_head", "barrows_verac_weapon", "barrows_verac_body", "barrows_verac_legs")
         set.forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj("obj.$obj", 1) }
 
@@ -385,7 +385,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a stash unit takes equipped pieces only when the setting is on and inventory comes first`() {
         val f = Fixture(EASY)
-        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT.asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         f.player.inv[0] = InvObj("obj.plainstaff", 1)
         f.player.worn[Wearpos.Torso.slot] = InvObj("obj.studded_body", 1)
         f.player.worn[Wearpos.Legs.slot] = InvObj("obj.bronze_platelegs", 1)
@@ -405,7 +405,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a stash unit takes nothing from an incomplete outfit`() {
         val f = Fixture(EASY)
-        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT.asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         f.player.inv[0] = InvObj("obj.plainstaff", 1)
         f.player.inv[1] = InvObj("obj.studded_body", 1)
 
@@ -887,7 +887,7 @@ class TreasureTrailsItemTest {
         }
 
         private fun inventory(type: String, size: Int) =
-            Inventory(checkNotNull(ServerCacheManager.getInventory(type.asRSCM())), arrayOfNulls(size))
+            Inventory(type, size)
     }
 
     private class RecordingClient : Client<Any, Any> {

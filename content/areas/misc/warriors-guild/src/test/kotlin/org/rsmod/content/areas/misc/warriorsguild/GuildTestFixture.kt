@@ -1,7 +1,6 @@
 package org.rsmod.content.areas.misc.warriorsguild
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
@@ -52,5 +51,5 @@ internal object GuildTestFixture {
     }
 
     private fun inventory(name: String, size: Int) =
-        Inventory(checkNotNull(ServerCacheManager.getInventory(name.asRSCM())), arrayOfNulls(size))
+        Inventory(name, size)
 }

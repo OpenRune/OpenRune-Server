@@ -1,6 +1,9 @@
 package dev.openrune.types
 
 import dev.openrune.definition.Definition
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.toml.rsconfig.RsTableHeaders
 import kotlin.contracts.contract
 
@@ -48,6 +51,11 @@ data class WalkTriggerType(
     override var id: Int = -1,
     var priority: WalkTriggerPriority = WalkTriggerPriority.None,
 ) : Definition {
+    val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.WALKTRIGGER, id)
+
+    fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.WALKTRIGGER)
+
     companion object {
         fun WalkTriggerType?.isType(type: WalkTriggerType): Boolean {
             contract { returns(true) implies (this@isType != null) }

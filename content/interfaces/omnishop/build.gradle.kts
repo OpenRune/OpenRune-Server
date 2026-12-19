@@ -4,6 +4,5 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     testImplementation(projects.api.invStorage)
 }

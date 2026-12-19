@@ -574,15 +574,9 @@ class StrongholdInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         init {
@@ -649,7 +643,7 @@ class StrongholdInteractionTest {
 
         fun startHeld(obj: String) {
             val slot = (0 until 28).first { player.inv[it]?.id == obj.asRSCM() }
-            val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getItem(obj))
             start {
                 val event = HeldObjEvents.Op1(slot, checkNotNull(inv[slot]), type, inv)
                 assertTrue(events.publish(this, event))
@@ -732,7 +726,7 @@ class StrongholdInteractionTest {
         fun clearOutput() = client.messages.clear()
 
         private fun target(component: String) =
-            ServerCacheManager.fromComponent(component.asRSCM(RSCMType.COMPONENT))
+            ServerCacheManager.fromComponent(component)
 
         fun lastText(component: String): String {
             val t = target(component)

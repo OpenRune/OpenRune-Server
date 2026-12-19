@@ -50,7 +50,7 @@ public class Npc(
     }
 
     public constructor(type: String, coords: CoordGrid) : this(
-        requireNotNull(ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC))) {
+        requireNotNull(ServerCacheManager.getNpc(type)) {
             "NPC type '$type' not found in cache"
         },
     ) {
@@ -696,6 +696,12 @@ public class Npc(
     public fun isType(type: String): Boolean = this.type.isType(type)
 
     public fun isVisType(type: String): Boolean = this.visType.isType(type)
+
+    public val gameval: String
+        get() = type.gameval
+
+    public val visGameval: String
+        get() = visType.gameval
 
     /**
      * Returns the headbar associated with [headbar] param for the **current** npc [visType].
