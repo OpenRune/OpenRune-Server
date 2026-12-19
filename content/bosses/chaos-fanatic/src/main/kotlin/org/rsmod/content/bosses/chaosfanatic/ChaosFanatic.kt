@@ -172,9 +172,9 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             listOf(
                 "BURN!",
                 "WEUGH!",
-                "Devilish Oxen Roll!!",
+                "Devilish Oxen Roll!",
                 "All your wilderness are belong to them!",
-                "AhehHeheuhHhahueHuUEehEahAH!",
+                "AhehHeheuhHhahueHuUEehEahAh",
                 "I shall call him squidgy and he shall be my squidgy!!",
             )
 
