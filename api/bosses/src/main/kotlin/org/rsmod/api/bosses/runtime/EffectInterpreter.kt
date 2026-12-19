@@ -103,7 +103,7 @@ class EffectInterpreter internal constructor(
             is Effect.Say -> npc.say(effect.text)
             is Effect.Sound -> {
                 val at = effect.at?.let(::resolveTile) ?: npc.coords
-                deps.worldRepo.soundArea(at, effect.synth, delay = effect.delay, radius = effect.radius)
+                deps.worldRepo.soundArea(at, effect.synth, effect.delay, effect.loops, effect.radius)
             }
             is Effect.SoundTo -> {
                 for (t in resolvePlayers(effect.target)) {
@@ -403,10 +403,9 @@ class EffectInterpreter internal constructor(
         }
         val delay = hit.delay.coerceAtLeast(1)
         for (t in targets) {
-            val damage = rollDamage(hit, t)
-            if (damage > 0) {
-                hit.spotanim?.let { t.spotanim(it, delay = hit.spotanimDelay ?: 0, height = hit.spotanimHeight) }
-            }
+            val roll = rollHit(hit, t)
+            val damage = roll.damage
+            if (roll.showsSpotanim) showHitSpotanim(hit, t, hit.spotanimDelay ?: 0)
             if (hit.hazard) {
                 t.queueHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier)
                 continue
@@ -438,6 +437,26 @@ class EffectInterpreter internal constructor(
             val landed =
                 t.finishNpcHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier, hit.penetration)
             scheduleLanding(access, hit, t, damage, landed.damage, delay, clientDelay = 0)
+        }
+    }
+
+    private class HitRoll(val damage: Int, val showsSpotanim: Boolean)
+
+    private fun rollHit(hit: Effect.Hit, t: Player): HitRoll {
+        val expr = hit.damage
+        if (!hit.spotanimOnAccuracy || expr !is DamageExpr.Accuracy) {
+            val damage = rollDamage(hit, t)
+            return HitRoll(damage, showsSpotanim = damage > 0)
+        }
+        val accurate = rollAccuracy(expr, hit.type, t)
+        val outcome = hit.copy(damage = if (accurate) expr.on else expr.miss)
+        return HitRoll(rollDamage(outcome, t), showsSpotanim = accurate)
+    }
+
+    private fun showHitSpotanim(hit: Effect.Hit, t: Player, clientDelay: Int) {
+        hit.spotanim?.let { t.spotanim(it, delay = clientDelay, height = hit.spotanimHeight) }
+        hit.spotanimSound?.let {
+            deps.worldRepo.soundArea(t.coords, it, delay = clientDelay, radius = hit.spotanimSoundRadius)
         }
     }
 
@@ -549,10 +568,10 @@ class EffectInterpreter internal constructor(
 
         val hit = proj.hit ?: return
         if (player == null) return
-        val damage = rollDamage(hit, player)
-        if (damage > 0 && !hit.spotanimUnlessPraying) {
-            val delay = hit.spotanimDelay ?: projAnim.clientCycles
-            hit.spotanim?.let { player.spotanim(it, delay = delay, height = hit.spotanimHeight) }
+        val roll = rollHit(hit, player)
+        val damage = roll.damage
+        if (roll.showsSpotanim && !hit.spotanimUnlessPraying) {
+            showHitSpotanim(hit, player, hit.spotanimDelay ?: projAnim.clientCycles)
         }
         if (proj.resolveOnImpact) {
             val conditionalPenetration = hit.penetrationWhen != null
@@ -1067,13 +1086,7 @@ class EffectInterpreter internal constructor(
                     expr.range.first + deps.random.of(expr.range.last - expr.range.first + 1)
                 }
             is DamageExpr.Accuracy -> {
-                val landed =
-                    when (expr.kind) {
-                        AccuracyKind.MagicalRanged ->
-                            deps.accuracy.rollMagicalRangedAccuracy(npc, t, deps.random)
-                        AccuracyKind.Magic -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
-                        AccuracyKind.ByHitType -> rollAccuracy(hitType, t, expr.meleeAttackType)
-                    }
+                val landed = rollAccuracy(expr, hitType, t)
                 evaluateDamage(if (landed) expr.on else expr.miss, hitType, t)
             }
             is DamageExpr.NpcMaxHit -> {
@@ -1087,6 +1100,14 @@ class EffectInterpreter internal constructor(
             is DamageExpr.Max -> maxOf(evaluateDamage(expr.a, hitType, t), evaluateDamage(expr.b, hitType, t))
         }
     }
+
+    private fun rollAccuracy(expr: DamageExpr.Accuracy, hitType: BossHitType, t: Player): Boolean =
+        when (expr.kind) {
+            AccuracyKind.MagicalRanged ->
+                deps.accuracy.rollMagicalRangedAccuracy(npc, t, deps.random)
+            AccuracyKind.Magic -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
+            AccuracyKind.ByHitType -> rollAccuracy(hitType, t, expr.meleeAttackType)
+        }
 
     private fun rollAccuracy(
         hitType: BossHitType,

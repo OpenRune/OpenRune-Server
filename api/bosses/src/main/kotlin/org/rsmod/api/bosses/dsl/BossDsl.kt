@@ -164,6 +164,9 @@ class HitBuilder internal constructor() {
     private var spotanimHeight: Int = 0
     private var spotanimDelay: Int? = null
     private var spotanimUnlessPraying: Boolean = false
+    private var spotanimOnAccuracy: Boolean = false
+    private var spotanimSoundSynth: String? = null
+    private var spotanimSoundRadius: Int = 1
     private var penetrationPercent: Int = 0
     private var penetrationWhen: Condition? = null
     private var hazardHit: Boolean = false
@@ -190,13 +193,26 @@ class HitBuilder internal constructor() {
     /**
      * Plays [spot] on the resolved target(s) when the hit lands, e.g. a magic impact graphic. By
      * default only on a non-zero hit; with [unlessPraying], whenever the target isn't praying
-     * against this hit's type.
+     * against this hit's type; with [onAccuracy], whenever the accuracy roll passes, even on a 0.
      */
-    fun spotanim(spot: String, height: Int = 0, delay: Int? = null, unlessPraying: Boolean = false) {
+    fun spotanim(
+        spot: String,
+        height: Int = 0,
+        delay: Int? = null,
+        unlessPraying: Boolean = false,
+        onAccuracy: Boolean = false,
+    ) {
         spotanimSpot = spot
         spotanimHeight = height
         spotanimDelay = delay
         spotanimUnlessPraying = unlessPraying
+        spotanimOnAccuracy = onAccuracy
+    }
+
+    /** Plays [synth] to everyone within [radius] of the target, together with [spotanim]. */
+    fun spotanimSound(synth: String, radius: Int = 1) {
+        spotanimSoundSynth = synth
+        spotanimSoundRadius = radius
     }
 
     /** Percentage (0-100) of a protection prayer's block this hit ignores, optionally only [whenever]. */
@@ -263,6 +279,9 @@ class HitBuilder internal constructor() {
             onHitEvenOnMiss = onHitEvenOnMiss,
             lifesteal = lifestealPercent,
             spotanimUnlessPraying = spotanimUnlessPraying,
+            spotanimOnAccuracy = spotanimOnAccuracy,
+            spotanimSound = spotanimSoundSynth,
+            spotanimSoundRadius = spotanimSoundRadius,
             penetrationWhen = penetrationWhen,
             hazard = hazardHit,
             resolveOnImpact = resolveOnImpactFlag,
@@ -330,8 +349,8 @@ class AbilityBuilder {
         effects += Effect.Say(text)
     }
 
-    fun sound(synth: String, radius: Int = 10) {
-        effects += Effect.Sound(synth, radius)
+    fun sound(synth: String, radius: Int = 10, loops: Int = 1) {
+        effects += Effect.Sound(synth, radius, loops = loops)
     }
 
     fun soundTo(synth: String, target: TargetExpr = TargetExpr.CurrentTarget, loops: Int = 1, delay: Int = 0) {

@@ -793,7 +793,8 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `WyvernIce`, `Typeless`. |
 | `target = ...` | `target` | Default `CurrentTarget`. `Single` or `Multi` player expression. |
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
-| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying` | Graphic on the struck player. |
+| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false, onAccuracy = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying`, `spotanimOnAccuracy` | Graphic on the struck player, by default on a non-zero hit. `onAccuracy` shows it whenever the accuracy roll passes, even on a 0; it needs `damage(Accuracy(...))`. |
+| `spotanimSound(synth, radius = 1)` | `spotanimSound`, `spotanimSoundRadius` | Area sound at the struck player, played whenever `spotanim` shows and with the same delay. |
 | `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0 (uses `spotanimHeight`). |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
@@ -806,8 +807,8 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 Runtime (`applyHit`), for each resolved player:
 
 1. Damage is rolled now.
-2. If rolled damage > 0 and `spotanim` is set, the spotanim is sent now with client delay
-   `spotanimDelay ?: 0`.
+2. If rolled damage > 0 (with `onAccuracy`: if the accuracy roll passed) and `spotanim` is set, the
+   spotanim and `spotanimSound` are sent now with client delay `spotanimDelay ?: 0`.
 3. `hazard`: `queueHit(npc, delay, ...)` and stop. Penetration, `missSpotanim`, `onHit` and
    `lifesteal` are all ignored for hazard hits.
 4. Otherwise `finishNpcHit(npc, delay, type, damage, modifier, penetration)` applies prayer,
@@ -1071,7 +1072,7 @@ players. This is how Araxxor's cleave hits his own araxytes. Players are still h
 | `resetAnim()` | `ResetAnim` | Stops the caster's current anim. |
 | `spotanim(spot, height = 0, delay = 0)` | `Spotanim` | Plays on the **caster**, not the target. For the target use the hit's `spotanim(...)`; for a tile use `mapSpotanim`. |
 | `mapSpotanim(spot, at, height = 0, delay = 0)` | `MapSpotanim` | Map (tile) spotanim at the resolved `at`. Top-level only. |
-| `sound(synth, radius = 10, at = null, delay = 0)` | `Sound` | Area sound to everyone within `radius` of `at` (the caster's tile when null). The `AbilityBuilder` member only takes `synth` and `radius`. |
+| `sound(synth, radius = 10, at = null, delay = 0)` | `Sound` | Area sound to everyone within `radius` of `at` (the caster's tile when null). The `AbilityBuilder` member takes `synth`, `radius` and `loops = 1`. |
 | `soundTo(synth, target = CurrentTarget, loops = 1, delay = 0)` | `SoundTo` | Plays to each resolved player only. |
 | `say(text)` | `Say` | Overhead chat on the caster. |
 | `message(text, target = CurrentTarget)` | `Message` | Game message to each resolved player. |
