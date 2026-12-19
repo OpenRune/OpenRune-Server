@@ -1,0 +1,23 @@
+[gamevals.clientscript]
+wildy_loot_value_update = 8013
+
+[gamevals.enum]
+wildy_loot_inventories = 1243
+wildy_loot_keys = 4212
+
+[gamevals.varp]
+wildy_key_settings = 64520
+wildy_key_threshold = 64521
+wildy_keys_claimed = 64522
+wildy_loot_claimed_low = 64523
+wildy_loot_claimed_high = 64524
+wildy_loot_destroyed_low = 64525
+wildy_loot_destroyed_high = 64526
+wildy_last_death = 64527
+
+[gamevals.varbit]
+wildy_keys_unlocked = 64520
+wildy_keys_enabled = 64521
+wildy_keys_drop_supplies = 64522
+wildy_keys_drop_valuables = 64523
+wildy_has_player_kill = 64524

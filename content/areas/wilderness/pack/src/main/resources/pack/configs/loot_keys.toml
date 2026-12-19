@@ -1,0 +1,109 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.deadman_loot_inv0"
+inherit = "inv.deadman_loot_inv0"
+scope = "Perm"
+stack = "Always"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.deadman_loot_inv1"
+inherit = "inv.deadman_loot_inv1"
+scope = "Perm"
+stack = "Always"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.deadman_loot_inv2"
+inherit = "inv.deadman_loot_inv2"
+scope = "Perm"
+stack = "Always"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.deadman_loot_inv3"
+inherit = "inv.deadman_loot_inv3"
+scope = "Perm"
+stack = "Always"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.deadman_loot_inv4"
+inherit = "inv.deadman_loot_inv4"
+scope = "Perm"
+stack = "Always"
+protect = false
+
+[[varp]]
+id = "varp.wildy_key_settings"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.wildy_keys_unlocked"
+varp = "varp.wildy_key_settings"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.wildy_keys_enabled"
+varp = "varp.wildy_key_settings"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+id = "varbit.wildy_keys_drop_supplies"
+varp = "varp.wildy_key_settings"
+startBit = 2
+endBit = 2
+
+[[varbit]]
+id = "varbit.wildy_keys_drop_valuables"
+varp = "varp.wildy_key_settings"
+startBit = 3
+endBit = 3
+
+[[varbit]]
+id = "varbit.wildy_has_player_kill"
+varp = "varp.wildy_key_settings"
+startBit = 4
+endBit = 4
+
+[[varp]]
+id = "varp.wildy_key_threshold"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.wildy_keys_claimed"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.wildy_loot_claimed_low"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.wildy_loot_claimed_high"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.wildy_loot_destroyed_low"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.wildy_loot_destroyed_high"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.wildy_last_death"
+scope = "Temp"
+transmit = "Never"

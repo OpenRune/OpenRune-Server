@@ -165,7 +165,6 @@ internal fun Player.refreshSkullIcon() {
         cappedKeyCount > 0 -> constants.skullicon_loot_key_1 + (cappedKeyCount - 1)
         else -> baseIcon
     }
-
 }
 
 internal fun Player.refreshSkullIconIfLootKeysChanged() {
@@ -176,10 +175,4 @@ internal fun Player.refreshSkullIconIfLootKeysChanged() {
     refreshSkullIcon()
 }
 
-private fun Player.countWildyLootKeys(): Int {
-    var total = 0
-    for (i in 0..4) {
-        total += inv.physicalCount("obj.wildy_loot_key$i")
-    }
-    return total
-}
+private fun Player.countWildyLootKeys(): Int = LOOT_TABS.count { it.heldBy(this) }

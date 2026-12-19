@@ -166,6 +166,20 @@ moves a timer between phases; clearing it removes either registration.
 Global effects tied to player work use `StartCycle`, before the map clock advances,
 so their animations and sounds share the player's work tick.
 
+## Wilderness loot keys
+
+Skully follows the [dialogue branches](https://oldschool.runescape.wiki/w/Transcript:Skully)
+with original wording rather than a verbatim transcript.
+
+The server uses its item prices rather than live Grand Exchange prices and keeps the 28 most
+valuable stacks in a key. Extra stacks and counts above
+`Int.MAX_VALUE` stay on the death tile. Bulk withdrawals are all-or-nothing, and items with
+individual state must be withdrawn directly as items rather than banked or noted.
+
+Kill credit follows the server's death recipient, without a separate 30-tick disengagement
+rule. The six-tick recent-death window and one-tick Wilderness destruction delay are estimates.
+The chest does not check bank PINs.
+
 ## Foundry item safety
 
 `PlayerDeathPreDropHook` runs before carried items are captured for death drops,

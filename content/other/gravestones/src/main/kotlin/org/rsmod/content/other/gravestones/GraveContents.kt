@@ -1,5 +1,6 @@
 package org.rsmod.content.other.gravestones
 
+import org.rsmod.api.death.stackDeathLoot
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 
@@ -10,30 +11,13 @@ import org.rsmod.game.inv.Inventory
  * valuable slots past the grave's size.
  */
 internal fun storeInGrave(grave: Inventory, items: List<InvObj>, value: (InvObj) -> Long): List<InvObj> {
-    val stacks = mutableListOf<InvObj>()
-    val unheld = mutableListOf<InvObj>()
-    for (obj in grave.filterNotNull { true } + items) {
-        val index = stacks.indexOfFirst { it.id == obj.id && it.vars == obj.vars }
-        if (index == -1) {
-            stacks += obj
-            continue
-        }
-        val stack = stacks[index]
-        val total = stack.count.toLong() + obj.count
-        val held = total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        stacks[index] = stack.copy(count = held)
-        if (total > held) {
-            unheld += obj.copy(count = (total - held).toInt())
-        }
-    }
-    val sorted = stacks.sortedByDescending(value)
+    val (held, unheld) = stackDeathLoot(
+        grave.filterNotNull { true } + items,
+        grave.size,
+        stackStatefulItems = true,
+        value = value,
+    )
     grave.fillNulls()
-    for ((slot, obj) in sorted.withIndex()) {
-        if (slot >= grave.size) {
-            unheld += obj
-            continue
-        }
-        grave[slot] = obj
-    }
+    for ((slot, obj) in held.withIndex()) grave[slot] = obj
     return unheld
 }
