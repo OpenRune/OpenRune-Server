@@ -55,6 +55,8 @@ public data class GameplayConfig(
     val clueScrolls: ClueScrollsYaml = ClueScrollsYaml(),
     @JsonProperty("level-up-popups")
     val levelUpPopups: Boolean = false,
+    @JsonProperty("level-up-popup-interval")
+    val levelUpPopupInterval: Int = 30,
     @JsonProperty("idle-logout")
     val idleLogout: Boolean = true,
     @JsonProperty("home-teleport-cooldown")
@@ -66,6 +68,10 @@ public data class GameplayConfig(
     val botsEnabled: Boolean = true,
     @JsonProperty("run-energy") val runEnergy: RunEnergyYaml = RunEnergyYaml(),
     @JsonProperty("farming-growth-rate") val farmingGrowthRate: Int = 1,
+    @JsonProperty("auto-pickpocket")
+    val autoPickpocket: Boolean = false,
+    @JsonProperty("auto-stall-theft")
+    val autoStallTheft: Boolean = false,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

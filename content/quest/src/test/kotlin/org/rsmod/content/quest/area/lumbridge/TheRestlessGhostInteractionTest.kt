@@ -530,7 +530,7 @@ class TheRestlessGhostInteractionTest {
         fun useSkull(symbol: String) {
             player.inv[0] = InvObj("obj.ghostskull", 1)
             val event = LocTInteractions(events).opTrigger(player, loc(symbol, CoordGrid(3248, 3190)),
-                checkNotNull(ServerCacheManager.getItem("obj.ghostskull".asRSCM())),
+                checkNotNull(ServerCacheManager.getItem("obj.ghostskull")),
                 ServerCacheManager.fromComponent("component.inventory:items"), 0)
             dispatch(checkNotNull(event))
         }
@@ -623,7 +623,7 @@ class TheRestlessGhostInteractionTest {
         fun output() = client.messages.joinToString("\n")
 
         private fun loc(symbol: String, coords: CoordGrid): BoundLocInfo {
-            val type = checkNotNull(ServerCacheManager.getObject(symbol.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getObject(symbol))
             return BoundLocInfo(LocInfo(2, coords, LocEntity(type.id, 10, 2)), type)
         }
     }

@@ -54,7 +54,7 @@ public fun ScriptContext.onOpLocCategory5(
 public fun ScriptContext.onOpLoc1(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Op1) -> Unit,
-): Unit = onOpLoc1(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpLoc2(
     type: String,
@@ -64,7 +64,7 @@ public fun ScriptContext.onOpLoc2(
 public fun ScriptContext.onOpLoc2(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Op2) -> Unit,
-): Unit = onOpLoc2(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpLoc3(
     type: String,
@@ -74,7 +74,7 @@ public fun ScriptContext.onOpLoc3(
 public fun ScriptContext.onOpLoc3(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Op3) -> Unit,
-): Unit = onOpLoc3(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpLoc4(
     type: String,
@@ -84,7 +84,7 @@ public fun ScriptContext.onOpLoc4(
 public fun ScriptContext.onOpLoc4(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Op4) -> Unit,
-): Unit = onOpLoc4(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpLoc5(
     type: String,
@@ -94,7 +94,7 @@ public fun ScriptContext.onOpLoc5(
 public fun ScriptContext.onOpLoc5(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Op5) -> Unit,
-): Unit = onOpLoc5(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpContentLoc1(
     content: String,
@@ -159,7 +159,7 @@ public fun ScriptContext.onOpLocU(
 public fun ScriptContext.onOpLocU(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocUDefaultEvents.OpType) -> Unit,
-): Unit = onOpLocU(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id.toLong(), action)
 
 public fun ScriptContext.onOpContentLocU(
     content: String,
@@ -255,7 +255,7 @@ public fun ScriptContext.onApLoc1(
 public fun ScriptContext.onApLoc1(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Ap1) -> Unit,
-): Unit = onApLoc1(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onApLoc2(
     type: String,
@@ -265,7 +265,7 @@ public fun ScriptContext.onApLoc2(
 public fun ScriptContext.onApLoc2(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Ap2) -> Unit,
-): Unit = onApLoc2(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onApLoc3(
     type: String,
@@ -275,7 +275,7 @@ public fun ScriptContext.onApLoc3(
 public fun ScriptContext.onApLoc3(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Ap3) -> Unit,
-): Unit = onApLoc3(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onApLoc4(
     type: String,
@@ -285,7 +285,7 @@ public fun ScriptContext.onApLoc4(
 public fun ScriptContext.onApLoc4(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Ap4) -> Unit,
-): Unit = onApLoc4(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onApLoc5(
     type: String,
@@ -295,7 +295,7 @@ public fun ScriptContext.onApLoc5(
 public fun ScriptContext.onApLoc5(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocEvents.Ap5) -> Unit,
-): Unit = onApLoc5(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onApContentLoc1(
     content: String,
@@ -359,7 +359,7 @@ public fun ScriptContext.onApLocU(
 public fun ScriptContext.onApLocU(
     type: ObjectServerType,
     action: suspend ProtectedAccess.(LocUDefaultEvents.ApType) -> Unit,
-): Unit = onApLocU(RSCM.getReverseMapping(RSCMType.LOC, type.id), action)
+): Unit = onProtectedEvent(type.id.toLong(), action)
 
 public fun ScriptContext.onApContentLocU(
     content: String,

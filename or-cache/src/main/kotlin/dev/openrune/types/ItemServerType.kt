@@ -65,8 +65,11 @@ data class ItemServerType(
         private val EQUIP_OPS: Set<String> = setOf("Wield", "Wear", "Hold", "Equip")
     }
 
-    val internalName
+    val gameval: String
         get() = RSCM.getReverseMapping(RSCMType.OBJ, id)
+
+    val internalName
+        get() = gameval
 
     var paramMap: ParamMap? = null
 

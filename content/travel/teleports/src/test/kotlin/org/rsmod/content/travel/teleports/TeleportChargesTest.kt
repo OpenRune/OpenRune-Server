@@ -1,7 +1,6 @@
 package org.rsmod.content.travel.teleports
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -248,7 +247,7 @@ class TeleportChargesTest {
         private val restored = mutableListOf<() -> Unit>()
 
         private fun invType(name: String) =
-            checkNotNull(ServerCacheManager.getInventory(name.asRSCM()))
+            checkNotNull(ServerCacheManager.getInventory(name))
 
         @OptIn(InternalApi::class)
         @JvmStatic

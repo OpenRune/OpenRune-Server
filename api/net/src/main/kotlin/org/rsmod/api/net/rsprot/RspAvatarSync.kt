@@ -1,7 +1,6 @@
 package org.rsmod.api.net.rsprot
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.util.Wearpos
 import net.rsprot.protocol.game.outgoing.info.Infos
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerAvatarExtendedInfo
@@ -294,7 +293,7 @@ class RspAvatarSync(private val infos: Infos) {
             runningAnim = type.param(params.bas_running).id
         } else {
             val default =
-                ServerCacheManager.getBas("bas.human_default".asRSCM())
+                ServerCacheManager.getBas("bas.human_default")
                     ?: error("Unable to find Bas Human")
             readyAnim = default.readyAnim
             turnOnSpotAnim = default.turnOnSpot

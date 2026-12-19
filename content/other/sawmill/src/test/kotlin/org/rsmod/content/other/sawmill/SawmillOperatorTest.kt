@@ -1,8 +1,6 @@
 package org.rsmod.content.other.sawmill
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -39,6 +37,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -180,7 +179,7 @@ class SawmillOperatorTest {
     fun `logs dropped while the quantity menu is open are neither converted nor charged`() {
         val f = Fixture(coins = 1_000, "obj.oak_logs" to 3)
         f.buyPlank(SawmillOperators.lumberYard)
-        for (slot in 0 until 28) if (f.player.inv[slot]?.id == "obj.oak_logs".asRSCM(RSCMType.OBJ)) f.player.inv[slot] = null
+        for (slot in 0 until 28) if (f.player.inv[slot].isType("obj.oak_logs")) f.player.inv[slot] = null
         f.finish(plank = plank("oak") to 3)
         assertEquals(0, f.player.inv.count("obj.plank_oak"))
         assertEquals(1_000, f.player.inv.count("obj.coins"))
@@ -239,15 +238,9 @@ class SawmillOperatorTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         init {
@@ -259,7 +252,7 @@ class SawmillOperatorTest {
 
         fun give(vararg objs: Pair<String, Int>) {
             for ((obj, count) in objs) {
-                val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+                val type = checkNotNull(ServerCacheManager.getItem(obj))
                 val stacks = if (type.stackable) listOf(count) else List(count) { 1 }
                 for (amount in stacks) {
                     val slot = (0 until 28).first { player.inv[it] == null }

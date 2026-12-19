@@ -1,8 +1,6 @@
 package org.rsmod.content.slayer.requirements
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -19,7 +17,7 @@ import org.rsmod.api.table.slayer.SlayerGearRow
 @ResourceLock("ServerCacheManager")
 class SlayerGearTest {
     private fun gear(symbol: String): SlayerGearRow =
-        SlayerRules.gear(ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC))!!)!!
+        SlayerRules.gear(ServerCacheManager.getNpc(symbol)!!)!!
 
     private fun drains(gear: SlayerGearRow, level: Int): Map<String, Int> =
         SlayerGear.drainAmounts(gear) { level }.toMap()

@@ -112,7 +112,7 @@ class MagicDoorTest {
         item: String,
         slot: Int,
     ) {
-        val objType = checkNotNull(ServerCacheManager.getItem(item.asRSCM(RSCMType.OBJ)))
+        val objType = checkNotNull(ServerCacheManager.getItem(item))
         val locType = checkNotNull(ServerCacheManager.getObject(door.id))
         player.withProtectedAccess {
             locUses.interactOp(this, door, door, locType, objType, inv, slot)

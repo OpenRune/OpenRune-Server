@@ -103,14 +103,14 @@ constructor(
         val moonsByNpc = Moon.entries.associateBy { it.npc.asRSCM(RSCMType.NPC) }
         onEvent<NpcStateEvents.Create> { moonsByNpc[npc.type.id]?.let { init(npc, it) } }
 
-        ServerCacheManager.getNpc(CLONE_NPC.asRSCM(RSCMType.NPC))?.let { cloneType ->
+        ServerCacheManager.getNpc(CLONE_NPC)?.let { cloneType ->
             onModifyNpcHit(cloneType) {
                 val uid = hit.sourceUid
                 val attacker = if (hit.isFromPlayer && uid != null) PlayerUid(uid).resolve(deps.playerList) else null
                 hit.damage = if (attacker == null) 0 else eclipse.cloneHit(attacker, hit.damage)
             }
         }
-        ServerCacheManager.getNpc(MoonsFights.JAGUAR_NPC.asRSCM(RSCMType.NPC))?.let { jaguarType ->
+        ServerCacheManager.getNpc(MoonsFights.JAGUAR_NPC)?.let { jaguarType ->
             onModifyNpcHit(jaguarType) {
                 val uid = hit.sourceUid
                 val attacker = if (hit.isFromPlayer && uid != null) PlayerUid(uid).resolve(deps.playerList) else null
@@ -121,7 +121,7 @@ constructor(
         fights.blueHooks = blue
 
         for (icicle in MoonsFights.ICICLE_NPCS) {
-            val type = ServerCacheManager.getNpc(icicle.asRSCM(RSCMType.NPC)) ?: continue
+            val type = ServerCacheManager.getNpc(icicle) ?: continue
             onModifyNpcHit(type) {
                 val uid = hit.sourceUid
                 val attacker = if (hit.isFromPlayer && uid != null) PlayerUid(uid).resolve(deps.playerList) else null

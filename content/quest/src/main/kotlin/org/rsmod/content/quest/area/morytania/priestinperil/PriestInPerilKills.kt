@@ -64,7 +64,7 @@ constructor(
     PlayerPostTickHook {
     override fun ScriptContext.startup() {
         for (monk in MONKS) {
-            val type = checkNotNull(ServerCacheManager.getNpc(monk.asRSCM(RSCMType.NPC)))
+            val type = checkNotNull(ServerCacheManager.getNpc(monk))
             onEvent<NpcStateEvents.Spawn>(type.id.toLong()) { npc.aiTimer(HUNT_INTERVAL) }
             onAiTimer(monk) { hunt(npc) }
         }

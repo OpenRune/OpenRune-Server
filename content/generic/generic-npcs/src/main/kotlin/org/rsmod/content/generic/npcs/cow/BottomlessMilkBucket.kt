@@ -1,8 +1,6 @@
 package org.rsmod.content.generic.npcs.cow
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import kotlin.math.min
@@ -211,7 +209,7 @@ class BottomlessMilkBucket @Inject constructor(private val charges: ObjChargeMan
         private fun emptyOf(milk: String): String = if (isNoted(milk)) BUCKET_NOTE else BUCKET
 
         private fun type(name: String): ItemServerType =
-            checkNotNull(ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)))
+            checkNotNull(ServerCacheManager.getItem(name))
 
         private fun isNoted(name: String): Boolean = type(name).isCert
 

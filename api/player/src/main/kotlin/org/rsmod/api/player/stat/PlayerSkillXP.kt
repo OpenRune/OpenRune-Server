@@ -1,8 +1,6 @@
 package org.rsmod.api.player.stat
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import kotlin.math.min
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.player.events.PlayerXpEvents
@@ -74,7 +72,7 @@ public object PlayerSkillXP {
     private fun Player.checkLevelUp(internal: String, source: XpSource) {
         val baseLevel = statBase(internal)
 
-        val stat = ServerCacheManager.getStats(internal.asRSCM(RSCMType.STAT))
+        val stat = ServerCacheManager.getStats(internal)
             ?: error("No stat found for $internal")
 
         if (baseLevel >= stat.maxLevel) {

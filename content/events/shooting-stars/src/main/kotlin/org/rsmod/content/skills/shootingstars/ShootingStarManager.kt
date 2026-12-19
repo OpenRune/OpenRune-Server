@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.shootingstars
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
@@ -207,7 +205,7 @@ constructor(
         )
 
         val type =
-            ServerCacheManager.getNpc("npc.star_invisible_2x2_npc".asRSCM(RSCMType.NPC))
+            ServerCacheManager.getNpc("npc.star_invisible_2x2_npc")
                 ?: run {
                     startLandingImpact(location)
                     return
@@ -267,7 +265,7 @@ constructor(
 
         // tickDuration is game cycles; totalDelay is client frames and must not be used here.
         val animDelay =
-            ServerCacheManager.getAnim(CRASH_IMPACT_ANIM.asRSCM(RSCMType.SEQ))
+            ServerCacheManager.getAnim(CRASH_IMPACT_ANIM)
                 ?.tickDuration
                 ?.takeIf { it > 0 }
                 ?: CRASH_IMPACT_FALLBACK_CYCLES
@@ -466,7 +464,7 @@ constructor(
     private fun spawnHeadbarNpc(coords: CoordGrid) {
         removeHeadbarNpc()
         val type =
-            ServerCacheManager.getNpc("npc.star_headbar_npc".asRSCM(RSCMType.NPC)) ?: return
+            ServerCacheManager.getNpc("npc.star_headbar_npc") ?: return
         val npc = Npc(type, coords)
         npc.mode = NpcMode.None
         npc.hitpoints = ShootingStarStages.LAYER_DURATION_CYCLES
@@ -490,7 +488,7 @@ constructor(
         npc.baseHitpointsLvl = maxHp
 
         val headbarType =
-            ServerCacheManager.getHealthBar("headbar.shooting_star".asRSCM(RSCMType.HEADBAR))
+            ServerCacheManager.getHealthBar("headbar.shooting_star")
                 ?: return
         val fill = if (maxHp <= 0) 0 else (curHp * headbarType.segments) / maxHp
         npc.showHeadbar(

@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
@@ -53,7 +51,7 @@ constructor(
         onOpLoc1(WARDROBE) { searchWardrobe() }
         onOpLoc1(BOOKSHELVES) { searchBookshelves() }
 
-        val melzar = ServerCacheManager.getNpc(MELZAR.asRSCM(RSCMType.NPC))!!
+        val melzar = ServerCacheManager.getNpc(MELZAR)!!
         onNpcHit(melzar) {
             if (gameRandom.of(MELZAR_SHOUT_CHANCE) == 0) {
                 npc.say(MELZAR_SHOUTS[gameRandom.of(MELZAR_SHOUTS.size)])

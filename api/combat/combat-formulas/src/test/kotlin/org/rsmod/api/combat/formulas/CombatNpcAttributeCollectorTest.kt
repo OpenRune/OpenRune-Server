@@ -1,8 +1,6 @@
 package org.rsmod.api.combat.formulas
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -23,7 +21,7 @@ class CombatNpcAttributeCollectorTest {
         maxHp: Int,
         expected: Boolean,
     ) {
-        val type = checkNotNull(ServerCacheManager.getNpc("npc.bob".asRSCM(RSCMType.NPC)))
+        val type = checkNotNull(ServerCacheManager.getNpc("npc.bob"))
         val attributes = CombatNpcAttributeCollector().collect(type, null, currentHp, maxHp, false)
         assertEquals(expected, CombatNpcAttributes.QuarterHealth in attributes)
     }

@@ -16,6 +16,7 @@ dependencies {
     implementation(projects.api.repo)
     implementation(projects.api.script)
     implementation(projects.api.scriptAdvanced)
+    implementation(projects.api.serverConfig)
     implementation(projects.engine.events)
     implementation(projects.engine.game)
     implementation(projects.engine.plugin)

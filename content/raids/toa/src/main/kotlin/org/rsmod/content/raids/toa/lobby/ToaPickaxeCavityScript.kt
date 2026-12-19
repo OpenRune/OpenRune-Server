@@ -1,8 +1,6 @@
 package org.rsmod.content.raids.toa.lobby
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpLoc1
@@ -102,7 +100,7 @@ class ToaPickaxeCavityScript : PluginScript() {
     }
 
     private fun nameOf(obj: String): String =
-        ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: obj
+        ServerCacheManager.getItem(obj)?.name ?: obj
 
     private class Held(val inv: Inventory, val slot: Int, val obj: String)
 }

@@ -53,6 +53,7 @@ dependencies {
         )
     }
     implementation(libs.openrune.central.common)
+    implementation(libs.jna)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
     implementation(libs.kotlin.coroutines.core)

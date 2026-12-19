@@ -2,6 +2,7 @@
 
 package org.rsmod.game.inv
 
+import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -24,6 +25,9 @@ constructor(public val id: Int, public val count: Int, public val vars: Int = 0)
         count: Int = 1,
         vars: Int = 0,
     ) : this(type.asRSCM(RSCMType.OBJ), count, vars)
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.OBJ, id)
 }
 
 public fun InvObj?.isType(type: ItemServerType): Boolean {

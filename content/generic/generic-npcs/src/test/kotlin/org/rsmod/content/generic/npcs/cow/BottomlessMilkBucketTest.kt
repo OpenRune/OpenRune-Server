@@ -1,7 +1,6 @@
 package org.rsmod.content.generic.npcs.cow
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -205,12 +204,12 @@ class BottomlessMilkBucketTest {
                 coords = CoordGrid(3252, 3275, 0)
                 currentMapClock = 100
                 processedMapClock = 100
-                inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-                worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+                inv = Inventory("inv.inv", 28)
+                worn = Inventory("inv.worn", 14)
             }
 
         fun filled(uses: Int): InvObj {
-            val inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+            val inv = Inventory("inv.inv", 28)
             inv[0] = InvObj(EMPTY)
             ObjChargeManager().addCharges(inv, 0, uses, USES, MAX_USES)
             return checkNotNull(inv[0])

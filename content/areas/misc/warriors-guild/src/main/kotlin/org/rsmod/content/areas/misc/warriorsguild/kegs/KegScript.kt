@@ -254,8 +254,8 @@ constructor(private val npcs: NpcList, private val random: GameRandom) : PluginS
         }
 
         private fun setHead(player: Player, count: Int) {
-            player.hat = InvObj(checkNotNull(ServerCacheManager.getItem(barrel(count).asRSCM())), 1)
-            player.bas = ServerCacheManager.getBas(BALANCE_BAS.asRSCM(RSCMType.BAS))
+            player.hat = InvObj(barrel(count), 1)
+            player.bas = ServerCacheManager.getBas(BALANCE_BAS)
             player.rebuildAppearance()
         }
 

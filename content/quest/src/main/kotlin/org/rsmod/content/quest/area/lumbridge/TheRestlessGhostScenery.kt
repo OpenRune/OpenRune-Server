@@ -60,8 +60,8 @@ internal class TheRestlessGhostScenery(
         onOpLoc1(Altar) { searchAltar(it.loc) }
 
         onOpNpcU(
-            checkNotNull(ServerCacheManager.getNpc(GhostNpc.asRSCM())),
-            checkNotNull(ServerCacheManager.getItem(GhostSkull.asRSCM())),
+            checkNotNull(ServerCacheManager.getNpc(GhostNpc)),
+            checkNotNull(ServerCacheManager.getItem(GhostSkull)),
         ) { offerSkullToGhost(it.npc) }
 
         onOpHeld1(GhostSkull) { inspectSkull() }
