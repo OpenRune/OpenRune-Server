@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.attr)
     implementation(projects.api.bosses)
     implementation(projects.api.death)
@@ -25,7 +24,6 @@ dependencies {
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.pets)
     implementation(projects.api.mechanics.toxins)
-    implementation(libs.kotlin.inline.logger)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.content.raids.party)
