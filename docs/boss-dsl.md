@@ -793,7 +793,7 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `WyvernIce`, `Typeless`. |
 | `target = ...` | `target` | Default `CurrentTarget`. `Single` or `Multi` player expression. |
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
-| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false, onAccuracy = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying`, `spotanimOnAccuracy` | Graphic on the struck player, by default on a non-zero hit. `onAccuracy` shows it whenever the accuracy roll passes, even on a 0; it needs `damage(Accuracy(...))`. |
+| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false, onAccuracy = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying`, `spotanimOnAccuracy` | Graphic on the struck player, by default on a non-zero hit. `onAccuracy` shows it whenever the accuracy roll passes, even on a 0; it needs `damage(Accuracy(...))` and cannot be combined with `unlessPraying`. |
 | `spotanimSound(synth, radius = 1)` | `spotanimSound`, `spotanimSoundRadius` | Area sound at the struck player, played whenever `spotanim` shows and with the same delay. |
 | `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0, or with `onAccuracy` when the accuracy roll fails (uses `spotanimHeight`). |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
@@ -899,7 +899,8 @@ Runtime (`fireProjectile`), all on the launch tick unless stated:
    with client delay `spotanimDelay ?: projAnim.clientCycles`, so it appears
    as the projectile lands.
 5. Without `resolveOnImpact`: `finishNpcHit(npc, ticks, ...)`, so prayer and penetration are
-   decided **at launch** (switching prayer mid-flight does nothing), then `onHit`/`lifesteal` are
+   decided **at launch** (switching prayer mid-flight does nothing). The defend anim is sent now
+   with client delay `projAnim.clientCycles`, whether or not the hit is accurate. Then `onHit`/`lifesteal` are
    scheduled for `ticks` later.
 6. With `resolveOnImpact`: queue retaliation and an impact hit for `ticks`. On the impact tick the
    modifier decides prayer, applies `penetration` (or only when `penetrationWhen` holds for the
@@ -2374,6 +2375,7 @@ Hits:
   `Melee`.
 - `penetration(whenever = ...)` and `spotanim(unlessPraying = true)` only on a projectile hit with
   `resolveOnImpact = true`.
+- `spotanim(onAccuracy = true)` only with `damage(Accuracy(...))`, and never with `unlessPraying`.
 - `hazard()` is rejected on a projectile hit.
 
 Tiles (see the targets and tiles section for what these are):

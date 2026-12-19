@@ -594,8 +594,16 @@ class EffectInterpreter internal constructor(
             return
         }
         val landed =
-            player.finishNpcHit(npc, ticks, hitType, damage, deps.playerHitModifier, hit.penetration).damage
-        scheduleLanding(access, hit, player, roll, landed, ticks, projAnim.clientCycles)
+            player.finishNpcHit(
+                source = npc,
+                delay = ticks,
+                type = hitType,
+                damage = damage,
+                modifier = deps.playerHitModifier,
+                penetration = hit.penetration,
+                defendAnimDelay = projAnim.clientCycles.coerceAtMost(MAX_ANIM_DELAY),
+            )
+        scheduleLanding(access, hit, player, roll, landed.damage, ticks, projAnim.clientCycles)
     }
 
     private fun Player.finishNpcHitOnLanding(
@@ -1128,6 +1136,7 @@ class EffectInterpreter internal constructor(
     private companion object {
         // UNVERIFIED: the range (the client's view distance; live only shows the target leaving).
         private const val SOUND_TO_RANGE = 15
+        private const val MAX_ANIM_DELAY = 254
 
         private val KNOCKBACK_DIRECTIONS =
             listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0, 1 to 1, 1 to -1, -1 to -1, -1 to 1)

@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("game-cache-test-conventions")
 }
 
 dependencies {
@@ -15,4 +16,5 @@ dependencies {
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
     implementation(projects.engine.coroutine)
+    testImplementation(projects.api.testing.testRandom)
 }

@@ -129,6 +129,20 @@ class SpecValidatorTest {
     }
 
     @Test
+    fun `accuracy-aware and prayer-aware spotanim cannot be combined`() {
+        val both =
+            hit {
+                damage(Accuracy(Roll(0..10)))
+                type(Magic)
+                spotanim("spotanim.impact", unlessPraying = true, onAccuracy = true)
+            }
+        assertHasError(
+            errorsFor(projectile("spotanim.orb", resolveOnImpact = true, hit = both)),
+            "cannot combine onAccuracy with unlessPraying",
+        )
+    }
+
+    @Test
     fun `spotanim sound without a spotanim is reported`() {
         val silent =
             hit {

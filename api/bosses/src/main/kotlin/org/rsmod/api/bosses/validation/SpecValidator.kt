@@ -533,6 +533,9 @@ object SpecValidator {
             if (hit.spotanimOnAccuracy && hit.damage !is DamageExpr.Accuracy) {
                 error("${scope.prefix}spotanim(onAccuracy = true) needs damage(Accuracy(…)).")
             }
+            if (hit.spotanimOnAccuracy && hit.spotanimUnlessPraying) {
+                error("${scope.prefix}spotanim(…) cannot combine onAccuracy with unlessPraying.")
+            }
             if (hit.spotanimSound != null && (hit.spotanim == null || hit.spotanimUnlessPraying)) {
                 error(
                     "${scope.prefix}spotanimSound(…) needs a spotanim(…) without unlessPraying, " +

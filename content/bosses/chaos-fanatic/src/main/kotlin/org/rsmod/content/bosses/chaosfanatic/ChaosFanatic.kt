@@ -32,7 +32,6 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             val magic =
                 ability("magic") {
                     anim(ATTACK_ANIM)
-                    sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
                     include(quote)
                     projectile {
                         spotanim = MAGIC_PROJECTILE
@@ -44,6 +43,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                             spotanimSound(IMPACT_SOUND)
                         }
                     }
+                    sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
                 }
 
             val explosion =
