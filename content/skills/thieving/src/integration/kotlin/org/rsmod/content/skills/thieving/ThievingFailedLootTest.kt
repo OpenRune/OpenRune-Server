@@ -35,6 +35,24 @@ class ThievingFailedLootTest {
         }
 
     @Test
+    fun GameTestState.`two thieves on one stall only pay whoever empties it`() =
+        runThievingTest {
+            val stall = placeMapLoc(TARGET, "loc.rag_market_stall")
+            val rival = registerPlayer(coords = RIVAL)
+            rival.clearAllInvs()
+            rival.setBaseLevel(THIEVING, 99)
+            rival.setCurrentLevel(THIEVING, 99)
+
+            player.opLoc2(stall)
+            rival.opLoc2(stall)
+            advance(ticks = 8)
+
+            val thieves = listOf(player, rival)
+            assertEquals(1, thieves.count { it.statMap.getFineXP(THIEVING) > 0 })
+            assertEquals(1, thieves.count { thief -> thief.inv.objs.any { it != null } })
+        }
+
+    @Test
     fun GameTestState.`a pickpocket pouch that finds no room is not granted and gives no xp`() =
         runThievingTest {
             val man = spawnTarget("npc.man")
@@ -144,6 +162,7 @@ class ThievingFailedLootTest {
 
     private companion object {
         val TARGET = CoordGrid(0, 50, 50, 0, 1)
+        val RIVAL = CoordGrid(0, 50, 50, 1, 1)
         const val THIEVING = "stat.thieving"
         const val BONES = "obj.bones"
         const val COINS = "obj.coins"

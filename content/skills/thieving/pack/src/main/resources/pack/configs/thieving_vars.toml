@@ -7,8 +7,3 @@ transmit = "Never"
 id = "varp.dodgy_necklace_uses"
 scope = "Perm"
 transmit = "Never"
-
-[[varp]]
-id = "varp.thieving_stall_theft_row"
-scope = "Temp"
-transmit = "Never"

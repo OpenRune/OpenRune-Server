@@ -33,6 +33,7 @@ import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpWorn2
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.stats.levelmod.InvisibleLevels
@@ -47,7 +48,9 @@ import org.rsmod.content.skills.thieving.ThievingEquipment.breakDodgyNecklace
 import org.rsmod.content.skills.thieving.ThievingEquipment.degradeGlovesOfSilence
 import org.rsmod.content.skills.thieving.ThievingEquipment.repairGlovesOfSilence
 import org.rsmod.content.skills.thieving.ThievingEquipment.tryDodgyNecklace
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
@@ -65,6 +68,7 @@ constructor(
     private val dropRegistry: DropTableRegistry,
     private val petRewards: PetRewards,
     private val invisibleLevels: InvisibleLevels,
+    private val clock: MapClock,
 ) : PluginScript() {
     private val restockingUntil = HashMap<CoordGrid, Int>()
     private val logger = InlineLogger()
@@ -80,7 +84,11 @@ constructor(
         onOpLoc2(KELDAGRIM_CLOTHES_STALL) {
             mes("You don't really see anything you'd want to steal from this stall.")
         }
-        onPlayerSoftTimer(StallTheft.TIMER) { player.stolenStallRow = 0 }
+        StallTheft.bindOwners(ThievingStallRow.all())
+        onPlayerLogin { if (StallTheft.isRefusing(player)) player.startLockoutTimer() }
+        onPlayerSoftTimer(StallTheft.TIMER) {
+            if (StallTheft.countDown(player)) player.startLockoutTimer()
+        }
         val bound = HashSet<Int>()
         for (target in ThievingPickpocketRow.all()) {
             val table = target.dropTable()
@@ -145,7 +153,7 @@ constructor(
             mes("You need to be level ${stall.level} to steal from this stall.")
             return
         }
-        if (restockingUntil.getOrDefault(loc.coords, 0) > mapClock) return
+        if (!stocked(loc, stall)) return
         val loot =
             player.rollDrops(table).map { (drop, obj) -> LootDrop(obj, drop.rollCount(random)) }
         if (!player.addLoot(inv, loot, commit = false) && player.skillNeedsSpace(THIEVING)) {
@@ -161,6 +169,8 @@ constructor(
         anim(STALL_SEQ)
         soundSynth(PICK_SYNTH)
         delay(1)
+        // Another thief can empty the stall during that tick; only the first one gets paid.
+        if (!stocked(loc, stall)) return
         val source = SkillingProductSource.StallThieving(loc)
         val awarded = awardLoot(loot, stall.experience, source) ?: return
         for (drop in awarded.loot) {
@@ -246,9 +256,22 @@ constructor(
 
     private fun ProtectedAccess.refuseOwners(stall: ThievingStallRow) {
         if (stall.owners.isEmpty()) return
-        player.stolenStallRow = stall.rowId
-        softTimer(StallTheft.TIMER, StallTheft.REFUSAL_TICKS)
+        StallTheft.lock(player, stall)
+        player.startLockoutTimer()
     }
+
+    private fun Player.startLockoutTimer() {
+        if (softTimerMap.remainingCycles(StallTheft.TIMER, clock.cycle) == 0) {
+            softTimer(StallTheft.TIMER, StallTheft.MINUTE_TICKS)
+        }
+    }
+
+    private fun ProtectedAccess.stocked(loc: BoundLocInfo, stall: ThievingStallRow): Boolean =
+        if (stall.emptyLoc != null) {
+            locRepo.findLoc(loc.coords, stall.loc.internalName)
+        } else {
+            restockingUntil.getOrDefault(loc.coords, 0) <= mapClock
+        }
 
     private fun ProtectedAccess.restock(loc: BoundLocInfo, stall: ThievingStallRow) {
         val emptyLoc = stall.emptyLoc
