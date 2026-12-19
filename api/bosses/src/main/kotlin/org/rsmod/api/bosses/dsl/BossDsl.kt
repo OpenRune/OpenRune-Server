@@ -234,11 +234,12 @@ class HitBuilder internal constructor() {
         reactOnLandingFlag = true
     }
 
+    /** Plays [spot] when the hit rolls 0, or with `onAccuracy` when the accuracy roll fails. */
     fun missSpotanim(spot: String) {
         missSpot = spot
     }
 
-    /** Plays [synth] to the target when the hit rolls 0, in time with the miss graphic. */
+    /** Plays [synth] to the target under the same condition as [missSpotanim]. */
     fun missSound(synth: String) {
         missSoundSynth = synth
     }

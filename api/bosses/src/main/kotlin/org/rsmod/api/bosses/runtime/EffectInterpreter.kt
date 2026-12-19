@@ -420,23 +420,23 @@ class EffectInterpreter internal constructor(
                     impactModifier(access, hit, damage),
                     penetration = if (hit.penetrationWhen != null) 0 else hit.penetration,
                 )
-                showMissSpotanim(hit, t, damage, clientDelay = 0)
+                showMissSpotanim(hit, t, roll, clientDelay = 0)
                 continue
             }
             if (hit.reactOnLanding) {
                 val landed = t.finishNpcHitOnLanding(npc, delay, hit.type.toEngine(), damage, hit.penetration)
-                scheduleLanding(access, hit, t, damage, landed, delay, clientDelay = 0)
+                scheduleLanding(access, hit, t, roll, landed, delay, clientDelay = 0)
                 continue
             }
             if (!hit.react) {
                 val type = hit.type.toEngine()
                 val queued = t.queueHit(npc, delay, type, damage, deps.playerHitModifier, penetration = hit.penetration)
-                scheduleLanding(access, hit, t, damage, queued.damage, delay, clientDelay = 0)
+                scheduleLanding(access, hit, t, roll, queued.damage, delay, clientDelay = 0)
                 continue
             }
             val landed =
                 t.finishNpcHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier, hit.penetration)
-            scheduleLanding(access, hit, t, damage, landed.damage, delay, clientDelay = 0)
+            scheduleLanding(access, hit, t, roll, landed.damage, delay, clientDelay = 0)
         }
     }
 
@@ -584,18 +584,18 @@ class EffectInterpreter internal constructor(
                 impactModifier(access, hit, damage),
                 penetration = if (conditionalPenetration) 0 else hit.penetration,
             )
-            showMissSpotanim(hit, player, damage, projAnim.clientCycles)
+            showMissSpotanim(hit, player, roll, projAnim.clientCycles)
             return
         }
         val hitType = hit.type.toEngine()
         if (hit.reactOnLanding) {
             val landed = player.finishNpcHitOnLanding(npc, ticks, hitType, damage, hit.penetration)
-            scheduleLanding(access, hit, player, damage, landed, ticks, projAnim.clientCycles)
+            scheduleLanding(access, hit, player, roll, landed, ticks, projAnim.clientCycles)
             return
         }
         val landed =
             player.finishNpcHit(npc, ticks, hitType, damage, deps.playerHitModifier, hit.penetration).damage
-        scheduleLanding(access, hit, player, damage, landed, ticks, projAnim.clientCycles)
+        scheduleLanding(access, hit, player, roll, landed, ticks, projAnim.clientCycles)
     }
 
     private fun Player.finishNpcHitOnLanding(
@@ -648,13 +648,13 @@ class EffectInterpreter internal constructor(
         access: StandardNpcAccess?,
         hit: Effect.Hit,
         t: Player,
-        rolled: Int,
+        roll: HitRoll,
         landed: Int,
         serverDelay: Int,
         clientDelay: Int,
     ) {
-        showMissSpotanim(hit, t, rolled, clientDelay)
-        val onHit = landingEffect(hit, rolled)
+        showMissSpotanim(hit, t, roll, clientDelay)
+        val onHit = landingEffect(hit, roll.damage)
         val heal = landed * hit.lifesteal / 100
         if (onHit == null && heal <= 0) return
         deps.worldQueues.add(serverDelay) {
@@ -667,8 +667,8 @@ class EffectInterpreter internal constructor(
     private fun landingEffect(hit: Effect.Hit, rolled: Int): Effect? =
         hit.onHit?.takeIf { hit.onHitEvenOnMiss || rolled > 0 }
 
-    private fun showMissSpotanim(hit: Effect.Hit, t: Player, rolled: Int, clientDelay: Int) {
-        if (rolled <= 0) {
+    private fun showMissSpotanim(hit: Effect.Hit, t: Player, roll: HitRoll, clientDelay: Int) {
+        if (!roll.showsSpotanim) {
             hit.missSpotanim?.let { t.spotanim(it, delay = clientDelay, height = hit.spotanimHeight) }
             hit.missSound?.let { t.soundSynth(it, 1, clientDelay) }
         }
