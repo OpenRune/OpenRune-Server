@@ -75,7 +75,7 @@ jobs:
           mkdir -p "$report_dir"
           printf '%s\n' "${{ github.event.pull_request.number || inputs.pull_request }}" \
             > "$report_dir/pr-number.txt"
-          git fetch --no-tags --depth=0 origin "$BASE_REF"
+          git fetch --no-tags origin "$BASE_REF"
           python3 tools/scripts/check_module_deps.py \
             --base "origin/$BASE_REF" --report "$report_dir/report.txt"
 
