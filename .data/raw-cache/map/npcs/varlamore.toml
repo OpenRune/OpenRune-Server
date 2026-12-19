@@ -113,6 +113,10 @@ npc = "npc.mm_lab_tech_02"
 coords = "0_21_45_47_37"
 
 [[spawn]]
+npc = "npc.mm_lab_supervisor"
+coords = "0_21_145_48_32"
+
+[[spawn]]
 npc = "npc.naughtyseabird"
 coords = "0_22_46_30_44"
 

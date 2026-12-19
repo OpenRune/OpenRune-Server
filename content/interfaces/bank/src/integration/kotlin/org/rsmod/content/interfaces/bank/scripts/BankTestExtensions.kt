@@ -2,6 +2,7 @@ package org.rsmod.content.interfaces.bank.scripts
 
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -10,6 +11,7 @@ import org.rsmod.api.player.vars.enumVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.interfaces.bank.BankHook
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.content.interfaces.bank.configs.BankConstants
@@ -44,6 +46,7 @@ fun GameTestState.runBankTest(testBody: GameTestScope.() -> Unit) {
         object : AbstractModule() {
             override fun configure() {
                 bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+                Multibinder.newSetBinder(binder(), BankHook::class.java)
             }
         },
         BankInvScript::class,
