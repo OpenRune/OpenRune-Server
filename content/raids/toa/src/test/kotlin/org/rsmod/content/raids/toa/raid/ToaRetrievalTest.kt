@@ -1,7 +1,6 @@
 package org.rsmod.content.raids.toa.raid
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import io.mockk.mockk
@@ -463,7 +462,7 @@ class ToaRetrievalTest {
         private val restored = mutableListOf<() -> Unit>()
 
         private fun inventoryType(name: String) =
-            checkNotNull(ServerCacheManager.getInventory(name.asRSCM()))
+            checkNotNull(ServerCacheManager.getInventory(name))
 
         @OptIn(InternalApi::class)
         @JvmStatic

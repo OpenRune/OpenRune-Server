@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.alkharid.princealirescue.npcs
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
@@ -26,7 +24,7 @@ class PrinceAli @Inject constructor(private val princeAli: PrinceAliRescueQuest)
     }
 
     private fun obj(internal: String): ItemServerType =
-        checkNotNull(ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ)))
+        checkNotNull(ServerCacheManager.getItem(internal))
 
     private suspend fun Dialogue.inCell() {
         val stage = princeAli.stage(player)

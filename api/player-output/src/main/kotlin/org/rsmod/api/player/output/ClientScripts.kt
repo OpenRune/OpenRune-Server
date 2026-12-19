@@ -52,6 +52,49 @@ public object ClientScripts {
         count: Int,
     ): Unit = player.runClientScript(LOOTTRACKER_ADD_LOOT_SCRIPT, npcId, eventId, objId, count)
 
+    public fun lootTrackerAddNpcSource(
+        player: Player,
+        npcId: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7191]".asRSCM(RSCMType.CLIENTSCRIPT),
+            npcId,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    public fun lootTrackerAddLocSource(
+        player: Player,
+        locId: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7193]".asRSCM(RSCMType.CLIENTSCRIPT),
+            locId,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    public fun lootTrackerAddLocLoot(
+        player: Player,
+        locId: Int,
+        eventId: Int,
+        objId: Int,
+        count: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7194]".asRSCM(RSCMType.CLIENTSCRIPT),
+            locId,
+            eventId,
+            objId,
+            count,
+        )
+
     public fun buffBarLayoutRedraw(player: Player) {
         player.runClientScript(5937)
     }

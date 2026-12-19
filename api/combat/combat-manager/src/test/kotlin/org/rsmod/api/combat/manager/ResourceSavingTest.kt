@@ -3,7 +3,6 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InventoryServerType
 import dev.openrune.types.ItemServerType
@@ -660,7 +659,7 @@ class ResourceSavingTest {
         private val RESTORED = mutableListOf<() -> Unit>()
 
         private fun item(symbol: String): ItemServerType =
-            ServerCacheManager.getItem(symbol.asRSCM(RSCMType.OBJ))!!
+            ServerCacheManager.getItem(symbol)!!
 
         @OptIn(InternalApi::class)
         @JvmStatic

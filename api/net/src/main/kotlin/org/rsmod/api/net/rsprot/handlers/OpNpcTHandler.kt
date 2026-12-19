@@ -48,7 +48,7 @@ constructor(
         val objType =
             message.selectedObj
                 .takeIf { it != -1 }
-                ?.let { id -> ServerCacheManager.getItems().values.firstOrNull { it.id == id } }
+                ?.let { id -> ServerCacheManager.getItem(id) }
 
         val isValidInterface =
             player.ui.containsOverlay(interfaceType) || player.ui.containsModal(interfaceType)

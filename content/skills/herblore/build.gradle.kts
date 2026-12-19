@@ -6,7 +6,6 @@ plugins {
 
 dependencies {
     implementation(projects.api.player)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.content.skills.utils)
     testImplementation(projects.api.invStorage)

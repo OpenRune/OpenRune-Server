@@ -2,8 +2,6 @@ package org.rsmod.content.slayer.core
 
 import dev.openrune.ParamMap
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -46,7 +44,7 @@ class SlayerExperienceTest {
     }
 
     private fun npc(symbol: String): NpcServerType =
-        checkNotNull(ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC)))
+        checkNotNull(ServerCacheManager.getNpc(symbol))
 
     private fun withExperience(type: NpcServerType, experience: Int?): NpcServerType =
         type.copy().apply {

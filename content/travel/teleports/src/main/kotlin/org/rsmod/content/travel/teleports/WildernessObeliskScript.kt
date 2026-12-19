@@ -48,7 +48,7 @@ constructor(
     private var Player.savedDestination by intVarBit("varbit.wilderness_portal_choice")
     private val pillarIds: Set<Int> by lazy { PILLARS.map { it.asRSCM(RSCMType.LOC) }.toSet() }
     private val glowing: ObjectServerType by lazy {
-        ServerCacheManager.getObject(GLOWING.asRSCM(RSCMType.LOC)) ?: error("Missing $GLOWING")
+        ServerCacheManager.getObject(GLOWING) ?: error("Missing $GLOWING")
     }
 
     override fun ScriptContext.startup() {

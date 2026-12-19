@@ -4,8 +4,6 @@ import com.google.inject.AbstractModule
 import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
@@ -213,7 +211,7 @@ class GravestonesTest {
     @Test
     fun GameTestState.`looting puts objs back where they were and re-equips worn ones`() =
         runGraveTest { deps ->
-            val wearable = checkNotNull(ServerCacheManager.getItem("obj.leather_boots".asRSCM(RSCMType.OBJ)))
+            val wearable = checkNotNull(ServerCacheManager.getItem("obj.leather_boots"))
             val wornSlot = wearable.wearpos1
             player.inv[5] = InvObj(cheap, 1)
             player.worn[wornSlot] = InvObj(wearable, 1)
@@ -237,7 +235,7 @@ class GravestonesTest {
     @Test
     fun GameTestState.`kept worn objs go back on first so grave objs regain their slots`() =
         runGraveTest { deps ->
-            val boots = checkNotNull(ServerCacheManager.getItem("obj.leather_boots".asRSCM(RSCMType.OBJ)))
+            val boots = checkNotNull(ServerCacheManager.getItem("obj.leather_boots"))
             player.inv[0] = InvObj(cheap, 1)
             player.worn[boots.wearpos1] = InvObj(boots, 1)
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(cheap, 1)))
@@ -618,7 +616,7 @@ class GravestonesTest {
         get() = firstObjType { it.isStackable && it.cost in 1 until 100 }
 
     private fun component(name: String) =
-        ServerCacheManager.fromComponent(name.asRSCM(RSCMType.COMPONENT))
+        ServerCacheManager.fromComponent(name)
 
     private companion object {
         val DEATH = CoordGrid(0, 50, 50, 21, 18)

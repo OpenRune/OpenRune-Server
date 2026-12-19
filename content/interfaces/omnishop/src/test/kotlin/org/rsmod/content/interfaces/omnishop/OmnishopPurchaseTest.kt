@@ -207,7 +207,7 @@ class OmnishopPurchaseTest {
             uuid = 798L
             slotId = 1
             assignUid()
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+            inv = Inventory("inv.inv", 28)
             activeCoroutine = coroutine
             omnishopLastShop = shop
         }
@@ -220,7 +220,7 @@ class OmnishopPurchaseTest {
         fun sell(obj: String, quantity: Int) {
             with(script) { access.sell(type(obj), quantity) }
         }
-        fun type(obj: String) = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+        fun type(obj: String) = checkNotNull(ServerCacheManager.getItem(obj))
         fun count(obj: String) = player.inv.physicalCount(obj)
         fun fill(count: Int) {
             for (slot in 0 until count) if (player.inv[slot] == null) player.inv[slot] = InvObj("obj.spade")

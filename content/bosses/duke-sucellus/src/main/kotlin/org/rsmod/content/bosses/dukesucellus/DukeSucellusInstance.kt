@@ -103,7 +103,7 @@ constructor(
         onExitObject { defaultLeaveFlow() }
         onOpLoc5(ESCAPE_LOC) { quickEscape() }
         onOpNpc1(SLEEP_NPC) { feed(it.npc) }
-        val awakeType = ServerCacheManager.getNpc(BOSS_NPC.asRSCM(RSCMType.NPC))!!
+        val awakeType = ServerCacheManager.getNpc(BOSS_NPC)!!
         onNpcQueue(awakeType, "queue.death") { dukeDeath() }
 
         onOpLoc1(ARDER_MUSHROOM_LOC) { pickMushroom(ARDER_MUSHROOM_ITEM) }
@@ -219,7 +219,7 @@ constructor(
     @OptIn(InternalApi::class)
     private fun wake(npc: Npc, target: Player) {
         if (!npc.isSlotAssigned) return
-        val awake = ServerCacheManager.getNpc(BOSS_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val awake = ServerCacheManager.getNpc(BOSS_NPC) ?: return
         val wasAwakened = awakened(npc)
         npc.resetAnim()
         npc.transmog(awake, Int.MAX_VALUE)
@@ -266,8 +266,8 @@ constructor(
 
     internal suspend fun StandardNpcAccess.dukeDeath() {
         manager.instanceForNpc(npc)?.let(feedProgress::remove)
-        val dead = ServerCacheManager.getNpc(DEAD_NPC.asRSCM(RSCMType.NPC)) ?: return
-        val asleep = ServerCacheManager.getNpc(SLEEP_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val dead = ServerCacheManager.getNpc(DEAD_NPC) ?: return
+        val asleep = ServerCacheManager.getNpc(SLEEP_NPC) ?: return
         noneMode()
         changeType(dead, Int.MAX_VALUE)
         hideAllOps()
@@ -380,7 +380,7 @@ constructor(
         state.stage = VatStage.FERMENTING
         mes(VAT_FERMENTING_MESSAGE)
         anim(VAT_FILL_SEQ)
-        ServerCacheManager.getNpc(VAT_NPC.asRSCM(RSCMType.NPC))?.let { type ->
+        ServerCacheManager.getNpc(VAT_NPC)?.let { type ->
             val timer = Npc(type, state.loc.coords)
             timer.mode = NpcMode.None
             deps.npcRepo.add(timer, FERMENT_TICKS)
@@ -489,7 +489,7 @@ constructor(
     }
 
     private fun rampVent(npc: Npc, session: InstanceSession, tile: CoordGrid) {
-        val ventType = ServerCacheManager.getNpc(GAS_VENT_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val ventType = ServerCacheManager.getNpc(GAS_VENT_NPC) ?: return
         val vent = Npc(ventType, tile.translate(GAS_VENT_NPC_OFFSET, GAS_VENT_NPC_OFFSET))
         vent.mode = NpcMode.None
         deps.npcRepo.add(vent, GAS_VENT_LIFESPAN)
@@ -582,7 +582,7 @@ constructor(
         val tile = resolve(session, base)
         animateEye(session, base, coneIndex, direction)
         val coneType =
-            ServerCacheManager.getNpc(EXTREMITY_CONE_NPCS[coneIndex - 1].asRSCM(RSCMType.NPC))
+            ServerCacheManager.getNpc(EXTREMITY_CONE_NPCS[coneIndex - 1])
                 ?: return
         val cone = Npc(coneType, tile)
         cone.mode = NpcMode.None

@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.varrock.shieldofarrav
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
 import org.rsmod.api.invtx.invAdd
@@ -39,7 +38,7 @@ constructor(
         onOpLoc1(CUPBOARD) { openCupboard(it.loc) }
         onOpNpc1(WEAPONSMASTER) { talkToWeaponsmaster(it.npc) }
         onOpNpc1(WEAPONSMASTER_VIS) { talkToWeaponsmaster(it.npc) }
-        val crossbow = checkNotNull(ServerCacheManager.getItem(CROSSBOW.asRSCM())) { CROSSBOW }
+        val crossbow = checkNotNull(ServerCacheManager.getItem(CROSSBOW)) { CROSSBOW }
         onOpObj3(crossbow) { takeCrossbow(it.obj) }
     }
 

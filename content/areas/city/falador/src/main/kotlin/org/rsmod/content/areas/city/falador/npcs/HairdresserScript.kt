@@ -2,8 +2,6 @@ package org.rsmod.content.areas.city.falador.npcs
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -166,7 +164,7 @@ class HairdresserScript : PluginScript() {
 
     private fun MakeoverType.styles(): List<MakeoverStyle> {
         val enum =
-            ServerCacheManager.getEnum(stylesEnum.asRSCM(RSCMType.ENUM)) ?: return emptyList()
+            ServerCacheManager.getEnum(stylesEnum) ?: return emptyList()
         return enum.values.entries
             .sortedBy { it.key }
             .map { (_, row) ->

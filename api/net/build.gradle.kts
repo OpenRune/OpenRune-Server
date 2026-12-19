@@ -5,21 +5,19 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.openrune.central)
+    // Central also depends on embedded-postgres. Gradle only drops a transitive module when
+    // every path to it excludes it, so this has to mirror the exclude in :api:db, or all four
+    // of zonky's platform binaries come back.
+    implementation(libs.openrune.central) { exclude(group = "io.zonky.test.postgres") }
     implementation(libs.openrune.central.common)
     implementation(libs.openrune.central.worldlink)
-    implementation("com.zaxxer:HikariCP:6.2.1")
-    implementation(libs.bouncycastle.provider)
+    implementation(libs.hikaricp)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
-    implementation(libs.fastutil)
-    implementation(libs.guice)
-    implementation(libs.kotlin.coroutines.core)
     implementation(libs.netty.buffer)
     implementation(libs.netty.codec)
     implementation(libs.netty.handler)
     implementation(libs.netty.transport)
-    implementation(libs.openrs2.cache)
     implementation(libs.rsprot.api)
     implementation(libs.rsprot.shared)
     implementation(projects.api.account)
@@ -48,7 +46,6 @@ dependencies {
     implementation(projects.engine.routefinder)
     implementation(projects.engine.plugin)
     implementation(projects.server.services)
-    testImplementation(libs.mockk)
     testImplementation(projects.api.repo)
     testImplementation(projects.api.testing.testCapture)
 }

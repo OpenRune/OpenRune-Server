@@ -226,7 +226,7 @@ class FarmingAgelusShopTest {
             uuid = 896L
             slotId = 1
             assignUid()
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+            inv = Inventory("inv.inv", 28)
             ifOpenTop("interface.toplevel_osrs_stretch")
         }
         val xp: Int = player.statMap.getFineXP("stat.farming")
@@ -247,7 +247,7 @@ class FarmingAgelusShopTest {
             return index
         }
 
-        fun cost(obj: String): Int = checkNotNull(ServerCacheManager.getItem(obj.asRSCM())).cost
+        fun cost(obj: String): Int = checkNotNull(ServerCacheManager.getItem(obj)).cost
 
         fun buyQuote(obj: String, stock: Int, quantity: Int): Int =
             (0 until quantity).sumOf {
@@ -277,7 +277,7 @@ class FarmingAgelusShopTest {
         fun snapshot() = player.inv.toList() to checkNotNull(player.openedShop).inv.toList()
 
         fun button(component: String, sub: Int, obj: String, op: IfButtonOp) {
-            val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getItem(obj))
             publish(IfModalButton(ServerCacheManager.fromComponent(component), sub, type, op))
         }
 

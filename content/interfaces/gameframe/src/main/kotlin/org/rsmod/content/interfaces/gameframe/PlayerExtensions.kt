@@ -30,7 +30,7 @@ internal fun Player.moveGameframe(from: Gameframe, dest: Gameframe, eventBus: Ev
     ui.setGameframe(dest.mappings)
     val moveComponents = StandardOverlays.move
     for (moveComponent in moveComponents) {
-        val target = Component(moveComponent.asRSCM(RSCMType.COMPONENT))
+        val target = Component(moveComponent)
         val sourceComponent =
             from.mappings[target] ?: error("Expected move target in source mapping: '${moveComponent}'")
         val destComponent =

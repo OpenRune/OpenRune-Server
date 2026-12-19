@@ -15,7 +15,6 @@ dependencies {
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
     implementation(projects.api.repo)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.api.route)
     implementation(projects.api.random)

@@ -105,7 +105,7 @@ constructor(
         for (tier in TrailTiers.playableTiers()) {
             for (source in sources.values) {
                 val vessel = source.vessel(tier) ?: continue
-                onOpHeld1(vessel.symbol()) { with(TrailFlow) { openVessel(objRepo, tier, vessel, source.kind) } }
+                onOpHeld1(vessel) { with(TrailFlow) { openVessel(objRepo, tier, vessel, source.kind) } }
             }
         }
     }

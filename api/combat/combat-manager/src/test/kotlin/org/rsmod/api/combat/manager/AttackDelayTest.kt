@@ -1,8 +1,6 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InventoryServerType
 import io.mockk.mockk
 import java.nio.file.Files
@@ -138,7 +136,7 @@ class AttackDelayTest {
         val player =
             Player().apply { worn = Inventory(InventoryServerType(size = 14), arrayOfNulls(14)) }
         val npc =
-            Npc(ServerCacheManager.getNpc("npc.bob".asRSCM(RSCMType.NPC))!!, CoordGrid.ZERO).apply {
+            Npc("npc.bob", CoordGrid.ZERO).apply {
                 slotId = 1
                 assignUid()
             }

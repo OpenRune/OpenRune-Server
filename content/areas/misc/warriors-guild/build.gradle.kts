@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.areaChecker)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
@@ -21,5 +20,4 @@ dependencies {
     implementation(projects.api.shops)
     implementation(projects.content.generic.genericLocs)
     testImplementation(projects.api.invStorage)
-    testImplementation(libs.mockk)
 }

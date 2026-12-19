@@ -262,15 +262,9 @@ class XMarksTheSpotInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         private val objRepo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
@@ -311,7 +305,7 @@ class XMarksTheSpotInteractionTest {
             this.lampChoice = lampChoice
             val slot = (0 until 28).firstOrNull { player.inv[it]?.id == obj.asRSCM() } ?: 0
             if (player.inv[slot] == null) player.inv[slot] = InvObj(obj, 1)
-            val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getItem(obj))
             start {
                 val event = HeldObjEvents.Op1(slot, checkNotNull(inv[slot]), type, inv)
                 assertTrue(events.publish(this, event))

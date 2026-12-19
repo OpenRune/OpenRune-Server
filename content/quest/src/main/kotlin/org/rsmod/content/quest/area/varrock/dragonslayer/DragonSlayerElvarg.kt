@@ -247,7 +247,7 @@ constructor(
     private val eventBus: EventBus,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        val elvarg = checkNotNull(ServerCacheManager.getNpc(Elvarg.ELVARG.asRSCM(RSCMType.NPC)))
+        val elvarg = checkNotNull(ServerCacheManager.getNpc(Elvarg.ELVARG))
         onNpcQueue(elvarg, "queue.death") {
             var kill: NpcDeathKillContext? = null
             kill = death.deathWithDrops(this, DEATH_ANIM_DELAY, DEATH_EXTRA_TICKS) { hero, ticks ->

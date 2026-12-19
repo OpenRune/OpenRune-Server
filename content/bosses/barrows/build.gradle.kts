@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.areaChecker)
     implementation(projects.api.bosses)
     implementation(projects.api.dropTable)

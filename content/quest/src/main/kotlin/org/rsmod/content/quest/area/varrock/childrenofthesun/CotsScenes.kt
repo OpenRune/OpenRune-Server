@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.varrock.childrenofthesun
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
@@ -432,7 +430,7 @@ constructor(
     }
 
     private fun openCellGate() {
-        val type = ServerCacheManager.getObject(CellGateType.asRSCM(RSCMType.LOC)) ?: return
+        val type = ServerCacheManager.getObject(CellGateType) ?: return
         val gate = locRepo.findExact(CotsPlaces.CellGate, type) ?: return
         locRepo.del(gate, CellGateOpenTicks)
     }

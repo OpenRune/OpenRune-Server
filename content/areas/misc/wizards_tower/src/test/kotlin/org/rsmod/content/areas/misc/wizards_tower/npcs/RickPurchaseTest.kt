@@ -1,7 +1,6 @@
 package org.rsmod.content.areas.misc.wizards_tower.npcs
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import java.nio.file.Path
 import kotlin.io.path.readLines
 import org.junit.jupiter.api.AfterAll
@@ -96,8 +95,7 @@ class RickPurchaseTest {
 
     @OptIn(InternalApi::class)
     private fun playerWithCoins(coins: Int): Player = Player().apply {
-        val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
-        inv = Inventory(type, arrayOfNulls(type.size))
+                inv = Inventory("inv.inv")
         inv[0] = InvObj("obj.coins", coins)
     }
 

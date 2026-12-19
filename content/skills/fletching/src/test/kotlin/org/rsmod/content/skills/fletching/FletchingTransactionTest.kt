@@ -225,6 +225,7 @@ class FletchingTransactionTest {
         assertEquals(0, f.spoolStrings())
     }
 
+    @OptIn(InternalApi::class)
     private class Fixture {
         private val events = EventBus()
         private val coroutine = GameCoroutine()
@@ -241,15 +242,9 @@ class FletchingTransactionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
                 statMap.setXP(FLETCHING, 14_000_000)
                 statMap.setBaseLevel(FLETCHING, 99)
                 statMap.setCurrentLevel(FLETCHING, 99)

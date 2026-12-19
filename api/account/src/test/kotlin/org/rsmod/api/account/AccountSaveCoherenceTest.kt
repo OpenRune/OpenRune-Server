@@ -89,7 +89,7 @@ class AccountSaveCoherenceTest {
         manager.capturePendingSaves()
         nested.add(2)
         player.vars.backing.put(varpId, 0)
-        player.worn[0] = InvObj(checkNotNull(ServerCacheManager.getItem(swordId)), 1)
+        player.worn[0] = InvObj("obj.bronze_sword", 1)
         player.worldType = WorldType.GRIDMASTER
 
         val request = requests.single()
@@ -264,8 +264,8 @@ class AccountSaveCoherenceTest {
         characterId = 2
         processedMapClock = 1
         worldType = WorldType.MAIN
-        worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
-        worn[0] = InvObj(checkNotNull(ServerCacheManager.getItem(swordId)), 1)
+        worn = Inventory("inv.worn", 14)
+        worn[0] = InvObj("obj.bronze_sword", 1)
         invMap["inv.worn"] = worn
         vars.backing.put(varpId, 0)
     }

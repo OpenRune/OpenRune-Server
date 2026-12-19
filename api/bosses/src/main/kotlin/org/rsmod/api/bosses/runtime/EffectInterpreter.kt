@@ -331,7 +331,7 @@ class EffectInterpreter internal constructor(
 
     private fun showHeadbar(effect: Effect.Headbar) {
         val bar =
-            checkNotNull(ServerCacheManager.getHealthBar(effect.headbar.asRSCM(RSCMType.HEADBAR))) {
+            checkNotNull(ServerCacheManager.getHealthBar(effect.headbar)) {
                 "Headbar type not found: ${effect.headbar}"
             }
         val from = bar.segments * effect.fromPercent / 100
@@ -457,7 +457,7 @@ class EffectInterpreter internal constructor(
 
     private fun projAnimType(proj: Effect.Projectile): ProjAnimType {
         proj.travel?.let {
-            return ServerCacheManager.getProjectile(it.asRSCM(RSCMType.PROJANIM))
+            return ServerCacheManager.getProjectile(it)
                 ?: error("Projectile not found: $it")
         }
         val cfg = proj.config ?: ProjectileConfig()

@@ -70,7 +70,7 @@ internal object FarmingTreeRoots {
     private lateinit var thresholds: Map<Int, List<Int>>
 
     fun load() {
-        val farming = checkNotNull(ServerCacheManager.getStats(STAT_FARMING.asRSCM(RSCMType.STAT)))
+        val farming = checkNotNull(ServerCacheManager.getStats(STAT_FARMING))
         val guide = checkNotNull(SkillGuideEnums.skill_guide_skill_to_id[farming])
         thresholds =
             SkillFeaturesRow.all()

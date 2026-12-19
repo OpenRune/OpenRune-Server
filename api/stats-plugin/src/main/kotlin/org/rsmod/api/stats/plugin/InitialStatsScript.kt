@@ -1,8 +1,6 @@
 package org.rsmod.api.stats.plugin
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.vars.boolVarBit
@@ -13,7 +11,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 public class InitialStatsScript() : PluginScript() {
-    private val hitpointsStartLvl by lazy { ServerCacheManager.getStats("stat.hitpoints".asRSCM(RSCMType.STAT),)!!.minLevel }
+    private val hitpointsStartLvl by lazy { ServerCacheManager.getStats("stat.hitpoints")!!.minLevel }
     private val hitpointsStartFineXp by lazy { getFineXp(hitpointsStartLvl) }
 
     private val Player.newAccount by boolVarBit("varbit.new_player_account")

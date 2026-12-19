@@ -74,7 +74,7 @@ internal suspend fun ProtectedAccess.passDoor(
 }
 
 internal fun ProtectedAccess.setBas(bas: String?) {
-    player.bas = bas?.let { ServerCacheManager.getBas(it.asRSCM(RSCMType.BAS)) }
+    player.bas = bas?.let { ServerCacheManager.getBas(it) }
     player.rebuildAppearance()
 }
 

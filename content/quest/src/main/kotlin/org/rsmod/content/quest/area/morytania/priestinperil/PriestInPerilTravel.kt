@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.morytania.priestinperil
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -97,10 +95,10 @@ constructor(
             onOpLoc2(row.loc) { takeFromMonument(held(player)) }
             onOpLocU(row.loc) { useOnMonument(held(player), it.objType.internalName) }
         }
-        val guardian = checkNotNull(ServerCacheManager.getNpc(GUARDIAN_NPC.asRSCM(RSCMType.NPC)))
+        val guardian = checkNotNull(ServerCacheManager.getNpc(GUARDIAN_NPC))
         onEvent<NpcStateEvents.Spawn>(guardian.id.toLong()) { npc.vars[IMMUNE_MAGIC] = 1 }
         val visibleGuardian =
-            checkNotNull(ServerCacheManager.getNpc(GUARDIAN_MODEL.asRSCM(RSCMType.NPC)))
+            checkNotNull(ServerCacheManager.getNpc(GUARDIAN_MODEL))
         for (spell in spells.combatSpells()) {
             onApNpcT(visibleGuardian, spell.component) { mes(SPELL_IMMUNE_MESSAGE) }
         }
