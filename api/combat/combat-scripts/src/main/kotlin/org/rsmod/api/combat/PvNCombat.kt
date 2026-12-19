@@ -72,6 +72,7 @@ constructor(
         // default to the weapon's standard attack delay.
         val attackRate = speeds.actual(player)
         manager.setNextAttackDelay(player, attackRate)
+        if (!npc.isValidTarget()) return
 
         // Important: Special attack handlers are responsible for explicitly calling `opnpc2` (or a
         // helper function that does so) to re-engage in combat after performing the special attack.

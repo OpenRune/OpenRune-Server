@@ -34,15 +34,16 @@ constructor(
     private val deathKillHooks = deathKillHooks.sortedByDescending { it.priority }
     private var lootTrackerEventId: Int = 0
 
-    public suspend fun deathNoDrops(access: StandardNpcAccess) {
-        access.death(npcRepo, players)
+    public suspend fun deathNoDrops(access: StandardNpcAccess, deathDelay: Int? = null) {
+        access.death(npcRepo, players, deathDelay)
     }
 
     public suspend fun deathWithDrops(
         access: StandardNpcAccess,
         dropCoords: CoordGrid = access.coords,
+        deathDelay: Int? = null,
     ) {
-        access.death(npcRepo, players)
+        access.death(npcRepo, players, deathDelay)
         access.npc.spawnDeathDrops(dropCoords)
     }
 
@@ -146,9 +147,15 @@ private var Npc.aggressivePlayer by typePlayerUidVarn("varn.aggressive_player")
  *   for queued deaths by default. However, if you override death queues for specific npc types
  *   (`onNpcQueue(npc_type, queues.death)`), you must explicitly handle drop spawns in the script by
  *   injecting `NpcDeath` and calling either [NpcDeath.deathWithDrops] or [NpcDeath.spawnDrops].
+ * - [deathDelay] overrides the number of ticks to wait after starting the death animation before
+ *   removing the npc.
  */
-public suspend fun StandardNpcAccess.death(npcRepo: NpcRepository, players: PlayerList) {
-    death(npcRepo, players, onAnimation = null)
+public suspend fun StandardNpcAccess.death(
+    npcRepo: NpcRepository,
+    players: PlayerList,
+    deathDelay: Int? = null,
+) {
+    death(npcRepo, players, onAnimation = null, deathDelay = deathDelay)
 }
 
 private suspend fun StandardNpcAccess.death(
@@ -156,6 +163,7 @@ private suspend fun StandardNpcAccess.death(
     players: PlayerList,
     animationClientDelay: Int = 0,
     extraAnimationTicks: Int = 0,
+    deathDelay: Int? = null,
     onAnimation: ((Int) -> Unit)?,
 ) {
     walk(coords)
@@ -181,7 +189,12 @@ private suspend fun StandardNpcAccess.death(
     }
 
     val deathAnim = param(params.death_anim)
-    val duration = deathAnim.tickDuration + extraAnimationTicks
+    val duration =
+        if (deathDelay != null) {
+            deathDelay
+        } else {
+            deathAnim.tickDuration + extraAnimationTicks
+        }
     check(duration > 0) { "Death animation duration must be positive: $deathAnim" }
     anim(RSCM.getReverseMapping(RSCMType.SEQ, deathAnim.id), delay = animationClientDelay)
     onAnimation?.invoke(duration)
