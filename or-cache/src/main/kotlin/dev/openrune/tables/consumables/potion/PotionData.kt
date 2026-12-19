@@ -1343,6 +1343,49 @@ internal enum class PotionData(
         raidOnly = "chambers_of_xeric",
     ),
 
+    COX_ANTIPOISON_WEAK(
+        key = "cox_antipoison_weak",
+        displayName = "Antipoison (-)",
+        items = listOf(
+            "obj.raids_vial_antipoison_weak_4",
+            "obj.raids_vial_antipoison_weak_3",
+            "obj.raids_vial_antipoison_weak_2",
+            "obj.raids_vial_antipoison_weak_1",
+        ),
+        empty = "obj.vial_empty",
+        effect = "dbrow.effect_antipoison",
+        category = "cox_potion",
+        raidOnly = "chambers_of_xeric",
+    ),
+    COX_ANTIPOISON(
+        key = "cox_antipoison",
+        displayName = "Antipoison",
+        items = listOf(
+            "obj.raids_vial_antipoison_4",
+            "obj.raids_vial_antipoison_3",
+            "obj.raids_vial_antipoison_2",
+            "obj.raids_vial_antipoison_1",
+        ),
+        empty = "obj.vial_empty",
+        effect = "dbrow.effect_superantipoison",
+        category = "cox_potion",
+        raidOnly = "chambers_of_xeric",
+    ),
+    COX_ANTIPOISON_STRONG(
+        key = "cox_antipoison_strong",
+        displayName = "Antipoison (+)",
+        items = listOf(
+            "obj.raids_vial_antipoison_strong_4",
+            "obj.raids_vial_antipoison_strong_3",
+            "obj.raids_vial_antipoison_strong_2",
+            "obj.raids_vial_antipoison_strong_1",
+        ),
+        empty = "obj.vial_empty",
+        effect = "dbrow.effect_antidote_plus",
+        category = "cox_potion",
+        raidOnly = "chambers_of_xeric",
+    ),
+
     // Tombs of Amascut supplies.
     TOA_NECTAR(
         key = "toa_nectar",

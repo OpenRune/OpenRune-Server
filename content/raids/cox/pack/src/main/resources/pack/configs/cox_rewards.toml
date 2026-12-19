@@ -1,0 +1,7 @@
+# The reward chest's loot is taken with the reward interface open, so it can't be a protected inv.
+
+[[inventory]]
+isServerOnly = true
+id = "inv.raids_rewards"
+inherit = "inv.raids_rewards"
+protect = false
