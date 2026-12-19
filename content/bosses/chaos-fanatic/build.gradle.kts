@@ -11,5 +11,6 @@ dependencies {
     implementation(projects.api.random)
     implementation(projects.engine.game)
     implementation(projects.engine.plugin)
+    testImplementation(projects.api.invStorage)
     testImplementation(projects.api.testing.testRandom)
 }

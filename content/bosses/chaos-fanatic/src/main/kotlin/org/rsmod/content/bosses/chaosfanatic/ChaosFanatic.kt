@@ -90,7 +90,9 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
 
     override fun ScriptContext.startup() {
         BossCombat.register(this, spec, deps)
-        deps.extensionRegistry.register(DISARM_IMPACT) { context -> disarm(context.target) }
+        deps.extensionRegistry.register(DISARM_IMPACT) { context ->
+            wornUnequipOp.disarm(context.target, deps.random)
+        }
     }
 
     private fun outerBlasts(): Effect {
@@ -121,15 +123,6 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                     ),
                 ),
         )
-
-    private fun disarm(player: Player) {
-        if (!player.isValidTarget()) return
-        val slot = disarmSlot(player.worn, player.inv, deps.random) ?: return
-        val result = wornUnequipOp.unequip(player, slot, player.worn, player.inv)
-        if (result is WornUnequipResult.Fail) return
-        if (slot == Wearpos.RightHand.slot) player.clearInteraction()
-        player.mes(DISARM_MESSAGE)
-    }
 
     private companion object {
         private const val BOSS_NPC = "npc.chaos_fanatic"
@@ -166,7 +159,6 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         private const val EXPLOSION_IMPACT_SOUND = "synth.chinchompa_explode"
 
         private const val DISARM_IMPACT = "chaosfanatic.disarm_impact"
-        private const val DISARM_MESSAGE = "You have been disarmed!"
 
         private val QUOTES =
             listOf(
@@ -204,6 +196,17 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 progress = 64,
             )
     }
+}
+
+private const val DISARM_MESSAGE = "You have been disarmed!"
+
+internal fun WornUnequipOp.disarm(player: Player, random: GameRandom) {
+    if (!player.isValidTarget()) return
+    val slot = disarmSlot(player.worn, player.inv, random) ?: return
+    val result = unequip(player, slot, player.worn, player.inv)
+    if (result is WornUnequipResult.Fail) return
+    if (slot == Wearpos.RightHand.slot) player.clearInteraction()
+    player.mes(DISARM_MESSAGE)
 }
 
 internal fun disarmSlot(worn: Inventory, inv: Inventory, random: GameRandom): Int? {
