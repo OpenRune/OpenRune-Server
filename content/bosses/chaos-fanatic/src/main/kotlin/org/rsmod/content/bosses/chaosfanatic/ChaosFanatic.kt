@@ -107,29 +107,38 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         )
 
     private fun blast(tile: TargetExpr.Single, stagger: Int, impact: String): Effect =
-        projectile(
-            spotanim = SPECIAL_PROJECTILE,
-            config = blastProjectile(stagger),
-            target = tile,
-            onImpact =
-                parallel(
-                    mapSpotanim(
-                        impact,
-                        ImpactTile,
-                        height = EXPLOSION_IMPACT_HEIGHT,
-                        delay = stagger,
-                    ),
-                    sound(
-                        IMPACT_SOUND,
-                        radius = EXPLOSION_IMPACT_SOUND_RADIUS,
-                        at = ImpactTile,
-                        delay = stagger,
-                    ),
-                    whenever(
-                        targetWithin(0, of = ImpactTile),
-                        hit(Roll(0..EXPLOSION_MAX_HIT), Typeless),
-                    ),
+        withTile(
+            BLAST_TILE,
+            tile,
+            parallel(
+                projectile(
+                    spotanim = SPECIAL_PROJECTILE,
+                    config = blastProjectile(stagger),
+                    target = tile(BLAST_TILE),
                 ),
+                // Not onImpact, which runs a tick after the projectile lands.
+                after(BLAST_LAND_TICKS, blastImpact(stagger, impact), requireAlive = false),
+            ),
+        )
+
+    private fun blastImpact(stagger: Int, impact: String): Effect =
+        parallel(
+            mapSpotanim(
+                impact,
+                tile(BLAST_TILE),
+                height = EXPLOSION_IMPACT_HEIGHT,
+                delay = stagger,
+            ),
+            sound(
+                IMPACT_SOUND,
+                radius = EXPLOSION_IMPACT_SOUND_RADIUS,
+                at = tile(BLAST_TILE),
+                delay = stagger,
+            ),
+            whenever(
+                targetWithin(0, of = tile(BLAST_TILE)),
+                hit(Roll(0..EXPLOSION_MAX_HIT), Typeless),
+            ),
         )
 
     private companion object {
@@ -167,6 +176,8 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         private const val OUTER_IMPACT = "spotanim.firewave_impact"
         private const val EXPLOSION_IMPACT_HEIGHT = 75
         private const val EXPLOSION_IMPACT_SOUND_RADIUS = 5
+        private const val BLAST_TILE = "blast"
+        private const val BLAST_LAND_TICKS = 5
         private const val SECOND_BLAST_STAGGER = 2
         private const val THIRD_BLAST_STAGGER = 4
 
