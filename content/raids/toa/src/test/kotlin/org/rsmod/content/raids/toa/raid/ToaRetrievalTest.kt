@@ -275,17 +275,19 @@ class ToaRetrievalTest {
     }
 
     @Test
-    fun `an old Tombs wipe saved beside a grave moves to the chest and drops the empty grave`() {
+    fun `an old save with items beside a grave leaves them in the grave`() {
         val f = Fixture()
         f.player.graveCoords = CoordGrid(3222, 3218, 0)
-        f.grave[0] = InvObj(SHARK, 1)
-        f.player.retrievalLocked = 1
+        f.grave[0] = InvObj(LOBSTER, 1)
+        f.grave[1] = InvObj(SHARK, 1)
 
-        assertTrue(f.migrate())
+        assertFalse(f.migrate())
+        assertFalse(f.migrate())
 
-        assertTrue(f.grave.isEmpty())
-        assertEquals(1, f.chest.count(SHARK))
-        assertEquals(1, f.player.retrievalLocked)
+        assertEquals(1, f.grave.count(LOBSTER))
+        assertEquals(1, f.grave.count(SHARK))
+        assertTrue(f.chest.isEmpty())
+        assertEquals(CoordGrid(3222, 3218, 0), f.player.graveCoords)
     }
 
     @Test

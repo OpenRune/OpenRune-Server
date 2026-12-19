@@ -71,21 +71,23 @@ internal object ToaRetrieval {
         )
 
     /**
-     * Saves from before the chest had its own inventory keep its items in the gravestone's. The
-     * old death sequence emptied that inventory straight after every ordinary death, so anything
-     * such a save holds there is the chest's, even beside a grave's coordinates. The move runs
-     * once per account; after it the inventory belongs to graves alone. Returns whether the save
-     * still points at a grave that is now empty.
+     * Saves from before the chest had its own inventory keep its items in the gravestone's. With no
+     * grave on the save, anything there is the chest's, so it moves across. With a grave, the items
+     * could be the grave's own from a build before the Tombs cleanup hook, so they stay where they
+     * are and the grave (or Death's Office, once it expires) hands them back. The check runs once
+     * per account; after it the inventory belongs to graves alone. Returns whether the save points
+     * at a grave with nothing in it, which the caller removes.
      */
     fun migrateLegacy(player: Player): Boolean {
         if (player.legacyMigrated == 1) return false
         val legacy = player.grave
-        if (legacy.isNotEmpty()) {
+        val hasGrave = player.graveCoords != null
+        if (legacy.isNotEmpty() && !hasGrave) {
             val moved = player.invMoveAll(from = legacy, into = player.retrievalChest)
             if (moved.failure) return false
         }
         player.legacyMigrated = 1
-        return player.graveCoords != null
+        return hasGrave && legacy.isEmpty()
     }
 
     fun discard(player: Player) {
