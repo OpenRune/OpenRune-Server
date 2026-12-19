@@ -379,11 +379,16 @@ Default to no comments; the code and its names should carry the meaning.
 
 ## Unit tests — where they earn their keep
 
-Write tests for two kinds of code, and verify everything else in a live client:
+Tests go where a break would be silent or expensive. The question is not whether code
+*can* be tested but whether a mistake in it would go unnoticed — if a bug shows up the
+moment you look at the thing in a client, or the compiler catches it, it does not need
+a test. These three are where that bar is met; verify everything else in a live client.
 
 - **Complex logic and maths**: combat formulas, accuracy/max-hit rolls, drop-rate
   and probability maths, XP curves, pathing/geometry, multi-branch state machines —
-  anything where an off-by-one or wrong rounding is silent in play.
+  anything where an off-by-one or wrong rounding is silent in play. Complex means the
+  maths itself carries the risk; a threshold, interval or flag comparison is not
+  complex however many branches it has.
 - **Anything that moves items** in or out of an inventory, bank, shop, trade,
   equipment slot or ground stack. Every such flow needs a test proving no item can
   be duplicated or lost. Cover the dupe paths:
@@ -393,10 +398,19 @@ Write tests for two kinds of code, and verify everything else in a live client:
     check and the take (dropped, banked, already consumed);
   - every item taken is accounted for: total count of each obj before and after
     matches what the action is meant to do.
+- **Edits to `engine/`**: the game loop, event bus, routing, coroutines, service
+  lifecycle and the collections every plugin sits on. A regression here is silent
+  and repo-wide, so changed behaviour needs a test pinning it.
 
 Skip tests for straight-line content wiring (dialogue, simple op handlers, NPC
 spawns, interface layout) and for config-matches-cache/wiki checks — the live
 client covers those.
+
+Keep the ones you do write proportionate. One test pinning the behaviour beats six
+walking variations of the same arithmetic, and a rule simple enough to read at a glance
+— a threshold, an interval, a flag, a constant lookup — is cheaper left untested than
+maintained forever. When a change sits on the edge, say so in a sentence and let the
+user decide instead of writing the test anyway.
 
 ## Testing changes in a live client
 
