@@ -465,8 +465,8 @@ class HerbloreProductionTest {
             statMap.setXP(stat, 224_463)
             statMap.setBaseLevel(stat, 58)
             statMap.setCurrentLevel(stat, 58)
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
         private val events = EventBus()
         private val coroutine = GameCoroutine("huasca-production-test")

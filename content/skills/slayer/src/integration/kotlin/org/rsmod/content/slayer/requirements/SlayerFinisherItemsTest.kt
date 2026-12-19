@@ -1,8 +1,6 @@
 package org.rsmod.content.slayer.requirements
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -16,9 +14,9 @@ import org.rsmod.game.inv.InvObj
 @ResourceLock("ServerCacheManager")
 class SlayerFinisherItemsTest {
     private fun finisher(npc: String) =
-        SlayerRules.finisher(ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC))!!)!!
+        SlayerRules.finisher(ServerCacheManager.getNpc(npc)!!)!!
 
-    private fun item(symbol: String) = ServerCacheManager.getItem(symbol.asRSCM(RSCMType.OBJ))!!
+    private fun item(symbol: String) = ServerCacheManager.getItem(symbol)!!
 
     @Test
     fun GameTestState.`salt is used up one bag at a time`() =

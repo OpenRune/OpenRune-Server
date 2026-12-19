@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -27,7 +25,7 @@ constructor(private val cutting: TreeCutting, private val stumps: FarmingTreeStu
         val grown = state.grown(crop) && state.phase == Phase.CHECKED
         if (crop.harvest != HarvestModel.CHOP || !grown) return false
         // UNVERIFIED: farmed tree woodcutting level/xp equal the wild tree (wiki description)
-        val type = crop.woodLoc?.let { ServerCacheManager.getObject(it.asRSCM(RSCMType.LOC)) }
+        val type = crop.woodLoc?.let { ServerCacheManager.getObject(it) }
         if (type == null) return false
 
         if (!with(cutting) { canCut(type) }) return true

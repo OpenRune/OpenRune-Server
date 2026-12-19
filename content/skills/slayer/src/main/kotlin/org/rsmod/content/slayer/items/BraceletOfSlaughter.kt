@@ -1,6 +1,6 @@
 package org.rsmod.content.slayer.items
 
-import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import org.rsmod.api.invtx.invDel
@@ -17,7 +17,11 @@ object BraceletOfSlaughter {
     const val MAX_CHARGES = 30
     private const val PROC_ROLL_EXCLUSIVE = 4
 
-    private val BLOCKED_NPCS = listOf("npc.tzhaar_fightcave_swarm_boss", "npc.inferno_tzkalzuk_placeholder")
+    private val BLOCKED_NPCS: Set<Int> =
+        setOf(
+            "npc.tzhaar_fightcave_swarm_boss".asRSCM(RSCMType.NPC),
+            "npc.inferno_tzkalzuk_placeholder".asRSCM(RSCMType.NPC),
+        )
 
     private const val ELITE_COMBAT_ACHIEVEMENTS_COMPLETE = false
     private const val COMBAT_ACHIEVEMENT_RECHARGE_ROLL = 10
@@ -64,10 +68,7 @@ object BraceletOfSlaughter {
         player.slaughterBraceletCharges = MAX_CHARGES
     }
 
-    private fun isBlockedNpc(npc: Npc): Boolean {
-        val internal = RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id) ?: return false
-        return internal in BLOCKED_NPCS
-    }
+    private fun isBlockedNpc(npc: Npc): Boolean = npc.visType.id in BLOCKED_NPCS
 
     private fun charges(player: Player): Int =
         player.slaughterBraceletCharges.takeUnless { it == 0 } ?: MAX_CHARGES

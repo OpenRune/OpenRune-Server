@@ -1,8 +1,6 @@
 package org.rsmod.content.minigames.gauntlet.hunllef
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -44,7 +42,7 @@ internal constructor(
             onModifyHit = { countOffPrayerAttack() },
         )
         for (name in HunllefSpecs.TYPES) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)) ?: continue
+            val type = ServerCacheManager.getNpc(name) ?: continue
             onNpcQueue(type, "queue.death") { death() }
         }
     }
@@ -84,7 +82,7 @@ internal constructor(
         anim(DEATH_PART_B)
         val corrupted = run?.mode?.corrupted == true
         val deathType = if (corrupted) DEATH_NPC_HM else DEATH_NPC
-        ServerCacheManager.getNpc(deathType.asRSCM(RSCMType.NPC))?.let { changeType(it, Int.MAX_VALUE) }
+        ServerCacheManager.getNpc(deathType)?.let { changeType(it, Int.MAX_VALUE) }
         delay(EXIT_DELAY)
         deps.npcRepo.del(npc, Int.MAX_VALUE)
         if (run != null && player != null) leave(player, run)

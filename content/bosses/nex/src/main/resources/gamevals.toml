@@ -7,7 +7,7 @@ nex_curse_in = 106
 nex_curse_step = 107
 
 [gamevals.dbtable]
-nex_phases = 65501
+nex_phases = 65489
 
 [gamevals.dbrow]
 nex_phase_smoke = 63811

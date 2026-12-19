@@ -101,7 +101,7 @@ class BankEquipmentTest {
     private fun GameTestScope.extraOp(layout: Layout, slot: Int) {
         // BankOpenScript sets events for both bankside components on open; no layout toggle exists.
         player.openBank(eventBus)
-        val component = ServerCacheManager.fromComponent(layout.component.asRSCM(RSCMType.COMPONENT))
+        val component = ServerCacheManager.fromComponent(layout.component)
         player.ifButton(component, comsub = slot, op = layout.extraOp)
     }
 

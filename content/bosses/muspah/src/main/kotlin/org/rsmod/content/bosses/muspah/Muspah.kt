@@ -175,10 +175,10 @@ constructor(
 
     override val spec: BossSpec by lazy {
         val teleportWindup =
-            (ServerCacheManager.getAnim(TELEPORT_DISAPPEAR_SEQ.asRSCM(RSCMType.SEQ))?.tickDuration ?: 1)
+            (ServerCacheManager.getAnim(TELEPORT_DISAPPEAR_SEQ)?.tickDuration ?: 1)
                 .coerceAtLeast(1)
         val shockwaveWindup =
-            (ServerCacheManager.getAnim(FINAL_WINDUP_SEQ.asRSCM(RSCMType.SEQ))?.tickDuration
+            (ServerCacheManager.getAnim(FINAL_WINDUP_SEQ)?.tickDuration
                     ?: FINAL_WINDUP_FALLBACK_TICKS)
                 .coerceAtLeast(1)
         val teleportDuration = teleportWindup + TELEPORT_STEP_TICKS * (TELEPORT_LOOP.size + 1) + 2

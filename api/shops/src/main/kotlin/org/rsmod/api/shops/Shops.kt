@@ -142,7 +142,7 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
     }
 
     private fun String.toInventory(observer: Player): Inventory {
-        val unpacked = ServerCacheManager.getInventory(this.asRSCM(RSCMType.INV)) ?: error("Error getting inv")
+        val unpacked = ServerCacheManager.getInventory(this) ?: error("Error getting inv")
         return if (unpacked.scope == InvScope.Shared) {
             sharedInv()
         } else {
@@ -154,19 +154,19 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         globalInvs.getOrPut(this) { createSharedInv() }
 
     private fun String.createSharedInv(): Inventory {
-        val unpacked = ServerCacheManager.getInventory(this.asRSCM(RSCMType.INV)) ?: error("Error getting inv")
+        val unpacked = ServerCacheManager.getInventory(this) ?: error("Error getting inv")
         check(unpacked.scope == InvScope.Shared) {
             "`shopInv` must have shared scope. (shopInv=$unpacked)"
         }
-        return Inventory.create(RSCM.getReverseMapping(RSCMType.INV, unpacked.id))
+        return Inventory.create(this)
     }
 
     private fun String.privateInv(player: Player): Inventory {
-        val unpacked = ServerCacheManager.getInventory(this.asRSCM(RSCMType.INV)) ?: error("Error getting inv")
+        val unpacked = ServerCacheManager.getInventory(this) ?: error("Error getting inv")
         check(unpacked.scope != InvScope.Shared) {
             "`shopInv` must not have shared scope. (shopInv=$unpacked)"
         }
-        return player.invMap.getOrPut(RSCM.getReverseMapping(RSCMType.INV, unpacked.id))
+        return player.invMap.getOrPut(this)
     }
 }
 

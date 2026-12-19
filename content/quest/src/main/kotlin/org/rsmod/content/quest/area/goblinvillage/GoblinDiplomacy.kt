@@ -736,7 +736,7 @@ constructor(
             grubfoot.faceSquare(r[CURTAIN_FRONT_TILE])
             curtain(CURTAIN_CLOSING)
             access.delay(4)
-            grubfoot.transmog(checkNotNull(ServerCacheManager.getNpc(tryOn.asRSCM(RSCMType.NPC))), Int.MAX_VALUE)
+            grubfoot.transmog(checkNotNull(ServerCacheManager.getNpc(tryOn)), Int.MAX_VALUE)
             curtain(CURTAIN_OPEN)
             access.delay(1)
             grubfoot.teleport(collision, r[CURTAIN_FRONT_TILE])

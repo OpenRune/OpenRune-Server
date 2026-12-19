@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.thieving
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -232,7 +230,7 @@ constructor(
     }
 
     private fun describe(obj: String, count: Int): String {
-        val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: obj
+        val name = ServerCacheManager.getItem(obj)?.name ?: obj
         val lower = name.replaceFirstChar { it.lowercase() }
         if (count > 1) return "$count ${lower}s"
         val article = if (lower.first() in "aeiou") "an" else "a"

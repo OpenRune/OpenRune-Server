@@ -4,8 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.fastutil)
-    implementation(libs.guice)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
@@ -17,7 +15,6 @@ dependencies {
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.random)
     implementation(projects.api.repo)
     implementation(projects.api.script)
@@ -31,5 +28,4 @@ dependencies {
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.invtx)
     testImplementation(projects.server.services)
-    testImplementation(libs.mockk)
 }

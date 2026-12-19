@@ -7,7 +7,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(libs.rsprot.api)
     implementation(projects.api.account)
     implementation(projects.api.areaChecker)

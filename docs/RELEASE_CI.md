@@ -10,6 +10,10 @@ OpenRune Server ships runnable releases through the [Release Server](../workflow
    - `:or-cache:freshCache` — rebuilds the compiled cache under `.data/`
    - `:or-cache:mergePluginGamevals` — merges `content/**/gamevals.toml` and `api/**/gamevals.toml` into `.data/gamevals/*.rscm`
    - `:server:app:shadowJar` — produces the fat jar as `server/app/build/libs/server.jar`
+
+   The build passes `-PpostgresBinaries=all` so the embedded-PostgreSQL binaries for every
+   platform are bundled and the released jar starts anywhere. Local builds default to the host
+   platform only; pass the same flag (or a comma-separated subset) when you need a portable jar.
 4. **Bundle the release** into `openrune-server-release.zip` containing:
    - `server.jar`
    - `game.yml`

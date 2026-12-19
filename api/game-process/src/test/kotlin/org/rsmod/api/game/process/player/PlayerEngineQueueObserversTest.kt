@@ -1,8 +1,6 @@
 package org.rsmod.api.game.process.player
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.StatType
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -28,7 +26,7 @@ class PlayerEngineQueueObserversTest {
     private val player = Player()
     private val bus = EventBus()
     private val attack: StatType
-        get() = checkNotNull(ServerCacheManager.getStats("stat.attack".asRSCM(RSCMType.STAT)))
+        get() = checkNotNull(ServerCacheManager.getStats("stat.attack"))
 
     @Test
     fun `a stat advance reports the previous and new base level`() {

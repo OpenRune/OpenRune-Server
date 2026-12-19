@@ -77,7 +77,7 @@ internal fun DaddysHomeFurnitureRow.isSameFurniture(other: DaddysHomeFurnitureRo
     rowId == other.rowId
 
 private val clothType: ItemServerType
-    get() = checkNotNull(ServerCacheManager.getItem(DaddysHomeFurniture.CLOTH.asRSCM(RSCMType.OBJ)))
+    get() = checkNotNull(ServerCacheManager.getItem(DaddysHomeFurniture.CLOTH))
 
 private val DaddysHomeFurnitureRow.menuText: String
     get() {
