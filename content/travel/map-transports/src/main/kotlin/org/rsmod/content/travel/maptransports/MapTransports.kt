@@ -20,6 +20,8 @@ data class MapTransport(
  * gamevals. Item, quest and var conditions remain metadata for the transport fallback.
  */
 object MapTransports {
+    private val TELEPORT_LEVERS = setOf("loc.magearena_lever_in", "loc.magearena_lever_out")
+
     fun parse(
         text: String,
         teleportType: TeleportType = TeleportType.Exempt,
@@ -48,7 +50,7 @@ object MapTransports {
                 loc = loc,
                 skills = skillsOf(cells.getOrNull(skills)),
                 duration = cells.getOrNull(duration)?.trim()?.toIntOrNull() ?: 1,
-                teleportType = teleportType,
+                teleportType = if (loc in TELEPORT_LEVERS) TeleportType.WildernessLevelExempt else teleportType,
             )
         }
     }

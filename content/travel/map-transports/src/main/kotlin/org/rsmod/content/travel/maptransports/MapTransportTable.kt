@@ -16,7 +16,8 @@ import org.rsmod.api.player.protect.ProtectedAccess
 class MapTransportTable @Inject constructor() {
     val rows: List<MapTransport> =
         WALKED_FILES.flatMap { MapTransports.parse(read(it), TeleportType.Exempt) } +
-            TELEPORT_FILES.flatMap { MapTransports.parse(read(it), TeleportType.Standard) }
+            MapTransports.parse(read(LEVER_FILE), TeleportType.WildernessLevelExempt) +
+            MapTransports.parse(read(PORTAL_FILE), TeleportType.Standard)
 
     val byLocAndOp: Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
         for (row in rows) {
@@ -57,6 +58,7 @@ class MapTransportTable @Inject constructor() {
 
     private companion object {
         val WALKED_FILES = listOf("transports.tsv", "agility_shortcuts.tsv")
-        val TELEPORT_FILES = listOf("teleportation_levers.tsv", "teleportation_portals.tsv")
+        const val LEVER_FILE = "teleportation_levers.tsv"
+        const val PORTAL_FILE = "teleportation_portals.tsv"
     }
 }
