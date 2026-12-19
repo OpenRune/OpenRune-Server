@@ -7,7 +7,6 @@ import dev.openrune.map.GameMapDecoder
 import dev.openrune.map.loc.MapLocListDecoder
 import dev.openrune.map.tile.MapTileDecoder
 import dev.openrune.map.util.InlineByteBuf
-import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
@@ -49,7 +48,7 @@ class MisthalinManorNativeMapTest {
                     }
                 }
             }
-            val stairs = locs.single { it.id == "loc.mistmyst_stairs_up".asRSCM() }
+            val stairs = locs.single { it.isType("loc.mistmyst_stairs_up") }
             assertEquals(CoordGrid(1633, 4825), stairs.coords)
             assertEquals(10, stairs.shapeId)
             assertEquals(2, stairs.angleId)
@@ -61,21 +60,21 @@ class MisthalinManorNativeMapTest {
                 destWidth = stairs.width, destLength = stairs.length, locShape = stairs.shapeId,
                 locAngle = stairs.angleId, blockAccessFlags = stairs.forceApproachFlags, moveNear = false)
             assertTrue(route.success, "Native staircase must be reachable from inside the entrance")
-            val tree = locs.single { it.id == "loc.mistmyst_tree".asRSCM() }
+            val tree = locs.single { it.isType("loc.mistmyst_tree") }
             val garden = MisthalinCoords.BrokenWallEast
             val treeRoute = RouteFinding(collision).findRoute(level = 0,
                 srcX = garden.x, srcZ = garden.z, destX = tree.x, destZ = tree.z,
                 destWidth = tree.width, destLength = tree.length, locShape = tree.shapeId,
                 locAngle = tree.angleId, blockAccessFlags = tree.forceApproachFlags, moveNear = false)
             assertTrue(treeRoute.success, "Observe tree must be reachable: $tree")
-            val painting = locs.single { it.id == "loc.mistmyst_painting".asRSCM() }
+            val painting = locs.single { it.isType("loc.mistmyst_painting") }
             assertEquals(CoordGrid(1632, 4833), painting.coords)
             assertEquals(4, painting.shapeId)
             assertEquals(2, painting.angleId)
-            val barrel = locs.single { it.id == "loc.mistmyst_barrel".asRSCM() }
+            val barrel = locs.single { it.isType("loc.mistmyst_barrel") }
             assertEquals(CoordGrid(1615, 4829), barrel.coords)
             assertEquals(10, barrel.shapeId)
-            val sapphireDoor = locs.single { it.id == "loc.mistmyst_door_sapphire".asRSCM() }
+            val sapphireDoor = locs.single { it.isType("loc.mistmyst_door_sapphire") }
             assertEquals(CoordGrid(1628, 4829), sapphireDoor.coords)
             assertEquals(0, sapphireDoor.shapeId)
             assertEquals(0, sapphireDoor.angleId)

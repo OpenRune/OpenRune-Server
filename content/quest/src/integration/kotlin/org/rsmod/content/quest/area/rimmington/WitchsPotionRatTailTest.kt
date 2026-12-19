@@ -44,7 +44,7 @@ class WitchsPotionRatTailTest {
             player.observerUUID = 1L
             player.setVarBit("varbit.witchs_potion_progress", 1)
             val other = registerPlayer(GROUND).apply { observerUUID = 2L }
-            val ratType = checkNotNull(ServerCacheManager.getNpc("npc.rat_indoors".asRSCM(RSCMType.NPC)))
+            val ratType = checkNotNull(ServerCacheManager.getNpc("npc.rat_indoors"))
             val tailId = TAIL.asRSCM(RSCMType.OBJ)
             fun tails() = deps.repo.findAll(GROUND).filter { it.type == tailId }
 

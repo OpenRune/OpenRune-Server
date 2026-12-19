@@ -1,6 +1,5 @@
 package org.rsmod.api.invtx
 
-import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvStackType
@@ -25,7 +24,7 @@ public fun Player.invAddOrDrop(
     coords: CoordGrid = this.coords,
     inv: Inventory = this.inv,
 ): Boolean {
-    val transaction = invAdd(inv, RSCM.getReverseMapping(RSCMType.OBJ, type.asRSCM(RSCMType.OBJ)), count = count)
+    val transaction = invAdd(inv, type, count = count)
     if (transaction.success) {
         return true
     }

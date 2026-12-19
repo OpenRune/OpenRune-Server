@@ -32,7 +32,7 @@ internal class GodwarsKillCountHook @Inject constructor(private val areas: AreaC
 
     private fun Player.increment(varbit: String) {
         val next = vars[varbit] + 1
-        val type = ServerCacheManager.getVarbit(varbit.asRSCM(RSCMType.VARBIT))
+        val type = ServerCacheManager.getVarbit(varbit)
         val max = type?.bits?.bitMask ?: Int.MAX_VALUE.toLong()
         VarPlayerIntMapSetter.set(this, varbit, next.coerceAtMost(max.toInt()))
     }

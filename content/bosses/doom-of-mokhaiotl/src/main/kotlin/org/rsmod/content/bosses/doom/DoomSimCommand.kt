@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.doom
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
@@ -36,7 +34,7 @@ internal constructor(
             player.mes("Use as ::doomsim <levels> [startLevel] (ex: ::doomsim 12, ::doomsim 5 8)")
             return
         }
-        val type = ServerCacheManager.getNpc(DoomNpcs.BOSS.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(DoomNpcs.BOSS) ?: return
         val dummy = Npc(type, player.coords)
         loot.reset(player)
         for (level in first..last) {

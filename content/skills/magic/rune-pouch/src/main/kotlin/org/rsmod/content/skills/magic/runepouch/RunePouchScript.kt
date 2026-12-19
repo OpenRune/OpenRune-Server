@@ -3,7 +3,6 @@ package org.rsmod.content.skills.magic.runepouch
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import org.rsmod.api.player.output.objExamine
@@ -163,7 +162,7 @@ class RunePouchScript : PluginScript() {
     }
 
     private fun ProtectedAccess.examine(rune: String) {
-        val type = ServerCacheManager.getItem(rune.asRSCM(RSCMType.OBJ)) ?: return
+        val type = ServerCacheManager.getItem(rune) ?: return
         player.objExamine(type, 1, 0)
     }
 

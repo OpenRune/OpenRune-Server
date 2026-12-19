@@ -1,7 +1,6 @@
 package org.rsmod.content.generic.locs
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.AfterAll
@@ -67,7 +66,7 @@ class PickableSeedTest {
         uuid = 893L
         slotId = 1
         assignUid()
-        inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+        inv = Inventory("inv.inv", 28)
     }
 
     private class SilentClient : Client<Any, Any> {

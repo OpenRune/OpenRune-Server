@@ -60,3 +60,7 @@ logs/
 .claude/settings.local.json
 .mcp.json
 /bench
+
+# Python bytecode from tools/scripts
+__pycache__/
+*.pyc

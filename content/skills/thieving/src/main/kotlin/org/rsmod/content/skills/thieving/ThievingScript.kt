@@ -408,7 +408,7 @@ constructor(
             ?: pocketOwnerName(npc.visType.name, target.lowercaseName, target.properName)
 
     private fun describe(obj: String, count: Int): String {
-        val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: obj
+        val name = ServerCacheManager.getItem(obj)?.name ?: obj
         val lower = name.replaceFirstChar { it.lowercase() }
         if (count > 1) return "$count x $lower"
         val article = if (lower.first() in "aeiou") "an" else "a"

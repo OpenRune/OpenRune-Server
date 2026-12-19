@@ -444,7 +444,7 @@ public class ProtectedAccess(
     }
 
     public fun transmog(npcType: String) {
-        player.transmog = ServerCacheManager.getNpc(npcType.asRSCM(RSCMType.NPC))
+        player.transmog = ServerCacheManager.getNpc(npcType)
     }
 
     public fun resetTransmog() {
@@ -2027,7 +2027,7 @@ public class ProtectedAccess(
      */
     public suspend fun delayBySeq(anim: String, extra: Int = 0) {
         val cycles =
-            ServerCacheManager.getAnim(anim.asRSCM(RSCMType.SEQ))?.totalDelay ?: (2 + extra)
+            ServerCacheManager.getAnim(anim)?.totalDelay ?: (2 + extra)
         require(cycles > 0) { "`cycles` must be greater than 0. (cycles=$cycles)" }
         val modal = player.ui.getModalOrNull("component.toplevel_osrs_stretch:mainmodal")
         player.delay(cycles)

@@ -242,7 +242,7 @@ constructor(
         statAdvance(stat, xp.toDouble(), rate = 1.0, globalRate = 1.0)
         soundSynth(WISH_SOUND)
         val skill =
-            ServerCacheManager.getStats(stat.asRSCM(RSCMType.STAT))
+            ServerCacheManager.getStats(stat)
                 ?.displayName
                 ?.replaceFirstChar(Char::uppercaseChar)
         mesbox("Your wish has been granted!<br>You have been awarded $xp $skill XP!")

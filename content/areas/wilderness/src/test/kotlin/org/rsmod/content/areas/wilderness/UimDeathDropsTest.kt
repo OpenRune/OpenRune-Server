@@ -307,10 +307,7 @@ class UimDeathDropsTest {
             }
 
         private fun inventory(type: String, size: Int) =
-            Inventory(
-                checkNotNull(ServerCacheManager.getInventory(type.asRSCM())),
-                arrayOfNulls(size),
-            )
+            Inventory(type, size)
     }
 
     private companion object {

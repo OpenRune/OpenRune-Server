@@ -73,24 +73,24 @@ public fun Player.ifSetObj(target: String, obj: InvObj, zoomOrCount: Int) {
 }
 
 public fun Player.ifSetAnim(internal: String, seq: SequenceServerType?) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetAnim(target.interfaceId, target.component, seq?.id ?: -1))
 }
 
 public fun Player.ifSetPlayerHead(internal: String) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetPlayerHead(target.interfaceId, target.component))
 }
 
 /** @see [IfSetNpcHead] */
 public fun Player.ifSetNpcHead(internal: String, npc: String) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetNpcHead(target.interfaceId, target.component, npc.asRSCM(RSCMType.NPC)))
 }
 
 /** @see [IfSetNpcHeadActive] */
 public fun Player.ifSetNpcHeadActive(internal: String, npcSlotId: Int) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetNpcHeadActive(target.interfaceId, target.component, npcSlotId))
 }
 
@@ -241,7 +241,7 @@ public fun Player.ifSetEvents(internal: String, range: IntRange, vararg event: I
     // Permissions use the same canonical component as button handlers, not the wire target.
     ui.events.add(internal, range, packed)
 
-    val target = ui.translate(Component(internal.asRSCM(RSCMType.COMPONENT)))
+    val target = ui.translate(Component(internal))
 
     val packedHigh = (packed shr 32).toInt()
     val packedLow = packed.toInt()
@@ -258,12 +258,12 @@ public fun Player.ifSetEvents(internal: String, range: IntRange, vararg event: I
 }
 
 public fun Player.ifSetText(internal: String, text: String) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetText(target.interfaceId, target.component, text))
 }
 
 public fun Player.ifSetHide(internal: String, hide: Boolean) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetHide(target.interfaceId, target.component, hide))
 }
 
@@ -279,7 +279,7 @@ public fun Player.ifMoveTop(dest: String, eventBus: EventBus) {
         "This function can only be used after `ifOpenTop` has been called. " +
             "Use `ifOpenTop` instead."
     }
-    val destInterface = ServerCacheManager.getInterface(dest.asRSCM(RSCMType.INTERFACE))
+    val destInterface = ServerCacheManager.getInterface(dest)
         ?: error("Could not find interface $dest")
     eventBus.publish(IfMoveTop(this, destInterface))
 }
@@ -306,7 +306,7 @@ public fun Player.ifCloseModal(interf: String, eventBus: EventBus) {
 
 public fun Player.ifCloseChat(eventBus: EventBus) {
     val target =
-        ServerCacheManager.fromComponent("component.chatbox:chatmodal".asRSCM(RSCMType.COMPONENT))
+        ServerCacheManager.fromComponent("component.chatbox:chatmodal")
             .toIdComponent()
     if (target !in ui.modals) {
         return
@@ -319,7 +319,7 @@ public fun Player.ifCloseOverlay(interf: String, eventBus: EventBus) {
 }
 
 private fun Player.openModal(interf: String, internal: String, eventBus: EventBus) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     val idComponent = target.toIdComponent()
     val interfaceID = interf.asRSCM(RSCMType.INTERFACE)
     val idInterface =
@@ -342,7 +342,7 @@ public fun Player.setColour(component: String, colour: Color) {
 }
 
 private fun Player.openOverlay(interf: String, internal: String, eventBus: EventBus) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     val idComponent = target.toIdComponent()
     val interfaceID = interf.asRSCM(RSCMType.INTERFACE)
     val idInterface =
@@ -362,7 +362,7 @@ private fun Player.openOverlay(interf: String, internal: String, eventBus: Event
 
 private fun Player.closeModal(interf: String, eventBus: EventBus) {
     val idInterface =
-        ServerCacheManager.getInterface(interf.asRSCM(RSCMType.INTERFACE))?.toIdInterface()
+        ServerCacheManager.getInterface(interf)?.toIdInterface()
             ?: error("Could not find interface $interf")
     val target = ui.modals.getComponent(idInterface)
     if (target != null) {
@@ -379,9 +379,7 @@ private fun Player.closeModal(interf: UserInterface, target: Component, eventBus
     val translated = ui.translate(target)
     client.write(IfCloseSub(translated.parent, translated.child))
     // Continue already resets the chat state before resuming; interruption resets after close.
-    if (target.packed !in ui.closeQueue &&
-        interf.id == "interface.messagebox".asRSCM(RSCMType.INTERFACE)
-    ) {
+    if (target.packed !in ui.closeQueue && interf.isType("interface.messagebox")) {
         resetMessageboxChatState()
     }
 
@@ -392,7 +390,7 @@ private fun Player.closeModal(interf: UserInterface, target: Component, eventBus
 
 private fun Player.closeOverlay(interf: String, eventBus: EventBus) {
     val idInterface =
-        ServerCacheManager.getInterface(interf.asRSCM(RSCMType.INTERFACE))?.toIdInterface()
+        ServerCacheManager.getInterface(interf)?.toIdInterface()
             ?: error("Could not find interface $interf")
     val target = ui.overlays.getComponent(idInterface)
     if (target != null) {
@@ -731,11 +729,11 @@ private fun Player.ifSetObj(target: String, obj: Int, zoomOrCount: Int) {
 }
 
 public fun Player.ifSetModel(internal: String, model: Int) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetModelV2(target.interfaceId, target.component, model))
 }
 
 public fun Player.ifSetRotateSpeed(internal: String, xSpeed: Int, ySpeed: Int) {
-    val target = ServerCacheManager.fromComponent(internal.asRSCM(RSCMType.COMPONENT))
+    val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetRotateSpeed(target.interfaceId, target.component, xSpeed, ySpeed))
 }

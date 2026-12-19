@@ -104,7 +104,7 @@ class GildedAltarEventsTest {
         }
 
     private fun GameTestScope.use(interactions: LocUInteractions, altar: BoundLocInfo) {
-        val bone = checkNotNull(ServerCacheManager.getItem("obj.dragon_bones".asRSCM(RSCMType.OBJ)))
+        val bone = checkNotNull(ServerCacheManager.getItem("obj.dragon_bones"))
         player.withProtectedAccess {
             interactions.interactOp(this, altar, altar, checkNotNull(ServerCacheManager.getObject(altar.id)), bone, inv, 5)
         }

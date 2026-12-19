@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.attr)
     implementation(projects.api.death)
     implementation(projects.content.interfaces.bank)

@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.araxxor
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -19,7 +17,7 @@ class AraxxorLair @Inject constructor(
     fun spawnBoss(player: Player, session: InstanceSession) {
         if (manager.sessionsForKey(INSTANCE_KEY).none { it === session }) return
         val coords = manager.resolveCoord(session, SPAWN_TILE) ?: return
-        val type = ServerCacheManager.getNpc(ARAXXOR.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(ARAXXOR) ?: return
         val boss = Npc(type, coords)
         deps.npcRepo.add(boss, Int.MAX_VALUE)
         boss.respawns = false

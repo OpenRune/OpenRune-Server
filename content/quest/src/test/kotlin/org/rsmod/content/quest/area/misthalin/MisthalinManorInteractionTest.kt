@@ -410,9 +410,9 @@ class MisthalinManorInteractionTest {
             processedMapClock = 100
             pendingSequence = EntitySeq.NULL
             pendingFaceAngle = EntityFaceAngle.NULL
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
-            inv[0] = InvObj(checkNotNull(ServerCacheManager.getItem("obj.knife".asRSCM())), 1)
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
+            inv[0] = InvObj("obj.knife", 1)
         }
         private val events = EventBus()
         private val collision = CollisionFlagMap()
@@ -459,7 +459,7 @@ class MisthalinManorInteractionTest {
             quest = script.quest
             with(script) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
             events.subscribeUnbound(HeldEquipEvents.WearposChange::class.java) { wornChanges++ }
-            val knife = checkNotNull(ServerCacheManager.getItem(KillerKnife.asRSCM()))
+            val knife = checkNotNull(ServerCacheManager.getItem(KillerKnife))
             events.subscribeKeyed(HeldEquipEvents.Unequip::class.java, knife.contentGroup.toLong()) { unequips++ }
             for (level in 0..3) for (x in 1600..1663 step 8) for (z in 4800..4863 step 8) {
                 collision.allocateIfAbsent(x, z, level)
@@ -547,7 +547,7 @@ class MisthalinManorInteractionTest {
         private fun useOn(target: BoundLocInfo, item: String) {
             player.inv[0] = InvObj(item, 1)
             val event = LocTInteractions(events).opTrigger(player, target,
-                checkNotNull(ServerCacheManager.getItem(item.asRSCM())),
+                checkNotNull(ServerCacheManager.getItem(item)),
                 ServerCacheManager.fromComponent("component.inventory:items"), 0)
             dispatch(checkNotNull(event))
         }
@@ -642,7 +642,7 @@ class MisthalinManorInteractionTest {
                 .getBoolean(player.appearance)
 
         private fun loc(symbol: String, coords: CoordGrid, shape: Int, angle: Int = 2): BoundLocInfo {
-            val type = checkNotNull(ServerCacheManager.getObject(symbol.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getObject(symbol))
             val layer = when (shape) {
                 in 0..3 -> 0
                 in 4..8 -> 1

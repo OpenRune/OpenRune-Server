@@ -166,8 +166,8 @@ class FoundryLifecycleTest {
             assignUid()
             coords = FOUNDRY_INSIDE
             lastKnownNormalCoord = coords
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             worn[Wearpos.RightHand.slot] = InvObj(PREFORM, 1)
             sleepingGiantsTutorial = SleepingGiants.TUTORIAL_PREFORM_TAKEN
             preformQuality = 120

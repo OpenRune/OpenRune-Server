@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.crafting.scripts
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.or2.central.account.Rights
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.output.mes
@@ -45,7 +43,7 @@ class CraftingCommandsScript : PluginScript() {
     }
 
     private fun Player.spawnMaterial(internal: String, count: Int) {
-        val type = ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ)) ?: return
+        val type = ServerCacheManager.getItem(internal) ?: return
         val slots = if (type.isStackable) 1 else count
         val noted = type.certlink.takeIf { slots > inv.freeSpace() && type.canCert }
         val spawn = noted?.let { ServerCacheManager.getItem(it)?.internalName } ?: internal

@@ -121,7 +121,7 @@ class StarTeleportScriptTest {
     private fun GameTestScope.tablets(): Int = player.inv.count(TABLET)
 
     private fun GameTestScope.open() {
-        val type = checkNotNull(ServerCacheManager.getItem(TABLET.asRSCM(RSCMType.OBJ)))
+        val type = checkNotNull(ServerCacheManager.getItem(TABLET))
         val obj = checkNotNull(player.inv[0])
         player.withProtectedAccess {
             check(eventBus.publish(this, HeldObjEvents.Op1(0, obj, type, player.inv)))

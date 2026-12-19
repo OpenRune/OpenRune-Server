@@ -1,3 +1,13 @@
 package dev.openrune.types.aconverted
 
-public data class AreaType(val id: Int)
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+
+public data class AreaType(val id: Int) {
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.AREA, id)
+
+    public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.AREA)
+}

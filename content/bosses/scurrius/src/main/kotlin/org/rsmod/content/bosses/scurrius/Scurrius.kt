@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.scurrius
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
@@ -87,7 +85,7 @@ constructor(
         onOpLoc1("loc.rat_boss_food_pile") { eatFromFoodPile() }
         onOpLoc1("loc.rat_boss_food_pile2") { eatFromFoodPile() }
         val giantRatType =
-            ServerCacheManager.getNpc(GIANT_RAT.asRSCM(RSCMType.NPC))
+            ServerCacheManager.getNpc(GIANT_RAT)
                 ?: error("Missing npc type: $GIANT_RAT")
         onModifyNpcHit(giantRatType) {
             if (!hit.isFromPlayer) return@onModifyNpcHit
