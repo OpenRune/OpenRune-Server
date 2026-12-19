@@ -21,14 +21,28 @@ class MapTransportTable @Inject constructor() {
 
     val byLocAndOp: Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
         for (row in rows) {
-            val locId = row.loc.asRSCM(RSCMType.LOC)
-            val type = ServerCacheManager.getObject(locId) ?: continue
-            val op =
-                (1..5).firstOrNull {
-                    type.actions.getOpOrNull(it - 1).equals(row.option, ignoreCase = true)
-                } ?: continue
-            getOrPut(locId to op) { mutableListOf() } += row
+            for (locId in servedLocs(row)) {
+                val type = ServerCacheManager.getObject(locId) ?: continue
+                val op =
+                    (1..5).firstOrNull {
+                        type.actions.getOpOrNull(it - 1).equals(row.option, ignoreCase = true)
+                    } ?: continue
+                getOrPut(locId to op) { mutableListOf() } += row
+            }
         }
+    }
+
+    /**
+     * The Deserted Keep lever is a multiloc whose ops sit on its variants. Other rows keep to their
+     * base loc, as their variants are often locked behind quest progress that isn't checked here.
+     */
+    private fun servedLocs(row: MapTransport): List<Int> {
+        val base = row.loc.asRSCM(RSCMType.LOC)
+        if (row.leverMessage == null) {
+            return listOf(base)
+        }
+        val variants = ServerCacheManager.getObject(base)?.multiLoc?.map { it and 0xFFFF }.orEmpty()
+        return (listOf(base) + variants).distinct()
     }
 
     suspend fun ProtectedAccess.travel(locId: Int, op: Int): Boolean {
@@ -48,6 +62,10 @@ class MapTransportTable @Inject constructor() {
         }
         arriveDelay()
         telejump(transport.destination, transport.teleportType)
+        if (transport.leverMessage != null && player.coords == transport.destination) {
+            spam("You pull the lever...")
+            spam(transport.leverMessage)
+        }
     }
 
     private fun read(file: String): String =

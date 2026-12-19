@@ -11,6 +11,7 @@ data class MapTransport(
     val skills: List<Pair<String, Int>>,
     val duration: Int,
     val teleportType: TeleportType = TeleportType.Exempt,
+    val leverMessage: String? = null,
 )
 
 /**
@@ -20,7 +21,20 @@ data class MapTransport(
  * gamevals. Item, quest and var conditions remain metadata for the transport fallback.
  */
 object MapTransports {
-    private val TELEPORT_LEVERS = setOf("loc.magearena_lever_in", "loc.magearena_lever_out")
+    private val MAGE_ARENA_LEVERS = setOf("loc.magearena_lever_in", "loc.magearena_lever_out")
+
+    private val LEVER_MESSAGES =
+        mapOf(
+            "loc.wildinlever" to "... and teleport into the Wilderness.",
+            "loc.edgeville_wildy_lever" to "... and teleport into the Wilderness.",
+            "loc.wildoutlever" to "... and teleport out of the Wilderness.",
+            "loc.dragonkinginlever" to "... and teleport into the Dragon's lair.",
+            "loc.dragonkingoutlever" to "... and teleport out of the Dragon's lair.",
+            "loc.magearena_lever_to_cellar" to "... and teleport into the mage's cave.",
+            "loc.magearena_lever_from_cellar" to "... and teleport out of the mage's cave.",
+            "loc.magearena_lever_in" to "... and get teleported into the arena!",
+            "loc.magearena_lever_out" to "... and get teleported out of the arena!",
+        )
 
     fun parse(
         text: String,
@@ -50,7 +64,8 @@ object MapTransports {
                 loc = loc,
                 skills = skillsOf(cells.getOrNull(skills)),
                 duration = cells.getOrNull(duration)?.trim()?.toIntOrNull() ?: 1,
-                teleportType = if (loc in TELEPORT_LEVERS) TeleportType.WildernessLevelExempt else teleportType,
+                teleportType = if (loc in MAGE_ARENA_LEVERS) TeleportType.WildernessLevelExempt else teleportType,
+                leverMessage = LEVER_MESSAGES[loc],
             )
         }
     }
