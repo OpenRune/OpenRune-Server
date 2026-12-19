@@ -29,7 +29,7 @@ class ScorpiaOffspring @Inject constructor(deps: BossDeps) : BossPluginScript(de
         }
 
     private companion object {
-        private const val ATTACK_RATE = 3
+        private const val ATTACK_RATE = 4
         private const val POISON_DAMAGE = 6
         private val POISON_ODDS = 1 chancesIn 4
     }
