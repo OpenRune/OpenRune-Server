@@ -257,6 +257,17 @@ object ThievingTable {
                 pocketName = "the warrior",
             )
             target(
+                "dbrow.thieving_pickpocket_tol_builder",
+                lootTable = "tol_builder",
+                level = 1,
+                xp = 80,
+                low = 180,
+                high = 240,
+                stunDamage = 1..1,
+                npcs = TOL_BUILDERS,
+                properName = true,
+            )
+            target(
                 "dbrow.thieving_pickpocket_rogue",
                 lootTable = "rogue",
                 level = 32,
@@ -1101,3 +1112,11 @@ private val FORTIS_GUARDS =
 
 private val TZHAAR_MERCHANTS =
     listOf("npc.tzhaar_merchant_cityoreandgem", "npc.tzhaar_merchant_oreandgem")
+
+private val TOL_BUILDERS =
+    listOf(
+        "npc.tol_npc_builder01",
+        "npc.tol_npc_builder02",
+        "npc.tol_npc_builder03",
+        "npc.tol_npc_builder04",
+    )

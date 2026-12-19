@@ -117,9 +117,10 @@ constructor(
             ?: error("No pickpocket drop table registered for '$lootTable'.")
 
     private fun warnUnboundPickpockets(bound: Set<Int>) {
+        val questOwned = questPickpocketIds()
         val unbound =
             ServerCacheManager.getNpcs().values.filter {
-                it.id !in bound && it.isPickpocketable()
+                it.id !in bound && it.id !in questOwned && it.isPickpocketable()
             }
         if (unbound.isEmpty()) return
         val names = unbound.map { it.name }.distinct().sorted()
