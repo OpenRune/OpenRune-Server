@@ -49,8 +49,8 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 ability("explosion") {
                     anim(ATTACK_ANIM)
                     include(quote)
-                    include(blast(CurrentTargetTile))
-                    include(oneOf(outerBlastPairs()))
+                    include(blast(CurrentTargetTile, CENTRE_BLAST_CONFIG, CENTRE_IMPACT))
+                    include(outerBlasts())
                     transitionTo(PHASE_RECHARGE)
                 }
 
@@ -60,7 +60,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                     include(quote)
                     projectile {
                         spotanim = SPECIAL_PROJECTILE
-                        config = SPECIAL_PROJECTILE_CONFIG
+                        config = DISARM_PROJECTILE_CONFIG
                         impactRounding = ImpactRounding.Up
                         onImpact = external(DISARM_IMPACT)
                     }
@@ -91,23 +91,28 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         deps.extensionRegistry.register(DISARM_IMPACT) { context -> disarm(context.target) }
     }
 
-    private fun outerBlastPairs(): List<Effect> {
-        val blasts =
-            SURROUNDING_OFFSETS.map { (dx, dz) -> blast(offset(CurrentTargetTile, dx, dz)) }
-        return blasts.flatMapIndexed { index, first ->
-            blasts.drop(index + 1).map { second -> parallel(first, second) }
-        }
+    private fun outerBlasts(): Effect {
+        val second = outerBlastsByOffset(SECOND_BLAST_CONFIG)
+        val third = outerBlastsByOffset(THIRD_BLAST_CONFIG)
+        return oneOf(
+            second.map { (offset, blast) -> parallel(blast, oneOf((third - offset).values.toList())) }
+        )
     }
 
-    private fun blast(tile: TargetExpr.Single): Effect =
+    private fun outerBlastsByOffset(config: ProjectileConfig): Map<Pair<Int, Int>, Effect> =
+        OUTER_OFFSETS.associateWith { (dx, dz) ->
+            blast(offset(CurrentTargetTile, dx, dz), config, OUTER_IMPACT)
+        }
+
+    private fun blast(tile: TargetExpr.Single, config: ProjectileConfig, impact: String): Effect =
         projectile(
             spotanim = SPECIAL_PROJECTILE,
-            config = SPECIAL_PROJECTILE_CONFIG,
+            config = config,
             target = tile,
-            impactRounding = ImpactRounding.Up,
             onImpact =
                 parallel(
-                    mapSpotanim(EXPLOSION_IMPACT, ImpactTile, height = EXPLOSION_IMPACT_HEIGHT),
+                    mapSpotanim(impact, ImpactTile, height = EXPLOSION_IMPACT_HEIGHT),
+                    sound(EXPLOSION_IMPACT_SOUND, at = ImpactTile),
                     whenever(
                         targetWithin(0, of = ImpactTile),
                         hit(Roll(0..EXPLOSION_MAX_HIT), Typeless),
@@ -138,8 +143,11 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
 
         private const val MAGIC_MAX_HIT = 21
         private const val EXPLOSION_MAX_HIT = 31
-        private val SURROUNDING_OFFSETS =
-            listOf(-1 to -1, -1 to 0, -1 to 1, 0 to -1, 0 to 1, 1 to -1, 1 to 0, 1 to 1)
+        private const val OUTER_BLAST_RADIUS = 3
+        private val OUTER_OFFSETS =
+            (-OUTER_BLAST_RADIUS..OUTER_BLAST_RADIUS).flatMap { dx ->
+                (-OUTER_BLAST_RADIUS..OUTER_BLAST_RADIUS).map { dz -> dx to dz }
+            } - (0 to 0)
 
         private const val ATTACK_ANIM = "seq.human_caststrike"
 
@@ -148,8 +156,10 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         private const val MAGIC_IMPACT_HEIGHT = 100
 
         private const val SPECIAL_PROJECTILE = "spotanim.chaoselemental_spotanim_madness_travel"
-        private const val EXPLOSION_IMPACT = "spotanim.firewave_impact"
-        private const val EXPLOSION_IMPACT_HEIGHT = 50
+        private const val CENTRE_IMPACT = "spotanim.chaoselemental_spotanim_madness_impact"
+        private const val OUTER_IMPACT = "spotanim.firewave_impact"
+        private const val EXPLOSION_IMPACT_HEIGHT = 75
+        private const val EXPLOSION_IMPACT_SOUND = "synth.chinchompa_explode"
 
         private const val DISARM_IMPACT = "chaosfanatic.disarm_impact"
         private const val DISARM_MESSAGE = "You have been disarmed!"
@@ -175,12 +185,17 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 stepMultiplier = 10,
             )
 
-        private val SPECIAL_PROJECTILE_CONFIG =
+        private val DISARM_PROJECTILE_CONFIG = specialProjectile(delay = 40, travel = 40)
+        private val CENTRE_BLAST_CONFIG = specialProjectile(delay = 41, travel = 109)
+        private val SECOND_BLAST_CONFIG = specialProjectile(delay = 43, travel = 109)
+        private val THIRD_BLAST_CONFIG = specialProjectile(delay = 45, travel = 109)
+
+        private fun specialProjectile(delay: Int, travel: Int) =
             ProjectileConfig.fixed(
                 startHeight = 124,
                 endHeight = 172,
-                delay = 40,
-                travel = 40,
+                delay = delay,
+                travel = travel,
                 angle = 16,
                 progress = 64,
             )
