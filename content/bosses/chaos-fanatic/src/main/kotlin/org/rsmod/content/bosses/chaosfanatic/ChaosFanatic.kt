@@ -32,7 +32,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             val magic =
                 ability("magic") {
                     anim(ATTACK_ANIM)
-                    soundTo(CAST_SOUND)
+                    sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
                     include(quote)
                     projectile {
                         spotanim = MAGIC_PROJECTILE
@@ -40,8 +40,8 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                         hit {
                             damage(Accuracy(Roll(0..MAGIC_MAX_HIT)))
                             type(Magic)
-                            spotanim(MAGIC_IMPACT, height = MAGIC_IMPACT_HEIGHT)
-                            missSpotanim(MAGIC_IMPACT)
+                            spotanim(MAGIC_IMPACT, onAccuracy = true)
+                            spotanimSound(IMPACT_SOUND)
                         }
                     }
                 }
@@ -49,10 +49,14 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             val explosion =
                 ability("explosion") {
                     anim(ATTACK_ANIM)
-                    soundTo(CAST_SOUND, loops = EXPLOSION_CAST_SOUND_LOOPS)
-                    include(quote)
-                    include(blast(CurrentTargetTile, CENTRE_BLAST_CONFIG, CENTRE_IMPACT))
-                    include(outerBlasts())
+                    sound(
+                        CAST_SOUND,
+                        radius = EXPLOSION_CAST_SOUND_RADIUS,
+                        loops = EXPLOSION_CAST_SOUND_LOOPS,
+                    )
+                    include(blast(CurrentTargetTile, stagger = 0, CENTRE_IMPACT))
+                    include(outerBlast(SECOND_BLAST_STAGGER))
+                    include(outerBlast(THIRD_BLAST_STAGGER))
                     transitionTo(PHASE_RECHARGE)
                 }
 
@@ -95,28 +99,32 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         }
     }
 
-    private fun outerBlasts(): Effect {
-        val second = outerBlastsByOffset(SECOND_BLAST_CONFIG)
-        val third = outerBlastsByOffset(THIRD_BLAST_CONFIG)
-        return oneOf(
-            second.map { (offset, blast) -> parallel(blast, oneOf((third - offset).values.toList())) }
+    private fun outerBlast(stagger: Int): Effect =
+        oneOf(
+            OUTER_OFFSETS.map { (dx, dz) ->
+                blast(offset(CurrentTargetTile, dx, dz), stagger, OUTER_IMPACT)
+            }
         )
-    }
 
-    private fun outerBlastsByOffset(config: ProjectileConfig): Map<Pair<Int, Int>, Effect> =
-        OUTER_OFFSETS.associateWith { (dx, dz) ->
-            blast(offset(CurrentTargetTile, dx, dz), config, OUTER_IMPACT)
-        }
-
-    private fun blast(tile: TargetExpr.Single, config: ProjectileConfig, impact: String): Effect =
+    private fun blast(tile: TargetExpr.Single, stagger: Int, impact: String): Effect =
         projectile(
             spotanim = SPECIAL_PROJECTILE,
-            config = config,
+            config = blastProjectile(stagger),
             target = tile,
             onImpact =
                 parallel(
-                    mapSpotanim(impact, ImpactTile, height = EXPLOSION_IMPACT_HEIGHT),
-                    sound(EXPLOSION_IMPACT_SOUND, at = ImpactTile),
+                    mapSpotanim(
+                        impact,
+                        ImpactTile,
+                        height = EXPLOSION_IMPACT_HEIGHT,
+                        delay = stagger,
+                    ),
+                    sound(
+                        IMPACT_SOUND,
+                        radius = EXPLOSION_IMPACT_SOUND_RADIUS,
+                        at = ImpactTile,
+                        delay = stagger,
+                    ),
                     whenever(
                         targetWithin(0, of = ImpactTile),
                         hit(Roll(0..EXPLOSION_MAX_HIT), Typeless),
@@ -142,21 +150,25 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
         private val OUTER_OFFSETS =
             (-OUTER_BLAST_RADIUS..OUTER_BLAST_RADIUS).flatMap { dx ->
                 (-OUTER_BLAST_RADIUS..OUTER_BLAST_RADIUS).map { dz -> dx to dz }
-            } - (0 to 0)
+            }
 
         private const val ATTACK_ANIM = "seq.human_casting"
         private const val CAST_SOUND = "synth.thrown"
+        private const val MAGIC_CAST_SOUND_RADIUS = 8
+        private const val EXPLOSION_CAST_SOUND_RADIUS = 10
         private const val EXPLOSION_CAST_SOUND_LOOPS = 3
+        private const val IMPACT_SOUND = "synth.chinchompa_explode"
 
         private const val MAGIC_PROJECTILE = "spotanim.chaoselemental_spotanim_confusion_travel"
         private const val MAGIC_IMPACT = "spotanim.castlewars_catapult_splash"
-        private const val MAGIC_IMPACT_HEIGHT = 100
 
         private const val SPECIAL_PROJECTILE = "spotanim.chaoselemental_spotanim_madness_travel"
         private const val CENTRE_IMPACT = "spotanim.chaoselemental_spotanim_madness_impact"
         private const val OUTER_IMPACT = "spotanim.firewave_impact"
         private const val EXPLOSION_IMPACT_HEIGHT = 75
-        private const val EXPLOSION_IMPACT_SOUND = "synth.chinchompa_explode"
+        private const val EXPLOSION_IMPACT_SOUND_RADIUS = 5
+        private const val SECOND_BLAST_STAGGER = 2
+        private const val THIRD_BLAST_STAGGER = 4
 
         private const val DISARM_IMPACT = "chaosfanatic.disarm_impact"
 
@@ -167,33 +179,39 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 "Devilish Oxen Roll!",
                 "All your wilderness are belong to them!",
                 "AhehHeheuhHhahueHuUEehEahAh",
-                "I shall call him squidgy and he shall be my squidgy!!",
+                "I shall call him squidgy and he shall be my squidgy!",
             )
 
         private val MAGIC_PROJECTILE_CONFIG =
             ProjectileConfig(
-                startHeight = 124,
-                endHeight = 172,
+                startHeight = 163,
+                endHeight = 146,
                 startDelay = 41,
                 travelTime = 5,
                 angle = 15,
                 progress = 11,
-                stepMultiplier = 10,
+                stepMultiplier = 5,
             )
 
-        private val DISARM_PROJECTILE_CONFIG = specialProjectile(delay = 40, travel = 40)
-        private val CENTRE_BLAST_CONFIG = specialProjectile(delay = 41, travel = 109)
-        private val SECOND_BLAST_CONFIG = specialProjectile(delay = 43, travel = 109)
-        private val THIRD_BLAST_CONFIG = specialProjectile(delay = 45, travel = 109)
-
-        private fun specialProjectile(delay: Int, travel: Int) =
+        // UNVERIFIED: every value of the disarm projectile.
+        private val DISARM_PROJECTILE_CONFIG =
             ProjectileConfig.fixed(
                 startHeight = 124,
                 endHeight = 172,
-                delay = delay,
-                travel = travel,
+                delay = 40,
+                travel = 40,
                 angle = 16,
                 progress = 64,
+            )
+
+        private fun blastProjectile(stagger: Int) =
+            ProjectileConfig.fixed(
+                startHeight = 163,
+                endHeight = 10,
+                delay = 41 + stagger,
+                travel = 109,
+                angle = 40,
+                progress = 11,
             )
     }
 }
