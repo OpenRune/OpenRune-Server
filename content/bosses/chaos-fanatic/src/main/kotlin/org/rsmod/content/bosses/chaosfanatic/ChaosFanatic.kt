@@ -32,6 +32,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             val magic =
                 ability("magic") {
                     anim(ATTACK_ANIM)
+                    soundTo(CAST_SOUND)
                     include(quote)
                     projectile {
                         spotanim = MAGIC_PROJECTILE
@@ -48,6 +49,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             val explosion =
                 ability("explosion") {
                     anim(ATTACK_ANIM)
+                    soundTo(CAST_SOUND, loops = EXPLOSION_CAST_SOUND_LOOPS)
                     include(quote)
                     include(blast(CurrentTargetTile, CENTRE_BLAST_CONFIG, CENTRE_IMPACT))
                     include(outerBlasts())
@@ -149,7 +151,9 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                 (-OUTER_BLAST_RADIUS..OUTER_BLAST_RADIUS).map { dz -> dx to dz }
             } - (0 to 0)
 
-        private const val ATTACK_ANIM = "seq.human_caststrike"
+        private const val ATTACK_ANIM = "seq.human_casting"
+        private const val CAST_SOUND = "synth.thrown"
+        private const val EXPLOSION_CAST_SOUND_LOOPS = 3
 
         private const val MAGIC_PROJECTILE = "spotanim.chaoselemental_spotanim_confusion_travel"
         private const val MAGIC_IMPACT = "spotanim.castlewars_catapult_splash"
@@ -178,10 +182,10 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             ProjectileConfig(
                 startHeight = 124,
                 endHeight = 172,
-                startDelay = 62,
+                startDelay = 41,
                 travelTime = 5,
-                angle = 16,
-                progress = 64,
+                angle = 15,
+                progress = 11,
                 stepMultiplier = 10,
             )
 
