@@ -55,6 +55,8 @@ public data class GameplayConfig(
     val clueScrolls: ClueScrollsYaml = ClueScrollsYaml(),
     @JsonProperty("level-up-popups")
     val levelUpPopups: Boolean = false,
+    @JsonProperty("level-up-popup-interval")
+    val levelUpPopupInterval: Int = 30,
     @JsonProperty("idle-logout")
     val idleLogout: Boolean = true,
     @JsonProperty("home-teleport-cooldown")

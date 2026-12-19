@@ -22,6 +22,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
+import kotlin.system.exitProcess
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 import kotlin.time.measureTimedValue
@@ -92,6 +93,7 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
         val bootMark = TimeSource.Monotonic.markNow()
         ensureProperInstallation()
         startApplication(bootMark)
+        exitProcess(0)
     }
 
     private fun startApplication(bootMark: TimeSource.Monotonic.ValueTimeMark) {
