@@ -85,7 +85,7 @@ class LootChestScript @Inject internal constructor(
         }
         val dangerous = player.coords.isInWilderness(areas)
         if (dangerous && keys.value(contents) > LootKeys.DESTROY_LIMIT) {
-            mes("This key is too valuable to destroy here. Go somewhere safe first.")
+            mes("The loot is worth too much for you to destroy it here. Go somewhere safe first.")
             return
         }
         val warning = "This will also destroy ${player.displayValue(tab)} gp worth of loot."

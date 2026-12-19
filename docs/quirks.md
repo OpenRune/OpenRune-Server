@@ -176,8 +176,9 @@ valuable stacks in a key. Extra stacks and counts above
 `Int.MAX_VALUE` stay on the death tile. Bulk withdrawals are all-or-nothing, and items with
 individual state must be withdrawn directly as items rather than banked or noted.
 
-Kill credit follows the server's death recipient, without a separate 30-tick disengagement
-rule. The six-tick recent-death window and one-tick Wilderness destruction delay are estimates.
+Kill credit follows the server's death recipient. This gives the finisher the key after a
+gap of more than 30 ticks, but there is no separate rule for earlier damage within that window.
+The six-tick recent-death window and one-tick Wilderness destruction delay are estimates.
 The chest does not check bank PINs.
 
 ## Foundry item safety

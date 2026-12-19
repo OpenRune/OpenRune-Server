@@ -67,9 +67,14 @@ class LootChestTest {
             val contents = player.invMap.getOrPut("inv.deadman_loot_inv0")
             player.inv[0] = key
             contents[0] = InvObj("obj.coins", 1_000_001)
+            client.clearOutgoing()
             clickDestroy(key)
+            assertMessageSent(
+                "The loot is worth too much for you to destroy it here. Go somewhere safe first."
+            )
             assertModalNotOpen("interface.confirmdestroy")
             assertEquals(key, player.inv[0])
+            assertEquals(1_000_001, contents[0]?.count)
 
             player.clearPendingAction()
             contents[0] = InvObj("obj.coins", 999_999)

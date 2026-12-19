@@ -24,7 +24,7 @@ internal var Player.hasWildernessKill by boolVarBit("varbit.wildy_has_player_kil
     private set
 
 @Singleton
-internal class LootKeyDrops @Inject constructor(
+class LootKeyDrops @Inject internal constructor(
     private val keys: LootKeys,
     private val objs: ObjRepository,
 ) : PlayerDeathLootHook {
