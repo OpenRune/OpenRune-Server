@@ -2,6 +2,7 @@ package org.rsmod.content.skills.sailing.crew
 
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.SailingQuests
 import org.rsmod.content.skills.sailing.setVarbit
@@ -78,6 +79,7 @@ public object Crew {
 
     /** The crewmate waiting on the docks (their id), set on disembarking while ashore. */
     public const val VARBIT_ON_DOCK: String = "varbit.sailing_crew_on_dock"
+    public const val NPC_ON_DOCK: String = "npc.sailing_crew_on_dock"
 
     public fun slotVarbit(slot: Int): String = VARBIT_CREW_SLOT.getValue("${slot + 1}")
 
@@ -199,7 +201,7 @@ public object Crew {
         if (player.stat(SAILING) < crew.level) {
             return false
         }
-        if (crew.quests.any { !SailingQuests.completed(player, it) }) {
+        if (crew.quests.any { !QuestRequirements.hasCompleted(player, it) }) {
             return false
         }
         if (crew.diaries.any { player.vars[it] == 0 }) {

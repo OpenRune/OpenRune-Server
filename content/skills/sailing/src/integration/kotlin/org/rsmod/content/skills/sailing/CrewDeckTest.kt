@@ -56,6 +56,8 @@ class CrewDeckTest {
         assertEquals(crew[0].id, player.vars[Crew.VARBIT_ON_DOCK])
         assertEquals(Crew.ON_DOCK, player.vars[crew[0].varbitVisibility])
         assertEquals(Crew.AT_PANDEMONIUM, player.vars[crew[1].varbitVisibility])
+        val docked = deck.dockedCrew(player)
+        assertTrue(docked != null && docked.isSlotAssigned && docked.coords == player.coords) { docked.toString() }
     }
 
     @Test
