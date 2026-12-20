@@ -27,6 +27,7 @@ import org.rsmod.api.net.rsprot.provider.RsaProvider
 import org.rsmod.api.net.rsprot.provider.WorldEntityProvider
 import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.worldentity.WorldEntityList
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -38,6 +39,7 @@ constructor(
     private val connectionHandler: ConnectionHandler,
     private val config: ServerConfig,
     private val worldEntities: WorldEntityList,
+    private val playerList: PlayerList,
 ) : AbstractNetworkServiceFactory<Player>() {
     private val js5Groups = Js5GroupResponseProvider()
     private val npcSupplier = NpcSupplier.provide()
@@ -51,7 +53,10 @@ constructor(
     override fun getWorldEntityAvatarFilter(): WorldEntityAvatarFilter =
         WorldEntityAvatarFilter { playerIndex, worldEntityIndex ->
             val entity = worldEntities[worldEntityIndex]
-            entity == null || !entity.ownerOnly || entity.ownerSlot == playerIndex
+            entity == null ||
+                !entity.ownerOnly ||
+                entity.ownerSlot == playerIndex ||
+                playerList[playerIndex]?.worldEntity === entity
         }
 
     override fun getExceptionHandlers(): ExceptionHandlers<Player> {
