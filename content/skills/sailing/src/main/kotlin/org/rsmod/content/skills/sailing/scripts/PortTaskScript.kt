@@ -381,11 +381,11 @@ constructor(
     }
 
     private fun paymentMessage(task: PortTask, bag: String?, inPack: Boolean): String {
-        val finished = "You have finished the ${blue(task.name)} port task"
+        val finished = "You have finished the $SAIL_TXT${task.name}</col> port task"
         if (bag == null) return "$finished."
         val name = ServerCacheManager.getItem(bag.asRSCM(RSCMType.OBJ))?.name ?: return "$finished."
         if (!inPack) return "$finished. Your $name is waiting for you with the port master."
-        return "$finished and receive 1 x $name."
+        return "$finished and been given ${SAIL_TXT}1 x $name</col> as payment."
     }
 
     /**
@@ -690,6 +690,7 @@ constructor(
         const val SOUND_PUT_DOWN = "synth.put_down"
         const val SOUND_COMPLETE = "synth.sailing_coins_02"
         const val COMPLETE_SOUND_DELAY = 15
+        const val SAIL_TXT = "@sail_txt@"
         const val SOUND_DEPOSIT = "synth.sailing_deposit_cargo_ui"
 
         const val SHARK_PAINT = "obj.sailing_paint_shark"
