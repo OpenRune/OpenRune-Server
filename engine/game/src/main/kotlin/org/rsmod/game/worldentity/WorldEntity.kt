@@ -55,7 +55,7 @@ public class WorldEntity(
         if (from < first) {
             return null
         }
-        return changes.toList().drop(from - first)
+        return changes.subList(from - first, changes.size).toList()
     }
 
     /** Puts [loc] on the deck, in place of any loc on its tile and layer. */
@@ -82,20 +82,12 @@ public class WorldEntity(
     }
 
     /**
-     * Every zone of the deck, relative to [deckSouthWest], on each level it is drawn on: a client
-     * that builds the deck resets each one, empty or not.
+     * The deck's zones a client that builds it resets, relative to [deckSouthWest]: every zone its
+     * template maps, empty or not, and any other zone a loc stands in.
      */
     public fun deckZones(): List<ZoneKey> {
-        val levels = (templateZones.keys.map(ZoneKey::level) + locs.values.map(DeckLoc::level))
-        val zones = ArrayList<ZoneKey>()
-        for (level in levels.toSortedSet()) {
-            for (zoneX in 0 until zoneWidth) {
-                for (zoneZ in 0 until zoneLength) {
-                    zones += ZoneKey(zoneX, zoneZ, level)
-                }
-            }
-        }
-        return zones
+        val locZones = locs.values.map { ZoneKey(it.x shr 3, it.z shr 3, it.level) }
+        return (templateZones.keys + locZones).distinct().sortedWith(ZONE_ORDER)
     }
 
     private val events = ArrayDeque<DeckEvent>()
@@ -116,7 +108,7 @@ public class WorldEntity(
     /** The events shown from [from] (a [deckEventCount] a client was brought up to) that are kept. */
     public fun deckEventsFrom(from: Int): List<DeckEvent> {
         val first = deckEventCount - events.size
-        return events.toList().drop(maxOf(0, from - first))
+        return events.subList(minOf(maxOf(0, from - first), events.size), events.size).toList()
     }
 
     public var index: Int = INVALID_INDEX
@@ -195,5 +187,8 @@ public class WorldEntity(
 
         /** Loc changes kept for clients yet to be sent them; one further behind gets the deck again. */
         private const val MAX_DECK_LOC_CHANGES: Int = 256
+
+        private val ZONE_ORDER: Comparator<ZoneKey> =
+            compareBy<ZoneKey>({ it.level }, { it.x }, { it.z })
     }
 }
