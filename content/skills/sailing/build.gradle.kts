@@ -5,7 +5,6 @@ plugins {
 
 dependencies {
     implementation(projects.api.attr)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.content.quest)
     implementation(projects.content.interfaces.omnishop)
