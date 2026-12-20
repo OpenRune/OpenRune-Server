@@ -100,12 +100,15 @@ class RspCycle(
             session.queue(world.activeWorld)
             val entity = worldEntities[world.worldId]
             if (world.added) {
-                entity?.let(::buildWorldEntity)
+                entity?.let(::rebuildWorldEntity)
             } else if (entity != null) {
                 sendDeckChanges(entity)
             }
             session.queue(world.npcUpdateOrigin)
             session.queueNpcInfoPacket(world.npcInfo)
+            if (world.added) {
+                entity?.let(::sendDeckZones)
+            }
         }
 
         session.queue(rootPackets.activeWorld)
@@ -211,11 +214,8 @@ class RspCycle(
         session.queue(rebuild)
     }
 
-    /**
-     * Builds a world entity freshly added to the player's view: its deck scene, then the locs
-     * spawned on its deck. The client applies both to the world made active just before.
-     */
-    private fun buildWorldEntity(entity: WorldEntity) {
+    /** Builds the deck scene of a world entity freshly added to the player's view. */
+    private fun rebuildWorldEntity(entity: WorldEntity) {
         val base = entity.deckSouthWest
         val baseZone = ZoneKey.from(base)
         val provider =
@@ -233,12 +233,17 @@ class RspCycle(
         val rebuild =
             RebuildWorldEntityV2(base.x, base.z, entity.zoneWidth, entity.zoneLength, provider)
         session.queue(rebuild)
+    }
 
-        val byZone = entity.deckLocs.groupBy { Triple(it.x shr 3, it.z shr 3, it.level) }
-        for ((zone, zoneLocs) in byZone) {
-            val (zoneX, zoneZ, level) = zone
-            session.queue(UpdateZoneFullFollowsV2(zoneX * ZONE_LENGTH, zoneZ * ZONE_LENGTH, level))
-            for (loc in zoneLocs) {
+    /**
+     * Resets every zone of a deck, empty ones too, and sends the locs on each. Live sends these
+     * after the deck's npc info on the tick the deck is built.
+     */
+    private fun sendDeckZones(entity: WorldEntity) {
+        val byZone = entity.deckLocs.groupBy { ZoneKey(it.x shr 3, it.z shr 3, it.level) }
+        for (zone in entity.deckZones()) {
+            session.queue(UpdateZoneFullFollowsV2(zone.x * ZONE_LENGTH, zone.z * ZONE_LENGTH, zone.level))
+            for (loc in byZone[zone].orEmpty()) {
                 session.queue(loc.addPacket())
             }
         }
@@ -281,7 +286,12 @@ class RspCycle(
         if (sent >= entity.deckChangeCount) {
             return
         }
-        for (change in entity.deckChangesFrom(sent)) {
+        val changes = entity.deckChangesFrom(sent)
+        if (changes == null) {
+            sendDeckZones(entity)
+            return
+        }
+        for (change in changes) {
             val loc =
                 when (change) {
                     is DeckLocChange.Add -> change.loc
