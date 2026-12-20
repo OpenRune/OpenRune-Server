@@ -50,7 +50,6 @@ public class Boat(
     /** The sails' state they come to rest in next tick, once they've moved to it. */
     public var sailsSettle: String? = null
 
-
     /** Every crewmate who has sailed this trip: they count as aboard until it ends (rsprox). */
     public val crewSailed: MutableSet<Int> = HashSet()
 

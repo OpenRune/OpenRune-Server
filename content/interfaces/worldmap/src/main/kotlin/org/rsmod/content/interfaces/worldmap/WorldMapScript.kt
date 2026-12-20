@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.runClientScript
@@ -26,7 +27,6 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.plugin.scripts.ScriptContext
 
 private const val MAP_INTERFACE = "interface.worldmap"
