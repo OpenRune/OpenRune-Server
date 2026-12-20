@@ -130,13 +130,13 @@ constructor(
 
     private suspend fun ProtectedAccess.collectData(npc: Npc) {
         val spot = taskAt(npc.coords) ?: return
-        if (stat(Charting.SAILING) < LEVEL) {
-            startDialogue(npc) { chatNpc(neutral, TOO_LOW) }
-            return
-        }
         val own = stationTask()
         if (FULL in inv && own == spot) {
             handIn(npc, spot)
+            return
+        }
+        if (stat(Charting.SAILING) < LEVEL) {
+            startDialogue(npc) { chatNpc(neutral, TOO_LOW) }
             return
         }
         if (FULL in inv || (EMPTY in inv && own != null && own != spot)) {
@@ -176,6 +176,10 @@ constructor(
 
     private suspend fun ProtectedAccess.takeReading(slot: Int) {
         if (inv[slot]?.id != EMPTY.asRSCM(RSCMType.OBJ)) {
+            return
+        }
+        if (stat(Charting.SAILING) < LEVEL) {
+            mes("You need a Sailing level of $LEVEL to take a weather reading.")
             return
         }
         val boat = boats.boatAboard(player)

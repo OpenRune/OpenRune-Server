@@ -194,13 +194,12 @@ constructor(
     private fun swim(duck: Duck) {
         duck.npc.mode = NpcMode.None
         val at = duck.npc.coords
-        val index = duck.steps.indexOf(at, duck.reached)
-        if (index >= 0) {
+        if (duck.reached < duck.steps.size && duck.steps[duck.reached] == at) {
             // On the tile the next leg sets off from: the quack as it moves on.
-            if (index + 1 in duck.legs) {
+            if (duck.reached + 1 in duck.legs) {
                 quack(duck, "Quack!", 1)
             }
-            duck.reached = index + 1
+            duck.reached += 1
             duck.stuckTicks = 0
         } else if (++duck.stuckTicks >= STUCK_TICKS && duck.reached < duck.steps.size) {
             // Something in the water the walk won't cross: on to the current's next tile.
