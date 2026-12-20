@@ -1,0 +1,329 @@
+@file:OptIn(UncheckedType::class)
+
+package org.rsmod.content.skills.sailing
+
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.interf.IfButtonOp
+import dev.openrune.types.util.UncheckedType
+import kotlin.random.Random
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.righthand
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.sailing.porttasks.PortTask
+import org.rsmod.content.skills.sailing.porttasks.PortTaskCargo
+import org.rsmod.content.skills.sailing.porttasks.PortTaskData
+import org.rsmod.content.skills.sailing.porttasks.PortTaskRewards
+import org.rsmod.content.skills.sailing.porttasks.PortTaskSlot
+import org.rsmod.content.skills.sailing.porttasks.PortTaskType
+import org.rsmod.content.skills.sailing.porttasks.PortTasks
+import org.rsmod.content.skills.sailing.scripts.CargoHoldScript
+import org.rsmod.content.skills.sailing.scripts.PortTaskScript
+import org.rsmod.content.skills.sailing.scripts.SailingLogScript
+import org.rsmod.content.skills.sailing.scripts.SailingScript
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
+
+@Execution(ExecutionMode.SAME_THREAD)
+class PortTasksTest {
+    @Test
+    fun GameTestState.`the cache's port tasks and their rewards resolve`() = runGameTest {
+        val courier = PortTasks.all.filter { it.type == PortTaskType.Courier && it.real }
+        assertTrue(courier.size > 50)
+        for (task in courier) {
+            assertTrue(task.crate > 0) { "${task.name} has no crate" }
+            assertTrue(task.amount > 0) { "${task.name} has no amount" }
+            assertNotNull(task.cargoPort)
+            assertNotNull(task.destination)
+            assertTrue(task.xp > 0) { "${task.name} has no XP" }
+        }
+        for (board in PortTaskData.boards.keys) {
+            assertTrue(PortTasks.pool(board).size >= PortTasks.BOARD_SIZE) { "$board's pool is short" }
+        }
+        val objs =
+            PortTaskData.coinBags +
+                PortTaskData.rewardBags.values.flatten() +
+                PortTaskData.rewardTiers.flatMap { tier -> tier.shared + tier.local.values.flatten() }.map { it.obj }
+        for (obj in objs.toSet()) {
+            assertNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+        }
+        val awarded = PortTaskData.rewardBags.values.flatten().filter(PortTaskRewards::hasLoot)
+        assertTrue(awarded.size > 50)
+        for (bag in awarded) {
+            assertNotNull(PortTaskRewards.roll(bag, Random(1)))
+        }
+    }
+
+    @Test
+    fun GameTestState.`a notice board's task is accepted into a free slot`() =
+        runPortTest {
+            val board = placeMapLoc(port.landing.translate(-1, 1), "loc.port_task_board_port_sarim")
+            player.opLoc1(board)
+            advanceUntil({ player.ui.containsModal("interface.port_task_board") }, timeoutTicks = 10)
+            val offered = PortTasks.board(player, "port_sarim")
+            assertEquals(PortTasks.BOARD_SIZE, offered.size)
+            player.setBaseLevel("stat.sailing", 99)
+            val index = 0
+
+            val container = ServerCacheManager.fromComponent("component.port_task_board:container")
+            player.ifButton(container, comsub = index * 6, op = IfButtonOp.Op1)
+            advance(1)
+            player.resumeCountDialog(1)
+            advance(1)
+            assertEquals(offered[index].id, PortTasks.slot(player, 0)?.taskId)
+            assertMessageSent("You have accepted the <col=0090bc>${offered[index].name}</col> port task.")
+        }
+
+    @Test
+    fun GameTestState.`the cargo port's ledger puts a task's crate in the player's hands`() =
+        runPortTest {
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 0, 0))
+            player.opLoc1(ledger(port))
+            advanceUntil({ PortTasks.heldCrate(player) != null }, timeoutTicks = 10)
+            assertEquals(task.crate, player.righthand?.id)
+            assertEquals(1, player.vars["varbit.sailing_carrying_cargo"])
+            assertEquals(1, player.vars["varbit.port_task_last_cargo_taken"])
+            assertEquals(PortTaskSlot(task.id, 1, 0), PortTasks.slot(player, 0))
+        }
+
+    @Test
+    fun GameTestState.`the destination's ledger takes crates and the last one finishes the task`() =
+        runPortTest {
+            val task = PortTasks.all.first { it.type == PortTaskType.Courier && it.real && !it.noReward && it.amount > 1 }
+            val destination = checkNotNull(task.destination)
+            player.placeAt(destination.landing)
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 2, 0))
+            PortTaskCargo.carry(player, task.crate, 0)
+            player.opLoc1(ledger(destination))
+            advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 10)
+            assertEquals(PortTaskSlot(task.id, 2, 1), PortTasks.slot(player, 0))
+            assertEquals(0, player.vars["varbit.sailing_carrying_cargo"])
+            advance(2)
+
+            val xp = player.statMap.getFineXP("stat.sailing")
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, task.amount, task.amount - 1))
+            PortTaskCargo.carry(player, task.crate, 0)
+            player.opLoc1(ledger(destination))
+            advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 10)
+            assertMessageSent("You have finished the <col=0090bc>${task.name}</col> port task.")
+            assertNull(PortTasks.slot(player, 0))
+            assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
+            assertEquals(1, player.vars["varp.port_tasks_completed"])
+            assertEquals(1, player.vars["varbit.port_tasks_completed_today"])
+            val bags = (PortTaskData.coinBags + PortTaskData.rewardBags.values.flatten()).map { it.asRSCM(RSCMType.OBJ) }
+            assertTrue(player.inv.indices.any { slot -> player.inv[slot]?.id in bags })
+        }
+
+    @Test
+    fun GameTestState.`a crate isn't taken at a port it isn't for`() =
+        runPortTest {
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 1, 0))
+            val elsewhere = SailingPorts.all.first { it != port && it != task.destination && it.id == "catherby" }
+            player.placeAt(elsewhere.landing)
+            PortTaskCargo.carry(player, task.crate, 0)
+            player.opLoc1(ledger(elsewhere))
+            advanceUntil({ "This cargo isn't for delivery here." in client.mapOf(MessageGame::message) }, timeoutTicks = 10)
+            assertEquals(task.crate, PortTasks.heldCrate(player))
+        }
+
+    @Test
+    fun GameTestState.`a ledger with nothing for the player says so`() =
+        runPortTest {
+            player.opLoc1(ledger(port))
+            advanceUntil({ player.ui.containsModal("interface.messagebox") || player.activeCoroutine != null }, timeoutTicks = 10)
+            assertNull(PortTasks.heldCrate(player))
+            assertEquals(0, player.vars["varbit.sailing_carrying_cargo"])
+        }
+
+    @Test
+    fun GameTestState.`a crate can't be taken off and is confiscated on a teleport`() =
+        runPortTest {
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 1, 0))
+            PortTaskCargo.carry(player, task.crate, 0)
+            advance(2)
+            player.telejump(CoordGrid(3222, 3218, 0))
+            advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 5)
+            assertMessageSent("Your cargo has been confiscated by the S.W.A.T. team.")
+            assertEquals(0, PortTasks.slot(player, 0)?.taken)
+        }
+
+    @Test
+    fun GameTestState.`a port master cancels a task and hands over kept rewards`() =
+        runPortTest {
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 1, 0))
+            PortTaskCargo.carry(player, task.crate, 0)
+            val master = spawnNpc(port.landing.translate(1, 0), ServerCacheManager.getNpc("npc.port_task_master_port_sarim".asRSCM(RSCMType.NPC))!!)
+
+            player.opNpc4(master)
+            advanceUntil({ player.activeCoroutine != null }, timeoutTicks = 10)
+            player.activeCoroutine?.resumeWith(ResumePauseButtonInput("component.chatmenu:options", 1))
+            assertMessageSent("You have cancelled the <col=0090bc>${task.name}</col> port task.")
+            assertNull(PortTasks.slot(player, 0))
+            assertNull(PortTasks.heldCrate(player))
+            advance(1)
+
+            player.attr[PortTasks.UNCLAIMED_ATTR] = mutableListOf(PortTaskData.coinBags[0].asRSCM(RSCMType.OBJ))
+            player.opNpc3(master)
+            advanceUntil({ player.inv[0] != null }, timeoutTicks = 10)
+            assertEquals(PortTaskData.coinBags[0].asRSCM(RSCMType.OBJ), player.inv[0]?.id)
+            assertTrue(PortTasks.unclaimed(player).isEmpty())
+        }
+
+    @Test
+    fun GameTestState.`a port coin bag opens into coins`() =
+        runPortTest {
+            player.inv[0] = InvObj(PortTaskData.coinBags[2].asRSCM(RSCMType.OBJ), 1)
+            player.withProtectedAccess { opHeld1(0) }
+            advance(1)
+            val coins = player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == COINS }?.count ?: 0 }
+            assertTrue(coins in 2400..3600)
+            assertTrue(player.inv.indices.none { player.inv[it]?.id == PortTaskData.coinBags[2].asRSCM(RSCMType.OBJ) })
+        }
+
+    @Test
+    fun GameTestState.`a crate goes into a boat's cargo hold and back into the hands`() =
+        runInjectedGameTest(SailingBoats::class, null, SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
+            boats ->
+            boats.sailable = SailableCheck { _, _, level -> level == 0 }
+            preparePort()
+            PlayerBoats.add(player, 1, BoatType.Raft, port)
+            CargoHold.inventory(player, 1).let { hold -> hold.indices.forEach { hold[it] = null } }
+            player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+            val boat = checkNotNull(boats.boatOf(player))
+
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 1, 0))
+            PortTaskCargo.carry(player, task.crate, 0)
+
+            val (hotspot, facility) = BoatFacilities.built(player, 1, boat.type).entries.first { it.value.isCargoHold }
+            val type = checkNotNull(ServerCacheManager.getObject(facility.loc))
+            val loc = checkNotNull(findLoc(boat.deck(hotspot.tile), type))
+            player.opLoc1(BoundLocInfo(loc, type))
+            advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 10)
+            val hold = CargoHold.inventory(player, 1)
+            assertEquals(task.crate, hold[0]?.id)
+            advance(2)
+
+            player.opLoc1(BoundLocInfo(loc, type))
+            advanceUntil({ player.ui.containsModal("interface.sailing_boat_cargohold") }, timeoutTicks = 10)
+            val items = ServerCacheManager.fromComponent("component.sailing_boat_cargohold:items")
+            player.ifButton(items, comsub = 0, op = IfButtonOp.Op1)
+            advance(1)
+            assertEquals(task.crate, PortTasks.heldCrate(player))
+            assertNull(hold[0])
+        }
+
+    @Test
+    fun GameTestState.`the captain's log shows held tasks and cancels one`() =
+        runGameTest(PortTaskScript::class, SailingLogScript::class) {
+            preparePort()
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 0, 0))
+            player.inv[0] = InvObj("obj.sailing_log".asRSCM(RSCMType.OBJ), 1)
+            player.withProtectedAccess { opHeld4(0) }
+            advance(1)
+            assertTrue(player.ui.containsOverlay("interface.sailing_log"))
+            assertEquals(1, player.vars["varbit.sailing_log_tab_opened"])
+
+            val log = "interface.sailing_log".asRSCM(RSCMType.INTERFACE) shl 16
+            player.ifButton(ServerCacheManager.fromComponent(log or 16), comsub = 0, op = IfButtonOp.Op1)
+            advance(1)
+            assertEquals(1, player.vars["varbit.sailing_port_task_opened_slot"])
+
+            player.setVarBit("varbit.sailing_port_task_cancel_warning_disabled", 1)
+            player.ifButton(ServerCacheManager.fromComponent(log or 25), comsub = -1, op = IfButtonOp.Op1)
+            advance(1)
+            assertMessageSent("You have cancelled the <col=0090bc>${task.name}</col> port task.")
+            assertNull(PortTasks.slot(player, 0))
+        }
+
+    private fun sarimCourier(): PortTask =
+        PortTasks.all.first {
+            it.type == PortTaskType.Courier && it.cargoPort == port && it.level <= 1 && !it.noReward && it.destination != port
+        }
+
+    private fun GameTestScope.ledger(at: SailingPort): BoundLocInfo {
+        val name = at.id.removePrefix("the_").let { if (at.id == "the_summer_shore") at.id else it }
+        return placeMapLoc(at.landing.translate(0, 1), LOC_DOCK_LOADING_BAY_LEDGER_TABLE.getValue("$name"))
+    }
+
+    private val port: SailingPort
+        get() = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))
+
+    private fun GameTestScope.preparePort() {
+        val ports = SailingPorts.all.filter { PortTasks.all.any { task -> task.cargoPort == it || task.destination == it } }
+        for (each in ports + port) {
+            for (tile in listOf(each.landing, each.gangplank, each.landing.translate(-1, 1), each.landing.translate(1, 1))) {
+                allocZoneCollision(tile)
+            }
+        }
+        val mooring = port.mooring(BoatType.Raft)
+        for (dx in -32..32 step 8) {
+            for (dz in -32..32 step 8) {
+                allocZoneCollision(CoordGrid((mooring.fineX shr 7) + dx, (mooring.fineZ shr 7) + dz, 0))
+            }
+        }
+        allocZoneCollision(CoordGrid(3222, 3218, 0))
+        player.placeAt(port.landing)
+        player.setBaseLevel("stat.sailing", 1)
+        player.clearInv()
+    }
+
+    private fun GameTestState.runPortTest(body: GameTestScope.() -> Unit) =
+        runGameTest(PortTaskScript::class) {
+            preparePort()
+            body()
+        }
+
+    private companion object {
+        const val COINS = 995
+    }
+}
+
+private val LOC_DOCK_LOADING_BAY_LEDGER_TABLE: Map<String, String> =
+    mapOf(
+        "aldarin" to "loc.dock_loading_bay_ledger_table_aldarin",
+        "deposit" to "loc.dock_loading_bay_ledger_table_deposit",
+        "entrana" to "loc.dock_loading_bay_ledger_table_entrana",
+        "jatizso" to "loc.dock_loading_bay_ledger_table_jatizso",
+        "ardougne" to "loc.dock_loading_bay_ledger_table_ardougne",
+        "catherby" to "loc.dock_loading_bay_ledger_table_catherby",
+        "hosidius" to "loc.dock_loading_bay_ledger_table_hosidius",
+        "red_rock" to "loc.dock_loading_bay_ledger_table_red_rock",
+        "rellekka" to "loc.dock_loading_bay_ledger_table_rellekka",
+        "withdraw" to "loc.dock_loading_bay_ledger_table_withdraw",
+        "brimhaven" to "loc.dock_loading_bay_ledger_table_brimhaven",
+        "etceteria" to "loc.dock_loading_bay_ledger_table_etceteria",
+        "lands_end" to "loc.dock_loading_bay_ledger_table_lands_end",
+        "neitiznot" to "loc.dock_loading_bay_ledger_table_neitiznot",
+        "cairn_isle" to "loc.dock_loading_bay_ledger_table_cairn_isle",
+        "lunar_isle" to "loc.dock_loading_bay_ledger_table_lunar_isle",
+        "musa_point" to "loc.dock_loading_bay_ledger_table_musa_point",
+        "piscatoris" to "loc.dock_loading_bay_ledger_table_piscatoris",
+        "port_sarim" to "loc.dock_loading_bay_ledger_table_port_sarim",
+        "port_tyras" to "loc.dock_loading_bay_ledger_table_port_tyras",
+        "prifddinas" to "loc.dock_loading_bay_ledger_table_prifddinas",
+        "pandemonium" to "loc.dock_loading_bay_ledger_table_pandemonium",
+        "corsair_cove" to "loc.dock_loading_bay_ledger_table_corsair_cove",
+        "port_khazard" to "loc.dock_loading_bay_ledger_table_port_khazard",
+        "port_roberts" to "loc.dock_loading_bay_ledger_table_port_roberts",
+        "sunset_coast" to "loc.dock_loading_bay_ledger_table_sunset_coast",
+        "deepfin_point" to "loc.dock_loading_bay_ledger_table_deepfin_point",
+        "ruins_of_unkah" to "loc.dock_loading_bay_ledger_table_ruins_of_unkah",
+        "port_piscarilius" to "loc.dock_loading_bay_ledger_table_port_piscarilius",
+        "the_summer_shore" to "loc.dock_loading_bay_ledger_table_the_summer_shore",
+        "civitas_illa_fortis" to "loc.dock_loading_bay_ledger_table_civitas_illa_fortis",
+        "void_knights_outpost" to "loc.dock_loading_bay_ledger_table_void_knights_outpost",
+    )

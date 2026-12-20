@@ -5,6 +5,8 @@ package org.rsmod.content.skills.sailing
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.util.UncheckedType
 import org.rsmod.api.table.sailing.SailingBoatCargoholdWhitelistObjRow
+import org.rsmod.content.skills.sailing.porttasks.PortTaskCargo
+import org.rsmod.content.skills.sailing.porttasks.PortTasks
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -46,7 +48,10 @@ public object CargoHold {
         return name in LOST_NAMES || name.startsWith(CRATE_PREFIX)
     }
 
-    /** Takes out of the hold what [isLostOnRecovery] says goes; whether anything did. */
+    /**
+     * Takes out of the hold what [isLostOnRecovery] says goes; whether anything did. Lost courier
+     * crates go back to [owner]'s port tasks, so their cargo ports hand out others.
+     */
     public fun loseCargo(hold: Inventory, owner: Player? = null): Boolean {
         var lost = false
         for (slot in hold.indices) {
@@ -54,6 +59,9 @@ public object CargoHold {
             if (isLostOnRecovery(obj.id)) {
                 hold[slot] = null
                 lost = true
+                if (owner != null && PortTasks.isCrate(obj.id)) {
+                    PortTaskCargo.writeOff(owner, obj.id, obj.count, preferCarried = false)
+                }
             }
         }
         return lost

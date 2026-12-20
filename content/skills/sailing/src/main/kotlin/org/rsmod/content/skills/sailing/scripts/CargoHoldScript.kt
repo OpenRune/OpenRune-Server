@@ -27,7 +27,10 @@ import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.content.skills.sailing.Tool
+import org.rsmod.content.skills.sailing.porttasks.PortTaskCargo
+import org.rsmod.content.skills.sailing.porttasks.PortTasks
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -121,12 +124,37 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
             objExamine(hold, event.comsub)
             return
         }
+        if (PortTasks.isCrate(obj.id)) {
+            withdrawCrate(boat, event.comsub, obj.id)
+            return
+        }
         val count = amount(event.op) ?: return
         val taken = CargoHold.take(hold, event.comsub, inv, count)
         if (taken == 0 && count > 0 && obj.count > 0) {
             mes("You don't have enough inventory space.")
         }
         refresh(boat)
+    }
+
+    /**
+     * A courier crate comes out into the player's hands, one at a time, and the hold closes
+     *.
+     */
+    private fun ProtectedAccess.withdrawCrate(boat: Boat, slot: Int, crate: Int) {
+        if (PortTasks.heldCrate(player) != null || !PortTaskCargo.handsFree(player)) {
+            mes("You cannot pick up any cargo as your hands are full.")
+            return
+        }
+        val hold = hold(boat)
+        val obj = hold[slot]?.takeIf { it.id == crate } ?: return
+        hold[slot] = if (obj.count > 1) InvObj(crate, obj.count - 1) else null
+        val taskSlot = PortTasks.slots(player).indexOfFirst { it?.task?.crate == crate }
+        ifClose()
+        anim(SEQ_PICKUP)
+        for (sound in SOUNDS_TAKE_CRATE) {
+            sound(sound)
+        }
+        PortTaskCargo.carry(player, crate, taskSlot)
     }
 
     private suspend fun ProtectedAccess.deposit(event: IfModalButton) {
@@ -303,6 +331,8 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
         const val SOUND_DEPOSIT_ALL = 10905
         const val SOUND_NOTHING = 2277
         const val SOUND_TOOL = 2582
+        val SOUNDS_TAKE_CRATE = intArrayOf(10903, 10908)
+        const val SEQ_PICKUP = "seq.human_pickuptable"
 
         const val CANNOT_STORE = "The cargo hold cannot store that item."
         const val HOLD_FULL = "Your cargo hold is full."
