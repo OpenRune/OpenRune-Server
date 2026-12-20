@@ -100,6 +100,34 @@ class PortTaskBountyTest {
         if (task.bountyRarity > 1) assertNull(PortTaskBounties.roll(player, creature, FixedRandom(1)))
     }
 
+    @Test
+    fun GameTestState.`a claim takes the parts and pays together, or does neither`() = runGameTest {
+        val part = tern().bountyPart
+        val coins = InvObj(COINS, 500)
+
+        // Full pack holding the parts: the coins take the slot the parts free.
+        player.fillInv()
+        player.inv[0] = InvObj(part, 5)
+        assertTrue(PortTaskBounties.claim(player, part, 5) { player.payInto(coins) })
+        assertEquals(0, PortTaskBounties.carried(player, part))
+        assertEquals(coins, player.inv[0])
+
+        // Full pack with the parts only in cargo and nowhere to pay: the parts stay put.
+        val hold = CargoHold.inventory(player, 1)
+        player.fillInv()
+        hold[0] = InvObj(part, 5)
+        assertFalse(PortTaskBounties.claim(player, part, 5) { player.payInto(coins) })
+        assertEquals(InvObj(part, 5), hold[0])
+        assertEquals(5, PortTaskBounties.carried(player, part))
+        hold[0] = null
+    }
+
+    private fun org.rsmod.game.entity.Player.payInto(coins: InvObj): Boolean {
+        val free = inv.indices.firstOrNull { inv[it] == null } ?: return false
+        inv[free] = coins
+        return true
+    }
+
     /** The Pandemonium tern bounty (rsprox: 5 tern beaks), or the first bounty with a part. */
     private fun tern(): PortTask =
         PortTasks.all
