@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.sailing.scripts
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
@@ -194,7 +195,7 @@ constructor(
             mes("You need $kind in your boat's cargo hold to spread chum.")
             return
         }
-        chumActive[player] = advanced
+        chumActive[player] = Chum(boat.owner, boat.slot, advanced)
         anim(HARVEST_SEQ)
         mes("You begin spreading chum from the cargo hold to bait the shoals you trawl.")
     }
@@ -303,7 +304,23 @@ constructor(
         private const val KEG_HORIZONS = "loc.sailing_keg_horizons_lure"
         private const val CHUM_CHANCE = 0.20
 
-        private val chumActive = HashMap<Player, Boolean>()
+        /** Chum spreads from the boat it was switched on for, and stops on any other boat. */
+        private class Chum(val owner: Player, val slot: Int, val advanced: Boolean)
+
+        private val chumActive = HashMap<Player, Chum>()
+
+        private val CHUM_STATION_IDS: Set<Int> by lazy { CHUM_STATION_LOCS.map { it.asRSCM(RSCMType.LOC) }.toSet() }
+        private val ADVANCED_CHUM_IDS: Set<Int> by lazy {
+            CHUM_STATION_LOCS.filter { "advanced" in it || "spreader" in it }.map { it.asRSCM(RSCMType.LOC) }.toSet()
+        }
+
+        /** Whether [boat] has a chum station built, and whether it's advanced; null without one. */
+        private fun stationTier(boat: Boat): Boolean? {
+            val built = BoatFacilities.built(boat.owner, boat.slot, boat.type).values.flatMap { it.locs }
+            val locs = built + built.mapNotNull { ServerCacheManager.getObject(it) }.flatMap { it.multiLoc.toList() }
+            if (locs.none { it in CHUM_STATION_IDS }) return null
+            return locs.any { it in ADVANCED_CHUM_IDS }
+        }
 
         /** The shoal and stop each player last baited: one offcut a stop, per player. */
         private val baited = HashMap<Player, Pair<Shoal, Int>>()
@@ -314,7 +331,13 @@ constructor(
          * chance per fish in a catch of [count] for one extra fish.
          */
         public fun rollChumExtraFish(player: Player, boat: Boat, shoal: Shoal, count: Int, random: GameRandom): Boolean {
-            val advanced = chumActive[player] ?: return false
+            val chum = chumActive[player] ?: return false
+            val tier = if (chum.owner === boat.owner && chum.slot == boat.slot) stationTier(boat) else null
+            if (tier == null) {
+                chumActive.remove(player)
+                return false
+            }
+            val advanced = chum.advanced && tier
             if (count <= 0) {
                 return false
             }
