@@ -604,7 +604,12 @@ class CharlesScript @Inject constructor(private val objRepo: ObjRepository) : Pl
         }
         val obj = if (count == 1) drink.obj else DRINK_CERTS.getValue(drink.obj)
         val inv = access.inv
-        val room = obj in inv || inv.freeSpace() > 0 || inv.count(COINS) == price
+        val room =
+            if (count == 1) {
+                inv.freeSpace() > 0 || inv.count(COINS) == price
+            } else {
+                (obj in inv && inv.count(obj) <= Int.MAX_VALUE - count) || inv.freeSpace() > 0 || inv.count(COINS) == price
+            }
         if (inv.count(COINS) < price || !room) {
             chatNpc(
                 neutral,
@@ -612,8 +617,20 @@ class CharlesScript @Inject constructor(private val objRepo: ObjRepository) : Pl
             )
             return Menu.End
         }
-        access.invDel(inv, COINS, price)
-        access.invAdd(inv, obj, count)
+        val tx =
+            access.invDel(inv, COINS, price)
+        if (tx.failure) {
+            return Menu.End
+        }
+        val added = access.invAdd(inv, obj, count)
+        if (added.failure) {
+            access.invAdd(inv, COINS, price)
+            chatNpc(
+                neutral,
+                "Even I can see you don't have space to hold that, and just to be completely clear, I am totally blind!",
+            )
+            return Menu.End
+        }
         mesbox("Charles sells you $count x ${drink.name}.")
         chatNpc(happy, "There you go! Enjoy! Now, are you interested in any other drinks?")
         return Menu.Drinks
