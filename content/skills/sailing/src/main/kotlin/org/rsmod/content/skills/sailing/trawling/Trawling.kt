@@ -345,6 +345,8 @@ public object Trawling {
     public const val ROD_CAST: String = "You cast your line into the shoal."
     public const val DISCARDED: String = "The fish left in your trawling nets swim away."
     public const val TO_CARGO: String = "The fish in your trawling nets are moved to your cargo hold."
+    public const val HANDS_NUMB: String =
+        "Your hands grow numb from holding the net in place for a long time without moving."
 
     public fun needLevel(level: Int): String = "You need a Fishing level of at least $level to catch fish from this shoal."
 

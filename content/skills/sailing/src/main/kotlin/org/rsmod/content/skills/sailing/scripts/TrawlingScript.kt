@@ -45,6 +45,7 @@ import org.rsmod.content.skills.sailing.trawling.TrawlingNets
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.Interaction
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
@@ -104,6 +105,12 @@ constructor(
         Session {
         override var lastTick: Int = start
 
+        /** The last tick the player worked the net themselves, not by its own repeat. */
+        var lastInput: Int = start
+
+        /** The interaction the net queues to repeat itself, to tell it apart from a click. */
+        var repeat: Interaction? = null
+
         /** The shoal and depth last told about, so each message comes once. */
         var shoal: Shoal? = null
         var rightDepth: Boolean? = null
@@ -144,6 +151,9 @@ constructor(
         val session = sessions[player]
         if (session is NetSession && session.loc.coords == loc.coords && session.lastTick == clock.cycle - 1) {
             session.lastTick = clock.cycle
+            if (player.interaction !== session.repeat) {
+                session.lastInput = clock.cycle
+            }
             trawlTick(session)
             return
         }
@@ -166,6 +176,11 @@ constructor(
             stop(player)
             return
         }
+        if (clock.cycle - session.lastInput >= IDLE_LIMIT_TICKS) {
+            mes(Trawling.HANDS_NUMB)
+            stop(player)
+            return
+        }
         val ticks = clock.cycle - session.start
         if (ticks == ENGAGE_TICKS) {
             anim(session.net.size.humanIdle)
@@ -184,6 +199,7 @@ constructor(
             }
         }
         opLoc1(session.loc)
+        session.repeat = player.interaction
     }
 
     private fun ProtectedAccess.roll(session: NetSession, shoal: Shoal) {
@@ -211,7 +227,7 @@ constructor(
         if (!right) {
             count = count / 2 + if (count % 2 == 1 && random.randomBoolean()) 1 else 0
         }
-        if (BoatFacilitiesScript.rollChumExtraFish(player, session.boat, random)) {
+        if (BoatFacilitiesScript.rollChumExtraFish(player, session.boat, shoal, count, random)) {
             count += 1
         }
         if (random.randomDouble() < KegBonuses.trawlingExtraFishChance(session.boat)) {
@@ -480,6 +496,7 @@ constructor(
         const val NET_REACH = 2
         const val ROD_REACH = 6
         const val ENGAGE_TICKS = 2
+        const val IDLE_LIMIT_TICKS = 500
         const val CHART_ROLL = 256
 
         const val ROD_ANIM = "seq.human_fishing_casting"

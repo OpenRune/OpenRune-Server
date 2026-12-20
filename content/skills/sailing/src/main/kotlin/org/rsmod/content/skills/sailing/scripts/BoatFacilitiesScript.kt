@@ -21,6 +21,8 @@ import org.rsmod.content.skills.sailing.KegBonuses
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.content.skills.sailing.SailingQuests
 import org.rsmod.content.skills.sailing.WindCatcher
+import org.rsmod.content.skills.sailing.trawling.Bait
+import org.rsmod.content.skills.sailing.trawling.Shoal
 import org.rsmod.content.skills.sailing.trawling.ShoalKind
 import org.rsmod.content.skills.sailing.trawling.Shoals
 import org.rsmod.content.skills.sailing.trawling.Trawling
@@ -42,6 +44,9 @@ constructor(
 ) : PluginScript() {
     private val extractorLastHarvest = HashMap<Player, Int>()
 
+    /** The shoal each player last picked to locate; Quick-locate looks for it again. */
+    private val lastLocated = HashMap<Player, ShoalKind?>()
+
     override fun ScriptContext.startup() {
         onOpLoc1(KEG_EMPTY) {
             mes("The keg is empty. Use 25 of an ale (noted or unnoted) on it to fill it.")
@@ -55,9 +60,9 @@ constructor(
             onOpLoc3(loc) { emptyKeg(it.loc, drink) }
         }
 
-        for (loc in EXTRACTOR_LOCS) {
-            onOpLoc1(loc) { harvestCrystalExtractor() }
-        }
+        onOpLoc1(EXTRACTOR_ACTIVE) { harvestCrystalExtractor() }
+        onOpLoc2(EXTRACTOR_ACTIVE) { switchExtractor(it.loc, EXTRACTOR_INACTIVE) }
+        onOpLoc1(EXTRACTOR_INACTIVE) { switchExtractor(it.loc, EXTRACTOR_ACTIVE) }
 
         for (loc in CHUM_STATION_LOCS) {
             val advanced = "advanced" in loc || "spreader" in loc
@@ -67,14 +72,16 @@ constructor(
             }
         }
 
-        onOpLoc1(FATHOM_STONE) { surveyShoal(pearl = false, filter = null) }
+        onOpLoc1(FATHOM_STONE) { surveyShoal(pearl = false, filter = lastLocated[player]) }
         onOpLoc2(FATHOM_STONE) { locateShoalMenu(pearl = false) }
-        onOpLoc1(FATHOM_PEARL) { surveyShoal(pearl = true, filter = null) }
+        onOpLoc1(FATHOM_PEARL) { surveyShoal(pearl = true, filter = lastLocated[player]) }
         onOpLoc2(FATHOM_PEARL) { locateShoalMenu(pearl = true) }
 
         onPlayerLogout {
             extractorLastHarvest.remove(player)
             chumActive.remove(player)
+            baited.remove(player)
+            lastLocated.remove(player)
             MiscOutput.hintArrowReset(player)
         }
     }
@@ -123,7 +130,23 @@ constructor(
         mes("You empty the ${drink.name} out of the keg.")
     }
 
-    private fun ProtectedAccess.harvestCrystalExtractor() {
+    private fun ProtectedAccess.switchExtractor(loc: BoundLocInfo, to: String) {
+        val boat = boats.boatAboard(player) ?: return
+        val localX = loc.coords.x - boat.deckBase.x
+        val localZ = loc.coords.z - boat.deckBase.z
+        val newId = to.asRSCM(RSCMType.LOC)
+        val existing = boat.entity.deckLocs.firstOrNull { it.x == localX && it.z == localZ && it.id == loc.id }
+        if (existing != null) {
+            boat.entity.setDeckLoc(existing.copy(id = newId))
+        }
+        BoatFacilities.setKegContents(boat.owner, boat.slot, boat.type, localX, localZ, newId)
+    }
+
+    /**
+     * The harvest takes [EXTRACTOR_HARVEST_TICKS] ticks and pays out only at the end; any other
+     * action, steering included, cancels it and leaves the charge for the next try.
+     */
+    private suspend fun ProtectedAccess.harvestCrystalExtractor() {
         val boat = boats.boatAboard(player) ?: return
         val now = clock.cycle
         val last = extractorLastHarvest[player]
@@ -132,8 +155,13 @@ constructor(
             mes("The crystal extractor is still charging ($remainingSecs seconds remaining).")
             return
         }
-        extractorLastHarvest[player] = now
+        val heading = boat.motion.heading
         anim(HARVEST_SEQ)
+        delay(EXTRACTOR_HARVEST_TICKS)
+        if (boats.boatAboard(player) !== boat || boat.motion.heading != heading) {
+            return
+        }
+        extractorLastHarvest[player] = clock.cycle
         player.statAdvance(SAILING, KegBonuses.sailingXp(player, EXTRACTOR_XP * xpMods.get(player, SAILING)))
         val sote = SailingQuests.completed(player, SailingQuests.SONG_OF_THE_ELVES)
         if (sote && random.of(SHARD_DENOMINATOR) == 0 && !inv.isFull()) {
@@ -168,7 +196,7 @@ constructor(
         }
         chumActive[player] = advanced
         anim(HARVEST_SEQ)
-        mes("You begin spreading chum from the cargo hold (20% chance of an extra fish while trawling).")
+        mes("You begin spreading chum from the cargo hold to bait the shoals you trawl.")
     }
 
     private fun ProtectedAccess.cutFishToOffcuts(fishObj: String, advanced: Boolean) {
@@ -203,16 +231,19 @@ constructor(
                     title = "Which shoal would you like to locate?",
                 )
         }
+        lastLocated[player] = picked
         surveyShoal(pearl = pearl, filter = picked)
     }
 
     private fun ProtectedAccess.surveyShoal(pearl: Boolean, filter: ShoalKind?) {
         val boat = boats.boatAboard(player) ?: return
         val here = CoordGrid(boat.motion.tileX, boat.motion.tileZ, 0)
-        val candidates = if (filter != null) shoals.all.filter { it.route.kind == filter } else shoals.all
+        val candidates =
+            shoals.all.filter { (filter == null || it.route.kind == filter) && it.distanceTo(here) <= LOCATE_RANGE }
         val nearest = candidates.minByOrNull { it.distanceTo(here) }
         if (nearest == null) {
-            mes("You sense no active fish shoals of that kind in these waters.")
+            val facility = if (pearl) "fathom pearl" else "fathom stone"
+            mes("There are no shoals of that type within range of the $facility.")
             return
         }
         val target = nearest.npc?.coords ?: nearest.loc?.coords ?: nearest.route.stops.first()
@@ -257,6 +288,7 @@ constructor(
         private const val FISHING = "stat.fishing"
         private const val HARVEST_SEQ = "seq.human_pickuptable"
         private const val EXTRACTOR_CYCLE_TICKS = 109
+        private const val EXTRACTOR_HARVEST_TICKS = 4
         private const val EXTRACTOR_XP = 250.0
         private const val SHARD_DENOMINATOR = 6
         private const val KEG_FILL_COUNT = 25
@@ -273,27 +305,38 @@ constructor(
 
         private val chumActive = HashMap<Player, Boolean>()
 
+        /** The shoal and stop each player last baited: one offcut a stop, per player. */
+        private val baited = HashMap<Player, Pair<Shoal, Int>>()
+
         /**
-         * If [player] has chum active and [boat]'s cargo hold has compatible offcuts, consumes 1
-         * offcut and rolls the 20% chance for an extra trawled fish.
+         * With chum active, baits [shoal] once a stop with an offcut it takes from [boat]'s cargo
+         * hold (fine offcuts only from an advanced station or better), then rolls the bait's 20%
+         * chance per fish in a catch of [count] for one extra fish.
          */
-        public fun rollChumExtraFish(player: Player, boat: Boat, random: GameRandom): Boolean {
+        public fun rollChumExtraFish(player: Player, boat: Boat, shoal: Shoal, count: Int, random: GameRandom): Boolean {
             val advanced = chumActive[player] ?: return false
-            val hold = CargoHold.inventory(boat.owner, boat.slot)
-            val offcut =
-                when {
-                    advanced && hold.count(FINE_FISH_OFFCUTS) > 0 -> FINE_FISH_OFFCUTS
-                    hold.count(FISH_OFFCUTS) > 0 -> FISH_OFFCUTS
-                    else -> {
-                        chumActive.remove(player)
-                        return false
-                    }
+            if (count <= 0) {
+                return false
+            }
+            val stop = shoal to shoal.visits
+            if (baited[player] != stop) {
+                if (!spreadBait(boat, shoal.kind.bait, advanced)) {
+                    return false
                 }
+                baited[player] = stop
+            }
+            return random.randomDouble() < (CHUM_CHANCE * count).coerceAtMost(1.0)
+        }
+
+        private fun spreadBait(boat: Boat, bait: Bait, advanced: Boolean): Boolean {
+            val hold = CargoHold.inventory(boat.owner, boat.slot)
+            val usable = Trawling.offcutsFor(bait).filter { advanced || it != FINE_FISH_OFFCUTS }
+            val offcut = usable.firstOrNull { hold.count(it) > 0 } ?: return false
             val offcutId = offcut.asRSCM(RSCMType.OBJ)
             val slot = hold.indices.firstOrNull { hold[it]?.id == offcutId } ?: return false
             val existing = hold[slot] ?: return false
             hold[slot] = if (existing.count > 1) existing.copy(count = existing.count - 1) else null
-            return random.randomDouble() < CHUM_CHANCE
+            return true
         }
 
         private val KEG_FILL_MAP: Map<String, String> =
@@ -323,8 +366,8 @@ constructor(
                 KEG_HORIZONS to KegDrink("Horizon's Lure", "All Sailing activities on this boat gain +2.5% XP."),
             )
 
-        private val EXTRACTOR_LOCS: List<String> =
-            listOf("loc.sailing_crystal_extractor_activated", "loc.sailing_crystal_extractor_deactivated")
+        private const val EXTRACTOR_ACTIVE = "loc.sailing_crystal_extractor_activated"
+        private const val EXTRACTOR_INACTIVE = "loc.sailing_crystal_extractor_deactivated"
 
         private val CHUM_STATION_LOCS: List<String> =
             listOf(
@@ -342,6 +385,7 @@ constructor(
                 "loc.chum_spreader_3x8b",
             )
 
+        private const val LOCATE_RANGE = 128
         private const val FATHOM_STONE = "loc.sailing_fathom_stone"
         private const val FATHOM_PEARL = "loc.sailing_fathom_pearl"
     }
