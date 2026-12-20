@@ -28,6 +28,7 @@ import org.rsmod.api.net.rsprot.provider.WorldEntityProvider
 import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.worldentity.WorldEntity
 import org.rsmod.game.worldentity.WorldEntityList
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -52,11 +53,7 @@ constructor(
     /** A world entity kept to its owner, such as a boat in the shipyard, is sent to no one else. */
     override fun getWorldEntityAvatarFilter(): WorldEntityAvatarFilter =
         WorldEntityAvatarFilter { playerIndex, worldEntityIndex ->
-            val entity = worldEntities[worldEntityIndex]
-            entity == null ||
-                !entity.ownerOnly ||
-                entity.ownerSlot == playerIndex ||
-                playerList[playerIndex]?.worldEntity === entity
+            canSeeWorldEntity(worldEntities[worldEntityIndex], playerIndex, playerList[playerIndex])
         }
 
     override fun getExceptionHandlers(): ExceptionHandlers<Player> {
@@ -97,3 +94,9 @@ constructor(
     override fun getBootstrapBuilder() = BootstrapBuilder().eventLoopGroupTypes(BootstrapBuilder.EventLoopGroupType.NIO)
     // end adv
 }
+
+internal fun canSeeWorldEntity(entity: WorldEntity?, playerIndex: Int, viewer: Player?): Boolean =
+    entity == null ||
+        !entity.ownerOnly ||
+        entity.ownerSlot == playerIndex ||
+        viewer?.deckEntity === entity
