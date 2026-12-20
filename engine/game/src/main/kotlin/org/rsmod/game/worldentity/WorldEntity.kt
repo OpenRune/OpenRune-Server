@@ -36,18 +36,27 @@ public class WorldEntity(
 ) {
     private val locs = LinkedHashMap<DeckLoc.Slot, DeckLoc>().apply { deckLocs.forEach { put(it.slot, it) } }
 
-    private val changes = ArrayList<DeckLocChange>()
+    private val changes = ArrayDeque<DeckLocChange>()
 
     /** The deck's locs as they are now, sent whole to a client that builds the deck. */
     public val deckLocs: Collection<DeckLoc>
         get() = locs.values
 
     /** How many deck loc changes have been made; a client shown the deck is sent the rest. */
-    public val deckChangeCount: Int
-        get() = changes.size
+    public var deckChangeCount: Int = 0
+        private set
 
-    /** The changes made from [from] (a [deckChangeCount] a client was brought up to). */
-    public fun deckChangesFrom(from: Int): List<DeckLocChange> = changes.subList(from, changes.size)
+    /**
+     * The changes made from [from] (a [deckChangeCount] a client was brought up to), or null when
+     * some of them are no longer kept and the client has to be sent the whole deck again.
+     */
+    public fun deckChangesFrom(from: Int): List<DeckLocChange>? {
+        val first = deckChangeCount - changes.size
+        if (from < first) {
+            return null
+        }
+        return changes.toList().drop(from - first)
+    }
 
     /** Puts [loc] on the deck, in place of any loc on its tile and layer. */
     public fun setDeckLoc(loc: DeckLoc) {
@@ -55,13 +64,38 @@ public class WorldEntity(
         if (old == loc) {
             return
         }
-        changes += DeckLocChange.Add(loc)
+        addChange(DeckLocChange.Add(loc))
     }
 
     /** Takes the loc off a deck tile's [layer], if one is there. */
     public fun removeDeckLoc(x: Int, z: Int, level: Int, layer: Int) {
         val old = locs.remove(DeckLoc.Slot(x, z, level, layer)) ?: return
-        changes += DeckLocChange.Remove(old)
+        addChange(DeckLocChange.Remove(old))
+    }
+
+    private fun addChange(change: DeckLocChange) {
+        changes.addLast(change)
+        deckChangeCount++
+        while (changes.size > MAX_DECK_LOC_CHANGES) {
+            changes.removeFirst()
+        }
+    }
+
+    /**
+     * Every zone of the deck, relative to [deckSouthWest], on each level it is drawn on: a client
+     * that builds the deck resets each one, empty or not.
+     */
+    public fun deckZones(): List<ZoneKey> {
+        val levels = (templateZones.keys.map(ZoneKey::level) + locs.values.map(DeckLoc::level))
+        val zones = ArrayList<ZoneKey>()
+        for (level in levels.toSortedSet()) {
+            for (zoneX in 0 until zoneWidth) {
+                for (zoneZ in 0 until zoneLength) {
+                    zones += ZoneKey(zoneX, zoneZ, level)
+                }
+            }
+        }
+        return zones
     }
 
     private val events = ArrayDeque<DeckEvent>()
@@ -158,5 +192,8 @@ public class WorldEntity(
 
         /** Events kept for clients yet to be sent them: far more than a deck shows in a tick. */
         private const val MAX_DECK_EVENTS: Int = 64
+
+        /** Loc changes kept for clients yet to be sent them; one further behind gets the deck again. */
+        private const val MAX_DECK_LOC_CHANGES: Int = 256
     }
 }
