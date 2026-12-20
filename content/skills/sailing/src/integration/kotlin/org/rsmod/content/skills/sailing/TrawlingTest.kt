@@ -1,0 +1,264 @@
+@file:OptIn(dev.openrune.types.util.UncheckedType::class)
+
+package org.rsmod.content.skills.sailing
+
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.sailing.scripts.SailingScript
+import org.rsmod.content.skills.sailing.scripts.TrawlingScript
+import org.rsmod.content.skills.sailing.trawling.BoatNets
+import org.rsmod.content.skills.sailing.trawling.Depth
+import org.rsmod.content.skills.sailing.trawling.NetTier
+import org.rsmod.content.skills.sailing.trawling.Shoal
+import org.rsmod.content.skills.sailing.trawling.ShoalKind
+import org.rsmod.content.skills.sailing.trawling.ShoalRoute
+import org.rsmod.content.skills.sailing.trawling.Shoals
+import org.rsmod.content.skills.sailing.trawling.Trawling
+import org.rsmod.content.skills.sailing.trawling.TrawlingNets
+import org.rsmod.events.EventBus
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
+
+class TrawlingDeps
+@Inject
+constructor(val boats: SailingBoats, val shoals: Shoals, val nets: TrawlingNets, val eventBus: EventBus)
+
+@Execution(ExecutionMode.SAME_THREAD)
+class TrawlingTest {
+    @Test
+    fun GameTestState.`every shoal's data holds together`() = runGameTest {
+        for (kind in Trawling.KINDS) {
+            assertTrue(kind.chance(kind.level) > 0) { kind.key }
+            assertTrue(kind.chance(kind.level - 1) == 0) { kind.key }
+            assertTrue(kind.chance(99, rod = true) < kind.chance(99)) { kind.key }
+            assertTrue(kind.loc.asRSCM(RSCMType.LOC) > 0) { kind.key }
+            for ((fish, _) in kind.fish) {
+                assertTrue(fish.obj.asRSCM(RSCMType.OBJ) > 0)
+                assertTrue(fish.rare.asRSCM(RSCMType.OBJ) > 0)
+                assertTrue(Trawling.crateOf(fish).asRSCM(RSCMType.OBJ) > 0)
+            }
+        }
+        for (route in Trawling.ROUTES) {
+            assertTrue(route.stops.size >= 2) { route.name }
+            assertTrue(route.lapTicks > route.stops.size * route.kind.stopTicks) { route.name }
+        }
+        for (loc in NetTier.LOCS) {
+            assertTrue(loc.asRSCM(RSCMType.LOC) > 0)
+            assertTrue(NetTier.of(loc) != null) { loc }
+        }
+        assertEquals(NetTier.Cotton to org.rsmod.content.skills.sailing.trawling.NetSize.LargePort, NetTier.of("loc.sailing_cotton_trawling_net_3x8_port"))
+        for (size in org.rsmod.content.skills.sailing.trawling.NetSize.entries) {
+            for (seq in size.seqs) {
+                assertTrue(seq.asRSCM(RSCMType.SEQ) > 0) { seq }
+            }
+        }
+        assertTrue(Trawling.PLAIN_OFFCUTS.asRSCM(RSCMType.OBJ) > 0)
+        assertTrue(Trawling.FINE_OFFCUTS.asRSCM(RSCMType.OBJ) > 0)
+        assertTrue(Trawling.PAINT_OBJ.asRSCM(RSCMType.OBJ) > 0)
+    }
+
+    @Test
+    fun GameTestState.`a net goes up and down by hand and from the sidepanel`() =
+        runTrawlingTest { deps ->
+            val net = boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            val nets = checkNotNull(deps.nets.of(boat))
+            val trawl = nets.nets.single()
+            assertEquals(trawl.hotspot, player.vars[TrawlingNets.hotspotVarbit(0)])
+
+            player.opLoc3(net)
+            advance(6)
+            assertEquals(Depth.Shallow.value, trawl.depth)
+            assertEquals(Depth.Shallow.value, player.vars[TrawlingNets.depthVarbit(0)])
+
+            // A rope net goes no deeper than shallow.
+            player.opLoc3(net)
+            advance(6)
+            assertEquals(Depth.Shallow.value, trawl.depth)
+
+            player.opLoc2(net)
+            advance(6)
+            assertEquals(0, trawl.depth)
+            assertEquals(0, player.vars[TrawlingNets.depthVarbit(0)])
+
+            val row = (TrawlingNets.ROW_HOTSPOT0 + trawl.hotspot) * TrawlingNets.ROW_BUTTONS
+            deps.eventBus.publish(BoatFacilityButton(player, boat, row + 1))
+            assertEquals(Depth.Shallow.value, trawl.depth)
+            deps.eventBus.publish(BoatFacilityButton(player, boat, row + 3))
+            assertEquals(Depth.Shallow.value, trawl.depth)
+            deps.eventBus.publish(BoatFacilityButton(player, boat, row))
+            assertEquals(0, trawl.depth)
+        }
+
+    @Test
+    fun GameTestState.`a worked net catches from a shoal at its depth, then empties into the inventory`() =
+        runTrawlingTest { deps ->
+            val net = boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            val shoal = shoalAt(deps, Trawling.GIANT_KRILL, boat.entity.deckToRoot(net.coords).translate(3, 0))
+            val nets = checkNotNull(deps.nets.of(boat))
+            val fishing = player.statMap.getFineXP("stat.fishing")
+            val sailing = player.statMap.getFineXP("stat.sailing")
+
+            player.opLoc1(net)
+            advanceUntil({ (nets.catch[KRILL] ?: 0) > 0 }, timeoutTicks = 400)
+            assertEquals(Depth.Shallow.value, nets.nets.single().depth)
+            assertTrue(player.statMap.getFineXP("stat.fishing") > fishing)
+            assertTrue(player.statMap.getFineXP("stat.sailing") > sailing)
+            assertTrue((nets.catch[KRILL] ?: 0) <= NetTier.Rope.maxFish * 400)
+            assertTrue(shoal.depth == Depth.Shallow)
+
+            // Collect into the inventory.
+            val caught = nets.catch.getValue(KRILL)
+            player.opLoc4(net)
+            advanceUntil({ player.ui.containsModal("interface.chatmenu") || player.activeCoroutine != null }, timeoutTicks = 5)
+            player.activeCoroutine?.resumeWith(ResumePauseButtonInput("component.chatmenu:options", 1))
+            advance(2)
+            assertEquals(minOf(caught, 28), player.inv.count(KRILL))
+        }
+
+    @Test
+    fun GameTestState.`a shoal above the player's Fishing level gives nothing`() =
+        runTrawlingTest { deps ->
+            player.setBaseLevel("stat.fishing", 60)
+            player.setCurrentLevel("stat.fishing", 60)
+            val net = boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            shoalAt(deps, Trawling.GIANT_KRILL, boat.entity.deckToRoot(net.coords).translate(3, 0))
+            player.opLoc1(net)
+            advance(60)
+            assertEquals(0, checkNotNull(deps.nets.of(boat)).total)
+        }
+
+    @Test
+    fun GameTestState.`the cargo hold takes fish into empty crates ten at a time`() =
+        runTrawlingTest { deps ->
+            boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            val nets = BoatNets(boat, emptyList())
+            nets.add(KRILL, 23)
+            nets.add(Trawling.PAINT_OBJ, 1)
+            val hold = CargoHold.inventory(player, 4)
+            hold[0] = InvObj(Trawling.EMPTY_CRATE.asRSCM(RSCMType.OBJ), 2)
+            assertTrue(TrawlingScript.toCargo(nets, hold, 20))
+            assertEquals(0, nets.total)
+            val crate = "obj.fish_crate_giant_krill".asRSCM(RSCMType.OBJ)
+            assertEquals(2, hold.objs.count { it?.id == crate })
+            assertEquals(3, hold.objs.count { it?.id == KRILL.asRSCM(RSCMType.OBJ) })
+            assertEquals(0, hold.objs.count { it?.id == Trawling.EMPTY_CRATE.asRSCM(RSCMType.OBJ) })
+            assertEquals(1, hold.objs.count { it?.id == Trawling.PAINT_OBJ.asRSCM(RSCMType.OBJ) })
+
+            // A small hold keeps what it can.
+            val small = CargoHold.inventory(player, 5)
+            nets.add(KRILL, 5)
+            assertFalse(TrawlingScript.toCargo(nets, small, 2))
+            assertEquals(3, nets.total)
+        }
+
+    @Test
+    fun GameTestState.`the nets hold 250 fish between them`() =
+        runTrawlingTest { deps ->
+            boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            val nets = BoatNets(boat, emptyList())
+            assertEquals(200, nets.add(KRILL, 200))
+            assertEquals(50, nets.add(Trawling.HADDOCK.obj, 80))
+            assertEquals(0, nets.room)
+        }
+
+    @Test
+    fun GameTestState.`a rod and offcuts fish a shoal by hand`() =
+        runTrawlingTest { deps ->
+            val net = boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            val shoal = shoalAt(deps, Trawling.GIANT_KRILL, boat.entity.deckToRoot(net.coords).translate(3, 0))
+            val loc = checkNotNull(shoal.loc)
+            val bound = BoundLocInfo(loc, checkNotNull(ServerCacheManager.getObject(loc.id)))
+
+            player.opLoc5(bound)
+            advance(6)
+            assertEquals(0, player.inv.count(KRILL))
+
+            player.inv[0] = InvObj("obj.fishing_rod".asRSCM(RSCMType.OBJ), 1)
+            player.inv[1] = InvObj(Trawling.PLAIN_OFFCUTS.asRSCM(RSCMType.OBJ), 50)
+            player.opLoc5(bound)
+            advanceUntil({ player.inv.count(KRILL) > 0 }, timeoutTicks = 600)
+            assertTrue(player.inv.count(Trawling.PLAIN_OFFCUTS) < 50)
+        }
+
+    /* Helpers */
+
+    private val port: SailingPort
+        get() = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))
+
+    /** A shoal of [kind] stopped with its centre at [centre], shallow, for a long while. */
+    private fun GameTestScope.shoalAt(deps: TrawlingDeps, kind: ShoalKind, centre: CoordGrid): Shoal {
+        allocZoneCollision(centre)
+        val route = ShoalRoute("Test", kind, 100_000, listOf(centre, centre.translate(16, 0)))
+        val shoal = deps.shoals.spawn(route)
+        deps.shoals.all += shoal
+        shoal.stopTicksLeft = 100_000
+        deps.shoals.setDepth(shoal, Depth.Shallow)
+        return shoal
+    }
+
+    /** Gives the skiff a rope trawling net, boards it and finds the net. */
+    private fun GameTestScope.boardWithNet(boats: SailingBoats): BoundLocInfo {
+        val spot = BoatFacilities.hotspots(BOAT).first { hotspot -> hotspot.allowed.any { name(it.loc) == NET } }
+        val facility = spot.allowed.first { name(it.loc) == NET }
+        BoatFacilities.build(player, 1, BOAT, spot.id, facility)
+        player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+        advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+        val boat = checkNotNull(boats.boatOf(player))
+        val type = checkNotNull(ServerCacheManager.getObject(NET.asRSCM(RSCMType.LOC)))
+        val coords = boat.deck(spot.tile)
+        val loc = checkNotNull(findLoc(coords, type)) { "No net at $coords" }
+        return BoundLocInfo(loc, type)
+    }
+
+    private fun name(loc: Int): String? = ServerCacheManager.getObject(loc)?.internalName
+
+    private fun GameTestState.runTrawlingTest(body: GameTestScope.(TrawlingDeps) -> Unit) =
+        runInjectedGameTest(TrawlingDeps::class, null, SailingScript::class, TrawlingScript::class) { deps ->
+            deps.boats.sailable = SailableCheck { _, _, level -> level == 0 }
+            deps.shoals.clear()
+            deps.nets.clear()
+            for (tile in listOf(port.landing, port.gangplank)) {
+                allocZoneCollision(tile)
+            }
+            allocAround(port.mooring(BOAT))
+            player.placeAt(port.landing)
+            player.clearInv()
+            for (stat in listOf("stat.sailing", "stat.fishing")) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            PlayerBoats.add(player, 1, BOAT, port)
+            body(deps)
+        }
+
+    private fun GameTestScope.allocAround(placement: BoatPlacement) {
+        val x = placement.fineX shr 7
+        val z = placement.fineZ shr 7
+        for (dx in -40..40 step 8) {
+            for (dz in -40..40 step 8) {
+                allocZoneCollision(CoordGrid(x + dx, z + dz, 0))
+            }
+        }
+    }
+
+    private companion object {
+        const val NET = "loc.sailing_rope_trawling_net"
+        val BOAT = BoatType.Skiff
+        const val KRILL = "obj.raw_giant_krill"
+    }
+}
