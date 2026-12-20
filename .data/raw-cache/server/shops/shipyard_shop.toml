@@ -39,7 +39,6 @@ count = 500
 restockCycles = 1
 
 [[inventory.stock]]
-obj = "obj.sailing_facility_bottle_empty"
-count = 100
-restockCycles = 1
-
+obj = "obj.cloth"
+count = 1000
+restockCycles = 100

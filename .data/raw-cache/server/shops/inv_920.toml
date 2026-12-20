@@ -1,0 +1,69 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.inv_920"
+name = "The Pandemonium"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 1000
+delta = 0
+
+size = 10
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.beer"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.cider"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.grog"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.vodka"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.rum"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.whisky"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.gin"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.jug_wine"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.stew"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.meat_pie"
+count = 100
+restockCycles = 100
