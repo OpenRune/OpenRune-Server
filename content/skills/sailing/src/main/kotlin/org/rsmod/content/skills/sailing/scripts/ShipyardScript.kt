@@ -352,7 +352,10 @@ constructor(
             refreshCustomisation()
             return
         }
-        if (statBase(SAILING) < option.sailingLevel || statBase(CONSTRUCTION) < option.constructionLevel) {
+        val assisted =
+            statBase(CONSTRUCTION) < option.constructionLevel && option.constructionCoinsAlternative
+        val assistanceFee = if (assisted) option.constructionLevel * ASSISTANCE_FEE_PER_LEVEL else 0
+        if (statBase(SAILING) < option.sailingLevel || (statBase(CONSTRUCTION) < option.constructionLevel && !assisted)) {
             mes(
                 "You need a Sailing level of ${option.sailingLevel} and a Construction level of " +
                     "${option.constructionLevel} to build that."
@@ -360,10 +363,18 @@ constructor(
             refreshCustomisation()
             return
         }
+        if (assistanceFee > 0 && inv.count("obj.coins") < assistanceFee && !BuildCheat.isOn(player)) {
+            mes("You need ${"%,d".format(assistanceFee)} coins to pay the shipwright to build that.")
+            refreshCustomisation()
+            return
+        }
         if (option.materials.any { (obj, count) -> held(obj) < count } && !BuildCheat.isOn(player)) {
             mes("You don't have the materials needed to build that.")
             refreshCustomisation()
             return
+        }
+        if (assistanceFee > 0 && !BuildCheat.isOn(player)) {
+            invDel(inv, "obj.coins", assistanceFee)
         }
         for ((obj, count) in option.materials) {
             if (!BuildCheat.isOn(player) && obj !in BoatParts.KEPT_MATERIALS) {
@@ -463,11 +474,19 @@ constructor(
             refreshCustomisation()
             return
         }
-        if (statBase(SAILING) < facility.sailingLevel || statBase(CONSTRUCTION) < facility.constructionLevel) {
+        val assisted =
+            statBase(CONSTRUCTION) < facility.constructionLevel && facility.constructionCoinsAlternative
+        val assistanceFee = if (assisted) facility.constructionLevel * ASSISTANCE_FEE_PER_LEVEL else 0
+        if (statBase(SAILING) < facility.sailingLevel || (statBase(CONSTRUCTION) < facility.constructionLevel && !assisted)) {
             mes(
                 "You need a Sailing level of ${facility.sailingLevel} and a Construction level of " +
                     "${facility.constructionLevel} to build that."
             )
+            refreshCustomisation()
+            return
+        }
+        if (assistanceFee > 0 && inv.count("obj.coins") < assistanceFee && !BuildCheat.isOn(player)) {
+            mes("You need ${"%,d".format(assistanceFee)} coins to pay the shipwright to build that.")
             refreshCustomisation()
             return
         }
@@ -480,6 +499,9 @@ constructor(
             refreshCustomisation()
             return
         }
+        if (assistanceFee > 0 && !BuildCheat.isOn(player)) {
+            invDel(inv, "obj.coins", assistanceFee)
+        }
         for ((obj, count) in facility.materials) {
             if (!BuildCheat.isOn(player) && obj != CAPTURED_WIND_MOTE) {
                 invDel(inv, RSCM.getReverseMapping(RSCMType.OBJ, obj), count)
@@ -487,7 +509,9 @@ constructor(
         }
         BoatFacilities.build(player, visit.slot, visit.type, hotspot, facility)
         ifClose()
-        FACILITY_XP[facility.name]?.let { statAdvance(CONSTRUCTION, it.toDouble()) }
+        if (!assisted) {
+            FACILITY_XP[facility.name]?.let { statAdvance(CONSTRUCTION, it.toDouble()) }
+        }
         anim(BUILD_SEQ)
         soundSynth(BUILD_SOUND)
         showHotspot(visit, hotspot)
@@ -693,5 +717,7 @@ constructor(
                 "Greater teleport focus" to 3582,
                 "Fathom pearl" to 2307,
             )
+
+        const val ASSISTANCE_FEE_PER_LEVEL = 100
     }
 }

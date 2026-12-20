@@ -128,7 +128,12 @@ public object CargoHold {
         val stackable = isStackable(objId)
         val room =
             if (stackable) {
-                if (into.count(objId) > 0 || into.freeSpace() > 0) Int.MAX_VALUE else 0
+                val existing = into.count(objId)
+                when {
+                    existing > 0 -> (Int.MAX_VALUE - existing).coerceAtLeast(0)
+                    into.freeSpace() > 0 -> Int.MAX_VALUE
+                    else -> 0
+                }
             } else {
                 into.freeSpace()
             }

@@ -52,6 +52,8 @@ public data class PartOption(
     val statsRow: Int?,
     /** A flag's number (the flag varbit's value); 0 for the rest. */
     val order: Int,
+    /** Whether a shipwright can be paid (constructionLevel * 100 coins) to bypass Construction. */
+    val constructionCoinsAlternative: Boolean = false,
 )
 
 /** What a boat's parts make of it (stats rows, table `sailing_boat_facility_stats`). */
@@ -255,6 +257,11 @@ public object BoatParts {
                 loc = partLoc(part, col("loc")),
                 statsRow = int("facility_stats"),
                 order = if (part == BoatPart.Flag) int("facility_customisation_order") ?: 0 else 0,
+                constructionCoinsAlternative =
+                    PART_DBCOLS["${part.table}:construction_coins_alternative"]?.let {
+                        val v = values(row, it).firstOrNull()
+                        v == true || v == 1
+                    } ?: false,
             )
         }
     }
@@ -351,6 +358,7 @@ private val PART_DBCOLS: Map<String, String> =
         "sailing_boat_keel:sailing_requirement" to "dbcol.sailing_boat_keel:sailing_requirement",
         "sailing_boat_keel:construction_requirement" to "dbcol.sailing_boat_keel:construction_requirement",
         "sailing_boat_keel:construction_coins_alternative" to "dbcol.sailing_boat_keel:construction_coins_alternative",
+        "sailing_boat_keel:construction_coins_alternative" to "dbcol.sailing_boat_keel:construction_coins_alternative",
         "sailing_boat_keel:other_stat_requirement" to "dbcol.sailing_boat_keel:other_stat_requirement",
         "sailing_boat_keel:quest_requirement" to "dbcol.sailing_boat_keel:quest_requirement",
         "sailing_boat_keel:material" to "dbcol.sailing_boat_keel:material",
@@ -364,6 +372,7 @@ private val PART_DBCOLS: Map<String, String> =
         "sailing_boat_hull:customisation_loc_override" to "dbcol.sailing_boat_hull:customisation_loc_override",
         "sailing_boat_hull:sailing_requirement" to "dbcol.sailing_boat_hull:sailing_requirement",
         "sailing_boat_hull:construction_requirement" to "dbcol.sailing_boat_hull:construction_requirement",
+        "sailing_boat_hull:construction_coins_alternative" to "dbcol.sailing_boat_hull:construction_coins_alternative",
         "sailing_boat_hull:construction_coins_alternative" to "dbcol.sailing_boat_hull:construction_coins_alternative",
         "sailing_boat_hull:other_stat_requirement" to "dbcol.sailing_boat_hull:other_stat_requirement",
         "sailing_boat_hull:quest_requirement" to "dbcol.sailing_boat_hull:quest_requirement",
@@ -379,6 +388,7 @@ private val PART_DBCOLS: Map<String, String> =
         "sailing_boat_sail:hidden_model" to "dbcol.sailing_boat_sail:hidden_model",
         "sailing_boat_sail:sailing_requirement" to "dbcol.sailing_boat_sail:sailing_requirement",
         "sailing_boat_sail:construction_requirement" to "dbcol.sailing_boat_sail:construction_requirement",
+        "sailing_boat_sail:construction_coins_alternative" to "dbcol.sailing_boat_sail:construction_coins_alternative",
         "sailing_boat_sail:construction_coins_alternative" to "dbcol.sailing_boat_sail:construction_coins_alternative",
         "sailing_boat_sail:other_stat_requirement" to "dbcol.sailing_boat_sail:other_stat_requirement",
         "sailing_boat_sail:quest_requirement" to "dbcol.sailing_boat_sail:quest_requirement",
@@ -396,6 +406,7 @@ private val PART_DBCOLS: Map<String, String> =
         "sailing_boat_steering:loc" to "dbcol.sailing_boat_steering:loc",
         "sailing_boat_steering:sailing_requirement" to "dbcol.sailing_boat_steering:sailing_requirement",
         "sailing_boat_steering:construction_requirement" to "dbcol.sailing_boat_steering:construction_requirement",
+        "sailing_boat_steering:construction_coins_alternative" to "dbcol.sailing_boat_steering:construction_coins_alternative",
         "sailing_boat_steering:construction_coins_alternative" to "dbcol.sailing_boat_steering:construction_coins_alternative",
         "sailing_boat_steering:other_stat_requirement" to "dbcol.sailing_boat_steering:other_stat_requirement",
         "sailing_boat_steering:quest_requirement" to "dbcol.sailing_boat_steering:quest_requirement",
