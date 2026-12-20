@@ -47,6 +47,7 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
 
     override fun ScriptContext.startup() {
         for (crew in Crew.ALL) {
+            onOpNpc1(crew.shipNpc) { commandCrewmate(it.npc, crew) }
             if (crew.key == "captain_siad") {
                 onOpNpc1(SIAD_RECRUITED) { talk(it.npc) { siadPandemonium() } }
                 continue
@@ -79,6 +80,27 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
     }
 
     private fun worldNpc(crew: Crewmate): String = NPC_CREW_WORLD.getValue("${crew.key}")
+
+    private suspend fun ProtectedAccess.commandCrewmate(npc: Npc, crew: Crewmate) {
+        startDialogue(npc) {
+            chatNpc(happy, "Aye, captain! What are your orders?")
+            val choice =
+                choice3(
+                    "Hold your station.",
+                    1,
+                    "Report your status.",
+                    2,
+                    "Carry on.",
+                    0,
+                    title = "Command ${crew.name}",
+                )
+            when (choice) {
+                1 -> chatNpc(neutral, "Aye aye, captain! Holding position on deck.")
+                2 -> chatNpc(happy, "All hands ready and accounted for, captain!")
+                else -> chatNpc(neutral, "Right away, captain.")
+            }
+        }
+    }
 
     private suspend fun ProtectedAccess.talk(npc: Npc, conversation: suspend Dialogue.() -> Unit) {
         startDialogue(npc) { conversation() }
