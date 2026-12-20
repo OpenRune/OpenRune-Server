@@ -33,6 +33,15 @@ internal class DeckSync(private val queue: (OutgoingGameMessage) -> Unit) {
         sendEvents(entity)
     }
 
+    /** Forgets the decks that left this client's view; one coming back is built afresh. */
+    fun forget(indices: Collection<Int>) {
+        for (index in indices) {
+            sentChanges.remove(index)
+            sentEvents.remove(index)
+            heldZones.remove(index)
+        }
+    }
+
     /**
      * Resets the deck's mapped zones and any zone holding a loc, plus every zone this client may
      * still show an old loc on, and sends the locs on each.
