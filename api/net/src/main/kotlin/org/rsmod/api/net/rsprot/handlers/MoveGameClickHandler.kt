@@ -43,7 +43,6 @@ constructor(
         val worldEntity = player.worldEntity
         if (worldEntity != null && speed == MoveSpeed.Stationary) {
             player.clearMapFlag()
-            eventBus.publish(WorldEntityEvents.AdminTeleport(player, dest))
             return
         }
         if (worldEntity != null && !worldEntity.containsDeck(dest)) {
