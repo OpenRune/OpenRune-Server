@@ -545,6 +545,7 @@ class EffectInterpreter internal constructor(
         val projAnim =
             shapeFlight(buildProjAnim(proj, type, spotanimId, player, destCoord), type, proj.config)
         deps.worldRepo.projAnim(projAnim)
+        proj.onLaunch?.let { run(access, it) }
         val ticks = impactTicks(projAnim, proj.impactRounding)
 
         proj.impact?.let { impactSpot ->
@@ -593,17 +594,21 @@ class EffectInterpreter internal constructor(
             scheduleLanding(access, hit, player, roll, landed, ticks, projAnim.clientCycles)
             return
         }
+        player.queueCombatRetaliate(npc)
         val landed =
-            player.finishNpcHit(
-                source = npc,
-                delay = ticks,
-                type = hitType,
-                damage = damage,
-                modifier = deps.playerHitModifier,
-                penetration = hit.penetration,
-                defendAnimDelay = projAnim.clientCycles.coerceAtMost(MAX_ANIM_DELAY),
-            )
+            player.queueHit(npc, ticks, hitType, damage, deps.playerHitModifier, penetration = hit.penetration)
+        player.playDefendAnimOnImpact(projAnim.clientCycles)
         scheduleLanding(access, hit, player, roll, landed.damage, ticks, projAnim.clientCycles)
+    }
+
+    private fun Player.playDefendAnimOnImpact(clientDelay: Int) {
+        if (clientDelay <= MAX_ANIM_DELAY) {
+            combatPlayDefendAnim(clientDelay)
+            return
+        }
+        deps.worldQueues.add(clientDelay / CLIENT_CYCLES_PER_TICK) {
+            if (isValidTarget()) combatPlayDefendAnim(clientDelay % CLIENT_CYCLES_PER_TICK)
+        }
     }
 
     private fun Player.finishNpcHitOnLanding(

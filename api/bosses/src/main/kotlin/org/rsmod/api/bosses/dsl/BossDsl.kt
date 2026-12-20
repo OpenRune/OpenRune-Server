@@ -529,6 +529,7 @@ class AbilityBuilder {
         onImpact: Effect? = null,
         from: TargetExpr.Single? = null,
         impactRounding: ImpactRounding = ImpactRounding.Down,
+        onLaunch: Effect? = null,
     ) {
         effects +=
             Effect.Projectile(
@@ -543,6 +544,7 @@ class AbilityBuilder {
                 onImpact,
                 from,
                 impactRounding,
+                onLaunch,
             )
     }
 
@@ -567,6 +569,7 @@ class AbilityBuilder {
         var onImpact: Effect? = null
         var from: TargetExpr.Single? = null
         var impactRounding: ImpactRounding = ImpactRounding.Down
+        var onLaunch: Effect? = null
         private var hitPayload: Effect.Hit? = null
 
         fun hit(
@@ -595,6 +598,7 @@ class AbilityBuilder {
                 onImpact = onImpact,
                 from = from,
                 impactRounding = impactRounding,
+                onLaunch = onLaunch,
             )
     }
 

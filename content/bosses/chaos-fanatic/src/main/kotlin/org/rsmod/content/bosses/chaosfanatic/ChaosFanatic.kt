@@ -28,6 +28,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             stats(attackRate = ATTACK_RATE)
 
             val quote = oneOf(QUOTES.map { say(it) })
+            val magicCastSound = sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
 
             val magic =
                 ability("magic") {
@@ -36,6 +37,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                     projectile {
                         spotanim = MAGIC_PROJECTILE
                         config = MAGIC_PROJECTILE_CONFIG
+                        onLaunch = magicCastSound
                         hit {
                             damage(Accuracy(Roll(0..MAGIC_MAX_HIT)))
                             type(Magic)
@@ -43,7 +45,6 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                             spotanimSound(IMPACT_SOUND)
                         }
                     }
-                    sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
                 }
 
             val explosion =
