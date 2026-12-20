@@ -39,26 +39,14 @@ class WorldEntityTest {
     }
 
     @Test
-    fun `a deck with empty zones still lists every zone to reset`() {
-        val boat =
-            WorldEntity(
-                type = 0,
-                ownerSlot = 0,
-                deckSouthWest = CoordGrid(1000, 1000, 0),
-                zoneWidth = 2,
-                zoneLength = 4,
-                deckCentreX = 8 * 128,
-                deckCentreZ = 16 * 128,
-                templateZones = mapOf(ZoneKey(0, 0, 0) to ZoneKey(400, 400, 0)),
-                fineX = 3200 * 128,
-                fineZ = 3200 * 128,
-                level = 0,
-                angle = SOUTH,
-            )
-        val zones = boat.deckZones()
-        assertEquals(8, zones.size)
-        assertEquals(8, zones.toSet().size)
-        assertTrue(zones.all { it.level == 0 && it.x in 0 until 2 && it.z in 0 until 4 })
+    fun `a deck resets the zones its template maps and any zone holding a loc`() {
+        val boat = unevenDeck()
+        boat.setDeckLoc(DeckLoc(id = 1, x = 3, z = 20, level = 3, shape = 10, angle = 0))
+        boat.setDeckLoc(DeckLoc(id = 2, x = 3, z = 4, level = 0, shape = 10, angle = 0))
+        val expected =
+            UNEVEN_TEMPLATE.keys.toSet() + ZoneKey(0, 2, 3)
+        assertEquals(expected, boat.deckZones().toSet())
+        assertEquals(9, boat.deckZones().size)
     }
 
     @Test
@@ -91,5 +79,35 @@ class WorldEntityTest {
         const val SOUTH = 0
         const val WEST = 512
         const val NORTH = 1024
+
+        /** A 1x3 deck mapped on all three zones of levels 0 and 1, and one zone of levels 2 and 3. */
+        val UNEVEN_TEMPLATE: Map<ZoneKey, ZoneKey> =
+            listOf(
+                    ZoneKey(0, 0, 0),
+                    ZoneKey(0, 1, 0),
+                    ZoneKey(0, 2, 0),
+                    ZoneKey(0, 0, 1),
+                    ZoneKey(0, 1, 1),
+                    ZoneKey(0, 2, 1),
+                    ZoneKey(0, 1, 2),
+                    ZoneKey(0, 1, 3),
+                )
+                .associateWith { ZoneKey(400 + it.x, 400 + it.z, it.level) }
     }
+
+    private fun unevenDeck(): WorldEntity =
+        WorldEntity(
+            type = 0,
+            ownerSlot = 0,
+            deckSouthWest = CoordGrid(1000, 1000, 0),
+            zoneWidth = 1,
+            zoneLength = 3,
+            deckCentreX = 4 * 128,
+            deckCentreZ = 12 * 128,
+            templateZones = UNEVEN_TEMPLATE,
+            fineX = 3200 * 128,
+            fineZ = 3200 * 128,
+            level = 0,
+            angle = SOUTH,
+        )
 }
