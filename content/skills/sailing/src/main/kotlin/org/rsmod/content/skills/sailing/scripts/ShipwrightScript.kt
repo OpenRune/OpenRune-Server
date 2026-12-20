@@ -21,6 +21,8 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.table.sailing.SailingBoatRow
 import org.rsmod.content.skills.sailing.BoatEmporium
 import org.rsmod.content.skills.sailing.BoatEmporium.openEmporium
+import org.rsmod.content.skills.sailing.BoatPart
+import org.rsmod.content.skills.sailing.BoatParts
 import org.rsmod.content.skills.sailing.BoatSelection.selectBoat
 import org.rsmod.content.skills.sailing.BoatSelectionMode
 import org.rsmod.content.skills.sailing.CargoHold
@@ -231,7 +233,7 @@ constructor(
         recoverable(slot, port) ?: return
         delay(1)
         val boat = recoverable(slot, port) ?: return
-        val fee = recoveryFee(boat)
+        val fee = recoveryFee(player, boat)
         if (CargoHold.hasCargo(CargoHold.inventory(player, slot))) {
             var recover = false
             startDialogue(npc) {
@@ -309,7 +311,7 @@ constructor(
     /** Pays, moors the boat here, empties what the hold loses, and calls the Port Wizard. */
     private suspend fun ProtectedAccess.recoverNow(npc: Npc, port: SailingPort, slot: Int) {
         val boat = recoverable(slot, port) ?: return
-        if (!pay(recoveryFee(boat))) {
+        if (!pay(recoveryFee(player, boat))) {
             return
         }
         val cause =
@@ -347,12 +349,12 @@ constructor(
 
     /**
      * The shipwright's fee (OSRS Wiki, Shipwright): the boat's retrieval cost, plus 5% of it per
-     * hull tier above wooden and half of it again when the boat capsized, rounded down. Hulls can't
-     * be upgraded yet, so every boat is wooden.
+     * hull tier above wooden and half of it again when the boat capsized, rounded down.
      */
-    private fun recoveryFee(boat: OwnedBoat): Int {
+    private fun recoveryFee(player: Player, boat: OwnedBoat): Int {
         val base = SailingBoatRow.all().first { it.typeId == boat.type.typeId }.retrievalCost
-        val twentieths = 20 + HULL_TIER + if (boat.isCapsized) 10 else 0
+        val hullTier = BoatParts.built(player, boat.slot, boat.type, BoatPart.Hull)?.index ?: 0
+        val twentieths = 20 + hullTier + if (boat.isCapsized) 10 else 0
         return (base.toLong() * twentieths / 20).toInt()
     }
 
@@ -472,7 +474,6 @@ constructor(
 
         /** `boat_retrieve_cost_warning_dismissed`: while 0, a recovery asks before paying. */
         const val COST_WARNING_DISMISSED = "varbit.boat_retrieve_cost_warning_dismissed"
-        const val HULL_TIER = 0
 
         /** Port Wizards Perrie, Peter and Petra; one appears for each recovery. */
         val PORT_WIZARDS =

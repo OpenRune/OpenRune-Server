@@ -33,6 +33,8 @@ public data class Facility(
     val crewFacility: Int = 0,
     /** An inoculation station's protection from the fetid waters. */
     val fetidWaterResistance: Int = 0,
+    /** Whether a shipwright can be paid (constructionLevel * 100 coins) to bypass Construction. */
+    val constructionCoinsAlternative: Boolean = false,
 ) {
     val loc: Int
         get() = locs.first()
@@ -176,6 +178,8 @@ public object BoatFacilities {
             player.setVarbit(hotspotVar(slot, hotspot.id), 0)
             player.setVarbit(extraVar(slot, hotspot.id), 0)
         }
+        WindCatcher.clear(player, slot)
+        BoatAnchor.setDown(player, slot, false)
     }
 
     /** The cargo hold's slots on the player's boat in [slot]: 0 without a hold. */
@@ -291,6 +295,7 @@ public object BoatFacilities {
             questRow = int("quest_requirement"),
             crewFacility = int("crew_facility") ?: 0,
             fetidWaterResistance = fetid,
+            constructionCoinsAlternative = values("construction_coins_alternative").firstOrNull().let { it == true || it == 1 },
         )
     }
 
@@ -468,6 +473,7 @@ private val FACILITY_DBCOLS: Map<String, String> =
         "sailing_boat_facility:hidden_model" to "dbcol.sailing_boat_facility:hidden_model",
         "sailing_boat_facility:sailing_requirement" to "dbcol.sailing_boat_facility:sailing_requirement",
         "sailing_boat_facility:construction_requirement" to "dbcol.sailing_boat_facility:construction_requirement",
+        "sailing_boat_facility:construction_coins_alternative" to "dbcol.sailing_boat_facility:construction_coins_alternative",
         "sailing_boat_facility:construction_coins_alternative" to "dbcol.sailing_boat_facility:construction_coins_alternative",
         "sailing_boat_facility:other_stat_requirement" to "dbcol.sailing_boat_facility:other_stat_requirement",
         "sailing_boat_facility:quest_requirement" to "dbcol.sailing_boat_facility:quest_requirement",
