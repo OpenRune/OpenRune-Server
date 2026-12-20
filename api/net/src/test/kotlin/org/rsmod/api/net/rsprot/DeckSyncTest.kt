@@ -51,6 +51,21 @@ class DeckSyncTest {
         assertEquals(1, sent.filterIsInstance<LocAnim>().size)
     }
 
+    @Test
+    fun `forgetting an index before building its replacement preserves next tick animations`() {
+        val original = unevenDeck()
+        sync.built(original)
+
+        val replacement = unevenDeck()
+        sync.forget(listOf(original.index))
+        sync.built(replacement)
+
+        replacement.addDeckEvent(DeckEvent.LocAnim(loc(id = 1, z = 4, level = 0), seq = 9))
+        sent.clear()
+        sync.update(replacement)
+        assertEquals(1, sent.filterIsInstance<LocAnim>().size)
+    }
+
     private fun UpdateZoneFullFollowsV2.zone(): ZoneKey = ZoneKey(zoneX / 8, zoneZ / 8, level)
 
     private fun loc(id: Int, z: Int, level: Int): DeckLoc =
