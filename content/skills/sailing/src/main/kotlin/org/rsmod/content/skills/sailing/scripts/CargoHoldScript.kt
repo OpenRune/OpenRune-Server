@@ -192,6 +192,16 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
         if (!tool.isUnlocked(player)) {
             return
         }
+        if (tool == Tool.CurrentDuck) {
+            val remaining = CurrentDuckScript.remainingSeconds(player)
+            if (remaining > 0) {
+                mes(
+                    "You have a current duck out at sea. Either find it or wait $remaining seconds to collect " +
+                        "another."
+                )
+                return
+            }
+        }
         val missing =
             if (tool.give.size == 1) {
                 tool.give.takeIf { tool.accept.none { it in inv || it in worn || it in bank } }.orEmpty()

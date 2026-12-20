@@ -1,0 +1,171 @@
+package org.rsmod.content.skills.sailing
+
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.consumables.ConsumablesModule
+import org.rsmod.content.skills.sailing.charting.Charting
+import org.rsmod.content.skills.sailing.charting.DrinkCrates
+import org.rsmod.content.skills.sailing.scripts.DrinkCrateScript
+import org.rsmod.content.skills.sailing.scripts.SailingScript
+import org.rsmod.game.inv.InvObj
+import org.rsmod.map.CoordGrid
+
+@OptIn(UncheckedType::class)
+@Execution(ExecutionMode.SAME_THREAD)
+class DrinkCrateTest {
+    @Test
+    fun GameTestState.`every drink crate has its bottle and the Wiki's levels`() = runGameTest {
+        val spots = DrinkCrates.spots
+        assertEquals(65, spots.size)
+        for (spot in spots) {
+            assertTrue(DrinkCrates.objId(spot) != null) { spot.key }
+            assertTrue(spot.data.location != null) { spot.key }
+        }
+        assertEquals(12, DrinkCrates.level(checkNotNull(Charting.spot("drink_crate_ooglug"))))
+        assertEquals(78, DrinkCrates.level(checkNotNull(Charting.spot("drink_crate_suqah_cola"))))
+        assertTrue(DrinkCrates.isRepeatable(checkNotNull(Charting.spot("drink_crate_wild_whisky"))))
+    }
+
+    @Test
+    fun GameTestState.`a crate needs Prying Times, a crowbar and the level, and gives one bottle`() = runDrinkTest {
+        val spot = checkNotNull(Charting.spot("drink_crate_ooglug"))
+        val at = checkNotNull(spot.data.location)
+        allocZoneCollision(at)
+        val crate = placeMapLoc(at, DrinkCrates.LOC)
+        player.placeAt(at.translate(-1, 0))
+
+        VarPlayerIntMapSetter.set(player, "varbit.quest_pry", 0)
+        player.opLoc1(crate)
+        talkThrough()
+        assertEquals(0, player.inv.count(DrinkCrates.obj(spot)))
+
+        VarPlayerIntMapSetter.set(player, "varbit.quest_pry", PRY_COMPLETE)
+        player.opLoc1(crate)
+        talkThrough()
+        assertEquals(0, player.inv.count(DrinkCrates.obj(spot)))
+
+        player.inv[0] = InvObj(DrinkCrates.CROWBAR.asRSCM(RSCMType.OBJ), 1)
+        player.setBaseLevel("stat.sailing", 1)
+        player.setCurrentLevel("stat.sailing", 1)
+        player.opLoc1(crate)
+        talkThrough()
+        assertEquals(0, player.inv.count(DrinkCrates.obj(spot)))
+
+        player.setBaseLevel("stat.sailing", 12)
+        player.setCurrentLevel("stat.sailing", 12)
+        player.opLoc1(crate)
+        talkThrough()
+        assertEquals(1, player.inv.count(DrinkCrates.obj(spot)))
+
+        // One at a time.
+        player.opLoc1(crate)
+        talkThrough()
+        assertEquals(1, player.inv.count(DrinkCrates.obj(spot)))
+    }
+
+    @Test
+    fun GameTestState.`drinking aboard warns, charts once and takes effect, and ashore does nothing`() =
+        runInjectedGameTest(SailingBoats::class, ConsumablesModule(), SailingScript::class, DrinkCrateScript::class) { boats ->
+            val ooglug = checkNotNull(Charting.spot("drink_crate_ooglug"))
+            val kharazi = checkNotNull(Charting.spot("drink_crate_kharazi_cooler"))
+            val ooglugObj = DrinkCrates.obj(ooglug).asRSCM(RSCMType.OBJ)
+            val kharaziObj = DrinkCrates.obj(kharazi).asRSCM(RSCMType.OBJ)
+
+            player.placeAt(CoordGrid(3222, 3222, 0))
+            player.clearInv()
+            player.inv[0] = InvObj(ooglugObj, 1)
+            player.withProtectedAccess { opHeld1(0) }
+            assertTrue(NOT_ABOARD in collect(2))
+            assertEquals(ooglugObj, player.inv[0]?.id)
+
+            board(boats)
+            player.inv[0] = InvObj(ooglugObj, 1)
+            val xp = player.statMap.getXP("stat.sailing")
+            player.withProtectedAccess { opHeld1(0) }
+            val messages = talkThrough(2)
+            assertTrue("You drink the bottle of oo'glug." in messages)
+            assertTrue(Charting.isCharted(player, ooglug))
+            assertEquals(xp + 75, player.statMap.getXP("stat.sailing"))
+            assertEquals(null, player.inv[0])
+            assertEquals(1, player.vars["varbit.sailing_charting_drink_crate_warning"])
+            assertEquals(1, player.vars["varbit.stamina_active"].coerceAtMost(1))
+
+            // Told not to ask again: no warning this time.
+            player.runEnergy = 10000
+            player.inv[0] = InvObj(kharaziObj, 1)
+            player.withProtectedAccess { opHeld1(0) }
+            advance(3)
+            assertTrue(Charting.isCharted(player, kharazi))
+            // Drained to nothing, with a few ticks' regeneration since.
+            assertTrue(player.runEnergy < 100) { "run energy ${player.runEnergy}" }
+        }
+
+    private fun GameTestScope.board(boats: SailingBoats) {
+        boats.sailable = SailableCheck { _, _, level -> level == 0 }
+        val port = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))
+        for (tile in listOf(port.landing, port.gangplank)) {
+            allocZoneCollision(tile)
+        }
+        val mooring = port.mooring(BoatType.Raft)
+        for (dx in -32..32 step 8) {
+            for (dz in -32..32 step 8) {
+                allocZoneCollision(CoordGrid((mooring.fineX shr 7) + dx, (mooring.fineZ shr 7) + dz, 0))
+            }
+        }
+        player.placeAt(port.landing)
+        PlayerBoats.add(player, 1, BoatType.Raft, port)
+        player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+        advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+        checkNotNull(boats.boatOf(player))
+    }
+
+    private fun GameTestScope.collect(ticks: Int): List<String> {
+        val messages = ArrayList(client.mapOf(MessageGame::message))
+        repeat(ticks) {
+            advance(1)
+            messages += client.mapOf(MessageGame::message)
+        }
+        return messages
+    }
+
+    /** Plays a dialogue to its end, picking [options] (1-based) at each menu in turn. */
+    private fun GameTestScope.talkThrough(vararg options: Int): List<String> {
+        var next = 0
+        val messages = collect(3).toMutableList()
+        repeat(40) {
+            if (player.activeCoroutine == null) {
+                return messages
+            }
+            val input =
+                when {
+                    player.ui.containsModal("interface.chatmenu") ->
+                        ResumePauseButtonInput("component.chatmenu:options", options[next++])
+                    player.ui.containsModal("interface.objectbox") ->
+                        ResumePauseButtonInput("component.objectbox:universe", -1)
+                    player.ui.containsModal("interface.messagebox") ->
+                        ResumePauseButtonInput("component.messagebox:continue", -1)
+                    else -> null
+                }
+            input?.let { player.activeCoroutine?.resumeWith(it) }
+            messages += collect(1)
+        }
+        return messages
+    }
+
+    private fun GameTestState.runDrinkTest(body: GameTestScope.() -> Unit) =
+        runInjectedGameTest(SailingBoats::class, ConsumablesModule(), SailingScript::class, DrinkCrateScript::class) { body() }
+
+    private companion object {
+        const val PRY_COMPLETE = 35
+        const val NOT_ABOARD = "You need to be aboard a boat to drink this."
+    }
+}
