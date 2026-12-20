@@ -58,12 +58,8 @@ constructor(
         player.autoEnableRunOnMove()
         player.clearPendingAction(eventBus)
         player.resetFaceEntity()
-        if (speed == MoveSpeed.Stationary) {
-            player.protectedTelejump(collision, dest)
-        } else {
-            val request = RouteRequestCoord(dest, clientRequest = true)
-            player.routeRequest = request
-            player.tempMoveSpeed = speed
-        }
+        val request = RouteRequestCoord(dest, clientRequest = true)
+        player.routeRequest = request
+        player.tempMoveSpeed = speed
     }
 }
