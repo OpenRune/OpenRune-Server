@@ -239,10 +239,10 @@ constructor(
             session.hotspot?.let { player.setVarbit(atFacility(it), 1) }
         }
         if (ticks >= SETTLE_TICKS) {
+            anim(session.anims.idle)
             animateHook(session.boat, session.loc, session.anims.locIdle)
         }
         if (ticks >= SETTLE_TICKS && (ticks - SETTLE_TICKS) % ROLL_TICKS == 0) {
-            anim(session.anims.idle)
             val (low, high) = type.success[session.tier]
             if (statRandom(SAILING, low, high, invisibleLevels)) {
                 if (inv.isFull()) {
