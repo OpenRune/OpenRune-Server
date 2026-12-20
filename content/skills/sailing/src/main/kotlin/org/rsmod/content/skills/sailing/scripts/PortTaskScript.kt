@@ -314,11 +314,12 @@ constructor(
         putDown(player)
         val name = PortTasks.crateName(crate)
         val obj = RSCM.getReverseMapping(RSCMType.OBJ, crate)
+        PortTasks.setSlot(player, index, delivered)
         if (delivered.delivered < task.amount) {
-            PortTasks.setSlot(player, index, delivered)
             objbox(obj, "You deliver the $name.${moreToGo(task.amount - delivered.delivered, "deliver")}")
             return
         }
+        soundSynth(SOUND_COMPLETE, delay = COMPLETE_SOUND_DELAY)
         complete(index, task)
     }
 
@@ -358,15 +359,16 @@ constructor(
     private suspend fun ProtectedAccess.complete(index: Int, task: PortTask) {
         PortTasks.setSlot(player, index, null)
         statAdvance(SAILING, KegBonuses.sailingXp(player, task.xp.toDouble()))
+        var bag: String? = null
         if (!task.noReward) {
-            give(PortTaskRewards.bagFor(task, Random))
+            bag = PortTaskRewards.bagFor(task, Random)
+            give(bag)
             if (Random.nextInt(SHARK_PAINT_CHANCE) == 0) {
                 give(SHARK_PAINT)
             }
         }
         countCompletion()
         PortTasks.replaceOnBoard(player, task)
-        soundSynth(SOUND_COMPLETE)
         val obj = RSCM.getReverseMapping(RSCMType.OBJ, task.crate)
         val name = PortTasks.crateName(task.crate)
         if (task.questDelivery) {
@@ -374,7 +376,14 @@ constructor(
             return
         }
         mes("You have finished the ${blue(task.name)} port task.")
+        bag?.let { mes("You receive ${bagName(it)} as payment.") }
         objbox(obj, "You deliver the $name and complete your courier task!")
+    }
+
+    private fun bagName(bag: String): String {
+        val name = ServerCacheManager.getItem(bag.asRSCM(RSCMType.OBJ))?.name ?: return "a reward"
+        val article = if (name.first().lowercaseChar() in "aeiou") "an" else "a"
+        return "$article ${name.lowercase()}"
     }
 
     /** Gives a reward, or keeps it for the port master's Claim-rewards when there's no room. */
@@ -462,11 +471,15 @@ constructor(
         for ((index, slot) in PortTasks.slots(player).withIndex()) {
             val task = slot?.task ?: continue
             if (task.type != PortTaskType.Bounty || PortTaskBounties.remaining(slot) > 0) continue
+            if (PortTaskBounties.carried(player, task.bountyPart) < task.bountyAmount) continue
+            val xp = PortTaskBounties.xp(task)
+            if (xp > 0 && !payCoins(xp)) {
+                mes("You need room in your inventory or bank for the ${blue(task.name)} payment.")
+                continue
+            }
             if (!PortTaskBounties.handIn(player, task.bountyPart, task.bountyAmount)) continue
             PortTasks.setSlot(player, index, null)
-            val xp = PortTaskBounties.xp(task)
             statAdvance(SAILING, KegBonuses.sailingXp(player, xp.toDouble()))
-            if (xp > 0) payCoins(xp)
             if (Random.nextInt(SHARK_PAINT_CHANCE) == 0) {
                 give(SHARK_PAINT)
             }
@@ -479,12 +492,14 @@ constructor(
         return any
     }
 
-    /** Coins into the pack, or the bank when the pack has no room for them. */
-    private fun ProtectedAccess.payCoins(amount: Int) {
-        if (invAdd(inv, COINS, amount).success) return
+    /** Coins into the pack, or the bank when the pack has no room for them; false if neither can. */
+    private fun ProtectedAccess.payCoins(amount: Int): Boolean {
+        if (invAdd(inv, COINS, amount).success) return true
         if (invAdd(bank, COINS, amount).success) {
             mes("The coins have been sent to your bank.")
+            return true
         }
+        return false
     }
 
     private suspend fun ProtectedAccess.cancelTask(npc: Npc) {
@@ -668,6 +683,7 @@ constructor(
         const val SEQ_PICKUP = "seq.human_pickuptable"
         const val SOUND_PUT_DOWN = "synth.put_down"
         const val SOUND_COMPLETE = "synth.sailing_coins_02"
+        const val COMPLETE_SOUND_DELAY = 15
         const val SOUND_DEPOSIT = "synth.sailing_deposit_cargo_ui"
 
         const val SHARK_PAINT = "obj.sailing_paint_shark"
