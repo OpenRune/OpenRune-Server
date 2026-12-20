@@ -360,9 +360,10 @@ constructor(
         PortTasks.setSlot(player, index, null)
         statAdvance(SAILING, KegBonuses.sailingXp(player, task.xp.toDouble()))
         var bag: String? = null
+        var bagInPack = false
         if (!task.noReward) {
             bag = PortTaskRewards.bagFor(task, Random)
-            give(bag)
+            bagInPack = give(bag)
             if (Random.nextInt(SHARK_PAINT_CHANCE) == 0) {
                 give(SHARK_PAINT)
             }
@@ -375,25 +376,30 @@ constructor(
             objbox(obj, "You deliver the $name.")
             return
         }
-        mes("You have finished the ${blue(task.name)} port task.")
-        bag?.let { mes("You receive ${bagName(it)} as payment.") }
+        mes(paymentMessage(task, bag, bagInPack))
         objbox(obj, "You deliver the $name and complete your courier task!")
     }
 
-    private fun bagName(bag: String): String {
-        val name = ServerCacheManager.getItem(bag.asRSCM(RSCMType.OBJ))?.name ?: return "a reward"
-        val article = if (name.first().lowercaseChar() in "aeiou") "an" else "a"
-        return "$article ${name.lowercase()}"
+    private fun paymentMessage(task: PortTask, bag: String?, inPack: Boolean): String {
+        val finished = "You have finished the ${blue(task.name)} port task"
+        if (bag == null) return "$finished."
+        val name = ServerCacheManager.getItem(bag.asRSCM(RSCMType.OBJ))?.name ?: return "$finished."
+        if (!inPack) return "$finished. Your $name is waiting for you with the port master."
+        return "$finished and receive 1 x $name."
     }
 
-    /** Gives a reward, or keeps it for the port master's Claim-rewards when there's no room. */
-    private fun ProtectedAccess.give(obj: String) {
+    /**
+     * Gives a reward, or keeps it for the port master's Claim-rewards when there's no room. True
+     * when it went into the pack.
+     */
+    private fun ProtectedAccess.give(obj: String): Boolean {
         if (invAdd(inv, obj, 1).success) {
-            return
+            return true
         }
         val unclaimed = PortTasks.unclaimed(player)
         unclaimed += obj.asRSCM(RSCMType.OBJ)
         player.attr[PortTasks.UNCLAIMED_ATTR] = unclaimed
+        return false
     }
 
     /** Tasks completed in all and today (the day's count restarts at midnight UTC). */
@@ -473,11 +479,11 @@ constructor(
             if (task.type != PortTaskType.Bounty || PortTaskBounties.remaining(slot) > 0) continue
             if (PortTaskBounties.carried(player, task.bountyPart) < task.bountyAmount) continue
             val xp = PortTaskBounties.xp(task)
-            if (xp > 0 && !payCoins(xp)) {
+            val paid = PortTaskBounties.claim(player, task.bountyPart, task.bountyAmount) { xp <= 0 || payCoins(xp) }
+            if (!paid) {
                 mes("You need room in your inventory or bank for the ${blue(task.name)} payment.")
                 continue
             }
-            if (!PortTaskBounties.handIn(player, task.bountyPart, task.bountyAmount)) continue
             PortTasks.setSlot(player, index, null)
             statAdvance(SAILING, KegBonuses.sailingXp(player, xp.toDouble()))
             if (Random.nextInt(SHARK_PAINT_CHANCE) == 0) {

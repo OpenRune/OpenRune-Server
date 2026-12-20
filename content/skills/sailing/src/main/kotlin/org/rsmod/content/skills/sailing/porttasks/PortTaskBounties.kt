@@ -146,5 +146,23 @@ public object PortTaskBounties {
         return left <= 0
     }
 
+    /**
+     * Takes the parts, then runs [pay] with the room they freed. If [pay] fails the parts go back
+     * where they were, so a claim either does both or neither.
+     */
+    public fun claim(player: Player, obj: Int, amount: Int, pay: () -> Boolean): Boolean {
+        val invs = listOf(player.inv) + (1..PlayerBoats.MAX_BOATS).map { CargoHold.inventory(player, it) }
+        val saved = invs.map { it.objs.copyOf() }
+        if (handIn(player, obj, amount) && pay()) {
+            return true
+        }
+        for ((inv, objs) in invs.zip(saved)) {
+            for (i in objs.indices) {
+                if (inv[i] != objs[i]) inv[i] = objs[i]
+            }
+        }
+        return false
+    }
+
     public fun itemName(obj: Int): String = ServerCacheManager.getItem(obj)?.name ?: "item"
 }
