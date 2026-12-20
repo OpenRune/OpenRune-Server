@@ -270,6 +270,7 @@ constructor(
         private const val HP_NPC_DELAY = 1
         private const val SPLAT_BLOCK_MINE = 12
         private const val SPLAT_BLOCK_OTHERS = 13
+
         // The ship damage hitsplats (cache hitsplats 79 and 80, sprites 6829 and 6830), the
         // Wiki's "shown when damage to a Ship is dealt whilst Sailing", not the regular red ones.
         private const val SPLAT_DAMAGE_MINE = 79

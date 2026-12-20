@@ -271,6 +271,7 @@ constructor(
         private const val ETERNAL_STEP = 5
         private const val FETID_DISEASE = 3
         private const val PRAYER = "stat.prayer"
+
         /** The jagged reefs west of here are Aehecatl's; east, Crandor's. */
         private const val AEHECATL_EAST = 2000
 
