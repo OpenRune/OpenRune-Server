@@ -14,6 +14,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.movement.RouteRequestCoord
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -23,6 +24,7 @@ constructor(
     private val realm: Realm,
     private val eventBus: EventBus,
     private val collision: CollisionFlagMap,
+    private val worldEntities: WorldEntityList,
 ) : MessageHandler<MoveGameClick> {
     override fun handle(player: Player, message: MoveGameClick) {
         if (player.vars["varbit.cutscene_status"] != 0) {
@@ -41,8 +43,14 @@ constructor(
                 else -> null
             }
         val worldEntity = player.worldEntity
-        if (worldEntity != null && speed == MoveSpeed.Stationary) {
-            player.clearMapFlag()
+        if (speed == MoveSpeed.Stationary) {
+            player.clearPendingAction(eventBus)
+            player.resetFaceEntity()
+            val targetEntity = worldEntities.findByDeck(dest)
+            if (targetEntity !== worldEntity) {
+                player.worldEntity = targetEntity
+            }
+            player.protectedTelejump(collision, dest)
             return
         }
         if (worldEntity != null && !worldEntity.containsDeck(dest)) {
