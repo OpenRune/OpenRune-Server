@@ -36,6 +36,9 @@ public class Shoal(public val route: ShoalRoute, public val path: List<CoordGrid
 
     /** The stop it's at (an index into the route's stops), or -1 while it swims. */
     public var stoppedAt: Int = 0
+
+    /** Counts the stops it has made, so bait spread at one stop isn't used at the next. */
+    public var visits: Int = 0
     public var stopTicksLeft: Int = route.kind.stopTicks
     public var depth: Depth = Depth.Shallow
     public var mixedStopsLeft: Int = 0
@@ -176,6 +179,7 @@ constructor(
 
     private fun arrive(shoal: Shoal, stop: Int) {
         shoal.stoppedAt = stop
+        shoal.visits++
         shoal.stopTicksLeft = shoal.route.kind.stopTicks
         shoal.progress = 0.0
         settleDepth(shoal)
