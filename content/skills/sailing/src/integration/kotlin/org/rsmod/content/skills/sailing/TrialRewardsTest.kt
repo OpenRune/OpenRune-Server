@@ -1,0 +1,167 @@
+@file:OptIn(UncheckedType::class)
+
+package org.rsmod.content.skills.sailing
+
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.util.UncheckedType
+import jakarta.inject.Inject
+import java.nio.file.Files
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.table.QuestRow
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
+import org.rsmod.content.skills.sailing.barracuda.GwenithGlide
+import org.rsmod.content.skills.sailing.barracuda.JubblyJive
+import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
+import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
+import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
+import org.rsmod.content.skills.sailing.scripts.SailingScript
+import org.rsmod.content.skills.sailing.scripts.TrialRewardsScript
+import org.rsmod.map.CoordGrid
+
+@Execution(ExecutionMode.SAME_THREAD)
+class TrialRewardsTest {
+    @Test
+    fun GameTestState.`the scoreboards count runs that reached their rank and keep the best times`() =
+        runRewardsTest { t ->
+            val file = Files.createTempFile("barracuda-trials", ".properties")
+            Files.delete(file)
+            t.scoreboards.file = file
+            val course = JubblyJive.COURSE
+            t.scoreboards.record(course, 1, 300, achieved = true)
+            t.scoreboards.record(course, 1, 250, achieved = true)
+            t.scoreboards.record(course, 2, 400, achieved = true)
+            t.scoreboards.record(course, 3, 100, achieved = false)
+            // Read back from the file.
+            t.scoreboards.file = file
+            val entry = t.scoreboards.of(course)
+            assertEquals(3, entry.completions)
+            assertEquals(listOf(2, 1, 0), entry.ranks.toList())
+            assertEquals(listOf(250, 400, 0), entry.best.toList())
+            assertEquals(0, t.scoreboards.of(TemporTantrum.COURSE).completions)
+            Files.deleteIfExists(file)
+        }
+
+    @Test
+    fun GameTestState.`the Stormy key opens the Pandemonium chest once, then it gives back what's lost`() =
+        runRewardsTest { t ->
+            val tile = CoordGrid(3050, 2960, 0)
+            allocZoneCollision(tile)
+            val chest = placeMapLoc(tile, "loc.locked_chest_pandemonium")
+            // The chest opens from its north side.
+            player.teleport(tile.translate(0, 1))
+            advance(1)
+            player.clearInv()
+
+            player.opLoc1(chest)
+            advance(3)
+            assertTrue(player.inv.isEmpty())
+            assertEquals(0, player.vars[KEY_USED])
+
+            player.invAdd(player.inv, "obj.stormy_key", 1)
+            player.opLoc1(chest)
+            advance(3)
+            assertEquals(0, player.inv.count("obj.stormy_key"))
+            for (piece in OUTFIT) assertEquals(1, player.inv.count(piece))
+            assertEquals(10_000, player.inv.count("obj.coins"))
+            assertEquals(10, player.inv.count("obj.cert_uncut_sapphire"))
+            assertEquals(1, player.vars[KEY_USED])
+
+            // The hat lost: the chest opens without the key and gives just the hat back.
+            val hat = player.inv.objs.indexOfFirst { it?.id == OUTFIT[0].asRSCM(RSCMType.OBJ) }
+            player.inv[hat] = null
+            advance(4)
+            player.opLoc1(chest)
+            advance(3)
+            assertEquals(1, player.inv.count(OUTFIT[0]))
+            assertEquals(10_000, player.inv.count("obj.coins"))
+        }
+
+    @Test
+    fun GameTestState.`a full inventory keeps the key`() =
+        runRewardsTest { t ->
+            val tile = CoordGrid(3050, 2960, 0)
+            allocZoneCollision(tile)
+            val chest = placeMapLoc(tile, "loc.locked_chest_pandemonium")
+            // The chest opens from its north side.
+            player.teleport(tile.translate(0, 1))
+            advance(1)
+            player.fillInv()
+            player.inv[0] = null
+            player.invAdd(player.inv, "obj.stormy_key", 1)
+            player.opLoc1(chest)
+            val messages = ArrayList<String>()
+            repeat(3) {
+                advance(1)
+                messages += client.mapOf(MessageGame::message)
+            }
+            assertEquals(1, player.inv.count("obj.stormy_key"))
+            assertEquals(0, player.vars[KEY_USED])
+            assertTrue(messages.contains(TrialRewardsScript.NO_ROOM))
+        }
+
+    @Test
+    fun GameTestState.`Gwyna's tour shows the demo and clears it at the end`() =
+        runRewardsTest { t ->
+            val tours = t.tours
+            val intro = checkNotNull(TrialIntroTours.INTROS[GwenithGlide.KEY])
+            tours.begin(player, GwenithGlide.COURSE)
+            tours.line(player, "Not a course line.")
+            assertFalse(tours.touring(player))
+            tours.line(player, intro.steps[0].line + " and the rest of the line.")
+            assertTrue(tours.touring(player))
+            assertEquals(1, player.vars[BarracudaTrials.VARBIT_IN_TRIAL])
+            assertEquals(1, player.vars[BarracudaTrials.objectiveVarbit(intro.objectives - 1)])
+            assertEquals(1, player.vars[GwenithGlide.crystalVarbit("ithell")])
+            tours.line(player, intro.steps[1].line)
+            assertEquals(BarracudaTrials.HINT_SLOT, player.vars[BarracudaTrials.CURRENT_HINT_ARROW])
+            tours.line(player, intro.steps[6].line)
+            advance(8)
+            assertEquals(0, player.vars[GwenithGlide.crystalVarbit("ithell")])
+            tours.finish(player)
+            assertFalse(tours.touring(player))
+            assertEquals(0, player.vars[BarracudaTrials.VARBIT_IN_TRIAL])
+            assertEquals(0, player.vars[BarracudaTrials.objectiveVarbit(0)])
+            assertEquals(0, player.vars[GwenithGlide.crystalVarbit("amlodd")])
+            assertEquals(0, player.vars[BarracudaTrials.CURRENT_HINT_ARROW])
+        }
+
+    @Test
+    fun GameTestState.`every tour line is one its master says`() =
+        runRewardsTest { _ ->
+            for ((key, intro) in TrialIntroTours.INTROS) {
+                assertTrue(intro.steps.first().line == intro.start || intro.start.startsWith(intro.steps.first().line)) { key }
+                assertTrue(intro.steps.all { it.events.isNotEmpty() }) { key }
+            }
+        }
+
+    private fun GameTestState.runRewardsTest(body: GameTestScope.(RewardsHolder) -> Unit) =
+        runInjectedGameTest(RewardsHolder::class, null, SailingScript::class, TrialRewardsScript::class) { holder ->
+            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
+            body(holder)
+        }
+
+    private companion object {
+        const val KEY_USED = "varbit.sailing_bt_stormy_key_used"
+        val OUTFIT = listOf("head", "chest", "legs", "feet").map { OBJ_TEMPOR_TANTRUM_COSMETIC.getValue("$it") }
+    }
+}
+
+class RewardsHolder
+@Inject
+constructor(val scoreboards: TrialScoreboards, val tours: TrialIntroTours)
+
+private val OBJ_TEMPOR_TANTRUM_COSMETIC: Map<String, String> =
+    mapOf(
+        "feet" to "obj.tempor_tantrum_cosmetic_feet",
+        "head" to "obj.tempor_tantrum_cosmetic_head",
+        "legs" to "obj.tempor_tantrum_cosmetic_legs",
+        "chest" to "obj.tempor_tantrum_cosmetic_chest",
+    )
