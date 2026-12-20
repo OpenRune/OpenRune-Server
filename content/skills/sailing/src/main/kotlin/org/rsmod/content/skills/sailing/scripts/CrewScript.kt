@@ -48,6 +48,9 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
     override fun ScriptContext.startup() {
         for (crew in Crew.ALL) {
             onOpNpc1(crew.shipNpc) { commandCrewmate(it.npc, crew) }
+            onOpNpc1(crew.dockNpc) {
+                talk(it.npc) { if (crew.key == "captain_siad") siadPandemonium() else crewmate(crew) }
+            }
             if (crew.key == "captain_siad") {
                 onOpNpc1(SIAD_RECRUITED) { talk(it.npc) { siadPandemonium() } }
                 continue
@@ -1002,8 +1005,7 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
             val player = access.player
             player.setVarbit(Crew.VARBIT_SELECTED_CREW, 1)
             Crew.refreshVisibility(player, deck.aboardIds(player))
-            access.runClientScript(SCRIPT_MAINMODAL_OPEN, -1, -2)
-            access.ifOpenMainModal(INTERFACE)
+            access.ifOpenMainModal(INTERFACE, colour = -1, transparency = -2)
             access.ifSetEvents("component.sailing_crew:crew_list", 0 until Crew.MAX_SLOTS, IfEvent.Op1)
             access.ifSetEvents("component.sailing_crew:recruits_list", 0 until Crew.ALL.size, IfEvent.Op1)
             player.setVarbit(VARBIT_BUSY, 1)
@@ -1011,7 +1013,6 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
 
         const val INTERFACE = "interface.sailing_crew"
         const val VARBIT_BUSY = "varbit.busy"
-        const val SCRIPT_MAINMODAL_OPEN = 2524
 
         const val REGISTRAR = "npc.sailing_crew_manager"
         val REGISTRARS = listOf("npc.sailing_crew_manager_1op", "npc.sailing_crew_manager_2op")
