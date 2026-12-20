@@ -339,6 +339,7 @@ constructor(
                 continue
             }
             val port = PlayerBoats.get(player, boat.slot)?.port
+            CargoHold.loseCargo(CargoHold.inventory(player, boat.slot), player)
             boat.helmPlayer?.let { releaseHelm(it, boat, stop = true) }
             val aboard = players.filterNotNull().filter { it !== player && it.worldEntity === entity }
             boats.despawn(boat)
