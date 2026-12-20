@@ -98,6 +98,7 @@ class RspCycle(
             session.queue(world.npcUpdateOrigin)
             session.queueNpcInfoPacket(world.npcInfo)
         }
+        decks.forget(infoPackets.removedWorldIndices)
 
         session.queue(rootPackets.activeWorld)
     }
