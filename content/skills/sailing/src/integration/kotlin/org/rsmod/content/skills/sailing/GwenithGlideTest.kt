@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
 import jakarta.inject.Inject
+import java.nio.file.Files
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -24,6 +25,7 @@ import org.rsmod.content.skills.sailing.barracuda.GwenithGlide
 import org.rsmod.content.skills.sailing.barracuda.GwenithMechanic
 import org.rsmod.content.skills.sailing.barracuda.ResonanceCrystals
 import org.rsmod.content.skills.sailing.barracuda.TrialCourses
+import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
 import org.rsmod.content.skills.sailing.scripts.GwenithGlideScript
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.TemporTantrumScript
@@ -141,7 +143,8 @@ class GwenithGlideTest {
     @Test
     fun GameTestState.`a crystal mote gives a burst of speed once in a while`() =
         runGwenithTest { t ->
-            val boat = board(t.boats)
+            val boat = board(t.boats, withCatcher = true)
+            assertTrue(WindCatcher.setEnabled(player, boat, on = true))
             val mote = CourseLocs.locs(GwenithGlide.KEY, "mote").first().southWest
             sailTo(boat, mote.translate(20, 0))
             advance(1)
@@ -149,8 +152,22 @@ class GwenithGlideTest {
             advance(1)
             assertTrue(client.mapOf(MessageGame::message).contains(GwenithMechanic.MOTE_MESSAGE))
             assertTrue(boat.motion.bursts.containsKey("gwenith:mote"))
+            assertEquals(1, WindCatcher.motes(player, boat.slot))
             advance(1)
             assertFalse(client.mapOf(MessageGame::message).contains(GwenithMechanic.MOTE_MESSAGE))
+        }
+
+    @Test
+    fun GameTestState.`a crystal mote gives nothing without a catcher to hold it`() =
+        runGwenithTest { t ->
+            val boat = board(t.boats)
+            val mote = CourseLocs.locs(GwenithGlide.KEY, "mote").first().southWest
+            sailTo(boat, mote.translate(20, 0))
+            advance(1)
+            sailTo(boat, mote)
+            advance(1)
+            assertFalse(client.mapOf(MessageGame::message).contains(GwenithMechanic.MOTE_MESSAGE))
+            assertFalse(boat.motion.bursts.containsKey("gwenith:mote"))
         }
 
     /* Helpers */
@@ -164,7 +181,7 @@ class GwenithGlideTest {
         boat.motion.fineZ = tile.z * BoatMotion.FINE_PER_TILE + BoatMotion.FINE_PER_TILE / 2
     }
 
-    private fun GameTestScope.board(boats: SailingBoats): Boat {
+    private fun GameTestScope.board(boats: SailingBoats, withCatcher: Boolean = false): Boat {
         boats.sailable = SailableCheck { _, _, level -> level == 0 }
         for (tile in listOf(port.landing, port.gangplank)) {
             allocZoneCollision(tile)
@@ -183,6 +200,10 @@ class GwenithGlideTest {
         }
         player.placeAt(port.landing)
         PlayerBoats.add(player, 1, BoatType.Skiff, port)
+        if (withCatcher) {
+            val hotspot = BoatFacilities.hotspots(BoatType.Skiff).first { spot -> spot.allowed.any(::isCatcher) }
+            BoatFacilities.build(player, 1, BoatType.Skiff, hotspot.id, hotspot.allowed.first(::isCatcher))
+        }
         val gangplank = checkNotNull(ServerCacheManager.getObject(GANGPLANK.asRSCM(RSCMType.LOC)))
         player.opLoc1(placeMapLoc(port.gangplank, GANGPLANK))
         repeat(10) {
@@ -205,8 +226,18 @@ class GwenithGlideTest {
         ) { trial ->
             VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
             player.setBaseLevel(SAILING, 99)
-            body(trial)
+            val scoreboard = Files.createTempFile("barracuda-trials", ".properties")
+            Files.delete(scoreboard)
+            trial.scoreboards.file = scoreboard
+            try {
+                body(trial)
+            } finally {
+                Files.deleteIfExists(scoreboard)
+            }
         }
+
+    private fun isCatcher(facility: Facility): Boolean =
+        WindCatcher.kindOf(checkNotNull(ServerCacheManager.getObject(facility.loc)).internalName) != null
 
     private companion object {
         const val GANGPLANK = "loc.sailing_gangplank_port_sarim"
@@ -225,4 +256,5 @@ constructor(
     val resonance: ResonanceCrystals,
     val ships: BarracudaShips,
     val boats: SailingBoats,
+    val scoreboards: TrialScoreboards,
 )

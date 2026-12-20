@@ -114,7 +114,12 @@ constructor(
 
     public var random: Random = Random
 
-    private class Scheduled(val due: Int, val player: Player, val action: () -> Unit)
+    private class Scheduled(
+        val due: Int,
+        val player: Player,
+        val cleanup: Boolean,
+        val action: () -> Unit,
+    )
 
     public fun runOf(player: Player): TrialRun? = runs[player]
 
@@ -130,7 +135,12 @@ constructor(
     private fun mechanicOf(run: TrialRun): TrialMechanic = mechanics[run.course.key] ?: rum
 
     public fun later(player: Player, ticks: Int, action: () -> Unit) {
-        scheduled += Scheduled(clock.cycle + ticks, player, action)
+        scheduled += Scheduled(clock.cycle + ticks, player, cleanup = false, action)
+    }
+
+    /** Like [later], but runs even if [player] logs out first: at once on logout. */
+    public fun cleanupLater(player: Player, ticks: Int, action: () -> Unit) {
+        scheduled += Scheduled(clock.cycle + ticks, player, cleanup = true, action)
     }
 
     /* Saved progress */
@@ -263,7 +273,7 @@ constructor(
             val due = scheduled.filter { it.due <= clock.cycle }
             scheduled.removeAll(due.toSet())
             for (entry in due) {
-                if (entry.player.isSlotAssigned) {
+                if (entry.cleanup || entry.player.isSlotAssigned) {
                     entry.action()
                 }
             }
@@ -501,6 +511,9 @@ constructor(
                 player.invAdd(player.inv, rank.reward, 1)
             }
         }
+        if (achieved && rank.rank == MARLIN && course.paintChance > 0 && random.nextInt(course.paintChance) == 0) {
+            givePaint(player)
+        }
         clear(run)
         val boat = run.boat
         if (boats.boatOf(player) === boat) {
@@ -528,6 +541,18 @@ constructor(
                 Cinematic.closeFadeOverlay(player, eventBus)
             }
         }
+    }
+
+    private fun givePaint(player: Player) {
+        val paint = PAINT.asRSCM(RSCMType.OBJ)
+        val name = ServerCacheManager.getItem(paint)?.name ?: "Barracuda paint"
+        CollectionLog.grant(player, paint)
+        if (player.invAdd(player.inv, paint, 1).success) {
+            player.mes("You receive a reward: ${blue(name)}!")
+            return
+        }
+        player.invAdd(player.invMap.getOrPut("inv.bank"), paint, 1)
+        player.mes("You receive a reward: ${blue(name)}! It has been sent to your bank.")
     }
 
     /* Leaving */
@@ -566,7 +591,9 @@ constructor(
 
     public fun logout(player: Player) {
         runs[player]?.let { clear(it, packets = false) }
-        scheduled.removeAll { it.player === player }
+        val pending = scheduled.filter { it.player === player }
+        scheduled.removeAll(pending.toSet())
+        pending.filter { it.cleanup }.forEach { it.action() }
     }
 
     /** Clears the run's variables and HUD: on completion, an exit, leaving the boat or logging out. */
@@ -676,6 +703,8 @@ constructor(
 
     public companion object {
         public const val SAILING: String = "stat.sailing"
+        public const val PAINT: String = "obj.sailing_paint_barracuda"
+        private const val MARLIN = 3
 
         public const val VARP_TRIAL_DATA: String = "varp.sailing_bt_trial_data_if"
         public const val VARP_TIME_GENERATED: String = "varp.sailing_bt_time_generated"

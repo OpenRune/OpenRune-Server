@@ -219,11 +219,13 @@ constructor(
                 continue
             }
             state.motes[i] = now + MOTE_WAIT
+            if (!WindCatcher.addCrystalMote(player, boat)) {
+                continue
+            }
             player.mes(MOTE_MESSAGE)
             player.spotanimMapPrivate(SPOT_MOTE.asRSCM(RSCMType.SPOTANIM), mote.southWest, MOTE_HEIGHT)
             player.soundSynth(SOUND_MOTE)
             burst(boat, BURST_MOTE)
-            WindCatcher.addCrystalMote(player, boat)
         }
     }
 

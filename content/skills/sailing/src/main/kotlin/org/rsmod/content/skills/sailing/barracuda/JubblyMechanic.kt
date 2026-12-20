@@ -115,7 +115,7 @@ constructor(
         state.birdOn.clear()
         if (packets) {
             // The birds go a few ticks on (rsprox: the last lure's bird at the completion's +4).
-            trials.later(run.player, LAST_BIRD_TICKS) { birds.forEach { removeBird(it) } }
+            trials.cleanupLater(run.player, LAST_BIRD_TICKS) { birds.forEach { removeBird(it) } }
         } else {
             birds.forEach { removeBird(it) }
         }

@@ -59,6 +59,7 @@ public object GwenithGlide {
             maxZ = 3650,
             requires = TrialRequirements(crystalFleckedResistance = CRYSTAL_FLECKED_RESISTANCE, regicide = true),
             effectsPrompt = true,
+            paintChance = 400,
             crateList = { CourseLocs.crates(KEY) },
         )
 

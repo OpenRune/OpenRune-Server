@@ -181,8 +181,15 @@ constructor(
 
     public fun crystallised(boat: Boat): Boolean = boat in helms
 
+    /** A wind mote's burst of speed keeps the spikes off the helm while it lasts (the Wiki). */
+    private fun moteImmune(boat: Boat): Boolean {
+        val wind = boat.wind
+        val ends = wind.boostEnds ?: return false
+        return wind.released && wind.clock < ends
+    }
+
     public fun crystallise(boat: Boat) {
-        if (boat in helms) {
+        if (boat in helms || moteImmune(boat)) {
             return
         }
         val helm = helmOf(boat) ?: return

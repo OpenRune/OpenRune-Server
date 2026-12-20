@@ -103,6 +103,7 @@ public object JubblyJive {
             minZ = 2910,
             maxZ = 3055,
             requires = TrialRequirements(rapidResistance = RAPID_RESISTANCE),
+            paintChance = 220,
             crateList = { CourseLocs.crates(KEY) },
         )
 

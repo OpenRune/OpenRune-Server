@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
 import jakarta.inject.Inject
+import java.nio.file.Files
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -19,6 +20,7 @@ import org.rsmod.content.skills.sailing.barracuda.BarracudaShips
 import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
 import org.rsmod.content.skills.sailing.barracuda.TemporHazards
 import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
+import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.TemporTantrumScript
 import org.rsmod.map.CoordGrid
@@ -262,7 +264,14 @@ class TemporTantrumTest {
         runInjectedGameTest(TemporTrial::class, null, SailingScript::class, TemporTantrumScript::class) { trial ->
             VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
             player.setBaseLevel(SAILING, 99)
-            body(trial)
+            val scoreboard = Files.createTempFile("barracuda-trials", ".properties")
+            Files.delete(scoreboard)
+            trial.scoreboards.file = scoreboard
+            try {
+                body(trial)
+            } finally {
+                Files.deleteIfExists(scoreboard)
+            }
         }
 
     private companion object {
@@ -282,6 +291,7 @@ constructor(
     val ships: BarracudaShips,
     val boats: SailingBoats,
     val hitpoints: BoatHitpoints,
+    val scoreboards: TrialScoreboards,
 )
 
 private val VARBIT_BOAT: Map<String, String> =

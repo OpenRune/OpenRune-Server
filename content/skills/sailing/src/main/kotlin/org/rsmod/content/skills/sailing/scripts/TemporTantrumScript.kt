@@ -91,7 +91,11 @@ constructor(
             val clearing = controls.takeClearing(player) ?: return@onEvent
             launcher.launch(player) {
                 delay(1)
-                with(controls) { attempt(clearing, previous = false) }
+                with(controls) {
+                    if (reachShip(clearing.masterShip)) {
+                        attempt(clearing, previous = false, askEffects = false)
+                    }
+                }
             }
         }
         onEvent<BoatLeft> { trials.left(player) }

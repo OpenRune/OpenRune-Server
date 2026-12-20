@@ -194,6 +194,7 @@ public object TemporTantrum {
             requires = TrialRequirements(stormResistance = STORM_RESISTANCE, rapidResistance = RAPID_RESISTANCE),
             coupon = COUPON,
             couponChance = COUPON_CHANCE,
+            paintChance = 240,
             crateList = { CRATES },
             rapidList = { COURSE_RAPIDS },
             fallbackRanks = FALLBACK,

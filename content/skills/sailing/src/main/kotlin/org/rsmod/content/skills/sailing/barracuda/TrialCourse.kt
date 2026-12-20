@@ -70,6 +70,8 @@ public class TrialCourse(
     public val effectsPrompt: Boolean = false,
     public val coupon: String? = null,
     public val couponChance: Double = 0.0,
+    /** One on-time Marlin finish in this many gives Barracuda paint. */
+    public val paintChance: Int = 0,
     private val crateList: () -> List<CoordGrid>,
     private val rapidList: () -> List<CourseRapid> = { CourseLocs.rapids(key) },
     private val fallbackRanks: IntArray? = null,

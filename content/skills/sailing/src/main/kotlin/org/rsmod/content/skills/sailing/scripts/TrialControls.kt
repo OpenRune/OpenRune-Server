@@ -116,8 +116,8 @@ constructor(
     }
 
     /** The trial's checks, then the rank selection (or the previous rank straight away). */
-    suspend fun ProtectedAccess.attempt(course: TrialCourse, previous: Boolean) {
-        if (!checks(course)) {
+    suspend fun ProtectedAccess.attempt(course: TrialCourse, previous: Boolean, askEffects: Boolean = true) {
+        if (!checks(course, askEffects)) {
             return
         }
         val last = trials.previousAttempt(player, course)
@@ -129,16 +129,16 @@ constructor(
     }
 
     /** The helm, the crew, and ours: level, skiff and parts. */
-    suspend fun ProtectedAccess.checks(course: TrialCourse): Boolean {
+    suspend fun ProtectedAccess.checks(course: TrialCourse, askEffects: Boolean = true): Boolean {
         val boat = boats.boatOf(player)?.takeIf { boats.boatAboard(player) === it }
         if (boat == null || boat.helmPlayer !== player) {
             say(course, HELM_NOT_MANNED)
             return false
         }
-        if (course.effectsPrompt) {
+        if (askEffects && course.effectsPrompt) {
             askEffects()
         }
-        if (boat.crewSailed.isNotEmpty()) {
+        if (boat.crew.isNotEmpty()) {
             refuseCrew(course)
             return false
         }
@@ -246,7 +246,7 @@ constructor(
             return
         }
         ifClose()
-        if (!checks(course)) {
+        if (!reachShip(course.masterShip) || !checks(course, askEffects = false)) {
             return
         }
         trials.start(player, rank, course = course)
