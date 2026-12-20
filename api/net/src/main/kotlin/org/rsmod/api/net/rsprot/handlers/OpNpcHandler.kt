@@ -69,9 +69,14 @@ constructor(
         }
 
         player.clearPendingAction(eventBus)
-        player.faceNpc(npc)
+        // A root world npc clicked from a world entity's deck (a mermaid in the water from a boat)
+        // can't be walked to: content decides whether the entity is near enough.
+        val offDeck = player.worldEntity?.containsDeck(npc.coords) == false
+        if (!offDeck) {
+            player.faceNpc(npc)
+        }
         player.interaction = interaction
-        player.routeRequest = routeRequest
+        player.routeRequest = if (offDeck) null else routeRequest
         player.tempMoveSpeed = speed
         logger.debug { "OpNpc: op=${message.op}, npc=$npc" }
     }

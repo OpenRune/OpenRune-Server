@@ -24,6 +24,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.world.WorldType
+import org.rsmod.game.worldentity.WorldEntityList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -41,8 +43,13 @@ constructor(
     private val characterRepository: CharacterAccountRepository,
     private val playerRegistry: PlayerRegistry,
     private val centralActivityLogWriter: CentralActivityLogWriter,
+    private val worldEntities: WorldEntityList,
 ) : PluginScript() {
     private val logger = InlineLogger()
+
+    private val worldEntitySync by lazy {
+        RspWorldEntitySync(service.worldEntityAvatarFactory, worldEntities)
+    }
 
     private companion object {
         private const val DB_ONLINE_SESSION_TIMING_INFO_MS = 100L
@@ -91,6 +98,7 @@ constructor(
     }
 
     private fun updateService() {
+        worldEntitySync.sync()
         service.infoProtocols.update()
         if (openRuneCentral.isEnabled) {
             openRuneCentral.drainInboundRevokesOnGameThread(playerRegistry, gameUpdate)
@@ -143,7 +151,7 @@ constructor(
         val infos = service.infoProtocols.alloc(slot, OldSchoolClientType.DESKTOP)
 
         val client = RspClient(session, infos) as Client<Any, Any>
-        val cycle = RspCycle(session, infos, regionReg)
+        val cycle = RspCycle(session, infos, regionReg, worldEntities)
 
         player.client = client
         player.clientCycle = cycle
@@ -206,13 +214,19 @@ constructor(
             service.npcAvatarFactory.alloc(
                 index = npc.slotId,
                 id = npc.id,
-                level = npc.level,
+                level = deckLevel(npc.level, npc.x, npc.z),
                 x = npc.x,
                 z = npc.z,
                 spawnCycle = mapClock.cycle,
                 direction = npc.respawnDir.id,
             )
-        npc.infoProtocol = RspNpcInfo(rspAvatar)
+        npc.infoProtocol = RspNpcInfo(rspAvatar, ::deckLevel)
+    }
+
+    /** The level the client draws [x], [z] on: a world entity's deck level on its deck. */
+    private fun deckLevel(level: Int, x: Int, z: Int): Int {
+        val tile = CoordGrid(x, z, level)
+        return worldEntities.firstOrNull { it.containsDeck(tile) }?.deckLevel ?: level
     }
 
     private fun deleteNpcAvatar(npc: Npc) {

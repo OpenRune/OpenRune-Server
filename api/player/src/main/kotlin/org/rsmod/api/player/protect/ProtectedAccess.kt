@@ -827,6 +827,10 @@ public class ProtectedAccess(
         context.locInteractions.interact(player, loc, InteractionOp.Op4)
     }
 
+    public fun opLoc5(loc: BoundLocInfo) {
+        context.locInteractions.interact(player, loc, InteractionOp.Op5)
+    }
+
     public fun opNpc1(npc: Npc) {
         context.npcInteractions.interact(player, npc, InteractionOp.Op1)
     }

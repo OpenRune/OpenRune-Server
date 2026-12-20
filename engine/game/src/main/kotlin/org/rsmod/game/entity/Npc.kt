@@ -117,6 +117,14 @@ public class Npc(
     public var movementLocked: Boolean = false
 
     /**
+     * Whether scripts own this Npc's movement and facing. Its ai interactions (e.g. combat) still
+     * trigger from wherever it stands, but never route it toward or face the target, abort its
+     * current route, step it out from under the target, or end because it moved; and it keeps
+     * walking its own route on cycles an interaction triggers.
+     */
+    public var scriptedMovement: Boolean = false
+
+    /**
      * Whether this Npc keeps interacting (e.g. attacking) with a target standing on top of it
      * while it routes out to the target's side, instead of holding its interaction until a random
      * step clears the overlap.

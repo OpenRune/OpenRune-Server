@@ -275,16 +275,22 @@ constructor(
         )
 
     private fun Player.isWithinOpRange(interaction: InteractionLoc): Boolean =
-        boundValidator.collides(source = avatar, target = interaction.target) ||
+        isOffDeck(interaction.target.coords) ||
+            boundValidator.collides(source = avatar, target = interaction.target) ||
             boundValidator.touches(source = avatar, target = interaction.target)
 
     private fun Player.isWithinApRange(interaction: InteractionLoc): Boolean =
-        isValidApRange(
+        isOffDeck(interaction.target.coords) ||
+            isValidApRange(
             target = interaction.target.coords,
             width = interaction.target.adjustedWidth,
             length = interaction.target.adjustedLength,
             distance = interaction.apRange,
         )
+
+    /** Whether [coords] is in the root world while the player stands on a world entity's deck. */
+    private fun Player.isOffDeck(coords: CoordGrid): Boolean =
+        worldEntity?.containsDeck(coords) == false
 
     /* Npc interactions */
     private fun Player.preMovementStep(interaction: InteractionNpc): InteractionStep =
@@ -307,7 +313,8 @@ constructor(
         )
 
     private fun Player.isWithinOpRange(interaction: InteractionNpc): Boolean =
-        boundValidator.touches(source = avatar, target = interaction.target.avatar)
+        isOffDeck(interaction.target.coords) ||
+            boundValidator.touches(source = avatar, target = interaction.target.avatar)
 
     private fun Player.isWithinApRange(interaction: InteractionNpc): Boolean {
         val isUnderTarget = boundValidator.collides(avatar, interaction.target.avatar)
@@ -465,9 +472,12 @@ constructor(
 
     // A level change (ladders, stairs, teleports) leaves the old target on another level, which the
     // range checks cannot compare, so the interaction is dropped instead.
+    // From a world entity's deck, an npc in the root world is compared at the deck's root level.
     private fun InteractionNpc.isValid(observer: Player): Boolean {
-        return target.isValidTarget() && uid == target.uid && observer.level == target.coords.level
+        return target.isValidTarget() && uid == target.uid && observer.rootLevel() == target.coords.level
     }
+
+    private fun Player.rootLevel(): Int = worldEntity?.deckToRoot(coords)?.level ?: level
 
     private fun InteractionObj.isValid(observer: Player): Boolean {
         return objRegistry.isValid(observer, target)

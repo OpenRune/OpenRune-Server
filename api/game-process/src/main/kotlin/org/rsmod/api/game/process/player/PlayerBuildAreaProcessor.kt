@@ -10,13 +10,15 @@ public class PlayerBuildAreaProcessor {
     }
 
     private fun Player.processBuildAreaChange() {
-        val rebuildBuildArea = regionRebuildPending || BuildAreaUtils.requiresNewBuildArea(this)
+        val rebuildBuildArea =
+            regionRebuildPending ||
+                BuildAreaUtils.isOutsideOfBuildArea(rootCoords, buildArea)
         if (rebuildBuildArea) {
             enterBuildArea()
         }
     }
 
     private fun Player.enterBuildArea() {
-        buildArea = BuildAreaUtils.calculateBuildArea(ZoneKey.from(coords))
+        buildArea = BuildAreaUtils.calculateBuildArea(ZoneKey.from(rootCoords))
     }
 }

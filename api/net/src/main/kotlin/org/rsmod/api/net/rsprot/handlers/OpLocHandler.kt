@@ -83,9 +83,14 @@ constructor(
         }
         player.clearPendingAction(eventBus)
         player.resetFaceEntity()
-        player.faceLoc(loc, type.width, type.length)
+        // A root world loc clicked from a world entity's deck (a gangplank from a boat) can't be
+        // walked to: content decides whether the entity is near enough.
+        val offDeck = player.worldEntity?.containsDeck(coords) == false
+        if (!offDeck) {
+            player.faceLoc(loc, type.width, type.length)
+        }
         player.interaction = interaction
-        player.routeRequest = routeRequest
+        player.routeRequest = if (offDeck) null else routeRequest
         player.tempMoveSpeed = speed
         logger.debug { "OpLoc: op=$op, loc=$boundLoc type=$type" }
     }

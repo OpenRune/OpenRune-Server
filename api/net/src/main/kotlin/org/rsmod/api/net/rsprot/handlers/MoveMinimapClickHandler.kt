@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
 import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
 import org.rsmod.api.net.rsprot.player.protectedTelejump
+import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.vars.autoEnableRunOnMove
@@ -43,7 +44,12 @@ constructor(
         player.clearPendingAction(eventBus)
         player.resetFaceEntity()
         if (speed == MoveSpeed.Stationary) {
-            player.protectedTelejump(collision, dest)
+            if (player.worldEntity != null) {
+                player.clearMapFlag()
+                eventBus.publish(WorldEntityEvents.AdminTeleport(player, dest))
+            } else {
+                player.protectedTelejump(collision, dest)
+            }
         } else {
             val request = RouteRequestCoord(dest, clientRequest = true)
             player.routeRequest = request

@@ -11,14 +11,26 @@ import net.rsprot.protocol.game.outgoing.info.util.safeReleaseOrThrow
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV2
 import net.rsprot.protocol.game.outgoing.map.RebuildNormalV3
 import net.rsprot.protocol.game.outgoing.map.RebuildRegionV2
+import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntityV2
 import net.rsprot.protocol.game.outgoing.map.util.RebuildRegionZone
 import net.rsprot.protocol.game.outgoing.map.util.ReferenceZone
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZoneFullFollowsV2
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialFollowsV2
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAnim
+import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
+import net.rsprot.protocol.game.outgoing.zone.payload.MapAnim
 import net.rsprot.protocol.message.OutgoingGameMessage
+import org.rsmod.api.player.output.locAddChangePacket
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.game.client.ClientCycle
 import org.rsmod.game.entity.Player
 import org.rsmod.game.region.Region
 import org.rsmod.game.region.zone.RegionZoneCopy
+import org.rsmod.game.worldentity.DeckEvent
+import org.rsmod.game.worldentity.DeckLoc
+import org.rsmod.game.worldentity.DeckLocChange
+import org.rsmod.game.worldentity.WorldEntity
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -26,6 +38,7 @@ class RspCycle(
     private val session: Session<Player>,
     private val infos: Infos,
     private val regions: RegionRegistry,
+    private val worldEntities: WorldEntityList = WorldEntityList(),
 ) : ClientCycle {
     private val avatar = RspAvatarSync(infos)
 
@@ -37,6 +50,12 @@ class RspCycle(
     private var knownRegionUid: Int? = null
 
     private var cachedRegionZoneProvider: RebuildRegionV2.RebuildRegionZoneProvider? = null
+
+    /** Per world entity shown, how many of its deck loc changes this client has been sent. */
+    private val sentDeckChanges = HashMap<Int, Int>()
+
+    /** Per world entity shown, how many of its deck events this client has been sent. */
+    private val sentDeckEvents = HashMap<Int, Int>()
 
     private val playerInfo
         get() = infos.playerInfo
@@ -79,6 +98,12 @@ class RspCycle(
 
         for (world in infoPackets.activeWorlds) {
             session.queue(world.activeWorld)
+            val entity = worldEntities[world.worldId]
+            if (world.added) {
+                entity?.let(::buildWorldEntity)
+            } else if (entity != null) {
+                sendDeckChanges(entity)
+            }
             session.queue(world.npcUpdateOrigin)
             session.queueNpcInfoPacket(world.npcInfo)
         }
@@ -155,7 +180,8 @@ class RspCycle(
         }
 
         if (regionUid == null) {
-            val rebuild = RebuildNormalV3(x shr 3, z shr 3, worldArea)
+            val root = rootCoords
+            val rebuild = RebuildNormalV3(root.x shr 3, root.z shr 3, worldArea)
             knownBuildArea = buildArea
             knownRegionUid = null
             cachedRegionZoneProvider = null
@@ -185,6 +211,97 @@ class RspCycle(
         session.queue(rebuild)
     }
 
+    /**
+     * Builds a world entity freshly added to the player's view: its deck scene, then the locs
+     * spawned on its deck. The client applies both to the world made active just before.
+     */
+    private fun buildWorldEntity(entity: WorldEntity) {
+        val base = entity.deckSouthWest
+        val baseZone = ZoneKey.from(base)
+        val provider =
+            RebuildWorldEntityV2.RebuildWorldEntityZoneProvider { zoneX, zoneZ, level ->
+                val relative = ZoneKey(zoneX - baseZone.x, zoneZ - baseZone.z, level)
+                entity.templateZones[relative]?.let { normal ->
+                    RebuildRegionZone(
+                        zoneX = normal.x,
+                        zoneZ = normal.z,
+                        level = normal.level,
+                        rotation = 0,
+                    )
+                }
+            }
+        val rebuild =
+            RebuildWorldEntityV2(base.x, base.z, entity.zoneWidth, entity.zoneLength, provider)
+        session.queue(rebuild)
+
+        val byZone = entity.deckLocs.groupBy { Triple(it.x shr 3, it.z shr 3, it.level) }
+        for ((zone, zoneLocs) in byZone) {
+            val (zoneX, zoneZ, level) = zone
+            session.queue(UpdateZoneFullFollowsV2(zoneX * ZONE_LENGTH, zoneZ * ZONE_LENGTH, level))
+            for (loc in zoneLocs) {
+                session.queue(loc.addPacket())
+            }
+        }
+        sentDeckChanges[entity.index] = entity.deckChangeCount
+        sentDeckEvents[entity.index] = entity.deckEventCount
+    }
+
+    /** Sends a deck already built the locs added to it or taken off it since. */
+    private fun sendDeckChanges(entity: WorldEntity) {
+        sendDeckLocChanges(entity)
+        sendDeckEvents(entity)
+    }
+
+    /** Sends a deck already built the animations shown on it since. */
+    private fun sendDeckEvents(entity: WorldEntity) {
+        val sent = sentDeckEvents[entity.index] ?: entity.deckEventCount
+        if (sent >= entity.deckEventCount) {
+            sentDeckEvents[entity.index] = entity.deckEventCount
+            return
+        }
+        for (event in entity.deckEventsFrom(sent)) {
+            val (x, z, level) =
+                when (event) {
+                    is DeckEvent.LocAnim -> Triple(event.loc.x, event.loc.z, event.loc.level)
+                    is DeckEvent.MapAnim -> Triple(event.x, event.z, event.level)
+                }
+            session.queue(UpdateZonePartialFollowsV2((x shr 3) * ZONE_LENGTH, (z shr 3) * ZONE_LENGTH, level))
+            when (event) {
+                is DeckEvent.LocAnim ->
+                    session.queue(LocAnim(event.seq, x and 7, z and 7, event.loc.shape, event.loc.angle))
+                is DeckEvent.MapAnim ->
+                    session.queue(MapAnim(event.spotanim, event.delay, event.height, x and 7, z and 7))
+            }
+        }
+        sentDeckEvents[entity.index] = entity.deckEventCount
+    }
+
+    private fun sendDeckLocChanges(entity: WorldEntity) {
+        val sent = sentDeckChanges[entity.index] ?: 0
+        if (sent >= entity.deckChangeCount) {
+            return
+        }
+        for (change in entity.deckChangesFrom(sent)) {
+            val loc =
+                when (change) {
+                    is DeckLocChange.Add -> change.loc
+                    is DeckLocChange.Remove -> change.loc
+                }
+            val zoneX = (loc.x shr 3) * ZONE_LENGTH
+            val zoneZ = (loc.z shr 3) * ZONE_LENGTH
+            session.queue(UpdateZonePartialFollowsV2(zoneX, zoneZ, loc.level))
+            when (change) {
+                is DeckLocChange.Add -> session.queue(loc.addPacket())
+                is DeckLocChange.Remove ->
+                    session.queue(LocDel(loc.x and 7, loc.z and 7, loc.shape, loc.angle))
+            }
+        }
+        sentDeckChanges[entity.index] = entity.deckChangeCount
+    }
+
+    private fun DeckLoc.addPacket() =
+        locAddChangePacket(CoordGrid(x, z, level), id, shape, angle, opFlags.toByte())
+
     private fun createRegionZoneProvider(region: Region): RebuildRegionV2.RebuildRegionZoneProvider {
         val regionZones = region.toZoneList()
         val rebuildZones = regionZones.associateWith { zone ->
@@ -202,3 +319,5 @@ class RspCycle(
         return zoneProvider
     }
 }
+
+private const val ZONE_LENGTH = 8
