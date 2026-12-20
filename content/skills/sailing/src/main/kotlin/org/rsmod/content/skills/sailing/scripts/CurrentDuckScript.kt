@@ -7,6 +7,9 @@ import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.sign
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.output.MiscOutput
@@ -38,9 +41,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.sign
 
 /**
  * - Track-current, aboard and within 8 tiles of a duck task's start (after Current Affairs and at

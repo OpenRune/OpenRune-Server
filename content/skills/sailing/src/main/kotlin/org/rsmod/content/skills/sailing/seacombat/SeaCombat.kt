@@ -8,6 +8,13 @@ import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.sign
+import kotlin.math.sin
 import org.rsmod.api.combat.formulas.accuracy.ranged.RangedAccuracyOperations
 import org.rsmod.api.combat.formulas.maxhit.ranged.RangedMaxHitOperations
 import org.rsmod.api.config.refs.params
@@ -46,13 +53,6 @@ import org.rsmod.game.type.getInvObj
 import org.rsmod.game.worldentity.DeckEvent
 import org.rsmod.game.worldentity.DeckLoc
 import org.rsmod.map.CoordGrid
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.max
-import kotlin.math.sign
-import kotlin.math.sin
 
 /**
  * Cannon (facility):

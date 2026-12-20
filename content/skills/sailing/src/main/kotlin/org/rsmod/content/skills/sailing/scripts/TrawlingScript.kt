@@ -103,6 +103,7 @@ constructor(
     private class NetSession(val boat: Boat, val nets: BoatNets, val net: TrawlingNet, val loc: BoundLocInfo, override val start: Int) :
         Session {
         override var lastTick: Int = start
+
         /** The shoal and depth last told about, so each message comes once. */
         var shoal: Shoal? = null
         var rightDepth: Boolean? = null

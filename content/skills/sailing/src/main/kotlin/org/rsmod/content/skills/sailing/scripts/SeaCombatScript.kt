@@ -11,6 +11,7 @@ import dtx.core.RollResult
 import dtx.core.flatten
 import dtx.core.with
 import jakarta.inject.Inject
+import kotlin.math.max
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
@@ -54,7 +55,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import kotlin.math.max
 
 /**
  * and cannonballs used on them, the creatures' deaths and their corpses' Harvest. Attack on a
@@ -342,6 +342,7 @@ constructor(
         const val TELEGRAB_IMPACT_SOUND_DELAY = 3
         const val CLIENT_CYCLES_PER_TICK = 30
         const val SCRIPT_LOOT_FLY = 7192
+
         /** The jingle on a bounty part. */
         const val SOUND_BOUNTY_PART = "synth.sotn_muspah_unique_loot_02"
         const val BOUNTY_PART_DELAY = 30
