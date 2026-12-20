@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.abs
+import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.soundSynth
@@ -12,7 +13,6 @@ import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.output.spotanimMapPrivate
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenFullOverlay
-import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatPlacement
 import org.rsmod.content.skills.sailing.SailingBoats
@@ -63,6 +63,7 @@ constructor(
     private class Waters(var lastX: Int, var lastZ: Int) {
         var portalAt: Int = Int.MIN_VALUE / 2
         var lastOut: Pair<String, Int>? = null
+
         /** The boat's last speed under way, so a portal can't leave it starting from rest. */
         var speed: Int = 0
         val bursts = HashMap<String, Int>()

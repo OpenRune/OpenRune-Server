@@ -30,16 +30,20 @@ public class Shoal(public val route: ShoalRoute, public val path: List<CoordGrid
     public var kind: ShoalKind = route.kind
     public var npc: Npc? = null
     public var loc: LocInfo? = null
+
     /** Its place on [path]: the tile its centre is on. */
     public var index: Int = 0
+
     /** The stop it's at (an index into the route's stops), or -1 while it swims. */
     public var stoppedAt: Int = 0
     public var stopTicksLeft: Int = route.kind.stopTicks
     public var depth: Depth = Depth.Shallow
     public var mixedStopsLeft: Int = 0
+
     /** How far along its next step it is, in steps: it swims at the pace its lap takes. */
     public var progress: Double = 0.0
     public var nextDepthAnim: Int = 0
+
     /** Ticks it has stayed off its path's tile (something in the water it won't cross). */
     public var stuckTicks: Int = 0
 

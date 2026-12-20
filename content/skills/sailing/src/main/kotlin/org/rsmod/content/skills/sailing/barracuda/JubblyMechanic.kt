@@ -351,6 +351,7 @@ constructor(
         private const val GOBBLE_TICKS = 3
         private const val BIRD_GONE_TICKS = 3
         private const val LAST_BIRD_TICKS = 4
+
         /** From the player's own deck to an outcrop. */
         public const val THROW_REACH: Int = 18
 

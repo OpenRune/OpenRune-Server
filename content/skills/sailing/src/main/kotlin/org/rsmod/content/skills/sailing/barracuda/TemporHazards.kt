@@ -333,6 +333,7 @@ constructor(
 
         public const val RAPIDS_KEY: String = "rapids"
         public const val LIGHTNING_KEY: String = "lightning"
+
         /** The Tempor Tantrum's rapids are gentle: tier 1, half a tile a tick each. */
         public const val RAPID_TIER: Int = 1
         public const val FETID_KEY: String = "fetid"

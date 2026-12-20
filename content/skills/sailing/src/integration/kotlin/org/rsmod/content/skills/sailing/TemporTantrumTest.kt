@@ -6,8 +6,8 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
-import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -207,7 +207,6 @@ class TemporTantrumTest {
     }
 
     /* Helpers */
-
 
     /** Puts the boat's centre on [tile], still. */
     private fun sailTo(boat: Boat, tile: CoordGrid) {

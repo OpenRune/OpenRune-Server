@@ -4,10 +4,10 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogout
@@ -167,6 +167,7 @@ constructor(
     companion object {
         const val STATISTICS = "interface.sailing_bt_statistics"
         const val STATISTICS_COM = "component.sailing_bt_statistics"
+
         /** sailing_bt_statistics_rank_icon, with the board's picture (rsprox 856, 907). */
         const val SCRIPT_RANK_ICON = 8620
         const val RANK_ICON = 7037
@@ -193,6 +194,7 @@ constructor(
         const val UNLOCKED = "You unlock the chest with the key you're carrying and<br>find some treasure inside."
         const val TREASURE = "You open the chest and find some treasure inside."
         const val NOTHING = "You open the chest, but find nothing of note inside."
+
         /** Ours: the Wiki has no line for a full inventory. */
         const val NO_ROOM = "You don't have enough inventory space."
 

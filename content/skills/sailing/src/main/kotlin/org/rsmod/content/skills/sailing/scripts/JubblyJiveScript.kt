@@ -18,11 +18,11 @@ import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
 import org.rsmod.content.skills.sailing.barracuda.JubblyJive
 import org.rsmod.content.skills.sailing.barracuda.JubblyMechanic
 import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
+import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 
 /**
  * The Jubbly Jive's trial master Gurtob and his assistant Ros, at Backwater (Wiki: Jubbly Jive,

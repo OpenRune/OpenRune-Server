@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.sailing.scripts
 
+import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.dialogue.Dialogue
@@ -23,6 +24,7 @@ import org.rsmod.content.skills.sailing.barracuda.BarracudaShips
 import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
 import org.rsmod.content.skills.sailing.barracuda.TemporHazards
 import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
+import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 import org.rsmod.content.skills.sailing.crew.Crew
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.content.skills.sailing.varbit
@@ -30,8 +32,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import dev.openrune.types.MesAnimType
-import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 
 /**
  * The Tempor Tantrum's trial master, Rum-dashed Ralph, and the trial's controls (Wiki: Barracuda

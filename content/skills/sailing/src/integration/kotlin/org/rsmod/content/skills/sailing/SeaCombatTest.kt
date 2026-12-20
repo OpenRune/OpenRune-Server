@@ -2,6 +2,7 @@
 
 package org.rsmod.content.skills.sailing
 
+import com.google.inject.AbstractModule
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -10,12 +11,11 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import com.google.inject.AbstractModule
-import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.SeaCombatScript

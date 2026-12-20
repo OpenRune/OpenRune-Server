@@ -8,6 +8,7 @@ import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.flatten
 import jakarta.inject.Inject
+import kotlin.random.Random
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.output.soundSynth
@@ -45,7 +46,6 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import kotlin.random.Random
 
 /**
  * Shipwreck salvaging: a boat's salvaging hook (Deploy) reels salvage in from a raised wreck within

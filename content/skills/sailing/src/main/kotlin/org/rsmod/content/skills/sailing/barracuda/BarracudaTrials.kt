@@ -6,6 +6,9 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.random.Random
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.cinematic.Cinematic
@@ -43,9 +46,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.worldentity.DeckLoc
 import org.rsmod.map.CoordGrid
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.random.Random
 
 /** A Barracuda Trial in progress: its course, rank and clock, and the trial's own state. */
 public class TrialRun(
@@ -747,6 +747,7 @@ constructor(
         public const val OUT_OF_BOUNDS_TICKS: Int = 17
         public const val PICKUP_RANGE: Int = 4
         private const val PATH_SAMPLES = 4
+
         /** Farther than any boat sails in a tick (8 tiles). */
         private const val MAX_STEP = 8 * 128
         private const val FADE_CYCLES = 15

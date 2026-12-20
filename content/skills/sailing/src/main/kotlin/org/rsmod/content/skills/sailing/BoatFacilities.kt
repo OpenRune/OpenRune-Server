@@ -2,7 +2,6 @@ package org.rsmod.content.skills.sailing
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.dbcol.DbHelper
 import org.rsmod.api.table.sailing.SailingBoatRow

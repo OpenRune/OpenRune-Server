@@ -19,7 +19,6 @@ import org.rsmod.content.skills.sailing.porttasks.PortTaskType
 import org.rsmod.content.skills.sailing.porttasks.PortTasks
 import org.rsmod.content.skills.sailing.scripts.PortTaskScript
 import org.rsmod.game.inv.InvObj
-import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PortTaskBountyTest {

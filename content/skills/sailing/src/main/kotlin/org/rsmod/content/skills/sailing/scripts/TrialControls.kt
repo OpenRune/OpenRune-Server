@@ -5,6 +5,7 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlin.math.abs
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -27,7 +28,6 @@ import org.rsmod.content.skills.sailing.varbit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
-import kotlin.math.abs
 
 /**
  * Start-trial and Start-previous-rank, the helm and crew checks, the rank selection (932), the
@@ -326,6 +326,7 @@ constructor(
         const val SELECTION_RANK = "component.sailing_bt_selection:click_layer"
         const val SELECTION_REWARD = "component.sailing_bt_selection:reward_click_layer"
         const val SCRIPT_EXAMINE_ITEM = 6003
+
         /** examine_item's layout per reward slot (captured). */
         val EXAMINE_LAYOUT: Map<Int, IntArray> =
             mapOf(1 to intArrayOf(30, 18, 12), 2 to intArrayOf(30, 18, 12), 3 to intArrayOf(100, 300, 200))
@@ -339,6 +340,7 @@ constructor(
         const val EFFECTS_OFF = "varbit.settings_colourful_fade_disabled"
         const val EFFECTS_DONT_ASK = "varbit.sailing_bt_gwenith_glide_colourful_fade_prompt_disabled"
         const val EFFECTS_TITLE = "Would you like to disable these effects?"
+
         /** From the player's own deck to the far ship (rsprox: 10-15 tiles off). */
         const val REACH = 16
     }
