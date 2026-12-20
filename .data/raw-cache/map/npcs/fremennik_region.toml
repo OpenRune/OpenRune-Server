@@ -681,14 +681,6 @@ npc = "npc.mdaughter_svidi"
 coords = "0_42_57_26_24"
 
 [[spawn]]
-npc = "npc.sailing_shipyard_worker_12"
-coords = "0_41_57_0_54"
-
-[[spawn]]
-npc = "npc.sailing_shipyard_worker_12"
-coords = "0_41_57_1_62"
-
-[[spawn]]
 npc = "npc.shadow_maj_multi_khazard"
 coords = "0_42_56_35_38"
 

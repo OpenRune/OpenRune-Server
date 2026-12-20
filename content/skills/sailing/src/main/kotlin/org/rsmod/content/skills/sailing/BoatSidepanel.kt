@@ -22,6 +22,7 @@ public object BoatSidepanel {
         }
         sendHotspots(player, boat.slot, boat.type)
         openSidepanel(access, boat, eventBus)
+        player.inv.modifiedSlots.set(0)
     }
 
     /**
@@ -131,6 +132,7 @@ public object BoatSidepanel {
         clearAboard(player)
         player.ifOpenOverlay(COMBAT_INTERFACE, COMBAT_TAB, eventBus)
         ClientScripts.toplevelSidebuttonSwitch(player, COMBAT_SIDE)
+        player.inv.modifiedSlots.set(0)
     }
 
     /**
@@ -225,6 +227,10 @@ public object BoatSidepanel {
             MOVE_MODE,
             "varbit.sailing_sidepanel_sail_button_toggled",
             PLAYER_AT_HELM,
+            "varbit.sailing_preloaded_anims",
+            "varbit.sailing_sidepanel_player_role",
+            "varbit.sailing_sidepanel_players_on_board_total",
+            HELM_STATUS,
         )
 }
 
