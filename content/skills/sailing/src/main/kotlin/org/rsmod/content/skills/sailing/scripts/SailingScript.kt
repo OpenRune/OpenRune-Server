@@ -23,9 +23,9 @@ import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatAnchor
 import org.rsmod.content.skills.sailing.BoatAtSea
 import org.rsmod.content.skills.sailing.BoatBoarded
-import org.rsmod.content.skills.sailing.BoatFacilityButton
 import org.rsmod.content.skills.sailing.BoatDeck
 import org.rsmod.content.skills.sailing.BoatFacilities
+import org.rsmod.content.skills.sailing.BoatFacilityButton
 import org.rsmod.content.skills.sailing.BoatHeading
 import org.rsmod.content.skills.sailing.BoatLeft
 import org.rsmod.content.skills.sailing.BoatMoveMode
@@ -36,7 +36,6 @@ import org.rsmod.content.skills.sailing.BoatSelectionMode
 import org.rsmod.content.skills.sailing.BoatSidepanel
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.CargoHold
-import org.rsmod.content.skills.sailing.DeckTile
 import org.rsmod.content.skills.sailing.OwnedBoat
 import org.rsmod.content.skills.sailing.PlayerBoats
 import org.rsmod.content.skills.sailing.SailButtons
@@ -49,12 +48,12 @@ import org.rsmod.content.skills.sailing.varbit
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.map.Direction
 import org.rsmod.game.entity.util.PathingEntityCommon
-import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Boarding and leaving a boat at a port's gangplank or mooring point, docking at a buoy, steering
@@ -611,6 +610,7 @@ constructor(
         const val START_BOAT_WHEN_SETTING_HEADING = "varbit.sailing_start_boat_when_setting_heading"
         const val START_ALWAYS = 1
         const val START_NEVER = 2
+
         /** How far ahead of the helm the helmsman looks. */
         const val BOW_AHEAD = 3
         const val HELM_STATUS = "varbit.sailing_sidepanel_helm_status"
