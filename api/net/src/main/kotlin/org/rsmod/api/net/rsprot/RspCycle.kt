@@ -83,6 +83,7 @@ class RspCycle(
         session.queuePacketResult(rootPackets.playerInfo)
         session.queueNpcInfoPacket(rootPackets.npcInfo)
 
+        decks.forget(infoPackets.removedWorldIndices)
         for (world in infoPackets.activeWorlds) {
             session.queue(world.activeWorld)
             val entity = worldEntities[world.worldId]
@@ -98,7 +99,6 @@ class RspCycle(
             session.queue(world.npcUpdateOrigin)
             session.queueNpcInfoPacket(world.npcInfo)
         }
-        decks.forget(infoPackets.removedWorldIndices)
 
         session.queue(rootPackets.activeWorld)
     }
