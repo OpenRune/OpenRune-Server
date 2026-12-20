@@ -113,13 +113,16 @@ class PortTasksTest {
             PortTaskCargo.carry(player, task.crate, 0)
             player.opLoc1(ledger(destination))
             advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 10)
-            assertMessageSent("You have finished the <col=0090bc>${task.name}</col> port task.")
+            val bags = (PortTaskData.coinBags + PortTaskData.rewardBags.values.flatten()).map { it.asRSCM(RSCMType.OBJ) }
+            val bag = player.inv.indices.mapNotNull { slot -> player.inv[slot]?.id?.takeIf { it in bags } }.single()
+            val bagName = ServerCacheManager.getItem(bag)!!.name
+            assertMessageSent(
+                "You have finished the @sail_txt@${task.name}</col> port task and been given @sail_txt@1 x $bagName</col> as payment."
+            )
             assertNull(PortTasks.slot(player, 0))
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
             assertEquals(1, player.vars["varp.port_tasks_completed"])
             assertEquals(1, player.vars["varbit.port_tasks_completed_today"])
-            val bags = (PortTaskData.coinBags + PortTaskData.rewardBags.values.flatten()).map { it.asRSCM(RSCMType.OBJ) }
-            assertTrue(player.inv.indices.any { slot -> player.inv[slot]?.id in bags })
         }
 
     @Test
