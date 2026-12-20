@@ -1,0 +1,12 @@
+[gamevals.queue]
+sailing_drink_effect = 64730
+
+[gamevals.varp]
+sailing_charting_current_duck_deadline = 65730
+sailing_charting_weather_station = 65731
+sailing_boat_anchored = 65732
+sailing_boat_wind_catcher = 65733
+sailing_boat_at_sea_fine_x = 65734
+sailing_boat_at_sea_fine_z = 65735
+sailing_boat_at_sea_state = 65736
+sailing_gerardus_trinkets = 65737

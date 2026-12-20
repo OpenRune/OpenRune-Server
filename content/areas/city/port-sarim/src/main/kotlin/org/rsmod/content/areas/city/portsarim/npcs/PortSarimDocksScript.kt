@@ -28,10 +28,6 @@ constructor(
         onOpNpc1("npc.port_task_master_port_sarim") { startDialogue(it.npc) { portMaster() } }
         onOpNpc1("npc.vc_face") { startDialogue(it.npc) { theFace() } }
 
-        onTalkAcross(SHIPWRIGHT) { startDialogue(it) { shipwrightSam() } }
-        onOpNpc3(SHIPWRIGHT) { startDialogue { mesbox(SAILING_LOCKED) } }
-        onOpNpc4(SHIPWRIGHT) { startDialogue { mesbox(SAILING_LOCKED) } }
-        onOpNpc5(SHIPWRIGHT) { startDialogue { mesbox(SAILING_LOCKED) } }
 
         onOpNpc1("npc.sailing_intro_anne_sarim") { startDialogue(it.npc) { sailingRecruiters() } }
         onOpNpc1("npc.sailing_intro_will_sarim") { startDialogue(it.npc) { sailingRecruiters() } }

@@ -4,10 +4,15 @@ Parts of this project are ported from other open-source projects. Their notices 
 
 ## TSPS
 
-Used in: the world entity (boat) support in `engine/game`, `api/net`, `api/game-process` and
-`api/player-output`.
+Used in: `content/skills/sailing` (parts of the Sailing skill are adapted from TSPS's Sailing
+content and plugins) and the world entity (boat) support in `engine/game`, `api/net`,
+`api/game-process` and `api/player-output`.
 
 Source: https://github.com/RSPSApp/tsps
+
+TSPS credits its heading maths (`HeadingUtils`), boat turn rate (`BoatMovement`) and hull collision
+(`BoatCollision`) to rsmod (https://github.com/rsmod/rsmod), which is under the ISC license kept in
+this repository's `LICENSE.md`.
 
 ```
 BSD 2-Clause License
