@@ -123,9 +123,13 @@ constructor(
     public fun exposure(boat: Boat): Hazard? = exposures[boat]?.hazard
 
     public fun tick() {
-        for (boat in boats.all.toList()) {
+        val active = boats.all.toSet()
+        for (despawned in exposures.keys.filter { it !in active }) {
+            leave(despawned)
+        }
+        for (boat in active) {
             val owner = boat.owner
-            if (boats.boatAboard(owner) !== boat) {
+            if (owner.worldEntity !== boat.entity) {
                 leave(boat)
                 continue
             }
@@ -141,7 +145,6 @@ constructor(
             val exposure = exposures[boat] ?: enter(boat, hazard) ?: continue
             bite(boat, exposure, clock.cycle - exposure.since)
         }
-        exposures.keys.retainAll(boats.all.toSet())
     }
 
     /** Into [hazard]'s waters: nothing for a boat built for them. */
@@ -171,7 +174,7 @@ constructor(
         val player = boat.owner
         when (exposure.hazard) {
             Hazard.Stormy ->
-                every(ticks, SECONDS) {
+                every(ticks, STORM_TICKS) {
                     player.mes(STORMY)
                     hitpoints.damage(boat, 10)
                 }
@@ -264,6 +267,7 @@ constructor(
 
         public const val FEW_TICKS: Int = 3
         public const val SECONDS: Int = 5
+        public const val STORM_TICKS: Int = 12
         public const val WARNING: Int = 8
         public const val PROFANE_TICKS: Int = 12
         private const val FREEZE_TICKS = 200
