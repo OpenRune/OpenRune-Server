@@ -2,6 +2,7 @@ package org.rsmod.api.net.rsprot.handlers
 
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
+import org.rsmod.api.net.rsprot.player.deckAwareTelejump
 import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
 import org.rsmod.api.net.rsprot.player.protectedTelejump
 import org.rsmod.api.player.events.WorldEntityEvents
@@ -46,11 +47,7 @@ constructor(
         if (speed == MoveSpeed.Stationary) {
             player.clearPendingAction(eventBus)
             player.resetFaceEntity()
-            val targetEntity = worldEntities.findByDeck(dest)
-            if (targetEntity !== worldEntity) {
-                player.worldEntity = targetEntity
-            }
-            player.protectedTelejump(collision, dest)
+            player.deckAwareTelejump(collision, worldEntities, dest)
             return
         }
         if (worldEntity != null && !worldEntity.containsDeck(dest)) {
