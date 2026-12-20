@@ -8,6 +8,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
+import org.rsmod.content.skills.sailing.crew.CrewMember
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -50,6 +51,8 @@ public class Boat(
     /** The sails' state they come to rest in next tick, once they've moved to it. */
     public var sailsSettle: String? = null
 
+    /** The crew aboard, by slot. */
+    public val crew: MutableList<CrewMember> = ArrayList()
 
     /** Every crewmate who has sailed this trip: they count as aboard until it ends (rsprox). */
     public val crewSailed: MutableSet<Int> = HashSet()
