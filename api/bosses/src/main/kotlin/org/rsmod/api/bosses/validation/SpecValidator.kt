@@ -487,7 +487,10 @@ object SpecValidator {
                     effect.onApply?.let { effect(it, scope.copy(deferred = true, targetless = false)) }
                     effect.onMovingHit?.let { effect(it, scope.copy(deferred = true, targetless = false)) }
                 }
-                is Effect.Poison,
+                is Effect.Poison -> {
+                    requireTarget(scope, name)
+                    condition(effect.condition, scope)
+                }
                 is Effect.Freeze,
                 is Effect.DisablePrayers,
                 is Effect.StatDrain,
