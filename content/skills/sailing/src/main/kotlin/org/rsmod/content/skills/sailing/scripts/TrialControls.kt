@@ -2,6 +2,8 @@ package org.rsmod.content.skills.sailing.scripts
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -12,6 +14,7 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.skills.sailing.BoatMoveMode
 import org.rsmod.content.skills.sailing.BoatParts
 import org.rsmod.content.skills.sailing.BoatType
@@ -219,8 +222,7 @@ constructor(
 
     fun ProtectedAccess.openSelection(course: TrialCourse) {
         VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_TRIAL_DATA, course.dbrow)
-        runClientScript(CrewScript.SCRIPT_MAINMODAL_OPEN, -1, -1)
-        ifOpenMainModal(SELECTION)
+        ifOpenMainModal(SELECTION, colour = -1, transparency = -1)
         ifSetEvents(SELECTION_RANK, 0..3, IfEvent.Op1)
         ifSetEvents(SELECTION_REWARD, 1..3, IfEvent.Op1)
     }
@@ -318,6 +320,24 @@ constructor(
             val type = ServerCacheManager.getItem(reward) ?: continue
             access.invAddOrDrop(objRepo, type.internalName, 1)
             mesbox("${course.masterName} hands you a trial reward: ${type.name}.")
+        }
+    }
+
+    fun paintOwed(player: Player): Int = player.vars[BarracudaTrials.VARP_PAINT_OWED]
+
+    /** Hands back Barracuda paint kept for a full pack and bank, as much as the pack has room for. */
+    suspend fun Dialogue.handBackPaint(course: TrialCourse) {
+        val player = access.player
+        val paint = BarracudaTrials.PAINT.asRSCM(RSCMType.OBJ)
+        val name = ServerCacheManager.getItem(paint)?.name ?: "Barracuda paint"
+        while (paintOwed(player) > 0) {
+            if (!access.invAdd(access.inv, BarracudaTrials.PAINT, 1).success) {
+                mesbox("You need room in your inventory to take the rest of your ${name.lowercase()}.")
+                return
+            }
+            VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_PAINT_OWED, paintOwed(player) - 1)
+            CollectionLog.grant(player, paint)
+            mesbox("${course.masterName} hands you a trial reward: $name.")
         }
     }
 

@@ -504,11 +504,14 @@ constructor(
     private suspend fun Dialogue.rewards(): Menu {
         chatPlayer(neutral, "Do I have any rewards to claim?")
         val lost = with(controls) { access.lostRewards(course) }
-        if (lost.isEmpty()) {
+        if (lost.isEmpty() && controls.paintOwed(access.player) == 0) {
             chatNpc(neutral, "Gurtob no have re... rewa... prize for creature.")
             return Menu.Main
         }
-        with(controls) { handBack(course, lost) }
+        with(controls) {
+            handBack(course, lost)
+            handBackPaint(course)
+        }
         chatNpc(neutral, "Das all re... rewa... prize Gurtob has for creature.")
         return Menu.Main
     }

@@ -543,16 +543,24 @@ constructor(
         }
     }
 
-    private fun givePaint(player: Player) {
+    /** Into the pack, else the bank, else the trial masters keep it for "rewards to claim". */
+    public fun givePaint(player: Player) {
         val paint = PAINT.asRSCM(RSCMType.OBJ)
         val name = ServerCacheManager.getItem(paint)?.name ?: "Barracuda paint"
-        CollectionLog.grant(player, paint)
-        if (player.invAdd(player.inv, paint, 1).success) {
-            player.mes("You receive a reward: ${blue(name)}!")
-            return
+        when {
+            player.invAdd(player.inv, paint, 1).success -> {
+                CollectionLog.grant(player, paint)
+                player.mes("You receive a reward: ${blue(name)}!")
+            }
+            player.invAdd(player.invMap.getOrPut(BANK), paint, 1).success -> {
+                CollectionLog.grant(player, paint)
+                player.mes("You receive a reward: ${blue(name)}! It has been sent to your bank.")
+            }
+            else -> {
+                VarPlayerIntMapSetter.set(player, VARP_PAINT_OWED, player.vars[VARP_PAINT_OWED] + 1)
+                player.mes("You've earned ${blue(name)}, but have no room for it. Ask a trial master for your rewards.")
+            }
         }
-        player.invAdd(player.invMap.getOrPut("inv.bank"), paint, 1)
-        player.mes("You receive a reward: ${blue(name)}! It has been sent to your bank.")
     }
 
     /* Leaving */
@@ -704,6 +712,8 @@ constructor(
     public companion object {
         public const val SAILING: String = "stat.sailing"
         public const val PAINT: String = "obj.sailing_paint_barracuda"
+        public const val VARP_PAINT_OWED: String = "varp.sailing_bt_paint_owed"
+        private const val BANK = "inv.bank"
         private const val MARLIN = 3
 
         public const val VARP_TRIAL_DATA: String = "varp.sailing_bt_trial_data_if"

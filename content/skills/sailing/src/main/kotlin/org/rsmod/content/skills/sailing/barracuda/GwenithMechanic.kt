@@ -219,7 +219,7 @@ constructor(
                 continue
             }
             state.motes[i] = now + MOTE_WAIT
-            if (!WindCatcher.addCrystalMote(player, boat)) {
+            if (!WindCatcher.addCrystalMote(player, boat, showStored = true)) {
                 continue
             }
             player.mes(MOTE_MESSAGE)

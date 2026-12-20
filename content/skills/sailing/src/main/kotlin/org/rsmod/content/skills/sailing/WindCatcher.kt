@@ -161,8 +161,20 @@ public object WindCatcher {
         return true
     }
 
-    /** A crystal mote (a Gwenith Glide's, a crystal extractor's): stored if the catcher is on with room. */
-    public fun addCrystalMote(player: Player, boat: Boat): Boolean = own(player, boat) && addMote(player, boat, owed = false) != null
+    /**
+     * A crystal mote (a Gwenith Glide's, a crystal extractor's): stored if the catcher is on with
+     * room, the catcher's stored effect played on it when [showStored] (live, a Gwenith pickup).
+     */
+    public fun addCrystalMote(player: Player, boat: Boat, showStored: Boolean = false): Boolean {
+        if (!own(player, boat)) {
+            return false
+        }
+        val (_, loc) = addMote(player, boat, owed = false) ?: return false
+        if (showStored) {
+            spotanim(boat, loc, SPOTANIM_STORED)
+        }
+        return true
+    }
 
     /** Releases a mote for the trim's burst of speed and its XP. */
     public fun release(player: Player, boat: Boat): Boolean {

@@ -2,6 +2,7 @@
 
 package org.rsmod.content.skills.sailing
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
@@ -24,6 +25,7 @@ import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.TrialRewardsScript
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -142,6 +144,26 @@ class TrialRewardsTest {
             }
         }
 
+    @Test
+    fun GameTestState.`barracuda paint waits with the masters when the pack and bank are full`() =
+        runRewardsTest { t ->
+            val paint = BarracudaTrials.PAINT.asRSCM(RSCMType.OBJ)
+            val filler = (1..30_000).filter { it != paint && ServerCacheManager.getItem(it) != null }.iterator()
+            val bank = player.invMap.getOrPut("inv.bank")
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
+            for (slot in bank.indices) bank[slot] = InvObj(filler.next(), 1)
+
+            t.trials.givePaint(player)
+
+            assertEquals(0, player.inv.count(BarracudaTrials.PAINT) + bank.count(BarracudaTrials.PAINT))
+            assertEquals(1, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+
+            player.inv[0] = null
+            t.trials.givePaint(player)
+            assertEquals(1, player.inv.count(BarracudaTrials.PAINT))
+            assertEquals(1, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+        }
+
     private fun GameTestState.runRewardsTest(body: GameTestScope.(RewardsHolder) -> Unit) =
         runInjectedGameTest(RewardsHolder::class, null, SailingScript::class, TrialRewardsScript::class) { holder ->
             VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
@@ -156,7 +178,7 @@ class TrialRewardsTest {
 
 class RewardsHolder
 @Inject
-constructor(val scoreboards: TrialScoreboards, val tours: TrialIntroTours)
+constructor(val scoreboards: TrialScoreboards, val tours: TrialIntroTours, val trials: BarracudaTrials)
 
 private val OBJ_TEMPOR_TANTRUM_COSMETIC: Map<String, String> =
     mapOf(

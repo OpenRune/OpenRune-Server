@@ -94,3 +94,11 @@ isServerOnly = true
 id = "varp.sailing_gerardus_trinkets"
 scope = "Perm"
 transmit = "Never"
+
+# Barracuda paint earned with a full pack and bank, held by the trial masters until claimed.
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_bt_paint_owed"
+scope = "Perm"
+transmit = "Never"
