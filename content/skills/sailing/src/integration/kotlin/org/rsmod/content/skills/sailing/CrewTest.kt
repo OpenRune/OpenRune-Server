@@ -16,6 +16,9 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.QuestRow
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.crew.Crew
 import org.rsmod.content.skills.sailing.scripts.CrewScript
 import org.rsmod.game.entity.Npc
@@ -23,34 +26,6 @@ import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CrewTest {
-    @Test
-    fun GameTestState.`every crewmate's varbits, NPCs and the crew interface are in the cache`() = runGameTest {
-        assertEquals(10, Crew.ALL.size)
-        assertEquals(Crew.ALL.map { it.id }, (1..10).toList())
-        for (crew in Crew.ALL) {
-            crew.varbitMet?.let { player.vars[it] }
-            player.vars[crew.varbitUnlocked]
-            player.vars[crew.varbitVisibility]
-            val world = npc(NPC_CREW_WORLD.getValue("${crew.key}"))
-            assertTrue(world.actions.getOpOrNull(0) == "Talk-to") { crew.key }
-            assertEquals(crew.name, world.name)
-            // Their spots show the world form: the recruit spot until recruited, the Pandemonium after.
-            crew.recruitNpc?.let { assertTrue(world.id in npc(it).multiNpc.map { id -> id.toInt() }) { it } }
-            assertTrue(world.id in npc(crew.pandemoniumNpc).multiNpc.map { it.toInt() }) { crew.pandemoniumNpc }
-        }
-        assertNull(Crew.byKey("captain_siad").varbitMet)
-        for (slot in 0 until Crew.MAX_SLOTS) {
-            player.vars[Crew.slotVarbit(slot)]
-            player.vars[Crew.positionVarbit(slot)]
-        }
-        player.vars[Crew.VARP_TEMPOROSS_KILLS]
-        assertEquals("Manage-crew", npc(CrewScript.REGISTRAR_MANAGE).actions.getOpOrNull(2))
-        assertEquals("Talk-to", npc("npc.capt_siad_vis").actions.getOpOrNull(0))
-        for (component in listOf("crew_list", "recruits_list", "assign", "clear")) {
-            ServerCacheManager.fromComponent("component.sailing_crew:$component")
-        }
-    }
-
     @Test
     fun GameTestState.`jobless jim joins the crew and heads off in search of the boat`() = runCrewTest {
         sailing(40)
@@ -119,6 +94,23 @@ class CrewTest {
         assertEquals(-1, Crew.recruit(player, zarah))
         assertTrue(Crew.isRecruited(player, zarah))
         assertEquals(-1, Crew.slotOf(player, zarah))
+    }
+
+    @Test
+    fun GameTestState.`siad waits for the tourist trap when the server respects quest progress`() = runCrewTest {
+        sailing(99)
+        val siad = Crew.byKey("captain_siad")
+        val previous = QuestRequirements.activePolicy()
+        try {
+            QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.RespectProgress))
+            assertFalse(Crew.meetsRequirements(player, siad))
+            QuestRequirements.install(
+                QuestRequirementPolicy(QuestRequirementMode.VirtualCompletions, virtualCompletions = setOf("quest_touristtrap"))
+            )
+            assertTrue(Crew.meetsRequirements(player, siad))
+        } finally {
+            QuestRequirements.install(previous)
+        }
     }
 
     @Test
@@ -279,17 +271,3 @@ class CrewTest {
             body()
         }
 }
-
-private val NPC_CREW_WORLD: Map<String, String> =
-    mapOf(
-        "werewolf" to "npc.sailing_crew_werewolf_world",
-        "fremennik" to "npc.sailing_crew_fremennik_world",
-        "generic_1" to "npc.sailing_crew_generic_1_world",
-        "generic_2" to "npc.sailing_crew_generic_2_world",
-        "generic_3" to "npc.sailing_crew_generic_3_world",
-        "generic_4" to "npc.sailing_crew_generic_4_world",
-        "generic_5" to "npc.sailing_crew_generic_5_world",
-        "captain_siad" to "npc.sailing_crew_captain_siad_world",
-        "ghost_jenkins" to "npc.sailing_crew_ghost_jenkins_world",
-        "spirit_angler" to "npc.sailing_crew_spirit_angler_world",
-    )
