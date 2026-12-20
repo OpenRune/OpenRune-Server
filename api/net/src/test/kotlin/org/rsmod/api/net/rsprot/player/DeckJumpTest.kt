@@ -2,7 +2,6 @@ package org.rsmod.api.net.rsprot.player
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -27,13 +26,27 @@ class DeckJumpTest {
     }
 
     @Test
-    fun `a jump that lands in the root world leaves the boat`() {
+    fun `a jump that lands in the root world keeps worldEntity for leftByTeleport cleanup`() {
         val player = deckPlayer()
         val dest = CoordGrid(3300, 3300, 0)
         collision.allocateIfAbsent(dest.x, dest.z, dest.level)
         player.deckAwareTelejump(collision, worldEntities, dest)
         assertEquals(dest, player.coords)
-        assertNull(player.worldEntity)
+        assertSame(boat, player.worldEntity)
+    }
+
+    @Test
+    fun `a jump from the root world onto a deck joins the boat`() {
+        val player =
+            Player().apply {
+                val start = CoordGrid(3300, 3300, 0)
+                collision.allocateIfAbsent(start.x, start.z, start.level)
+                collision.allocateIfAbsent(DECK_TILE.x, DECK_TILE.z, DECK_TILE.level)
+                coords = start
+            }
+        player.deckAwareTelejump(collision, worldEntities, DECK_TILE)
+        assertEquals(DECK_TILE, player.coords)
+        assertSame(boat, player.worldEntity)
     }
 
     @Test
