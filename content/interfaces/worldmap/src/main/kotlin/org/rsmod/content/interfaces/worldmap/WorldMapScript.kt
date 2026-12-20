@@ -5,7 +5,6 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
-import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.runClientScript
@@ -90,9 +89,7 @@ class WorldMapScript @Inject constructor(
             }
         }
         onWorldMapClick(Rights.ADMINISTRATOR) {
-            if (player.worldEntity != null) {
-                eventBus.publish(WorldEntityEvents.AdminTeleport(player, it.coord))
-            } else {
+            if (player.worldEntity == null) {
                 telejump(it.coord, TeleportType.Exempt)
             }
         }

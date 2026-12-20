@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
 import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
 import org.rsmod.api.net.rsprot.player.protectedTelejump
-import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.vars.autoEnableRunOnMove
@@ -46,7 +45,6 @@ constructor(
         if (speed == MoveSpeed.Stationary) {
             if (player.worldEntity != null) {
                 player.clearMapFlag()
-                eventBus.publish(WorldEntityEvents.AdminTeleport(player, dest))
             } else {
                 player.protectedTelejump(collision, dest)
             }
