@@ -1,0 +1,16 @@
+// Nine fixed text rows, sub 0 at the bottom. ~dev_console_print_line shifts them upward, so the
+// rows double as the scrollback storage and nothing else has to hold the lines.
+[proc,dev_console_build_output](component $output)
+cc_deleteall($output);
+def_int $row = 0;
+while ($row < 9) {
+    cc_create($output, ^iftype_text, $row);
+    cc_setsize(0, 13, ^setsize_minus, ^setsize_abs);
+    cc_setposition(0, calc(104 - 13 * $row), ^setpos_abs_left, ^setpos_abs_top);
+    cc_settextfont(p11_full);
+    cc_setcolour(^white);
+    cc_settextshadow(true);
+    cc_settextalign(^settextalign_left, ^settextalign_centre, 0);
+    cc_settext("");
+    $row = calc($row + 1);
+}

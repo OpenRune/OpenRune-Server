@@ -1,0 +1,18 @@
+// Shifts every row up one and writes $line into the bottom row.
+[proc,dev_console_print_line](component $output, string $line)
+def_int $row = 8;
+def_string $carried = "";
+while ($row > 0) {
+    if (cc_find($output, calc($row - 1)) = true) {
+        $carried = cc_gettext;
+    } else {
+        $carried = "";
+    }
+    if (cc_find($output, $row) = true) {
+        cc_settext($carried);
+    }
+    $row = calc($row - 1);
+}
+if (cc_find($output, 0) = true) {
+    cc_settext($line);
+}

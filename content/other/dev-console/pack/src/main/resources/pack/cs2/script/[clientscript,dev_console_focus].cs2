@@ -1,0 +1,13 @@
+// Keeps the caret in the input for as long as the console is open, so it never needs clicking.
+// Used both as the one-shot timer fired after unhiding (the field will not take focus while the
+// panel is still hidden) and as the focus-changed handler that grabs it back if something else
+// steals it.
+[clientscript,dev_console_focus](component $panel, component $inputhost)
+if_setontimer(null, $panel);
+if (if_gethide($panel) = true) {
+    return;
+}
+if (cc_find($inputhost, 1) = false) {
+    return;
+}
+cc_input_setfocus(true);

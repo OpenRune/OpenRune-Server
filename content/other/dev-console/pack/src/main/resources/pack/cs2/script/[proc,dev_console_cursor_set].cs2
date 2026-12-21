@@ -1,0 +1,13 @@
+// The history cursor is kept as that many dashes in hidden sub 20, so reading it back is a
+// string_length rather than a parse.
+[proc,dev_console_cursor_set](component $inputhost, int $depth)
+if (cc_find($inputhost, 20) = false) {
+    return;
+}
+def_string $marks = "";
+def_int $written = 0;
+while ($written < $depth) {
+    $marks = append($marks, "-");
+    $written = calc($written + 1);
+}
+cc_settext($marks);

@@ -1,0 +1,42 @@
+// Sub 0 is the "> " gutter, sub 1 the native input field, subs 10..19 the hidden command history
+// and sub 20 the history cursor. All of it rides in text components so the console needs no varcs
+// of its own.
+[proc,dev_console_build_input](component $panel, component $inputhost, component $output)
+cc_deleteall($inputhost);
+cc_create($inputhost, ^iftype_text, 0);
+cc_setsize(10, 14, ^setsize_abs, ^setsize_abs);
+cc_setposition(0, 0, ^setpos_abs_left, ^setpos_abs_top);
+cc_settextfont(p11_full);
+cc_setcolour(^white);
+cc_settextshadow(true);
+cc_settextalign(^settextalign_left, ^settextalign_centre, 0);
+cc_settext(">");
+
+cc_create($inputhost, ^iftype_inputfield, 1);
+cc_setsize(10, 14, ^setsize_minus, ^setsize_abs);
+cc_setposition(10, 0, ^setpos_abs_left, ^setpos_abs_top);
+cc_settextfont(p11_full);
+cc_setcolour(^white);
+cc_settextshadow(true);
+cc_settextalign(^settextalign_left, ^settextalign_centre, 0);
+cc_input_setlinewrappingwidth(calc(cc_getwidth - 2));
+cc_input_setsubmitmode(1);
+cc_input_setwrapmode(1);
+cc_input_setselectcolour(^black);
+cc_input_setselectbgcolour(^white);
+cc_input_setplaceholdertext("Enter a command...");
+cc_input_setplaceholdertextcolour(0x9f9f9f);
+cc_input_setlinewidthlimit(80);
+cc_input_setlinecountlimit(1);
+cc_input_setonsubmit("dev_console_submit($inputhost, $output)");
+cc_input_setonfocuschanged("dev_console_focus($panel, $inputhost)");
+cc_setonkey("dev_console_inputkey(event_keycode, $inputhost)");
+
+def_int $slot = 10;
+while ($slot <= 20) {
+    cc_create($inputhost, ^iftype_text, $slot);
+    cc_setsize(1, 1, ^setsize_abs, ^setsize_abs);
+    cc_settext("");
+    cc_sethide(true);
+    $slot = calc($slot + 1);
+}

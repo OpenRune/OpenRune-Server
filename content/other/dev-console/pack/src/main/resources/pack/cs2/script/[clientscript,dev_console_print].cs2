@@ -1,0 +1,2 @@
+[clientscript,dev_console_print](string $line)
+~dev_console_print_line(dev_console:output, $line);

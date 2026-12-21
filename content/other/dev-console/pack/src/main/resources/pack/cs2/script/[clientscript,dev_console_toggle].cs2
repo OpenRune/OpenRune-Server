@@ -1,0 +1,20 @@
+[clientscript,dev_console_toggle](int $key, component $panel, component $inputhost, component $output)
+if ($key ! ^key_console) {
+    return;
+}
+if (if_gethide($panel) = true) {
+    if_sethide(false, $panel);
+    ~chatdefault_stopinput;
+    if (cc_find($inputhost, 1) = true) {
+        cc_input_setfocus(true);
+    }
+    if_setontimer("dev_console_focus($panel, $inputhost)", $panel);
+    return;
+}
+if_setontimer(null, $panel);
+if (cc_find($inputhost, 1) = true) {
+    cc_input_setfocus(false);
+    cc_settext("");
+}
+if_sethide(true, $panel);
+~chatdefault_restoreinput;

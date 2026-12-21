@@ -1,0 +1,35 @@
+[clientscript,dev_console_inputkey](int $key, component $inputhost)
+// Page up/down mirror the arrow keys because the client moves the camera on the arrows and no
+// CS2 opcode can stop it; these reach the history without dragging the view around.
+def_int $step = 0;
+if ($key = ^key_up | $key = ^key_page_up) {
+    $step = 1;
+} else if ($key = ^key_down | $key = ^key_page_down) {
+    $step = -1;
+} else {
+    return;
+}
+def_int $depth = 0;
+if (cc_find($inputhost, 20) = true) {
+    $depth = string_length(cc_gettext);
+}
+$depth = calc($depth + $step);
+if ($depth < 0) {
+    $depth = 0;
+}
+if ($depth > 10) {
+    $depth = 10;
+}
+def_string $recalled = "";
+if ($depth > 0) {
+    if (cc_find($inputhost, calc(9 + $depth)) = true) {
+        $recalled = cc_gettext;
+    }
+}
+if ($depth > 0 & string_length($recalled) = 0) {
+    return;
+}
+~dev_console_cursor_set($inputhost, $depth);
+if (cc_find($inputhost, 1) = true) {
+    cc_settext($recalled);
+}

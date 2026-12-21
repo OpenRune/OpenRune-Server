@@ -1,0 +1,6 @@
+[clientscript,dev_console_init](component $root, component $panel, component $output, component $inputhost)
+~dev_console_build_output($output);
+~dev_console_build_input($panel, $inputhost, $output);
+if_setonkey("dev_console_toggle(event_keycode, $panel, $inputhost, $output)", $root);
+if_sethide(true, $panel);
+~dev_console_print_line($output, "This is the developer console. To close, press the ` key on your keyboard.");

@@ -1,0 +1,86 @@
+[[interface]]
+name = "interface.dev_console"
+width = 512
+height = 334
+on_load = ["clientscript.dev_console_init", "component.dev_console:root", "component.dev_console:panel", "component.dev_console:output", "component.dev_console:inputhost"]
+
+# Everything is sized with mode 1 (parent minus value) so the console fills whatever the overlay
+# target gives it. The target is the viewport floater, so that is the game view, excluding the
+# side panel and chatbox.
+[[component]]
+name = "root"
+type = "layer"
+x = 0
+y = 0
+width = 0
+height = 0
+width_mode = 1
+height_mode = 1
+
+[[component]]
+name = "panel"
+type = "layer"
+parent = "root"
+x = 0
+y = 0
+width = 0
+height = 138
+width_mode = 1
+hide = true
+
+[[component]]
+name = "background"
+type = "rectangle"
+parent = "panel"
+x = 0
+y = 0
+width = 0
+height = 138
+width_mode = 1
+color = "#513092"
+filled = true
+opacity = 56
+
+[[component]]
+name = "divider_input"
+type = "rectangle"
+parent = "panel"
+x = 0
+y = 119
+width = 0
+height = 1
+width_mode = 1
+color = "#979797"
+filled = true
+
+[[component]]
+name = "divider_bottom"
+type = "rectangle"
+parent = "panel"
+x = 0
+y = 137
+width = 0
+height = 1
+width_mode = 1
+color = "#979797"
+filled = true
+
+[[component]]
+name = "output"
+type = "layer"
+parent = "panel"
+x = 10
+y = 2
+width = 20
+height = 117
+width_mode = 1
+
+[[component]]
+name = "inputhost"
+type = "layer"
+parent = "panel"
+x = 10
+y = 121
+width = 20
+height = 14
+width_mode = 1

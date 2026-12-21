@@ -1,0 +1,18 @@
+[proc,dev_console_history_push](component $inputhost, string $line)
+def_int $slot = 19;
+def_string $carried = "";
+while ($slot > 10) {
+    if (cc_find($inputhost, calc($slot - 1)) = true) {
+        $carried = cc_gettext;
+    } else {
+        $carried = "";
+    }
+    if (cc_find($inputhost, $slot) = true) {
+        cc_settext($carried);
+    }
+    $slot = calc($slot - 1);
+}
+if (cc_find($inputhost, 10) = true) {
+    cc_settext($line);
+}
+~dev_console_cursor_set($inputhost, 0);

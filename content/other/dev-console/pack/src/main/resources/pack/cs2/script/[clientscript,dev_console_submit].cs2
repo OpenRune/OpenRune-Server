@@ -1,0 +1,12 @@
+[clientscript,dev_console_submit](component $inputhost, component $output)
+if (cc_find($inputhost, 1) = false) {
+    return;
+}
+def_string $line = cc_gettext;
+if (string_length($line) = 0) {
+    return;
+}
+cc_settext("");
+~dev_console_history_push($inputhost, $line);
+~dev_console_print_line($output, append("> ", $line));
+if_runscript*(ifscript_1000000001, dev_console:inputhost, -1)($line);
