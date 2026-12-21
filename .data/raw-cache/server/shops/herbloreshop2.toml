@@ -1,14 +1,14 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.herbloreshop2"
-name = "Grud's Herblore Stall."
+name = "Frincos' Fabulous Herb Store."
 
 scope = "Shared"
 stack = "Always"
 
-sellMultiplier = 1300
-buyMultiplier = 400
-delta = 30
+sellMultiplier = 1000
+buyMultiplier = 700
+delta = 20
 
 size = 7
 

@@ -1,9 +1,14 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.rangingguild_trade_tickets"
+name = "Ranging Guild Ticket Exchange"
 
 scope = "Shared"
 stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 1000
+delta = 0
 
 size = 6
 

@@ -1,0 +1,40 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.skill_guide_farming_fruit_trees"
+name = "Legends Guild General Store."
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1550
+buyMultiplier = 550
+delta = 10
+
+size = 40
+
+protect = false
+runWeight = false
+restock = true
+allStock = true
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.swordfish"
+count = 20
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.apple_pie"
+count = 5
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.3dose1attack"
+count = 3
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.steel_arrow"
+count = 500
+restockCycles = 100
+

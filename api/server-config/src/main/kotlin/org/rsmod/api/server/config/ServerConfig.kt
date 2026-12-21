@@ -68,6 +68,10 @@ public data class GameplayConfig(
     val botsEnabled: Boolean = true,
     @JsonProperty("run-energy") val runEnergy: RunEnergyYaml = RunEnergyYaml(),
     @JsonProperty("farming-growth-rate") val farmingGrowthRate: Int = 1,
+    @JsonProperty("auto-pickpocket")
+    val autoPickpocket: Boolean = false,
+    @JsonProperty("auto-stall-theft")
+    val autoStallTheft: Boolean = false,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

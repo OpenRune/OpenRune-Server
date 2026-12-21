@@ -41,7 +41,7 @@ mm_digweed_due = 64708
 mm_digweed_life = 64709
 
 [gamevals.timer]
-mm_station = 64920
+mm_station = 64924
 mm_refiner = 64921
 mm_digweed = 64922
 mm_lab = 64923

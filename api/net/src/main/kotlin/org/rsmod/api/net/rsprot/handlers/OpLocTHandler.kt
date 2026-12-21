@@ -4,8 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
-import net.rsprot.protocol.game.incoming.locs.OpLocTV1
 import net.rsprot.protocol.game.incoming.locs.OpLocTV2
+import net.rsprot.protocol.game.incoming.locs.OpLocTV3
 import org.rsmod.api.net.rsprot.player.InterfaceEvents
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.output.clearMapFlag
@@ -29,7 +29,7 @@ constructor(
 ) {
     private val logger = InlineLogger()
 
-    val v1: MessageHandler<OpLocTV1> = MessageHandler { player, message ->
+    val v1: MessageHandler<OpLocTV2> = MessageHandler { player, message ->
         handle(
             player = player,
             locId = message.id,
@@ -42,7 +42,7 @@ constructor(
         )
     }
 
-    val v2: MessageHandler<OpLocTV2> = MessageHandler { player, message ->
+    val v2: MessageHandler<OpLocTV3> = MessageHandler { player, message ->
         handle(
             player = player,
             locId = message.id,
