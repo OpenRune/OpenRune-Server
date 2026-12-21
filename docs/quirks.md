@@ -303,5 +303,5 @@ Packet-log-derived combat timings that are approximations rather than proven exa
 - Warmth-saving items follow the Wiki rather than packet captures: a worn ring of life saves at
   warmth strictly below 10% by teleporting to the respawn point and being consumed, and a worn
   Phoenix necklace triggers at 20% or less, restores 30% warmth (300 units) and is consumed.
-  Lunar Heal Other warmth sharing and Escape crystal inactivity teleports remain absent because
-  those broader systems are not implemented.
+  Lunar Heal Other warmth sharing, Escape crystal inactivity teleports and the Defence cape's
+  toggleable Ring of Life effect remain absent because those broader systems are not implemented.
