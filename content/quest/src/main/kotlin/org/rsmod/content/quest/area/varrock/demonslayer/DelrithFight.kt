@@ -285,7 +285,7 @@ constructor(
         session.banishing = true
         try {
             faceSquare(weakened.coords)
-            startDialogue { chatPlayer(quiz, "Now what was that incantation again?") }
+            startDialogue { chatPlayer(angry, "Now what was that incantation again?") }
             val expected = DemonSlayerQuest.INCANTATION_VARBITS.map { player.vars[it] }
             val chosen = mutableListOf<Int>()
             for (slot in expected.indices) {
