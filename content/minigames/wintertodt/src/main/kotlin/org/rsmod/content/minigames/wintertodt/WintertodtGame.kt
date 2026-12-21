@@ -874,7 +874,7 @@ constructor(
         stopAction(player)
         val present =
             if (tool == "obj.bronze_axe") {
-                hasAxe(player)
+                hasAnyAxe(player)
             } else {
                 player.inv.count(tool) > 0 || player.worn.count(tool) > 0
             }
@@ -888,6 +888,12 @@ constructor(
         }
         player.invAdd(player.inv, tool, 1)
     }
+
+    private fun hasAnyAxe(player: Player): Boolean =
+        (player.inv.objs.asSequence() + player.worn.objs.asSequence())
+            .filterNotNull()
+            .mapNotNull { ServerCacheManager.getItem(it.id) }
+            .any { it.isContentType("content.woodcutting_axe") }
 
     fun brazierIndex(coords: CoordGrid): Int =
         braziers.indexOfFirst { it.coords == coords }

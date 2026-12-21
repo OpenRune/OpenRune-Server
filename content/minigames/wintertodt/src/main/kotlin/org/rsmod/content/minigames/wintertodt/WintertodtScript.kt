@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.wintertodt
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.events.PlayerHealthRegenEvent
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -27,7 +28,6 @@ import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
-import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.content.interfaces.bank.tryOpenBank
 import org.rsmod.content.other.consumables.food.FoodConsumedEvent
 import org.rsmod.game.entity.Npc
@@ -42,7 +42,7 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
     override fun ScriptContext.startup() {
         onEvent<GameLifecycle.LateCycle> { game.tick() }
         onEvent<FoodConsumedEvent> { game.onFoodConsumed(player, item, healAmount) }
-        onPlayerSoftTimer("timer.health_regen") { game.onHealthRegen(player) }
+        onEvent<PlayerHealthRegenEvent> { game.onHealthRegen(player) }
         onPlayerLogin { game.onLogin(player) }
         onPlayerLogout { game.onLogout(player) }
         onPlayerCoordsChanged { game.onCoordsChanged(player) }
@@ -107,11 +107,21 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
             invReplace(inv, Wintertodt.TORCH_OFFHAND, 1, Wintertodt.TORCH)
         }
         onOpHeld5(Wintertodt.HERB) {
-            game.stopAction(player)
-            if (invDel(inv, Wintertodt.HERB, count = 1, slot = it.slot).failure) {
-                return@onOpHeld5
+            shatterHeld(it.slot, Wintertodt.HERB, "The herb shatters as it hits the floor.")
+        }
+        onOpHeld5(Wintertodt.ROOT) {
+            shatterHeld(it.slot, Wintertodt.ROOT, "The root shatters as it hits the floor.")
+        }
+        onOpHeld5(Wintertodt.KINDLING) {
+            shatterHeld(it.slot, Wintertodt.KINDLING, "The kindling shatters as it hits the floor.")
+        }
+        onOpHeld5(Wintertodt.VIAL) {
+            shatterHeld(it.slot, Wintertodt.VIAL, "The vial shatters as it hits the floor.")
+        }
+        for (potion in POTIONS) {
+            onOpHeld5(potion) {
+                shatterHeld(it.slot, potion, "The potion shatters as it hits the floor.")
             }
-            player.mes("The herb shatters as it hits the floor.")
         }
         onOpWorn4(Wintertodt.TORCH) {
             swapTorchWorn(it.slot, Wintertodt.TORCH, Wintertodt.TORCH_OFFHAND, Wearpos.LeftHand)
@@ -344,6 +354,12 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
         soundSynth(Wintertodt.PILLAR_JUMP_SYNTH)
         exactMove(player.coords, dest, delay1 = 15, delay2 = 30, dir = facing)
         statAdvance("stat.agility", Wintertodt.PILLAR_JUMP_XP)
+    }
+
+    private fun ProtectedAccess.shatterHeld(slot: Int, obj: String, message: String) {
+        game.stopAction(player)
+        if (invDel(inv, obj, count = 1, slot = slot).failure) return
+        player.mes(message)
     }
 
     private fun ProtectedAccess.swapTorchWorn(

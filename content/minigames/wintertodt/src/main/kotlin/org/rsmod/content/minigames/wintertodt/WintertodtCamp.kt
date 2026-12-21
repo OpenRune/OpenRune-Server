@@ -24,6 +24,7 @@ internal const val EMPTY_TOME = "obj.tome_of_fire_uncharged"
 internal const val BRUMA_TORCH = Wintertodt.TORCH
 internal const val BRUMA_TORCH_OFFHAND = Wintertodt.TORCH_OFFHAND
 internal const val WARM_GLOVES = "obj.pyromancer_gloves"
+private const val FORSAKEN_TOWER = "quest_theforsakentower"
 
 internal val PYROMANCER_PIECES =
     listOf(
@@ -170,12 +171,21 @@ private suspend fun Dialogue.ignisiaDialogue() {
                     )
                     mesbox("You require at least ${Wintertodt.FM_LEVEL} Firemaking to take on the Wintertodt.")
                 } else {
-                    chatNpc(
-                        neutral,
-                        "We must hold back the Wintertodt until we can find a way to defeat it. " +
-                            "Head into the prison and keep the holy fires lit so that our order " +
-                            "may keep the evil at bay.",
-                    )
+                    if (QuestRequirements.hasCompleted(player, FORSAKEN_TOWER)) {
+                        chatNpc(
+                            neutral,
+                            "The Wintertodt is no longer growing in strength but it still needs " +
+                                "to be held back. Head into the prison and keep the holy fires lit " +
+                                "so that our order may keep the evil at bay.",
+                        )
+                    } else {
+                        chatNpc(
+                            neutral,
+                            "We must hold back the Wintertodt until we can find a way to defeat " +
+                                "it. Head into the prison and keep the holy fires lit so that our " +
+                                "order may keep the evil at bay.",
+                        )
+                    }
                     chatPlayer(quiz, "How can I do that?")
                     chatNpc(
                         neutral,
@@ -788,6 +798,13 @@ internal suspend fun ProtectedAccess.useItemOnBrewma(event: NpcUDefaultEvents.Op
                         neutral,
                         "You don't have any unfinished potions on you. I can't use the herbs " +
                             "without them.",
+                    )
+                    doubleobjbox(
+                        Wintertodt.POTION4,
+                        400,
+                        Wintertodt.POTION4,
+                        400,
+                        "Brew'ma quickly mixes zero Rejuvenation potions.",
                     )
                 }
             } else {

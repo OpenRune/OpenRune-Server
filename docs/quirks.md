@@ -274,3 +274,27 @@ policy. `assume-completed` therefore grants the discount without saved quest com
 whereas OSRS requires the quest to be completed. This deliberately keeps discounts
 consistent with the same policy used for destination access. `respect-progress` checks
 saved completion; `virtual-completions` also accepts the configured virtual completion.
+
+## Wintertodt timing models
+
+Packet-log-derived combat timings that are approximations rather than proven exact formulas:
+
+- Standard cold attack: per-session 5-tick grid (round start, or `entryTick + 2` when joining
+  mid-round); each grid tick rolls `1/4` attempt chance and `energy / 3500` gate, with a
+  10-tick per-player re-hit cooldown. Message on warning tick, damage on the next tick.
+- Special attacks: round-start 5-tick grid; attempt chance `9/20` and gate
+  `1 - energy / 3500`. The v243.1 captures fit `0.4522 ± 0.008`, so `9/20` (0.45) is an
+  empirical approximation (4/9 and 5/11 are statistically indistinguishable). Subtype
+  weights are the verified `18:7:7` split of 32 (light/heavy/pyro).
+- Area attacks: per-session 20-tick timer with a `2/5` cast roll and arbitrary mod-20 phase.
+  A broad mod-4 phase bias appears in some worlds, but genuine non-mod-4 tracks are present
+  in captures, so no phase restriction is forced.
+- Fire streams: 2-tick cadence, 6-tick arrival drain (`-5` energy), suppressed while the
+  paired pyromancer is down. First lighting of a round schedules the first stream `8..12`
+  ticks after the lit state; after a brazier is extinguished or broken by an attack, the
+  restart timer is anchored to the extinguish/break tick with an observed `11..16` tick
+  distribution weighted `[1,2,2,2,2,1]/10`, surviving fix -> unlit -> lit. Healing a downed
+  pyromancer resumes on the next existing 2-tick parity tick. Capture-level loc/lit tick
+  jitter makes the underlying server roll expression uncertain.
+- Sub-50 Firemaking refusal lines and crate-tool "already have one" / full-inventory lines
+  follow the wiki but were not exercised in the Wintertodt captures.
