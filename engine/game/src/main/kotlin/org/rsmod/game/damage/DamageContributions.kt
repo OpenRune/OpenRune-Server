@@ -1,15 +1,11 @@
 package org.rsmod.game.damage
 
 import kotlin.math.min
-import org.rsmod.annotations.InternalApi
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
-
-@OptIn(InternalApi::class)
-public fun Player.canReceivePvpLoot(): Boolean = canProcess && !pendingLogout && !isPendingLogout()
 
 public class DamageContributions {
     private val entries: LinkedHashMap<DamageContributorKey, DamageContributor> = linkedMapOf()
@@ -93,9 +89,13 @@ public class DamageContributions {
     public fun topPlayer(playerList: PlayerList): Player? = topPlayer()?.resolve(playerList)
 
     /** Compare impacts, not the later tick when the death animation finishes and loot drops. */
-    public fun pvpLootRecipient(finisher: Player, players: PlayerList): Player? {
+    public fun pvpLootRecipient(
+        finisher: Player,
+        players: PlayerList,
+        eligible: (Player) -> Boolean,
+    ): Player? {
         val uuid = finisher.uuid ?: return null
-        var recipient = finisher.takeIf { players[it.slotId] === it && it.canReceivePvpLoot() }
+        var recipient = finisher.takeIf { players[it.slotId] === it && eligible(it) }
         val last = entries[DamageContributorKey.Player(uuid)] as? DamageContributor.ByPlayer
             ?: return recipient
         if (last.lastPvpHit < 0) return recipient
@@ -103,7 +103,7 @@ public class DamageContributions {
         for (entry in entries.values) {
             if (entry !is DamageContributor.ByPlayer || entry === last) continue
             if (entry.pvpDamage <= bestDamage || !entry.activeAt(last.lastPvpHit)) continue
-            recipient = entry.resolve(players)?.takeIf { it.canReceivePvpLoot() } ?: continue
+            recipient = entry.resolve(players)?.takeIf(eligible) ?: continue
             bestDamage = entry.pvpDamage
         }
         return recipient

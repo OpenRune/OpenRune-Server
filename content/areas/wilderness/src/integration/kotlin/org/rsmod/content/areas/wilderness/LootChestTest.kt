@@ -8,6 +8,7 @@ import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvStopTransmit
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -241,6 +242,39 @@ class LootChestTest {
             assertTrue(contents.isEmpty())
             assertEquals(InvObj(cert("obj.rune_platebody"), 2), player.inv[0])
             assertEquals(1, player.inv.occupiedSpace())
+        }
+
+    @Test
+    fun GameTestState.`refilling the selected tab updates its title and rejects stale destruction`() =
+        runInjectedGameTest(LootKeyDrops::class, null, LootChestScript::class) { drops ->
+            val chest = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.wildy_hub_loot_chest_multi")
+            player.placeAt(chest.coords.translateZ(-1))
+            player.clearAllInvs()
+            player.setVarBit("varbit.wildy_keys_unlocked", 1)
+            player.setVarBit("varbit.wildy_keys_enabled", 1)
+            val victim = registerPlayer(CoordGrid(3100, 3600))
+            val first = player.invMap.getOrPut("inv.deadman_loot_inv0")
+            first[0] = InvObj("obj.coins", 25)
+            player.inv[0] = InvObj("obj.wildy_loot_key0")
+            player.inv[1] = InvObj("obj.wildy_loot_key1")
+            player.invMap.getOrPut("inv.deadman_loot_inv1")[0] = InvObj("obj.coins", 50)
+            player.opLoc1(chest)
+            advance(2)
+            player.ifButton(ServerCacheManager.fromComponent("component.wildy_loot_chest:withdrawinv"))
+            advance()
+            assertTrue(first.isEmpty())
+            player.ifButton(ServerCacheManager.fromComponent("component.wildy_loot_chest:destroy"))
+            advance()
+
+            val replacement = InvObj("obj.coins", 500)
+            assertTrue(drops.distribute(victim, player, victim.coords, listOf(replacement)).isEmpty())
+            assertTrue(client.anyOf<RunClientScript> { "Loot keys (500 gp)" in it.values })
+            player.ifButton(ServerCacheManager.fromComponent("component.wildy_loot_chest:destroy_confirm"))
+            advance()
+            assertEquals(replacement, first[0])
+            assertEquals(1, player.inv.physicalCount("obj.wildy_loot_key0"))
+            assertEquals(25, player.inv.physicalCount("obj.coins"))
+            assertEquals(0, player.vars["varp.wildy_loot_destroyed_low"])
         }
 
     @Test

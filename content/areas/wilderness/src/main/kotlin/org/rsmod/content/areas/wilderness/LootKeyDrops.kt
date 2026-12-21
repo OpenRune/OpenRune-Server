@@ -7,12 +7,12 @@ import org.rsmod.api.death.PlayerDeathLootHook
 import org.rsmod.api.death.stackDeathLoot
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.SupplyItems
+import org.rsmod.api.player.canReceivePvpLoot
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.game.damage.canReceivePvpLoot
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.obj.Obj
@@ -129,6 +129,7 @@ class LootKeyDrops @Inject internal constructor(
         val contents = player.invMap.getOrPut(tab.inventory)
         contents.fillNulls()
         for ((slot, item) in items.withIndex()) contents[slot] = item
+        keys.transmitLootTab(player, tab)
     }
 
     private companion object {

@@ -2,6 +2,12 @@ package org.rsmod.content.areas.wilderness
 
 import com.google.inject.AbstractModule
 import com.google.inject.multibindings.Multibinder
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvStopTransmit
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -19,9 +25,11 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.events.PlayerHitEvents
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -89,6 +97,80 @@ class LootKeyDeathTest {
         checkAbsentLeader {
             it.loggingOut = true
             assertTrue(players[it.slotId] === it)
+        }
+
+    @Test
+    fun GameTestState.`a rejected logout on the drop tick preserves the damage leader's key`() =
+        checkLogoutAtDrop(blocked = true)
+
+    @Test
+    fun GameTestState.`an accepted logout on the drop tick passes the key to the finisher`() =
+        checkLogoutAtDrop(blocked = false)
+
+    private fun GameTestState.checkLogoutAtDrop(blocked: Boolean) =
+        runLootDeath { _, first, finisher ->
+            advanceUntil({ !first.isLogoutBlocked() })
+            val tile = player.coords
+            player.queueHit(first, 1, HitType.Melee, 9, NoopPlayerHitModifier)
+            advance()
+            player.queueHit(finisher, 1, HitType.Melee, 1, NoopPlayerHitModifier)
+            advanceUntil({ player.delay - player.currentMapClock == 4 }, timeoutTicks = 10)
+            advance(3)
+            assertEquals(tile, player.coords)
+            if (blocked) first.setVarp("varp.lastcombat_pvp", first.currentMapClock)
+            assertEquals(blocked, first.isLogoutBlocked())
+            first.withProtectedAccess { logOut() }
+            assertTrue(first.manualLogout)
+            advance()
+
+            assertTrue(player.coords != tile)
+            assertFalse(first.manualLogout)
+            assertEquals(!blocked, first.loggingOut)
+            val winner = if (blocked) first else finisher
+            val other = if (blocked) finisher else first
+            assertTrue(other.inv.isEmpty())
+            assertEquals(InvObj("obj.wildy_loot_key0"), winner.inv[0])
+            assertEquals(InvObj("obj.coins", 500), winner.invMap.getValue("inv.deadman_loot_inv0")[0])
+        }
+
+    @Test
+    fun GameTestState.`a delayed key updates the open chest without switching tabs`() =
+        runLootDeath { _, first, _ ->
+            val tile = player.coords
+            val recipient = first.client as CaptureClient
+            first.inv[0] = InvObj("obj.wildy_loot_key0")
+            val original = first.invMap.getOrPut("inv.deadman_loot_inv0")
+            original[0] = InvObj("obj.coins", 25)
+            player.queueHit(first, 1, HitType.Melee, 10, NoopPlayerHitModifier)
+            advance()
+            assertEquals(0, player.hitpoints)
+            val chest = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.wildy_hub_loot_chest_multi")
+            first.placeAt(chest.coords.translateZ(-1))
+            first.opLoc1(chest)
+            advanceUntil(
+                { recipient.anyOf<UpdateInvFull> { it.inventoryId == original.type.id } },
+                timeoutTicks = 4,
+            )
+            assertEquals(tile, player.coords)
+            advanceUntil({ player.coords != tile }, timeoutTicks = 15)
+
+            assertModalOpen("interface.wildy_loot_chest", first)
+            assertEquals(0, first.vars["varbit.deadman_loot_tab"])
+            val added = first.invMap.getValue("inv.deadman_loot_inv1")
+            assertEquals(InvObj("obj.coins", 500), added[0])
+            assertTrue(recipient.anyOf<UpdateInvFull> { it.inventoryId == added.type.id })
+            val update = "clientscript.wildy_loot_value_update".asRSCM(RSCMType.CLIENTSCRIPT)
+            assertTrue(RunClientScript(update, listOf(1, "500")) in recipient)
+            first.ifButton(ServerCacheManager.fromComponent("component.wildy_loot_chest:tabs"), 1)
+            advance()
+            first.ifButton(ServerCacheManager.fromComponent("component.wildy_loot_chest:withdrawinv"))
+            advance()
+            assertTrue(added.isEmpty())
+            assertEquals(500, first.inv.physicalCount("obj.coins"))
+            assertEquals(InvObj("obj.coins", 25), original[0])
+            assertEquals(InvObj("obj.wildy_loot_key0"), first.inv[0])
+            first.ifClose()
+            assertTrue(recipient.anyOf<UpdateInvStopTransmit> { it.inventoryId == added.type.id })
         }
 
     private fun GameTestState.checkAbsentLeader(leave: GameTestScope.(Player) -> Unit) =
@@ -204,6 +286,7 @@ class LootKeyDeathTest {
             DeathHooks(),
             PlayerHitScript::class,
             PlayerDeathScript::class,
+            LootChestScript::class,
         ) { ground ->
             val tile = CoordGrid(3100, 3600)
             player.placeAt(tile)

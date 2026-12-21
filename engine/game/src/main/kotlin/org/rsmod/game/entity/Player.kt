@@ -623,9 +623,10 @@ public class Player(
     }
 
     @InternalApi
-    public fun isPendingLogout(): Boolean {
-        return pendingShutdown || forceDisconnect || manualLogout || clientDisconnected.get()
-    }
+    public fun isPendingLogout(): Boolean = manualLogout || isDisconnecting()
+
+    @InternalApi
+    public fun isDisconnecting(): Boolean = pendingShutdown || forceDisconnect || clientDisconnected.get()
 
     override fun toString(): String =
         "Player(" +

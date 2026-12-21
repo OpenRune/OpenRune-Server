@@ -10,6 +10,7 @@ import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWildernessBasic
 import org.rsmod.api.mechanics.burn.Burn
 import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
+import org.rsmod.api.player.canReceivePvpLoot
 import org.rsmod.api.player.death.DEATH_CAUSE_ATTR
 import org.rsmod.api.player.death.DeathCause
 import org.rsmod.api.player.deathResetTimers
@@ -123,7 +124,7 @@ constructor(
         val inWilderness = player.insideWilderness
         val recipient =
             if (killer != null && killer !== player && inWilderness) {
-                player.damageContributions.pvpLootRecipient(killer, players)
+                player.damageContributions.pvpLootRecipient(killer, players, Player::canReceivePvpLoot)
             } else {
                 killer
             }

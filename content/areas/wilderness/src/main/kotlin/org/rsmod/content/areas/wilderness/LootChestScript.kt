@@ -8,7 +8,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWilderness
 import org.rsmod.api.player.ironman.isAnyIronman
+import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.vars.intVarp
@@ -27,13 +29,40 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+private const val CHEST = "interface.wildy_loot_chest"
+private const val VALUE_UPDATE = "clientscript.wildy_loot_value_update"
+private var Player.pendingDestroyTab by intVarp("varp.if1")
+
+internal fun LootKeys.transmitLootTab(player: Player, tab: LootTab) {
+    if (!player.ui.containsModal(CHEST)) return
+    if (player.pendingDestroyTab == tab.index) player.pendingDestroyTab = -1
+    val contents = player.invMap.getValue(tab.inventory)
+    player.startInvTransmit(contents)
+    player.showLootValue(tab, value(contents))
+}
+
+private fun Player.showLootValue(tab: LootTab, value: Long) {
+    val label = when {
+        value >= 1_000_000 -> "${value / 1_000_000}M"
+        value >= 1_000 -> "${value / 1_000}K"
+        value > 0 -> value.toString()
+        else -> ""
+    }
+    runClientScript(VALUE_UPDATE.asRSCM(RSCMType.CLIENTSCRIPT), tab.index, label)
+    if (tab.index != lootTab) return
+    runClientScript(
+        "clientscript.[clientscript,stoneborder]".asRSCM(RSCMType.CLIENTSCRIPT),
+        "component.wildy_loot_chest:frame".asRSCM(RSCMType.COMPONENT),
+        "Loot keys (${"%,d".format(value)} gp)",
+        0,
+    )
+}
+
 class LootChestScript @Inject internal constructor(
     private val keys: LootKeys,
     private val drops: LootKeyDrops,
     private val areas: AreaChecker,
 ) : PluginScript() {
-    private var Player.pendingDestroyTab by intVarp("varp.if1")
-
     override fun ScriptContext.startup() {
         for (tab in LOOT_TABS) {
             onOpObj3(tab.key) { drops.take(player, it.obj) }
@@ -120,11 +149,7 @@ class LootChestScript @Inject internal constructor(
         ifOpenMainModal(CHEST)
         player.pendingDestroyTab = -1
         player.chestHasLoot = true
-        for (tab in held) {
-            val contents = player.invMap.getValue(tab.inventory)
-            invTransmit(contents)
-            if (tab != selected) showValue(tab, keys.value(contents))
-        }
+        for (tab in held) keys.transmitLootTab(player, tab)
         ifSetEvents(TABS, LOOT_TABS.indices, IfEvent.Op1)
         val slots = 0 until LOOT_TABS.size * TAB_SIZE
         if (player.isAnyIronman) {
@@ -144,7 +169,6 @@ class LootChestScript @Inject internal constructor(
         for (button in listOf(ITEM, NOTE, INVENTORY, BANK, DESTROY, DESTROY_CONFIRM, DESTROY_CANCEL)) {
             ifSetEvents(button, -1..-1, IfEvent.Op1)
         }
-        refresh()
     }
 
     private fun ProtectedAccess.switchTab(index: Int) {
@@ -157,16 +181,6 @@ class LootChestScript @Inject internal constructor(
         }
     }
 
-    private fun ProtectedAccess.showValue(tab: LootTab, value: Long) {
-        val label = when {
-            value >= 1_000_000 -> "${value / 1_000_000}M"
-            value >= 1_000 -> "${value / 1_000}K"
-            value > 0 -> value.toString()
-            else -> ""
-        }
-        runClientScript(VALUE_UPDATE.asRSCM(RSCMType.CLIENTSCRIPT), tab.index, label)
-    }
-
     private fun ProtectedAccess.refresh() {
         val tab = LOOT_TABS[player.lootTab]
         val contents = tab.contents(player)
@@ -174,14 +188,7 @@ class LootChestScript @Inject internal constructor(
             ifClose()
             return
         }
-        val value = contents?.let(keys::value) ?: 0L
-        showValue(tab, value)
-        runClientScript(
-            "clientscript.[clientscript,stoneborder]".asRSCM(RSCMType.CLIENTSCRIPT),
-            "component.wildy_loot_chest:frame".asRSCM(RSCMType.COMPONENT),
-            "Loot keys (${"%,d".format(value)} gp)",
-            0,
-        )
+        player.showLootValue(tab, contents?.let(keys::value) ?: 0L)
     }
 
     private suspend fun ProtectedAccess.itemAction(button: IfModalButton) {
@@ -243,7 +250,6 @@ class LootChestScript @Inject internal constructor(
             "loc.wildy_hub_loot_chest_closed_shifted", "loc.wildy_hub_loot_chest_open_shifted",
             "loc.wildy_hub_loot_chest_closed_small", "loc.wildy_hub_loot_chest_open_small",
         )
-        const val CHEST = "interface.wildy_loot_chest"
         const val TABS = "component.wildy_loot_chest:tabs"
         const val ITEMS = "component.wildy_loot_chest:items"
         const val ITEM = "component.wildy_loot_chest:withdrawitem"
@@ -253,6 +259,5 @@ class LootChestScript @Inject internal constructor(
         const val DESTROY = "component.wildy_loot_chest:destroy"
         const val DESTROY_CONFIRM = "component.wildy_loot_chest:destroy_confirm"
         const val DESTROY_CANCEL = "component.wildy_loot_chest:destroy_cancel"
-        const val VALUE_UPDATE = "clientscript.wildy_loot_value_update"
     }
 }

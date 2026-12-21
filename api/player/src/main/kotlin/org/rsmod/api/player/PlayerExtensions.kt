@@ -161,6 +161,10 @@ public fun Player.isInPvnCombat(): Boolean {
 public fun Player.isLogoutBlocked(): Boolean =
     currentMapClock <= preventLogoutUntil || isInCombat()
 
+@OptIn(InternalApi::class)
+public fun Player.canReceivePvpLoot(): Boolean =
+    canProcess && !pendingLogout && !isDisconnecting() && (!manualLogout || isLogoutBlocked())
+
 /** Why [isLogoutBlocked] is `true`, phrased for the player. */
 public fun Player.logoutBlockedMessage(): String =
     preventLogoutMessage ?: "You can't log out until 10 seconds after the end of combat."
