@@ -22,8 +22,12 @@ dependencyResolutionManagement {
         mavenCentral()
         mavenLocal()
         maven("https://jitpack.io")
-        maven("https://repo.openrs2.org/repository/openrs2")
-        maven("https://repo.openrs2.org/repository/openrs2-snapshots")
+        maven("https://repo.openrs2.org/repository/openrs2") {
+            content { includeGroup("org.openrs2") }
+        }
+        maven("https://repo.openrs2.org/repository/openrs2-snapshots") {
+            content { includeGroup("org.openrs2") }
+        }
         maven("https://raw.githubusercontent.com/OpenRune/hosting/master")
     }
 }

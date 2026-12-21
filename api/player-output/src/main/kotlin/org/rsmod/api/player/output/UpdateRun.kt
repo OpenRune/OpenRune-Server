@@ -1,13 +1,13 @@
 package org.rsmod.api.player.output
 
-import net.rsprot.protocol.game.outgoing.misc.player.UpdateRunEnergy
+import net.rsprot.protocol.game.outgoing.misc.player.UpdateRunEnergyV2
 import net.rsprot.protocol.game.outgoing.misc.player.UpdateRunWeight
 import org.rsmod.game.entity.Player
 
 public object UpdateRun {
-    /** @see [UpdateRunEnergy] */
+    /** @see [UpdateRunEnergyV2] */
     public fun energy(player: Player, energy: Int) {
-        player.client.write(UpdateRunEnergy(energy))
+        player.client.write(UpdateRunEnergyV2(energy))
     }
 
     /** @see [UpdateRunWeight] */

@@ -10,7 +10,7 @@ sellMultiplier = 1500
 buyMultiplier = 500
 delta = 20
 
-size = 31
+size = 34
 
 protect = false
 runWeight = false
@@ -49,7 +49,7 @@ count = 5
 restockCycles = 5
 
 [[inventory.stock]]
-obj = "obj.beachparty_boxinggloves_purple"
+obj = "obj.beachparty_boxinggloves_yellow"
 count = 5
 restockCycles = 5
 
@@ -172,4 +172,3 @@ restockCycles = 160
 obj = "obj.oculus"
 count = 100
 restockCycles = 1
-
