@@ -69,6 +69,7 @@ class LevelUpDeathTest {
 
     private class DeathHooks : AbstractModule() {
         override fun configure() {
+            install(EveryLevelPopups())
             Multibinder.newSetBinder(binder(), PlayerDeathHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathPreDropHook::class.java)

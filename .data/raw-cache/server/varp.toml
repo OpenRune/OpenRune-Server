@@ -872,6 +872,18 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
+id = "varp.gauntlet_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.gauntlet_best_time_hm"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
 id = "varp.gauntlet_reward_tier"
 scope = "Perm"
 transmit = "Never"

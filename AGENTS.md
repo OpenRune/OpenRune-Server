@@ -91,6 +91,41 @@ else. Reach for it last, not first:
   (e.g. complex objects, non-serializable runtime-only references) — not as a
   shortcut to avoid registering a varbit/varp.
 
+## Never hold a Player or Npc in a long-lived collection
+
+`private val applicants = mutableListOf<Player>()` on a `@Singleton` or `object` is
+a memory leak waiting for one missed removal. Nothing fails when it happens — the
+entity just stays alive after logout or despawn and the heap grows — which makes it
+one of the worst classes of bug to track down. Flag it in review; don't write it.
+
+Locals and parameters are fine (`val struck = HashSet<Player>()` inside a function).
+The rule is about fields that outlive a single call.
+
+Reach for these, in order:
+
+- **Key by `PlayerUid`**, not `Player` — `content/skills/slayer/.../SlayerSuperiorManager.kt`
+  (`mutableMapOf<PlayerUid, MutableSet<Npc>>()`). Resolve back to the entity when
+  you need it.
+- **`Collections.synchronizedMap(WeakHashMap())`** when you really need the entity as
+  the key — `content/interfaces/combat-tab/.../CombatTabScript.kt`.
+If a strong reference genuinely has to live for a few ticks, bound it at the point
+you create it:
+
+- `try { ... } finally { set.remove(player) }` —
+  `content/bosses/vardorvis/.../VardorvisInstance.kt`.
+- A `worldQueues.add(n) { ... }` registered in the same breath as the insert, so it
+  fires whatever happens — `content/bosses/vardorvis/.../VardorvisStrangle.kt`.
+- A tick loop that tests `player.isSlotAssigned` / `npc.isSlotAssigned` and drops the
+  entry itself — `content/bosses/doom-of-mokhaiotl/.../DoomAcid.kt`.
+
+A module-level `onPlayerLogout` hook that clears the map works, but it is the weakest
+option: it puts the cleanup far from the insert, so the next map added to that module
+silently misses it. Never rely on a cleanup path that only runs on the happy case —
+removing on success alone leaks every time entry is aborted or the player drops.
+
+`PlayerLogoutProcess.forceExitAreas()` does fire `onAreaExit` on logout, so sets
+populated from `onArea`/`onAreaExit` pairs are cleaned for you.
+
 ## Gamevals
 
 Gamevals are the symbolic name → id mappings behind every `"npc.bob"` /

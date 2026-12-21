@@ -1,0 +1,55 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.skill_guide_fletching_bows"
+name = "Sian's Ranged Weaponry"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 550
+delta = 10
+
+size = 7
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.mithril_arrow"
+count = 700
+restockCycles = 60
+
+[[inventory.stock]]
+obj = "obj.adamant_arrow"
+count = 600
+restockCycles = 120
+
+[[inventory.stock]]
+obj = "obj.rune_arrow"
+count = 500
+restockCycles = 130
+
+[[inventory.stock]]
+obj = "obj.maple_shortbow"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.maple_longbow"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.yew_shortbow"
+count = 5
+restockCycles = 150
+
+[[inventory.stock]]
+obj = "obj.yew_longbow"
+count = 5
+restockCycles = 150
+

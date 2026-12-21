@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.runeshop"
-name = "Aubury's Rune Shop"
+name = "Aubury's Rune Shop."
 
 scope = "Shared"
 stack = "Always"
@@ -87,4 +87,3 @@ restockCycles = 10
 obj = "obj.pack_chaosrune"
 count = 35
 restockCycles = 10
-

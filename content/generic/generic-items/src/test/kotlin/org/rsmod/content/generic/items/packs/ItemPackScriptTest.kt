@@ -36,6 +36,16 @@ import org.rsmod.plugin.scripts.ScriptContext
 @ResourceLock("ServerCacheManager")
 class ItemPackScriptTest {
     @Test
+    fun `Dusuri pack becomes 100 noted soft clay even with a full inventory`() {
+        val f = Fixture("obj.star_pack_softclay")
+        for (slot in 1 until 28) f.put(slot, DAGGER_ID, 1)
+        val pack = checkNotNull(f.player.inv[0])
+        f.open(0)
+        f.open(0, pack)
+        assertEquals(mapOf("obj.cert_softclay".asRSCM() to 100, DAGGER_ID to 27), f.totals())
+    }
+
+    @Test
     fun `opening works on a full inventory and merges into an existing output stack`() {
         val f = Fixture(PACK)
         f.put(1, f.note, 50)

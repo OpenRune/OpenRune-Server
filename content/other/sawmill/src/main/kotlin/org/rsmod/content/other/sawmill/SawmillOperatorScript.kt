@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.SawmillOperatorsRow
 import org.rsmod.api.table.SawmillPlanksRow
+import org.rsmod.content.other.planksack.PlankSack
 import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
 import org.rsmod.content.skills.SkillingActionType
@@ -127,7 +128,7 @@ constructor(private val shops: Shops, private val hooks: SawmillHooks) : PluginS
                 verb = "buy",
                 entries = SawmillPlanks.all.map { SkillMultiEntry(it.plank.internalName) },
                 maxCountProvider = { inv, entry ->
-                    maxOf(1, inv.count(SawmillPlanks.forPlank(entry.internal).logs.internalName))
+                    maxOf(1, inv.physicalCount(SawmillPlanks.forPlank(entry.internal).logs.internalName))
                 },
             )
         access.openSkillMulti(config) { selection ->
@@ -136,14 +137,14 @@ constructor(private val shops: Shops, private val hooks: SawmillHooks) : PluginS
     }
 
     private suspend fun Dialogue.buy(plank: SawmillPlanksRow, requested: Int) {
-        val held = access.inv.count(plank.logs.internalName)
+        val held = access.inv.physicalCount(plank.logs.internalName)
         if (held == 0) {
             chatNpc(neutral, "You'll need to bring me some more logs.")
             return
         }
         val amount = minOf(requested, held)
         val cost = amount * plank.price
-        if (access.inv.count(COINS) < cost) {
+        if (access.inv.physicalCount(COINS) < cost) {
             chatNpc(
                 neutral,
                 "Those planks cost ${"%,d".format(cost)} coins. You don't have enough money for " +
@@ -151,7 +152,11 @@ constructor(private val shops: Shops, private val hooks: SawmillHooks) : PluginS
             )
             return
         }
-        player.invTransaction(access.inv) {
+        val sackPlank =
+            if (PlankSack.hasSack(player)) PlankSack.plank(plank.plank.internalName) else null
+        val sackAmount = if (sackPlank != null) minOf(amount, PlankSack.freeSpace(player)) else 0
+        val overflow = amount - sackAmount
+        val purchase = player.invTransaction(access.inv) {
             val from = select(access.inv)
             delete {
                 this.from = from
@@ -163,11 +168,16 @@ constructor(private val shops: Shops, private val hooks: SawmillHooks) : PluginS
                 this.obj = plank.logs.id
                 this.strictCount = amount
             }
-            insert {
-                this.into = from
-                this.obj = plank.plank.id
-                this.strictCount = amount
+            if (overflow > 0) {
+                insert {
+                    this.into = from
+                    this.obj = plank.plank.id
+                    this.strictCount = overflow
+                }
             }
+        }
+        if (purchase.success && sackPlank != null && sackAmount > 0) {
+            PlankSack.add(player, sackPlank, sackAmount)
         }
     }
 
