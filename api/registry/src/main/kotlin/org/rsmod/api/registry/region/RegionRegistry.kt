@@ -468,6 +468,8 @@ constructor(
             val coords = zone.toCoords()
             collision.deallocateIfPresent(coords.x, coords.z, coords.level)
         }
+
+        region.clear()
     }
 
     private fun deleteNpc(npc: Npc) {

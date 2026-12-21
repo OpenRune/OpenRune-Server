@@ -1,0 +1,423 @@
+package org.rsmod.content.skills.construction
+
+import com.github.michaelbull.logging.InlineLogger
+import jakarta.inject.Inject
+import org.rsmod.content.skills.construction.rooms.PohLocResolver
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.content.skills.construction.servants.ServantNpc
+import org.rsmod.content.skills.construction.servants.ServantState
+import org.rsmod.api.script.onCommand
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.api.table.FurnitureRow
+import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
+import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+class PohPortals
+@Inject
+constructor(
+    private val protectedAccess: ProtectedAccessLauncher,
+    private val pohInstance: PohInstance,
+    private val servantNpc: ServantNpc,
+    private val playerList: PlayerList,
+) : PluginScript() {
+    private val logger = InlineLogger()
+    override fun ScriptContext.startup() {
+        onCommand("poh") {
+            desc = "Enter your POH (construction test)"
+            cheat {
+                protectedAccess.launch(player) {
+                    with(pohInstance) {
+                        enterHouse(buildingMode = false)
+                    }
+                }
+            }
+        }
+
+        onCommand("pohbuild") {
+            desc = "Enter your POH in building mode"
+            cheat {
+                protectedAccess.launch(player) {
+                    with(pohInstance) {
+                        enterHouse(buildingMode = true)
+                    }
+                }
+            }
+        }
+
+        onCommand("pohleave") {
+            desc = "Leave your POH (construction test)"
+            cheat {
+                protectedAccess.launch(player) {
+                    with(pohInstance) {
+                        leaveHouse()
+                    }
+                }
+            }
+        }
+
+        onCommand("buildmode") {
+            desc = "Toggle POH building mode"
+            cheat {
+                val newMode = !with(PohVars) { player.pohBuildingMode }
+                protectedAccess.launch(player) {
+                    with(pohInstance) {
+                        enterHouse(buildingMode = newMode)
+                    }
+                    mes("Building mode: ${if (newMode) "ON" else "OFF"}")
+                }
+            }
+        }
+
+        onCommand("resethouse") {
+            desc = "Reset POH data"
+            cheat {
+                player.attr.remove(PohInstance.POH_ROOMS_ATTR)
+                player.attr.remove(PohBuildingMode.POH_FURNITURE_ATTR)
+                player.attr.remove(PohBuildingMode.POH_STAIR_OVERLAY_ATTR)
+                player.attr.remove(ServantState.ATTR)
+                servantNpc.fireServant(player)
+                player.mes("House data cleared. Buy a new house from the estate agent.")
+            }
+        }
+
+        onCommand("pohrooms") {
+            desc = "List all POH rooms and their source offsets"
+            cheat {
+                val rooms = PohDefinitions.rooms
+                player.mes("Found ${rooms.size} POH rooms:")
+                for (room in rooms) {
+                    val offset = room.sourceOffset
+                    player.mes("  ${room.name}: type=${room.roomType}, sourceOffset=$offset")
+                }
+            }
+        }
+
+        onCommand("portal") {
+            desc = "Enter your POH via portal"
+            cheat {
+                if (!hasAnyRoom(player)) {
+                    player.mes("You don't own a house. Speak to an estate agent to buy one.")
+                    return@cheat
+                }
+                protectedAccess.launch(player) {
+                    with(pohInstance) {
+                        enterHouse(buildingMode = false)
+                    }
+                }
+            }
+        }
+
+        onCommand("visit") {
+            desc = "Visit a friend's POH (test)"
+            cheat {
+                val name = args.joinToString(" ").trim()
+                val host = playerList.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
+                if (host == null) {
+                    player.mes("Could not find a player named '$name'.")
+                    return@cheat
+                }
+                protectedAccess.launch(player) {
+                    with(pohInstance) {
+                        visitHouse(host)
+                    }
+                }
+            }
+        }
+
+        onOpLoc1("loc.poh_exit_portal") {
+            if (pohInstance.isInHouse(player)) {
+                with(pohInstance) { leaveHouse() }
+            } else {
+                homePortal()
+            }
+        }
+
+        for (portalLocId in PORTAL_LOC_IDS) {
+            onProtectedEvent<LocEvents.Op1>(portalLocId) {
+                enterFromPortal()
+            }
+            onProtectedEvent<LocEvents.Op2>(portalLocId) {
+                visitFromPortal()
+            }
+            onProtectedEvent<LocEvents.Op3>(portalLocId) {
+                enterFromPortalBuildMode()
+            }
+        }
+
+        onIfOverlayButton("component.poh_options:build_mode_on") {
+            with(pohInstance) { enterHouse(buildingMode = true) }
+        }
+        onIfOverlayButton("component.poh_options:build_mode_off") {
+            with(pohInstance) { enterHouse(buildingMode = false) }
+        }
+        onIfOverlayButton("component.poh_options:viewer") {
+            if (!player.pohBuildingMode) {
+                mes("You must be in building mode to use the viewer.")
+                return@onIfOverlayButton
+            }
+            protectedAccess.launch(player) {
+            }
+        }
+        onIfOverlayButton("component.poh_options:leave_house") {
+            with(pohInstance) { leaveHouse() }
+        }
+        onIfOverlayButton("component.poh_options:call_servant") {
+            if (servantNpc.getState(player) == null) {
+                mes("You don't have a servant.")
+                return@onIfOverlayButton
+            }
+            servantNpc.checkReturn(player)
+            val state = servantNpc.getState(player) ?: return@onIfOverlayButton
+            if (state.phase == ServantState.Phase.Fetching) {
+                mes("Your servant is on a trip.")
+            } else {
+                servantNpc.callToPlayer(player)
+                mes("Your servant arrives.")
+            }
+        }
+
+        for (bellPullId in BELL_PULL_IDS) {
+            onProtectedEvent<LocEvents.Op1>(bellPullId) {
+                if (servantNpc.getState(player) == null) {
+                    mes("You don't have a servant.")
+                    return@onProtectedEvent
+                }
+                servantNpc.checkReturn(player)
+                val state = servantNpc.getState(player) ?: return@onProtectedEvent
+                if (state.phase == ServantState.Phase.Fetching) {
+                    mes("Your servant is on a trip.")
+                } else {
+                    servantNpc.callToPlayer(player)
+                    mes("Your servant arrives.")
+                }
+            }
+        }
+
+        for (locId in POH_STAIRS_UP) {
+            onProtectedEvent<LocEvents.Op1>(locId) { pohClimb(it.loc.coords, 1) }
+        }
+        for (locId in POH_STAIRS_DOWN) {
+            onProtectedEvent<LocEvents.Op1>(locId) { pohClimb(it.loc.coords, -1) }
+        }
+        for (locId in POH_STAIRS_OPTION) {
+            onProtectedEvent<LocEvents.Op1>(locId) { pohStairOption(it.loc.coords) }
+        }
+        for (locId in POH_STAIRS_UP + POH_STAIRS_DOWN + POH_STAIRS_OPTION) {
+            onProtectedEvent<LocEvents.Op4>(locId) { removeRoomAbove(it.loc.coords) }
+        }
+
+        onEvent<SessionStateEvent.Initialize> {
+            pohInstance.clearRegion(player)
+            servantNpc.despawnServant(player)
+        }
+
+        onEvent<SessionStateEvent.Logout> {
+            pohInstance.clearRegion(player)
+            servantNpc.despawnServant(player)
+        }
+    }
+
+    private suspend fun ProtectedAccess.pohStairOption(coords: CoordGrid) {
+        val direction = choice2(
+            "Climb up.", 1,
+            "Climb down.", -1,
+            title = "Climb up or down the stairs?",
+        )
+        pohClimb(coords, direction)
+    }
+
+    private suspend fun ProtectedAccess.pohClimb(coords: CoordGrid, levelDelta: Int) {
+        val destLevel = coords.level + levelDelta
+        if (destLevel < 0 || destLevel > 2) {
+            mes("You can't go any further.")
+            return
+        }
+
+        val region = with(pohInstance) { player.pohRegion } ?: return
+        val cellX = (coords.x - region.southWest.x) / 8 - PohInstance.REGION_OFFSET
+        val cellZ = (coords.z - region.southWest.z) / 8 - PohInstance.REGION_OFFSET
+
+        if (PohInstance.hasRoom(player, cellX, cellZ, destLevel)) {
+            telejump(CoordGrid(coords.x, coords.z, destLevel))
+            return
+        }
+
+        if (!player.pohBuildingMode) {
+            mes("These stairs don't lead anywhere.")
+            return
+        }
+
+        val goingUp = levelDelta > 0
+        val addRoom = choice2(
+            "Yes.", true,
+            "No.", false,
+            title = "Add a new room ${if (goingUp) "above" else "below"}?",
+        )
+        if (!addRoom) return
+
+        val roomOptions = mutableListOf<Pair<String, String>>()
+        if (destLevel == 0) {
+            roomOptions.add("Dungeon stairs" to "dungeon stairs")
+        } else {
+            roomOptions.add("Skill hall" to "skill hall")
+            roomOptions.add("Quest hall" to "quest hall")
+        }
+
+        val selectedName = when (roomOptions.size) {
+            1 -> roomOptions[0].second
+            2 -> choice2(roomOptions[0].first, roomOptions[0].second, roomOptions[1].first, roomOptions[1].second)
+            3 -> choice3(roomOptions[0].first, roomOptions[0].second, roomOptions[1].first, roomOptions[1].second, roomOptions[2].first, roomOptions[2].second)
+            else -> return
+        }
+
+        val pairedRoom = PohDefinitions.rooms.firstOrNull { room ->
+            room.name.equals(selectedName, ignoreCase = true) &&
+                (if (goingUp) room.roomObj.internalName.endsWith("a") else !room.roomObj.internalName.endsWith("a"))
+        } ?: PohDefinitions.rooms.firstOrNull { it.name.equals(selectedName, ignoreCase = true) } ?: return
+
+        val currentPacked = PohInstance.getRoom(player, cellX, cellZ, coords.level)
+        val currentRotation = if (currentPacked != 0) currentPacked and 3 else 0
+
+        PohInstance.setRoomGrid(player, cellX, cellZ, destLevel, pairedRoom.roomType, currentRotation)
+
+        val saved = PohBuildingMode.getSavedFurniture(player)
+        val stairKey = "${coords.level}_${cellX}_${cellZ}_0"
+        val sourceRowId = saved[stairKey]
+        if (sourceRowId != null) {
+            val pairedRowId = findPairedStairRowId(sourceRowId, goingUp)
+            PohBuildingMode.saveFurniture(player, destLevel, cellX, cellZ, 0, pairedRowId)
+        }
+
+        with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
+    }
+
+    private fun findPairedStairRowId(sourceRowId: Int, goingUp: Boolean): Int {
+        val source = runCatching { FurnitureRow.getRow(sourceRowId) }.getOrNull() ?: return sourceRowId
+        val sourceObj = source.modelObj.internalName
+        val base = sourceObj.removeSuffix("_up").removeSuffix("_down")
+        val pairedObj = base + if (goingUp) "_down" else "_up"
+        return FurnitureRow.all().firstOrNull { it.modelObj.internalName == pairedObj }?.rowId ?: sourceRowId
+    }
+
+    private suspend fun ProtectedAccess.removeRoomAbove(coords: CoordGrid) {
+        if (!player.pohBuildingMode) {
+            mes("You need to be in building mode to do that.")
+            return
+        }
+        val above = coords.level + 1
+        if (above > 2) {
+            mes("You cannot remove a room supporting another room.")
+            return
+        }
+        val region = with(pohInstance) { player.pohRegion } ?: return
+        val cellX = (coords.x - region.southWest.x) / 8 - PohInstance.REGION_OFFSET
+        val cellZ = (coords.z - region.southWest.z) / 8 - PohInstance.REGION_OFFSET
+        if (!PohInstance.hasRoom(player, cellX, cellZ, above)) {
+            mes("There's no room above to remove.")
+            return
+        }
+        val confirm =
+            choice2("Yes, remove it.", true, "No, don't remove it.", false, title = "Remove the room above?")
+        if (!confirm) return
+        PohInstance.removeRoomFromGrid(player, cellX, cellZ, above)
+        with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
+    }
+
+    private suspend fun ProtectedAccess.homePortal() {
+        when (
+            choice3(
+                "Enter house.",
+                1,
+                "Enter house (building mode).",
+                2,
+                "Visit a friend's house.",
+                3,
+            )
+        ) {
+            1 -> enterFromPortal()
+            2 -> enterFromPortalBuildMode()
+            3 -> visitFromPortal()
+        }
+    }
+
+    private suspend fun ProtectedAccess.enterFromPortal() {
+        if (!hasAnyRoom(player)) {
+            mes("You don't own a house. Speak to an estate agent to purchase one.")
+            return
+        }
+        with(pohInstance) {
+            enterHouse(buildingMode = false)
+        }
+    }
+
+    private suspend fun ProtectedAccess.enterFromPortalBuildMode() {
+        if (!hasAnyRoom(player)) {
+            mes("You don't own a house. Speak to an estate agent to purchase one.")
+            return
+        }
+        with(pohInstance) {
+            enterHouse(buildingMode = true)
+        }
+    }
+
+    private suspend fun ProtectedAccess.visitFromPortal() {
+        val name = stringDialog("Enter the name of the house owner:")
+        if (name.isBlank()) {
+            return
+        }
+        val host = playerList.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
+        if (host == null) {
+            mes("Could not find a player with that name.")
+            return
+        }
+        with(pohInstance) {
+            visitHouse(host)
+        }
+    }
+
+    private companion object {
+        private val BELL_PULL_IDS: IntArray by lazy {
+            listOf("poh_bellpull_1", "poh_bellpull_2", "poh_bellpull_3")
+                .mapNotNull { PohLocResolver.resolveLocId(it) }
+                .toIntArray()
+        }
+
+        private val PORTAL_LOC_IDS = intArrayOf(
+            15477,
+            15478,
+            15479,
+            15480,
+            15481,
+            15482,
+            28822,
+            34947,
+        )
+
+        private val POH_STAIRS_UP: IntArray by lazy {
+            listOf("poh_stairs_3", "poh_stairs_4", "poh_stairs_5")
+                .mapNotNull { PohLocResolver.resolveLocId(it) }
+                .toIntArray()
+        }
+        private val POH_STAIRS_DOWN: IntArray by lazy {
+            listOf("poh_stairstop_3", "poh_stairstop_4", "poh_stairstop_5")
+                .mapNotNull { PohLocResolver.resolveLocId(it) }
+                .toIntArray()
+        }
+        private val POH_STAIRS_OPTION: IntArray by lazy {
+            listOf("poh_spiralstairs", "poh_spiralstairs_2")
+                .mapNotNull { PohLocResolver.resolveLocId(it) }
+                .toIntArray()
+        }
+    }
+}

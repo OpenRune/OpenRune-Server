@@ -1,0 +1,50 @@
+package org.rsmod.content.skills.construction.rooms
+
+import jakarta.inject.Inject
+import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+class ParlourActions @Inject constructor(
+    private val locRepo: LocRepository,
+) : PluginScript() {
+
+    override fun ScriptContext.startup() {
+        for (name in FIREPLACES) {
+            val id = PohLocResolver.resolveLocId(name) ?: continue
+            onProtectedEvent<LocEvents.Op1>(id) { lightFireplace(it.loc, name) }
+        }
+    }
+
+    private suspend fun ProtectedAccess.lightFireplace(loc: BoundLocInfo, baseName: String) {
+        if (player.pohBuildingMode) {
+            mes("You can't do this in building mode.")
+            return
+        }
+        if (!inv.contains("obj.tinderbox")) {
+            mes("You need a tinderbox to light the fireplace.")
+            return
+        }
+        anim("seq.poh_fireplace_light")
+        delay(2)
+        @Suppress("DEPRECATION")
+        locRepo.add(loc.coords, "loc.${baseName}_lit", FIRE_DURATION, loc.angle, loc.shape)
+        mes("You light the fireplace.")
+    }
+
+    private companion object {
+        private const val FIRE_DURATION = 250
+
+        val FIREPLACES = listOf(
+            "poh_fireplace_1",
+            "poh_fireplace_2",
+            "poh_fireplace_3",
+        )
+    }
+}
