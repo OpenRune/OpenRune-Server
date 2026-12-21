@@ -74,10 +74,10 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
         onOpLoc1("loc.wint_chest_vial") { game.takeVials(player, 1) }
         onOpLoc2("loc.wint_chest_vial") { game.takeVials(player, 5) }
         onOpLoc3("loc.wint_chest_vial") { game.takeVials(player, 10) }
-        onOpLoc1("loc.wint_chest_hammer") { game.takeTool(player, "obj.hammer") }
-        onOpLoc1("loc.wint_chest_knife") { game.takeTool(player, "obj.knife") }
-        onOpLoc1("loc.wint_chest_axe") { game.takeTool(player, "obj.bronze_axe") }
-        onOpLoc1("loc.wint_chest_tinderbox") { game.takeTool(player, "obj.tinderbox") }
+        onOpLoc1("loc.wint_chest_hammer") { game.takeTool(player, "obj.hammer", "a hammer") }
+        onOpLoc1("loc.wint_chest_knife") { game.takeTool(player, "obj.knife", "a knife") }
+        onOpLoc1("loc.wint_chest_axe") { game.takeTool(player, "obj.bronze_axe", "an axe") }
+        onOpLoc1("loc.wint_chest_tinderbox") { game.takeTool(player, "obj.tinderbox", "a tinderbox") }
         onOpLoc1("loc.wint_bankchest") {
             game.stopAction(player)
             tryOpenBank()
@@ -226,7 +226,7 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
     private suspend fun ProtectedAccess.enterPrison() {
         game.stopAction(player)
         if (player.baseFiremakingLvl < Wintertodt.FM_LEVEL) {
-            mes("You need a Firemaking level of ${Wintertodt.FM_LEVEL} to enter.")
+            mesbox("You require at least ${Wintertodt.FM_LEVEL} Firemaking to take on the Wintertodt.")
             return
         }
         arriveDelay()

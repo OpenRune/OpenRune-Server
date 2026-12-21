@@ -857,7 +857,7 @@ constructor(
         stopAction(player)
         val space = player.inv.freeSpace()
         if (space <= 0) {
-            player.mes("Your inventory is too full to hold any more potions.")
+            player.mes("You need space in your inventory to take an unfinished potion.")
             return
         }
         val amount = min(space, count)
@@ -870,7 +870,7 @@ constructor(
         )
     }
 
-    fun takeTool(player: Player, tool: String) {
+    fun takeTool(player: Player, tool: String, label: String) {
         stopAction(player)
         val present =
             if (tool == "obj.bronze_axe") {
@@ -879,14 +879,15 @@ constructor(
                 player.inv.count(tool) > 0 || player.worn.count(tool) > 0
             }
         if (present) {
-            player.mes("You already have one.")
+            player.mes("You already have $label.")
             return
         }
         if (player.inv.isFull()) {
-            player.mes("Your inventory is too full to hold that.")
+            player.mes("You need space in your inventory to take $label.")
             return
         }
         player.invAdd(player.inv, tool, 1)
+        player.mes("You take $label from the crate.")
     }
 
     private fun hasAnyAxe(player: Player): Boolean =

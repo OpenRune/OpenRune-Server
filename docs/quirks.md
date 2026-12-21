@@ -296,5 +296,7 @@ Packet-log-derived combat timings that are approximations rather than proven exa
   distribution weighted `[1,2,2,2,2,1]/10`, surviving fix -> unlit -> lit. Healing a downed
   pyromancer resumes on the next existing 2-tick parity tick. Capture-level loc/lit tick
   jitter makes the underlying server roll expression uncertain.
-- Sub-50 Firemaking refusal lines and crate-tool "already have one" / full-inventory lines
-  follow the wiki but were not exercised in the Wintertodt captures.
+- Sub-50 Firemaking door refusal uses Ignisia's verified statement-box line ("You require at
+  least 50 Firemaking to take on the Wintertodt.") and the crate-tool take/refusal/space lines
+  follow the unfinished-potion crate wording captured in-game; neither path was exercised in the
+  Wintertodt packet captures.
