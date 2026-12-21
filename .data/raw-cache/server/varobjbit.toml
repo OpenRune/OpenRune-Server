@@ -47,3 +47,13 @@ endBit = 15
 id = "varobj.ayak_rune_charges"
 startBit = 16
 endBit = 16
+
+[[varobj]]
+id = "varobj.mm_potion_modifier"
+startBit = 0
+endBit = 1
+
+[[varobj]]
+id = "varobj.mm_potion_digweed"
+startBit = 2
+endBit = 2

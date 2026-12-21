@@ -1,0 +1,12 @@
+[[area]]
+name = "Mastering Mixology Lab"
+area_id = "area.mm_lab"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1384, 9319],
+    [1403, 9319],
+    [1403, 9335],
+    [1384, 9335],
+]
