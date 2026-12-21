@@ -17,6 +17,7 @@ import org.rsmod.content.skills.shootingstars.ALL_TIME_TOTAL_DUST
 import org.rsmod.content.skills.shootingstars.MINING_STAR
 import org.rsmod.content.skills.shootingstars.SEEN_SHOOTING_STAR
 import org.rsmod.content.skills.shootingstars.ShootingStarManager
+import org.rsmod.content.skills.shootingstars.ShootingStarManager.Companion.DISCOVERER_BONUS_DUST
 import org.rsmod.content.skills.shootingstars.ShootingStarStages
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.InvObj
@@ -32,13 +33,20 @@ constructor(
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
 ) {
-    fun ProtectedAccess.attempt(rock: BoundLocInfo) {
+    suspend fun ProtectedAccess.attempt(rock: BoundLocInfo) {
         if (!stars.isActiveStar(rock)) {
             mes("The star is no longer here.")
             return
         }
 
-        stars.noteDiscovery(player)
+        if (stars.noteDiscovery(player)) {
+            midiJingle("jingle.star_mining_boost")
+            mesbox(
+                "Congratulations! You were the first person to find this star! " +
+                    "Your star dust gain will be doubled for the next $DISCOVERER_BONUS_DUST dust you mine!",
+            )
+            return
+        }
 
         val stage = stars.currentStage()
         if (player.miningLvl < stage.miningLevel) {
@@ -69,7 +77,7 @@ constructor(
         } else {
             val pickaxe = Mining.findPickaxe(player) ?: return
             anim(pickaxeAnim(pickaxe))
-            spam("You swing your pick at the rock.")
+            spam("You swing your pick at the star.")
             mine(rock)
         }
     }

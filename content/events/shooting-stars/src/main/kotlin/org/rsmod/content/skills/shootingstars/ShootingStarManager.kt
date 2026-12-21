@@ -354,16 +354,12 @@ constructor(
         }
     }
 
-    fun noteDiscovery(player: Player) {
+    fun noteDiscovery(player: Player): Boolean {
         player.attr[SEEN_SHOOTING_STAR] = true
-        if (discoveredBy != null) return
+        if (discoveredBy != null) return false
         discoveredBy = player.displayName
         player.attr[DISCOVERER_BONUS_REMAINING] = DISCOVERER_BONUS_DUST
-        player.mes("You are the first player to mine this star!")
-        player.mes(
-            "Congratulations! You were the first person to find this star! " +
-                "Your stardust will be doubled for the next $DISCOVERER_BONUS_DUST dust you mine!",
-        )
+        return true
     }
 
     fun startLayerMining() {
