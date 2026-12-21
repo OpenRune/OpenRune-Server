@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.pest_general_store"
-name = "Void Knight General Store"
+name = "Jennifer's General Supplies"
 
 scope = "Shared"
 stack = "Always"
@@ -83,3 +83,7 @@ obj = "obj.pest_field_ration"
 count = 25
 restockCycles = 10
 
+[[inventory.stock]]
+obj = "obj.yew_longbow"
+count = 93
+restockCycles = 100

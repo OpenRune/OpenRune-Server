@@ -10,7 +10,7 @@ sellMultiplier = 1000
 buyMultiplier = 550
 delta = 10
 
-size = 12
+size = 14
 
 protect = false
 runWeight = false
@@ -74,7 +74,6 @@ count = 3
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.priest_gown"
+obj = "obj.priest_robe"
 count = 3
 restockCycles = 100
-

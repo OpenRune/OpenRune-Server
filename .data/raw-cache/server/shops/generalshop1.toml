@@ -31,7 +31,7 @@ restockCycles = 100
 [[inventory.stock]]
 obj = "obj.pack_jug_empty"
 count = 5
-restockCycles = 20
+restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.shears"
@@ -51,7 +51,7 @@ restockCycles = 10
 [[inventory.stock]]
 obj = "obj.pack_bucket"
 count = 15
-restockCycles = 10
+restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.bowl_empty"
@@ -92,4 +92,3 @@ restockCycles = 100
 obj = "obj.sos_security_book"
 count = 5
 restockCycles = 100
-
