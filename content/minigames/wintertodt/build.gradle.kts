@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.attr)
     implementation(projects.api.config)
     implementation(projects.api.death)
     implementation(projects.api.gameProcess)
@@ -14,6 +15,7 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.api.repo)
     implementation(projects.api.route)
+    implementation(projects.api.spells)
     implementation(projects.api.stats.levelmod)
     implementation(projects.api.stats.xpmod)
     implementation(projects.api.utils.utilsSkills)

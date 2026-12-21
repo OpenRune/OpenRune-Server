@@ -47,7 +47,7 @@ constructor(
     override fun ScriptContext.startup() {
         onDefaultApNpc2 { attemptCombatAp(it.npc) }
         onDefaultOpNpc2 { attemptCombatOp(it.npc) }
-        for (spell in spells.combatSpells()) {
+        for (spell in spells.combatSpells().filter { it.spellbook?.isLunars != true }) {
             onApNpcT(spell.component) { attemptCombatSpell(it.npc, spell) }
         }
     }

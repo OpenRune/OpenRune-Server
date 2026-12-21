@@ -280,12 +280,13 @@ saved completion; `virtual-completions` also accepts the configured virtual comp
 Packet-log-derived combat timings that are approximations rather than proven exact formulas:
 
 - Standard cold attack: per-session 5-tick grid (round start, or `entryTick + 2` when joining
-  mid-round); each grid tick rolls `1/4` attempt chance and `energy / 3500` gate, with a
-  10-tick per-player re-hit cooldown. Message on warning tick, damage on the next tick.
+  mid-round); each grid tick rolls `1/4` attempt chance (`0.2493` across 8,549 eligible slots
+  in the v243.1 captures) and `energy / 3500` gate, with a 10-tick per-player re-hit cooldown.
+  Message on warning tick, damage on the next tick.
 - Special attacks: round-start 5-tick grid; attempt chance `9/20` and gate
   `1 - energy / 3500`. The v243.1 captures fit `0.4522 ± 0.008`, so `9/20` (0.45) is an
-  empirical approximation (4/9 and 5/11 are statistically indistinguishable). Subtype
-  weights are the verified `18:7:7` split of 32 (light/heavy/pyro).
+  empirical approximation (4/9 = 0.4444 and 5/11 = 0.4545 are statistically indistinguishable).
+  Subtype weights are the verified `18:7:7` split of 32 (light/heavy/pyro).
 - Area attacks: per-session 20-tick timer with a `2/5` cast roll and arbitrary mod-20 phase.
   A broad mod-4 phase bias appears in some worlds, but genuine non-mod-4 tracks are present
   in captures, so no phase restriction is forced.
@@ -300,8 +301,23 @@ Packet-log-derived combat timings that are approximations rather than proven exa
   least 50 Firemaking to take on the Wintertodt.") and the crate-tool take/refusal/space lines
   follow the unfinished-potion crate wording captured in-game; neither path was exercised in the
   Wintertodt packet captures.
-- Warmth-saving items follow the Wiki rather than packet captures: a worn ring of life saves at
-  warmth strictly below 10% by teleporting to the respawn point and being consumed, and a worn
-  Phoenix necklace triggers at 20% or less, restores 30% warmth (300 units) and is consumed.
-  Lunar Heal Other warmth sharing, Escape crystal inactivity teleports and the Defence cape's
-  toggleable Ring of Life effect remain absent because those broader systems are not implemented.
+- Warmth-saving items follow the Wiki and item transcripts rather than packet captures: a worn
+  ring of life saves at warmth strictly below 10% by teleporting to the respawn point and being
+  consumed; a worn Phoenix necklace triggers at 20% or less, restores 30% warmth (300 units) and
+  is consumed; a worn Defence cape or max cape saves below 10% without being consumed (message
+  "Your cape saves you.") while the `rol_toggle` varbit is 0.
+- Lunar Heal Other converts warmth at 100 warmth units per Hitpoint (full warmth is 10
+  Hitpoints-equivalent). A cast transfers up to 75% of the caster's current Hitpoints, capped
+  to the target's missing Hitpoints (or missing warmth rounded up to whole Hitpoints), costs
+  that amount from the caster and restores the same amount to the target; it requires at least
+  11% of the caster's maximum Hitpoints, Accept Aid on the target, and a 10-tile range. The
+  v243.1 captures contain no Heal Other casts, so these details rest on the Wiki rather than
+  captured packets.
+- Escape crystal auto-activation (armed via `teleport_crystal_afk_mode`) fires on Wintertodt
+  cold damage after the configured inactivity delay (default 180s, range 2–300s) or immediately
+  within 10 ticks of login; it never fires while the player has a route, and if a qualifying
+  hit lands during movement it fires once movement stops. Any incoming game message except
+  idle and map-build-complete resets the inactivity cycle. Worn crystals configured with
+  `teleport_crystal_rol` save below 10% warmth like a ring of life. The `Auto-afk` item label
+  is cache-defined, but the toggle/configure dialogue wording follows the Wiki transcript,
+  and queued stop-movement activation rests on the Wiki rather than v243.1 captures.

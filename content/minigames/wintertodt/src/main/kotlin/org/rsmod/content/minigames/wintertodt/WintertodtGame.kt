@@ -16,6 +16,7 @@ import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Locale
+import java.util.WeakHashMap
 import kotlin.math.min
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.params
@@ -102,6 +103,7 @@ constructor(
     private data class Pending(val at: Int, val action: () -> Unit)
 
     private val sessions = linkedMapOf<Player, WintertodtSession>()
+    private val loginCycles = WeakHashMap<Player, Int>()
     private val braziers = Wintertodt.BRAZIER_COORDS.mapIndexed { i, coords -> Brazier(i, coords) }
     private val areaOffsets = listOf(-1 to -1, -1 to 1, 1 to -1, 1 to 1)
     private val brazierWarningOffsets = listOf(0 to 0, -1 to 0, 1 to 0, 0 to -1, 0 to 1)
@@ -230,6 +232,7 @@ constructor(
         processPending()
         applyPendingWarmthRegen()
         tickActions()
+        tickEscapeCrystalPending()
         if (phase == Phase.ACTIVE && braziers.all { it.state == BrazierState.BROKEN }) {
             allBraziersBrokenThisRound = true
         }
@@ -306,6 +309,8 @@ constructor(
     }
 
     fun onLogin(player: Player) {
+        player.lastActivityCycle = mapClock.cycle
+        loginCycles[player] = mapClock.cycle
         player.wintWarmth = Wintertodt.WARMTH_MAX
         player.wintAreaAttack = 0
         if (Wintertodt.isInPrison(player.coords)) {
@@ -318,6 +323,7 @@ constructor(
         stopAction(player)
         brazierActions.remove(player)
         sessions.remove(player)
+        loginCycles.remove(player)
         player.wintAreaAttack = 0
         if (Wintertodt.isInPrison(player.coords)) {
             PathingEntityCommon.teleport(player, flags, randomExit())
@@ -1963,8 +1969,18 @@ constructor(
                 endTime = 0,
             ),
         )
+        var saved = false
+        if (next > 0) {
+            when {
+                player.routeDestination.isEmpty() ->
+                    saved = saveByEscapeCrystalAutoTeleport(player)
+                escapeCrystalAfkReady(player) ->
+                    sessions[player]?.escapeCrystalPending = true
+            }
+        }
         if (
-            next in 1..Wintertodt.WARMTH_MAX * 20 / 100 &&
+            !saved &&
+                next in 1..Wintertodt.WARMTH_MAX * 20 / 100 &&
                 consumePhoenixNecklace(player)
         ) {
             next = min(Wintertodt.WARMTH_MAX, next + Wintertodt.WARMTH_MAX * 30 / 100)
@@ -1972,8 +1988,9 @@ constructor(
             player.mes("Your phoenix necklace heals you, but is destroyed in the process.")
             updateHud()
         }
-        val saved =
-            next in 1 until Wintertodt.WARMTH_MAX / 10 && saveByRingOfLife(player)
+        if (!saved && next in 1 until Wintertodt.WARMTH_MAX / 10) {
+            saved = saveByRingOfLife(player) || saveByDefenceCape(player)
+        }
         if (!saved && next in 1 until Wintertodt.WARMTH_MAX / 10 && player.wintRedemption != 0) {
             player.disablePrayers()
             player.wintRedemption = 0
@@ -2146,15 +2163,114 @@ constructor(
     private fun saveByRingOfLife(player: Player): Boolean {
         val slot = Wearpos.Ring.slot
         val ring = player.worn[slot] ?: return false
-        if (!ring.isType(Wintertodt.RING_OF_LIFE)) return false
-        if (player.invDel(player.worn, Wintertodt.RING_OF_LIFE, 1, slot = slot).failure) {
+        when {
+            ring.isType(Wintertodt.RING_OF_LIFE) -> {
+                if (player.invDel(player.worn, Wintertodt.RING_OF_LIFE, 1, slot = slot).failure) {
+                    return false
+                }
+                player.rebuildAppearance()
+                player.mes("Your ring of life saves you and is destroyed in the process.")
+                teleportToRespawn(player)
+                return true
+            }
+            ring.isType(Wintertodt.ESCAPE_CRYSTAL) && player.escapeCrystalRingOfLife != 0 -> {
+                if (!consumeEscapeCrystal(player)) return false
+                player.mes("Your escape crystal saves you and is destroyed in the process.")
+                teleportToRespawn(player)
+                return true
+            }
+            else -> return false
+        }
+    }
+
+    private fun saveByDefenceCape(player: Player): Boolean {
+        if (!wearsDefenceCape(player)) return false
+        if (player.rolToggle != 0) return false
+        player.mes("Your cape saves you.")
+        teleportToRespawn(player)
+        return true
+    }
+
+    private fun tickEscapeCrystalPending() {
+        for (session in sessions.values.toList()) {
+            if (!session.escapeCrystalPending) continue
+            val player = session.player
+            if (player.routeDestination.isNotEmpty()) continue
+            session.escapeCrystalPending = false
+            if (player.wintWarmth > 0) saveByEscapeCrystalAutoTeleport(player)
+        }
+    }
+
+    private fun saveByEscapeCrystalAutoTeleport(player: Player): Boolean {
+        if (!escapeCrystalAutoFires(player)) return false
+        if (!consumeEscapeCrystal(player)) return false
+        sessions[player]?.escapeCrystalPending = false
+        player.mes("Your escape crystal saves you and is destroyed in the process.")
+        teleportToRespawn(player)
+        return true
+    }
+
+    private fun escapeCrystalAutoFires(player: Player): Boolean {
+        if (player.routeDestination.isNotEmpty()) return false
+        return escapeCrystalAfkReady(player)
+    }
+
+    private fun escapeCrystalAfkReady(player: Player): Boolean {
+        if (player.escapeCrystalAfkMode == 0) return false
+        if (!carriesEscapeCrystal(player)) return false
+        val login = loginCycles[player]
+        if (login != null && mapClock.cycle - login <= Wintertodt.LOGIN_GRACE_TICKS) return true
+        val elapsed = mapClock.cycle - player.lastActivityCycle
+        if (elapsed < 0) return false
+        return elapsed * 3 >= player.escapeCrystalAfkDelaySeconds * 5
+    }
+
+    private fun carriesEscapeCrystal(player: Player): Boolean =
+        player.inv.count(Wintertodt.ESCAPE_CRYSTAL) > 0 ||
+            player.worn.count(Wintertodt.ESCAPE_CRYSTAL) > 0
+
+    private fun consumeEscapeCrystal(player: Player): Boolean {
+        if (player.inv.count(Wintertodt.ESCAPE_CRYSTAL) > 0) {
+            return !player.invDel(player.inv, Wintertodt.ESCAPE_CRYSTAL, 1).failure
+        }
+        val slot = Wearpos.Ring.slot
+        val worn = player.worn[slot] ?: return false
+        if (!worn.isType(Wintertodt.ESCAPE_CRYSTAL)) return false
+        if (player.invDel(player.worn, Wintertodt.ESCAPE_CRYSTAL, 1, slot = slot).failure) {
             return false
         }
         player.rebuildAppearance()
-        player.mes("Your ring of life saves you and is destroyed in the process.")
+        return true
+    }
+
+    private fun wearsDefenceCape(player: Player): Boolean {
+        val back = player.back?.let { ServerCacheManager.getItem(it.id) } ?: return false
+        return back.internalName == Wintertodt.DEFENCE_CAPE ||
+            back.internalName == Wintertodt.DEFENCE_CAPE_TRIMMED ||
+            back.isContentType("content.max_cape") ||
+            back.internalName.startsWith("obj.skillcape_max")
+    }
+
+    private fun teleportToRespawn(player: Player) {
         PathingEntityCommon.teleport(player, flags, respawnPoint.coords(player))
         if (!Wintertodt.isInPrison(player.coords)) leave(player)
-        return true
+    }
+
+    internal fun inSession(player: Player): Boolean = sessions.containsKey(player)
+
+    internal fun missingWarmth(player: Player): Int {
+        if (!sessions.containsKey(player)) return 0
+        return (Wintertodt.WARMTH_MAX - player.wintWarmth).coerceAtLeast(0)
+    }
+
+    internal fun healWarmth(player: Player, amount: Int): Int {
+        val session = sessions[player] ?: return 0
+        if (amount <= 0) return 0
+        val before = player.wintWarmth
+        val next = min(Wintertodt.WARMTH_MAX, before + amount)
+        player.wintWarmth = next
+        if (next != before) updateHud(session)
+        return next - before
     }
 
     private fun lowestDosePotion(player: Player): Pair<Int, Int>? {

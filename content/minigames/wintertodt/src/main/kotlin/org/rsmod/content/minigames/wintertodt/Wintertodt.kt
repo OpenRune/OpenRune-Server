@@ -163,6 +163,13 @@ internal object Wintertodt {
     const val TORCH_OFFHAND = "obj.wint_torch_offhand"
     const val RING_OF_LIFE = "obj.ring_of_life"
     const val PHOENIX_NECKLACE = "obj.jewl_necklace_of_phoenix"
+    const val DEFENCE_CAPE = "obj.skillcape_defence"
+    const val DEFENCE_CAPE_TRIMMED = "obj.skillcape_defence_trimmed"
+    const val ESCAPE_CRYSTAL = "obj.tob_teleport"
+    const val ESCAPE_CRYSTAL_DEFAULT_DELAY = 180
+    const val ESCAPE_CRYSTAL_MIN_DELAY = 2
+    const val ESCAPE_CRYSTAL_MAX_DELAY = 300
+    const val LOGIN_GRACE_TICKS = 10
 
     const val HUD = "interface.wint_status"
     const val HUD_TARGET = "component.toplevel_osrs_stretch:overlay_hud"
@@ -251,6 +258,7 @@ internal class WintertodtSession(val player: Player) {
     var nextAreaAttack: Int = 0
     var standardAnchor: Int = 0
     var pendingWarmthRegen: Int = 0
+    var escapeCrystalPending: Boolean = false
 }
 
 internal var Player.wintWarmth by intVarBit("varbit.wint_warmth")
@@ -260,6 +268,17 @@ internal var Player.wintRespawnDelay by intVarBit("varbit.wint_transmit_respawnd
 internal var Player.wintAreaAttack by intVarBit("varbit.wint_area_attack")
 internal var Player.wintRapidHeal by intVarBit("varbit.prayer_rapidheal")
 internal var Player.wintRedemption by intVarBit("varbit.prayer_redemption")
+internal var Player.rolToggle by intVarBit("varbit.rol_toggle")
+internal var Player.escapeCrystalAfkMode by intVarBit("varbit.teleport_crystal_afk_mode")
+internal var Player.escapeCrystalAfkDelay by intVarBit("varbit.teleport_crystal_afk_delay")
+internal var Player.escapeCrystalRingOfLife by intVarBit("varbit.teleport_crystal_rol")
+
+internal val Player.escapeCrystalAfkDelaySeconds: Int
+    get() =
+        escapeCrystalAfkDelay.takeIf {
+            it in Wintertodt.ESCAPE_CRYSTAL_MIN_DELAY..Wintertodt.ESCAPE_CRYSTAL_MAX_DELAY
+        } ?: Wintertodt.ESCAPE_CRYSTAL_DEFAULT_DELAY
+
 internal var Player.wintertodtHouseLocation by intVarBit("varbit.poh_house_location")
 internal var Player.wintertodtKills by intVarp("varp.total_wintertodt_kills")
 internal var Player.wintertodtLifetimeScore by intVarp("varp.wintertodt_lifetime_score")
