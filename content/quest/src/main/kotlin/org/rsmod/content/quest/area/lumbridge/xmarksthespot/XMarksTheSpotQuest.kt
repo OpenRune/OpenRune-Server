@@ -13,8 +13,8 @@ import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestJournalBuilder
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
-import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.rewards
+import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -222,13 +222,12 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
     }
 
     private suspend fun ProtectedAccess.rubLamp() {
-        val stat = chooseLampSkill("Choose the stat you wish to be advanced!") ?: return
-        if (invDel(inv, LAMP).failure) {
-            return
+        withLampSkill("Choose the stat you wish to be advanced!") { stat ->
+            if (invDel(inv, LAMP).failure) return@withLampSkill
+            player.lampUsed = true
+            statAdvance(stat, LAMP_XP)
+            mes("Your wish has been granted!")
         }
-        player.lampUsed = true
-        statAdvance(stat, LAMP_XP)
-        mes("Your wish has been granted!")
     }
 
     private fun orbDistance(coords: CoordGrid): Int =

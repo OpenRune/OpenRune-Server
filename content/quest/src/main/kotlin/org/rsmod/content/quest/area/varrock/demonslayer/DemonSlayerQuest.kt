@@ -14,10 +14,10 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
-import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
+import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -405,12 +405,11 @@ constructor(private val objRepo: ObjRepository, private val scenes: DemonSlayerS
     }
 
     private suspend fun ProtectedAccess.rubLamp() {
-        val stat = chooseLampSkill(LAMP_TITLE, stats = LAMP_STATS) ?: return
-        if (invDel(inv, LAMP).failure) {
-            return
+        withLampSkill(LAMP_TITLE, stats = LAMP_STATS) { stat ->
+            if (invDel(inv, LAMP).failure) return@withLampSkill
+            statAdvance(stat, LAMP_XP)
+            mes("Your wish has been granted!")
         }
-        statAdvance(stat, LAMP_XP)
-        mes("Your wish has been granted!")
     }
 
     private suspend fun Dialogue.prysin() {
