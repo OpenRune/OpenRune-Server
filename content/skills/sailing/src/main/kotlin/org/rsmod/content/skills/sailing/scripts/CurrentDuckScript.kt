@@ -195,21 +195,25 @@ constructor(
         duck.npc.mode = NpcMode.None
         val at = duck.npc.coords
         if (duck.reached < duck.steps.size && duck.steps[duck.reached] == at) {
-            // On the tile the next leg sets off from: the quack as it moves on.
-            if (duck.reached + 1 in duck.legs) {
-                quack(duck, "Quack!", 1)
-            }
-            duck.reached += 1
-            duck.stuckTicks = 0
+            reach(duck)
         } else if (++duck.stuckTicks >= STUCK_TICKS && duck.reached < duck.steps.size) {
             // Something in the water the walk won't cross: on to the current's next tile.
             duck.npc.telejump(collision, duck.steps[duck.reached])
-            duck.npc.walk(duck.steps.drop(duck.reached + 1))
-            duck.stuckTicks = 0
+            reach(duck)
+            duck.npc.walk(duck.steps.drop(duck.reached))
         }
         if (duck.reached >= duck.steps.size) {
             stop(duck)
         }
+    }
+
+    /** The duck is on its next step: the quack if a new leg sets off from it. */
+    private fun reach(duck: Duck) {
+        if (duck.reached + 1 in duck.legs) {
+            quack(duck, "Quack!", 1)
+        }
+        duck.reached += 1
+        duck.stuckTicks = 0
     }
 
     private fun List<CoordGrid>.indexOf(coords: CoordGrid, from: Int): Int {

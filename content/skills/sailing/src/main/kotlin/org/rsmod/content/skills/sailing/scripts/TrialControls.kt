@@ -14,7 +14,6 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.skills.sailing.BoatMoveMode
 import org.rsmod.content.skills.sailing.BoatParts
 import org.rsmod.content.skills.sailing.BoatType
@@ -331,12 +330,11 @@ constructor(
         val paint = BarracudaTrials.PAINT.asRSCM(RSCMType.OBJ)
         val name = ServerCacheManager.getItem(paint)?.name ?: "Barracuda paint"
         while (paintOwed(player) > 0) {
-            if (!access.invAdd(access.inv, BarracudaTrials.PAINT, 1).success) {
+            if (!trials.takeOwedPaint(player)) {
+                // UNVERIFIED: no live capture of a paint claim with a full pack.
                 mesbox("You need room in your inventory to take the rest of your ${name.lowercase()}.")
                 return
             }
-            VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_PAINT_OWED, paintOwed(player) - 1)
-            CollectionLog.grant(player, paint)
             mesbox("${course.masterName} hands you a trial reward: $name.")
         }
     }

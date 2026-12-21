@@ -477,6 +477,9 @@ constructor(
             handBack(course, lost)
             handBackPaint(course)
         }
+        if (controls.paintOwed(access.player) > 0) {
+            return Menu.Main
+        }
         chatNpc(happy, "That's everything I have for you. Good luck in future trials!")
         return Menu.Main
     }

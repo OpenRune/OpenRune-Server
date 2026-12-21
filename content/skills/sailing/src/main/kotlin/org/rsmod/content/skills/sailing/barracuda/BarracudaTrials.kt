@@ -558,9 +558,24 @@ constructor(
             }
             else -> {
                 VarPlayerIntMapSetter.set(player, VARP_PAINT_OWED, player.vars[VARP_PAINT_OWED] + 1)
+                // UNVERIFIED: no live capture of a paint reward with a full pack and bank.
                 player.mes("You've earned ${blue(name)}, but have no room for it. Ask a trial master for your rewards.")
             }
         }
+    }
+
+    /** One paint the trial masters kept into [player]'s pack, if it has room: true when one was handed over. */
+    public fun takeOwedPaint(player: Player): Boolean {
+        if (player.vars[VARP_PAINT_OWED] <= 0) {
+            return false
+        }
+        val paint = PAINT.asRSCM(RSCMType.OBJ)
+        if (!player.invAdd(player.inv, paint, 1).success) {
+            return false
+        }
+        VarPlayerIntMapSetter.set(player, VARP_PAINT_OWED, player.vars[VARP_PAINT_OWED] - 1)
+        CollectionLog.grant(player, paint)
+        return true
     }
 
     /* Leaving */

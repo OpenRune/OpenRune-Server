@@ -158,10 +158,18 @@ class TrialRewardsTest {
             assertEquals(0, player.inv.count(BarracudaTrials.PAINT) + bank.count(BarracudaTrials.PAINT))
             assertEquals(1, player.vars[BarracudaTrials.VARP_PAINT_OWED])
 
-            player.inv[0] = null
-            t.trials.givePaint(player)
-            assertEquals(1, player.inv.count(BarracudaTrials.PAINT))
+            // A claim with the pack still full hands over nothing and keeps it owed.
+            assertFalse(t.trials.takeOwedPaint(player))
             assertEquals(1, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+
+            // One free slot: the claim hands over exactly the one owed, and a second claim nothing.
+            player.inv[0] = null
+            assertTrue(t.trials.takeOwedPaint(player))
+            assertEquals(1, player.inv.count(BarracudaTrials.PAINT))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+            player.inv[1] = null
+            assertFalse(t.trials.takeOwedPaint(player))
+            assertEquals(1, player.inv.count(BarracudaTrials.PAINT) + bank.count(BarracudaTrials.PAINT))
         }
 
     private fun GameTestState.runRewardsTest(body: GameTestScope.(RewardsHolder) -> Unit) =

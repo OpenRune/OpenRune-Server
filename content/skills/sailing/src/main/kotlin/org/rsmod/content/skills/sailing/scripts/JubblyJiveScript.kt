@@ -512,6 +512,9 @@ constructor(
             handBack(course, lost)
             handBackPaint(course)
         }
+        if (controls.paintOwed(access.player) > 0) {
+            return Menu.Main
+        }
         chatNpc(neutral, "Das all re... rewa... prize Gurtob has for creature.")
         return Menu.Main
     }
