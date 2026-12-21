@@ -22,6 +22,9 @@ public class PlayerFaceSquareProcessor {
             if (lastFaceEntity != currentMapClock) {
                 val angle = calculateAngle(pendingFaceSquare, pendingFaceWidth, pendingFaceLength)
                 pendingFaceAngle = EntityFaceAngle.fromOrNull(angle)
+                pendingFaceLoc = pendingFaceSquare
+                pendingFaceLocWidth = pendingFaceWidth
+                pendingFaceLocLength = pendingFaceLength
             }
             resetPendingFaceSquare()
         }

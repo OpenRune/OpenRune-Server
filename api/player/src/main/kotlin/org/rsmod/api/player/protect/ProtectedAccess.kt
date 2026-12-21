@@ -944,6 +944,10 @@ public class ProtectedAccess(
         player.faceSquare(target)
     }
 
+    public fun resetFacing() {
+        player.resetFacing()
+    }
+
     public fun faceDirection(direction: Direction) {
         player.faceDirection(direction)
     }
@@ -2642,6 +2646,7 @@ public class ProtectedAccess(
         mesanim: MesAnimType?,
         text: String,
         title: String = player.displayName,
+        onPage: ProtectedAccess.() -> Unit = {},
     ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
@@ -2655,6 +2660,7 @@ public class ProtectedAccess(
                 lineHeight = lineHeight,
                 title = title,
                 pauseText = constants.cm_pausebutton,
+                onPage = onPage,
                 eventBus = context.eventBus,
             )
         }
@@ -2688,9 +2694,11 @@ public class ProtectedAccess(
         lineHeight: Int,
         title: String,
         pauseText: String,
+        onPage: ProtectedAccess.() -> Unit,
         eventBus: EventBus,
     ) {
         player.ifChatPlayer(title, text, chatanim, pauseText, lineHeight, eventBus)
+        onPage()
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.chat_right:continue")
@@ -2833,6 +2841,7 @@ public class ProtectedAccess(
         type: String,
         mesanim: MesAnimType,
         text: String,
+        onPage: ProtectedAccess.() -> Unit = {},
     ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
@@ -2848,6 +2857,7 @@ public class ProtectedAccess(
                 chatanim = anim,
                 lineHeight = lineHeight,
                 pauseText = constants.cm_pausebutton,
+                onPage = onPage,
                 eventBus = context.eventBus,
             )
         }
@@ -2860,9 +2870,11 @@ public class ProtectedAccess(
         chatanim: SequenceServerType,
         lineHeight: Int,
         pauseText: String,
+        onPage: ProtectedAccess.() -> Unit,
         eventBus: EventBus,
     ) {
         player.ifChatNpcSpecific(title, type, text, chatanim, pauseText, lineHeight, eventBus)
+        onPage()
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.chat_left:continue")
@@ -3253,8 +3265,8 @@ public class ProtectedAccess(
         Cinematic.setMinimapState(player, MinimapState.MinimapNoOp)
     }
 
-    public fun minimapHideMap() {
-        Cinematic.setMinimapState(player, MinimapState.MinimapHidden)
+    public fun minimapHideMap(sync: Boolean = true) {
+        Cinematic.setMinimapState(player, MinimapState.MinimapHidden, sync)
     }
 
     public fun minimapHideCompass() {
@@ -3265,8 +3277,12 @@ public class ProtectedAccess(
         Cinematic.setMinimapState(player, MinimapState.MinimapNoOpCompassHidden)
     }
 
-    public fun minimapReset() {
-        Cinematic.setMinimapState(player, MinimapState.Normal)
+    public fun minimapReset(sync: Boolean = true) {
+        Cinematic.setMinimapState(player, MinimapState.Normal, sync)
+    }
+
+    public fun syncMinimapState() {
+        Cinematic.syncMinimapState(player)
     }
 
     public fun hideTopLevel() {
@@ -3309,12 +3325,15 @@ public class ProtectedAccess(
         Cinematic.closeToplevelTabs(player, context.eventBus)
     }
 
-    public fun closeTopLevelTabsLenient() {
-        Cinematic.closeToplevelTabsLenient(player, context.eventBus)
+    public fun closeTopLevelTabsLenient(syncDrawDistance: Boolean = false) {
+        Cinematic.closeToplevelTabsLenient(player, context.eventBus, syncDrawDistance)
     }
 
-    public fun openTopLevelTabs() {
-        Cinematic.openTopLevelTabs(player, context.eventBus)
+    public fun openTopLevelTabs(
+        syncDrawDistance: Boolean = false,
+        resetCamera: Boolean = false,
+    ) {
+        Cinematic.openTopLevelTabs(player, context.eventBus, syncDrawDistance, resetCamera)
     }
 
     public fun fadeOverlay(
@@ -3348,8 +3367,8 @@ public class ProtectedAccess(
         player.ifCloseSub(interf, context.eventBus)
     }
 
-    public fun ifCloseChat() {
-        player.ifCloseChat(context.eventBus)
+    public fun ifCloseChat(syncBusy: Boolean = true) {
+        player.ifCloseChat(context.eventBus, syncBusy)
     }
 
     public fun ifOpenSide(interf: String) {

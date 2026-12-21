@@ -315,10 +315,10 @@ internal object TelescopeScene {
         )
 
     val Opening: SceneFrame =
-        SceneFrame(CoordGrid(0, 5, 0), 400, CoordGrid(0, 6, 0), 300)
+        SceneFrame(CoordGrid(24, 5, 0), 400, CoordGrid(24, 30, 0), 300)
 
     val PushIn: SceneFrame =
-        SceneFrame(CoordGrid(0, 2, 0), 400, CoordGrid(0, 6, 0), 300)
+        SceneFrame(CoordGrid(24, 10, 0), 400, CoordGrid(24, 30, 0), 300)
 
     fun coords(): List<Pair<String, CoordGrid>> =
         listOf("telescope.vantage" to Vantage, "telescope.ogre" to Ogre) +

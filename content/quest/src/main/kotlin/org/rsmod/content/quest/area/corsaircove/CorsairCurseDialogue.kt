@@ -3,8 +3,10 @@ package org.rsmod.content.quest.area.corsaircove
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.MesAnimType
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quest.manager.Quest
@@ -13,6 +15,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 internal class CorsairCurseDialogue(
     private val quest: Quest,
+    private val npcRepo: NpcRepository,
     private val cutscene: CorsairCurseCutscene,
 ) {
 
@@ -53,11 +56,6 @@ internal class CorsairCurseDialogue(
         startDialogue(npc) { arsen() }
     }
 
-    private fun ProtectedAccess.closeChat() {
-        ifCloseSub("interface.chat_left")
-        ifCloseSub("interface.chat_right")
-    }
-
     private suspend fun Dialogue.tooSickToChat() {
         chatNpc(sad, "Urgh...")
         mesbox("He looks too sick to chat.")
@@ -65,11 +63,11 @@ internal class CorsairCurseDialogue(
 
     private suspend fun Dialogue.throneTock() {
         if (stage < CorsairCurseStage.Complete) {
-            chatNpc(neutral, "Arrr.")
+            tockChat(neutral, "Arrr.")
             return
         }
         while (true) {
-            chatNpc(
+            tockChat(
                 happy,
                 "Arrr, 'tis the young $ladOrLass who helped save my crew from that scoundrel, " +
                     "Ithoi! How be ye this fine day?",
@@ -86,7 +84,7 @@ internal class CorsairCurseDialogue(
             ) {
                 1 -> {
                     chatPlayer(happy, "I'm fine, thanks.")
-                    chatNpc(
+                    tockChat(
                         happy,
                         "Arrr, ye looks fine. Stiff in the spine, firm in the mind an' long in the " +
                             "leg. 'Tis good to see ye again.",
@@ -94,7 +92,7 @@ internal class CorsairCurseDialogue(
                 }
                 2 -> {
                     chatPlayer(quiz, "What is there to do here?")
-                    chatNpc(
+                    tockChat(
                         happy,
                         "Well, ye could maybe explore the ogre caves. Arsen says the ogres be " +
                             "fearsome, though, so watch yer step. An' there be places for ye to " +
@@ -115,13 +113,13 @@ internal class CorsairCurseDialogue(
         when (stage) {
             CorsairCurseStage.NotStarted -> tockOpener()
             CorsairCurseStage.Started -> tockSetsOff()
-            else -> chatNpc(neutral, TockShipLine)
+            else -> tockChat(neutral, TockShipLine)
         }
     }
 
     private suspend fun Dialogue.tockOpener() {
-        chatNpc(sad, "Ahoy, young $ladOrLass.")
-        chatNpc(
+        tockChat(sad, "Ahoy, young $ladOrLass.")
+        tockChat(
             sad,
             "Ahoy, young $ladOrLass. Might ye be able to help me, perhaps? I be in a spot of " +
                 "bother.",
@@ -136,7 +134,7 @@ internal class CorsairCurseDialogue(
                 }
                 else -> {
                     chatPlayer(neutral, TockRefuse)
-                    chatNpc(neutral, "Arrr. Some other time, perhaps...")
+                    tockChat(neutral, "Arrr. Some other time, perhaps...")
                     return
                 }
             }
@@ -145,7 +143,7 @@ internal class CorsairCurseDialogue(
 
     private suspend fun Dialogue.tockWhoAreYou() {
         chatPlayer(quiz, "Who are you?")
-        chatNpc(
+        tockChat(
             happy,
             "I be the Corsair Captain! Captain of the Corsairs of Corsair Cove! My gallant band " +
                 "of corsairs are famed in song and story among all seafarers.",
@@ -153,13 +151,13 @@ internal class CorsairCurseDialogue(
         when (choice2("I've never heard of you.", 1, "That's very interesting; do tell me more.", 2)) {
             1 -> {
                 chatPlayer(neutral, "I've never heard of you.")
-                chatNpc(
+                tockChat(
                     neutral,
                     "Arrr... well, ye can boast of yer ignorance if ye likes, but it don't make ye " +
                         "sound smarter.",
                 )
                 chatPlayer(angry, "...")
-                chatNpc(
+                tockChat(
                     neutral,
                     "Well, as I were saying, young $ladOrLass, I be in a spot of bother, and I " +
                         "thought ye might be able to help.",
@@ -167,7 +165,7 @@ internal class CorsairCurseDialogue(
             }
             else -> {
                 chatPlayer(happy, "That's very interesting; do tell me more.")
-                chatNpc(
+                tockChat(
                     neutral,
                     "Well, as I were saying, young $ladOrLass, I be in a spot of bother, and I " +
                         "thought ye might be able to help.",
@@ -178,17 +176,17 @@ internal class CorsairCurseDialogue(
 
     private suspend fun Dialogue.tockExplainsTheCurse() {
         chatPlayer(quiz, "What kind of help do you need?")
-        chatNpc(
+        tockChat(
             sad,
             "It be about my crew. They be a lazy bunch at times, but they be stout in the heart " +
                 "and strong in the arm, and they don't deserve what's happened to them...",
         )
-        chatNpc(
+        tockChat(
             shifty,
             "It be a curse! A curse has been laid upon my crew! That's the only thing " +
                 "it can be.",
         )
-        chatNpc(
+        tockChat(
             sad,
             "So I need a young $ladOrLass such as yerself to find a way to lift the curse. " +
                 "Will ye help me?",
@@ -203,14 +201,14 @@ internal class CorsairCurseDialogue(
 
         val accept = choice2("Yes.", true, "No.", false, title = "Start The Corsair Curse quest?")
         if (!accept) {
-            chatNpc(neutral, "Arrr. Some other time, perhaps...")
+            tockChat(neutral, "Arrr. Some other time, perhaps...")
             return
         }
 
         quest.setQuestStage(access, CorsairCurseStage.Started)
 
         chatPlayer(happy, "Sure, I'll try to help with your curse.")
-        chatNpc(
+        tockChat(
             happy,
             "Arrr! Thanks, young $ladOrLass. And a worthy $ladOrLass ye must surely be, brave in " +
                 "the heart and stiff in the spine.",
@@ -233,15 +231,18 @@ internal class CorsairCurseDialogue(
             CorsairCurseRefs.Captain1Op,
             neutral,
             TockShipLine,
-        )
+        ) { syncMinimapState() }
         chatPlayer(
             happy,
             "West of Rimmington, you say?<br>Okay, I'll meet you on board your ship there.",
         )
 
         quest.setQuestStage(access, CorsairCurseStage.TockSailedAhead)
+        npc?.let { if (it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
+        access.ifCloseSub("interface.chat_right")
         access.soundSynth(WalkOffSound)
         mesbox("Captain Tock swaggers off towards Rimmington.")
+        access.ifCloseSub("interface.messagebox")
         access.closeFadeOverlayNow()
     }
 
@@ -1485,6 +1486,10 @@ internal class CorsairCurseDialogue(
 
         private const val WalkOffSound = "synth.royal_footsteps"
     }
+}
+
+internal suspend fun Dialogue.tockChat(mesanim: MesAnimType, text: String) {
+    chatNpcSpecific("Captain Tock", CorsairCurseRefs.Captain1Op, mesanim, text)
 }
 
 internal val Dialogue.ladOrLass: String

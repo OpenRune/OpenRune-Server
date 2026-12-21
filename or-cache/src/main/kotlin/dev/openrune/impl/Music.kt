@@ -59,7 +59,7 @@ object Music {
             row("dbrow.music_modern_corsair_cove") {
                 column(0, "corsair_cove")
                 columnRSCM(1, "dbrow.music_ontheshore")
-                column(2, false)
+                column(2, true)
             }
 
             row("dbrow.music_modern_feldip_hills") {
@@ -70,7 +70,30 @@ object Music {
                     "dbrow.music_chompy_hunt",
                     "dbrow.music_jungle_hunt",
                 )
-                column(2, false)
+                column(2, true)
+            }
+
+            row("dbrow.music_modern_falador_south") {
+                column(0, "falador_south")
+                columnRSCM(
+                    1,
+                    "dbrow.music_long_way_home",
+                    "dbrow.music_miles_away",
+                    "dbrow.music_nightfall",
+                )
+                column(2, true)
+            }
+
+            row("dbrow.music_modern_port_sarim") {
+                column(0, "port_sarim")
+                columnRSCM(1, "dbrow.music_sea_shanty2")
+                column(2, true)
+            }
+
+            row("dbrow.music_modern_rimmington") {
+                column(0, "rimmington")
+                columnRSCM(1, "dbrow.music_attention", "dbrow.music_emperor")
+                column(2, true)
             }
         }
 

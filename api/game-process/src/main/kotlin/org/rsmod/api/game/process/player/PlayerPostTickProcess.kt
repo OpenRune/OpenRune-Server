@@ -13,6 +13,7 @@ import org.rsmod.game.entity.PlayerPersistenceHints
 import org.rsmod.game.entity.util.EntityFaceAngle
 import org.rsmod.game.entity.util.ShuffledPlayerList
 import org.rsmod.game.seq.EntitySeq
+import org.rsmod.map.CoordGrid
 
 public class PlayerPostTickProcess
 @Inject
@@ -73,11 +74,11 @@ constructor(
             try {
                 player.tryOrDisconnect {
                     processMapChanges()
-                    processZoneUpdates()
                     processInvUpdates()
                     processStatUpdates()
                     processRunUpdates()
                     processClientCycle()
+                    processZoneUpdates()
                     processClientState()
                     cleanUpPendingUpdates()
                 }
@@ -157,6 +158,10 @@ constructor(
         pendingRunWeight = false
         pendingExactMove = null
         pendingFaceAngle = EntityFaceAngle.NULL
+        pendingFaceLoc = CoordGrid.NULL
+        pendingFaceLocWidth = 1
+        pendingFaceLocLength = 1
+        pendingFaceReset = false
         pendingSequence = EntitySeq.NULL
         pendingSpotanims.clear()
         activeHeadbars.clear()

@@ -120,6 +120,8 @@ constructor(
 
     private fun Player.sendVars() {
         chatboxUnlocked = displayName.isNotBlank()
+        val extraHealthBarVarp = "varp.hpbar_hud_show_extra_bar".asRSCM(RSCMType.VARP)
+        vars.backing.putIfAbsent(extraHealthBarVarp, -1)
         resyncAllVars()
     }
 

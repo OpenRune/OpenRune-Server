@@ -3,11 +3,18 @@ package org.rsmod.api.game.process.player
 import dev.openrune.map.MapSingletons
 import jakarta.inject.Inject
 import kotlin.collections.iterator
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.square.MapSquareKey
 
-public class PlayerAreaProcessor @Inject constructor(private val regions: RegionRegistry) {
+public class PlayerAreaProcessor
+@Inject
+constructor(
+    private val regions: RegionRegistry,
+    private val musicPlayer: MusicPlayer,
+) {
     public fun process(player: Player) {
         player.processAreaChange()
     }
@@ -21,6 +28,7 @@ public class PlayerAreaProcessor @Inject constructor(private val regions: Region
         if (!processAreas) {
             return
         }
+        val previousCoords = lastProcessedAreaCoord
         lastProcessedAreaCoord = coords
 
         val normalizedCoords = normalizedCoords()
@@ -29,11 +37,13 @@ public class PlayerAreaProcessor @Inject constructor(private val regions: Region
             MapSingletons.areaIndex.putAreasIncludingParents(normalizedCoords, pendingAreas)
         }
 
+        var areasChanged = false
         for (area in activeAreas.iterator()) {
             if (area in pendingAreas) {
                 continue
             }
             engineQueueAreaExit(area)
+            areasChanged = true
         }
 
         for (area in pendingAreas.iterator()) {
@@ -41,10 +51,20 @@ public class PlayerAreaProcessor @Inject constructor(private val regions: Region
                 continue
             }
             engineQueueArea(area)
+            areasChanged = true
         }
 
         activeAreas.clear()
         activeAreas.addAll(pendingAreas)
+
+        if (
+            !forceExitAreas &&
+                !areasChanged &&
+                previousCoords != CoordGrid.NULL &&
+                MapSquareKey.from(previousCoords) != MapSquareKey.from(coords)
+        ) {
+            musicPlayer.onMapSquareChange(this)
+        }
     }
 
     private fun Player.normalizedCoords(): CoordGrid =

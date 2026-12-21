@@ -42,17 +42,8 @@ class AudioSettingsScript @Inject constructor(private val musicPlayer: MusicPlay
     private var Player.optionAreaSoundsSavedLegacy by intVarBit("varbit.option_areasounds_saved")
 
     override fun ScriptContext.startup() {
-
         onPlayerLogin {
-            listOf(
-                "component.settings_side:master_slider_bobble",
-                "component.settings_side:music_slider_bobble",
-                "component.settings_side:sound_slider_bobble",
-                "component.settings_side:areasounds_slider_bobble",
-                "component.settings:settings_clickzone",
-            ).forEach {
-                player.ifSetEvents(it, -1..-1, IfEvent.ScriptTrigger)
-            }
+            player.ifSetEvents("component.settings:settings_clickzone", -1..-1, IfEvent.ScriptTrigger)
         }
 
         onIfOverlayButton("component.settings_side:master_icon") { player.toggleMaster() }

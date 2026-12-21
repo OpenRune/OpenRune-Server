@@ -20,10 +20,12 @@ public object MapTileDecoder {
                                 break
                             }
                             opcode == 1 -> {
+                                def[x, z, level] = MapTileSimpleDefinition.TILE_PRESENT
                                 cursor = buf.readByte(cursor)
                                 break
                             }
                             opcode <= 49 -> {
+                                def[x, z, level] = MapTileSimpleDefinition.TILE_PRESENT
                                 cursor = buf.readShort(cursor)
                                 val id = cursor.value.toShort().toInt()
                                 if (id != 0) {
@@ -31,6 +33,7 @@ public object MapTileDecoder {
                                 }
                             }
                             opcode <= 81 -> {
+                                def[x, z, level] = MapTileSimpleDefinition.TILE_PRESENT
                                 val rule = (opcode - 49).toByte().toInt()
                                 if ((rule and MapTileDefinition.BLOCK_MAP_SQUARE) != 0) {
                                     def[x, z, level] = MapTileSimpleDefinition.BLOCK_MAP_SQUARE
@@ -43,6 +46,7 @@ public object MapTileDecoder {
                                 }
                             }
                             else -> {
+                                def[x, z, level] = MapTileSimpleDefinition.TILE_PRESENT
                                 val id = (opcode - 81).toShort().toInt()
                                 if (id != 0) {
                                     def[x, z, level] = MapTileSimpleDefinition.COLOURED

@@ -19,6 +19,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 public class PlayerZoneUpdateProcessor
 @Inject
@@ -27,6 +28,7 @@ constructor(
     private val locReg: LocRegistry,
     private val objReg: ObjRegistry,
     private val enclosedBuffers: SharedZoneEnclosedBuffers,
+    private val collision: CollisionFlagMap,
 ) {
     public fun computeEnclosedBuffers() {
         enclosedBuffers.computeSharedBuffers()
@@ -110,7 +112,7 @@ constructor(
         sendPersistentLocs(spawnedLocs)
 
         val spawnedObjs = objReg.findAll(zone)
-        sendPersistentObjs(buildArea, zoneBase, spawnedObjs, observerUUID)
+        sendPersistentObjs(spawnedObjs, observerUUID)
     }
 
     private fun Player.sendPersistentLocs(locs: Sequence<LocInfo>) {
@@ -120,19 +122,12 @@ constructor(
         }
     }
 
-    private fun Player.sendPersistentObjs(
-        buildArea: CoordGrid,
-        zoneBase: CoordGrid,
-        objs: Sequence<Obj>,
-        observerId: Long?,
-    ) {
-        val updates = ArrayList<ZoneProt>()
+    private fun Player.sendPersistentObjs(objs: Sequence<Obj>, observerId: Long?) {
         for (obj in objs) {
-            val prot = ZoneUpdateTransformer.toPersistentObjAdd(obj, observerId, currentMapClock) ?: continue
-            updates += prot
-        }
-        if (updates.isNotEmpty()) {
-            sendZonePlayerEnclosedUpdates(buildArea, zoneBase, updates)
+            val prot =
+                ZoneUpdateTransformer.toPersistentObjAddSpecific(obj, observerId, currentMapClock)
+                    ?: continue
+            client.write(prot)
         }
     }
 
@@ -231,7 +226,7 @@ constructor(
             val deltaX = zoneBase.x - buildArea.x
             val deltaZ = zoneBase.z - buildArea.z
             val viewable = deltaX in BUILD_AREA_BOUNDS && deltaZ in BUILD_AREA_BOUNDS
-            if (viewable) {
+            if (viewable && collision.isZoneAllocated(zoneBase.x, zoneBase.z, zoneBase.level)) {
                 zones.add(zone)
             }
         }

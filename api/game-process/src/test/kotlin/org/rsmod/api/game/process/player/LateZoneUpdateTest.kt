@@ -29,6 +29,7 @@ import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 class LateZoneUpdateTest {
     @Test fun movementTriggeredLadderIsEncodedOnFirstApproachAndOnLeaveAndReentry() {
@@ -80,12 +81,21 @@ class LateZoneUpdateTest {
         private val objs = mockk<ObjRegistry>()
         private val regions = mockk<RegionRegistry>()
         private val shared = SharedZoneEnclosedBuffers(updates, ZonePartialEnclosedCacheBuffer())
-        private val zones = PlayerZoneUpdateProcessor(updates, locs, objs, shared)
+        private val collision = CollisionFlagMap()
+        private val zones =
+            PlayerZoneUpdateProcessor(updates, locs, objs, shared, collision)
         private val occupants = mutableSetOf<Player>()
         var ladder: LocInfo? = null
         private val failures = mutableListOf<Throwable>()
         private val process: PlayerPostTickProcess
         init {
+            val center = ZoneKey.from(INSIDE)
+            for (x in -PlayerZoneUpdateProcessor.ZONE_VIEW_RADIUS..PlayerZoneUpdateProcessor.ZONE_VIEW_RADIUS) {
+                for (z in -PlayerZoneUpdateProcessor.ZONE_VIEW_RADIUS..PlayerZoneUpdateProcessor.ZONE_VIEW_RADIUS) {
+                    val base = center.translate(x, z).toCoords()
+                    collision.allocateIfAbsent(base.x, base.z, base.level)
+                }
+            }
             every { regions[any<CoordGrid>()] } returns null
             every { locs.findAllSpawned(any()) } answers { emptySequence() }
             every { locs.findAllSpawned(ZoneKey.from(LADDER)) } answers { listOfNotNull(ladder).asSequence() }

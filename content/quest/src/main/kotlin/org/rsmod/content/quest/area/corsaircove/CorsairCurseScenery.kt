@@ -1,10 +1,11 @@
 package org.rsmod.content.quest.area.corsaircove
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.types.MoveRestrict
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.mesanims
 import org.rsmod.api.player.hook.SpadeDigHook
-import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.repo.loc.LocRepository
@@ -28,6 +29,7 @@ internal class CorsairCurseScenery(
     private val collision: CollisionFlagMap,
     private val worldRepo: WorldRepository,
     private val cutscene: CorsairCurseCutscene,
+    private val music: MusicPlayer,
 ) : SpadeDigHook {
 
     override fun claims(player: Player): Boolean {
@@ -114,7 +116,7 @@ internal class CorsairCurseScenery(
         startDialogue { chatPlayer(confused, "Let's see if I can find that mermaid he saw...") }
 
         anim(CorsairCurseRefs.TelescopeAnim)
-        player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = TelescopeMusicFade)
+        music.stopForCutscene(player, TelescopeMusicFade)
         val line =
             if (player.hasCompletedBigChompy()) {
                 "That doesn't look anything like a mermaid.<br>That's Bugs, the son of that chompy " +
@@ -130,8 +132,14 @@ internal class CorsairCurseScenery(
             chatPlayer(laugh, line)
         }
 
-        closeFadeOverlayNow()
+        player.ui.removeQueuedCloseSub(
+            ServerCacheManager.fromComponent("component.chatbox:chatmodal")
+        )
+        delay(1)
 
+        ifCloseChat()
+        closeFadeOverlayNow()
+        music.restoreAfterCutscene(player)
         checkTheoriesRuledOut()
     }
 
@@ -140,7 +148,7 @@ internal class CorsairCurseScenery(
 
         val line =
             if (statBase(CraftingStat) >= CraftingLevelForClockwork) {
-                "That's not possessed.<br>That sounds more like clockwork. In fact I've got the " +
+                "That's not possessed.<br>That sounds more like clockwork.<br>In fact I've got the " +
                     "Crafting level to make those."
             } else {
                 "That's not possessed.<br>That sounds more like clockwork."
@@ -229,6 +237,7 @@ internal class CorsairCurseScenery(
                 shocked,
                 "Well, I guess that proves he's well enough to get up! And apparently he knows " +
                     "some magic too.",
+                onPage = { syncMinimapState() },
             )
         }
         closeFadeOverlayNow()

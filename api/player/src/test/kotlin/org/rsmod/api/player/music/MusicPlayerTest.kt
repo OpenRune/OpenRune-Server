@@ -125,6 +125,92 @@ class MusicPlayerTest {
         assertTrue(muted.client.hasNone<MidiSongV2>())
     }
 
+    @Test
+    fun `replaying the current track resends midi without changing the track row`() {
+        val f = Fixture(MusicPlayMode.Area)
+        val track = f.unlockable.first()
+        f.unlock(track)
+        f.musicPlayer.play(f.player, track)
+        val row = f.player.vars["varp.music_current_track"]
+        f.client.clearOutgoing()
+
+        f.musicPlayer.play(f.player, track)
+
+        assertTrue(f.client.hasAny<MidiSongV2>())
+        assertEquals(row, f.player.vars["varp.music_current_track"])
+    }
+
+    @Test
+    fun `changing map square replays the current area track`() {
+        val f = Fixture(MusicPlayMode.Area)
+        val (area, _) = f.musicArea()
+        f.musicPlayer.enterArea(f.player, area)
+        val row = f.player.vars["varp.music_current_track"]
+        f.client.clearOutgoing()
+
+        f.musicPlayer.onMapSquareChange(f.player)
+
+        assertTrue(f.client.hasAny<MidiSongV2>())
+        assertEquals(row, f.player.vars["varp.music_current_track"])
+    }
+
+    @Test
+    fun `cutscene stop suppresses area playback until restored`() {
+        val f = Fixture(MusicPlayMode.Area)
+        val (area, _) = f.musicArea()
+        f.musicPlayer.enterArea(f.player, area)
+        f.client.clearOutgoing()
+
+        f.musicPlayer.stopForCutscene(f.player, 50)
+
+        val silence = f.client.single<MidiSongV2>()
+        assertEquals(50, silence.fadeOutSpeed)
+        assertEquals(-1, f.player.vars["varp.music_current_track"])
+        f.client.clearOutgoing()
+
+        f.musicPlayer.onMapSquareChange(f.player)
+        f.musicPlayer.enterArea(f.player, area)
+        f.musicPlayer.playNextIfIdle(f.player)
+        f.musicPlayer.playNext(f.player)
+
+        assertTrue(f.client.hasNone<MidiSongV2>())
+        assertEquals(-1, f.player.vars["varp.music_current_track"])
+
+        f.musicPlayer.restoreAfterCutscene(f.player)
+
+        val restored = f.client.single<MidiSongV2>()
+        assertEquals(0, restored.fadeOutSpeed)
+        assertEquals(0, restored.fadeInDelay)
+        assertTrue(f.player.currMusicId != 0)
+        assertTrue(f.player.vars["varp.music_current_track"] >= 0)
+    }
+
+    @Test
+    fun `deferred area playback after restore waits for the next cycle`() {
+        val f = Fixture(MusicPlayMode.Area)
+        val (area, _) = f.musicArea()
+        f.player.currentMapClock = 10
+        f.musicPlayer.enterArea(f.player, area)
+        f.musicPlayer.stopForCutscene(f.player, 50)
+        f.client.clearOutgoing()
+
+        f.player.currentMapClock = 20
+        f.musicPlayer.restoreAfterCutscene(f.player)
+        assertTrue(f.client.hasAny<MidiSongV2>())
+        val track = f.player.vars["varp.music_current_track"]
+        f.client.clearOutgoing()
+
+        f.musicPlayer.exitArea(f.player, area)
+        f.musicPlayer.enterArea(f.player, area)
+
+        assertTrue(f.client.hasNone<MidiSongV2>())
+        assertEquals(track, f.player.vars["varp.music_current_track"])
+
+        f.player.currentMapClock = 21
+        f.musicPlayer.enterArea(f.player, area)
+        assertTrue(f.client.hasAny<MidiSongV2>())
+    }
+
     private class Fixture(mode: MusicPlayMode) {
         val random = FixedRandom(0)
         val client = CaptureClient()

@@ -45,7 +45,7 @@ class RspAvatarSync(private val infos: Infos) {
         player.applyExactMove()
         player.applyPublicMessage()
         player.applyFacePathingEntity()
-        player.applyFaceAngle()
+        player.applyFaceTarget()
         player.applyAnim()
         player.applySpotanims()
         player.applySay()
@@ -123,7 +123,22 @@ class RspAvatarSync(private val infos: Infos) {
         }
     }
 
-    private fun Player.applyFaceAngle() {
+    private fun Player.applyFaceTarget() {
+        if (pendingFaceReset) {
+            playerExtendedInfo.resetFacing(instant = false, walkMode = 0)
+            return
+        }
+        if (pendingFaceLoc != CoordGrid.NULL) {
+            playerExtendedInfo.setFaceLoc(
+                pendingFaceLoc.x,
+                pendingFaceLoc.z,
+                sizeX = pendingFaceLocWidth,
+                sizeZ = pendingFaceLocLength,
+                instant = false,
+                walkMode = 0,
+            )
+            return
+        }
         if (pendingFaceAngle != EntityFaceAngle.NULL) {
             playerExtendedInfo.setFaceAngle(pendingFaceAngle.intValue)
         }

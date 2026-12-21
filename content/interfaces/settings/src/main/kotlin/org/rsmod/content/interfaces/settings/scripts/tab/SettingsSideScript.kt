@@ -30,13 +30,14 @@ class SettingsSideScript @Inject constructor(private val protectedAccess: Protec
     }
 
     private fun Player.updateIfEvents() {
-        ifSetEvents("component.settings_side:music_bobble_container", 0..21, IfEvent.Op1)
-        ifSetEvents("component.settings_side:sound_bobble_container", 0..21, IfEvent.Op1)
-        ifSetEvents("component.settings_side:areasounds_bobble_container", 0..21, IfEvent.Op1)
-        ifSetEvents("component.settings_side:master_bobble_container", 0..21, IfEvent.Op1)
+        ifSetEvents("component.settings_side:master_slider_bobble", -1..-1, IfEvent.ScriptTrigger)
+        ifSetEvents("component.settings_side:music_slider_bobble", -1..-1, IfEvent.ScriptTrigger)
+        ifSetEvents("component.settings_side:sound_slider_bobble", -1..-1, IfEvent.ScriptTrigger)
+        ifSetEvents("component.settings_side:areasounds_slider_bobble", -1..-1, IfEvent.ScriptTrigger)
         ifSetEvents("component.settings_side:attack_priority_player_buttons", 1..5, IfEvent.Op1)
         ifSetEvents("component.settings_side:attack_priority_npc_buttons", 1..4, IfEvent.Op1)
         ifSetEvents("component.settings_side:display_dynamic_setting_1_buttons", 1..3, IfEvent.Op1)
+        ifSetEvents("component.settings_side:display_dynamic_setting_2_buttons", 1..3, IfEvent.Op1)
         ifSetEvents("component.settings_side:brightness_bobble_container", 0..21, IfEvent.Op1)
     }
 

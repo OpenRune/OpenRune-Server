@@ -190,8 +190,12 @@ public class Dialogue(
     }
 
     /** @see [ProtectedAccess.chatPlayer] */
-    public suspend fun chatPlayer(mesanim: MesAnimType, text: String) {
-        access.chatPlayer(mesanim, text)
+    public suspend fun chatPlayer(
+        mesanim: MesAnimType,
+        text: String,
+        onPage: ProtectedAccess.() -> Unit = {},
+    ) {
+        access.chatPlayer(mesanim, text, onPage = onPage)
     }
 
     /** @see [ProtectedAccess.chatNpc] */
@@ -215,8 +219,9 @@ public class Dialogue(
         type: String,
         mesanim: MesAnimType,
         text: String,
+        onPage: ProtectedAccess.() -> Unit = {},
     ) {
-        access.chatNpcSpecific(title, type, mesanim, text)
+        access.chatNpcSpecific(title, type, mesanim, text, onPage)
     }
 
     /** @see [ProtectedAccess.chatNpcSpecificNp] */

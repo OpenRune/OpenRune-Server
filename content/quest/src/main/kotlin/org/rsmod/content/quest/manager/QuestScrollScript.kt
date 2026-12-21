@@ -43,6 +43,7 @@ class QuestScrollScript @Inject constructor(private val eventBus: EventBus) : Pl
             player.ifCloseSub("interface.questscroll", eventBus)
         }
         onIfModalButton("component.questscroll:close_button") { closeScroll() }
+        onIfModalButton("component.quest_rating:close") { closeRating() }
         onIfClose("interface.questscroll") {
             player.attr.remove(SCROLL_CONTINUATION)
             if (player.questScrollClosesFade) {
@@ -59,6 +60,16 @@ class QuestScrollScript @Inject constructor(private val eventBus: EventBus) : Pl
         ifCloseSub("interface.questscroll")
         // The client sends close_modal with this click, and the engine handles it after the
         // button, so the continuation runs from a queue that the modal close leaves alone.
+        if (continuation != null) {
+            queue(SCROLL_CONTINUE_QUEUE, 1, continuation)
+        }
+    }
+
+    private fun ProtectedAccess.closeRating() {
+        val continuation = player.attr[SCROLL_CONTINUATION]
+        player.attr.remove(SCROLL_CONTINUATION)
+        ifCloseSub("interface.questscroll")
+        ifCloseSub("interface.quest_rating")
         if (continuation != null) {
             queue(SCROLL_CONTINUE_QUEUE, 1, continuation)
         }

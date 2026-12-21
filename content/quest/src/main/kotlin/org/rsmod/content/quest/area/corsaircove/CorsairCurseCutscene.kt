@@ -5,13 +5,13 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MesAnimType
 import dev.openrune.types.aconverted.interf.IfSubType
-import org.rsmod.api.config.constants
 import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.cinematic.SceneRegion
 import org.rsmod.api.player.cinematic.SceneSnapRate
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -37,6 +37,7 @@ internal class CorsairCurseCutscene(
     private val npcRepo: NpcRepository,
     private val collision: CollisionFlagMap,
     private val worldRepo: WorldRepository,
+    private val music: MusicPlayer,
 ) {
 
     private val sceneRegions = HashMap<Long, Region>()
@@ -121,7 +122,12 @@ internal class CorsairCurseCutscene(
                 )
                 delay(9)
             }
-            copy.exit(FadeOutQuick, teleportDelay = 1, restoreDelay = 1)
+            copy.exit(
+                FadeOutQuick,
+                teleportDelay = 1,
+                restoreDelay = 1,
+                deferMinimapSync = true,
+            )
         } finally {
             copy.release()
         }
@@ -132,7 +138,7 @@ internal class CorsairCurseCutscene(
         val copy = Copy(access, CorsairCurseRegions.CoveHut, local = false, returnTo)
         try {
             with(access) {
-                player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = CutsceneMusicFade)
+                music.stopForCutscene(player, CutsceneMusicFade)
                 fadeOverlay(FadeOut)
                 delay(2)
             }
@@ -351,7 +357,7 @@ internal class CorsairCurseCutscene(
         val copy = Copy(access, CorsairCurseRegions.CoveShore, local = false, returnTo)
         try {
             with(access) {
-                player.midiSong(CorsairCurseRefs.StopMusic, fadeOutSpeed = CutsceneMusicFade)
+                music.stopForCutscene(player, CutsceneMusicFade)
                 fadeOverlay(FadeOut)
                 delay(2)
             }
@@ -523,7 +529,6 @@ internal class CorsairCurseCutscene(
                 playCorsairJingle(SceneOpenJingle)
                 delay(1)
                 val bugs = copy.spawn(CorsairCurseRefs.Ogre, TelescopeScene.Ogre)
-                bugs.faceSquare(copy.map(CoordGrid(22, 32, 0)))
                 applyFrame(copy, TelescopeScene.Opening)
                 delay(1)
                 ifOpenSub(SpyglassInterface, FadeOverlaySlot, IfSubType.Overlay)
@@ -546,6 +551,7 @@ internal class CorsairCurseCutscene(
                 teleportDelay = 1,
                 restoreDelay = 1,
                 fadeIn = FadeIn,
+                onRestored = { faceSquare(CoordGrid(2528, 2831, 1)) },
             )
             with(access) {
                 delay(1)
@@ -639,7 +645,12 @@ internal class CorsairCurseCutscene(
                 delay(1)
                 runner.teleport(collision, copy.map(CoordGrid(2529, 2833, 0)))
             }
-            copy.exit(FadeOutQuick, teleportDelay = 1, restoreDelay = 1) {
+            copy.exit(
+                FadeOutQuick,
+                teleportDelay = 1,
+                restoreDelay = 1,
+                deferMinimapSync = true,
+            ) {
                 faceSquare(CoordGrid(2530, 2837, 0))
             }
         } finally {
@@ -676,7 +687,6 @@ internal class CorsairCurseCutscene(
 
         init {
             region?.let(regionRepo::protect)
-            access.player.npcViewDistance = SceneNpcViewDistance
             access.player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = returnTo.packed
             access.player.uuid?.let { uuid -> region?.let { sceneRegions[uuid] = it } }
         }
@@ -714,20 +724,24 @@ internal class CorsairCurseCutscene(
 
         fun openState(vantage: CoordGrid, faceAt: CoordGrid? = null) {
             with(access) {
-                hideEntityOps()
-                hideTopLevel()
-                clearHealthHud()
-                hideHealthHud()
-                minimapHideMap()
                 camModeClose()
-                maxDrawDistance(enabled = true)
-                closeTopLevelTabsLenient()
-                syncDrawDistance()
-                camShakeResetAll()
+                hideTopLevel()
+                hideEntityOps()
+                minimapHideMap(sync = false)
+                hideHealthHud()
                 setAreaSounds(enabled = true)
+                maxDrawDistance(enabled = true)
+                player.npcViewDistance = SceneNpcViewDistance
                 telejump(map(vantage))
                 rebuildAppearance()
-                faceAt?.let { faceSquare(map(it)) }
+                if (faceAt != null) {
+                    faceSquare(map(faceAt))
+                } else {
+                    resetFacing()
+                }
+                camShakeResetAll()
+                closeTopLevelTabsLenient(syncDrawDistance = true)
+                syncMinimapState()
             }
         }
 
@@ -736,18 +750,25 @@ internal class CorsairCurseCutscene(
             teleportDelay: Int,
             restoreDelay: Int,
             fadeIn: Fade = FadeIn,
+            deferMinimapSync: Boolean = false,
             onTeleported: ProtectedAccess.() -> Unit = {},
+            onRestored: ProtectedAccess.() -> Unit = {},
         ) {
             with(access) {
                 exitFade?.let { fadeOverlay(it) }
                 delay(teleportDelay)
                 despawnAll()
                 telejump(returnTo)
-                rebuildAppearance()
+                player.npcViewDistance = previousNpcViewDistance
                 onTeleported()
                 delay(restoreDelay)
+                rebuildAppearance()
                 restoreSceneState()
+                onRestored()
                 fadeOverlay(fadeIn)
+                if (!deferMinimapSync) {
+                    syncMinimapState()
+                }
             }
             restored = true
         }
@@ -756,9 +777,11 @@ internal class CorsairCurseCutscene(
             with(access) {
                 despawnAll()
                 telejump(returnTo)
+                player.npcViewDistance = previousNpcViewDistance
                 rebuildAppearance()
                 restoreSceneState()
                 closeFadeOverlayNow()
+                syncMinimapState()
                 player.delay = player.processedMapClock
             }
         }
@@ -771,7 +794,6 @@ internal class CorsairCurseCutscene(
                 }
             }
             despawnAll()
-            access.player.npcViewDistance = previousNpcViewDistance
             access.player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
             val uuid = access.player.uuid
             if (uuid != null && region != null && sceneRegions[uuid] === region) {
@@ -789,6 +811,7 @@ internal class CorsairCurseCutscene(
             endTransparency = fade.endTransparency,
             clientDuration = fade.duration,
         )
+        clearHealthHud()
     }
 
     private fun ProtectedAccess.applyFrame(copy: Copy, frame: SceneFrame) {
@@ -828,16 +851,14 @@ internal class CorsairCurseCutscene(
 
     private fun ProtectedAccess.restoreSceneState() {
         showEntityOps()
-        maxDrawDistance(enabled = false)
-        minimapReset()
+        minimapReset(sync = false)
         camModeReset()
         showTopLevel()
-        showHealthHud()
-        camUnlock(unlock = false)
-        camReset()
-        openTopLevelTabs()
-        syncDrawDistance()
         setAreaSounds(enabled = false)
+        showHealthHud()
+        maxDrawDistance(enabled = false)
+        sanity = SanityFull
+        openTopLevelTabs(syncDrawDistance = true, resetCamera = true)
     }
 
     private fun ProtectedAccess.setAreaSounds(enabled: Boolean) {
@@ -884,8 +905,7 @@ internal class CorsairCurseCutscene(
 
     private fun ProtectedAccess.chatPlayerHeld(text: String, mesanim: MesAnimType) {
         val title = player.displayName
-        mes("$title|$text", ChatType.Dialogue)
-        chatModalUnclamp = constants.modal_fixedwidthandheight
+        mes("$title|${text.replace("<br>", " ")}", ChatType.Dialogue)
         ClientScripts.topLevelChatboxResetBackground(player)
         runClientScript(ChatboxBackgroundScript, "0")
         ifOpenSub(ChatRightInterface, ChatModalSlot, IfSubType.Modal)
@@ -923,6 +943,7 @@ internal class CorsairCurseCutscene(
     private companion object {
         private const val SnapRate2 = 100
         private const val CutsceneMusicFade = 50
+        private const val SanityFull = 100
 
         private const val SceneOpenJingle = "jingle.brain_op_jingle"
         private const val SceneCloseJingle = "jingle.grim_wrong_answer"
@@ -1019,6 +1040,7 @@ internal class CorsairCurseCutscene(
 private var ProtectedAccess.areaSoundsOption by intVarp("varp.option_areasounds")
 private var ProtectedAccess.areaSoundsOverride by intVarp("varp.option_areasounds_override")
 private var ProtectedAccess.areaSoundsActive by intVarp("varp.areasounds_override")
+private var ProtectedAccess.sanity by intVarBit("varbit.sanity")
 
 internal fun ProtectedAccess.playCorsairJingle(jingle: String) {
     player.midiSong(CorsairCurseRefs.StopMusic)
@@ -1027,4 +1049,3 @@ internal fun ProtectedAccess.playCorsairJingle(jingle: String) {
 
 internal const val OgreRevealLine =
     "That doesn't look anything like a mermaid.<br>That's an ogre!"
-private var ProtectedAccess.chatModalUnclamp by intVarBit("varbit.chatmodal_unclamp")

@@ -212,6 +212,7 @@ constructor(
                 spawnCycle = mapClock.cycle,
                 direction = npc.respawnDir.id,
             )
+        rspAvatar.teleport(npc.level, npc.x, npc.z, jump = false)
         npc.infoProtocol = RspNpcInfo(rspAvatar)
     }
 

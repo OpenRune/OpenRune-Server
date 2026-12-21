@@ -4,12 +4,13 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.music.Music
 import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.chatMesColorTag
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
-import org.rsmod.api.player.ui.ifSetText
+import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.enumVarBit
@@ -19,6 +20,14 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.table.MusicRow
 import org.rsmod.game.entity.Player
+
+private val PENDING_AREA_EXIT = AttributeKey<Boolean>("music_pending_area_exit")
+
+private val PENDING_MAP_SQUARE_REFRESH = AttributeKey<Boolean>("music_pending_map_square_refresh")
+
+private val CUTSCENE_STOPPED = AttributeKey<Boolean>("music_cutscene_stopped")
+
+private val CUTSCENE_RESTORED_CLOCK = AttributeKey<Int>("music_cutscene_restored_clock")
 
 public class MusicPlayer
 @Inject
@@ -39,6 +48,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private var Player.musicDuration by intVarBit("varbit.music_curr_duration")
 
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
+    private var Player.currentTrackRow by intVarp("varp.music_current_track")
     private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
 
     public fun unlockAndPlay(player: Player, musicRow: MusicRow) {
@@ -73,19 +83,21 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     private fun play(player: Player, music: Music) {
+        player.attr.remove(PENDING_AREA_EXIT)
+        player.attr.remove(CUTSCENE_STOPPED)
         val currMusicId = player.currMusicId
 
-        // Attempting to play music that is already playing does not restart the midi.
         val alreadyPlaying = currMusicId == music.id
         if (!alreadyPlaying) {
-            player.musicClocks = 0
-            player.musicDuration = music.duration
+            player.currMusicId = music.id
+            player.currentTrackRow = music.rowId
         }
-        player.currMusicId = music.id
+        player.musicClocks = 0
+        player.musicDuration = music.duration
 
         val fadeSpeed = if (currMusicId == 0) 0 else MUSIC_PLAY_FADE
         player.midiSong(music.midi, fadeOutSpeed = fadeSpeed, fadeInDelay = fadeSpeed)
-        player.ifSetText("component.music:now_playing_text", music.displayName)
+        player.runClientScript(MUSIC_NOW_PLAYING_SCRIPT)
     }
 
     public fun resume(player: Player) {
@@ -100,13 +112,46 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun stop(player: Player) {
+        player.attr.remove(PENDING_AREA_EXIT)
+        player.attr.remove(CUTSCENE_RESTORED_CLOCK)
         player.lastMusicId = player.currMusicId
         player.currMusicId = 0
         player.musicClocks = 0
         player.musicDuration = 0
+        player.currentTrackRow = NO_TRACK_ROW
         player.midiSong("midi.silence", fadeOutSpeed = MUSIC_END_FADE)
         if (player.playMode == MusicPlayMode.Manual) {
             setEmptyMusicText(player)
+        }
+    }
+
+    public fun stopForCutscene(player: Player, fadeOutSpeed: Int) {
+        player.attr.remove(PENDING_AREA_EXIT)
+        player.attr.remove(PENDING_MAP_SQUARE_REFRESH)
+        player.attr.remove(CUTSCENE_RESTORED_CLOCK)
+        player.attr[CUTSCENE_STOPPED] = true
+        player.lastMusicId = player.currMusicId
+        player.currMusicId = 0
+        player.musicClocks = 0
+        player.musicDuration = 0
+        player.currentTrackRow = NO_TRACK_ROW
+        player.midiSong("midi.silence", fadeOutSpeed = fadeOutSpeed)
+        player.runClientScript(MUSIC_NOW_PLAYING_SCRIPT)
+    }
+
+    public fun restoreAfterCutscene(player: Player) {
+        if (player.attr[CUTSCENE_STOPPED] != true) {
+            return
+        }
+        player.attr.remove(CUTSCENE_STOPPED)
+        player.attr[CUTSCENE_RESTORED_CLOCK] = player.currentMapClock
+        if (isMuted(player)) {
+            return
+        }
+        if (player.playMode == MusicPlayMode.Area && player.currMusicArea != 0) {
+            playNextArea(player)
+        } else {
+            playNext(player)
         }
     }
 
@@ -137,7 +182,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     private fun setEmptyMusicText(player: Player) {
-        player.ifSetText("component.music:now_playing_text", " ")
+        player.runClientScript(MUSIC_NOW_PLAYING_SCRIPT)
     }
 
     private fun Player.sendUnlockMessage(music: Music) {
@@ -173,6 +218,9 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun playNextIfIdle(player: Player) {
+        if (player.isCutsceneSuppressed()) {
+            return
+        }
         if (player.currMusicId == 0 && !isMuted(player)) {
             playNext(player)
         }
@@ -185,6 +233,9 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun playNext(player: Player) {
+        if (player.isCutsceneSuppressed()) {
+            return
+        }
         when (player.playMode) {
             MusicPlayMode.Area -> playNextArea(player)
             MusicPlayMode.Random -> playNextRandom(player)
@@ -228,13 +279,22 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun enterArea(player: Player, area: String) {
-        player.musicPlaylist = 0
+        val suppressed = player.isCutsceneSuppressed()
+        if (!suppressed) {
+            player.musicPlaylist = 0
+        }
         when (player.areaMode) {
             MusicAreaMode.Modern -> {
                 val modernMusic = repo.getModernArea(area)
                 if (modernMusic != null) {
                     player.currMusicArea = area.asRSCM(RSCMType.AREA) + 1
-                    unlockAndPlayShuffled(player, modernMusic)
+                    if (suppressed) {
+                        for (music in modernMusic) {
+                            unlock(player, music)
+                        }
+                    } else {
+                        unlockAndPlayShuffled(player, modernMusic)
+                    }
                 }
             }
             // Note: When entering a modern area with classic music mode, it does _not_ unlock
@@ -243,7 +303,11 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
                 val classicMusic = repo.getClassicArea(area)
                 if (classicMusic != null) {
                     player.currMusicArea = area.asRSCM(RSCMType.AREA) + 1
-                    unlockAndPlay(player, classicMusic)
+                    if (suppressed) {
+                        unlock(player, classicMusic)
+                    } else {
+                        unlockAndPlay(player, classicMusic)
+                    }
                 }
             }
         }
@@ -277,15 +341,76 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         if (player.currMusicArea != area.asRSCM(RSCMType.AREA) + 1) {
             return
         }
+        val suppressed = player.isCutsceneSuppressed()
         player.currMusicArea = 0
-        player.musicPlaylist = 0
-        if (player.playMode == MusicPlayMode.Area) {
-            stop(player)
+        if (!suppressed) {
+            player.musicPlaylist = 0
+        }
+        if (!suppressed && player.playMode == MusicPlayMode.Area && player.currMusicId != 0) {
+            player.attr[PENDING_AREA_EXIT] = true
         }
     }
+
+    /**
+     * Resolves an area departure after a chance for an incoming area hook to claim the transition.
+     * Returns `true` while queued hooks may still replace the current track.
+     */
+    public fun syncAreaExit(player: Player): Boolean {
+        if (player.attr[PENDING_AREA_EXIT] != true) {
+            return false
+        }
+        if (player.engineQueueList.isNotEmpty) {
+            return true
+        }
+        player.attr.remove(PENDING_AREA_EXIT)
+        if (player.playMode != MusicPlayMode.Area || player.currMusicArea != 0) {
+            return false
+        }
+        stop(player)
+        return false
+    }
+
+    public fun onMapSquareChange(player: Player) {
+        if (player.isCutsceneSuppressed()) {
+            return
+        }
+        if (player.currMusicId == 0) {
+            return
+        }
+        player.attr[PENDING_MAP_SQUARE_REFRESH] = true
+        syncMapSquareRefresh(player)
+    }
+
+    public fun syncMapSquareRefresh(player: Player): Boolean {
+        if (player.attr[PENDING_MAP_SQUARE_REFRESH] != true) {
+            return false
+        }
+        if (player.isCutsceneSuppressed()) {
+            player.attr.remove(PENDING_MAP_SQUARE_REFRESH)
+            return false
+        }
+        if (player.isAccessProtected) {
+            return true
+        }
+        player.attr.remove(PENDING_MAP_SQUARE_REFRESH)
+        if (player.playMode != MusicPlayMode.Area || player.currMusicId == 0) {
+            return false
+        }
+        if (isMuted(player)) {
+            return false
+        }
+        val music = repo.forId(player.currMusicId) ?: return false
+        play(player, music)
+        return true
+    }
+
+    private fun Player.isCutsceneSuppressed(): Boolean =
+        attr[CUTSCENE_STOPPED] == true || attr[CUTSCENE_RESTORED_CLOCK] == currentMapClock
 
     public companion object {
         public const val MUSIC_PLAY_FADE: Int = 60
         public const val MUSIC_END_FADE: Int = 20
+        private const val MUSIC_NOW_PLAYING_SCRIPT: Int = 3932
+        private const val NO_TRACK_ROW: Int = -1
     }
 }

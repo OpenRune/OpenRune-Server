@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.interf.IfSubType
 import java.util.Locale
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetPosition
 import org.rsmod.api.attr.AttributeKey
@@ -13,6 +14,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
@@ -83,6 +85,24 @@ data class Quest(
         set(value) { VarPlayerIntMapSetter.set(this, questVarbit ?: questVarp, value) }
     private var Player.questPoints by intVarp("varp.qp")
     private var Player.questsCompleted by intVarBit("varbit.quests_completed_count")
+    private var Player.questRatingCurrent by intVarp("varp.quest_rating_current_quest")
+
+    private var Player.lastQuestId by intVarBit("varbit.last_quest_id")
+    private var Player.lastQuestBut1 by intVarBit("varbit.last_quest_but_1_id")
+    private var Player.lastQuestBut2 by intVarBit("varbit.last_quest_but_2_id")
+    private var Player.lastQuestBut3 by intVarBit("varbit.last_quest_but_3_id")
+    private var Player.lastQuestBut4 by intVarBit("varbit.last_quest_but_4_id")
+    private var Player.lastQuestBut5 by intVarBit("varbit.last_quest_but_5_id")
+    private var Player.lastQuestBut6 by intVarBit("varbit.last_quest_but_6_id")
+    private var Player.lastQuestBut7 by intVarBit("varbit.last_quest_but_7_id")
+
+    private var Player.lastCompletedQuestId by intVarBit("varbit.last_completed_quest_id")
+    private var Player.lastCompletedQuestBut1 by
+        intVarBit("varbit.last_completed_quest_but_1_id")
+    private var Player.lastCompletedQuestBut2 by
+        intVarBit("varbit.last_completed_quest_but_2_id")
+    private var Player.lastCompletedQuestBut3 by
+        intVarBit("varbit.last_completed_quest_but_3_id")
 
     private val attributeRegistry = mutableMapOf<String, QuestAttribute<*>>()
     private val itemRewards = rewards.items.map { (item, amount) -> InvObj(item, amount) }
@@ -221,8 +241,16 @@ data class Quest(
             access.player.questState = newStage
         }
 
+        if (oldStage != newStage) {
+            if (!wasCompleted && newStage >= maxSteps) {
+                access.player.removeRecentQuestOnComplete(id)
+            } else {
+                access.player.updateRecentQuest(id)
+            }
+        }
+
         if (oldStage == 0 && newStage > 0) {
-            access.mes("You've started a new quest: @q_mes@$displayName</col>")
+            access.mes("You've started a new quest: <col=081190>$displayName</col>")
         }
 
         if (!wasCompleted && newStage >= maxSteps) {
@@ -231,6 +259,78 @@ data class Quest(
         }
 
         return true
+    }
+
+    private fun Player.recentQuests(): IntArray =
+        intArrayOf(
+            lastQuestId,
+            lastQuestBut1,
+            lastQuestBut2,
+            lastQuestBut3,
+            lastQuestBut4,
+            lastQuestBut5,
+            lastQuestBut6,
+            lastQuestBut7,
+        )
+
+    private fun Player.setRecentQuest(index: Int, value: Int) {
+        when (index) {
+            0 -> lastQuestId = value
+            1 -> lastQuestBut1 = value
+            2 -> lastQuestBut2 = value
+            3 -> lastQuestBut3 = value
+            4 -> lastQuestBut4 = value
+            5 -> lastQuestBut5 = value
+            6 -> lastQuestBut6 = value
+            7 -> lastQuestBut7 = value
+        }
+    }
+
+    private fun Player.updateRecentQuest(questId: Int) {
+        val slots = recentQuests()
+        if (slots[0] == questId) {
+            setRecentQuest(0, 0)
+            setRecentQuest(0, questId)
+            return
+        }
+        val updated = ArrayList<Int>(8)
+        updated += questId
+        for (slot in slots) {
+            if (slot != questId && updated.size < 8) {
+                updated += slot
+            }
+        }
+        while (updated.size < 8) {
+            updated += 0
+        }
+        for (index in 0 until 8) {
+            if (slots[index] != updated[index]) {
+                setRecentQuest(index, updated[index])
+            }
+        }
+    }
+
+    private fun Player.removeRecentQuestOnComplete(questId: Int) {
+        val slots = recentQuests()
+        val index = slots.indexOf(questId)
+        if (index == -1) {
+            return
+        }
+        setRecentQuest(index, 0)
+        for (slot in index until 7) {
+            setRecentQuest(slot, slots[slot + 1])
+        }
+        setRecentQuest(7, 0)
+    }
+
+    private fun Player.updateCompletedQuestHistory(questId: Int) {
+        val oldFirst = lastCompletedQuestId
+        val oldSecond = lastCompletedQuestBut1
+        val oldThird = lastCompletedQuestBut2
+        lastCompletedQuestId = questId
+        lastCompletedQuestBut1 = oldFirst
+        lastCompletedQuestBut2 = oldSecond
+        lastCompletedQuestBut3 = oldThird
     }
 
     fun canReceiveItemRewards(access: ProtectedAccess): Boolean =
@@ -288,11 +388,17 @@ data class Quest(
     }
 
     private fun completedQuest(access: ProtectedAccess) {
-
         access.player.questPoints += questPoints
         access.player.questsCompleted++
-        access.mes("Congratulations, you've completed a quest: @q_mes@$displayName</col>")
+        access.player.updateCompletedQuestHistory(id)
+        access.mes("Congratulations, you've completed a quest: <col=081190>$displayName</col>")
+        access.player.questRatingCurrent = rowID
 
+        if (closeDialogue.delayCycles == 0) {
+            access.ifCloseChat(syncBusy = false)
+        } else {
+            scheduleClose(access, closeDialogue, QUEST_DIALOGUE_CLOSE_TIMER) { ifCloseChat() }
+        }
         access.player.midiSong("midi.silence")
         access.player.midiJingle(completeJingle, completeJingleMillis)
 
@@ -329,8 +435,13 @@ data class Quest(
             access.ifSetText(QUEST_REWARD_COMPONENTS[i + 1], rewardLines[i])
         }
 
-        access.ifOpenMainModal("interface.questscroll")
-        scheduleClose(access, closeDialogue, QUEST_DIALOGUE_CLOSE_TIMER) { ifCloseChat() }
+        access.ifSetText("component.quest_rating:title", displayName)
+        ClientScripts.topLevelMainModalBackground(access.player)
+        ClientScripts.topLevelChatboxResetBackground(access.player)
+        access.ifOpenMain("interface.questscroll")
+        access.ifOpenSub("interface.quest_rating", "component.chatbox:chatmodal", IfSubType.Modal)
+        access.runClientScript(4871, 0)
+
         scheduleClose(access, closeScroll, QUEST_SCROLL_CLOSE_TIMER) {
             ifCloseSub("interface.questscroll")
         }

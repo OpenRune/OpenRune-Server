@@ -63,6 +63,7 @@ public class MusicRepository @Inject constructor(private val random: GameRandom)
             mapped[row.rowId] =
                 Music(
                     id = currId++,
+                    rowId = row.rowId,
                     displayName = row.displayname,
                     unlockHint = row.unlockhint,
                     duration = row.duration,

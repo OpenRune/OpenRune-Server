@@ -7,10 +7,12 @@ import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
 import net.rsprot.protocol.game.outgoing.zone.payload.MapAnim
 import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
+import net.rsprot.protocol.game.outgoing.specific.ObjAddSpecific
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2
 import net.rsprot.protocol.message.ZoneProt
+import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid as ProtocolCoordGrid
 import org.rsmod.api.player.output.locAddChangePacket
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.game.loc.LocInfo
@@ -41,6 +43,17 @@ public object ZoneUpdateTransformer {
     public fun toPersistentObjAdd(obj: Obj, observerId: Long?, cycle: Int): ZoneProt? =
         if (obj.isVisibleTo(observerId)) {
             obj.toObjAdd(cycle)
+        } else {
+            null
+        }
+
+    public fun toPersistentObjAddSpecific(
+        obj: Obj,
+        observerId: Long?,
+        cycle: Int,
+    ): ObjAddSpecific? =
+        if (obj.isVisibleTo(observerId)) {
+            obj.toObjAddSpecific(cycle)
         } else {
             null
         }
@@ -89,6 +102,18 @@ public object ZoneUpdateTransformer {
             neverBecomesPublic = neverBecomesPublic,
         )
     }
+
+    private fun Obj.toObjAddSpecific(cycle: Int): ObjAddSpecific =
+        ObjAddSpecific(
+            id = type,
+            quantity = count,
+            coordGrid = ProtocolCoordGrid(level, x, z),
+            opFlags = OpFlags.ALL_SHOWN,
+            timeUntilPublic = timeUntilPublic(cycle),
+            timeUntilDespawn = timeUntilDespawn(cycle),
+            ownershipType = ownership(),
+            neverBecomesPublic = neverBecomesPublic,
+        )
 
     private fun Obj.ownership(): Int =
         when {

@@ -8,7 +8,6 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.world.WorldRepository
-import org.rsmod.api.script.onArea
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
@@ -33,7 +32,6 @@ constructor(
         rewards {
             xp("stat.firemaking", 1200.0)
             extra("Corsair Cove Bank Access")
-            extra("The ability to dock your boat at the Corsair Cove Port")
         },
         ItemRewardDisplay("obj.poison", zoom = 400, x = 78, y = 128),
         questVarbit = CorsairCurseRefs.StageVarbit,
@@ -41,9 +39,10 @@ constructor(
     ),
     SpadeDigHook {
 
-    private val cutscene = CorsairCurseCutscene(regionRepo, npcRepo, collision, worldRepo)
-    private val dialogue = CorsairCurseDialogue(quest, cutscene)
-    private val scenery = CorsairCurseScenery(quest, locRepo, npcRepo, collision, worldRepo, cutscene)
+    private val cutscene = CorsairCurseCutscene(regionRepo, npcRepo, collision, worldRepo, music)
+    private val dialogue = CorsairCurseDialogue(quest, npcRepo, cutscene)
+    private val scenery =
+        CorsairCurseScenery(quest, locRepo, npcRepo, collision, worldRepo, cutscene, music)
     private val ferry = CorsairCurseFerry(quest, fight, dialogue, music)
     private val bank = CorsairCurseBank(quest)
 
@@ -67,13 +66,6 @@ constructor(
         with(bank) { register() }
         with(fight) { register() }
         with(cutscene) { register() }
-
-        onArea(CorsairCurseRefs.CoveArea) {
-            music.enterArea(player, CorsairCurseRefs.CoveArea)
-        }
-        onArea(CorsairCurseRefs.FeldipHillsArea) {
-            music.enterArea(player, CorsairCurseRefs.FeldipHillsArea)
-        }
     }
 
     override fun subTitle(): String =

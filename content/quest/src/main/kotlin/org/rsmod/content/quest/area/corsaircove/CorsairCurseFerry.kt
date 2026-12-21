@@ -88,31 +88,31 @@ internal class CorsairCurseFerry(
             stage >= CorsairCurseStage.IthoiExposed -> tockOrdersTheKill()
             stage >= CorsairCurseStage.AtTheCove -> tockInvestigationHub(stage)
             stage >= CorsairCurseStage.TockSailedAhead -> tockFirstBoarding()
-            else -> chatNpc(neutral, "Arrr.")
+            else -> tockChat(neutral, "Arrr.")
         }
     }
 
     private suspend fun Dialogue.tockFirstBoarding() {
-        chatNpc(
+        tockChat(
             happy,
             "Arrr, ye've found my ship - good stuff. I used to command a much larger vessel, " +
                 "sailing the seas with my crew of Corsairs, but now we be settled in Corsair Cove.",
         )
-        chatNpc(
+        tockChat(
             sad,
             "My Corsairs be a good crew, but this curse has laid them low, all except me. Sickly, " +
                 "they be. Too weak to stand. Ye'll see fer yerself soon enough.",
         )
-        chatNpc(
+        tockChat(
             neutral,
             "There be four of 'em afflicted by the curse - Gnocci, Ithoi, Arsen and young Colin. " +
                 "All taken to their beds, a- mewlin' and a-pukin' like so many babbies.",
         )
-        chatNpc(
+        tockChat(
             worried,
             "I've another crewman, Francois, but he be away on a mission. I hope he " + "be spared!",
         )
-        chatNpc(
+        tockChat(
             quiz,
             "Now be ye ready to voyage to Corsair Cove to help 'em? I can sail ye back here any " +
                 "time ye likes.",
@@ -121,7 +121,7 @@ internal class CorsairCurseFerry(
         val sail = choice2(ReadyToSail, true, "Not just now, thanks.", false)
         if (!sail) {
             chatPlayer(neutral, "Not just now, thanks.")
-            chatNpc(
+            tockChat(
                 neutral,
                 "That's fair enough, young $ladOrLass, but perhaps ye'll return to help me soon...",
             )
@@ -155,7 +155,7 @@ internal class CorsairCurseFerry(
         }
 
         while (true) {
-            chatNpc(quiz, "Have ye any idea about how to lift the curse?")
+            tockChat(quiz, "Have ye any idea about how to lift the curse?")
 
             val relicReady =
                 access.corscursThief == CorsairCurseCounts.ArsenTellingStory ||
@@ -205,12 +205,12 @@ internal class CorsairCurseFerry(
 
     private suspend fun Dialogue.tockTheoriesHint() {
         chatPlayer(quiz, TheoriesHint)
-        chatNpc(
+        tockChat(
             neutral,
             "Arrr, that be likely enough. Ithoi tells me there be many things in this world that " +
                 "can bring a curse upon an unwary seafarer.",
         )
-        chatNpc(
+        tockChat(
             sad,
             "Ye can maybe solve the problem fer each victim, an' see if it lifts the curse.",
         )
@@ -218,7 +218,7 @@ internal class CorsairCurseFerry(
 
     private suspend fun Dialogue.tockSpeakToAll() {
         chatPlayer(quiz, SpokenToSome)
-        chatNpc(
+        tockChat(
             happy,
             "Arrr! Make sure ye speaks to 'em all. They'll be in their huts, over to the west. " +
                 "Four of them, there are - Gnocci, Ithoi, Arsen and young Colin.",
@@ -226,11 +226,11 @@ internal class CorsairCurseFerry(
     }
 
     private suspend fun Dialogue.tockRepeatsDinner() {
-        chatNpc(quiz, "Have ye any idea about how to lift the curse?")
+        tockChat(quiz, "Have ye any idea about how to lift the curse?")
         when (choice3(DinnerLead, 1, travelOptionText(), 2, TalkLater, 3)) {
             1 -> {
                 chatPlayer(quiz, DinnerLead)
-                chatNpc(
+                tockChat(
                     quiz,
                     "Arrr. I'd gone away for a parlay with Ithoi; we came back ter find the crew " +
                         "all a-pukin' up their dinner. Then Ithoi felt ill too, though he'd not " +
@@ -241,7 +241,7 @@ internal class CorsairCurseFerry(
                     "I see. You're saying it began after they'd all eaten, but Ithoi felt ill even " +
                         "though he'd not had any of the food.",
                 )
-                chatNpc(sad, "Arrr, that be right.")
+                tockChat(sad, "Arrr, that be right.")
                 chatPlayer(quiz, "That meal must have been interesting...")
             }
             2 -> {
@@ -253,11 +253,11 @@ internal class CorsairCurseFerry(
     }
 
     private suspend fun Dialogue.tockFiringIthoi() {
-        chatNpc(quiz, "Have ye any idea about how to lift the curse?")
+        tockChat(quiz, "Have ye any idea about how to lift the curse?")
         when (choice3(FiringIthoi, 1, travelOptionText(), 2, TalkLater, 3)) {
             1 -> {
                 chatPlayer(quiz, FiringIthoi)
-                chatNpc(
+                tockChat(
                     neutral,
                     "Arrr, maybe I am, but I'm sure that be nothing to do wi' the curse. Ithoi's " +
                         "afflicted by it too.",
@@ -272,11 +272,11 @@ internal class CorsairCurseFerry(
     }
 
     private suspend fun Dialogue.tockIthoiConfessed() {
-        chatNpc(quiz, "Have ye any idea about how to lift the curse?")
+        tockChat(quiz, "Have ye any idea about how to lift the curse?")
         when (choice3(IthoiConfessed, 1, travelOptionText(), 2, TalkLater, 3)) {
             1 -> {
                 chatPlayer(angry, "Ithoi admits he poisoned the crew! He's faked this whole curse!")
-                chatNpc(
+                tockChat(
                     shocked,
                     "That can't be! Ithoi's sick, an' he may be babbling madness from his fevered " +
                         "brain. Ye'll have to prove he's not really sick.",
@@ -292,7 +292,7 @@ internal class CorsairCurseFerry(
 
     private suspend fun Dialogue.tockHandsOverRelic() {
         chatPlayer(neutral, AskForRelic)
-        chatNpc(
+        tockChat(
             sad,
             "Arrr, that he did. I'd sent him to explore the caves west of the cove, an' he brings " +
                 "me back a bone lump, saying he stole it from the ogre chief.",
@@ -302,7 +302,7 @@ internal class CorsairCurseFerry(
             "He thinks the ogres have cursed you all because he stole one of their sacred relics, " +
                 "and he wants me to take it back to them now.",
         )
-        chatNpc(
+        tockChat(
             confused,
             "Arrr, I've no use fer the silly thing. If it'll get the curse lifted, ye can take it " +
                 "right to that ogre chief an' give it back.",
@@ -315,7 +315,7 @@ internal class CorsairCurseFerry(
     }
 
     private suspend fun Dialogue.tockHearsTheories() {
-        chatNpc(quiz, "Have ye any idea about how to lift the curse?")
+        tockChat(quiz, "Have ye any idea about how to lift the curse?")
         when (choice3(RuledOutTheories, 1, travelOptionText(), 2, TalkLater, 3)) {
             2 -> {
                 chatPlayer(neutral, travelOptionText())
@@ -348,7 +348,7 @@ internal class CorsairCurseFerry(
             "And Gnocci the Cook thought he'd awoken a demon in a possessed doll, but it wasn't " +
                 "possessed at all. It was clockwork.",
         )
-        chatNpc(
+        tockChat(
             sad,
             "Arrr, any sufficiently advanced technology be indistinguishable from demonic " +
                 "possession, that it be.",
@@ -357,7 +357,7 @@ internal class CorsairCurseFerry(
         val ask = choice2("So what do I do now?", true, "Can I give up and go home?", false)
         if (!ask) {
             chatPlayer(quiz, "Can I give up and go home?")
-            chatNpc(
+            tockChat(
                 neutral,
                 "If ye wants a ride back to Rimmington, I'll take ye there any time, but I do hope " +
                     "ye can help my poor crew.",
@@ -369,7 +369,7 @@ internal class CorsairCurseFerry(
 
         quest.setQuestStage(access, CorsairCurseStage.TockToldOfDinner)
 
-        chatNpc(
+        tockChat(
             quiz,
             "Arrr, I don't rightly know. It began when I'd gone away for a parlay with Ithoi; we " +
                 "came back ter find the crew all a-pukin' up their dinner. Then Ithoi felt ill " +
@@ -380,12 +380,12 @@ internal class CorsairCurseFerry(
             "I see. You're saying it began after they'd all eaten, but Ithoi felt ill even though " +
                 "he'd not had any of the food.",
         )
-        chatNpc(sad, "Arrr, that be right.")
+        tockChat(sad, "Arrr, that be right.")
         chatPlayer(quiz, "That meal must have been interesting...")
     }
 
     private suspend fun Dialogue.tockOrdersTheKill() {
-        chatNpc(quiz, WhatsHappening)
+        tockChat(quiz, WhatsHappening)
 
         val choice = choice3(SeenIthoiRunning, 1, travelOptionText(), 2, TalkLater, 3)
         when (choice) {
@@ -407,7 +407,7 @@ internal class CorsairCurseFerry(
             quest.setQuestStage(access, CorsairCurseStage.KillOrdered)
         }
 
-        chatNpc(
+        tockChat(
             angry,
             "Arrr! So he was never sick at all!<br>An' here's me been feeling sorry for him.<br>A " +
                 "trickster he be indeed!<br>Kill him fer me.",
@@ -429,7 +429,7 @@ internal class CorsairCurseFerry(
         ) {
             1 -> {
                 chatPlayer(quiz, "Why don't you kill him yourself?")
-                chatNpc(
+                tockChat(
                     neutral,
                     "A captain shouldn't leave his ship in a time of crisis. Rule of the sea, " +
                         "that is. Even if the crisis ain't exactly on the ship.",
@@ -437,14 +437,14 @@ internal class CorsairCurseFerry(
             }
             2 -> {
                 chatPlayer(neutral, "I don't believe in capital punishment.")
-                chatNpc(angry, "I do.")
+                tockChat(angry, "I do.")
             }
             else -> chatPlayer(angry, "I'll be back.")
         }
     }
 
     private suspend fun Dialogue.tockFinale() {
-        chatNpc(quiz, WhatsHappening)
+        tockChat(quiz, WhatsHappening)
 
         val choice = choice3(KilledIthoi, 1, travelOptionText(), 2, TalkLater, 3)
         when (choice) {
@@ -460,14 +460,14 @@ internal class CorsairCurseFerry(
         }
 
         chatPlayer(angry, KilledIthoi)
-        chatNpc(
+        tockChat(
             angry,
             "Thank ye fer dealing with that serpent. I suppose the rest of my crew will feel " +
                 "better now ye've proven there be no curse on them.",
         )
-        chatNpc(shifty, "Most of them deleterious effects probably be psychosomatic anyway, arrr!")
-        chatNpc(happy, tockThanks)
-        chatNpc(happy, TockBankAccess)
+        tockChat(shifty, "Most of them deleterious effects probably be psychosomatic anyway, arrr!")
+        tockChat(happy, tockThanks)
+        tockChat(happy, TockBankAccess)
 
         quest.completeQuest(access)
         access.afterQuestScroll { music.resume(player) }

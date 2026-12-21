@@ -38,11 +38,13 @@ class RspCycle(
 
     private var cachedRegionZoneProvider: RebuildRegionV2.RebuildRegionZoneProvider? = null
 
+    private var pendingRebuild: OutgoingGameMessage? = null
+
     private val playerInfo
         get() = infos.playerInfo
 
     private val worldArea: Int
-        get() = -1
+        get() = 0
 
     fun init(player: Player) {
         avatar.updateCoords(player)
@@ -72,6 +74,10 @@ class RspCycle(
         val rootPackets = infoPackets.rootWorldInfoPackets
 
         session.queue(rootPackets.activeWorld)
+        pendingRebuild?.let { rebuild ->
+            session.queue(rebuild)
+            pendingRebuild = null
+        }
         session.queue(rootPackets.npcUpdateOrigin)
         session.queuePacketResult(rootPackets.worldEntityInfo)
         session.queuePacketResult(rootPackets.playerInfo)
@@ -83,10 +89,13 @@ class RspCycle(
             session.queueNpcInfoPacket(world.npcInfo)
         }
 
-        session.queue(rootPackets.activeWorld)
+        if (infoPackets.activeWorlds.isNotEmpty()) {
+            session.queue(rootPackets.activeWorld)
+        }
     }
 
     override fun release() {
+        pendingRebuild = null
         val infoPackets = infos.getPackets()
         val rootPackets = infoPackets.rootWorldInfoPackets
 
@@ -159,7 +168,7 @@ class RspCycle(
             knownBuildArea = buildArea
             knownRegionUid = null
             cachedRegionZoneProvider = null
-            session.queue(rebuild)
+            pendingRebuild = rebuild
             return
         }
 
@@ -182,7 +191,7 @@ class RspCycle(
         val rebuild = RebuildRegionV2(x shr 3, z shr 3, true, zoneProvider)
         knownBuildArea = buildArea
         cachedRegionZoneProvider = zoneProvider
-        session.queue(rebuild)
+        pendingRebuild = rebuild
     }
 
     private fun createRegionZoneProvider(region: Region): RebuildRegionV2.RebuildRegionZoneProvider {

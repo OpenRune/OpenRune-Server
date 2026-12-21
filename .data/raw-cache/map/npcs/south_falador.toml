@@ -595,6 +595,10 @@ npc = "npc.corsair_ferry_rimmington"
 coords = "0_45_50_30_26"
 
 [[spawn]]
+npc = "npc.sailing_charting_weather_troll"
+coords = "0_45_50_32_13"
+
+[[spawn]]
 npc = "npc.dragonslayer_ghost_1_key"
 coords = "1_45_50_49_49"
 

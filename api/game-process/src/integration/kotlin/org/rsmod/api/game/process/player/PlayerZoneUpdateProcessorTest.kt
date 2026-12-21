@@ -68,6 +68,8 @@ class PlayerZoneUpdateProcessorTest {
             val zoneRadius = ZONE_VIEW_RADIUS
             val zoneRange = -zoneRadius..zoneRadius
 
+            parameters.collision.allocateVisibleZones(startCoords)
+
             fun process() {
                 // Clear zone updates from previous cycle.
                 zoneProcessor.clearPendingZoneUpdates()
@@ -169,6 +171,7 @@ class PlayerZoneUpdateProcessorTest {
 
         val client1 = player1.attachClientCapture()
         val client2 = player2.attachClientCapture()
+        parameters.collision.allocateVisibleZones(startCoords)
 
         fun process() {
             buildProcessor.process(player1)
@@ -256,6 +259,35 @@ class PlayerZoneUpdateProcessorTest {
         endCycle()
     }
 
+    @Test
+    fun GameTestState.`only send zone follows for allocated zones`() = runAdvancedGameTest {
+        val parameters = createZoneProcess()
+        val buildProcessor = PlayerBuildAreaProcessor()
+        val zoneProcessor = parameters.zoneProcessor
+        val startCoords = CoordGrid(0, 1, 1, 32, 32)
+        val center = ZoneKey.from(startCoords)
+        val centerBase = center.toCoords()
+        parameters.collision.allocateIfAbsent(centerBase.x, centerBase.z, centerBase.level)
+        withPlayer(startCoords) {
+            val captured = attachClientCapture()
+            buildProcessor.process(this)
+            zoneProcessor.process(this)
+
+            assertEquals(1, captured.countOf<UpdateZoneFullFollowsV2>())
+            assertEquals(setOf(center.packed), visibleZoneKeys.toSet())
+        }
+    }
+
+    private fun CollisionFlagMap.allocateVisibleZones(coords: CoordGrid) {
+        val center = ZoneKey.from(coords)
+        for (x in -ZONE_VIEW_RADIUS..ZONE_VIEW_RADIUS) {
+            for (z in -ZONE_VIEW_RADIUS..ZONE_VIEW_RADIUS) {
+                val base = center.translate(x, z).toCoords()
+                allocateIfAbsent(base.x, base.z, base.level)
+            }
+        }
+    }
+
     private fun BasicGameTestScope.createZoneProcess(): ZoneProcessParams {
         val zoneUpdates = ZoneUpdateMap()
         val locZones = LocZoneStorage()
@@ -277,7 +309,7 @@ class PlayerZoneUpdateProcessorTest {
         val sharedEnclosed = SharedZoneEnclosedBuffers(zoneUpdates, enclosedCache)
         val locRegistry = LocRegistry(locZones, normalLocReg, regionLocReg)
         val processor =
-            PlayerZoneUpdateProcessor(zoneUpdates, locRegistry, objRegistry, sharedEnclosed)
+            PlayerZoneUpdateProcessor(zoneUpdates, locRegistry, objRegistry, sharedEnclosed, collision)
         return ZoneProcessParams(
             collision,
             locZones,

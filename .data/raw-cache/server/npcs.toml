@@ -17367,6 +17367,16 @@ defaultMode = "None"
 respawnDir = "South"
 
 [[npc]]
+id = "npc.gambler1"
+inherit = "npc.gambler1"
+defaultMode = "None"
+
+[[npc]]
+id = "npc.sailing_charting_weather_troll"
+inherit = "npc.sailing_charting_weather_troll"
+defaultMode = "None"
+
+[[npc]]
 id = "npc.corsair_ferry_covedocks"
 inherit = "npc.corsair_ferry_covedocks"
 defaultMode = "None"

@@ -46,6 +46,7 @@ import org.rsmod.api.player.output.ClientScripts.topLevelMainModalBackground
 import org.rsmod.api.player.output.ClientScripts.topLevelMainModalOpen
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.coroutine.resume.DeferredResumeCondition
@@ -295,6 +296,18 @@ public fun Player.ifOpenSub(
         IfSubType.Overlay -> openOverlay(interf, target, eventBus)
     }
 
+internal fun Player.ifOpenSub(
+    interf: String,
+    target: String,
+    type: IfSubType,
+    eventBus: EventBus,
+    beforePublish: Player.() -> Unit,
+): Unit =
+    when (type) {
+        IfSubType.Modal -> openModal(interf, target, eventBus, beforePublish)
+        IfSubType.Overlay -> openOverlay(interf, target, eventBus, beforePublish)
+    }
+
 public fun Player.ifCloseSub(interf: String, eventBus: EventBus) {
     closeModal(interf, eventBus)
     closeOverlay(interf, eventBus)
@@ -304,21 +317,26 @@ public fun Player.ifCloseModal(interf: String, eventBus: EventBus) {
     closeModal(interf, eventBus)
 }
 
-public fun Player.ifCloseChat(eventBus: EventBus) {
+public fun Player.ifCloseChat(eventBus: EventBus, syncBusy: Boolean = true) {
     val target =
         ServerCacheManager.fromComponent("component.chatbox:chatmodal")
             .toIdComponent()
     if (target !in ui.modals) {
         return
     }
-    closeModal(ui.modals[target], target, eventBus)
+    closeModal(ui.modals[target], target, eventBus, syncBusy)
 }
 
 public fun Player.ifCloseOverlay(interf: String, eventBus: EventBus) {
     closeOverlay(interf, eventBus)
 }
 
-private fun Player.openModal(interf: String, internal: String, eventBus: EventBus) {
+private fun Player.openModal(
+    interf: String,
+    internal: String,
+    eventBus: EventBus,
+    beforePublish: (Player.() -> Unit)? = null,
+) {
     val target = ServerCacheManager.fromComponent(internal)
     val idComponent = target.toIdComponent()
     val interfaceID = interf.asRSCM(RSCMType.INTERFACE)
@@ -328,12 +346,14 @@ private fun Player.openModal(interf: String, internal: String, eventBus: EventBu
     triggerCloseSubs(idComponent, eventBus)
     ui.removeQueuedCloseSub(target)
     ui.modals[idComponent] = idInterface
+    syncModalBusy()
 
     // Translate any gameframe target component when sent to the client. As far as the server is
     // aware, the interface is being opened on the "base" target component. (when applicable)
     val translated = ui.translate(idComponent)
     client.write(IfOpenSub(translated.parent, translated.child, interfaceID, IfSubType.Modal.id))
 
+    beforePublish?.invoke(this)
     publishOpened(idInterface, idComponent, IfSubType.Modal, eventBus)
 }
 
@@ -341,7 +361,12 @@ public fun Player.setColour(component: String, colour: Color) {
     client.write(IfSetColour(component.asRSCM(), colour))
 }
 
-private fun Player.openOverlay(interf: String, internal: String, eventBus: EventBus) {
+private fun Player.openOverlay(
+    interf: String,
+    internal: String,
+    eventBus: EventBus,
+    beforePublish: (Player.() -> Unit)? = null,
+) {
     val target = ServerCacheManager.fromComponent(internal)
     val idComponent = target.toIdComponent()
     val interfaceID = interf.asRSCM(RSCMType.INTERFACE)
@@ -357,6 +382,7 @@ private fun Player.openOverlay(interf: String, internal: String, eventBus: Event
     val translated = ui.translate(idComponent)
     client.write(IfOpenSub(translated.parent, translated.child, interfaceID, IfSubType.Overlay.id))
 
+    beforePublish?.invoke(this)
     publishOpened(idInterface, idComponent, IfSubType.Overlay, eventBus)
 }
 
@@ -370,9 +396,15 @@ private fun Player.closeModal(interf: String, eventBus: EventBus) {
     }
 }
 
-private fun Player.closeModal(interf: UserInterface, target: Component, eventBus: EventBus) {
+private fun Player.closeModal(
+    interf: UserInterface,
+    target: Component,
+    eventBus: EventBus,
+    syncBusy: Boolean = true,
+) {
     ui.modals.remove(target)
     ui.events.clear(interf)
+    if (syncBusy) syncModalBusy()
 
     // Translate any gameframe target component when sent to the client. As far as the server
     // is aware, the interface was open on the "base" target component. (when applicable)
@@ -427,9 +459,11 @@ private fun Player.closeOverlayChildren(parent: UserInterface, eventBus: EventBu
 
 @InternalApi("Usage of this function should only be used internally")
 public fun Player.closeSubs(from: Component, eventBus: EventBus) {
-    val remove = ui.modals.remove(from) ?: ui.overlays.remove(from)
+    val modal = ui.modals.remove(from)
+    val remove = modal ?: ui.overlays.remove(from)
     if (remove != null) {
         ui.events.clear(remove)
+        if (modal != null) syncModalBusy()
 
         // Translate any gameframe target component when sent to the client. As far as the server
         // is aware, the interface was open on the "base" target component. (when applicable)
@@ -440,6 +474,10 @@ public fun Player.closeSubs(from: Component, eventBus: EventBus) {
 
         closeOverlayChildren(remove, eventBus)
     }
+}
+
+private fun Player.syncModalBusy() {
+    VarPlayerIntMapSetter.set(this, "varbit.busy", if (ui.modals.isEmpty()) 0 else 1)
 }
 
 /**

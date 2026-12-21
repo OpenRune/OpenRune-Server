@@ -81,6 +81,14 @@ public class Player(
 
     public val options: MutableList<String?> = MutableList(7) { null }
 
+    public var pendingFaceLoc: CoordGrid = CoordGrid.NULL
+
+    public var pendingFaceLocWidth: Int = 1
+
+    public var pendingFaceLocLength: Int = 1
+
+    public var pendingFaceReset: Boolean = false
+
     public val vars: VarPlayerIntMap = VarPlayerIntMap()
     public val strVars: VarPlayerStrMap = VarPlayerStrMap()
 
@@ -564,6 +572,12 @@ public class Player(
     public fun faceNpc(target: Npc): Unit = PathingEntityCommon.faceNpc(this, target)
 
     public fun resetFaceEntity(): Unit = PathingEntityCommon.resetFaceEntity(this)
+
+    public fun resetFacing() {
+        pendingFaceReset = true
+        pendingFaceLoc = CoordGrid.NULL
+        pendingFaceAngle = EntityFaceAngle.NULL
+    }
 
     public fun say(text: String) {
         pendingSay = text

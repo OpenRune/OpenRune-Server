@@ -33,6 +33,7 @@ public class MusicTimerScript @Inject constructor(private val musicPlayer: Music
     }
 
     private fun Player.musicResume() {
+        clearSoftTimer("timer.music_resume")
         if (musicPlayer.isMuted(this)) {
             return
         }
@@ -40,6 +41,10 @@ public class MusicTimerScript @Inject constructor(private val musicPlayer: Music
     }
 
     private fun Player.musicSync() {
+        if (musicPlayer.syncAreaExit(this)) {
+            return
+        }
+        musicPlayer.syncMapSquareRefresh(this)
         if (musicPlayer.isMuted(this)) {
             return
         }

@@ -1,7 +1,13 @@
 [gamevals.area]
 corsair_cove = 32612
 feldip_hills = 32613
+falador_south = 20000
+port_sarim = 32740
+rimmington = 32739
 
 [gamevals.dbrow]
 music_modern_corsair_cove = 58001
 music_modern_feldip_hills = 58002
+music_modern_falador_south = 20001
+music_modern_port_sarim = 63506
+music_modern_rimmington = 63505
