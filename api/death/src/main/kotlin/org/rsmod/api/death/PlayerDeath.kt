@@ -106,13 +106,7 @@ constructor(
             else -> player.attr[DEATH_KILLER_ATTR]
         }
 
-        val recipient =
-            if (killer != null && killer !== player && player.insideWilderness) {
-                player.damageContributions.pvpLootRecipient(killer, players)
-            } else {
-                killer
-            }
-        val context = buildContext(player, deathCoords, recipient)
+        val context = buildContext(player, deathCoords, killer)
         val handling = handlingResolver.resolve(context)
 
         val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
@@ -126,20 +120,27 @@ constructor(
 
     private fun buildContext(player: Player, deathCoords: CoordGrid, killer: Player?): PlayerDeathContext {
         val wildernessLevel = deathCoords.wildernessLevel()
-        val recentPvp = wasRecentlyHitByPlayer(player)
+        val inWilderness = player.insideWilderness
+        val recipient =
+            if (killer != null && killer !== player && inWilderness) {
+                player.damageContributions.pvpLootRecipient(killer, players)
+            } else {
+                killer
+            }
 
         return PlayerDeathContext(
             player = player,
             coords = deathCoords,
-            inWilderness = player.insideWilderness,
+            inWilderness = inWilderness,
             wildernessLevel = wildernessLevel,
             inRevenantCaves = areaChecker.inArea("area.revenant_caves", deathCoords),
             inInstance = player.inInstance,
             isSkulled = player.hasSkullDeathPenalty(),
             hasProtectItem = player.hasProtectItemPrayer() && !player.isHighRiskSkulled(),
-            recentPvpDamage = recentPvp,
+            // Losing the recipient during the death animation must not turn PvP into PvM.
+            recentPvpDamage = (killer != null && recipient == null) || wasRecentlyHitByPlayer(player),
             gamemode = player.gamemode,
-            killer = killer,
+            killer = recipient,
         )
     }
 

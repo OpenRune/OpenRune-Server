@@ -176,8 +176,12 @@ valuable stacks in a key. Extra stacks and counts above
 `Int.MAX_VALUE` stay on the death tile. Bulk withdrawals are all-or-nothing, and items with
 individual state must be withdrawn directly as items rather than banked or noted.
 
-Wilderness loot credit measures disengagement from each attacker's last damaging hit.
-Ties with the finisher favour the finisher; that tie-break is unverified.
+The [30-tick disengagement window](https://oldschool.runescape.wiki/w/Loot_key#Death_and_key_transfer)
+starts at each attacker's last damaging hit here. Whether zero-damage attacks refresh it on
+OSRS is unverified. Ties favour the finisher, also unverified.
+When the finisher and loot recipient differ, the finisher gets the 20-tick
+[post-kill protection](https://oldschool.runescape.wiki/w/PJ_timer#Player_vs_player) in singles.
+Which player gets that protection on OSRS is unverified.
 The six-tick recent-death window and one-tick Wilderness destruction delay are estimates.
 The chest does not check bank PINs.
 

@@ -3,7 +3,6 @@ package org.rsmod.content.areas.wilderness
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
-import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.PlayerDeathLootHook
 import org.rsmod.api.death.stackDeathLoot
 import org.rsmod.api.invtx.invAdd
@@ -13,6 +12,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.game.damage.canReceivePvpLoot
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.obj.Obj
@@ -40,7 +40,7 @@ class LootKeyDrops @Inject internal constructor(
         items: List<InvObj>,
     ): List<InvObj> {
         victim.lastLootDeath = victim.currentMapClock
-        val attacker = receiver?.takeUnless { it === victim }
+        val attacker = receiver?.takeIf { it !== victim && it.canReceivePvpLoot() }
         if (attacker != null && victim.vars["varbit.inside_wilderness"] != 0) {
             attacker.hasWildernessKill = true
         }
@@ -75,10 +75,8 @@ class LootKeyDrops @Inject internal constructor(
         return dropped
     }
 
-    @OptIn(InternalApi::class)
     private fun Player.canReceiveKeys(): Boolean =
-        !pendingLogout && !isPendingLogout() && hitpoints > 0 &&
-            (lastLootDeath == 0 || currentMapClock - lastLootDeath > DEATH_TICKS)
+        hitpoints > 0 && (lastLootDeath == 0 || currentMapClock - lastLootDeath > DEATH_TICKS)
 
     private fun Player.includeInKey(item: InvObj): Boolean {
         if (dropSupplies && SupplyItems.isFoodOrPotion(getInvObj(item))) return false
@@ -102,6 +100,7 @@ class LootKeyDrops @Inject internal constructor(
     }
 
     fun take(player: Player, obj: Obj) {
+        if (!player.canReceivePvpLoot()) return
         val key = groundKeys[obj]
         if (key == null || key.owner != player.uuid) {
             player.mes("That loot key isn't yours.")

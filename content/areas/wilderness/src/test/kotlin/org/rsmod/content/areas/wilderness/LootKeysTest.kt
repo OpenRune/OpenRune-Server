@@ -141,6 +141,23 @@ class LootKeysTest {
     }
 
     @Test
+    fun `a session being saved cannot receive a key or remove its ground key`() {
+        for (slot in killer.inv.indices) killer.inv[slot] = InvObj(GEAR)
+        give(killer, InvObj(COINS, 123))
+        val key = objs.findAll(TILE).single()
+        killer.inv[0] = null
+        killer.loggingOut = true
+        VarPlayerIntMapSetter.set(victim, "varbit.inside_wilderness", 1)
+        val loot = listOf(InvObj(COINS, 500))
+        assertEquals(loot, drops.distribute(victim, killer, TILE, loot))
+        drops.take(killer, key)
+        assertEquals(key, objs.findAll(TILE).single())
+        assertFalse(first.heldBy(killer))
+        assertFalse(first.inventory in killer.invMap)
+        assertFalse(killer.hasWildernessKill)
+    }
+
+    @Test
     fun `both trade screens put loot at the death tile even when the killer has room`() {
         val events = EventBus()
         val deathTile = TILE.translateX(1)
@@ -526,7 +543,7 @@ class LootKeysTest {
         @BeforeAll
         @OptIn(InternalApi::class)
         fun cache() {
-            ServerCacheManager.init(242).close()
+            ServerCacheManager.init(243).close()
             with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }

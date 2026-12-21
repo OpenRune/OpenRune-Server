@@ -1,11 +1,15 @@
 package org.rsmod.game.damage
 
 import kotlin.math.min
+import org.rsmod.annotations.InternalApi
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
+
+@OptIn(InternalApi::class)
+public fun Player.canReceivePvpLoot(): Boolean = canProcess && !pendingLogout && !isPendingLogout()
 
 public class DamageContributions {
     private val entries: LinkedHashMap<DamageContributorKey, DamageContributor> = linkedMapOf()
@@ -89,22 +93,23 @@ public class DamageContributions {
     public fun topPlayer(playerList: PlayerList): Player? = topPlayer()?.resolve(playerList)
 
     /** Compare impacts, not the later tick when the death animation finishes and loot drops. */
-    public fun pvpLootRecipient(finisher: Player, players: PlayerList): Player {
-        val uuid = finisher.uuid ?: return finisher
+    public fun pvpLootRecipient(finisher: Player, players: PlayerList): Player? {
+        val uuid = finisher.uuid ?: return null
+        var recipient = finisher.takeIf { players[it.slotId] === it && it.canReceivePvpLoot() }
         val last = entries[DamageContributorKey.Player(uuid)] as? DamageContributor.ByPlayer
-            ?: return finisher
-        if (last.lastPvpHit < 0) return finisher
-        var recipient = finisher
-        var bestDamage = last.pvpDamage
+            ?: return recipient
+        if (last.lastPvpHit < 0) return recipient
+        var bestDamage = if (recipient != null) last.pvpDamage else 0
         for (entry in entries.values) {
-            if (entry !is DamageContributor.ByPlayer || entry.pvpDamage <= bestDamage) continue
-            if (!entry.activeAt(last.lastPvpHit)) continue
-            recipient = entry.resolve(players) ?: continue
+            if (entry !is DamageContributor.ByPlayer || entry === last) continue
+            if (entry.pvpDamage <= bestDamage || !entry.activeAt(last.lastPvpHit)) continue
+            recipient = entry.resolve(players)?.takeIf { it.canReceivePvpLoot() } ?: continue
             bestDamage = entry.pvpDamage
         }
         return recipient
     }
 
+    // UNVERIFIED: disengagement is measured from the last damaging hit, not a zero-damage attack.
     private fun DamageContributor.ByPlayer.activeAt(tick: Int): Boolean =
         lastPvpHit >= 0 && tick - lastPvpHit in 0..PVP_CREDIT_TICKS
 
