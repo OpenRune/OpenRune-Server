@@ -62,7 +62,7 @@ constructor(
             is InstanceManager.Result.Created ->
                 withInstanceEnterTransition(InstanceEnterTransition()) {
                     active.keys.removeIf { manager.sessionForId(it) == null }
-                    val run = GauntletRun(layout, mode, contents)
+                    val run = GauntletRun(layout, mode, contents, startedAt = clock.cycle)
                     active[result.session.id] = run
                     telejump(result.enter, TeleportType.Exempt)
                     manager.finalizeEntry(player, result.session, clock.cycle)
