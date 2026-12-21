@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.acme4j.client)
     // Central also depends on embedded-postgres. Gradle only drops a transitive module when
     // every path to it excludes it, so this has to mirror the exclude in :api:db, or all four
     // of zonky's platform binaries come back.
@@ -12,10 +13,12 @@ dependencies {
     implementation(libs.openrune.central.common)
     implementation(libs.openrune.central.worldlink)
     implementation(libs.hikaricp)
+    implementation(libs.kotlin.coroutines.core)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
     implementation(libs.netty.buffer)
     implementation(libs.netty.codec)
+    implementation(libs.netty.codec.http)
     implementation(libs.netty.handler)
     implementation(libs.netty.transport)
     implementation(libs.rsprot.api)
