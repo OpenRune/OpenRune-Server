@@ -22,18 +22,9 @@ import org.rsmod.game.inv.isType
 
 public object MagicRunes {
     /*
-     * Warning: This function is complex, but necessarily so. It replicates subtle behavior from
-     * the official game regarding how requirements are validated and consumed - especially combo
-     * runes.
-     *
-     * When a combo rune can fulfill the requirements of **both** of its associated runes (and
-     * both are still needed), it is prioritized early and treated as a high-priority substitute.
-     * However, if it only satisfies one of the two requirements, the base rune is used instead.
-     * If that base rune cannot be validated (e.g., not enough in inventory), the system falls
-     * back to using the combo rune - even if it only fulfills a single requirement.
-     *
-     * This dual-pass structure ensures both priority and fallback behavior are reproduced.
-     * Accepted sources reserve their inventory slot or pouch quantity across every pass.
+     * Prioritize combo runes while both components are still needed, even when they can cover
+     * only part of each cost. Use base runes next, then try combos for any remaining costs.
+     * Accepted sources reserve their inventory slot or pouch quantity across all passes.
      */
     public fun validateRequirements(
         inv: Inventory,
@@ -79,7 +70,7 @@ public object MagicRunes {
 
             val minRemaining = min(runeReq1.remaining, runeReq2.remaining)
             val validation =
-                validateRune(
+                resolveRune(
                     inv = inv,
                     righthand = righthand,
                     lefthand = lefthand,
@@ -93,12 +84,17 @@ public object MagicRunes {
                     subs = runeSubs,
                     fakes = fakes,
                     validations = validationList,
+                    allowPartial = true,
                 )
-            if (validation.isValid) {
-                validationList += validation
-                runeReq1.remaining -= minRemaining
-                runeReq2.remaining -= minRemaining
-            }
+            val covered =
+                when (validation) {
+                    is Validation.Valid.Unlimited -> minRemaining
+                    is Validation.Valid.HasEnough -> validation.sources.sumOf { it.count }
+                    is Validation.Invalid -> continue
+                }
+            validationList += validation
+            runeReq1.remaining -= covered
+            runeReq2.remaining -= covered
         }
 
         var searchComboRunes = false
@@ -230,6 +226,27 @@ public object MagicRunes {
         subs: RuneSubstituteRepository,
         fakes: FakeRuneRepository,
         validations: List<Validation>,
+    ): Validation =
+        resolveRune(
+            inv, righthand, lefthand, pouch, rune, required, useFakeRunes, runeFountain,
+            compact, unlimited, subs, fakes, validations, allowPartial = false,
+        )
+
+    private fun resolveRune(
+        inv: Inventory,
+        righthand: InvObj?,
+        lefthand: InvObj?,
+        pouch: RunePouch?,
+        rune: ItemServerType,
+        required: Int,
+        useFakeRunes: Boolean,
+        runeFountain: Boolean,
+        compact: CompactRuneRepository,
+        unlimited: UnlimitedRuneRepository,
+        subs: RuneSubstituteRepository,
+        fakes: FakeRuneRepository,
+        validations: List<Validation>,
+        allowPartial: Boolean,
     ): Validation {
         require(required > 0) { "`required` must be greater than 0. (required=$required)" }
 
@@ -334,10 +351,14 @@ public object MagicRunes {
                 pouchRuneCount - allocatedCount(validations) {
                     it is Source.VarBitSource && it.varbit == pouchCountVarBit
                 }
-            if (pouchCountVarBit != null && availablePouchCount >= remaining) {
+            val take = min(availablePouchCount, remaining)
+            if (pouchCountVarBit != null && take > 0 && (take == remaining || allowPartial)) {
                 val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
-                sources += Source.VarBitSource(pouchCountVarBit, remaining, internalName)
-                return Validation.Valid.HasEnough(sources)
+                sources += Source.VarBitSource(pouchCountVarBit, take, internalName)
+                remaining -= take
+                if (remaining == 0) {
+                    return Validation.Valid.HasEnough(sources)
+                }
             }
         }
 
@@ -377,7 +398,11 @@ public object MagicRunes {
             }
         }
 
-        return Validation.Invalid.NotEnoughRunes(rune)
+        return if (allowPartial && sources.isNotEmpty()) {
+            Validation.Valid.HasEnough(sources)
+        } else {
+            Validation.Invalid.NotEnoughRunes(rune)
+        }
     }
 
     private inline fun allocatedCount(
