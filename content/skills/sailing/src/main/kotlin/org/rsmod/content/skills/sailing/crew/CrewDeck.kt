@@ -24,7 +24,7 @@ public class CrewMember(public var slot: Int, public val crew: Crewmate, public 
  * as many as the boat holds, onto the boarding tile as their ship NPCs, and lists them on the
  * sidepanel. Idle crewmates walk the deck and say a line now and then. Leaving takes them off;
  * disembarking at a dock leaves the first slot's crewmate waiting on the docks while the player
- * is ashore. A crewmate cleared from the crew at sea leaves the deck when crew management closes,
+ * is ashore: each pier's map-spawned dock NPC shows them through [Crew.VARBIT_ON_DOCK]. A crewmate cleared from the crew at sea leaves the deck when crew management closes,
  * and one put in a sailing slot there comes aboard.
  */
 @Singleton
@@ -32,13 +32,7 @@ public class CrewDeck @Inject constructor(private val npcRepo: NpcRepository, pu
     /** Crewmates taken off the crew at sea, still on deck until crew management closes. */
     private val leaving = HashMap<Boat, MutableList<CrewMember>>()
 
-    /** The first slot's crewmate waiting on the docks for each player ashore. */
-    private val docked = HashMap<Player, Npc>()
-
     public var random: Random = Random
-
-    /** The crewmate waiting on the docks for [player], if one is. */
-    public fun dockedCrew(player: Player): Npc? = docked[player]
 
     /** The ids of the crew aboard the boat [player] owns and stands on, this trip. */
     public fun aboardIds(player: Player): Set<Int> = ownBoatAboard(player)?.crewSailed ?: emptySet()
@@ -49,7 +43,6 @@ public class CrewDeck @Inject constructor(private val npcRepo: NpcRepository, pu
             player.spam(Crew.TOO_MANY)
         }
         player.setVarbit(Crew.VARBIT_ON_DOCK, 0)
-        undock(player)
         for ((slot, crew) in Crew.sailing(player, capacity)) {
             boat.crew += spawn(player, boat, slot, crew)
         }
@@ -68,28 +61,7 @@ public class CrewDeck @Inject constructor(private val npcRepo: NpcRepository, pu
         clearSidepanel(player)
         val waiting = if (disembarked) Crew.slot(player, 0) else 0
         player.setVarbit(Crew.VARBIT_ON_DOCK, waiting)
-        undock(player)
-        if (waiting != 0) {
-            dock(player)
-        }
         Crew.refreshVisibility(player)
-    }
-
-    public fun logout(player: Player) {
-        undock(player)
-    }
-
-    /** The dock form stands where the player came ashore; its varbit shows them their crewmate. */
-    private fun dock(player: Player) {
-        val type = ServerCacheManager.getNpc(Crew.NPC_ON_DOCK.asRSCM(RSCMType.NPC)) ?: return
-        val npc = Npc(type, player.coords)
-        npc.mode = NpcMode.None
-        npcRepo.add(npc, Int.MAX_VALUE)
-        docked[player] = npc
-    }
-
-    private fun undock(player: Player) {
-        docked.remove(player)?.let(::remove)
     }
 
     /**

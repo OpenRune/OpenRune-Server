@@ -5,15 +5,17 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.content.skills.sailing.SailingQuests
+import org.rsmod.api.shops.Shops
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-public class PandemoniumNpcsScript @Inject constructor() : PluginScript() {
+public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(BRASS_HAND_HARRY) { talkBrassHandHarry(it.npc) }
         onOpNpc1(STEVE_BEANIE) { talkSteveBeanie(it.npc) }
@@ -21,96 +23,176 @@ public class PandemoniumNpcsScript @Inject constructor() : PluginScript() {
 
     private suspend fun ProtectedAccess.talkBrassHandHarry(npc: Npc) {
         startDialogue(npc) {
-            chatNpc(happy, "Ahoy there, sailor! I'm Brass Hand Harry, master of the Sailing skill.")
-            if (statBase(SAILING) < MAX_LEVEL) {
-                chatNpc(
-                    neutral,
-                    "Come back and see me once you've reached level 99 Sailing, and I'll be proud to sell you a Sailing cape of accomplishment!",
-                )
-                return@startDialogue
+            chatPlayer(happy, "Hello there!")
+            when {
+                player.sailingCapePurchased -> harryRepeatCustomer()
+                statBase(SAILING) >= MAX_LEVEL -> harryFirst99()
+                else -> harryStandard()
             }
-            chatNpc(happy, "Blimey — level 99 Sailing! You've conquered every sea from the Bay of Sarim to the far reaches!")
-            chatNpc(quiz, "Would you like to buy a Sailing cape and hood for 99,000 coins?")
-            val buy = choice2("Yes, I'll buy a Sailing cape (99,000 coins).", true, "No thanks.", false)
-            if (!buy) {
-                chatPlayer(neutral, "No thanks, maybe later.")
-                return@startDialogue
-            }
-            if (!player.buySailingCape(trimmed = count99s() >= 2)) {
-                if (invTotal(inv, COINS) < CAPE_COST) {
-                    chatNpc(sad, "You don't have enough coins on you. You'll need 99,000 coins.")
-                } else {
-                    chatNpc(sad, "You'll need at least two free inventory spaces for the cape and hood.")
-                }
-                return@startDialogue
-            }
-            chatNpc(happy, "Wear it with pride, captain! Fair winds and following seas!")
         }
     }
 
-    private suspend fun ProtectedAccess.talkSteveBeanie(npc: Npc) {
-        if (!SailingQuests.completed(player, SailingQuests.PANDEMONIUM)) {
-            steveFirstMeeting(npc)
+    private suspend fun Dialogue.harryStandard() {
+        chatNpc(quiz, "Do I know you?")
+        chatPlayer(neutral, "I don't think so.")
+        chatNpc(neutral, "Then I will have to ask you to move on.")
+        chatPlayer(confused, "But...")
+        chatNpc(
+            neutral,
+            "Here's a word of advice: Don't take things personally. I get a lot of wannabes bothering me " +
+                "and wanting to join my crew, but I'm not here to offer out cheap thrills.",
+        )
+        when (choice3("So what are you here for?", 1, "Can you tell me about your cape?", 2, "Fair enough.", 3)) {
+            1 -> {
+                chatPlayer(quiz, "So what are you here for?")
+                chatNpc(neutral, "To enjoy a drink and not be bothered. Now, if you'll excuse me...")
+            }
+            2 -> {
+                chatPlayer(quiz, "Can you tell me about your cape?")
+                chatNpc(
+                    neutral,
+                    "Fine. This cape marks me as someone who has mastered the art of sailing. Only those who " +
+                        "are skilled enough and brave enough to face anything the seas throw at them are " +
+                        "allowed to wear one.",
+                )
+                chatPlayer(quiz, "So could I have one?")
+                chatNpc(neutral, "No. Now, if you'll excuse me...")
+                mesbox(
+                    "You need to have fully mastered the Sailing skill by reaching level 99 to be able to buy " +
+                        "and wear the Sailing Skillcape.",
+                )
+            }
+            else -> chatPlayer(neutral, "Fair enough.")
+        }
+    }
+
+    private suspend fun Dialogue.harryFirst99() {
+        chatNpc(neutral, "Hmm... I've heard about you.")
+        chatPlayer(quiz, "You have?")
+        chatNpc(
+            neutral,
+            "Aye. Apparently you're someone who mostly knows what they're doing when it comes to sailing. " +
+                "I find it's a rarity these days.",
+        )
+        chatPlayer(happy, "Thank you!")
+        val cape = choice2("Can you tell me about your cape?", true, "I'd best be off.", false)
+        if (!cape) {
+            chatPlayer(neutral, "I'd best be off.")
             return
         }
+        chatPlayer(quiz, "Can you tell me about your cape?")
+        chatNpc(
+            neutral,
+            "This cape marks me as someone who has mastered the art of sailing. Only those who are skilled " +
+                "enough and brave enough to face anything the seas throw at them are allowed to wear one.",
+        )
+        chatPlayer(quiz, "So could I have one?")
+        chatNpc(
+            neutral,
+            "Aye, you've earned that right. Unlike most of the rabble around here, you've actually put in the " +
+                "work to master the seas. However, a cape like this doesn't come for free. It will cost you " +
+                "99,000 coins.",
+        )
+        val buy =
+            choice2(
+                "A small price to pay for such a fantastic cape.",
+                true,
+                "On second thoughts, I've changed my mind.",
+                false,
+            )
+        if (!buy) {
+            chatPlayer(neutral, "On second thoughts, I've changed my mind.")
+            chatNpc(neutral, "Suit yourself. The offer still stands.")
+            return
+        }
+        harrySells()
+    }
+
+    // TODO(content): the wiki's repeat-purchase transcript is incomplete; only the options it lists are offered.
+    private suspend fun Dialogue.harryRepeatCustomer() {
+        chatNpc(neutral, "Ah, you again. Do you need something?")
+        chatPlayer(quiz, "I'd like to talk about your cape again.")
+        chatNpc(quiz, "What about it?")
+        chatPlayer(quiz, "Could I buy another one?")
+        chatNpc(neutral, "Aye, but a cape like this doesn't come for free. It will cost you 99,000 coins.")
+        harrySells()
+    }
+
+    private suspend fun Dialogue.harrySells() {
+        chatPlayer(happy, "A small price to pay for such a fantastic cape.")
+        if (!player.buySailingCape(trimmed = access.count99s() >= 2)) {
+            // UNVERIFIED: no live capture of either failure line.
+            if (player.inv.count(COINS) < CAPE_COST) {
+                chatNpc(neutral, "Come back when you have the 99,000 coins.")
+            } else {
+                chatNpc(neutral, "You'll need two free inventory spaces for the cape and its hood.")
+            }
+            return
+        }
+        player.sailingCapePurchased = true
+        mesbox("You buy a Sailing Skillcape from Brass Hand Harry.")
+        chatNpc(neutral, "Treat it well.")
+    }
+
+    // TODO(content): Steve's first meeting and "Got any work that needs doing here?" belong to the
+    // Pandemonium and Prying Times quests, which aren't implemented yet.
+    private suspend fun ProtectedAccess.talkSteveBeanie(npc: Npc) {
         startDialogue(npc) {
             chatNpc(happy, "Yarr! What will it be?")
             while (true) {
-                val rule =
-                    choice2("Could you tell me about the Pandemonium's one rule?", true, "Nothing, thanks.", false)
-                if (!rule) {
-                    chatPlayer(neutral, "Nothing, thanks.")
-                    chatNpc(happy, "Shiver me timbers!")
-                    return@startDialogue
+                when (
+                    choice4(
+                        "Let's see what you have.",
+                        1,
+                        "Any word from Old Grog?",
+                        2,
+                        "Could you tell me about the Pandemonium's one rule?",
+                        3,
+                        "Nothing, thanks.",
+                        4,
+                    )
+                ) {
+                    1 -> {
+                        chatPlayer(happy, "Let's see what you have.")
+                        chatNpc(happy, "Aye!")
+                        shops.open(player, npc, PUB_NAME, PUB_INV)
+                        return@startDialogue
+                    }
+                    2 -> {
+                        chatPlayer(quiz, "Any word from Old Grog?")
+                        chatNpc(
+                            neutral,
+                            "Nothing yet, you scallywag, but keep checking in. I'm sure he'll have something " +
+                                "soon. Now, what will it be?",
+                        )
+                    }
+                    3 -> {
+                        chatPlayer(quiz, "Could you tell me about the Pandemonium's one rule?")
+                        chatNpc(
+                            neutral,
+                            "Avast! The mainland kingdoms have no authority here. Their laws do not apply. " +
+                                "Instead, we just have our one rule that keeps the Pandemonium afloat: Never " +
+                                "disrespect your fellow patron.",
+                        )
+                        chatNpc(
+                            neutral,
+                            "We don't care who you are. Indeed, pirates and customs officers can enjoy a drink " +
+                                "here, side by side. Savvy?",
+                        )
+                        chatPlayer(
+                            quiz,
+                            "So anyone is welcome here as long as they don't commit an offense against any of " +
+                                "the other patrons?",
+                        )
+                        chatNpc(happy, "Yarr! You've got it! Now, what will it be?")
+                    }
+                    else -> {
+                        chatPlayer(neutral, "Nothing, thanks.")
+                        chatNpc(happy, "Shiver me timbers!")
+                        return@startDialogue
+                    }
                 }
-                chatPlayer(quiz, "Could you tell me about the Pandemonium's one rule?")
-                chatNpc(
-                    neutral,
-                    "Avast! The mainland kingdoms have no authority here. Their laws do not apply. Instead, we " +
-                        "just have our one rule that keeps the Pandemonium afloat: Never disrespect your fellow patron.",
-                )
-                chatNpc(
-                    neutral,
-                    "We don't care who you are. Indeed, pirates and customs officers can enjoy a drink here, " +
-                        "side by side. Savvy?",
-                )
-                chatPlayer(
-                    quiz,
-                    "So anyone is welcome here as long as they don't commit an offense against any of the " +
-                        "other patrons?",
-                )
-                chatNpc(happy, "Yarr! You've got it! Now, what will it be?")
             }
-        }
-    }
-
-    private suspend fun ProtectedAccess.steveFirstMeeting(npc: Npc) {
-        startDialogue(npc) {
-            chatNpc(
-                happy,
-                "Yo ho ho and a Jolly Roger to you, me hearty! I can see from the fact that you're totally " +
-                    "drenched from head to toe that you are a fellow scallywag sailor! The name's Steve Beanie! " +
-                    "Pleased to meet you.",
-            )
-            chatPlayer(confused, "I think I must be having some sort of fever dream... or maybe I'm dead?")
-            chatNpc(
-                laugh,
-                "Ha! Far from it, matey! Though the fever dream I can't comment on. They're rather common around " +
-                    "here... but I assure you that it's well-nigh certainly like enough most likely not the rum " +
-                    "doing it!",
-            )
-            chatPlayer(confused, "Okay... You said words there, but I don't think they actually formed a sentence.")
-            chatNpc(
-                happy,
-                "Ah, me wee hearty! You seem to be having quite the crisis! Thankfully, you've rigged the " +
-                    "starboard and docked yourself at the right port! Welcome to the Pandemonium!",
-            )
-            chatPlayer(quiz, "Pandemonium?")
-            chatNpc(
-                happy,
-                "Aye! To be sure! This here is the finest establishment in all the seas. Sit back! Have a drink! " +
-                    "Let the good times, and the rum, flow!",
-            )
         }
     }
 
@@ -120,6 +202,8 @@ public class PandemoniumNpcsScript @Inject constructor() : PluginScript() {
     private companion object {
         private const val BRASS_HAND_HARRY = "npc.brass_hand_harry"
         private const val STEVE_BEANIE = "npc.steve_beanie"
+        private const val PUB_NAME = "The Pandemonium"
+        private const val PUB_INV = "inv.pub_pandemonium"
         private const val SAILING = "stat.sailing"
         private const val COINS = "obj.coins"
         private const val MAX_LEVEL = 99
@@ -136,7 +220,7 @@ public class PandemoniumNpcsScript @Inject constructor() : PluginScript() {
 }
 
 /** Swaps 99,000 coins for the cape and hood in one go, so the coins' slot can take one of them. */
-internal fun Player.buySailingCape(trimmed: Boolean): Boolean {
+public fun Player.buySailingCape(trimmed: Boolean): Boolean {
     val cape = if (trimmed) SAILING_CAPE_T_ID else SAILING_CAPE_ID
     val result =
         invTransaction(inv) {
@@ -159,6 +243,8 @@ internal fun Player.buySailingCape(trimmed: Boolean): Boolean {
         }
     return result.success
 }
+
+internal var Player.sailingCapePurchased by boolVarBit("varbit.skillcape_sailing_purchased")
 
 private val COINS_ID = "obj.coins".asRSCM(RSCMType.OBJ)
 private val SAILING_CAPE_ID = "obj.skillcape_sailing".asRSCM(RSCMType.OBJ)

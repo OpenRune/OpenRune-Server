@@ -19,11 +19,15 @@ import org.rsmod.content.skills.sailing.scripts.CurrentDuckScript
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
 class CurrentDuckTest {
-    class Deps @Inject constructor(val boats: SailingBoats, val ducks: CurrentDuckScript)
+    class Deps
+    @Inject
+    constructor(val boats: SailingBoats, val ducks: CurrentDuckScript, val collision: CollisionFlagMap)
 
     @Test
     fun GameTestState.`a route is walked a tile a step, and its legs are where it turns`() = runGameTest {
@@ -96,6 +100,40 @@ class CurrentDuckTest {
             assertNull(deps.ducks.duckOf(player))
             assertEquals(0, CurrentDuckScript.remainingSeconds(player))
             assertTrue(player.inv.any { it?.id == DUCK.asRSCM(RSCMType.OBJ) })
+        }
+
+    @Test
+    fun GameTestState.`a duck jumped past a blocked step carries on and never swims back`() =
+        runInjectedGameTest(Deps::class, null, SailingScript::class, CurrentDuckScript::class) { deps ->
+            val spot = checkNotNull(Charting.spot("current_duck_catherby_bay"))
+            val steps = CurrentDuckScript.routeSteps(spot.data.route)
+            board(deps.boats)
+            for (x in 2790..2845 step 8) {
+                for (z in 3315..3425 step 8) {
+                    allocZoneCollision(CoordGrid(x, z, 0))
+                }
+            }
+            val blocked = steps[10]
+            deps.collision.add(blocked.x, blocked.z, blocked.level, CollisionFlag.LOC)
+            moorAt(deps.boats, checkNotNull(spot.data.location))
+            player.inv[0] = InvObj(DUCK.asRSCM(RSCMType.OBJ), 1)
+            track()
+            advanceUntil({ deps.ducks.duckOf(player) != null }, timeoutTicks = 5)
+
+            var furthest = -1
+            repeat(300) {
+                if (deps.ducks.isStopped(player)) {
+                    return@repeat
+                }
+                advance(1)
+                val at = steps.indexOf(checkNotNull(deps.ducks.duckOf(player)).coords)
+                if (at >= 0) {
+                    assertTrue(at >= furthest) { "the duck went back from step $furthest to $at" }
+                    furthest = at
+                }
+            }
+            assertTrue(furthest > 10) { "the duck never got past the blocked step" }
+            assertEquals(spot.data.route.last(), checkNotNull(deps.ducks.duckOf(player)).coords)
         }
 
     private fun GameTestScope.track() {

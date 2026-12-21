@@ -1,6 +1,10 @@
 package org.rsmod.content.skills.sailing.scripts
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
@@ -11,6 +15,7 @@ import org.rsmod.content.skills.sailing.charting.Charting
 import org.rsmod.content.skills.sailing.charting.ChartingSea
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -603,28 +608,7 @@ class CharlesScript @Inject constructor(private val objRepo: ObjRepository) : Pl
             return passed()
         }
         val obj = if (count == 1) drink.obj else DRINK_CERTS.getValue(drink.obj)
-        val inv = access.inv
-        val room =
-            if (count == 1) {
-                inv.freeSpace() > 0 || inv.count(COINS) == price
-            } else {
-                (obj in inv && inv.count(obj) <= Int.MAX_VALUE - count) || inv.freeSpace() > 0 || inv.count(COINS) == price
-            }
-        if (inv.count(COINS) < price || !room) {
-            chatNpc(
-                neutral,
-                "Even I can see you don't have space to hold that, and just to be completely clear, I am totally blind!",
-            )
-            return Menu.End
-        }
-        val tx =
-            access.invDel(inv, COINS, price)
-        if (tx.failure) {
-            return Menu.End
-        }
-        val added = access.invAdd(inv, obj, count)
-        if (added.failure) {
-            access.invAdd(inv, COINS, price)
+        if (!player.buyCharlesDrink(obj, count, price)) {
             chatNpc(
                 neutral,
                 "Even I can see you don't have space to hold that, and just to be completely clear, I am totally blind!",
@@ -647,7 +631,6 @@ class CharlesScript @Inject constructor(private val objRepo: ObjRepository) : Pl
             listOf("npc.sailing_charting_tutor", "npc.sailing_charting_tutor_1op", "npc.sailing_charting_tutor_2op")
         const val TRAINING_FORM = "npc.sailing_charting_tutor_2op"
         const val SPYGLASS = "obj.sailing_charting_spyglass"
-        const val COINS = "obj.coins"
         const val PRYING_TIMES = "quest_pryingtimes"
         const val CURRENT_AFFAIRS = "quest_currentaffairs"
         const val SEA_DEPTHS_LEVEL = 38
@@ -749,3 +732,22 @@ private val DRINK_CERTS: Map<String, String> =
         "obj.trawlers_trust" to "obj.cert_trawlers_trust",
         "obj.horizons_lure" to "obj.cert_horizons_lure",
     )
+
+/** Swaps [price] coins for [count] of [drink] in one go, so the coins' slot can take the drink. */
+public fun Player.buyCharlesDrink(drink: String, count: Int, price: Int): Boolean {
+    val result =
+        invTransaction(inv) {
+            val pack = select(inv)
+            delete {
+                from = pack
+                obj = "obj.coins".asRSCM(RSCMType.OBJ)
+                strictCount = price
+            }
+            insert {
+                into = pack
+                obj = drink.asRSCM(RSCMType.OBJ)
+                strictCount = count
+            }
+        }
+    return result.success
+}

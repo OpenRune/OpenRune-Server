@@ -15,7 +15,9 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.CrewManagementClosed
+import org.rsmod.content.skills.sailing.PlayerBoats
 import org.rsmod.content.skills.sailing.crew.Crew
 import org.rsmod.content.skills.sailing.crew.CrewDeck
 import org.rsmod.content.skills.sailing.crew.Crewmate
@@ -47,10 +49,9 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
 
     override fun ScriptContext.startup() {
         for (crew in Crew.ALL) {
-            onOpNpc1(crew.shipNpc) { commandCrewmate(it.npc, crew) }
-            onOpNpc1(crew.dockNpc) {
-                talk(it.npc) { if (crew.key == "captain_siad") siadPandemonium() else crewmate(crew) }
-            }
+            // TODO(content): the deck form's Command op and the dock form's Bank-cargo op have no
+            // transcript or capture yet.
+            onOpNpc1(crew.dockNpc) { talk(it.npc) { atPort(crew) } }
             if (crew.key == "captain_siad") {
                 onOpNpc1(SIAD_RECRUITED) { talk(it.npc) { siadPandemonium() } }
                 continue
@@ -84,27 +85,6 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
 
     private fun worldNpc(crew: Crewmate): String = NPC_CREW_WORLD.getValue("${crew.key}")
 
-    private suspend fun ProtectedAccess.commandCrewmate(npc: Npc, crew: Crewmate) {
-        startDialogue(npc) {
-            chatNpc(happy, "Aye, captain! What are your orders?")
-            val choice =
-                choice3(
-                    "Hold your station.",
-                    1,
-                    "Report your status.",
-                    2,
-                    "Carry on.",
-                    0,
-                    title = "Command ${crew.name}",
-                )
-            when (choice) {
-                1 -> chatNpc(neutral, "Aye aye, captain! Holding position on deck.")
-                2 -> chatNpc(happy, "All hands ready and accounted for, captain!")
-                else -> chatNpc(neutral, "Right away, captain.")
-            }
-        }
-    }
-
     private suspend fun ProtectedAccess.talk(npc: Npc, conversation: suspend Dialogue.() -> Unit) {
         startDialogue(npc) { conversation() }
     }
@@ -121,6 +101,39 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
             "fremennik" -> if (recruited) zarahPandemonium() else zarah(crew)
             "spirit_angler" -> if (recruited) virginiaPandemonium() else virginia(crew)
             "ghost_jenkins" -> if (recruited) jenkinsPandemonium() else jenkins(crew)
+        }
+    }
+
+    /** The first slot's crewmate waiting on the pier. */
+    private suspend fun Dialogue.atPort(crew: Crewmate) {
+        if (crew.key != "generic_1") {
+            // TODO(content): only Jobless Jim's pier conversation is transcribed; the others say
+            // their Pandemonium lines until theirs are.
+            if (crew.key == "captain_siad") siadPandemonium() else crewmate(crew)
+            return
+        }
+        chatNpc(happy, "'Ello, Cap'n! Anyfin' I can help yer with?")
+        when (
+            choice3(
+                "Can you help bank my cargo hold contents?",
+                1,
+                "How are you getting on?",
+                2,
+                "I'd best be off.",
+                3,
+            )
+        ) {
+            1 -> {
+                if (PlayerBoats.all(player).none { CargoHold.hasCargo(CargoHold.inventory(player, it.slot)) }) {
+                    chatNpc(neutral, "Yer hold's already empty, Cap'n.")
+                }
+                // TODO(content): the Move Cargo to Bank interface for a hold that has cargo.
+            }
+            2 -> {
+                chatPlayer(quiz, "How are you getting on?")
+                chatNpc(neutral, "Could do with more dough, but can't complain 'bout conditions.")
+            }
+            else -> chatPlayer(neutral, "I'd best be off.")
         }
     }
 

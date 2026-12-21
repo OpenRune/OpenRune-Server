@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
 import org.rsmod.api.net.rsprot.player.deckAwareTelejump
 import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
-import org.rsmod.api.net.rsprot.player.protectedTelejump
 import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.clearPendingAction
