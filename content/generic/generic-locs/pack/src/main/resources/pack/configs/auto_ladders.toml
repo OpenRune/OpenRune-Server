@@ -899,21 +899,6 @@ contentGroup = "content.dungeonladder_down"
 [object.params]
 "param.climb_anim" = "seq.human_pickupfloor"
 
-# Ladder - 3 placements
-[[object]]
-id = "loc.blast_mining_ladder_up"
-inherit = "loc.blast_mining_ladder_up"
-contentGroup = "content.ladder_up"
-
-# Ladder - 6 placements
-[[object]]
-id = "loc.blast_mining_ladder_down"
-inherit = "loc.blast_mining_ladder_down"
-contentGroup = "content.ladder_down"
-
-[object.params]
-"param.climb_anim" = "seq.human_pickupfloor"
-
 # Ladder - 1 placements
 [[object]]
 id = "loc.wgs_taverley_ladder"

@@ -15,6 +15,7 @@ import org.rsmod.content.skills.shootingstars.ShootingStarStages
 import org.rsmod.content.skills.shootingstars.ShootingstarsSettings
 import org.rsmod.content.skills.shootingstars.byKey
 import org.rsmod.game.cheat.Cheat
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -38,7 +39,7 @@ constructor(
 
         for (loc in ShootingStarStages.LOC_NAMES) {
             onOpLoc1(loc) { with(mining) { attempt(it.loc) } }
-            onOpLoc2(loc) { showProgress() }
+            onOpLoc2(loc) { showProgress(it.loc) }
             onOpLoc3(loc) { with(mining) { mine(it.loc) } }
         }
 
@@ -49,14 +50,16 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.showProgress() {
-        if (!stars.active) {
+    private suspend fun ProtectedAccess.showProgress(loc: BoundLocInfo) {
+        if (!stars.isActiveStar(loc)) {
             mes("There is no active shooting star.")
             return
         }
         val stage = stars.currentStage()
-        mes(
-            "This is a size-${stage.size} star. " +
+        soundSynth("synth.prospect")
+        mesbox(
+            "This is a size-${stage.size} star. A Mining level of at least " +
+                "${stage.miningLevel} is required to mine this layer. " +
                 "It has been mined ${stars.percentageToNextLevel()}% of the way to the next layer.",
         )
     }

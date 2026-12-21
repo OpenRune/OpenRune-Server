@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.pillory_rottenfruitshop"
-name = "Shop of Distaste"
+name = "Pelters' Veg Stall"
 
 scope = "Shared"
 stack = "Always"

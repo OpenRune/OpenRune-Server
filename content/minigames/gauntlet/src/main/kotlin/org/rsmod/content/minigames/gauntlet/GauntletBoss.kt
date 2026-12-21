@@ -54,6 +54,7 @@ constructor(
             TeleportType.Exempt,
         )
         run.hunllef?.let { boss ->
+            run.bossStartedAt = mapClock
             run.fighter = player
             boss.apPlayer2(player, aiPlayerInteractions)
             floor.start(boss, player, run.mode.corrupted, region, room)

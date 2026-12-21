@@ -10,7 +10,7 @@ sellMultiplier = 1000
 buyMultiplier = 550
 delta = 10
 
-size = 6
+size = 7
 
 protect = false
 runWeight = false
@@ -34,6 +34,11 @@ count = 9
 restockCycles = 20
 
 [[inventory.stock]]
+obj = "obj.desert_boots"
+count = 20
+restockCycles = 100
+
+[[inventory.stock]]
 obj = "obj.silk"
 count = 7
 restockCycles = 22
@@ -47,4 +52,3 @@ restockCycles = 30
 obj = "obj.needle"
 count = 15
 restockCycles = 28
-
