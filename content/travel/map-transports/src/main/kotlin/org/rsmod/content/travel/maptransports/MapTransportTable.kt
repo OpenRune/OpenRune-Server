@@ -7,6 +7,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.table.TeleportLeverRow
 
 /**
  * The Shortest Path transport rows keyed by loc id and op slot. Scripts that own a loc's op
@@ -19,7 +20,10 @@ class MapTransportTable @Inject constructor() {
             MapTransports.parse(read(LEVER_FILE), TeleportType.WildernessLevelExempt) +
             MapTransports.parse(read(PORTAL_FILE), TeleportType.Standard)
 
-    val byLocAndOp: Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
+    private val levers: Map<String, TeleportLeverRow> =
+        TeleportLeverRow.all().associateBy { it.leverGameval }
+
+    val byLocAndOp:Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
         for (row in rows) {
             for (locId in servedLocs(row)) {
                 val type = ServerCacheManager.getObject(locId) ?: continue
@@ -38,12 +42,14 @@ class MapTransportTable @Inject constructor() {
      */
     private fun servedLocs(row: MapTransport): List<Int> {
         val base = row.loc.asRSCM(RSCMType.LOC)
-        if (row.leverMessage == null) {
+        if (lever(row) == null) {
             return listOf(base)
         }
         val variants = ServerCacheManager.getObject(base)?.multiLoc?.map { it and 0xFFFF }.orEmpty()
         return (listOf(base) + variants).distinct()
     }
+
+    fun lever(transport: MapTransport): TeleportLeverRow? = levers[transport.loc]
 
     suspend fun ProtectedAccess.travel(locId: Int, op: Int): Boolean {
         val transports = byLocAndOp[locId to op] ?: return false
@@ -62,10 +68,6 @@ class MapTransportTable @Inject constructor() {
         }
         arriveDelay()
         telejump(transport.destination, transport.teleportType)
-        if (transport.leverMessage != null && player.coords == transport.destination) {
-            spam("You pull the lever...")
-            spam(transport.leverMessage)
-        }
     }
 
     private fun read(file: String): String =

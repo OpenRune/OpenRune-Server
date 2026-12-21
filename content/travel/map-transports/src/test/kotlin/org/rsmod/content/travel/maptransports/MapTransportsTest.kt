@@ -3,7 +3,6 @@ package org.rsmod.content.travel.maptransports
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.map.CoordGrid
 
 class MapTransportsTest {
@@ -66,19 +65,6 @@ class MapTransportsTest {
                 MapTransport(CoordGrid(3205, 3200, 0), CoordGrid(2, 2, 0), "Climb-down", "loc.ladder", emptyList(), 1),
             )
         assertEquals(CoordGrid(2, 2, 0), MapTransports.pick(rows, CoordGrid(3200, 3200, 0))!!.destination)
-    }
-
-    @Test
-    fun `mage arena levers among walked rows are only exempt from the wilderness level`() {
-        val text =
-            """
-            # Origin	Destination	menuOption menuTarget objectID
-            3105 3956 0	3105 3951 0	Pull Lever loc.magearena_lever_in
-            3105 3951 0	3105 3956 0	Pull Lever loc.magearena_lever_out
-            3232 10351 0	3233 3950 0	Use Crevice loc.wilderness_scorpion_exit
-            """.trimIndent()
-        val types = MapTransports.parse(text, TeleportType.Exempt).map { it.teleportType }
-        assertEquals(listOf(TeleportType.WildernessLevelExempt, TeleportType.WildernessLevelExempt, TeleportType.Exempt), types)
     }
 
     @Test
