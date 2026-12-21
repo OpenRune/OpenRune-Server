@@ -19,12 +19,12 @@ allStock = false
 placeholders = false
 
 [[inventory.stock]]
-obj = "obj.waterrune"
+obj = "obj.firerune"
 count = 20
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.firerune"
+obj = "obj.waterrune"
 count = 20
 restockCycles = 50
 
@@ -57,4 +57,3 @@ restockCycles = 70
 obj = "obj.pack_earthrune"
 count = 3
 restockCycles = 70
-

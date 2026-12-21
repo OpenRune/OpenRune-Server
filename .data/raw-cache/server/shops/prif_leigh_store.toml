@@ -1,0 +1,109 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.prif_leigh_store"
+name = "Lliann's Wares"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 550
+delta = 10
+
+size = 18
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.crystal_crown_ithell"
+count = 3
+restockCycles = 250000000
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_ithell"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_iorwerth"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_trahaearn"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_cadarn"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_crwys"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_meilyr"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_hefin"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_clan_crystal_amlodd"
+count = 10
+restockCycles = 200
+
+[[inventory.stock]]
+obj = "obj.prif_elven_boots"
+count = 50
+restockCycles = 150000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_gloves"
+count = 50
+restockCycles = 150000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_top_1"
+count = 100
+restockCycles = 30000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_bottoms_1"
+count = 100
+restockCycles = 30000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_top_1"
+count = 100
+restockCycles = 30000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_bottoms_1"
+count = 100
+restockCycles = 30000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_top_1"
+count = 100
+restockCycles = 30000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_bottoms_3"
+count = 100
+restockCycles = 30000
+
+[[inventory.stock]]
+obj = "obj.prif_elven_clothes_top_1"
+count = 100
+restockCycles = 30000

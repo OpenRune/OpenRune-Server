@@ -20,22 +20,22 @@ placeholders = false
 
 [[inventory.stock]]
 obj = "obj.rake"
-count = 5
+count = 10
 restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.dibber"
-count = 5
+count = 10
 restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.secateurs"
-count = 5
+count = 10
 restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.spade"
-count = 5
+count = 10
 restockCycles = 10
 
 [[inventory.stock]]
@@ -45,12 +45,12 @@ restockCycles = 20
 
 [[inventory.stock]]
 obj = "obj.watering_can_0"
-count = 30
+count = 10
 restockCycles = 5
 
 [[inventory.stock]]
 obj = "obj.plantpot_compost"
-count = 100
+count = 30
 restockCycles = 10
 
 [[inventory.stock]]
@@ -102,4 +102,3 @@ restockCycles = 10
 obj = "obj.plant_cure"
 count = 50
 restockCycles = 5
-

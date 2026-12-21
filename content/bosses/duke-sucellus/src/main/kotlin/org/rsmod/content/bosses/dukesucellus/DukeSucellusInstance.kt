@@ -161,7 +161,11 @@ constructor(
         if (owned == null && tryConsumeAwakenersOrb()) {
             pendingAwakened += player
         }
-        defaultInstanceEntry()
+        try {
+            defaultInstanceEntry()
+        } finally {
+            pendingAwakened.remove(player)
+        }
     }
 
     private suspend fun ProtectedAccess.tryConsumeAwakenersOrb(): Boolean {

@@ -1,0 +1,104 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.gotr_reward_shop_law_blood"
+name = "Temple Supplies"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 1000
+delta = 0
+
+size = 20
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.hat_of_the_eye"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.robe_top_of_the_eye"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.robe_bottom_of_the_eye"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.boots_of_the_eye"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.ring_of_elements"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.guardians_eye"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.air_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.water_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.earth_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.fire_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.mind_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.body_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.chaos_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.cosmic_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.nature_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.law_talisman"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blood_talisman"
+count = 100
+restockCycles = 100

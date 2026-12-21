@@ -1,9 +1,14 @@
 [[inventory]]
 isServerOnly = true
-id = "inv.axeshop"
+id = "inv.deadman_axeshop"
+name = "Bob's Brilliant Axes."
 
 scope = "Shared"
 stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 600
+delta = 20
 
 size = 7
 
@@ -47,3 +52,4 @@ restockCycles = 200
 obj = "obj.mithril_battleaxe"
 count = 1
 restockCycles = 3000
+

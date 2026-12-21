@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.generalshopnardah"
-name = "Miscellanian General Store"
+name = "Nardah General Store."
 
 scope = "Shared"
 stack = "Always"
@@ -30,8 +30,8 @@ restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.pack_jug_empty"
-count = 6
-restockCycles = 15
+count = 7
+restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.shears"
@@ -45,7 +45,7 @@ restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.pack_bucket"
-count = 15
+count = 10
 restockCycles = 10
 
 [[inventory.stock]]
@@ -57,6 +57,11 @@ restockCycles = 50
 obj = "obj.cake_tin"
 count = 2
 restockCycles = 50
+
+[[inventory.stock]]
+obj = "obj.cooked_meat"
+count = 4
+restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.tinderbox"
@@ -72,4 +77,3 @@ restockCycles = 100
 obj = "obj.hammer"
 count = 5
 restockCycles = 100
-
