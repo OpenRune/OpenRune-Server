@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.generalshop4"
-name = "Nardah General Store."
+name = "Falador General Store"
 
 scope = "Shared"
 stack = "Always"
@@ -30,8 +30,8 @@ restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.pack_jug_empty"
-count = 7
-restockCycles = 10
+count = 5
+restockCycles = 20
 
 [[inventory.stock]]
 obj = "obj.shears"
@@ -45,7 +45,7 @@ restockCycles = 10
 
 [[inventory.stock]]
 obj = "obj.pack_bucket"
-count = 10
+count = 15
 restockCycles = 10
 
 [[inventory.stock]]
@@ -74,7 +74,12 @@ count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.cooked_meat"
-count = 4
+obj = "obj.newcomer_map"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.sos_security_book"
+count = 5
 restockCycles = 100
 

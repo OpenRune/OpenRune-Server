@@ -33,7 +33,7 @@ postgres-binaries = "14.22.0"
 or2 = "3.0.9"
 openruneCentral = "2.0.2"
 or2ServerUtils = "0.8"
-or2TomlRsconfig = "1.0"
+or2TomlRsconfig = "1.1"
 hikaricp = "6.2.1"
 
 [libraries]

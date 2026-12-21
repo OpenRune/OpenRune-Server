@@ -9,5 +9,6 @@ dependencies {
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)
     implementation(projects.api.shops)
+    implementation(projects.content.other.plankSack)
     implementation(projects.content.skills.utils)
 }

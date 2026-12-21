@@ -1,0 +1,66 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.efaritay_weapon_shop"
+name = "Efaritay's Supplies"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 500
+delta = 0
+
+size = 9
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+# unresolved: Rod of Ivandis
+
+[[inventory.stock]]
+obj = "obj.silver_sickle"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.silver_sickle_blessed"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.burgh_rod_command_final_10"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.ivandis_flail"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blisterwood_flail"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.hallowed_flail"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blisterwood_sickle"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blisterwood_sickle_enhanced"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.sunspear"
+count = 500
+restockCycles = 100

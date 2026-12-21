@@ -1,19 +1,40 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.poh_costume_room_armour_inv"
+name = "Castle Wars Ticket Exchange"
 
 scope = "Shared"
 stack = "Always"
 
+sellMultiplier = 1000
+buyMultiplier = 1000
 delta = 0
 
-size = 39
+size = 22
 
 protect = false
 runWeight = false
 restock = true
 allStock = false
 placeholders = false
+
+# unresolved: Decorative helm (gold)
+# unresolved: Decorative full helm (gold)
+# unresolved: Decorative armour (gold platebody)
+# unresolved: Decorative armour (gold platelegs)
+# unresolved: Decorative armour (gold plateskirt)
+# unresolved: Decorative boots (gold)
+# unresolved: Decorative shield (gold)
+# unresolved: Decorative sword (gold)
+# unresolved: Decorative armour (magic hat)
+# unresolved: Decorative armour (magic top)
+# unresolved: Decorative armour (magic legs)
+# unresolved: Decorative armour (ranged top)
+# unresolved: Decorative armour (ranged legs)
+# unresolved: Decorative armour (quiver)
+# unresolved: Saradomin halo
+# unresolved: Zamorak halo
+# unresolved: Guthix halo
 
 [[inventory.stock]]
 obj = "obj.castlewars_med_helm"
@@ -96,46 +117,6 @@ count = 0
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.castlewars_med_helm_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_full_helm_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_armour_body_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_armour_legs_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_armour_skirt_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_boots_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_shield_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_sword_3"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
 obj = "obj.castlewars_hood_zamorak_prize"
 count = 0
 restockCycles = 100
@@ -162,51 +143,6 @@ restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.castlewars_zamorak_banner"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_mage_hat"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_mage_top"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_mage_legs"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_range_top"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_range_legs"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_range_quiver"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_saradomin_halo"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_zamorak_halo"
-count = 0
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.castlewars_guthix_halo"
 count = 0
 restockCycles = 100
 

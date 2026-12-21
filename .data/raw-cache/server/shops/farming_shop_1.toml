@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.farming_shop_1"
-name = "Alice's Farming shop."
+name = "Sarah's Farming shop."
 
 scope = "Shared"
 stack = "Always"

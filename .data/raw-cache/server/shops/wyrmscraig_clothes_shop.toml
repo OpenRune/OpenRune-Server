@@ -1,0 +1,320 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.wyrmscraig_clothes_shop"
+name = "Where Wyrmscraig's Wear Wares Were"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 300
+delta = 30
+
+size = 60
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_robetop01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robebottom_striped01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_robetop01"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt01"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_shoes"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_boots"
+count = 5
+restockCycles = 90
