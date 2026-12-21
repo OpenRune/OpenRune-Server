@@ -42,7 +42,7 @@ constructor(
 
         val stage = stars.currentStage()
         if (player.miningLvl < stage.miningLevel) {
-            stars.chipUnderLevelProgress()
+            stars.chipUnderLevelProgress(player)
             mes(
                 "This is a size-${stage.size} star. A Mining level of at least " +
                     "${stage.miningLevel} is required to mine this layer. " +
@@ -60,8 +60,6 @@ constructor(
             return
         }
 
-        stars.startLayerMining()
-        player.attr[MINING_STAR] = true
         if (actionDelay < mapClock) {
             actionDelay = mapClock + 3
             skillAnimDelay = mapClock + 3
@@ -106,7 +104,6 @@ constructor(
             return
         }
 
-        stars.startLayerMining()
         player.attr[MINING_STAR] = true
 
         if (skillAnimDelay <= mapClock) {
