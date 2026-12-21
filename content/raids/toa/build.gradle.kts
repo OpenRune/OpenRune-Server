@@ -1,6 +1,7 @@
 plugins {
     id("base-conventions")
     id("game-cache-test-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -26,4 +27,15 @@ dependencies {
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.gameProcess)
     testImplementation(projects.api.invStorage)
+}
+
+dependencies {
+    integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.content.other.consumables)
+    integrationImplementation(libs.mockk)
+    integrationImplementation(libs.rsprot.api)
+}
+
+kotlin.target.compilations.named("integration") {
+    associateWith(kotlin.target.compilations.getByName("main"))
 }
