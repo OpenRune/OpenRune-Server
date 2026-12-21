@@ -86,8 +86,8 @@ constructor(
             )
         if (!proceed) return
 
-        invDel(inv, SCROLL)
-        objbox(SCROLL, "You study the scroll and become immune to the Abyssal demon and Elder Chaos druid teleportation attacks.")
+        if (invDel(inv, SCROLL).failure) return
         VarPlayerIntMapSetter.set(player, VARBIT_SCROLL, 1)
+        objbox(SCROLL, "You study the scroll and become immune to the Abyssal demon and Elder Chaos druid teleportation attacks.")
     }
 }

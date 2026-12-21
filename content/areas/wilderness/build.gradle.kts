@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
     id("game-cache-test-conventions")
 }
 
@@ -13,6 +14,13 @@ dependencies {
     implementation(projects.api.dropTablePlugin)
     implementation(projects.content.drops)
     implementation(projects.content.interfaces.collectionLog)
+    // deps:keep The relog test restores saved varps through the Int2IntMap backing.
+    integrationImplementation(libs.fastutil)
+    integrationImplementation(projects.api.account)
+    integrationImplementation(projects.api.death)
+    integrationImplementation(projects.api.dropTablePlugin)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.content.drops)
     testImplementation(projects.api.deathPlugin)
     testImplementation(projects.api.instances)
     testImplementation(projects.api.market)
