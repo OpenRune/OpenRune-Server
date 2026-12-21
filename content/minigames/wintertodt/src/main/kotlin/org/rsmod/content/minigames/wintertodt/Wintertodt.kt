@@ -161,6 +161,8 @@ internal object Wintertodt {
     const val EMPTY_VIAL = "obj.vial_empty"
     const val TORCH = "obj.wint_torch"
     const val TORCH_OFFHAND = "obj.wint_torch_offhand"
+    const val RING_OF_LIFE = "obj.ring_of_life"
+    const val PHOENIX_NECKLACE = "obj.jewl_necklace_of_phoenix"
 
     const val HUD = "interface.wint_status"
     const val HUD_TARGET = "component.toplevel_osrs_stretch:overlay_hud"

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.stats.levelmod.InvisibleLevels
@@ -45,6 +46,7 @@ class WintertodtTickOrderTest {
                 protectedAccess = mockk<ProtectedAccessLauncher>(relaxed = true),
                 pets = mockk<PetRewards>(relaxed = true),
                 xpMods = mockk<XpModifiers>(relaxed = true),
+                respawnPoint = PlayerRespawnPoint(emptySet()),
             )
         val player =
             Player().apply {

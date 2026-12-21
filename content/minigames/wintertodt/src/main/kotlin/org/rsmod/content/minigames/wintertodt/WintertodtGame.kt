@@ -12,12 +12,14 @@ import dev.openrune.types.ObjectServerType
 import dev.openrune.types.SequenceServerType
 import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.types.enums.EnumTypeMap
+import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Locale
 import kotlin.math.min
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.enums.ItemsEnums.wintertodt_warm_items
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
@@ -61,6 +63,7 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hit.Hitmark
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -88,6 +91,7 @@ constructor(
     private val protectedAccess: ProtectedAccessLauncher,
     private val pets: PetRewards,
     private val xpMods: XpModifiers,
+    private val respawnPoint: PlayerRespawnPoint,
 ) {
     private enum class Phase {
         WAITING,
@@ -1932,7 +1936,7 @@ constructor(
         if (damage <= 0) return
         if (player.wintWarmth <= 0) return
         val before = player.wintWarmth
-        val next = (player.wintWarmth - damage).coerceAtLeast(0)
+        var next = (player.wintWarmth - damage).coerceAtLeast(0)
         player.wintWarmth = next
         player.showHitmark(
             Hitmark.fromNoSource(
@@ -1959,7 +1963,18 @@ constructor(
                 endTime = 0,
             ),
         )
-        if (next in 1 until Wintertodt.WARMTH_MAX / 10 && player.wintRedemption != 0) {
+        if (
+            next in 1..Wintertodt.WARMTH_MAX * 20 / 100 &&
+                consumePhoenixNecklace(player)
+        ) {
+            next = min(Wintertodt.WARMTH_MAX, next + Wintertodt.WARMTH_MAX * 30 / 100)
+            player.wintWarmth = next
+            player.mes("Your phoenix necklace heals you, but is destroyed in the process.")
+            updateHud()
+        }
+        val saved =
+            next in 1 until Wintertodt.WARMTH_MAX / 10 && saveByRingOfLife(player)
+        if (!saved && next in 1 until Wintertodt.WARMTH_MAX / 10 && player.wintRedemption != 0) {
             player.disablePrayers()
             player.wintRedemption = 0
             player.statSub("stat.prayer", player.stat("stat.prayer"), 0)
@@ -1974,7 +1989,7 @@ constructor(
             player.wintWarmth = healed
             updateHud()
         }
-        if (next <= 0 && before > 0) {
+        if (!saved && next <= 0 && before > 0) {
             player.mes("<col=ef1020>The cold of the Wintertodt has overcome you!")
             player.queueDeath()
         }
@@ -2115,6 +2130,31 @@ constructor(
     private fun closeHud(player: Player) {
         player.runClientScript(outsideScript)
         player.ifCloseOverlay(Wintertodt.HUD, eventBus)
+    }
+
+    private fun consumePhoenixNecklace(player: Player): Boolean {
+        val slot = Wearpos.Front.slot
+        val necklace = player.worn[slot] ?: return false
+        if (!necklace.isType(Wintertodt.PHOENIX_NECKLACE)) return false
+        if (player.invDel(player.worn, Wintertodt.PHOENIX_NECKLACE, 1, slot = slot).failure) {
+            return false
+        }
+        player.rebuildAppearance()
+        return true
+    }
+
+    private fun saveByRingOfLife(player: Player): Boolean {
+        val slot = Wearpos.Ring.slot
+        val ring = player.worn[slot] ?: return false
+        if (!ring.isType(Wintertodt.RING_OF_LIFE)) return false
+        if (player.invDel(player.worn, Wintertodt.RING_OF_LIFE, 1, slot = slot).failure) {
+            return false
+        }
+        player.rebuildAppearance()
+        player.mes("Your ring of life saves you and is destroyed in the process.")
+        PathingEntityCommon.teleport(player, flags, respawnPoint.coords(player))
+        if (!Wintertodt.isInPrison(player.coords)) leave(player)
+        return true
     }
 
     private fun lowestDosePotion(player: Player): Pair<Int, Int>? {

@@ -300,3 +300,8 @@ Packet-log-derived combat timings that are approximations rather than proven exa
   least 50 Firemaking to take on the Wintertodt.") and the crate-tool take/refusal/space lines
   follow the unfinished-potion crate wording captured in-game; neither path was exercised in the
   Wintertodt packet captures.
+- Warmth-saving items follow the Wiki rather than packet captures: a worn ring of life saves at
+  warmth strictly below 10% by teleporting to the respawn point and being consumed, and a worn
+  Phoenix necklace triggers at 20% or less, restores 30% warmth (300 units) and is consumed.
+  Lunar Heal Other warmth sharing and Escape crystal inactivity teleports remain absent because
+  those broader systems are not implemented.
