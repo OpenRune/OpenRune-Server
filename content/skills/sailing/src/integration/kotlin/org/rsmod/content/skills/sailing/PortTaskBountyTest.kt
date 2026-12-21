@@ -101,32 +101,39 @@ class PortTaskBountyTest {
     }
 
     @Test
-    fun GameTestState.`a claim takes the parts and pays together, or does neither`() = runGameTest {
-        val part = tern().bountyPart
-        val coins = InvObj(COINS, 500)
+    fun GameTestState.`a port master keeps the bounty and its parts when the coins fit nowhere`() =
+        runGameTest(PortTaskScript::class) {
+            preparePort()
+            val task = tern()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 0, 0))
+            repeat(task.bountyAmount) { PortTaskBounties.collect(player, 0, player.displayName) }
 
-        // Full pack holding the parts: the coins take the slot the parts free.
-        player.fillInv()
-        player.inv[0] = InvObj(part, 5)
-        assertTrue(PortTaskBounties.claim(player, part, 5) { player.payInto(coins) })
-        assertEquals(0, PortTaskBounties.carried(player, part))
-        assertEquals(coins, player.inv[0])
+            // The parts sit in the cargo hold; a full pack and a full bank both hold coins near the cap.
+            val hold = CargoHold.inventory(player, 1)
+            hold[0] = InvObj(task.bountyPart, task.bountyAmount)
+            val nearlyCapped = InvObj(COINS, Int.MAX_VALUE - 1)
+            player.fillInv()
+            player.inv[0] = nearlyCapped
+            val bank = player.invMap.getOrPut("inv.bank")
+            player.fillInv(inv = bank)
+            bank[0] = nearlyCapped
 
-        // Full pack with the parts only in cargo and nowhere to pay: the parts stay put.
-        val hold = CargoHold.inventory(player, 1)
-        player.fillInv()
-        hold[0] = InvObj(part, 5)
-        assertFalse(PortTaskBounties.claim(player, part, 5) { player.payInto(coins) })
-        assertEquals(InvObj(part, 5), hold[0])
-        assertEquals(5, PortTaskBounties.carried(player, part))
-        hold[0] = null
-    }
+            val master =
+                spawnNpc(port.landing.translate(1, 0), ServerCacheManager.getNpc("npc.port_task_master_port_sarim".asRSCM(RSCMType.NPC))!!)
+            player.opNpc3(master)
+            advance(5)
+            assertNotNull(PortTasks.slot(player, 0))
+            assertEquals(InvObj(task.bountyPart, task.bountyAmount), hold[0])
+            assertEquals(nearlyCapped, player.inv[0])
+            assertEquals(nearlyCapped, bank[0])
 
-    private fun org.rsmod.game.entity.Player.payInto(coins: InvObj): Boolean {
-        val free = inv.indices.firstOrNull { inv[it] == null } ?: return false
-        inv[free] = coins
-        return true
-    }
+            // With room in the pack, the same claim takes the parts and pays.
+            player.inv[0] = null
+            player.opNpc3(master)
+            advanceUntil({ PortTasks.slot(player, 0) == null }, timeoutTicks = 10)
+            assertNull(hold[0])
+            assertEquals(PortTaskBounties.xp(task), player.inv.indices.sumOf { i -> player.inv[i]?.takeIf { it.id == COINS }?.count ?: 0 })
+        }
 
     /** The Pandemonium tern bounty (rsprox: 5 tern beaks), or the first bounty with a part. */
     private fun tern(): PortTask =
