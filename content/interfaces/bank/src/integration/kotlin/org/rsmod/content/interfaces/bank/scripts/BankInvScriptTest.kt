@@ -2,6 +2,7 @@ package org.rsmod.content.interfaces.bank.scripts
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -13,6 +14,7 @@ import org.rsmod.api.testing.factory.itemType
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getOrNull
+import org.rsmod.game.type.placeholder
 
 /* Obj transaction system is not thread-safe. */
 /*
@@ -148,6 +150,71 @@ class BankInvScriptTest {
 
             assertEquals(InvObj(stackable, Int.MAX_VALUE), player.inv[0])
             assertEquals(InvObj(stackable, 1000), bank[0])
+        }
+
+    @Test
+    fun GameTestState.`examine op leaves the bank alone`() =
+        runBankTest {
+            val lobster = itemType("obj.lobster")
+            val bank = openBank(player)
+            bank[0] = InvObj(lobster, 10)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+            advance()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_EXAMINE,
+            )
+            advance()
+
+            val examined =
+                client.filterIsInstance<RunClientScript>().filter { it.id == EXAMINE_SCRIPT }
+            assertEquals(1, examined.size)
+            assertEquals(InvObj(lobster, 10), bank[0])
+            assertTrue(player.inv.isEmpty())
+        }
+
+    @Test
+    fun GameTestState.`placeholder op withdraws the stack and keeps its slot`() =
+        runBankTest {
+            val coins = itemType("obj.coins")
+            val bank = openBank(player)
+            bank[0] = InvObj(coins, 500)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_PLACEHOLDER,
+            )
+            advance()
+
+            assertEquals(InvObj(coins, 500), player.inv[0])
+            assertEquals(placeholder(coins).id, bank[0]?.id)
+            assertEquals(1, player.bankTabSizeMain)
+        }
+
+    @Test
+    fun GameTestState.`configure charges op does not withdraw anything`() =
+        runBankTest {
+            val coins = itemType("obj.coins")
+            val bank = openBank(player)
+            bank[0] = InvObj(coins, 500)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_CONFIGURE_CHARGES,
+            )
+            advance()
+
+            assertEquals(InvObj(coins, 500), bank[0])
+            assertTrue(player.inv.isEmpty())
         }
 
     @Test
@@ -710,4 +777,8 @@ class BankInvScriptTest {
             assertEquals(2, player.bankTabSize2)
             assertEquals(1, player.bankTabSizeMain)
         }
+
+    private companion object {
+        private const val EXAMINE_SCRIPT = 6003
+    }
 }
