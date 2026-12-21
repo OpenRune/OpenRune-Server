@@ -176,8 +176,8 @@ valuable stacks in a key. Extra stacks and counts above
 `Int.MAX_VALUE` stay on the death tile. Bulk withdrawals are all-or-nothing, and items with
 individual state must be withdrawn directly as items rather than banked or noted.
 
-Kill credit follows the server's death recipient. This gives the finisher the key after a
-gap of more than 30 ticks, but there is no separate rule for earlier damage within that window.
+Wilderness loot credit measures disengagement from each attacker's last damaging hit.
+Ties with the finisher favour the finisher; that tie-break is unverified.
 The six-tick recent-death window and one-tick Wilderness destruction delay are estimates.
 The chest does not check bank PINs.
 

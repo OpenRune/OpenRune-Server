@@ -68,6 +68,7 @@ class FoundryLifecycleTest {
             setOf(FoundryDeathPreDropHook(f.events)), emptySet(), emptySet(),
             PlayerRespawnPoint(emptySet()), emptySet(),
             mockk<AreaChecker>(relaxed = true), mockk<org.rsmod.api.mechanics.burn.Burn>(relaxed = true),
+            mockk(),
         )
         // Exercise the actual mutation pipeline, not the preview or a manually ordered hook.
         val handle = PlayerDeath::class.java.declaredMethods.single { it.name.startsWith("handleDeathDrops") }

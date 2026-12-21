@@ -21,6 +21,7 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.map.CoordGrid
 
 @Singleton
@@ -37,6 +38,7 @@ constructor(
     private val deathOverrideHooks: Set<PlayerDeathOverrideHook>,
     private val areaChecker: AreaChecker,
     private val burn: Burn,
+    private val players: PlayerList,
 ) {
     private var Player.specialAttackType by intVarp("varp.sa_attack")
     private var Player.inInstance by boolVarBit("varbit.player_in_instance")
@@ -104,7 +106,13 @@ constructor(
             else -> player.attr[DEATH_KILLER_ATTR]
         }
 
-        val context = buildContext(player, deathCoords, killer)
+        val recipient =
+            if (killer != null && killer !== player && player.insideWilderness) {
+                player.damageContributions.pvpLootRecipient(killer, players)
+            } else {
+                killer
+            }
+        val context = buildContext(player, deathCoords, recipient)
         val handling = handlingResolver.resolve(context)
 
         val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
