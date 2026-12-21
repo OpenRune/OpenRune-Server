@@ -244,6 +244,7 @@ internal class WintertodtSession(val player: Player) {
     var nextHud: Int = 0
     var nextDrink: Int = 0
     var nextAreaAttack: Int = 0
+    var standardAnchor: Int = 0
 }
 
 internal var Player.wintWarmth by intVarBit("varbit.wint_warmth")

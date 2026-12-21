@@ -108,6 +108,7 @@ constructor(
     private var phase = Phase.WAITING
     private var energy = Wintertodt.ENERGY_MAX
     private var respawnTimer = 0
+    private var respawnTick = 0
     private var roundStartCycle = 0
     private var nextHud = 0
     private var worldReady = false
@@ -228,6 +229,10 @@ constructor(
             allBraziersBrokenThisRound = true
         }
 
+        if (phase == Phase.SUBDUED) {
+            tickRespawn()
+        }
+
         if (phase == Phase.ACTIVE) {
             if (energy > 0) {
                 regenerateEnergy()
@@ -240,10 +245,6 @@ constructor(
         }
 
         tickAreaAttackTimers()
-
-        if (phase == Phase.SUBDUED) {
-            tickRespawn()
-        }
 
         if (mapClock.cycle >= nextHud) {
             for (session in sessions.values.toList()) {
@@ -264,6 +265,8 @@ constructor(
         player.wintWarmth = Wintertodt.WARMTH_MAX
         session.nextHud = mapClock.cycle
         session.nextAreaAttack = initialAreaAttackCycle()
+        session.standardAnchor =
+            if (phase == Phase.ACTIVE) mapClock.cycle + 2 else mapClock.cycle
         openHud(player, session)
 
         if (warmItems(player) < Wintertodt.WARM_ITEMS_MAX) {
@@ -329,10 +332,8 @@ constructor(
 
     fun randomExit(): CoordGrid = randomWalkableNear(Wintertodt.EXIT)
 
-    private fun initialAreaAttackCycle(): Int {
-        val grid = ((mapClock.cycle + 4) / 4) * 4
-        return grid + random.of(0, 4) * 4
-    }
+    private fun initialAreaAttackCycle(): Int =
+        mapClock.cycle + random.of(1, Wintertodt.AREA_ATTACK_INTERVAL)
 
     private fun randomWalkableNear(center: CoordGrid): CoordGrid {
         val radius = Wintertodt.DOOR_SCATTER
@@ -784,11 +785,16 @@ constructor(
         if (wasDown) {
             pyro.down = false
             pyro.downVersion++
-            pyro.resumeAt = mapClock.cycle + streamResumeDelay()
+            pyro.resumeAt = mapClock.cycle
             pyro.nextAnim = mapClock.cycle + random.of(1, 2)
             pyro.nextSpeak = mapClock.cycle + 1
-            if (braziers[pyro.index].state == BrazierState.LIT) {
-                braziers[pyro.index].nextStream = pyro.resumeAt
+            val brazier = braziers[pyro.index]
+            if (brazier.state == BrazierState.LIT) {
+                val parity =
+                    if (brazier.nextStream > 0) brazier.nextStream and 1 else mapClock.cycle and 1
+                var target = mapClock.cycle
+                if ((target and 1) != parity) target++
+                brazier.nextStream = target
             }
             pyro.npc?.let { npc2 -> pyromancerType?.let { npc2.transmog(it, Int.MAX_VALUE) } }
         }
@@ -1288,6 +1294,7 @@ constructor(
             session.points = 0
             session.lastCold = Int.MIN_VALUE / 2
             session.regenTenths = 0
+            session.standardAnchor = mapClock.cycle
             session.player.wintRespawnDelay = 0
             updateHud(session)
         }
@@ -1299,6 +1306,7 @@ constructor(
         energy = 0
         nextEnergyRegen = 0
         respawnTimer = Wintertodt.RESPAWN_TIMER
+        respawnTick = mapClock.cycle + 2
         pending.clear()
         clearAreaDanger()
         for (brazier in braziers) setBrazierState(brazier, BrazierState.UNLIT)
@@ -1385,8 +1393,10 @@ constructor(
     }
 
     private fun tickRespawn() {
-        if (mapClock.cycle % 2 != 0 || respawnTimer <= 0) return
+        if (phase != Phase.SUBDUED || respawnTimer <= 0) return
+        if (mapClock.cycle < respawnTick) return
         respawnTimer = (respawnTimer - Wintertodt.RESPAWN_STEP).coerceAtLeast(0)
+        respawnTick = mapClock.cycle + 2
         for (session in sessions.values) {
             session.player.wintRespawnDelay = respawnTimer
         }
@@ -1443,45 +1453,50 @@ constructor(
     }
 
     private fun runAttacks() {
-        if ((mapClock.cycle - roundStartCycle) % 5 != 0) return
-        runStandardAttack()
-        runSpecialAttack()
+        val cycle = mapClock.cycle
+        for (session in sessions.values.toList()) {
+            if (
+                cycle >= session.standardAnchor &&
+                    (cycle - session.standardAnchor) % 5 == 0
+            ) {
+                runStandardAttack(session)
+            }
+        }
+        if ((cycle - roundStartCycle) % 5 == 0) runSpecialAttack()
     }
 
-    private fun runStandardAttack() {
-        if (random.of(5) != 0) return
+    private fun runStandardAttack(session: WintertodtSession) {
+        if (random.of(4) != 0) return
         if (random.of(Wintertodt.ENERGY_MAX) >= energy) return
-        val candidates =
-            sessions.values.filter {
-                val player = it.player
-                player.canProcess &&
-                    player.wintWarmth > 0 &&
-                    !Wintertodt.isSafe(player.coords) &&
-                    mapClock.cycle - it.lastCold >= Wintertodt.TARGET_COOLDOWN
-            }
-        if (candidates.isEmpty()) return
-        for (session in candidates) {
-            val player = session.player
-            player.spam("The cold of the Wintertodt seeps into your bones.")
-            session.lastCold = mapClock.cycle
-            pending +=
-                Pending(mapClock.cycle + 1) {
-                    if (!player.canProcess || player.wintWarmth <= 0) return@Pending
-                    if (!Wintertodt.isInPrison(player.coords)) return@Pending
-                    val damage =
-                        Wintertodt.standardDamage(
-                            player.baseFiremakingLvl,
-                            warmItems(player),
-                            braziers.count { it.state == BrazierState.LIT },
-                        )
-                    interruptFletchAndFeed(player)
-                    applyWarmth(player, damage)
-                }
+        val player = session.player
+        val cycle = mapClock.cycle
+        if (
+            !player.canProcess ||
+                player.wintWarmth <= 0 ||
+                Wintertodt.isSafe(player.coords) ||
+                cycle - session.lastCold < Wintertodt.TARGET_COOLDOWN
+        ) {
+            return
         }
+        player.spam("The cold of the Wintertodt seeps into your bones.")
+        session.lastCold = cycle
+        val damage =
+            Wintertodt.standardDamage(
+                player.baseFiremakingLvl,
+                warmItems(player),
+                braziers.count { it.state == BrazierState.LIT },
+            )
+        pending +=
+            Pending(cycle + 1) {
+                if (!player.canProcess || player.wintWarmth <= 0) return@Pending
+                if (!Wintertodt.isInPrison(player.coords)) return@Pending
+                interruptFletchAndFeed(player)
+                applyWarmth(player, damage)
+            }
     }
 
     private fun runSpecialAttack() {
-        if (random.of(7) >= 3) return
+        if (random.of(20) >= 9) return
         if (random.of(Wintertodt.ENERGY_MAX) < energy) return
         specialAttack()
     }
@@ -1638,11 +1653,13 @@ constructor(
 
     private fun tickFireStreams() {
         val type = fireType ?: return
+        val cycle = mapClock.cycle
         for (brazier in braziers) {
             if (brazier.state != BrazierState.LIT) continue
             if (pyromancers[brazier.index].down) continue
-            if (mapClock.cycle < brazier.nextStream) continue
-            brazier.nextStream = mapClock.cycle + Wintertodt.STREAM_INTERVAL
+            if (cycle < brazier.nextStream) continue
+            if ((cycle - brazier.nextStream) % 2 != 0) continue
+            brazier.nextStream = cycle + Wintertodt.STREAM_INTERVAL
             val spawn = brazier.coords.translate(1, 1)
             val npc = Npc(type, spawn)
             npc.mode = NpcMode.None
@@ -1755,7 +1772,6 @@ constructor(
             pyro.down = true
             pyroDownThisRound = true
             pyro.nextAnim = 0
-            pyro.nextSpeak = mapClock.cycle + 1 + random.of(10, 14)
             val version = ++pyro.downVersion
             showPyromancerHealth(pyro)
             pending +=
@@ -1764,7 +1780,6 @@ constructor(
                         npc.say("Arg, it got me!")
                         npc.anim(Wintertodt.ANIM_DOWN)
                         worldRepo.soundArea(pyro.coords, Wintertodt.SOUND_DEATH, radius = 3)
-                        pyro.nextSpeak = mapClock.cycle + random.of(10, 14)
                     }
                 }
             pending +=
@@ -1899,7 +1914,11 @@ constructor(
             ),
         )
         val fill =
-            (next * Wintertodt.HEADBAR_SEGMENTS + Wintertodt.WARMTH_MAX / 2) / Wintertodt.WARMTH_MAX
+            if (next <= 0) {
+                0
+            } else {
+                1 + (next * (Wintertodt.HEADBAR_SEGMENTS - 1)) / Wintertodt.WARMTH_MAX
+            }
         player.showHeadbar(
             Headbar.fromNoSource(
                 self = Wintertodt.HEADBAR_WARMTH,
