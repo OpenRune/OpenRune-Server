@@ -545,7 +545,7 @@ class EffectInterpreter internal constructor(
         val projAnim =
             shapeFlight(buildProjAnim(proj, type, spotanimId, player, destCoord), type, proj.config)
         deps.worldRepo.projAnim(projAnim)
-        proj.onLaunch?.let { run(access, it) }
+        proj.launchSound?.let { run(access, it) }
         val ticks = impactTicks(projAnim, proj.impactRounding)
 
         proj.impact?.let { impactSpot ->

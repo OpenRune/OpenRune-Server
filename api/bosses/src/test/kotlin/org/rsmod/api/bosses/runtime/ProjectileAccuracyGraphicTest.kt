@@ -145,7 +145,7 @@ class ProjectileAccuracyGraphicTest {
                             travel = flight - 41,
                             angle = 15,
                         ),
-                    onLaunch = sound(LAUNCH_SOUND),
+                    launchSound = sound(LAUNCH_SOUND),
                     hit =
                         hit {
                             damage(Accuracy(Roll(0..10)))

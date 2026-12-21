@@ -551,7 +551,7 @@ object SpecValidator {
         private fun projectile(proj: Effect.Projectile, scope: Scope) {
             target(proj.target, scope, "Projectile")
             proj.from?.let { target(it, scope, "Projectile") }
-            proj.onLaunch?.let { effect(it, scope) }
+            proj.launchSound?.let { effect(it, scope) }
             proj.hit?.let { hit(it, scope, projectile = proj) }
             proj.onImpact?.let { effect(it, scope.copy(impactTileBound = true, deferred = true)) }
         }

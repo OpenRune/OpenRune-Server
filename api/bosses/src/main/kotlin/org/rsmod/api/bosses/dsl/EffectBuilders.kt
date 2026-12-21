@@ -30,7 +30,7 @@ fun spotanim(
     target: TargetExpr? = null,
 ): Effect = Effect.Spotanim(spot, height, delay, slot, target)
 fun say(text: String): Effect = Effect.Say(text)
-fun sound(synth: String, radius: Int = 10, at: TargetExpr.Single? = null, delay: Int = 0): Effect =
+fun sound(synth: String, radius: Int = 10, at: TargetExpr.Single? = null, delay: Int = 0): Effect.Sound =
     Effect.Sound(synth, radius, at, delay)
 
 fun soundTo(synth: String, target: TargetExpr = TargetExpr.CurrentTarget, loops: Int = 1, delay: Int = 0): Effect =
@@ -117,7 +117,7 @@ fun projectile(
     onImpact: Effect? = null,
     from: TargetExpr.Single? = null,
     impactRounding: ImpactRounding = ImpactRounding.Down,
-    onLaunch: Effect? = null,
+    launchSound: Effect.Sound? = null,
 ): Effect =
     Effect.Projectile(
         spotanim,
@@ -131,7 +131,7 @@ fun projectile(
         onImpact,
         from,
         impactRounding,
-        onLaunch,
+        launchSound,
     )
 
 fun tileAoE(

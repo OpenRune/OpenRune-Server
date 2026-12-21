@@ -158,8 +158,8 @@ sealed interface Effect {
         /** Launch tile, without an entity anchor; the caster itself when null. */
         val from: TargetExpr.Single? = null,
         val impactRounding: ImpactRounding = ImpactRounding.Down,
-        /** Runs at launch, after the projectile is sent and before any of [hit]'s effects. */
-        val onLaunch: Effect? = null,
+        /** Plays at launch, after the projectile is sent and before any of [hit]'s effects. */
+        val launchSound: Effect.Sound? = null,
     ) : Effect
 
     data class TileAoE(

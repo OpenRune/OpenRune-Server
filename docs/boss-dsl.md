@@ -848,7 +848,7 @@ fun projectile(
     onImpact: Effect? = null,
     from: TargetExpr.Single? = null,
     impactRounding: ImpactRounding = ImpactRounding.Down,
-    onLaunch: Effect? = null,
+    launchSound: Effect.Sound? = null,
 ): Effect
 // AbilityBuilder: the same parameters, plus projectile { spotanim = "..."; ...; hit { ... } }
 ```
@@ -866,7 +866,7 @@ fun projectile(
 | `onImpact` | Effect run on the impact tick with `ImpactTile` bound to the destination. |
 | `from` | Launch tile without an entity anchor (e.g. `toward(Centre, CurrentTarget, 2.0)`); the caster when null. |
 | `impactRounding` | Which tick a flight ending mid-tick resolves on. |
-| `onLaunch` | Effect run at launch, after the projectile is sent and before the hit's graphics and sounds (e.g. the cast sound). |
+| `launchSound` | Sound played at launch, queued after the projectile and before the hit's graphics and sounds (e.g. the cast sound). Only a `sound(...)` fits, so nothing here can wait. |
 
 `ProjectileConfig` (`spec/BossSpec.kt`):
 
@@ -892,7 +892,7 @@ fun projectile(
 Runtime (`fireProjectile`), all on the launch tick unless stated:
 
 1. Resolve the destination: the target player's coords, or the resolved tile.
-2. Play `launch` on the caster, send the projectile, run `onLaunch`, compute the impact tick count
+2. Play `launch` on the caster, send the projectile, play `launchSound`, compute the impact tick count
    `ticks`.
 3. Queue `impact` (map spotanim at the destination) and `onImpact` for `ticks` later. `onImpact`
    runs in a child interpreter with `ImpactTile` bound to the destination; it is a deferred scope

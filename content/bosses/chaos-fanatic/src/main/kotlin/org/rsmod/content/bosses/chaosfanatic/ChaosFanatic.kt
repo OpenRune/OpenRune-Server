@@ -37,7 +37,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
                     projectile {
                         spotanim = MAGIC_PROJECTILE
                         config = MAGIC_PROJECTILE_CONFIG
-                        onLaunch = magicCastSound
+                        launchSound = magicCastSound
                         hit {
                             damage(Accuracy(Roll(0..MAGIC_MAX_HIT)))
                             type(Magic)
