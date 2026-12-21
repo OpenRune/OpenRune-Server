@@ -79,7 +79,6 @@ public object Crew {
 
     /** The crewmate waiting on the docks (their id), set on disembarking while ashore. */
     public const val VARBIT_ON_DOCK: String = "varbit.sailing_crew_on_dock"
-    public const val NPC_ON_DOCK: String = "npc.sailing_crew_on_dock"
 
     public fun slotVarbit(slot: Int): String = VARBIT_CREW_SLOT.getValue("${slot + 1}")
 
