@@ -59,27 +59,27 @@ count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_shirt_blue"
+obj = "obj.tbw_villager_shirt_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_robe_blue"
+obj = "obj.tbw_villager_robe_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_hat_blue"
+obj = "obj.tbw_villager_hat_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_sandals_blue"
+obj = "obj.tbw_villager_sandals_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_armband_blue"
+obj = "obj.tbw_villager_armband_cream"
 count = 50
 restockCycles = 100
 
@@ -99,27 +99,27 @@ count = 0
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_shirt_yellow"
+obj = "obj.tbw_villager_shirt_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_robe_yellow"
+obj = "obj.tbw_villager_robe_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_hat_yellow"
+obj = "obj.tbw_villager_hat_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_sandals_yellow"
+obj = "obj.tbw_villager_sandals_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_armband_yellow"
+obj = "obj.tbw_villager_armband_cream"
 count = 50
 restockCycles = 100
 
@@ -139,27 +139,27 @@ count = 0
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_shirt_purple"
+obj = "obj.tbw_villager_shirt_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_robe_purple"
+obj = "obj.tbw_villager_robe_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_hat_purple"
+obj = "obj.tbw_villager_hat_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_sandals_purple"
+obj = "obj.tbw_villager_sandals_cream"
 count = 50
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.tbw_villager_armband_purple"
+obj = "obj.tbw_villager_armband_cream"
 count = 50
 restockCycles = 100
 
@@ -167,4 +167,3 @@ restockCycles = 100
 obj = "obj.village_rare_tuber"
 count = 0
 restockCycles = 15
-
