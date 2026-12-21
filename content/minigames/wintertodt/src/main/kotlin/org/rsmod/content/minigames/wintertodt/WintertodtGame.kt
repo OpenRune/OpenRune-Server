@@ -224,6 +224,7 @@ constructor(
         ensureWorld()
 
         processPending()
+        applyPendingWarmthRegen()
         tickActions()
         if (phase == Phase.ACTIVE && braziers.all { it.state == BrazierState.BROKEN }) {
             allBraziersBrokenThisRound = true
@@ -1273,6 +1274,7 @@ constructor(
         allBraziersBrokenThisRound = false
         for (brazier in braziers) {
             setBrazierState(brazier, BrazierState.UNLIT)
+            brazier.nextStream = 0
             brazier.lastHit = Int.MIN_VALUE / 2
         }
         for (pyro in pyromancers) {
@@ -1309,7 +1311,10 @@ constructor(
         respawnTick = mapClock.cycle + 2
         pending.clear()
         clearAreaDanger()
-        for (brazier in braziers) setBrazierState(brazier, BrazierState.UNLIT)
+        for (brazier in braziers) {
+            setBrazierState(brazier, BrazierState.UNLIT)
+            brazier.nextStream = 0
+        }
         for (pyro in pyromancers) {
             pyro.hp = 14
             pyro.down = false
@@ -1426,7 +1431,7 @@ constructor(
     }
 
     internal fun onHealthRegen(player: Player) {
-        if (sessions[player] == null) return
+        val session = sessions[player] ?: return
         if (!player.canProcess || player.wintWarmth <= 0) return
         val warm = warmItems(player)
         var amount = (8 + warm) * 10
@@ -1436,7 +1441,18 @@ constructor(
         if (wearsRegenBracelet(player)) {
             amount *= 2
         }
-        player.wintWarmth = min(Wintertodt.WARMTH_MAX, player.wintWarmth + amount)
+        session.pendingWarmthRegen = amount
+    }
+
+    private fun applyPendingWarmthRegen() {
+        for (session in sessions.values.toList()) {
+            val amount = session.pendingWarmthRegen
+            if (amount <= 0) continue
+            session.pendingWarmthRegen = 0
+            val player = session.player
+            if (!player.canProcess || player.wintWarmth <= 0) continue
+            player.wintWarmth = min(Wintertodt.WARMTH_MAX, player.wintWarmth + amount)
+        }
     }
 
     private fun warmthCapeBonus(player: Player): Boolean {
@@ -1572,6 +1588,7 @@ constructor(
                         )
                     } else {
                         setBrazierState(brazier, BrazierState.UNLIT)
+                        brazier.nextStream = mapClock.cycle + streamRestartDelay()
                         for (session in sessions.values.toList()) {
                             val player = session.player
                             if (
@@ -1627,6 +1644,7 @@ constructor(
 
     private fun damageBrazier(brazier: Brazier) {
         setBrazierState(brazier, BrazierState.BROKEN)
+        brazier.nextStream = mapClock.cycle + streamRestartDelay()
         for (session in sessions.values.toList()) {
             val player = session.player
             if (!player.canProcess || player.wintWarmth <= 0) continue
@@ -1673,8 +1691,13 @@ constructor(
         }
     }
 
-    private fun streamResumeDelay(): Int =
-        random.of(Wintertodt.STREAM_RESUME_MIN, Wintertodt.STREAM_RESUME_MAX)
+    private fun streamFirstDelay(): Int =
+        random.of(Wintertodt.STREAM_FIRST_MIN, Wintertodt.STREAM_FIRST_MAX)
+
+    private fun streamRestartDelay(): Int =
+        Wintertodt.STREAM_RESTART_BASE +
+            random.of(0, Wintertodt.STREAM_RESTART_SPREAD) +
+            random.of(0, Wintertodt.STREAM_RESTART_JITTER)
 
     private fun firePath(start: CoordGrid): List<CoordGrid> {
         val storm = Wintertodt.STORM
@@ -2061,12 +2084,9 @@ constructor(
             brazier.loc = locRepo.findAll(brazier.coords).firstOrNull { it.id in brazierIds } ?: loc
         }
         brazier.state = state
-        brazier.nextStream =
-            if (state == BrazierState.LIT) {
-                mapClock.cycle + streamResumeDelay()
-            } else {
-                0
-            }
+        if (state == BrazierState.LIT && brazier.nextStream <= mapClock.cycle) {
+            brazier.nextStream = mapClock.cycle + streamFirstDelay()
+        }
     }
 
     private fun setStorm(active: Boolean) {

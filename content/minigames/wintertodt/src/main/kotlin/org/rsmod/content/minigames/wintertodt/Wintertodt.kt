@@ -20,8 +20,11 @@ internal object Wintertodt {
     const val STREAM_DRAIN = 5
     const val STREAM_DRAIN_DELAY = 6
     const val STREAM_INTERVAL = 2
-    const val STREAM_RESUME_MIN = 5
-    const val STREAM_RESUME_MAX = 12
+    const val STREAM_FIRST_MIN = 8
+    const val STREAM_FIRST_MAX = 12
+    const val STREAM_RESTART_BASE = 11
+    const val STREAM_RESTART_SPREAD = 4
+    const val STREAM_RESTART_JITTER = 1
     const val STANDARD_ATTACK_MIN = 10
     const val STANDARD_ATTACK_MAX = 40
     const val SPECIAL_ATTACK_MIN = 5
@@ -245,6 +248,7 @@ internal class WintertodtSession(val player: Player) {
     var nextDrink: Int = 0
     var nextAreaAttack: Int = 0
     var standardAnchor: Int = 0
+    var pendingWarmthRegen: Int = 0
 }
 
 internal var Player.wintWarmth by intVarBit("varbit.wint_warmth")
