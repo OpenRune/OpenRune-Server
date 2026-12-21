@@ -26,6 +26,7 @@ import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.content.interfaces.bank.tryOpenBank
 import org.rsmod.content.other.consumables.food.FoodConsumedEvent
 import org.rsmod.game.entity.Npc
@@ -40,6 +41,7 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
     override fun ScriptContext.startup() {
         onEvent<GameLifecycle.LateCycle> { game.tick() }
         onEvent<FoodConsumedEvent> { game.onFoodConsumed(player, item, healAmount) }
+        onPlayerSoftTimer("timer.health_regen") { game.onHealthRegen(player) }
         onPlayerLogin { game.onLogin(player) }
         onPlayerLogout { game.onLogout(player) }
         onPlayerCoordsChanged { game.onCoordsChanged(player) }
@@ -209,6 +211,7 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
             mes("You need a Firemaking level of ${Wintertodt.FM_LEVEL} to enter.")
             return
         }
+        arriveDelay()
         if (player.wintNeedsWarning == 1) {
             player.wintNeedsWarning = 0
             startDialogue {
@@ -219,29 +222,37 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
                 )
             }
         }
-        telejump(Wintertodt.ENTRY)
+        telejump(game.randomEntry())
         game.enter(player)
     }
 
     private suspend fun ProtectedAccess.leavePrison() {
         game.stopAction(player)
-        telejump(Wintertodt.EXIT)
+        arriveDelay()
+        telejump(game.randomExit())
         game.leave(player)
     }
 
     private suspend fun ProtectedAccess.light(loc: BoundLocInfo) {
+        if (game.isLighting(player)) {
+            mes("You're already lighting the brazier.")
+            return
+        }
         game.stopAction(player)
         val index = game.brazierIndex(loc.coords)
         if (index < 0) return
         if (!game.canLight(player, index)) return
+        game.beginLight(player, index)
         arriveDelay()
         faceLoc(loc)
         val lightAnim =
             if (game.hasBrumaTorch(player)) Wintertodt.ANIM_LIGHT_TORCH
             else Wintertodt.ANIM_LIGHT
         anim(lightAnim)
-        delay(3)
-        game.lightBrazier(player, index)
+        delay(1)
+        game.morphLight(index)
+        delay(2)
+        game.finishLight(player, index)
         resetAnim()
     }
 
@@ -251,18 +262,23 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
     }
 
     private suspend fun ProtectedAccess.fix(loc: BoundLocInfo) {
+        if (game.isLighting(player)) {
+            mes("You're already lighting the brazier.")
+            return
+        }
         game.stopAction(player)
         val index = game.brazierIndex(loc.coords)
         if (index < 0) return
         if (!game.canFix(player, index)) return
+        game.beginFix(player, index)
         arriveDelay()
         faceLoc(loc)
         anim(Wintertodt.ANIM_FIX)
         soundSynth(Wintertodt.SOUND_FIX)
-        delay(2)
-        game.fixBrazier(player, index)
         delay(1)
-        mes("You fix the brazier.")
+        game.morphFix(index)
+        delay(2)
+        game.finishFix(player, index)
         resetAnim()
     }
 
@@ -275,9 +291,10 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
         game.stopAction(player)
         val index = game.brazierIndex(loc.coords)
         if (index < 0) return
+        val hadRoute = !player.routeDestination.isEmpty()
         arriveDelay()
         faceLoc(loc)
-        game.beginFeed(player, index)
+        game.beginFeed(player, index, if (hadRoute) 2 else 3)
     }
 
     private suspend fun ProtectedAccess.apFeed(loc: BoundLocInfo) {
@@ -287,11 +304,12 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
 
     private suspend fun ProtectedAccess.startCartSearch(loc: BoundLocInfo, batch: Int) {
         game.stopAction(player)
+        val hadRoute = !player.routeDestination.isEmpty()
         while (!player.routeDestination.isEmpty()) {
             delay(1)
         }
         faceLoc(loc)
-        val message = game.beginSearch(player, batch)
+        val message = game.beginSearch(player, batch, if (hadRoute) 2 else 3)
         if (message != null) mesbox(message)
     }
 

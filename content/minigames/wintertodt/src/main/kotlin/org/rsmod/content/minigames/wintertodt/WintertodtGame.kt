@@ -22,6 +22,7 @@ import org.rsmod.api.enums.ItemsEnums.wintertodt_warm_items
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.back
+import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -33,10 +34,12 @@ import org.rsmod.api.player.stat.baseConstructionLvl
 import org.rsmod.api.player.stat.baseFiremakingLvl
 import org.rsmod.api.player.stat.baseFletchingLvl
 import org.rsmod.api.player.stat.baseHerbloreLvl
+import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.baseWoodcuttingLvl
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statRandom
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -67,6 +70,7 @@ import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 @Singleton
 class WintertodtGame
@@ -104,17 +108,17 @@ constructor(
     private var phase = Phase.WAITING
     private var energy = Wintertodt.ENERGY_MAX
     private var respawnTimer = 0
-    private var nextStandardAttack = 0
-    private var nextSpecialAttack = 0
-    private var nextAreaAttack = 0
+    private var roundStartCycle = 0
     private var nextHud = 0
     private var worldReady = false
+    private var nextEnergyRegen = 0
     private var pyroDownThisRound = false
     private var allBraziersBrokenThisRound = false
 
     private enum class ActionType {
         CHOP,
         FLETCH,
+        COMBINE,
         FEED,
         PICK,
         SEARCH,
@@ -136,9 +140,19 @@ constructor(
         var nextCycle: Int,
         var nextAnimCycle: Int,
         var searchBatch: Int = 0,
+        var repeatDelay: Int = 0,
     )
 
     private val actions = mutableMapOf<Player, ActionState>()
+
+    private enum class BrazierActionType {
+        LIGHT,
+        FIX,
+    }
+
+    private data class BrazierAction(val type: BrazierActionType, val index: Int)
+
+    private val brazierActions = mutableMapOf<Player, BrazierAction>()
 
     private var cart: LocInfo? = null
 
@@ -208,22 +222,24 @@ constructor(
     fun tick() {
         ensureWorld()
 
-        tickActions()
         processPending()
+        tickActions()
         if (phase == Phase.ACTIVE && braziers.all { it.state == BrazierState.BROKEN }) {
             allBraziersBrokenThisRound = true
         }
 
         if (phase == Phase.ACTIVE) {
-            drainEnergy()
-            regenerateEnergy()
-            runWarmth()
-            runAttacks()
-            updateAreaDanger()
-            runPyromancerSpeech()
-            tickFireStreams()
+            if (energy > 0) {
+                regenerateEnergy()
+                runAttacks()
+                updateAreaDanger()
+                runPyromancerSpeech()
+                tickFireStreams()
+            }
             if (energy <= 0) endRound()
         }
+
+        tickAreaAttackTimers()
 
         if (phase == Phase.SUBDUED) {
             tickRespawn()
@@ -247,11 +263,12 @@ constructor(
         sessions[player] = session
         player.wintWarmth = Wintertodt.WARMTH_MAX
         session.nextHud = mapClock.cycle
+        session.nextAreaAttack = initialAreaAttackCycle()
         openHud(player, session)
 
         if (warmItems(player) < Wintertodt.WARM_ITEMS_MAX) {
             player.mes(
-                "You feel the cold wind strike you as you enter; " +
+                "<col=ff8e32>You feel the cold wind strike you as you enter; " +
                     "perhaps you should find some warmer clothes.",
             )
         }
@@ -262,6 +279,7 @@ constructor(
 
     fun leave(player: Player) {
         stopAction(player)
+        brazierActions.remove(player)
         pillarLocks.keys.removeIf { it.first == player }
         val session = sessions.remove(player) ?: return
         session.points = 0
@@ -283,17 +301,18 @@ constructor(
         player.wintWarmth = Wintertodt.WARMTH_MAX
         player.wintAreaAttack = 0
         if (Wintertodt.isInPrison(player.coords)) {
-            PathingEntityCommon.teleport(player, flags, Wintertodt.EXIT)
+            PathingEntityCommon.teleport(player, flags, randomExit())
         }
         clearEncounterItems(player)
     }
 
     fun onLogout(player: Player) {
         stopAction(player)
+        brazierActions.remove(player)
         sessions.remove(player)
         player.wintAreaAttack = 0
         if (Wintertodt.isInPrison(player.coords)) {
-            PathingEntityCommon.teleport(player, flags, Wintertodt.EXIT)
+            PathingEntityCommon.teleport(player, flags, randomExit())
         }
     }
 
@@ -304,6 +323,30 @@ constructor(
         } else if (!inside && session(player) != null) {
             leave(player)
         }
+    }
+
+    fun randomEntry(): CoordGrid = randomWalkableNear(Wintertodt.ENTRY)
+
+    fun randomExit(): CoordGrid = randomWalkableNear(Wintertodt.EXIT)
+
+    private fun initialAreaAttackCycle(): Int {
+        val grid = ((mapClock.cycle + 4) / 4) * 4
+        return grid + random.of(0, 4) * 4
+    }
+
+    private fun randomWalkableNear(center: CoordGrid): CoordGrid {
+        val radius = Wintertodt.DOOR_SCATTER
+        repeat(100) {
+            val candidate =
+                center.translate(
+                    random.of(-radius, radius),
+                    random.of(-radius, radius),
+                )
+            if (flags[candidate.x, candidate.z, candidate.level] and BLOCKED_FLAGS == 0) {
+                return candidate
+            }
+        }
+        return center
     }
 
     fun peekMessage(): String {
@@ -335,19 +378,25 @@ constructor(
     }
 
     fun checkCart(player: Player) {
-        val pool = player.wintRewardPool
-        when {
-            pool <= 0 -> player.mes("You aren't owed any rewards from the cart.")
-            pool == 1 -> player.mes("You are owed one more reward from the cart.")
-            else -> player.mes("You are owed $pool more rewards from the cart.")
-        }
+        player.mes(cartOwedMessage(player.wintRewardPool))
     }
+
+    private fun cartOwedMessage(pool: Int): String =
+        when {
+            pool <= 0 -> "You aren't owed any rewards from the cart."
+            pool == 1 -> "You are owed one more reward from the cart."
+            else -> "You are owed $pool more rewards from the cart."
+        }
 
     fun cartPool(player: Player): Int {
         return player.wintRewardPool
     }
 
-    fun beginSearch(player: Player, batch: Int): String? {
+    fun beginSearch(
+        player: Player,
+        batch: Int,
+        firstDelay: Int = Wintertodt.CART_SEARCH_DELAY,
+    ): String? {
         val current = actions[player]
         if (
             current?.type == ActionType.SEARCH &&
@@ -356,8 +405,16 @@ constructor(
             return null
         }
         stopAction(player)
-        if (player.wintRewardPool <= 0) return Wintertodt.CART_EMPTY_MESSAGE
+        if (player.wintRewardPool <= 0) {
+            val at = mapClock.cycle + Wintertodt.CART_SEARCH_DELAY
+            pending +=
+                Pending(at) {
+                    if (player.canProcess) showCartMessage(player, Wintertodt.CART_EMPTY_MESSAGE)
+                }
+            return null
+        }
         if (player.inv.isFull()) return Wintertodt.CART_FULL_MESSAGE
+        player.anim(Wintertodt.CART_PICK_ANIM)
         actions[player] =
             ActionState(
                 type = ActionType.SEARCH,
@@ -365,7 +422,7 @@ constructor(
                 target = cart?.coords,
                 brazierIndex = -1,
                 anim = null,
-                nextCycle = mapClock.cycle + Wintertodt.CART_SEARCH_DELAY,
+                nextCycle = mapClock.cycle + firstDelay,
                 nextAnimCycle = 0,
                 searchBatch = batch,
             )
@@ -380,10 +437,17 @@ constructor(
 
     fun searchCart(player: Player, batch: Int): CartResult {
         if (player.wintRewardPool <= 0) return CartResult.EMPTY
-        repeat(batch) {
-            if (player.wintRewardPool <= 0) return CartResult.FINISHED
+        val before = player.wintRewardPool
+        var granted = 0
+        var full = false
+        for (i in 0 until batch) {
+            if (player.wintRewardPool <= 0) break
             val reward = WintertodtRewards.roll(player, random)
-            if (!grantCartReward(player, reward, pets::give)) return CartResult.FULL
+            if (!grantCartReward(player, reward, pets::give)) {
+                full = true
+                break
+            }
+            granted++
             player.wintRewardPool = player.wintRewardPool - 1
             val claimedVarp =
                 RSCM.getRSCMOrNull("varp.wintertodt_rewards_claimed", RSCMType.VARP)
@@ -391,14 +455,21 @@ constructor(
             if (claimedVarp != null) {
                 VarPlayerIntMapSetter.set(player, claimedVarp, player.vars[claimedVarp] + 1)
             }
-            player.spam("You found some loot: ${lootCount(reward.count)} x ${lootName(reward.item)}")
-            player.anim(Wintertodt.CART_PICK_ANIM)
-            player.soundSynth(Wintertodt.CART_PICK_SYNTH)
+            val itemName = lootName(reward.item)
+            val label = if (reward.count > 1) "${lootCount(reward.count)} x $itemName" else itemName
+            val colored = if (reward.item in WintertodtRewards.UNIQUES) "<col=ef1020>" else ""
+            player.spam("${colored}You found some loot: $label")
             if (reward.item in WintertodtRewards.UNIQUES) {
                 CollectionLog.grant(player, reward.item, reward.count)
             }
-            if (player.wintRewardPool <= 0) return CartResult.FINISHED
         }
+        val after = player.wintRewardPool
+        if (granted > 0 && after > 0 && (before - 1) / 25 != (after - 1) / 25) {
+            player.mes(cartOwedMessage(after))
+        }
+        if (full) return CartResult.FULL
+        if (after <= 0) return CartResult.FINISHED
+        if (granted < batch) return CartResult.FULL
         return CartResult.CONTINUE
     }
 
@@ -433,7 +504,7 @@ constructor(
         val brazier = braziers.getOrNull(index) ?: return false
         val pyro = pyromancers.getOrNull(index) ?: return false
         if (phase != Phase.ACTIVE) {
-            player.mes("There's no need to do that at this time.")
+            player.spam("There's no need to do that at this time.")
             return false
         }
         if (brazier.state == BrazierState.LIT) return false
@@ -451,7 +522,7 @@ constructor(
     fun canFix(player: Player, index: Int): Boolean {
         val brazier = braziers.getOrNull(index) ?: return false
         if (phase != Phase.ACTIVE) {
-            player.mes("There's no need to do that at this time.")
+            player.spam("There's no need to do that at this time.")
             return false
         }
         if (brazier.state != BrazierState.BROKEN) return false
@@ -462,22 +533,26 @@ constructor(
         return true
     }
 
-    fun lightBrazier(player: Player, index: Int) {
+    fun isLighting(player: Player): Boolean =
+        brazierActions[player]?.type == BrazierActionType.LIGHT
+
+    fun beginLight(player: Player, index: Int) {
+        brazierActions[player] = BrazierAction(BrazierActionType.LIGHT, index)
+    }
+
+    fun morphLight(index: Int) {
         val brazier = braziers.getOrNull(index) ?: return
-        val pyro = pyromancers.getOrNull(index) ?: return
-        if (pyro.down) {
-            player.mes("Heal the Pyromancer before lighting the brazier.")
-            return
+        if (brazier.state == BrazierState.UNLIT) {
+            setBrazierState(brazier, BrazierState.LIT)
+            updateHud()
         }
-        if (!hasTinderbox(player)) {
-            player.mes("You need a tinderbox to light the brazier.")
-            return
-        }
-        if (brazier.state == BrazierState.LIT) {
-            player.mes("The brazier is already lit.")
-            return
-        }
-        setBrazierState(brazier, BrazierState.LIT)
+    }
+
+    fun finishLight(player: Player, index: Int) {
+        val action = brazierActions[player] ?: return
+        if (action.type != BrazierActionType.LIGHT || action.index != index) return
+        brazierActions.remove(player)
+        if (session(player) == null) return
         player.soundSynth(Wintertodt.SOUND_FIRE_LIT)
         player.mes("You light the brazier.")
         addPoints(player, 25)
@@ -485,14 +560,24 @@ constructor(
         updateHud()
     }
 
-    fun fixBrazier(player: Player, index: Int) {
+    fun beginFix(player: Player, index: Int) {
+        brazierActions[player] = BrazierAction(BrazierActionType.FIX, index)
+    }
+
+    fun morphFix(index: Int) {
         val brazier = braziers.getOrNull(index) ?: return
-        if (brazier.state != BrazierState.BROKEN) return
-        if (!hasHammer(player)) {
-            player.mes("You need a hammer to fix the brazier.")
-            return
+        if (brazier.state == BrazierState.BROKEN) {
+            setBrazierState(brazier, BrazierState.UNLIT)
+            updateHud()
         }
-        setBrazierState(brazier, BrazierState.UNLIT)
+    }
+
+    fun finishFix(player: Player, index: Int) {
+        val action = brazierActions[player] ?: return
+        if (action.type != BrazierActionType.FIX || action.index != index) return
+        brazierActions.remove(player)
+        if (session(player) == null) return
+        player.mes("You fix the brazier.")
         addPoints(player, 25)
         if (player.wintertodtHouseLocation != 0) {
             player.advanceXp("stat.construction", 4.0 * player.baseConstructionLvl)
@@ -547,6 +632,7 @@ constructor(
     fun chopRoot(player: Player) {
         if (player.inv.isFull()) {
             player.mes("Your inventory is too full to hold any more roots.")
+            player.soundSynth(SOUND_PILLORY_WRONG)
             return
         }
         if (player.invAdd(player.inv, Wintertodt.ROOT, 1).failure) return
@@ -588,11 +674,30 @@ constructor(
         ) {
             return
         }
+        actions[player] =
+            ActionState(
+                type = ActionType.COMBINE,
+                anchor = player.coords,
+                target = null,
+                brazierIndex = -1,
+                anim = null,
+                nextCycle = mapClock.cycle + 1,
+                nextAnimCycle = 0,
+                repeatDelay = 2,
+            )
+    }
+
+    private fun combinePotionOnce(player: Player) {
+        if (player.inv.count(Wintertodt.HERB) <= 0) return
+        if (player.inv.count(Wintertodt.VIAL) <= 0) return
         if (player.invDel(player.inv, Wintertodt.HERB, 1).failure) return
-        if (player.invDel(player.inv, Wintertodt.VIAL, 1).failure) return
+        if (player.invDel(player.inv, Wintertodt.VIAL, 1).failure) {
+            player.invAdd(player.inv, Wintertodt.HERB, 1)
+            return
+        }
         player.invAdd(player.inv, Wintertodt.POTION4, 1)
         player.advanceXp("stat.herblore", 0.1 * player.baseHerbloreLvl)
-        player.mes("You combine the bruma herb into the unfinished potion.")
+        player.spam("You combine the bruma herb into the unfinished potion.")
     }
 
     fun drinkPotion(player: Player, slot: Int) {
@@ -678,12 +783,14 @@ constructor(
         pyro.hp = 14
         if (wasDown) {
             pyro.down = false
-            pyro.resumeAt = mapClock.cycle + random.of(2, 8)
-            pyro.nextAnim = 0
-            pyro.npc?.let { npc2 ->
-                pyromancerType?.let { npc2.transmog(it, Int.MAX_VALUE) }
-                npc2.anim(Wintertodt.ANIM_CHANNEL)
+            pyro.downVersion++
+            pyro.resumeAt = mapClock.cycle + streamResumeDelay()
+            pyro.nextAnim = mapClock.cycle + random.of(1, 2)
+            pyro.nextSpeak = mapClock.cycle + 1
+            if (braziers[pyro.index].state == BrazierState.LIT) {
+                braziers[pyro.index].nextStream = pyro.resumeAt
             }
+            pyro.npc?.let { npc2 -> pyromancerType?.let { npc2.transmog(it, Int.MAX_VALUE) } }
         }
         showPyromancerHeal(pyro, healed)
         addPoints(player, 75)
@@ -758,7 +865,13 @@ constructor(
 
     fun takeTool(player: Player, tool: String) {
         stopAction(player)
-        if (player.inv.count(tool) > 0 || player.worn.count(tool) > 0) {
+        val present =
+            if (tool == "obj.bronze_axe") {
+                hasAxe(player)
+            } else {
+                player.inv.count(tool) > 0 || player.worn.count(tool) > 0
+            }
+        if (present) {
             player.mes("You already have one.")
             return
         }
@@ -794,7 +907,7 @@ constructor(
     fun beginChop(player: Player, loc: BoundLocInfo) {
         stopAction(player)
         if (phase != Phase.ACTIVE) {
-            player.mes("There's no use for bruma roots at this time.")
+            player.spam("There's no use for bruma roots at this time.")
             return
         }
         if (!hasAxe(player)) {
@@ -803,6 +916,7 @@ constructor(
         }
         if (player.inv.isFull()) {
             player.mes("Your inventory is too full to hold any more roots.")
+            player.soundSynth(SOUND_PILLORY_WRONG)
             return
         }
         val anim = axeAnim(player) ?: Wintertodt.ANIM_CHOP
@@ -823,7 +937,7 @@ constructor(
     fun beginPick(player: Player, loc: BoundLocInfo) {
         stopAction(player)
         if (phase != Phase.ACTIVE) {
-            player.mes("There's no need to do that at this time.")
+            player.spam("There's no need to do that at this time.")
             return
         }
         if (player.inv.isFull()) {
@@ -857,16 +971,16 @@ constructor(
                 target = null,
                 brazierIndex = -1,
                 anim = Wintertodt.ANIM_FLETCH,
-                nextCycle = mapClock.cycle + 4,
+                nextCycle = mapClock.cycle + 3,
                 nextAnimCycle = 0,
             )
         player.anim(Wintertodt.ANIM_FLETCH)
     }
 
-    fun beginFeed(player: Player, index: Int) {
+    fun beginFeed(player: Player, index: Int, firstDelay: Int = 3) {
         stopAction(player)
         if (phase != Phase.ACTIVE) {
-            player.mes("There's no need to do that at this time.")
+            player.spam("There's no need to do that at this time.")
             return
         }
         if (!isAtBrazier(player, index)) return
@@ -881,11 +995,10 @@ constructor(
                 target = braziers.getOrNull(index)?.coords,
                 brazierIndex = index,
                 anim = Wintertodt.ANIM_FEED,
-                nextCycle = mapClock.cycle + 3,
+                nextCycle = mapClock.cycle + firstDelay,
                 nextAnimCycle = 0,
             )
         player.anim(Wintertodt.ANIM_FEED)
-        player.soundSynth(Wintertodt.SOUND_FIRE_LIT)
         player.soundSynth(Wintertodt.SOUND_FIRE_LIT, delay = 15)
     }
 
@@ -909,7 +1022,7 @@ constructor(
                 continue
             }
             if (
-                action.type != ActionType.FLETCH &&
+                action.type != ActionType.COMBINE &&
                     action.type != ActionType.SEARCH &&
                     player.coords != action.anchor
             ) {
@@ -933,12 +1046,29 @@ constructor(
                 ActionType.CHOP -> {
                     if (player.inv.isFull()) {
                         player.mes("Your inventory is too full to hold any more roots.")
+                        player.soundSynth(SOUND_PILLORY_WRONG)
                         actions.remove(player)
+                        player.resetAnim()
                         continue
                     }
                     action.anim?.let { player.anim(it) }
                     chopSound(player)
-                    if (chopSuccess(player)) chopRoot(player)
+                    if (chopSuccess(player)) {
+                        chopRoot(player)
+                        if (player.inv.isFull()) {
+                            pending +=
+                                Pending(mapClock.cycle + 1) {
+                                    if (actions[player] === action && player.inv.isFull()) {
+                                        player.mes(
+                                            "Your inventory is too full to hold any more roots.",
+                                        )
+                                        player.soundSynth(SOUND_PILLORY_WRONG)
+                                        actions.remove(player)
+                                        player.resetAnim()
+                                    }
+                                }
+                        }
+                    }
                     action.nextCycle = cycle + 3
                 }
                 ActionType.PICK -> {
@@ -965,15 +1095,40 @@ constructor(
                     player.anim(Wintertodt.ANIM_FLETCH)
                     action.nextCycle = cycle + fletchingKnifeInterval(player)
                 }
-                ActionType.FEED -> {
-                    if (!feed(player, action.brazierIndex)) {
+                ActionType.COMBINE -> {
+                    if (
+                        player.inv.count(Wintertodt.HERB) <= 0 ||
+                            player.inv.count(Wintertodt.VIAL) <= 0
+                    ) {
                         actions.remove(player)
                         continue
                     }
-                    player.anim(Wintertodt.ANIM_FEED)
-                    player.soundSynth(Wintertodt.SOUND_FIRE_LIT)
-                    player.soundSynth(Wintertodt.SOUND_FIRE_LIT, delay = 15)
-                    action.nextCycle = cycle + 3
+                    combinePotionOnce(player)
+                    action.nextCycle = cycle + action.repeatDelay
+                    action.repeatDelay = 3
+                }
+                ActionType.FEED -> {
+                    if (energy <= 0) {
+                        player.spam("There's no need to do that at this time.")
+                        actions.remove(player)
+                        player.resetAnim()
+                        continue
+                    }
+                    if (!feed(player, action.brazierIndex)) {
+                        actions.remove(player)
+                        player.resetAnim()
+                        continue
+                    }
+                    if (hasFeed(player)) {
+                        action.anim?.let { player.anim(it) }
+                        player.soundSynth(Wintertodt.SOUND_FIRE_LIT)
+                        player.soundSynth(Wintertodt.SOUND_FIRE_LIT, delay = 15)
+                        action.nextCycle = cycle + 3
+                    } else {
+                        player.mes("You have run out of bruma roots.")
+                        player.soundSynth(Wintertodt.SOUND_FIRE_LIT)
+                        actions.remove(player)
+                    }
                 }
                 ActionType.SEARCH -> {
                     when (searchCart(player, action.searchBatch)) {
@@ -981,17 +1136,23 @@ constructor(
                             if (player.inv.isFull()) {
                                 actions.remove(player)
                                 showCartMessage(player, Wintertodt.CART_FULL_MESSAGE)
+                                player.resetAnim()
                             } else {
+                                player.anim(Wintertodt.CART_PICK_ANIM)
+                                player.soundSynth(Wintertodt.CART_PICK_SYNTH)
                                 action.nextCycle = cycle + Wintertodt.CART_SEARCH_DELAY
                             }
                         }
                         CartResult.FINISHED -> {
                             actions.remove(player)
                             showCartMessage(player, Wintertodt.CART_TAKEN_MESSAGE)
+                            player.resetAnim()
+                            player.soundSynth(Wintertodt.CART_PICK_SYNTH)
                         }
                         CartResult.FULL -> {
                             actions.remove(player)
                             showCartMessage(player, Wintertodt.CART_FULL_MESSAGE)
+                            player.resetAnim()
                         }
                         CartResult.EMPTY -> {
                             actions.remove(player)
@@ -1098,7 +1259,9 @@ constructor(
         ensureWorld()
         if (phase == Phase.ACTIVE) return
         phase = Phase.ACTIVE
+        roundStartCycle = mapClock.cycle
         energy = Wintertodt.ENERGY_MAX
+        nextEnergyRegen = 0
         respawnTimer = 0
         pyroDownThisRound = false
         allBraziersBrokenThisRound = false
@@ -1109,25 +1272,17 @@ constructor(
         for (pyro in pyromancers) {
             pyro.hp = 14
             pyro.down = false
+            pyro.downVersion++
             pyro.lastHit = Int.MIN_VALUE / 2
             pyro.resumeAt = mapClock.cycle
-            pyro.nextAnim = 0
+            pyro.nextAnim = mapClock.cycle + 2
+            pyro.nextSpeak = mapClock.cycle + 1
             pyro.npc?.let { npc ->
                 pyromancerType?.let { npc.transmog(it, Int.MAX_VALUE) }
                 npc.anim(Wintertodt.ANIM_CHANNEL)
             }
         }
         setStorm(active = true)
-        nextStandardAttack =
-            mapClock.cycle +
-                random.of(0, 4) +
-                randomAttackDelay(Wintertodt.STANDARD_ATTACK_MIN, Wintertodt.STANDARD_ATTACK_MAX)
-        nextSpecialAttack =
-            mapClock.cycle +
-                random.of(0, 4) +
-                randomAttackDelay(Wintertodt.SPECIAL_ATTACK_MIN, Wintertodt.SPECIAL_ATTACK_MAX)
-        nextAreaAttack =
-            mapClock.cycle + random.of(0, 4) + randomAttackDelay(5, Wintertodt.AREA_ATTACK_FIRST_MAX)
         nextHud = mapClock.cycle
         for (session in sessions.values) {
             session.points = 0
@@ -1142,6 +1297,7 @@ constructor(
         if (phase != Phase.ACTIVE) return
         phase = Phase.SUBDUED
         energy = 0
+        nextEnergyRegen = 0
         respawnTimer = Wintertodt.RESPAWN_TIMER
         pending.clear()
         clearAreaDanger()
@@ -1149,13 +1305,15 @@ constructor(
         for (pyro in pyromancers) {
             pyro.hp = 14
             pyro.down = false
+            pyro.downVersion++
             pyro.nextAnim = 0
             pyro.npc?.let { npc -> pyromancerType?.let { npc.transmog(it, Int.MAX_VALUE) } }
-            pyro.npc?.say("We can rest for a time.")
         }
+        pyromancers[random.of(pyromancers.size)].npc?.say("We can rest for a time.")
         setStorm(active = false)
         for (session in sessions.values) {
             stopAction(session.player)
+            brazierActions.remove(session.player)
             awardRound(session)
             clearEncounterItems(session.player)
             session.player.wintRespawnDelay = Wintertodt.RESPAWN_TIMER
@@ -1167,7 +1325,8 @@ constructor(
         val player = session.player
         val points = session.points
         player.wintertodtLifetimeScore = player.wintertodtLifetimeScore + points
-        if (points > player.wintertodtHighestScore) {
+        val newHighScore = points > player.wintertodtHighestScore
+        if (newHighScore) {
             player.wintertodtHighestScore = points
         }
         if (points < Wintertodt.POINT_THRESHOLD) {
@@ -1191,6 +1350,9 @@ constructor(
         player.mes("You have gained $xp Firemaking XP.")
         player.wintertodtKills += 1
         player.mes("Your subdued Wintertodt count is: <col=ff0000>${player.wintertodtKills}</col>.")
+        if (newHighScore) {
+            player.mes("You have a new high score! $points")
+        }
         player.mes(
             "You're owed an additional $earned rewards from the reward cart. " +
                 "You're now owed $pool rewards.",
@@ -1234,92 +1396,61 @@ constructor(
         }
     }
 
-    private fun drainEnergy() {
-        for (brazier in braziers) {
-            if (brazier.state != BrazierState.LIT) continue
-            val pyro = pyromancers[brazier.index]
-            if (pyro.down) continue
-            if (mapClock.cycle < brazier.nextDrain) continue
-            if (mapClock.cycle < pyro.resumeAt) continue
-            energy = (energy - Wintertodt.ENERGY_PER_PERCENT).coerceAtLeast(0)
-            brazier.nextDrain = mapClock.cycle + Wintertodt.DRAIN_INTERVAL
-            if (energy <= 0) return
-        }
-    }
-
     private fun regenerateEnergy() {
-        if (braziers.any { it.state == BrazierState.LIT }) return
-        if (energy >= Wintertodt.ENERGY_MAX) return
-        if (mapClock.cycle % 35 != 0) return
-        energy = min(Wintertodt.ENERGY_MAX, energy + Wintertodt.ENERGY_PER_PERCENT)
-    }
-
-    private fun runWarmth() {
-        for (session in sessions.values.toList()) {
-            val player = session.player
-            if (!player.canProcess) continue
-            if (player.wintWarmth <= 0) continue
-            val warm = warmItems(player)
-            session.regenTenths += (8 + warm) * warmthRegenMultiplier(player)
-            if (session.regenTenths >= 10) {
-                val add = session.regenTenths / 10
-                session.regenTenths %= 10
-                player.wintWarmth =
-                    min(Wintertodt.WARMTH_MAX, player.wintWarmth + add)
-            }
+        if (braziers.any { it.state == BrazierState.LIT }) {
+            nextEnergyRegen = 0
+            return
         }
+        if (energy >= Wintertodt.ENERGY_MAX) {
+            nextEnergyRegen = 0
+            return
+        }
+        if (nextEnergyRegen == 0) {
+            nextEnergyRegen = mapClock.cycle + random.of(1, 35)
+            return
+        }
+        if (mapClock.cycle < nextEnergyRegen) return
+        energy = min(Wintertodt.ENERGY_MAX, energy + Wintertodt.ENERGY_PER_PERCENT)
+        nextEnergyRegen =
+            if (energy >= Wintertodt.ENERGY_MAX) 0 else mapClock.cycle + 35
     }
 
-    private fun warmthRegenMultiplier(player: Player): Int {
-        var multiplier = 1
-        val back = player.back?.let { ServerCacheManager.getItem(it.id) }
-        val isMaxCape =
-            back != null &&
-                (back.isContentType("content.max_cape") ||
-                    back.internalName.startsWith("obj.skillcape_max"))
-        if (isMaxCape) multiplier *= 2
-        if (player.wintRapidHeal != 0) multiplier *= 2
-        val hands = player.hands?.let { ServerCacheManager.getItem(it.id) }
-        if (hands?.internalName == "obj.jewl_bracelet_regen") multiplier *= 2
-        return multiplier
+    internal fun onHealthRegen(player: Player) {
+        if (sessions[player] == null) return
+        if (!player.canProcess || player.wintWarmth <= 0) return
+        val warm = warmItems(player)
+        var amount = (8 + warm) * 10
+        if (warmthCapeBonus(player) && player.wintRapidHeal == 0) {
+            amount *= 2
+        }
+        if (wearsRegenBracelet(player)) {
+            amount *= 2
+        }
+        player.wintWarmth = min(Wintertodt.WARMTH_MAX, player.wintWarmth + amount)
+    }
+
+    private fun warmthCapeBonus(player: Player): Boolean {
+        val back = player.back?.let { ServerCacheManager.getItem(it.id) } ?: return false
+        return back.internalName == "obj.skillcape_hitpoints" ||
+            back.internalName == "obj.skillcape_hitpoints_trimmed" ||
+            back.isContentType("content.max_cape") ||
+            back.internalName.startsWith("obj.skillcape_max")
+    }
+
+    private fun wearsRegenBracelet(player: Player): Boolean {
+        val hands = player.hands?.let { ServerCacheManager.getItem(it.id) } ?: return false
+        return hands.internalName == "obj.jewl_bracelet_regen"
     }
 
     private fun runAttacks() {
+        if ((mapClock.cycle - roundStartCycle) % 5 != 0) return
         runStandardAttack()
         runSpecialAttack()
-        runAreaAttack()
     }
 
     private fun runStandardAttack() {
-        if (mapClock.cycle < nextStandardAttack) return
-        nextStandardAttack =
-            mapClock.cycle +
-                randomAttackDelay(Wintertodt.STANDARD_ATTACK_MIN, Wintertodt.STANDARD_ATTACK_MAX)
+        if (random.of(5) != 0) return
         if (random.of(Wintertodt.ENERGY_MAX) >= energy) return
-        standardAttack()
-    }
-
-    private fun runSpecialAttack() {
-        if (mapClock.cycle < nextSpecialAttack) return
-        nextSpecialAttack =
-            mapClock.cycle +
-                randomAttackDelay(Wintertodt.SPECIAL_ATTACK_MIN, Wintertodt.SPECIAL_ATTACK_MAX)
-        if (random.of(Wintertodt.ENERGY_MAX) < energy) return
-        specialAttack()
-    }
-
-    private fun runAreaAttack() {
-        if (mapClock.cycle < nextAreaAttack) return
-        nextAreaAttack =
-            mapClock.cycle +
-                randomAttackDelay(Wintertodt.AREA_ATTACK_MIN, Wintertodt.AREA_ATTACK_MAX)
-        areaAttack()
-    }
-
-    private fun randomAttackDelay(min: Int, max: Int): Int =
-        random.of(min / 5, max / 5) * 5
-
-    private fun standardAttack() {
         val candidates =
             sessions.values.filter {
                 val player = it.player
@@ -1349,20 +1480,52 @@ constructor(
         }
     }
 
-    private fun specialAttack() {
-        if (random.of(0, 9) < 8) brazierAttack() else pyromancerAttack()
+    private fun runSpecialAttack() {
+        if (random.of(7) >= 3) return
+        if (random.of(Wintertodt.ENERGY_MAX) < energy) return
+        specialAttack()
     }
 
-    private fun brazierAttack() {
-        val candidates =
-            braziers.filter {
-                it.state == BrazierState.LIT &&
-                    mapClock.cycle - it.lastHit >= Wintertodt.TARGET_COOLDOWN
+    private fun tickAreaAttackTimers() {
+        val cycle = mapClock.cycle
+        for (session in sessions.values.toList()) {
+            if (cycle < session.nextAreaAttack) continue
+            session.nextAreaAttack = cycle + Wintertodt.AREA_ATTACK_INTERVAL
+            if (phase != Phase.ACTIVE) continue
+            val player = session.player
+            if (
+                !player.canProcess ||
+                    player.wintWarmth <= 0 ||
+                    Wintertodt.isSafe(player.coords) ||
+                    !canAreaTarget(player.coords)
+            ) {
+                continue
             }
-        if (candidates.isEmpty()) return
-        val brazier = candidates[random.of(candidates.size)]
-        brazier.lastHit = mapClock.cycle
-        val heavy = random.of(0, 2) == 0
+            if (random.of(5) < 2) areaAttack(player.coords)
+        }
+    }
+
+    private fun specialAttack() {
+        val roll = random.of(32)
+        when {
+            roll < 18 -> {
+                val lit = braziers.filter { it.state == BrazierState.LIT }
+                if (lit.isNotEmpty()) brazierAttack(lit[random.of(lit.size)], heavy = false)
+            }
+            roll < 25 -> {
+                val lit = braziers.filter { it.state == BrazierState.LIT }
+                if (lit.isNotEmpty()) brazierAttack(lit[random.of(lit.size)], heavy = true)
+            }
+            else -> {
+                val healthy = pyromancers.filter { !it.down }
+                if (healthy.isNotEmpty()) {
+                    pyromancerAttack(healthy[random.of(healthy.size)])
+                }
+            }
+        }
+    }
+
+    private fun brazierAttack(brazier: Brazier, heavy: Boolean) {
         val center = brazierCenter(brazier)
         if (heavy) {
             addSnowfall(center, brazierWarningOffsets, duration = 3)
@@ -1380,7 +1543,7 @@ constructor(
             SpotanimType(Wintertodt.SPOTANIM_AREA_BREATH.asRSCM(RSCMType.SPOTANIM)),
             brazier.coords,
             height = if (heavy) 70 else 60,
-            delay = if (heavy) 4 else 3,
+            delay = if (heavy) 120 else 90,
         )
         pending +=
             Pending(mapClock.cycle + 4) {
@@ -1394,6 +1557,16 @@ constructor(
                         )
                     } else {
                         setBrazierState(brazier, BrazierState.UNLIT)
+                        for (session in sessions.values.toList()) {
+                            val player = session.player
+                            if (
+                                player.canProcess &&
+                                    player.wintWarmth > 0 &&
+                                    nearBrazier(player.coords, brazier.coords)
+                            ) {
+                                player.mes("The brazier has gone out.")
+                            }
+                        }
                         worldRepo.soundArea(
                             brazier.coords,
                             Wintertodt.SOUND_BRAZIER_OUT,
@@ -1441,7 +1614,7 @@ constructor(
         setBrazierState(brazier, BrazierState.BROKEN)
         for (session in sessions.values.toList()) {
             val player = session.player
-            if (player.wintWarmth <= 0) continue
+            if (!player.canProcess || player.wintWarmth <= 0) continue
             if (nearBrazier(player.coords, brazier.coords)) {
                 player.mes("The brazier is broken and shrapnel damages you.")
                 interruptFletchAndFeed(player)
@@ -1456,39 +1629,50 @@ constructor(
             pending +=
                 Pending(mapClock.cycle + 1) {
                     if (!pyro.down) {
-                        damagePyromancer(pyro, random.of(1, Wintertodt.PYRO_DAMAGE_MAX))
+                        damagePyromancer(pyro, pyroDamageRoll(floor = 10))
+                        updateHud()
                     }
                 }
         }
     }
 
     private fun tickFireStreams() {
-        if (mapClock.cycle % 2 != 0) return
         val type = fireType ?: return
         for (brazier in braziers) {
             if (brazier.state != BrazierState.LIT) continue
             if (pyromancers[brazier.index].down) continue
+            if (mapClock.cycle < brazier.nextStream) continue
+            brazier.nextStream = mapClock.cycle + Wintertodt.STREAM_INTERVAL
             val spawn = brazier.coords.translate(1, 1)
             val npc = Npc(type, spawn)
             npc.mode = NpcMode.None
             npcRepo.add(npc, 16)
             npc.walk(firePath(spawn)) { npcRepo.del(npc, Int.MAX_VALUE) }
+            pending +=
+                Pending(mapClock.cycle + Wintertodt.STREAM_DRAIN_DELAY) {
+                    if (phase != Phase.ACTIVE) return@Pending
+                    energy = (energy - Wintertodt.STREAM_DRAIN).coerceAtLeast(0)
+                }
         }
     }
 
+    private fun streamResumeDelay(): Int =
+        random.of(Wintertodt.STREAM_RESUME_MIN, Wintertodt.STREAM_RESUME_MAX)
+
     private fun firePath(start: CoordGrid): List<CoordGrid> {
         val storm = Wintertodt.STORM
-        val center = storm.translate(3, 3)
-        val minX = storm.x
-        val maxX = storm.x + 6
-        val minZ = storm.z
-        val maxZ = storm.z + 6
+        val centerX = storm.x + 3
+        val centerZ = storm.z + 3
+        val minX = centerX - 2
+        val maxX = centerX + 2
+        val minZ = centerZ - 2
+        val maxZ = centerZ + 2
         val path = mutableListOf<CoordGrid>()
         var x = start.x
         var z = start.z
         while (true) {
-            val dx = (center.x - x).coerceIn(-1, 1)
-            val dz = (center.z - z).coerceIn(-1, 1)
+            val dx = (centerX - x).coerceIn(-1, 1)
+            val dz = (centerZ - z).coerceIn(-1, 1)
             if (dx == 0 && dz == 0) break
             x += dx
             z += dz
@@ -1499,99 +1683,101 @@ constructor(
     }
 
     private fun runPyromancerSpeech() {
+        val cycle = mapClock.cycle
         for (pyro in pyromancers) {
             val npc = pyro.npc ?: continue
-            if (!pyro.down && mapClock.cycle >= pyro.nextAnim) {
-                npc.anim(Wintertodt.ANIM_CHANNEL)
-                pyro.nextAnim = mapClock.cycle + 8
-            }
-            if (mapClock.cycle < pyro.nextSpeak) continue
             if (pyro.down) {
-                npc.say(
-                    Wintertodt.PYROMANCER_DOWN_LINES[
-                        random.of(0, Wintertodt.PYROMANCER_DOWN_LINES.lastIndex)
-                    ],
-                )
-                pyro.nextSpeak = mapClock.cycle + random.of(10, 14)
+                if (cycle >= pyro.nextSpeak) {
+                    npc.say(
+                        Wintertodt.PYROMANCER_DOWN_LINES[
+                            random.of(0, Wintertodt.PYROMANCER_DOWN_LINES.lastIndex)
+                        ],
+                    )
+                    pyro.nextSpeak = cycle + random.of(10, 14)
+                }
                 continue
             }
+            if (cycle >= pyro.nextAnim) {
+                pyro.nextAnim = cycle + 2
+                if (random.of(5) < 2) {
+                    npc.anim(Wintertodt.ANIM_CHANNEL)
+                    if (braziers[pyro.index].state == BrazierState.LIT && random.of(4) == 0) {
+                        npc.say("Yemalo shi cardito!")
+                    }
+                }
+            }
+            if (cycle < pyro.nextSpeak) continue
             when (braziers[pyro.index].state) {
                 BrazierState.UNLIT -> {
                     npc.say("Light this brazier!")
-                    pyro.nextSpeak = mapClock.cycle + random.of(10, 14)
+                    pyro.nextSpeak = cycle + random.of(10, 14)
                 }
                 BrazierState.BROKEN -> {
                     npc.say("Fix this brazier!")
-                    pyro.nextSpeak = mapClock.cycle + random.of(10, 14)
+                    pyro.nextSpeak = cycle + random.of(10, 14)
                 }
                 BrazierState.LIT -> {
-                    npc.say("Yemalo shi cardito!")
-                    pyro.nextSpeak = mapClock.cycle + random.of(1, 30)
+                    pyro.nextSpeak = cycle + random.of(10, 14)
                 }
             }
         }
     }
 
-    private fun pyromancerAttack() {
-        val candidates =
-            pyromancers.filter {
-                !it.down && mapClock.cycle - it.lastHit >= Wintertodt.TARGET_COOLDOWN
-            }
-        if (candidates.isEmpty()) return
-        val pyro = candidates[random.of(candidates.size)]
-        pyro.lastHit = mapClock.cycle
+    private fun pyroDamageRoll(floor: Int): Int = maxOf(floor, random.of(1, Wintertodt.PYRO_DAMAGE_MAX))
+
+    private fun pyromancerAttack(pyro: Pyromancer) {
         addSnowfall(pyro.coords, listOf(0 to 0), duration = 3)
         worldRepo.projAnim(travelBreath(pyro.coords, startHeight = 0, endTime = 120))
         worldRepo.spotanimMap(
             SpotanimType(Wintertodt.SPOTANIM_AREA_BREATH.asRSCM(RSCMType.SPOTANIM)),
             pyro.coords,
-            delay = 4,
+            delay = 115,
         )
         pending +=
             Pending(mapClock.cycle + 6) {
                 if (!pyro.down) {
-                    damagePyromancer(pyro, random.of(1, Wintertodt.PYRO_DAMAGE_MAX))
+                    damagePyromancer(pyro, pyroDamageRoll(floor = 8))
                 }
                 updateHud()
             }
     }
 
-    private fun damagePyromancer(pyro: Pyromancer, damage: Int) {
+    private fun damagePyromancer(pyro: Pyromancer, rawDamage: Int) {
         val npc = pyro.npc ?: return
         val hpBefore = pyro.hp
-        pyro.hp = (hpBefore - damage).coerceAtLeast(0)
+        if (hpBefore <= 0 || pyro.down) return
+        val damage = min(rawDamage, hpBefore)
+        pyro.hp = hpBefore - damage
         showPyromancerDamage(pyro, damage)
         worldRepo.soundArea(pyro.coords, Wintertodt.SOUND_HIT, radius = 10)
         if (pyro.hp <= 0) {
+            pyro.hp = 0
             pyro.down = true
             pyroDownThisRound = true
-            pyro.hp = 0
             pyro.nextAnim = 0
+            pyro.nextSpeak = mapClock.cycle + 1 + random.of(10, 14)
+            val version = ++pyro.downVersion
             showPyromancerHealth(pyro)
-            npc.say("Arg, it got me!")
-            npc.anim(Wintertodt.ANIM_DOWN)
-            pyromancerDownType?.let { npc.transmog(it, Int.MAX_VALUE) }
-            worldRepo.soundArea(pyro.coords, Wintertodt.SOUND_DEATH, radius = 3)
-            val brazier = braziers[pyro.index]
-            if (brazier.state == BrazierState.LIT) {
-                setBrazierState(brazier, BrazierState.UNLIT)
-            }
+            pending +=
+                Pending(mapClock.cycle + 1) {
+                    if (pyro.down && pyro.downVersion == version) {
+                        npc.say("Arg, it got me!")
+                        npc.anim(Wintertodt.ANIM_DOWN)
+                        worldRepo.soundArea(pyro.coords, Wintertodt.SOUND_DEATH, radius = 3)
+                        pyro.nextSpeak = mapClock.cycle + random.of(10, 14)
+                    }
+                }
+            pending +=
+                Pending(mapClock.cycle + 3) {
+                    if (pyro.down && pyro.downVersion == version) {
+                        pyromancerDownType?.let { npc.transmog(it, Int.MAX_VALUE) }
+                    }
+                }
         }
         updateHud()
     }
 
-    private fun areaAttack() {
-        val candidates =
-            sessions.values.filter {
-                val player = it.player
-                player.canProcess &&
-                    player.wintWarmth > 0 &&
-                    !Wintertodt.isSafe(player.coords) &&
-                    canAreaTarget(player.coords)
-            }
-        if (candidates.isEmpty()) return
-        val session = candidates[random.of(candidates.size)]
-        val center = session.player.coords
+    private fun areaAttack(center: CoordGrid) {
         val spot = Wintertodt.SPOTANIM_AREA_SPOT.asRSCM(RSCMType.SPOTANIM)
         val impact = SpotanimType(Wintertodt.SPOTANIM_AREA_IMPACT.asRSCM(RSCMType.SPOTANIM))
         val breath = SpotanimType(Wintertodt.SPOTANIM_AREA_BREATH.asRSCM(RSCMType.SPOTANIM))
@@ -1618,9 +1804,9 @@ constructor(
                             endCoord = corner,
                         )
                     )
-                    worldRepo.spotanimMap(impact, corner, delay = 3)
+                    worldRepo.spotanimMap(impact, corner, delay = 90)
                 }
-                worldRepo.spotanimMap(breath, center, delay = 3)
+                worldRepo.spotanimMap(breath, center, delay = 90)
             }
         pending +=
             Pending(mapClock.cycle + 6) {
@@ -1708,7 +1894,7 @@ constructor(
                 self = 75,
                 source = 75,
                 public = 75,
-                damage = (damage / 10).coerceAtLeast(0),
+                damage = (damage + 4) / 10,
                 delay = 0,
             ),
         )
@@ -1724,6 +1910,21 @@ constructor(
                 endTime = 0,
             ),
         )
+        if (next in 1 until Wintertodt.WARMTH_MAX / 10 && player.wintRedemption != 0) {
+            player.disablePrayers()
+            player.wintRedemption = 0
+            player.statSub("stat.prayer", player.stat("stat.prayer"), 0)
+            player.anim("seq.redemption_spotanim")
+            player.spotanim("spotanim.redemption_spotanim")
+            player.soundSynth("synth.redemption_heal")
+            val healed =
+                min(
+                    Wintertodt.WARMTH_MAX,
+                    next + (player.basePrayerLvl / 4) * (Wintertodt.WARMTH_MAX / 10),
+                )
+            player.wintWarmth = healed
+            updateHud()
+        }
         if (next <= 0 && before > 0) {
             player.mes("<col=ef1020>The cold of the Wintertodt has overcome you!")
             player.queueDeath()
@@ -1841,9 +2042,9 @@ constructor(
             brazier.loc = locRepo.findAll(brazier.coords).firstOrNull { it.id in brazierIds } ?: loc
         }
         brazier.state = state
-        brazier.nextDrain =
+        brazier.nextStream =
             if (state == BrazierState.LIT) {
-                mapClock.cycle + Wintertodt.DRAIN_INTERVAL + random.of(2, 8)
+                mapClock.cycle + streamResumeDelay()
             } else {
                 0
             }
@@ -1918,6 +2119,14 @@ constructor(
         ServerCacheManager.getObject(name.asRSCM(RSCMType.LOC))?.id ?: -1
 
     private companion object {
+        const val SOUND_PILLORY_WRONG = "synth.pillory_wrong"
+
+        const val BLOCKED_FLAGS =
+            CollisionFlag.LOC or
+                CollisionFlag.BLOCK_WALK or
+                CollisionFlag.GROUND_DECOR or
+                CollisionFlag.BLOCK_PLAYERS
+
         val ENCOUNTER_ITEMS =
             listOf(
                 Wintertodt.ROOT,

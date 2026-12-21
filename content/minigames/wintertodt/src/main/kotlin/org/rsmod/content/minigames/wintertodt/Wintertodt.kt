@@ -17,7 +17,11 @@ internal object Wintertodt {
     const val WARMTH_MAX = 1000
     const val ENERGY_MAX = 3500
     const val ENERGY_PER_PERCENT = 35
-    const val DRAIN_INTERVAL = 14
+    const val STREAM_DRAIN = 5
+    const val STREAM_DRAIN_DELAY = 6
+    const val STREAM_INTERVAL = 2
+    const val STREAM_RESUME_MIN = 5
+    const val STREAM_RESUME_MAX = 12
     const val STANDARD_ATTACK_MIN = 10
     const val STANDARD_ATTACK_MAX = 40
     const val SPECIAL_ATTACK_MIN = 5
@@ -25,8 +29,9 @@ internal object Wintertodt {
     const val AREA_ATTACK_MIN = 120
     const val AREA_ATTACK_MAX = 240
     const val AREA_ATTACK_FIRST_MAX = 120
-    const val PYRO_DAMAGE_MAX = 14
+    const val PYRO_DAMAGE_MAX = 13
     const val TARGET_COOLDOWN = 10
+    const val AREA_ATTACK_INTERVAL = 20
     const val RESPAWN_TIMER = 100
     const val RESPAWN_STEP = 2
     const val FM_LEVEL = 50
@@ -96,8 +101,9 @@ internal object Wintertodt {
         )
 
     val DOOR = CoordGrid(1627, 3964, 0)
-    val ENTRY = CoordGrid(1628, 3979, 0)
-    val EXIT = CoordGrid(1631, 3963, 0)
+    val ENTRY = CoordGrid(1630, 3981, 0)
+    val EXIT = CoordGrid(1630, 3957, 0)
+    const val DOOR_SCATTER = 3
     val STORM = CoordGrid(1627, 4004, 0)
 
     // HUD order used by wint_update: 1 = SW, 2 = NW, 3 = NE, 4 = SE.
@@ -175,29 +181,28 @@ internal object Wintertodt {
         coords.level == 0 && coords.x in 1610..1652 && coords.z in 3968..4025
 
     /** The southern entrance strip; no cold damage and no fletching here. */
-    fun isSafe(coords: CoordGrid): Boolean = isInPrison(coords) && coords.z <= 3981
+    fun isSafe(coords: CoordGrid): Boolean = isInPrison(coords) && coords.z <= 3987
 
     fun standardDamage(firemaking: Int, warmItems: Int, litBraziers: Int): Int {
         val firemakingLevel = firemaking.coerceAtLeast(1)
         val warm = warmItems.coerceIn(0, WARM_ITEMS_MAX)
         val braziers = litBraziers.coerceIn(0, LIT_BRAZIERS_MAX)
-        val percent =
-            ((16 - warm - min(2 * braziers, 6)) * 100 / firemakingLevel).coerceAtLeast(1)
-        return percent * 10
+        return ((16 - warm - min(2 * braziers, 6)) * WARMTH_MAX / firemakingLevel)
+            .coerceAtLeast(0)
     }
 
     fun brazierDamage(firemaking: Int, warmItems: Int): Int {
         val firemakingLevel = firemaking.coerceAtLeast(1)
         val warm = warmItems.coerceIn(0, WARM_ITEMS_MAX)
-        val percent = ((10 - warm) * 100 / firemakingLevel).coerceAtLeast(0)
-        return (2 * percent).coerceAtLeast(2) * 10
+        val percent = ((10 - warm) * WARMTH_MAX / firemakingLevel).coerceAtLeast(0)
+        return 2 * percent
     }
 
     fun areaDamage(firemaking: Int, warmItems: Int): Int {
         val firemakingLevel = firemaking.coerceAtLeast(1)
         val warm = warmItems.coerceIn(0, WARM_ITEMS_MAX)
-        val percent = ((10 - warm) * 100 / firemakingLevel).coerceAtLeast(0)
-        return (3 * percent).coerceAtLeast(1) * 10
+        val percent = ((10 - warm) * WARMTH_MAX / firemakingLevel).coerceAtLeast(0)
+        return 3 * percent
     }
 
     fun pointsToRewards(points: Int): Int {
@@ -217,7 +222,7 @@ internal enum class BrazierState(val state: Int, val loc: String) {
 internal class Brazier(val index: Int, val coords: CoordGrid) {
     var state: BrazierState = BrazierState.UNLIT
     var loc: LocInfo? = null
-    var nextDrain: Int = 0
+    var nextStream: Int = 0
     var lastHit: Int = Int.MIN_VALUE / 2
 }
 
@@ -229,6 +234,7 @@ internal class Pyromancer(val index: Int, val coords: CoordGrid) {
     var resumeAt: Int = 0
     var nextSpeak: Int = 0
     var nextAnim: Int = 0
+    var downVersion: Int = 0
 }
 
 internal class WintertodtSession(val player: Player) {
@@ -237,6 +243,7 @@ internal class WintertodtSession(val player: Player) {
     var regenTenths: Int = 0
     var nextHud: Int = 0
     var nextDrink: Int = 0
+    var nextAreaAttack: Int = 0
 }
 
 internal var Player.wintWarmth by intVarBit("varbit.wint_warmth")
@@ -245,6 +252,7 @@ internal var Player.wintNeedsWarning by intVarBit("varbit.wint_needs_warning")
 internal var Player.wintRespawnDelay by intVarBit("varbit.wint_transmit_respawndelay")
 internal var Player.wintAreaAttack by intVarBit("varbit.wint_area_attack")
 internal var Player.wintRapidHeal by intVarBit("varbit.prayer_rapidheal")
+internal var Player.wintRedemption by intVarBit("varbit.prayer_redemption")
 internal var Player.wintertodtHouseLocation by intVarBit("varbit.poh_house_location")
 internal var Player.wintertodtKills by intVarp("varp.total_wintertodt_kills")
 internal var Player.wintertodtLifetimeScore by intVarp("varp.wintertodt_lifetime_score")

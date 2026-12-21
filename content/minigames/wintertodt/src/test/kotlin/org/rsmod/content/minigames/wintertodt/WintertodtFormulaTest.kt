@@ -28,25 +28,28 @@ class WintertodtFormulaTest {
     }
 
     @Test
-    fun `standard cold damage divides by the firemaking reciprocal`() {
+    fun `standard cold damage floors in tenths of a percent`() {
         assertEquals(120, Wintertodt.standardDamage(firemaking = 50, warmItems = 4, litBraziers = 3))
         assertEquals(60, Wintertodt.standardDamage(firemaking = 99, warmItems = 4, litBraziers = 4))
-        assertEquals(160, Wintertodt.standardDamage(firemaking = 99, warmItems = 0, litBraziers = 0))
+        assertEquals(161, Wintertodt.standardDamage(firemaking = 99, warmItems = 0, litBraziers = 0))
+        assertEquals(77, Wintertodt.standardDamage(firemaking = 77, warmItems = 4, litBraziers = 3))
     }
 
     @Test
-    fun `brazier shrapnel and area attacks use their own multipliers`() {
+    fun `brazier shrapnel and area attacks floor before applying their multipliers`() {
         assertEquals(240, Wintertodt.brazierDamage(firemaking = 50, warmItems = 4))
         assertEquals(120, Wintertodt.brazierDamage(firemaking = 99, warmItems = 4))
+        assertEquals(154, Wintertodt.brazierDamage(firemaking = 77, warmItems = 4))
         assertEquals(360, Wintertodt.areaDamage(firemaking = 50, warmItems = 4))
         assertEquals(180, Wintertodt.areaDamage(firemaking = 99, warmItems = 4))
+        assertEquals(231, Wintertodt.areaDamage(firemaking = 77, warmItems = 4))
     }
 
     @Test
-    fun `damage never drops below the wiki minimums`() {
-        assertEquals(10, Wintertodt.standardDamage(firemaking = 1000, warmItems = 4, litBraziers = 3))
-        assertEquals(20, Wintertodt.brazierDamage(firemaking = 1000, warmItems = 4))
-        assertEquals(10, Wintertodt.areaDamage(firemaking = 1000, warmItems = 4))
+    fun `damage floors down to zero at extreme levels`() {
+        assertEquals(6, Wintertodt.standardDamage(firemaking = 1000, warmItems = 4, litBraziers = 3))
+        assertEquals(12, Wintertodt.brazierDamage(firemaking = 1000, warmItems = 4))
+        assertEquals(18, Wintertodt.areaDamage(firemaking = 1000, warmItems = 4))
     }
 
     @Test
@@ -73,9 +76,9 @@ class WintertodtFormulaTest {
                     val warm = warmItems.coerceAtMost(Wintertodt.WARM_ITEMS_MAX)
                     val braziers = litBraziers.coerceAtMost(Wintertodt.LIT_BRAZIERS_MAX)
                     val standard =
-                        maxOf((16 - warm - minOf(2 * braziers, 6)) * 100 / firemaking, 1) * 10
-                    val brazier = maxOf(2 * ((10 - warm) * 100 / firemaking), 2) * 10
-                    val area = maxOf(3 * ((10 - warm) * 100 / firemaking), 1) * 10
+                        maxOf((16 - warm - minOf(2 * braziers, 6)) * 1000 / firemaking, 0)
+                    val brazier = 2 * maxOf((10 - warm) * 1000 / firemaking, 0)
+                    val area = 3 * maxOf((10 - warm) * 1000 / firemaking, 0)
                     val context = "fm=$firemaking warm=$warmItems braziers=$litBraziers"
 
                     assertEquals(
