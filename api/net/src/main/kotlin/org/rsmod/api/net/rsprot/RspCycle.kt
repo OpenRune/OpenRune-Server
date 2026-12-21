@@ -9,7 +9,7 @@ import net.rsprot.protocol.game.outgoing.info.util.getOrThrow
 import net.rsprot.protocol.game.outgoing.info.util.isEmpty
 import net.rsprot.protocol.game.outgoing.info.util.safeReleaseOrThrow
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV2
-import net.rsprot.protocol.game.outgoing.map.RebuildNormalV2
+import net.rsprot.protocol.game.outgoing.map.RebuildNormalV3
 import net.rsprot.protocol.game.outgoing.map.RebuildRegionV2
 import net.rsprot.protocol.game.outgoing.map.util.RebuildRegionZone
 import net.rsprot.protocol.game.outgoing.map.util.ReferenceZone
@@ -155,7 +155,7 @@ class RspCycle(
         }
 
         if (regionUid == null) {
-            val rebuild = RebuildNormalV2(x shr 3, z shr 3, worldArea)
+            val rebuild = RebuildNormalV3(x shr 3, z shr 3, worldArea)
             knownBuildArea = buildArea
             knownRegionUid = null
             cachedRegionZoneProvider = null

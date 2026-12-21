@@ -1,7 +1,7 @@
 package org.rsmod.api.player.output
 
 import net.rsprot.protocol.game.outgoing.logout.LogoutWithReason
-import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntityV4
+import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntityV2
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
 import net.rsprot.protocol.game.outgoing.misc.client.PacketGroupStart
 import net.rsprot.protocol.game.outgoing.misc.client.ResetInteractionMode
@@ -77,9 +77,9 @@ public object MiscOutput {
         base: CoordGrid,
         sizeX: Int,
         sizeZ: Int,
-        zones: RebuildWorldEntityV4.RebuildWorldEntityZoneProvider,
+        zones: RebuildWorldEntityV2.RebuildWorldEntityZoneProvider,
     ) {
-        player.client.write(RebuildWorldEntityV4(base.x, base.z, sizeX, sizeZ, zones))
+        player.client.write(RebuildWorldEntityV2(base.x, base.z, sizeX, sizeZ, zones))
     }
 
     /**

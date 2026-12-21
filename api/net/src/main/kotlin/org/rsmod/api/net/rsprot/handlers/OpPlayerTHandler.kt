@@ -4,7 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
-import net.rsprot.protocol.game.incoming.players.OpPlayerT
+import net.rsprot.protocol.game.incoming.players.OpPlayerTV2
 import org.rsmod.api.net.rsprot.player.InterfaceEvents
 import org.rsmod.api.player.interact.PlayerTInteractions
 import org.rsmod.api.player.output.clearMapFlag
@@ -23,13 +23,13 @@ constructor(
     private val eventBus: EventBus,
     private val playerList: PlayerList,
     private val playerInteractions: PlayerTInteractions,
-) : MessageHandler<OpPlayerT> {
+) : MessageHandler<OpPlayerTV2> {
     private val logger = InlineLogger()
 
-    private val OpPlayerT.asComponent: Component
+    private val OpPlayerTV2.asComponent: Component
         get() = Component(selectedInterfaceId, selectedComponentId)
 
-    override fun handle(player: Player, message: OpPlayerT) {
+    override fun handle(player: Player, message: OpPlayerTV2) {
         if (player.isDelayed) {
             player.clearMapFlag()
             return
@@ -86,7 +86,7 @@ constructor(
         player.routeRequest = routeRequest
         player.tempMoveSpeed = speed
         logger.debug {
-            "OpPlayerT: target=${target.displayName}, comsub=$comsub, " +
+            "OpPlayerTV2: target=${target.displayName}, comsub=$comsub, " +
                 "component=$componentType, obj=$objType"
         }
     }

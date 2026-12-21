@@ -1,12 +1,16 @@
 package org.rsmod.content.skills.thieving
 
+import com.google.inject.AbstractModule
 import dev.openrune.ServerCacheManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
@@ -31,24 +35,21 @@ class ThievingFailedLootTest {
         }
 
     @Test
-    fun GameTestState.`a pickpocket loot that finds no room gives nothing and no xp`() =
+    fun GameTestState.`two thieves on one stall only pay whoever empties it`() =
         runThievingTest {
-            val farmer = spawnTarget("npc.master_farmer_1")
-            fillAllButOneSlot()
-            val xp = player.statMap.getFineXP(THIEVING)
-            // Success roll, loot pick, loot count.
-            random.next = 0
-            random.then = 0
-            random.then = 2
+            val stall = placeMapLoc(TARGET, "loc.rag_market_stall")
+            val rival = registerPlayer(coords = RIVAL)
+            rival.clearAllInvs()
+            rival.setBaseLevel(THIEVING, 99)
+            rival.setCurrentLevel(THIEVING, 99)
 
-            player.opNpc3(farmer)
-            advanceUntil({ player.isAccessProtected })
-            player.inv[SLOT_COUNT - 1] = InvObj(BONES, 1)
-            advanceUntil({ !player.isAccessProtected })
+            player.opLoc2(stall)
+            rival.opLoc2(stall)
+            advance(ticks = 8)
 
-            assertMessageSent(NO_SPACE)
-            assertAllBones()
-            assertEquals(xp, player.statMap.getFineXP(THIEVING))
+            val thieves = listOf(player, rival)
+            assertEquals(1, thieves.count { it.statMap.getFineXP(THIEVING) > 0 })
+            assertEquals(1, thieves.count { thief -> thief.inv.objs.any { it != null } })
         }
 
     @Test
@@ -111,8 +112,21 @@ class ThievingFailedLootTest {
             assertEquals(InvObj(COINS, 3), player.inv[0])
         }
 
+    @Test
+    fun GameTestState.`opening all of a pouch stack pays every pouch onto the coin stack`() =
+        runThievingTest {
+            player.inv[0] = InvObj(CITIZEN_POUCH, 5)
+            player.inv[1] = InvObj(COINS, 100)
+
+            openPouch(slot = 0, all = true)
+
+            assertEquals(0, player.inv.count(CITIZEN_POUCH))
+            assertEquals(115, player.inv.count(COINS))
+            assertMessageSent("You open all of the pouches and receive a total of 15 coins.")
+        }
+
     private fun GameTestState.runThievingTest(body: GameTestScope.() -> Unit) =
-        runGameTest(ThievingScript::class) {
+        runInjectedGameTest(DropTableRegistry::class, DropTableModule, ThievingScript::class) {
             player.clearAllInvs()
             player.setBaseLevel(THIEVING, 99)
             player.setCurrentLevel(THIEVING, 99)
@@ -140,8 +154,15 @@ class ThievingFailedLootTest {
         player.withProtectedAccess { if (all) opHeld1(slot) else opHeld2(slot) }
     }
 
+    private object DropTableModule : AbstractModule() {
+        override fun configure() {
+            bind(DropTableTomlResolver::class.java).to(ContentDropTableTomlResolver::class.java)
+        }
+    }
+
     private companion object {
         val TARGET = CoordGrid(0, 50, 50, 0, 1)
+        val RIVAL = CoordGrid(0, 50, 50, 1, 1)
         const val THIEVING = "stat.thieving"
         const val BONES = "obj.bones"
         const val COINS = "obj.coins"

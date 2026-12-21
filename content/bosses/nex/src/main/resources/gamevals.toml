@@ -7,15 +7,15 @@ nex_curse_in = 106
 nex_curse_step = 107
 
 [gamevals.dbtable]
-nex_phases = 65489
+nex_phases = 65487
 
 [gamevals.dbrow]
-nex_phase_smoke = 63811
-nex_phase_shadow = 63812
-nex_phase_blood = 63813
-nex_phase_ice = 63814
-nex_phase_zaros = 63815
-instance_nex = 63816
+nex_phase_smoke = 63289
+nex_phase_shadow = 63290
+nex_phase_blood = 63291
+nex_phase_ice = 63292
+nex_phase_zaros = 63293
+instance_nex = 63294
 
 [gamevals.enum]
 nex_prison_essence = 65310

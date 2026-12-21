@@ -5,7 +5,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.rotatePoint
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -99,7 +99,7 @@ class FaladorStairScript : PluginScript() {
 
     private suspend fun ProtectedAccess.climb(loc: BoundLocInfo, stairs: FaladorStairs) {
         arriveDelay()
-        telejump(loc.rotate(stairs.dx, stairs.dz).translateLevel(stairs.dLevel))
+        telejump(loc.rotatePoint(stairs.dx, stairs.dz).translateLevel(stairs.dLevel))
     }
 
     private suspend fun ProtectedAccess.useStairs(dest: CoordGrid) {
@@ -119,14 +119,6 @@ class FaladorStairScript : PluginScript() {
         arriveDelay()
         telejump(if (loc.coords.x < PASSAGEWAY_SPLIT_X) WEST_PASSAGEWAY_EXIT else EAST_PASSAGEWAY_EXIT)
     }
-
-    private fun BoundLocInfo.rotate(dx: Int, dz: Int): CoordGrid =
-        when (angle) {
-            LocAngle.West -> coords.translate(dx, dz)
-            LocAngle.North -> coords.translate(dz, width - 1 - dx)
-            LocAngle.East -> coords.translate(width - 1 - dx, length - 1 - dz)
-            LocAngle.South -> coords.translate(length - 1 - dz, dx)
-        }
 
     private companion object {
         const val PASSAGEWAY_SPLIT_X = 3040
