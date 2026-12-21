@@ -695,15 +695,29 @@ internal fun Player.ifChatNpcSpecific(
     pauseText: String,
     lineHeight: Int,
     eventBus: EventBus,
+    logInChat: Boolean = true,
 ) {
-    mes(chatLogText("$title|$text"), ChatType.Dialogue)
+    if (logInChat) {
+        mes(chatLogText("$title|$text"), ChatType.Dialogue)
+    }
     ifOpenChat("interface.chat_left", constants.modal_infinitewidthandheight, eventBus)
     ifSetNpcHead("component.chat_left:head", type)
     ifSetAnim("component.chat_left:head", chatanim)
     ifSetText("component.chat_left:name", title)
-    ifSetText("component.chat_left:text", text)
-    ifSetTextAlign(this, "component.chat_left:text", alignH = 1, alignV = 1, lineHeight)
-    ifSetPauseText("component.chat_left:continue", pauseText)
+
+    val body = "component.chat_left:text"
+    val continueButton = "component.chat_left:continue"
+    if (logInChat) {
+        ifSetText(body, text)
+    } else {
+        ifSetPauseText(continueButton, pauseText)
+    }
+    ifSetTextAlign(this, body, alignH = 1, alignV = 1, lineHeight)
+    if (logInChat) {
+        ifSetPauseText(continueButton, pauseText)
+    } else {
+        ifSetText(body, text)
+    }
 }
 
 // Live logs dialogue text unwrapped and cut at 200 chars, tags included.
