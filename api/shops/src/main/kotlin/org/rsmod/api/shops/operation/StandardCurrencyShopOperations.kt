@@ -153,11 +153,18 @@ public open class StandardCurrencyShopOperations(
                 currencyDel == TransactionResult.NotEnoughObjCount -> currency.notEnoughMessage()
                 stockObjAdd == TransactionResult.NotEnoughSpace -> NOT_ENOUGH_INV_SPACE
                 success && finalPurchaseCount < initialPurchaseRequest -> {
-                    if (!free && availableCurrencyCount <= finalPurchaseCost) {
-                        currency.notEnoughMessage()
-                    } else {
-                        NOT_ENOUGH_INV_SPACE
-                    }
+                    val remainingCurrency = availableCurrencyCount - finalPurchaseCost
+                    val canAffordNext =
+                        free ||
+                            remainingCurrency >=
+                                CostCalculation.calculateShopSellSingleValue(
+                                    initialStock = shopInitialObjCount,
+                                    currentStock = obj.count - finalPurchaseCount,
+                                    baseCost = prepare.baseCost,
+                                    sellPercentage = shop.sellPercentage,
+                                    changePercentage = shop.changePercentage,
+                                )
+                    if (canAffordNext) NOT_ENOUGH_INV_SPACE else currency.notEnoughMessage()
                 }
                 else -> null
             }
