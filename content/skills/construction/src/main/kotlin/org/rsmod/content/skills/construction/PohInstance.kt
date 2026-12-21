@@ -767,6 +767,8 @@ constructor(
                 hasRoom(player, cellX, cellZ - 1, level) ||
                 hasRoom(player, cellX, cellZ + 1, level)
 
+        fun countRooms(player: Player): Int = getGrid(player).count { it != 0 }
+
         fun countRoomsByType(player: Player, roomType: Int): Int =
             getGrid(player).count { it != 0 && (it shr 2) == roomType }
 

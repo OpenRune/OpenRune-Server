@@ -10,6 +10,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.baseConstructionLvl
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.intVarBit
@@ -20,6 +21,7 @@ import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.GRID_SIZE
+import org.rsmod.content.skills.construction.PohInstance.Companion.countRooms
 import org.rsmod.content.skills.construction.PohInstance.Companion.countRoomsByType
 import org.rsmod.content.skills.construction.PohInstance.Companion.forEachRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
@@ -176,6 +178,10 @@ constructor(
         val levelReq = roomRow.levelRequirement.firstOrNull()?.t1 ?: 1
         if (player.constructionLvl < levelReq) {
             mes("You need a Construction level of $levelReq to build that room."); return
+        }
+
+        if (countRooms(player) >= roomLimit(player.baseConstructionLvl)) {
+            mes("You can't build any more rooms at your Construction level."); return
         }
 
         floorRestrictionError(level, roomRow)?.let { mes(it); return }
@@ -766,6 +772,28 @@ constructor(
     }
 
     companion object {
+        private const val BASE_ROOM_LIMIT = 24
+        private const val FIRST_BONUS_LEVEL = 26
+        private const val BONUS_LEVEL_INTERVAL = 6
+        private const val BONUS_LEVEL_STEPS = 12
+        private const val LATE_BONUS_LEVEL_1 = 96
+        private const val LATE_BONUS_LEVEL_2 = 99
+
+        /**
+         * Total rooms a house may hold, gardens included. 24 up to level 25, then one more at 26
+         * and every sixth level through 92, plus one each at 96 and 99 — topping out at 38.
+         */
+        internal fun roomLimit(constructionLevel: Int): Int {
+            var limit = BASE_ROOM_LIMIT
+            if (constructionLevel >= FIRST_BONUS_LEVEL) {
+                val steps = (constructionLevel - FIRST_BONUS_LEVEL) / BONUS_LEVEL_INTERVAL + 1
+                limit += steps.coerceAtMost(BONUS_LEVEL_STEPS)
+            }
+            if (constructionLevel >= LATE_BONUS_LEVEL_1) limit++
+            if (constructionLevel >= LATE_BONUS_LEVEL_2) limit++
+            return limit
+        }
+
         private val CS2_VIEWER_SETROOM: Int by lazy {
             "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
         }
