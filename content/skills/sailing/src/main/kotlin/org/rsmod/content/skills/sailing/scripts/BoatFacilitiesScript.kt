@@ -18,6 +18,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatFacilities
 import org.rsmod.content.skills.sailing.CargoHold
+import org.rsmod.content.skills.sailing.DeckTile
 import org.rsmod.content.skills.sailing.KegBonuses
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.content.skills.sailing.SailingQuests
@@ -97,12 +98,8 @@ constructor(
         invDel(inv, drinkObj, KEG_FILL_COUNT)
         val localX = loc.coords.x - boat.deckBase.x
         val localZ = loc.coords.z - boat.deckBase.z
-        val newId = kegLoc.asRSCM(RSCMType.LOC)
-        val existing = boat.entity.deckLocs.firstOrNull { it.x == localX && it.z == localZ && it.id == loc.id }
-        if (existing != null) {
-            boat.entity.setDeckLoc(existing.copy(id = newId))
-        }
-        BoatFacilities.setKegContents(boat.owner, boat.slot, boat.type, localX, localZ, newId)
+        BoatFacilities.setKegContents(boat.owner, boat.slot, boat.type, localX, localZ, kegLoc.asRSCM(RSCMType.LOC))
+        refreshFacility(boat, localX, localZ)
         val drink = KEGS[kegLoc]
         anim(HARVEST_SEQ)
         mes("You fill the keg with ${drink?.name ?: "ale"}. ${drink?.buffNote ?: ""}")
@@ -123,11 +120,8 @@ constructor(
         val localX = loc.coords.x - boat.deckBase.x
         val localZ = loc.coords.z - boat.deckBase.z
         val emptyId = KEG_EMPTY.asRSCM(RSCMType.LOC)
-        val existing = boat.entity.deckLocs.firstOrNull { it.x == localX && it.z == localZ && it.id == loc.id }
-        if (existing != null) {
-            boat.entity.setDeckLoc(existing.copy(id = emptyId))
-        }
         BoatFacilities.setKegContents(boat.owner, boat.slot, boat.type, localX, localZ, emptyId)
+        refreshFacility(boat, localX, localZ)
         mes("You empty the ${drink.name} out of the keg.")
     }
 
@@ -135,12 +129,15 @@ constructor(
         val boat = boats.boatAboard(player) ?: return
         val localX = loc.coords.x - boat.deckBase.x
         val localZ = loc.coords.z - boat.deckBase.z
-        val newId = to.asRSCM(RSCMType.LOC)
-        val existing = boat.entity.deckLocs.firstOrNull { it.x == localX && it.z == localZ && it.id == loc.id }
-        if (existing != null) {
-            boat.entity.setDeckLoc(existing.copy(id = newId))
-        }
-        BoatFacilities.setKegContents(boat.owner, boat.slot, boat.type, localX, localZ, newId)
+        BoatFacilities.setKegContents(boat.owner, boat.slot, boat.type, localX, localZ, to.asRSCM(RSCMType.LOC))
+        refreshFacility(boat, localX, localZ)
+    }
+
+    /** Puts the facility's current form on the deck, for the client and for the server's ops alike. */
+    private fun refreshFacility(boat: Boat, localX: Int, localZ: Int) {
+        val hotspot = BoatFacilities.hotspotAt(boat.type, DeckTile(localX, localZ)) ?: return
+        val spec = BoatFacilities.hotspotLoc(boat.owner, boat.slot, boat.type, hotspot.id, shipyard = false)
+        boats.setDeckLoc(boat, localX, localZ, boat.type.deckLevel, spec)
     }
 
     /**
@@ -183,10 +180,12 @@ constructor(
             mes("You need a Fishing level of $CHUM_FISHING_LEVEL to operate a chum station.")
             return
         }
-        if (chumActive.remove(player) != null) {
+        val current = chumActive.remove(player)
+        if (current != null && current.owner === boat.owner && current.slot == boat.slot) {
             mes("You stop spreading chum.")
             return
         }
+        baited.remove(player)
         val hold = CargoHold.inventory(boat.owner, boat.slot)
         val hasOffcuts =
             hold.count(FISH_OFFCUTS) > 0 || (advanced && hold.count(FINE_FISH_OFFCUTS) > 0)
@@ -343,7 +342,7 @@ constructor(
             }
             val stop = shoal to shoal.visits
             if (baited[player] != stop) {
-                if (!spreadBait(boat, shoal.kind.bait, advanced)) {
+                if (!spreadBait(boat, shoal.route.kind.bait, advanced)) {
                     return false
                 }
                 baited[player] = stop

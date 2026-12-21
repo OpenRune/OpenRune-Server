@@ -3,7 +3,6 @@ package org.rsmod.content.skills.sailing.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.skills.sailing.BoatBoarded
 import org.rsmod.content.skills.sailing.BoatLeft
 import org.rsmod.content.skills.sailing.crew.CrewDeck
@@ -16,6 +15,5 @@ class CrewDeckScript @Inject constructor(private val deck: CrewDeck) : PluginScr
         onEvent<BoatBoarded> { deck.boarded(player, boat) }
         onEvent<BoatLeft> { deck.left(player, boat, disembarked) }
         onEvent<GameLifecycle.StartCycle> { deck.tick() }
-        onPlayerLogout { deck.logout(player) }
     }
 }
