@@ -8,6 +8,7 @@ import dev.openrune.util.Wearpos
 import kotlin.math.max
 import kotlin.math.min
 import org.rsmod.api.combat.commons.magic.MagicSpell
+import org.rsmod.api.enums.NamedEnums.blighted_spell_packs
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
 import org.rsmod.api.spells.runes.compact.CompactRuneRepository
 import org.rsmod.api.spells.runes.fake.FakeRuneRepository
@@ -393,17 +394,17 @@ public object MagicRunes {
         return count
     }
 
-    // Note: We _could_ use an enum config and repository to define these "rune packs," but since
-    // they do not change often, it would likely be overengineering at this point. If the need
-    // arises later, we can refactor without much effort.
     public fun validateRunePack(
         player: Player,
         spell: ItemServerType,
-        useFakeRunes: Boolean,
         allowBlighted: Boolean,
     ): Validation.Valid? {
+        if (!allowBlighted) return null
+        val sack = blighted_spell_packs[spell] ?: return null
+        val slot = player.inv.indexOfFirst { it.isType(sack) }
+        if (slot == -1) return null
 
-        return null
+        return Validation.Valid.HasEnough(Source.InvSource(sack.gameval, slot, count = 1))
     }
 
     public sealed class Validation {
