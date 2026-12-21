@@ -1,6 +1,9 @@
 package org.rsmod.content.quest.area.asgarnia.icemountain
 
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
+import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.game.entity.Player
 
 internal suspend fun Dialogue.ramarnoEntrance() {
     chatPlayer(confused, "Wow. I honestly didn't expect to see a dwarf in these ruins.")
@@ -332,6 +335,10 @@ private suspend fun Dialogue.otherImcandoDwarves() {
         "I'm glad they didn't win, I suppose. But it doesn't change much for me. I am still " +
             "the last Imcando Dwarf.",
     )
+    if (metThurgo(player)) {
+        ramarnoLearnsOfThurgo()
+        return
+    }
     chatPlayer(
         neutral,
         "I'm sorry Ramarno. I will do my best to help ensure the legacy of your kin lives on.",
@@ -342,6 +349,37 @@ private suspend fun Dialogue.otherImcandoDwarves() {
             "questions, do not hesitate to ask.",
     )
 }
+
+private suspend fun Dialogue.ramarnoLearnsOfThurgo() {
+    chatPlayer(neutral, "Well... that isn't completely true.")
+    chatNpc(quiz, "What do you mean?")
+    chatPlayer(neutral, "While adventuring, I met another Imcando Dwarf called Thurgo.")
+    chatNpc(shocked, "An Imcando Dwarf survived outside the city?")
+    chatPlayer(
+        happy,
+        "Yes. He looks to be doing quite well for himself. In fact, he seems to be a master of " +
+            "Smithing.",
+    )
+    chatNpc(
+        happy,
+        "I can't believe it. I hope to meet him one day. He must be a truly amazing smith to " +
+            "reach such heights.",
+    )
+    chatPlayer(neutral, "Well he's certainly an interesting dwarf.")
+    chatNpc(
+        happy,
+        "Thank you, ${player.displayName}! You've given me hope that my kin can live on. If you " +
+            "need help with anything else, let me know.",
+    )
+}
+
+private fun metThurgo(player: Player): Boolean =
+    QuestRequirements.hasReached(
+        player,
+        "quest_knightssword",
+        "varbit.knights_sword_progress",
+        KnightsSwordQuest.STAGE_GAVE_PIE,
+    )
 
 private suspend fun Dialogue.useForge() {
     chatPlayer(neutral, "Can I use the Forge?")

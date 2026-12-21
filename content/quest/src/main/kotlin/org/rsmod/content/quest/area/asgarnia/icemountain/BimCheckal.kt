@@ -82,11 +82,11 @@ private suspend fun Dialogue.checkalRecruit() {
         neutral,
         "Hello there. I'm ${player.displayName} and I'm looking for a man named Checkal.",
     )
-    chatNpc(neutral, "That would be me $title. What can I do for you?")
+    chatNpc(neutral, "That would be me, $title. What can I do for you?")
     chatPlayer(neutral, "I was told to come find you. Willow has found a new digsi...")
     chatNpc(
         angry,
-        "Stop right there $title. You can tell Willow she can do the heavy lifting herself.",
+        "Stop right there, $title. You can tell Willow she can do the heavy lifting herself.",
     )
     chatPlayer(quiz, "And why is that?")
     chatNpc(

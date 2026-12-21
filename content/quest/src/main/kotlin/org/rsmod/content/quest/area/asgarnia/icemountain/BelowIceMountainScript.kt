@@ -106,7 +106,10 @@ constructor(
             BimStage.INSIDE_CUTSCENE -> betrayal.play(this)
             BimStage.GUARDIAN_FIGHT -> faceGuardian()
             BimStage.GUARDIAN_DEAD -> aftermath.play(this)
-            BimStage.COMPLETE -> passThrough(BimRuins.INSIDE, facing = CoordGrid(2952, 5764))
+            else ->
+                if (quest.opensRuins(player)) {
+                    passThrough(BimRuins.INSIDE, facing = CoordGrid(2952, 5764))
+                }
         }
     }
 

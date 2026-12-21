@@ -54,6 +54,7 @@ constructor(
                 }
             if (!rewarded) {
                 closeFadeOverlayNow()
+                mes(NO_ROOM_FOR_REWARD)
             }
         }
     }
@@ -155,6 +156,8 @@ constructor(
     }
 
     private companion object {
+        const val NO_ROOM_FOR_REWARD =
+            "You don't have enough room for the coins. Make some room, then search the bag again."
         const val RAMARNO = "npc.bim_camzodaal_ramarno_cutscene"
         const val RAMARNO_HALL = "npc.camdozaal_ramarno_entrance_multi"
 

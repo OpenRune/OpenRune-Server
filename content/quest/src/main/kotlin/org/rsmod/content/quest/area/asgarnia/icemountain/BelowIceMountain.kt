@@ -2,6 +2,7 @@ package org.rsmod.content.quest.area.asgarnia.icemountain
 
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.content.quest.manager.ItemRewardDisplay
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.game.entity.Player
@@ -30,6 +31,9 @@ class BelowIceMountain :
     internal fun start(access: ProtectedAccess) {
         quest.setQuestStage(access, BimStage.STARTED)
     }
+
+    internal fun opensRuins(player: Player): Boolean =
+        QuestRequirements.hasCompleted(player, quest.key)
 
     /** Returns `false`, changing nothing, unless the bag is due and its coins fit. */
     internal fun complete(

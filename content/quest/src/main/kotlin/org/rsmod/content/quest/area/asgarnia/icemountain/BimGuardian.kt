@@ -78,6 +78,10 @@ constructor(
 
     private suspend fun ProtectedAccess.minePillar(pillar: BoundLocInfo) {
         val guardian = scenes[player]?.guardian ?: return
+        if (player.miningLvl < PILLAR_LEVEL) {
+            mes("You need a Mining level of $PILLAR_LEVEL to mine this rock.")
+            return
+        }
         val pickaxe = bestPickaxe()
         if (pickaxe == null) {
             mes("You need a pickaxe to mine this rock.")
@@ -134,6 +138,7 @@ constructor(
         private const val ROCKS_LAND_TICKS = 2
         private const val MIN_PILLAR_DAMAGE = 10
         private const val MAX_PILLAR_DAMAGE = 12
+        private const val PILLAR_LEVEL = 10
         private const val PILLAR_XP = 10.0
 
         private val SHAKE_AXES =
