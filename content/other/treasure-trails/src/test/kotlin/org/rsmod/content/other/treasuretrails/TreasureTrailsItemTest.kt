@@ -579,6 +579,43 @@ class TreasureTrailsItemTest {
     }
 
     @Test
+    fun `watson takes the medium clue instead of the earlier question scroll`() {
+        val f = Fixture(MEDIUM)
+        val challenge = TrailTiers.challengeObjs(MEDIUM).first().symbol()
+        val clue = TrailTiers.clueObjs(MEDIUM).first().symbol()
+        f.player.inv[0] = InvObj(challenge, 1)
+        f.state.length = 3
+
+        with(ClueWatson) {
+            assertFalse(f.access().give(f.tier))
+            assertFalse(stored(f.player, f.tier))
+            assertEquals(1, f.player.inv.count(challenge))
+            assertEquals(3, f.state.length)
+
+            f.player.inv[1] = InvObj(clue, 1)
+            assertTrue(f.access().give(f.tier))
+            assertTrue(stored(f.player, f.tier))
+        }
+        assertEquals(1, f.player.inv.count(challenge))
+        assertEquals(0, f.player.inv.count(clue))
+        assertEquals(0, f.state.length)
+    }
+
+    @Test
+    fun `watson takes Sherlock's skill challenge as an elite clue`() {
+        val f = Fixture(ELITE)
+        val challenge = "obj.trail_elite_skill_challenge"
+        f.player.inv[0] = InvObj(challenge, 1)
+
+        with(ClueWatson) {
+            assertFalse(f.access().give(TrailTiers.tier(MEDIUM)))
+            assertTrue(f.access().give(f.tier))
+            assertTrue(stored(f.player, f.tier))
+        }
+        assertEquals(0, f.player.inv.count(challenge))
+    }
+
+    @Test
     fun `watson keeps the four clues while a master clue is held`() {
         val f = Fixture(MEDIUM)
         val master = TrailTiers.tier(TrailTiers.MASTER)
