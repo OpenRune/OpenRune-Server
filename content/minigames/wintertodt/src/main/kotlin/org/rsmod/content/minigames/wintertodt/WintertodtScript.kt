@@ -14,7 +14,8 @@ import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
-import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -99,11 +100,18 @@ constructor(private val game: WintertodtGame, private val random: GameRandom) : 
             onOpHeld2(potion) { game.drinkPotion(player, it.slot) }
         }
 
-        onOpHeld3(Wintertodt.TORCH) {
+        onOpHeld4(Wintertodt.TORCH) {
             invReplace(inv, Wintertodt.TORCH, 1, Wintertodt.TORCH_OFFHAND)
         }
-        onOpHeld3(Wintertodt.TORCH_OFFHAND) {
+        onOpHeld4(Wintertodt.TORCH_OFFHAND) {
             invReplace(inv, Wintertodt.TORCH_OFFHAND, 1, Wintertodt.TORCH)
+        }
+        onOpHeld5(Wintertodt.HERB) {
+            game.stopAction(player)
+            if (invDel(inv, Wintertodt.HERB, count = 1, slot = it.slot).failure) {
+                return@onOpHeld5
+            }
+            player.mes("The herb shatters as it hits the floor.")
         }
         onOpWorn4(Wintertodt.TORCH) {
             swapTorchWorn(it.slot, Wintertodt.TORCH, Wintertodt.TORCH_OFFHAND, Wearpos.LeftHand)

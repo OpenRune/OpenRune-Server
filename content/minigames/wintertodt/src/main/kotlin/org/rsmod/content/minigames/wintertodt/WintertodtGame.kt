@@ -958,7 +958,7 @@ constructor(
                 target = loc.coords,
                 brazierIndex = -1,
                 anim = Wintertodt.ANIM_HERB,
-                nextCycle = mapClock.cycle + 3,
+                nextCycle = mapClock.cycle + 2,
                 nextAnimCycle = 0,
             )
         player.anim(Wintertodt.ANIM_HERB)
