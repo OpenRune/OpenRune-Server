@@ -1038,11 +1038,10 @@ constructor(private val objRepo: ObjRepository, private val scenes: DemonSlayerS
     fun incantation(player: Player, separator: String): String =
         incantationWords(player).joinToString("..$separator")
 
-    fun completeBanishing(access: ProtectedAccess) {
-        if (stage(access.player) == STAGE_KEYS) {
-            quest.completeQuest(access)
-        }
-    }
+    internal fun commitBanishing(access: ProtectedAccess): Boolean =
+        stage(access.player) == STAGE_KEYS && quest.commitCompletion(access)
+
+    internal fun presentBanishing(access: ProtectedAccess) = quest.presentCompletion(access)
 
     private enum class ArisTopic(val option: String) {
         Fight("How am I meant to fight a demon who can destroy cities?"),
