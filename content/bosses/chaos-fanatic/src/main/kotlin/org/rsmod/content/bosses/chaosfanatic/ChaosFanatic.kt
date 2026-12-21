@@ -28,7 +28,7 @@ constructor(deps: BossDeps, private val wornUnequipOp: WornUnequipOp) : BossPlug
             stats(attackRate = ATTACK_RATE)
 
             val quote = oneOf(QUOTES.map { say(it) })
-            val magicCastSound = sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
+            val magicCastSound = Effect.Sound(CAST_SOUND, radius = MAGIC_CAST_SOUND_RADIUS)
 
             val magic =
                 ability("magic") {

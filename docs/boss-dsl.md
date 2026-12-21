@@ -866,7 +866,7 @@ fun projectile(
 | `onImpact` | Effect run on the impact tick with `ImpactTile` bound to the destination. |
 | `from` | Launch tile without an entity anchor (e.g. `toward(Centre, CurrentTarget, 2.0)`); the caster when null. |
 | `impactRounding` | Which tick a flight ending mid-tick resolves on. |
-| `launchSound` | Sound played at launch, queued after the projectile and before the hit's graphics and sounds (e.g. the cast sound). Only a `sound(...)` fits, so nothing here can wait. |
+| `launchSound` | Sound played at launch, queued after the projectile and before the hit's graphics and sounds (e.g. the cast sound). Takes an `Effect.Sound(...)` directly, so nothing here can wait. |
 
 `ProjectileConfig` (`spec/BossSpec.kt`):
 

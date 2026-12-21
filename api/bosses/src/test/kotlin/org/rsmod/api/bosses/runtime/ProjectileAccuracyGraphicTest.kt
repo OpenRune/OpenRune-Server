@@ -16,6 +16,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.BossStats
+import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.PhaseSpec
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.formulas.AccuracyFormulae
@@ -145,7 +146,7 @@ class ProjectileAccuracyGraphicTest {
                             travel = flight - 41,
                             angle = 15,
                         ),
-                    launchSound = sound(LAUNCH_SOUND),
+                    launchSound = Effect.Sound(LAUNCH_SOUND),
                     hit =
                         hit {
                             damage(Accuracy(Roll(0..10)))
