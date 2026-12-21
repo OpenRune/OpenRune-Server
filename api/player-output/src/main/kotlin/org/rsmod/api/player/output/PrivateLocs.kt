@@ -3,9 +3,9 @@ package org.rsmod.api.player.output
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import net.rsprot.protocol.game.outgoing.util.OpFlags
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialFollows
-import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialFollowsV2
 import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV4
 import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
 import net.rsprot.protocol.message.ZoneProt
 import org.rsmod.game.entity.Player
@@ -38,7 +38,7 @@ public object PrivateLocs {
         if (deltaX !in 0 until BuildAreaSize || deltaZ !in 0 until BuildAreaSize) {
             return
         }
-        client.write(UpdateZonePartialFollows(deltaX, deltaZ, zone.level))
+        client.write(UpdateZonePartialFollowsV2(deltaX, deltaZ, zone.level))
         client.write(prot)
     }
 
@@ -46,17 +46,17 @@ public object PrivateLocs {
 }
 
 /**
- * Builds a scenery add/change packet for [coords]. Uses V2 for two-byte ids and
- * V3 for larger ids that fit three bytes. [shape] and [angle] describe the scenery
+ * Builds a scenery add/change packet for [coords]. Uses V3 for two-byte ids and
+ * V4 for larger ids that fit three bytes. [shape] and [angle] describe the scenery
  * layer and rotation. The packet exposes the cache-defined options.
  */
 public fun locAddChangePacket(coords: CoordGrid, id: Int, shape: Int, angle: Int): ZoneProt {
     require(id in 0..0xFFFFFF) { "Invalid loc id: $id" }
     val zone = ZoneGrid.from(coords)
     return if (id <= 0xFFFF) {
-        LocAddChangeV2(id, zone.x, zone.z, shape, angle, OpFlags.ALL_SHOWN)
-    } else {
         LocAddChangeV3(id, zone.x, zone.z, shape, angle, OpFlags.ALL_SHOWN)
+    } else {
+        LocAddChangeV4(id, zone.x, zone.z, shape, angle, OpFlags.ALL_SHOWN)
     }
 }
 

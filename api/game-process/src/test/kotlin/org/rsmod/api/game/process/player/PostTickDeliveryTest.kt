@@ -1,8 +1,8 @@
 package org.rsmod.api.game.process.player
 
 import net.rsprot.protocol.game.outgoing.util.OpFlags
-import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.rsmod.game.obj.Obj
@@ -34,7 +34,7 @@ class PostTickDeliveryTest {
         }
         f.tick()
         assertFalse(owned); assertEquals(0, remaining); assertEquals(3, ownerCalls)
-        assertArrayEquals(LateZoneUpdateTest.encoded(ObjDel(11849, 1, 1, 6)), f.clients[0].enclosed.single())
+        assertArrayEquals(LateZoneUpdateTest.encoded(ObjDelV3(11849, 1, 1, 6)), f.clients[0].enclosed.single())
         assertTrue(f.clients[1].enclosed.isEmpty())
         f.tick()
         assertEquals(4, ownerCalls); assertEquals(0, remaining)
@@ -50,7 +50,7 @@ class PostTickDeliveryTest {
             }
         })
         f.tick()
-        val expected = LateZoneUpdateTest.encoded(LocAddChangeV2(16680, 1, 6, 10, 0, OpFlags.ALL_SHOWN))
+        val expected = LateZoneUpdateTest.encoded(LocAddChangeV3(16680, 1, 6, 10, 0, OpFlags.ALL_SHOWN))
         for (client in f.clients)assertArrayEquals(expected, client.enclosed.single())
         f.tick()
         assertTrue(f.clients.all { it.enclosed.isEmpty() })

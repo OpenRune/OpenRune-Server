@@ -44,6 +44,11 @@ count = 5
 restockCycles = 20
 
 [[inventory.stock]]
+obj = "obj.fishing_rod"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
 obj = "obj.tinderbox"
 count = 5
 restockCycles = 20
@@ -92,4 +97,3 @@ restockCycles = 20
 obj = "obj.vial_empty"
 count = 15
 restockCycles = 150
-
