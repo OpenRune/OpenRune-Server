@@ -10,6 +10,7 @@ import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.doubleRollRareSeedDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -41,7 +42,7 @@ public val greaterNechryaelDropTableRegular: RSDropTable<Player, DropRollItem> =
 
         7 weight SharedDropTables.herb
         3 weight SharedDropTables.gem
-        5 weight SharedDropTables.rareSeed
+        5 weight doubleRollRareSeedDropTable
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 24 weight "obj.prif_crystal_shard" count (3..5) condition { player ->

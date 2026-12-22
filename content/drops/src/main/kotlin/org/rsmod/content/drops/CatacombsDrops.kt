@@ -3,7 +3,6 @@ package org.rsmod.content.drops
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.area.checker.AreaChecker
-import org.rsmod.api.config.refs.BaseParams
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.NpcKillExtraDrops
 import org.rsmod.api.random.GameRandom
@@ -24,7 +23,7 @@ constructor(private val areaChecker: AreaChecker, private val random: GameRandom
         if (type.name == "Ghost" || AREAS.none { areaChecker.inArea(it, npc.coords) }) {
             return emptyList()
         }
-        val superior = type.hasParam(BaseParams.slayer_superior_form)
+        val superior = npc.isSuperior()
         return buildList {
             if (random.of(shardRate(type.hitpoints)) == 0) {
                 add(DropRollItem(SHARD, 1))

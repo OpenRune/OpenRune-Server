@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -45,7 +46,7 @@ public val wyrmDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight "obj.rune_arrowheads" count 8..12
         2 weight "obj.adamant_arrowheads" count 8..12
 
-        4 weight SharedDropTables.herb
+        4 weight doubleRollHerbDropTable
         1 weight SharedDropTables.gem
         3 weight SharedDropTables.rareSeed
     },

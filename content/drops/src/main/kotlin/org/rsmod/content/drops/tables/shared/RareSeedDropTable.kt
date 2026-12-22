@@ -1,6 +1,8 @@
 package org.rsmod.content.drops.tables.shared
 
+import dtx.rs.RSGuaranteedTable
 import dtx.rs.RSWeightedTable
+import dtx.rs.rsGuaranteedTable
 import dtx.rs.rsWeightedTable
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.game.entity.Player
@@ -21,4 +23,10 @@ public val rareSeedDropTable: RSWeightedTable<Player, DropRollItem> = rsWeighted
     20 weight DropRollItem("obj.snape_grass_seed", 3)
     14 weight DropRollItem("obj.dwarf_weed_seed", 1)
     9 weight DropRollItem("obj.torstol_seed", 1)
+}
+
+public val doubleRollRareSeedDropTable: RSGuaranteedTable<Player, DropRollItem> = rsGuaranteedTable {
+    name("Double rare seed roll")
+    add(rareSeedDropTable)
+    add(rareSeedDropTable)
 }

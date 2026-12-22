@@ -8,7 +8,12 @@ wildernessAvailable = false
 
 [[slayer_superior]]
 superiorNpc = "npc.superior_cave_crawler"
-normalNpcs = ["npc.slayer_cave_crawler_1", "npc.slayer_cave_crawler_2", "npc.slayer_cave_crawler_3", "npc.slayer_cave_crawler_4", "npc.cave_crawler_ice_1", "npc.cave_crawler_ice_2"]
+normalNpcs = ["npc.slayer_cave_crawler_1", "npc.slayer_cave_crawler_2", "npc.slayer_cave_crawler_3", "npc.slayer_cave_crawler_4"]
+wildernessAvailable = false
+
+[[slayer_superior]]
+superiorNpc = "npc.superior_cave_crawler_ice"
+normalNpcs = ["npc.cave_crawler_ice_1", "npc.cave_crawler_ice_2"]
 wildernessAvailable = false
 
 [[slayer_superior]]
@@ -164,7 +169,7 @@ wildernessAvailable = false
 [[slayer_superior]]
 superiorNpc = "npc.superior_nechryael"
 normalNpcs = ["npc.kourend_nechryael", "npc.wild_cave_nechryael"]
-wildernessAvailable = false
+wildernessAvailable = true
 
 [[slayer_superior]]
 superiorNpc = "npc.superior_drake"

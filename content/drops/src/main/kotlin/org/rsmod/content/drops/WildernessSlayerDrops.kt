@@ -6,11 +6,11 @@ import jakarta.inject.Singleton
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWildernessSlayerCave
 import org.rsmod.api.config.SlayerTaskCredit
-import org.rsmod.api.config.refs.BaseParams
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.NpcKillExtraDrops
 import org.rsmod.api.random.GameRandom
 import org.rsmod.content.slayer.core.SlayerTaskManager
+import org.rsmod.content.slayer.requirements.SlayerLevelGate
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
@@ -28,11 +28,11 @@ constructor(private val areaChecker: AreaChecker, private val random: GameRandom
             return emptyList()
         }
         val type = npc.visType
-        val superior = type.hasParam(BaseParams.slayer_superior_form)
+        val superior = npc.isSuperior()
         val keyRate =
             keyRate(
                 combatLevel = type.combatLevel,
-                slayerMonster = (type.paramOrNull(BaseParams.slayer_level) ?: 0) >= 2,
+                slayerMonster = SlayerLevelGate.required(npc) > 1,
                 slayerCave = npc.coords.isInWildernessSlayerCave(),
             )
         val enchantmentRate =

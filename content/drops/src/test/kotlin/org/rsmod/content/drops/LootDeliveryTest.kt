@@ -361,6 +361,7 @@ class LootDeliveryTest {
                     areaChecker = areaChecker,
                     deathDropHooks = emptySet(),
                     extraDrops = setOf(extraDrops),
+                    superiors = SuperiorSlayerDrops(mockk(relaxed = true)),
                     loot = loot,
                 )
         }

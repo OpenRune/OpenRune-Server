@@ -100,7 +100,7 @@ shared = "gem"
 
 [[main.entries]]
 weight = 5
-shared = "rareSeed"
+shared = "doubleRareSeed"
 
 [[tertiary]]
 numerator = 1

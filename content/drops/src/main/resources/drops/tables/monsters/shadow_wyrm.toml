@@ -126,7 +126,7 @@ count = "8..12"
 
 [[main.entries]]
 weight = 4
-shared = "herb"
+shared = "doubleHerb"
 
 [[main.entries]]
 weight = 1

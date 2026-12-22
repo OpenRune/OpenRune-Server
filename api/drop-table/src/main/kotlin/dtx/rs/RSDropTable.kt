@@ -1,5 +1,6 @@
 package dtx.rs
 
+import dtx.core.ArgKey
 import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.Rollable
@@ -29,11 +30,18 @@ public class RSDropTable<T, R>(
     override fun selectResult(target: T, otherArgs: ArgMap): RollResult<R> {
         val results = mutableListOf<RollResult<R>>()
         results.add(guaranteed.roll(target, otherArgs))
-        results.add(preRoll.roll(target, otherArgs))
-        results.add(separateRolls.roll(target, otherArgs))
-        repeat(mainRolls) { results.add(mainTable.roll(target, otherArgs)) }
+        repeat(otherArgs[ITEM_ROLLS]) {
+            results.add(preRoll.roll(target, otherArgs))
+            results.add(separateRolls.roll(target, otherArgs))
+            repeat(mainRolls) { results.add(mainTable.roll(target, otherArgs)) }
+        }
         results.add(tertiaries.roll(target, otherArgs))
 
         return results.flattenToList()
+    }
+
+    public companion object {
+        /** Times everything but the guaranteed and tertiary drops is rolled in one go. */
+        public val ITEM_ROLLS: ArgKey<Int> = ArgKey("item_rolls", 1)
     }
 }

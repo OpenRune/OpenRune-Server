@@ -3,7 +3,7 @@ package org.rsmod.content.drops.toml
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dtx.rs.RSPrerollTableBuilder
-import dtx.rs.RSWeightedTable
+import dtx.rs.RSTable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.area.checker.AreaChecker
@@ -16,6 +16,8 @@ import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
+import org.rsmod.content.drops.tables.shared.doubleRollRareSeedDropTable
 import org.rsmod.content.quest.manager.QuestRequirement
 import org.rsmod.content.quest.manager.QuestRequirementResolver
 import org.rsmod.game.entity.Player
@@ -27,7 +29,7 @@ constructor(
     private val areaChecker: AreaChecker,
     private val questRequirements: QuestRequirementResolver,
 ) : DropTableTomlResolver {
-    override fun sharedTable(name: String): RSWeightedTable<Player, DropRollItem> {
+    override fun sharedTable(name: String): RSTable<Player, DropRollItem> {
         val table =
             SHARED_TABLES[name]
                 ?: error(
@@ -86,14 +88,16 @@ constructor(
     ): (Player) -> Boolean = { player -> existing(player) && next(player) }
 
     private companion object {
-        private val SHARED_TABLES: Map<String, RSWeightedTable<Player, DropRollItem>> =
+        private val SHARED_TABLES: Map<String, RSTable<Player, DropRollItem>> =
             mapOf(
                 "herb" to SharedDropTables.herb,
+                "doubleHerb" to doubleRollHerbDropTable,
                 "usefulHerb" to SharedDropTables.usefulHerb,
                 "combatHerb" to SharedDropTables.combatHerb,
                 "gem" to SharedDropTables.gem,
                 "seed" to SharedDropTables.seed,
                 "rareSeed" to SharedDropTables.rareSeed,
+                "doubleRareSeed" to doubleRollRareSeedDropTable,
                 "uncommonSeed" to SharedDropTables.uncommonSeed,
                 "allotmentSeed" to SharedDropTables.allotmentSeed,
                 "talisman" to SharedDropTables.talisman,

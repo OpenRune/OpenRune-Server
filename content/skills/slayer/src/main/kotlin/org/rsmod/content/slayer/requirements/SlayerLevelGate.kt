@@ -13,7 +13,7 @@ import org.rsmod.api.table.slayer.SlayerTaskSublistRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
-internal object SlayerLevelGate {
+object SlayerLevelGate {
     const val MESSAGE = "You need a higher Slayer level to know how to wound this monster."
 
     private const val NO_REQUIREMENT = 1
