@@ -46,6 +46,6 @@ public val chaosDruidWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDro
         1 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 25 weight "obj.arceuus_corpse_chaosdruid" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_chaosdruid_initial" count 1
     },
 )

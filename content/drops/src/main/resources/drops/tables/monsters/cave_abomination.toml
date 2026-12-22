@@ -2,7 +2,7 @@ id = "Cave abomination Drops"
 npcs = ["npc.superior_cave_horror"]
 
 [[guaranteed]]
-obj = "obj.arceuus_corpse_horror"
+obj = "obj.arceuus_corpse_horror_initial"
 count = 1
 
 [main]

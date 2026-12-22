@@ -66,7 +66,7 @@ public val elderChaosDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         1 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.arceuus_corpse_chaosdruid" count 1
+        1 outOf 20 weight "obj.arceuus_corpse_chaosdruid_initial" count 1
         1 outOf 3 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }

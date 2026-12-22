@@ -52,7 +52,7 @@ public val goblinVaultOfWarDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         1 outOf 1 weight "obj.rag_goblin_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman1")
         }
-        1 outOf 30 weight "obj.arceuus_corpse_goblin" count 1
+        1 outOf 30 weight "obj.arceuus_corpse_goblin_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_goblin" count 1
         1 outOf 80 chance clue(ClueTier.Beginner)
     },

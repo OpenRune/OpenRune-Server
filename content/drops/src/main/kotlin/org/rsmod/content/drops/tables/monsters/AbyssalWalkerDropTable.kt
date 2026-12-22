@@ -50,7 +50,7 @@ public val abyssalWalkerDropTable: RSDropTable<Player, DropRollItem> = RSDropTab
         134 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 40 weight "obj.arceuus_corpse_abyssal" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_abyssal_initial" count 1
         1 outOf 243 chance clue(ClueTier.Medium)
     },
 )

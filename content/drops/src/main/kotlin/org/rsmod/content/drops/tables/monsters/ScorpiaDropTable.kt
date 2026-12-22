@@ -59,7 +59,7 @@ public val scorpiaDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 3 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }
-        1 outOf 18 weight "obj.arceuus_corpse_scorpion" count 1
+        1 outOf 18 weight "obj.arceuus_corpse_scorpion_initial" count 1
         onBuilder { brimstoneKeyRoll() }
         // Drops Need Manual (rate): Due to the pre-rolled malediction and odium shard table, Scorpia's offspring is 1/128th rarer than its intended 1/2,000 rarity.
         1 outOf 2016 weight "obj.scorpia_pet" count 1

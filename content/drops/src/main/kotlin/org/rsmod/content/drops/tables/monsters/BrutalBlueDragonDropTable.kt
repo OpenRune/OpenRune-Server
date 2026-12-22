@@ -65,7 +65,7 @@ public val brutalBlueDragonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         4 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 20 weight "obj.arceuus_corpse_dragon_initial" count 1
         1 outOf 33 weight "obj.scaly_bluehide" count 1
         1 outOf 32 weight "obj.frozen_tear" count 14 condition { player ->
             // Drops Need Manual: Only dropped in Ruins of Tapoyauik

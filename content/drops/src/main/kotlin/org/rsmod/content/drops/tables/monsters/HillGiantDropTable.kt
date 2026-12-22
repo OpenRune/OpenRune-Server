@@ -74,7 +74,7 @@ public val hillGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 5 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 25 weight "obj.arceuus_corpse_giant" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_giant_initial" count 1
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
         1 outOf 5000 weight "obj.champions_challenge_giant" count 1
         1 outOf 5013 weight "obj.dorgesh_construction_bone_curved" count 1
@@ -128,7 +128,7 @@ public val hillGiantPlateauDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         1 outOf 5 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 25 weight "obj.arceuus_corpse_giant" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_giant_initial" count 1
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
         1 outOf 5000 weight "obj.champions_challenge_giant" count 1
         1 outOf 5013 weight "obj.dorgesh_construction_bone_curved" count 1

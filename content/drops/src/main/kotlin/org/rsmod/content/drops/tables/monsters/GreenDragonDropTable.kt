@@ -59,7 +59,7 @@ public val greenDragonDropTableRegular: RSDropTable<Player, DropRollItem> = RSDr
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 35 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 35 weight "obj.arceuus_corpse_dragon_initial" count 1
         1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
         1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
@@ -105,7 +105,7 @@ public val greenDragonDropTableWilderness: RSDropTable<Player, DropRollItem> = R
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 35 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 35 weight "obj.arceuus_corpse_dragon_initial" count 1
         1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
         1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },

@@ -2,7 +2,7 @@ id = "Insatiable Bloodveld Drops"
 npcs = ["npc.superior_bloodveld"]
 
 [[guaranteed]]
-obj = "obj.arceuus_corpse_bloodveld"
+obj = "obj.arceuus_corpse_bloodveld_initial"
 count = 1
 
 [[guaranteed]]

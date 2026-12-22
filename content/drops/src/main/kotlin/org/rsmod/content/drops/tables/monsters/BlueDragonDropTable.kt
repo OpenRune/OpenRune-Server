@@ -46,7 +46,7 @@ public val blueDragonDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         5 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 50 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 50 weight "obj.arceuus_corpse_dragon_initial" count 1
         1 outOf 50 weight "obj.scaly_bluehide" count 1
         onBuilder { brimstoneKeyRoll() }
         1 outOf 100 weight "obj.frozen_tear" count 8 condition { player ->

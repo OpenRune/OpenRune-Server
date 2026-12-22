@@ -51,7 +51,7 @@ public val mossGiantIorwerthDungeonDropTable: RSDropTable<Player, DropRollItem> 
         1 outOf 1 weight "obj.rag_moss_giant_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
-        1 outOf 24 weight "obj.arceuus_corpse_giant" count 1
+        1 outOf 24 weight "obj.arceuus_corpse_giant_initial" count 1
         1 outOf 24 weight "obj.prif_crystal_shard" count 3..5
         // Drops Need Manual (rate): The mossy key drop rate is increased to 1/40 if the player is assigned moss giants as a Slayer task.
         1 outOf 120 weight "obj.mossy_key" count 1

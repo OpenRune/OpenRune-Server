@@ -49,7 +49,7 @@ public val mutatedBloodveldDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         2 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.arceuus_corpse_bloodveld" count 1
+        1 outOf 20 weight "obj.arceuus_corpse_bloodveld_initial" count 1
         1 outOf 24 weight "obj.prif_crystal_shard" count (3..5) condition { player ->
             // Drops Need Manual: Crystal shards are only dropped by those found within the Iorwerth Dungeon.
              true

@@ -154,8 +154,7 @@ constructor(
         }
         val inventory = loot.destination?.takeIf { player.add(it, obj, count) }
         if (inventory == null) {
-            val reveal =
-                if (loot.keepPrivate) Int.MAX_VALUE else ObjRepository.DEFAULT_REVEAL_DELAY
+            val reveal = if (loot.keepPrivate) Int.MAX_VALUE else null
             objRepo.add(obj, coords, duration, player, count, reveal)
         }
         if (npc != null && lootTrackerEventId != null) {

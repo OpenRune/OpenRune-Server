@@ -45,7 +45,7 @@ public val jungleHorrorDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         15 weight SharedDropTables.allotmentSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 40 weight "obj.arceuus_corpse_horror" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_horror_initial" count 1
         1 outOf 121 chance clue(ClueTier.Medium)
     },
 )

@@ -40,7 +40,7 @@ public val tzHaarKetDropTableLevel149: RSDropTable<Player, DropRollItem> = RSDro
         221 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 35 weight "obj.arceuus_corpse_tzhaar" count 1
+        1 outOf 35 weight "obj.arceuus_corpse_tzhaar_initial" count 1
     },
 )
 
@@ -70,6 +70,6 @@ public val tzHaarKetDropTableLevel221: RSDropTable<Player, DropRollItem> = RSDro
         189 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 25 weight "obj.arceuus_corpse_tzhaar" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_tzhaar_initial" count 1
     },
 )
