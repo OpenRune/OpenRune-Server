@@ -4,13 +4,13 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.bosses.dsl.Accuracy
 import org.rsmod.api.bosses.dsl.DragonfireElvarg
 import org.rsmod.api.bosses.dsl.Melee
 import org.rsmod.api.bosses.dsl.Roll
 import org.rsmod.api.bosses.dsl.WithinMeleeRange
 import org.rsmod.api.bosses.dsl.boss
 import org.rsmod.api.bosses.dsl.external
-import org.rsmod.api.bosses.dsl.roll
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossExtensionRegistry
 import org.rsmod.api.bosses.runtime.BossPluginScript
@@ -66,7 +66,7 @@ class Elvarg @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
                 ability("melee") {
                     anim(MELEE_SEQ)
                     hit {
-                        damage(0..MELEE_MAX).roll()
+                        damage(Accuracy(on = Roll(0..MELEE_MAX)))
                         type(Melee)
                     }
                 }
@@ -169,13 +169,14 @@ constructor(
         val elvarg = elvargNear(player.coords) ?: return
         elvarg.facePlayer(player)
         elvarg.anim(Elvarg.BREATH_SEQ)
-        val cap =
-            DragonfireProtection.resolveMaxHit(
+        val damage =
+            DragonfireProtection.rollDamage(
                 player,
                 DragonfireProtection.DragonfireType.Elvarg,
                 Elvarg.DRAGONFIRE_MAX,
+                random,
+                accurate = { true },
             )
-        val damage = if (cap <= 0) 0 else random.of(cap + 1)
         spotanim(ENTRY_IMPACT, delay = ENTRY_IMPACT_DELAY, height = ENTRY_IMPACT_HEIGHT)
         queueHit(elvarg, ENTRY_HIT_DELAY, HitType.Typeless, damage, modifier = NoopPlayerHitModifier)
         Elvarg.drainPrayer(player)

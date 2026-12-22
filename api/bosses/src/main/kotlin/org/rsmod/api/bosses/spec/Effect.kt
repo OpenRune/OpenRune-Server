@@ -356,6 +356,8 @@ enum class HitType {
     Dragonfire,
     DragonfireMetal,
     DragonfireElvarg,
+    DragonfireKing,
+    DragonfireKingSpecial,
     WyvernIce,
     Typeless,
 }
