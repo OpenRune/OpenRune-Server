@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.api.attr)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
+    implementation(projects.api.utils.utilsVars)
     implementation(projects.content.drops)
     implementation(projects.content.interfaces.collectionLog)
     // deps:keep The relog test restores saved varps through the Int2IntMap backing.
@@ -21,6 +22,8 @@ dependencies {
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.content.drops)
+    testImplementation(libs.jackson.databind)
+    testImplementation(projects.api.account)
     testImplementation(projects.api.deathPlugin)
     testImplementation(projects.api.instances)
     testImplementation(projects.api.market)

@@ -68,7 +68,7 @@ internal class AkkhaShadows(private val room: AkkhaEncounter) {
 
     fun tick() {
         syncBossTint()
-        if (!spawned) return
+        if (!spawned || room.finalStand.phase != AkkhaFinalStand.Phase.NONE) return
         if (hold > 0) {
             if (--hold == 0) {
                 counter = 0
@@ -106,6 +106,7 @@ internal class AkkhaShadows(private val room: AkkhaEncounter) {
         for ((quadrant, slot) in slots) {
             val npc = slot.shadow
             if (slot.alive && npc != null) {
+                npc.infoProtocol.setSpotanim(-1, delay = 0, height = 0, slot = 0)
                 npc.anim(AkkhaSeqs.DEATH)
                 room.schedule(DEATH_TICKS) { room.despawn(npc) }
             }
@@ -131,7 +132,11 @@ internal class AkkhaShadows(private val room: AkkhaEncounter) {
         for ((quadrant, slot) in slots) {
             if (!slot.alive) continue
             slot.shadow?.anim(AkkhaSeqs.SHADOW_SLAM)
-            room.schedule(1) { if (slot.alive) room.quadrants.shadowSlam(quadrant) }
+            room.schedule(1) {
+                if (slot.alive && room.finalStand.phase == AkkhaFinalStand.Phase.NONE) {
+                    room.quadrants.shadowSlam(quadrant)
+                }
+            }
         }
         refreshLocs()
         showFill(FULL)
