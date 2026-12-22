@@ -26,7 +26,8 @@ internal class FarmingGrowth(
 
     private fun tick(states: Array<PatchState>, time: Long, protected: BooleanArray) {
         for (i in states.indices) {
-            states[i] = advance(states[i], time, diseaseFree[i] || protected[i])
+            val immune = diseaseFree[i] || states[i].guarded || protected[i]
+            states[i] = advance(states[i], time, immune)
         }
     }
 
@@ -60,7 +61,10 @@ internal class FarmingGrowth(
         return random.of(128) <= scaled
     }
 
-    /** Allotments are protected by a grown, healthy matching flower (or white lily) on the same site. */
+    /**
+     * Allotments are protected by a grown, healthy matching flower (or white lily) on the same
+     * site; sweetcorn by a scarecrow there.
+     */
     private fun flowerProtected(states: Array<PatchState>, index: Int): Boolean {
         val patch = patches[index]
         if (patch.kind != PatchKind.ALLOTMENT) return false
@@ -82,6 +86,7 @@ internal class FarmingGrowth(
 
 internal fun PatchState.protectsAllotment(flowerPatch: PatchDef, allotment: PatchDef, crop: Crop): Boolean {
     if (flowerPatch.kind != PatchKind.FLOWER || flowerPatch.site != allotment.site) return false
+    if (scarecrow) return crop.seed == "obj.sweetcorn_seed"
     val flower = this.crop ?: return false
     return health == Health.HEALTHY && grown(flower) &&
         (flower.seed == "obj.white_lily_seed" || flower.index == crop.protectionIndex)

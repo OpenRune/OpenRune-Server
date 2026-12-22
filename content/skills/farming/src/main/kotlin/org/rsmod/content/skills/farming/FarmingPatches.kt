@@ -54,6 +54,9 @@ object FarmingPatches {
 
     val all: List<PatchDef> = kinds.values.flatMap(Kind::patches)
 
+    /** Transmit values of a scarecrow by rake strokes, from overgrown to weeded. */
+    val scarecrowArt: List<Int> = FarmingPatchRow.all().flatMap(FarmingPatchRow::artScarecrow)
+
     private val byLoc: Map<String, PatchDef> =
         all.flatMap { patch -> patch.locs.map { it to patch } }.toMap()
 

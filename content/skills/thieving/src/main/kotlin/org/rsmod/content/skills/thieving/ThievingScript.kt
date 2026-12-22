@@ -10,6 +10,7 @@ import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.events.skilling.SkillingByproduct
 import org.rsmod.api.player.events.skilling.SkillingInput
@@ -121,8 +122,14 @@ constructor(
         table: ThievingDropTable,
     ) {
         when (target.op) {
-            1 -> onProtectedEvent<NpcEvents.Op1>(type.id) { pickpocket(it.npc, target, table) }
-            3 -> onProtectedEvent<NpcEvents.Op3>(type.id) { pickpocket(it.npc, target, table) }
+            1 ->
+                onProtectedEvent<NpcEvents.Op1>(type.id) {
+                    pickpocket(it.npc, it.type, target, table)
+                }
+            3 ->
+                onProtectedEvent<NpcEvents.Op3>(type.id) {
+                    pickpocket(it.npc, it.type, target, table)
+                }
             else -> error("Unsupported pickpocket op${target.op} for ${target.lootTable}.")
         }
     }
@@ -286,6 +293,7 @@ constructor(
 
     private suspend fun ProtectedAccess.pickpocket(
         npc: Npc,
+        type: NpcServerType,
         target: ThievingPickpocketRow,
         table: ThievingDropTable,
     ) {
@@ -293,10 +301,21 @@ constructor(
             mes("You're still stunned.", ChatType.Spam)
             return
         }
-        val owner = pocketOwner(npc, target)
+        val owner = pocketOwner(type, target)
         if (stat(THIEVING) < target.level) {
             mes("You need to be level ${target.level} to pickpocket $owner.")
             return
+        }
+        if (type.canBeKnockedOut) {
+            if (npc.isUnconscious) {
+                pickpocketUnconscious(npc, type, target, owner)
+                return
+            }
+            if (npc.isFightingBack) {
+                mes("You can't pickpocket $owner during combat.")
+                return
+            }
+            npc.calmDown()
         }
         val pouch = target.pouchObj
         if (pouch != null && inv.count(pouch) >= ThievingEquipment.pouchLimit(player)) {
@@ -305,8 +324,11 @@ constructor(
         }
         val double = random.of(100) < ThievingEquipment.rogueDoubleChance(player)
         val loot = rollPickpocketLoot(table, target, double)
-        val subject = npc.visType.internalName
-        if (!player.addLoot(inv, loot, commit = false) && player.skillNeedsSpace(THIEVING, subject)) {
+        val subject = type.internalName
+        if (
+            !player.addLoot(inv, loot, commit = false) &&
+                player.skillNeedsSpace(THIEVING, subject)
+        ) {
             mes(NO_SPACE)
             return
         }
@@ -315,7 +337,10 @@ constructor(
         delay(1)
         if (!npc.isSlotAssigned) return
         val rates = ThievingEquipment.rates(player, target.successLow, target.successHigh)
-        if (!statRandom(THIEVING, rates.low, rates.high, invisibleLevels, subject)) {
+        val knockOutOnly = target.successHigh == 0
+        val stolen =
+            !knockOutOnly && statRandom(THIEVING, rates.low, rates.high, invisibleLevels, subject)
+        if (!stolen) {
             if (rates.glovesApplied) {
                 degradeGlovesOfSilence()
             }
@@ -327,7 +352,7 @@ constructor(
         awarded.loot.forEach { CollectionLog.grant(player, it.obj, it.count) }
         mes("You pick $owner's pocket.", ChatType.Spam)
         anim(PICKPOCKET_SEQ)
-        trackPickpocketLoot(npc, awarded.loot)
+        trackPickpocketLoot(type, awarded.loot)
         if (double) {
             mes("Your rogue clothing allows you to steal twice as much loot!", ChatType.Spam)
         }
@@ -336,6 +361,31 @@ constructor(
         }
         petRewards.rollSkillingPet(player, ROCKY, THIEVING, target.rockyChance)
         repeatPickpocket(npc, target)
+    }
+
+    private suspend fun ProtectedAccess.pickpocketUnconscious(
+        npc: Npc,
+        type: NpcServerType,
+        target: ThievingPickpocketRow,
+        owner: String,
+    ) {
+        faceEntitySquare(npc)
+        anim(PICK_UNCONSCIOUS_SEQ)
+        delay(1)
+        if (!npc.isSlotAssigned) return
+        val coins = LootDrop(COINS, random.of(target.pouchCoins))
+        val double = random.of(100) < ThievingEquipment.rogueDoubleChance(player)
+        val loot = if (double) coins.doubled(pouch = null) { 0 } else listOf(coins)
+        val source = SkillingProductSource.Pickpocketing(npc)
+        val awarded = awardLoot(loot, target.experience, source) ?: return
+        mes("You pick $owner's pocket.", ChatType.Spam)
+        trackPickpocketLoot(type, awarded.loot)
+        if (double) {
+            mes("Your rogue clothing allows you to steal twice as much loot!", ChatType.Spam)
+        }
+        petRewards.rollSkillingPet(player, ROCKY, THIEVING, target.rockyChance)
+        publish(PlayerActivityEvent(player, "unconscious_pickpocket:${type.name}"))
+        if (npc.isUnconscious) repeatPickpocket(npc, target)
     }
 
     /**
@@ -368,9 +418,9 @@ constructor(
         return loot
     }
 
-    private fun ProtectedAccess.trackPickpocketLoot(npc: Npc, loot: List<LootDrop>) {
+    private fun ProtectedAccess.trackPickpocketLoot(type: NpcServerType, loot: List<LootDrop>) {
         val eventId = nextLootTrackerEventId()
-        val npcId = npc.visType.id
+        val npcId = type.id
         ClientScripts.lootTrackerAddNpcSource(player, npcId, eventId, THIEVING_LOOT_SOURCE)
         soundSynth(PICK_SYNTH)
         for (drop in loot) {
@@ -464,10 +514,6 @@ constructor(
         player.timer(FREEZE_TIMER, ticks + 1)
     }
 
-    private fun pocketOwner(npc: Npc, target: ThievingPickpocketRow): String =
-        target.pocketName
-            ?: pocketOwnerName(npc.visType.name, target.lowercaseName, target.properName)
-
     private fun describe(obj: String, count: Int): String {
         val name = ServerCacheManager.getItem(obj)?.name ?: obj
         val lower = name.replaceFirstChar { it.lowercase() }
@@ -485,6 +531,7 @@ constructor(
         const val CAUGHT_SHOUT = "Hey! Get your hands off there!"
         const val STALL_SEQ = "seq.human_pickuptable"
         const val PICKPOCKET_SEQ = "seq.human_pickpocket"
+        const val PICK_UNCONSCIOUS_SEQ = "seq.human_pickupfloor"
         const val PICK_SYNTH = "synth.pick"
         const val COINS_SYNTH = "synth.coins"
         const val THIEVING_LOOT_SOURCE = 6

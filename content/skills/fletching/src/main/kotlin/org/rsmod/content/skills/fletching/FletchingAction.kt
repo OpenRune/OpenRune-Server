@@ -7,6 +7,7 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onPlayerQueueWithArgs
@@ -254,6 +255,7 @@ private fun ProtectedAccess.fletchOnce(recipe: FletchingRecipe, xpMods: XpModifi
     if (recipe.message.isNotEmpty()) {
         mes(recipe.message.replace("{count}", made.toString()), ChatType.Spam)
     }
+    publish(PlayerActivityEvent(player, "fletched:${recipe.output.internalName}", made))
     return true
 }
 

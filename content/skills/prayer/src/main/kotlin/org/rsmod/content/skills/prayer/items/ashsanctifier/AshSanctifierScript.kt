@@ -97,11 +97,12 @@ public class AshSanctifierScript @Inject constructor() : PluginScript() {
     }
 
     companion object {
-        fun Player.hasKourendKebosHardDiaryComplete(): Boolean = true
-        fun Player.hasKourendKebosEliteDiaryComplete(): Boolean = true
+        fun Player.hasKourendKebosHardDiaryComplete(): Boolean =
+            vars["varbit.kourend_diary_hard_complete"] != 0
+        fun Player.hasKourendKebosEliteDiaryComplete(): Boolean =
+            vars["varbit.kourend_diary_elite_complete"] != 0
         var Player.ashSanctifierActivityEnabled by boolVarBit("varbit.ash_sanctifier_activity_enabled")
     }
-
 }
 
 private var ProtectedAccess.ashSanctifierCharges by intVarBit("varbit.charges_ash_sanctifier_quantity")

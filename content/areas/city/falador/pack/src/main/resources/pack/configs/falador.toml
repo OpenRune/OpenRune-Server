@@ -20,3 +20,16 @@ id = "varbit.falador_makeover_original_colour"
 varp = "varp.falador_makeover"
 startBit = 17
 endBit = 24
+
+[[varp]]
+isServerOnly = true
+id = "varp.falador_family_crest"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.falador_family_crest_id"
+varp = "varp.falador_family_crest"
+startBit = 0
+endBit = 4

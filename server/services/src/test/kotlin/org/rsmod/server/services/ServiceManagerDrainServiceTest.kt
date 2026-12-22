@@ -27,6 +27,30 @@ class ServiceManagerDrainServiceTest {
         assertTrue(game.logoutsSaved)
     }
 
+    @Test
+    fun `a service that throws requests an orderly shutdown and reports why`() {
+        val error = NoClassDefFoundError("test")
+        val saver = FakeSaver()
+        val manager = ServiceManager.create(linkedSetOf(saver, FailingService(error)))
+
+        runBlocking { manager.awaitStartup() }
+        val result = manager.awaitShutdown(2, 2, 2)
+
+        assertEquals(listOf(error), (result as ServiceManager.ShutdownResult.Report).errors.toList())
+    }
+
+    private class FailingService(private val error: Throwable) : ScheduledDrainService {
+        override suspend fun run() = throw error
+
+        override fun createExecutor(): ExecutorService = Executors.newSingleThreadExecutor()
+
+        override suspend fun setup() {}
+
+        override suspend fun startup() {}
+
+        override suspend fun shutdown() {}
+    }
+
     private class FakeSaver : ScheduledDrainService {
         val runs = AtomicInteger()
 

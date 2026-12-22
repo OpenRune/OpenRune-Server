@@ -20,13 +20,17 @@ import org.rsmod.map.CoordGrid
  *
  * [healthy] has `stages + 1` entries, the last being the mature art (the Check-health art for
  * crops with [checkXp]). [watered], [diseased] and [dead] are indexed the same way; `null` entries
- * reuse the nearest earlier art (stage 0 reuses stage 1). [produceArt] is the checked art and
- * [stump] the chopped-down art.
+ * reuse the nearest earlier art (stage 0 reuses stage 1). [produceArt] is the checked art,
+ * [harvestArt] the checked art per harvest life left (from none up) and [stump] the chopped-down
+ * art.
  *
  * [harvest] is one of `LIVES` (save chance from [saveLow]/[saveHigh], starting lives from compost),
  * `BATCH` ([harvestAmount] plus a level roll over [harvestLevelDivisor]) or `CHOP` (logs through
  * Woodcutting against [woodLoc], [roots] from the stump). Null save constants on a `LIVES` crop
  * mean its yield is not sourced, so its harvest stays unshipped.
+ *
+ * [payment] is what a gardener asks to protect the crop; crops without one cannot be protected.
+ * [pruneLeaves] is what secateurs cut from the diseased crop.
  *
  * Disease needs a sourced [diseaseMax] (or the inherited [diseaseLegacy] roll) plus the diseased
  * crop's [deathMinutes] tick.
@@ -63,7 +67,13 @@ data class CropSpec(
     val diseaseMax: Int? = null,
     val diseaseLegacy: Boolean = false,
     val deathMinutes: Int? = null,
+    val harvestArt: List<String> = emptyList(),
+    val payment: PaymentSpec? = null,
+    val pruneLeaves: String? = null,
 )
+
+/** [label] is the wording gardeners use for the whole payment. */
+data class PaymentSpec(val obj: String, val count: Int, val label: String)
 
 data class PatchSpec(val loc: String, val varp: String, val site: String, val coord: CoordGrid)
 
@@ -84,6 +94,7 @@ data class PatchKindSpec(
     val xpBonus: List<SiteRule> = emptyList(),
     val yieldBonus: List<SiteRule> = emptyList(),
     val access: List<SiteAccess> = emptyList(),
+    val scarecrowArt: List<String> = emptyList(),
 )
 
 object FarmingTables {
@@ -110,6 +121,9 @@ object FarmingTables {
     const val COL_ART_STUMP = 27
     const val COL_ROOTS = 28
     const val COL_WOOD_LOC = 29
+    const val COL_ART_HARVEST = 30
+    const val COL_PAYMENT = 31
+    const val COL_PRUNE_LEAVES = 32
 
     const val COMPOST_KIND = 0
     const val COMPOST_OBJ = 1
@@ -124,6 +138,7 @@ object FarmingTables {
     const val PATCH_XP_BONUS = 3
     const val PATCH_YIELD_BONUS = 4
     const val PATCH_ACCESS = 5
+    const val PATCH_ART_SCARECROW = 6
 
     /** Variant patches of a kind share transmit values; only their child models differ. */
     private val REPRESENTATIVE_PATCH =
@@ -132,6 +147,7 @@ object FarmingTables {
             "FLOWER" to "loc.farming_flower_patch_1",
             "HERB" to "loc.farming_herb_patch_1",
             "TREE" to "loc.farming_tree_patch_1",
+            "CELASTRUS" to "loc.farming_celastrus_patch_1",
         )
 
     private fun patchTransforms(): Map<String, List<Int>> {
@@ -169,7 +185,8 @@ object FarmingTables {
     }
 
     val CROPS: List<CropSpec>
-        get() = LEGACY_CROPS + TREE_CROPS
+        get() =
+            (LEGACY_CROPS + TREE_CROPS + CELASTRUS_CROP).map { it.copy(payment = PAYMENTS[it.key]) }
 
     /** `crop_index` is persisted in seven bits of the patch varp: never renumber a crop. */
     fun crops(includeRows: Boolean = true) =
@@ -201,6 +218,9 @@ object FarmingTables {
                 column("art_stump", COL_ART_STUMP, VarType.INT)
                 column("roots", COL_ROOTS, VarType.OBJ)
                 column("wood_loc", COL_WOOD_LOC, VarType.LOC)
+                column("art_harvest", COL_ART_HARVEST, VarType.INT)
+                column("payment", COL_PAYMENT, VarType.OBJ, VarType.INT, VarType.STRING)
+                column("prune_leaves", COL_PRUNE_LEAVES, VarType.OBJ)
             },
         ) {
             if (!includeRows) return@productionTable
@@ -258,7 +278,13 @@ object FarmingTables {
                         column(COL_ART_PRODUCE, *spec.produceArt.map { resolve(spec, it) }.toTypedArray())
                     }
                     spec.stump?.let { column(COL_ART_STUMP, resolve(spec, it)) }
+                    if (spec.harvestArt.isNotEmpty()) {
+                        val art = spec.harvestArt.map { resolve(spec, it) }
+                        column(COL_ART_HARVEST, *art.toTypedArray())
+                    }
+                    spec.payment?.let { column(COL_PAYMENT, it.obj.asRSCM(), it.count, it.label) }
                     spec.roots?.let { columnRSCM(COL_ROOTS, it) }
+                    spec.pruneLeaves?.let { columnRSCM(COL_PRUNE_LEAVES, it) }
                     spec.woodLoc?.let { columnRSCM(COL_WOOD_LOC, it) }
                     if (spec.saveLow != null && spec.saveHigh != null) {
                         column(COL_SAVE, spec.saveLow, spec.saveHigh)
@@ -315,7 +341,9 @@ object FarmingTables {
             column("xp_bonus", PATCH_XP_BONUS, VarType.STRING, VarType.STRING, VarType.INT)
             column("yield_bonus", PATCH_YIELD_BONUS, VarType.STRING, VarType.STRING, VarType.INT)
             column("access", PATCH_ACCESS, VarType.STRING, VarType.STRING, VarType.STRING, VarType.INT, VarType.STRING)
+            column("art_scarecrow", PATCH_ART_SCARECROW, VarType.INT)
             if (!includeRows) return@dbTable
+            val transforms = patchTransforms()
 
             fun DBRowBuilder.rules(col: Int, rules: List<SiteRule>) {
                 if (rules.isEmpty()) return
@@ -337,6 +365,12 @@ object FarmingTables {
                         column(PATCH_ACCESS, *spec.access.flatMap {
                             listOf<Any>(it.site, it.quest, it.variable, it.minimum, it.message)
                         }.toTypedArray())
+                    }
+                    if (spec.scarecrowArt.isNotEmpty()) {
+                        val shown = transforms.getValue(spec.kind)
+                        val art = spec.scarecrowArt.map { shown.indexOf(it.asRSCM()) }
+                        check(art.none { it < 0 }) { "${spec.kind} patches lack scarecrow art" }
+                        column(PATCH_ART_SCARECROW, *art.toTypedArray())
                     }
                 }
             }

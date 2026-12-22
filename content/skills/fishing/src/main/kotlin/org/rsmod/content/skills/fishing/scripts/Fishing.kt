@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.events.skilling.SkillingProduct
@@ -302,6 +303,9 @@ constructor(
             return
         }
 
+        if (active.rowId == BARE_HANDS_METHOD.asRSCM(RSCMType.DBROW)) {
+            publish(PlayerActivityEvent(player, "barehand_fish:${type.name}"))
+        }
         val name = type.name.lowercase().removePrefix("raw ")
         val article = if (active.article == "some") "some" else if (name.firstOrNull() in vowels) "an" else "a"
         spam("You catch $article $name.")
@@ -497,6 +501,7 @@ constructor(
 
         private const val CATCH_CYCLE = 5
         private const val ANIM_REFRESH = 4
+        private const val BARE_HANDS_METHOD = "dbrow.fishing_method_barehand"
         private const val SMALL_NET = "obj.net"
         private const val HARPOON = "obj.harpoon"
         private const val DRAGON_HARPOON = "obj.dragon_harpoon"

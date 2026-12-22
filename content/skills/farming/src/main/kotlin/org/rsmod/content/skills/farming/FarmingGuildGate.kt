@@ -59,6 +59,11 @@ object FarmingGuild {
 
     private lateinit var gates: List<GuildBarrier>
 
+    fun inside(coords: CoordGrid): Boolean {
+        val (southWest, northEast) = FarmingGuildRow.all().single().bounds
+        return coords.x in southWest.x..northEast.x && coords.z in southWest.z..northEast.z
+    }
+
     internal fun deniedGate(from: CoordGrid, to: CoordGrid, level: Int): GuildBarrier? =
         gates.firstOrNull { it.enters(from, to) && level < it.level }
 

@@ -15,6 +15,7 @@ import org.rsmod.api.table.smithing.SmithingBarsRow
 import org.rsmod.api.table.smithing.SmithingCannonBallsRow
 import org.rsmod.api.table.smithing.SmithingCrystalSingingRow
 import org.rsmod.api.table.smithing.SmithingDragonForgeRow
+import org.rsmod.api.table.smithing.SmithingSpecialsRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 
@@ -65,6 +66,9 @@ public sealed class SkillingProductSource {
         public val product: ItemServerType,
         public val barCount: Int,
     ) : SkillingProductSource()
+
+    public data class AnvilSpecial(public val recipe: SmithingSpecialsRow) :
+        SkillingProductSource()
 
     public data class Smelting(public val bar: SmithingBarsRow) : SkillingProductSource()
 

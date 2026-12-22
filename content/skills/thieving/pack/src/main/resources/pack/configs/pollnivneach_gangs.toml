@@ -1,0 +1,23 @@
+[[npc]]
+id = "npc.feud_egyptian_doorman_multi"
+inherit = "npc.feud_egyptian_doorman_multi"
+respawnRate = 5
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.npc_attack_type"="category.attacktype_crush"
+
+[[npc]]
+id = "npc.feud_arabian_guard2_multi"
+inherit = "npc.feud_arabian_guard2_multi"
+respawnRate = 50
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.npc_attack_type"="category.attacktype_crush"
+
+[[npc]]
+id = "npc.feud_arabian_guard_multi"
+inherit = "npc.feud_arabian_guard_multi"
+respawnRate = 50
+[npc.params]
+"param.attack_anim"="seq.human_sword_slash"
+"param.npc_attack_type"="category.attacktype_slash"

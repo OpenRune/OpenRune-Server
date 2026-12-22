@@ -3,6 +3,9 @@ package org.rsmod.content.skills.farming.pack
 /** Diseased trees die on the next slower (80-minute) tick, as diseased herbs do. */
 private const val TREE_DEATH_MINUTES = 80
 
+/** The 160-minute celastrus likewise dies on the 320-minute tick. */
+private const val CELASTRUS_DEATH_MINUTES = 320
+
 internal val TREE_CROPS: List<CropSpec> =
     listOf(
         CropSpec(
@@ -36,6 +39,7 @@ internal val TREE_CROPS: List<CropSpec> =
             diseaseLegacy = true,
             deathMinutes = TREE_DEATH_MINUTES,
             roots = "obj.oak_roots",
+            pruneLeaves = "obj.leaves_oak",
             woodLoc = "loc.oaktree",
         ),
         CropSpec(
@@ -72,6 +76,7 @@ internal val TREE_CROPS: List<CropSpec> =
             diseaseLegacy = true,
             deathMinutes = TREE_DEATH_MINUTES,
             roots = "obj.willow_roots",
+            pruneLeaves = "obj.leaves_willow",
             woodLoc = "loc.willowtree",
         ),
         CropSpec(
@@ -109,6 +114,7 @@ internal val TREE_CROPS: List<CropSpec> =
             diseaseMax = 12,
             deathMinutes = TREE_DEATH_MINUTES,
             roots = "obj.maple_roots",
+            pruneLeaves = "obj.leaves_maple",
             woodLoc = "loc.mapletree",
         ),
         CropSpec(
@@ -148,6 +154,7 @@ internal val TREE_CROPS: List<CropSpec> =
             diseaseLegacy = true,
             deathMinutes = TREE_DEATH_MINUTES,
             roots = "obj.yew_roots",
+            pruneLeaves = "obj.leaves_yew",
             woodLoc = "loc.yewtree",
         ),
         CropSpec(
@@ -189,6 +196,47 @@ internal val TREE_CROPS: List<CropSpec> =
             diseaseMax = 8,
             deathMinutes = TREE_DEATH_MINUTES,
             roots = "obj.magic_roots",
+            pruneLeaves = "obj.leaves_magic",
             woodLoc = "loc.magictree",
         ),
+    )
+
+internal val CELASTRUS_CROP: CropSpec =
+    CropSpec(
+        key = "celastrus",
+        index = 52,
+        kind = "CELASTRUS",
+        name = "Celastrus tree",
+        seed = "obj.plantpot_celastrus_tree_sapling",
+        produce = "obj.celastrus_wood",
+        level = 85,
+        plantXp = 200.0,
+        checkXp = 14130.0,
+        harvestXp = 23.5,
+        stages = 5,
+        cycleMinutes = 160,
+        healthy = listOf(
+            "loc.celastrus_tree_seedling", "loc.celastrus_tree_1", "loc.celastrus_tree_2",
+            "loc.celastrus_tree_3", "loc.celastrus_tree_4", "loc.celastrus_tree_claim_xp",
+        ),
+        diseased = listOf(
+            "loc.celastrus_tree_seedling_diseased", "loc.celastrus_tree_1_diseased",
+            "loc.celastrus_tree_2_diseased", "loc.celastrus_tree_3_diseased",
+            "loc.celastrus_tree_4_diseased", null,
+        ),
+        dead = listOf(
+            "loc.celastrus_tree_seedling_dead", "loc.celastrus_dead_1", "loc.celastrus_dead_2",
+            "loc.celastrus_dead_3", "loc.celastrus_dead_4", null,
+        ),
+        harvestArt = listOf(
+            "loc.celastrus_tree_empty", "loc.celastrus_tree_fruit_1",
+            "loc.celastrus_tree_fruit_2", "loc.celastrus_tree_fruit_3",
+        ),
+        stump = "loc.celastrus_tree_stump",
+        // UNVERIFIED: save chance unsourced; torstol's gives about the wiki's 8-10 bark (guess)
+        saveLow = 71,
+        saveHigh = 80,
+        // UNVERIFIED: disease chance unsourced for this tree; inherited legacy roll (guess)
+        diseaseLegacy = true,
+        deathMinutes = CELASTRUS_DEATH_MINUTES,
     )

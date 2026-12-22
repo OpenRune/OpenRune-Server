@@ -37,6 +37,8 @@ class PatchStateTest {
                 compost = Compost.ULTRA,
                 produce = 15,
                 phase = Phase.STUMP,
+                guarded = true,
+                scarecrow = true,
             )
         assertEquals(state, PatchState.unpack(state.pack()))
         assertEquals(PatchState(), PatchState.unpack(PatchState().pack()))
@@ -59,6 +61,8 @@ class PatchStateTest {
             (1 shl 31) or (2 shl 28) or (1 shl 20) or (6 shl 16) or (2 shl 14) or (1 shl 12) or (1 shl 11) or
                 (3 shl 7) or 29
         assertEquals(expected, state.pack())
+        assertEquals(expected or (1 shl 22), state.copy(guarded = true).pack())
+        assertEquals(expected or (1 shl 23), state.copy(scarecrow = true).pack())
     }
 
     @Test
@@ -122,6 +126,7 @@ class PatchStateTest {
                 health = Health.DEAD,
                 produce = 6,
                 watered = true,
+                guarded = true,
             )
         assertEquals(PatchState(weeds = 3), state.empty())
     }

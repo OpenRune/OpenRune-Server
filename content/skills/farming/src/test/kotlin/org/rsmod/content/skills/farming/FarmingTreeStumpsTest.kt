@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.farming
 
-import dev.openrune.ServerCacheManager
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -110,6 +109,17 @@ class FarmingTreeStumpsTest {
         f.stump()
         f.stumps.regrowAll(f.player)
         assertEquals(Phase.CHECKED, f.state().phase)
+    }
+
+    @Test
+    fun `a celastrus stump never regrows`() {
+        val f = Fixture()
+        val celastrus = checkNotNull(FarmingCrops.bySeed("obj.plantpot_celastrus_tree_sapling"))
+        val stump = PatchState(3, celastrus.index, celastrus.stages, phase = Phase.STUMP)
+        f.set(stump)
+        f.regrow()
+        f.stumps.regrowAll(f.player)
+        assertEquals(stump, f.state())
     }
 
     private class Fixture {

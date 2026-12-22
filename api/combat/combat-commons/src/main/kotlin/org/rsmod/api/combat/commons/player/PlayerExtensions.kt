@@ -17,6 +17,7 @@ import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.getOrNull
 
 private val ProtectedAccess.autoRetaliateDisabled by boolVarp("varp.option_nodef")
@@ -30,6 +31,9 @@ public fun ProtectedAccess.combatRetaliate(uid: NpcUid, flinchDelay: Int) {
         return
     }
     val source = findUid(uid) ?: return
+    if (!npcVisType(source).hasOp(InteractionOp.Op2.slot)) {
+        return
+    }
 
     if (actionDelay < mapClock) {
         actionDelay = mapClock + flinchDelay

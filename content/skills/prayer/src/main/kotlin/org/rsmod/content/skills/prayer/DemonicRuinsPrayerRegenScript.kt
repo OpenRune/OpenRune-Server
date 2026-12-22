@@ -1,9 +1,10 @@
 package org.rsmod.content.skills.prayer
 
-import org.rsmod.api.player.stat.basePrayerLvl
-import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.basePrayerLvl
+import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onAreaExit
 import org.rsmod.api.script.onPlayerQueue
@@ -29,6 +30,7 @@ public class DemonicRuinsPrayerRegenScript : PluginScript() {
         }
         if (player.prayerLvl < player.basePrayerLvl) {
             statHeal("stat.prayer", constant = 1, percent = 0)
+            publish(PlayerActivityEvent(player, "demonic_ruins"))
         }
         player.queue("queue.prayer_demonic_ruins_regen", 5)
     }

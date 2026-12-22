@@ -1,4 +1,5 @@
 [gamevals.queue]
+smithing_special=64481
 smithing_cannonball_smelt=65524
 smithing_crystal_singing=65529
 smithing_dragon_forge=65530
@@ -7,12 +8,28 @@ smithing_anvil=65532
 smithing_anvil_open=65528
 
 [gamevals.dbtable]
+smithing_specials=64803
 smithing_crystal_singing=65528
 smithing_dragon_forge=65527
 smithing_cannon_balls=65526
 smithing_bars=65525
 
 [gamevals.dbrow]
+smithing_bronze_spear=62820
+smithing_bronze_hasta=62821
+smithing_iron_spear=62822
+smithing_iron_hasta=62823
+smithing_steel_spear=62824
+smithing_steel_hasta=62825
+smithing_mithril_spear=62826
+smithing_mithril_hasta=62827
+smithing_adamant_spear=62828
+smithing_adamant_hasta=62829
+smithing_rune_spear=62830
+smithing_rune_hasta=62831
+smithing_blurite_bolts=62832
+smithing_blurite_limbs=62833
+smithing_gold_helmet=62834
 
 bow_of_faerdhinen_charged=65346
 blade_of_saeldor_charged=65345

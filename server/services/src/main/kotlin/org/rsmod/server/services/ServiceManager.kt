@@ -1,5 +1,6 @@
 package org.rsmod.server.services
 
+import com.github.michaelbull.logging.InlineLogger
 import java.util.Queue
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -56,6 +57,7 @@ private constructor(
 ) {
     private val activeExecutors = mutableListOf<ExecutorService>()
     private val activeScopes = mutableMapOf<ScheduledService, CoroutineScope>()
+    private val logger = InlineLogger()
     private val scheduledErrors = ConcurrentLinkedQueue<Throwable>()
 
     private val shutdownLatch = CountDownLatch(1)
@@ -276,7 +278,7 @@ private constructor(
             } catch (_: CleanupException) {
                 // Noop - This is a controlled shutdown signal.
             } catch (t: Throwable) {
-                scheduledErrors += t
+                recordError(t) { "${service::class.simpleName} failed. Shutting down the server." }
                 shutdown()
             }
         }
@@ -289,17 +291,17 @@ private constructor(
                     try {
                         signalListenerShutdown()
                     } catch (t: Throwable) {
-                        scheduledErrors += t
+                        recordError(t) { "Error while shutting down services." }
                     }
                     try {
                         signalScheduledShutdown()
                     } catch (t: Throwable) {
-                        scheduledErrors += t
+                        recordError(t) { "Error while shutting down services." }
                     }
                 }
             }
         } catch (t: TimeoutCancellationException) {
-            scheduledErrors += t
+            recordError(t) { "Error while shutting down services." }
         }
     }
 
@@ -327,7 +329,7 @@ private constructor(
         try {
             withTimeout(timeoutMillis) { activeJobs.joinAll() }
         } catch (t: TimeoutCancellationException) {
-            scheduledErrors += t
+            recordError(t) { "Error while shutting down services." }
         }
     }
 
@@ -339,7 +341,7 @@ private constructor(
                 shutdownConcurrently(resources)
             }
         } catch (t: TimeoutCancellationException) {
-            scheduledErrors += t
+            recordError(t) { "Error while shutting down services." }
         }
     }
 
@@ -348,8 +350,13 @@ private constructor(
             val shutdownJobs = phase.map { service -> async { service.shutdown() } }
             shutdownJobs.awaitAll()
         } catch (t: Throwable) {
-            scheduledErrors += t
+            recordError(t) { "Error while shutting down services." }
         }
+    }
+
+    private fun recordError(error: Throwable, message: () -> String) {
+        logger.error(error, message)
+        scheduledErrors += error
     }
 
     private fun safeCancel(job: Job) {

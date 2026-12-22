@@ -387,6 +387,7 @@ private fun tablesToPack(
     Smithing.bars(),
     Smithing.cannonBalls(),
     Smithing.dragonForge(),
+    Smithing.specials(),
     Smithing.crystalSinging(),
     Slayer.masters(),
     Slayer.streakBonuses(),

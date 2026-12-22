@@ -27,6 +27,12 @@ cooking_cook =65535
 wine_mix =65534
 
 [gamevals.dbrow]
+cooking_thin_snail = 62836
+cooking_lean_snail = 62837
+cooking_fat_snail = 62838
+cooking_spider_on_stick = 62839
+cooking_gnomebowl = 62860
+cooking_chocolate_bomb = 62861
 cooking_shrimp =65414
 cooking_anchovies =65413
 cooking_sardine =65412

@@ -536,6 +536,8 @@ class GertrudesCatInteractionTest {
                                 "component.chatmenu:options",
                                 if (options.hasNext()) options.next() else 1,
                             )
+                        player.ui.containsModal("interface.menu") ->
+                            ResumePauseButtonInput("component.menu:lj_layer1", 0)
                         player.ui.containsModal("interface.objectbox") ->
                             ResumePauseButtonInput("component.objectbox:universe", -1)
                         else -> {

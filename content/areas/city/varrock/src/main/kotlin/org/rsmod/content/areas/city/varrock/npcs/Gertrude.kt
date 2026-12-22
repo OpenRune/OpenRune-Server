@@ -3,6 +3,7 @@ package org.rsmod.content.areas.city.varrock.npcs
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
@@ -89,12 +90,15 @@ constructor(private val care: CatCare, private val gertrudesCat: GertrudesCatQue
             "Oh, by the way: the kitten can live in your backpack, but to make it grow you must " +
                 "take it out and feed and stroke it often.",
         )
-        val colour = if (wearingCharos(player)) pickColour() ?: access.randomColour() else access.randomColour()
+        val picked = pickColour()
+        val colour = picked ?: access.randomColour()
         val kitten = Cats.of(CatStage.Kitten, colour).obj
         objbox(kitten, "Gertrude gives you a kitten.")
         mesbox("...and some food!")
         if (!rewardQuest(kitten)) {
             chatNpc(neutral, "You'll need $REWARD_SLOTS free spaces in your pack. Come straight back!")
+        } else if (picked != null) {
+            publishColour()
         }
     }
 
@@ -145,11 +149,14 @@ constructor(private val care: CatCare, private val gertrudesCat: GertrudesCatQue
             return
         }
         val option =
-            if (wearingCharos(player)) {
-                choice3("Yes please.", 1, "No thanks.", 2, "[Charm] I'm quite fussy over cats - can I pick my own?", 3)
-            } else {
-                choice2("Yes please.", 1, "No thanks.", 2)
-            }
+            choice3(
+                "Yes please.",
+                1,
+                "No thanks.",
+                2,
+                if (wearingCharos(player)) CHARM_PICK_OPTION else PICK_OPTION,
+                3,
+            )
         when (option) {
             1 -> {
                 chatPlayer(happy, "Yes please.")
@@ -165,6 +172,7 @@ constructor(private val care: CatCare, private val gertrudesCat: GertrudesCatQue
                 chatNpc(happy, "Well okay, but they're all just as cuddly as each other.")
                 val colour = pickColour() ?: return
                 if (access.giveKitten(colour)) {
+                    publishColour()
                     mesbox("Gertrude gives you another kitten.")
                 }
             }
@@ -191,16 +199,22 @@ constructor(private val care: CatCare, private val gertrudesCat: GertrudesCatQue
             return
         }
         startDialogue(npc) {
-            val colour = if (wearingCharos(player)) pickColour() ?: return@startDialogue else access.randomColour()
+            val colour = pickColour() ?: return@startDialogue
             if (access.giveKitten(colour)) {
+                publishColour()
                 mesbox("Gertrude gives you another kitten.")
             }
         }
     }
 
+    private fun Dialogue.publishColour() {
+        access.publish(PlayerActivityEvent(player, "kitten_colour"))
+    }
+
     private suspend fun Dialogue.pickColour(): CatColour? {
         val colours = CatColour.natural
         val selection = access.menu(PICK_TITLE, *colours.map { it.name }.toTypedArray())
+        access.ifClose()
         return colours.getOrNull(selection)
     }
 
@@ -234,6 +248,8 @@ constructor(private val care: CatCare, private val gertrudesCat: GertrudesCatQue
         const val GERTRUDE = "npc.gertrude"
         const val COINS = "obj.coins"
         const val CHAROS = "obj.ring_of_charos_unlocked"
+        const val PICK_OPTION = "I'm quite fussy over cats - can I pick my own?"
+        const val CHARM_PICK_OPTION = "[Charm] $PICK_OPTION"
         const val MEDAL = "obj.felinemedal"
         const val PRICE = 100
         const val MEDAL_RATS = 100

@@ -39,6 +39,9 @@ farming_patch_49 = 64432
 farming_patch_50 = 64433
 farming_patch_51 = 64434
 farming_patch_52 = 64435
+farming_patch_53 = 57200
+farming_patch_54 = 58000
+farming_patch_55 = 58001
 farming_clock = 65439
 farming_nature_patch = 64482
 farming_nature_status = 64515
@@ -69,6 +72,7 @@ farming_patch = 65479
 farming_compost = 65480
 farming_saplings = 64410
 farming_guild = 64415
+farming_gardener = 57200
 
 # Crop declaration order is append-only; crop_index is persisted in the patch varp.
 [gamevals.dbrow]
@@ -106,16 +110,34 @@ farming_willow = 63757
 farming_maple = 63758
 farming_yew = 63759
 farming_magic = 63777
+farming_celastrus = 57215
 farming_patch_allotment = 63655
 farming_patch_flower = 63656
 farming_patch_herb = 63657
 farming_patch_tree = 63776
+farming_patch_celastrus = 57216
 farming_compost_none = 63688
 farming_compost_normal = 63689
 farming_compost_super = 63693
 farming_compost_ultra = 63694
 farming_saplings = 63790
 farming_guild = 63798
+farming_gardener_elstan = 57200
+farming_gardener_dantaera = 57201
+farming_gardener_kragen = 57202
+farming_gardener_lyra = 57203
+farming_gardener_marisi = 57204
+farming_gardener_oswallt = 57205
+farming_gardener_harminia = 57206
+farming_gardener_alain = 57207
+farming_gardener_heskel = 57208
+farming_gardener_treznor = 57209
+farming_gardener_fayeth = 57210
+farming_gardener_prissy_scilla = 57211
+farming_gardener_rosie = 57212
+farming_gardener_aub = 57213
+farming_gardener_taylor = 57214
+farming_gardener_alan = 58002
 
 [gamevals.enum]
 farming_produce_containers = 64410

@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.enums.NamedEnums.essence_mine_teleporter_exits
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
@@ -82,6 +83,7 @@ suspend fun Dialogue.teleportToRuneEssenceMine() {
     delay(1)
     player.essenceMineTeleporter = npc.type.id
     access.telejump(dest)
+    access.publish(PlayerActivityEvent(player, "essence_teleport:${access.npcVisType(npc).name}"))
 }
 
 suspend fun Dialogue.teleportToMainLand() {
