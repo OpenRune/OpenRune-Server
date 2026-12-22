@@ -433,7 +433,7 @@ class EffectInterpreter internal constructor(
                     impactModifier(access, hit, damage),
                     penetration = if (hit.penetrationWhen != null) 0 else hit.prayerPenetration,
                 )
-                showMissSpotanim(hit, t, roll, clientDelay = 0)
+                showImpact(hit, t, roll, clientDelay = 0)
                 continue
             }
             if (hit.reactOnLanding) {
@@ -615,7 +615,7 @@ class EffectInterpreter internal constructor(
                 impactModifier(access, hit, damage, rollOnImpact),
                 penetration = if (conditionalPenetration) 0 else hit.prayerPenetration,
             )
-            if (!rollOnImpact) showMissSpotanim(hit, player, roll, projAnim.clientCycles)
+            if (!rollOnImpact) showImpact(hit, player, roll, projAnim.clientCycles)
             return
         }
         val hitType = hit.type.toEngine()
@@ -701,7 +701,7 @@ class EffectInterpreter internal constructor(
         serverDelay: Int,
         clientDelay: Int,
     ) {
-        showMissSpotanim(hit, t, roll, clientDelay)
+        showImpact(hit, t, roll, clientDelay)
         val onHit = landingEffect(hit, roll.damage)
         val heal = landed * hit.lifesteal / 100
         if (onHit == null && heal <= 0) return
@@ -715,11 +715,14 @@ class EffectInterpreter internal constructor(
     private fun landingEffect(hit: Effect.Hit, rolled: Int): Effect? =
         hit.onHit?.takeIf { hit.onHitEvenOnMiss || rolled > 0 }
 
-    private fun showMissSpotanim(hit: Effect.Hit, t: Player, roll: HitRoll, clientDelay: Int) {
+    private fun showImpact(hit: Effect.Hit, t: Player, roll: HitRoll, clientDelay: Int) {
         if (!roll.showsSpotanim) {
             val height = hit.missSpotanimHeight ?: hit.spotanimHeight
             hit.missSpotanim?.let { t.spotanim(it, delay = clientDelay, height = height) }
             hit.missSound?.let { t.soundSynth(it, 1, clientDelay) }
+        }
+        if (roll.damage > 0) {
+            hit.hitSound?.let { t.soundSynth(it, 1, clientDelay) }
         }
     }
 
@@ -1095,7 +1098,7 @@ class EffectInterpreter internal constructor(
 
     private fun npcFormulaMaxHit(expr: DamageExpr.NpcMaxHit, hitType: BossHitType, t: Player): Int {
         val raw =
-            when (hitType) {
+            when (expr.stats ?: hitType) {
                 BossHitType.Ranged -> deps.maxHit.getRangedMaxHit(npc, t)
                 BossHitType.Magic,
                 BossHitType.Dragonfire,
@@ -1173,6 +1176,11 @@ class EffectInterpreter internal constructor(
             AccuracyKind.MagicalRanged ->
                 deps.accuracy.rollMagicalRangedAccuracy(npc, t, deps.random)
             AccuracyKind.Magic -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
+            AccuracyKind.Ranged -> deps.accuracy.rollRangedAccuracy(npc, t, deps.random)
+            AccuracyKind.RangedMelee ->
+                deps.accuracy.rollRangedMeleeAccuracy(npc, t, deps.random)
+            AccuracyKind.MagicalMelee ->
+                deps.accuracy.rollMagicalMeleeAccuracy(npc, t, deps.random)
             AccuracyKind.ByHitType -> rollAccuracy(hitType, t, expr.meleeAttackType)
         }
 

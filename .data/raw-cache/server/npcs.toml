@@ -1761,6 +1761,7 @@ maxRange = 20
 [[npc]]
 id = "npc.ancient_wyvern"
 inherit = "npc.ancient_wyvern"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
@@ -2004,6 +2005,7 @@ inherit = "npc.elder_custodian_stalker"
 [[npc]]
 id = "npc.fossil_zygomite"
 inherit = "npc.fossil_zygomite"
+attackRange = 5
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
@@ -3222,6 +3224,7 @@ inherit = "npc.pmoon_sulphur_nagua"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_1"
 inherit = "npc.pog_mutated_terrorbird_1"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3232,6 +3235,7 @@ inherit = "npc.pog_mutated_terrorbird_1"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_2"
 inherit = "npc.pog_mutated_terrorbird_2"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3242,6 +3246,7 @@ inherit = "npc.pog_mutated_terrorbird_2"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_3"
 inherit = "npc.pog_mutated_terrorbird_3"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3252,6 +3257,7 @@ inherit = "npc.pog_mutated_terrorbird_3"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_4"
 inherit = "npc.pog_mutated_terrorbird_4"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3262,6 +3268,7 @@ inherit = "npc.pog_mutated_terrorbird_4"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_5"
 inherit = "npc.pog_mutated_terrorbird_5"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3272,6 +3279,7 @@ inherit = "npc.pog_mutated_terrorbird_5"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_6"
 inherit = "npc.pog_mutated_terrorbird_6"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3282,6 +3290,7 @@ inherit = "npc.pog_mutated_terrorbird_6"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_7"
 inherit = "npc.pog_mutated_terrorbird_7"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3292,6 +3301,7 @@ inherit = "npc.pog_mutated_terrorbird_7"
 [[npc]]
 id = "npc.pog_mutated_terrorbird_8"
 inherit = "npc.pog_mutated_terrorbird_8"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
@@ -3364,6 +3374,7 @@ inherit = "npc.sailing_sea_mogre_f"
 id = "npc.skeletal_wyvern1"
 inherit = "npc.skeletal_wyvern1"
 respawnRate = 15
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
@@ -3377,6 +3388,7 @@ respawnRate = 15
 id = "npc.skeletal_wyvern2"
 inherit = "npc.skeletal_wyvern2"
 respawnRate = 15
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
@@ -3390,6 +3402,7 @@ respawnRate = 15
 id = "npc.skeletal_wyvern3"
 inherit = "npc.skeletal_wyvern3"
 respawnRate = 15
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
@@ -3403,6 +3416,7 @@ respawnRate = 15
 id = "npc.skeletal_wyvern4"
 inherit = "npc.skeletal_wyvern4"
 respawnRate = 15
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
@@ -4286,6 +4300,7 @@ respawnRate = 50
 [[npc]]
 id = "npc.slayer_mutated_zygomite_adolescent"
 inherit = "npc.slayer_mutated_zygomite_adolescent"
+attackRange = 5
 [npc.params]
 "param.killcount_varp"="varp.kc_mutated_zygomite"
 "param.killcount_notify"=false
@@ -4297,10 +4312,13 @@ inherit = "npc.slayer_mutated_zygomite_adolescent"
 [[npc]]
 id = "npc.slayer_mutated_zygomite_adult"
 inherit = "npc.slayer_mutated_zygomite_adult"
+attackRange = 5
 [npc.params]
 "param.killcount_varp"="varp.kc_mutated_zygomite"
 "param.killcount_notify"=false
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.death_anim"="seq.zygomite_death"
+"param.defend_anim"="seq.zygomite_defend"
 
 [[npc]]
 id = "npc.slayer_nechryael"
@@ -4947,6 +4965,7 @@ inherit = "npc.superior_turoth"
 [[npc]]
 id = "npc.superior_warped_terrorbird"
 inherit = "npc.superior_warped_terrorbird"
+attackRange = 10
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
@@ -4969,6 +4988,7 @@ inherit = "npc.superior_warped_tortoise"
 [[npc]]
 id = "npc.superior_wyrm_dark"
 inherit = "npc.superior_wyrm_dark"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -5255,6 +5275,7 @@ inherit = "npc.wild_cave_nechryael"
 [[npc]]
 id = "npc.wyrm_dark"
 inherit = "npc.wyrm_dark"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -5266,6 +5287,7 @@ inherit = "npc.wyrm_dark"
 [[npc]]
 id = "npc.wyrm_light"
 inherit = "npc.wyrm_light"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -5277,6 +5299,7 @@ inherit = "npc.wyrm_light"
 [[npc]]
 id = "npc.wyvern_long_tailed"
 inherit = "npc.wyvern_long_tailed"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=25
@@ -5288,6 +5311,7 @@ inherit = "npc.wyvern_long_tailed"
 [[npc]]
 id = "npc.wyvern_spitting"
 inherit = "npc.wyvern_spitting"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=25
@@ -5299,6 +5323,7 @@ inherit = "npc.wyvern_spitting"
 [[npc]]
 id = "npc.wyvern_taloned"
 inherit = "npc.wyvern_taloned"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
@@ -10614,6 +10639,7 @@ inherit = "npc.npc_ork_update04"
 id = "npc.hosdun_druid"
 inherit = "npc.hosdun_druid"
 respawnRate = 50
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
@@ -16715,6 +16741,7 @@ respawnRate = 30
 [[npc]]
 id = "npc.superior_wyrm_light"
 inherit = "npc.superior_wyrm_light"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -21743,6 +21770,7 @@ respawnRate = 50
 id = "npc.zeah_lizardman_1_vn"
 inherit = "npc.zeah_lizardman_1_vn"
 respawnRate = 12
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
@@ -21752,6 +21780,7 @@ respawnRate = 12
 id = "npc.zeah_lizardman_1_vp"
 inherit = "npc.zeah_lizardman_1_vp"
 respawnRate = 12
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
@@ -21761,6 +21790,7 @@ respawnRate = 12
 id = "npc.zeah_lizardman_2_vn"
 inherit = "npc.zeah_lizardman_2_vn"
 respawnRate = 12
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
@@ -21770,6 +21800,7 @@ respawnRate = 12
 id = "npc.zeah_lizardman_2_vp"
 inherit = "npc.zeah_lizardman_2_vp"
 respawnRate = 12
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
@@ -21779,6 +21810,7 @@ respawnRate = 12
 id = "npc.zeah_lizardman_3_vn"
 inherit = "npc.zeah_lizardman_3_vn"
 respawnRate = 12
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
@@ -21788,6 +21820,7 @@ respawnRate = 12
 id = "npc.zeah_lizardman_3_vp"
 inherit = "npc.zeah_lizardman_3_vp"
 respawnRate = 12
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
@@ -21807,6 +21840,7 @@ respawnRate = 30
 id = "npc.sourhog"
 inherit = "npc.sourhog"
 respawnRate = 15
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.sourhog_attack_ranged"
 "param.death_anim"="seq.sourhog_death_slayer_npc"
@@ -22299,6 +22333,7 @@ inherit = "npc.fever_pirate_enemy_05"
 [[npc]]
 id = "npc.lotr_mage_skeleton"
 inherit = "npc.lotr_mage_skeleton"
+attackRange = 10
 [npc.params]
 "param.death_anim"="seq.skeleton_update_death"
 "param.attack_anim"="seq.skeleton_update_mage_casting"
@@ -24626,6 +24661,7 @@ inherit = "npc.sang_myq3_female_juvenile"
 [[npc]]
 id = "npc.molch_lizardman_1"
 inherit = "npc.molch_lizardman_1"
+attackRange = 10
 [npc.params]
 "param.death_anim"="seq.shay_lizard_warrior_death"
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
@@ -24892,6 +24928,7 @@ inherit = "npc.zeah_woman2"
 [[npc]]
 id = "npc.molch_lizardbrute_1"
 inherit = "npc.molch_lizardbrute_1"
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.shay_lizard_warrior_attack_ranged"
 "param.defend_anim"="seq.shay_lizard_warrior_defend"
