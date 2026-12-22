@@ -2,11 +2,15 @@ package org.rsmod.content.raids.toa.integration
 
 import com.google.inject.AbstractModule
 import com.google.inject.TypeLiteral
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import io.mockk.mockk
+import io.mockk.verify
 import jakarta.inject.Inject
 import net.rsprot.protocol.api.NetworkService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -31,11 +35,16 @@ import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaBoss
 import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaEncounter
 import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaFinalStand
 import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaHitpointsFloor
+import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaNpcs
 import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaScript
+import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaSeqs
+import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaShadows
+import org.rsmod.content.raids.toa.raid.encounter.het.akkha.Quadrant
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -55,7 +64,22 @@ class AkkhaEncounterTest {
             assertEquals(AkkhaFinalStand.Phase.NONE, room.finalStand.phase)
 
             advance(ticks = 1)
-            assertFinalStand(room, boss)
+            assertPendingInNormalForm(room, boss)
+
+            advance(ticks = 1)
+            assertEquals(AkkhaNpcs.ENRAGE_SPAWN, boss.visType.gameval)
+            assertEquals(1, boss.hitpoints)
+
+            advance(ticks = 1)
+            assertEquals(AkkhaNpcs.ENRAGE_SPAWN, boss.visType.gameval)
+            advance(ticks = 1)
+            assertEquals(AkkhaNpcs.ENRAGE_INITIAL, boss.visType.gameval)
+
+            advance(ticks = 2)
+            assertEquals(AkkhaFinalStand.Phase.PENDING, room.finalStand.phase)
+            advance(ticks = 1)
+            assertEquals(AkkhaNpcs.ENRAGE, boss.visType.gameval)
+            assertEquals(AkkhaFinalStand.Phase.ACTIVE, room.finalStand.phase)
         }
 
     @Test
@@ -66,10 +90,55 @@ class AkkhaEncounterTest {
             boss.queueHit(delay = 1, HitType.Typeless, damage = 10, modifier = bypass)
 
             advance(ticks = 1)
-            assertFinalStand(room, boss)
+            assertPendingInNormalForm(room, boss)
+
+            advance(ticks = 1)
+            assertEquals(AkkhaNpcs.ENRAGE_SPAWN, boss.visType.gameval)
         }
 
-    private fun assertFinalStand(room: AkkhaEncounter, boss: Npc) {
+    @Test
+    fun GameTestState.`living shadows clear their graphics on the Final Stand presentation tick`() =
+        withAkkha { room, boss ->
+            val bypass = NpcHitModifier {}
+            boss.queueHit(delay = 1, HitType.Typeless, damage = 1, modifier = bypass)
+            advance(ticks = 2)
+            val shadowInfo = mockk<NpcInfoProtocol>(relaxed = true)
+            for (quadrant in Quadrant.entries) {
+                val tile = room.coords(AkkhaShadows.cornerTile(quadrant))
+                val shadow = npcRepo.findAll(tile).single { it.type.gameval == AkkhaNpcs.SHADOW }
+                shadow.infoProtocol = shadowInfo
+            }
+
+            val death = AkkhaSeqs.DEATH.asRSCM(RSCMType.SEQ)
+            boss.queueHit(delay = 1, HitType.Typeless, damage = 30, modifier = bypass)
+            advance(ticks = 1)
+            verify(exactly = 0) { shadowInfo.setSpotanim(any(), any(), any(), any()) }
+            verify(exactly = 0) { shadowInfo.setSequence(death, 0) }
+
+            advance(ticks = 1)
+            verify(exactly = Quadrant.entries.size) { shadowInfo.setSpotanim(-1, 0, 0, 0) }
+            verify(exactly = Quadrant.entries.size) { shadowInfo.setSequence(death, 0) }
+        }
+
+    @Test
+    fun GameTestState.`reset before Final Stand leaves both bosses untransformed`() =
+        withAkkha { room, boss ->
+            boss.queueHit(player, delay = 1, HitType.Ranged, damage = 30)
+            advance(ticks = 1)
+            assertPendingInNormalForm(room, boss)
+
+            room.reset()
+            advance(ticks = 1)
+            assertEquals(ToaStage.NOT_STARTED, room.stage)
+            assertEquals(AkkhaFinalStand.Phase.NONE, room.finalStand.phase)
+            val replacement = checkNotNull(room.akkha)
+            assertNotSame(boss, replacement)
+            assertEquals(AkkhaNpcs.MELEE, boss.visType.gameval)
+            assertEquals(AkkhaNpcs.SPAWN, replacement.visType.gameval)
+        }
+
+    private fun assertPendingInNormalForm(room: AkkhaEncounter, boss: Npc) {
+        assertEquals(AkkhaNpcs.MELEE, boss.visType.gameval)
         assertEquals(1, boss.hitpoints)
         assertEquals(AkkhaFinalStand.Phase.PENDING, room.finalStand.phase)
         assertEquals(ToaStage.STARTED, room.stage)
