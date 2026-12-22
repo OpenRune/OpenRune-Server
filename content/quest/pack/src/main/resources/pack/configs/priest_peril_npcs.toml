@@ -58,8 +58,8 @@ attackRange = 1
 respawnRate = 50
 [npc.params]
 "param.attackrate" = 4
-"param.attack_anim" = "seq.human_caststrike"
-"param.defend_anim" = "seq.human_unarmedblock"
+"param.attack_anim" = "seq.human_unarmedpunch"
+"param.defend_anim" = "seq.human_unarmed_def"
 "param.death_anim" = "seq.human_death"
 "param.npc_attack_type" = "category.attacktype_magic"
 "param.npc_com_xp_multiplier" = 250
@@ -73,8 +73,8 @@ attackRange = 1
 respawnRate = 50
 [npc.params]
 "param.attackrate" = 4
-"param.attack_anim" = "seq.human_caststrike"
-"param.defend_anim" = "seq.human_unarmedblock"
+"param.attack_anim" = "seq.human_unarmedpunch"
+"param.defend_anim" = "seq.human_unarmed_def"
 "param.death_anim" = "seq.human_death"
 "param.npc_attack_type" = "category.attacktype_magic"
 "param.npc_com_xp_multiplier" = 250
@@ -88,8 +88,8 @@ attackRange = 1
 respawnRate = 25
 [npc.params]
 "param.attackrate" = 4
-"param.attack_anim" = "seq.human_caststrike"
-"param.defend_anim" = "seq.human_unarmedblock"
+"param.attack_anim" = "seq.human_unarmedpunch"
+"param.defend_anim" = "seq.human_unarmed_def"
 "param.death_anim" = "seq.human_death"
 "param.npc_attack_type" = "category.attacktype_magic"
 "param.npc_com_xp_multiplier" = 250
