@@ -1178,7 +1178,7 @@ constructor(
         const val ICTHLARINS_LITTLE_HELPER = "quest_icthlarinslittlehelper"
         const val DIG_SITE = "quest_digsite"
         const val DESERT_TREASURE = "quest_deserttreasure"
-        const val MAGE_ARENA = "quest_magearena1"
+        const val MAGE_ARENA = "miniquest_magearena1"
         const val SWAN_SONG = "quest_swansong"
 
         val SHELF_BOOKS = listOf("obj.wom_book_2", "obj.wom_chicken_book")
