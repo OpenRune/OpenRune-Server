@@ -180,3 +180,14 @@ coords = "0_36_43_22_25"
 
 ## Tear Of The Soul End
 
+[[spawn]]
+obj = "obj.big_net"
+coords = "0_33_43_49_50"
+
+[[spawn]]
+obj = "obj.fly_fishing_rod"
+coords = "0_35_45_23_7"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_36_43_21_14"
