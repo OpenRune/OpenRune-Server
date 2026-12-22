@@ -200,13 +200,18 @@ data class GeneratedDropTableSpec(
                 .flatMap { (subsection, sectionEntries) ->
                     sectionEntries
                         .groupBy { it.weight ?: 1 }
-                        .map { (accessNumerator, weightEntries) ->
-                            SeparateRollSpec(
-                                subsection = subsection,
-                                accessNumerator = accessNumerator,
-                                accessDenominator = denominator,
-                                entries = weightEntries,
-                            )
+                        .flatMap { (weight, weightEntries) ->
+                            // The wiki rate is per item, so a shared roll needs the combined chance.
+                            val fitsOneRoll = weight * weightEntries.size <= denominator
+                            val rolls = if (fitsOneRoll) listOf(weightEntries) else weightEntries.map(::listOf)
+                            rolls.map { rollEntries ->
+                                SeparateRollSpec(
+                                    subsection = subsection,
+                                    accessNumerator = weight * rollEntries.size,
+                                    accessDenominator = denominator,
+                                    entries = rollEntries,
+                                )
+                            }
                         }
                 }
         }
@@ -390,7 +395,7 @@ object DropTableCodeGenerator {
             appendLine("import org.rsmod.api.droptable.wearingRingOfWealth")
         }
         if (needsWildernessChecks) {
-            appendLine("import org.rsmod.api.area.checker.isInWilderness")
+            appendLine("import org.rsmod.api.area.checker.isInWildernessBasic")
         }
         if (needsNothingImports) {
             if (needsNothingPadding) {
@@ -1082,7 +1087,7 @@ object DropTableCodeGenerator {
                 "!player.wearingRingOfWealth()"
             }
         if (requireWilderness) {
-            checks += "player.coords.isInWilderness()"
+            checks += "player.coords.isInWildernessBasic()"
         }
         return checks.joinToString(" && ")
     }

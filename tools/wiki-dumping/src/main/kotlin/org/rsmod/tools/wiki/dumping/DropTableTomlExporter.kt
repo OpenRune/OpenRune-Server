@@ -12,9 +12,6 @@ import org.rsmod.api.droptable.toml.TomlWeightedEntry
 import org.rsmod.api.droptable.toml.TomlWeightedSection
 import org.rsmod.tools.wiki.dumping.wiki.WikiQuestDropMode
 
-private val SHARED_TABLE_NAMES =
-    setOf("herb", "usefulHerb", "combatHerb", "gem", "seed", "rareSeed", "megaRare", "rareDrop")
-
 object DropTableTomlExporter {
     fun isSimpleForTomlExport(spec: GeneratedDropTableSpec): Boolean = tomlExportBlockers(spec).isEmpty()
 
@@ -153,7 +150,7 @@ object DropTableTomlOutputLayout {
 
 private fun ResolvedSubtableAccess.sharedTableName(): String? {
     val ref = tableRef.removePrefix("SharedDropTables.")
-    return ref.takeIf { it in SHARED_TABLE_NAMES }
+    return ref.takeIf { it in TOML_SHARED_TABLE_NAMES }
 }
 
 private fun ResolvedSubtableAccess.isKnownSharedTableRef(): Boolean = sharedTableName() != null

@@ -99,6 +99,9 @@ constructor(
                 "gem" to SharedDropTables.gem,
                 "seed" to SharedDropTables.seed,
                 "rareSeed" to SharedDropTables.rareSeed,
+                "uncommonSeed" to SharedDropTables.uncommonSeed,
+                "allotmentSeed" to SharedDropTables.allotmentSeed,
+                "talisman" to SharedDropTables.talisman,
                 "megaRare" to SharedDropTables.megaRare,
                 "rareDrop" to SharedDropTables.rareDrop,
             )

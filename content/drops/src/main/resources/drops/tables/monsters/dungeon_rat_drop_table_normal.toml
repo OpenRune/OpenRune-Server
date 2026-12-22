@@ -1,0 +1,16 @@
+id = "Dungeon rat Normal"
+npcs = ["npc.dungeon_rat2", "npc.dungeon_rat3", "npc.clocktower_rat", "npc.clocktower_rat2", "npc.clocktower_rat3"]
+
+[[guaranteed]]
+obj = "obj.rats_tail"
+count = 1
+quest = "quest_witchspotion"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag_giant_rat_bone"
+count = 1
+quest = "quest_ragandboneman1"
+quest_mode = "during"
