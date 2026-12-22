@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -34,7 +34,7 @@ public val blackGuardDropTableLevel25: RSDropTable<Player, DropRollItem> = RSDro
         20 weight "obj.coins" count 4
         15 weight "obj.coins" count 10
         2 weight "obj.coins" count 30
-        23 weight ringNothing()
+        23 weight nothing()
         10 weight "obj.hammer" count 1
         7 weight "obj.bronze_bar" count 1
         4 weight "obj.iron_ore" count 1

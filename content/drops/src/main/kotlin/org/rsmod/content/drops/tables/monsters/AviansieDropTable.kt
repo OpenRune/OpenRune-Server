@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -41,7 +41,7 @@ public val aviansieDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         10 weight "obj.silver_ore" count 1
         1 weight "obj.xbows_crossbow_limbs_runite" count 1
         5 weight "obj.3doseantipoison" count 5
-        3 weight ringNothing()
+        3 weight nothing()
         2 weight "obj.swordfish" count 5
 
         15 weight SharedDropTables.herb

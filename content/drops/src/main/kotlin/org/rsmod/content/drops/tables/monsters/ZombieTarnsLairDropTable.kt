@@ -4,7 +4,7 @@ import dtx.rs.RSDropTable
 import dtx.rs.npcs
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -56,7 +56,7 @@ public val zombieTarnsLairDropTableLowLevel: RSDropTable<Player, DropRollItem> =
         5 weight "obj.nails" count 1
         3 weight "obj.iron_ore" count 2
         3 weight "obj.plantpot_empty" count 1
-        3 weight ringNothing()
+        3 weight nothing()
         2 weight "obj.gold_ore" count 3
         2 weight "obj.plank_oak" count 1
         2 weight "obj.rooftile" count 1

@@ -91,10 +91,10 @@ count = 1
 numerator = 1
 denominator = 121
 clue = "hard"
-exclude_ring_of_wealth = true
+wilderness_clue_boost = false
 
 [[tertiary]]
 numerator = 1
 denominator = 64
 clue = "hard"
-require_ring_of_wealth = true
+wilderness_clue_boost = true

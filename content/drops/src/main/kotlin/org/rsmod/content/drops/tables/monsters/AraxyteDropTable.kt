@@ -9,7 +9,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -140,5 +140,5 @@ private fun uncommonSeeds(count: Int): RSWeightedTable<Player, DropRollItem> =
         3 weight DropRollItem("obj.lantadyme_seed", count)
         2 weight DropRollItem("obj.dwarf_weed_seed", count)
         1 weight DropRollItem("obj.torstol_seed", count)
-        2 weight ringNothing()
+        2 weight nothing()
     }

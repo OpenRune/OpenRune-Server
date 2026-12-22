@@ -2,16 +2,13 @@ package org.rsmod.content.drops.tables.monsters
 
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
-import dtx.rs.areas
-import org.rsmod.api.droptable.rsPlayerGuaranteedTable
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.drops.tables.shared.SharedDropTables
-import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.content.drops.shouldDropLootingBag
-import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.ringNothing
-import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -32,7 +29,7 @@ public val iceWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         3 weight "obj.deathrune" count 2
         1 weight "obj.bloodrune" count 2
         39 weight "obj.coins" count 15
-        13 weight ringNothing()
+        13 weight nothing()
 
         10 weight SharedDropTables.herb
         3 weight SharedDropTables.gem

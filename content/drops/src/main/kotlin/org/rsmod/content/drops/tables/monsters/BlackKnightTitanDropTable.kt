@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -41,7 +41,7 @@ public val blackKnightTitanDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         11 weight "obj.limpwurt_root" count 1
         6 weight "obj.beer" count 1
         2 weight "obj.body_talisman" count 1
-        1 weight ringNothing()
+        1 weight nothing()
         1 weight "obj.hillgiant_boss_key" count 1
 
         7 weight SharedDropTables.herb

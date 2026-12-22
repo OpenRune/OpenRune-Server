@@ -7,7 +7,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -30,7 +30,7 @@ public val aberrantSpectreDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         1 weight "obj.adamant_platelegs" count 1
         1 weight "obj.rune_full_helm" count 1
         1 weight "obj.coins" count 460
-        18 weight ringNothing()
+        18 weight nothing()
         1 outOf 512 separate "obj.mystic_robe_bottom_dark" count 1
 
         78 weight rsWeightedTable(total = 26) {

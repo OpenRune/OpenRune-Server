@@ -5,13 +5,12 @@ import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.area.checker.AreaChecker
-import org.rsmod.api.area.checker.isInWilderness
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.PendingDropItemConfig
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.droptable.toml.TomlDropHooks
-import org.rsmod.api.droptable.wearingRingOfWealth
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -69,14 +68,9 @@ constructor(
                 }
             config.condition = andCondition(config.condition, questCondition)
         }
-        if (hooks.requireRingOfWealth) {
-            config.condition = andCondition(config.condition) { player -> player.wearingRingOfWealth() }
-        }
-        if (hooks.excludeRingOfWealth) {
-            config.condition = andCondition(config.condition) { player -> !player.wearingRingOfWealth() }
-        }
-        if (hooks.requireWilderness) {
-            config.condition = andCondition(config.condition) { player -> player.coords.isInWilderness(areaChecker) }
+        hooks.wildernessClueBoost?.let { boosted ->
+            config.condition =
+                andCondition(config.condition) { player -> player.hasWildernessClueBoost(areaChecker) == boosted }
         }
         if (hooks.shouldDropBrimstoneKey) {
             config.killCondition = { player, npc, areaChecker ->
