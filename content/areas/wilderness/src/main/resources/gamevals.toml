@@ -6,6 +6,7 @@ wildy_loot_inventories = 1243
 wildy_loot_keys = 4212
 
 [gamevals.varp]
+wilderness_skull_source = 64494
 wildy_key_settings = 64520
 wildy_key_threshold = 64521
 wildy_keys_claimed = 64522

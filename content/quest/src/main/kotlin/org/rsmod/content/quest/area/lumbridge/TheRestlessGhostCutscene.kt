@@ -104,7 +104,7 @@ internal class TheRestlessGhostCutscene(
         ) { r ->
             startDialogue {
                 ghost.say(FirstSay)
-                chatNpcSpecificNp(GhostTitle, GhostType, null, ReleaseLine)
+                chatNpcSpecificNp(GhostTitle, GhostType, null, ReleaseLine, logInChat = false)
                 delay(SecondSayTicks)
 
                 ghost.say(SecondSay)

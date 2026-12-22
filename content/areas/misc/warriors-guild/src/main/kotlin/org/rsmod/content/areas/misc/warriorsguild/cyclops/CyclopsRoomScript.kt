@@ -72,7 +72,7 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
     private suspend fun ProtectedAccess.basementDoor(door: BoundLocInfo) {
         val entering = doors.destination(this, door).x > door.coords.x
         if (!entering) {
-            doors.pass(this, door, BASEMENT_OPEN_DOOR)
+            doors.pass(this, door, BASEMENT_OPEN_DOOR, sound = BASEMENT_DOOR_SOUND)
             return
         }
         if (!player.basementUnlocked) {
@@ -100,7 +100,7 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
             }
         }
         if (!canAfford(BASEMENT)) return
-        doors.pass(this, door, BASEMENT_OPEN_DOOR) {
+        doors.pass(this, door, BASEMENT_OPEN_DOOR, sound = BASEMENT_DOOR_SOUND) {
             prepareAdmission(BASEMENT, Defenders.DRAGON)
         }
     }
@@ -310,6 +310,7 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
     private companion object {
         const val TOP_LEVEL = 2
         const val BASEMENT_OPEN_DOOR = "loc.warguild_basement_door_inactive"
+        const val BASEMENT_DOOR_SOUND = "synth.new_door_open"
         val LADDER_DOWN_DEST = CoordGrid(2907, 9968, 0)
         val LADDER_UP_DEST = CoordGrid(2834, 3542, 0)
     }

@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.combat.commons.magic.MagicSpell
@@ -47,6 +49,11 @@ import org.rsmod.api.spells.runes.MagicRunes
 import org.rsmod.api.spells.runes.combo.ComboRune
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
 import org.rsmod.api.spells.runes.compact.CompactRuneRepository
+import org.rsmod.api.spells.runes.compact.CompactRuneScript
+import org.rsmod.api.spells.runes.subs.RuneSubstituteRepository
+import org.rsmod.api.spells.runes.subs.RuneSubstituteScript
+import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
+import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneScript
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Npc
@@ -333,6 +340,69 @@ class ResourceSavingTest {
         assertEquals(2, f.invCount(sunfire))
     }
 
+    @ParameterizedTest
+    @CsvSource("5, 2, true", "2, 2, false", "0, 0, false")
+    fun `Fire Strike spends Sunfire over unlimited fire only when it covers the cost`(
+        sunfireCount: Int,
+        remaining: Int,
+        usedSunfire: Boolean,
+    ) {
+        val f = Fixture()
+        val sunfire = item("obj.sunfirerune")
+        f.equipFireStaff()
+        f.inv(0, f.air, 2)
+        f.inv(1, f.mind, 1)
+        if (sunfireCount > 0) f.inv(2, sunfire, sunfireCount)
+
+        val result = f.cast(f.fireStrike())
+
+        assertEquals(MagicRuneManager.CastResult.Success.Consumed(usedSunfire), result)
+        assertEquals(remaining, f.invCount(sunfire))
+        assertEquals(0, f.invCount(f.air))
+        assertEquals(0, f.invCount(f.mind))
+    }
+
+    @ParameterizedTest
+    @CsvSource("0, 3, true", "1, 2, true", "1, 1, false")
+    fun `Fire Strike uses pouch Sunfire only when the total covers the cost`(
+        inventoryCount: Int,
+        pouchCount: Int,
+        usedSunfire: Boolean,
+    ) {
+        val f = Fixture()
+        val sunfire = item("obj.sunfirerune")
+        f.equipFireStaff()
+        f.inv(0, f.air, 2)
+        f.inv(1, f.mind, 1)
+        f.inv(2, item("obj.bh_rune_pouch"), 1)
+        if (inventoryCount > 0) f.inv(3, sunfire, inventoryCount)
+        f.pouch(sunfire, pouchCount)
+
+        val result = f.cast(f.fireStrike())
+
+        assertEquals(MagicRuneManager.CastResult.Success.Consumed(usedSunfire), result)
+        assertEquals(if (usedSunfire) 0 else inventoryCount, f.invCount(sunfire))
+        assertEquals(if (usedSunfire) 0 else pouchCount, f.pouchCount())
+        assertEquals(0, f.invCount(f.air))
+        assertEquals(0, f.invCount(f.mind))
+    }
+
+    @Test
+    fun `Fire Strike missing Mind runes does not spend Sunfire or Air`() {
+        val f = Fixture()
+        val sunfire = item("obj.sunfirerune")
+        f.equipFireStaff()
+        f.inv(0, f.air, 2)
+        f.inv(1, sunfire, 3)
+
+        val result = f.cast(f.fireStrike())
+
+        assertEquals(MagicRuneManager.CastResult.Failure.MissingObjRequirements, result)
+        assertEquals(3, f.invCount(sunfire))
+        assertEquals(2, f.invCount(f.air))
+        assertTrue(f.spellSpends.isEmpty())
+    }
+
     @Test
     fun `a rune missing from the slot fails and reports nothing`() {
         val f = Fixture(saveRolls = listOf(99))
@@ -584,7 +654,16 @@ class ResourceSavingTest {
         val objCharges = mockk<ObjChargeManager>()
         val charges = CombatChargeManager(objCharges, random)
         private val combos = mockk<ComboRuneRepository>(relaxed = true)
-        private val compact = mockk<CompactRuneRepository>(relaxed = true)
+        private val scriptContext = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
+        private val compact = CompactRuneRepository().also {
+            with(CompactRuneScript(it)) { scriptContext.startup() }
+        }
+        private val unlimited = UnlimitedRuneRepository().also {
+            with(UnlimitedRuneScript(it)) { scriptContext.startup() }
+        }
+        private val runeSubs = RuneSubstituteRepository().also {
+            with(RuneSubstituteScript(it)) { scriptContext.startup() }
+        }
         private val areas = mockk<AreaChecker>(relaxed = true)
         private val runes =
             spyk(
@@ -592,9 +671,9 @@ class ResourceSavingTest {
                     mockk(relaxed = true),
                     combos,
                     compact,
+                    unlimited,
                     mockk(relaxed = true),
-                    mockk(relaxed = true),
-                    mockk(relaxed = true),
+                    runeSubs,
                     emptySet(),
                     events,
                     random,
@@ -677,9 +756,7 @@ class ResourceSavingTest {
             val mist = item("obj.mistrune")
             val blood = item("obj.bloodrune")
             every { combos.comboRunes } returns listOf(ComboRune(mist, air, water))
-            val compactId = org.rsmod.api.enums.RuneEnums.rune_compact_ids[mist]!!
-            every { compact[mist] } returns compactId
-            VarPlayerIntMapSetter.set(player, "varbit.rune_pouch_type_1", compactId)
+            VarPlayerIntMapSetter.set(player, "varbit.rune_pouch_type_1", compact[mist]!!)
             return mockk<MagicSpell>(relaxed = true) {
                 every { objReqs } returns listOf(
                     MagicSpell.ObjRequirement(air, 5, null),
@@ -687,6 +764,42 @@ class ResourceSavingTest {
                     MagicSpell.ObjRequirement(blood, 1, null),
                 )
             }
+        }
+
+        fun equipFireStaff() {
+            player.worn[Wearpos.RightHand.slot] = InvObj(item("obj.staff_of_fire").id, 1)
+        }
+
+        fun fireStrike(): MagicSpell {
+            val fireStrike = item("obj.13_fire_strike")
+            val requirements = with(BaseParams) {
+                listOf(
+                    MagicSpell.ObjRequirement(
+                        fireStrike.param(spell_runetype_1),
+                        fireStrike.param(spell_runecount_1),
+                        null,
+                    ),
+                    MagicSpell.ObjRequirement(
+                        fireStrike.param(spell_runetype_2),
+                        fireStrike.param(spell_runecount_2),
+                        null,
+                    ),
+                    MagicSpell.ObjRequirement(
+                        fireStrike.param(spell_runetype_3),
+                        fireStrike.param(spell_runecount_3),
+                        null,
+                    ),
+                )
+            }
+            return mockk<MagicSpell> {
+                every { obj } returns fireStrike
+                every { objReqs } returns requirements
+            }
+        }
+
+        fun pouch(rune: ItemServerType, count: Int) {
+            VarPlayerIntMapSetter.set(player, "varbit.rune_pouch_type_1", compact[rune]!!)
+            pouch(count)
         }
 
         fun validate(spell: MagicSpell) = runes.validateSpell(player, spell)

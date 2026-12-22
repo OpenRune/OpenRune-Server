@@ -35,11 +35,14 @@ class TightGapShortcut : PluginScript() {
         val path = if (westbound) WESTBOUND else EASTBOUND
 
         anim(ENTER_SEQ)
-        soundSynth("synth.balancing_ledge", loops = SQUEEZE_LOOPS)
         var from = coords
-        for (step in path) {
+        for (index in path.indices) {
+            val step = path[index]
             exactMove(from, step, 0, STEP_CYCLES, facing(from, step))
-            delay(1)
+            if (index == 1) {
+                soundSynth("synth.balancing_ledge", loops = SQUEEZE_LOOPS)
+            }
+            delay(if (index == path.lastIndex) 2 else 1)
             from = step
         }
         anim(LEAVE_SEQ)
