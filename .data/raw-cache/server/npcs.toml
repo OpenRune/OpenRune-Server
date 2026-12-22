@@ -1399,7 +1399,6 @@ respawnRate = 30
 "param.killcount_varp_awakened"="varp.total_vardorvis_awakened_kills"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_vardorvis_01_death_01"
-"param.melee_strength"=9
 
 [[npc]]
 id = "npc.vardorvis_head_tentacle"
@@ -8926,7 +8925,7 @@ respawnRate = 25
 "param.npc_attack_type"="category.attacktype_stab"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=20
-"param.attackrate"=12
+"param.attackrate"=6
 "param.attack_anim"="seq.suqka_attack"
 "param.defend_anim"="seq.suqka_defend"
 "param.death_anim"="seq.suqka_death"
