@@ -3,14 +3,6 @@ package org.rsmod.content.skills.construction.pack
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
 
-/**
- * Construction experience per buildable, keyed by its `furniture` dbrow rather than by display
- * name: a third of the table used to miss because several pieces share a name and others differ
- * from the wiki's spelling. Values come from rsprox captures of the live game where one exists,
- * then the wiki, then the per-material rate (29 plank, 60 oak, 90 teak, 140 mahogany, 10 soft
- * clay, 15 cloth, 20 steel bar, 20 limestone, 300 gold leaf, 500 marble, 1000 magic stone).
- * Cosmetic unlocks that cost no material give no experience.
- */
 object ConstructionFurnitureXp {
     const val FURNITURE = 0
     const val XP = 1

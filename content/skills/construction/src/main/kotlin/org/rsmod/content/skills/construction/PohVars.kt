@@ -3,7 +3,9 @@ package org.rsmod.content.skills.construction
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
 
 object PohVars {
     var Player.pohBuildingMode: Boolean by boolVarBit("varbit.poh_building_mode")
@@ -12,6 +14,12 @@ object PohVars {
     var ProtectedAccess.pohBuildingMode: Boolean by boolVarBit("varbit.poh_building_mode")
     var ProtectedAccess.pohHouseLocation: Int by intVarBit("varbit.poh_house_location")
     var ProtectedAccess.pohHouseStyle: Int by intVarBit("varbit.poh_house_style")
+
+    var Player.pohEntryCoord: CoordGrid?
+        get() = vars[ENTRY_COORD_VARP].takeIf { it != 0 && it != CoordGrid.NULL.packed }?.let(::CoordGrid)
+        set(value) = VarPlayerIntMapSetter.set(this, ENTRY_COORD_VARP, value?.packed ?: 0)
+
+    private const val ENTRY_COORD_VARP = "varp.poh_entry_coord"
 }
 
 object PohRoomGrid {

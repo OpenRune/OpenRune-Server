@@ -11,13 +11,17 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onProtectedEvent
+import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
+import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class AchievementGalleryActions : PluginScript() {
+class AchievementGalleryActions
+@Inject
+constructor(private val pohInstance: PohInstance) : PluginScript() {
 
     private var Player.spellbook: Int by intVarBit("varbit.spellbook")
 
@@ -138,6 +142,7 @@ class AchievementGalleryActions : PluginScript() {
         val dest = JEWELLERY_TELEPORTS[slot]
         ifClose()
         teleport(dest.coords)
+        pohInstance.leaveByTeleport(player)
     }
 
     private data class JewelleryDest(val name: String, val coords: CoordGrid)

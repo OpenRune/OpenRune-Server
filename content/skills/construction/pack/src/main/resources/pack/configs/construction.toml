@@ -1,6 +1,8 @@
-// Items a servant is carrying, held between the trip starting and the player taking them back.
-// Permanent, because a logout mid-trip must not destroy them. Sized for the largest capacity any
-// servant has (the demon butler's 26).
+[[varp]]
+id = "varp.poh_entry_coord"
+scope = "Perm"
+transmit = "Never"
+
 [[inventory]]
 isServerOnly = true
 id = "inv.poh_servant_inv"

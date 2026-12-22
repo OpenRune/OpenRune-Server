@@ -19,12 +19,6 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
-/**
- * Costume storage moves one piece at a time between the backpack and a unit's backing inventory.
- * Deleting before the destination is known to have room destroys the piece, so every case is
- * checked for conservation: the same number of that obj exists before and after, wherever it ends
- * up. The move runs through `CostumeRoomActions.moveOne`, not a copy of it.
- */
 @Isolated
 class CostumeStorageTest {
     @Test

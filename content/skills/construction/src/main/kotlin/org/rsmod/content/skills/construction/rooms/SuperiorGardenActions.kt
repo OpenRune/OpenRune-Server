@@ -40,10 +40,6 @@ class SuperiorGardenActions : PluginScript() {
         }
     }
 
-    /**
-     * Each tier restores everything the one below it does and one thing more; only the Ornate pool
-     * brings back hitpoints and cures toxins. Special attack energy is restored by all of them.
-     */
     private fun ProtectedAccess.drinkFromPool(tier: Int) {
         player.specialEnergy = MAX_SPECIAL_ENERGY
         if (tier >= REVITALISATION) {
@@ -71,8 +67,6 @@ class SuperiorGardenActions : PluginScript() {
         private const val FANCY_REJUVENATION = 4
         private const val ORNATE_REJUVENATION = 5
 
-        // The loc names trail the names the game shows: `recovery` is the Fancy pool and
-        // `regeneration` the Ornate one.
         val POOL_TIERS = listOf(
             "loc.poh_pool_restoration" to 1,
             "loc.poh_pool_revitalisation" to REVITALISATION,

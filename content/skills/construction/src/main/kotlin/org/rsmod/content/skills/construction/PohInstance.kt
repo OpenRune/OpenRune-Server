@@ -94,6 +94,8 @@ constructor(
             return
         }
 
+        rememberEntryCoord()
+
         val existing = sessionsByOwner[player.slotId]
         if (existing != null && existing.occupants.any { it != player.slotId }) {
             pohBuildingMode = false
@@ -200,24 +202,14 @@ constructor(
         sessionsByOwner[player.slotId] = session
         addOccupant(session, player)
 
-        var gardenCellX = GRID_CENTER
-        var gardenCellZ = GRID_CENTER
-        var foundGardenRow: PohRoomRow? = null
-        forEachRoom(player) { _, cellX, cellZ, roomType, _ ->
-            val row = PohDefinitions.roomsByRoomType[roomType]
-            if (foundGardenRow == null && roomType == PohDefinitions.GARDEN_ROOM_TYPE) {
-                gardenCellX = cellX
-                gardenCellZ = cellZ
-                foundGardenRow = row
-            }
-        }
+        val garden = arrivalGarden(player)
+        val gardenCellX = garden?.cellX ?: GRID_CENTER
+        val gardenCellZ = garden?.cellZ ?: GRID_CENTER
 
-        val gardenRow = foundGardenRow
-        if (gardenRow != null && gardenRow.sourceOffset.size >= 2) {
-            val gardenZoneX = styleBaseZoneX + (gardenRow.sourceOffset[0] / 8)
-            val gardenZoneZ = POH_TEMPLATE_BASE_ZONE_Z + (gardenRow.sourceOffset[1] / 8)
-            val gardenSourceZone = ZoneKey(gardenZoneX, gardenZoneZ, styleLevel)
-            placeExitPortal(region, gardenSourceZone)
+        if (garden != null && !garden.hasExitPortal && garden.row.sourceOffset.size >= 2) {
+            val gardenZoneX = styleBaseZoneX + (garden.row.sourceOffset[0] / 8)
+            val gardenZoneZ = POH_TEMPLATE_BASE_ZONE_Z + (garden.row.sourceOffset[1] / 8)
+            placeExitPortal(region, ZoneKey(gardenZoneX, gardenZoneZ, styleLevel))
         }
 
         restoreSavedFurniture(player, region)
@@ -228,9 +220,6 @@ constructor(
             despawnHotspotMarkers(player, region)
         }
 
-        // Keeping the player where they stood only makes sense while they are still inside the
-        // house being rebuilt; anywhere else that subtraction is an overworld coord minus a region
-        // corner, which lands them outside the new region.
         val keepPosition = oldRegion != null && oldRegion.contains(player.coords)
         val spawnCoords = if (keepPosition && oldRegion != null) {
             val relX = player.coords.x - oldRegion.southWest.x
@@ -254,12 +243,6 @@ constructor(
         finishHouseEntry()
     }
 
-    /**
-     * The arrival sequence the live game plays over every house load, entry and rebuild alike:
-     * the teleport sound, `interface.poh_loading` across the viewport, current music silenced and
-     * the house style's jingle in its place. [finishHouseEntry] clears the overlay once the region
-     * has been rebuilt and starts Home Sweet Home.
-     */
     private fun ProtectedAccess.playHouseEntry(styleId: Int) {
         soundSynth(ENTRY_SOUND)
         ifOpenFullOverlay("interface.poh_loading")
@@ -487,7 +470,6 @@ constructor(
                 }
             }
 
-            // Staircase overlays: placed on the stair marker over any rug already on the same space.
             for ((hsIndex, rowId) in stairByIndex ?: emptyMap()) {
                 val builtLoc = PohDefinitions.resolveBuiltLoc(FurnitureRow.getRow(rowId)) ?: continue
                 cellLocs
@@ -536,27 +518,64 @@ constructor(
             servantNpc.despawnServant(player)
         }
         removeOccupant(player)
-        telejump(HOUSE_EXIT_COORDS)
+        telejump(exitCoords(player))
         rebuildAppearance()
         mes("You leave your house.")
     }
 
-    private fun houseSpawnCoords(owner: Player, region: Region): CoordGrid {
-        var gardenCellX = GRID_CENTER
-        var gardenCellZ = GRID_CENTER
-        forEachRoom(owner) { _, cellX, cellZ, roomType, _ ->
-            val row = PohDefinitions.roomsByRoomType[roomType]
-            if (roomType == PohDefinitions.GARDEN_ROOM_TYPE) {
-                gardenCellX = cellX
-                gardenCellZ = cellZ
-            }
+    private fun ProtectedAccess.rememberEntryCoord() {
+        if (isInHouse(player) || RegionRegistry.inWorkingArea(player.coords)) return
+        with(PohVars) { player.pohEntryCoord = player.coords }
+    }
+
+    fun leaveByTeleport(player: Player) {
+        clearRegion(player)
+        with(PohVars) { player.pohEntryCoord = null }
+    }
+
+    fun hasEntryCoord(player: Player): Boolean = with(PohVars) { player.pohEntryCoord != null }
+
+    fun exitCoords(player: Player): CoordGrid =
+        with(PohVars) {
+            val coords = player.pohEntryCoord
+            player.pohEntryCoord = null
+            if (coords == null || RegionRegistry.inWorkingArea(coords)) RIMMINGTON_PORTAL else coords
         }
+
+    private fun houseSpawnCoords(owner: Player, region: Region): CoordGrid {
+        val garden = arrivalGarden(owner)
         val spawnZone = ZoneKey.fromAbsolute(
-            region.southWest.x + (gardenCellX + REGION_OFFSET) * 8,
-            region.southWest.z + (gardenCellZ + REGION_OFFSET) * 8,
+            region.southWest.x + ((garden?.cellX ?: GRID_CENTER) + REGION_OFFSET) * 8,
+            region.southWest.z + ((garden?.cellZ ?: GRID_CENTER) + REGION_OFFSET) * 8,
             GROUND_REGION_LEVEL,
         )
         return CoordGrid(spawnZone.x * 8 + 3, spawnZone.z * 8 + 3, GROUND_REGION_LEVEL)
+    }
+
+    private data class ArrivalGarden(
+        val cellX: Int,
+        val cellZ: Int,
+        val row: PohRoomRow,
+        val hasExitPortal: Boolean,
+    )
+
+    private fun arrivalGarden(owner: Player): ArrivalGarden? {
+        val saved = PohBuildingMode.getSavedFurniture(owner)
+        var fallback: ArrivalGarden? = null
+        var withPortal: ArrivalGarden? = null
+        forEachRoom(owner) { level, cellX, cellZ, roomType, _ ->
+            if (roomType !in GARDEN_ROOM_TYPES) return@forEachRoom
+            val row = PohDefinitions.roomsByRoomType[roomType] ?: return@forEachRoom
+            val centrepiece = saved[PohBuildingMode.furnitureKey(level, cellX, cellZ, CENTREPIECE_HOTSPOT)]
+            val portal = centrepiece != null && centrepiece in EXIT_PORTAL_ROWS
+            val candidate = ArrivalGarden(cellX, cellZ, row, portal)
+            if (portal) {
+                if (withPortal == null) withPortal = candidate
+            } else if (fallback == null) {
+                fallback = candidate
+            }
+        }
+        return withPortal ?: fallback
     }
 
     suspend fun ProtectedAccess.visitHouse(host: Player) {
@@ -577,6 +596,7 @@ constructor(
             removeOccupant(player)
         }
         pohBuildingMode = false
+        rememberEntryCoord()
         addOccupant(hostSession, player)
         val spawn = houseSpawnCoords(host, hostSession.region)
         playHouseEntry(with(PohVars) { host.pohHouseStyle })
@@ -600,6 +620,18 @@ constructor(
         const val GRID_SIZE = 7
         const val GRID_CENTER = 3
         const val REGION_OFFSET = 4
+
+        private const val CENTREPIECE_HOTSPOT = 0
+
+        private val GARDEN_ROOM_TYPES =
+            setOf(PohDefinitions.GARDEN_ROOM_TYPE, PohDefinitions.FORMAL_GARDEN_ROOM_TYPE)
+
+        private val EXIT_PORTAL_ROWS: Set<Int> by lazy {
+            setOf(
+                "dbrow.poh_garden_centrepiece_1".asRSCM(RSCMType.DBROW),
+                "dbrow.poh_garden_centrepiece_6".asRSCM(RSCMType.DBROW),
+            )
+        }
 
         private const val ENTRY_SOUND = "synth.poh_teleport"
         private const val SILENCE_MIDI = "midi.silence"
@@ -700,7 +732,7 @@ constructor(
             }
         }
 
-        val HOUSE_EXIT_COORDS = CoordGrid(3500, 3500, 0)
+        val RIMMINGTON_PORTAL = CoordGrid(2955, 3224, 0)
 
         fun pohLevelToRegionLevel(pohLevel: Int): Int = when (pohLevel) {
             0 -> 0
@@ -709,11 +741,6 @@ constructor(
             else -> 1
         }
 
-        /**
-         * `varbit.poh_house_style` is 1-based and ordered by release, while the template maps sit
-         * in their own order on the three zone columns, so the row's `template_index` is what
-         * picks the map rather than the style id itself.
-         */
         fun styleZoneInfo(styleId: Int): Pair<Int, Int> {
             val index = styleRows[styleId]?.templateIndex ?: 0
             return when (index) {
@@ -783,7 +810,6 @@ constructor(
             }
         }
 
-        /** Empties a cell without touching its furniture, for a room that is being relocated. */
         fun clearRoomCell(player: Player, cellX: Int, cellZ: Int, level: Int) {
             val grid = getGrid(player)
             val idx = gridIndex(cellX, cellZ, level)

@@ -73,9 +73,6 @@ constructor(
             }
         }
 
-        // The side-panel buttons and the 38 room slots carry `op1=*` in `poh_viewer.if3`, so the
-        // live server arms nothing but the map grid when the viewer opens.
-
         for (slot in viewerRoomSlots()) {
             onIfModalButton(viewerSlotComponent(slot)) { selectRoom(slot) }
         }
@@ -133,8 +130,6 @@ constructor(
         }
     }
 
-    // --- Door click to add room ---
-
     private suspend fun ProtectedAccess.handleDoorClick(event: LocCategoryEvents.Op5) {
         if (!player.pohBuildingMode) return
         val region = with(pohInstance) { player.pohRegion } ?: return
@@ -160,8 +155,6 @@ constructor(
         val oppositeDirection = (direction + 2) and 3
         openAddRoomInterface(targetCellX, targetCellZ, level, oppositeDirection)
     }
-
-    // --- Add room interface ---
 
     private suspend fun ProtectedAccess.openAddRoomInterface(
         cellX: Int, cellZ: Int, level: Int, requiredDoorDirection: Int,
@@ -198,7 +191,7 @@ constructor(
                 val belowType = belowPacked shr 2
                 val belowRow = PohDefinitions.roomsByRoomType[belowType]
                 if (belowRow?.hasRoof != null && belowRow.hasRoof != 0) {
-                    // has roof = supports upper floor
+
                 } else {
                     mes("You can't build a room that would have no room to support it."); return
                 }
@@ -224,11 +217,6 @@ constructor(
         rebuildHouse()
     }
 
-    /**
-     * Rotation is settled before the room exists: the client never renders a preview, so each
-     * rotate is just a turn of the pending angle and only Build pays for and places the room.
-     * Returns null when the player cancels, which must leave the house untouched and unbilled.
-     */
     private suspend fun ProtectedAccess.chooseRotation(startRotation: Int): Int? {
         var rotation = startRotation
         while (true) {
@@ -259,8 +247,6 @@ constructor(
         }
         return 0
     }
-
-    // --- Viewer ---
 
     private suspend fun ProtectedAccess.openViewer(reset: Boolean) {
         if (reset) resetViewerVars()
@@ -296,9 +282,7 @@ constructor(
             if (level > maxLevel) maxLevel = level
         }
         val gridLevel = if (reset) 1 else determineViewerLevel()
-        // `[proc,poh_viewer_setlevel]` reads the level out of these two coords: the Dungeon button
-        // needs the low one at 0 to stay clickable, and Upstairs only lights up once the high one
-        // reaches 2, so the top must be the highest level actually holding a room.
+
         player.runClientScript(
             CS2_VIEWER_FINALISE,
             slotIndex,
@@ -316,8 +300,6 @@ constructor(
         val (_, _, level) = unpackTarget(player.targetPosition)
         return level
     }
-
-    // --- Room selection ---
 
     private suspend fun ProtectedAccess.selectRoom(slot: Int) {
         val room = findRoomBySlot(player, slot) ?: return
@@ -340,11 +322,6 @@ constructor(
     private fun ProtectedAccess.resetViewerVars() =
         writeViewerVars(0, 0, 0, 0, rotating = false, adjacentDoors = 0, selectedDoors = 0)
 
-    /**
-     * All seven viewer varbits share `varp.poh_debug` with the building-mode flag, and the live
-     * server rewrites every one of them on each viewer action in this exact order, so a client
-     * watching `{poh_debug}` sees the same sequence of transmits it would from Jagex.
-     */
     private fun ProtectedAccess.writeViewerVars(
         rotation: Int,
         destination: Int,
@@ -363,14 +340,10 @@ constructor(
         player.internalDoorsFlag = selectedDoors
     }
 
-    // --- Move ---
-
     private suspend fun ProtectedAccess.startMove() {
         if (player.selectedRoomIndex <= 0) { mes("Select a room first."); return }
         player.targetPosition = 1 + (MAX_LEVELS * MAX_YARD * MAX_YARD)
     }
-
-    // --- Rotate ---
 
     private suspend fun ProtectedAccess.startRotate() {
         val slot = player.selectedRoomIndex
@@ -379,8 +352,6 @@ constructor(
         player.targetPosition = packTarget(room.cellX, room.cellZ, room.level)
         player.rotatingRoom = true
     }
-
-    // --- Map click ---
 
     private suspend fun ProtectedAccess.handleMapClick(comsub: Int, opId: Int) {
         val (x, z, level) = unpackTarget(comsub + 1)
@@ -407,8 +378,6 @@ constructor(
             }
         }
     }
-
-    // --- Delete ---
 
     private suspend fun ProtectedAccess.deleteSelectedRoom() {
         val slot = player.selectedRoomIndex
@@ -490,8 +459,6 @@ constructor(
         }
     }
 
-    // --- Cancel ---
-
     private suspend fun ProtectedAccess.cancelOperation() {
         player.rotatingRoom = false
         player.targetPosition = 0
@@ -503,8 +470,6 @@ constructor(
             player.selectedRoomId = 0
         }
     }
-
-    // --- Commit ---
 
     private suspend fun ProtectedAccess.commitOperation() {
         val slot = player.selectedRoomIndex
@@ -523,7 +488,7 @@ constructor(
         val onlyRotating = gridX == room.cellX && gridZ == room.cellZ && level == room.level
 
         if (!onlyRotating) {
-            // Validate destination
+
             if (gridX !in 0 until GRID_SIZE || gridZ !in 0 until GRID_SIZE) {
                 mes("You can't move a room there."); openViewer(reset = true); return
             }
@@ -536,19 +501,16 @@ constructor(
                 floorRestrictionError(level, roomRow)?.let { mes(it); openViewer(reset = true); return }
             }
 
-            // Upper floor needs support
             if (level == 2) {
                 if (!hasRoom(player, gridX, gridZ, 1)) {
                     mes("This room requires a supporting room below."); openViewer(reset = true); return
                 }
             }
 
-            // Can't move above self
             if (level == 2 && gridX == room.cellX && gridZ == room.cellZ && room.level == 1) {
                 mes("You can't move it above itself. It would fall down."); openViewer(reset = true); return
             }
 
-            // Check if supporting a room above
             if (room.level == 1 && hasRoom(player, room.cellX, room.cellZ, room.level + 1)) {
                 if (!stairsConnectUpward(player, room.level, room.cellX, room.cellZ)) {
                     mes("That room is supporting something else, so it can't be moved.")
@@ -556,11 +518,9 @@ constructor(
                 }
             }
 
-            // House size check
             val sizeMsg = houseSizeCheck(gridX, gridZ, level)
             if (sizeMsg != null) { mes(sizeMsg); openViewer(reset = true); return }
 
-            // Move linked rooms (column move)
             moveRoomColumn(room, gridX, gridZ, level, newRotation)
         } else {
             setRoomGrid(player, room.cellX, room.cellZ, room.level, room.roomType, newRotation)
@@ -572,23 +532,20 @@ constructor(
     private fun ProtectedAccess.moveRoomColumn(
         room: RoomRef, destX: Int, destZ: Int, destLevel: Int, newRotation: Int,
     ) {
-        // Find linked rooms above/below via staircases
+
         val linkedBelow = findLinkedRoom(player, room.cellX, room.cellZ, room.level - 1, room)
         val linkedAbove = findLinkedRoom(player, room.cellX, room.cellZ, room.level + 1, room)
 
-        // Move main room
         clearRoomCell(player, room.cellX, room.cellZ, room.level)
         setRoomGrid(player, destX, destZ, destLevel, room.roomType, newRotation)
         migrateRoomContents(room.level, room.cellX, room.cellZ, destLevel, destX, destZ)
 
-        // Move linked below
         if (linkedBelow != null) {
             clearRoomCell(player, linkedBelow.cellX, linkedBelow.cellZ, linkedBelow.level)
             setRoomGrid(player, destX, destZ, destLevel - 1, linkedBelow.roomType, newRotation)
             migrateRoomContents(linkedBelow.level, linkedBelow.cellX, linkedBelow.cellZ, destLevel - 1, destX, destZ)
         }
 
-        // Move linked above
         if (linkedAbove != null) {
             clearRoomCell(player, linkedAbove.cellX, linkedAbove.cellZ, linkedAbove.level)
             setRoomGrid(player, destX, destZ, destLevel + 1, linkedAbove.roomType, newRotation)
@@ -596,10 +553,6 @@ constructor(
         }
     }
 
-    /**
-     * Carries a relocated room's built furniture and stair overlays to its new cell. Both are
-     * keyed by cell, so without this the room arrives empty.
-     */
     private fun ProtectedAccess.migrateRoomContents(
         fromLevel: Int, fromX: Int, fromZ: Int, toLevel: Int, toX: Int, toZ: Int,
     ) {
@@ -677,8 +630,6 @@ constructor(
         rebuildHouse()
     }
 
-    // --- House size validation ---
-
     private fun ProtectedAccess.houseSizeCheck(cellX: Int, cellZ: Int, level: Int): String? {
         val maxDim = maximumHouseDimensions()
         var minX = cellX; var maxX = cellX; var minZ = cellZ; var maxZ = cellZ
@@ -709,8 +660,6 @@ constructor(
         if (level != 1 && roomRow.floorRestriction == 2) return "That room can only be built on ground level."
         return null
     }
-
-    // --- Helpers ---
 
     private data class RoomRef(val level: Int, val cellX: Int, val cellZ: Int, val roomType: Int, val rotation: Int)
 
@@ -805,11 +754,7 @@ constructor(
     }
 
     companion object {
-        /**
-         * The highest room type `[clientscript,poh_add_room_init]` puts in the list, and so the
-         * last subcomponent the client can resume on. The list itself is built client-side from
-         * `poh_room:button`, so the server only has to arm the range.
-         */
+
         private const val MAX_ROOM_TYPE = 29
 
         private const val BASE_ROOM_LIMIT = 24
@@ -819,10 +764,6 @@ constructor(
         private const val LATE_BONUS_LEVEL_1 = 96
         private const val LATE_BONUS_LEVEL_2 = 99
 
-        /**
-         * Total rooms a house may hold, gardens included. 24 up to level 25, then one more at 26
-         * and every sixth level through 92, plus one each at 96 and 99 — topping out at 38.
-         */
         internal fun roomLimit(constructionLevel: Int): Int {
             var limit = BASE_ROOM_LIMIT
             if (constructionLevel >= FIRST_BONUS_LEVEL) {
@@ -845,11 +786,7 @@ constructor(
         }
         private const val MAX_YARD = 9
         private const val MAX_LEVELS = 3
-        /**
-         * The viewer's room button slots, from the slot-to-component map the client itself reads
-         * (`enum.poh_viewer_room_slots`). Slot `-1` is the preview pane rather than a room, so it
-         * is dropped; the rest are the 1-based slots the house's rooms are listed into.
-         */
+
         private fun viewerRoomSlots(): List<Int> =
             EnumHelper.of(VIEWER_ROOM_SLOTS_ENUM)
                 .enum
@@ -859,10 +796,6 @@ constructor(
                 .filter { it > 0 }
                 .sorted()
 
-        /**
-         * The enum's own component names are not in the component gameval table, so the slot's
-         * button is named from the slot number the way the interface lays them out.
-         */
         private fun viewerSlotComponent(slot: Int): String =
             "component.poh_viewer:${slot.toString().padStart(2, '0')}"
 

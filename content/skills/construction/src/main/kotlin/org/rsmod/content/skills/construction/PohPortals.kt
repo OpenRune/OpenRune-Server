@@ -6,6 +6,7 @@ import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.content.skills.construction.servants.ServantNpc
@@ -226,11 +227,18 @@ constructor(
         }
 
         onEvent<SessionStateEvent.Initialize> {
+
+            if (RegionRegistry.inWorkingArea(player.coords) && pohInstance.hasEntryCoord(player)) {
+                player.coords = pohInstance.exitCoords(player)
+            }
             pohInstance.clearRegion(player)
             servantNpc.despawnServant(player)
         }
 
         onEvent<SessionStateEvent.Logout> {
+            if (pohInstance.isInHouse(player)) {
+                player.coords = pohInstance.exitCoords(player)
+            }
             pohInstance.clearRegion(player)
             servantNpc.despawnServant(player)
         }
@@ -342,10 +350,6 @@ constructor(
         with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
     }
 
-    /**
-     * House Options sits in the settings sidebar and so is reachable anywhere. Anything that
-     * rebuilds or moves the player has to confirm they are standing in a house they own first.
-     */
     private fun ProtectedAccess.inOwnHouse(): Boolean {
         val session = pohInstance.hostSession(player.slotId)
         if (session == null || !pohInstance.isInHouse(player)) {
@@ -366,7 +370,7 @@ constructor(
             mes("There are no guests in your house.")
             return
         }
-        // Resolved up front: each ejection mutates `occupants`, which this is iterating.
+
         val guests = guestSlots.mapNotNull { playerList[it] }
         for (guest in guests) {
             protectedAccess.launch(guest) { with(pohInstance) { leaveHouse() } }

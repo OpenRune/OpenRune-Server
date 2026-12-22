@@ -166,10 +166,6 @@ class EstateAgentDialogues : PluginScript() {
         houseRelocationMenu()
     }
 
-    /**
-     * One list rather than the paged chat menus: the live game sends `[clientscript,menu]` with
-     * every area at once, sorted by price, and resumes on a zero-based index into it.
-     */
     private suspend fun Dialogue.houseRelocationMenu() {
         val areas = ConstructionHouseLocationRow.all().sortedBy { it.menuOrder }
         val labels = areas.map { "${locationName(it.locationId)} (${formatCoins(it.cost)})" }
@@ -353,7 +349,6 @@ class EstateAgentDialogues : PluginScript() {
         chatNpc(happy, "Great! Here you go.")
     }
 
-    /** Area names come straight out of `enum.poh_house_locations`, keyed by the same id the varbit holds. */
     private fun locationName(locationId: Int): String =
         HOUSE_LOCATION_NAMES[locationId] ?: "nowhere"
 
@@ -376,7 +371,6 @@ class EstateAgentDialogues : PluginScript() {
                 .toMap()
         }
 
-        /** A new house is Basic wood in Rimmington; both vars are 1-based, 0 meaning "no house". */
         private const val STARTER_LOCATION = 1
         private const val STARTER_STYLE = 1
     }

@@ -17,11 +17,6 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
-/**
- * The menagerie moves a pet between the backpack and a fixed-size storage inventory. A move that
- * deletes before confirming the destination has room destroys the pet, so both halves are checked
- * for conservation: the same number of that pet exists before and after, wherever it ends up.
- */
 @Isolated
 class MenagerieStorageTest {
     @Test
@@ -70,7 +65,6 @@ class MenagerieStorageTest {
         assertEquals(before - 1, backpack.count(PET) + menagerie.count(PET))
     }
 
-    /** The guard and move exactly as `MenagerieActions.storeViaItem` performs them. */
     private fun store(player: Player, from: Inventory, into: Inventory, obj: String) {
         if (into.freeSpace() < 1) {
             return
@@ -81,7 +75,6 @@ class MenagerieStorageTest {
 
     private fun Player.inventory(name: String, size: Int): Inventory =
         Inventory(name, size).also { it.owner = this }
-
 
     private companion object {
         const val MENAGERIE_SIZE = 12

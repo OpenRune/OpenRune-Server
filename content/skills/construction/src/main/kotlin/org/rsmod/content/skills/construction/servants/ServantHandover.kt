@@ -4,13 +4,6 @@ import org.rsmod.api.invtx.invTransfer
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
-/**
- * Empties the servant's carried items into [into], sending whatever will not fit to [overflow].
- *
- * Each slot moves as its own transaction and nothing is deleted up front, so a destination that
- * fills part-way through leaves the remainder with the servant instead of destroying it. Returns
- * true if anything had to go to [overflow].
- */
 internal fun handBackHeldItems(
     player: Player,
     held: Inventory,

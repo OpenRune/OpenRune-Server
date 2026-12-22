@@ -99,9 +99,7 @@ constructor(private val pohInstance: PohInstance) : PluginScript() {
             return
         }
         teleport(dest.coords)
-        // Leaving by portal has to drop the house session, or re-entry treats the player's
-        // overworld position as a house-relative offset.
-        pohInstance.clearRegion(player)
+        pohInstance.leaveByTeleport(player)
     }
 
     private fun getDestinationMap(player: Player): MutableMap<String, Int> {

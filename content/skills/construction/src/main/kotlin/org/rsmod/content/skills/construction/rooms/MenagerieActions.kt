@@ -70,15 +70,10 @@ constructor(
         pohInstance.addLeaveListener { despawnRoaming(it) }
     }
 
-    /**
-     * The pets in the menagerie. `inv.poh_menagerie_pets` is declared `Perm`, so this inventory is
-     * the only record of what is stored — it needs no shadow copy to survive a logout.
-     */
     private fun Player.menagerieInv() = invMap.getOrPut(INV)
 
     private fun Player.storedPetNames(): List<String> =
         menagerieInv().mapNotNull { it?.let(::getInvObj)?.internalName }
-
 
     private fun ProtectedAccess.openMenagerie() {
         ifOpenMainModal(MAIN)
@@ -160,8 +155,7 @@ constructor(
             mes("You don't have that pet with you.")
             return
         }
-        // The menagerie holds a fixed number of pets, so the space has to be confirmed before the
-        // pet leaves the backpack; deleting first would destroy it once the menagerie is full.
+
         if (menagerie.freeSpace() < 1) {
             mes("Your menagerie is full.")
             return

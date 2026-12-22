@@ -13,6 +13,9 @@ poh_built_furniture = 206
 poh_build_hotspot = 207
 poh_door_hotspot = 485
 
+[gamevals.varp]
+poh_entry_coord = 65469
+
 [gamevals.inv]
 poh_servant_inv = 65535
 

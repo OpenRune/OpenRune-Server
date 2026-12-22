@@ -50,8 +50,7 @@ class PohBuildingMode @Inject constructor(
         loadHotspotCatalog()
         onOpLocCategory5("category.poh_build_hotspot") { openBuildMenu(it) }
         onOpLocCategory5("category.poh_built_furniture") { removeFurniturePrompt(it) }
-        // `interface.poh_furniture_creation` is shared with Daddy's Home, which already registers
-        // the close handler that restores chat input; the event bus allows only one per id.
+
         onCommand("genhotspots") {
             desc = "Generate construction-hotspots.toml from cache data"
             cheat {
@@ -514,8 +513,6 @@ class PohBuildingMode @Inject constructor(
             else furniture.materialCost.firstOrNull { isNailMaterial(it.t0.internalName) }
         val nailObj = nailMaterial?.let { resolveMaterial(it.t0.internalName) }
 
-        // Packet order copied from the live game: animation, then the materials leaving the
-        // backpack, then the sound, then the menu closing, and the experience last.
         val planting = isPlanting(furniture)
         if (nailMaterial == null) {
             if (planting) {
@@ -711,17 +708,12 @@ class PohBuildingMode @Inject constructor(
         return CellInfo(level, cellX, cellZ, rotation)
     }
 
-    /**
-     * Planting a sapling pays the same amount into Farming as it does into Construction — a bagged
-     * plant 1 gives 31 of each, a bagged plant 2 gives 70 of each, a bagged nice tree 44 of each.
-     */
     private fun ProtectedAccess.awardBuildXp(furniture: FurnitureRow) {
         val xp = (PohDefinitions.buildXp(furniture) ?: 0).toDouble()
         if (xp <= 0.0) return
         statAdvance("stat.construction", xp)
         if (isPlanting(furniture)) statAdvance("stat.farming", xp)
     }
-
 
     private fun buildFurnitureDescription(furniture: FurnitureRow): String {
         val materials = furniture.materialCost
@@ -768,12 +760,6 @@ class PohBuildingMode @Inject constructor(
     private fun isNailMaterial(name: String): Boolean =
         name.removePrefix("obj.") in NAIL_OBJS
 
-    /**
-     * Maps a `furniture:material_cost` obj to one the player can actually be holding. Every nailed
-     * piece costs `obj.any_nails`, which is a menu placeholder (it is named "Steel nails" but no
-     * drop or shop ever hands it out), so it stands for whichever real nails are in the backpack.
-     * Inventory order decides which, since the game gives no signal about preferring a tier.
-     */
     private fun ProtectedAccess.resolveMaterial(name: String): String? {
         if (name.removePrefix("obj.") != ANY_NAILS) return name
         return inv.firstNotNullOfOrNull { obj ->
@@ -786,15 +772,6 @@ class PohBuildingMode @Inject constructor(
     private fun isPlanting(furniture: FurnitureRow): Boolean =
         furniture.materialCost.any { it.t0.internalName.startsWith(SAPLING_OBJ_PREFIX) }
 
-    /**
-     * Drives [needed] nails home, one attempt per tick, replaying the build animation every tick
-     * and the hammer every second tick. A bent nail is consumed without counting towards [needed],
-     * so the nails a piece of furniture actually eats is open-ended; the materials have already
-     * been taken by the time this runs, matching the live game, where running dry part-way through
-     * loses them.
-     *
-     * Returns false if the player ran out of nails.
-     */
     private suspend fun ProtectedAccess.driveNails(nailName: String, needed: Int): Boolean {
         var driven = 0
         var tick = 0
@@ -820,11 +797,6 @@ class PohBuildingMode @Inject constructor(
         return true
     }
 
-    /**
-     * Chance for a nail to bend, as a percentage. Measured from rsprox captures: iron nails bend
-     * 570 times in 1,416 attempts (40.3%), with no drift across Construction levels 15-32, so the
-     * rate is fixed per nail type rather than scaling with the skill.
-     */
     private fun rollNailBend(nailName: String): Boolean {
         val chance = when (nailName.removePrefix("obj.")) {
             "nails_bronze" -> 50
@@ -841,11 +813,7 @@ class PohBuildingMode @Inject constructor(
     }
 
     companion object {
-        /**
-         * How many entries the build menu can show, from the slot-to-component map the client
-         * itself reads (`enum.poh_furniture_creation_slots`). A hotspot with more buildable pieces
-         * than this has nowhere to draw the rest.
-         */
+
         private val MAX_FURNITURE_SLOTS: Int by lazy {
             EnumHelper.of("enum.poh_furniture_creation_slots".asRSCM(RSCMType.ENUM))
                 .enum
@@ -865,7 +833,6 @@ class PohBuildingMode @Inject constructor(
             "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
         }
 
-        /** Both tools have a wieldable and an off-hand form, and either satisfies the check. */
         private val HAMMERS =
             listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
 
@@ -878,7 +845,6 @@ class PohBuildingMode @Inject constructor(
         private const val REMOVE_ANIM = "seq.human_throw_away"
         private const val SAPLING_OBJ_PREFIX = "obj.poh_sapling_"
 
-        // Planting a sapling in the garden is the watering-can action, not a build.
         private const val PLANT_ANIM = "seq.farming_watering"
         private const val PLANT_SOUND = "synth.farming_watering"
         private const val PLANT_SPOTANIM = "spotanim.farming_wateringcan_water_spotanim"

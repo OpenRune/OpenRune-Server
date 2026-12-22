@@ -182,7 +182,6 @@ class StudyActions : PluginScript() {
             listOf("obj.mystic_earth_staff"), listOf("obj.mystic_fire_staff"),
         )
 
-        /** Which tablets each lectern can make; the enums the client reads for the same menu. */
         val LECTERN_ENUMS = listOf(
             "loc.poh_lectern_1" to "enum.poh_lectern_tablets_1",
             "loc.poh_lectern_2" to "enum.poh_lectern_tablets_1",
@@ -194,7 +193,6 @@ class StudyActions : PluginScript() {
             "loc.poh_lectern_8" to "enum.poh_lectern_tablets_8",
         )
 
-        /** The tablets [tabletEnum] offers, in the order the lectern menu lists them. */
         private fun lecternTablets(tabletEnum: String): List<String> =
             EnumHelper.of(tabletEnum.asRSCM(RSCMType.ENUM))
                 .enum

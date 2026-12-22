@@ -24,8 +24,9 @@ data class MultiTileDef(
 )
 
 object PohDefinitions {
-    /** Room types as `[clientscript,poh_add_room_init]` lists them; `poh_room:room_type` matches. */
+
     const val GARDEN_ROOM_TYPE = 2
+    const val FORMAL_GARDEN_ROOM_TYPE = 21
     const val DUNGEON_STAIRS_ROOM_TYPE = 19
 
     private val logger = InlineLogger()
@@ -45,7 +46,6 @@ object PohDefinitions {
         rooms.associateBy { it.roomType }
     }
 
-
     fun warmIndexes() {
         builtLocIndexes.byName
         for (row in FurnitureRow.all()) {
@@ -63,7 +63,6 @@ object PohDefinitions {
 
     fun buildXp(furniture: FurnitureRow): Int? = furnitureXpByRow[furniture.rowId]
 
-    // Multi-tile definitions keyed by furniture obj name with its prefix stripped (e.g. `poh_rug_1`)
     private var multiTileDefs: Map<String, MultiTileDef> = emptyMap()
 
     fun loadMultiTileDefs(defs: List<MultiTileDef>) {
@@ -123,7 +122,6 @@ object PohDefinitions {
         val baseName = obj.dropLast(1)
         return rooms.firstOrNull { it.roomObj.internalName == baseName }
     }
-
 
     fun stairDownLoc(furniture: FurnitureRow): ObjectServerType? {
         val base = furniture.modelObj.internalName.removePrefix("obj.")
@@ -199,7 +197,7 @@ object PohDefinitions {
     }
 
     private fun collapseUnderscores(name: String): String {
-        // Keep poh_ prefix and trailing _N, collapse middle underscores
+
         val match = Regex("^(poh_)(.+?)(_\\d+)?$").find(name) ?: return name
         val prefix = match.groupValues[1]
         val middle = match.groupValues[2].replace("_", "")

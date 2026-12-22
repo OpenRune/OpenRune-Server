@@ -181,10 +181,6 @@ class CostumeRoomActions : PluginScript() {
         }
     }
 
-    /**
-     * Moves exactly one of [objId] between two inventories as a single strict transaction, so a
-     * destination with no room leaves the item where it was rather than consuming it.
-     */
     internal fun ProtectedAccess.moveOne(
         from: Inventory,
         into: Inventory,

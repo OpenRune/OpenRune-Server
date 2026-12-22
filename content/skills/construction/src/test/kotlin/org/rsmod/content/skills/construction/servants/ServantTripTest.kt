@@ -15,11 +15,6 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
-/**
- * A trip in progress keeps its goods in `inv.poh_servant_inv`, so handing them back is a move
- * between two inventories and a destination with no room must not destroy the remainder. Both
- * cases run the production handover.
- */
 @Isolated
 class ServantTripTest {
     @Test
@@ -54,7 +49,6 @@ class ServantTripTest {
         assertEquals(3, held.count(PLANK), "the remainder stays with the servant")
     }
 
-    /** Runs the production handover, with no bank to overflow into. */
     private fun handover(player: Player, held: Inventory, backpack: Inventory) {
         handBackHeldItems(player, held, backpack, overflow = null)
     }

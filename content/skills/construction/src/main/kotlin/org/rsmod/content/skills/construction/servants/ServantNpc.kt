@@ -31,14 +31,8 @@ constructor(
 
     private var Player.servantPayVarbit: Int by intVarBit("varbit.poh_servant_pay")
 
-    /** Where a servant's fetched items wait. Permanent, so a logout mid-trip cannot eat them. */
     fun heldInv(player: Player): Inventory = player.invMap.getOrPut("inv.poh_servant_inv")
 
-    /**
-     * Rebuilds the servant from the vars and inventory that actually persist. Only the trip in
-     * progress is session state, so a player who logs out mid-trip finds the servant waiting with
-     * the goods rather than losing both.
-     */
     fun getState(player: Player): ServantState? {
         player.attr[ServantState.ATTR]?.let { return it }
         val typeId = player.servantTypeVarbit
@@ -129,7 +123,6 @@ constructor(
     companion object {
         const val SERVANT_RETURN_TIMER = "timer.poh_servant_return"
 
-        /** `varbit.poh_servant_pay` is six bits wide. */
         private const val SERVANT_PAY_MAX = 63
     }
 

@@ -2,11 +2,6 @@ package org.rsmod.content.skills.construction.servants
 
 import org.rsmod.api.attr.AttributeKey
 
-/**
- * Session view of the player's servant. [type] and [tripsUntilPay] are mirrored into
- * `varp.poh_house_data` and the carried items live in `inv.poh_servant_inv`, so nothing here needs
- * to survive a logout; the attribute is deliberately transient.
- */
 data class ServantState(
     var type: ServantType,
     var phase: Phase = Phase.Idle,

@@ -1,13 +1,17 @@
 package org.rsmod.content.skills.construction.rooms
 
+import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.map.CoordGrid
+import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class QuestHallActions : PluginScript() {
+class QuestHallActions
+@Inject
+constructor(private val pohInstance: PohInstance) : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (id in PohLocResolver.resolveLocIds("poh_trophy_amuletofglory")) {
@@ -27,6 +31,7 @@ class QuestHallActions : PluginScript() {
         anim("seq.human_castteleport")
         delay(3)
         telejump(dest)
+        pohInstance.leaveByTeleport(player)
     }
 
     private companion object {
