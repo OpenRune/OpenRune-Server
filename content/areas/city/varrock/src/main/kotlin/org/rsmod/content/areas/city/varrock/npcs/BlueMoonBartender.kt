@@ -7,6 +7,9 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.quest.area.kandarin.barcrawl.BarcrawlBar
+import org.rsmod.content.quest.area.kandarin.barcrawl.canOrderBarcrawlDrink
+import org.rsmod.content.quest.area.kandarin.barcrawl.orderBarcrawlDrink
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -18,15 +21,18 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
 
     private suspend fun Dialogue.bartender() {
         chatNpc(neutral, "What can I do yer for?")
-        when (
-            menu(
-                "A glass of your finest ale please." to Topic.Ale,
-                "Can you recommend where an adventurer might make his fortune?" to Topic.Fortune,
-                "Do you know where I can get some good equipment?" to Topic.Equipment,
-            )
-        ) {
+        val options = buildList {
+            add("A glass of your finest ale please." to Topic.Ale)
+            add("Can you recommend where an adventurer might make his fortune?" to Topic.Fortune)
+            add("Do you know where I can get some good equipment?" to Topic.Equipment)
+            if (player.canOrderBarcrawlDrink(BarcrawlBar.BlueMoon)) {
+                add("I'm doing Alfred Grimhand's Barcrawl." to Topic.Barcrawl)
+            }
+        }
+        when (menu(options)) {
             Topic.Ale -> ale()
             Topic.Fortune -> fortune()
+            Topic.Barcrawl -> orderBarcrawlDrink(BarcrawlBar.BlueMoon)
             Topic.Equipment -> {
                 chatPlayer(quiz, "Do you know where I can get some good equipment?")
                 chatNpc(
@@ -97,6 +103,7 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
         Ale,
         Fortune,
         Equipment,
+        Barcrawl,
     }
 
     private companion object {
