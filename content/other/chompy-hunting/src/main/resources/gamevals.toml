@@ -1,0 +1,38 @@
+[gamevals.varp]
+chompy_kills = 57600
+chompy_balloon_wool = 58400
+
+[gamevals.varn]
+chompy_toad_rolls = 57600
+
+[gamevals.timer]
+chompy_toad = 57600
+chompy_bird = 57601
+
+[gamevals.dbtable]
+chompy_hats = 57600
+chompy_grounds = 57601
+
+[gamevals.dbrow]
+chompy_hat_ogre_bowman = 57600
+chompy_hat_bowman = 57601
+chompy_hat_ogre_yeoman = 57602
+chompy_hat_yeoman = 57603
+chompy_hat_ogre_marksman = 57604
+chompy_hat_marksman = 57605
+chompy_hat_ogre_woodsman = 57606
+chompy_hat_woodsman = 57607
+chompy_hat_ogre_forester = 57608
+chompy_hat_forester = 57609
+chompy_hat_ogre_bowmaster = 57610
+chompy_hat_bowmaster = 57611
+chompy_hat_ogre_expert = 57612
+chompy_hat_expert = 57613
+chompy_hat_ogre_dragon_archer = 57614
+chompy_hat_dragon_archer = 57615
+chompy_hat_expert_ogre_dragon_archer = 57616
+chompy_hat_expert_dragon_archer = 57617
+chompy_grounds_marsh = 57618
+chompy_grounds_feldip_hills = 57619
+chompy_grounds_jubbly_glider = 58400
+chompy_grounds_jubbly_rantz = 58401

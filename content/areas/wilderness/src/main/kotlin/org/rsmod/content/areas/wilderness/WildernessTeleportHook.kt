@@ -31,6 +31,10 @@ public class WildernessTeleportHook @Inject constructor() : PlayerTeleportValida
             return "A teleport block has been cast on you."
         }
 
+        if (player.isWildernessLairTeleportDelayed()) {
+            return "You can't teleport so soon after entering the lair."
+        }
+
         if (isPvpSpecTeleportBlocked(player)) {
             return "You cannot use teleports so soon after using a special attack."
         }

@@ -1,0 +1,11 @@
+[[varp]]
+isServerOnly = true
+id = "varp.chompy_kills"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.chompy_balloon_wool"
+scope = "Perm"
+transmit = "Never"
