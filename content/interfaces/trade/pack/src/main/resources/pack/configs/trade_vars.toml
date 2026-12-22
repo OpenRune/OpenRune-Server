@@ -1,0 +1,31 @@
+[[varp]]
+isServerOnly = true
+id = "varp.trade_partner"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.trade_request"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.trade_state"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.trade_stage"
+varp = "varp.trade_state"
+startBit = 0
+endBit = 1
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.trade_accepted"
+varp = "varp.trade_state"
+startBit = 2
+endBit = 2
