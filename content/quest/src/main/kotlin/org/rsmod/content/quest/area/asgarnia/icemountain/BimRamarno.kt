@@ -127,11 +127,16 @@ internal suspend fun Dialogue.ramarnoWorkshop() {
 
 private suspend fun Dialogue.ramarnoQuestions() {
     while (true) {
+        val seeksSword = seeksImcandoSmith(player)
         val choice =
             choice4(
                 "What can I do here?",
                 1,
-                "What happened to the other Imcando Dwarves?",
+                if (seeksSword) {
+                    "Can you make me a knight's sword?"
+                } else {
+                    "What happened to the other Imcando Dwarves?"
+                },
                 2,
                 "Can I use the Forge?",
                 3,
@@ -140,7 +145,13 @@ private suspend fun Dialogue.ramarnoQuestions() {
             )
         when (choice) {
             1 -> if (!whatCanIDoHere()) return
-            2 -> otherImcandoDwarves()
+            2 ->
+                if (seeksSword) {
+                    knightsSword()
+                    return
+                } else {
+                    otherImcandoDwarves()
+                }
             3 -> useForge()
             else -> {
                 chatPlayer(neutral, "I'll see you later.")
@@ -373,10 +384,31 @@ private suspend fun Dialogue.ramarnoLearnsOfThurgo() {
     )
 }
 
+private suspend fun Dialogue.knightsSword() {
+    chatPlayer(quiz, "Can you make me a knight's sword?")
+    chatNpc(quiz, "A sword? Why do you need me to make you one?")
+    chatPlayer(neutral, "I was told to find a Imacando dwarf to make a sword for me.")
+    chatNpc(
+        sad,
+        "I'm afraid there's not much I can do to help you ${player.displayName}. My lack of " +
+            "vision means I can't work an anvil like I used to.",
+    )
+    chatPlayer(sad, "Oh... that's a shame.")
+    chatNpc(
+        neutral,
+        "They were probably talking about someone else anyway. I don't think many surface " +
+            "dwellers remember the dwarves who lived in Camdozaal.",
+    )
+    chatPlayer(neutral, "Right, I'll see if I can find someone else to make one for me then.")
+}
+
+private fun seeksImcandoSmith(player: Player): Boolean =
+    QuestRequirements.isOnQuest(player, KNIGHTS_SWORD) && !metThurgo(player)
+
 private fun metThurgo(player: Player): Boolean =
     QuestRequirements.hasReached(
         player,
-        "quest_knightssword",
+        KNIGHTS_SWORD,
         "varbit.knights_sword_progress",
         KnightsSwordQuest.STAGE_GAVE_PIE,
     )
@@ -411,4 +443,5 @@ private suspend fun Dialogue.useForge() {
     )
 }
 
+private const val KNIGHTS_SWORD = "quest_knightssword"
 private const val RAMARNO_DEPARTS = "Ramarno departs for his workshop."

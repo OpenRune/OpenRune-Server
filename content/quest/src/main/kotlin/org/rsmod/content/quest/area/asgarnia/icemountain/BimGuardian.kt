@@ -79,6 +79,7 @@ constructor(
     private suspend fun ProtectedAccess.minePillar(pillar: BoundLocInfo) {
         val guardian = scenes[player]?.guardian ?: return
         if (player.miningLvl < PILLAR_LEVEL) {
+            // UNVERIFIED: refusal wording and message type (guess)
             mes("You need a Mining level of $PILLAR_LEVEL to mine this rock.")
             return
         }
