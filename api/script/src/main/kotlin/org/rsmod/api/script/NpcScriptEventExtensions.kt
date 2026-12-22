@@ -112,6 +112,16 @@ public fun ScriptContext.onOpContentNpcU(
 ): Unit = onProtectedEvent(content.asRSCM(RSCMType.CONTENT), action)
 
 public fun ScriptContext.onOpNpcU(
+    npcType: String,
+    objType: String,
+    action: suspend ProtectedAccess.(NpcUEvents.Op) -> Unit,
+): Unit =
+    onProtectedEvent(
+        EventBus.composeLongKey(npcType.asRSCM(RSCMType.NPC), objType.asRSCM(RSCMType.OBJ)),
+        action,
+    )
+
+public fun ScriptContext.onOpNpcU(
     npcType: NpcServerType,
     objType: ItemServerType,
     action: suspend ProtectedAccess.(NpcUEvents.Op) -> Unit,

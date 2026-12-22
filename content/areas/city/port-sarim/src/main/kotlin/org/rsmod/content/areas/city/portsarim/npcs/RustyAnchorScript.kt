@@ -10,6 +10,9 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.quest.area.kandarin.barcrawl.BarcrawlBar
+import org.rsmod.content.quest.area.kandarin.barcrawl.canOrderBarcrawlDrink
+import org.rsmod.content.quest.area.kandarin.barcrawl.orderBarcrawlDrink
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.plugin.scripts.PluginScript
@@ -108,7 +111,18 @@ class RustyAnchorScript @Inject constructor(private val dragonSlayer: DragonSlay
     }
 
     private suspend fun Dialogue.bartender() {
-        if (choice2("Could I buy a beer please?", true, "Have you heard any rumours here?", false)) {
+        val options = buildList {
+            add("Could I buy a beer please?" to BarTopic.Beer)
+            add("Have you heard any rumours here?" to BarTopic.Rumours)
+            if (player.canOrderBarcrawlDrink(BarcrawlBar.RustyAnchor)) {
+                add("I'm doing Alfred Grimhand's Barcrawl." to BarTopic.Barcrawl)
+            }
+        }
+        val topic = menu(options)
+        if (topic == BarTopic.Barcrawl) {
+            return orderBarcrawlDrink(BarcrawlBar.RustyAnchor)
+        }
+        if (topic == BarTopic.Beer) {
             chatPlayer(happy, "Could I buy a beer please?")
             chatNpc(happy, "Sure, that will be $BEER_PRICE gold coins please.")
             val inv = access.inv
@@ -303,6 +317,12 @@ class RustyAnchorScript @Inject constructor(private val dragonSlayer: DragonSlay
     private fun Dialogue.isLad(): Boolean = player.appearance.bodyType == Constants.bodytype_a
 
     private fun Dialogue.laddie(): String = if (isLad()) "laddie" else "lassie"
+
+    private enum class BarTopic {
+        Beer,
+        Rumours,
+        Barcrawl,
+    }
 
     private enum class AhabTopic {
         Redbeard,

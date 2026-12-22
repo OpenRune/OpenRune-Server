@@ -9,6 +9,10 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.content.quest.area.kandarin.barcrawl.BarcrawlBar
+import org.rsmod.content.quest.area.kandarin.barcrawl.canOrderBarcrawlDrink
+import org.rsmod.content.quest.area.kandarin.barcrawl.orderBarcrawlDrink
+import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
@@ -48,15 +52,22 @@ class FaladorBarsScript @Inject constructor(private val objRepo: ObjRepository) 
     private suspend fun Dialogue.risingSunBarmaid(name: String) {
         chatNpc(happy, "Heya! What can I get you?")
         val glasses = player.inv.count(BEER_GLASS)
-        if (glasses == 0) {
-            servingAles(name)
-            return
-        }
         val glassOption = if (glasses == 1) "I've got this beer glass..." else "I've got these beer glasses..."
-        if (choice2("What ales are you serving?", true, glassOption, false)) {
-            servingAles(name)
-            return
+        val options = buildList {
+            add("What ales are you serving?" to BarmaidTopic.Ales)
+            if (player.canOrderBarcrawlDrink(BarcrawlBar.RisingSun)) {
+                add("I'm doing Alfred Grimhand's barcrawl." to BarmaidTopic.Barcrawl)
+            }
+            if (glasses > 0) add(glassOption to BarmaidTopic.Glasses)
         }
+        when (menu(options)) {
+            BarmaidTopic.Ales -> servingAles(name)
+            BarmaidTopic.Barcrawl -> orderBarcrawlDrink(BarcrawlBar.RisingSun)
+            BarmaidTopic.Glasses -> sellGlasses(glasses, glassOption)
+        }
+    }
+
+    private suspend fun Dialogue.sellGlasses(glasses: Int, glassOption: String) {
         chatPlayer(neutral, glassOption)
         if (glasses == 1) {
             chatNpc(happy, "We'll buy it for a couple of coins if you're interested.")
@@ -171,6 +182,12 @@ class FaladorBarsScript @Inject constructor(private val objRepo: ObjRepository) 
         access.delay(CHEER_CYCLES)
         access.anim(SEQ_BOW)
         npc.anim(SEQ_BOW)
+    }
+
+    private enum class BarmaidTopic {
+        Ales,
+        Barcrawl,
+        Glasses,
     }
 
     private companion object {
