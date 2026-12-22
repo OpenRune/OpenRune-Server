@@ -119,6 +119,7 @@ import org.rsmod.api.player.ui.ifLevelUpDisplay
 import org.rsmod.api.player.ui.ifMenu
 import org.rsmod.api.player.ui.ifMesbox
 import org.rsmod.api.player.ui.ifObjbox
+import org.rsmod.api.player.ui.ifOpenChat
 import org.rsmod.api.player.ui.ifOpenFullOverlay
 import org.rsmod.api.player.ui.ifOpenMain
 import org.rsmod.api.player.ui.ifOpenMainModal
@@ -3378,6 +3379,11 @@ public class ProtectedAccess(
 
     public fun ifCloseChat() {
         player.ifCloseChat(context.eventBus)
+    }
+
+    /** Opens [interf] in the chatbox. A choice made on it is received through [pauseButton]. */
+    public fun ifOpenChat(interf: String) {
+        player.ifOpenChat(interf, constants.modal_fixedwidthandheight, context.eventBus)
     }
 
     public fun ifOpenSide(interf: String) {

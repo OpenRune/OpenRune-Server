@@ -91,6 +91,7 @@ public class InteractionNpcOp(
     hasOpTrigger: Boolean,
     hasApTrigger: Boolean,
     startApRange: Int = PathingEntity.DEFAULT_AP_RANGE,
+    public val subop: Int = 0,
 ) : InteractionNpc(target, hasOpTrigger, hasApTrigger, startApRange)
 
 public class InteractionNpcT(
