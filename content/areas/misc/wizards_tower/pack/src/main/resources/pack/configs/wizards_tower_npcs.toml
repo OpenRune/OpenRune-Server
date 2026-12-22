@@ -36,6 +36,7 @@ wanderRange = 2
 id = "npc.lesser_demon"
 inherit = "npc.lesser_demon"
 wanderRange = 2
+respawnRate = 30
 
 [[npc]]
 id = "npc.aluft_gnome_mage"
