@@ -1,0 +1,80 @@
+[[enum]]
+isServerOnly = true
+id = "enum.desert_heat_resistance"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.desert_shirt" = 20
+"obj.desert_robe" = 20
+"obj.desert_boots" = 10
+"obj.slave_shirt" = 10
+"obj.slave_robe" = 10
+"obj.slave_boots" = 5
+"obj.elid_robetop" = 20
+"obj.elid_robebottoms" = 20
+"obj.water_circlet_charged" = 20
+"obj.feud_desert_disguise" = 20
+"obj.roguetrader_fez_hat" = 20
+"obj.roguetrader_carpetsller_top" = 20
+"obj.roguetrader_carpetsller_legs" = 20
+"obj.roguetrader_carpetsller_top2" = 20
+"obj.roguetrader_carpetsller_legs2" = 20
+"obj.roguetrader_menaphite_hat" = 20
+"obj.roguetrader_menaphite_top" = 20
+"obj.roguetrader_menaphite_legs" = 20
+"obj.roguetrader_menaphite_legs2" = 20
+"obj.roguetrader_menaphite_hat_red" = 20
+"obj.roguetrader_menaphite_top_red" = 20
+"obj.roguetrader_menaphite_legs_red" = 20
+"obj.roguetrader_menaphite_legs_red2" = 20
+"obj.motherlode_reward_hat" = 20
+"obj.motherlode_reward_top" = 20
+"obj.motherlode_reward_legs" = 20
+"obj.motherlode_reward_boots" = 10
+"obj.motherlode_reward_hat_gold" = 20
+"obj.motherlode_reward_top_gold" = 20
+"obj.motherlode_reward_legs_gold" = 20
+"obj.motherlode_reward_boots_gold" = 10
+"obj.fossil_motherlode_reward_hat" = 20
+"obj.fossil_motherlode_reward_top" = 20
+"obj.fossil_motherlode_reward_legs" = 20
+"obj.fossil_motherlode_reward_boots" = 10
+
+[[enum]]
+isServerOnly = true
+id = "enum.desert_heat_armour"
+keyType = "CATEGORY"
+valueType = "INT"
+
+[enum.values]
+"category.armour_head" = 10
+"category.armour_body" = 40
+"category.armour_legs" = 30
+"category.armour_gloves" = 10
+"category.armour_boots" = 10
+"category.armour_shield" = 10
+
+[[enum]]
+isServerOnly = true
+id = "enum.desert_heat_evaporation"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.bucket_water" = "obj.bucket_empty"
+"obj.bowl_water" = "obj.bowl_empty"
+"obj.jug_water" = "obj.jug_empty"
+"obj.vial_water" = "obj.vial_empty"
+
+[[enum]]
+isServerOnly = true
+id = "enum.desert_heat_waterskins"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.water_skin4" = "obj.water_skin3"
+"obj.water_skin3" = "obj.water_skin2"
+"obj.water_skin2" = "obj.water_skin1"
+"obj.water_skin1" = "obj.water_skin0"

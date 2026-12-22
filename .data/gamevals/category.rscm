@@ -1,5 +1,11 @@
 staff=1
+armour_head=2
 exotic_meat=5
+armour_body=7
+armour_legs=8
+armour_gloves=16
+armour_boots=17
+armour_shield=18
 throwing_weapon=24
 overgrown_cat=29
 cat=30
