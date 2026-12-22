@@ -11,10 +11,10 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
-import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
+import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.plugin.scripts.ScriptContext
@@ -303,13 +303,12 @@ class ShieldOfArravQuest @Inject constructor() :
     private fun Player.isRestrictedFromTrading(): Boolean = isAnyIronman
 
     private suspend fun ProtectedAccess.rubLamp() {
-        val stat = chooseLampSkill(LAMP_TITLE) ?: return
-        if (invDel(inv, LAMP).failure) {
-            return
+        withLampSkill(LAMP_TITLE) { stat ->
+            if (invDel(inv, LAMP).failure) return@withLampSkill
+            player.lampUsed = 1
+            statAdvance(stat, LAMP_XP)
+            mes("Your wish has been granted!")
         }
-        player.lampUsed = 1
-        statAdvance(stat, LAMP_XP)
-        mes("Your wish has been granted!")
     }
 
     suspend fun Dialogue.curatorShieldTopic(): Boolean {
