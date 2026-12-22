@@ -76,7 +76,8 @@ public abstract class InstanceScript(
             else -> false
         }
 
-    private fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
+    /** Whether this entry plays the enter prelude or transition. Owner rejoins skip it by default. */
+    protected open fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
         when (result) {
             is InstanceManager.Result.Created -> true
             is InstanceManager.Result.Joined ->

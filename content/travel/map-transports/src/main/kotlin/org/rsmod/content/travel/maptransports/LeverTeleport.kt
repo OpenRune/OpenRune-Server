@@ -25,24 +25,29 @@ constructor(
         lever: TeleportLeverRow,
         destination: CoordGrid,
     ) {
-        pull(loc, lever) { telejump(destination, TELEPORT_TYPE) }
+        if (pullAndCast(loc, lever)) {
+            spam(lever.arrivalMessage)
+            telejump(destination, TELEPORT_TYPE)
+        }
     }
 
-    /** [arrive] must move the player; it is not called if the teleport is blocked. */
-    suspend fun ProtectedAccess.pull(
+    /** Returns `true` once the player should be moved, or `false` if the teleport was blocked. */
+    suspend fun ProtectedAccess.pullAndCast(
         loc: BoundLocInfo,
         lever: TeleportLeverRow,
-        arrive: suspend ProtectedAccess.() -> Unit,
-    ) {
+        pullMessage: String? = PULL_MESSAGE,
+    ): Boolean {
         // `faceLoc` has no effect on a wall lever, as the player stands on the lever's own tile.
         if (player.coords == loc.coords) {
             faceDirection(loc.wallDirection())
         }
         arriveDelay()
         if (!canTeleport()) {
-            return
+            return false
         }
-        spam("You pull the lever...")
+        if (pullMessage != null) {
+            spam(pullMessage)
+        }
         val downLoc = lever.downLocGameval
         if (downLoc == null) {
             anim("seq.human_pull_magearena_lever")
@@ -62,10 +67,9 @@ constructor(
         resetAnim()
         if (!canTeleport()) {
             resetSpotanim()
-            return
+            return false
         }
-        spam(lever.arrivalMessage)
-        arrive()
+        return true
     }
 
     private fun ProtectedAccess.canTeleport(): Boolean =
@@ -80,6 +84,7 @@ constructor(
         }
 
     private companion object {
+        const val PULL_MESSAGE = "You pull the lever..."
         val TELEPORT_TYPE = TeleportType.WildernessLevelExempt
         const val CAST_HEIGHT = 92
         const val CAST_TICKS = 3
