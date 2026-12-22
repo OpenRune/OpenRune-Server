@@ -210,12 +210,14 @@ id = "npc.trail_hard"
 inherit = "npc.trail_hard"
 attackRange = 8
 [npc.params]
+"param.proj_impact"="spotanim.zamorak_flame"
+"param.proj_impact_height"=0
+"param.proj_impact_sound"="synth.flames_of_zamorak"
+"param.proj_miss_sound"="synth.flames_of_zamorak_fail"
 "param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.proj_travel"="spotanim.firewave_travel"
-"param.proj_type"="projanim.magic_spell"
 "param.dropped_remains"=-1
 
 [[npc]]
