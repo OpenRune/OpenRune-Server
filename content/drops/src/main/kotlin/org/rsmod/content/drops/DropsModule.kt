@@ -17,6 +17,9 @@ public class DropsModule : PluginModule() {
         }
         bind(DropTableTomlResolver::class.java).to(ContentDropTableTomlResolver::class.java)
         newSetBinding<NpcKillExtraDrops>()
+        addSetBinding<NpcKillExtraDrops>(CatacombsDrops::class.java)
+        addSetBinding<NpcKillExtraDrops>(RevenantDrops::class.java)
+        addSetBinding<NpcKillExtraDrops>(WildernessSlayerDrops::class.java)
         addSetBinding<NpcDeathKillHook>(NpcDropTableKillHook::class.java)
     }
 
