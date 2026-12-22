@@ -20,9 +20,8 @@ public class PlayerUOpScript @Inject constructor(private val interactions: Playe
 
     private suspend fun ProtectedAccess.opPlayerU(op: PlayerTEvents.Op) {
         val objType =
-            op.objType?.let { id ->
-                ServerCacheManager.getItems().values.firstOrNull { it.id == id.id }
-            } ?: return resendSlot(inv, 0)
+            op.objType?.let { obj -> ServerCacheManager.getItem(obj.id) }
+                ?: return resendSlot(inv, 0)
 
         interactions.interactOp(this, op.target, inv, op.comsub, objType)
     }

@@ -278,7 +278,7 @@ class ImpCatcher @Inject constructor(private val worldRepo: WorldRepository) :
             }
             state.beadsTaken = true
             // Preview the table transform without completing saved progress before the reward.
-            val nativeStage = checkNotNull(ServerCacheManager.getVarp("varp.imp".asRSCM()))
+            val nativeStage = checkNotNull(ServerCacheManager.getVarp("varp.imp"))
             VarpSync.writeVarp(player.client, nativeStage, QuestCompleteStage)
 
             delay(1)

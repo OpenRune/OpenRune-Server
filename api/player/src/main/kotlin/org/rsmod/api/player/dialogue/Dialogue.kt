@@ -1,7 +1,6 @@
 package org.rsmod.api.player.dialogue
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.MesAnimType
 import dev.openrune.types.NpcServerType
@@ -22,7 +21,7 @@ public class Dialogue(
     public val vars: VarPlayerIntMapDelegate by access::vars
 
     public fun mesanim(internal: String): MesAnimType {
-        val type = ServerCacheManager.getMesAnim(internal.asRSCM()) ?: error("Error Loading MesAnim")
+        val type = ServerCacheManager.getMesAnim(internal) ?: error("Error Loading MesAnim")
         return type
     }
 
@@ -226,8 +225,9 @@ public class Dialogue(
         type: String,
         mesanim: MesAnimType?,
         text: String,
+        logInChat: Boolean = true,
     ) {
-        access.chatNpcSpecificNp(title, type, mesanim, text)
+        access.chatNpcSpecificNp(title, type, mesanim, text, logInChat)
     }
 
     /** @see [ProtectedAccess.choice2] */

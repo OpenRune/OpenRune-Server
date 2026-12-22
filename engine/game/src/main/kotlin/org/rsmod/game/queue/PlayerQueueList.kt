@@ -1,5 +1,6 @@
 package org.rsmod.game.queue
 
+import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 
@@ -159,7 +160,12 @@ public class PlayerQueueList {
         public var remainingCycles: Int,
         public val args: Any?,
         public var processedCycle: Int = -1,
-    )
+    ) {
+        public val gameval: String
+            get() = RSCM.getReverseMapping(RSCMType.QUEUE, id)
+
+        public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.QUEUE)
+    }
 
     public fun iterator(): QueueIterator? {
         if (isEmpty) {

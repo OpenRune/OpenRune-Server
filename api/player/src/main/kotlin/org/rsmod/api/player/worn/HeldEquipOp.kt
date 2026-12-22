@@ -45,11 +45,10 @@ constructor(
             // Cache objs to publish as events after successful transaction.
             val unequipObjs =
                 allWearpos.associateWith { pos ->
-                    into[pos.slot]?.let { id ->
-                        ServerCacheManager.getItems().values.firstOrNull { it.id == id.id }
-                    }
+                    into[pos.slot]?.let { obj -> ServerCacheManager.getItem(obj.id) }
                 }
             val unequipPrimary = into[primaryWearpos.slot] != null
+            var equippedCount = 0
 
             val transaction =
                 player.invTransaction(inventory, into) {
@@ -63,6 +62,7 @@ constructor(
                         transform = true,
                         mergeStacks = true,
                     )
+                    equippedCount = checkNotNull(worn.image[primaryWearpos.slot]).count
                     for (unequip in unequipWearpos) {
                         val wornObj = into[unequip.slot] ?: continue
                         transfer(
@@ -104,8 +104,11 @@ constructor(
                 }
             }
 
+            // A merge keeps the old stack in addition to the quantity transferred by the swap.
+            val mergedPrimary = equippedCount > (equipTransaction as TransactionResult.Ok).completed
             for ((wearpos, type) in unequipObjs) {
                 val unequipType = type ?: continue
+                if (wearpos == primaryWearpos && mergedPrimary) continue
                 val unequip = HeldEquipEvents.Unequip(player, wearpos, unequipType)
                 eventBus.publish(unequip)
                 eventBus.publishIfHeard { PlayerWornEvents.Unequip(player, unequipType, wearpos) }

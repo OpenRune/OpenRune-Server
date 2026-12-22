@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.draynor
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -167,12 +166,18 @@ class ErnestTheChickenInteractionTest {
         assertEquals(1, f.player.inv.count(LAMP))
 
         f.rubLamp(0)
+        assertEquals(1, f.player.vars["varbit.busy"])
         f.cancel()
+        assertEquals(0, f.player.vars["varbit.busy"])
         assertEquals(0, f.player.statMap.getXP("stat.runecrafting"))
         assertEquals(1, f.player.inv.count(LAMP))
 
         f.rubLamp(0)
+        f.advance()
+        assertTrue(f.player.ui.containsModal("interface.messagebox"))
+        assertEquals(1, f.player.vars["varbit.busy"])
         f.finish()
+        assertEquals(0, f.player.vars["varbit.busy"])
         f.assertMessageBox(
             "<col=0000ff>Your wish has been granted!</col><br>" +
                 "You have been awarded 500 Runecraft experience!"
@@ -209,8 +214,8 @@ class ErnestTheChickenInteractionTest {
             coords = CoordGrid(3110, 3367, 2)
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
 
         val script = ErnestTheChicken(WorldRepository(ZoneUpdateMap()), npcRepo, collision)
@@ -237,7 +242,7 @@ class ErnestTheChickenInteractionTest {
 
         fun rubLamp(slot: Int) = start {
             val lamp = checkNotNull(inv[slot])
-            val type = checkNotNull(ServerCacheManager.getItem(LAMP.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getItem(LAMP))
             assertTrue(events.publish(this, HeldObjEvents.Op1(slot, lamp, type, inv)))
         }
 
@@ -280,7 +285,7 @@ class ErnestTheChickenInteractionTest {
             player.activeCoroutine = null
         }
 
-        private fun advance() {
+        fun advance() {
             if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
                 val input = when {
                     player.ui.containsModal("interface.chat_left") ->

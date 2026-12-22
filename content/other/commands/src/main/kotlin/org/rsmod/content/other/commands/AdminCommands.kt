@@ -629,7 +629,7 @@ constructor(
 
     private fun npcGrid(cheat: Cheat) =
         with(cheat) {
-            val type = ServerCacheManager.getNpc("npc.${args[0]}".asRSCM())
+            val type = ServerCacheManager.getNpc("npc.${args[0]}")
             if (type == null) {
                 player.mes("That npc does not exist: npc.${args[0]}")
                 return

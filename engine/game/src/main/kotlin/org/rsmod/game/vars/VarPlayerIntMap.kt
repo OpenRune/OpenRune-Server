@@ -2,8 +2,6 @@ package org.rsmod.game.vars
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.VarBitType
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.VarpServerType
 import dev.openrune.types.varp.baseVar
 import dev.openrune.types.varp.bits
@@ -27,10 +25,10 @@ public value class VarPlayerIntMap(public val backing: Int2IntMap = Int2IntOpenH
 
     public operator fun get(key: String): Int {
         if (key.startsWith("varp")) {
-            val varp = ServerCacheManager.getVarp(key.asRSCM(RSCMType.VARP))?: error("Unable to find varp: $key")
+            val varp = ServerCacheManager.getVarp(key)?: error("Unable to find varp: $key")
             return get(varp)
         } else {
-            val varbit = ServerCacheManager.getVarbit(key.asRSCM(RSCMType.VARBIT)) ?: error("Unable to find varbit: $key")
+            val varbit = ServerCacheManager.getVarbit(key) ?: error("Unable to find varbit: $key")
             return get(varbit)
         }
     }
@@ -45,10 +43,10 @@ public value class VarPlayerIntMap(public val backing: Int2IntMap = Int2IntOpenH
 
     public operator fun contains(key: String): Boolean {
         return if (key.startsWith("varp")) {
-            val varp = ServerCacheManager.getVarp(key.asRSCM(RSCMType.VARP))
+            val varp = ServerCacheManager.getVarp(key)
             varp != null && backing.containsKey(varp.id)
         } else {
-            val varbit = ServerCacheManager.getVarbit(key.asRSCM(RSCMType.VARBIT))
+            val varbit = ServerCacheManager.getVarbit(key)
             varbit != null && backing.containsKey(varbit.baseVar.id)
         }
     }

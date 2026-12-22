@@ -20,31 +20,30 @@ placeholders = false
 
 [[inventory.stock]]
 obj = "obj.silver_sickle"
-count = 20
+count = 500
 restockCycles = 1
 
 [[inventory.stock]]
 obj = "obj.silver_sickle_blessed"
-count = 20
+count = 500
 restockCycles = 1
 
 [[inventory.stock]]
 obj = "obj.burgh_rod_command_final_10"
-count = 20
+count = 500
 restockCycles = 1
 
 [[inventory.stock]]
 obj = "obj.ivandis_flail"
-count = 20
+count = 500
 restockCycles = 1
 
 [[inventory.stock]]
 obj = "obj.blisterwood_flail"
-count = 20
+count = 500
 restockCycles = 1
 
 [[inventory.stock]]
 obj = "obj.blisterwood_sickle"
-count = 20
+count = 500
 restockCycles = 1
-

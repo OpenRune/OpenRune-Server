@@ -3,7 +3,6 @@
 package org.rsmod.api.player.dialogue
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.MesAnimType
 
 public typealias mesanims = BaseMesAnims
@@ -11,7 +10,7 @@ public typealias mesanims = BaseMesAnims
 public object BaseMesAnims {
 
     public fun mesanim(internal: String): MesAnimType {
-        val type = ServerCacheManager.getMesAnim(internal.asRSCM()) ?: error("Error Loading MesAnim")
+        val type = ServerCacheManager.getMesAnim(internal) ?: error("Error Loading MesAnim")
         return type
     }
 

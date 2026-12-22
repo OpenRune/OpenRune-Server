@@ -172,6 +172,26 @@ class QuestCompletionTest {
     }
 
     @Test
+    fun `deferred presentation does not delay or repeat persistent rewards`() {
+        val f = Fixture()
+        assertTrue(f.quest.commitCompletion(f.access))
+
+        val committed = f.snapshot()
+        assertEquals(f.quest.maxSteps, committed.stage)
+        assertEquals(f.quest.questPoints, committed.questPoints)
+        assertEquals(1, committed.completedCount)
+        assertEquals(600, committed.xp)
+        GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
+        assertFalse(committed.questScroll)
+        assertFalse(f.quest.commitCompletion(f.access))
+
+        f.quest.presentCompletion(f.access)
+        val shown = f.snapshot()
+        assertTrue(shown.questScroll)
+        assertEquals(committed, shown.copy(questScroll = false, packets = committed.packets))
+    }
+
+    @Test
     fun `deferred completion retains entitlement and retries an atomic reward bundle once`() {
         for (native in listOf(false, true)) {
             val f = Fixture(native = native)
@@ -254,8 +274,8 @@ class QuestCompletionTest {
             assignUid()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
         val access = ProtectedAccess(
             player,

@@ -1,8 +1,6 @@
 package org.rsmod.content.raids.toa.raid.encounter.crondis.puzzle
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.npc.combatDefaultRetaliate
 import org.rsmod.api.config.Constants
@@ -37,7 +35,7 @@ constructor(
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        val containerType = ServerCacheManager.getItem(CrondisObjs.CONTAINER.asRSCM(RSCMType.OBJ))!!
+        val containerType = ServerCacheManager.getItem(CrondisObjs.CONTAINER)!!
         onOpObj3(containerType) { takeContainer() }
 
         onOpLoc1(CrondisLocs.WATER_SOURCE) { fill(it.loc) }
@@ -48,14 +46,14 @@ constructor(
         onOpHeld2(CrondisObjs.CONTAINER) { emptyContainer() }
 
         for (palm in CrondisNpcs.WATERABLE_PALMS) {
-            val palmType = ServerCacheManager.getNpc(palm.asRSCM(RSCMType.NPC))!!
+            val palmType = ServerCacheManager.getNpc(palm)!!
             onOpNpc1(palm) { waterPalm() }
             onOpNpcU(palmType, containerType) { waterPalm() }
         }
 
         onRoomAiTimer<CrondisPuzzleEncounter>(CrondisNpcs.CROCODILE) { crocodiles.ai(it) }
 
-        val crocodileType = ServerCacheManager.getNpc(CrondisNpcs.CROCODILE.asRSCM(RSCMType.NPC))!!
+        val crocodileType = ServerCacheManager.getNpc(CrondisNpcs.CROCODILE)!!
         onRoomNpcHit<CrondisPuzzleEncounter>(CrondisNpcs.CROCODILE) { croc, hit ->
             if (hit.isFromPlayer) {
                 val player = hit.resolvePlayerSource(playerList) ?: return@onRoomNpcHit

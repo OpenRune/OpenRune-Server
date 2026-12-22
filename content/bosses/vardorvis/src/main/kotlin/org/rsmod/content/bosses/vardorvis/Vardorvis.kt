@@ -66,7 +66,7 @@ constructor(
         deps.extensionRegistry.register(STRANGLE) { _, npc, target, _ -> beginStrangle(npc, target) }
 
         val bossIds = spec.npcTypes.mapNotNullTo(mutableSetOf()) { it.npcId() }
-        val vardorvisType = ServerCacheManager.getNpc("npc.vardorvis".asRSCM(RSCMType.NPC))
+        val vardorvisType = ServerCacheManager.getNpc("npc.vardorvis")
 
         onEvent<NpcStateEvents.Create> {
             if (npc.type.id in bossIds) {
@@ -216,7 +216,7 @@ constructor(
 
         target.mes(HEAD_GAZE_MESSAGE)
 
-        val tentacleType = ServerCacheManager.getNpc(HEAD_TENTACLE_NPC.asRSCM(RSCMType.NPC))!!
+        val tentacleType = ServerCacheManager.getNpc(HEAD_TENTACLE_NPC)!!
         val tentacle = Npc(tentacleType, headTile)
         tentacle.mode = NpcMode.None
         deps.npcRepo.add(tentacle, HEAD_TENTACLE_TICKS)
@@ -307,7 +307,7 @@ constructor(
     }
 
     private fun spawnTendril(centre: CoordGrid, anchor: VardorvisAxes.Anchor): Npc? {
-        val type = ServerCacheManager.getNpc(AXE_TENDRIL_NPC.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(AXE_TENDRIL_NPC)!!
         val tendril = Npc(type, centre.translate(anchor.dx, anchor.dz))
         tendril.mode = NpcMode.None
         tendril.headingTo(anchor) // spawnangle
@@ -328,7 +328,7 @@ constructor(
     private fun handoffAxe(npc: Npc, centre: CoordGrid, anchor: VardorvisAxes.Anchor, awakened: Boolean) {
         spawnWallStub(centre, anchor)
 
-        val type = ServerCacheManager.getNpc(AXE_FLYING_NPC.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(AXE_FLYING_NPC)!!
         val spawn = centre.translate(anchor.spawnDx, anchor.spawnDz) // = the dump's [add] coord
 
         val axe = Npc(type, spawn)
@@ -383,7 +383,7 @@ constructor(
     }
 
     private fun spawnWallStub(centre: CoordGrid, anchor: VardorvisAxes.Anchor) {
-        val type = ServerCacheManager.getNpc(AXE_WALL_NPC.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(AXE_WALL_NPC)!!
         val stub = Npc(type, centre.translate(anchor.dx, anchor.dz))
         stub.mode = NpcMode.None
         deps.npcRepo.add(stub, AXE_WALL_STUB_TICKS)
@@ -835,6 +835,6 @@ constructor(
         private const val ENRAGE_HP_FRACTION = 0.33
 
         private fun String.npcId(): Int? =
-            ServerCacheManager.getNpc(this.asRSCM(RSCMType.NPC))?.id
+            ServerCacheManager.getNpc(this)?.id
     }
 }

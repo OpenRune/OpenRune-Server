@@ -5,8 +5,8 @@ import io.mockk.mockk
 import net.rsprot.protocol.api.util.ZonePartialEnclosedCacheBuffer
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.util.OpFlags
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosed
-import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosedV2
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
 import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
 import net.rsprot.protocol.message.ZoneProt
 import org.junit.jupiter.api.Assertions.*
@@ -129,14 +129,14 @@ class LateZoneUpdateTest {
 
     internal class RecordingClient : Client<Any, Any> {
         val enclosed = mutableListOf<ByteArray>()
-        val persistent = mutableListOf<LocAddChangeV2>()
+        val persistent = mutableListOf<LocAddChangeV3>()
         fun clear() { enclosed.clear(); persistent.clear() }
         override fun write(message: Any) {
             when (message) {
-                is UpdateZonePartialEnclosed -> enclosed += ByteArray(message.payload.readableBytes()).also {
+                is UpdateZonePartialEnclosedV2 -> enclosed += ByteArray(message.payload.readableBytes()).also {
                     message.payload.getBytes(message.payload.readerIndex(), it)
                 }
-                is LocAddChangeV2 -> persistent += message
+                is LocAddChangeV3 -> persistent += message
             }
         }
         override fun close() {}
@@ -150,7 +150,7 @@ class LateZoneUpdateTest {
         private val LADDER = CoordGrid(2561, 3222)
         private val INSIDE = CoordGrid(2562, 3222)
         private val OUTSIDE = CoordGrid(2563, 3222)
-        private fun add() = LocAddChangeV2(16680, 1, 6, 10, 0, OpFlags.ALL_SHOWN)
+        private fun add() = LocAddChangeV3(16680, 1, 6, 10, 0, OpFlags.ALL_SHOWN)
         internal fun encoded(prot: ZoneProt): ByteArray {
             val cache = ZonePartialEnclosedCacheBuffer()
             try {

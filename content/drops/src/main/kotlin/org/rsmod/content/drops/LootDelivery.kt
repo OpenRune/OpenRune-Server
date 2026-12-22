@@ -184,7 +184,7 @@ constructor(
         if (count != 1) {
             return false
         }
-        val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return false
+        val type = ServerCacheManager.getItem(obj) ?: return false
         val context = NpcDeathDropContext(player, type, coords, duration, objRepo)
         return deathDropHooks.get().any { it.tryConsume(context) }
     }

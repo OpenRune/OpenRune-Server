@@ -1553,11 +1553,23 @@ object Crafting {
                 column(COL_RESULT_DIALOGUE, "You successfully create a noxious halberd.")
             }
 
+            row("dbrow.crafting_etch_araxyte_fang") {
+                production {
+                    category("Chisel")
+                    input("obj.araxyte_fang")
+                    statReq("stat.crafting", 86)
+                    xp(0)
+                    output("obj.etched_araxyte_fang")
+                }
+                columnRSCM(COL_TOOL, "obj.chisel")
+                column(COL_SPAM_MESSAGE, "")
+            }
+
             row("dbrow.crafting_amulet_of_rancour") {
                 production {
                     category("Assembly")
                     input("obj.zenyte_amulet_enchanted")
-                    input("obj.araxyte_fang")
+                    input("obj.etched_araxyte_fang")
                     statReq("stat.crafting", 86)
                     xp(5000)
                     output("obj.amulet_of_rancour")
@@ -1565,9 +1577,13 @@ object Crafting {
                 column(COL_TICKS, 36)
                 column(COL_ANIM, "seq.human_craft_rancor_start", "seq.human_craft_rancor_end")
                 column(COL_SPOTANIM, "spotanim.vfx_human_craft_rancor_start", "spotanim.vfx_human_craft_rancor_end")
-                column(COL_CONFIRM_WARNING, "Do you wish to use the araxyte fang on your amulet of torture?<br>This process is non-reversible and will consume both items.")
+                column(
+                    COL_CONFIRM_WARNING,
+                    "Do you wish to use the etched araxyte fang on your amulet of torture?<br>" +
+                        "This process is non-reversible and will consume both items.",
+                )
                 column(COL_CONFIRM_TITLE, "Do you wish to create a amulet of rancour?")
-                column(COL_RESULT_DIALOGUE, "You successfully create an amulet of rancour.")
+                column(COL_RESULT_DIALOGUE, "You successfully create a amulet of rancour.")
             }
 
             row("dbrow.crafting_necklace_of_rupture") {

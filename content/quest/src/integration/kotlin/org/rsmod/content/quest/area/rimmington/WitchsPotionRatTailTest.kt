@@ -7,7 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.objs.OpObjV2
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -44,7 +44,7 @@ class WitchsPotionRatTailTest {
             player.observerUUID = 1L
             player.setVarBit("varbit.witchs_potion_progress", 1)
             val other = registerPlayer(GROUND).apply { observerUUID = 2L }
-            val ratType = checkNotNull(ServerCacheManager.getNpc("npc.rat_indoors".asRSCM(RSCMType.NPC)))
+            val ratType = checkNotNull(ServerCacheManager.getNpc("npc.rat_indoors"))
             val tailId = TAIL.asRSCM(RSCMType.OBJ)
             fun tails() = deps.repo.findAll(GROUND).filter { it.type == tailId }
 
@@ -59,7 +59,7 @@ class WitchsPotionRatTailTest {
             val drop = killRat()
             val packet =
                 ZoneUpdateTransformer.toPersistentObjAdd(drop, player.observerUUID, drop.timerCycle)
-                    as ObjAdd
+                    as ObjAddV3
             assertNull(
                 ZoneUpdateTransformer.toPersistentObjAdd(drop, other.observerUUID, drop.timerCycle)
             )

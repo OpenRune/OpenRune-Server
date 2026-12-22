@@ -124,8 +124,7 @@ class CoalBagStorageHookTest {
     }
 
     private fun Player.inventory(name: String): Inventory {
-        val type = checkNotNull(ServerCacheManager.getInventory(name.asRSCM()))
-        return Inventory(type, arrayOfNulls(type.size)).also { it.owner = this }
+                return Inventory(name).also { it.owner = this }
     }
 
     companion object {

@@ -191,12 +191,12 @@ constructor(
         }
         val paid =
             if (sapling) {
-                val pot = checkNotNull(ServerCacheManager.getItem(PLANT_POT.asRSCM(RSCMType.OBJ)))
+                val pot = checkNotNull(ServerCacheManager.getItem(PLANT_POT))
                 invReplaceSlot(inv, slot, 1, pot).success
             } else invDel(inv, seed, crop.seedsPerPlant, strict = true).success
         if (!paid) return
         store(player, patch, PatchState(weeds = PatchState.CLEARED, cropIndex = crop.index, compost = current.compost))
-        val name = ServerCacheManager.getItem(seed.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: crop.name
+        val name = ServerCacheManager.getItem(seed)?.name?.lowercase() ?: crop.name
         val planted =
             when {
                 sapling -> "the $name"
@@ -493,7 +493,7 @@ constructor(
     }
 
     private fun transmitVarbit(loc: String): String? {
-        val type = ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC)) ?: return null
+        val type = ServerCacheManager.getObject(loc) ?: return null
         if (type.multiVarBit <= 0) return null
         return RSCM.getReverseMapping(RSCMType.VARBIT, type.multiVarBit).takeIf { it.isNotBlank() }
     }

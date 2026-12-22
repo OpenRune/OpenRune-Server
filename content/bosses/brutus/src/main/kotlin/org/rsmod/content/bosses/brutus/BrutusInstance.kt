@@ -156,8 +156,8 @@ constructor(
     private fun swapGates(session: InstanceSession) {
         for ((static, from, into) in GATE_SWAPS) {
             val coords = manager.resolveCoord(session, static) ?: continue
-            val fromType = ServerCacheManager.getObject(from.asRSCM(RSCMType.LOC)) ?: continue
-            val intoType = ServerCacheManager.getObject(into.asRSCM(RSCMType.LOC)) ?: continue
+            val fromType = ServerCacheManager.getObject(from) ?: continue
+            val intoType = ServerCacheManager.getObject(into) ?: continue
             val loc = locRepo.findExact(coords, fromType) ?: continue
             locRepo.change(loc, intoType, Int.MAX_VALUE)
         }

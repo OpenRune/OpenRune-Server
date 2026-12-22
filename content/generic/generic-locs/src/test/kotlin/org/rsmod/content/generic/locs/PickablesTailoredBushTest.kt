@@ -92,10 +92,7 @@ class PickablesTailoredBushTest {
             ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
         }
         player.inv =
-            Inventory(
-                checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                arrayOfNulls(28),
-            )
+            Inventory("inv.inv", 28)
         val clock = MapClock(100)
         val updates = ZoneUpdateMap()
         val collision = CollisionFlagMap()
@@ -162,7 +159,7 @@ class PickablesTailoredBushTest {
     }
 
     private fun pick() {
-        val base = ServerCacheManager.getObject(TAILORED.asRSCM())!!
+        val base = ServerCacheManager.getObject(TAILORED)!!
         val visible =
             ServerCacheManager.getObject(
                 when (player.vars[PICKS]) {

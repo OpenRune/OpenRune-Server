@@ -16,7 +16,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 class LevelUpGuideTest {
     @Test
     fun GameTestState.`unlock level marks the guide list and hints two cycles later`() =
-        runGameTest(LevelUpScript::class) {
+        runInjectedGameTest(GameTestScope::class, EveryLevelPopups(), LevelUpScript::class) {
             player.statAdvance("stat.attack", XP_TO_LEVEL_5, rate = 1.0, globalRate = 1.0)
             advance()
             assertEquals(2, player.vars[ATTACK_LIST])

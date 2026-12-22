@@ -1,12 +1,11 @@
 package org.rsmod.content.quest.area.varrock.childrenofthesun
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.music.MusicPlayer
+import org.rsmod.api.player.output.PrivateLocs
 import org.rsmod.api.player.output.locAddChangePrivate
 import org.rsmod.api.player.output.locDelPrivate
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -22,6 +21,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.loc.LocLayerConstants
 
 internal interface CotsScenes {
     suspend fun delegation(access: ProtectedAccess)
@@ -143,48 +143,27 @@ internal object CotsPlaces {
                 LocShapeGround,
                 0,
                 "loc.fai_varrock_dead_tree_noop",
-                "loc.fai_varrock_dead_tree",
             ),
             SceneLoc(
                 CoordGrid(3259, 3400),
                 LocShapeWall,
                 2,
                 "loc.vmq1_bandit_door_noop",
-                "loc.vmq1_bandit_door",
             ),
             SceneLoc(
                 CoordGrid(3262, 3403),
                 LocShapeGround,
                 2,
                 "loc.fai_varrock_ladder_noop",
-                "loc.fai_varrock_ladder",
             ),
         )
     val HideoutCutaway =
         listOf(
-            SceneLoc(CoordGrid(3262, 3396), LocShapeWall, 3, InvisibleWall, PoorWallDouble),
-            SceneLoc(CoordGrid(3263, 3396), LocShapeWall, 3, InvisibleWall, PoorWallDouble),
-            SceneLoc(
-                CoordGrid(3263, 3398),
-                4,
-                2,
-                InvisibleDecor,
-                "loc.fai_varrock_poor_wall_support2",
-            ),
-            SceneLoc(
-                CoordGrid(3262, 3396),
-                5,
-                3,
-                InvisibleDecor,
-                "loc.fai_varrock_poor_wall_support",
-            ),
-            SceneLoc(
-                CoordGrid(3263, 3396),
-                5,
-                3,
-                InvisibleDecor,
-                "loc.fai_varrock_poor_wall_crack",
-            ),
+            SceneLoc(CoordGrid(3262, 3396), LocShapeWall, 3, InvisibleWall),
+            SceneLoc(CoordGrid(3263, 3396), LocShapeWall, 3, InvisibleWall),
+            SceneLoc(CoordGrid(3263, 3398), 4, 2, InvisibleDecor),
+            SceneLoc(CoordGrid(3262, 3396), 5, 3, InvisibleDecor),
+            SceneLoc(CoordGrid(3263, 3396), 5, 3, InvisibleDecor),
         )
 
     val RoofArrival = CoordGrid(3203, 3474, 2)
@@ -210,21 +189,19 @@ internal object CotsPlaces {
             rate2 = RecordedRate2,
         )
     val CellGate = CoordGrid(3205, 3471, 2)
-    val CellGateClosed =
-        SceneLoc(CellGate, LocShapeWall, 1, "loc.vmq1_prisondoor_noop", "loc.vmq1_prisondoor")
-    val CellGateGone = SceneLoc(CellGate, LocShapeWall, 1, InvisibleWall, "loc.vmq1_prisondoor")
+    val CellGateClosed = SceneLoc(CellGate, LocShapeWall, 1, "loc.vmq1_prisondoor_noop")
+    val CellGateGone = SceneLoc(CellGate, LocShapeWall, 1, InvisibleWall)
     val CellGateOpenLeaf =
-        SceneLoc(CoordGrid(3205, 3472, 2), LocShapeWall, 2, "loc.vmq1_prisondoor_noop", null)
-    val CellGateLeafGone =
-        SceneLoc(CoordGrid(3205, 3472, 2), LocShapeWall, 2, InvisibleWall, null)
+        SceneLoc(CoordGrid(3205, 3472, 2), LocShapeWall, 2, "loc.vmq1_prisondoor_noop")
+    val CellGateLeafGone = SceneLoc(CoordGrid(3205, 3472, 2), LocShapeWall, 2, InvisibleWall)
     val CellCutaway =
         listOf(
-            SceneLoc(CoordGrid(3207, 3471, 2), LocShapeWall, 0, InvisibleWall, CastleWall),
-            SceneLoc(CoordGrid(3207, 3470, 2), 1, 0, InvisibleWall, CastleWall),
-            SceneLoc(CoordGrid(3206, 3470, 2), 9, 0, InvisibleWall, CastleWall),
-            SceneLoc(CoordGrid(3206, 3469, 2), 1, 0, InvisibleWall, CastleWall),
-            SceneLoc(CoordGrid(3205, 3469, 2), 9, 0, InvisibleWall, CastleWall),
-            SceneLoc(CoordGrid(3205, 3468, 2), LocShapeWall, 1, CastleWall, CastleWall, 1, 0),
+            SceneLoc(CoordGrid(3207, 3471, 2), LocShapeWall, 0, InvisibleWall),
+            SceneLoc(CoordGrid(3207, 3470, 2), 1, 0, InvisibleWall),
+            SceneLoc(CoordGrid(3206, 3470, 2), 9, 0, InvisibleWall),
+            SceneLoc(CoordGrid(3206, 3469, 2), 1, 0, InvisibleWall),
+            SceneLoc(CoordGrid(3205, 3469, 2), 9, 0, InvisibleWall),
+            SceneLoc(CoordGrid(3205, 3468, 2), LocShapeWall, 1, CastleWall),
         )
 
     private const val RecordedRate = 232
@@ -233,7 +210,6 @@ internal object CotsPlaces {
     private const val LocShapeGround = 10
     private const val InvisibleWall = "loc.invisable_nonblocking_wall_noshadow"
     private const val InvisibleDecor = "loc.invisible_typeq"
-    private const val PoorWallDouble = "loc.fai_varrock_poor_wall_double"
     private const val CastleWall = "loc.fai_varrock_castle_interior"
 }
 
@@ -352,7 +328,10 @@ constructor(
                 access.walk(CotsPlaces.EavesdropWindow)
             },
             teardown = {
-                player.restoreSceneLocs(CotsPlaces.HideoutNoOps + CotsPlaces.HideoutCutaway)
+                player.restoreSceneLocs(
+                    CotsPlaces.HideoutNoOps + CotsPlaces.HideoutCutaway,
+                    locRepo,
+                )
             },
         ) {
             awaitArrival(CotsPlaces.EavesdropWindow)
@@ -403,7 +382,8 @@ constructor(
             },
             teardown = {
                 player.restoreSceneLocs(
-                    CotsPlaces.CellCutaway + CotsPlaces.CellGateClosed + CotsPlaces.CellGateOpenLeaf
+                    CotsPlaces.CellCutaway + CotsPlaces.CellGateClosed + CotsPlaces.CellGateOpenLeaf,
+                    locRepo,
                 )
                 cast.restore()
             },
@@ -432,7 +412,7 @@ constructor(
     }
 
     private fun openCellGate() {
-        val type = ServerCacheManager.getObject(CellGateType.asRSCM(RSCMType.LOC)) ?: return
+        val type = ServerCacheManager.getObject(CellGateType) ?: return
         val gate = locRepo.findExact(CotsPlaces.CellGate, type) ?: return
         locRepo.del(gate, CellGateOpenTicks)
     }
@@ -504,24 +484,27 @@ internal class SceneLoc(
     val shape: Int,
     val angle: Int,
     val scene: String,
-    val original: String?,
-    val originalShape: Int = shape,
-    val originalAngle: Int = angle,
 )
 
 internal fun Player.showSceneLocs(locs: Iterable<SceneLoc>) {
-    for (loc in locs) sendLoc(loc.coords, loc.scene, loc.shape, loc.angle)
+    for (loc in locs) locAddChangePrivate(loc.coords, loc.scene, loc.shape, loc.angle)
 }
 
-internal fun Player.restoreSceneLocs(locs: Iterable<SceneLoc>) {
-    for (loc in locs) sendLoc(loc.coords, loc.original, loc.originalShape, loc.originalAngle)
-}
-
-private fun Player.sendLoc(coords: CoordGrid, loc: String?, shape: Int, angle: Int) {
-    if (loc == null) {
-        locDelPrivate(coords, shape, angle)
-    } else {
-        locAddChangePrivate(coords, loc, shape, angle)
+internal fun Player.restoreSceneLocs(locs: Iterable<SceneLoc>, locRepo: LocRepository) {
+    for (loc in locs) {
+        val layer = LocLayerConstants.of(loc.shape)
+        val worldLoc = locRepo.findAll(loc.coords).firstOrNull { it.layer == layer }
+        if (worldLoc == null) {
+            locDelPrivate(loc.coords, loc.shape, loc.angle)
+        } else {
+            PrivateLocs.addChange(
+                this,
+                loc.coords,
+                worldLoc.id,
+                worldLoc.shape.id,
+                worldLoc.angle.id,
+            )
+        }
     }
 }
 

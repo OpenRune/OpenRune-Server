@@ -375,36 +375,54 @@ constructor(
             startDialogue { needSupplies() }
             return
         }
-        if (invDel(inv, PmoonObj.BUILDING_SUPPLIES, 1).failure) return
+
         anim("seq.human_poh_build_wall")
         soundSynth("synth.poh_build_wood")
-        copy.campSpot.firstOrNull()?.let { locRepo.del(it, Int.MAX_VALUE) }
-        fadeOverlay(0, 255, 0, 0, FADE_DURATION)
-        delay(1)
-        minimapHideMap()
-        delay(1)
-        for (loc in copy.campSpot.drop(1)) locRepo.del(loc, Int.MAX_VALUE)
-        for (loc in copy.campScenery) locRepo.add(loc, Int.MAX_VALUE)
-        copy.campSpot.clear()
-        copy.campScenery.clear()
-        delay(1)
-        resetAnim()
-        fadeOverlay(0, 0, 0, 255, FADE_DURATION)
-        minimapReset()
-        delay(1)
-        anim("seq.human_pickuptable_walkmerge")
-        delay(2)
-        closeFadeOverlayNow()
+        copy.campSpot.removeFirstOrNull()?.let { locRepo.del(it, Int.MAX_VALUE) }
+        var finished = false
+        try {
+            fadeOverlay(0, 255, 0, 0, FADE_DURATION)
+            delay(1)
+            minimapHideMap()
+            delay(1)
+            restoreCampScenery(copy)
+            delay(1)
+            resetAnim()
+            fadeOverlay(0, 0, 0, 255, FADE_DURATION)
+            minimapReset()
+            delay(1)
+            anim("seq.human_pickuptable_walkmerge")
+            delay(2)
+            if (invDel(inv, PmoonObj.BUILDING_SUPPLIES, 1).failure) return
+            finished = true
+        } finally {
+            if (!finished) {
+                if (copies[player] === copy) {
+                    restoreCampScenery(copy)
+                    unbuildCamp(copy, site)
+                }
+                resetAnim()
+                minimapReset()
+            }
+            closeFadeOverlayNow()
+        }
         mes("You drink some tea from the newly built camp and find yourself feeling energised!")
+        site.markBuilt(player)
+        if (player.pmoonCampsBuilt == RuinsParts.CAMPS.size) {
+            player.pmoonStage = PmoonStage.CAMPS_BUILT
+        }
         say("Aaah, nothing like a nice cuppa tea!")
         anim("seq.human_eat")
         soundSynth("synth.liquid")
         player.runEnergy = Constants.run_max_energy
         UpdateRun.energy(player, player.runEnergy)
-        site.markBuilt(player)
-        if (player.pmoonCampsBuilt == RuinsParts.CAMPS.size) {
-            player.pmoonStage = PmoonStage.CAMPS_BUILT
-        }
+    }
+
+    private fun restoreCampScenery(copy: RuinsCopy) {
+        for (loc in copy.campSpot) locRepo.del(loc, Int.MAX_VALUE)
+        for (loc in copy.campScenery) locRepo.add(loc, Int.MAX_VALUE)
+        copy.campSpot.clear()
+        copy.campScenery.clear()
     }
 
     private fun ProtectedAccess.hasSupplies(): Boolean = inv.count(PmoonObj.BUILDING_SUPPLIES) > 0

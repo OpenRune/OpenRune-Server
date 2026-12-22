@@ -120,7 +120,7 @@ constructor(
         deps.extensionRegistry.register(DoomShockwave.SLAM_EXT) { ext -> slam(ext.npc, ext.target) }
         deps.extensionRegistry.register(DoomShockwave.END_EXT) { ext -> waves.remove(ext.npc)?.let(::end) }
 
-        val nodeType = ServerCacheManager.getNpc(NODE.asRSCM(RSCMType.NPC))!!
+        val nodeType = ServerCacheManager.getNpc(NODE)!!
         script.onNpcQueue(nodeType, "queue.death") { onNodeDeath(this) }
         script.onModifyNpcHit(nodeType) {
             val attacker = hit.playerAttacker(deps.playerList) ?: return@onModifyNpcHit

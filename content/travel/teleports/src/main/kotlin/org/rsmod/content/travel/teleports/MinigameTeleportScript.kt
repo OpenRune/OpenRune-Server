@@ -2,8 +2,6 @@ package org.rsmod.content.travel.teleports
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
@@ -77,7 +75,7 @@ constructor(
      * that minigame's `minigame_teleport` row.
      */
     private fun listGameId(tile: Int): Int {
-        val rows = ServerCacheManager.getEnum(LIST_ROWS.asRSCM(RSCMType.ENUM))?.values ?: return -1
+        val rows = ServerCacheManager.getEnum(LIST_ROWS)?.values ?: return -1
         val row = (rows[tile - 1] as? Number)?.toInt() ?: return -1
         return MinigameTeleportRow.getRow(row).id
     }

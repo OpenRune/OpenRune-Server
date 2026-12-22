@@ -50,7 +50,7 @@ public class Npc(
     }
 
     public constructor(type: String, coords: CoordGrid) : this(
-        requireNotNull(ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC))) {
+        requireNotNull(ServerCacheManager.getNpc(type)) {
             "NPC type '$type' not found in cache"
         },
     ) {
@@ -234,6 +234,7 @@ public class Npc(
         get() = type.name
 
     public var moveRestrict: MoveRestrict = type.moveRestrict
+        get() = walkMoveRestrict ?: field
 
     public val blockWalk: BlockWalk
         get() = type.blockWalk
@@ -268,6 +269,7 @@ public class Npc(
         abortRoute()
         moveSpeed = defaultMoveSpeed
         routeDestination.add(dest)
+        walkMoveRestrict = null
         arrivalAction = null
     }
 
@@ -284,21 +286,28 @@ public class Npc(
      * Walks the npc along a precomputed list of [waypoints] (e.g. the output of a pathfinder), running
      * [onArrival] once the route completes.
      */
-    public fun walk(waypoints: List<CoordGrid>, onArrival: (() -> Unit)? = null) {
+    public fun walk(
+        waypoints: List<CoordGrid>,
+        moveRestrictOverride: MoveRestrict? = null,
+        onArrival: (() -> Unit)? = null,
+    ) {
         abortRoute()
         moveSpeed = defaultMoveSpeed
         routeDestination.addAll(waypoints)
+        walkMoveRestrict = moveRestrictOverride
         arrivalAction = onArrival
     }
 
+    private var walkMoveRestrict: MoveRestrict? = null
     private var arrivalAction: (() -> Unit)? = null
 
     @InternalApi
     public fun processArrivalAction() {
-        val action = arrivalAction ?: return
         if (routeDestination.isNotEmpty()) {
             return
         }
+        walkMoveRestrict = null
+        val action = arrivalAction ?: return
         arrivalAction = null
         action()
     }
@@ -696,6 +705,12 @@ public class Npc(
     public fun isType(type: String): Boolean = this.type.isType(type)
 
     public fun isVisType(type: String): Boolean = this.visType.isType(type)
+
+    public val gameval: String
+        get() = type.gameval
+
+    public val visGameval: String
+        get() = visType.gameval
 
     /**
      * Returns the headbar associated with [headbar] param for the **current** npc [visType].

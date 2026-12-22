@@ -29,7 +29,12 @@ count = 25
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.roguetrader_carpetsller_top2"
+obj = "obj.roguetrader_carpetsller_legs"
+count = 25
+restockCycles = 50
+
+[[inventory.stock]]
+obj = "obj.roguetrader_carpetsller_top"
 count = 25
 restockCycles = 50
 
@@ -37,9 +42,3 @@ restockCycles = 50
 obj = "obj.roguetrader_carpetsller_legs2"
 count = 25
 restockCycles = 50
-
-[[inventory.stock]]
-obj = "obj.roguetrader_carpetsller_legs"
-count = 25
-restockCycles = 50
-

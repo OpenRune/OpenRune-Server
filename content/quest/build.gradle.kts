@@ -4,6 +4,12 @@ plugins {
     id("integration-test-suite")
 }
 
+kotlin {
+    target.compilations.named("integration") {
+        associateWith(target.compilations.getByName("main"))
+    }
+}
+
 dependencies {
     implementation(projects.api.instances)
     testImplementation(projects.api.invPlugin)

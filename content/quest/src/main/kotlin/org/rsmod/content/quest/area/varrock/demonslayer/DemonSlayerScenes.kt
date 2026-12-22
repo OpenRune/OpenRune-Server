@@ -217,7 +217,7 @@ constructor(
         access.delay(3)
         prysin.facePlayer(access.player)
         prysin.anim("seq.qip_ds_presenting_silverlight_start")
-        prysin.transmog(checkNotNull(ServerCacheManager.getNpc(PRYSIN_HOLDING.asRSCM(RSCMType.NPC))), 3)
+        prysin.transmog(checkNotNull(ServerCacheManager.getNpc(PRYSIN_HOLDING)), 3)
         access.delay(1)
         prysin.anim("seq.qip_ds_presenting_sword_middle")
         access.delay(1)

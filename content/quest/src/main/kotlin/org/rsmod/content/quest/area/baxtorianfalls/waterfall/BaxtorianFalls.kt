@@ -41,7 +41,7 @@ constructor(
         onOpLoc1(RIVER) { swim() }
         onApLoc1(ROCK) { apRock(it.loc) { swim() } }
         onOpLoc1(ROCK) { rockOp() }
-        val inventory = ServerCacheManager.fromComponent(INVENTORY.asRSCM(RSCMType.COMPONENT))
+        val inventory = ServerCacheManager.fromComponent(INVENTORY)
         onApLocT(ROCK, inventory) {
             if (it.objType?.id == ROPE.asRSCM(RSCMType.OBJ)) {
                 apRock(it.loc) { ropeAcross(it.loc) }

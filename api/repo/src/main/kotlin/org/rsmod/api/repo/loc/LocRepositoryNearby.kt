@@ -1,8 +1,6 @@
 package org.rsmod.api.repo.loc
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.game.map.collision.tilesInChebyshevSquare
 import org.rsmod.map.CoordGrid
 
@@ -18,7 +16,7 @@ public fun LocRepository.locNearby(
 ): Boolean {
 
     val types = locTypeInternals.mapNotNull {
-        ServerCacheManager.getObject(it.asRSCM(RSCMType.LOC))
+        ServerCacheManager.getObject(it)
     }
 
     for (t in origin.tilesInChebyshevSquare(radius, exclude)) {

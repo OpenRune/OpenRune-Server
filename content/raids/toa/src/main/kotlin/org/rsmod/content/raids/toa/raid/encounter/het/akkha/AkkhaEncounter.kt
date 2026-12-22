@@ -4,6 +4,7 @@ import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.instances.InstanceSession
+import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.output.mes
 import org.rsmod.content.raids.toa.raid.ToaRaid
 import org.rsmod.content.raids.toa.raid.ToaRoom
@@ -13,6 +14,7 @@ import org.rsmod.content.raids.toa.raid.encounter.ToaBossLoot
 import org.rsmod.content.raids.toa.raid.encounter.ToaCombatant
 import org.rsmod.content.raids.toa.raid.encounter.ToaDeath
 import org.rsmod.content.raids.toa.raid.encounter.ToaFight
+import org.rsmod.content.raids.toa.raid.encounter.ToaRooms
 import org.rsmod.content.raids.toa.raid.encounter.ToaStage
 import org.rsmod.content.raids.toa.raid.encounter.npcType
 import org.rsmod.game.entity.Npc
@@ -51,7 +53,6 @@ class AkkhaEncounter(
     internal val shadows = AkkhaShadows(this)
     internal val finalStand = AkkhaFinalStand(this)
 
-    private var capped = false
     private var lastAttacked = 0
     internal val trail = AkkhaTrail(this)
     internal val detonate = AkkhaDetonate(this)
@@ -130,10 +131,8 @@ class AkkhaEncounter(
         if (stage != ToaStage.STARTED || boss !== akkha) return
         if (hit.isFromPlayer) shadows.disrupt()
         hpBar?.update()
-        if (capped) {
-            memory.clear()
-            trail.clear()
-            finalStand.begin(boss)
+        if (boss.hitpoints == 1 && hit.damage > 0) {
+            beginFinalStand(boss)
         } else if (boss.hitpoints > 0) {
             shadows.onAkkhaHit(boss)
         }
@@ -160,18 +159,30 @@ class AkkhaEncounter(
     }
 
     internal fun modifyAkkhaHit(boss: Npc, hit: HitBuilder) {
-        if (boss !== akkha || !hit.isFromPlayer) return
-        val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.bossDeps.playerList) }
-        if (attacker != null && effects.isFrozen(attacker)) attacker.actionDelay += 1
-        if (shadows.shielded(boss)) {
-            hit.damage = 0
-            attacker?.mes(SHIELDED_TEXT)
-        } else if (capped || hit.type == style.protectedFrom) {
-            hit.damage = 0
-        } else if (hit.damage >= boss.hitpoints) {
-            hit.damage = boss.hitpoints - 1
-            capped = true
+        if (boss !== akkha) return
+        if (hit.isFromPlayer) {
+            val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.bossDeps.playerList) }
+            if (attacker != null && effects.isFrozen(attacker)) attacker.actionDelay += 1
+            if (shadows.shielded(boss)) {
+                hit.damage = 0
+                attacker?.mes(SHIELDED_TEXT)
+                return
+            }
+            if (hit.type == style.protectedFrom) {
+                hit.damage = 0
+                return
+            }
         }
+        if (hit.damage == 0) return
+        val pendingDamage = boss.queueList.sumOf("queue.hit") { (it as Hit).damage }
+        val available = (boss.hitpoints - pendingDamage - 1).coerceAtLeast(0)
+        hit.damage = hit.damage.coerceAtMost(available)
+    }
+
+    private fun beginFinalStand(boss: Npc) {
+        memory.clear()
+        trail.clear()
+        finalStand.begin(boss)
     }
 
     internal fun modifyFinalHit(npc: Npc, hit: HitBuilder) {
@@ -227,7 +238,6 @@ class AkkhaEncounter(
         trail.clear()
         shadows.clear()
         finalStand.clear()
-        capped = false
         lastAttacked = deps.mapClock.cycle
         lastSpecial = null
         withTrail = false
@@ -283,10 +293,7 @@ class AkkhaEncounter(
     internal fun debugFinalStand(): String? {
         val boss = akkha
         if (stage != ToaStage.STARTED || boss == null) return "The fight isn't running."
-        capped = true
-        memory.clear()
-        trail.clear()
-        finalStand.begin(boss)
+        beginFinalStand(boss)
         return null
     }
 
@@ -339,6 +346,19 @@ class AkkhaEncounter(
         const val SHIELDED_TEXT =
             "Akkha is currently immune to your attacks, but his shadows are still disrupted."
         const val IMMUNE_TEXT = "This shadow is currently immune to your attacks."
+    }
+}
+
+internal class AkkhaHitpointsFloor : NpcHitpointsFloorHook {
+    override fun floor(npc: Npc, hit: Hit): Int {
+        if (hit.damage == 0 || npc.type.internalName != AkkhaNpcs.SPAWN) return 0
+        val room = ToaRooms.of<AkkhaEncounter>(npc) ?: return 0
+        if (room.stage != ToaStage.STARTED || npc !== room.akkha) return 0
+        return when (room.finalStand.phase) {
+            AkkhaFinalStand.Phase.NONE -> 1
+            AkkhaFinalStand.Phase.PENDING -> npc.hitpoints
+            AkkhaFinalStand.Phase.ACTIVE -> 0
+        }
     }
 }
 

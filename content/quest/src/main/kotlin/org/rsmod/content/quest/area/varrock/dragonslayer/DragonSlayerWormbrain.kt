@@ -37,7 +37,7 @@ constructor(
     private val worldQueues: WorldQueueList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        val wormbrain = ServerCacheManager.getNpc(WORMBRAIN.asRSCM(RSCMType.NPC))!!
+        val wormbrain = ServerCacheManager.getNpc(WORMBRAIN)!!
         onNpcHit(wormbrain) { onImpact(npc, hit) }
         onOpNpc1(WORMBRAIN) { startDialogue(it.npc) { wormbrain() } }
         onApNpc1(WORMBRAIN) {

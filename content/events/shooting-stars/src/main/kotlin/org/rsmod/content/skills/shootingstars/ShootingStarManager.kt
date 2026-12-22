@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.shootingstars
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
@@ -11,6 +9,8 @@ import kotlin.random.Random
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -20,6 +20,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.headbar.Headbar
+import org.rsmod.game.interact.InteractionLocOp
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -34,6 +36,8 @@ val DISCOVERER_BONUS_REMAINING =
     AttributeKey<Int>(persistenceKey = "shooting_star_discoverer_bonus")
 val ALL_TIME_TOTAL_DUST = AttributeKey<Int>(persistenceKey = "shooting_star_all_time_dust")
 val SEEN_SHOOTING_STAR = AttributeKey<Boolean>(persistenceKey = "shooting_star_seen")
+
+private var Player.nextStarChipCycle by intVarp("varp.shooting_star_next_chip_cycle")
 
 @Singleton
 class ShootingStarManager
@@ -71,9 +75,7 @@ constructor(
     private var impactEndCycle = 0
     private var crashWarningCycle = 0
     private var pendingCrashLocation: ShootingStarLocationsRow? = null
-    private var layerStartedCycle = 0
-    private var layerMiningStarted = false
-    private var underLevelProgressCycles = 0
+    private var layerProgressCycles = 0
     private var settings: ShootingstarsSettings = ShootingstarsSettings()
 
     fun bindSettings(settings: ShootingstarsSettings) {
@@ -82,12 +84,8 @@ constructor(
 
     fun currentStage(): ShootingStarStage = ShootingStarStages.ALL[stageIndex]
 
-    fun percentageToNextLevel(): Int {
-        val elapsed = layerElapsedCycles()
-        return ((elapsed.toDouble() / ShootingStarStages.LAYER_DURATION_CYCLES) * 100)
-            .toInt()
-            .coerceIn(0, 100)
-    }
+    fun percentageToNextLevel(): Int =
+        layerProgressCycles * 100 / ShootingStarStages.LAYER_DURATION_CYCLES
 
     fun isActiveStar(loc: BoundLocInfo): Boolean {
         if (!active) return false
@@ -173,10 +171,12 @@ constructor(
             return
         }
 
-        if (active && layerMiningStarted) {
+        val loc = starLoc
+        if (loc != null && playerList.any { it.isMiningStar(loc) }) {
+            layerProgressCycles++
             updateHeadbar()
-            if (layerElapsedCycles() >= ShootingStarStages.LAYER_DURATION_CYCLES) {
-                advanceStage()
+            if (layerProgressCycles == ShootingStarStages.LAYER_DURATION_CYCLES) {
+                advanceStage(loc)
             }
         }
 
@@ -207,7 +207,7 @@ constructor(
         )
 
         val type =
-            ServerCacheManager.getNpc("npc.star_invisible_2x2_npc".asRSCM(RSCMType.NPC))
+            ServerCacheManager.getNpc("npc.star_invisible_2x2_npc")
                 ?: run {
                     startLandingImpact(location)
                     return
@@ -267,7 +267,7 @@ constructor(
 
         // tickDuration is game cycles; totalDelay is client frames and must not be used here.
         val animDelay =
-            ServerCacheManager.getAnim(CRASH_IMPACT_ANIM.asRSCM(RSCMType.SEQ))
+            ServerCacheManager.getAnim(CRASH_IMPACT_ANIM)
                 ?.tickDuration
                 ?.takeIf { it > 0 }
                 ?: CRASH_IMPACT_FALLBACK_CYCLES
@@ -284,9 +284,7 @@ constructor(
 
         discoveredBy = null
         stageIndex = ShootingStarStages.rollInitialStageIndex()
-        layerMiningStarted = false
-        layerStartedCycle = 0
-        underLevelProgressCycles = 0
+        layerProgressCycles = 0
         active = true
         currentLocation = location
         nextLocation = null
@@ -356,29 +354,20 @@ constructor(
         }
     }
 
-    fun noteDiscovery(player: Player) {
+    fun noteDiscovery(player: Player): Boolean {
         player.attr[SEEN_SHOOTING_STAR] = true
-        if (discoveredBy != null) return
+        if (discoveredBy != null) return false
         discoveredBy = player.displayName
         player.attr[DISCOVERER_BONUS_REMAINING] = DISCOVERER_BONUS_DUST
-        player.mes("You are the first player to mine this star!")
-        player.mes(
-            "Congratulations! You were the first person to find this star! " +
-                "Your stardust will be doubled for the next $DISCOVERER_BONUS_DUST dust you mine!",
-        )
+        return true
     }
 
-    fun startLayerMining() {
-        if (layerMiningStarted) return
-        layerMiningStarted = true
-        layerStartedCycle = mapClock.cycle
-    }
+    fun chipUnderLevelProgress(player: Player) {
+        val cap = ShootingStarStages.LAYER_DURATION_CYCLES - 1
+        if (layerProgressCycles == cap || mapClock.cycle < player.nextStarChipCycle) return
 
-    fun chipUnderLevelProgress() {
-        if (layerMiningStarted) return
-        underLevelProgressCycles =
-            (underLevelProgressCycles + UNDER_LEVEL_CHIP_CYCLES)
-                .coerceAtMost(ShootingStarStages.LAYER_DURATION_CYCLES - 1)
+        player.nextStarChipCycle = mapClock.cycle + UNDER_LEVEL_CHIP_CYCLES
+        layerProgressCycles = (layerProgressCycles + UNDER_LEVEL_CHIP_CYCLES).coerceAtMost(cap)
         updateHeadbar()
     }
 
@@ -394,11 +383,16 @@ constructor(
     }
 
     fun clearStar(announce: Boolean, replacedByNewStar: Boolean = false) {
+        val loc = starLoc
         for (player in playerList) {
             if (player.attr[MINING_STAR] != true) {
                 continue
             }
+            val mining = loc != null && player.isMiningStar(loc)
             player.attr[MINING_STAR] = false
+            if (!mining) {
+                continue
+            }
             player.cancelActiveCoroutine()
             player.clearInteraction()
             player.resetAnim()
@@ -413,20 +407,16 @@ constructor(
             }
         }
 
-        starLoc?.let { locRepo.del(it, Int.MAX_VALUE) }
+        loc?.let { locRepo.del(it, Int.MAX_VALUE) }
         starLoc = null
         removeHeadbarNpc()
         active = false
-        layerMiningStarted = false
-        layerStartedCycle = 0
-        underLevelProgressCycles = 0
+        layerProgressCycles = 0
     }
 
-    private fun advanceStage() {
+    private fun advanceStage(previous: LocInfo) {
         stageIndex++
-        layerMiningStarted = false
-        layerStartedCycle = 0
-        underLevelProgressCycles = 0
+        layerProgressCycles = 0
 
         if (stageIndex >= ShootingStarStages.ALL.size) {
             clearStar(announce = true)
@@ -434,7 +424,7 @@ constructor(
         }
 
         val coords = currentLocation?.coords ?: return
-        starLoc?.let { locRepo.del(it, Int.MAX_VALUE) }
+        locRepo.del(previous, Int.MAX_VALUE)
         starLoc =
             locRepo.add(
                 coords,
@@ -446,27 +436,26 @@ constructor(
         spawnHeadbarNpc(coords)
 
         for (player in playerList) {
-            if (player.attr[MINING_STAR] == true) {
+            if (player.isMiningStar(previous)) {
                 player.mes("The star has depleted slightly.")
             }
         }
     }
 
-    private fun layerElapsedCycles(): Int {
-        val activeElapsed =
-            if (layerMiningStarted && layerStartedCycle > 0) {
-                (mapClock.cycle - layerStartedCycle).coerceAtLeast(0)
-            } else {
-                0
-            }
-        return (activeElapsed + underLevelProgressCycles)
-            .coerceAtMost(ShootingStarStages.LAYER_DURATION_CYCLES)
+    private fun Player.isMiningStar(loc: LocInfo): Boolean {
+        if (attr[MINING_STAR] != true || pendingLogout || loggingOut || isAccessProtected ||
+            hitpoints <= 0 || coords.level != loc.coords.level
+        ) {
+            return false
+        }
+        val op = interaction as? InteractionLocOp ?: return false
+        return op.op == InteractionOp.Op3 && op.target.id == loc.id && op.target.coords == loc.coords
     }
 
     private fun spawnHeadbarNpc(coords: CoordGrid) {
         removeHeadbarNpc()
         val type =
-            ServerCacheManager.getNpc("npc.star_headbar_npc".asRSCM(RSCMType.NPC)) ?: return
+            ServerCacheManager.getNpc("npc.star_headbar_npc") ?: return
         val npc = Npc(type, coords)
         npc.mode = NpcMode.None
         npc.hitpoints = ShootingStarStages.LAYER_DURATION_CYCLES
@@ -485,12 +474,12 @@ constructor(
     private fun updateHeadbar() {
         val npc = headbarNpc ?: return
         val maxHp = ShootingStarStages.LAYER_DURATION_CYCLES
-        val curHp = (maxHp - layerElapsedCycles()).coerceAtLeast(0)
+        val curHp = maxHp - layerProgressCycles
         npc.hitpoints = curHp
         npc.baseHitpointsLvl = maxHp
 
         val headbarType =
-            ServerCacheManager.getHealthBar("headbar.shooting_star".asRSCM(RSCMType.HEADBAR))
+            ServerCacheManager.getHealthBar("headbar.shooting_star")
                 ?: return
         val fill = if (maxHp <= 0) 0 else (curHp * headbarType.segments) / maxHp
         npc.showHeadbar(

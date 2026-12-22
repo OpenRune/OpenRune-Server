@@ -56,7 +56,7 @@ class DiangoHolidayItems : PluginScript() {
     }
 
     private fun holidayItem(index: Int) =
-        ServerCacheManager.getEnum(HOLIDAY_ITEMS.asRSCM(RSCMType.ENUM))
+        ServerCacheManager.getEnum(HOLIDAY_ITEMS)
             ?.values
             ?.get(index)
             ?.let { ServerCacheManager.getItem((it as Number).toInt()) }

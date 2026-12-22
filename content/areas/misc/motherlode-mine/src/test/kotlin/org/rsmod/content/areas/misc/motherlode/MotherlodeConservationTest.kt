@@ -2,7 +2,6 @@ package org.rsmod.content.areas.misc.motherlode
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.coroutines.Continuation
@@ -185,7 +184,7 @@ class MotherlodeConservationTest {
                 }
             }
             repeat(untracked) { player.inv[slot++] = InvObj(MotherlodeMine.PAYDIRT, 1) }
-            val type = checkNotNull(ServerCacheManager.getObject("loc.motherlode_hopper".asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getObject("loc.motherlode_hopper"))
             val loc = BoundLocInfo(player.coords, LocEntity(type.id, 10, 0), 0, 1, 1, 0)
             val access = ProtectedAccess(player, GameCoroutine("motherlode-test"), context)
             var outcome: Result<Unit>? = null
@@ -214,7 +213,7 @@ class MotherlodeConservationTest {
         }
 
         private fun inventory(name: String, size: Int) =
-            Inventory(checkNotNull(ServerCacheManager.getInventory(name.asRSCM())), arrayOfNulls(size))
+            Inventory(name, size)
     }
 
     companion object {

@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.cooking
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
@@ -15,7 +13,7 @@ class BurntPieEvents : PluginScript() {
     }
 
     private fun ProtectedAccess.emptyDish(slot: Int) {
-        val dish = checkNotNull(ServerCacheManager.getItem("obj.piedish".asRSCM(RSCMType.OBJ)))
+        val dish = checkNotNull(ServerCacheManager.getItem("obj.piedish"))
         if (invReplaceSlot(inv, slot, 1, dish).failure) {
             return
         }

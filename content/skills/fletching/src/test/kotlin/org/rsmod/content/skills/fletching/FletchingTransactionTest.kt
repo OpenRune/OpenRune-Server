@@ -20,8 +20,8 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.PlayerQueueEvents
-import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -58,23 +58,22 @@ class FletchingTransactionTest {
     @Test
     fun `a short stack of shafts makes a partial arrow set and pays xp pro rata`() {
         val f = Fixture()
-        f.give(0, HEADLESS, 7)
-        f.give(7, BRONZE_HEADS, 7)
-        f.use(0, 7)
+        f.giveStack(0, HEADLESS, 7)
+        f.giveStack(1, BRONZE_HEADS, 7)
+        f.use(0, 1)
         f.drain()
 
         assertEquals(7, f.count(BRONZE_ARROW))
         assertEquals(0, f.count(HEADLESS))
         assertEquals(0, f.count(BRONZE_HEADS))
-        val paid = f.fineXp(FLETCHING)
-        assertTrue(paid in 1 until 125) { "partial set paid $paid fine xp" }
+        assertEquals(91, f.fineXp(FLETCHING))
     }
 
     @Test
     fun `a full inventory with no room for the output leaves every item untouched`() {
         val f = Fixture()
-        f.give(0, KNIFE)
-        f.give(1, LOGS)
+        f.giveStack(0, SHAFT, 30)
+        f.giveStack(1, FEATHER, 30)
         f.fillRemaining(SPADE)
         val before = f.snapshot()
 
@@ -82,20 +81,36 @@ class FletchingTransactionTest {
         f.drain()
 
         assertEquals(before, f.snapshot())
-        assertEquals(1, f.count(LOGS))
-        assertEquals(0, f.count(SHAFT))
+        assertEquals(0, f.count(HEADLESS))
         assertEquals(0, f.fineXp(FLETCHING))
+    }
+
+    @Test
+    fun `a full inventory still cuts shafts into the slot the log frees`() {
+        val f = Fixture()
+        f.give(0, KNIFE)
+        f.give(1, LOGS)
+        f.fillRemaining(SPADE)
+
+        f.use(0, 1)
+        f.drain()
+
+        assertEquals(0, f.count(LOGS))
+        assertEquals(15, f.count(SHAFT))
+        assertEquals(1, f.count(KNIFE))
+        assertEquals(26, f.count(SPADE))
+        assertEquals(50, f.fineXp(FLETCHING))
     }
 
     @Test
     fun `an output stack at the maximum rolls the whole craft back`() {
         val f = Fixture()
-        f.give(0, HEADLESS, 15)
-        f.give(15, BRONZE_HEADS, 15)
-        f.giveStack(20, BRONZE_ARROW, Int.MAX_VALUE)
+        f.giveStack(0, HEADLESS, 15)
+        f.giveStack(1, BRONZE_HEADS, 15)
+        f.giveStack(2, BRONZE_ARROW, Int.MAX_VALUE)
         val before = f.snapshot()
 
-        f.use(0, 15)
+        f.use(0, 1)
         f.drain()
 
         assertEquals(before, f.snapshot())
@@ -108,12 +123,13 @@ class FletchingTransactionTest {
         val f = Fixture()
         f.give(0, KNIFE)
         f.give(1, LOGS)
+        val before = f.snapshot()
 
         f.use(0, 1, slotOfB = 5)
         f.drain()
 
-        assertEquals(1, f.count(LOGS))
-        assertEquals(0, f.count(SHAFT))
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp(FLETCHING))
     }
 
     @Test
@@ -232,6 +248,7 @@ class FletchingTransactionTest {
         private val context =
             ProtectedAccessContextFactory.empty()
                 .copy(getEventBus = { events }, getAlignment = { TextAlignment() })
+        private val interactions = HeldUInteractions(events)
         private var result: Result<Unit>? = null
         val player =
             Player().apply {
@@ -242,15 +259,9 @@ class FletchingTransactionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
                 statMap.setXP(FLETCHING, 14_000_000)
                 statMap.setBaseLevel(FLETCHING, 99)
                 statMap.setCurrentLevel(FLETCHING, 99)
@@ -307,17 +318,11 @@ class FletchingTransactionTest {
             return buildList { while (iterator.hasNext()) add(iterator.next()) }
         }
 
+        // Direct events bypass stale-slot validation.
         fun use(a: Int, b: Int, slotOfA: Int = a, slotOfB: Int = b) {
-            val first = checkNotNull(player.inv[a]).id
-            val second = checkNotNull(player.inv[b]).id
-            val key = EventBus.composeLongKey(first, second)
-            val forward = events.contains(HeldUEvents.Type::class.java, key)
-            val (x, xSlot, y, ySlot) =
-                if (forward) listOf(first, slotOfA, second, slotOfB)
-                else listOf(second, slotOfB, first, slotOfA)
-            val xType = checkNotNull(ServerCacheManager.getItem(x))
-            val yType = checkNotNull(ServerCacheManager.getItem(y))
-            start { events.publish(this, HeldUEvents.Type(xType, xSlot, yType, ySlot)) }
+            val first = ServerCacheManager.getItem(checkNotNull(player.inv[a]).id)!!
+            val second = ServerCacheManager.getItem(checkNotNull(player.inv[b]).id)!!
+            start { interactions.interact(this, player.inv, first, slotOfA, second, slotOfB) }
             answer()
         }
 
@@ -394,6 +399,7 @@ class FletchingTransactionTest {
         private const val SPADE = "obj.spade"
         private const val LOGS = "obj.logs"
         private const val SHAFT = "obj.arrow_shaft"
+        private const val FEATHER = "obj.feather"
         private const val HEADLESS = "obj.headless_arrow"
         private const val BRONZE_HEADS = "obj.bronze_arrowheads"
         private const val BRONZE_ARROW = "obj.bronze_arrow"
