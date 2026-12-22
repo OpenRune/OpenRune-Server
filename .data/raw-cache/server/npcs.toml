@@ -1414,6 +1414,9 @@ respawnRate = 17
 "param.killcount_varp"="varp.total_kbd_kills"
 "param.boss_hp_bar_mode"=1
 "param.npc_attack_type"="category.attacktype_stab"
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
 
 [[npc]]
 id = "npc.wilderness_capeseller_1"
@@ -7889,6 +7892,7 @@ respawnRate = 15
 id = "npc.bronze_dragon"
 inherit = "npc.bronze_dragon"
 respawnRate = 30
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -7900,6 +7904,7 @@ respawnRate = 30
 [[npc]]
 id = "npc.bronze_dragon_strongholdcave"
 inherit = "npc.bronze_dragon_strongholdcave"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -7911,6 +7916,7 @@ inherit = "npc.bronze_dragon_strongholdcave"
 [[npc]]
 id = "npc.iron_dragon"
 inherit = "npc.iron_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -7922,6 +7928,7 @@ inherit = "npc.iron_dragon"
 [[npc]]
 id = "npc.iron_dragon_strongholdcave"
 inherit = "npc.iron_dragon_strongholdcave"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -7933,6 +7940,7 @@ inherit = "npc.iron_dragon_strongholdcave"
 [[npc]]
 id = "npc.steel_dragon"
 inherit = "npc.steel_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -7944,6 +7952,7 @@ inherit = "npc.steel_dragon"
 [[npc]]
 id = "npc.steel_dragon_strongholdcave"
 inherit = "npc.steel_dragon_strongholdcave"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -11606,6 +11615,7 @@ inherit = "npc.waterfiend_strongholdcave"
 [[npc]]
 id = "npc.brut_green_dragon"
 inherit = "npc.brut_green_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
@@ -11618,6 +11628,7 @@ inherit = "npc.brut_green_dragon"
 id = "npc.brut_mithril_dragon"
 inherit = "npc.brut_mithril_dragon"
 respawnRate = 30
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -14924,6 +14935,7 @@ respawnRate = 30
 [[npc]]
 id = "npc.kourend_bronze_dragon"
 inherit = "npc.kourend_bronze_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -14935,6 +14947,7 @@ inherit = "npc.kourend_bronze_dragon"
 [[npc]]
 id = "npc.kourend_iron_dragon"
 inherit = "npc.kourend_iron_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -14946,6 +14959,7 @@ inherit = "npc.kourend_iron_dragon"
 [[npc]]
 id = "npc.kourend_steel_dragon"
 inherit = "npc.kourend_steel_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -15076,6 +15090,7 @@ inherit = "npc.kourend_rockcrab"
 [[npc]]
 id = "npc.kourend_red_dragon"
 inherit = "npc.kourend_red_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
@@ -15087,6 +15102,7 @@ inherit = "npc.kourend_red_dragon"
 [[npc]]
 id = "npc.kourend_black_dragon"
 inherit = "npc.kourend_black_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
@@ -15911,6 +15927,7 @@ inherit = "npc.poh_rune_dragon"
 [[npc]]
 id = "npc.adamant_dragon"
 inherit = "npc.adamant_dragon"
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -15923,6 +15940,7 @@ inherit = "npc.adamant_dragon"
 id = "npc.rune_dragon"
 inherit = "npc.rune_dragon"
 respawnRate = 30
+attackRange = 10
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
@@ -18481,6 +18499,10 @@ inherit = "npc.lava_dragon2"
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]
 id = "npc.lava_dragon3"
@@ -18488,6 +18510,10 @@ inherit = "npc.lava_dragon3"
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]
 id = "npc.tlati_mossgiant01"
@@ -18619,6 +18645,10 @@ inherit = "npc.green_dragon_myth_guild"
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]
 id = "npc.pmoon_boss_blood_moon"
@@ -18753,6 +18783,10 @@ inherit = "npc.green_dragon_myth_guild_2"
 [npc.params]
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]
 id = "npc.wildy_zombie_pirate_1"
@@ -19306,6 +19340,7 @@ inherit = "npc.frost_dragon"
 "param.attack_anim"="seq.dragon_attack"
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
+"param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
 id = "npc.sarim_seagull_pier_big_outdoors"
@@ -22896,6 +22931,7 @@ inherit = "npc.shayzien_soldier_f1"
 [[npc]]
 id = "npc.kourend_blue_dragon"
 inherit = "npc.kourend_blue_dragon"
+attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.dragon_attack"
 "param.defend_anim"="seq.dragon_block"
@@ -26396,3 +26432,31 @@ attackRange = 8
 "param.proj_type"="projanim.monkey_arrow"
 "param.attack_sound"="synth.arrowlaunch2"
 "param.proj_launch_height"=24
+
+[[npc]]
+id = "npc.blue_dragon_tapoyauik_1"
+inherit = "npc.blue_dragon_tapoyauik_1"
+[npc.params]
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.blue_dragon_tapoyauik_2"
+inherit = "npc.blue_dragon_tapoyauik_2"
+[npc.params]
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.brutal_blue_dragon_tapoyauik"
+inherit = "npc.brutal_blue_dragon_tapoyauik"
+attackRange = 10
+[npc.params]
+"param.death_anim"="seq.dragon_death"
+"param.defend_anim"="seq.dragon_block"
+"param.attack_anim"="seq.dragon_attack"
+"param.npc_attack_type"="category.attacktype_slash"

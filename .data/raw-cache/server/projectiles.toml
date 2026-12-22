@@ -469,3 +469,113 @@ angle = 10
 lengthAdjustment = 26
 progress = 56
 stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_fireball"
+startHeight = 172
+endHeight = 124
+delay = 51
+angle = 32
+lengthAdjustment = -5
+progress = 127
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_spell"
+startHeight = 70
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = 29
+progress = 128
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_wave"
+startHeight = 70
+endHeight = 92
+delay = 51
+angle = 10
+lengthAdjustment = 0
+progress = 180
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_bolt"
+startHeight = 70
+endHeight = 112
+delay = 51
+angle = 10
+lengthAdjustment = 39
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_special_bolt"
+startHeight = 70
+endHeight = 124
+delay = 51
+angle = 5
+lengthAdjustment = 9
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.rune_dragon_vortex"
+startHeight = 70
+endHeight = 0
+delay = 51
+angle = 10
+lengthAdjustment = 39
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.rune_dragon_vortex_far"
+startHeight = 70
+endHeight = 0
+delay = 51
+angle = 20
+lengthAdjustment = 69
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.adamant_dragon_poison"
+startHeight = 70
+endHeight = 0
+delay = 51
+angle = 0
+lengthAdjustment = 99
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.adamant_dragon_poison_splash"
+startHeight = 0
+endHeight = 0
+delay = 5
+angle = 32
+lengthAdjustment = 55
+progress = 0
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.adamant_dragon_poison_splash_late"
+startHeight = 0
+endHeight = 0
+delay = 5
+angle = 32
+lengthAdjustment = 85
+progress = 0
+stepMultiplier = 0
