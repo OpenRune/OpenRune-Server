@@ -3,12 +3,12 @@ package org.rsmod.content.skills.herblore.decanting
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.HeldStacks
 import org.rsmod.api.invtx.InvCost
 import org.rsmod.api.invtx.InvGain
 import org.rsmod.api.invtx.invConsumeAndAdd
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.game.entity.Player
-import org.rsmod.game.inv.Inventory
 
 /** Pours every potion a player carries into vessels of one dose, buying any vessels that are missing. */
 class PotionDecanter @Inject constructor(private val prices: MarketPrices) {
@@ -99,24 +99,6 @@ class PotionDecanter @Inject constructor(private val prices: MarketPrices) {
         val main = gains.first()
         val result = invConsumeAndAdd(inv, consume, main.obj, main.count, gains.drop(1))
         return if (result.success) Pour.Poured else Pour.ShortOfSpace
-    }
-
-    private class HeldStacks(inv: Inventory, private val type: ItemServerType) {
-        val noted: Long = if (type.canCert) inv.countOf(type.certlink) else 0L
-        private val unnoted: Long = inv.countOf(type.id)
-
-        val total: Long
-            get() = noted + unnoted
-
-        fun costs(count: Long): List<InvCost> {
-            val fromNotes = minOf(count, noted)
-            return listOf(type.certlink to fromNotes, type.id to count - fromNotes)
-                .filter { (_, amount) -> amount > 0 }
-                .map { (obj, amount) -> InvCost(obj, amount.toInt()) }
-        }
-
-        private fun Inventory.countOf(obj: Int): Long =
-            objs.sumOf { if (it?.id == obj) it.count.toLong() else 0L }
     }
 
     companion object {
