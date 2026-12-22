@@ -384,6 +384,7 @@ private fun Player.closeModal(interf: UserInterface, target: Component, eventBus
     }
 
     publishClosed(interf, target, eventBus)
+    resetMobileChatModal(target)
 
     closeOverlayChildren(interf, eventBus)
 }
@@ -439,8 +440,20 @@ public fun Player.closeSubs(from: Component, eventBus: EventBus) {
         publishClosed(remove, from, eventBus)
 
         closeOverlayChildren(remove, eventBus)
+        resetMobileChatModal(from)
     }
 }
+
+private fun Player.resetMobileChatModal(target: Component) {
+    if (!ui.clientPlatform.isMobile) {
+        return
+    }
+    if (target.packed == CHAT_MODAL_COMPONENT.asRSCM(RSCMType.COMPONENT)) {
+        setMobileChatModalUnclamp(0)
+    }
+}
+
+private const val CHAT_MODAL_COMPONENT = "component.chatbox:chatmodal"
 
 /**
  * Similar to [closeSubs], but only triggers "close sub" scripts and does _not_ send [IfCloseSub]
@@ -695,25 +708,56 @@ internal fun Player.ifChatNpcSpecific(
     pauseText: String,
     lineHeight: Int,
     eventBus: EventBus,
+    logInChat: Boolean = true,
 ) {
-    mes(chatLogText("$title|$text"), ChatType.Dialogue)
+    if (logInChat) {
+        mes(chatLogText("$title|$text"), ChatType.Dialogue)
+    }
     ifOpenChat("interface.chat_left", constants.modal_infinitewidthandheight, eventBus)
     ifSetNpcHead("component.chat_left:head", type)
     ifSetAnim("component.chat_left:head", chatanim)
     ifSetText("component.chat_left:name", title)
-    ifSetText("component.chat_left:text", text)
-    ifSetTextAlign(this, "component.chat_left:text", alignH = 1, alignV = 1, lineHeight)
-    ifSetPauseText("component.chat_left:continue", pauseText)
+
+    val body = "component.chat_left:text"
+    val continueButton = "component.chat_left:continue"
+    if (logInChat) {
+        ifSetText(body, text)
+    } else {
+        ifSetPauseText(continueButton, pauseText)
+    }
+    ifSetTextAlign(this, body, alignH = 1, alignV = 1, lineHeight)
+    if (logInChat) {
+        ifSetPauseText(continueButton, pauseText)
+    } else {
+        ifSetText(body, text)
+    }
 }
 
 // Live logs dialogue text unwrapped and cut at 200 chars, tags included.
 private fun chatLogText(text: String): String = text.replace("<br>", " ").take(200)
 
 internal fun Player.ifOpenChat(interf: String, widthAndHeightMode: Int, eventBus: EventBus) {
+    if (ui.clientPlatform.isMobile) {
+        topLevelChatboxResetBackground(this)
+        openModal(interf, "component.chatbox:chatmodal", eventBus)
+        val unclamp = interf == "interface.chatmenu" && widthAndHeightMode != 0
+        setMobileChatModalUnclamp(if (unclamp) widthAndHeightMode else 0)
+        return
+    }
     chatModalUnclamp = widthAndHeightMode
     topLevelChatboxResetBackground(this)
     openModal(interf, "component.chatbox:chatmodal", eventBus)
 }
+
+private fun Player.setMobileChatModalUnclamp(value: Int) {
+    if (chatModalUnclamp == value && value == 0) {
+        return
+    }
+    chatModalUnclamp = value
+    runClientScript(CHAT_ONSETUPCHANGE)
+}
+
+private const val CHAT_ONSETUPCHANGE = 113
 
 private fun Player.ifSetPauseText(component: String, text: String) {
     if (text.isNotBlank()) {

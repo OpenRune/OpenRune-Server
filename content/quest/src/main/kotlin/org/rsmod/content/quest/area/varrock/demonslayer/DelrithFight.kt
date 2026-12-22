@@ -30,6 +30,7 @@ import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.SILVERLIGHT
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.WORDS
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.content.quest.manager.questScrollClosesFade
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -285,7 +286,7 @@ constructor(
         session.banishing = true
         try {
             faceSquare(weakened.coords)
-            startDialogue { chatPlayer(quiz, "Now what was that incantation again?") }
+            startDialogue { chatPlayer(angry, "Now what was that incantation again?") }
             val expected = DemonSlayerQuest.INCANTATION_VARBITS.map { player.vars[it] }
             val chosen = mutableListOf<Int>()
             for (slot in expected.indices) {
@@ -310,19 +311,42 @@ constructor(
             locRepo.add(table, "loc.qip_ds_stone_table", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             soundSynth("synth.ds_replace_table")
-            val exit = StoneCircle.toStatic(session.region, player.coords)
-            try {
-                mesbox("...back into the dark dimension from which he came.")
-            } finally {
-                end(player)
-                quest.completeBanishing(this)
-                telejump(exit, TeleportType.Exempt)
-            }
+            finishBanishment()
+        } finally {
+            session.banishing = false
+        }
+    }
+
+    private suspend fun ProtectedAccess.finishBanishment() {
+        var continued = false
+        val completed: Boolean
+        try {
+            mesbox("...back into the dark dimension from which he came.")
+            continued = true
+        } finally {
+            end(player)
+            // Keep the stage and rewards together across autosave, logout and cancellation.
+            completed = quest.commitBanishing(this)
+            telejump(BANISHMENT_EXIT, TeleportType.Exempt)
+            if (completed && !continued) quest.presentBanishing(this)
+        }
+        if (!completed) return
+
+        var scrollOwnsFade = false
+        fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, EXIT_FADE_CYCLES)
+        try {
+            delay(EXIT_FADE_TICKS)
+            mes("You scurry away from the enraged dark wizards having defeated the demon.")
+            fadeOverlay(0, FADE_BLACK, 0, FADE_CLEAR, EXIT_FADE_CYCLES)
+            delay(1)
             anim("seq.qip_ds_recieving_silverlight")
             spotanim("spotanim.qip_ds_sword_glint_spotanim")
             soundSynth("synth.equip_silverlight")
+            quest.presentBanishing(this)
+            player.questScrollClosesFade = true
+            scrollOwnsFade = true
         } finally {
-            session.banishing = false
+            if (!scrollOwnsFade) closeFadeOverlayNow()
         }
     }
 
@@ -377,6 +401,12 @@ constructor(
         const val SCENE_TICKS = 3000
         const val BANISH_TICKS = 16
         const val DENATH_ESCAPE_TICKS = 6
+        const val FADE_BLACK = 0
+        const val FADE_CLEAR = 255
+        const val EXIT_FADE_CYCLES = 15
+        const val EXIT_FADE_TICKS = 2
+
+        val BANISHMENT_EXIT = CoordGrid(3212, 3373, 0)
 
         val WIZARDS =
             listOf(

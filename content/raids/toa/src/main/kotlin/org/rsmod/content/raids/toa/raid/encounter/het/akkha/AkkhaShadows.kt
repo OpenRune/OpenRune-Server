@@ -46,6 +46,7 @@ internal class AkkhaShadows(private val room: AkkhaEncounter) {
     fun onAkkhaHit(boss: Npc) {
         if (!thresholds.crossed(boss)) return
         room.schedule(1) {
+            if (room.finalStand.phase != AkkhaFinalStand.Phase.NONE) return@schedule
             if (!spawned) {
                 spawned = true
                 room.messageAll(APPEAR_TEXT)

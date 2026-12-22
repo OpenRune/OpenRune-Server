@@ -64,10 +64,9 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
         if (!canAfford(TOP)) return
         val owned = Defenders.bestOwned(player)
         startDialogue { kamfreenaWelcome(owned) }
-        if (!charge()) return
-        Defenders.remember(player, owned)
-        startRoom(TOP, minOf(owned + 1, Defenders.RUNE))
-        doors.pass(this, door, openLoc, partner = partner)
+        doors.pass(this, door, openLoc, partner = partner) {
+            prepareAdmission(TOP, minOf(owned + 1, Defenders.RUNE), owned)
+        }
     }
 
     private suspend fun ProtectedAccess.basementDoor(door: BoundLocInfo) {
@@ -101,9 +100,9 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
             }
         }
         if (!canAfford(BASEMENT)) return
-        if (!charge()) return
-        startRoom(BASEMENT, Defenders.DRAGON)
-        doors.pass(this, door, BASEMENT_OPEN_DOOR)
+        doors.pass(this, door, BASEMENT_OPEN_DOOR) {
+            prepareAdmission(BASEMENT, Defenders.DRAGON)
+        }
     }
 
     private suspend fun ProtectedAccess.canAfford(room: Int): Boolean {
@@ -120,10 +119,26 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
         return false
     }
 
-    private fun ProtectedAccess.charge(): Boolean {
-        if (player.wearsAttackCape()) return true
-        if (inv.count(TokenLedger.TOKEN) < ENTRY_TOKENS) return false
-        return invDel(inv, TokenLedger.TOKEN, TOKENS_PER_MINUTE).success
+    private fun ProtectedAccess.prepareAdmission(
+        room: Int,
+        tier: Int,
+        defender: Int? = null,
+    ): (() -> Unit)? {
+        val debit = if (player.wearsAttackCape()) {
+            null
+        } else {
+            if (inv.count(TokenLedger.TOKEN) < ENTRY_TOKENS) return null
+            invDel(inv, TokenLedger.TOKEN, TOKENS_PER_MINUTE, autoCommit = false)
+                .takeIf { it.success } ?: return null
+        }
+        return {
+            if (debit != null) {
+                debit.commitAll()
+                spam("$TOKENS_PER_MINUTE of your tokens crumble away.")
+            }
+            if (defender != null) Defenders.remember(player, defender)
+            startRoom(room, tier)
+        }
     }
 
     private fun ProtectedAccess.startRoom(room: Int, tier: Int) {

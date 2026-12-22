@@ -10,7 +10,9 @@ class GauntletRun(
     val layout: GauntletLayout,
     val mode: GauntletMode,
     val contents: Map<Int, RoomContents>,
+    val startedAt: Int,
 ) {
+    var bossStartedAt = startedAt
     val revealed: MutableSet<Int> = hashSetOf(layout.startIndex, GauntletLayout.BOSS_INDEX)
     val charges: MutableMap<CoordGrid, Int> = hashMapOf()
     val nextGather: MutableMap<Player, Int> = hashMapOf()

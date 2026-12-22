@@ -171,6 +171,7 @@ class HitBuilder internal constructor() {
     private var reactOnLandingFlag: Boolean = false
     private var reactFlag: Boolean = true
     private var missSpot: String? = null
+    private var missSpotHeight: Int? = null
     private var missSoundSynth: String? = null
     private var onHitEffect: Effect? = null
     private var onHitEvenOnMiss: Boolean = false
@@ -218,8 +219,10 @@ class HitBuilder internal constructor() {
         reactOnLandingFlag = true
     }
 
-    fun missSpotanim(spot: String) {
+    /** Plays [spot] when the hit rolls 0; [height] defaults to the hit spotanim's height. */
+    fun missSpotanim(spot: String, height: Int? = null) {
         missSpot = spot
+        missSpotHeight = height
     }
 
     /** Plays [synth] to the target when the hit rolls 0, in time with the miss graphic. */
@@ -258,6 +261,7 @@ class HitBuilder internal constructor() {
             spotanimDelay = spotanimDelay,
             penetration = penetrationPercent,
             missSpotanim = missSpot,
+            missSpotanimHeight = missSpotHeight,
             missSound = missSoundSynth,
             onHit = onHitEffect,
             onHitEvenOnMiss = onHitEvenOnMiss,

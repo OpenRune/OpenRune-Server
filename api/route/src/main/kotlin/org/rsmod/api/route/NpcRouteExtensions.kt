@@ -54,15 +54,10 @@ private fun Npc.walkRoute(
     speed: MoveSpeed,
     onArrival: (() -> Unit)?,
 ) {
-    val previousMoveRestrict = moveRestrict
-    if (passThroughEntities) {
-        moveRestrict = MoveRestrict.PassThru
-    }
-    walk(route.map { CoordGrid(it.x, it.z, it.level) }) {
-        // Restore the original move restriction once the scripted walk finishes, before the caller's
-        // arrival logic (which may re-engage combat) runs.
-        moveRestrict = previousMoveRestrict
-        onArrival?.invoke()
-    }
+    walk(
+        route.map { CoordGrid(it.x, it.z, it.level) },
+        moveRestrictOverride = if (passThroughEntities) MoveRestrict.PassThru else null,
+        onArrival = onArrival,
+    )
     moveSpeed = speed
 }

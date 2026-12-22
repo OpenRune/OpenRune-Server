@@ -225,8 +225,9 @@ public class Dialogue(
         type: String,
         mesanim: MesAnimType?,
         text: String,
+        logInChat: Boolean = true,
     ) {
-        access.chatNpcSpecificNp(title, type, mesanim, text)
+        access.chatNpcSpecificNp(title, type, mesanim, text, logInChat)
     }
 
     /** @see [ProtectedAccess.choice2] */

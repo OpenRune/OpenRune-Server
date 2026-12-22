@@ -1,6 +1,9 @@
 [gamevals.content]
 shooting_star =65535
 
+[gamevals.varp]
+shooting_star_next_chip_cycle = 64488
+
 [gamevals.currency]
 stardust =65535
 
