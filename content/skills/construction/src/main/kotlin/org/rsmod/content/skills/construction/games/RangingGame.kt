@@ -25,7 +25,7 @@ class RangingGame @Inject constructor() : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (tier in TIERS) {
-            onApLoc1("loc.${tier.idleLoc}") { play(tier, it.loc) }
+            onApLoc1(tier.idleLoc) { play(tier, it.loc) }
         }
     }
 
@@ -96,9 +96,9 @@ class RangingGame @Inject constructor() : PluginScript() {
 
         val TIERS =
             listOf(
-                Tier("poh_stick+hoop1", "seq.human_throw_hoop1", Ammo.NONE, 1.0),
-                Tier("poh_dartboard1", "seq.human_throw_dart1", Ammo.DART, 1.5),
-                Tier("poh_archery_target1", "seq.human_throw_arrow1", Ammo.ARROW, 2.0),
+                Tier("loc.poh_stick+hoop1", "seq.human_throw_hoop1", Ammo.NONE, 1.0),
+                Tier("loc.poh_dartboard1", "seq.human_throw_dart1", Ammo.DART, 1.5),
+                Tier("loc.poh_archery_target1", "seq.human_throw_arrow1", Ammo.ARROW, 2.0),
             )
     }
 }

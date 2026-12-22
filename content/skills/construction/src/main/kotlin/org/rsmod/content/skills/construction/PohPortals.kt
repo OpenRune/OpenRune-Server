@@ -161,14 +161,6 @@ constructor(
         onIfOverlayButton("component.poh_options:build_mode_off") {
             with(pohInstance) { enterHouse(buildingMode = false) }
         }
-        onIfOverlayButton("component.poh_options:viewer") {
-            if (!player.pohBuildingMode) {
-                mes("You must be in building mode to use the viewer.")
-                return@onIfOverlayButton
-            }
-            protectedAccess.launch(player) {
-            }
-        }
         onIfOverlayButton("component.poh_options:leave_house") {
             with(pohInstance) { leaveHouse() }
         }
@@ -388,7 +380,7 @@ constructor(
 
     private companion object {
         private val BELL_PULL_IDS: IntArray by lazy {
-            listOf("poh_bellpull_1", "poh_bellpull_2", "poh_bellpull_3")
+            listOf("loc.poh_bellpull_1", "loc.poh_bellpull_2", "loc.poh_bellpull_3")
                 .mapNotNull { PohLocResolver.resolveLocId(it) }
                 .toIntArray()
         }
@@ -405,17 +397,17 @@ constructor(
         )
 
         private val POH_STAIRS_UP: IntArray by lazy {
-            listOf("poh_stairs_3", "poh_stairs_4", "poh_stairs_5")
+            listOf("loc.poh_stairs_3", "loc.poh_stairs_4", "loc.poh_stairs_5")
                 .mapNotNull { PohLocResolver.resolveLocId(it) }
                 .toIntArray()
         }
         private val POH_STAIRS_DOWN: IntArray by lazy {
-            listOf("poh_stairstop_3", "poh_stairstop_4", "poh_stairstop_5")
+            listOf("loc.poh_stairstop_3", "loc.poh_stairstop_4", "loc.poh_stairstop_5")
                 .mapNotNull { PohLocResolver.resolveLocId(it) }
                 .toIntArray()
         }
         private val POH_STAIRS_OPTION: IntArray by lazy {
-            listOf("poh_spiralstairs", "poh_spiralstairs_2")
+            listOf("loc.poh_spiralstairs", "loc.poh_spiralstairs_2")
                 .mapNotNull { PohLocResolver.resolveLocId(it) }
                 .toIntArray()
         }

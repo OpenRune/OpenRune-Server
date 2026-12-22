@@ -19,12 +19,12 @@ class GamesRoomActions : PluginScript() {
     private companion object {
         val PRIZE_CHEST_TIERS =
             listOf(
-                "poh_prize_chest_oak_open" to 1,
-                "poh_prize_chest_oak_closed" to 1,
-                "poh_prize_chest_teak_open" to 2,
-                "poh_prize_chest_teak_closed" to 2,
-                "poh_prize_chest_mag_open" to 3,
-                "poh_prize_chest_mag_closed" to 3,
+                "loc.poh_prize_chest_oak_open" to 1,
+                "loc.poh_prize_chest_oak_closed" to 1,
+                "loc.poh_prize_chest_teak_open" to 2,
+                "loc.poh_prize_chest_teak_closed" to 2,
+                "loc.poh_prize_chest_mag_open" to 3,
+                "loc.poh_prize_chest_mag_closed" to 3,
             )
     }
 }

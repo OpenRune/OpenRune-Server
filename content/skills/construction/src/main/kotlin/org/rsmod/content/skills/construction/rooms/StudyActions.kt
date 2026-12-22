@@ -1,6 +1,10 @@
 package org.rsmod.content.skills.construction.rooms
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.EnumHelper
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
@@ -95,8 +99,8 @@ class StudyActions : PluginScript() {
         mes("The crystal ball glows and your staff is attuned.")
     }
 
-    private suspend fun ProtectedAccess.openLectern(enumId: Int) {
-        player.teletabEnum = enumId
+    private suspend fun ProtectedAccess.openLectern(tabletEnum: String) {
+        player.teletabEnum = tabletEnum.asRSCM(RSCMType.ENUM)
         player.tabletSpellbook = 0
         player.tabletToMake = 0
 
@@ -112,12 +116,11 @@ class StudyActions : PluginScript() {
 
         ifClose()
 
-        makeTablets(selectedTablet, enumId)
+        makeTablets(selectedTablet, tabletEnum)
     }
 
-    private suspend fun ProtectedAccess.makeTablets(tabletIndex: Int, enumId: Int) {
-        val enumEntries = ENUM_ENTRIES[enumId] ?: return
-        val tabletObj = enumEntries.getOrNull(tabletIndex - 1) ?: return
+    private suspend fun ProtectedAccess.makeTablets(tabletIndex: Int, tabletEnum: String) {
+        val tabletObj = lecternTablets(tabletEnum).getOrNull(tabletIndex - 1) ?: return
         val tabletDef = TABLET_DATA[tabletObj] ?: return
 
         if (player.magicLvl < tabletDef.magicLevel) {
@@ -156,12 +159,12 @@ class StudyActions : PluginScript() {
     )
 
     private companion object {
-        val TELESCOPE_LOCS = listOf("poh_telescope_1", "poh_telescope_2", "poh_telescope_3")
+        val TELESCOPE_LOCS = listOf("loc.poh_telescope_1", "loc.poh_telescope_2", "loc.poh_telescope_3")
 
         val CRYSTAL_BALL_TIERS = listOf(
-            "poh_crystalball_1" to 1,
-            "poh_crystalball_2" to 2,
-            "poh_crystalball_3" to 3,
+            "loc.poh_crystalball_1" to 1,
+            "loc.poh_crystalball_2" to 2,
+            "loc.poh_crystalball_3" to 3,
         )
 
         val ELEMENT_RUNES = listOf("obj.airrune", "obj.waterrune", "obj.earthrune", "obj.firerune")
@@ -179,26 +182,27 @@ class StudyActions : PluginScript() {
             listOf("obj.mystic_earth_staff"), listOf("obj.mystic_fire_staff"),
         )
 
+        /** Which tablets each lectern can make; the enums the client reads for the same menu. */
         val LECTERN_ENUMS = listOf(
-            "poh_lectern_1" to 4178,
-            "poh_lectern_2" to 4178,
-            "poh_lectern_3" to 4179,
-            "poh_lectern_4" to 5267,
-            "poh_lectern_5" to 5268,
-            "poh_lectern_6" to 5269,
-            "poh_lectern_7" to 5270,
-            "poh_lectern_8" to 5271,
+            "loc.poh_lectern_1" to "enum.poh_lectern_tablets_1",
+            "loc.poh_lectern_2" to "enum.poh_lectern_tablets_1",
+            "loc.poh_lectern_3" to "enum.poh_lectern_tablets_3",
+            "loc.poh_lectern_4" to "enum.poh_lectern_tablets_4",
+            "loc.poh_lectern_5" to "enum.poh_lectern_tablets_5",
+            "loc.poh_lectern_6" to "enum.poh_lectern_tablets_6",
+            "loc.poh_lectern_7" to "enum.poh_lectern_tablets_7",
+            "loc.poh_lectern_8" to "enum.poh_lectern_tablets_8",
         )
 
-        val ENUM_ENTRIES = mapOf(
-            4178 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_lumbridgeteleport", "obj.poh_tablet_faladorteleport"),
-            4179 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_bonestobananas", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_enchantemerald"),
-            5267 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_lumbridgeteleport", "obj.poh_tablet_faladorteleport", "obj.poh_tablet_camelotteleport", "obj.poh_tablet_kourendteleport", "obj.poh_tablet_ardougneteleport"),
-            5268 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_bonestobananas", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_enchantemerald", "obj.poh_tablet_enchantruby", "obj.poh_tablet_enchantdiamond"),
-            5269 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_lumbridgeteleport", "obj.poh_tablet_faladorteleport", "obj.poh_tablet_teleporttohouse", "obj.poh_tablet_camelotteleport", "obj.poh_tablet_kourendteleport", "obj.poh_tablet_ardougneteleport", "obj.poh_tablet_fortisteleport", "obj.poh_tablet_teleportboattome", "obj.poh_tablet_watchtowerteleport", "obj.poh_tablet_teleportmetoboat"),
-            5270 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_bonestobananas", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_enchantemerald", "obj.poh_tablet_enchantruby", "obj.poh_tablet_enchantdiamond", "obj.poh_tablet_bonestopeaches", "obj.poh_tablet_enchantdragonstone", "obj.poh_tablet_enchantonyx"),
-            5271 to listOf("obj.poh_tablet_enchantsapphire", "obj.poh_tablet_bonestobananas", "obj.poh_tablet_varrockteleport", "obj.poh_tablet_enchantemerald", "obj.poh_tablet_lumbridgeteleport", "obj.poh_tablet_faladorteleport", "obj.poh_tablet_teleporttohouse", "obj.poh_tablet_camelotteleport", "obj.poh_tablet_kourendteleport", "obj.poh_tablet_enchantruby", "obj.poh_tablet_ardougneteleport", "obj.poh_tablet_fortisteleport", "obj.poh_tablet_teleportboattome", "obj.poh_tablet_enchantdiamond", "obj.poh_tablet_watchtowerteleport", "obj.poh_tablet_bonestopeaches", "obj.poh_tablet_teleportmetoboat"),
-        )
+        /** The tablets [tabletEnum] offers, in the order the lectern menu lists them. */
+        private fun lecternTablets(tabletEnum: String): List<String> =
+            EnumHelper.of(tabletEnum.asRSCM(RSCMType.ENUM))
+                .enum
+                .values
+                .entries
+                .sortedBy { (slot, _) -> (slot as? Number)?.toInt() ?: 0 }
+                .mapNotNull { (_, obj) -> (obj as? Number)?.toInt() }
+                .mapNotNull { ServerCacheManager.getItem(it)?.internalName }
 
         val TABLET_DATA = buildMap {
             fun t(obj: String, lvl: Int, xp: Double, vararg runes: Pair<String, Int>) =

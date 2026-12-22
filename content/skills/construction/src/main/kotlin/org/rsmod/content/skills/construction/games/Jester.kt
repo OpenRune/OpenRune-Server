@@ -213,7 +213,7 @@ constructor(
     }
 
     private companion object {
-        const val LOC = "poh_jester_in_the_box"
+        const val LOC = "loc.poh_jester_in_the_box"
         const val NPC = "npc.poh_mimic"
         const val WIN_COUNT = 10
         const val WINDOW_TICKS = 8

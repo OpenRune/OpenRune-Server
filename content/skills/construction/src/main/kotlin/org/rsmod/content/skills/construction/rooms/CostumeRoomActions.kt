@@ -1,6 +1,8 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.EnumHelper
 import org.rsmod.api.invtx.invAdd
@@ -192,11 +194,17 @@ class CostumeRoomActions : PluginScript() {
         startInvTransmit(inv)
         UpdateInventory.updateInvFull(this, display)
 
-        runClientScript(3532, enumId, 1, 1)
+        runClientScript(CS2_COSTUMES_INIT, enumId, 1, 1)
     }
 
     private fun Player.onCostumeUnitClose() {
         val display = invMap.getOrPut("inv.poh_costumes")
         stopInvTransmit(display)
+    }
+
+    private companion object {
+        private val CS2_COSTUMES_INIT: Int by lazy {
+            "clientscript.[clientscript,poh_costumes_init]".asRSCM(RSCMType.CLIENTSCRIPT)
+        }
     }
 }

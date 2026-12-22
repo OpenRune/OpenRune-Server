@@ -34,7 +34,7 @@ class ParlourActions @Inject constructor(
         anim("seq.poh_fireplace_light")
         delay(2)
         @Suppress("DEPRECATION")
-        locRepo.add(loc.coords, "loc.${baseName}_lit", FIRE_DURATION, loc.angle, loc.shape)
+        locRepo.add(loc.coords, "${baseName}_lit", FIRE_DURATION, loc.angle, loc.shape)
         mes("You light the fireplace.")
     }
 
@@ -42,9 +42,9 @@ class ParlourActions @Inject constructor(
         private const val FIRE_DURATION = 250
 
         val FIREPLACES = listOf(
-            "poh_fireplace_1",
-            "poh_fireplace_2",
-            "poh_fireplace_3",
+            "loc.poh_fireplace_1",
+            "loc.poh_fireplace_2",
+            "loc.poh_fireplace_3",
         )
     }
 }

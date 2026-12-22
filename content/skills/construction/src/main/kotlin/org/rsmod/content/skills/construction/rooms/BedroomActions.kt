@@ -23,6 +23,6 @@ class BedroomActions : PluginScript() {
     }
 
     private companion object {
-        val CLOCKS = listOf("poh_clock_1", "poh_clock_2", "poh_clock_3")
+        val CLOCKS = listOf("loc.poh_clock_1", "loc.poh_clock_2", "loc.poh_clock_3")
     }
 }

@@ -1404,7 +1404,7 @@
 [clientscript,poh_viewer_rotate_timeout]=1403
 [clientscript,poh_furniture_creation_entry]=1404
 [clientscript,poh_furniture_creation_op]=1405
-[clientscript,script1406]=1406
+[clientscript,poh_furniture_creation_finalise]=1406
 [proc,poh_furniture_creation_sort]=1407
 [clientscript,champions_log]=1408
 [proc,champions_log_build]=1409

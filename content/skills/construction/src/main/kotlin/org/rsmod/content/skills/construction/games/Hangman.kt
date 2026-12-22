@@ -39,7 +39,7 @@ constructor(private val pohInstance: PohInstance, private val npcRepo: NpcReposi
     private val guessers = HashMap<Int, Guess>()
 
     override fun ScriptContext.startup() {
-        val boardId = PohLocResolver.resolveLocId("poh_hangman_chest")
+        val boardId = PohLocResolver.resolveLocId("loc.poh_hangman_chest")
         if (boardId != null) {
             onProtectedEvent<LocEvents.Op1>(boardId) { operateBoard(it.loc.coords) }
         }

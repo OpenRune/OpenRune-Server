@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.EnumHelper
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
@@ -18,6 +19,7 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
+import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.GRID_SIZE
@@ -80,9 +82,16 @@ constructor(
             player.ifSetEvents("component.poh_viewer:done", -1..-1, IfEvent.Op1)
         }
 
-        for (slot in 1..MAX_ROOM_SLOTS) {
-            val componentName = "component.poh_viewer:${slot.toString().padStart(2, '0')}"
-            onIfModalButton(componentName) { selectRoom(slot) }
+        for (slot in viewerRoomSlots()) {
+            onIfModalButton(viewerSlotComponent(slot)) { selectRoom(slot) }
+        }
+
+        onIfOverlayButton("component.poh_options:viewer") {
+            if (!player.pohBuildingMode) {
+                mes("You must be in building mode to use the viewer.")
+                return@onIfOverlayButton
+            }
+            openViewer(reset = true)
         }
 
         onIfModalButton("component.poh_viewer:delete") { deleteSelectedRoom() }
@@ -270,9 +279,8 @@ constructor(
         }
         ifOpenMainModal("interface.poh_viewer")
         populateViewer(reset)
-        for (slot in 1..MAX_ROOM_SLOTS) {
-            val componentName = "component.poh_viewer:${slot.toString().padStart(2, '0')}"
-            player.ifSetEvents(componentName, -1..-1, IfEvent.Op1)
+        for (slot in viewerRoomSlots()) {
+            player.ifSetEvents(viewerSlotComponent(slot), -1..-1, IfEvent.Op1)
         }
         ifSetEvents("component.poh_viewer:map", 0 until (MAX_YARD * MAX_YARD * MAX_LEVELS), IfEvent.Op1, IfEvent.Op6)
     }
@@ -805,7 +813,32 @@ constructor(
         }
         private const val MAX_YARD = 9
         private const val MAX_LEVELS = 3
-        private const val MAX_ROOM_SLOTS = 33
+        /**
+         * The viewer's room button slots, from the slot-to-component map the client itself reads
+         * (`enum.poh_viewer_room_slots`). Slot `-1` is the preview pane rather than a room, so it
+         * is dropped; the rest are the 1-based slots the house's rooms are listed into.
+         */
+        private fun viewerRoomSlots(): List<Int> =
+            EnumHelper.of(VIEWER_ROOM_SLOTS_ENUM)
+                .enum
+                .values
+                .keys
+                .mapNotNull { (it as? Number)?.toInt() }
+                .filter { it > 0 }
+                .sorted()
+
+        /**
+         * The enum's own component names are not in the component gameval table, so the slot's
+         * button is named from the slot number the way the interface lays them out.
+         */
+        private fun viewerSlotComponent(slot: Int): String =
+            "component.poh_viewer:${slot.toString().padStart(2, '0')}"
+
+        private val VIEWER_ROOM_SLOTS_ENUM: Int by lazy {
+            "enum.poh_viewer_room_slots".asRSCM(RSCMType.ENUM)
+        }
+
+        private val MAX_ROOM_SLOTS: Int by lazy { viewerRoomSlots().size }
         private const val NEW_ROOM_INDEX = 39
     }
 }

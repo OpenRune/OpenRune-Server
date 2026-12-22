@@ -36,6 +36,6 @@ class QuestHallActions : PluginScript() {
         val AL_KHARID = CoordGrid(3293, 3162, 0)
         val MYTHS_GUILD = CoordGrid(2457, 2856, 0)
 
-        val MYTHICAL_CAPES = listOf("poh_mounted_mythicalcape", "poh_trophy_mythical_cape")
+        val MYTHICAL_CAPES = listOf("loc.poh_mounted_mythicalcape", "loc.poh_trophy_mythical_cape")
     }
 }

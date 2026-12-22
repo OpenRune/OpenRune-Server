@@ -77,7 +77,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (tier in 1..3) {
-            val locId = PohLocResolver.resolveLocId("poh_elemental_orb_$tier") ?: continue
+            val locId = PohLocResolver.resolveLocId("loc.poh_elemental_orb_$tier") ?: continue
             onProtectedEvent<LocEvents.Op1>(locId) { startOrJoin(tier, it.loc.coords) }
         }
         val orbTypeNames = mutableListOf<String>()

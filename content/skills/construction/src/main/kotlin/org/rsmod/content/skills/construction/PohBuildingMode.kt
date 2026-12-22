@@ -4,7 +4,10 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.or2.central.account.Rights
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
+import dev.openrune.types.aconverted.EnumHelper
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.events.interact.LocCategoryEvents
@@ -86,7 +89,6 @@ class PohBuildingMode @Inject constructor(
         }
 
         PohDefinitions.loadMultiTileDefs(loadMultiTileDefsFromTable())
-        logger.info { "POH: mapped ${markerToHotspot.size} hotspot markers across ${grouped.size} room/hotspot groups" }
         PohDefinitions.warmIndexes()
     }
 
@@ -112,7 +114,7 @@ class PohBuildingMode @Inject constructor(
             val markersByName = LinkedHashMap<String, MutableList<Int>>()
             for (loc in locRepo.findAll(zone)) {
                 val type = ServerCacheManager.getObject(loc.id) ?: continue
-                if (type.category != 207) continue
+                if (type.category != BUILD_HOTSPOT_CATEGORY) continue
                 val name = type.name ?: "unknown"
                 markersByName.getOrPut(name) { mutableListOf() }.add(loc.id)
             }
@@ -395,6 +397,7 @@ class PohBuildingMode @Inject constructor(
         val hideRugs = roomHasDownStair(player, menuCell)
 
         for (item in furniture) {
+            if (slotCount >= MAX_FURNITURE_SLOTS) break
             if (item.hiddenInBuildMenu != null && item.hiddenInBuildMenu != 0) {
                 continue
             }
@@ -405,7 +408,7 @@ class PohBuildingMode @Inject constructor(
             val description = buildFurnitureDescription(item)
 
             player.runClientScript(
-                1404,
+                CS2_FURNITURE_ENTRY,
                 slotCount + 1,
                 item.rowId,
                 levelReq,
@@ -423,7 +426,7 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        player.runClientScript(1406, slotCount, 0)
+        player.runClientScript(CS2_FURNITURE_FINALISE, slotCount, 0)
 
         ifSetEvents(
             "component.poh_furniture_creation:contents",
@@ -833,6 +836,30 @@ class PohBuildingMode @Inject constructor(
     }
 
     companion object {
+        /**
+         * How many entries the build menu can show, from the slot-to-component map the client
+         * itself reads (`enum.poh_furniture_creation_slots`). A hotspot with more buildable pieces
+         * than this has nowhere to draw the rest.
+         */
+        private val MAX_FURNITURE_SLOTS: Int by lazy {
+            EnumHelper.of("enum.poh_furniture_creation_slots".asRSCM(RSCMType.ENUM))
+                .enum
+                .values
+                .keys
+                .count { (it as? Number)?.toInt()?.let { slot -> slot > 0 } == true }
+        }
+
+        private val CS2_FURNITURE_ENTRY: Int by lazy {
+            "clientscript.[clientscript,poh_furniture_creation_entry]".asRSCM(RSCMType.CLIENTSCRIPT)
+        }
+        private val CS2_FURNITURE_FINALISE: Int by lazy {
+            "clientscript.[clientscript,poh_furniture_creation_finalise]"
+                .asRSCM(RSCMType.CLIENTSCRIPT)
+        }
+        private val BUILD_HOTSPOT_CATEGORY: Int by lazy {
+            "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
+        }
+
         private val NAIL_OBJS =
             setOf(
                 "any_nails",

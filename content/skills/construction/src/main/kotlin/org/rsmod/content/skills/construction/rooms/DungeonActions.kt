@@ -158,13 +158,13 @@ class DungeonActions @Inject constructor(
     private fun swap(loc: BoundLocInfo, newLocName: String) {
         locRepo.del(loc, Int.MAX_VALUE)
         @Suppress("DEPRECATION")
-        locRepo.add(loc.coords, "loc.$newLocName", Int.MAX_VALUE, loc.angle, loc.shape)
+        locRepo.add(loc.coords, newLocName, Int.MAX_VALUE, loc.angle, loc.shape)
     }
 
     private fun swap(loc: LocInfo, newLocName: String) {
         locRepo.del(loc, Int.MAX_VALUE)
         @Suppress("DEPRECATION")
-        locRepo.add(loc.coords, "loc.$newLocName", Int.MAX_VALUE, loc.angle, loc.shape)
+        locRepo.add(loc.coords, newLocName, Int.MAX_VALUE, loc.angle, loc.shape)
     }
 
     private suspend fun ProtectedAccess.removeRoom(coords: CoordGrid, targetLevel: Int) {
@@ -192,24 +192,24 @@ class DungeonActions @Inject constructor(
     private data class TrapdoorPair(val closed: String, val open: String)
 
     private companion object {
-        private const val DUNGEON_ENTRANCE = "poh_crude_garden_centrepiece5"
+        private const val DUNGEON_ENTRANCE = "loc.poh_crude_garden_centrepiece5"
 
         private val TRAPDOOR_PAIRS = listOf(
-            TrapdoorPair("poh_trapdoor_oak_7", "poh_trapdoor_oak_open_7"),
-            TrapdoorPair("poh_trapdoor_teak_7", "poh_trapdoor_teak_open_7"),
-            TrapdoorPair("poh_trapdoor_mag_7", "poh_trapdoor_mag_open_7"),
+            TrapdoorPair("loc.poh_trapdoor_oak_7", "loc.poh_trapdoor_oak_open_7"),
+            TrapdoorPair("loc.poh_trapdoor_teak_7", "loc.poh_trapdoor_teak_open_7"),
+            TrapdoorPair("loc.poh_trapdoor_mag_7", "loc.poh_trapdoor_mag_open_7"),
         )
 
         private val LADDERS = listOf(
-            "poh_dungeon_ladder_oak",
-            "poh_dungeon_ladder_teak",
-            "poh_dungeon_ladder_mag",
+            "loc.poh_dungeon_ladder_oak",
+            "loc.poh_dungeon_ladder_teak",
+            "loc.poh_dungeon_ladder_mag",
         )
 
         private val LEVERS = listOf(
-            "poh_lever_oak_4",
-            "poh_lever_teak_4",
-            "poh_lever_mag_4",
+            "loc.poh_lever_oak_4",
+            "loc.poh_lever_teak_4",
+            "loc.poh_lever_mag_4",
         )
     }
 }

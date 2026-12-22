@@ -198,3 +198,11 @@ stack = "Always"
 protect = false
 placeholders = false
 
+
+[[inventory]]
+isServerOnly = true
+id = "inv.poh_menagerie_pets"
+inherit = "inv.poh_menagerie_pets"
+scope = "Perm"
+protect = false
+placeholders = false

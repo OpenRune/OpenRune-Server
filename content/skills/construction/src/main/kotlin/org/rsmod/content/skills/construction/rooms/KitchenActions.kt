@@ -24,14 +24,14 @@ class KitchenActions : PluginScript() {
         }
 
         for (barrel in BARRELS) {
-            onOpLocU("loc.${barrel.loc}", "obj.beer_glass") { fillFromBarrel(barrel.ale, barrel.pourAnim) }
+            onOpLocU(barrel.loc, "obj.beer_glass") { fillFromBarrel(barrel.ale, barrel.pourAnim) }
         }
 
         for (name in SINK_LOCS) {
-            onOpLocU("loc.$name", "obj.poh_kettle_empty") { fillKettleAtSink() }
-            onOpLocU("loc.$name", "obj.bucket_empty") { fillAtSink("obj.bucket_empty", "obj.bucket_water", "bucket") }
-            onOpLocU("loc.$name", "obj.vial_empty") { fillAtSink("obj.vial_empty", "obj.vial_water", "vial") }
-            onOpLocU("loc.$name", "obj.jug_empty") { fillAtSink("obj.jug_empty", "obj.jug_water", "jug") }
+            onOpLocU(name, "obj.poh_kettle_empty") { fillKettleAtSink() }
+            onOpLocU(name, "obj.bucket_empty") { fillAtSink("obj.bucket_empty", "obj.bucket_water", "bucket") }
+            onOpLocU(name, "obj.vial_empty") { fillAtSink("obj.vial_empty", "obj.vial_water", "vial") }
+            onOpLocU(name, "obj.jug_empty") { fillAtSink("obj.jug_empty", "obj.jug_water", "jug") }
         }
 
         for (tea in TEA_TYPES) {
@@ -46,7 +46,7 @@ class KitchenActions : PluginScript() {
         }
 
         for (stoveName in BOILABLE_STOVES) {
-            onOpLocU("loc.$stoveName", "obj.poh_kettle_water") { boilKettle() }
+            onOpLocU(stoveName, "obj.poh_kettle_water") { boilKettle() }
         }
     }
 
@@ -114,7 +114,7 @@ class KitchenActions : PluginScript() {
                 mes("You've run out of glasses.")
                 break
             }
-            anim("seq.$pourAnim")
+            anim(pourAnim)
             invDel(inv, "obj.beer_glass", 1)
             player.invAdd(inv, aleObj, 1)
             filled++
@@ -261,31 +261,31 @@ class KitchenActions : PluginScript() {
         private fun shelf(vararg items: Item) = items.toList()
 
         val SHELF_TIERS = listOf(
-            listOf("poh_kitchen_shelves_1", "poh_kitchen_crockery_1") to shelf(
+            listOf("loc.poh_kitchen_shelves_1", "loc.poh_kitchen_crockery_1") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", CLAY_TEAPOT), Item("A clay cup.", CLAY_CUP),
             ),
-            listOf("poh_kitchen_shelves_2", "poh_kitchen_crockery_2") to shelf(
+            listOf("loc.poh_kitchen_shelves_2", "loc.poh_kitchen_crockery_2") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", CLAY_TEAPOT), Item("A clay cup.", CLAY_CUP),
                 Item("An empty beer glass.", BEER_GLASS),
             ),
-            listOf("poh_kitchen_shelves_3", "poh_kitchen_crockery_3") to shelf(
+            listOf("loc.poh_kitchen_shelves_3", "loc.poh_kitchen_crockery_3") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", PORCELAIN_TEAPOT), Item("A porcelain cup.", PORCELAIN_CUP),
                 Item("An empty beer glass.", BEER_GLASS), Item("A cake tin.", CAKE_TIN),
             ),
-            listOf("poh_kitchen_shelves_4", "poh_kitchen_crockery_4") to shelf(
+            listOf("loc.poh_kitchen_shelves_4", "loc.poh_kitchen_crockery_4") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", CLAY_TEAPOT), Item("A clay cup.", CLAY_CUP),
                 Item("An empty beer glass.", BEER_GLASS), Item("A bowl.", BOWL),
             ),
-            listOf("poh_kitchen_shelves_5", "poh_kitchen_crockery_5") to shelf(
+            listOf("loc.poh_kitchen_shelves_5", "loc.poh_kitchen_crockery_5") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", PORCELAIN_TEAPOT), Item("A porcelain cup.", PORCELAIN_CUP),
                 Item("An empty beer glass.", BEER_GLASS), Item("A bowl.", BOWL), Item("A cake tin.", CAKE_TIN),
             ),
-            listOf("poh_kitchen_shelves_6", "poh_kitchen_crockery_6") to shelf(
+            listOf("loc.poh_kitchen_shelves_6", "loc.poh_kitchen_crockery_6") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", PORCELAIN_TEAPOT), Item("A porcelain cup.", PORCELAIN_CUP),
                 Item("An empty beer glass.", BEER_GLASS), Item("A bowl.", BOWL), Item("A pie dish.", PIE_DISH),
                 Item("An empty pot.", EMPTY_POT),
             ),
-            listOf("poh_kitchen_shelves_7", "poh_kitchen_crockery_7") to shelf(
+            listOf("loc.poh_kitchen_shelves_7", "loc.poh_kitchen_crockery_7") to shelf(
                 Item("A kettle.", KETTLE), Item("A teapot.", GILT_TEAPOT), Item("A porcelain cup.", GILT_CUP),
                 Item("An empty beer glass.", BEER_GLASS), Item("A bowl.", BOWL), Item("A pie dish.", PIE_DISH),
                 Item("An empty pot.", EMPTY_POT), Item("A Chef's hat.", CHEFS_HAT),
@@ -293,14 +293,14 @@ class KitchenActions : PluginScript() {
         )
 
         val LARDER_TIERS = listOf(
-            listOf("poh_larder_1") to shelf(
+            listOf("loc.poh_larder_1") to shelf(
                 Item("Tea leaves.", TEA_LEAVES), Item("A bucket of milk.", MILK),
             ),
-            listOf("poh_larder_2") to shelf(
+            listOf("loc.poh_larder_2") to shelf(
                 Item("Tea leaves.", TEA_LEAVES), Item("A bucket of milk.", MILK),
                 Item("An egg.", EGG), Item("A pot of flour.", FLOUR),
             ),
-            listOf("poh_larder_3") to shelf(
+            listOf("loc.poh_larder_3") to shelf(
                 Item("Tea leaves.", TEA_LEAVES), Item("A bucket of milk.", MILK),
                 Item("An egg.", EGG), Item("A pot of flour.", FLOUR),
                 Item("A potato.", POTATO), Item("A garlic.", GARLIC),
@@ -309,17 +309,17 @@ class KitchenActions : PluginScript() {
         )
 
         val BARRELS = listOf(
-            Barrel("poh_barrel_1", "obj.beer", "poh_barrel_use2_beer"),
-            Barrel("poh_barrel_2", "obj.cider", "poh_barrel_use2_cider"),
-            Barrel("poh_barrel_3", "obj.asgarnian_ale", "poh_barrel_use2_asgarnian_ale"),
-            Barrel("poh_barrel_4", "obj.greenmans_ale", "poh_barrel_use2_greenmans_ale"),
-            Barrel("poh_barrel_5", "obj.dragon_bitter", "poh_barrel_use2_dragon_bitter"),
-            Barrel("poh_barrel_6", "obj.chefs_delight", "poh_barrel_use2_moonlight_mead"),
+            Barrel("loc.poh_barrel_1", "obj.beer", "seq.poh_barrel_use2_beer"),
+            Barrel("loc.poh_barrel_2", "obj.cider", "seq.poh_barrel_use2_cider"),
+            Barrel("loc.poh_barrel_3", "obj.asgarnian_ale", "seq.poh_barrel_use2_asgarnian_ale"),
+            Barrel("loc.poh_barrel_4", "obj.greenmans_ale", "seq.poh_barrel_use2_greenmans_ale"),
+            Barrel("loc.poh_barrel_5", "obj.dragon_bitter", "seq.poh_barrel_use2_dragon_bitter"),
+            Barrel("loc.poh_barrel_6", "obj.chefs_delight", "seq.poh_barrel_use2_moonlight_mead"),
         )
 
-        val SINK_LOCS = listOf("poh_sink_1", "poh_sink_2", "poh_sink_3", "poh_sink_4")
+        val SINK_LOCS = listOf("loc.poh_sink_1", "loc.poh_sink_2", "loc.poh_sink_3", "loc.poh_sink_4")
 
-        val BOILABLE_STOVES = listOf("poh_stove_2", "poh_stove_3", "poh_stove_4", "poh_stove_5", "poh_stove_6", "poh_stove_7")
+        val BOILABLE_STOVES = listOf("loc.poh_stove_2", "loc.poh_stove_3", "loc.poh_stove_4", "loc.poh_stove_5", "loc.poh_stove_6", "loc.poh_stove_7")
 
     }
 }

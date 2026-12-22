@@ -1153,14 +1153,16 @@ object ConstructionHotspotMarker {
             column(HOTSPOT_INDEX, 5)
             columnRSCM(MARKER, "loc.poh_superior_garden_hotspot_seating_a_right")
         }
-        row("dbrow.construction_hotspot_marker_superior_garden_5_29138") {
+        // The superior garden has two `garden_bench_hotspot` slots; the `a` pair fills slot 5 and
+        // the `b` pair slot 6. Pointing all four at slot 5 leaves the second bench unbuildable.
+        row("dbrow.construction_hotspot_marker_superior_garden_6_29138") {
             column(ROOM, "superior garden")
-            column(HOTSPOT_INDEX, 5)
+            column(HOTSPOT_INDEX, 6)
             columnRSCM(MARKER, "loc.poh_superior_garden_hotspot_seating_b_left")
         }
-        row("dbrow.construction_hotspot_marker_superior_garden_5_29139") {
+        row("dbrow.construction_hotspot_marker_superior_garden_6_29139") {
             column(ROOM, "superior garden")
-            column(HOTSPOT_INDEX, 5)
+            column(HOTSPOT_INDEX, 6)
             columnRSCM(MARKER, "loc.poh_superior_garden_hotspot_seating_b_right")
         }
         row("dbrow.construction_hotspot_marker_achievement_gallery_0_29140") {

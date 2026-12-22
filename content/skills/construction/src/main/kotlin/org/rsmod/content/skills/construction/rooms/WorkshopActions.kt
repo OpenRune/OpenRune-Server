@@ -97,24 +97,24 @@ class WorkshopActions : PluginScript() {
         private const val SECATEURS = "obj.secateurs"
 
         val TOOL_TIERS = listOf(
-            "poh_tools1" to listOf(
+            "loc.poh_tools1" to listOf(
                 Item("A saw.", SAW), Item("A hammer.", HAMMER),
                 Item("A chisel.", CHISEL), Item("A pair of shears.", SHEARS),
             ),
-            "poh_tools2" to listOf(
+            "loc.poh_tools2" to listOf(
                 Item("A bucket.", BUCKET), Item("A knife.", KNIFE),
                 Item("A spade.", SPADE), Item("A tinderbox.", TINDERBOX),
             ),
-            "poh_tools3" to listOf(
+            "loc.poh_tools3" to listOf(
                 Item("A brown apron.", BROWN_APRON), Item("A glassblowing pipe.", GLASSBLOWING_PIPE),
                 Item("A needle.", NEEDLE),
             ),
-            "poh_tools4" to listOf(
+            "loc.poh_tools4" to listOf(
                 Item("An amulet mould.", AMULET_MOULD), Item("A necklace mould.", NECKLACE_MOULD),
                 Item("A ring mould.", RING_MOULD), Item("A holy mould.", HOLY_MOULD),
                 Item("A bracelet mould.", BRACELET_MOULD), Item("A tiara mould.", TIARA_MOULD),
             ),
-            "poh_tools5" to listOf(
+            "loc.poh_tools5" to listOf(
                 Item("A rake.", RAKE), Item("A spade.", SPADE),
                 Item("A trowel.", TROWEL), Item("A seed dibber.", SEED_DIBBER),
                 Item("A watering can.", WATERING_CAN), Item("A pair of secateurs.", SECATEURS),

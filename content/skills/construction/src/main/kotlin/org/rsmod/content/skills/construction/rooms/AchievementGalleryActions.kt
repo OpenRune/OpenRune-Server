@@ -22,16 +22,16 @@ class AchievementGalleryActions : PluginScript() {
     private var Player.spellbook: Int by intVarBit("varbit.spellbook")
 
     override fun ScriptContext.startup() {
-        PohLocResolver.resolveLocId("poh_altar_ancient")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_altar_ancient")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchAncient() }
         }
-        PohLocResolver.resolveLocId("poh_altar_lunar")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_altar_lunar")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchLunar() }
         }
-        PohLocResolver.resolveLocId("poh_altar_dark")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_altar_dark")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchArceuus() }
         }
-        PohLocResolver.resolveLocId("poh_altar_occult")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_altar_occult")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchOccult() }
         }
 
@@ -49,27 +49,27 @@ class AchievementGalleryActions : PluginScript() {
             ClientScripts.chatDefaultRestoreInput(player)
         }
 
-        for (id in PohLocResolver.resolveLocIds("poh_adventurelog")) {
+        for (id in PohLocResolver.resolveLocIds("poh_adventure_log")) {
             onProtectedEvent<LocEvents.Op1>(id) { mes("You read the adventure log...") }
         }
 
-        PohLocResolver.resolveLocId("poh_boss_display")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_boss_display")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("An impressive display of your conquests.") }
         }
 
-        PohLocResolver.resolveLocId("poh_quest_list")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_quest_list")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("A list of your completed quests.") }
         }
 
-        PohLocResolver.resolveLocId("poh_cape_hanger")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_cape_hanger")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("A fine display of your achievement capes.") }
         }
 
-        PohLocResolver.resolveLocId("poh_mounted_emblem")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_mounted_emblem")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("A mounted emblem commemorating your achievements.") }
         }
 
-        PohLocResolver.resolveLocId("poh_mounted_coins")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_mounted_coins")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("A mounted display of your wealth.") }
         }
 
@@ -160,9 +160,9 @@ class AchievementGalleryActions : PluginScript() {
         )
 
         val JEWELLERY_BOX_TIERS = listOf(
-            "poh_jewellery_box_1" to 1,
-            "poh_jewellery_box_2" to 2,
-            "poh_jewellery_box_3" to 3,
+            "loc.poh_jewellery_box_1" to 1,
+            "loc.poh_jewellery_box_2" to 2,
+            "loc.poh_jewellery_box_3" to 3,
         )
 
         val JEWELLERY_BOX_NAMES = arrayOf("Basic", "Fancy", "Ornate")

@@ -9,7 +9,6 @@ import dev.openrune.types.ItemServerType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.aconverted.EnumHelper
 import jakarta.inject.Inject
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.events.interact.LocEvents
@@ -24,13 +23,13 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onOpLocU
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.getInvObj
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -51,8 +50,6 @@ constructor(
     private val petHouseLocIds = HashSet<Int>()
     private val roaming = HashSet<Int>()
     private val roamingNpcs = HashMap<Int, MutableList<RoamingPet>>()
-    private val storedPets =
-        AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_menagerie_pets")
 
     override fun ScriptContext.startup() {
         for (id in PohLocResolver.resolveLocIds("poh_menagerie_pethouse")) {
@@ -71,33 +68,17 @@ constructor(
         onIfModalButton(ROAMING) { toggleRoaming() }
         pohInstance.addEnterListener { onEnter(it) }
         pohInstance.addLeaveListener { despawnRoaming(it) }
-        onPlayerLogin { player.syncMenagerieInv() }
     }
 
+    /**
+     * The pets in the menagerie. `inv.poh_menagerie_pets` is declared `Perm`, so this inventory is
+     * the only record of what is stored — it needs no shadow copy to survive a logout.
+     */
     private fun Player.menagerieInv() = invMap.getOrPut(INV)
 
-    private fun Player.stored(): MutableMap<String, Int> = attr.getOrPut(storedPets) { mutableMapOf() }
+    private fun Player.storedPetNames(): List<String> =
+        menagerieInv().mapNotNull { it?.let(::getInvObj)?.internalName }
 
-    private fun Player.syncMenagerieInv() {
-        val menagerie = menagerieInv()
-        val pets = stored()
-        val normalized = HashMap<String, Int>()
-        for ((key, morph) in pets) {
-            val name = normalizeObjName(key) ?: continue
-            normalized[name] = morph
-            if (menagerie.count(name) <= 0) invAdd(menagerie, name, 1)
-        }
-        if (normalized.keys != pets.keys) {
-            pets.clear()
-            pets.putAll(normalized)
-        }
-    }
-
-    private fun normalizeObjName(key: String): String? {
-        if (key.startsWith("obj.")) return key
-        val id = key.toIntOrNull() ?: return null
-        return runCatching { RSCM.getReverseMapping(RSCMType.OBJ, id) }.getOrNull()
-    }
 
     private fun ProtectedAccess.openMenagerie() {
         ifOpenMainModal(MAIN)
@@ -133,9 +114,7 @@ constructor(
             val name = item.name ?: ""
             val owned =
                 ownedVariantNames(item).any { variant ->
-                    inv.count(variant) > 0 ||
-                        menagerie.count(variant) > 0 ||
-                        stored().containsKey(variant)
+                    inv.count(variant) > 0 || menagerie.count(variant) > 0
                 }
             if (owned) "<col=00ff00>$name</col>" else "<col=666666>$name</col>"
         }
@@ -181,9 +160,14 @@ constructor(
             mes("You don't have that pet with you.")
             return
         }
+        // The menagerie holds a fixed number of pets, so the space has to be confirmed before the
+        // pet leaves the backpack; deleting first would destroy it once the menagerie is full.
+        if (menagerie.freeSpace() < 1) {
+            mes("Your menagerie is full.")
+            return
+        }
         invDel(inv, ownedName, 1)
         player.invAdd(menagerie, ownedName, 1)
-        player.stored()[ownedName] = 0
         if (player.slotId in roaming) {
             val objId = runCatching { RSCM.getRSCM(ownedName) }.getOrNull()
             if (objId != null) {
@@ -204,7 +188,6 @@ constructor(
         }
         val form = Pets.formForObj(obj.id) ?: return
         invDel(menagerie, obj.internalName, 1)
-        player.stored().remove(obj.internalName)
         removeRoamingPet(player, obj.id)
         followers.spawn(player, form)
         player.drawMenagerie()
@@ -232,7 +215,7 @@ constructor(
     private fun spawnAllRoaming(player: Player) {
         despawnRoaming(player)
         val coords = findPetHouse(player) ?: return
-        for (name in player.stored().keys) {
+        for (name in player.storedPetNames()) {
             val objId = runCatching { RSCM.getRSCM(name) }.getOrNull() ?: continue
             spawnRoamingPet(player, objId, coords)
         }

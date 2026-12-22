@@ -60,30 +60,30 @@ class SitActions : PluginScript() {
     }
 
     private companion object {
-        private val THRONES = (1..7).map { "poh_throne_$it" to (4110 + it) }
+        private val THRONES = (1..7).map { "loc.poh_throne_$it" to (4110 + it) }
 
         private val CHAIRS = listOf(
-            "poh_chair1" to 4073, "poh_chair2" to 4075, "poh_chair3" to 4077,
-            "poh_chair4" to 4081, "poh_chair5" to 4083, "poh_chair6" to 4085, "poh_chair7" to 4087,
+            "loc.poh_chair1" to 4073, "loc.poh_chair2" to 4075, "loc.poh_chair3" to 4077,
+            "loc.poh_chair4" to 4081, "loc.poh_chair5" to 4083, "loc.poh_chair6" to 4085, "loc.poh_chair7" to 4087,
         )
 
-        private val DINING = (1..7).map { "poh_diningchairs_$it" to (4087 + it * 2) }
+        private val DINING = (1..7).map { "loc.poh_diningchairs_$it" to (4087 + it * 2) }
 
         private val THRONEROOM_BENCHES = listOf(
-            "poh_throneroom_bench_1" to 4095,
-            "poh_throneroom_bench_2" to 4099,
-            "poh_throneroom_bench_3" to 4101,
+            "loc.poh_throneroom_bench_1" to 4095,
+            "loc.poh_throneroom_bench_2" to 4099,
+            "loc.poh_throneroom_bench_3" to 4101,
         )
 
         private val GARDEN_BENCHES = listOf(
-            "poh_garden_bench_teak_left" to 7285,
-            "poh_garden_bench_teak_right" to 7287,
-            "poh_garden_bench_gnome_left" to 7289,
-            "poh_garden_bench_gnome_right" to 7291,
-            "poh_garden_bench_marble_left" to 7293,
-            "poh_garden_bench_marble_right" to 7295,
-            "poh_garden_bench_obsidian_left" to 7297,
-            "poh_garden_bench_obsidian_right" to 7299,
+            "loc.poh_garden_bench_teak_left" to 7285,
+            "loc.poh_garden_bench_teak_right" to 7287,
+            "loc.poh_garden_bench_gnome_left" to 7289,
+            "loc.poh_garden_bench_gnome_right" to 7291,
+            "loc.poh_garden_bench_marble_left" to 7293,
+            "loc.poh_garden_bench_marble_right" to 7295,
+            "loc.poh_garden_bench_obsidian_left" to 7297,
+            "loc.poh_garden_bench_obsidian_right" to 7299,
         )
 
         val SEATS = THRONES + CHAIRS + DINING + THRONEROOM_BENCHES + GARDEN_BENCHES

@@ -148,12 +148,12 @@ constructor(
     }
 
     private fun swapHouseLoc(coords: CoordGrid, targetLocName: String) {
-        val closedId = RSCM.getRSCM("loc.$FAIRY_HOUSE_CLOSED")
-        val openId = RSCM.getRSCM("loc.$FAIRY_HOUSE_OPEN")
+        val closedId = RSCM.getRSCM(FAIRY_HOUSE_CLOSED)
+        val openId = RSCM.getRSCM(FAIRY_HOUSE_OPEN)
         val existing =
             locRepo.findAll(coords).firstOrNull { it.id == closedId || it.id == openId } ?: return
         locRepo.del(existing, Int.MAX_VALUE)
-        locRepo.add(coords, "loc.$targetLocName", Int.MAX_VALUE, existing.angle, existing.shape)
+        locRepo.add(coords, targetLocName, Int.MAX_VALUE, existing.angle, existing.shape)
     }
 
     private fun dropParticipant(round: Round, slot: Int) {
@@ -194,8 +194,8 @@ constructor(
         const val FAIRY = "npc.poh_treasure_hunt_fairy"
         const val HOT_RANGE = 3
         const val REVEAL_RANGE = 1
-        const val FAIRY_HOUSE_CLOSED = "poh_fairy_house"
-        const val FAIRY_HOUSE_OPEN = "poh_fairy_house_open"
+        const val FAIRY_HOUSE_CLOSED = "loc.poh_fairy_house"
+        const val FAIRY_HOUSE_OPEN = "loc.poh_fairy_house_open"
         val CHEST_LOCS = listOf(FAIRY_HOUSE_CLOSED, FAIRY_HOUSE_OPEN)
     }
 }

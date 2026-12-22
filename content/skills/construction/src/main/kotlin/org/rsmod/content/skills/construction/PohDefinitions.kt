@@ -62,12 +62,11 @@ object PohDefinitions {
 
     fun buildXp(furniture: FurnitureRow): Int? = furnitureXpByName[furniture.name]
 
-    // Multi-tile definitions keyed by furniture obj name (e.g. "poh_rug_1")
+    // Multi-tile definitions keyed by furniture obj name with its prefix stripped (e.g. `poh_rug_1`)
     private var multiTileDefs: Map<String, MultiTileDef> = emptyMap()
 
     fun loadMultiTileDefs(defs: List<MultiTileDef>) {
         multiTileDefs = defs.associateBy { it.furnitureObj }
-        logger.info { "POH: loaded ${defs.size} multi-tile furniture definitions" }
     }
 
     fun getMultiTileDef(furniture: FurnitureRow): MultiTileDef? {

@@ -2,7 +2,9 @@ package org.rsmod.content.skills.construction.rooms
 
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
 import org.rsmod.api.player.stat.statRestore
+import org.rsmod.api.player.stat.statRestoreAll
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.player.events.interact.LocEvents
@@ -20,46 +22,63 @@ class SuperiorGardenActions : PluginScript() {
             onProtectedEvent<LocEvents.Op1>(id) { drinkFromPool(tier) }
         }
 
-        PohLocResolver.resolveLocId("poh_spirit_tree")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_spirit_tree")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("The spirit tree sways gently.") }
         }
 
-        PohLocResolver.resolveLocId("poh_fairy_ring")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_fairy_ring")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("The fairy ring shimmers with magic.") }
         }
 
-        PohLocResolver.resolveLocId("poh_spirit_tree_fairy_ring")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_spirit_tree_fairy_ring")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("The spirit tree sways gently.") }
             onProtectedEvent<LocEvents.Op2>(id) { mes("The fairy ring shimmers with magic.") }
         }
 
-        PohLocResolver.resolveLocId("poh_obelisk")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_obelisk")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("The obelisk hums with energy.") }
         }
     }
 
+    /**
+     * Each tier restores everything the one below it does and one thing more; only the Ornate pool
+     * brings back hitpoints and cures toxins. Special attack energy is restored by all of them.
+     */
     private fun ProtectedAccess.drinkFromPool(tier: Int) {
-        player.runEnergy = 10000
-        player.specialEnergy = 1000
-        player.statRestore("stat.prayer")
-        if (tier >= 2) {
+        player.specialEnergy = MAX_SPECIAL_ENERGY
+        if (tier >= REVITALISATION) {
+            player.runEnergy = MAX_RUN_ENERGY
+        }
+        if (tier >= REJUVENATION) {
+            player.statRestore("stat.prayer")
+        }
+        if (tier >= FANCY_REJUVENATION) {
+            player.statRestoreAll(RESTORABLE_STATS)
+        }
+        if (tier >= ORNATE_REJUVENATION) {
             player.statRestore("stat.hitpoints")
+            player.cureAllToxins()
         }
-        if (tier >= 3) {
-            for (stat in RESTORABLE_STATS) {
-                player.statRestore(stat)
-            }
-        }
-        mes("You feel completely refreshed.")
+        mes("You feel refreshed.")
     }
 
     private companion object {
+        private const val MAX_SPECIAL_ENERGY = 1000
+        private const val MAX_RUN_ENERGY = 10000
+
+        private const val REVITALISATION = 2
+        private const val REJUVENATION = 3
+        private const val FANCY_REJUVENATION = 4
+        private const val ORNATE_REJUVENATION = 5
+
+        // The loc names trail the names the game shows: `recovery` is the Fancy pool and
+        // `regeneration` the Ornate one.
         val POOL_TIERS = listOf(
-            "poh_pool_restoration" to 1,
-            "poh_pool_revitalisation" to 2,
-            "poh_pool_rejuvenation" to 3,
-            "poh_pool_recovery" to 4,
-            "poh_pool_regeneration" to 5,
+            "loc.poh_pool_restoration" to 1,
+            "loc.poh_pool_revitalisation" to REVITALISATION,
+            "loc.poh_pool_rejuvenation" to REJUVENATION,
+            "loc.poh_pool_recovery" to FANCY_REJUVENATION,
+            "loc.poh_pool_regeneration" to ORNATE_REJUVENATION,
         )
 
         val RESTORABLE_STATS = listOf(

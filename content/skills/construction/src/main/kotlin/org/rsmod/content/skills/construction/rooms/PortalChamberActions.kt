@@ -111,15 +111,15 @@ class PortalChamberActions : PluginScript() {
         private const val PAGE3_SENTINEL = -3
 
         private val FOCUS_LOC_NAMES = listOf(
-            "poh_teleport_focus_1",
-            "poh_teleport_focus_2",
-            "poh_scrying_pool",
+            "loc.poh_teleport_focus_1",
+            "loc.poh_teleport_focus_2",
+            "loc.poh_scrying_pool",
         )
 
         private val PORTAL_SLOT_PREFIXES: Map<Int, List<String>> = mapOf(
-            1 to listOf("poh_portal_teak_1_", "poh_portal_mag_1_", "poh_portal_marble_1_"),
-            2 to listOf("poh_portal_teak_2_", "poh_portal_mag_2_", "poh_portal_marble_2_"),
-            3 to listOf("poh_portal_teak_3_", "poh_portal_mag_3_", "poh_portal_marble_3_"),
+            1 to listOf("loc.poh_portal_teak_1_", "loc.poh_portal_mag_1_", "loc.poh_portal_marble_1_"),
+            2 to listOf("loc.poh_portal_teak_2_", "loc.poh_portal_mag_2_", "loc.poh_portal_marble_2_"),
+            3 to listOf("loc.poh_portal_teak_3_", "loc.poh_portal_mag_3_", "loc.poh_portal_marble_3_"),
         )
 
         private val DESTINATIONS = listOf(
