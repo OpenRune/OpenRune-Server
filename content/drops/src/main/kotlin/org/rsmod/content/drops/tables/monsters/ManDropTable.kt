@@ -29,7 +29,7 @@ public val manDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight "obj.mindrune" count 9
         1 weight "obj.chaosrune" count 2
         38 weight "obj.coins" count 3
-        9 weight "obj.coins" count 5
+        9 weight "obj.3dose1energy" count 1
         4 weight "obj.coins" count 15
         1 weight "obj.coins" count 25
         8 weight nothing()

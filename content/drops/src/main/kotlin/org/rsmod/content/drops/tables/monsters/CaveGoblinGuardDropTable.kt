@@ -32,7 +32,7 @@ public val caveGoblinGuardDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         20 weight "obj.tinderbox" count 1
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_cave_goblin_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_cave_goblin_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 5000 weight "obj.champions_challenge_goblin" count 1

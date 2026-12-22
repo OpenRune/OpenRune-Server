@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -43,7 +42,7 @@ public val gryphonDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
 
         11 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
-        12 weight nothing()
+        12 weight SharedDropTables.allotmentSeed
     },
     tertiaries = rsPlayerTertiaryTable {
         // Drops Need Manual (rate): The rarity changes to 1/1,000 while on a Gryphon Slayer task.

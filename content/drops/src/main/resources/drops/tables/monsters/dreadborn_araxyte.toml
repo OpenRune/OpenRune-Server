@@ -101,7 +101,7 @@ shared = "herb"
 
 [[main.entries]]
 weight = 10
-nothing = true
+shared = "uncommonSeed"
 
 [[main.separate_rolls]]
 numerator = 1

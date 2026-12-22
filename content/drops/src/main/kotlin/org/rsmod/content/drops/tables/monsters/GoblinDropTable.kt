@@ -49,7 +49,7 @@ public val goblinDropTable2: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight SharedDropTables.herb
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_goblin_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_goblin_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman1")
         }
         1 outOf 30 weight "obj.arceuus_corpse_goblin" count 1

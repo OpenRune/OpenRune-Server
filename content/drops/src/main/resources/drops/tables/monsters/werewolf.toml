@@ -104,7 +104,7 @@ nothing = true
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_werewolf_bone"
 count = 1
 quest = "quest_ragandboneman2"
@@ -140,6 +140,3 @@ numerator = 1
 denominator = 256
 clue = "medium"
 wilderness_clue_boost = true
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (2 weight)

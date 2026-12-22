@@ -73,16 +73,6 @@ obj = "obj.xbows_crossbow_bolts_runite"
 count = "30..60"
 
 [[main.entries]]
-weight = 2
-obj = "obj.cert_unidentified_cadantine"
-count = 3
-
-[[main.entries]]
-weight = 2
-obj = "obj.cert_unidentified_dwarf_weed"
-count = 3
-
-[[main.entries]]
 weight = 4
 obj = "obj.unidentified_torstol"
 count = 1
@@ -172,11 +162,15 @@ weight = 2
 shared = "rareDrop"
 
 [[main.entries]]
-weight = 10
+weight = 2
+shared = "combatHerb"
+
+[[main.entries]]
+weight = 12
 nothing = true
 
 [[main.separate_rolls]]
-numerator = 1
+numerator = 2
 denominator = 600
 
 [[main.separate_rolls.entries]]
@@ -188,24 +182,6 @@ count = 1
 weight = 1
 obj = "obj.granite_boots"
 count = 1
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 264
-
-[[main.separate_rolls.entries]]
-weight = 5
-obj = "obj.cert_unidentified_kwuarm"
-count = 3
-
-[[main.separate_rolls]]
-numerator = 3
-denominator = 264
-
-[[main.separate_rolls.entries]]
-weight = 3
-obj = "obj.cert_unidentified_lantadyme"
-count = 3
 
 [[main.separate_rolls]]
 numerator = 1
@@ -244,6 +220,3 @@ count = 1
 numerator = 1
 denominator = 332
 clue = "elite"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (10 weight)

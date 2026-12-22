@@ -53,7 +53,7 @@ public val mossGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 3 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }
-        1 outOf 4 weight "obj.rag_moss_giant_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_moss_giant_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 24 weight "obj.arceuus_corpse_giant" count 1

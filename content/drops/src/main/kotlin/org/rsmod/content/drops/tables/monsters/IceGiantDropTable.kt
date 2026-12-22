@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -22,7 +21,7 @@ public val iceGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     mainTable = rsPlayerWeightedTable(total = 128) {
         name("Ice giant Drops")
         5 weight "obj.iron_2h_sword" count 1
-        5 weight "obj.black_kiteshield" count 1
+        4 weight "obj.black_kiteshield" count 1
         4 weight "obj.steel_axe" count 1
         4 weight "obj.steel_sword" count 1
         1 weight "obj.iron_platelegs" count 1
@@ -48,10 +47,10 @@ public val iceGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 weight "obj.banana" count 1
 
         4 weight SharedDropTables.gem
-        7 weight nothing()
+        8 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_ice_giant_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_ice_giant_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 21 weight "obj.arceuus_corpse_giant" count 1

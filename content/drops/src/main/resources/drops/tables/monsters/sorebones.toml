@@ -121,25 +121,39 @@ numerator = 1
 denominator = 1
 obj = "obj.brain_inv_cranial_clamp"
 count = 1
+quest = "quest_greatbrainrobbery"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
 denominator = 1
 obj = "obj.brain_inv_bell_jar"
 count = 3
+quest = "quest_greatbrainrobbery"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
 denominator = 1
 obj = "obj.brain_inv_skull_staple"
 count = 30
+quest = "quest_greatbrainrobbery"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_zombie_bone"
 count = 1
 quest = "quest_ragandboneman2"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_sorebones"
+count = 1
+quest = "quest_ragandboneman3"
 quest_mode = "during"
 
 [[tertiary]]

@@ -24,7 +24,7 @@ public val shellbaneGryphonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         "obj.gryphon_feather" count 7..10
     },
     preRoll = rsPlayerPrerollTable {
-        1 outOf 256 weight "obj.belles_folly_tarnished" count 1
+        1 outOf 75 weight "obj.belles_folly_tarnished" count 1
     },
     mainTable = rsPlayerWeightedTable(total = 128) {
         name("Shellbane gryphon Drops")
@@ -44,7 +44,8 @@ public val shellbaneGryphonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
 
         6 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
-        25 weight nothing()
+        10 weight nothing()
+        15 weight SharedDropTables.allotmentSeed
         10 outOf 171 separate "obj.potato_seed" count 1..4
         10 outOf 341 separate "obj.onion_seed" count 1..3
         10 outOf 683 separate "obj.cabbage_seed" count 1..3
