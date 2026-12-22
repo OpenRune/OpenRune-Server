@@ -10,7 +10,6 @@ import org.rsmod.api.instances.enterLocObjects
 import org.rsmod.api.player.hook.ItemTeleportCaster
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.table.TeleportLeverRow

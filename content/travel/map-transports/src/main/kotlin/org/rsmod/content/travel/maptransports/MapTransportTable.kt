@@ -23,7 +23,7 @@ class MapTransportTable @Inject constructor() {
     private val levers: Map<String, TeleportLeverRow> =
         TeleportLeverRow.all().associateBy { it.leverGameval }
 
-    val byLocAndOp:Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
+    val byLocAndOp: Map<Pair<Int, Int>, List<MapTransport>> = buildMap<Pair<Int, Int>, MutableList<MapTransport>> {
         for (row in rows) {
             for (locId in servedLocs(row)) {
                 val type = ServerCacheManager.getObject(locId) ?: continue
