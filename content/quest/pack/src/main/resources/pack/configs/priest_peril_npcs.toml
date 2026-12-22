@@ -55,7 +55,7 @@ id = "npc.priestperilevilmonk1"
 inherit = "npc.priestperilevilmonk1"
 huntRange = 0
 attackRange = 1
-respawnRate = 25
+respawnRate = 50
 [npc.params]
 "param.attackrate" = 4
 "param.attack_anim" = "seq.human_caststrike"
@@ -70,7 +70,7 @@ id = "npc.priestperilevilmonk2"
 inherit = "npc.priestperilevilmonk2"
 huntRange = 0
 attackRange = 1
-respawnRate = 25
+respawnRate = 50
 [npc.params]
 "param.attackrate" = 4
 "param.attack_anim" = "seq.human_caststrike"
