@@ -1,0 +1,213 @@
+id = "Zombie (Tarn's Lair) Medium level"
+npcs = ["npc.lotr_zombie3_lvl_44", "npc.lotr_zombie1_lvl_30", "npc.lotr_zombie2_lvl_30", "npc.lotr_zombie3_lvl_30", "npc.lotr_zombie1_lvl_25", "npc.lotr_zombie2_lvl_25"]
+
+[main]
+total = 128
+name = "Zombie (Tarn's Lair) Medium level"
+
+[[main.entries]]
+weight = 5
+obj = "obj.steel_warhammer"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.willow_shortbow"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.bronze_thrownaxe"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.leather_boots"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.steel_longsword"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.mithril_dagger"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.adamant_scimitar"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.steel_spear_p++"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.mithril_full_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.mithril_kiteshield"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.adamant_plateskirt"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.rune_warhammer"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.steel_arrow"
+count = 11
+
+[[main.entries]]
+weight = 3
+obj = "obj.steel_dart"
+count = 3
+
+[[main.entries]]
+weight = 3
+obj = "obj.deathrune"
+count = 4
+
+[[main.entries]]
+weight = 19
+obj = "obj.coins"
+count = 52
+
+[[main.entries]]
+weight = 5
+obj = "obj.coins"
+count = 35
+
+[[main.entries]]
+weight = 5
+obj = "obj.coins"
+count = 298
+
+[[main.entries]]
+weight = 3
+obj = "obj.coins"
+count = 67
+
+[[main.entries]]
+weight = 3
+obj = "obj.coins"
+count = 135
+
+[[main.entries]]
+weight = 2
+obj = "obj.coins"
+count = 27
+
+[[main.entries]]
+weight = 2
+obj = "obj.coins"
+count = 95
+
+[[main.entries]]
+weight = 2
+obj = "obj.coins"
+count = 132
+
+[[main.entries]]
+weight = 10
+obj = "obj.knife"
+count = 1
+
+[[main.entries]]
+weight = 5
+obj = "obj.cup_of_tea"
+count = 1
+
+[[main.entries]]
+weight = 5
+obj = "obj.cert_blankrune_high"
+count = 14
+
+[[main.entries]]
+weight = 5
+obj = "obj.3doserangerspotion"
+count = 1
+
+[[main.entries]]
+weight = 5
+obj = "obj.nails_rune"
+count = 3
+
+[[main.entries]]
+weight = 3
+obj = "obj.fire_orb"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.gold_necklace"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.holy_symbol_mould"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.limestonebrick"
+count = 2
+
+[[main.entries]]
+weight = 2
+obj = "obj.tinderbox"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.magic_logs"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.mithril_bar"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.ring_of_dueling_3"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.garlic"
+count = 1
+
+[[main.entries]]
+weight = 2
+shared = "herb"
+
+[[main.entries]]
+weight = 1
+shared = "gem"
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag_zombie_bone"
+count = 1
+quest = "quest_ragandboneman2"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
+denominator = 5000
+obj = "obj.champions_challenge_zombie"
+count = 1

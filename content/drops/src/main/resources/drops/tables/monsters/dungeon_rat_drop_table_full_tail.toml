@@ -1,0 +1,11 @@
+id = "Dungeon rat Full tail"
+npcs = ["npc.dungeon_rat"]
+
+[[guaranteed]]
+obj = "obj.raw_rat_meat"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 128
+clue = "beginner"
