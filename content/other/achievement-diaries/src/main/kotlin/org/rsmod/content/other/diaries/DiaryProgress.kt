@@ -53,12 +53,12 @@ class DiaryProgress @Inject constructor() {
         start(player, tier.diary)
 
         val done = tier.tasks.count { it.isDone(player) }
-        VarPlayerIntMapSetter.set(player, tier.source.count, done)
         val article = if (tier.name == "easy" || tier.name == "elite") "an" else "a"
         player.mes(
             "<col=dc143c>Well done! You have completed $article ${tier.name} task in the " +
                 "${tier.diary.name} area. Your Achievement Diary has been updated.</col>"
         )
+        VarPlayerIntMapSetter.set(player, tier.source.count, done)
         if (!wasComplete && done == tier.tasks.size) {
             VarPlayerIntMapSetter.set(player, tier.source.complete, tier.source.completeValue)
             player.mes(

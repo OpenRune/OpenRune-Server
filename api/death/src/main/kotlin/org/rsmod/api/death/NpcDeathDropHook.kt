@@ -19,9 +19,8 @@ public data class NpcDeathDropContext(
 public fun interface NpcDeathDropHook {
     public fun tryConsume(context: NpcDeathDropContext): Boolean
 
-    /** Hooks that handle one item at a time are not offered drops of several. */
-    public val takesStacks: Boolean
-        get() = false
+    /** What to drop instead (such as its bank note), for a drop that no hook consumed. */
+    public fun replaceDrop(context: NpcDeathDropContext): ItemServerType? = null
 
     /**
      * Whether this kill rolls no drop table or pet at all (e.g. a quest kill that drops nothing).

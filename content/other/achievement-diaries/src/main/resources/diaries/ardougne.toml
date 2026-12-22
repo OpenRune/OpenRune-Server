@@ -250,8 +250,8 @@ varp = "varp.ardounge_achievement_diary"
 bit = 28
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.trapchest5"
+trigger = "activity"
+activity = "chest:loc.trapchest5"
 box = [[2568, 3282, 2591, 3310, 1]]
 stat = "stat.thieving"
 level = 72
@@ -349,8 +349,8 @@ varp = "varp.ardounge_achievement_diary2"
 bit = 7
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.toollock5"
+trigger = "activity"
+activity = "lockpick:loc.toollock5"
 box = [[2590, 9470, 2612, 9495]]
 stat = "stat.thieving"
 level = 82

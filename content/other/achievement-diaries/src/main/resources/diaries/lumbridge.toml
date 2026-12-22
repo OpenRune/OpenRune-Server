@@ -388,8 +388,8 @@ varp = "varp.lumb_dray_achievement_diary2"
 bit = 4
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.dorgesh_rich_chest_closed"
+trigger = "activity"
+activity = "chest:loc.dorgesh_rich_chest_closed"
 stat = "stat.thieving"
 level = 78
 

@@ -138,7 +138,7 @@ constructor(
         lootTrackerEventId: Int?,
         collectionLog: Boolean,
     ): ReceivedLoot {
-        val obj = loot.item
+        var obj = loot.item
         val count = loot.count
         val duration = loot.duration ?: defaultDuration
         if (pets.give(player, obj)) {
@@ -149,8 +149,19 @@ constructor(
             CollectionLog.grant(player, obj, count)
         }
         val npc = (source as? LootSource.Npc)?.npc
-        if (npc != null && takenByHook(player, npc, obj, count, coords, duration)) {
-            return ReceivedLoot(obj, count, null)
+        if (npc != null) {
+            if (receiveHooks.get().any { it.tryReceive(player, obj, count) }) {
+                return ReceivedLoot(obj, count, null)
+            }
+            val hooks = deathDropHooks.get()
+            val type = if (hooks.isEmpty()) null else ServerCacheManager.getItem(obj)
+            if (type != null) {
+                val drop = NpcDeathDropContext(player, type, coords, duration, objRepo, npc, count)
+                if (count == 1 && hooks.any { it.tryConsume(drop) }) {
+                    return ReceivedLoot(obj, count, null)
+                }
+                obj = hooks.firstNotNullOfOrNull { it.replaceDrop(drop) }?.internalName ?: obj
+            }
         }
         val inventory = loot.destination?.takeIf { player.add(it, obj, count) }
         if (inventory == null) {
@@ -169,21 +180,5 @@ constructor(
 
     private fun trackLoot(player: Player, npc: Npc, eventId: Int, obj: String, count: Int) {
         ClientScripts.lootTrackerAddLoot(player, npc.id, eventId, obj.asRSCM(RSCMType.OBJ), count)
-    }
-
-    private fun takenByHook(
-        player: Player,
-        npc: Npc,
-        obj: String,
-        count: Int,
-        coords: CoordGrid,
-        duration: Int,
-    ): Boolean {
-        if (receiveHooks.get().any { it.tryReceive(player, obj, count) }) {
-            return true
-        }
-        val type = ServerCacheManager.getItem(obj) ?: return false
-        val context = NpcDeathDropContext(player, type, coords, duration, objRepo, npc, count)
-        return deathDropHooks.get().any { (count == 1 || it.takesStacks) && it.tryConsume(context) }
     }
 }

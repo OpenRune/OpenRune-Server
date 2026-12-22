@@ -259,8 +259,8 @@ varp = "varp.kandarin_achievement_diary"
 bit = 23
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.pickchest3"
+trigger = "activity"
+activity = "chest:loc.pickchest3"
 box = [[2630, 3415, 2645, 3435]]
 stat = "stat.thieving"
 level = 47

@@ -3,7 +3,10 @@ package org.rsmod.content.other.diaries.perks
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.ItemServerType
+import dev.openrune.types.aconverted.interf.IfButtonOp
+import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.AlchemyPrepareEvent
+import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.player.vars.boolVarBit
@@ -20,7 +23,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** The Explorer's rings' 30 free alchemy casts a day: no runes, and no Magic experience. */
-class RingAlchemyScript : PluginScript() {
+class RingAlchemyScript @Inject constructor(private val held: HeldInteractions) : PluginScript() {
     private var Player.highAlchemy by boolVarBit("varbit.lumbridge_alchemy_high")
 
     override fun ScriptContext.startup() {
@@ -48,7 +51,11 @@ class RingAlchemyScript : PluginScript() {
             val obj = if (it.comsub in inv.indices) inv[it.comsub] else null
             val item = obj?.let { held -> ServerCacheManager.getItem(held.id) }
             if (item != null) {
-                alchemise(item, it.comsub)
+                when (it.op) {
+                    IfButtonOp.Op1 -> alchemise(item, it.comsub)
+                    IfButtonOp.Op10 -> held.examine(player, inv, it.comsub)
+                    else -> Unit
+                }
             }
         }
     }

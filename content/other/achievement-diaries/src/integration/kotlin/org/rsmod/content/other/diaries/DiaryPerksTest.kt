@@ -69,6 +69,26 @@ class DiaryPerksTest {
             assertEquals(1, player.inv.count("obj.bones"))
         }
 
+    @Test
+    fun GameTestState.`Robin grinds each bone into its own bonemeal and needs room for both`() =
+        runPerksTest {
+            VarPlayerIntMapSetter.set(player, "varbit.morytania_medium_reward", 1)
+            for (slot in player.inv.indices) {
+                player.inv[slot] = InvObj("obj.spade", 1)
+            }
+            player.inv[0] = InvObj("obj.dragon_bones", 1)
+            talk(ROBIN, op = 3)
+            assertEquals(1, player.inv.count("obj.dragon_bones"))
+            assertEquals(0, player.inv.count("obj.bucket_ectoplasm"))
+
+            player.inv[1] = null
+            talk(ROBIN, op = 3)
+            assertEquals(0, player.inv.count("obj.dragon_bones"))
+            assertEquals(1, player.inv.count("obj.bucket_ectoplasm"))
+            assertEquals(1, player.inv.count("obj.pot_bonemeal_dragon"))
+            assertEquals(0, player.inv.count("obj.pot_bonemeal"))
+        }
+
     private fun String.note(): String {
         val item = checkNotNull(ServerCacheManager.getItem(this))
         return checkNotNull(ServerCacheManager.getItem(item.certlink)).internalName

@@ -15,6 +15,7 @@ import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import io.mockk.verify
 import jakarta.inject.Provider
 import java.nio.file.Files
 import java.nio.file.Path
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.death.NpcDeathDropContext
+import org.rsmod.api.death.NpcDeathDropHook
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.droptable.DropRollItem
@@ -77,6 +80,25 @@ class LootDeliveryTest {
         assertEquals(listOf(COINS to 3), f.ground)
         assertEquals(listOf(COINS to 3), f.logged)
         assertEquals(listOf(COINS to 3), f.received)
+    }
+
+    @Test
+    fun `a noted drop lands and is tracked as notes but logged as the item`() {
+        val hook =
+            object : NpcDeathDropHook {
+                override fun tryConsume(context: NpcDeathDropContext) = false
+
+                override fun replaceDrop(context: NpcDeathDropContext) =
+                    ServerCacheManager.getItem(context.dropType.certlink)
+            }
+        val f = Fixture(deathDropHook = hook)
+        val note = checkNotNull(ServerCacheManager.getItem(BONES_ID)).certlink
+
+        f.kill(DropRollItem(BONES, 3))
+
+        assertEquals(listOf(note to 3), f.ground.map { (obj, n) -> obj.asRSCM(RSCMType.OBJ) to n })
+        assertEquals(listOf(BONES to 3), f.logged)
+        verify(exactly = 1) { ClientScripts.lootTrackerAddLoot(f.player, any(), any(), note, 3) }
     }
 
     @Test
@@ -297,6 +319,7 @@ class LootDeliveryTest {
 
     private class Fixture(
         receiveHook: NpcDropReceiveHook? = null,
+        deathDropHook: NpcDeathDropHook? = null,
         extraDrop: String? = null,
         hasTable: Boolean = true,
         onPrepare: PlayerLootEvents.Prepare.() -> Unit = {},
@@ -351,7 +374,7 @@ class LootDeliveryTest {
                     objRepo = objRepo,
                     random = mockk(relaxed = true),
                     pets = pets,
-                    deathDropHooks = Provider { emptySet() },
+                    deathDropHooks = Provider { setOfNotNull(deathDropHook) },
                     receiveHooks = Provider { setOfNotNull(receiveHook) },
                     eventBus = bus,
                 )

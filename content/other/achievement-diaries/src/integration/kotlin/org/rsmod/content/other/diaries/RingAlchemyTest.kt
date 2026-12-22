@@ -1,11 +1,13 @@
 package org.rsmod.content.other.diaries
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.types.aconverted.interf.IfButtonOp
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.events.interact.HeldUDefaultEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -37,6 +39,32 @@ class RingAlchemyTest {
             assertEquals(1, player.inv.count(LOOT))
             assertEquals(coins, player.inv.count("obj.coins"))
         }
+
+    @Test
+    fun GameTestState.`examining an item in the window keeps it and costs no cast`() =
+        runGameTest(RingAlchemyScript::class) {
+            player.placeAt(CoordGrid(3222, 3218))
+            player.clearAllInvs()
+            player.setCurrentLevel("stat.magic", 99)
+            player.inv[0] = InvObj(RING, 1)
+            player.inv[1] = InvObj(LOOT, 1)
+
+            pressItem(slot = 1, IfButtonOp.Op10)
+            assertEquals(1, player.inv.count(LOOT))
+            assertEquals(0, player.vars[CASTS])
+
+            pressItem(slot = 1, IfButtonOp.Op1)
+            assertEquals(0, player.inv.count(LOOT))
+            assertEquals(1, player.vars[CASTS])
+        }
+
+    private fun GameTestScope.pressItem(slot: Int, op: IfButtonOp) {
+        val items = ServerCacheManager.fromComponent("component.lumbridge_alchemy:items")
+        player.withProtectedAccess {
+            eventBus.publish(this, IfModalButton(items, slot, null, op))
+        }
+        advance()
+    }
 
     private fun GameTestScope.useOnRing(slot: Int) {
         val ring = checkNotNull(ServerCacheManager.getItem(RING))

@@ -2,7 +2,10 @@ package org.rsmod.content.other.diaries.perks
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.ItemServerType
+import org.rsmod.api.invtx.InvCost
+import org.rsmod.api.invtx.InvGain
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.invtx.invConsumeAndAdd
 import org.rsmod.api.invtx.invExchange
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.PlayerGamemode
@@ -14,6 +17,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.table.DiaryDailyClaimsRow
+import org.rsmod.api.table.prayer.PrayerEctofuntusBonemealRow
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -104,13 +108,17 @@ class DailyClaimScript : PluginScript() {
     }
 
     private fun Player.swapBone(): Boolean {
-        if (inv.freeSpace() == 0) {
-            return false
-        }
-        val bone = BONES.firstOrNull { it in inv } ?: return false
-        val (slime, bonemeal) = row(SLIME).reward
-        return invExchange(mapOf(bone to 1), slime.internalName) &&
-            invAdd(inv, bonemeal.internalName).success
+        val recipe =
+            PrayerEctofuntusBonemealRow.all().firstOrNull { it.input.internalName in inv }
+                ?: return false
+        return invConsumeAndAdd(
+                inv = inv,
+                consume = listOf(InvCost(recipe.input.id, 1)),
+                obj = row(SLIME).reward.single().id,
+                count = 1,
+                byproducts = listOf(InvGain(recipe.output.id, 1)),
+            )
+            .success
     }
 
     /** Bert's elite perk. With no room in the bank the sand can still be claimed from him. */
@@ -152,16 +160,5 @@ class DailyClaimScript : PluginScript() {
             Claim("dbrow.diary_daily_ogre_arrows", WESTERN_CLAIMED, "varbit.western_rantz_arrows")
         val RUNES =
             Claim("dbrow.diary_daily_runes", WILDERNESS_CLAIMED, "varbit.lundail_last_claimed")
-        val BONES =
-            listOf(
-                "obj.bones",
-                "obj.bat_bones",
-                "obj.big_bones",
-                "obj.wolf_bones",
-                "obj.babydragon_bones",
-                "obj.dragon_bones",
-                "obj.wyvern_bones",
-                "obj.dagannoth_king_bones",
-            )
     }
 }

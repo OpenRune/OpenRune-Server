@@ -17,7 +17,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class NotedDropsTest {
     @Test
-    fun GameTestState.`a stack becomes the same number of notes, once the diary is claimed`() =
+    fun GameTestState.`a drop becomes its bank note once the diary is claimed`() =
         runInjectedGameTest(Dependencies::class) { deps ->
             val coords = CoordGrid(3222, 3218)
             player.placeAt(coords)
@@ -27,14 +27,10 @@ class NotedDropsTest {
             val bar = checkNotNull(ServerCacheManager.getItem("obj.adamantite_bar"))
             val drop = NpcDeathDropContext(player, bar, coords, 100, deps.objRepo, npc, count = 4)
 
-            assertFalse(deps.hook.tryConsume(drop))
-            assertEquals(0, deps.objRepo.findAll(coords).count())
+            assertEquals(null, deps.hook.replaceDrop(drop))
 
             VarPlayerIntMapSetter.set(player, "varbit.fremennik_hard_reward", 1)
-            assertTrue(deps.hook.tryConsume(drop))
-            val dropped = deps.objRepo.findAll(coords).single()
-            assertEquals(bar.certlink, dropped.type)
-            assertEquals(4, dropped.count)
+            assertEquals(bar.certlink, deps.hook.replaceDrop(drop)?.id)
         }
 
     private class Dependencies

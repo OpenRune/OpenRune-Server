@@ -56,9 +56,8 @@ text = "Travel to Ardougne via the port near Brimhaven."
 varbit = "varbit.atjun_easy_boat_ardy"
 
 [[tier.task.step]]
-trigger = "interact"
-npc_name = "Captain Barnaby"
-box = [[2665, 3255, 2695, 3285]]
+trigger = "activity"
+activity = "sailed_with:npc.captain_barnaby_karamja:Ardougne"
 
 [[tier.task]]
 text = "Explore Cairn Island to the west of Karamja."

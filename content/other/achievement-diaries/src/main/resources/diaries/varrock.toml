@@ -47,8 +47,8 @@ varp = "varp.varrock_achievement_diary"
 bit = 4
 
 [[tier.task.step]]
-trigger = "obtain"
-obj = "obj.woodplank"
+trigger = "activity"
+activity = "sawmill:obj.woodplank"
 box = [[3298, 3484, 3308, 3496]]
 
 [[tier.task]]
@@ -284,8 +284,8 @@ varp = "varp.varrock_achievement_diary"
 bit = 25
 
 [[tier.task.step]]
-trigger = "obtain"
-obj = "obj.plank_mahogany"
+trigger = "activity"
+activity = "sawmill:obj.plank_mahogany"
 box = [[3298, 3484, 3308, 3496]]
 amount = 20
 

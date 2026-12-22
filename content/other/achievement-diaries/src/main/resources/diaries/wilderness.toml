@@ -482,8 +482,8 @@ varp = "varp.wilderness_achievement_diary2"
 bit = 9
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.wilderness_rogue_chest"
+trigger = "activity"
+activity = "chest:loc.wilderness_rogue_chest"
 stat = "stat.thieving"
 level = 84
 

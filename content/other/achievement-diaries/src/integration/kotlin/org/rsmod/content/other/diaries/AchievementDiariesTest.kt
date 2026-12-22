@@ -101,6 +101,8 @@ class AchievementDiariesTest {
             )
             player.placeAt(LUMBER_YARD)
             player.invAdd(player.inv, "obj.woodplank")
+            assertFalse(deps.task("Make a normal plank").isDone(player))
+            eventBus.publish(PlayerActivityEvent(player, "sawmill:obj.woodplank"))
 
             val done = deps.tasks().filter { it.isDone(player) }.map { it.source.text }
             assertEquals(3, done.size)

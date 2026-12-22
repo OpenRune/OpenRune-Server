@@ -48,8 +48,8 @@ varp = "varp.falador_achievement_diary"
 bit = 3
 
 [[tier.task.step]]
-trigger = "interact"
-npc_name = "Hairdresser"
+trigger = "activity"
+activity = "haircut"
 box = [[2940, 3375, 2952, 3385]]
 
 [[tier.task]]
@@ -96,8 +96,8 @@ varp = "varp.falador_achievement_diary"
 bit = 8
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.motherlode_wheel_strut_broken"
+trigger = "activity"
+activity = "strut_repaired"
 
 [[tier.task]]
 text = "Claim a security book from the Security guard at Port Sarim jail."

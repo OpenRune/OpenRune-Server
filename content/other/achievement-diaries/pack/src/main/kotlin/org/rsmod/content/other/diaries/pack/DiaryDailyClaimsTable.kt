@@ -59,7 +59,7 @@ object DiaryDailyClaimsTable {
                 column(AMOUNTS, 0, 84, 84, 84)
             }
             row("dbrow.diary_daily_slime") {
-                columnRSCM(REWARD, "obj.bucket_ectoplasm", "obj.pot_bonemeal")
+                columnRSCM(REWARD, "obj.bucket_ectoplasm")
                 column(AMOUNTS, 0, 13, 26, 39)
             }
         }

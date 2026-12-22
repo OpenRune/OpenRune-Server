@@ -68,8 +68,9 @@ varp = "varp.morytania_achievement_diary"
 bit = 5
 
 [[tier.task.step]]
-trigger = "interact"
-npc_name = "Sbott"
+trigger = "activity"
+activity = "hides_tanned"
+box = [[3470, 3465, 3515, 3515]]
 
 [[tier.task]]
 text = "Enter Mort Myre Swamp."
@@ -424,8 +425,8 @@ bit = 8
 any_step = true
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.barrows_stone_chest_open"
+trigger = "activity"
+activity = "chest:loc.barrows_stone_chest"
 wearing = [
     [
         "obj.barrows_ahrim_head",
@@ -458,8 +459,8 @@ wearing = [
 ]
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.barrows_stone_chest_open"
+trigger = "activity"
+activity = "chest:loc.barrows_stone_chest"
 wearing = [
     [
         "obj.barrows_dharok_head",
@@ -492,8 +493,8 @@ wearing = [
 ]
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.barrows_stone_chest_open"
+trigger = "activity"
+activity = "chest:loc.barrows_stone_chest"
 wearing = [
     [
         "obj.barrows_guthan_head",
@@ -526,8 +527,8 @@ wearing = [
 ]
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.barrows_stone_chest_open"
+trigger = "activity"
+activity = "chest:loc.barrows_stone_chest"
 wearing = [
     [
         "obj.barrows_karil_head",
@@ -560,8 +561,8 @@ wearing = [
 ]
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.barrows_stone_chest_open"
+trigger = "activity"
+activity = "chest:loc.barrows_stone_chest"
 wearing = [
     [
         "obj.barrows_torag_head",
@@ -594,8 +595,8 @@ wearing = [
 ]
 
 [[tier.task.step]]
-trigger = "interact"
-loc = "loc.barrows_stone_chest_open"
+trigger = "activity"
+activity = "chest:loc.barrows_stone_chest"
 wearing = [
     [
         "obj.barrows_verac_head",

@@ -1,6 +1,7 @@
 package org.rsmod.content.other.diaries.perks
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.death.NpcDeathDropContext
@@ -62,10 +63,10 @@ class NotedDropsHook @Inject constructor(private val areas: AreaChecker) : NpcDe
             },
         )
 
-    override val takesStacks: Boolean = true
+    override fun tryConsume(context: NpcDeathDropContext): Boolean = false
 
-    override fun tryConsume(context: NpcDeathDropContext): Boolean {
-        val npc = context.npc ?: return false
+    override fun replaceDrop(context: NpcDeathDropContext): ItemServerType? {
+        val npc = context.npc ?: return null
         val drop = context.dropType
         val applies =
             rules.any {
@@ -75,13 +76,7 @@ class NotedDropsHook @Inject constructor(private val areas: AreaChecker) : NpcDe
                     it.toggle?.let { toggle -> context.hero.vars[toggle.loose] == 0 } != false &&
                     it.where(context.dropCoords)
             }
-        val note = if (applies) ServerCacheManager.getItem(drop.certlink) else null
-        if (note == null) {
-            return false
-        }
-        val (coords, duration) = context.dropCoords to context.duration
-        context.objRepo.add(note, coords, duration, context.hero, context.count)
-        return true
+        return if (applies) ServerCacheManager.getItem(drop.certlink) else null
     }
 
     private fun inBrimhavenDungeon(coords: CoordGrid): Boolean =
