@@ -853,7 +853,7 @@ class PohBuildingMode @Inject constructor(
             "clientscript.[clientscript,poh_furniture_creation_entry]".asRSCM(RSCMType.CLIENTSCRIPT)
         }
         private val CS2_FURNITURE_FINALISE: Int by lazy {
-            "clientscript.[clientscript,poh_furniture_creation_finalise]"
+            "clientscript.[clientscript,script1406]"
                 .asRSCM(RSCMType.CLIENTSCRIPT)
         }
         private val BUILD_HOTSPOT_CATEGORY: Int by lazy {

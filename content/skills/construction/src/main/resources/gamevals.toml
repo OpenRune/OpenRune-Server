@@ -7,8 +7,16 @@ construction_furniture_xp = 65481
 construction_costume_unit = 65474
 construction_prize_reward = 65468
 
+[gamevals.category]
+poh_built_furniture = 206
+poh_build_hotspot = 207
+poh_door_hotspot = 485
+
+[gamevals.timer]
+poh_servant_return = 48
+
 [gamevals.param]
-poh_pet_multiform_enum =446
+poh_pet_multiform_enum = 446
 
 [gamevals.enum]
 poh_viewer_room_slots =1424

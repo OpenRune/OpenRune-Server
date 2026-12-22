@@ -330,7 +330,7 @@ class DaddysHomeFurniture @Inject constructor(private val daddysHome: DaddysHome
         const val BUILD_MENU = "interface.poh_furniture_creation"
         const val BUILD_MENU_CONTENTS = "component.poh_furniture_creation:contents"
         const val BUILD_MENU_ENTRY_SCRIPT = "clientscript.poh_furniture_creation_entry_old"
-        const val BUILD_MENU_LAYOUT_SCRIPT = "clientscript.[clientscript,poh_furniture_creation_finalise]"
+        const val BUILD_MENU_LAYOUT_SCRIPT = "clientscript.[clientscript,script1406]"
         const val BUILD_MENU_SLOT = 1
         const val MENU_LINES = 4
         const val NAILS_LABEL = "Nails"
