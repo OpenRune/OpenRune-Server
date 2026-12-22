@@ -42,6 +42,10 @@ internal class AkkhaFinalStand(private val room: AkkhaEncounter) {
         phase = Phase.PENDING
         boss.ignoreCombatInteractions = true
         boss.noneMode()
+        room.schedule(1) { present(boss) }
+    }
+
+    private fun present(boss: Npc) {
         room.messageAll(FINAL_STAND_TEXT)
         boss.transmog(npcType(AkkhaNpcs.ENRAGE_SPAWN), Int.MAX_VALUE)
         boss.anim(AkkhaSeqs.FINAL_STAND)

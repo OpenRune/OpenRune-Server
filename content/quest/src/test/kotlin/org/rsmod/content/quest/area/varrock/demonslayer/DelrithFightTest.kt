@@ -7,6 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -34,6 +35,7 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
+import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.controller.ControllerRegistry
 import org.rsmod.api.registry.loc.LocRegistry
@@ -49,6 +51,7 @@ import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.StepFactory
+import org.rsmod.content.quest.manager.QuestScrollScript
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.area.AreaIndex
@@ -236,6 +239,52 @@ class DelrithFightTest {
         f.player.cancelActiveCoroutine()
     }
 
+    @Test fun `banishment exits before the scurry message and reward scroll`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.sayIncantation()
+        f.awaitDialogue()
+        f.client.messages.clear()
+
+        f.continueBanishment()
+        f.assertCompleted(region)
+        val fadeOut = RunClientScript(948, listOf(0, 255, 0, 0, 15))
+        val fadeIn = RunClientScript(948, listOf(0, 0, 0, 255, 15))
+        assertTrue(fadeOut in f.client.messages)
+        assertFalse(f.player.ui.containsModal("interface.questscroll"))
+
+        f.tick()
+        assertFalse(fadeIn in f.client.messages)
+        f.client.messages.clear()
+        f.tick()
+        val scurry = f.client.messages.indexOfFirst { it.toString().contains("You scurry away") }
+        assertTrue(scurry >= 0 && scurry < f.client.messages.indexOf(fadeIn))
+        assertFalse(f.player.ui.containsModal("interface.questscroll"))
+
+        f.tick()
+        f.assertCompleted(region)
+        assertTrue(f.player.ui.containsModal("interface.questscroll"))
+        assertTrue(f.player.ui.containsOverlay("interface.fade_overlay"))
+        f.player.ifCloseSub("interface.questscroll", f.events)
+        assertFalse(f.player.ui.containsOverlay("interface.fade_overlay"))
+    }
+
+    @Test fun `forced cancellation during the exit fade keeps rewards and clears the overlay`() {
+        val f = Fixture()
+        val region = f.summon()
+        f.sayIncantation()
+        f.awaitDialogue()
+        f.continueBanishment()
+        assertTrue(f.player.ui.containsOverlay("interface.fade_overlay"))
+
+        f.player.cancelActiveCoroutine()
+        f.logout()
+        f.events.publish(SessionStateEvent.PrepareLogin(f.player))
+        f.assertCompleted(region)
+        assertFalse(f.player.ui.containsOverlay("interface.fade_overlay"))
+        assertFalse(f.player.ui.containsModal("interface.questscroll"))
+    }
+
     @Test fun `walking away from the final banishment message completes the quest once`() {
         val f = Fixture()
         val region = f.summon()
@@ -340,7 +389,9 @@ class DelrithFightTest {
         init {
             VarPlayerIntMapSetter.set(player, QUEST_STAGE, DemonSlayerQuest.STAGE_KEYS)
             VarPlayerIntMapSetter.set(player, DemonSlayerQuest.SILVERLIGHT_CASE, 1)
-            with(fight) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
+            with(fight) { scripts.startup() }
+            with(QuestScrollScript(events)) { scripts.startup() }
             for (x in 3200..3255 step 8) for (z in 3344..3399 step 8) collision.allocateIfAbsent(x, z, 0)
             Cinematic.openTopLevelTabs(player, events)
         }
@@ -404,6 +455,10 @@ class DelrithFightTest {
             }
         }
 
+        fun continueBanishment() {
+            player.resumeActiveCoroutine(ResumePauseButtonInput("component.messagebox:continue", -1))
+        }
+
         fun tick() {
             player.currentMapClock++
             player.processedMapClock = player.currentMapClock
@@ -422,8 +477,8 @@ class DelrithFightTest {
             collectRegions()
             assertFalse(regionRepo.isValid(region))
         }
-        fun assertAborted(region: Region) {
-            assertEquals(RETURN_TILE, player.coords)
+        fun assertAborted(region: Region, returnTile: CoordGrid = RETURN_TILE) {
+            assertEquals(returnTile, player.coords)
             assertEquals(0, player.demonSlayerReturnTile)
             assertEquals(0, player.vars[SEEN_SUMMONING])
             assertEquals(MinimapState.Normal.varValue, player.vars["varbit.minimap_state"])
@@ -433,7 +488,7 @@ class DelrithFightTest {
         }
 
         fun assertCompleted(region: Region) {
-            assertAborted(region)
+            assertAborted(region, CoordGrid(3212, 3373, 0))
             assertEquals(DemonSlayerQuest.STAGE_COMPLETE, player.vars[QUEST_STAGE])
             assertEquals(3, player.vars["varp.qp"])
             assertEquals(1, player.vars["varbit.quests_completed_count"])

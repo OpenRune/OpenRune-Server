@@ -2875,7 +2875,13 @@ public class ProtectedAccess(
      * This dialogue is meant to be used in a script sequence where the script itself will replace
      * or close the dialogue after a certain number of cycles.
      */
-    public fun chatNpcSpecificNp(title: String, type: String, mesanim: MesAnimType?, text: String) {
+    public fun chatNpcSpecificNp(
+        title: String,
+        type: String,
+        mesanim: MesAnimType?,
+        text: String,
+        logInChat: Boolean = true,
+    ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
         if (pages.size > 1) {
@@ -2886,7 +2892,7 @@ public class ProtectedAccess(
         val anim = mesanim?.let {
             ServerCacheManager.getAnim(it.splitGetAnim(lineCount)) ?: return
         }
-        player.ifChatNpcSpecific(title, type, pgText, anim, "", lineHeight, context.eventBus)
+        player.ifChatNpcSpecific(title, type, pgText, anim, "", lineHeight, context.eventBus, logInChat)
     }
 
     /**

@@ -24,6 +24,7 @@ import org.rsmod.api.player.events.PlayerQueueEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.registry.zone.ZoneUpdateMap
@@ -41,17 +42,78 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.queue.PlayerQueueList
+import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.plugin.scripts.ScriptContext
 
-/**
- * Drives the real [HeldCraftingScript] (native Fletch Op1 and knife-use [HeldUEvents]) and the real
- * [CraftingWorkerScript] queue handler against the packed cache recipes.
- * The only event clock used is `currentMapClock == processedMapClock`, so the first queue delay is
- * the raw recipe tick and later delays include the worker's fixed handler compensation.
- */
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-class BarkFletchingTest {
+class HeldCraftingTest {
+    @Test
+    fun `unetched fang and torture amulet do not craft rancour`() {
+        val f = Fixture(crafting = 86)
+        f.give(0, FANG)
+        f.give(1, TORTURE)
+        val before = f.snapshot()
+
+        f.useOn(0, 1)
+
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.xp(CRAFTING))
+    }
+
+    @Test
+    fun `etched fang and torture amulet make one rancour only after confirmation`() {
+        val f = Fixture(crafting = 86)
+        f.fillWithSpades()
+        f.give(0, ETCHED_FANG)
+        f.give(1, TORTURE)
+        val before = f.snapshot()
+
+        f.useOn(0, 1, choice = 2)
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.xp(CRAFTING))
+
+        f.useOn(1, 0)
+        assertEquals(0, f.count(ETCHED_FANG))
+        assertEquals(0, f.count(TORTURE))
+        assertEquals(1, f.count(RANCOUR))
+        assertEquals(26, f.count(SPADE))
+        assertEquals(5000, f.xp(CRAFTING))
+    }
+
+    @Test
+    fun `etching replaces the fang without consuming the chisel or giving experience`() {
+        for (native in listOf(true, false)) {
+            val f = Fixture(crafting = 86)
+            f.fillWithSpades()
+            f.give(0, FANG)
+            f.give(1, CHISEL)
+
+            if (native) f.heldOp1(0, FANG) else f.useOn(1, 0)
+
+            assertEquals(0, f.count(FANG))
+            assertEquals(1, f.count(ETCHED_FANG))
+            assertEquals(1, f.count(CHISEL))
+            assertEquals(26, f.count(SPADE))
+            assertEquals(0, f.xp(CRAFTING))
+        }
+    }
+
+    @Test
+    fun `etching without the level or chisel preserves the fang`() {
+        for (level in listOf(85, 86)) {
+            val f = Fixture(crafting = level)
+            f.give(0, FANG)
+            if (level == 85) f.give(1, CHISEL)
+            val before = f.snapshot()
+
+            f.heldOp1(0, FANG)
+
+            assertEquals(before, f.snapshot())
+            assertEquals(0, f.xp(CRAFTING))
+        }
+    }
+
     @Test
     fun `fletching level 39 is denied and a boosted level 40 crafts exact fletching xp only`() {
         val denied = Fixture(fletching = 39)
@@ -243,9 +305,9 @@ class BarkFletchingTest {
     }
 
     @OptIn(InternalApi::class)
-    private class Fixture(fletching: Int = 40) {
+    private class Fixture(fletching: Int = 40, crafting: Int = 1) {
         private val events = EventBus()
-        private val coroutine = GameCoroutine("bark-fletching-test")
+        private val coroutine = GameCoroutine("held-crafting-test")
         private val context =
             ProtectedAccessContextFactory.empty()
                 .copy(getEventBus = { events }, getAlignment = { TextAlignment() })
@@ -258,13 +320,11 @@ class BarkFletchingTest {
                 assignUid()
                 currentMapClock = 100
                 processedMapClock = 100
-                inv =
-                    Inventory("inv.inv", 28)
-                worn =
-                    Inventory("inv.worn", 14)
-                statMap.setXP(CRAFTING, 0)
-                statMap.setBaseLevel(CRAFTING, 1)
-                statMap.setCurrentLevel(CRAFTING, 1)
+                inv = Inventory("inv.inv", 28)
+                worn = Inventory("inv.worn", 14)
+                statMap.setXP(CRAFTING, PlayerSkillXPTable.getXPFromLevel(crafting))
+                statMap.setBaseLevel(CRAFTING, crafting.toByte())
+                statMap.setCurrentLevel(CRAFTING, crafting.toByte())
                 // Base 30 keeps the recipe's 40 requirement reachable only through current level.
                 statMap.setXP(FLETCHING, 13_363)
                 statMap.setBaseLevel(FLETCHING, 30)
@@ -311,12 +371,23 @@ class BarkFletchingTest {
             return buildList { while (iterator.hasNext()) add(iterator.next()) }
         }
 
-        /** Native Fletch (Op1) on the bark in [slot], then answers the real skill-multi prompt. */
-        fun fletch(slot: Int, quantity: Int = Int.MAX_VALUE, cancel: Boolean = false) {
-            val obj = InvObj(WOOD)
+        fun fletch(slot: Int, quantity: Int = Int.MAX_VALUE, cancel: Boolean = false) =
+            heldOp1(slot, WOOD, quantity, cancel)
+
+        fun heldOp1(slot: Int, objName: String, quantity: Int = Int.MAX_VALUE, cancel: Boolean = false) {
+            val obj = InvObj(objName)
             val type = checkNotNull(ServerCacheManager.getItem(obj.id))
             start { events.publish(this, HeldObjEvents.Op1(slot, obj, type, player.inv)) }
             answer(quantity, cancel)
+        }
+
+        fun useOn(firstSlot: Int, secondSlot: Int, choice: Int = 1) {
+            val first = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[firstSlot]).id))
+            val second = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[secondSlot]).id))
+            start {
+                HeldUInteractions(events).interact(this, inv, first, firstSlot, second, secondSlot)
+            }
+            answer(Int.MAX_VALUE, cancel = false, choice)
         }
 
         /**
@@ -355,24 +426,33 @@ class BarkFletchingTest {
             error("Crafting queue never emptied")
         }
 
-        private fun answer(quantity: Int, cancel: Boolean) {
-            repeat(20) {
+        private fun answer(quantity: Int, cancel: Boolean, choice: Int = 1) {
+            repeat(100) {
                 if (coroutine.isIdle) {
                     result?.getOrThrow()
                     return
                 }
-                check(coroutine.isAwaiting(ResumePauseButtonInput::class)) { "Unexpected suspension" }
+                if (!coroutine.isAwaiting(ResumePauseButtonInput::class)) {
+                    player.currentMapClock++
+                    player.processedMapClock = player.currentMapClock
+                    coroutine.advance()
+                    return@repeat
+                }
                 val input =
-                    if (player.ui.containsModal("interface.skillmulti")) {
-                        if (cancel) {
-                            // Closing the prompt cancels the suspended interaction.
-                            coroutine.cancel()
-                            check(result?.exceptionOrNull() is CancellationException)
-                            return
+                    when {
+                        player.ui.containsModal("interface.skillmulti") -> {
+                            if (cancel) {
+                                coroutine.cancel()
+                                check(result?.exceptionOrNull() is CancellationException)
+                                return
+                            }
+                            ResumePauseButtonInput(validButtons[0], quantity)
                         }
-                        ResumePauseButtonInput(validButtons[0], quantity)
-                    } else {
-                        ResumePauseButtonInput("component.messagebox:continue", -1)
+                        player.ui.containsModal("interface.chatmenu") ->
+                            ResumePauseButtonInput("component.chatmenu:options", choice)
+                        player.ui.containsModal("interface.objectbox") ->
+                            ResumePauseButtonInput("component.objectbox:universe", -1)
+                        else -> ResumePauseButtonInput("component.messagebox:continue", -1)
                     }
                 coroutine.resumeWith(input)
             }
@@ -418,6 +498,11 @@ class BarkFletchingTest {
         private const val SPADE = "obj.spade"
         private const val WOOD = "obj.celastrus_wood"
         private const val STAFF = "obj.battlestaff"
+        private const val FANG = "obj.araxyte_fang"
+        private const val ETCHED_FANG = "obj.etched_araxyte_fang"
+        private const val TORTURE = "obj.zenyte_amulet_enchanted"
+        private const val RANCOUR = "obj.amulet_of_rancour"
+        private const val CHISEL = "obj.chisel"
         private const val FLETCH_FINE_XP = 800
         private const val SHIELD_SLOT = 5
         private val restored = mutableListOf<() -> Unit>()
