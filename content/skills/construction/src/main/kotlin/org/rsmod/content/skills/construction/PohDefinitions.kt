@@ -41,11 +41,8 @@ object PohDefinitions {
         rooms.associateBy { it.roomType }
     }
 
-    private val locByName: Map<String, ObjectServerType>
-        get() = PohLocResolver.typesByInternalName
 
     fun warmIndexes() {
-        PohLocResolver.typesByInternalName
         builtLocIndexes.byName
         for (row in FurnitureRow.all()) {
             resolveBuiltLoc(row)
@@ -78,7 +75,7 @@ object PohDefinitions {
         val name = furniture.modelObj.internalName.removePrefix("obj.")
         val match = Regex("^poh_rug_(\\d+)$").find(name) ?: return null
         val variant = match.groupValues[1].toIntOrNull() ?: return null
-        return if (locByName.containsKey("loc.poh_rugmiddle$variant")) variant else null
+        return if (PohLocResolver.resolveLocId("loc.poh_rugmiddle$variant") != null) variant else null
     }
 
     fun isRug(furniture: FurnitureRow): Boolean =
@@ -86,9 +83,9 @@ object PohDefinitions {
 
     fun rugPartLocIds(variant: Int): Set<Int> =
         listOfNotNull(
-            locByName["loc.poh_rugmiddle$variant"]?.id,
-            locByName["loc.poh_rugside$variant"]?.id,
-            locByName["loc.poh_rugcorner$variant"]?.id,
+            PohLocResolver.resolveLocId("loc.poh_rugmiddle$variant"),
+            PohLocResolver.resolveLocId("loc.poh_rugside$variant"),
+            PohLocResolver.resolveLocId("loc.poh_rugcorner$variant"),
         ).toSet()
 
     fun rugPartLocId(markerInternalName: String, variant: Int): Int? {
@@ -98,7 +95,7 @@ object PohDefinitions {
             markerInternalName.endsWith("_corner") -> "corner"
             else -> return null
         }
-        return locByName["loc.poh_rug$part$variant"]?.id
+        return PohLocResolver.resolveLocId("loc.poh_rug$part$variant")
     }
 
     fun isStraightStaircase(furniture: FurnitureRow): Boolean =
@@ -189,9 +186,9 @@ object PohDefinitions {
             }
 
             locOverrideByObjId[furniture.modelObj.id]
-                ?: locByName["loc.$baseName"]
+                ?: PohLocResolver.resolveLocType("loc.$baseName")
                 ?: builtLocIndex[baseName.replace(Regex("_(\\d+)$"), "$1")]
-                ?: locByName["loc.${baseName.replace("plant", "plantb")}"]
+                ?: PohLocResolver.resolveLocType("loc.${baseName.replace("plant", "plantb")}")
                 ?: builtLocIndex[collapseUnderscores(baseName)]
                 ?: findByDisplayName(furniture.modelObj.name)
         }

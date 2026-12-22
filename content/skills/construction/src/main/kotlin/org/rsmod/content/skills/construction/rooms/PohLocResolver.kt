@@ -1,6 +1,9 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 
 /**
@@ -11,23 +14,38 @@ import dev.openrune.types.ObjectServerType
 object PohLocResolver {
     private const val LOC_PREFIX = "loc."
 
-    val typesByInternalName: Map<String, ObjectServerType> by lazy {
-        ServerCacheManager.getObjects().values.associateBy { it.internalName }
-    }
-
     fun resolveLocType(gameval: String): ObjectServerType? =
-        typesByInternalName[requireLocGameval(gameval)]
+        resolveLocId(gameval)?.let(ServerCacheManager::getObject)
 
-    fun resolveLocId(gameval: String): Int? = resolveLocType(gameval)?.id
+    /** Resolved forward through the gameval table, so no loc is named in reverse to find one. */
+    fun resolveLocId(gameval: String): Int? =
+        RSCM.getRSCMOrNull(requireLocGameval(gameval), RSCMType.LOC)
 
     /**
-     * Every loc whose name begins with [namePrefix], for the hotspots that come in numbered sets
-     * (`poh_menagerie_pethouse_1`, `_2`, ...). The prefix is a bare name because it is not itself a
-     * gameval, so unlike the exact lookups above `checkGamevals` cannot verify it.
+     * Every house loc whose name begins with [namePrefix], for the hotspots that come in numbered
+     * sets (`poh_menagerie_pethouse_1`, `_2`, ...). The prefix is a bare name because it is not
+     * itself a gameval, so unlike the exact lookups above `checkGamevals` cannot verify it.
      */
     fun resolveLocIds(namePrefix: String): List<Int> {
         val prefix = LOC_PREFIX + namePrefix
-        return typesByInternalName.entries.filter { it.key.startsWith(prefix) }.map { it.value.id }
+        return houseLocsByName.entries.filter { it.key.startsWith(prefix) }.map { it.value.id }
+    }
+
+    /**
+     * Name to type for house locs only. Naming a loc costs a scan of the whole loc table, and the
+     * cache holds ~64k of them, so this is restricted to the two categories house locs belong to —
+     * naming all of them instead took ten seconds of boot.
+     */
+    private val houseLocsByName: Map<String, ObjectServerType> by lazy {
+        val categories =
+            setOf(
+                "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY),
+                "category.poh_built_furniture".asRSCM(RSCMType.CATEGORY),
+            )
+        ServerCacheManager.getObjects()
+            .values
+            .filter { it.category in categories }
+            .associateBy { it.internalName }
     }
 
     private fun requireLocGameval(gameval: String): String {
