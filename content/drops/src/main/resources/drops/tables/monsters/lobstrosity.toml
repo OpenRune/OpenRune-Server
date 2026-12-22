@@ -73,8 +73,12 @@ weight = 5
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 21
+weight = 17
 nothing = true
+
+[[main.entries]]
+weight = 4
+shared = "uncommonSeed"
 
 [[main.separate_rolls]]
 numerator = 15

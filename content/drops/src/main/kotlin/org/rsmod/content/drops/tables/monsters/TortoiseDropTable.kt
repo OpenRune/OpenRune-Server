@@ -36,7 +36,7 @@ public val tortoiseDropTableNoRiders: RSDropTable<Player, DropRollItem> = RSDrop
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_tortoise" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
     },
 )
@@ -72,7 +72,7 @@ public val tortoiseDropTableWithRiders: RSDropTable<Player, DropRollItem> = RSDr
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_tortoise" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
     },
 )

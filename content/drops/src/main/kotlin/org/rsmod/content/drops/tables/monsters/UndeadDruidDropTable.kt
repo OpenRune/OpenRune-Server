@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -43,7 +42,7 @@ public val undeadDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropTable
         22 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
         2 weight SharedDropTables.rareSeed
-        12 weight nothing()
+        12 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
         // Drops Need Manual (rate): The drop rate to receive any page is 1/20. When rolled, the player will receive the page they have the fewest of.

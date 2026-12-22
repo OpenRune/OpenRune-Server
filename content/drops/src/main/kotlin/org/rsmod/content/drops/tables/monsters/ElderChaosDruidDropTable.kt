@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.hasCompletedQuest
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
@@ -23,10 +24,11 @@ import org.rsmod.game.entity.Player
 public val elderChaosDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Elder Chaos druid Drops",
     npcs = npcs("npc.wilderness_chaos_druid"),
-    mainTable = rsPlayerWeightedTable(total = 129) {
+    mainTable = rsPlayerWeightedTable {
         name("Elder Chaos druid Drops")
-        6 weight "obj.xbows_crossbow_bolts_mithril" count (8..28) condition {
-            player -> !player.hasCompletedQuest("quest_observatoryquest")
+        6 weight "obj.xbows_crossbow_bolts_mithril" count 8..28
+        1 weight "obj.xbows_crossbow_bolts_mithril" count (8..28) condition {
+            player -> !player.hasCompletedQuest("quest_observatory")
         }
         7 weight "obj.lawrune" count 6
         5 weight "obj.airrune" count 56
@@ -42,13 +44,13 @@ public val elderChaosDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         2 weight "obj.wilderness_fishing_bait" count 10..24
         1 weight "obj.snape_grass" count 4
         1 weight "obj.unholy_symbol_mould" count 1 condition {
-            player -> player.hasCompletedQuest("quest_theobservatoryquest")
+            player -> player.hasCompletedQuest("quest_observatory")
         }
-        4 outOf 1419 separate rsPlayerWeightedTable {
+        8 outOf 1419 separate rsPlayerWeightedTable {
             4 weight "obj.zamrobetop" count 1
             4 weight "obj.zamrobebottom" count 1
         }
-        1 outOf 1419 separate rsPlayerWeightedTable {
+        3 outOf 1419 separate rsPlayerWeightedTable {
             1 weight "obj.elderchaos_hood" count 1
             1 weight "obj.elderchaos_bottom" count 1
             1 weight "obj.elderchaos_top" count 1
@@ -68,7 +70,7 @@ public val elderChaosDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         1 outOf 3 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }
-        1 outOf 121 chance clue(ClueTier.Hard)
-        1 outOf 64 chance clue(ClueTier.Hard)
+        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )

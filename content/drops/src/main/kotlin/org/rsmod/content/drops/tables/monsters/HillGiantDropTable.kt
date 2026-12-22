@@ -69,7 +69,7 @@ public val hillGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_hill_giant" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         1 outOf 5 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
@@ -123,7 +123,7 @@ public val hillGiantPlateauDropTable: RSDropTable<Player, DropRollItem> = RSDrop
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_hill_giant" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         1 outOf 5 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()

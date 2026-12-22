@@ -28,7 +28,7 @@ public val lizardmanDropTableLevel53: RSDropTable<Player, DropRollItem> = RSDrop
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_lizardman" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         onBuilder { brimstoneKeyRoll() }
     },
@@ -50,7 +50,7 @@ public val lizardmanDropTableLevel62: RSDropTable<Player, DropRollItem> = RSDrop
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_lizardman" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         onBuilder { brimstoneKeyRoll() }
     },

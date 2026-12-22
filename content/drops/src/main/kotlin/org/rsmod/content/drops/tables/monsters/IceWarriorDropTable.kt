@@ -25,7 +25,7 @@ public val iceWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         7 weight "obj.lawrune" count 2
         5 weight "obj.cosmicrune" count 2
         5 weight "obj.mithril_arrow" count 3
-        3 weight "obj.adamant_arrow" count 2
+        2 weight "obj.adamant_arrow" count 2
         3 weight "obj.deathrune" count 2
         1 weight "obj.bloodrune" count 2
         39 weight "obj.coins" count 15
@@ -33,8 +33,7 @@ public val iceWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
 
         10 weight SharedDropTables.herb
         3 weight SharedDropTables.gem
-        // Pool padding (F2P drops removed / subtable access missing from wiki parse)
-        17 weight nothing()
+        18 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 3 weight "obj.looting_bag" count 1 condition {

@@ -9,7 +9,7 @@ count = 1
 [[guaranteed]]
 obj = "obj.chickenquest_dragon_coin"
 count = 1
-quest = "quest_recipefordisastersiramikvarze"
+quest = "quest_recipefordisaster"
 quest_mode = "during"
 
 [main]

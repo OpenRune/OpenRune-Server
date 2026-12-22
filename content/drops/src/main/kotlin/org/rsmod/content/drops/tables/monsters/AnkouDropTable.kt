@@ -51,7 +51,7 @@ public val ankouDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll() }
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
         1 outOf 256 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
@@ -88,7 +88,7 @@ public val ankouStrongholdOfSecurityDropTable: RSDropTable<Player, DropRollItem>
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
         1 outOf 256 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
@@ -126,7 +126,7 @@ public val ankouForgottenCemeteryDropTable: RSDropTable<Player, DropRollItem> = 
             player.shouldDropLootingBag()
         }
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
         1 outOf 256 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
@@ -160,7 +160,7 @@ public val ankouDropTableWilderness: RSDropTable<Player, DropRollItem> = RSDropT
             player.shouldDropLootingBag()
         }
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
-            player.isOnQuest("quest_ragandbonemaniii")
+            player.isOnQuest("quest_ragandboneman3")
         }
         1 outOf 243 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
         1 outOf 128 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }

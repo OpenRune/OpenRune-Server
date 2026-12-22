@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
@@ -51,7 +52,7 @@ public val bloodveldDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         }
         1 outOf 35 weight "obj.arceuus_corpse_bloodveld" count 1
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
-        1 outOf 243 chance clue(ClueTier.Hard)
-        1 outOf 128 chance clue(ClueTier.Hard)
+        1 outOf 243 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 128 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )

@@ -163,8 +163,12 @@ weight = 3
 shared = "rareDrop"
 
 [[main.entries]]
-weight = 13
+weight = 10
 nothing = true
+
+[[main.entries]]
+weight = 3
+shared = "talisman"
 
 [[main.separate_rolls]]
 numerator = 25
@@ -176,7 +180,7 @@ obj = "obj.cert_unidentified_kwuarm"
 count = 25
 
 [[main.separate_rolls]]
-numerator = 20
+numerator = 40
 denominator = 2224
 
 [[main.separate_rolls.entries]]

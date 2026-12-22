@@ -11,7 +11,7 @@ nothing = true
 
 [[main.entries]]
 weight = 19
-nothing = true
+shared = "uncommonSeed"
 
 [[tertiary]]
 numerator = 1

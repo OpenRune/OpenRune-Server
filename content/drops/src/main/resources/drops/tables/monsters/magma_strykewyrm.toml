@@ -165,7 +165,7 @@ nothing = true
 
 [[main.separate_rolls]]
 numerator = 1
-denominator = 100
+denominator = 45
 
 [[main.separate_rolls.entries]]
 weight = 1

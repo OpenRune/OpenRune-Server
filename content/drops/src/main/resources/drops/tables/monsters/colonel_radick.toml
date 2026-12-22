@@ -108,3 +108,11 @@ count = 1
 weight = 1
 obj = "obj.iron_ore"
 count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_colonel_radick"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"

@@ -40,7 +40,8 @@ public val templeSpiderDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
 
         15 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
-        9 weight nothing()
+        3 weight nothing()
+        6 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
         // Drops Need Manual (rate): The drop rate to receive any page is 1/30. When rolled, the player will receive the page they have the fewest of.

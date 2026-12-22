@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -20,11 +21,29 @@ public val drakeDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Drake Drops",
     npcs = npcs("npc.drake", "npc.drake_death"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 2560 weight "obj.drake_tooth" count 1
-        1 outOf 2560 weight "obj.drake_claw" count 1
-        1 outOf 10000 rolls rsPlayerWeightedTable {
-            1 weight "obj.dragon_thrownaxe" count 100..200
-            1 weight "obj.dragon_knife" count 100..200
+        1 outOf 512 weight "obj.drake_tooth" count 1 killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 2560 weight "obj.drake_tooth" count 1 killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
+        1 outOf 512 weight "obj.drake_claw" count 1 killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 2560 weight "obj.drake_claw" count 1 killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
+        1 outOf 2000 weight "obj.dragon_thrownaxe" count (100..200) killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 10000 weight "obj.dragon_thrownaxe" count (100..200) killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
+        1 outOf 2000 weight "obj.dragon_knife" count (100..200) killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 10000 weight "obj.dragon_knife" count (100..200) killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
         }
     },
     mainTable = rsPlayerWeightedTable(total = 93) {

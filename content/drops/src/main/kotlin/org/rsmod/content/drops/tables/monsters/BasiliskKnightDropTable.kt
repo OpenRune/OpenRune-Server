@@ -40,7 +40,7 @@ public val basiliskKnightDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         3 weight SharedDropTables.usefulHerb
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_baby_basilisk_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_baby_basilisk_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }

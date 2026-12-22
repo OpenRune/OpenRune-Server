@@ -4,7 +4,6 @@ import dtx.rs.RSDropTable
 import dtx.rs.RSWeightedTable
 import dtx.rs.npcs
 import dtx.rs.rsWeightedTable
-import org.rsmod.api.config.SlayerTaskCredit
 import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
@@ -13,8 +12,7 @@ import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.content.slayer.core.SlayerTaskManager
-import org.rsmod.game.entity.Npc
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -83,18 +81,14 @@ private fun araxyteTable(
                 1 outOf clueRate chance clue(ClueTier.Hard)
                 boosted {
                     1 outOf bootsTaskRate weight "obj.aranea_boots" count 1 killCondition { player, npc, _ ->
-                        player.onTaskFor(npc)
+                        player.isOnTaskFor(npc)
                     }
                     1 outOf bootsRate weight "obj.aranea_boots" count 1 killCondition { player, npc, _ ->
-                        !player.onTaskFor(npc)
+                        !player.isOnTaskFor(npc)
                     }
                 }
             },
     )
-
-private fun Player.onTaskFor(npc: Npc): Boolean =
-    vars["varp.slayer_count"] > 0 &&
-        SlayerTaskManager.isTaskNpc(npc, SlayerTaskCredit.taskKey(this))
 
 private fun herbs(count: Int): RSWeightedTable<Player, DropRollItem> =
     rsWeightedTable(total = 128) {

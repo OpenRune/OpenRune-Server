@@ -1,5 +1,7 @@
 package org.rsmod.content.drops.toml
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dtx.rs.RSPrerollTableBuilder
 import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
@@ -47,6 +49,7 @@ constructor(
             config.condition = andCondition(config.condition) { player -> player.shouldDropLootingBag() }
         } else if (hooks.quest != null) {
             val quest = hooks.quest!!
+            "dbrow.$quest".asRSCM(RSCMType.DBROW)
             val questCondition: (Player) -> Boolean =
                 when (hooks.questMode?.lowercase()) {
                     "completed" -> { player ->

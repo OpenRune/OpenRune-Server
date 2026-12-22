@@ -444,6 +444,8 @@ object WikiQuestDropParser {
 }
 
 object WikiQuestNameLookup {
+    private val TRAILING_NUMERAL = Regex("""\s+(I{1,3})$""")
+
     private val byNormalizedName =
         mapOf(
             normalize("Monkey Madness II") to "quest_monkeymadness2",
@@ -453,7 +455,7 @@ object WikiQuestNameLookup {
             normalize("The Fremennik Trials") to "quest_fremenniktrials",
             normalize("Underground Pass") to "quest_undergroundpass",
             normalize("Grim Tales") to "quest_grimtales",
-            normalize("Legends' Quest") to "quest_legendsquest",
+            normalize("Legends' Quest") to "quest_legends",
             normalize("Roving Elves") to "quest_rovingelves",
             normalize("Tree Gnome Village") to "quest_treegnomevillage",
             normalize("Eagles' Peak") to "quest_eaglespeak",
@@ -462,17 +464,27 @@ object WikiQuestNameLookup {
             normalize("Rum Deal") to "quest_rumdeal",
             normalize("The Great Brain Robbery") to "quest_greatbrainrobbery",
             normalize("One Small Favour") to "quest_onesmallfavour",
-            normalize("Desert Treasure I") to "quest_deserttreasure1",
+            normalize("Desert Treasure I") to "quest_deserttreasure",
             normalize("Lunar Diplomacy") to "quest_lunardiplomacy",
             normalize("Troll Stronghold") to "quest_trollstronghold",
-            normalize("Observatory Quest") to "quest_observatoryquest",
+            normalize("Observatory Quest") to "quest_observatory",
+            normalize("The Observatory Quest") to "quest_observatory",
             normalize("X Marks the Spot") to "quest_xmarksthespot",
         )
 
     fun toQuestKey(wikiName: String): String {
-        val cleaned = wikiName.trim().removeSuffix(".").trim()
+        val cleaned =
+            wikiName
+                .trim()
+                .removeSuffix(".")
+                .removePrefix("and after ")
+                .substringBefore(" after ")
+                .substringBefore(": ")
+                .removeSuffix(" quest")
+                .trim()
         byNormalizedName[normalize(cleaned)]?.let { return it }
-        val slug = cleaned.lowercase().replace(Regex("""[^a-z0-9']+"""), "").replace("'", "")
+        val numbered = TRAILING_NUMERAL.replace(cleaned) { it.groupValues[1].length.toString() }
+        val slug = numbered.lowercase().replace(Regex("""[^a-z0-9']+"""), "").replace("'", "")
         return "quest_$slug"
     }
 
