@@ -1,14 +1,14 @@
 [gamevals.dbtable]
-enchanted_bolts = 65486
+enchanted_bolts = 65467
 
 [gamevals.dbrow]
-enchanted_bolt_opal = 63279
-enchanted_bolt_jade = 63280
-enchanted_bolt_pearl = 63281
-enchanted_bolt_topaz = 63282
-enchanted_bolt_sapphire = 63283
-enchanted_bolt_emerald = 63284
-enchanted_bolt_ruby = 63285
-enchanted_bolt_diamond = 63286
-enchanted_bolt_dragonstone = 63287
-enchanted_bolt_onyx = 63288
+enchanted_bolt_opal = 61867
+enchanted_bolt_jade = 61869
+enchanted_bolt_pearl = 61866
+enchanted_bolt_topaz = 61863
+enchanted_bolt_sapphire = 61864
+enchanted_bolt_emerald = 61870
+enchanted_bolt_ruby = 61865
+enchanted_bolt_diamond = 61872
+enchanted_bolt_dragonstone = 61871
+enchanted_bolt_onyx = 61868
