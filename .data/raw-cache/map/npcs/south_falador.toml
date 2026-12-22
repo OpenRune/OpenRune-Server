@@ -131,10 +131,6 @@ npc = "npc.water_wizard"
 coords = "0_46_51_46_3"
 
 [[spawn]]
-npc = "npc.zep_assist_craft"
-coords = "0_45_51_42_37"
-
-[[spawn]]
 npc = "npc.zep_multi_assistant_craft"
 coords = "0_45_51_45_39"
 

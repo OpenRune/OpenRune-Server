@@ -5,6 +5,7 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.hook.PlayerTeleportValidator
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
@@ -150,7 +151,10 @@ constructor(
         vars[BUSY] = 0
         if (allowed) {
             telejump(CoordGrid(task.destination), TeleportType.Exempt)
-            landings[task.gameId]?.let { mes("You teleport to ${it.name}.") }
+            landings[task.gameId]?.let {
+                mes("You teleport to ${it.name}.")
+                publish(PlayerActivityEvent(player, "minigame_teleport:${it.name}"))
+            }
         }
         resetAnim()
         resetSpotanim()

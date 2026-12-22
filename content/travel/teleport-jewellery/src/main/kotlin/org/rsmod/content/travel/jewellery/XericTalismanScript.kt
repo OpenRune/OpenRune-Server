@@ -3,6 +3,7 @@ package org.rsmod.content.travel.jewellery
 import dev.openrune.ServerCacheManager
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.hook.ItemTeleportCaster
 import org.rsmod.api.player.hook.TeleportStyle
 import org.rsmod.api.player.hook.TeleportType
@@ -91,6 +92,9 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
                 charges.spend(container, slot) != null
             }
         }
+        if (destination == HEART && coords == row.coords) {
+            publish(PlayerActivityEvent(player, "item_teleport:Xeric's Heart"))
+        }
     }
 
     private suspend fun ProtectedAccess.unlockHonour(talisman: String, slot: Int, tabletSlot: Int) {
@@ -148,6 +152,7 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
         private const val CHARGE_VAR = "varobj.charges_16383"
         private const val MAX_CHARGES = 1_000
         private const val DISMANTLE_FANGS = 100
+        private const val HEART = 3
         private const val HONOUR = 4
         private const val LOCKED_DESTINATION = "You have not yet unlocked that destination."
 

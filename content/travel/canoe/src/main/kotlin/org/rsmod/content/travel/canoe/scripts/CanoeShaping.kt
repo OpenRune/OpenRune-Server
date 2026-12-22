@@ -8,6 +8,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.enums.CanoeShapingAxeEnums.canoe_shaping_axe_anims
 import org.rsmod.api.enums.CanoeShapingAxeEnums.canoe_shaping_axe_rates
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.repo.loc.LocRepository
@@ -150,6 +151,7 @@ constructor(
             val station = resolveStation()
             this[station, canoe] = CanoeState.Ready
             confirmedCanoeType = false
+            publish(PlayerActivityEvent(player, "canoe_made:$canoe"))
 
             val xp = lcParam(ServerCacheManager.getObject(canoe.loc)!!, params.skill_xp) * xpMods.get(player, "stat.woodcutting")
             resetAnim()

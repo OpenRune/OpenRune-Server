@@ -2,6 +2,7 @@ package org.rsmod.content.travel.spirittrees
 
 import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.hook.ItemTeleportCaster
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -105,11 +106,16 @@ class SpiritTreeScript @Inject constructor(private val caster: ItemTeleportCaste
             "You place your hands on the dry tough bark of the spirit tree, and feel a surge of " +
                 "energy run through your veins."
         )
+        val origin = trees.firstOrNull { isHere(it) }
         with(caster) {
             cast(TeleportType.Standard, tree.coords) {
                 vars[PREVIOUS_VARBIT] = trees.indexOf(tree) + 1
                 true
             }
+        }
+        if (coords == tree.coords) {
+            publish(PlayerActivityEvent(player, "spirit_tree:${tree.title}"))
+            origin?.let { publish(PlayerActivityEvent(player, "spirit_tree_from:${it.title}")) }
         }
     }
 

@@ -72,6 +72,7 @@ class BoatRouteScript : PluginScript() {
         }
         ride(route.destination(), DEPART_MESSAGE)
         if (coords == route.destination) {
+            publish(PlayerActivityEvent(player, "ship:${route.name}"))
             publish(PlayerActivityEvent(player, "sailed_with:${route.target()}:${route.name}"))
         }
     }

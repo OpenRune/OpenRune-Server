@@ -9,6 +9,7 @@ import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureQue
 import org.rsmod.content.quest.area.portsarim.piratestreasure.confiscateRum
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -32,7 +33,7 @@ constructor(
         chatNpc(
             quiz,
             "Hello there. Do you want to go on a trip to Karamja? We can take you to Musa Point " +
-                "for only $FARE coins.",
+                "for only ${player.karamjaFare()} coins.",
         )
         val options = buildList {
             if (dragonSlayer.isSeekingCrandor(player)) {
@@ -107,7 +108,7 @@ constructor(
                     chatNpc(
                         neutral,
                         "Well you've got some odd stuff, but it's all legal. Now you need to pay a " +
-                            "boarding charge of $FARE coins.",
+                            "boarding charge of ${player.karamjaFare()} coins.",
                     )
                     return offerBoarding()
                 }
@@ -133,7 +134,7 @@ constructor(
         chatNpc(
             neutral,
             "I don't think you'll try smuggling anything, you just need to pay a boarding charge " +
-                "of $FARE coins.",
+                "of ${player.karamjaFare()} coins.",
         )
         offerBoarding()
     }
@@ -148,11 +149,11 @@ constructor(
     }
 
     private suspend fun Dialogue.board(dest: CoordGrid, destName: String) {
-        if (!access.payFare(FARE)) {
+        if (!access.payFare(player.karamjaFare())) {
             chatPlayer(sad, "Oh dear, I don't seem to have enough money.")
             return
         }
-        access.sailFerry(dest, destName, FARE)
+        access.sailFerry(dest, destName, player.karamjaFare())
     }
 
     private suspend fun ProtectedAccess.payCustomsAndSail() {
@@ -164,12 +165,15 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.payAndSail(dest: CoordGrid, destName: String) {
-        if (!payFare(FARE)) {
-            mes("You do not have enough coins to pay passage, you need $FARE.")
+        if (!payFare(player.karamjaFare())) {
+            mes("You do not have enough coins to pay passage, you need ${player.karamjaFare()}.")
             return
         }
-        sailFerry(dest, destName, FARE)
+        sailFerry(dest, destName, player.karamjaFare())
     }
+
+    private fun Player.karamjaFare(): Int =
+        if (KARAMJA_GLOVES.any { it in worn }) FARE / 2 else FARE
 
     private enum class SearchTopic {
         Why,
@@ -185,6 +189,13 @@ constructor(
 
     private companion object {
         const val FARE = 30
+        val KARAMJA_GLOVES =
+            setOf(
+                "obj.atjun_gloves_easy",
+                "obj.atjun_gloves_med",
+                "obj.atjun_gloves_hard",
+                "obj.atjun_gloves_elite",
+            )
         const val CUSTOMS_OFFICER = "npc.customs_officer"
         const val RUM = "obj.karamja_rum"
         const val MUSA_POINT_NAME = "Musa Point"
