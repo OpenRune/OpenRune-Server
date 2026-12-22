@@ -14,6 +14,8 @@ import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.skills.construction.PohDefinitions
 import org.rsmod.content.skills.construction.PohDefinitions.GARDEN_ROOM_TYPE
 import org.rsmod.content.skills.construction.PohInstance.Companion.GRID_CENTER
+import org.rsmod.content.skills.construction.PohInstance.Companion.STARTER_LOCATION
+import org.rsmod.content.skills.construction.PohInstance.Companion.STARTER_STYLE
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohVars.pohHouseLocation
@@ -371,7 +373,5 @@ class EstateAgentDialogues : PluginScript() {
                 .toMap()
         }
 
-        private const val STARTER_LOCATION = 1
-        private const val STARTER_STYLE = 1
     }
 }

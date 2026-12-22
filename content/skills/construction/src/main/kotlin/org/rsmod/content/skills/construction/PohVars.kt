@@ -10,6 +10,10 @@ import org.rsmod.map.CoordGrid
 object PohVars {
     var Player.pohBuildingMode: Boolean by boolVarBit("varbit.poh_building_mode")
     var Player.pohHouseStyle: Int by intVarBit("varbit.poh_house_style")
+    var Player.pohHouseLocation: Int by intVarBit("varbit.poh_house_location")
+    var Player.pohTeleOutside: Boolean by boolVarBit("varbit.poh_tele_toggle")
+    var Player.pohDefaultBuildMode: Boolean by boolVarBit("varbit.poh_teleport_building_mode")
+    var Player.pohDoorsOption: Int by intVarBit("varbit.poh_doors_option")
 
     var ProtectedAccess.pohBuildingMode: Boolean by boolVarBit("varbit.poh_building_mode")
     var ProtectedAccess.pohHouseLocation: Int by intVarBit("varbit.poh_house_location")

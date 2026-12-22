@@ -29,7 +29,7 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.forEachRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAdjacentRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
-import org.rsmod.content.skills.construction.PohInstance.Companion.clearRoomCell
+import org.rsmod.content.skills.construction.PohInstance.Companion.relocateRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.removeRoomFromGrid
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
@@ -536,19 +536,25 @@ constructor(
         val linkedBelow = findLinkedRoom(player, room.cellX, room.cellZ, room.level - 1, room)
         val linkedAbove = findLinkedRoom(player, room.cellX, room.cellZ, room.level + 1, room)
 
-        clearRoomCell(player, room.cellX, room.cellZ, room.level)
-        setRoomGrid(player, destX, destZ, destLevel, room.roomType, newRotation)
+        relocateRoom(
+            player, room.cellX, room.cellZ, room.level,
+            destX, destZ, destLevel, room.roomType, newRotation,
+        )
         migrateRoomContents(room.level, room.cellX, room.cellZ, destLevel, destX, destZ)
 
         if (linkedBelow != null) {
-            clearRoomCell(player, linkedBelow.cellX, linkedBelow.cellZ, linkedBelow.level)
-            setRoomGrid(player, destX, destZ, destLevel - 1, linkedBelow.roomType, newRotation)
+            relocateRoom(
+                player, linkedBelow.cellX, linkedBelow.cellZ, linkedBelow.level,
+                destX, destZ, destLevel - 1, linkedBelow.roomType, newRotation,
+            )
             migrateRoomContents(linkedBelow.level, linkedBelow.cellX, linkedBelow.cellZ, destLevel - 1, destX, destZ)
         }
 
         if (linkedAbove != null) {
-            clearRoomCell(player, linkedAbove.cellX, linkedAbove.cellZ, linkedAbove.level)
-            setRoomGrid(player, destX, destZ, destLevel + 1, linkedAbove.roomType, newRotation)
+            relocateRoom(
+                player, linkedAbove.cellX, linkedAbove.cellZ, linkedAbove.level,
+                destX, destZ, destLevel + 1, linkedAbove.roomType, newRotation,
+            )
             migrateRoomContents(linkedAbove.level, linkedAbove.cellX, linkedAbove.cellZ, destLevel + 1, destX, destZ)
         }
     }

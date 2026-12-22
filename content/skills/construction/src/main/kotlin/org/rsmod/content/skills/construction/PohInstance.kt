@@ -12,6 +12,8 @@ import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.skills.construction.rooms.PohLocResolver
+import org.rsmod.api.player.cinematic.Cinematic
+import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.region.RegionRegistry
@@ -79,8 +81,25 @@ constructor(
         return region.contains(player.coords)
     }
 
+    private fun cellZone(region: Region, level: Int, cellX: Int, cellZ: Int): ZoneKey =
+        ZoneKey.fromAbsolute(
+            region.southWest.x + (cellX + REGION_OFFSET) * 8,
+            region.southWest.z + (cellZ + REGION_OFFSET) * 8,
+            pohLevelToRegionLevel(level),
+        )
+
     private fun Region.contains(coords: CoordGrid): Boolean =
         coords.x in southWest.x..northEast.x && coords.z in southWest.z..northEast.z
+
+    private fun healLegacyHouseVars(player: Player) {
+        with(PohVars) {
+            if (player.pohHouseStyle !in styleRows.keys) player.pohHouseStyle = STARTER_STYLE
+            if (player.pohHouseLocation <= 0) player.pohHouseLocation = STARTER_LOCATION
+        }
+    }
+
+    fun houseStyle(player: Player): Int =
+        with(PohVars) { player.pohHouseStyle }.takeIf { it in styleRows.keys } ?: STARTER_STYLE
 
     fun clearRegion(player: Player) {
         removeOccupant(player)
@@ -95,13 +114,14 @@ constructor(
         }
 
         rememberEntryCoord()
+        healLegacyHouseVars(player)
 
         val existing = sessionsByOwner[player.slotId]
         if (existing != null && existing.occupants.any { it != player.slotId }) {
             pohBuildingMode = false
             addOccupant(existing, player)
             val spawn = houseSpawnCoords(player, existing.region)
-            playHouseEntry(with(PohVars) { player.pohHouseStyle })
+            playHouseEntry(houseStyle(player))
             telejump(spawn)
             rebuildAppearance()
             servantNpc.checkReturn(player)
@@ -110,7 +130,7 @@ constructor(
             return
         }
 
-        val styleId = with(PohVars) { player.pohHouseStyle }
+        val styleId = houseStyle(player)
         val (styleBaseZoneX, styleLevel) = styleZoneInfo(styleId)
         val landSourceZone = ZoneKey(styleBaseZoneX + 1, POH_TEMPLATE_BASE_ZONE_Z, styleLevel)
         val basementSourceZone = ZoneKey(styleBaseZoneX + 3, POH_TEMPLATE_BASE_ZONE_Z, styleLevel)
@@ -206,10 +226,8 @@ constructor(
         val gardenCellX = garden?.cellX ?: GRID_CENTER
         val gardenCellZ = garden?.cellZ ?: GRID_CENTER
 
-        if (garden != null && !garden.hasExitPortal && garden.row.sourceOffset.size >= 2) {
-            val gardenZoneX = styleBaseZoneX + (garden.row.sourceOffset[0] / 8)
-            val gardenZoneZ = POH_TEMPLATE_BASE_ZONE_Z + (garden.row.sourceOffset[1] / 8)
-            placeExitPortal(region, ZoneKey(gardenZoneX, gardenZoneZ, styleLevel))
+        if (garden != null && !garden.hasExitPortal) {
+            placeExitPortal(region, garden.level, garden.cellX, garden.cellZ)
         }
 
         restoreSavedFurniture(player, region)
@@ -246,6 +264,7 @@ constructor(
     private fun ProtectedAccess.playHouseEntry(styleId: Int) {
         soundSynth(ENTRY_SOUND)
         ifOpenFullOverlay("interface.poh_loading")
+        Cinematic.setMinimapState(player, MinimapState.MinimapHidden)
         midiSong(SILENCE_MIDI)
         styleJingle(styleId)?.let { midiJingle(it) }
     }
@@ -253,6 +272,7 @@ constructor(
     private suspend fun ProtectedAccess.finishHouseEntry() {
         delay(LOADING_OVERLAY_TICKS)
         ifCloseSub("interface.poh_loading")
+        Cinematic.setMinimapState(player, MinimapState.Normal)
         midiSong(HOUSE_MIDI)
     }
 
@@ -263,7 +283,7 @@ constructor(
             ?.takeIf { it.isNotBlank() }
 
     private fun replaceWindowPlaceholders(player: Player, region: Region) {
-        val styleId = with(PohVars) { player.pohHouseStyle }
+        val styleId = houseStyle(player)
         val windowLocId = STYLE_WINDOW_LOCS[styleId] ?: return
         val wallLocId = STYLE_WALL_LOCS[styleId] ?: windowLocId
         val windowType = ServerCacheManager.getObject(windowLocId) ?: return
@@ -307,16 +327,23 @@ constructor(
     }
 
     private fun spawnDoorsAtConnectedEdges(player: Player, region: Region) {
-        val styleId = with(PohVars) { player.pohHouseStyle }
+        val styleId = houseStyle(player)
         val doorSet = STYLE_DOOR_SETS[styleId]
-        if (doorSet == null) {
+        val wantOpen = with(PohVars) { player.pohDoorsOption } == PohPortals.DOORS_OPEN
+        val wantNone = with(PohVars) { player.pohDoorsOption } == PohPortals.DOORS_NONE
+        if (doorSet == null || wantNone) {
             despawnAllDoorMarkers(player, region)
             return
         }
 
-        val closedLType = ServerCacheManager.getObject(doorSet.closedL)
-        val closedRType = ServerCacheManager.getObject(doorSet.closedR)
-        if (closedLType == null && closedRType == null) return
+        val leftLoc = if (wantOpen) doorSet.openL else doorSet.closedL
+        val rightLoc = if (wantOpen) doorSet.openR else doorSet.closedR
+        val closedLType = ServerCacheManager.getObject(leftLoc)
+        val closedRType = ServerCacheManager.getObject(rightLoc)
+        if (closedLType == null && closedRType == null) {
+            despawnAllDoorMarkers(player, region)
+            return
+        }
 
         forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
             val roomRow = PohDefinitions.roomsByRoomType[roomType] ?: return@forEachRoom
@@ -494,10 +521,10 @@ constructor(
         }
     }
 
-    private fun placeExitPortal(region: Region, gardenSourceZone: ZoneKey) {
-        val regionZone = ZoneKey.from(region.normal[gardenSourceZone.toCoords()])
+    private fun placeExitPortal(region: Region, level: Int, cellX: Int, cellZ: Int) {
+        val regionZone = cellZone(region, level, cellX, cellZ)
         for (loc in locRepo.findAll(regionZone)) {
-            if (loc.id == GARDEN_CENTREPIECE_MARKER) {
+            if (loc.id in CENTREPIECE_MARKERS) {
                 val portalType = ServerCacheManager.getObject(EXIT_PORTAL_LOC_ID) ?: return
                 @Suppress("DEPRECATION")
                 locRepo.add(
@@ -553,9 +580,9 @@ constructor(
     }
 
     private data class ArrivalGarden(
+        val level: Int,
         val cellX: Int,
         val cellZ: Int,
-        val row: PohRoomRow,
         val hasExitPortal: Boolean,
     )
 
@@ -565,10 +592,9 @@ constructor(
         var withPortal: ArrivalGarden? = null
         forEachRoom(owner) { level, cellX, cellZ, roomType, _ ->
             if (roomType !in GARDEN_ROOM_TYPES) return@forEachRoom
-            val row = PohDefinitions.roomsByRoomType[roomType] ?: return@forEachRoom
             val centrepiece = saved[PohBuildingMode.furnitureKey(level, cellX, cellZ, CENTREPIECE_HOTSPOT)]
             val portal = centrepiece != null && centrepiece in EXIT_PORTAL_ROWS
-            val candidate = ArrivalGarden(cellX, cellZ, row, portal)
+            val candidate = ArrivalGarden(level, cellX, cellZ, portal)
             if (portal) {
                 if (withPortal == null) withPortal = candidate
             } else if (fallback == null) {
@@ -599,7 +625,7 @@ constructor(
         rememberEntryCoord()
         addOccupant(hostSession, player)
         val spawn = houseSpawnCoords(host, hostSession.region)
-        playHouseEntry(with(PohVars) { host.pohHouseStyle })
+        playHouseEntry(houseStyle(host))
         telejump(spawn)
         rebuildAppearance()
         finishHouseEntry()
@@ -621,6 +647,9 @@ constructor(
         const val GRID_CENTER = 3
         const val REGION_OFFSET = 4
 
+        const val STARTER_STYLE = 1
+        const val STARTER_LOCATION = 1
+
         private const val CENTREPIECE_HOTSPOT = 0
 
         private val GARDEN_ROOM_TYPES =
@@ -638,8 +667,11 @@ constructor(
         private const val HOUSE_MIDI = "midi.home_sweet_home"
         private const val LOADING_OVERLAY_TICKS = 2
 
-        private val GARDEN_CENTREPIECE_MARKER: Int by lazy {
-            "loc.poh_crude_garden_1".asRSCM(RSCMType.LOC)
+        private val CENTREPIECE_MARKERS: Set<Int> by lazy {
+            setOf(
+                "loc.poh_crude_garden_1".asRSCM(RSCMType.LOC),
+                "loc.poh_posh_garden_1".asRSCM(RSCMType.LOC),
+            )
         }
         private val EXIT_PORTAL_LOC_ID: Int by lazy {
             "loc.poh_exit_portal".asRSCM(RSCMType.LOC)
@@ -774,6 +806,9 @@ constructor(
         private const val LEVELS = 3
         private val GRID_TOTAL = GRID_SIZE * GRID_SIZE * LEVELS
 
+        val POH_ROOM_ORDER_ATTR =
+            AttributeKey<MutableList<Int>>(persistenceKey = "poh_room_order")
+
         val POH_ROOMS_ATTR = AttributeKey<MutableList<Int>>(persistenceKey = "poh_room_grid")
 
         private fun gridIndex(cellX: Int, cellZ: Int, level: Int): Int =
@@ -805,17 +840,40 @@ constructor(
         fun setRoomGrid(player: Player, cellX: Int, cellZ: Int, level: Int, roomType: Int, rotation: Int) {
             val grid = getGrid(player)
             val idx = gridIndex(cellX, cellZ, level)
-            if (idx in grid.indices) {
-                grid[idx] = (roomType shl 2) or (rotation and 3)
-            }
+            if (idx !in grid.indices) return
+            val wasEmpty = grid[idx] == 0
+            grid[idx] = (roomType shl 2) or (rotation and 3)
+            if (wasEmpty) getRoomOrder(player).add(idx)
         }
 
         fun clearRoomCell(player: Player, cellX: Int, cellZ: Int, level: Int) {
             val grid = getGrid(player)
             val idx = gridIndex(cellX, cellZ, level)
-            if (idx in grid.indices) {
-                grid[idx] = 0
-            }
+            if (idx !in grid.indices) return
+            grid[idx] = 0
+            getRoomOrder(player).remove(idx)
+        }
+
+        fun relocateRoom(
+            player: Player,
+            fromCellX: Int,
+            fromCellZ: Int,
+            fromLevel: Int,
+            toCellX: Int,
+            toCellZ: Int,
+            toLevel: Int,
+            roomType: Int,
+            rotation: Int,
+        ) {
+            val grid = getGrid(player)
+            val fromIdx = gridIndex(fromCellX, fromCellZ, fromLevel)
+            val toIdx = gridIndex(toCellX, toCellZ, toLevel)
+            if (fromIdx !in grid.indices || toIdx !in grid.indices) return
+            grid[fromIdx] = 0
+            grid[toIdx] = (roomType shl 2) or (rotation and 3)
+            val order = getRoomOrder(player)
+            val slot = order.indexOf(fromIdx)
+            if (slot >= 0) order[slot] = toIdx else order.add(toIdx)
         }
 
         fun removeRoomFromGrid(player: Player, cellX: Int, cellZ: Int, level: Int) {
@@ -853,15 +911,34 @@ constructor(
 
         fun forEachRoom(player: Player, action: (level: Int, cellX: Int, cellZ: Int, roomType: Int, rotation: Int) -> Unit) {
             val grid = getGrid(player)
-            for (level in 0 until LEVELS) {
-                for (cellZ in 0 until GRID_SIZE) {
-                    for (cellX in 0 until GRID_SIZE) {
-                        val packed = grid[gridIndex(cellX, cellZ, level)]
-                        if (packed == 0) continue
-                        action(level, cellX, cellZ, packed shr 2, packed and 3)
-                    }
-                }
+            for (idx in getRoomOrder(player).toList()) {
+                if (idx !in grid.indices) continue
+                val packed = grid[idx]
+                if (packed == 0) continue
+                val level = idx / (GRID_SIZE * GRID_SIZE)
+                val rest = idx % (GRID_SIZE * GRID_SIZE)
+                action(level, rest % GRID_SIZE, rest / GRID_SIZE, packed shr 2, packed and 3)
             }
+        }
+
+        private fun getRoomOrder(player: Player): MutableList<Int> {
+            val grid = getGrid(player)
+            val raw: Any? = player.attr[POH_ROOM_ORDER_ATTR]
+            val order =
+                if (raw is MutableList<*>) {
+                    val normalised = raw.mapNotNull { (it as? Number)?.toInt() }.toMutableList()
+                    player.attr[POH_ROOM_ORDER_ATTR] = normalised
+                    normalised
+                } else {
+                    val fresh = mutableListOf<Int>()
+                    player.attr[POH_ROOM_ORDER_ATTR] = fresh
+                    fresh
+                }
+            order.retainAll { it in grid.indices && grid[it] != 0 }
+            for (idx in grid.indices) {
+                if (grid[idx] != 0 && idx !in order) order.add(idx)
+            }
+            return order
         }
     }
 }

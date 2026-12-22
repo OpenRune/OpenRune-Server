@@ -20,6 +20,9 @@ import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.content.skills.construction.PohVars.pohDefaultBuildMode
+import org.rsmod.content.skills.construction.PohVars.pohDoorsOption
+import org.rsmod.content.skills.construction.PohVars.pohTeleOutside
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.map.CoordGrid
@@ -165,13 +168,24 @@ constructor(
             )
         }
         onIfOverlayButton("component.poh_options:expel_guests") { expelGuests() }
-        onIfOverlayButton("component.poh_options:build_mode_on") {
-            if (!inOwnHouse()) return@onIfOverlayButton
-            with(pohInstance) { enterHouse(buildingMode = true) }
+        onIfOverlayButton("component.poh_options:build_mode_on") { setBuildMode(true) }
+        onIfOverlayButton("component.poh_options:build_mode_off") { setBuildMode(false) }
+        onIfOverlayButton("component.poh_options:tele_on") { player.pohTeleOutside = false }
+        onIfOverlayButton("component.poh_options:tele_off") { player.pohTeleOutside = true }
+        onIfOverlayButton("component.poh_options:default_build_mode_on") {
+            player.pohDefaultBuildMode = true
         }
-        onIfOverlayButton("component.poh_options:build_mode_off") {
-            if (!inOwnHouse()) return@onIfOverlayButton
-            with(pohInstance) { enterHouse(buildingMode = false) }
+        onIfOverlayButton("component.poh_options:default_build_mode_off") {
+            player.pohDefaultBuildMode = false
+        }
+        for (component in DOORS_CLOSED_COMPONENTS) {
+            onIfOverlayButton(component) { setDoorsOption(DOORS_CLOSED) }
+        }
+        for (component in DOORS_OPEN_COMPONENTS) {
+            onIfOverlayButton(component) { setDoorsOption(DOORS_OPEN) }
+        }
+        for (component in DOORS_NONE_COMPONENTS) {
+            onIfOverlayButton(component) { setDoorsOption(DOORS_NONE) }
         }
         onIfOverlayButton("component.poh_options:leave_house") {
             if (!pohInstance.isInHouse(player)) {
@@ -359,6 +373,21 @@ constructor(
         return true
     }
 
+    private suspend fun ProtectedAccess.setBuildMode(enabled: Boolean) {
+        player.pohBuildingMode = enabled
+        if (pohInstance.hostSession(player.slotId) != null && pohInstance.isInHouse(player)) {
+            with(pohInstance) { enterHouse(buildingMode = enabled) }
+        }
+    }
+
+    private suspend fun ProtectedAccess.setDoorsOption(option: Int) {
+        if (player.pohDoorsOption == option) return
+        player.pohDoorsOption = option
+        if (pohInstance.hostSession(player.slotId) != null && pohInstance.isInHouse(player)) {
+            with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
+        }
+    }
+
     private suspend fun ProtectedAccess.expelGuests() {
         val session = pohInstance.hostSession(player.slotId)
         if (session == null) {
@@ -402,7 +431,7 @@ constructor(
             return
         }
         with(pohInstance) {
-            enterHouse(buildingMode = false)
+            enterHouse(buildingMode = player.pohDefaultBuildMode)
         }
     }
 
@@ -437,6 +466,17 @@ constructor(
                 .mapNotNull { PohLocResolver.resolveLocId(it) }
                 .toIntArray()
         }
+
+        const val DOORS_CLOSED = 0
+        const val DOORS_OPEN = 1
+        const val DOORS_NONE = 2
+
+        private val DOORS_CLOSED_COMPONENTS =
+            listOf("component.poh_options:icon_doors_closed", "component.poh_options:doors_closed")
+        private val DOORS_OPEN_COMPONENTS =
+            listOf("component.poh_options:icon_doors_open", "component.poh_options:doors_open")
+        private val DOORS_NONE_COMPONENTS =
+            listOf("component.poh_options:icon_doors_none", "component.poh_options:doors_none")
 
         private val PORTAL_LOC_IDS = intArrayOf(
             15477,
