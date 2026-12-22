@@ -103,7 +103,8 @@ fun npcMaxHit(
     meleeAttackType: MeleeAttackType? = null,
     scale: Double = 1.0,
     minHit: Int = 0,
-): DamageExpr.NpcMaxHit = DamageExpr.NpcMaxHit(meleeAttackType, scale, minHit)
+    stats: HitType? = null,
+): DamageExpr.NpcMaxHit = DamageExpr.NpcMaxHit(meleeAttackType, scale, minHit, stats)
 
 fun projectile(
     spotanim: String,
@@ -506,3 +507,6 @@ val WyvernIce: HitType = HitType.WyvernIce
 val Typeless: HitType = HitType.Typeless
 val MagicalRanged: AccuracyKind = AccuracyKind.MagicalRanged
 val MagicAccuracy: AccuracyKind = AccuracyKind.Magic
+val RangedAccuracy: AccuracyKind = AccuracyKind.Ranged
+val RangedMelee: AccuracyKind = AccuracyKind.RangedMelee
+val MagicalMelee: AccuracyKind = AccuracyKind.MagicalMelee

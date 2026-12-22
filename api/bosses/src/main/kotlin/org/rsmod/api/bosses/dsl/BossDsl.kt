@@ -173,6 +173,7 @@ class HitBuilder internal constructor() {
     private var missSpot: String? = null
     private var missSpotHeight: Int? = null
     private var missSoundSynth: String? = null
+    private var hitSoundSynth: String? = null
     private var onHitEffect: Effect? = null
     private var onHitEvenOnMiss: Boolean = false
     private var lifestealPercent: Int = 0
@@ -230,6 +231,11 @@ class HitBuilder internal constructor() {
         missSoundSynth = synth
     }
 
+    /** Plays [synth] to the target when the hit rolls above 0, in time with its impact. */
+    fun hitSound(synth: String) {
+        hitSoundSynth = synth
+    }
+
     fun onHit(effect: Effect, evenOnMiss: Boolean = false) {
         onHitEffect = effect
         onHitEvenOnMiss = evenOnMiss
@@ -263,6 +269,7 @@ class HitBuilder internal constructor() {
             missSpotanim = missSpot,
             missSpotanimHeight = missSpotHeight,
             missSound = missSoundSynth,
+            hitSound = hitSoundSynth,
             onHit = onHitEffect,
             onHitEvenOnMiss = onHitEvenOnMiss,
             lifesteal = lifestealPercent,

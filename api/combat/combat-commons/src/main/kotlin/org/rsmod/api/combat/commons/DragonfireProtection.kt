@@ -111,6 +111,10 @@ public object DragonfireProtection {
                 resisted -> baseMax * RESISTED_PERCENT / 100
                 else -> baseMax
             }
+        if (type == DragonfireType.WyvernIce) {
+            val exposed = !protections.shield && prayerMax == null
+            return Breath(max, messages = if (exposed) listOf(CHILLED) else emptyList())
+        }
         if (!type.resistible) return Breath(max, if (antifire) ANTIFIRE_REDUCTION else 0)
         val message =
             when {
@@ -190,6 +194,7 @@ public object DragonfireProtection {
         "Your antifire potion helps to protect you from the dragon's breath!"
     private const val SUPER_ANTIFIRE =
         "Your super antifire potion completely protects you from the dragon fire!"
+    private const val CHILLED = "You're chilled to the bone by the wyvern's icy breath!"
     private const val ELVARG_SHIELD = "Your shield absorbs most of the dragon fire."
     private const val ELVARG_SUPER_ANTIFIRE =
         "Your super antifire potion protects you from the dragon fire!"
