@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -37,7 +37,7 @@ public val barbarianBarbarianCampDropTableLowLevel: RSDropTable<Player, DropRoll
         9 weight "obj.coins" count 8
         5 weight "obj.coins" count 17
         3 weight "obj.coins" count 27
-        36 weight ringNothing()
+        36 weight nothing()
         1 weight "obj.tin_ore" count 1
         1 weight "obj.fur" count 1
         1 weight "obj.beer" count 1
@@ -74,7 +74,7 @@ public val barbarianBarbarianCampDropTableHighLevel: RSDropTable<Player, DropRol
         9 weight "obj.coins" count 12
         5 weight "obj.coins" count 25
         3 weight "obj.coins" count 32
-        33 weight ringNothing()
+        33 weight nothing()
         1 weight "obj.cooked_meat" count 1
         1 weight "obj.amulet_mould" count 1
         1 weight "obj.beer" count 1

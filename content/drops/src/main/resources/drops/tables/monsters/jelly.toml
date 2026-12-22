@@ -206,10 +206,10 @@ should_drop_looting_bag = true
 numerator = 1
 denominator = 60
 clue = "hard"
-exclude_ring_of_wealth = true
+wilderness_clue_boost = false
 
 [[tertiary]]
 numerator = 1
 denominator = 32
 clue = "hard"
-require_ring_of_wealth = true
+wilderness_clue_boost = true

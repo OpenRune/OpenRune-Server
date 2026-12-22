@@ -8,7 +8,6 @@ import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.ringNothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -39,7 +38,7 @@ public val jogreDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
             DropRollItem("obj.bones", 3),
         )))
         2 weight "obj.bones" count 1
-        2 weight ringNothing()
+        2 weight nothing()
 
         6 weight SharedDropTables.herb
         1 weight SharedDropTables.gem

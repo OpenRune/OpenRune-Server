@@ -2,16 +2,15 @@ package org.rsmod.content.drops.tables.monsters
 
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
-import org.rsmod.api.area.checker.isInWildernessBasic
 import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.api.droptable.wearingRingOfWealth
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.isOnQuest
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -38,7 +37,7 @@ public val ankouDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         5 weight "obj.cert_blankrune_high" count 15
         2 weight "obj.cert_mithril_ore" count 3..7
         10 weight "obj.coins" count 5..204
-        7 weight ringNothing()
+        7 weight nothing()
         2 weight "obj.bass" count 1
         2 weight "obj.weapon_poison" count 1
         1 weight "obj.bowl_mushroom_fried" count 1
@@ -54,8 +53,8 @@ public val ankouDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
             player.isOnQuest("quest_ragandbonemaniii")
         }
-        1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 256 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() && player.coords.isInWildernessBasic() }
+        1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 256 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )
 
@@ -75,7 +74,7 @@ public val ankouStrongholdOfSecurityDropTable: RSDropTable<Player, DropRollItem>
         5 weight "obj.cert_blankrune_high" count 15
         2 weight "obj.cert_mithril_ore" count 3..7
         10 weight "obj.coins" count 5..204
-        7 weight ringNothing()
+        7 weight nothing()
         2 weight "obj.bass" count 1
         2 weight "obj.weapon_poison" count 1
         1 weight "obj.bowl_mushroom_fried" count 1
@@ -91,8 +90,8 @@ public val ankouStrongholdOfSecurityDropTable: RSDropTable<Player, DropRollItem>
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
             player.isOnQuest("quest_ragandbonemaniii")
         }
-        1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 256 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() && player.coords.isInWildernessBasic() }
+        1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 256 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )
 
@@ -112,7 +111,7 @@ public val ankouForgottenCemeteryDropTable: RSDropTable<Player, DropRollItem> = 
         5 weight "obj.cert_blankrune_high" count 15
         2 weight "obj.cert_mithril_ore" count 3..7
         10 weight "obj.coins" count 5..204
-        7 weight ringNothing()
+        7 weight nothing()
         2 weight "obj.bass" count 1
         2 weight "obj.weapon_poison" count 1
         1 weight "obj.bowl_mushroom_fried" count 1
@@ -129,8 +128,8 @@ public val ankouForgottenCemeteryDropTable: RSDropTable<Player, DropRollItem> = 
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
             player.isOnQuest("quest_ragandbonemaniii")
         }
-        1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 256 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() && player.coords.isInWildernessBasic() }
+        1 outOf 486 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 256 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )
 
@@ -163,7 +162,7 @@ public val ankouDropTableWilderness: RSDropTable<Player, DropRollItem> = RSDropT
         1 outOf 1 weight "obj.rag3_bone_ankou" count 1 condition { player ->
             player.isOnQuest("quest_ragandbonemaniii")
         }
-        1 outOf 243 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 128 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() && player.coords.isInWildernessBasic() }
+        1 outOf 243 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 128 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )

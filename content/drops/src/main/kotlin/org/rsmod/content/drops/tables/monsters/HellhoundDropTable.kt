@@ -2,7 +2,6 @@ package org.rsmod.content.drops.tables.monsters
 
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
-import org.rsmod.api.area.checker.isInWildernessBasic
 import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
@@ -10,8 +9,8 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.api.droptable.wearingRingOfWealth
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.game.entity.Player
 
@@ -34,8 +33,8 @@ public val hellhoundDropTableRegular: RSDropTable<Player, DropRollItem> = RSDrop
             player.shouldDropLootingBag()
         }
         onBuilder { brimstoneKeyRoll() }
-        1 outOf 60 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 32 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() && player.coords.isInWildernessBasic() }
+        1 outOf 60 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 32 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )
 
@@ -54,7 +53,7 @@ public val hellhoundDropTableWilderness: RSDropTable<Player, DropRollItem> = RSD
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 60 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 32 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() && player.coords.isInWildernessBasic() }
+        1 outOf 60 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 32 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )

@@ -274,9 +274,7 @@ public object DropTableTomlParser {
         TomlDropHooks(
             shouldDropLootingBag = shouldDropLootingBag,
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
-            requireRingOfWealth = requireRingOfWealth,
-            excludeRingOfWealth = excludeRingOfWealth,
-            requireWilderness = requireWilderness,
+            wildernessClueBoost = wildernessClueBoost,
             quest = quest,
             questMode = questMode,
         )

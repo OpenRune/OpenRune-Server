@@ -246,12 +246,8 @@ private fun ResolvedDropEntry.toTomlChanceEntries(): List<TomlChanceEntry> {
     val base = toTomlChanceEntry()
     val wealth = ringOfWealthClueRate() ?: return listOf(base)
     return listOf(
-        base.copy(excludeRingOfWealth = true),
-        base.copy(
-            denominator = wealth.wealthDenominator,
-            requireRingOfWealth = true,
-            requireWilderness = wealth.requiresWilderness,
-        ),
+        base.copy(wildernessClueBoost = false),
+        base.copy(denominator = wealth, wildernessClueBoost = true),
     )
 }
 

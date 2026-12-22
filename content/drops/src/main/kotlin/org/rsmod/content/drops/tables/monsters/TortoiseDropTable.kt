@@ -4,7 +4,7 @@ import dtx.rs.RSDropTable
 import dtx.rs.npcs
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -25,7 +25,7 @@ public val tortoiseDropTableNoRiders: RSDropTable<Player, DropRollItem> = RSDrop
         10 weight "obj.pineapple" count 1
         8 weight "obj.worm_batta" count 1
         20 weight "obj.swamp_toad" count 1
-        10 weight ringNothing()
+        10 weight nothing()
         10 weight "obj.battle_tortoise_shell" count 1..3
         2 weight "obj.mahogany_logs" count 1
         2 weight "obj.teak_logs" count 1

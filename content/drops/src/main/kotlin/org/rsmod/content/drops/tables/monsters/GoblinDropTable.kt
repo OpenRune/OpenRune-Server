@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -35,7 +35,7 @@ public val goblinDropTable2: RSDropTable<Player, DropRollItem> = RSDropTable(
         8 weight "obj.coins" count 5
         7 weight "obj.coins" count 16
         3 weight "obj.coins" count 24
-        8 weight ringNothing()
+        8 weight nothing()
         9 weight "obj.hammer" count 1
         2 weight "obj.slice_goblin_history_book" count 1
         10 weight "obj.goblin_armour" count 1 condition { player ->

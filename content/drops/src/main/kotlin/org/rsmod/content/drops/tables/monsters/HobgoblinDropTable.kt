@@ -7,7 +7,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.shouldDropLootingBag
@@ -43,7 +43,7 @@ internal val hobgoblinUnarmedMainTable: RSWeightedTable<Player, DropRollItem> =
         }
         22 weight "obj.limpwurt_root" count 1
         2 weight "obj.goblin_armour" count 1
-        1 weight ringNothing()
+        1 weight nothing()
 
         7 weight SharedDropTables.herb
         2 weight SharedDropTables.gem
@@ -100,7 +100,7 @@ public val hobgoblinDropTableArmed: RSDropTable<Player, DropRollItem> = RSDropTa
         4 weight "obj.coins" count 1
         21 weight "obj.limpwurt_root" count 1
         2 weight "obj.goblin_armour" count 1
-        1 weight ringNothing()
+        1 weight nothing()
 
         7 weight SharedDropTables.herb
         2 weight SharedDropTables.gem

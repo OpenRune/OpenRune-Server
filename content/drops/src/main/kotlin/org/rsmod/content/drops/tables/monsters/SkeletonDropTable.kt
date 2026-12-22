@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.shouldDropLootingBag
@@ -63,7 +63,7 @@ public val skeletonDropTableUnarmed: RSDropTable<Player, DropRollItem> = RSDropT
         4 weight "obj.coins" count 25
         4 weight "obj.coins" count 33
         1 weight "obj.coins" count 48
-        18 weight ringNothing()
+        18 weight nothing()
         6 weight "obj.iron_dagger" count 1
         2 weight "obj.fire_talisman" count 1
         1 weight "obj.iron_ore" count 1
@@ -104,7 +104,7 @@ public val skeletonDropTableArmed: RSDropTable<Player, DropRollItem> = RSDropTab
         4 weight "obj.coins" count 45
         3 weight "obj.coins" count 65
         2 weight "obj.coins" count 1
-        8 weight ringNothing()
+        8 weight nothing()
         5 weight "obj.bronze_bar" count 1
 
         20 weight SharedDropTables.herb

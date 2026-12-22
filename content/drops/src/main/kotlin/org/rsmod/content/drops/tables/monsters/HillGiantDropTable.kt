@@ -7,7 +7,6 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.ringNothing
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -61,7 +60,7 @@ public val hillGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         11 weight "obj.limpwurt_root" count 1
         6 weight "obj.beer" count 1
         2 weight "obj.body_talisman" count 1
-        1 weight ringNothing()
+        1 weight nothing()
         1 weight nothing()
 
         7 weight SharedDropTables.herb
@@ -115,7 +114,7 @@ public val hillGiantPlateauDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         11 weight "obj.limpwurt_root" count 1
         6 weight "obj.beer" count 1
         2 weight "obj.body_talisman" count 1
-        1 weight ringNothing()
+        1 weight nothing()
         1 weight nothing()
 
         7 weight SharedDropTables.herb

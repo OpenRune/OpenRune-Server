@@ -7,7 +7,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -48,7 +48,7 @@ public val bloodthirstySpectreDropTable: RSDropTable<Player, DropRollItem> = RSD
             1 weight "obj.rune_full_helm" count 1
         }
         1 outOf 128 separate "obj.coins" count 460
-        18 outOf 128 separate ringNothing()
+        18 outOf 128 separate nothing()
         1 outOf 512 separate "obj.mystic_robe_bottom_dark" count 1
 
         78 weight rsWeightedTable(total = 26) {

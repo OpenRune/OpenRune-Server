@@ -67,9 +67,7 @@ public data class TomlChanceEntry(
     val shouldDropLootingBag: Boolean = false,
     val shouldDropBrimstoneKey: Boolean = false,
     val clue: String? = null,
-    val requireRingOfWealth: Boolean = false,
-    val excludeRingOfWealth: Boolean = false,
-    val requireWilderness: Boolean = false,
+    val wildernessClueBoost: Boolean? = null,
     val quest: String? = null,
     val questMode: String? = null,
 )
@@ -77,9 +75,7 @@ public data class TomlChanceEntry(
 public data class TomlDropHooks(
     val shouldDropLootingBag: Boolean = false,
     val shouldDropBrimstoneKey: Boolean = false,
-    val requireRingOfWealth: Boolean = false,
-    val excludeRingOfWealth: Boolean = false,
-    val requireWilderness: Boolean = false,
+    val wildernessClueBoost: Boolean? = null,
     val quest: String? = null,
     val questMode: String? = null,
 )

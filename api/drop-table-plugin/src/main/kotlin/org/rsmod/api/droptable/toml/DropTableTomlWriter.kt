@@ -161,15 +161,7 @@ public object DropTableTomlWriter {
         if (hooks.shouldDropBrimstoneKey) {
             sb.appendLine("should_drop_brimstone_key = true")
         }
-        if (hooks.requireRingOfWealth) {
-            sb.appendLine("require_ring_of_wealth = true")
-        }
-        if (hooks.excludeRingOfWealth) {
-            sb.appendLine("exclude_ring_of_wealth = true")
-        }
-        if (hooks.requireWilderness) {
-            sb.appendLine("require_wilderness = true")
-        }
+        hooks.wildernessClueBoost?.let { sb.appendLine("wilderness_clue_boost = $it") }
         hooks.quest?.takeIf { it.isNotBlank() }?.let { quest ->
             sb.appendLine("quest = ${quote(quest)}")
             hooks.questMode?.takeIf { it.isNotBlank() }?.let { mode ->
@@ -204,9 +196,7 @@ public object DropTableTomlWriter {
         TomlDropHooks(
             shouldDropLootingBag = shouldDropLootingBag,
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
-            requireRingOfWealth = requireRingOfWealth,
-            excludeRingOfWealth = excludeRingOfWealth,
-            requireWilderness = requireWilderness,
+            wildernessClueBoost = wildernessClueBoost,
             quest = quest,
             questMode = questMode,
         )

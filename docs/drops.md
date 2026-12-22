@@ -244,7 +244,7 @@ In **Kotlin**, use `clue(ClueTier.<Tier>)`, with an optional condition:
 
 ```kotlin
 1 outOf 121 chance clue(ClueTier.Easy)
-1 outOf 60 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() }
+1 outOf 60 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
 1 outOf 75 separate clue(ClueTier.Elite)
 ```
 
@@ -273,8 +273,8 @@ Replace `true` with real logic when you implement the check.
 
 | Helper | Purpose |
 |--------|---------|
-| `nothing()` | Empty main-table roll; respects ring of wealth by default |
-| `ringNothing()` | Empty roll for separate-roll tables (always empty) |
+| `nothing()` | Empty roll, always in the pool. Use it for a monster's own "nothing" rows |
+| `ringNothing()` | Empty roll that leaves the pool while a ring of wealth is worn: rare and gem drop tables, TzHaar gems |
 | `onBuilder { brimstoneKeyRoll() }` | Tertiary brimstone key roll from combat level (wiki `{{Brimstone rarity}}`) |
 | `onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }` | Same, with Konar task bonus |
 | `SharedDropTables.gem` / `.herb` / `.seed` / etc. | Standard OSRS subtables in `tables/shared/` |

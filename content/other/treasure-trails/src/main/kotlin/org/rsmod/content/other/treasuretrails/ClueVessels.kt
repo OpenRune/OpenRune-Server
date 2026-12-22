@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import kotlin.math.floor
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWilderness
+import org.rsmod.api.droptable.wearingImbuedRingOfWealth
 import org.rsmod.api.enums.ChanceEnums
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.events.skilling.SkillingProduct
@@ -117,7 +118,7 @@ constructor(
         val player = product.player
         val boxes = ClueTakeHook.boxesUnlocked(player)
         val wildernessWealth =
-            "obj.ring_of_wealth_i" in player.worn && player.coords.isInWilderness(areaChecker)
+            player.wearingImbuedRingOfWealth() && player.coords.isInWilderness(areaChecker)
         val level = player.stat(product.skill)
         for (tier in TrailTiers.playableTiers()) {
             val vessel = source.vessel(tier) ?: continue

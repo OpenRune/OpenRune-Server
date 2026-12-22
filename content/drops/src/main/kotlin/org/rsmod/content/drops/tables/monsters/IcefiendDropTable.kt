@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.shouldDropLootingBag
@@ -22,7 +22,7 @@ public val icefiendDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         name("Icefiend Drops")
         1 weight "obj.airrune" count 1..5
         4 weight "obj.waterrune" count 1..5
-        112 weight ringNothing()
+        112 weight nothing()
         4 weight "obj.coins" count 1..30
         4 weight "obj.coins" count 1..20
 

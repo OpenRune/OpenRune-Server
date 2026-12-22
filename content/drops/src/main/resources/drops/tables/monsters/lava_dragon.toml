@@ -187,10 +187,10 @@ count = 1
 numerator = 1
 denominator = 237
 clue = "elite"
-exclude_ring_of_wealth = true
+wilderness_clue_boost = false
 
 [[tertiary]]
 numerator = 1
 denominator = 125
 clue = "elite"
-require_ring_of_wealth = true
+wilderness_clue_boost = true

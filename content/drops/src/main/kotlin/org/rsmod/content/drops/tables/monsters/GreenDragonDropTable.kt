@@ -9,7 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import org.rsmod.api.droptable.wearingRingOfWealth
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
@@ -60,8 +60,8 @@ public val greenDragonDropTableRegular: RSDropTable<Player, DropRollItem> = RSDr
             player.shouldDropLootingBag()
         }
         1 outOf 35 weight "obj.arceuus_corpse_dragon" count 1
-        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() }
+        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )
 
@@ -106,7 +106,7 @@ public val greenDragonDropTableWilderness: RSDropTable<Player, DropRollItem> = R
             player.shouldDropLootingBag()
         }
         1 outOf 35 weight "obj.arceuus_corpse_dragon" count 1
-        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.wearingRingOfWealth() }
-        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() }
+        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )
