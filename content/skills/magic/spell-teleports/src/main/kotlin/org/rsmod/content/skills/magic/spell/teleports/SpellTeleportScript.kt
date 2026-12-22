@@ -336,7 +336,7 @@ constructor(
         Watchtower(
             "obj.58_watchtower_teleport",
             alternate = TeleportOption(destination = CoordGrid(2544, 3095, 0)),
-            requiredQuest = "quest_watchtowerquest",
+            requiredQuest = "quest_watchtower",
             lockedMessage = "You need to complete Watchtower to cast this spell.",
         ),
         Trollheim(
