@@ -1,0 +1,22 @@
+package org.rsmod.content.minigames.fightcaves
+
+import org.rsmod.api.instances.InstanceSession
+import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.entity.player.PlayerUid
+
+internal class FightCaveRun(
+    val player: PlayerUid,
+    val session: InstanceSession,
+    val rotation: Int,
+    val startCycle: Int,
+) {
+    var wave: Int = 0
+
+    /** No further wave may start: the run was won, lost or paused. */
+    var finished: Boolean = false
+    var jadKilled: Boolean = false
+    var rewarded: Boolean = false
+    var healersReady: Boolean = false
+    var nextHealCycle: Int = 0
+    val taggedHealers: MutableSet<NpcUid> = hashSetOf()
+}

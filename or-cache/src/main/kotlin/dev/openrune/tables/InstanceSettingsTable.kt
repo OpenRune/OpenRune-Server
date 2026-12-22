@@ -390,5 +390,23 @@ object InstanceSettingsTable {
             column(DESCRIPTION, "The fifth general of Zaros, imprisoned beneath the God Wars Dungeon.")
             columnRSCM(ENTER_OBJECT, "loc.nex_fight_barrier")
         }
+
+        row("dbrow.instance_fight_caves") {
+            column(KEY, "fight_caves")
+            columnCoord(EXIT_COORD, CoordGrid(2438, 5170, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2411, 5114, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.tzhaar_fightcave_swarm_boss")
+            column(BOSS_NAME, "TzHaar Fight Cave")
+            column(RECOMMENDED_COMBAT, 70, 126)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "Survive 63 waves of TzHaar and defeat TzTok-Jad.")
+            columnRSCM(ENTER_OBJECT, "loc.tzhaar_fightcave_wall_entrance")
+            columnRSCM(EXIT_OBJECT, "loc.tzhaar_fightcave_wall_exit")
+        }
     }
 }

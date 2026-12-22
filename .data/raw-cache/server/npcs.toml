@@ -9307,91 +9307,229 @@ inherit = "npc.kingscorpion"
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_1a"
 inherit = "npc.tzhaar_fightcave_swarm_1a"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.firebat_attack"
+"param.defend_anim"="seq.firebat_defend"
+"param.death_anim"="seq.firebat_death"
+"param.attack_sound"=291
+"param.death_sound"=295
+"param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_1b"
 inherit = "npc.tzhaar_fightcave_swarm_1b"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.firebat_attack"
+"param.defend_anim"="seq.firebat_defend"
+"param.death_anim"="seq.firebat_death"
+"param.attack_sound"=291
+"param.death_sound"=295
+"param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_2a"
 inherit = "npc.tzhaar_fightcave_swarm_2a"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.lavabeast_attack"
+"param.defend_anim"="seq.lavabeast_defend"
+"param.death_anim"="seq.lavabeast_death"
+"param.attack_sound"=595
+"param.death_sound"=596
+"param.npc_attack_type"="category.attacktype_crush"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_2b"
 inherit = "npc.tzhaar_fightcave_swarm_2b"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.lavabeast_attack"
+"param.defend_anim"="seq.lavabeast_defend"
+"param.death_anim"="seq.lavabeast_death"
+"param.attack_sound"=595
+"param.death_sound"=596
+"param.npc_attack_type"="category.attacktype_crush"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_2spawn"
 inherit = "npc.tzhaar_fightcave_swarm_2spawn"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.lavabeast_attack"
+"param.defend_anim"="seq.lavabeast_defend"
+"param.death_anim"="seq.lavabeast_death"
+"param.attack_sound"=595
+"param.death_sound"=596
+"param.npc_attack_type"="category.attacktype_crush"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_3a"
 inherit = "npc.tzhaar_fightcave_swarm_3a"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.attack_anim"="seq.magmaquris_punch"
+"param.defend_anim"="seq.magmaquris_defend"
+"param.death_anim"="seq.magmaquris_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_3b"
 inherit = "npc.tzhaar_fightcave_swarm_3b"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.attack_anim"="seq.magmaquris_punch"
+"param.defend_anim"="seq.magmaquris_defend"
+"param.death_anim"="seq.magmaquris_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_4a"
 inherit = "npc.tzhaar_fightcave_swarm_4a"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.lizard_cleric_attack"
+"param.defend_anim"="seq.lizard_cleric_defend"
+"param.death_anim"="seq.lizard_cleric_death"
+"param.attack_sound"=608
+"param.death_sound"=609
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_4b"
 inherit = "npc.tzhaar_fightcave_swarm_4b"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.attack_anim"="seq.lizard_cleric_attack"
+"param.defend_anim"="seq.lizard_cleric_defend"
+"param.death_anim"="seq.lizard_cleric_death"
+"param.attack_sound"=608
+"param.death_sound"=609
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_5a"
 inherit = "npc.tzhaar_fightcave_swarm_5a"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.attack_anim"="seq.igniferum_attack"
+"param.defend_anim"="seq.igniferum_defend"
+"param.death_anim"="seq.igniferum_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_5b"
 inherit = "npc.tzhaar_fightcave_swarm_5b"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.attack_anim"="seq.igniferum_attack"
+"param.defend_anim"="seq.igniferum_defend"
+"param.death_anim"="seq.igniferum_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_boss"
 inherit = "npc.tzhaar_fightcave_swarm_boss"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.attack_anim"="seq.lordmagmus_attack"
+"param.defend_anim"="seq.lordmagmus_defend"
+"param.death_anim"="seq.lordmagmus_death"
+"param.death_sound"=409
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_boss_cleric"
 inherit = "npc.tzhaar_fightcave_swarm_boss_cleric"
+attackRange = 1
+maxRange = 64
 [npc.params]
+"param.attack_anim"="seq.lizard_cleric_attack"
+"param.defend_anim"="seq.lizard_cleric_defend"
+"param.death_anim"="seq.lizard_cleric_death"
+"param.attack_sound"=608
+"param.death_sound"=609
+"param.npc_attack_type"="category.attacktype_crush"
+"param.melee_strength"=16
+"param.defence_magic"=100
+"param.defence_light"=100
+"param.defence_standard"=100
+"param.defence_heavy"=100
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 

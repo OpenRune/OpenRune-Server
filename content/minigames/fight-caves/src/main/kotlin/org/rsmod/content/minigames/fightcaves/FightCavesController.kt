@@ -1,0 +1,334 @@
+package org.rsmod.content.minigames.fightcaves
+
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.SpotanimType
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import org.rsmod.api.bosses.runtime.BossDeps
+import org.rsmod.api.bosses.runtime.repeatTick
+import org.rsmod.api.bosses.runtime.suppressAttacks
+import org.rsmod.api.instances.InstanceId
+import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.instances.InstanceSession
+import org.rsmod.api.npc.apPlayer2
+import org.rsmod.api.npc.heal
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.dialogue.BaseMesAnims
+import org.rsmod.api.player.forceDisconnect
+import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.ironman.markNextDeathSafe
+import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
+
+@Singleton
+internal class FightCavesController
+@Inject
+constructor(
+    private val deps: BossDeps,
+    private val instances: InstanceManager,
+    private val interactions: AiPlayerInteractions,
+    private val launcher: ProtectedAccessLauncher,
+    private val rewards: FightCavesRewards,
+) {
+    private val runs = HashMap<InstanceId, FightCaveRun>()
+
+    fun runFor(player: Player): FightCaveRun? =
+        instances.sessionForPlayer(player)?.let { runs[it.id] }
+
+    private fun runFor(npc: Npc): FightCaveRun? = instances.instanceForNpc(npc)?.let { runs[it] }
+
+    fun begin(player: Player, session: InstanceSession) {
+        player.fcLogoutRequested = false
+        val resumed = player.fcWave in 1..FightCaves.FINAL_WAVE
+        if (!resumed) {
+            player.fcWave = 1
+            player.fcRotation = deps.random.of(FightCaves.ROTATION.size)
+            player.fcElapsedTicks = 0
+        }
+        val wave = player.fcWave
+        val startCycle = deps.mapClock.cycle - player.fcElapsedTicks
+        val run = FightCaveRun(player.uid, session, player.fcRotation, startCycle)
+        runs[session.id] = run
+        deps.worldQueues.add(FIRST_WAVE_DELAY) {
+            if (isActive(run) && run.wave == 0) startWave(run, wave)
+        }
+    }
+
+    /** Forgets the run; a player who only logged out keeps their wave to resume from. */
+    fun onPlayerLeft(player: Player, instance: InstanceId) {
+        val run = runs.remove(instance) ?: return
+        run.finished = true
+        if (run.jadKilled) {
+            giveVictory(run, player)
+            return
+        }
+        if (player.loggingOut || player.pendingLogout) {
+            player.fcElapsedTicks = elapsed(run)
+        } else {
+            player.fcWave = 0
+        }
+    }
+
+    fun onInstanceEnded(instance: InstanceId) {
+        runs.remove(instance)?.finished = true
+    }
+
+    fun jumpTo(player: Player, wave: Int) {
+        val run = runFor(player)
+        if (run == null) {
+            player.fcWave = wave
+            player.fcElapsedTicks = 0
+            player.mes("Your next Fight Caves run starts on wave $wave.")
+            return
+        }
+        if (run.finished) return
+        npcs(run).forEach(::remove)
+        run.taggedHealers.clear()
+        startWave(run, wave)
+    }
+
+    fun onNpcRemoved(npc: Npc) {
+        val type = FightCaveNpc.of(npc) ?: return
+        val run = runFor(npc) ?: return
+        instances.detachNpc(npc)
+        run.taggedHealers.remove(npc.uid)
+        if (run.finished) return
+        val split = type == FightCaveNpc.TZ_KEK || type == FightCaveNpc.TZ_KEK_ALT
+        if (split && npc.hitpoints == 0) {
+            splitKek(run, npc)
+            return
+        }
+        if (run.wave < FightCaves.FINAL_WAVE && npcs(run).isEmpty()) waveCleared(run)
+    }
+
+    fun mejKotHeal(mejKot: Npc) {
+        val run = runFor(mejKot)
+        val target =
+            if (run == null || mejKot.hitpoints < mejKot.baseHitpointsLvl) {
+                mejKot
+            } else {
+                npcs(run).firstOrNull { it !== mejKot && it.isHurtNextTo(mejKot) } ?: return
+            }
+        healWith(run, target, MEJKOT_HEAL, showHitsplat = true)
+    }
+
+    fun onJadHit(jad: Npc) {
+        val run = runFor(jad) ?: return
+        if (run.finished || !run.healersReady || jad.hitpoints !in 1..HEALER_SPAWN_HP) return
+        run.healersReady = false
+        // UNVERIFIED: healers still alive from an earlier spawn count towards the four.
+        val missing = FightCaves.HEALER_SPAWNS.size - healers(run).size
+        for (point in FightCaves.HEALER_SPAWNS.take(missing)) {
+            instances.resolveCoord(run.session, point)?.let { add(run, FightCaveNpc.YT_HURKOT, it) }
+        }
+    }
+
+    fun onJadKilled(jad: Npc) {
+        val run = runFor(jad) ?: return
+        val player = playerOf(run) ?: return
+        if (run.finished) return
+        run.finished = true
+        run.jadKilled = true
+        player.fcWave = 0
+        rewards.announceKill(player, elapsed(run))
+        healers(run).forEach(::remove)
+        val inferno = jad.coords.translate(2, 2)
+        deps.worldQueues.add(JAD_INFERNO_DELAY) {
+            val spotanim = SpotanimType("spotanim.tzhaar_inferno".asRSCM(RSCMType.SPOTANIM))
+            deps.worldRepo.spotanimMap(spotanim, inferno)
+        }
+        deps.worldQueues.add(COMPLETION_EXIT_DELAY) { complete(run) }
+    }
+
+    fun tagHealer(healer: Npc, attacker: Player) {
+        val run = runFor(healer) ?: return
+        if (run.taggedHealers.add(healer.uid)) healer.opPlayer2(attacker, interactions)
+    }
+
+    fun onPlayerDied(player: Player): Boolean {
+        val run = runFor(player) ?: return false
+        run.finished = true
+        player.fcLogoutRequested = false
+        player.markNextDeathSafe()
+        player.mes("You have been defeated!")
+        player.midiJingle("jingle.death2")
+        rewards.giveConsolation(player, run.wave, FightCaves.DEATH_RESPAWN)
+        launchWhenFree(player) { with(rewards) { consolationTalk(run.wave) } }
+        return true
+    }
+
+    fun launchWhenFree(player: Player, block: suspend ProtectedAccess.() -> Unit) {
+        deps.repeatTick(
+            LAUNCH_ATTEMPTS,
+            onTick = { _ -> player.isSlotAssigned && !launcher.launch(player, block = block) },
+        )
+    }
+
+    private fun isActive(run: FightCaveRun): Boolean =
+        runs[run.session.id] === run && !run.finished
+
+    private fun playerOf(run: FightCaveRun): Player? = run.player.resolve(deps.playerList)
+
+    private fun elapsed(run: FightCaveRun): Int = deps.mapClock.cycle - run.startCycle
+
+    private fun npcs(run: FightCaveRun): List<Npc> =
+        instances.npcsForInstance(run.session.id).filter { FightCaveNpc.of(it) != null }
+
+    private fun healers(run: FightCaveRun): List<Npc> =
+        npcs(run).filter { FightCaveNpc.of(it) == FightCaveNpc.YT_HURKOT }
+
+    private fun startWave(run: FightCaveRun, wave: Int) {
+        val player = playerOf(run) ?: return
+        run.wave = wave
+        player.fcWave = wave
+        player.fcElapsedTicks = elapsed(run)
+        player.mes("<col=ef1020>Wave: $wave</col>")
+        if (wave > 1) {
+            player.midiSong("midi.silence")
+            player.midiJingle(WAVE_JINGLE)
+        }
+        if (wave == FightCaves.FINAL_WAVE) {
+            player.mes("<col=ef1020>Final Challenge!</col>")
+            launcher.launch(player) {
+                chatNpcSpecificNp(
+                    FightCaves.MASTER_NAME,
+                    FightCaves.MASTER,
+                    BaseMesAnims.angry,
+                    "Look out, here comes TzTok-Jad!",
+                )
+            }
+        }
+        FightCaveWaves.npcs(wave).forEachIndexed { index, type ->
+            val point = FightCaves.spawnPoint(wave, index, run.rotation)
+            instances.resolveCoord(run.session, point)?.let { spawn(run, type, it, player) }
+        }
+    }
+
+    private fun waveCleared(run: FightCaveRun) {
+        val player = playerOf(run) ?: return
+        val next = run.wave + 1
+        if (player.fcLogoutRequested) {
+            player.fcWave = next
+            player.fcLogoutRequested = false
+            run.finished = true
+            player.forceDisconnect()
+            return
+        }
+        startWave(run, next)
+    }
+
+    private fun splitKek(run: FightCaveRun, kek: Npc) {
+        val player = playerOf(run) ?: return
+        deps.worldRepo.soundArea(kek.coords, "synth.pop1")
+        spawn(run, FightCaveNpc.TZ_KEK_SMALL, kek.coords, player)
+        spawn(run, FightCaveNpc.TZ_KEK_SMALL, kek.coords.translate(1, 0), player)
+    }
+
+    private fun spawn(run: FightCaveRun, type: FightCaveNpc, coords: CoordGrid, target: Player) {
+        val npc = add(run, type, coords)
+        if (type == FightCaveNpc.TZTOK_JAD) {
+            run.healersReady = true
+            deps.suppressAttacks(npc, JAD_FIRST_ATTACK_DELAY)
+            deps.repeatTick(Int.MAX_VALUE, onTick = { _ -> tickHealers(run, npc) })
+        }
+        if (npc.attackRange > 1) {
+            npc.apPlayer2(target, interactions)
+        } else {
+            npc.opPlayer2(target, interactions)
+        }
+    }
+
+    private fun add(run: FightCaveRun, type: FightCaveNpc, coords: CoordGrid): Npc {
+        val npc = Npc(type.type, coords)
+        deps.npcRepo.add(npc, Int.MAX_VALUE)
+        npc.respawns = false
+        instances.attachNpc(run.session.id, npc)
+        return npc
+    }
+
+    private fun remove(npc: Npc) {
+        instances.detachNpc(npc)
+        if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)
+    }
+
+    private fun tickHealers(run: FightCaveRun, jad: Npc): Boolean {
+        if (!isActive(run) || !jad.isSlotAssigned) return false
+        if (deps.mapClock.cycle < run.nextHealCycle) return true
+        run.nextHealCycle = deps.mapClock.cycle + HEAL_INTERVAL
+        val healers = healers(run).filter { it.hitpoints > 0 }
+        for (healer in healers) {
+            when {
+                healer.uid in run.taggedHealers -> {
+                    val target = healers.firstOrNull { it.isHurtNextTo(healer) } ?: continue
+                    healer.anim(FightCaves.HEAL_SEQ)
+                    healWith(run, target, HURKOT_HEAL, showHitsplat = true)
+                }
+                healer.isWithinDistance(jad, 1) -> {
+                    healer.faceNpc(jad)
+                    healer.anim(FightCaves.HEAL_SEQ)
+                    healWith(run, jad, HURKOT_HEAL, showHitsplat = false)
+                }
+                else -> {
+                    healer.resetFaceEntity()
+                    healer.walk(jad.coords)
+                }
+            }
+        }
+        if (jad.hitpoints >= jad.baseHitpointsLvl) run.healersReady = true
+        return true
+    }
+
+    private fun Npc.isHurtNextTo(healer: Npc): Boolean =
+        hitpoints in 1 until baseHitpointsLvl && isWithinDistance(healer, 1)
+
+    private fun healWith(run: FightCaveRun?, target: Npc, amount: Int, showHitsplat: Boolean) {
+        val height =
+            when (target.size) {
+                1 -> 64
+                2, 3 -> 128
+                else -> 256
+            }
+        target.spotanim("spotanim.tzhaar_heal", height = height)
+        target.heal(amount, showHitsplat)
+        run?.let(::playerOf)?.soundSynth(FightCaves.HEAL_SYNTH)
+    }
+
+    private fun complete(run: FightCaveRun) {
+        val player = playerOf(run) ?: return
+        launchWhenFree(player) {
+            if (runs[run.session.id] !== run) return@launchWhenFree
+            val exit = instances.leave(player, run.session, deps.mapClock.cycle)
+            telejump(exit, TeleportType.Exempt)
+            midiJingle(WAVE_JINGLE)
+            with(rewards) { victoryTalk() }
+        }
+    }
+
+    private fun giveVictory(run: FightCaveRun, player: Player) {
+        if (run.rewarded) return
+        run.rewarded = true
+        rewards.giveVictory(player)
+    }
+
+    private companion object {
+        private const val FIRST_WAVE_DELAY = 6
+        private const val JAD_FIRST_ATTACK_DELAY = 4
+        private const val JAD_INFERNO_DELAY = 3
+        private const val COMPLETION_EXIT_DELAY = 9
+        private const val HEALER_SPAWN_HP = 150
+        private const val HEAL_INTERVAL = 4
+        private const val HURKOT_HEAL = 5
+        private const val MEJKOT_HEAL = 10
+        private const val LAUNCH_ATTEMPTS = 20
+        private const val WAVE_JINGLE = "jingle.arena_wave_complete"
+    }
+}

@@ -42,6 +42,8 @@ public data class PlayerDeathHandling(
     val deleteSupplies: Boolean = false,
     /** Where lost items drop, when not on the death tile. */
     val dropCoords: CoordGrid? = null,
+    /** Everything carried is left untouched, whatever the other fields say. */
+    val safe: Boolean = false,
 )
 
 public enum class UntradeableHandling {

@@ -795,6 +795,7 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
 | `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying` | Graphic on the struck player. |
 | `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0 (uses `spotanimHeight`). |
+| `impactSound(synth)` | `impactSound` | Sound to the struck player as the projectile arrives, whatever the hit rolls. Ignored without a projectile. |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
 | `onHit(effect, evenOnMiss = false)` | `onHit`, `onHitEvenOnMiss` | Effect run when the hit lands. |

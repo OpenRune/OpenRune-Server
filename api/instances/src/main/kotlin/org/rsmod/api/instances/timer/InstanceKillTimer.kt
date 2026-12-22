@@ -22,13 +22,16 @@ internal object InstanceKillTimer {
     fun formatDuration(ticks: Int, precise: Boolean): String {
         val centis = ticks * TICK_CENTIS
         val wholeSeconds = (centis + if (precise) 0 else 50) / 100
-        val minutes = wholeSeconds / 60
+        val hours = wholeSeconds / 3600
+        val minutes = wholeSeconds / 60 % 60
         val seconds = wholeSeconds % 60
-        return if (precise) {
-            "%d:%02d.%02d".format(minutes, seconds, centis % 100)
-        } else {
-            "%d:%02d".format(minutes, seconds)
-        }
+        val clock =
+            if (hours > 0) {
+                "%d:%02d:%02d".format(hours, minutes, seconds)
+            } else {
+                "%d:%02d".format(minutes, seconds)
+            }
+        return if (precise) "%s.%02d".format(clock, centis % 100) else clock
     }
 
     fun reportKillTime(player: Player, session: InstanceSession, elapsedTicks: Int): Boolean {
