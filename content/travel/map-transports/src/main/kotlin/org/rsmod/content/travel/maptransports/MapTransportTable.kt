@@ -20,6 +20,8 @@ class MapTransportTable @Inject constructor() {
             MapTransports.parse(read(LEVER_FILE), TeleportType.WildernessLevelExempt) +
             MapTransports.parse(read(PORTAL_FILE), TeleportType.Standard)
 
+    private val styles = MapTransportStyles()
+
     private val levers: Map<String, TeleportLeverRow> =
         TeleportLeverRow.all().associateBy { it.leverGameval }
 
@@ -67,7 +69,7 @@ class MapTransportTable @Inject constructor() {
             }
         }
         arriveDelay()
-        telejump(transport.destination, transport.teleportType)
+        styles.run { move(transport) }
     }
 
     private fun read(file: String): String =

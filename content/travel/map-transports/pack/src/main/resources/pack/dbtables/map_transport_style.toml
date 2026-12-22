@@ -1,0 +1,648 @@
+[[dbtable.map_transport_style]]
+isServerOnly = true
+
+[columns]
+locs = "LOC"
+ticks = { type = "INT", default = 0 }
+start_seq = "SEQ"
+reset_seq = { type = "BOOLEAN", default = false }
+start_sound = "SYNTH"
+sound_loops = { type = "INT", default = 1 }
+sound_delay = { type = "INT", default = 0 }
+later_sound = "SYNTH"
+later_sound_delay = { type = "INT", default = 0 }
+start_messages = "STRING"
+arrive_messages = "STRING"
+message_type = { type = "INT", default = 0 }
+arrive_seq = "SEQ"
+arrive_sound = "SYNTH"
+fade_in_tick = "INT"
+fade_out_cycles = { type = "INT", default = 50 }
+fade_in_cycles = { type = "INT", default = 50 }
+
+[[dbrow.map_transport_style_climb_up]]
+locs = [
+    "loc.zeah_cata_exit_giants_den",
+    "loc.ladder_outside_to_underground",
+    "loc.slayer_tower_dungeon_laddertop",
+    "loc.seaslug_ladder_top",
+    "loc.watchladderdown",
+    "loc.hauntedmine_laddertop",
+    "loc.hauntedmine_laddertop_1sw",
+    "loc.qip_watchtower_ladder_top",
+    "loc.grandtree_climbtree",
+    "loc.viking_warrior_ladder_down",
+    "loc.darkm_outer_wall_3h_meyerditch_wall_shortcut_bottom",
+    "loc.horror_ladder_top",
+    "loc.enakh_temple_pillar_ladder_top",
+    "loc.ahoy_ghostship_ladder",
+    "loc.enakh_temple_ladderdown",
+    "loc.enakh_temple_sand_pile",
+    "loc.fossil_slayer_cave_task",
+    "loc.quest_lunar_galleon_pier_stairs_base_lower",
+    "loc.wcguild_cave_exit",
+    "loc.ds2_ogre_corsair_vine_ladder",
+    "loc.mcanmudpile",
+    "loc.quest_lunar_galleon_pier_stairs_base",
+    "loc.frisd_izso_ladder_top",
+    "loc.brain_underwater_ladder_statue",
+    "loc.brain_mill_ladder_top",
+    "loc.dt2_digsite_rope",
+    "loc.dt2_war_room_exit",
+    "loc.elid_laddertop",
+    "loc.enakh_temple_pillar_ladder",
+    "loc.quest_lunar_galleon_stairs_base",
+    "loc.quest_lunar_galleon_stairs_base_level1",
+    "loc.vmq4_crypt_shortcut_2_bottom",
+]
+ticks = 1
+start_seq = "seq.human_reachforladder"
+
+[[dbrow.map_transport_style_climb_down]]
+locs = [
+    "loc.cof_over_falloff2_rope",
+    "loc.ds2_ogre_corsair_vine_ladder_entrance",
+    "loc.thrt_tavern_trap_door",
+    "loc.darkm_outer_wall_3h_meyerditch_wall_shortcut_top",
+    "loc.quest_lunar_galleon_pier_stairs_top_lower",
+    "loc.quest_lunar_galleon_pier_stairs_top",
+    "loc.quest_lunar_galleon_stairs_top",
+    "loc.ds2_lithkren_surface_trapdoor_1",
+    "loc.dt2_digsite_winch",
+    "loc.fossil_dkl_trapdoor_open",
+    "loc.quest_lunar_galleon_stairs_top_level1",
+]
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+
+[[dbrow.map_transport_style_fade]]
+locs = [
+    "loc.hunterguild_stairs_up01",
+    "loc.hunterguild_stairs_down01_combined",
+    "loc.dt2_desert_vault_door",
+    "loc.dt2_vault_exit_staircase",
+    "loc.mm_lab_stairs_entry",
+    "loc.myq6_castle_drakan_exit_to_lab",
+    "loc.bcs_tomb_exit",
+    "loc.myq6_castle_drakan_dungeon_stairs_north",
+    "loc.myq6_castle_drakan_dungeon_stairs_north_top",
+    "loc.myq6_vampyrification_lab_exit",
+]
+ticks = 2
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_crawl_cart_tunnel]]
+locs = [
+    "loc.hauntedmine_back_entrance2",
+    "loc.hauntedmine_back_entrance1",
+    "loc.lotr_back_entrance1_inside",
+    "loc.hauntedmine_secondary_entrance",
+    "loc.hauntedmine_back_entrance1_inside",
+    "loc.hauntedmine_crystalshortcut_entrance",
+    "loc.hauntedmine_crystalshortcut_exit",
+    "loc.desert_trasure_back_door_skew",
+    "loc.hauntedmine_secondary_entrance_inside",
+]
+ticks = 1
+start_seq = "seq.human_crawling"
+
+[[dbrow.map_transport_style_crawl_slayer_cave]]
+locs = [
+    "loc.slayer_cave_entrance",
+    "loc.slayer_kaphite_cave_entrance",
+    "loc.slayer_cave_exit_right",
+    "loc.slayer_cave_exit_left",
+    "loc.slayer_cave_kraken_maincave_entrance",
+    "loc.slayer_cave_kraken_maincave_exit",
+    "loc.slayer_cave_passage_dark",
+    "loc.ds2_ogre_cave_entrance_2",
+]
+ticks = 1
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.tightrope"
+
+[[dbrow.map_transport_style_coa_mastaba_exit]]
+locs = [
+    "loc.coa_mastaba_exit",
+    "loc.coa_mastaba_inner_stairs_up",
+    "loc.dt2_stranglewood_temple_entry",
+    "loc.coa_mastaba_entry",
+    "loc.coa_mastaba_inner_stairs_down",
+    "loc.ics_wall_crack",
+]
+ticks = 3
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_slow_climb_up]]
+locs = [
+    "loc.grim_witch_ladder_up",
+    "loc.grim_witch_ladder_down",
+    "loc.frisb_watchtower_ladder_twofloors",
+    "loc.frisb_watchtower_ladder_top_twofloors",
+    "loc.atjun_mine_ladder",
+]
+ticks = 2
+start_seq = "seq.human_reachforladder"
+
+[[dbrow.map_transport_style_skavid_cave]]
+locs = [
+    "loc.skavid_cave1",
+    "loc.skavid_cave2",
+    "loc.skavid_cave3",
+    "loc.skavid_cave4",
+    "loc.skavid_cave5",
+]
+arrive_messages = "You enter the cave..."
+
+[[dbrow.map_transport_style_crawl_cave_tunnel]]
+locs = [
+    "loc.route_cavewalltunnel",
+    "loc.burgh_ivandis_tomb_entrance",
+    "loc.fairy2_route_cavewalltunnel",
+]
+ticks = 2
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 3
+sound_delay = 4
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_crawl_araxyte_cave]]
+locs = [
+    "loc.araxyte_cave_entry",
+    "loc.giants_den_entrance_ladder_hole",
+    "loc.araxyte_cave_exit",
+]
+ticks = 2
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 4
+sound_delay = 4
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_climb_down_shelves]]
+locs = [
+    "loc.myq3_agil_26_shelf_climb_down",
+    "loc.myq3_agil_18_shelf_climb_down",
+    "loc.myq3_agil_25_shelf_climb_down",
+]
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+start_sound = "synth.m3_climb_down_shelves"
+arrive_messages = "You climb down the shelves."
+
+[[dbrow.map_transport_style_pandemonium_cave_entrance]]
+locs = [
+    "loc.pandemonium_cave_entrance",
+    "loc.soc_cave_entrance",
+    "loc.tlati_dragon_nest_cave_exit",
+]
+ticks = 2
+start_seq = "seq.human_longcrawl_priority"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 3
+sound_delay = 4
+fade_in_tick = 2
+
+[[dbrow.map_transport_style_teleport_portal]]
+locs = [
+    "loc.soul_wars_edgeville_portal",
+    "loc.soul_wars_enclave_portal",
+]
+arrive_sound = "synth.teleport_all"
+
+[[dbrow.map_transport_style_crawl_short]]
+locs = [
+    "loc.mcannoncave",
+    "loc.hazeelcultcave",
+]
+ticks = 1
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 2
+sound_delay = 4
+
+[[dbrow.map_transport_style_slow_fade]]
+locs = [
+    "loc.colosseum_exit_lobby",
+    "loc.colosseum_entrance_outside",
+]
+ticks = 2
+fade_in_tick = 2
+
+[[dbrow.map_transport_style_my2arm_throneroom_stairsdown]]
+locs = [
+    "loc.my2arm_throneroom_stairsdown",
+    "loc.my2arm_mine_steps",
+]
+ticks = 1
+fade_in_tick = 1
+fade_out_cycles = 15
+
+[[dbrow.map_transport_style_climb_on_arrival]]
+locs = [
+    "loc.winchladder2",
+    "loc.winchladder1",
+]
+arrive_seq = "seq.human_reachforladder"
+
+[[dbrow.map_transport_style_bamboo_ladder_down]]
+locs = [
+    "loc.mm_bamboo_ladder_top",
+    "loc.mm_bamboo_ladder_dungeon_entrance",
+]
+arrive_messages = "You climb down the ladder."
+
+[[dbrow.map_transport_style_myq3_agil_18_shelf_climb_up]]
+locs = [
+    "loc.myq3_agil_18_shelf_climb_up",
+    "loc.myq3_agil_25_shelf_climb_up",
+]
+arrive_messages = "You climb up the shelves."
+
+[[dbrow.map_transport_style_climb_rope]]
+locs = [
+    "loc.elid_climbing_rope",
+    "loc.sword_haunted_well_go_up",
+]
+ticks = 1
+start_seq = "seq.human_reachforladder"
+arrive_messages = "You climb up the rope."
+
+[[dbrow.map_transport_style_crawl_pandemonium_cave]]
+locs = [
+    "loc.pandemonium_cave_exit",
+    "loc.tlati_dragon_nest_cave_entry",
+]
+ticks = 2
+start_seq = "seq.human_longcrawl_priority"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 3
+sound_delay = 4
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_ahoy_gangplank_shipwreck_on]]
+locs = [
+    "loc.ahoy_gangplank_shipwreck_on",
+    "loc.ahoy_gangplank_shipwreck_off",
+]
+arrive_messages = "You cross the gangplank."
+message_type = 105
+
+[[dbrow.map_transport_style_board_adventurous]]
+locs = [
+    "loc.fever_gangplank_harmless",
+    "loc.fever_gangplank",
+]
+arrive_messages = "You board the Adventurous."
+
+[[dbrow.map_transport_style_crawl_goblin_cave]]
+locs = [
+    "loc.xmas20_goblin_cave_entrance",
+    "loc.xmas20_goblin_cave_exit",
+]
+ticks = 2
+start_seq = "seq.human_longcrawl"
+start_sound = "synth.climbing_loop"
+sound_loops = 3
+sound_delay = 4
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_karuulm_elevator]]
+locs = "loc.brimstone_elevator_central_tile"
+ticks = 2
+start_seq = "seq.human_boxlever"
+start_sound = "synth.lever"
+later_sound = "synth.squeaky_valve"
+later_sound_delay = 50
+fade_in_tick = 2
+
+[[dbrow.map_transport_style_wint_door]]
+locs = "loc.wint_door"
+ticks = 2
+fade_in_tick = 0
+
+[[dbrow.map_transport_style_volcano_entrance]]
+locs = "loc.volcano_entrance"
+arrive_messages = "You climb down through the pot hole."
+message_type = 105
+
+[[dbrow.map_transport_style_wildy_hub_grotto_exit]]
+locs = "loc.wildy_hub_grotto_exit"
+ticks = 1
+start_messages = "You make your way up the steps..."
+message_type = 115
+fade_in_tick = 2
+fade_out_cycles = 15
+
+[[dbrow.map_transport_style_cof_gibbet_lift_down]]
+locs = "loc.cof_gibbet_lift_down"
+ticks = 1
+start_sound = "synth.squeaky_valve"
+sound_delay = 11
+start_messages = "You step inside the gibbet. The chain creaks as you descend further into the Chasm."
+message_type = 115
+fade_in_tick = 1
+fade_out_cycles = 15
+fade_in_cycles = 15
+
+[[dbrow.map_transport_style_wildy_hub_stairs_cave]]
+locs = "loc.wildy_hub_stairs_cave"
+ticks = 1
+start_messages = "You make your way down the steps..."
+message_type = 115
+fade_in_tick = 1
+fade_out_cycles = 15
+
+[[dbrow.map_transport_style_sword_haunted_well]]
+locs = "loc.sword_haunted_well"
+arrive_messages = "You climb down the well."
+
+[[dbrow.map_transport_style_troll_stronghold_entrance]]
+locs = "loc.troll_stronghold_entrance"
+arrive_messages = "You open the secret door."
+
+[[dbrow.map_transport_style_dwarf_cavewall_tunnel]]
+locs = "loc.dwarf_cavewall_tunnel"
+arrive_messages = "You're just about able to squeeze through."
+message_type = 105
+
+[[dbrow.map_transport_style_piscquest_manhole_open]]
+locs = "loc.piscquest_manhole_open"
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+start_messages = "You climb down through the manhole."
+message_type = 105
+
+[[dbrow.map_transport_style_manholeopen]]
+locs = "loc.manholeopen"
+arrive_messages = "You climb down through the manhole."
+message_type = 105
+
+[[dbrow.map_transport_style_eyeglo_brimstails_cave_entrance]]
+locs = "loc.eyeglo_brimstails_cave_entrance"
+arrive_messages = "You duck down as you enter this small door."
+
+[[dbrow.map_transport_style_mm_bamboo_ladder]]
+locs = "loc.mm_bamboo_ladder"
+arrive_messages = "You climb up the ladder."
+
+[[dbrow.map_transport_style_piscquest_manhole_ladder]]
+locs = "loc.piscquest_manhole_ladder"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+start_messages = "You climb up the ladder."
+message_type = 105
+
+[[dbrow.map_transport_style_climbing_rope2]]
+locs = "loc.climbing_rope2"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+arrive_messages = "You climb up the hanging rope and appear on the volcano rim."
+message_type = 105
+
+[[dbrow.map_transport_style_cave_goblin_city_doorr]]
+locs = "loc.cave_goblin_city_doorr"
+arrive_messages = "You enter Dorgesh-Kaan."
+message_type = 105
+
+[[dbrow.map_transport_style_eyeglo_dungeon_exit_left]]
+locs = "loc.eyeglo_dungeon_exit_left"
+arrive_messages = "You crouch your way through a cramped tunnel."
+
+[[dbrow.map_transport_style_instant]]
+locs = "loc.hosdun_entrance_ladder"
+
+[[dbrow.map_transport_style_upass_caveentrance2]]
+locs = "loc.upass_caveentrance2"
+ticks = 2
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 4
+sound_delay = 4
+start_messages = "You cautiously enter the Underground Pass..."
+message_type = 115
+fade_in_tick = 2
+
+[[dbrow.map_transport_style_cavewalltunnel_upass_up]]
+locs = "loc.cavewalltunnel_upass_up"
+ticks = 2
+start_messages = "You climb up through the tunnel."
+message_type = 115
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_underground_rootwall_door_green]]
+locs = "loc.underground_rootwall_door_green"
+ticks = 1
+start_messages = "You prepare to exit the Druid's grotto."
+arrive_messages = "You crawl back out of the grotto."
+
+[[dbrow.map_transport_style_cave_well]]
+locs = "loc.cave_well"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+start_messages = "You climb into the well..."
+arrive_messages = "...you feel the grip of icy hands slowly dragging you further into the caverns."
+
+[[dbrow.map_transport_style_upass_unicorn_doorl]]
+locs = "loc.upass_unicorn_doorl"
+ticks = 2
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 3
+sound_delay = 4
+start_messages = "You pass through the tunnel."
+message_type = 115
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_porcine_cave_exit_rope]]
+locs = "loc.porcine_cave_exit_rope"
+ticks = 2
+start_seq = "seq.human_reachforladder"
+start_messages = "You climb up the rope."
+message_type = 105
+fade_in_tick = 0
+
+[[dbrow.map_transport_style_digwinch1]]
+locs = "loc.digwinch1"
+arrive_messages = "You find yourself in a cavern..."
+
+[[dbrow.map_transport_style_karuulm_wall_stairs]]
+locs = "loc.karuulm_wall_stairs"
+arrive_messages = "You climb the stairs..."
+message_type = 105
+
+[[dbrow.map_transport_style_rehnisonstairs]]
+locs = "loc.rehnisonstairs"
+arrive_messages = "You walk up the stairs."
+
+[[dbrow.map_transport_style_rehnisonstairstop]]
+locs = "loc.rehnisonstairstop"
+arrive_messages = "You walk down the stairs."
+
+[[dbrow.map_transport_style_plaguehousestairsdown]]
+locs = "loc.plaguehousestairsdown"
+arrive_messages = "You walk down the stairs..."
+
+[[dbrow.map_transport_style_plaguehousestairsup]]
+locs = "loc.plaguehousestairsup"
+arrive_messages = "You walk up the stairs..."
+
+[[dbrow.map_transport_style_digwinch2]]
+locs = "loc.digwinch2"
+ticks = 3
+start_seq = "seq.human_pickuptable"
+start_messages = [
+    "You try to climb down the rope...",
+    "You lower yourself into the shaft...",
+]
+arrive_messages = "You find yourself in a cavern."
+
+[[dbrow.map_transport_style_pest_ship_sarim_off]]
+locs = "loc.pest_ship_sarim_off"
+ticks = 2
+start_messages = "You disembark the ship."
+message_type = 105
+
+[[dbrow.map_transport_style_brimstone_dungeon_exit]]
+locs = "loc.brimstone_dungeon_exit"
+ticks = 2
+start_seq = "seq.human_longcrawl"
+start_sound = "synth.climbing_loop"
+sound_loops = 2
+sound_delay = 4
+later_sound = "synth.squeaky_valve"
+later_sound_delay = 50
+fade_in_tick = 3
+
+[[dbrow.map_transport_style_dragon_slayer_qip_ruin_entrance]]
+locs = "loc.dragon_slayer_qip_ruin_entrance"
+ticks = 3
+fade_in_tick = 2
+
+[[dbrow.map_transport_style_cof_gibbet_lift_up]]
+locs = "loc.cof_gibbet_lift_up"
+ticks = 1
+start_sound = "synth.squeaky_valve"
+sound_delay = 11
+start_messages = "You step inside the gibbet. The chain creaks as you ascend towards the surface."
+message_type = 115
+fade_in_tick = 1
+fade_out_cycles = 15
+fade_in_cycles = 15
+
+[[dbrow.map_transport_style_golem_demon_portal]]
+locs = "loc.golem_demon_portal"
+arrive_messages = "You step into the portal."
+message_type = 105
+
+[[dbrow.map_transport_style_dorgesh_bonedoor_entrance]]
+locs = "loc.dorgesh_bonedoor_entrance"
+arrive_messages = "You leave Dorgesh-Kaan."
+message_type = 105
+
+[[dbrow.map_transport_style_deal_laddertop]]
+locs = "loc.deal_laddertop"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+arrive_messages = "You climb down the ladder."
+
+[[dbrow.map_transport_style_soulbane_rope_up]]
+locs = "loc.soulbane_rope_up"
+arrive_messages = "You've returned to the entrance."
+
+[[dbrow.map_transport_style_tobancave]]
+locs = "loc.tobancave"
+arrive_messages = "You enter the cave."
+
+[[dbrow.map_transport_style_bloodtemple_exit_portal]]
+locs = "loc.bloodtemple_exit_portal"
+arrive_messages = "You step through the portal..."
+message_type = 105
+arrive_sound = "synth.teleport_all"
+
+[[dbrow.map_transport_style_fever_gangplank_exit_harmless]]
+locs = "loc.fever_gangplank_exit_harmless"
+arrive_messages = "You cross the plank onto the dock."
+
+[[dbrow.map_transport_style_deal_stairs_top]]
+locs = "loc.deal_stairs_top"
+arrive_messages = "You climb down the stairs."
+
+[[dbrow.map_transport_style_thormacportal]]
+locs = "loc.thormacportal"
+arrive_messages = [
+    "You enter the magic portal...",
+    "You teleport to the Sorcerer's Tower.",
+]
+message_type = 105
+
+[[dbrow.map_transport_style_grim_manhole]]
+locs = "loc.grim_manhole"
+arrive_messages = "You climb down the manhole into the sewers below."
+
+[[dbrow.map_transport_style_hosidiusquest_cave_entrance]]
+locs = "loc.hosidiusquest_cave_entrance"
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+start_messages = "You climb down into the cave."
+
+[[dbrow.map_transport_style_hosidiusquest_rope_top]]
+locs = "loc.hosidiusquest_rope_top"
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+start_messages = "You climb down the rope."
+
+[[dbrow.map_transport_style_karuulm_wall_stairs_top]]
+locs = "loc.karuulm_wall_stairs_top"
+arrive_messages = "You climb down the stairs..."
+message_type = 105
+
+[[dbrow.map_transport_style_troll_stronghold_exit]]
+locs = "loc.troll_stronghold_exit"
+arrive_messages = "You open the door."
+
+[[dbrow.map_transport_style_pest_ship_sarim_on]]
+locs = "loc.pest_ship_sarim_on"
+ticks = 2
+start_messages = "You board the ship."
+message_type = 105
+
+[[dbrow.map_transport_style_wild_cave_exit_low]]
+locs = "loc.wild_cave_exit_low"
+arrive_messages = "You climb the stairs and exit the cave."
+message_type = 105
+
+[[dbrow.map_transport_style_myarm_ladder]]
+locs = "loc.myarm_ladder"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+arrive_messages = "You clamber onto the windswept roof of the Troll Stronghold."
+message_type = 105
+
+[[dbrow.map_transport_style_myarm_exit]]
+locs = "loc.myarm_exit"
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+arrive_messages = "You clamber back inside the Troll Stronghold."
+
+[[dbrow.map_transport_style_hellhound_cave_entrance_a_01]]
+locs = "loc.hellhound_cave_entrance_a_01"
+ticks = 2
+start_seq = "seq.human_longcrawl"
+start_messages = "You squeeze carefully through the narrow passage."
+message_type = 105
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_wild_slayer_cave_south_entrance]]
+locs = "loc.wild_slayer_cave_south_entrance"
+arrive_messages = "You enter the cave."
+message_type = 105
