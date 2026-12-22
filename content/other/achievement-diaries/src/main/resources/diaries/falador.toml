@@ -1,0 +1,484 @@
+id = 2
+name = "Falador"
+started = "varbit.started_falador_diary"
+taskmaster = "npc.white_knight_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.falador_easy_count"
+complete = "varbit.falador_diary_easy_complete"
+claimed = "varbit.falador_easy_reward"
+reward = "obj.falador_shield_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Find out what your family crest is from Sir Renitee"
+varp = "varp.falador_achievement_diary"
+bit = 0
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "crest_found"
+
+[[tier.task]]
+text = "Climb over the western Falador wall."
+varp = "varp.falador_achievement_diary"
+bit = 1
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.fai_falador_castle_crumble_mid"
+stat = "stat.agility"
+level = 5
+
+[[tier.task]]
+text = "Browse Sarah's farm shop."
+varp = "varp.falador_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Sarah"
+box = [[3030, 3280, 3045, 3300]]
+option = 3
+
+[[tier.task]]
+text = "Get a Haircut or a Shave from the Falador Hairdresser."
+varp = "varp.falador_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Hairdresser"
+box = [[2940, 3375, 2952, 3385]]
+
+[[tier.task]]
+text = "Fill a bucket from the pump north of Falador west bank."
+varp = "varp.falador_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.bucket_water"
+box = [[2944, 3379, 2950, 3386]]
+
+[[tier.task]]
+text = "Kill a duck in Falador Park."
+varp = "varp.falador_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Duck"
+box = [[2980, 3370, 3025, 3395]]
+
+[[tier.task]]
+text = "Make a mind tiara."
+varp = "varp.falador_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.tiara_mind"
+
+[[tier.task]]
+text = "Take the boat to Entrana."
+varp = "varp.falador_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "ship:Entrana"
+
+[[tier.task]]
+text = "Repair a broken strut in the Motherlode Mine."
+varp = "varp.falador_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.motherlode_wheel_strut_broken"
+
+[[tier.task]]
+text = "Claim a security book from the Security guard at Port Sarim jail."
+varp = "varp.falador_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.sos_security_book"
+box = [[3008, 3185, 3022, 3198]]
+
+[[tier.task]]
+text = "Smith some Blurite Limbs on Doric's anvil."
+varp = "varp.falador_achievement_diary"
+bit = 10
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.xbows_crossbow_limbs_blurite"
+box = [[2943, 3443, 2957, 3458]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.falador_med_count"
+complete = "varbit.falador_diary_medium_complete"
+claimed = "varbit.falador_medium_reward"
+reward = "obj.falador_shield_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Light a Bullseye lantern at the Chemist's in Rimmington."
+varp = "varp.falador_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.bullseye_lantern_lit"
+box = [[2929, 3207, 2936, 3213]]
+
+[[tier.task]]
+text = "Telegrab some Wine of Zamorak at the Chaos Temple by the Wilderness."
+varp = "varp.falador_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.wine_of_zamorak"
+box = [[2925, 3505, 2945, 3522]]
+stat = "stat.magic"
+level = 33
+
+[[tier.task]]
+text = "Unlock the Crystal chest in Taverley."
+varp = "varp.falador_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.uncut_dragonstone"
+box = [[2908, 3446, 2920, 3458]]
+
+[[tier.task]]
+text = "Place a Scarecrow in the Falador farm flower patch."
+varp = "varp.falador_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "scarecrow_placed:south_falador"
+
+[[tier.task]]
+text = "Kill a Mogre at Mudskipper Point."
+varp = "varp.falador_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Mogre"
+box = [[2975, 3100, 3015, 3130]]
+
+[[tier.task]]
+text = "Visit the Port Sarim Rat Pits."
+varp = "varp.falador_achievement_diary"
+bit = 16
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.vc_manhole_open"
+
+[[tier.task]]
+text = "Grapple up and then jump off the north Falador wall."
+varp = "varp.falador_achievement_diary"
+bit = 17
+ordered = true
+
+[[tier.task.step]]
+trigger = "interact"
+loc = [
+    "loc.xbows_fai_falador_castle_walls_hillskew",
+    "loc.xbows_fai_falador_castle_arches_hillskew",
+]
+box = [[3026, 3384, 3038, 3394, 0]]
+counter = "varbit.diary_falador_med_7_step1"
+leaves = true
+
+[[tier.task.step]]
+trigger = "interact"
+loc = [
+    "loc.xbows_fai_falador_castle_walls_battlement",
+    "loc.xbows_fai_falador_castle_walls_crenalation",
+]
+box = [[3026, 3384, 3038, 3394, 1]]
+counter = "varbit.diary_falador_med_7_step2"
+leaves = true
+
+[[tier.task]]
+text = "Pickpocket a Falador guard."
+varp = "varp.falador_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "pickpocket"
+npc_name = "Guard"
+box = [[2940, 3310, 3065, 3395]]
+
+[[tier.task]]
+text = "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate."
+varp = "varp.falador_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.guthix_altar"
+wearing = [["obj.basic_tk_helm"], ["obj.basic_tk_body"], ["obj.basic_tk_legs"]]
+
+[[tier.task]]
+text = "Mine some Gold ore at the Crafting Guild."
+varp = "varp.falador_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.gold_ore"
+box = [[2929, 3276, 2943, 3288]]
+
+[[tier.task]]
+text = "Squeeze through the crevice in the Dwarven mines."
+varp = "varp.falador_achievement_diary"
+bit = 22
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.dwarf_mines_sc_wall_crack"
+stat = "stat.agility"
+level = 42
+
+[[tier.task]]
+text = "Chop and burn some Willow logs in Taverley."
+varp = "varp.falador_achievement_diary"
+bit = 23
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.willow_logs"
+box = [[2878, 3398, 2939, 3489]]
+counter = "varbit.diary_falador_med_12_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.willow_logs"
+box = [[2878, 3398, 2939, 3489]]
+counter = "varbit.diary_falador_med_12_step2"
+
+[[tier.task]]
+text = "Craft a fruit basket on the Falador Farm loom."
+varp = "varp.falador_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.basket_empty"
+box = [[3030, 3280, 3045, 3295]]
+
+[[tier.task]]
+text = "Teleport to Falador."
+varp = "varp.falador_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.37_falador_teleport"
+
+[[tier]]
+name = "Hard"
+count = "varbit.falador_hard_count"
+complete = "varbit.falador_diary_hard_complete"
+claimed = "varbit.falador_hard_reward"
+reward = "obj.falador_shield_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
+varp = "varp.falador_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mindrune"
+amount = 140
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Change your family crest to the Saradomin symbol."
+varp = "varp.falador_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "crest_changed:Saradomin"
+
+[[tier.task]]
+text = "Kill the Giant Mole beneath Falador Park."
+varp = "varp.falador_achievement_diary"
+bit = 28
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Giant Mole"
+
+[[tier.task]]
+text = "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon."
+varp = "varp.falador_achievement_diary"
+bit = 29
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Skeletal Wyvern"
+box = [[3020, 9540, 3083, 9602]]
+
+[[tier.task]]
+text = "Complete a lap of the Falador rooftop agility course."
+varp = "varp.falador_achievement_diary"
+bit = 30
+
+[[tier.task]]
+text = "Enter the mining guild while wearing a Prospector helmet."
+varp = "varp.falador_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3008, 9698, 3060, 9738]]
+wearing = [["obj.motherlode_reward_hat", "obj.fossil_motherlode_reward_hat"]]
+
+[[tier.task]]
+text = "Kill the Blue Dragon under the Heroes' Guild."
+varp = "varp.falador_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Blue dragon"
+box = [[2883, 9881, 2943, 9919]]
+
+[[tier.task]]
+text = "Crack a wall safe within Rogues' Den."
+varp = "varp.falador_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "wall_safe"
+
+[[tier.task]]
+text = "Recharge your prayer in the Port Sarim church while wearing full Proselyte."
+varp = "varp.falador_achievement_diary2"
+bit = 2
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.altar"
+box = [[2988, 3170, 3002, 3185]]
+wearing = [
+    [
+        "obj.basic_tk_rank2_helm",
+    ],
+    [
+        "obj.basic_tk_rank2_body",
+    ],
+    [
+        "obj.basic_tk_rank2_legs",
+        "obj.basic_tk_rank2_plateskirt",
+    ],
+]
+
+[[tier.task]]
+text = "Enter the Warriors' Guild."
+varp = "varp.falador_achievement_diary2"
+bit = 3
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2838, 3536, 2875, 3556]]
+
+[[tier.task]]
+text = "Equip a dwarven helmet within the dwarven mines."
+varp = "varp.falador_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "equip"
+box = [[2979, 9698, 3069, 9855]]
+wearing = [["obj.grim_wear_helmet"]]
+
+[[tier]]
+name = "Elite"
+count = "varbit.falador_elite_count"
+complete = "varbit.falador_diary_elite_complete"
+claimed = "varbit.falador_elite_reward"
+reward = "obj.falador_shield_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."
+varp = "varp.falador_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.airrune"
+amount = 252
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Purchase a White 2h Sword from Sir Vyvin."
+varp = "varp.falador_achievement_diary2"
+bit = 6
+
+[[tier.task.step]]
+trigger = "buy"
+obj = "obj.white_2h_sword"
+
+[[tier.task]]
+text = "Find at least 3 magic roots at once when digging up your magic tree in Falador."
+varp = "varp.falador_achievement_diary2"
+bit = 7
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.magic_roots"
+box = [[2995, 3365, 3015, 3380]]
+amount = 3
+
+[[tier.task]]
+text = "Perform a skillcape or quest cape emote at the top of Falador Castle."
+varp = "varp.falador_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "emote"
+box = [[2954, 3328, 2997, 3353, 3]]
+emote = "Skill Cape"
+
+[[tier.task]]
+text = "Jump over the strange floor in Taverley dungeon."
+varp = "varp.falador_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.taverly_dungeon_floor_spikes_sc"
+stat = "stat.agility"
+level = 80
+
+[[tier.task]]
+text = "Mix a Saradomin brew in Falador east bank."
+varp = "varp.falador_achievement_diary2"
+bit = 10
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.3dosepotionofsaradomin"
+box = [[3009, 3355, 3018, 3358]]

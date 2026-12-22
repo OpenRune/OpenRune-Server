@@ -1,0 +1,506 @@
+id = 8
+name = "Varrock"
+started = "varbit.started_varrock_diary"
+taskmaster = "npc.toby_varrock_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.varrock_easy_count"
+complete = "varbit.varrock_diary_easy_complete"
+claimed = "varbit.varrock_easy_reward"
+reward = "obj.varrock_armour_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Browse Thessalia's store."
+varp = "varp.varrock_achievement_diary"
+bit = 1
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Thessalia"
+option = 3
+
+[[tier.task]]
+text = "Have Aubury teleport you to the Essence mine."
+varp = "varp.varrock_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Aubury"
+box = [[2880, 4800, 2943, 4863]]
+
+[[tier.task]]
+text = "Mine some Iron in the south-east mining patch near Varrock."
+varp = "varp.varrock_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.iron_ore"
+box = [[3278, 3358, 3297, 3377]]
+
+[[tier.task]]
+text = "Make a normal plank at the Sawmill."
+varp = "varp.varrock_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.woodplank"
+box = [[3298, 3484, 3308, 3496]]
+
+[[tier.task]]
+text = "Enter the second level of the Stronghold of Security."
+varp = "varp.varrock_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[1983, 5183, 2049, 5248]]
+
+[[tier.task]]
+text = "Jump over the fence south of Varrock."
+varp = "varp.varrock_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.lumbridge_sc_fencejump"
+stat = "stat.agility"
+level = 13
+
+[[tier.task]]
+text = "Chop down a dying tree in the Lumber Yard."
+varp = "varp.varrock_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.logs"
+box = [[3298, 3490, 3315, 3510]]
+
+[[tier.task]]
+text = "Buy a newspaper."
+varp = "varp.varrock_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = ["obj.qip_soa_newspaper1", "obj.qip_soa_newspaper2"]
+box = [[3200, 3410, 3235, 3450]]
+
+[[tier.task]]
+text = "Give a dog a bone!"
+varp = "varp.varrock_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "dog_fed:bones"
+
+[[tier.task]]
+text = "Spin a bowl on the pottery wheel and fire it in the oven in Barb Village."
+varp = "varp.varrock_achievement_diary"
+bit = 10
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.bowl_unfired"
+box = [[3080, 3405, 3088, 3412]]
+counter = "varbit.diary_varrock_easy_10_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.bowl_empty"
+box = [[3080, 3405, 3088, 3412]]
+counter = "varbit.diary_varrock_easy_10_step2"
+
+[[tier.task]]
+text = "Speak to Haig Halen after obtaining at least 50 Kudos."
+varp = "varp.varrock_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Curator Haig Halen"
+var = "varbit.vm_kudos"
+at_least = 50
+
+[[tier.task]]
+text = "Craft some Earth runes from Essence."
+varp = "varp.varrock_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.earthrune"
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Catch some trout in the River Lum at Barbarian Village."
+varp = "varp.varrock_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_trout"
+box = [[3095, 3415, 3115, 3440]]
+
+[[tier.task]]
+text = "Steal from the Tea stall in Varrock."
+varp = "varp.varrock_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "steal"
+loc = "loc.tea_stall"
+box = [[3170, 3375, 3290, 3510]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.varrock_med_count"
+complete = "varbit.varrock_diary_medium_complete"
+claimed = "varbit.varrock_medium_reward"
+reward = "obj.varrock_armour_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Have the Apothecary in Varrock make you a strength potion."
+varp = "varp.varrock_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = ["obj.3dose1strength", "obj.strength4"]
+box = [[3191, 3401, 3199, 3407]]
+
+[[tier.task]]
+text = "Enter the Champions' Guild."
+varp = "varp.varrock_achievement_diary"
+bit = 16
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3186, 3352, 3194, 3362]]
+
+[[tier.task]]
+text = "Select a colour for your kitten."
+varp = "varp.varrock_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "kitten_colour"
+
+[[tier.task]]
+text = "Use the spirit tree north of Varrock."
+varp = "varp.varrock_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "spirit_tree_from:Grand Exchange"
+
+[[tier.task]]
+text = "Perform the 4 emotes from the Stronghold of Security."
+varp = "varp.varrock_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "emote"
+box = [[1854, 5183, 1918, 5248], [1983, 5183, 2049, 5248], [2113, 5246, 2177, 5313], [2302, 5183, 2369, 5250]]
+counter = "varbit.diary_varrock_med_5_step1"
+emote = "Flap"
+
+[[tier.task.step]]
+trigger = "emote"
+box = [[1854, 5183, 1918, 5248], [1983, 5183, 2049, 5248], [2113, 5246, 2177, 5313], [2302, 5183, 2369, 5250]]
+counter = "varbit.diary_varrock_med_5_step2"
+emote = "Slap Head"
+
+[[tier.task.step]]
+trigger = "emote"
+box = [[1854, 5183, 1918, 5248], [1983, 5183, 2049, 5248], [2113, 5246, 2177, 5313], [2302, 5183, 2369, 5250]]
+counter = "varbit.diary_varrock_med_5_step3"
+emote = "Idea"
+
+[[tier.task.step]]
+trigger = "emote"
+box = [[1854, 5183, 1918, 5248], [1983, 5183, 2049, 5248], [2113, 5246, 2177, 5313], [2302, 5183, 2369, 5250]]
+counter = "varbit.diary_varrock_med_5_step4"
+emote = "Stamp"
+
+[[tier.task]]
+text = "Enter the Tolna dungeon after completing A Soul's Bane."
+varp = "varp.varrock_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.soulbane_falloff2_rope_multi"
+
+[[tier.task]]
+text = "Teleport to the digsite using a Digsite pendant."
+varp = "varp.varrock_achievement_diary"
+bit = 22
+
+[[tier.task.step]]
+trigger = "interact"
+obj = [
+    "obj.necklace_of_digsite_1",
+    "obj.necklace_of_digsite_2",
+    "obj.necklace_of_digsite_3",
+    "obj.necklace_of_digsite_4",
+    "obj.necklace_of_digsite_5",
+]
+box = [[3330, 3435, 3355, 3455]]
+
+[[tier.task]]
+text = "Cast the teleport to Varrock spell."
+varp = "varp.varrock_achievement_diary"
+bit = 23
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.25_varrock_teleport"
+
+[[tier.task]]
+text = "Get a Slayer task from Vannaka."
+varp = "varp.varrock_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Vannaka"
+var = "varbit.slayer_master"
+exactly = 3
+
+[[tier.task]]
+text = "Make 20 Mahogany Planks in one go."
+varp = "varp.varrock_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.plank_mahogany"
+box = [[3298, 3484, 3308, 3496]]
+amount = 20
+
+[[tier.task]]
+text = "Pick a White tree fruit."
+varp = "varp.varrock_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.garden_white_tree_fruit"
+box = [[2990, 3360, 3030, 3395]]
+
+[[tier.task]]
+text = "Use the balloon to travel from Varrock."
+varp = "varp.varrock_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "balloon_from:Varrock"
+
+[[tier.task]]
+text = "Complete a lap of the Varrock Agility course."
+varp = "varp.varrock_achievement_diary"
+bit = 28
+
+[[tier]]
+name = "Hard"
+count = "varbit.varrock_hard_count"
+complete = "varbit.varrock_diary_hard_complete"
+claimed = "varbit.varrock_hard_reward"
+reward = "obj.varrock_armour_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Trade furs with the Fancy Dress Seller for a spottier cape and equip it."
+varp = "varp.varrock_achievement_diary"
+bit = 29
+ordered = true
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fur_clothing:Spottier cape"
+counter = "varbit.diary_varrock_hard_1_step1"
+
+[[tier.task.step]]
+trigger = "equip"
+wearing = [["obj.hunting_lighter_cape", "obj.hunting_lighter_cape_worn"]]
+counter = "varbit.diary_varrock_hard_1_step2"
+
+[[tier.task]]
+text = "Speak to Orlando Smith when you have achieved 153 Kudos."
+varp = "varp.varrock_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Orlando Smith"
+var = "varbit.vm_kudos"
+at_least = 153
+
+[[tier.task]]
+text = "Make a Waka canoe near Edgeville."
+varp = "varp.varrock_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "canoe_made:Waka"
+box = [[3120, 3495, 3145, 3520]]
+
+[[tier.task]]
+text = "Teleport to Paddewwa."
+varp = "varp.varrock_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.54_paddewwa_teleport"
+
+[[tier.task]]
+text = "Teleport to Barbarian Village with a skull sceptre."
+varp = "varp.varrock_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "interact"
+obj = ["obj.sos_skull_sceptre", "obj.sos_skull_sceptre_imbued"]
+box = [[3065, 3400, 3095, 3430]]
+
+[[tier.task]]
+text = "Chop some yew logs in Varrock and burn them at the top of the Varrock church."
+varp = "varp.varrock_achievement_diary2"
+bit = 2
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.yew_logs"
+box = [[3170, 3375, 3290, 3510]]
+counter = "varbit.diary_varrock_hard_6_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.yew_logs"
+box = [[3249, 3469, 3262, 3489, 3]]
+counter = "varbit.diary_varrock_hard_6_step2"
+
+[[tier.task]]
+text = "Have the Varrock estate agent decorate your house with Fancy Stone."
+varp = "varp.varrock_achievement_diary2"
+bit = 3
+
+[[tier.task]]
+text = "Collect at least 2 yew roots from the Tree patch in Varrock Palace."
+varp = "varp.varrock_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.yew_roots"
+box = [[3223, 3453, 3235, 3465]]
+counter = "varbit.diary_varrock_hard_8"
+count = 2
+
+[[tier.task]]
+text = "Pray at the altar in Varrock palace with Smite active."
+varp = "varp.varrock_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.altar"
+box = [[3199, 3485, 3227, 3501, 1]]
+var = "varbit.prayer_smite"
+at_least = 1
+
+[[tier.task]]
+text = "Squeeze through the obstacle pipe in Edgeville dungeon."
+varp = "varp.varrock_achievement_diary2"
+bit = 6
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.varrock_dungeon_pipe_sc"
+stat = "stat.agility"
+level = 51
+
+[[tier]]
+name = "Elite"
+count = "varbit.varrock_elite_count"
+complete = "varbit.varrock_diary_elite_complete"
+claimed = "varbit.varrock_elite_reward"
+reward = "obj.varrock_armour_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Create a super combat potion in Varrock west bank."
+varp = "varp.varrock_achievement_diary2"
+bit = 7
+
+[[tier.task.step]]
+trigger = "product"
+obj = ["obj.3dose2combat", "obj.4dose2combat"]
+box = [[3179, 3432, 3191, 3448]]
+
+[[tier.task]]
+text = "Use Lunar magic to make 20 mahogany planks at the Lumberyard."
+varp = "varp.varrock_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.86_plank_make"
+box = [[3300, 3490, 3313, 3510]]
+counter = "varbit.diary_varrock_elite_2"
+count = 20
+
+[[tier.task]]
+text = "Bake a summer pie in the Cooking Guild."
+varp = "varp.varrock_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.summer_pie"
+box = [[3138, 3444, 3148, 3453]]
+
+[[tier.task]]
+text = "Smith and fletch ten rune darts within Varrock."
+varp = "varp.varrock_achievement_diary2"
+bit = 10
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.rune_dart_tip"
+box = [[3170, 3375, 3290, 3510]]
+counter = "varbit.diary_varrock_elite_4_step1"
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.rune_dart"
+box = [[3170, 3375, 3290, 3510]]
+counter = "varbit.diary_varrock_elite_4_step2"
+count = 10
+
+[[tier.task]]
+text = "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."
+varp = "varp.varrock_achievement_diary2"
+bit = 11
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.earthrune"
+amount = 100
+skill = "stat.runecrafting"

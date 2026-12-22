@@ -78,7 +78,8 @@ constructor(
                     dropType = droppedRemains,
                     dropCoords = dropCoords,
                     duration = duration,
-                    objRepo = objRepo
+                    objRepo = objRepo,
+                    npc = this,
                 )
 
                 var dropConsumed = false

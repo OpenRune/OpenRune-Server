@@ -1,0 +1,441 @@
+id = 6
+name = "Lumbridge & Draynor"
+started = "varbit.started_lumbridge_diary"
+taskmaster = "npc.mikasi_lumbridge_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.lumbridge_easy_count"
+complete = "varbit.lumbridge_diary_easy_complete"
+claimed = "varbit.lumbridge_easy_reward"
+reward = "obj.lumbridge_ring_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Complete a lap of the Draynor Village agility course."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 1
+
+[[tier.task]]
+text = "Slay a Cave bug beneath Lumbridge Swamp."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Cave bug"
+box = [[3140, 9537, 3261, 9602]]
+
+[[tier.task]]
+text = "Have Sedridor teleport you to the Rune essence mine."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Archmage Sedridor"
+box = [[2880, 4800, 2943, 4863]]
+
+[[tier.task]]
+text = "Craft some water runes from Essence."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.waterrune"
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Learn your age from Hans in Lumbridge."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Hans"
+option = 3
+
+[[tier.task]]
+text = "Pickpocket a man or woman in Lumbridge."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "pickpocket"
+npc_name = ["Man", "Woman"]
+box = [[3190, 3190, 3265, 3275]]
+
+[[tier.task]]
+text = "Chop and burn some oak logs in Lumbridge."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 7
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.oak_logs"
+box = [[3190, 3190, 3265, 3275]]
+counter = "varbit.diary_lumbridge_easy_7_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.oak_logs"
+box = [[3190, 3190, 3265, 3275]]
+counter = "varbit.diary_lumbridge_easy_7_step2"
+
+[[tier.task]]
+text = "Kill a Zombie in Draynor Sewers."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Zombie"
+box = [[3077, 9641, 3132, 9699]]
+
+[[tier.task]]
+text = "Catch some Anchovies in Al Kharid."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_anchovies"
+box = [[3255, 3135, 3285, 3160]]
+
+[[tier.task]]
+text = "Bake some Bread on the Lumbridge kitchen range."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 10
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.bread"
+box = [[3205, 3210, 3216, 3218]]
+
+[[tier.task]]
+text = "Mine some Iron ore at the Al Kharid mine."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.iron_ore"
+box = [[3290, 3270, 3312, 3320]]
+
+[[tier.task]]
+text = "Enter the H.A.M. Hideout."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3140, 9600, 3195, 9660]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.lumbridge_med_count"
+complete = "varbit.lumbridge_diary_medium_complete"
+claimed = "varbit.lumbridge_medium_reward"
+reward = "obj.lumbridge_ring_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Complete a lap of the Al Kharid agility course."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 13
+
+[[tier.task]]
+text = "Grapple across the River Lum."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.xbows_raft_br"
+wearing = [["obj.xbows_grapple_tip_bolt_mithril_rope"]]
+stat = "stat.agility"
+level = 8
+
+[[tier.task]]
+text = "Purchase an upgraded device from Ava."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "ava_device:accumulator"
+
+[[tier.task]]
+text = "Travel to the Wizards' Tower by Fairy ring."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 16
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fairy_ring:D I S"
+
+[[tier.task]]
+text = "Cast the Teleport to Lumbridge spell."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 17
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.31_lumbridge_teleport"
+
+[[tier.task]]
+text = "Catch some Salmon in Lumbridge."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_salmon"
+box = [[3235, 3235, 3250, 3260]]
+
+[[tier.task]]
+text = "Craft a coif in the Lumbridge cow pen."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.coif"
+box = [[3253, 3255, 3265, 3298]]
+
+[[tier.task]]
+text = "Chop some willow logs in Draynor Village."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.willow_logs"
+box = [[3078, 3222, 3098, 3248]]
+
+[[tier.task]]
+text = "Pickpocket Martin the Master Gardener."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "pickpocket"
+npc_name = "Martin the Master Gardener"
+
+[[tier.task]]
+text = "Get a slayer task from Chaeldar."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 22
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Chaeldar"
+var = "varbit.slayer_master"
+exactly = 4
+
+[[tier.task]]
+text = "Catch an Essence or Eclectic impling in Puro-Puro."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 23
+
+[[tier.task]]
+text = "Craft some Lava runes at the fire altar in Al Kharid."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.lavarune"
+box = [[2553, 4802, 2623, 4863]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.lumbridge_hard_count"
+complete = "varbit.lumbridge_diary_hard_complete"
+claimed = "varbit.lumbridge_hard_reward"
+reward = "obj.lumbridge_ring_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Cast Bones to Peaches in Al Kharid palace."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.60_bones_peaches"
+box = [[3282, 3159, 3303, 3177]]
+
+[[tier.task]]
+text = "Squeeze past the jutting wall on your way to the cosmic altar."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.fairy_sc_juttingwall"
+stat = "stat.agility"
+level = 46
+
+[[tier.task]]
+text = "Craft 56 Cosmic runes simultaneously from Essence without the use of Extracts."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.cosmicrune"
+amount = 56
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Travel from Lumbridge to Edgeville on a Waka Canoe."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 28
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "canoe:Waka:Lumbridge:Edgeville"
+
+[[tier.task]]
+text = "Collect at least 100 Tears of Guthix in one visit."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 29
+
+[[tier.task]]
+text = "Take the train from Dorgesh-Kaan to Keldagrim."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 30
+
+[[tier.task]]
+text = "Purchase some Barrows gloves from the Lumbridge bank chest."
+varp = "varp.lumb_dray_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "buy"
+obj = "obj.hundred_gauntlets_level_10"
+
+[[tier.task]]
+text = "Pick some Belladonna from the farming patch at Draynor Manor."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "harvest"
+obj = "obj.nightshade"
+box = [[3081, 3349, 3093, 3361]]
+
+[[tier.task]]
+text = "Light your mining helmet in the Lumbridge castle basement."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.cave_goblin_mining_helmet_lit"
+box = [[3206, 9613, 3221, 9626]]
+
+[[tier.task]]
+text = "Recharge your prayer at Emir's Arena with Smite activated."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 2
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.altar"
+box = [[3370, 3278, 3385, 3292]]
+var = "varbit.prayer_smite"
+at_least = 1
+
+[[tier.task]]
+text = "Craft, string and enchant an Amulet of Power in Lumbridge."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 3
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.unstrung_diamond_amulet"
+box = [[3190, 3190, 3265, 3275]]
+counter = "varbit.diary_lumbridge_hard_11_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.strung_diamond_amulet"
+box = [[3190, 3190, 3265, 3275]]
+counter = "varbit.diary_lumbridge_hard_11_step2"
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.57_enchant_amulet_lvl4"
+box = [[3190, 3190, 3265, 3275]]
+counter = "varbit.diary_lumbridge_hard_11_step3"
+
+[[tier]]
+name = "Elite"
+count = "varbit.lumbridge_elite_count"
+complete = "varbit.lumbridge_diary_elite_complete"
+claimed = "varbit.lumbridge_elite_reward"
+reward = "obj.lumbridge_ring_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Steal from a Dorgesh-Kaan rich chest."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.dorgesh_rich_chest_closed"
+stat = "stat.thieving"
+level = 78
+
+[[tier.task]]
+text = "Grapple across a pylon on the Dorgesh-Kaan Agility Course."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 5
+
+[[tier.task]]
+text = "Chop some magic logs at the Mage Training Arena."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 6
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.magic_logs"
+box = [[3345, 3290, 3380, 3330]]
+
+[[tier.task]]
+text = "Smith an Adamant platebody down Draynor sewer."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 7
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.adamant_platebody"
+box = [[3077, 9641, 3132, 9699]]
+
+[[tier.task]]
+text = "Craft 140 or more Water runes simultaneously from Essence without the use of Extracts."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.waterrune"
+amount = 140
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Perform the Quest cape emote in the Wise Old Man's house."
+varp = "varp.lumb_dray_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "emote"
+box = [[3087, 3251, 3094, 3255]]
+wearing = [["obj.skillcape_qp", "obj.skillcape_qp_trimmed"]]
+emote = "Skill Cape"

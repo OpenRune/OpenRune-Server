@@ -1,0 +1,471 @@
+id = 4
+name = "Kandarin"
+started = "varbit.started_kandarin_diary"
+taskmaster = "npc.seers_diary_wedge"
+
+[[tier]]
+name = "Easy"
+count = "varbit.kandarin_easy_count"
+complete = "varbit.kandarin_diary_easy_complete"
+claimed = "varbit.kandarin_easy_reward"
+reward = "obj.seers_headband_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Catch a Mackerel at Catherby."
+varp = "varp.kandarin_achievement_diary"
+bit = 1
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_mackerel"
+box = [[2801, 3416, 2864, 3457]]
+
+[[tier.task]]
+text = "Buy a candle from the Chandler in Catherby."
+varp = "varp.kandarin_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "buy"
+obj = "obj.unlit_candle"
+box = [[2790, 3430, 2810, 3450]]
+
+[[tier.task]]
+text = "Collect five Flax from the Seers' flax fields."
+varp = "varp.kandarin_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.flax"
+box = [[2725, 3435, 2755, 3455]]
+counter = "varbit.diary_kandarin_easy_3"
+count = 5
+
+[[tier.task]]
+text = "Play the Organ in Seers' church."
+varp = "varp.kandarin_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.kr_churchorgan"
+
+[[tier.task]]
+text = "Plant some Jute seeds in the patch north of McGrubor's Wood."
+varp = "varp.kandarin_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "plant"
+obj = "obj.jute_seed"
+box = [[2660, 3515, 2680, 3532]]
+
+[[tier.task]]
+text = "Have Galahad make you a cup of tea."
+varp = "varp.kandarin_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.cup_of_tea"
+box = [[2600, 3460, 2625, 3485]]
+
+[[tier.task]]
+text = "Defeat one of each elemental in the workshop."
+varp = "varp.kandarin_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Fire elemental"
+box = [[2682, 9862, 2747, 9927]]
+counter = "varbit.diary_kandarin_easy_7_step1"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Earth elemental"
+box = [[2682, 9862, 2747, 9927]]
+counter = "varbit.diary_kandarin_easy_7_step2"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Water elemental"
+box = [[2682, 9862, 2747, 9927]]
+counter = "varbit.diary_kandarin_easy_7_step3"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Air elemental"
+box = [[2682, 9862, 2747, 9927]]
+counter = "varbit.diary_kandarin_easy_7_step4"
+
+[[tier.task]]
+text = "Get a pet fish from Harry in Catherby."
+varp = "varp.kandarin_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = ["obj.fishbowl_bluefish", "obj.fishbowl_greenfish", "obj.fishbowl_spinefish"]
+box = [[2826, 3436, 2840, 3450]]
+
+[[tier.task]]
+text = "Buy a Stew from the Seers' pub."
+varp = "varp.kandarin_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.stew"
+box = [[2680, 3485, 2702, 3502]]
+
+[[tier.task]]
+text = "Speak to Sherlock."
+varp = "varp.kandarin_achievement_diary"
+bit = 10
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Sherlock"
+
+[[tier.task]]
+text = "Cross the Coal truck log shortcut."
+varp = "varp.kandarin_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.mine_log_balance1"
+stat = "stat.agility"
+level = 20
+
+[[tier]]
+name = "Medium"
+count = "varbit.kandarin_med_count"
+complete = "varbit.kandarin_diary_medium_complete"
+claimed = "varbit.kandarin_medium_reward"
+reward = "obj.seers_headband_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Complete a lap of the Barbarian agility course."
+varp = "varp.kandarin_achievement_diary"
+bit = 12
+
+[[tier.task]]
+text = "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."
+varp = "varp.kandarin_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.3dose2antipoison"
+box = [[2687, 3430, 2864, 3510]]
+
+[[tier.task]]
+text = "Enter the Ranging guild."
+varp = "varp.kandarin_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2661, 3420, 2677, 3437]]
+
+[[tier.task]]
+text = "Use the grapple shortcut to get from the water obelisk to Catherby shore."
+varp = "varp.kandarin_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.xbows_beach_to_island_tree_basic"
+box = [[2834, 3420, 2848, 3438]]
+wearing = [["obj.xbows_grapple_tip_bolt_mithril_rope"]]
+stat = "stat.agility"
+level = 36
+
+[[tier.task]]
+text = "Catch and cook a Bass in Catherby."
+varp = "varp.kandarin_achievement_diary"
+bit = 16
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_bass"
+box = [[2801, 3416, 2864, 3457]]
+counter = "varbit.diary_kandarin_med_5_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.bass"
+box = [[2801, 3416, 2864, 3457]]
+counter = "varbit.diary_kandarin_med_5_step2"
+
+[[tier.task]]
+text = "Teleport to Camelot."
+varp = "varp.kandarin_achievement_diary"
+bit = 17
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.45_camelot_teleport"
+
+[[tier.task]]
+text = "String a Maple shortbow in Seers' Village bank."
+varp = "varp.kandarin_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.maple_shortbow"
+box = [[2721, 3490, 2730, 3497]]
+
+[[tier.task]]
+text = "Pick some Limpwurt root from the farming patch in Catherby."
+varp = "varp.kandarin_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "harvest"
+obj = "obj.limpwurt_root"
+box = [[2804, 3458, 2816, 3470]]
+
+[[tier.task]]
+text = "Create a Mind helmet."
+varp = "varp.kandarin_achievement_diary"
+bit = 20
+
+[[tier.task]]
+text = "Kill a Fire Giant inside Baxtorian Waterfall."
+varp = "varp.kandarin_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Fire giant"
+box = [[2534, 9860, 2613, 9918]]
+
+[[tier.task]]
+text = "Complete a wave of Barbarian Assault."
+varp = "varp.kandarin_achievement_diary"
+bit = 22
+
+[[tier.task]]
+text = "Steal from the chest in Hemenster."
+varp = "varp.kandarin_achievement_diary"
+bit = 23
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.pickchest3"
+box = [[2630, 3415, 2645, 3435]]
+stat = "stat.thieving"
+level = 47
+
+[[tier.task]]
+text = "Travel to McGrubor's Wood by Fairy Ring."
+varp = "varp.kandarin_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fairy_ring:A L S"
+
+[[tier.task]]
+text = "Mine some coal near the coal trucks."
+varp = "varp.kandarin_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.coal"
+box = [[2575, 3465, 2610, 3490]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.kandarin_hard_count"
+complete = "varbit.kandarin_diary_hard_complete"
+claimed = "varbit.kandarin_hard_reward"
+reward = "obj.seers_headband_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Catch a Leaping Sturgeon."
+varp = "varp.kandarin_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.brut_sturgeon"
+
+[[tier.task]]
+text = "Complete a lap of the Seers' Village agility course."
+varp = "varp.kandarin_achievement_diary"
+bit = 27
+
+[[tier.task]]
+text = "Create a Yew Longbow from scratch around Seers' Village."
+varp = "varp.kandarin_achievement_diary"
+bit = 28
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.yew_logs"
+box = [[2682, 3440, 2770, 3510]]
+counter = "varbit.diary_kandarin_hard_3_step1"
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.yew_longbow"
+box = [[2682, 3440, 2770, 3510]]
+counter = "varbit.diary_kandarin_hard_3_step2"
+
+[[tier.task]]
+text = "Enter the Seers' Village courthouse with piety turned on."
+varp = "varp.kandarin_achievement_diary"
+bit = 29
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2728, 3465, 2742, 3474]]
+var = "varbit.prayer_piety"
+at_least = 1
+
+[[tier.task]]
+text = "Charge a Water Orb."
+varp = "varp.kandarin_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.56_charge_water_orb"
+
+[[tier.task]]
+text = "Burn some Maple logs with a bow in Seers' Village."
+varp = "varp.kandarin_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.maple_logs"
+box = [[2682, 3455, 2742, 3510]]
+bow = true
+
+[[tier.task]]
+text = "Kill a Shadow Hound in the Shadow dungeon."
+varp = "varp.kandarin_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Shadow Hound"
+
+[[tier.task]]
+text = "Kill a Mithril Dragon."
+varp = "varp.kandarin_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Mithril dragon"
+
+[[tier.task]]
+text = "Purchase and equip a granite body from Barbarian Assault."
+varp = "varp.kandarin_achievement_diary2"
+bit = 2
+
+[[tier.task]]
+text = "Have the Seers' estate agent decorate your house with Fancy Stone."
+varp = "varp.kandarin_achievement_diary2"
+bit = 3
+
+[[tier.task]]
+text = "Smith an Adamant spear at Otto's Grotto."
+varp = "varp.kandarin_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.adamant_spear"
+box = [[2490, 3478, 2512, 3498]]
+
+[[tier]]
+name = "Elite"
+count = "varbit.kandarin_elite_count"
+complete = "varbit.kandarin_diary_elite_complete"
+claimed = "varbit.kandarin_elite_reward"
+reward = "obj.seers_headband_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Read the Blackboard at Barbarian Assault after reaching level 5 in every role."
+varp = "varp.kandarin_achievement_diary2"
+bit = 5
+
+[[tier.task]]
+text = "Pick some Dwarf weed from the herb patch at Catherby."
+varp = "varp.kandarin_achievement_diary2"
+bit = 6
+
+[[tier.task.step]]
+trigger = "harvest"
+obj = "obj.unidentified_dwarf_weed"
+box = [[2804, 3458, 2820, 3470]]
+
+[[tier.task]]
+text = "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."
+varp = "varp.kandarin_achievement_diary2"
+bit = 7
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_shark"
+box = [[2801, 3416, 2864, 3457]]
+counter = "varbit.diary_kandarin_elite_3_step1"
+count = 5
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.shark"
+box = [[2801, 3416, 2864, 3457]]
+wearing = [["obj.gauntlets_of_cooking"]]
+counter = "varbit.diary_kandarin_elite_3_step2"
+count = 5
+
+[[tier.task]]
+text = "Mix a Stamina Mix on top of the Seers' Village bank."
+varp = "varp.kandarin_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.brutal_2dosestamina"
+box = [[2721, 3490, 2730, 3495, 3]]
+
+[[tier.task]]
+text = "Smith a Rune Hasta at Otto's Grotto."
+varp = "varp.kandarin_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.brut_rune_spear"
+box = [[2490, 3478, 2512, 3498]]
+
+[[tier.task]]
+text = "Construct a Pyre ship from Magic Logs."
+varp = "varp.kandarin_achievement_diary2"
+bit = 10
+
+[[tier.task]]
+text = "Teleport to Catherby."
+varp = "varp.kandarin_achievement_diary2"
+bit = 11
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.87_tele_catherby"

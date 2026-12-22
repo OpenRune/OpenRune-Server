@@ -1,0 +1,429 @@
+id = 1
+name = "Ardougne"
+started = "varbit.started_ardougne_diary"
+taskmaster = "npc.ardy_twopints_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.ardougne_easy_count"
+complete = "varbit.ardougne_diary_easy_complete"
+claimed = "varbit.ardougne_easy_reward"
+reward = "obj.ardy_cape_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Have Wizard Cromperty teleport you to the Rune Essence mine."
+varp = "varp.ardounge_achievement_diary"
+bit = 0
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "essence_teleport:Wizard Cromperty"
+
+[[tier.task]]
+text = "Steal a cake from the Ardougne market stalls."
+varp = "varp.ardounge_achievement_diary"
+bit = 1
+
+[[tier.task.step]]
+trigger = "steal"
+loc = "loc.cakethiefstall"
+box = [[2640, 3280, 2690, 3330]]
+
+[[tier.task]]
+text = "Sell Silk to Silk trader in Ardougne for 60 coins each."
+varp = "varp.ardounge_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "silk_sold:60"
+
+[[tier.task]]
+text = "Use the altar in East Ardougne's church."
+varp = "varp.ardounge_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.altar"
+box = [[2612, 3300, 2624, 3315]]
+
+[[tier.task]]
+text = "Go out fishing on the Fishing Trawler"
+varp = "varp.ardounge_achievement_diary"
+bit = 5
+
+[[tier.task]]
+text = "Enter the Combat Training Camp north of W. Ardougne."
+varp = "varp.ardounge_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2505, 3358, 2530, 3390]]
+
+[[tier.task]]
+text = "Have Tindel Marchant identify a Rusted Sword for you."
+varp = "varp.ardounge_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "sword_identified"
+
+[[tier.task]]
+text = "Use the Ardougne Lever to teleport to the Wilderness."
+varp = "varp.ardounge_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.wildinlever"
+
+[[tier.task]]
+text = "View Aleck's Hunter Emporium in Yanille."
+varp = "varp.ardounge_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "shop:Aleck's Hunter Emporium."
+
+[[tier.task]]
+text = "Check what pets you have Insured with Probita in Ardougne."
+varp = "varp.ardounge_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Probita"
+option = 3
+
+[[tier]]
+name = "Medium"
+count = "varbit.ardougne_med_count"
+complete = "varbit.ardougne_diary_medium_complete"
+claimed = "varbit.ardougne_medium_reward"
+reward = "obj.ardy_cape_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Enter the Unicorn pen in Ardougne zoo using Fairy rings."
+varp = "varp.ardounge_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fairy_ring:B I S"
+
+[[tier.task]]
+text = "Grapple over Yanille's south wall."
+varp = "varp.ardounge_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.xbows_yanille_castlewall"
+box = [[2550, 3068, 2562, 3080, 0]]
+leaves = true
+
+[[tier.task]]
+text = "Harvest some strawberries from the Ardougne farming patch."
+varp = "varp.ardounge_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "harvest"
+obj = "obj.strawberry"
+box = [[2660, 3368, 2676, 3382]]
+
+[[tier.task]]
+text = "Cast the Ardougne Teleport spell."
+varp = "varp.ardounge_achievement_diary"
+bit = 16
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.51_ardougne_teleport"
+
+[[tier.task]]
+text = "Travel to Castlewars by Hot Air Balloon."
+varp = "varp.ardounge_achievement_diary"
+bit = 17
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "balloon:Castle Wars"
+
+[[tier.task]]
+text = "Claim buckets of sand from Bert in Yanille."
+varp = "varp.ardounge_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "bert_sand"
+
+[[tier.task]]
+text = "Catch any fish on the Fishing Platform."
+varp = "varp.ardounge_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "product"
+box = [[2760, 3271, 2795, 3293]]
+skill = "stat.fishing"
+
+[[tier.task]]
+text = "Pickpocket the master farmer north of Ardougne."
+varp = "varp.ardounge_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "pickpocket"
+npc_name = "Master Farmer"
+box = [[2625, 3350, 2650, 3375]]
+
+[[tier.task]]
+text = "Collect some Nightshade from the Skavid Caves."
+varp = "varp.ardounge_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.nightshade"
+box = [[2527, 9460, 2536, 9470]]
+
+[[tier.task]]
+text = "Kill a swordchick in the Tower of Life."
+varp = "varp.ardounge_achievement_diary"
+bit = 23
+
+[[tier.task]]
+text = "Equip Iban's upgraded staff or upgrade an Iban staff."
+varp = "varp.ardounge_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "equip"
+wearing = [["obj.ibanstaff_upgraded"]]
+
+[[tier.task]]
+text = "Visit the Island East of the Necromancer's Tower."
+varp = "varp.ardounge_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2695, 3240, 2705, 3254]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.ardougne_hard_count"
+complete = "varbit.ardougne_diary_hard_complete"
+claimed = "varbit.ardougne_hard_reward"
+reward = "obj.ardy_cape_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Recharge some Jewellery at the Totem in the Legends Guild."
+varp = "varp.ardounge_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "totem_recharge"
+
+[[tier.task]]
+text = "Enter the Magic Guild."
+varp = "varp.ardounge_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2586, 3082, 2595, 3093]]
+
+[[tier.task]]
+text = "Steal from a chest in Ardougne Castle."
+varp = "varp.ardounge_achievement_diary"
+bit = 28
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.trapchest5"
+box = [[2568, 3282, 2591, 3310, 1]]
+stat = "stat.thieving"
+level = 72
+
+[[tier.task]]
+text = "Have a zookeeper put you in Ardougne Zoo's monkey cage."
+varp = "varp.ardounge_achievement_diary"
+bit = 29
+
+[[tier.task]]
+text = "Teleport to the Watchtower."
+varp = "varp.ardounge_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.58_watchtower_teleport"
+
+[[tier.task]]
+text = "Catch a Red Salamander."
+varp = "varp.ardounge_achievement_diary"
+bit = 31
+
+[[tier.task]]
+text = "Check the health of a Palm tree near tree gnome village."
+varp = "varp.ardounge_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "check_health"
+obj = "obj.palm_tree_seed"
+box = [[2484, 3174, 2496, 3186]]
+
+[[tier.task]]
+text = "Pick some Poison Ivy berries from the patch south of Ardougne."
+varp = "varp.ardounge_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "harvest"
+obj = "obj.poisonivy_berries"
+box = [[2612, 3220, 2624, 3232]]
+
+[[tier.task]]
+text = "Smith a Mithril platebody near Ardougne."
+varp = "varp.ardounge_achievement_diary2"
+bit = 2
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mithril_platebody"
+box = [[2440, 3265, 2690, 3345], [2600, 3070, 2620, 3090]]
+
+[[tier.task]]
+text = "Enter your POH from Yanille."
+varp = "varp.ardounge_achievement_diary2"
+bit = 3
+
+[[tier.task]]
+text = "Smith a Dragon sq shield in West Ardougne."
+varp = "varp.ardounge_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.dragon_sq_shield"
+box = [[2460, 3265, 2557, 3335]]
+
+[[tier.task]]
+text = "Craft some Death runes from Essence."
+varp = "varp.ardounge_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.deathrune"
+skill = "stat.runecrafting"
+
+[[tier]]
+name = "Elite"
+count = "varbit.ardougne_elite_count"
+complete = "varbit.ardougne_diary_elite_complete"
+claimed = "varbit.ardougne_elite_reward"
+reward = "obj.ardy_cape_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."
+varp = "varp.ardounge_achievement_diary2"
+bit = 6
+
+[[tier.task]]
+text = "Picklock the door to the basement of Yanille Agility Dungeon."
+varp = "varp.ardounge_achievement_diary2"
+bit = 7
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.toollock5"
+box = [[2590, 9470, 2612, 9495]]
+stat = "stat.thieving"
+level = 82
+
+[[tier.task]]
+text = "Pickpocket a Hero."
+varp = "varp.ardounge_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "pickpocket"
+npc_name = "Hero"
+
+[[tier.task]]
+text = "Make a rune crossbow yourself from scratch within Witchaven or Yanille."
+varp = "varp.ardounge_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.xbows_crossbow_limbs_runite"
+box = [[2535, 3070, 2625, 3115], [2690, 3255, 2755, 3330]]
+counter = "varbit.diary_ardougne_elite_4_step1"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fletched:obj.xbows_crossbow_stock_yew"
+box = [[2535, 3070, 2625, 3115], [2690, 3255, 2755, 3330]]
+counter = "varbit.diary_ardougne_elite_4_step2"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.xbows_crossbow_string"
+box = [[2535, 3070, 2625, 3115], [2690, 3255, 2755, 3330]]
+counter = "varbit.diary_ardougne_elite_4_step3"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fletched:obj.xbows_crossbow_unstrung_runite"
+box = [[2535, 3070, 2625, 3115], [2690, 3255, 2755, 3330]]
+counter = "varbit.diary_ardougne_elite_4_step4"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fletched:obj.xbows_crossbow_runite"
+box = [[2535, 3070, 2625, 3115], [2690, 3255, 2755, 3330]]
+counter = "varbit.diary_ardougne_elite_4_step5"
+
+[[tier.task]]
+text = "Imbue a Salve amulet at Nightmare Zone, or equip a Salve amulet that was imbued there."
+varp = "varp.ardounge_achievement_diary2"
+bit = 10
+
+[[tier.task.step]]
+trigger = "equip"
+wearing = [["obj.nzone_salve_amulet", "obj.nzone_salve_amulet_e"]]
+
+[[tier.task]]
+text = "Pick some Torstol from the patch north of Ardougne."
+varp = "varp.ardounge_achievement_diary2"
+bit = 11
+
+[[tier.task.step]]
+trigger = "harvest"
+obj = "obj.unidentified_torstol"
+box = [[2660, 3368, 2676, 3382]]
+
+[[tier.task]]
+text = "Complete a lap of Ardougne's rooftop agility course."
+varp = "varp.ardounge_achievement_diary2"
+bit = 12
+
+[[tier.task]]
+text = "Cast Ice Barrage on another player within Castle Wars."
+varp = "varp.ardounge_achievement_diary2"
+bit = 13

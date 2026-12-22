@@ -149,7 +149,7 @@ constructor(
             CollectionLog.grant(player, obj, count)
         }
         val npc = (source as? LootSource.Npc)?.npc
-        if (npc != null && takenByHook(player, obj, count, coords, duration)) {
+        if (npc != null && takenByHook(player, npc, obj, count, coords, duration)) {
             return ReceivedLoot(obj, count, null)
         }
         val inventory = loot.destination?.takeIf { player.add(it, obj, count) }
@@ -173,6 +173,7 @@ constructor(
 
     private fun takenByHook(
         player: Player,
+        npc: Npc,
         obj: String,
         count: Int,
         coords: CoordGrid,
@@ -181,11 +182,8 @@ constructor(
         if (receiveHooks.get().any { it.tryReceive(player, obj, count) }) {
             return true
         }
-        if (count != 1) {
-            return false
-        }
         val type = ServerCacheManager.getItem(obj) ?: return false
-        val context = NpcDeathDropContext(player, type, coords, duration, objRepo)
-        return deathDropHooks.get().any { it.tryConsume(context) }
+        val context = NpcDeathDropContext(player, type, coords, duration, objRepo, npc, count)
+        return deathDropHooks.get().any { (count == 1 || it.takesStacks) && it.tryConsume(context) }
     }
 }
