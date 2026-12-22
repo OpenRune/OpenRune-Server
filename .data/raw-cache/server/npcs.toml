@@ -1853,6 +1853,8 @@ inherit = "npc.basilisk_knight"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_basilisk_knight"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.basilisk_knight_melee"
+"param.death_anim"="seq.basilisk_knight_death"
 
 [[npc]]
 id = "npc.cave_crawler_ice_1"
@@ -1862,6 +1864,9 @@ inherit = "npc.cave_crawler_ice_1"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_cave_crawler"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.crawler_attack"
+"param.defend_anim"="seq.crawler_parry"
+"param.death_anim"="seq.crawler_death"
 
 [[npc]]
 id = "npc.cave_crawler_ice_2"
@@ -1871,6 +1876,9 @@ inherit = "npc.cave_crawler_ice_2"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_cave_crawler"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.crawler_attack"
+"param.defend_anim"="seq.crawler_parry"
+"param.death_anim"="seq.crawler_death"
 
 [[npc]]
 id = "npc.cerberus_attacking"
@@ -1927,6 +1935,8 @@ inherit = "npc.drake"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_drake"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.drake_melee"
+"param.death_anim"="seq.drake_death_01"
 
 [[npc]]
 id = "npc.drake_death"
@@ -1976,6 +1986,8 @@ inherit = "npc.elder_custodian_stalker"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_elder_custodian_stalker"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.npc_custodian_stalker04_attack01"
+"param.death_anim"="seq.npc_custodian_stalker04_death01"
 
 [[npc]]
 id = "npc.fossil_zygomite"
@@ -2700,6 +2712,7 @@ inherit = "npc.harmless_island_cave_horror_alpha"
 "param.killcount_notify"=false
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_guard"
@@ -2711,6 +2724,7 @@ inherit = "npc.harmless_island_cave_horror_guard"
 "param.killcount_notify"=false
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_small_guard"
@@ -2722,6 +2736,7 @@ inherit = "npc.harmless_island_cave_horror_small_guard"
 "param.killcount_notify"=false
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_worker"
@@ -2733,6 +2748,7 @@ inherit = "npc.harmless_island_cave_horror_worker"
 "param.killcount_notify"=false
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_young_worker"
@@ -2744,6 +2760,7 @@ inherit = "npc.harmless_island_cave_horror_young_worker"
 "param.killcount_notify"=false
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.hydra"
@@ -2753,6 +2770,9 @@ inherit = "npc.hydra"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_hydra"
 "param.killcount_notify"=false
+"param.attackrate"=6
+"param.attack_anim"="seq.hydra_lesser_attack_ranged"
+"param.death_anim"="seq.hydra_lesser_death"
 
 [[npc]]
 id = "npc.hydraboss"
@@ -2862,6 +2882,7 @@ inherit = "npc.kourend_banshee"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.banshee_attack"
 "param.death_anim"="seq.banshee_death"
+"param.defend_anim"="seq.banshee_parry"
 
 [[npc]]
 id = "npc.kourend_bloodveld"
@@ -2883,6 +2904,9 @@ inherit = "npc.kourend_dark_beast"
 "param.elemental_weakness_percent"=60
 "param.killcount_varp"="varp.kc_dark_beast"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.dark_beast_update_attack"
+"param.defend_anim"="seq.dark_beast_update_defend"
+"param.death_anim"="seq.dark_beast_update_death"
 
 [[npc]]
 id = "npc.kourend_dustdevil"
@@ -2920,6 +2944,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
+"param.defend_anim"="seq.demons_parry"
 
 [[npc]]
 id = "npc.kourend_spectre"
@@ -2932,6 +2957,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.lotr_terror_dog_large"
@@ -2959,6 +2985,8 @@ inherit = "npc.mature_custodian_stalker"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_mature_custodian_stalker"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.npc_custodian_stalker03_attack01"
+"param.death_anim"="seq.npc_custodian_stalker03_death01"
 
 [[npc]]
 id = "npc.molanisk"
@@ -2989,6 +3017,9 @@ inherit = "npc.mourning_dark_beast"
 "param.elemental_weakness_percent"=60
 "param.killcount_varp"="varp.kc_dark_beast"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.dark_beast_update_attack"
+"param.defend_anim"="seq.dark_beast_update_defend"
+"param.death_anim"="seq.dark_beast_update_death"
 
 [[npc]]
 id = "npc.nex_prison_mage"
@@ -3045,6 +3076,9 @@ inherit = "npc.pog_mutated_terrorbird_1"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_2"
@@ -3052,6 +3086,9 @@ inherit = "npc.pog_mutated_terrorbird_2"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_3"
@@ -3059,6 +3096,9 @@ inherit = "npc.pog_mutated_terrorbird_3"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_4"
@@ -3066,6 +3106,9 @@ inherit = "npc.pog_mutated_terrorbird_4"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_5"
@@ -3073,6 +3116,9 @@ inherit = "npc.pog_mutated_terrorbird_5"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_6"
@@ -3080,6 +3126,9 @@ inherit = "npc.pog_mutated_terrorbird_6"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_7"
@@ -3087,6 +3136,9 @@ inherit = "npc.pog_mutated_terrorbird_7"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_terrorbird_8"
@@ -3094,6 +3146,9 @@ inherit = "npc.pog_mutated_terrorbird_8"
 [npc.params]
 "param.killcount_varp"="varp.kc_warped_terrorbird"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.pog_mutated_tortoise"
@@ -3103,6 +3158,9 @@ inherit = "npc.pog_mutated_tortoise"
 "param.elemental_weakness_percent"=20
 "param.killcount_varp"="varp.kc_warped_tortoise"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutated_battle_tortoise_attack"
+"param.defend_anim"="seq.pog_mutated_battle_tortoise_defend"
+"param.death_anim"="seq.pog_mutated_battle_tortoise_death"
 
 [[npc]]
 id = "npc.royal_sea_snake_baby"
@@ -3216,6 +3274,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.slayer_abberant_spectre_2"
@@ -3228,6 +3287,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.slayer_abberant_spectre_3"
@@ -3240,6 +3300,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.slayer_abberant_spectre_4"
@@ -3252,6 +3313,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.slayer_aberrantspectre_1_strongholdcave"
@@ -3264,6 +3326,7 @@ respawnRate = 12
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.slayer_aberrantspectre_2_strongholdcave"
@@ -3276,6 +3339,7 @@ respawnRate = 12
 "param.killcount_notify"=false
 "param.attack_anim"="seq.specter_attack"
 "param.death_anim"="seq.specter_death"
+"param.defend_anim"="seq.specter_parry"
 
 [[npc]]
 id = "npc.slayer_abyssal"
@@ -3303,6 +3367,10 @@ inherit = "npc.slayer_aquanite"
 [npc.params]
 "param.killcount_varp"="varp.kc_aquanite"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.slayer_aquanite_attack"
+"param.defend_anim"="seq.slayer_aquanite_defend"
+"param.death_anim"="seq.slayer_aquanite_death"
 
 [[npc]]
 id = "npc.slayer_aquanite_nolure"
@@ -3310,6 +3378,10 @@ inherit = "npc.slayer_aquanite_nolure"
 [npc.params]
 "param.killcount_varp"="varp.kc_aquanite"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.slayer_aquanite_attack"
+"param.defend_anim"="seq.slayer_aquanite_defend"
+"param.death_anim"="seq.slayer_aquanite_death"
 
 [[npc]]
 id = "npc.slayer_banshee_1"
@@ -3322,6 +3394,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.banshee_attack"
 "param.death_anim"="seq.banshee_death"
+"param.defend_anim"="seq.banshee_parry"
 
 [[npc]]
 id = "npc.slayer_basilisk"
@@ -3395,6 +3468,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawler_attack"
 "param.death_anim"="seq.crawler_death"
+"param.defend_anim"="seq.crawler_parry"
 
 [[npc]]
 id = "npc.slayer_cave_crawler_2"
@@ -3407,6 +3481,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawler_attack"
 "param.death_anim"="seq.crawler_death"
+"param.defend_anim"="seq.crawler_parry"
 
 [[npc]]
 id = "npc.slayer_cave_crawler_3"
@@ -3419,6 +3494,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawler_attack"
 "param.death_anim"="seq.crawler_death"
+"param.defend_anim"="seq.crawler_parry"
 
 [[npc]]
 id = "npc.slayer_cave_crawler_4"
@@ -3431,6 +3507,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawler_attack"
 "param.death_anim"="seq.crawler_death"
+"param.defend_anim"="seq.crawler_parry"
 
 [[npc]]
 id = "npc.slayer_cave_gargoyle"
@@ -3441,6 +3518,8 @@ inherit = "npc.slayer_cave_gargoyle"
 "param.killcount_varp"="varp.kc_gargoyle"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.gargoyle_attack"
+"param.defend_anim"="seq.gargoyle_parry"
+"param.death_anim"="seq.gargoyle_boom"
 
 [[npc]]
 id = "npc.slayer_cockatrice"
@@ -3569,6 +3648,8 @@ inherit = "npc.slayer_gargoyle_1"
 "param.killcount_varp"="varp.kc_gargoyle"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.gargoyle_attack"
+"param.defend_anim"="seq.gargoyle_parry"
+"param.death_anim"="seq.gargoyle_boom"
 
 [[npc]]
 id = "npc.slayer_gargoyle_dead"
@@ -3578,6 +3659,7 @@ inherit = "npc.slayer_gargoyle_dead"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_gargoyle"
 "param.killcount_notify"=false
+"param.death_anim"="seq.gargoyle_boom"
 
 [[npc]]
 id = "npc.slayer_gryphon_1"
@@ -3587,6 +3669,9 @@ inherit = "npc.slayer_gryphon_1"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_gryphon"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.gryphon_melee_attack01"
+"param.death_anim"="seq.gryphon_death01"
 
 [[npc]]
 id = "npc.slayer_gryphon_2"
@@ -3596,6 +3681,9 @@ inherit = "npc.slayer_gryphon_2"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_gryphon"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.gryphon_melee_attack01"
+"param.death_anim"="seq.gryphon_death01"
 
 [[npc]]
 id = "npc.slayer_harpiebugswarm"
@@ -3811,6 +3899,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.kursk_attack"
 "param.death_anim"="seq.kursk_death"
+"param.defend_anim"="seq.kursk_parry"
 
 [[npc]]
 id = "npc.slayer_kursk_2"
@@ -3821,6 +3910,7 @@ respawnRate = 15
 "param.killcount_notify"=false
 "param.attack_anim"="seq.kursk_attack"
 "param.death_anim"="seq.kursk_death"
+"param.defend_anim"="seq.kursk_parry"
 
 [[npc]]
 id = "npc.slayer_lava_strykewyrm"
@@ -3830,6 +3920,9 @@ inherit = "npc.slayer_lava_strykewyrm"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_lava_strykewyrm"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.npc_strykewyrm_lava01_melee01"
+"param.death_anim"="seq.npc_strykewyrm_lava01_death01"
 
 [[npc]]
 id = "npc.slayer_lizard_large1_green"
@@ -3938,6 +4031,7 @@ inherit = "npc.slayer_nechryael"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
+"param.defend_anim"="seq.demons_parry"
 
 [[npc]]
 id = "npc.slayer_nechryael_strongholdcave"
@@ -3948,6 +4042,7 @@ inherit = "npc.slayer_nechryael_strongholdcave"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
+"param.defend_anim"="seq.demons_parry"
 
 [[npc]]
 id = "npc.slayer_pyrebeast_1"
@@ -4119,6 +4214,9 @@ inherit = "npc.smoke_devil"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_smoke_devil"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.lore_dust_devil_attack"
+"param.defend_anim"="seq.lore_dust_devil_defend"
+"param.death_anim"="seq.lore_dust_devil_death"
 
 [[npc]]
 id = "npc.smoke_devil_boss"
@@ -4143,6 +4241,9 @@ inherit = "npc.superior_abberant_spectre"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.abhorrent_spectre_attack"
+"param.defend_anim"="seq.giant_update_ice_defend"
+"param.death_anim"="seq.giant_update_ice_death"
 
 [[npc]]
 id = "npc.superior_abyssal_demon"
@@ -4151,6 +4252,8 @@ inherit = "npc.superior_abyssal_demon"
 "param.demon"=1
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.abyssal_attack"
+"param.death_anim"="seq.abyssal_death"
 
 [[npc]]
 id = "npc.superior_aquanite"
@@ -4158,6 +4261,10 @@ inherit = "npc.superior_aquanite"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.slayer_sup_aquanite_attack"
+"param.defend_anim"="seq.slayer_sup_aquanite_defend"
+"param.death_anim"="seq.slayer_sup_aquanite_death"
 
 [[npc]]
 id = "npc.superior_araxyte"
@@ -4182,6 +4289,9 @@ inherit = "npc.superior_banshee"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.screaming_banshee_attack"
+"param.defend_anim"="seq.screaming_banshee_defend"
+"param.death_anim"="seq.screaming_banshee_death"
 
 [[npc]]
 id = "npc.superior_basilisk"
@@ -4189,6 +4299,9 @@ inherit = "npc.superior_basilisk"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.basilisk_attack"
+"param.defend_anim"="seq.basilisk_defend"
+"param.death_anim"="seq.basilisk_death"
 
 [[npc]]
 id = "npc.superior_basilisk_knight"
@@ -4198,6 +4311,8 @@ inherit = "npc.superior_basilisk_knight"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.basilisk_knight_melee"
+"param.death_anim"="seq.basilisk_knight_death"
 
 [[npc]]
 id = "npc.superior_bloodveld"
@@ -4206,6 +4321,9 @@ inherit = "npc.superior_bloodveld"
 "param.demon"=1
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.bloodveld_attack"
+"param.defend_anim"="seq.bloodveld_defend"
+"param.death_anim"="seq.bloodveld_death"
 
 [[npc]]
 id = "npc.superior_cave_crawler"
@@ -4215,6 +4333,9 @@ inherit = "npc.superior_cave_crawler"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.crawler_attack"
+"param.defend_anim"="seq.crawler_parry"
+"param.death_anim"="seq.crawler_death"
 
 [[npc]]
 id = "npc.superior_cave_horror"
@@ -4222,6 +4343,9 @@ inherit = "npc.superior_cave_horror"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
+"param.defend_anim"="seq.harmless_island_jungle_horror_block"
+"param.death_anim"="seq.harmless_island_jungle_horror_death"
 
 [[npc]]
 id = "npc.superior_chilled_jelly"
@@ -4231,6 +4355,9 @@ inherit = "npc.superior_chilled_jelly"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.jelly_attack"
+"param.defend_anim"="seq.jelly_defend"
+"param.death_anim"="seq.jelly_death"
 
 [[npc]]
 id = "npc.superior_cockatrice"
@@ -4238,6 +4365,9 @@ inherit = "npc.superior_cockatrice"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.cockatrice_attack"
+"param.defend_anim"="seq.cockatrice_defend"
+"param.death_anim"="seq.cockatrice_death"
 
 [[npc]]
 id = "npc.superior_crawling_hand"
@@ -4245,6 +4375,9 @@ inherit = "npc.superior_crawling_hand"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.crawlinghand_attack"
+"param.defend_anim"="seq.crawlinghand_defend"
+"param.death_anim"="seq.crawlinghand_death"
 
 [[npc]]
 id = "npc.superior_custodian"
@@ -4254,6 +4387,8 @@ inherit = "npc.superior_custodian"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.npc_custodian_stalker05_attack01"
+"param.death_anim"="seq.npc_custodian_stalker05_death01"
 
 [[npc]]
 id = "npc.superior_dark_beast"
@@ -4261,6 +4396,9 @@ inherit = "npc.superior_dark_beast"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.dark_beast_update_attack"
+"param.defend_anim"="seq.dark_beast_update_defend"
+"param.death_anim"="seq.dark_beast_update_death"
 
 [[npc]]
 id = "npc.superior_drake"
@@ -4270,6 +4408,8 @@ inherit = "npc.superior_drake"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.drake_melee"
+"param.death_anim"="seq.drake_death_01"
 
 [[npc]]
 id = "npc.superior_dustdevil"
@@ -4279,6 +4419,9 @@ inherit = "npc.superior_dustdevil"
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.dustdevil_attack"
+"param.defend_anim"="seq.dustdevil_defend"
+"param.death_anim"="seq.dustdevil_death"
 
 [[npc]]
 id = "npc.superior_gargoyle"
@@ -4288,6 +4431,9 @@ inherit = "npc.superior_gargoyle"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.gargoyle_marble_attack"
+"param.defend_anim"="seq.gargoyle_marble_defend"
+"param.death_anim"="seq.gargoyle_marble_death_smash"
 
 [[npc]]
 id = "npc.superior_gryphon"
@@ -4297,6 +4443,9 @@ inherit = "npc.superior_gryphon"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.gryphon_melee_attack01"
+"param.death_anim"="seq.gryphon_death01"
 
 [[npc]]
 id = "npc.superior_hydra"
@@ -4304,6 +4453,9 @@ inherit = "npc.superior_hydra"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attackrate"=6
+"param.attack_anim"="seq.superior_hydra_attack_ranged"
+"param.death_anim"="seq.superior_hydra_death"
 
 [[npc]]
 id = "npc.superior_infernal_mage"
@@ -4311,6 +4463,8 @@ inherit = "npc.superior_infernal_mage"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.human_caststrike_staff_walkmerge"
+"param.defend_anim"="seq.human_staff_block"
 
 [[npc]]
 id = "npc.superior_jelly"
@@ -4320,6 +4474,9 @@ inherit = "npc.superior_jelly"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.jelly_attack"
+"param.defend_anim"="seq.jelly_defend"
+"param.death_anim"="seq.jelly_death"
 
 [[npc]]
 id = "npc.superior_kourend_banshee"
@@ -4329,6 +4486,9 @@ inherit = "npc.superior_kourend_banshee"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.screaming_banshee_attack"
+"param.defend_anim"="seq.screaming_banshee_defend"
+"param.death_anim"="seq.screaming_banshee_death"
 
 [[npc]]
 id = "npc.superior_kourend_bloodveld"
@@ -4337,6 +4497,9 @@ inherit = "npc.superior_kourend_bloodveld"
 "param.demon"=1
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.bloodveld_attack"
+"param.defend_anim"="seq.bloodveld_defend"
+"param.death_anim"="seq.bloodveld_death"
 
 [[npc]]
 id = "npc.superior_kourend_jelly"
@@ -4346,6 +4509,9 @@ inherit = "npc.superior_kourend_jelly"
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.jelly_attack"
+"param.defend_anim"="seq.jelly_defend"
+"param.death_anim"="seq.jelly_death"
 
 [[npc]]
 id = "npc.superior_kourend_spectre"
@@ -4355,6 +4521,9 @@ inherit = "npc.superior_kourend_spectre"
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.abhorrent_spectre_attack"
+"param.defend_anim"="seq.giant_update_ice_defend"
+"param.death_anim"="seq.giant_update_ice_death"
 
 [[npc]]
 id = "npc.superior_kurask"
@@ -4362,6 +4531,9 @@ inherit = "npc.superior_kurask"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
+"param.defend_anim"="seq.harmless_island_jungle_horror_block"
+"param.death_anim"="seq.harmless_island_jungle_horror_death"
 
 [[npc]]
 id = "npc.superior_lava_strykewyrm"
@@ -4371,6 +4543,9 @@ inherit = "npc.superior_lava_strykewyrm"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attackrate"=5
+"param.attack_anim"="seq.npc_strykewyrm_lava01_melee01"
+"param.death_anim"="seq.npc_strykewyrm_lava01_death01"
 
 [[npc]]
 id = "npc.superior_nechryael"
@@ -4379,6 +4554,9 @@ inherit = "npc.superior_nechryael"
 "param.demon"=1
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.giant_update_ice_attack"
+"param.defend_anim"="seq.giant_update_ice_defend"
+"param.death_anim"="seq.giant_update_ice_death"
 
 [[npc]]
 id = "npc.superior_pyrefiend"
@@ -4389,6 +4567,9 @@ inherit = "npc.superior_pyrefiend"
 "param.elemental_weakness_percent"=100
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pyrefiend_attack"
+"param.defend_anim"="seq.pyrefiend_defend"
+"param.death_anim"="seq.pyrefiend_death"
 
 [[npc]]
 id = "npc.superior_pyrelord"
@@ -4397,6 +4578,9 @@ inherit = "npc.superior_pyrelord"
 "param.demon"=1
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pyrefiend_attack"
+"param.defend_anim"="seq.pyrefiend_defend"
+"param.death_anim"="seq.pyrefiend_death"
 
 [[npc]]
 id = "npc.superior_rockslug"
@@ -4406,6 +4590,9 @@ inherit = "npc.superior_rockslug"
 "param.elemental_weakness_percent"=20
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.rockslug_attack"
+"param.defend_anim"="seq.rockslug_defend"
+"param.death_anim"="seq.rockslug_death"
 
 [[npc]]
 id = "npc.superior_smoke_devil"
@@ -4415,6 +4602,9 @@ inherit = "npc.superior_smoke_devil"
 "param.elemental_weakness_percent"=20
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.lore_dust_devil_attack"
+"param.defend_anim"="seq.lore_dust_devil_defend"
+"param.death_anim"="seq.lore_dust_devil_death"
 
 [[npc]]
 id = "npc.superior_turoth"
@@ -4422,6 +4612,9 @@ inherit = "npc.superior_turoth"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.turoth_attack"
+"param.defend_anim"="seq.turoth_defend"
+"param.death_anim"="seq.turoth_death"
 
 [[npc]]
 id = "npc.superior_warped_terrorbird"
@@ -4429,6 +4622,9 @@ inherit = "npc.superior_warped_terrorbird"
 [npc.params]
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
 id = "npc.superior_warped_tortoise"
@@ -4438,6 +4634,9 @@ inherit = "npc.superior_warped_tortoise"
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.pog_mutated_battle_tortoise_attack"
+"param.defend_anim"="seq.pog_mutated_battle_tortoise_defend"
+"param.death_anim"="seq.pog_mutated_battle_tortoise_death"
 
 [[npc]]
 id = "npc.superior_wyrm_dark"
@@ -4447,6 +4646,8 @@ inherit = "npc.superior_wyrm_dark"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.wyrm_attack_melee"
+"param.death_anim"="seq.wyrm_death"
 
 [[npc]]
 id = "npc.swamp_cave_bug"
@@ -4506,6 +4707,8 @@ inherit = "npc.varlamore_wyrm_dark01"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrmling"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.wyrm_attack_melee"
+"param.death_anim"="seq.wyrm_death"
 
 [[npc]]
 id = "npc.varlamore_wyrm_light01"
@@ -4515,6 +4718,8 @@ inherit = "npc.varlamore_wyrm_light01"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrmling"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.wyrm_attack_melee"
+"param.death_anim"="seq.wyrm_death"
 
 [[npc]]
 id = "npc.vmq3_ruins_frost_nagua"
@@ -4697,6 +4902,7 @@ inherit = "npc.wild_cave_nechryael"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
+"param.defend_anim"="seq.demons_parry"
 
 [[npc]]
 id = "npc.wyrm_dark"
@@ -4706,6 +4912,8 @@ inherit = "npc.wyrm_dark"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrm"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.wyrm_attack_melee"
+"param.death_anim"="seq.wyrm_death"
 
 [[npc]]
 id = "npc.wyrm_light"
@@ -4715,6 +4923,8 @@ inherit = "npc.wyrm_light"
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrm"
 "param.killcount_notify"=false
+"param.attack_anim"="seq.wyrm_attack_melee"
+"param.death_anim"="seq.wyrm_death"
 
 [[npc]]
 id = "npc.wyvern_long_tailed"
@@ -8042,6 +8252,7 @@ inherit = "npc.scarab_swarm"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.defend_anim"="seq.scarab_parry"
 
 [[npc]]
 id = "npc.myarm_baby_roc"
@@ -8685,6 +8896,7 @@ inherit = "npc.harmless_island_jungle_horror_worker"
 "param.elemental_weakness_percent"=25
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_young_worker"
@@ -8694,6 +8906,7 @@ inherit = "npc.harmless_island_jungle_horror_young_worker"
 "param.elemental_weakness_percent"=25
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_warrior"
@@ -8703,6 +8916,7 @@ inherit = "npc.harmless_island_jungle_horror_warrior"
 "param.elemental_weakness_percent"=25
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_young_warrior"
@@ -8712,6 +8926,7 @@ inherit = "npc.harmless_island_jungle_horror_young_warrior"
 "param.elemental_weakness_percent"=25
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_guard"
@@ -8721,6 +8936,7 @@ inherit = "npc.harmless_island_jungle_horror_guard"
 "param.elemental_weakness_percent"=25
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 
 [[npc]]
 id = "npc.soulbane_hope_monst3"
@@ -8728,6 +8944,7 @@ inherit = "npc.soulbane_hope_monst3"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
+"param.defend_anim"="seq.lessparry"
 
 [[npc]]
 id = "npc.soulbane_hope_monst2"
@@ -8735,6 +8952,7 @@ inherit = "npc.soulbane_hope_monst2"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
+"param.defend_anim"="seq.lessparry"
 
 [[npc]]
 id = "npc.soulbane_hope_monst1"
@@ -8742,6 +8960,7 @@ inherit = "npc.soulbane_hope_monst1"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
+"param.defend_anim"="seq.lessparry"
 
 [[npc]]
 id = "npc.lathastrainingogre"
@@ -8861,6 +9080,7 @@ inherit = "npc.slagilith"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=40
+"param.defend_anim"="seq.rock_parry"
 
 [[npc]]
 id = "npc.elemental_fire"
@@ -9834,6 +10054,7 @@ inherit = "npc.tzhaar_mej6"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_mej7"
@@ -9850,6 +10071,7 @@ inherit = "npc.tzhaar_hur1"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur2"
@@ -9859,6 +10081,7 @@ inherit = "npc.tzhaar_hur2"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur3"
@@ -9868,6 +10091,7 @@ inherit = "npc.tzhaar_hur3"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur4"
@@ -9877,6 +10101,7 @@ inherit = "npc.tzhaar_hur4"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur5"
@@ -9886,6 +10111,7 @@ inherit = "npc.tzhaar_hur5"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur6"
@@ -9895,6 +10121,7 @@ inherit = "npc.tzhaar_hur6"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_xil1"
@@ -9904,6 +10131,7 @@ inherit = "npc.tzhaar_xil1"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_xil2"
@@ -9913,6 +10141,7 @@ inherit = "npc.tzhaar_xil2"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_xil3"
@@ -9922,6 +10151,7 @@ inherit = "npc.tzhaar_xil3"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_ring_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_xil4"
@@ -9931,6 +10161,7 @@ inherit = "npc.tzhaar_xil4"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_xil5"
@@ -9940,6 +10171,7 @@ inherit = "npc.tzhaar_xil5"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_xil6"
@@ -9949,6 +10181,7 @@ inherit = "npc.tzhaar_xil6"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket1"
@@ -9958,6 +10191,7 @@ inherit = "npc.tzhaar_ket1"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket2"
@@ -9967,6 +10201,7 @@ inherit = "npc.tzhaar_ket2"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket3"
@@ -9976,6 +10211,7 @@ inherit = "npc.tzhaar_ket3"
 "param.elemental_weakness_percent"=40
 "param.death_anim"="seq.thzaar_death"
 "param.attack_anim"="seq.thzaar_armed_attack"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket4"
@@ -9985,6 +10221,7 @@ inherit = "npc.tzhaar_ket4"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket5"
@@ -9994,6 +10231,7 @@ inherit = "npc.tzhaar_ket5"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket6"
@@ -10004,6 +10242,7 @@ respawnRate = 50
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_ket7"
@@ -10013,6 +10252,7 @@ inherit = "npc.tzhaar_ket7"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_fightpit_swarm_1a"
@@ -11477,6 +11717,7 @@ respawnRate = 40
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.croc_attack"
 "param.death_anim"="seq.croc_death"
+"param.defend_anim"="seq.croc_parry"
 
 [[npc]]
 id = "npc.ics_little_jackal"
@@ -11721,6 +11962,7 @@ inherit = "npc.soulbane_less_beast3"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
 "param.death_anim"="seq.lessdeath"
+"param.defend_anim"="seq.lessparry"
 
 [[npc]]
 id = "npc.slug2_giant_lobster"
@@ -14006,6 +14248,9 @@ inherit = "npc.superior_gargoyle_dead"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=40
+"param.attack_anim"="seq.gargoyle_marble_attack"
+"param.defend_anim"="seq.gargoyle_marble_defend"
+"param.death_anim"="seq.gargoyle_marble_death_smash"
 
 [[npc]]
 id = "npc.hillgiant_boss"
@@ -14105,6 +14350,7 @@ inherit = "npc.tzhaar_ket_strong"
 "param.elemental_weakness_percent"=40
 "param.death_anim"="seq.thzaar_death"
 "param.attack_anim"="seq.thzaar_armed_attack"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur_city1"
@@ -14114,6 +14360,7 @@ inherit = "npc.tzhaar_hur_city1"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur_city2"
@@ -14123,6 +14370,7 @@ inherit = "npc.tzhaar_hur_city2"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur_city3"
@@ -14132,6 +14380,7 @@ inherit = "npc.tzhaar_hur_city3"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur_city4"
@@ -14141,6 +14390,7 @@ inherit = "npc.tzhaar_hur_city4"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur_city5"
@@ -14150,6 +14400,7 @@ inherit = "npc.tzhaar_hur_city5"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.tzhaar_hur_city6"
@@ -14159,6 +14410,7 @@ inherit = "npc.tzhaar_hur_city6"
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.thzaar_armed_attack"
 "param.death_anim"="seq.thzaar_death"
+"param.defend_anim"="seq.thzaar_parry"
 
 [[npc]]
 id = "npc.inferno_nibbler"
@@ -15507,6 +15759,8 @@ inherit = "npc.superior_wyrm_light"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.wyrm_attack_melee"
+"param.death_anim"="seq.wyrm_death"
 
 [[npc]]
 id = "npc.superior_drake_death"
@@ -16351,6 +16605,7 @@ respawnRate = 40
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.croc_attack"
 "param.death_anim"="seq.croc_death"
+"param.defend_anim"="seq.croc_parry"
 
 [[npc]]
 id = "npc.ics_little_croc_normal"
@@ -16361,6 +16616,7 @@ respawnRate = 40
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.croc_attack"
 "param.death_anim"="seq.croc_death"
+"param.defend_anim"="seq.croc_parry"
 
 [[npc]]
 id = "npc.ics_little_jackal_alt"
@@ -17784,8 +18040,13 @@ inherit = "npc.huey_head_enraged"
 id = "npc.superior_cave_crawler_ice"
 inherit = "npc.superior_cave_crawler_ice"
 [npc.params]
+"param.killcount_varp"="varp.kc_superior_monster"
+"param.killcount_notify"=false
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.crawler_attack"
+"param.defend_anim"="seq.crawler_parry"
+"param.death_anim"="seq.crawler_death"
 
 [[npc]]
 id = "npc.small_bat_outdoors_lowwander"
@@ -18034,6 +18295,8 @@ inherit = "npc.tt_conch_gryphon"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.gryphon_melee_attack01"
+"param.death_anim"="seq.gryphon_death01"
 
 [[npc]]
 id = "npc.tt_pearl_gryphon"
@@ -19827,6 +20090,7 @@ respawnRate = 15
 [npc.params]
 "param.attack_anim"="seq.mino_attack"
 "param.death_anim"="seq.mino_death"
+"param.defend_anim"="seq.mino_parry"
 
 [[npc]]
 id = "npc.sos_war_minotaur3"
@@ -19835,6 +20099,7 @@ respawnRate = 15
 [npc.params]
 "param.attack_anim"="seq.mino_attack"
 "param.death_anim"="seq.mino_death"
+"param.defend_anim"="seq.mino_parry"
 
 [[npc]]
 id = "npc.sos_war_rat"
@@ -21201,6 +21466,7 @@ inherit = "npc.soulbane_fear_beast"
 [npc.params]
 "param.attack_anim"="seq.fear_attack"
 "param.death_anim"="seq.fear_death"
+"param.defend_anim"="seq.fear_parry"
 
 [[npc]]
 id = "npc.terrorbird3"
@@ -22781,6 +23047,7 @@ id = "npc.soulbane_conf_beast"
 inherit = "npc.soulbane_conf_beast"
 [npc.params]
 "param.death_anim"="seq.confdeath"
+"param.defend_anim"="seq.confparry"
 
 [[npc]]
 id = "npc.misc_chicken"
@@ -23787,3 +24054,115 @@ id = "npc.burgh_vampire_juve_1"
 inherit = "npc.burgh_vampire_juve_1"
 [npc.params]
 "param.defend_anim"="seq.human_unarmed_def"
+
+[[npc]]
+id = "npc.slayer_nechryael_spawn"
+inherit = "npc.slayer_nechryael_spawn"
+[npc.params]
+"param.defend_anim"="seq.demon_spawn_parry"
+
+[[npc]]
+id = "npc.superior_nechryael_melee_spawn"
+inherit = "npc.superior_nechryael_melee_spawn"
+[npc.params]
+"param.defend_anim"="seq.demon_spawn_parry"
+
+[[npc]]
+id = "npc.superior_nechryael_ranged_spawn"
+inherit = "npc.superior_nechryael_ranged_spawn"
+[npc.params]
+"param.defend_anim"="seq.demon_spawn_parry"
+
+[[npc]]
+id = "npc.superior_nechryael_magic_spawn"
+inherit = "npc.superior_nechryael_magic_spawn"
+[npc.params]
+"param.defend_anim"="seq.demon_spawn_parry"
+
+[[npc]]
+id = "npc.soulbane_fear_reaper"
+inherit = "npc.soulbane_fear_reaper"
+[npc.params]
+"param.defend_anim"="seq.fear_parry"
+
+[[npc]]
+id = "npc.soulbane_confu_creeper"
+inherit = "npc.soulbane_confu_creeper"
+[npc.params]
+"param.defend_anim"="seq.confparry"
+
+[[npc]]
+id = "npc.soulbane_confu_creeper_fake1"
+inherit = "npc.soulbane_confu_creeper_fake1"
+[npc.params]
+"param.defend_anim"="seq.confparry"
+
+[[npc]]
+id = "npc.soulbane_confu_creeper_fake2"
+inherit = "npc.soulbane_confu_creeper_fake2"
+[npc.params]
+"param.defend_anim"="seq.confparry"
+
+[[npc]]
+id = "npc.soulbane_confu_creeper_fake3"
+inherit = "npc.soulbane_confu_creeper_fake3"
+[npc.params]
+"param.defend_anim"="seq.confparry"
+
+[[npc]]
+id = "npc.soulbane_confu_creeper_fake4"
+inherit = "npc.soulbane_confu_creeper_fake4"
+[npc.params]
+"param.defend_anim"="seq.confparry"
+
+[[npc]]
+id = "npc.soulbane_final_tolna1"
+inherit = "npc.soulbane_final_tolna1"
+[npc.params]
+"param.defend_anim"="seq.neckparry"
+
+[[npc]]
+id = "npc.soulbane_final_tolna2"
+inherit = "npc.soulbane_final_tolna2"
+[npc.params]
+"param.defend_anim"="seq.neckparry"
+
+[[npc]]
+id = "npc.soulbane_final_tolna3"
+inherit = "npc.soulbane_final_tolna3"
+[npc.params]
+"param.defend_anim"="seq.neckparry"
+
+[[npc]]
+id = "npc.pog_mutated_terrorbird_boss_1"
+inherit = "npc.pog_mutated_terrorbird_boss_1"
+[npc.params]
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
+
+[[npc]]
+id = "npc.pog_mutated_terrorbird_boss_2"
+inherit = "npc.pog_mutated_terrorbird_boss_2"
+[npc.params]
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
+
+[[npc]]
+id = "npc.pog_mutated_terrorbird_boss_3"
+inherit = "npc.pog_mutated_terrorbird_boss_3"
+[npc.params]
+"param.attack_anim"="seq.pog_mutant_terror_bird_attack"
+"param.defend_anim"="seq.pog_mutant_terror_bird_defend"
+"param.death_anim"="seq.pog_mutant_terror_bird_death"
+
+[[npc]]
+id = "npc.superior_aquanite_nolure"
+inherit = "npc.superior_aquanite_nolure"
+[npc.params]
+"param.attackrate"=5
+"param.attack_anim"="seq.slayer_sup_aquanite_attack"
+"param.defend_anim"="seq.slayer_sup_aquanite_defend"
+"param.death_anim"="seq.slayer_sup_aquanite_death"
+
