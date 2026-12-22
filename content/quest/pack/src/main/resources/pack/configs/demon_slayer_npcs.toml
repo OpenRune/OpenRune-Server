@@ -6,4 +6,5 @@ inherit = "npc.delrith"
 "param.attack_anim"="seq.demon_attack"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
+"param.deathanim_delay"=5
 "param.attackrate"=6

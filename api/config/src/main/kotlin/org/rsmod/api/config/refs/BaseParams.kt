@@ -206,6 +206,7 @@ object BaseParams {
     val attack_anim: ParamSeq = param("attack_anim")
     val defend_anim: ParamSeq = param("defend_anim")
     val death_anim: ParamSeq = param("death_anim")
+    val deathanim_delay: ParamInt = param("deathanim_delay")
     val dropped_remains: ParamObj = param("dropped_remains")
     val attack_sound: ParamSynth = param("attack_sound")
     val defend_sound: ParamSynth = param("defend_sound")

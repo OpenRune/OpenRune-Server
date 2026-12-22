@@ -739,6 +739,12 @@ defaultInt = "seq.human_death"
 isMembers = true
 
 [[params]]
+id = "param.deathanim_delay"
+isServerOnly = true
+type = "INT"
+isMembers = true
+
+[[params]]
 id = "param.attack_sound"
 type = "SYNTH"
 isMembers = true
