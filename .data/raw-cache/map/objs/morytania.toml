@@ -724,3 +724,6 @@ coords = "0_58_51_8_39"
 
 ## Slepe Houses End
 
+[[spawn]]
+obj = "obj.bucket_empty"
+coords = "2_53_54_22_37"

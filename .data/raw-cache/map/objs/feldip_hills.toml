@@ -200,3 +200,10 @@ coords = "0_39_47_33_22"
 
 ## Gu'tanoth End
 
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "1_40_44_3_51"
+
+[[spawn]]
+obj = "obj.knife"
+coords = "0_39_45_27_34"

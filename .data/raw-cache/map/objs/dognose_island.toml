@@ -19,3 +19,26 @@ count = 128
 obj = "obj.coins"
 coords = "0_47_41_45_30"
 
+[[spawn]]
+obj = "obj.coins"
+coords = "0_47_41_38_25"
+
+[[spawn]]
+obj = "obj.coins"
+coords = "0_47_41_39_29"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_47_41_43_10"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_47_41_50_12"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_47_41_53_22"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_47_41_55_18"

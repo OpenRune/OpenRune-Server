@@ -248,3 +248,26 @@ coords = "0_49_153_60_30"
 
 ## Varrock West bank End
 
+[[spawn]]
+obj = "obj.bucket_water"
+coords = "0_51_52_43_63"
+
+[[spawn]]
+obj = "obj.hammer"
+coords = "0_49_53_50_30"
+
+[[spawn]]
+obj = "obj.logs"
+coords = "0_51_54_35_55"
+
+[[spawn]]
+obj = "obj.logs"
+coords = "0_51_54_39_46"
+
+[[spawn]]
+obj = "obj.logs"
+coords = "0_51_54_47_47"
+
+[[spawn]]
+obj = "obj.spade"
+coords = "0_51_52_52_57"
