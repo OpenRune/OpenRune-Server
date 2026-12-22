@@ -76,10 +76,11 @@ constructor(
 
     fun isInHouse(player: Player): Boolean {
         val region = sessionByOccupant[player.slotId]?.region ?: return false
-        val coords = player.coords
-        return coords.x in region.southWest.x..region.northEast.x &&
-            coords.z in region.southWest.z..region.northEast.z
+        return region.contains(player.coords)
     }
+
+    private fun Region.contains(coords: CoordGrid): Boolean =
+        coords.x in southWest.x..northEast.x && coords.z in southWest.z..northEast.z
 
     fun clearRegion(player: Player) {
         removeOccupant(player)
@@ -98,10 +99,12 @@ constructor(
             pohBuildingMode = false
             addOccupant(existing, player)
             val spawn = houseSpawnCoords(player, existing.region)
+            playHouseEntry(with(PohVars) { player.pohHouseStyle })
             telejump(spawn)
             rebuildAppearance()
             servantNpc.checkReturn(player)
             servantNpc.spawnServant(player, spawn.translate(1, 0))
+            finishHouseEntry()
             return
         }
 
@@ -202,7 +205,7 @@ constructor(
         var foundGardenRow: PohRoomRow? = null
         forEachRoom(player) { _, cellX, cellZ, roomType, _ ->
             val row = PohDefinitions.roomsByRoomType[roomType]
-            if (foundGardenRow == null && row?.name.equals("Garden", ignoreCase = true)) {
+            if (foundGardenRow == null && roomType == PohDefinitions.GARDEN_ROOM_TYPE) {
                 gardenCellX = cellX
                 gardenCellZ = cellZ
                 foundGardenRow = row
@@ -225,7 +228,11 @@ constructor(
             despawnHotspotMarkers(player, region)
         }
 
-        val spawnCoords = if (oldRegion != null) {
+        // Keeping the player where they stood only makes sense while they are still inside the
+        // house being rebuilt; anywhere else that subtraction is an overworld coord minus a region
+        // corner, which lands them outside the new region.
+        val keepPosition = oldRegion != null && oldRegion.contains(player.coords)
+        val spawnCoords = if (keepPosition && oldRegion != null) {
             val relX = player.coords.x - oldRegion.southWest.x
             val relZ = player.coords.z - oldRegion.southWest.z
             val relLevel = player.coords.level
@@ -239,11 +246,38 @@ constructor(
             CoordGrid(spawnZone.x * 8 + 3, spawnZone.z * 8 + 3, GROUND_REGION_LEVEL)
         }
 
+        playHouseEntry(styleId)
         telejump(spawnCoords)
         rebuildAppearance()
         servantNpc.checkReturn(player)
         servantNpc.spawnServant(player, spawnCoords.translate(1, 0))
+        finishHouseEntry()
     }
+
+    /**
+     * The arrival sequence the live game plays over every house load, entry and rebuild alike:
+     * the teleport sound, `interface.poh_loading` across the viewport, current music silenced and
+     * the house style's jingle in its place. [finishHouseEntry] clears the overlay once the region
+     * has been rebuilt and starts Home Sweet Home.
+     */
+    private fun ProtectedAccess.playHouseEntry(styleId: Int) {
+        soundSynth(ENTRY_SOUND)
+        ifOpenFullOverlay("interface.poh_loading")
+        midiSong(SILENCE_MIDI)
+        styleJingle(styleId)?.let { midiJingle(it) }
+    }
+
+    private suspend fun ProtectedAccess.finishHouseEntry() {
+        delay(LOADING_OVERLAY_TICKS)
+        ifCloseSub("interface.poh_loading")
+        midiSong(HOUSE_MIDI)
+    }
+
+    private fun styleJingle(styleId: Int): String? =
+        ConstructionHouseStyleRow.all()
+            .firstOrNull { it.styleId == styleId }
+            ?.jingle
+            ?.takeIf { it.isNotBlank() }
 
     private fun replaceWindowPlaceholders(player: Player, region: Region) {
         val styleId = with(PohVars) { player.pohHouseStyle }
@@ -512,7 +546,7 @@ constructor(
         var gardenCellZ = GRID_CENTER
         forEachRoom(owner) { _, cellX, cellZ, roomType, _ ->
             val row = PohDefinitions.roomsByRoomType[roomType]
-            if (row?.name.equals("Garden", ignoreCase = true)) {
+            if (roomType == PohDefinitions.GARDEN_ROOM_TYPE) {
                 gardenCellX = cellX
                 gardenCellZ = cellZ
             }
@@ -545,8 +579,10 @@ constructor(
         pohBuildingMode = false
         addOccupant(hostSession, player)
         val spawn = houseSpawnCoords(host, hostSession.region)
+        playHouseEntry(with(PohVars) { host.pohHouseStyle })
         telejump(spawn)
         rebuildAppearance()
+        finishHouseEntry()
         mes("You enter ${host.displayName}'s house.")
     }
 
@@ -564,6 +600,12 @@ constructor(
         const val GRID_SIZE = 7
         const val GRID_CENTER = 3
         const val REGION_OFFSET = 4
+
+        private const val ENTRY_SOUND = "synth.poh_teleport"
+        private const val SILENCE_MIDI = "midi.silence"
+        private const val HOUSE_MIDI = "midi.home_sweet_home"
+        private const val LOADING_OVERLAY_TICKS = 2
+
         private val GARDEN_CENTREPIECE_MARKER: Int by lazy {
             "loc.poh_crude_garden_1".asRSCM(RSCMType.LOC)
         }
@@ -667,11 +709,17 @@ constructor(
             else -> 1
         }
 
+        /**
+         * `varbit.poh_house_style` is 1-based and ordered by release, while the template maps sit
+         * in their own order on the three zone columns, so the row's `template_index` is what
+         * picks the map rather than the style id itself.
+         */
         fun styleZoneInfo(styleId: Int): Pair<Int, Int> {
-            return when (styleId) {
-                in 0..3 -> 29 * 8 to styleId
-                in 4..7 -> 30 * 8 to (styleId - 4)
-                in 8..11 -> 31 * 8 to (styleId - 8)
+            val index = styleRows[styleId]?.templateIndex ?: 0
+            return when (index) {
+                in 0..3 -> 29 * 8 to index
+                in 4..7 -> 30 * 8 to (index - 4)
+                in 8..11 -> 31 * 8 to (index - 8)
                 else -> 29 * 8 to 0
             }
         }
@@ -735,12 +783,17 @@ constructor(
             }
         }
 
-        fun removeRoomFromGrid(player: Player, cellX: Int, cellZ: Int, level: Int) {
+        /** Empties a cell without touching its furniture, for a room that is being relocated. */
+        fun clearRoomCell(player: Player, cellX: Int, cellZ: Int, level: Int) {
             val grid = getGrid(player)
             val idx = gridIndex(cellX, cellZ, level)
             if (idx in grid.indices) {
                 grid[idx] = 0
             }
+        }
+
+        fun removeRoomFromGrid(player: Player, cellX: Int, cellZ: Int, level: Int) {
+            clearRoomCell(player, cellX, cellZ, level)
             clearFurnitureForCell(player, level, cellX, cellZ)
         }
 

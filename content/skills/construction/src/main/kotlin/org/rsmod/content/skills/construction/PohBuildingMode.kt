@@ -273,13 +273,12 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val furnitureName = foundFurniture.name
         val remove = choice2(
-            choice1 = "Yes",
+            choice1 = "Yes.",
             result1 = true,
-            choice2 = "No",
+            choice2 = "No.",
             result2 = false,
-            title = "Remove the ${furnitureName.lowercase()}?",
+            title = "Really remove it?",
         )
         if (!remove) return
 
@@ -336,9 +335,7 @@ class PohBuildingMode @Inject constructor(
                     if (belowLevel >= 0) {
                         removeStairOverlay(player, belowLevel, cell.cellX, cell.cellZ, 0)
                     }
-                    anim("seq.human_poh_build_dwh")
-                    delay(2)
-                    mes("You remove the ${furnitureName.lowercase()}.")
+                    anim(REMOVE_ANIM)
                     with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
                     return
                 }
@@ -348,9 +345,7 @@ class PohBuildingMode @Inject constructor(
                     if (abovePacked != 0 && PohDefinitions.isStairDownRoom(abovePacked shr 2)) {
                         removeStairOverlay(player, aboveLevel, cell.cellX, cell.cellZ, 0)
                         PohInstance.removeRoomFromGrid(player, cell.cellX, cell.cellZ, aboveLevel)
-                        anim("seq.human_poh_build_dwh")
-                        delay(2)
-                        mes("You remove the ${furnitureName.lowercase()}.")
+                        anim(REMOVE_ANIM)
                         with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
                         return
                     }
@@ -359,9 +354,7 @@ class PohBuildingMode @Inject constructor(
                 removeFurniture(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
             }
         }
-        anim("seq.human_poh_build_dwh")
-        delay(2)
-        mes("You remove the ${furnitureName.lowercase()}.")
+        anim(REMOVE_ANIM)
     }
 
     private suspend fun ProtectedAccess.openBuildMenu(event: LocCategoryEvents.Op5) {
@@ -460,22 +453,19 @@ class PohBuildingMode @Inject constructor(
         }
 
         if (!isAdmin) {
-            if (!inv.contains("obj.hammer") && !inv.contains("obj.imcando_hammer")) {
+            if (HAMMERS.none(inv::contains)) {
                 mes("You need a hammer to build that.")
                 return
             }
 
-            val hasSaw = inv.contains("obj.wearable_saw") || hasCrystalSaw
-            if (!hasSaw) {
+            if (!hasCrystalSaw && SAWS.none(inv::contains)) {
                 mes("You need a saw to build that.")
                 return
             }
 
             val missing = furniture.materialCost.mapNotNull { material ->
-                val item = material.t0
-                val needed = material.t1
-                val have = inv.count(item.internalName)
-                if (have < needed) material else null
+                val name = resolveMaterial(material.t0.internalName)
+                if (name == null || inv.count(name) < material.t1) material else null
             }
             if (missing.isNotEmpty()) {
                 mes("You don't have all the required materials.")
@@ -506,11 +496,11 @@ class PohBuildingMode @Inject constructor(
         var stairGoesDown = false
         if (resolvedBuiltLoc != null && PohDefinitions.isStraightStaircase(furniture)) {
             val goUp = choice2(
-                choice1 = "Up.",
+                choice1 = "Up",
                 result1 = true,
-                choice2 = "Down.",
+                choice2 = "Down",
                 result2 = false,
-                title = "Which way should the staircase lead?",
+                title = "Build stairs in which direction?",
             )
             if (!goUp) {
                 stairGoesDown = true
@@ -519,45 +509,35 @@ class PohBuildingMode @Inject constructor(
             }
         }
 
-        if (!isAdmin) {
-            val nailMaterial = furniture.materialCost.firstOrNull { isNailMaterial(it.t0.internalName) }
-            if (nailMaterial != null) {
-                val nailName = nailMaterial.t0.internalName
-                val nailsNeeded = nailMaterial.t1
-                var nailsUsed = 0
-                ifClose()
-                while (nailsUsed < nailsNeeded) {
-                    if (inv.count(nailName) < 1) {
-                        mes("You've run out of nails.")
-                        return
-                    }
-                    anim("seq.human_poh_build")
-                    delay(3)
-                    if (rollNailBend(player.constructionLvl, nailName)) {
-                        invDel(inv, nailName, 1)
-                        mes("You accidentally bend a nail.")
-                    } else {
-                        invDel(inv, nailName, 1)
-                        nailsUsed++
-                    }
-                }
-                for (material in furniture.materialCost) {
-                    if (!isNailMaterial(material.t0.internalName)) {
-                        invDel(inv, material.t0.internalName, material.t1)
-                    }
-                }
+        val nailMaterial =
+            if (isAdmin) null
+            else furniture.materialCost.firstOrNull { isNailMaterial(it.t0.internalName) }
+        val nailObj = nailMaterial?.let { resolveMaterial(it.t0.internalName) }
+
+        // Packet order copied from the live game: animation, then the materials leaving the
+        // backpack, then the sound, then the menu closing, and the experience last.
+        val planting = isPlanting(furniture)
+        if (nailMaterial == null) {
+            if (planting) {
+                anim(PLANT_ANIM)
+                spotanim(PLANT_SPOTANIM, height = PLANT_SPOTANIM_HEIGHT)
             } else {
-                for (material in furniture.materialCost) {
-                    invDel(inv, material.t0.internalName, material.t1)
-                }
-                ifClose()
-                anim("seq.human_poh_build")
-                delay(3)
+                anim(BUILD_ANIM)
             }
-        } else {
-            ifClose()
-            anim("seq.human_poh_build")
-            delay(3)
+        }
+
+        if (!isAdmin) {
+            for (material in furniture.materialCost) {
+                if (material === nailMaterial) continue
+                val name = resolveMaterial(material.t0.internalName) ?: continue
+                invDel(inv, name, material.t1)
+            }
+        }
+
+        if (nailMaterial == null) soundSynth(if (planting) PLANT_SOUND else BUILD_SOUND)
+        ifClose()
+        if (nailMaterial != null && nailObj != null) {
+            if (!driveNails(nailObj, nailMaterial.t1)) return
         }
 
         val cell = getCellInfo(player, markerLoc.coords)
@@ -575,9 +555,7 @@ class PohBuildingMode @Inject constructor(
             if (belowLevel >= 0 && PohInstance.hasRoom(player, cell.cellX, cell.cellZ, belowLevel)) {
                 saveStairOverlay(player, belowLevel, cell.cellX, cell.cellZ, 0, furniture.rowId)
             }
-            val xp = calculateBuildXp(furniture)
-            if (xp > 0.0) statAdvance("stat.construction", xp)
-            mes("You build ${prefixArticle(furniture.name)}.")
+            awardBuildXp(furniture)
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
             return
         }
@@ -587,9 +565,7 @@ class PohBuildingMode @Inject constructor(
             val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
             saveStairOverlay(player, cell.level, cell.cellX, cell.cellZ, hsIndex, savedRowId)
             autoBuildRoomAbove(player, cell, furniture)
-            val xp = calculateBuildXp(furniture)
-            if (xp > 0.0) statAdvance("stat.construction", xp)
-            mes("You build ${prefixArticle(furniture.name)}.")
+            awardBuildXp(furniture)
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
             return
         }
@@ -659,12 +635,7 @@ class PohBuildingMode @Inject constructor(
             }
         }
 
-        val totalXp = calculateBuildXp(furniture)
-        if (totalXp > 0.0) {
-            statAdvance("stat.construction", totalXp)
-        }
-
-        mes("You build ${prefixArticle(furniture.name)}.")
+        awardBuildXp(furniture)
 
         val built = finalBuiltLoc
         if (built != null && (built.width > 1 || built.length > 1)) {
@@ -675,7 +646,7 @@ class PohBuildingMode @Inject constructor(
     private fun autoBuildDungeonBelow(player: Player, cell: CellInfo) {
         val belowLevel = cell.level - 1
         if (belowLevel < 0 || PohInstance.hasRoom(player, cell.cellX, cell.cellZ, belowLevel)) return
-        val dungeon = PohDefinitions.rooms.firstOrNull { it.name.equals("Dungeon stairs", ignoreCase = true) } ?: return
+        val dungeon = PohDefinitions.roomsByRoomType[PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE] ?: return
         val levelReq = dungeon.levelRequirement.firstOrNull()?.t1 ?: 70
         if (player.constructionLvl < levelReq) return
         PohInstance.setRoomGrid(player, cell.cellX, cell.cellZ, belowLevel, dungeon.roomType, cell.rotation)
@@ -740,38 +711,17 @@ class PohBuildingMode @Inject constructor(
         return CellInfo(level, cellX, cellZ, rotation)
     }
 
-    private fun calculateBuildXp(furniture: FurnitureRow): Double {
-        PohDefinitions.buildXp(furniture)?.let { return it.toDouble() }
-        var xp = 0.0
-        for (material in furniture.materialCost) {
-            val name = material.t0.internalName
-            val count = material.t1
-            val perItem = when {
-                name.contains("plank_oak") -> 60.0
-                name.contains("plank_teak") -> 90.0
-                name.contains("plank_mahogany") -> 140.0
-                name.contains("woodplank") -> 29.0
-                name.contains("limestonebrick") -> 20.0
-                name.contains("steel_bar") -> 20.0
-                name.contains("softclay") -> 10.0
-                name.contains("cloth") -> 15.0
-                else -> 0.0
-            }
-            xp += perItem * count
-        }
-        return xp
+    /**
+     * Planting a sapling pays the same amount into Farming as it does into Construction — a bagged
+     * plant 1 gives 31 of each, a bagged plant 2 gives 70 of each, a bagged nice tree 44 of each.
+     */
+    private fun ProtectedAccess.awardBuildXp(furniture: FurnitureRow) {
+        val xp = (PohDefinitions.buildXp(furniture) ?: 0).toDouble()
+        if (xp <= 0.0) return
+        statAdvance("stat.construction", xp)
+        if (isPlanting(furniture)) statAdvance("stat.farming", xp)
     }
 
-    private fun prefixArticle(name: String): String {
-        val lower = name.lowercase()
-        return if (lower.startsWith("a") || lower.startsWith("e") || lower.startsWith("i") ||
-            lower.startsWith("o") || lower.startsWith("u")
-        ) {
-            "an $lower"
-        } else {
-            "a $lower"
-        }
-    }
 
     private fun buildFurnitureDescription(furniture: FurnitureRow): String {
         val materials = furniture.materialCost
@@ -818,20 +768,75 @@ class PohBuildingMode @Inject constructor(
     private fun isNailMaterial(name: String): Boolean =
         name.removePrefix("obj.") in NAIL_OBJS
 
-    private fun rollNailBend(constructionLevel: Int, nailName: String): Boolean {
-        val stripped = nailName.removePrefix("obj.")
-        val baseChance = when (stripped) {
-            "nails_bronze", "any_nails" -> 60
-            "nails_iron" -> 50
-            "nails_black" -> 45
-            "nails" -> 40
-            "nails_mithril" -> 30
-            "nails_adamant" -> 20
-            "nails_rune" -> 10
-            "nails_dragon" -> 5
-            else -> 50
+    /**
+     * Maps a `furniture:material_cost` obj to one the player can actually be holding. Every nailed
+     * piece costs `obj.any_nails`, which is a menu placeholder (it is named "Steel nails" but no
+     * drop or shop ever hands it out), so it stands for whichever real nails are in the backpack.
+     * Inventory order decides which, since the game gives no signal about preferring a tier.
+     */
+    private fun ProtectedAccess.resolveMaterial(name: String): String? {
+        if (name.removePrefix("obj.") != ANY_NAILS) return name
+        return inv.firstNotNullOfOrNull { obj ->
+            obj?.id?.let(ServerCacheManager::getItem)?.internalName?.takeIf {
+                it.removePrefix("obj.") in REAL_NAIL_OBJS
+            }
         }
-        val chance = (baseChance - constructionLevel).coerceAtLeast(0)
+    }
+
+    private fun isPlanting(furniture: FurnitureRow): Boolean =
+        furniture.materialCost.any { it.t0.internalName.startsWith(SAPLING_OBJ_PREFIX) }
+
+    /**
+     * Drives [needed] nails home, one attempt per tick, replaying the build animation every tick
+     * and the hammer every second tick. A bent nail is consumed without counting towards [needed],
+     * so the nails a piece of furniture actually eats is open-ended; the materials have already
+     * been taken by the time this runs, matching the live game, where running dry part-way through
+     * loses them.
+     *
+     * Returns false if the player ran out of nails.
+     */
+    private suspend fun ProtectedAccess.driveNails(nailName: String, needed: Int): Boolean {
+        var driven = 0
+        var tick = 0
+        anim(BUILD_ANIM)
+        soundSynth(BUILD_SOUND)
+        while (driven < needed) {
+            delay(1)
+            tick++
+            if (inv.count(nailName) < 1) {
+                mes("You've run out of nails.")
+                return false
+            }
+            invDel(inv, nailName, 1)
+            if (rollNailBend(nailName)) {
+                spam("You accidentally bend a nail.")
+            } else {
+                spam("You use a nail.")
+                driven++
+            }
+            anim(BUILD_ANIM)
+            if (tick % 2 == 0 || driven == needed) soundSynth(BUILD_SOUND)
+        }
+        return true
+    }
+
+    /**
+     * Chance for a nail to bend, as a percentage. Measured from rsprox captures: iron nails bend
+     * 570 times in 1,416 attempts (40.3%), with no drift across Construction levels 15-32, so the
+     * rate is fixed per nail type rather than scaling with the skill.
+     */
+    private fun rollNailBend(nailName: String): Boolean {
+        val chance = when (nailName.removePrefix("obj.")) {
+            "nails_bronze" -> 50
+            "any_nails", "nails_iron" -> 40
+            "nails" -> 32
+            "nails_black" -> 24
+            "nails_mithril" -> 16
+            "nails_adamant" -> 8
+            "nails_rune" -> 2
+            "nails_dragon" -> 2
+            else -> 40
+        }
         return (1..100).random() <= chance
     }
 
@@ -860,9 +865,27 @@ class PohBuildingMode @Inject constructor(
             "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
         }
 
-        private val NAIL_OBJS =
+        /** Both tools have a wieldable and an off-hand form, and either satisfies the check. */
+        private val HAMMERS =
+            listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
+
+        private val SAWS =
+            listOf("obj.poh_saw", "obj.wearable_saw", "obj.wearable_saw_offhand")
+
+        private const val ANY_NAILS = "any_nails"
+        private const val BUILD_ANIM = "seq.human_poh_build"
+        private const val BUILD_SOUND = "synth.poh_build_wood"
+        private const val REMOVE_ANIM = "seq.human_throw_away"
+        private const val SAPLING_OBJ_PREFIX = "obj.poh_sapling_"
+
+        // Planting a sapling in the garden is the watering-can action, not a build.
+        private const val PLANT_ANIM = "seq.farming_watering"
+        private const val PLANT_SOUND = "synth.farming_watering"
+        private const val PLANT_SPOTANIM = "spotanim.farming_wateringcan_water_spotanim"
+        private const val PLANT_SPOTANIM_HEIGHT = 92
+
+        private val REAL_NAIL_OBJS =
             setOf(
-                "any_nails",
                 "nails",
                 "nails_bronze",
                 "nails_iron",
@@ -872,6 +895,8 @@ class PohBuildingMode @Inject constructor(
                 "nails_rune",
                 "nails_dragon",
             )
+
+        private val NAIL_OBJS = REAL_NAIL_OBJS + ANY_NAILS
 
         val POH_FURNITURE_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_furniture")
         val POH_STAIR_OVERLAY_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_stair_overlay")

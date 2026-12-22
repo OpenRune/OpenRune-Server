@@ -29,6 +29,7 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.forEachRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAdjacentRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
+import org.rsmod.content.skills.construction.PohInstance.Companion.clearRoomCell
 import org.rsmod.content.skills.construction.PohInstance.Companion.removeRoomFromGrid
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
@@ -72,15 +73,8 @@ constructor(
             }
         }
 
-        onIfOpen("interface.poh_viewer") {
-            player.ifSetEvents("component.poh_viewer:move", -1..-1, IfEvent.Op1)
-            player.ifSetEvents("component.poh_viewer:rotate", -1..-1, IfEvent.Op1)
-            player.ifSetEvents("component.poh_viewer:clockwise", -1..-1, IfEvent.Op1)
-            player.ifSetEvents("component.poh_viewer:anticlockwise", -1..-1, IfEvent.Op1)
-            player.ifSetEvents("component.poh_viewer:delete", -1..-1, IfEvent.Op1)
-            player.ifSetEvents("component.poh_viewer:cancel", -1..-1, IfEvent.Op1)
-            player.ifSetEvents("component.poh_viewer:done", -1..-1, IfEvent.Op1)
-        }
+        // The side-panel buttons and the 38 room slots carry `op1=*` in `poh_viewer.if3`, so the
+        // live server arms nothing but the map grid when the viewer opens.
 
         for (slot in viewerRoomSlots()) {
             onIfModalButton(viewerSlotComponent(slot)) { selectRoom(slot) }
@@ -178,7 +172,7 @@ constructor(
             dev.openrune.rscm.RSCM.getRSCM("component.poh_add_room:list"),
             dev.openrune.rscm.RSCM.getRSCM("component.poh_add_room:scrollbar"),
         )
-        ifSetEvents("component.poh_add_room:list", 0..29, IfEvent.PauseButton)
+        ifSetEvents("component.poh_add_room:list", 1..MAX_ROOM_TYPE, IfEvent.PauseButton)
         val input = pauseButton()
         val roomId = input.subcomponent
         val roomRow = PohDefinitions.roomsByRoomType[roomId]
@@ -215,45 +209,46 @@ constructor(
         if (sizeMsg != null) { mes(sizeMsg); return }
 
         val cost = roomRow.cost
+        if (cost > 0 && inv.count("obj.coins") < cost) {
+            mes("You need $cost coins to build that room."); return
+        }
+
+        val doorRotation =
+            if (requiredDoorDirection >= 0) calculateRotation(roomRow, requiredDoorDirection) else 0
+        val rotation = chooseRotation(doorRotation) ?: return
         if (cost > 0) {
             if (inv.count("obj.coins") < cost) { mes("You need $cost coins to build that room."); return }
             invDel(inv, "obj.coins", cost)
         }
-
-        val rotation = if (requiredDoorDirection >= 0) calculateRotation(roomRow, requiredDoorDirection) else 0
         setRoomGrid(player, cellX, cellZ, level, roomRow.roomType, rotation)
-        mes("You build a ${roomRow.name.lowercase()}.")
         rebuildHouse()
-        rotateRoomPrompt(cellX, cellZ, level, roomRow.roomType, rotation)
     }
 
-    private suspend fun ProtectedAccess.rotateRoomPrompt(
-        cellX: Int,
-        cellZ: Int,
-        level: Int,
-        roomType: Int,
-        startRotation: Int,
-    ) {
+    /**
+     * Rotation is settled before the room exists: the client never renders a preview, so each
+     * rotate is just a turn of the pending angle and only Build pays for and places the room.
+     * Returns null when the player cancels, which must leave the house untouched and unbilled.
+     */
+    private suspend fun ProtectedAccess.chooseRotation(startRotation: Int): Int? {
         var rotation = startRotation
         while (true) {
             val choice =
-                choice3(
-                    "Rotate clockwise.",
+                choice4(
+                    "Rotate clockwise",
                     1,
-                    "Rotate anticlockwise.",
+                    "Rotate anticlockwise",
                     2,
-                    "Keep it like this.",
+                    "Build",
                     3,
-                    title = "Rotate the room?",
+                    "Cancel",
+                    4,
                 )
-            if (choice == 3) return
-            rotation =
-                when (choice) {
-                    1 -> (rotation + 1) and 3
-                    else -> (rotation + 3) and 3
-                }
-            setRoomGrid(player, cellX, cellZ, level, roomType, rotation)
-            rebuildHouse()
+            when (choice) {
+                1 -> rotation = (rotation + 1) and 3
+                2 -> rotation = (rotation + 3) and 3
+                3 -> return rotation
+                else -> return null
+            }
         }
     }
 
@@ -268,20 +263,9 @@ constructor(
     // --- Viewer ---
 
     private suspend fun ProtectedAccess.openViewer(reset: Boolean) {
-        if (reset) {
-            player.selectedRoomIndex = 0
-            player.targetPosition = 0
-            player.selectedRoomRotation = 0
-            player.rotatingRoom = false
-            player.selectedRoomId = 0
-            player.internalDoorsFlag = 0
-            player.externalDoorsFlag = 0
-        }
+        if (reset) resetViewerVars()
         ifOpenMainModal("interface.poh_viewer")
         populateViewer(reset)
-        for (slot in viewerRoomSlots()) {
-            player.ifSetEvents(viewerSlotComponent(slot), -1..-1, IfEvent.Op1)
-        }
         ifSetEvents("component.poh_viewer:map", 0 until (MAX_YARD * MAX_YARD * MAX_LEVELS), IfEvent.Op1, IfEvent.Op6)
     }
 
@@ -312,11 +296,14 @@ constructor(
             if (level > maxLevel) maxLevel = level
         }
         val gridLevel = if (reset) 1 else determineViewerLevel()
+        // `[proc,poh_viewer_setlevel]` reads the level out of these two coords: the Dungeon button
+        // needs the low one at 0 to stay clickable, and Upstairs only lights up once the high one
+        // reaches 2, so the top must be the highest level actually holding a room.
         player.runClientScript(
             CS2_VIEWER_FINALISE,
             slotIndex,
             CoordGrid(minX + 1, minZ + 1, 0).packed,
-            CoordGrid(maxX + 1, maxZ + 1, 2).packed,
+            CoordGrid(maxX + 1, maxZ + 1, maxLevel).packed,
             gridLevel,
         )
     }
@@ -339,13 +326,41 @@ constructor(
 
     private fun ProtectedAccess.viewRoom(slot: Int, room: RoomRef) {
         val roomRow = PohDefinitions.roomsByRoomType[room.roomType] ?: return
-        player.selectedRoomIndex = slot
-        player.targetPosition = 0
-        player.selectedRoomRotation = room.rotation
-        player.rotatingRoom = false
-        player.selectedRoomId = room.roomType
-        player.internalDoorsFlag = buildDoorMask(roomRow, room.rotation)
-        player.externalDoorsFlag = calculateExternalDoors(player, room.cellX, room.cellZ, room.level)
+        writeViewerVars(
+            rotation = room.rotation,
+            destination = 0,
+            selectedRoom = slot,
+            roomType = room.roomType,
+            rotating = false,
+            adjacentDoors = calculateExternalDoors(player, room.cellX, room.cellZ, room.level),
+            selectedDoors = buildDoorMask(roomRow, room.rotation),
+        )
+    }
+
+    private fun ProtectedAccess.resetViewerVars() =
+        writeViewerVars(0, 0, 0, 0, rotating = false, adjacentDoors = 0, selectedDoors = 0)
+
+    /**
+     * All seven viewer varbits share `varp.poh_debug` with the building-mode flag, and the live
+     * server rewrites every one of them on each viewer action in this exact order, so a client
+     * watching `{poh_debug}` sees the same sequence of transmits it would from Jagex.
+     */
+    private fun ProtectedAccess.writeViewerVars(
+        rotation: Int,
+        destination: Int,
+        selectedRoom: Int,
+        roomType: Int,
+        rotating: Boolean,
+        adjacentDoors: Int,
+        selectedDoors: Int,
+    ) {
+        player.selectedRoomRotation = rotation
+        player.targetPosition = destination
+        player.selectedRoomIndex = selectedRoom
+        player.selectedRoomId = roomType
+        player.rotatingRoom = rotating
+        player.externalDoorsFlag = adjacentDoors
+        player.internalDoorsFlag = selectedDoors
     }
 
     // --- Move ---
@@ -430,7 +445,7 @@ constructor(
         val roomRow = PohDefinitions.roomsByRoomType[roomType]
         val roomName = roomRow?.name ?: "Unknown"
 
-        val isGarden = roomRow?.name.equals("Garden", ignoreCase = true)
+        val isGarden = roomRow?.roomType == PohDefinitions.GARDEN_ROOM_TYPE
         if (isGarden && countRoomsByType(player, roomType) <= 1) {
             mes("You can't remove your last garden."); return
         }
@@ -548,7 +563,6 @@ constructor(
             // Move linked rooms (column move)
             moveRoomColumn(room, gridX, gridZ, level, newRotation)
         } else {
-            removeRoomFromGrid(player, room.cellX, room.cellZ, room.level)
             setRoomGrid(player, room.cellX, room.cellZ, room.level, room.roomType, newRotation)
         }
 
@@ -563,32 +577,44 @@ constructor(
         val linkedAbove = findLinkedRoom(player, room.cellX, room.cellZ, room.level + 1, room)
 
         // Move main room
-        removeRoomFromGrid(player, room.cellX, room.cellZ, room.level)
+        clearRoomCell(player, room.cellX, room.cellZ, room.level)
         setRoomGrid(player, destX, destZ, destLevel, room.roomType, newRotation)
-        migrateStairOverlays(room.level, room.cellX, room.cellZ, destLevel, destX, destZ)
+        migrateRoomContents(room.level, room.cellX, room.cellZ, destLevel, destX, destZ)
 
         // Move linked below
         if (linkedBelow != null) {
-            removeRoomFromGrid(player, linkedBelow.cellX, linkedBelow.cellZ, linkedBelow.level)
+            clearRoomCell(player, linkedBelow.cellX, linkedBelow.cellZ, linkedBelow.level)
             setRoomGrid(player, destX, destZ, destLevel - 1, linkedBelow.roomType, newRotation)
-            migrateStairOverlays(linkedBelow.level, linkedBelow.cellX, linkedBelow.cellZ, destLevel - 1, destX, destZ)
+            migrateRoomContents(linkedBelow.level, linkedBelow.cellX, linkedBelow.cellZ, destLevel - 1, destX, destZ)
         }
 
         // Move linked above
         if (linkedAbove != null) {
-            removeRoomFromGrid(player, linkedAbove.cellX, linkedAbove.cellZ, linkedAbove.level)
+            clearRoomCell(player, linkedAbove.cellX, linkedAbove.cellZ, linkedAbove.level)
             setRoomGrid(player, destX, destZ, destLevel + 1, linkedAbove.roomType, newRotation)
-            migrateStairOverlays(linkedAbove.level, linkedAbove.cellX, linkedAbove.cellZ, destLevel + 1, destX, destZ)
+            migrateRoomContents(linkedAbove.level, linkedAbove.cellX, linkedAbove.cellZ, destLevel + 1, destX, destZ)
         }
     }
 
-    private fun ProtectedAccess.migrateStairOverlays(
+    /**
+     * Carries a relocated room's built furniture and stair overlays to its new cell. Both are
+     * keyed by cell, so without this the room arrives empty.
+     */
+    private fun ProtectedAccess.migrateRoomContents(
         fromLevel: Int, fromX: Int, fromZ: Int, toLevel: Int, toX: Int, toZ: Int,
     ) {
         if (fromLevel == toLevel && fromX == toX && fromZ == toZ) return
         val prefix = "${fromLevel}_${fromX}_${fromZ}_"
-        val toMove = PohBuildingMode.getStairOverlays(player).filterKeys { it.startsWith(prefix) }
-        for ((key, rowId) in toMove) {
+
+        val furniture = PohBuildingMode.getSavedFurniture(player).filterKeys { it.startsWith(prefix) }
+        for ((key, rowId) in furniture) {
+            val h = key.removePrefix(prefix).toIntOrNull() ?: continue
+            PohBuildingMode.removeFurniture(player, fromLevel, fromX, fromZ, h)
+            PohBuildingMode.saveFurniture(player, toLevel, toX, toZ, h, rowId)
+        }
+
+        val overlays = PohBuildingMode.getStairOverlays(player).filterKeys { it.startsWith(prefix) }
+        for ((key, rowId) in overlays) {
             val h = key.removePrefix(prefix).toIntOrNull() ?: continue
             PohBuildingMode.removeStairOverlay(player, fromLevel, fromX, fromZ, h)
             PohBuildingMode.saveStairOverlay(player, toLevel, toX, toZ, h, rowId)
@@ -648,7 +674,6 @@ constructor(
 
         val rotation = player.selectedRoomRotation
         setRoomGrid(player, gridX, gridZ, level, roomRow.roomType, rotation)
-        mes("You build a ${roomRow.name.lowercase()}.")
         rebuildHouse()
     }
 
@@ -780,6 +805,13 @@ constructor(
     }
 
     companion object {
+        /**
+         * The highest room type `[clientscript,poh_add_room_init]` puts in the list, and so the
+         * last subcomponent the client can resume on. The list itself is built client-side from
+         * `poh_room:button`, so the server only has to arm the range.
+         */
+        private const val MAX_ROOM_TYPE = 29
+
         private const val BASE_ROOM_LIMIT = 24
         private const val FIRST_BONUS_LEVEL = 26
         private const val BONUS_LEVEL_INTERVAL = 6

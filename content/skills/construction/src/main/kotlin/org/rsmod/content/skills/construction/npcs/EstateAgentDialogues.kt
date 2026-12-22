@@ -1,13 +1,18 @@
 package org.rsmod.content.skills.construction.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.EnumHelper
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseConstructionLvl
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
+import org.rsmod.api.table.construction.ConstructionHouseLocationRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.skills.construction.PohDefinitions
+import org.rsmod.content.skills.construction.PohDefinitions.GARDEN_ROOM_TYPE
 import org.rsmod.content.skills.construction.PohInstance.Companion.GRID_CENTER
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
@@ -33,7 +38,7 @@ class EstateAgentDialogues : PluginScript() {
         startDialogue(npc) {
             chatPlayer(happy, "Can you move my house please?")
             chatNpc(neutral, "Where would you like it moved to?")
-            houseRelocationPageOne()
+            houseRelocationMenu()
         }
     }
 
@@ -44,7 +49,7 @@ class EstateAgentDialogues : PluginScript() {
                 neutral,
                 "My magic can rebuild the house in a completely new style! What style would you like?",
             )
-            houseDecorationPageOne()
+            houseStyleMenu()
         }
     }
 
@@ -57,27 +62,18 @@ class EstateAgentDialogues : PluginScript() {
                 "Tell me about that skillcape you're wearing."
             }
 
-        chatNpc(happy, "Hello. Welcome to the Gielinor Housing Agency! What can I do for you?")
+        chatNpc(neutral, "Hello. Welcome to the Gielinor Housing Agency! What can I do for you?")
         if (!ownsHouse) {
             when (
-                choice5(
+                choice2(
                     "How can I get a house?",
                     1,
-                    "Could I have a Construction guide book?",
-                    2,
                     "Tell me about houses!",
-                    3,
-                    capeOption,
-                    4,
-                    "Never mind.",
-                    5,
+                    2,
                 )
             ) {
                 1 -> buyHouse()
-                2 -> constructionGuideBook()
-                3 -> tellMeAboutHouses()
-                4 -> capeOptionDialogue(capeOption)
-                5 -> chatPlayer(neutral, "Never mind.")
+                2 -> tellMeAboutHouses()
             }
         } else {
             when (
@@ -86,7 +82,7 @@ class EstateAgentDialogues : PluginScript() {
                     1,
                     "Can you redecorate my house please?",
                     2,
-                    "Could I have a Construction guide book?",
+                    "Could I have a Construction guidebook?",
                     3,
                     "Tell me about houses!",
                     4,
@@ -104,21 +100,24 @@ class EstateAgentDialogues : PluginScript() {
     }
 
     private suspend fun Dialogue.buyHouse() {
-        chatPlayer(happy, "How can I get a house?")
+        chatPlayer(quiz, "How can I get a house?")
         chatNpc(
-            happy,
-            "I can sell you a starting house in Rimmington for 1000 coins. As you increase your Construction skill you will be able to have your house moved to other areas and redecorated in other styles.",
+            neutral,
+            "I can sell you a starting house in Rimmington for 1000 coins. As you increase your construction skill you will be able to have your house moved to other areas and redecorated in other styles.",
         )
-        chatNpc(happy, "Do you want to buy a starter house?")
+        chatNpc(quiz, "Do you want to buy a starter house?")
         when (
             choice2(
                 "Yes please!",
                 1,
-                "No thanks.",
+                "No thanks",
                 2,
             )
         ) {
-            1 -> completePurchase()
+            1 -> {
+                chatPlayer(happy, "Yes please!")
+                completePurchase()
+            }
             2 -> chatPlayer(neutral, "No thanks.")
         }
     }
@@ -135,9 +134,7 @@ class EstateAgentDialogues : PluginScript() {
             return
         }
 
-        val garden = PohDefinitions.rooms.firstOrNull {
-            it.name.equals("Garden", ignoreCase = true)
-        }
+        val garden = PohDefinitions.roomsByRoomType[GARDEN_ROOM_TYPE]
         if (garden == null) {
             access.invAdd(access.inv, "obj.coins", HOUSE_COST)
             chatNpc(sad, "Something went wrong. Please try again later.")
@@ -145,17 +142,17 @@ class EstateAgentDialogues : PluginScript() {
         }
 
         with(access) {
-            pohHouseLocation = 0
-            pohHouseStyle = 0
+            pohHouseLocation = STARTER_LOCATION
+            pohHouseStyle = STARTER_STYLE
         }
         setRoomGrid(player, GRID_CENTER, GRID_CENTER, 1, garden.roomType, 0)
 
         chatNpc(
-            happy,
+            neutral,
             "Thank you. Go through the Rimmington house portal and you will find your house ready for you to start building in it.",
         )
         chatNpc(
-            happy,
+            neutral,
             "This book will help you to start building your house.",
         )
         if (access.inv.freeSpace() >= 1) {
@@ -166,47 +163,34 @@ class EstateAgentDialogues : PluginScript() {
     private suspend fun Dialogue.moveHouse() {
         chatPlayer(happy, "Can you move my house please?")
         chatNpc(neutral, "Where would you like it moved to?")
-        houseRelocationPageOne()
+        houseRelocationMenu()
     }
 
-    private suspend fun Dialogue.houseRelocationPageOne() {
-        when (
-            choice5(
-                "Rimmington",
-                1,
-                "Taverley",
-                2,
-                "Pollnivneach",
-                3,
-                "Hosidius",
-                4,
-                "Next page",
-                5,
-            )
-        ) {
-            5 -> houseRelocationPageTwo()
-            else -> Unit
+    /**
+     * One list rather than the paged chat menus: the live game sends `[clientscript,menu]` with
+     * every area at once, sorted by price, and resumes on a zero-based index into it.
+     */
+    private suspend fun Dialogue.houseRelocationMenu() {
+        val areas = ConstructionHouseLocationRow.all().sortedBy { it.menuOrder }
+        val labels = areas.map { "${locationName(it.locationId)} (${formatCoins(it.cost)})" }
+        val picked = areas.getOrNull(access.menu("Select a New Location", hotkeys = true, labels))
+        if (picked == null) return
+        val name = locationName(picked.locationId)
+        if (with(access) { pohHouseLocation } == picked.locationId) {
+            chatNpc(neutral, "Your house is already in $name.")
+            return
         }
-    }
-
-    private suspend fun Dialogue.houseRelocationPageTwo() {
-        when (
-            choice5(
-                "Rellekka",
-                1,
-                "Brimhaven",
-                2,
-                "Yanille",
-                3,
-                "Prifddinas",
-                4,
-                "First page",
-                5,
-            )
-        ) {
-            5 -> houseRelocationPageOne()
-            else -> Unit
+        chatPlayer(happy, "To $name please!")
+        if (access.inv.count("obj.coins") < picked.cost) {
+            chatNpc(neutral, "You don't have enough coins for that.")
+            return
         }
+        if (access.invDel(access.inv, "obj.coins", count = picked.cost, strict = true).failure) {
+            chatNpc(neutral, "You don't have enough coins for that.")
+            return
+        }
+        with(access) { pohHouseLocation = picked.locationId }
+        chatNpc(happy, "Your house has been moved to $name.")
     }
 
     private suspend fun Dialogue.redecorateHouse() {
@@ -215,45 +199,15 @@ class EstateAgentDialogues : PluginScript() {
             neutral,
             "My magic can rebuild the house in a completely new style! What style would you like?",
         )
-        houseDecorationPageOne()
+        houseStyleMenu()
     }
 
-    private suspend fun Dialogue.houseDecorationPageOne() {
-        val style = choice5(
-            "Basic wood", 0,
-            "Basic stone", 1,
-            "Whitewashed stone", 2,
-            "Fremennik-style wood", 3,
-            "Next page", -1,
-        )
-        if (style == -1) houseDecorationPageTwo()
-        else applyStyle(style)
-    }
-
-    private suspend fun Dialogue.houseDecorationPageTwo() {
-        val style = choice5(
-            "Tropical wood", 4,
-            "Fancy stone", 5,
-            "Deathly mansion", 6,
-            "Twisted theme", 7,
-            "Next page", -1,
-        )
-        if (style == -1) houseDecorationPageThree()
-        else applyStyle(style)
-    }
-
-    private suspend fun Dialogue.houseDecorationPageThree() {
-        val style = choice4(
-            "Hosidius house", 8,
-            "Cosy cabin", 9,
-            "Back to start", -2,
-            "Cancel", -3,
-        )
-        when (style) {
-            -2 -> houseDecorationPageOne()
-            -3 -> {}
-            else -> applyStyle(style)
-        }
+    private suspend fun Dialogue.houseStyleMenu() {
+        val styles = ConstructionHouseStyleRow.all().sortedBy { it.styleId }
+        val labels = styles.map { "${it.name} - ${it.costLabel}" } + "Cancel"
+        val index = access.menu("Choose a style:", hotkeys = true, labels)
+        val picked = styles.getOrNull(index) ?: return
+        applyStyle(picked.styleId)
     }
 
     private suspend fun Dialogue.applyStyle(styleId: Int) {
@@ -399,7 +353,31 @@ class EstateAgentDialogues : PluginScript() {
         chatNpc(happy, "Great! Here you go.")
     }
 
+    /** Area names come straight out of `enum.poh_house_locations`, keyed by the same id the varbit holds. */
+    private fun locationName(locationId: Int): String =
+        HOUSE_LOCATION_NAMES[locationId] ?: "nowhere"
+
+    private fun formatCoins(amount: Int): String =
+        amount.toString().reversed().chunked(3).joinToString(",").reversed()
+
     private companion object {
         private const val HOUSE_COST = 1_000
+
+        private val HOUSE_LOCATION_NAMES: Map<Int, String> by lazy {
+            EnumHelper.of("enum.poh_house_locations".asRSCM(RSCMType.ENUM))
+                .enum
+                .values
+                .entries
+                .mapNotNull { (key, value) ->
+                    val id = (key as? Number)?.toInt() ?: return@mapNotNull null
+                    val name = value as? String ?: return@mapNotNull null
+                    id to name
+                }
+                .toMap()
+        }
+
+        /** A new house is Basic wood in Rimmington; both vars are 1-based, 0 meaning "no house". */
+        private const val STARTER_LOCATION = 1
+        private const val STARTER_STYLE = 1
     }
 }

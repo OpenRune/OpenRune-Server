@@ -85,7 +85,7 @@ class DungeonActions @Inject constructor(
                 return
             }
             val dungeonRoom =
-                PohDefinitions.rooms.firstOrNull { it.name.equals("Dungeon stairs", ignoreCase = true) }
+                PohDefinitions.roomsByRoomType[PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE]
             if (dungeonRoom == null) {
                 mes("You can't build a dungeon here.")
                 return

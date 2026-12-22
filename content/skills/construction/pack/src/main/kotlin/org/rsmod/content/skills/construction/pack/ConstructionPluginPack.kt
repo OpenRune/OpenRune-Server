@@ -9,6 +9,7 @@ class ConstructionPluginPack : PluginPack() {
             ConstructionCostumeUnit.table(),
             ConstructionFurnitureXp.table(),
             ConstructionHotspotMarker.table(),
+            ConstructionHouseLocation.table(),
             ConstructionHouseStyle.table(),
             ConstructionLocOverride.table(),
             ConstructionMultiTile.table(),

@@ -24,6 +24,10 @@ data class MultiTileDef(
 )
 
 object PohDefinitions {
+    /** Room types as `[clientscript,poh_add_room_init]` lists them; `poh_room:room_type` matches. */
+    const val GARDEN_ROOM_TYPE = 2
+    const val DUNGEON_STAIRS_ROOM_TYPE = 19
+
     private val logger = InlineLogger()
 
     private val BUILT_FURNITURE_CATEGORY: Int by lazy {
@@ -53,11 +57,11 @@ object PohDefinitions {
         return hotspot.builddata
     }
 
-    private val furnitureXpByName: Map<String, Int> by lazy {
-        ConstructionFurnitureXpRow.all().associate { it.name to it.xp }
+    private val furnitureXpByRow: Map<Int, Int> by lazy {
+        ConstructionFurnitureXpRow.all().associate { it.furniture.rowId to it.xp }
     }
 
-    fun buildXp(furniture: FurnitureRow): Int? = furnitureXpByName[furniture.name]
+    fun buildXp(furniture: FurnitureRow): Int? = furnitureXpByRow[furniture.rowId]
 
     // Multi-tile definitions keyed by furniture obj name with its prefix stripped (e.g. `poh_rug_1`)
     private var multiTileDefs: Map<String, MultiTileDef> = emptyMap()

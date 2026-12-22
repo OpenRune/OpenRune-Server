@@ -6,13 +6,14 @@ import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.concurrent.ConcurrentHashMap
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.map.CoordGrid
 
@@ -28,47 +29,37 @@ constructor(
 
     private var Player.servantTypeVarbit: Int by intVarBit("varbit.poh_servant_type")
 
-    fun getState(player: Player): ServantState? {
-        try {
-            val raw = player.attr[ServantState.ATTR] ?: return null
-            if (raw is ServantState) return raw
-            @Suppress("UNCHECKED_CAST")
-            return deserializeState(player, raw as Any)
-        } catch (_: ClassCastException) {
-            // Persisted data incompatible — clear it
-            player.attr.remove(ServantState.ATTR)
-            return null
-        }
-    }
+    private var Player.servantPayVarbit: Int by intVarBit("varbit.poh_servant_pay")
 
-    @Suppress("UNCHECKED_CAST")
-    private fun deserializeState(player: Player, raw: Any): ServantState? {
-        try {
-            val map = raw as Map<String, Any?>
-            val typeName = map["type"] as? String ?: return null
-            val type = ServantType.entries.firstOrNull { it.name == typeName } ?: return null
-            val phaseName = map["phase"] as? String ?: "Idle"
-            val phase = ServantState.Phase.entries.firstOrNull { it.name == phaseName } ?: ServantState.Phase.Idle
-            val tripsUntilPay = (map["tripsUntilPay"] as? Number)?.toInt() ?: ServantState.TRIPS_PER_PAYMENT
-            val returnTick = (map["returnTick"] as? Number)?.toInt() ?: 0
-            val heldRaw = map["heldItems"] as? List<*> ?: emptyList<Any>()
-            val heldItems = heldRaw.mapNotNull { entry ->
-                if (entry is List<*> && entry.size == 2) {
-                    val objId = (entry[0] as? Number)?.toInt() ?: return@mapNotNull null
-                    val count = (entry[1] as? Number)?.toInt() ?: return@mapNotNull null
-                    objId to count
-                } else null
-            }.toMutableList()
-            val state = ServantState(type, phase, tripsUntilPay, heldItems, returnTick)
-            player.attr[ServantState.ATTR] = state
-            return state
-        } catch (_: Exception) {
-            return null
-        }
+    /** Where a servant's fetched items wait. Permanent, so a logout mid-trip cannot eat them. */
+    fun heldInv(player: Player): Inventory = player.invMap.getOrPut("inv.poh_servant_inv")
+
+    /**
+     * Rebuilds the servant from the vars and inventory that actually persist. Only the trip in
+     * progress is session state, so a player who logs out mid-trip finds the servant waiting with
+     * the goods rather than losing both.
+     */
+    fun getState(player: Player): ServantState? {
+        player.attr[ServantState.ATTR]?.let { return it }
+        val typeId = player.servantTypeVarbit
+        if (typeId <= 0) return null
+        val type = ServantType.fromOrdinal(typeId - 1) ?: return null
+        val tripsUntilPay = player.servantPayVarbit.takeIf { it > 0 } ?: ServantState.TRIPS_PER_PAYMENT
+        val phase =
+            if (heldInv(player).isNotEmpty()) {
+                ServantState.Phase.AwaitingPickup
+            } else {
+                ServantState.Phase.Idle
+            }
+        val state = ServantState(type, phase, tripsUntilPay)
+        player.attr[ServantState.ATTR] = state
+        return state
     }
 
     fun setState(player: Player, state: ServantState) {
         player.attr[ServantState.ATTR] = state
+        player.servantTypeVarbit = state.type.ordinal + 1
+        player.servantPayVarbit = state.tripsUntilPay.coerceIn(0, SERVANT_PAY_MAX)
     }
 
     fun getServantNpc(player: Player): Npc? {
@@ -124,7 +115,10 @@ constructor(
 
     fun sendOnTrip(player: Player, items: List<Pair<Int, Int>>) {
         val state = getState(player) ?: return
-        state.heldItems = items.toMutableList()
+        val held = heldInv(player)
+        for ((objId, count) in items) {
+            player.invAdd(held, objId, count)
+        }
         state.phase = ServantState.Phase.Fetching
         state.returnTick = mapClock + state.type.tripTicks
         setState(player, state)
@@ -134,17 +128,19 @@ constructor(
 
     companion object {
         const val SERVANT_RETURN_TIMER = "timer.poh_servant_return"
+
+        /** `varbit.poh_servant_pay` is six bits wide. */
+        private const val SERVANT_PAY_MAX = 63
     }
 
     fun hireServant(player: Player, type: ServantType) {
-        val state = ServantState(type = type)
-        setState(player, state)
-        VarPlayerIntMapSetter.set(player, "varbit.poh_servant_type", type.ordinal + 1)
+        setState(player, ServantState(type = type))
     }
 
     fun fireServant(player: Player) {
         despawnServant(player)
         player.attr.remove(ServantState.ATTR)
-        VarPlayerIntMapSetter.set(player, "varbit.poh_servant_type", 0)
+        player.servantTypeVarbit = 0
+        player.servantPayVarbit = 0
     }
 }

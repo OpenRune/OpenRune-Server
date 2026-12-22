@@ -252,6 +252,7 @@ constructor(
         if (part.rowId == RuinsParts.ANTECHAMBER.rowId) {
             furnishAntechamber(player, copy)
         }
+        populate(copy, part)
 
         if (part.campVarbit != null && !part.built(player)) {
             unbuildCamp(copy, part)
@@ -281,6 +282,19 @@ constructor(
                 LocAngle.West,
                 LocShape.CentrepieceStraight,
             )
+        }
+    }
+
+    /**
+     * `RegionRegistry.registerZone` copies scenery and collision but not npcs, so a private copy
+     * of the ruins arrives empty. These rows repeat the map's own spawns for the copied zones.
+     */
+    private fun populate(copy: RuinsCopy, part: PmoonRuinsPartsRow) {
+        for (row in RuinsParts.SPAWNS) {
+            if (row.part?.id != part.rowId) continue
+            val npc = row.npcGameval ?: continue
+            val tile = row.tile ?: continue
+            spawn(copy, npc, tile)
         }
     }
 

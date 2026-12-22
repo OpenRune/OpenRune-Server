@@ -54,7 +54,7 @@ constructor(
                 player.mes("Servant: ${state.type.displayName}")
                 player.mes("Phase: ${state.phase}")
                 player.mes("Trips until pay: ${state.tripsUntilPay}")
-                player.mes("Held items: ${state.heldItems.size}")
+                player.mes("Held items: ${servantNpc.heldInv(player).occupiedSpace()}")
             }
         }
     }

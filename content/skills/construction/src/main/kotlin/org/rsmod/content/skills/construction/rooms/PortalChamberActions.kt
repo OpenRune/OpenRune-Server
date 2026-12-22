@@ -1,17 +1,21 @@
 package org.rsmod.content.skills.construction.rooms
 
+import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseMagicLvl
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PortalChamberActions : PluginScript() {
+class PortalChamberActions
+@Inject
+constructor(private val pohInstance: PohInstance) : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (focusName in FOCUS_LOC_NAMES) {
@@ -95,6 +99,9 @@ class PortalChamberActions : PluginScript() {
             return
         }
         teleport(dest.coords)
+        // Leaving by portal has to drop the house session, or re-entry treats the player's
+        // overworld position as a house-relative offset.
+        pohInstance.clearRegion(player)
     }
 
     private fun getDestinationMap(player: Player): MutableMap<String, Int> {

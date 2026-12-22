@@ -5,8 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.EnumHelper
-import org.rsmod.api.invtx.invAdd
-import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.runClientScript
@@ -19,6 +18,7 @@ import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.table.construction.ConstructionCostumeUnitRow
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -127,8 +127,10 @@ class CostumeRoomActions : PluginScript() {
         if (backing.count(name) > 0) {
             return
         }
-        invDel(inv, name, 1)
-        player.invAdd(backing, name, 1)
+        if (!moveOne(inv, backing, obj.id)) {
+            mes("There isn't enough space to store that.")
+            return
+        }
         copyBackingToDisplay(row)
         player.renderCostumeUnit(row)
     }
@@ -146,8 +148,10 @@ class CostumeRoomActions : PluginScript() {
         if (backing.count(name) <= 0) {
             return
         }
-        invDel(backing, name, 1)
-        player.invAdd(inv, name, 1)
+        if (!moveOne(backing, inv, obj.id)) {
+            mes("You don't have enough inventory space to take that.")
+            return
+        }
         copyBackingToDisplay(row)
         player.renderCostumeUnit(row)
     }
@@ -162,18 +166,34 @@ class CostumeRoomActions : PluginScript() {
             if (item.id !in storable) {
                 continue
             }
-            val name = getInvObj(item).internalName
-            if (backing.count(name) > 0) {
+            if (backing.count(getInvObj(item).internalName) > 0) {
                 continue
             }
-            invDel(inv, name, 1)
-            player.invAdd(backing, name, 1)
+            if (!moveOne(inv, backing, item.id, fromSlot = slot)) {
+                mes("There isn't enough space to store that.")
+                break
+            }
             changed = true
         }
         if (changed) {
             copyBackingToDisplay(row)
             player.renderCostumeUnit(row)
         }
+    }
+
+    /**
+     * Moves exactly one of [objId] between two inventories as a single strict transaction, so a
+     * destination with no room leaves the item where it was rather than consuming it.
+     */
+    internal fun ProtectedAccess.moveOne(
+        from: Inventory,
+        into: Inventory,
+        objId: Int,
+        fromSlot: Int? = null,
+    ): Boolean {
+        val slot = fromSlot ?: from.indices.firstOrNull { from[it]?.id == objId } ?: return false
+        return player.invTransfer(from = from, fromSlot = slot, count = 1, into = into, strict = true)
+            .success
     }
 
     private fun ProtectedAccess.copyBackingToDisplay(row: ConstructionCostumeUnitRow) {

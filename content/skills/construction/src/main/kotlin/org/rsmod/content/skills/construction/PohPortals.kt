@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.events.interact.LocEvents
@@ -11,6 +12,7 @@ import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.content.skills.construction.servants.ServantState
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onProtectedEvent
@@ -155,16 +157,30 @@ constructor(
             }
         }
 
+        onIfOpen("interface.poh_options") {
+            player.ifSetText(
+                "component.poh_options:roomcount",
+                "Number of rooms: ${PohInstance.countRooms(player)}",
+            )
+        }
+        onIfOverlayButton("component.poh_options:expel_guests") { expelGuests() }
         onIfOverlayButton("component.poh_options:build_mode_on") {
+            if (!inOwnHouse()) return@onIfOverlayButton
             with(pohInstance) { enterHouse(buildingMode = true) }
         }
         onIfOverlayButton("component.poh_options:build_mode_off") {
+            if (!inOwnHouse()) return@onIfOverlayButton
             with(pohInstance) { enterHouse(buildingMode = false) }
         }
         onIfOverlayButton("component.poh_options:leave_house") {
+            if (!pohInstance.isInHouse(player)) {
+                mes("You aren't in a house.")
+                return@onIfOverlayButton
+            }
             with(pohInstance) { leaveHouse() }
         }
         onIfOverlayButton("component.poh_options:call_servant") {
+            if (!inOwnHouse()) return@onIfOverlayButton
             if (servantNpc.getState(player) == null) {
                 mes("You don't have a servant.")
                 return@onIfOverlayButton
@@ -326,15 +342,48 @@ constructor(
         with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
     }
 
+    /**
+     * House Options sits in the settings sidebar and so is reachable anywhere. Anything that
+     * rebuilds or moves the player has to confirm they are standing in a house they own first.
+     */
+    private fun ProtectedAccess.inOwnHouse(): Boolean {
+        val session = pohInstance.hostSession(player.slotId)
+        if (session == null || !pohInstance.isInHouse(player)) {
+            mes("You aren't in your house.")
+            return false
+        }
+        return true
+    }
+
+    private suspend fun ProtectedAccess.expelGuests() {
+        val session = pohInstance.hostSession(player.slotId)
+        if (session == null) {
+            mes("You aren't in your house.")
+            return
+        }
+        val guestSlots = session.occupants.filter { it != player.slotId }
+        if (guestSlots.isEmpty()) {
+            mes("There are no guests in your house.")
+            return
+        }
+        // Resolved up front: each ejection mutates `occupants`, which this is iterating.
+        val guests = guestSlots.mapNotNull { playerList[it] }
+        for (guest in guests) {
+            protectedAccess.launch(guest) { with(pohInstance) { leaveHouse() } }
+        }
+    }
+
     private suspend fun ProtectedAccess.homePortal() {
         when (
-            choice3(
-                "Enter house.",
+            choice4(
+                "Go to your house",
                 1,
-                "Enter house (building mode).",
+                "Go to your house (building mode)",
                 2,
-                "Visit a friend's house.",
+                "Go to a friend's house",
                 3,
+                "Cancel",
+                4,
             )
         ) {
             1 -> enterFromPortal()

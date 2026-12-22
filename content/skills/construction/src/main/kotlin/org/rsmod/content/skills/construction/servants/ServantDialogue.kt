@@ -345,20 +345,9 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.giveItems(state: ServantState) {
-        for ((objId, count) in state.heldItems) {
-            val freeSlots = inv.freeSpace()
-            val canFit = minOf(count, freeSlots)
-            if (canFit > 0) {
-                player.invAdd(inv, objId, canFit)
-            }
-            val overflow = count - canFit
-            if (overflow > 0) {
-                player.invAdd(bank, objId, overflow)
-                mes("Some items have been sent to your bank.")
-            }
-        }
-        state.heldItems.clear()
+    internal fun ProtectedAccess.giveItems(state: ServantState) {
+        val banked = handBackHeldItems(player, servantNpc.heldInv(player), inv, bank)
+        if (banked) mes("Some items have been sent to your bank.")
         state.tripsUntilPay--
         if (state.tripsUntilPay <= 0) {
             val wage = state.type.wagePerTrip
