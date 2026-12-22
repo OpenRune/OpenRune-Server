@@ -53,7 +53,7 @@ public val lesserDemonDropTableRegular: RSDropTable<Player, DropRollItem> = RSDr
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 50 weight "obj.arceuus_corpse_demon" count 1
+        1 outOf 50 weight "obj.arceuus_corpse_demon_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_lesserdemon" count 1
     },
 )
@@ -90,7 +90,7 @@ public val lesserDemonDropTableWilderness: RSDropTable<Player, DropRollItem> = R
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
-        1 outOf 50 weight "obj.arceuus_corpse_demon" count 1
+        1 outOf 50 weight "obj.arceuus_corpse_demon_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_lesserdemon" count 1
     },
 )

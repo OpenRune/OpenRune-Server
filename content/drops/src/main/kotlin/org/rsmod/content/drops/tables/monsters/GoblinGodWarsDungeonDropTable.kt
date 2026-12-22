@@ -57,7 +57,7 @@ public val goblinGodWarsDungeonDropTable: RSDropTable<Player, DropRollItem> = RS
         1 outOf 11 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }
-        1 outOf 30 weight "obj.arceuus_corpse_goblin" count 1
+        1 outOf 30 weight "obj.arceuus_corpse_goblin_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_goblin" count 1
         1 outOf 80 chance clue(ClueTier.Beginner)
         1 outOf 121 chance clue(ClueTier.Easy) { player -> !player.hasWildernessClueBoost() }

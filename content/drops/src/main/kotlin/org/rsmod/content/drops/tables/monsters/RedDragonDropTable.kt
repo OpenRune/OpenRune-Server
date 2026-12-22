@@ -63,7 +63,7 @@ public val redDragonDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         }
         1 outOf 10 weight "obj.hosdun_sun_page" count 1
         1 outOf 10 weight "obj.hosdun_temple_page" count 1
-        1 outOf 40 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_dragon_initial" count 1
         1 outOf 50 weight "obj.hosdun_grubby_key" count 1
         onBuilder { brimstoneKeyRoll() }
         1 outOf 121 chance clue(ClueTier.Hard)

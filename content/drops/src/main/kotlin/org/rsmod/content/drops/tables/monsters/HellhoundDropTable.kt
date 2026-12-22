@@ -28,7 +28,7 @@ public val hellhoundDropTableRegular: RSDropTable<Player, DropRollItem> = RSDrop
         40 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 40 weight "obj.arceuus_corpse_hellhound" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_hellhound_initial" count 1
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }
@@ -49,7 +49,7 @@ public val hellhoundDropTableWilderness: RSDropTable<Player, DropRollItem> = RSD
         16383 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 40 weight "obj.arceuus_corpse_hellhound" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_hellhound_initial" count 1
         1 outOf 3 weight "obj.looting_bag" count 1 condition { player ->
             player.shouldDropLootingBag()
         }

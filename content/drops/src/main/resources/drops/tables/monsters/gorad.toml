@@ -32,7 +32,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 30
-obj = "obj.arceuus_corpse_ogre"
+obj = "obj.arceuus_corpse_ogre_initial"
 count = 1
 
 [[tertiary]]

@@ -4,7 +4,7 @@ brimstone_key_roll = true
 brimstone_key_roll_konar_bonus = true
 
 [[guaranteed]]
-obj = "obj.arceuus_corpse_abyssal"
+obj = "obj.arceuus_corpse_abyssal_initial"
 count = 1
 
 [main]

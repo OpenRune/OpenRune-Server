@@ -49,7 +49,7 @@ public val blackKnightTitanDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         18 weight SharedDropTables.seed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 25 weight "obj.arceuus_corpse_giant" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_giant_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_giant" count 1
         1 outOf 50 chance clue(ClueTier.Beginner)
     },

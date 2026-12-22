@@ -18,5 +18,5 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 35
-obj = "obj.arceuus_corpse_monkey"
+obj = "obj.arceuus_corpse_monkey_initial"
 count = 1

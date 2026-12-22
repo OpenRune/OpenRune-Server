@@ -110,7 +110,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 35
-obj = "obj.arceuus_corpse_goblin"
+obj = "obj.arceuus_corpse_goblin_initial"
 count = 1
 
 [[tertiary]]

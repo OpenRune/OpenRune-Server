@@ -53328,3 +53328,186 @@ weaponCategory="PoweredStaff"
 "param.bas_walk_f"="seq.human_halberdwalk_f"
 "param.bas_walk_b"="seq.human_halberdwalk_b"
 
+
+[[item]]
+id = "obj.arceuus_corpse_goblin_initial"
+inherit = "obj.arceuus_corpse_goblin_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_goblin"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_monkey_initial"
+inherit = "obj.arceuus_corpse_monkey_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_monkey"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_imp_initial"
+inherit = "obj.arceuus_corpse_imp_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_imp"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_minotaur_initial"
+inherit = "obj.arceuus_corpse_minotaur_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_minotaur"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_scorpion_initial"
+inherit = "obj.arceuus_corpse_scorpion_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_scorpion"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_bear_initial"
+inherit = "obj.arceuus_corpse_bear_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_bear"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_unicorn_initial"
+inherit = "obj.arceuus_corpse_unicorn_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_unicorn"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_dog_initial"
+inherit = "obj.arceuus_corpse_dog_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_dog"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_chaosdruid_initial"
+inherit = "obj.arceuus_corpse_chaosdruid_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_chaosdruid"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_giant_initial"
+inherit = "obj.arceuus_corpse_giant_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_giant"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_ogre_initial"
+inherit = "obj.arceuus_corpse_ogre_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_ogre"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_elf_initial"
+inherit = "obj.arceuus_corpse_elf_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_elf"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_troll_initial"
+inherit = "obj.arceuus_corpse_troll_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_troll"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_horror_initial"
+inherit = "obj.arceuus_corpse_horror_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_horror"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_kalphite_initial"
+inherit = "obj.arceuus_corpse_kalphite_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_kalphite"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_dagannoth_initial"
+inherit = "obj.arceuus_corpse_dagannoth_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_dagannoth"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_bloodveld_initial"
+inherit = "obj.arceuus_corpse_bloodveld_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_bloodveld"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_tzhaar_initial"
+inherit = "obj.arceuus_corpse_tzhaar_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_tzhaar"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_demon_initial"
+inherit = "obj.arceuus_corpse_demon_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_demon"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_hellhound_initial"
+inherit = "obj.arceuus_corpse_hellhound_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_hellhound"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_aviansie_initial"
+inherit = "obj.arceuus_corpse_aviansie_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_aviansie"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_abyssal_initial"
+inherit = "obj.arceuus_corpse_abyssal_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_abyssal"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_dragon_initial"
+inherit = "obj.arceuus_corpse_dragon_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_dragon"
+transformtemplate="obj.template_for_transform"

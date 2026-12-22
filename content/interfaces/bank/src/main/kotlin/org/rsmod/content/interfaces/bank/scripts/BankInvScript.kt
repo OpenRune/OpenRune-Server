@@ -248,7 +248,7 @@ constructor(
 
         val tab = selectedTab
 
-        val bankType = uncert(objType)
+        val bankType = untransform(uncert(objType))
         val placeholder = placeholder(bankType)
         val containedObjSlot = bank.indexOfFirst { it?.id == bankType.id || it?.id == placeholder.id }
         val prioritySlot =
@@ -292,6 +292,7 @@ constructor(
                     this.intoCapacity = bankCapacity
                     this.count = count
                     this.uncert = true
+                    this.untransform = true
                     this.strict = false
                 }
                 lockedObjs.forEach { (lockedSlot, locked) -> fromInv.image[lockedSlot] = locked }
