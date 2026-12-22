@@ -25,6 +25,15 @@ constructor(
         lever: TeleportLeverRow,
         destination: CoordGrid,
     ) {
+        pull(loc, lever) { telejump(destination, TELEPORT_TYPE) }
+    }
+
+    /** [arrive] must move the player; it is not called if the teleport is blocked. */
+    suspend fun ProtectedAccess.pull(
+        loc: BoundLocInfo,
+        lever: TeleportLeverRow,
+        arrive: suspend ProtectedAccess.() -> Unit,
+    ) {
         // `faceLoc` has no effect on a wall lever, as the player stands on the lever's own tile.
         if (player.coords == loc.coords) {
             faceDirection(loc.wallDirection())
@@ -56,7 +65,7 @@ constructor(
             return
         }
         spam(lever.arrivalMessage)
-        telejump(destination, TELEPORT_TYPE)
+        arrive()
     }
 
     private fun ProtectedAccess.canTeleport(): Boolean =
