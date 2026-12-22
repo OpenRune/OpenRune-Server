@@ -17,6 +17,8 @@ import org.rsmod.map.CoordGrid
  * one op per destination starting at op2, unless `worn_menu_op` names a single op that asks.
  * `worn_subop_op` is a worn op whose sub-menu picks the destination.
  *
+ * `combine_limit` is the most charges Murky Matt puts in one piece, for pieces that can hold more.
+ *
  * A destination may need a quest, a varbit set to non-zero, or land elsewhere once a stat reaches
  * `boost_level` (the Farming Guild's inner gate).
  */
@@ -45,11 +47,13 @@ object TeleportJewelleryTable {
     const val HELD_OP = 13
     const val WORN_MENU_OP = 14
     const val WORN_SUBOP_OP = 15
+    const val COMBINE_LIMIT = 16
 
     private const val CHARGE = "charge"
     private const val USE = "use"
     private const val STANDARD_WILDERNESS = 20
     private const val DRAGONSTONE_WILDERNESS = 30
+    private const val DRAGONSTONE_COMBINE_LIMIT = 4
     private const val RUB = 4
     private const val TELEPORT = 3
 
@@ -370,6 +374,7 @@ object TeleportJewelleryTable {
             column("held_op", HELD_OP, VarType.INT)
             column("worn_menu_op", WORN_MENU_OP, VarType.INT)
             column("worn_subop_op", WORN_SUBOP_OP, VarType.INT)
+            column("combine_limit", COMBINE_LIMIT, VarType.INT)
 
             row("dbrow.teleport_jewellery_piece_glory") {
                 columnRSCM(
@@ -382,6 +387,7 @@ object TeleportJewelleryTable {
                     "obj.amulet_of_glory_1",
                 )
                 columnRSCM(SPENT, "obj.amulet_of_glory")
+                column(COMBINE_LIMIT, DRAGONSTONE_COMBINE_LIMIT)
                 gloryText()
                 columnRSCM(DESTINATIONS, GLORY)
             }
@@ -396,6 +402,7 @@ object TeleportJewelleryTable {
                     "obj.trail_amulet_of_glory_1",
                 )
                 columnRSCM(SPENT, "obj.trail_amulet_of_glory")
+                column(COMBINE_LIMIT, DRAGONSTONE_COMBINE_LIMIT)
                 gloryText()
                 columnRSCM(DESTINATIONS, GLORY)
             }
@@ -475,6 +482,7 @@ object TeleportJewelleryTable {
                     "obj.jewl_necklace_of_skills_1",
                 )
                 columnRSCM(SPENT, "obj.jewl_necklace_of_skills")
+                column(COMBINE_LIMIT, DRAGONSTONE_COMBINE_LIMIT)
                 column(NOUN, "skills necklace")
                 column(UNIT, CHARGE)
                 column(
@@ -505,6 +513,7 @@ object TeleportJewelleryTable {
                     "obj.jewl_bracelet_of_combat_1",
                 )
                 columnRSCM(SPENT, "obj.jewl_bracelet_of_combat")
+                column(COMBINE_LIMIT, DRAGONSTONE_COMBINE_LIMIT)
                 text(
                     noun = "combat bracelet",
                     unit = CHARGE,
