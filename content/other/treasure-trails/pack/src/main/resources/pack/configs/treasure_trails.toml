@@ -269,6 +269,7 @@ attackRange = 7
 "param.attack_anim"="seq.godwars_armadyl_spear_attack"
 "param.defend_anim"="seq.godwars_armadyl_defend"
 "param.death_anim"="seq.godwars_armadyl_death"
+"param.deathanim_delay"=2
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_type"="projanim.arrow"
 "param.dropped_remains"=-1

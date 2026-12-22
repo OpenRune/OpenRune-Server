@@ -739,6 +739,7 @@ respawnRate = 25
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.chicken_brown"
@@ -759,6 +760,7 @@ respawnRate = 25
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.ramunsheered"
@@ -864,6 +866,7 @@ respawnRate = 3
 "param.defend_anim"="seq.mouse_defend"
 "param.death_anim"="seq.mouse_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.giantrat"
@@ -879,6 +882,7 @@ respawnRate = 30
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.giantrat_grey"
@@ -894,6 +898,7 @@ respawnRate = 30
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.giantrat_grey2"
@@ -909,6 +914,7 @@ respawnRate = 30
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.giantrat_grey3"
@@ -924,6 +930,7 @@ respawnRate = 30
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.giantrat1_2"
@@ -939,6 +946,7 @@ respawnRate = 30
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.giantrat1_3"
@@ -954,6 +962,7 @@ respawnRate = 30
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.giantspider1"
@@ -1012,6 +1021,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_2"
@@ -1030,6 +1040,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_3"
@@ -1048,6 +1059,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_4"
@@ -1066,6 +1078,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_5"
@@ -1084,6 +1097,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_6"
@@ -1102,6 +1116,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_7"
@@ -1120,6 +1135,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_melee_8"
@@ -1138,6 +1154,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_armed"
@@ -1153,6 +1170,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_barbarian_goblin_armed_1"
@@ -1168,6 +1186,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.farmer1"
@@ -1236,6 +1255,7 @@ respawnRate = 50
 "param.defend_anim"="seq.giant_frog_block"
 "param.death_anim"="seq.giant_frog_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.medium_frog_nodrops"
@@ -1251,6 +1271,7 @@ respawnRate = 50
 "param.defend_anim"="seq.giant_frog_block"
 "param.death_anim"="seq.giant_frog_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.little_frog_nodrops"
@@ -1266,6 +1287,7 @@ respawnRate = 50
 "param.defend_anim"="seq.giant_frog_block"
 "param.death_anim"="seq.giant_frog_death"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.farmer1_f"
@@ -1362,6 +1384,7 @@ huntRange = 10
 "param.attack_anim"="seq.giant_rat_update_attack"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.vardorvis"
@@ -1653,6 +1676,7 @@ defaultMode = "Wander"
 "param.npc_attack_type"="category.attacktype_magic"
 "param.proj_type"="projanim.magic_spell"
 "param.proj_travel"="spotanim.godwars_black_demon_fireball_proj"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.godwars_ancient_greater_demon"
@@ -1670,6 +1694,7 @@ defaultMode = "Wander"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_crush"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.godwars_ancient_lesser_demon"
@@ -1690,6 +1715,7 @@ defaultMode = "Wander"
 "param.npc_attack_type"="category.attacktype_heavy"
 "param.proj_type"="projanim.thrown"
 "param.proj_travel"="spotanim.godwars_zamorak_bdygrd_ranged_proj"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.abyssalsire_sire_apocalypse"
@@ -1875,6 +1901,7 @@ inherit = "npc.cave_crawler_ice_1"
 "param.defend_anim"="seq.crawler_parry"
 "param.death_anim"="seq.crawler_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.cave_crawler_ice_2"
@@ -1888,6 +1915,7 @@ inherit = "npc.cave_crawler_ice_2"
 "param.defend_anim"="seq.crawler_parry"
 "param.death_anim"="seq.crawler_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.cerberus_attacking"
@@ -2086,6 +2114,7 @@ defaultMode = "Wander"
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_type"="projanim.thrown"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_bodyguard_kilisa"
@@ -2102,6 +2131,7 @@ defaultMode = "Wander"
 "param.defend_anim"="seq.godwars_armadyl_defend"
 "param.death_anim"="seq.godwars_armadyl_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_bodyguard_skree"
@@ -2121,6 +2151,7 @@ defaultMode = "Wander"
 "param.npc_attack_type"="category.attacktype_magic"
 "param.proj_type"="projanim.magic_spell"
 "param.proj_travel"="spotanim.godwars_armadyl_bolt_attack_spotanim"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_spiritual_bandos_mage"
@@ -2253,6 +2284,7 @@ respawnRate = 25
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_ancient_hobgoblin"
@@ -2270,6 +2302,7 @@ category = 65517
 [npc.params]
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.godwars_goblin2"
@@ -2280,6 +2313,7 @@ category = 65517
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.godwars_goblin3"
@@ -2296,6 +2330,7 @@ respawnRate = 60
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.godwars_goblin5"
@@ -2307,6 +2342,7 @@ respawnRate = 60
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.godwars_spiritual_armadyl_mage"
@@ -2328,6 +2364,7 @@ attackRange = 7
 "param.proj_type"="projanim.magic_spell"
 "param.proj_impact"="spotanim.windwave_impact"
 "param.proj_impact_sound"="synth.windwave_hit"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_spiritual_armadyl_ranger"
@@ -2345,6 +2382,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_spiritual_armadyl_warrior"
@@ -2362,6 +2400,7 @@ attackRange = 10
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_axe_travel_spotanim"
 "param.proj_type"="projanim.aviansie_axe"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor01_blue"
@@ -2377,6 +2416,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor01_green"
@@ -2392,6 +2432,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor01_red"
@@ -2407,6 +2448,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor02_blue"
@@ -2422,6 +2464,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor02_green"
@@ -2438,6 +2481,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor02_red"
@@ -2453,6 +2497,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor03_blue"
@@ -2468,6 +2513,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor01_blue"
@@ -2483,6 +2529,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor01_green"
@@ -2499,6 +2546,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor01_red"
@@ -2514,6 +2562,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor02_blue"
@@ -2529,6 +2578,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor02_green"
@@ -2545,6 +2595,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor02_red"
@@ -2560,6 +2611,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor03_green"
@@ -2575,6 +2627,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor03_red"
@@ -2590,6 +2643,7 @@ attackRange = 8
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_spiritual_saradomin_mage"
@@ -2721,6 +2775,7 @@ category = 65520
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_gorak"
@@ -2843,6 +2898,7 @@ inherit = "npc.harmless_island_cave_horror_alpha"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_guard"
@@ -2856,6 +2912,7 @@ inherit = "npc.harmless_island_cave_horror_guard"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_small_guard"
@@ -2869,6 +2926,7 @@ inherit = "npc.harmless_island_cave_horror_small_guard"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_worker"
@@ -2882,6 +2940,7 @@ inherit = "npc.harmless_island_cave_horror_worker"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_cave_horror_young_worker"
@@ -2895,6 +2954,7 @@ inherit = "npc.harmless_island_cave_horror_young_worker"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.hydra"
@@ -2984,6 +3044,7 @@ inherit = "npc.jelly_tapoyauik"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.juvenile_custodian_stalker"
@@ -3033,6 +3094,7 @@ respawnRate = 15
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.kourend_dark_beast"
@@ -3073,6 +3135,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.kourend_nechryael"
@@ -3085,6 +3148,7 @@ respawnRate = 15
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
 "param.defend_anim"="seq.demons_parry"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.kourend_spectre"
@@ -3648,6 +3712,7 @@ respawnRate = 15
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_bloodveld_baby"
@@ -3661,6 +3726,7 @@ respawnRate = 15
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_bloodveld_baby_strongholdcave"
@@ -3674,6 +3740,7 @@ respawnRate = 20
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_bloodveld_strongholdcave"
@@ -3687,6 +3754,7 @@ respawnRate = 20
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_cave_crawler_1"
@@ -3701,6 +3769,7 @@ respawnRate = 15
 "param.death_anim"="seq.crawler_death"
 "param.defend_anim"="seq.crawler_parry"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_cave_crawler_2"
@@ -3715,6 +3784,7 @@ respawnRate = 15
 "param.death_anim"="seq.crawler_death"
 "param.defend_anim"="seq.crawler_parry"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_cave_crawler_3"
@@ -3729,6 +3799,7 @@ respawnRate = 15
 "param.death_anim"="seq.crawler_death"
 "param.defend_anim"="seq.crawler_parry"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_cave_crawler_4"
@@ -3743,6 +3814,7 @@ respawnRate = 15
 "param.death_anim"="seq.crawler_death"
 "param.defend_anim"="seq.crawler_parry"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_cave_gargoyle"
@@ -3779,6 +3851,7 @@ respawnRate = 15
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_2"
@@ -3789,6 +3862,7 @@ inherit = "npc.slayer_crawling_hand_2"
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_3"
@@ -3799,6 +3873,7 @@ inherit = "npc.slayer_crawling_hand_3"
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_4"
@@ -3809,6 +3884,7 @@ inherit = "npc.slayer_crawling_hand_4"
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_5"
@@ -3819,6 +3895,7 @@ inherit = "npc.slayer_crawling_hand_5"
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_big_1"
@@ -3830,6 +3907,7 @@ respawnRate = 15
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_big_2"
@@ -3841,6 +3919,7 @@ respawnRate = 15
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_crawling_hand_big_3"
@@ -3936,6 +4015,7 @@ respawnRate = 25
 "param.killcount_notify"=false
 "param.defend_anim"="seq.slayer_harpie_hit"
 "param.death_anim"="seq.slayer_harpie_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_infernal_mage_1"
@@ -4045,6 +4125,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_jelly_2"
@@ -4059,6 +4140,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_jelly_3"
@@ -4073,6 +4155,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_jelly_4"
@@ -4087,6 +4170,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_jelly_5"
@@ -4101,6 +4185,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_jelly_6"
@@ -4115,6 +4200,7 @@ respawnRate = 15
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_killerwatt"
@@ -4330,6 +4416,7 @@ inherit = "npc.slayer_nechryael"
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
 "param.defend_anim"="seq.demons_parry"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_nechryael_strongholdcave"
@@ -4341,6 +4428,7 @@ inherit = "npc.slayer_nechryael_strongholdcave"
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
 "param.defend_anim"="seq.demons_parry"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_pyrebeast_1"
@@ -4477,6 +4565,7 @@ respawnRate = 15
 "param.defend_anim"="seq.turoth_defend"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_turoth_child"
@@ -4489,6 +4578,7 @@ respawnRate = 15
 "param.defend_anim"="seq.turoth_defend"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_turoth_dad"
@@ -4501,6 +4591,7 @@ respawnRate = 15
 "param.defend_anim"="seq.turoth_defend"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slayer_turoth_mum"
@@ -4513,6 +4604,7 @@ respawnRate = 15
 "param.defend_anim"="seq.turoth_defend"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.smoke_devil"
@@ -4646,6 +4738,7 @@ inherit = "npc.superior_bloodveld"
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_cave_crawler"
@@ -4659,6 +4752,7 @@ inherit = "npc.superior_cave_crawler"
 "param.defend_anim"="seq.crawler_parry"
 "param.death_anim"="seq.crawler_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_cave_horror"
@@ -4670,6 +4764,7 @@ inherit = "npc.superior_cave_horror"
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_chilled_jelly"
@@ -4683,6 +4778,7 @@ inherit = "npc.superior_chilled_jelly"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_cockatrice"
@@ -4704,6 +4800,7 @@ inherit = "npc.superior_crawling_hand"
 "param.attack_anim"="seq.crawlinghand_attack"
 "param.defend_anim"="seq.crawlinghand_defend"
 "param.death_anim"="seq.crawlinghand_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_custodian"
@@ -4807,6 +4904,7 @@ inherit = "npc.superior_jelly"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_kourend_banshee"
@@ -4832,6 +4930,7 @@ inherit = "npc.superior_kourend_bloodveld"
 "param.defend_anim"="seq.bloodveld_defend"
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_kourend_jelly"
@@ -4845,6 +4944,7 @@ inherit = "npc.superior_kourend_jelly"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_kourend_spectre"
@@ -4877,6 +4977,7 @@ inherit = "npc.superior_kurask"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_lava_strykewyrm"
@@ -4961,6 +5062,7 @@ inherit = "npc.superior_turoth"
 "param.defend_anim"="seq.turoth_defend"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.superior_warped_terrorbird"
@@ -5095,6 +5197,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_2"
@@ -5106,6 +5209,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_3"
@@ -5117,6 +5221,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_4"
@@ -5128,6 +5233,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_5"
@@ -5138,6 +5244,7 @@ inherit = "npc.vyrewatch_elite_5"
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_6"
@@ -5149,6 +5256,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_7"
@@ -5160,6 +5268,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vyrewatch_elite_8"
@@ -5171,6 +5280,7 @@ respawnRate = 25
 "param.attack_anim"="seq.vyrelord_claw"
 "param.death_anim"="seq.vyrelord_grounded_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wild_cave_abyssal"
@@ -5208,6 +5318,7 @@ inherit = "npc.wild_cave_jelly_1"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wild_cave_jelly_2"
@@ -5221,6 +5332,7 @@ inherit = "npc.wild_cave_jelly_2"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wild_cave_jelly_3"
@@ -5234,6 +5346,7 @@ inherit = "npc.wild_cave_jelly_3"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wild_cave_jelly_4"
@@ -5247,6 +5360,7 @@ inherit = "npc.wild_cave_jelly_4"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wild_cave_jelly_5"
@@ -5260,6 +5374,7 @@ inherit = "npc.wild_cave_jelly_5"
 "param.defend_anim"="seq.jelly_defend"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wild_cave_nechryael"
@@ -5271,6 +5386,7 @@ inherit = "npc.wild_cave_nechryael"
 "param.attack_anim"="seq.demons_attack"
 "param.death_anim"="seq.demons_death"
 "param.defend_anim"="seq.demons_parry"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wyrm_dark"
@@ -7006,6 +7122,7 @@ respawnRate = 35
 "param.defend_anim"="seq.zombie_update_defend_weapon"
 "param.death_anim"="seq.zombie_update_death_weapon"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=7
 
 [[npc]]
 id = "npc.zombie_armed_sewer2"
@@ -7030,6 +7147,7 @@ respawnRate = 35
 "param.defend_anim"="seq.zombie_update_defend_weapon"
 "param.death_anim"="seq.zombie_update_death_weapon"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=7
 
 [[npc]]
 id = "npc.zombie_armed_sewer4"
@@ -7675,6 +7793,7 @@ inherit = "npc.black_demon_strongholdcave_1"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.babyreddragon"
@@ -7864,6 +7983,7 @@ respawnRate = 15
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.green_dragon2"
@@ -7900,6 +8020,7 @@ respawnRate = 15
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.green_dragon5"
@@ -7912,6 +8033,7 @@ respawnRate = 15
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.bronze_dragon"
@@ -7925,6 +8047,7 @@ attackRange = 10
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.bronze_dragon_strongholdcave"
@@ -7961,6 +8084,7 @@ attackRange = 10
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.steel_dragon"
@@ -8042,6 +8166,7 @@ inherit = "npc.giant_frog"
 "param.attack_anim"="seq.giant_frog_attack"
 "param.defend_anim"="seq.giant_frog_block"
 "param.death_anim"="seq.giant_frog_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.medium_frog"
@@ -8052,6 +8177,7 @@ inherit = "npc.medium_frog"
 "param.attack_anim"="seq.giant_frog_attack"
 "param.defend_anim"="seq.giant_frog_block"
 "param.death_anim"="seq.giant_frog_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.house_ghost3"
@@ -8791,6 +8917,7 @@ respawnRate = 25
 "param.defend_anim"="seq.suqka_defend"
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lunar_suqka2"
@@ -8804,6 +8931,7 @@ respawnRate = 25
 "param.defend_anim"="seq.suqka_defend"
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lunar_suqka3"
@@ -8817,6 +8945,7 @@ respawnRate = 25
 "param.defend_anim"="seq.suqka_defend"
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lunar_suqka4"
@@ -8830,6 +8959,7 @@ respawnRate = 20
 "param.defend_anim"="seq.suqka_defend_swords"
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lunar_suqka5"
@@ -8843,6 +8973,7 @@ respawnRate = 25
 "param.defend_anim"="seq.suqka_defend_swords"
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lunar_suqka6"
@@ -8856,6 +8987,7 @@ respawnRate = 25
 "param.defend_anim"="seq.suqka_defend"
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lunar_suqka7"
@@ -8865,6 +8997,7 @@ inherit = "npc.lunar_suqka7"
 "param.elemental_weakness_percent"=20
 "param.death_anim"="seq.suqka_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.contact_insectoid_mage"
@@ -9302,6 +9435,7 @@ attackRange = 7
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.horror_spines_travel"
 "param.proj_type"="projanim.dagannoth_low"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.horror_dagganoth_jr_darker"
@@ -9316,6 +9450,7 @@ attackRange = 7
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.horror_spines_travel"
 "param.proj_type"="projanim.dagannoth_low"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.horror_dagganoth_jr_lighter"
@@ -9330,6 +9465,7 @@ attackRange = 7
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.horror_spines_travel"
 "param.proj_type"="projanim.dagannoth_low"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.horror_dagannoth_medium"
@@ -9341,6 +9477,7 @@ inherit = "npc.horror_dagannoth_medium"
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.horror_dagannoth_medium_darker"
@@ -9352,6 +9489,7 @@ inherit = "npc.horror_dagannoth_medium_darker"
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.horror_dagannoth_medium_lighter"
@@ -9363,6 +9501,7 @@ inherit = "npc.horror_dagannoth_medium_lighter"
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.horror_dagannoth_jr1"
@@ -9483,6 +9622,7 @@ inherit = "npc.harmless_island_jungle_horror_worker"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_young_worker"
@@ -9494,6 +9634,7 @@ inherit = "npc.harmless_island_jungle_horror_young_worker"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_warrior"
@@ -9505,6 +9646,7 @@ inherit = "npc.harmless_island_jungle_horror_warrior"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_young_warrior"
@@ -9516,6 +9658,7 @@ inherit = "npc.harmless_island_jungle_horror_young_warrior"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.harmless_island_jungle_horror_guard"
@@ -9527,6 +9670,7 @@ inherit = "npc.harmless_island_jungle_horror_guard"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.attack_anim"="seq.harmless_island_jungle_horror_attack"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.soulbane_hope_monst3"
@@ -9564,6 +9708,7 @@ inherit = "npc.lathastrainingogre"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.tree_spirit"
@@ -9880,6 +10025,7 @@ inherit = "npc.barrows_giantrat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.barrows_giantrat2"
@@ -9889,6 +10035,7 @@ inherit = "npc.barrows_giantrat2"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.barrows_giantrat3"
@@ -9898,6 +10045,7 @@ inherit = "npc.barrows_giantrat3"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.barrows_spider"
@@ -10042,6 +10190,7 @@ inherit = "npc.lesser_demon"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.lesser_demon2"
@@ -10055,6 +10204,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.lesser_demon3"
@@ -10068,6 +10218,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.lesser_demon4"
@@ -10081,6 +10232,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.lesser_demon5"
@@ -10094,6 +10246,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon"
@@ -10107,6 +10260,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon2"
@@ -10120,6 +10274,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon3"
@@ -10133,6 +10288,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon4"
@@ -10146,6 +10302,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon5"
@@ -10159,6 +10316,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon_strongholdcave_1"
@@ -10172,6 +10330,7 @@ respawnRate = 16
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon_strongholdcave_2"
@@ -10185,6 +10344,7 @@ respawnRate = 16
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.greater_demon_strongholdcave_3"
@@ -10198,6 +10358,7 @@ respawnRate = 16
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon"
@@ -10210,6 +10371,7 @@ inherit = "npc.black_demon"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon2"
@@ -10222,6 +10384,7 @@ inherit = "npc.black_demon2"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon3"
@@ -10234,6 +10397,7 @@ inherit = "npc.black_demon3"
 "param.attack_anim"="seq.demon_attack"
 "param.defend_anim"="seq.demon_block"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon4"
@@ -10246,6 +10410,7 @@ inherit = "npc.black_demon4"
 "param.death_anim"="seq.demon_death"
 "param.defend_anim"="seq.demon_block"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon5"
@@ -10258,6 +10423,7 @@ inherit = "npc.black_demon5"
 "param.attack_anim"="seq.demon_attack"
 "param.defend_anim"="seq.demon_block"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.chaoselemental"
@@ -10524,6 +10690,7 @@ respawnRate = 30
 "param.attack_anim"="seq.giant_attack"
 "param.defend_anim"="seq.giant_block"
 "param.death_anim"="seq.giant_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ogre"
@@ -10536,6 +10703,7 @@ respawnRate = 30
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ogre2"
@@ -10548,6 +10716,7 @@ respawnRate = 30
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.giant"
@@ -10947,6 +11116,7 @@ attackRange = 7
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.horror_spines_travel"
 "param.proj_type"="projanim.dagannoth_low"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.giant_rockcrab"
@@ -11002,6 +11172,7 @@ inherit = "npc.warguild_bronze_armour"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.warguild_iron_armour"
@@ -11016,6 +11187,7 @@ inherit = "npc.warguild_iron_armour"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.warguild_steel_armour"
@@ -11030,6 +11202,7 @@ inherit = "npc.warguild_steel_armour"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.warguild_black_armour"
@@ -11044,6 +11217,7 @@ inherit = "npc.warguild_black_armour"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.warguild_mithril_armour"
@@ -11058,6 +11232,7 @@ inherit = "npc.warguild_mithril_armour"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.warguild_adamant_armour"
@@ -11072,6 +11247,7 @@ inherit = "npc.warguild_adamant_armour"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.warguild_rune_armour"
@@ -11086,6 +11262,7 @@ inherit = "npc.warguild_rune_armour"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
 "param.venom_immunity"=1
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.sos_pest_giantspider1"
@@ -11408,6 +11585,7 @@ inherit = "npc.mudskipper_ogre"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.mmsnailround_swamp"
@@ -11548,6 +11726,7 @@ respawnRate = 35
 "param.defend_anim"="seq.bat_rework_defend"
 "param.death_anim"="seq.bat_rework_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.brownbear"
@@ -11560,6 +11739,7 @@ respawnRate = 50
 "param.defend_anim"="seq.bear_rework_defend"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.darkbear"
@@ -11571,6 +11751,7 @@ inherit = "npc.darkbear"
 "param.defend_anim"="seq.bear_rework_defend"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.icewarrior"
@@ -11583,6 +11764,7 @@ respawnRate = 30
 "param.defend_anim"="seq.human_sword_transdef"
 "param.death_anim"="seq.human_transdeath"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.icewarrior_low_wanderrange"
@@ -11595,6 +11777,7 @@ respawnRate = 30
 "param.defend_anim"="seq.human_sword_transdef"
 "param.death_anim"="seq.human_transdeath"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.otherworldly_being"
@@ -11615,6 +11798,7 @@ inherit = "npc.icewarrior_queen"
 "param.death_anim"="seq.human_transdeath"
 "param.attack_anim"="seq.human_sword_slash"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.brut_waterfiend"
@@ -11662,6 +11846,7 @@ attackRange = 10
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.ahoy_undead_cow"
@@ -11672,6 +11857,7 @@ respawnRate = 5
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.cow_update_defend"
 "param.death_anim"="seq.cow_update_death"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.ahoy_undead_chicken"
@@ -11684,6 +11870,7 @@ respawnRate = 25
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.giant_lobster"
@@ -11912,6 +12099,7 @@ inherit = "npc.dungeon_dagganoth_mainroom"
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.champions_lesserdemon"
@@ -11960,6 +12148,7 @@ inherit = "npc.regicide_darkbear"
 "param.defend_anim"="seq.bear_rework_defend"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.regicide_darkbear_cub1"
@@ -12497,6 +12686,7 @@ respawnRate = 40
 "param.death_anim"="seq.croc_death"
 "param.defend_anim"="seq.croc_parry"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ics_little_jackal"
@@ -12632,6 +12822,7 @@ inherit = "npc.ogre_chieftan"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ogre_chieftan_caves"
@@ -12759,6 +12950,7 @@ inherit = "npc.soulbane_less_beast3"
 "param.death_anim"="seq.lessdeath"
 "param.defend_anim"="seq.lessparry"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.slug2_giant_lobster"
@@ -12865,6 +13057,7 @@ inherit = "npc.chronozon"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.skeleton_hellhound"
@@ -13911,6 +14104,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon_strongholdcave_3"
@@ -13923,6 +14117,7 @@ inherit = "npc.black_demon_strongholdcave_3"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon_strongholdcave_4"
@@ -13935,6 +14130,7 @@ inherit = "npc.black_demon_strongholdcave_4"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.black_demon_strongholdcave_5"
@@ -13948,6 +14144,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.zeah_sandcrab"
@@ -14004,6 +14201,7 @@ attackRange = 7
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_travel"="spotanim.horror_spines_travel"
 "param.proj_type"="projanim.dagannoth_low"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.dungeon_dagganoth_mainroom_deeper"
@@ -14016,6 +14214,7 @@ respawnRate = 30
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.dagannoth_rock_lobster_2x2"
@@ -14803,6 +15002,7 @@ inherit = "npc.bat_unaggressive"
 "param.defend_anim"="seq.bat_rework_defend"
 "param.death_anim"="seq.bat_rework_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.mm2_general_kob_noncombat"
@@ -14854,6 +15054,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_black_demon_2"
@@ -14866,6 +15067,7 @@ inherit = "npc.kourend_black_demon_2"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_greater_demon1"
@@ -14879,6 +15081,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_greater_demon2"
@@ -14892,6 +15095,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_greater_demon3"
@@ -14905,6 +15109,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_lesser_demon1"
@@ -14918,6 +15123,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_lesser_demon2"
@@ -14931,6 +15137,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kourend_firegiant1"
@@ -15037,6 +15244,7 @@ respawnRate = 30
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.kourend_dagannoth2"
@@ -15049,6 +15257,7 @@ respawnRate = 30
 "param.defend_anim"="seq.horror_dagannoth_defend"
 "param.death_anim"="seq.horror_dagannoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.kourend_hillgiant"
@@ -15227,6 +15436,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.lesser_demon_slayercave_2"
@@ -15240,6 +15450,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.lesser_demon_slayercave_3"
@@ -15253,6 +15464,7 @@ respawnRate = 30
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.tzhaar_ket_strong"
@@ -15557,6 +15769,7 @@ inherit = "npc.wild_cave_lesser_demon"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_lesser_demon2"
@@ -15569,6 +15782,7 @@ inherit = "npc.wild_cave_lesser_demon2"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_lesser_demon3"
@@ -15581,6 +15795,7 @@ inherit = "npc.wild_cave_lesser_demon3"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_green_dragon"
@@ -15626,6 +15841,7 @@ inherit = "npc.wild_cave_greater_demon"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_greater_demon2"
@@ -15638,6 +15854,7 @@ inherit = "npc.wild_cave_greater_demon2"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_greater_demon3"
@@ -15650,6 +15867,7 @@ inherit = "npc.wild_cave_greater_demon3"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death_greater"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_black_demon"
@@ -15680,6 +15898,7 @@ inherit = "npc.wild_cave_black_demon3"
 "param.defend_anim"="seq.demon_block"
 "param.death_anim"="seq.demon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_hell_hound"
@@ -15804,6 +16023,7 @@ inherit = "npc.wild_cave_goblin"
 "param.attack_anim"="seq.slice_surface_goblin_squat_unarmed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wild_cave_pyrefiend"
@@ -15974,6 +16194,7 @@ attackRange = 10
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.elvarg_alive"
@@ -16548,6 +16769,7 @@ inherit = "npc.molch_tree_frog"
 "param.attack_anim"="seq.giant_frog_attack"
 "param.defend_anim"="seq.giant_frog_block"
 "param.death_anim"="seq.giant_frog_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.hespori"
@@ -17630,6 +17852,7 @@ respawnRate = 40
 "param.death_anim"="seq.croc_death"
 "param.defend_anim"="seq.croc_parry"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ics_little_croc_normal"
@@ -17642,6 +17865,7 @@ respawnRate = 40
 "param.death_anim"="seq.croc_death"
 "param.defend_anim"="seq.croc_parry"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ics_little_jackal_alt"
@@ -17866,6 +18090,7 @@ inherit = "npc.wbr_bear"
 "param.attack_anim"="seq.bear_rework_attack"
 "param.defend_anim"="seq.bear_rework_defend"
 "param.death_anim"="seq.bear_rework_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.wbr_cave_poisonspider"
@@ -18969,6 +19194,7 @@ maxRange = 40
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.npc_araxyte_mirror_back_death"
 "param.slayer_no_task_credit"=true
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.araxxor_minion_explode"
@@ -18989,6 +19215,7 @@ maxRange = 40
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.npc_araxyte_explode"
 "param.slayer_no_task_credit"=true
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.araxxor_minion_egg_venom"
@@ -19132,6 +19359,7 @@ inherit = "npc.superior_cave_crawler_ice"
 "param.defend_anim"="seq.crawler_parry"
 "param.death_anim"="seq.crawler_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.small_bat_outdoors_lowwander"
@@ -20710,6 +20938,7 @@ wanderRange = 10
 "param.attack_anim"="seq.bat_rework_attack"
 "param.death_anim"="seq.bat_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.crystal_bat_hm"
@@ -20721,6 +20950,7 @@ wanderRange = 10
 "param.attack_anim"="seq.bat_rework_attack"
 "param.death_anim"="seq.bat_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.crystal_unicorn"
@@ -20796,6 +21026,7 @@ wanderRange = 10
 "param.attack_anim"="seq.bear_rework_attack"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.crystal_bear_hm"
@@ -20807,6 +21038,7 @@ wanderRange = 10
 "param.attack_anim"="seq.bear_rework_attack"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.crystal_dragon"
@@ -21168,6 +21400,7 @@ attackRange = 7
 "param.proj_impact"="spotanim.firestrike_impact"
 "param.proj_impact_sound"="synth.firestrike_hit"
 "param.spell_drain_stat"="stat.strength"
+"param.deathanim_delay"=4
 
 [[npc]]
 id = "npc.water_wizard"
@@ -21187,6 +21420,7 @@ attackRange = 7
 "param.proj_impact"="spotanim.waterstrike_impact"
 "param.proj_impact_sound"="synth.waterstrike_hit"
 "param.spell_drain_stat"="stat.strength"
+"param.deathanim_delay"=4
 
 [[npc]]
 id = "npc.earth_wizard"
@@ -21206,6 +21440,7 @@ attackRange = 7
 "param.proj_impact"="spotanim.earthstrike_impact"
 "param.proj_impact_sound"="synth.earthstrike_hit"
 "param.spell_drain_stat"="stat.strength"
+"param.deathanim_delay"=4
 
 [[npc]]
 id = "npc.air_wizard"
@@ -21225,6 +21460,7 @@ attackRange = 7
 "param.proj_impact"="spotanim.windstrike_impact"
 "param.proj_impact_sound"="synth.windstrike_hit"
 "param.spell_drain_stat"="stat.strength"
+"param.deathanim_delay"=4
 
 [[npc]]
 id = "npc.zamorak_mage"
@@ -21268,6 +21504,7 @@ attackRange = 7
 "param.proj_impact_height"=96
 "param.proj_impact_sound"="synth.claws_of_guthix"
 "param.proj_miss_sound"="synth.claws_of_guthix_fail"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.white_knight"
@@ -21324,6 +21561,7 @@ respawnRate = 30
 "param.attack_anim"="seq.mouse_attack"
 "param.defend_anim"="seq.mouse_defend"
 "param.death_anim"="seq.mouse_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.favour_guard_male_bearded"
@@ -21342,6 +21580,7 @@ respawnRate = 30
 "param.attack_anim"="seq.human_axe_chop"
 "param.defend_anim"="seq.human_axe_def"
 "param.death_anim"="seq.human_transdeath"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.monkey"
@@ -21351,6 +21590,7 @@ respawnRate = 35
 "param.attack_anim"="seq.monkey_attack"
 "param.defend_anim"="seq.monkey_block"
 "param.death_anim"="seq.monkey_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ahoy_tortured_soul"
@@ -21477,6 +21717,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_barbarian_goblin_armed_4"
@@ -21488,6 +21729,7 @@ respawnRate = 35
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.vampire_leech"
@@ -21498,6 +21740,7 @@ respawnRate = 50
 "param.defend_anim"="seq.leechblock"
 "param.death_anim"="seq.leechdeath"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.vampire_juve"
@@ -21647,6 +21890,7 @@ respawnRate = 30
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.mcannon_goblin1"
@@ -21656,6 +21900,7 @@ respawnRate = 35
 "param.attack_anim"="seq.slice_surface_goblin_squat_unarmed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.ardougne_guard"
@@ -21701,6 +21946,7 @@ respawnRate = 60
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.lotr_skeleton_lvl_25"
@@ -21835,6 +22081,7 @@ respawnRate = 30
 "param.defend_anim"="seq.magicaxe_block"
 "param.death_anim"="seq.magicaxe_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.sourhog"
@@ -21844,6 +22091,7 @@ attackRange = 10
 [npc.params]
 "param.attack_anim"="seq.sourhog_attack_ranged"
 "param.death_anim"="seq.sourhog_death_slayer_npc"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.gim_boar"
@@ -22129,6 +22377,7 @@ inherit = "npc.tut2_chicken"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.goblin_armed_mcannon_1"
@@ -22136,6 +22385,7 @@ inherit = "npc.goblin_armed_mcannon_1"
 [npc.params]
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.mm2_maniacal_monkey_maze"
@@ -22183,6 +22433,7 @@ inherit = "npc.goblin_green_soldier_8"
 [npc.params]
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.blue_dragon_strongholdcave_5"
@@ -22201,6 +22452,7 @@ inherit = "npc.soulbane_rat2"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.farm_chicken_tan"
@@ -22210,6 +22462,7 @@ inherit = "npc.farm_chicken_tan"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.goblin_armed_mcannon_4"
@@ -22217,6 +22470,7 @@ inherit = "npc.goblin_armed_mcannon_4"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fever_pirate_enemy_02"
@@ -22233,6 +22487,7 @@ inherit = "npc.farm_chicken_tan_outdoors"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.goblin_unarmed_mcannon_3"
@@ -22240,6 +22495,7 @@ inherit = "npc.goblin_unarmed_mcannon_3"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.shayzien_man_1"
@@ -22255,6 +22511,7 @@ inherit = "npc.sos_fam_giantrat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.gnomekingsguard"
@@ -22264,6 +22521,7 @@ inherit = "npc.gnomekingsguard"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.darkm_vyrewatch_female_3"
@@ -22280,6 +22538,7 @@ inherit = "npc.sos_fam_giantrat2"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.gnomechild"
@@ -22288,6 +22547,7 @@ inherit = "npc.gnomechild"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.city_guard"
@@ -22296,6 +22556,7 @@ inherit = "npc.city_guard"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.zeah_man2"
@@ -22353,6 +22614,7 @@ inherit = "npc.sos_war_goblin_armed"
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sang_myq3_male_flying_vyrewatch_3"
@@ -22368,6 +22630,7 @@ inherit = "npc.goblin_red_soldier_5"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_squat_spear_attack_shield"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.kalrag"
@@ -22386,6 +22649,7 @@ inherit = "npc.farm_chicken_brown_indoors"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.zeah_woman_outside"
@@ -22459,6 +22723,7 @@ inherit = "npc.goblin_red_soldier_2"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.darkm_vyrewatch_female_1"
@@ -22484,6 +22749,7 @@ inherit = "npc.sos_fam_rat"
 "param.attack_anim"="seq.mouse_attack"
 "param.defend_anim"="seq.mouse_defend"
 "param.death_anim"="seq.mouse_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.mcannonguard3"
@@ -22500,6 +22766,7 @@ inherit = "npc.goblin_armed_melee_4"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_black_guard_02"
@@ -22680,6 +22947,7 @@ inherit = "npc.enclave_guard"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.paladin_variant01"
@@ -22731,6 +22999,7 @@ inherit = "npc.goblin_red_soldier_3"
 [npc.params]
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sang_myq3_male_flying_ns_vyrewatch_3"
@@ -22800,6 +23069,7 @@ inherit = "npc.goblin_unarmed_mcannon_5"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.arena_ogre"
@@ -22808,6 +23078,7 @@ inherit = "npc.arena_ogre"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.dwarf_city_black_guard2"
@@ -22823,6 +23094,7 @@ inherit = "npc.goblin_unarmed_mcannon_2"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_barbarian_female_1"
@@ -22839,6 +23111,7 @@ inherit = "npc.soulbane_fear_beast"
 "param.death_anim"="seq.fear_death"
 "param.defend_anim"="seq.fear_parry"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.terrorbird3"
@@ -22863,6 +23136,7 @@ inherit = "npc.goblin_red_soldier_6"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_squat_unarmed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_red_soldier_7"
@@ -22871,6 +23145,7 @@ inherit = "npc.goblin_red_soldier_7"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.oomlie_bird"
@@ -22880,6 +23155,7 @@ inherit = "npc.oomlie_bird"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.surok_outlaw7"
@@ -22909,6 +23185,7 @@ attackRange = 7
 "param.proj_travel"="spotanim.iron_arrow_travel"
 "param.proj_type"="projanim.arrow"
 "param.proj_launch_height"=48
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.goblin_armed_mcannon_5"
@@ -22916,6 +23193,7 @@ inherit = "npc.goblin_armed_mcannon_5"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.dungeon_rat2"
@@ -22925,6 +23203,7 @@ inherit = "npc.dungeon_rat2"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.dskin_w_ardoungecitizen2"
@@ -23088,6 +23367,7 @@ inherit = "npc.dungeon_rat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.warrior_man_variant01"
@@ -23141,6 +23421,7 @@ inherit = "npc.goblin_unarmed_mcannon_6"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_dwarf_worker_08"
@@ -23158,6 +23439,7 @@ inherit = "npc.gnomefemale"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.favour_guard_male_no_beard"
@@ -23181,6 +23463,7 @@ inherit = "npc.soulbane_bear"
 "param.death_anim"="seq.bear_rework_death"
 "param.defend_anim"="seq.bear_rework_defend"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.chaosmonk3"
@@ -23209,6 +23492,7 @@ inherit = "npc.gnomechildblue"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.falador_man3"
@@ -23223,6 +23507,7 @@ inherit = "npc.browclothedgnome"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.brut_barbarian1"
@@ -23275,6 +23560,7 @@ inherit = "npc.zogre_skele"
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.ds2_skeleton_magic"
@@ -23365,6 +23651,7 @@ inherit = "npc.gnome"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.wormbrain"
@@ -23372,6 +23659,7 @@ inherit = "npc.wormbrain"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.dwarf_city_black_guard1"
@@ -23397,6 +23685,7 @@ inherit = "npc.farm_chicken_dark_brown_outdoors"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.blessed_giantrat"
@@ -23406,6 +23695,7 @@ inherit = "npc.blessed_giantrat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.shayzien_woman_2"
@@ -23456,6 +23746,7 @@ inherit = "npc.misc_rooster"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.goblin_armed_melee_2"
@@ -23463,6 +23754,7 @@ inherit = "npc.goblin_armed_melee_2"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.clocktower_rat"
@@ -23472,6 +23764,7 @@ inherit = "npc.clocktower_rat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.soulbane_goblin"
@@ -23480,6 +23773,7 @@ inherit = "npc.soulbane_goblin"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_helmet"
@@ -23487,6 +23781,7 @@ inherit = "npc.goblin_helmet"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.blue_dragon_strongholdcave_4"
@@ -23570,6 +23865,7 @@ inherit = "npc.goblin_unarmed_mcannon_7"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.burgh_vampire_juve_2"
@@ -23608,6 +23904,7 @@ inherit = "npc.rooster"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.fai_black_guard_01"
@@ -23626,6 +23923,7 @@ inherit = "npc.misc_chicken_brown"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.zeah_pirate2"
@@ -23767,6 +24065,7 @@ inherit = "npc.giantrat3"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.sos_death_skeleton_armed"
@@ -23814,6 +24113,7 @@ inherit = "npc.fai_barbarian_goblin_armed_2"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sos_death_skeleton_unarmed2"
@@ -23829,6 +24129,7 @@ inherit = "npc.goblin_green_soldier_7"
 [npc.params]
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.zeah_woman"
@@ -23905,6 +24206,7 @@ inherit = "npc.goblin_red_soldier_4"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.hero"
@@ -23922,6 +24224,7 @@ inherit = "npc.magicaxe"
 "param.defend_anim"="seq.magicaxe_block"
 "param.death_anim"="seq.magicaxe_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.white_knight_yellow_plumes"
@@ -23937,6 +24240,7 @@ inherit = "npc.sos_war_goblin_helmet"
 [npc.params]
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.farm_chicken_dark_brown"
@@ -23946,6 +24250,7 @@ inherit = "npc.farm_chicken_dark_brown"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.mcannonguard2"
@@ -23979,6 +24284,7 @@ inherit = "npc.gnomekingsguard2"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.shayzien_soldier_f3"
@@ -24003,6 +24309,7 @@ inherit = "npc.harmless_island_monkey"
 "param.attack_anim"="seq.monkey_attack"
 "param.defend_anim"="seq.monkey_block"
 "param.death_anim"="seq.monkey_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.jailguard_three_patrol"
@@ -24042,6 +24349,7 @@ inherit = "npc.soulbane_rat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.clocktower_rat3"
@@ -24051,6 +24359,7 @@ inherit = "npc.clocktower_rat3"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.surok_outlaw8"
@@ -24075,6 +24384,7 @@ inherit = "npc.sos_war_goblin_armed2"
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.zeah_pirate3"
@@ -24124,6 +24434,7 @@ inherit = "npc.goblin"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.darkm_vyrewatch_male_1"
@@ -24154,6 +24465,7 @@ inherit = "npc.sos_war_goblin_helmet2"
 [npc.params]
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.gnomechildgreen"
@@ -24162,6 +24474,7 @@ inherit = "npc.gnomechildgreen"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.mm2_tortured_gorilla_1"
@@ -24199,6 +24512,7 @@ inherit = "npc.farm_chicken_brown_outdoors"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.sang_myq3_female_flying_ns_vyrewatch_2"
@@ -24250,6 +24564,7 @@ inherit = "npc.sos_war_goblin_green_soldier_1"
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sos_war_goblin_green_soldier_2"
@@ -24258,6 +24573,7 @@ inherit = "npc.sos_war_goblin_green_soldier_2"
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.farm_chicken_brown"
@@ -24267,6 +24583,7 @@ inherit = "npc.farm_chicken_brown"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.lizardman_cave_shaman_2"
@@ -24284,6 +24601,7 @@ inherit = "npc.dungeon_rat3"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.bearded_dark_wizard"
@@ -24319,6 +24637,7 @@ inherit = "npc.goblin_green_soldier_2"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sang_myq3_female_flying_vyrewatch_1"
@@ -24361,6 +24680,7 @@ inherit = "npc.rat_indoors"
 "param.attack_anim"="seq.mouse_attack"
 "param.defend_anim"="seq.mouse_defend"
 "param.death_anim"="seq.mouse_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.fever_pirate_enemy_03"
@@ -24377,6 +24697,7 @@ inherit = "npc.tut2_giantrat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.dwarf_city_berserker2"
@@ -24392,6 +24713,7 @@ inherit = "npc.goblin_armed_melee_3"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_mcannon_9"
@@ -24399,6 +24721,7 @@ inherit = "npc.goblin_unarmed_mcannon_9"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.mm_padulah"
@@ -24421,6 +24744,7 @@ attackRange = 7
 "param.proj_travel"="spotanim.iron_arrow_travel"
 "param.proj_type"="projanim.arrow"
 "param.proj_launch_height"=48
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.gnomefemale_dskinned"
@@ -24429,6 +24753,7 @@ inherit = "npc.gnomefemale_dskinned"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.dog_wild"
@@ -24443,6 +24768,7 @@ inherit = "npc.mcannon_goblin_guard"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_barbarian_1"
@@ -24563,6 +24889,7 @@ inherit = "npc.blessed_giantrat2"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.goblin_green_soldier_4"
@@ -24572,6 +24899,7 @@ inherit = "npc.goblin_green_soldier_4"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.monk_ardougne"
@@ -24586,6 +24914,7 @@ inherit = "npc.soulbane_conf_beast"
 "param.death_anim"="seq.confdeath"
 "param.defend_anim"="seq.confparry"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.misc_chicken"
@@ -24595,6 +24924,7 @@ inherit = "npc.misc_chicken"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.zeah_lizardshaman_1"
@@ -24618,6 +24948,7 @@ inherit = "npc.goblin_green_soldier_3"
 "param.attackrate"=6
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.akd_barbarian_2"
@@ -24641,6 +24972,7 @@ inherit = "npc.clocktower_rat2"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.goblin_green_soldier_5"
@@ -24649,6 +24981,7 @@ inherit = "npc.goblin_green_soldier_5"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.attack_anim"="seq.slice_surface_goblin_squat_spear_attack_shield"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sang_myq3_female_juvenile"
@@ -24691,6 +25024,7 @@ inherit = "npc.kourend_magicaxe"
 "param.defend_anim"="seq.magicaxe_block"
 "param.death_anim"="seq.magicaxe_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.jailguard"
@@ -24706,6 +25040,7 @@ inherit = "npc.darkskinned_gnome"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.favour_guard_long_beard"
@@ -24736,6 +25071,7 @@ inherit = "npc.goblin_red_soldier_8"
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.goblin_unarmed_mcannon_1"
@@ -24743,6 +25079,7 @@ inherit = "npc.goblin_unarmed_mcannon_1"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.sang_myq3_male_juvinate"
@@ -24758,6 +25095,7 @@ inherit = "npc.goblin_armed_mcannon_2"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.darkm_juvinate_02"
@@ -24781,6 +25119,7 @@ inherit = "npc.giantrat2"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.khazard_troop"
@@ -24797,6 +25136,7 @@ inherit = "npc.newbiechicken"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=3
 
 [[npc]]
 id = "npc.slug2_hobgoblin_armed_1"
@@ -24842,6 +25182,7 @@ inherit = "npc.newbiegiantrat"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.sos_fam_giantrat3"
@@ -24851,6 +25192,7 @@ inherit = "npc.sos_fam_giantrat3"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.goblin_unarmed_mcannon_8"
@@ -24858,6 +25200,7 @@ inherit = "npc.goblin_unarmed_mcannon_8"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.death_troll_commander"
@@ -24879,6 +25222,7 @@ inherit = "npc.goblin_armed_melee_1"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.molch_lizardshaman_1"
@@ -24894,6 +25238,7 @@ inherit = "npc.goblin_unarmed_mcannon_4"
 [npc.params]
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.fai_falador_dwarf_normal3"
@@ -24949,6 +25294,7 @@ inherit = "npc.giantrat1"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.deathanim_delay"=6
 
 [[npc]]
 id = "npc.shadow_dog_wild"
@@ -24979,6 +25325,7 @@ inherit = "npc.battlefield_gnome_troop"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.guard1"
@@ -24995,6 +25342,7 @@ inherit = "npc.goblin_armed_mcannon_3"
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.tbwt_beast"
@@ -25097,6 +25445,7 @@ inherit = "npc.battlefield_gnome_archer"
 "param.attack_anim"="seq.gnome_attackbow"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.chaosmonk2"
@@ -25117,6 +25466,7 @@ attackRange = 7
 "param.proj_travel"="spotanim.iron_arrow_travel"
 "param.proj_type"="projanim.arrow"
 "param.proj_launch_height"=48
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.battlefield_d_skingnomeknight"
@@ -25131,6 +25481,7 @@ attackRange = 7
 "param.proj_travel"="spotanim.iron_arrow_travel"
 "param.proj_type"="projanim.arrow"
 "param.proj_launch_height"=48
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.battlefield_terrorbird_mountedspear3"
@@ -25155,6 +25506,7 @@ inherit = "npc.ga_beast"
 "param.defend_anim"="seq.bear_headless_beast_defend"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.deathanim_delay"=5
 
 [[npc]]
 id = "npc.warrior_woman"
