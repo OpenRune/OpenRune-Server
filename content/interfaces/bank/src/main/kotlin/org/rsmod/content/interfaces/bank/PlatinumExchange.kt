@@ -16,10 +16,10 @@ private const val COINS_PER_TOKEN = 1000
 private const val NO_SPACE = "You don't have enough inventory space to exchange those."
 
 val ItemServerType.isBankCurrency: Boolean
-    get() = internalName == COINS || internalName == PLATINUM
+    get() = gameval == COINS || gameval == PLATINUM
 
 suspend fun Dialogue.confirmAndExchangeCurrency(objType: ItemServerType) {
-    if (objType.internalName == PLATINUM) exchangeTokens() else exchangeCoins()
+    if (objType.gameval == PLATINUM) exchangeTokens() else exchangeCoins()
 }
 
 private suspend fun Dialogue.exchangeCoins() {
@@ -48,21 +48,18 @@ private suspend fun Dialogue.exchangeTokens() {
     doubleobjbox(PLATINUM, COINS, "The bank exchanges your platinum tokens for coins.")
 }
 
-/** Returns how many tokens were gained. On `0` nothing moved. */
-fun Player.coinsToPlatinum(): Int {
+internal fun Player.coinsToPlatinum(): Int {
     val room = Int.MAX_VALUE - inv.physicalCount(PLATINUM)
     val tokens = minOf(inv.physicalCount(COINS) / COINS_PER_TOKEN, room)
     return if (swap(COINS, tokens * COINS_PER_TOKEN, PLATINUM, tokens)) tokens else 0
 }
 
-/** Returns how many tokens were spent. On `0` nothing moved. */
-fun Player.platinumToCoins(): Int {
+internal fun Player.platinumToCoins(): Int {
     val room = (Int.MAX_VALUE - inv.physicalCount(COINS)) / COINS_PER_TOKEN
     val tokens = minOf(inv.physicalCount(PLATINUM), room)
     return if (swap(PLATINUM, tokens, COINS, tokens * COINS_PER_TOKEN)) tokens else 0
 }
 
-/** Takes before it gives, so a stack that is used up leaves its slot for the other currency. */
 private fun Player.swap(taken: String, takeCount: Int, given: String, giveCount: Int): Boolean {
     if (takeCount <= 0 || giveCount <= 0) {
         return false

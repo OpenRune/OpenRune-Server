@@ -32,39 +32,34 @@ class BankSlotLocksIntegrationTest {
             openBank(player)
             player.inv[0] = InvObj("obj.oak_logs", 1)
 
-            // Disable locks via bankmain:locks Op2 -> neither 5422 nor 15915 can change while disabled.
-            player.ifButton(com("component.bankmain:locks"), comsub = -1, op = IfButtonOp.Op2)
+            click("component.bankmain:locks", op = IfButtonOp.Op2)
             advance()
             assertEquals(1, player.vars[VARBIT_IGNORE_LOCKS])
 
-            // Open popup -> try toggling showop and slot 0 while disabled.
-            player.ifButton(com("component.bankmain:locks"), comsub = -1, op = IfButtonOp.Op1)
+            click("component.bankmain:locks")
             advance()
             assertTrue(player.ui.containsOverlay("interface.bank_side_locks"))
 
-            player.ifButton(com("component.bank_side_locks:extraoptions"), comsub = -1, op = IfButtonOp.Op1)
-            player.ifButton(com("component.bank_side_locks:slots"), comsub = 0, op = IfButtonOp.Op1)
+            click("component.bank_side_locks:extraoptions")
+            click("component.bank_side_locks:slots", comsub = 0)
             advance()
             assertEquals(0, player.vars[VARBIT_SHOW_OP])
             assertEquals(0, player.vars[VARBIT_LOCK_BITS])
 
-            // Enable locks inside popup, enable right-click option, lock slot 0 and empty slot 5.
-            player.ifButton(com("component.bank_side_locks:ignorelocks"), comsub = -1, op = IfButtonOp.Op1)
-            player.ifButton(com("component.bank_side_locks:extraoptions"), comsub = -1, op = IfButtonOp.Op1)
-            player.ifButton(com("component.bank_side_locks:slots"), comsub = 0, op = IfButtonOp.Op1)
-            player.ifButton(com("component.bank_side_locks:slots"), comsub = 5, op = IfButtonOp.Op1)
+            click("component.bank_side_locks:ignorelocks")
+            click("component.bank_side_locks:extraoptions")
+            click("component.bank_side_locks:slots", comsub = 0)
+            click("component.bank_side_locks:slots", comsub = 5)
             advance()
             assertEquals(0, player.vars[VARBIT_IGNORE_LOCKS])
             assertEquals(1, player.vars[VARBIT_SHOW_OP])
             assertEquals((1 shl 0) or (1 shl 5), player.vars[VARBIT_LOCK_BITS])
 
-            // Done closes popup via count dialog resume 0.
             player.resumeCountDialog(0)
             advance()
             assertFalse(player.ui.containsOverlay("interface.bank_side_locks"))
 
-            // bankside Op10 toggles lock when enabled + showop = 1 (including on empty slot 5).
-            player.ifButton(com("component.bankside:items"), comsub = 5, op = IfButtonOp.Op10)
+            click("component.bankside:items", comsub = 5, op = IfButtonOp.Op10)
             advance()
             assertEquals(1 shl 0, player.vars[VARBIT_LOCK_BITS])
         }
@@ -82,7 +77,7 @@ class BankSlotLocksIntegrationTest {
                 setLocks(player, slots = listOf(0, 2))
                 val before = totals(player, bank)
 
-                player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+                click("component.bankmain:depositinv")
                 advance()
 
                 assertEquals(before, totals(player, bank))
@@ -110,7 +105,7 @@ class BankSlotLocksIntegrationTest {
                 val invBefore = player.inv.objs.toList()
                 val bankBefore = bank.objs.toList()
 
-                player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+                click("component.bankmain:depositinv")
                 advance()
 
                 assertEquals(invBefore, player.inv.objs.toList())
@@ -135,7 +130,7 @@ class BankSlotLocksIntegrationTest {
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
-                player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+                click("component.bankmain:depositinv")
                 advance()
 
                 assertEquals(before, totals(player, bank))
@@ -162,7 +157,7 @@ class BankSlotLocksIntegrationTest {
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
-                player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+                click("component.bankmain:depositinv")
                 advance()
 
                 assertEquals(before, totals(player, bank))
@@ -195,7 +190,7 @@ class BankSlotLocksIntegrationTest {
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
-                player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+                click("component.bankmain:depositinv")
                 advance()
 
                 assertEquals(before, totals(player, bank))
@@ -219,7 +214,7 @@ class BankSlotLocksIntegrationTest {
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
-                player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+                click("component.bankmain:depositinv")
                 advance()
 
                 assertEquals(before, totals(player, bank))
@@ -241,7 +236,7 @@ class BankSlotLocksIntegrationTest {
             setLocks(player, slots = listOf(0, 1), disabled = true)
             val before = totals(player, bank)
 
-            player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+            click("component.bankmain:depositinv")
             advance()
 
             assertEquals(before, totals(player, bank))
@@ -251,7 +246,7 @@ class BankSlotLocksIntegrationTest {
         }
 
     @Test
-    fun GameTestState.`double clicking deposit inventory in one tick deposits unlocked items once`() =
+    fun GameTestState.`same tick deposit inventory clicks deposit unlocked items once`() =
         runSlotLockTest {
             val bank = openBank(player)
             player.inv[0] = InvObj("obj.oak_logs", 1)
@@ -259,8 +254,8 @@ class BankSlotLocksIntegrationTest {
             setLocks(player, slots = listOf(0))
             val before = totals(player, bank)
 
-            player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
-            player.ifButton(com("component.bankmain:depositinv"), comsub = -1, op = IfButtonOp.Op1)
+            click("component.bankmain:depositinv")
+            click("component.bankmain:depositinv")
             advance()
 
             assertEquals(before, totals(player, bank))
@@ -278,7 +273,7 @@ class BankSlotLocksIntegrationTest {
             setLocks(player, slots = (0 until 28).toList())
             val before = totals(player, bank)
 
-            player.ifButton(com("component.bankmain:depositworn"), comsub = -1, op = IfButtonOp.Op1)
+            click("component.bankmain:depositworn")
             advance()
 
             assertEquals(before, totals(player, bank))
@@ -296,8 +291,8 @@ class BankSlotLocksIntegrationTest {
             setLocks(player, slots = listOf(0, 1))
             val before = totals(player, bank)
 
-            player.ifButton(com("component.bankside:wornops"), comsub = 0, op = IfButtonOp.Op9)
-            player.ifButton(com("component.bankside:wornops"), comsub = 1, op = IfButtonOp.Op9)
+            click("component.bankside:wornops", comsub = 0, op = IfButtonOp.Op9)
+            click("component.bankside:wornops", comsub = 1, op = IfButtonOp.Op9)
             advance()
 
             assertEquals(before, totals(player, bank))
@@ -318,7 +313,7 @@ class BankSlotLocksIntegrationTest {
             setLocks(player, slots = listOf(0))
             val before = totals(player, bank)
 
-            player.ifButton(com("component.bankside:items"), comsub = 1, op = SIDE_INV_DEPOSIT_ALL)
+            click("component.bankside:items", comsub = 1, op = SIDE_INV_DEPOSIT_ALL)
             advance()
 
             assertEquals(before, totals(player, bank))
@@ -394,7 +389,13 @@ class BankSlotLocksIntegrationTest {
         return counts
     }
 
-    private fun com(name: String) = ServerCacheManager.fromComponent(name)
+    private fun GameTestScope.click(
+        component: String,
+        comsub: Int = -1,
+        op: IfButtonOp = IfButtonOp.Op1,
+    ) {
+        player.ifButton(ServerCacheManager.fromComponent(component), comsub = comsub, op = op)
+    }
 
     private companion object {
         private const val VARBIT_IGNORE_LOCKS = "varbit.bank_side_slot_ignoreinvlocks"

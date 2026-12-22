@@ -36,17 +36,6 @@ object BankTransforms {
         return true
     }
 
-    /** Closes the gap a withdrawal left at [slot], keeping every tab size in step. */
-    fun closeGap(player: Player, bank: Inventory, slot: Int) {
-        check(bank[slot] == null) { "Bank slot is still occupied: $slot" }
-        val mainFirst = BankTab.tabs.sumOf { player.vars[it.sizeVarBit] }
-        val mainSize = player.vars[BankTab.Main.sizeVarBit]
-        removeSlot(player, bank, slot)
-        if (slot in mainFirst until mainFirst + mainSize) {
-            VarPlayerIntMapSetter.set(player, BankTab.Main.sizeVarBit, mainSize - 1)
-        }
-    }
-
     private fun removeSlot(player: Player, bank: Inventory, slot: Int) {
         var end = 0
         for (tab in BankTab.tabs) {
@@ -76,6 +65,6 @@ object BankTransforms {
         }
         val last = bank.objs.indexOfLast { it != null }
         for (next in slot until last) bank[next] = bank[next + 1]
-        bank[maxOf(slot, last)] = null
+        bank[last] = null
     }
 }

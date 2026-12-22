@@ -11,7 +11,6 @@ var ProtectedAccess.selectedTab by enumVarBit<BankTab>("varbit.bank_currenttab")
 var ProtectedAccess.insertMode by boolVarBit("varbit.bank_insertmode")
 var ProtectedAccess.withdrawCert by boolVarBit("varbit.bank_withdrawnotes")
 var ProtectedAccess.alwaysPlacehold by boolVarBit("varbit.bank_leaveplaceholders")
-var Player.alwaysPlacehold by boolVarBit("varbit.bank_leaveplaceholders")
 var ProtectedAccess.lastQtyInput by intVarBit("varbit.bank_requestedquantity")
 var ProtectedAccess.leftClickQtyMode by enumVarBit<QuantityMode>("varbit.bank_quantity_type")
 

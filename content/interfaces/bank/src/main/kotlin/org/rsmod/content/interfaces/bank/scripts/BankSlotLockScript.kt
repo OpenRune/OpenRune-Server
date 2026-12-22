@@ -33,12 +33,15 @@ class BankSlotLockScript : PluginScript() {
         }
     }
 
-    /** The popup's "Done" button is answered by the client with a count dialog response. */
     private suspend fun ProtectedAccess.openLockSettings() {
         ifCloseSub(LOCKS_INTERFACE)
         ifOpenOverlay(LOCKS_INTERFACE, POPUP_TARGET)
         player.ifSetEvents("component.bank_side_locks:slots", inv.indices, IfEvent.Op1)
-        runClientScript(LOCKS_INIT_SCRIPT, POPUP_TARGET.asRSCM(RSCMType.COMPONENT))
+        runClientScript(
+            LOCKS_INIT_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT),
+            POPUP_TARGET.asRSCM(RSCMType.COMPONENT),
+        )
+        // The popup's "Done" button answers with a count dialog response.
         coroutine.pause(ResumePCountDialogInput::class)
         ifCloseSub(LOCKS_INTERFACE)
     }
@@ -52,6 +55,7 @@ class BankSlotLockScript : PluginScript() {
     private companion object {
         private const val LOCKS_INTERFACE = "interface.bank_side_locks"
         private const val POPUP_TARGET = "component.bankmain:popup"
-        private const val LOCKS_INIT_SCRIPT = 7784
+        private const val LOCKS_INIT_SCRIPT =
+            "clientscript.[clientscript,bank_side_locks_init]"
     }
 }

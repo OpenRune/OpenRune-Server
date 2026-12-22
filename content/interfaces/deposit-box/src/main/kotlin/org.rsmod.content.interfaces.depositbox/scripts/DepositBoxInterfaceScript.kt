@@ -126,7 +126,7 @@ constructor(private val eventBus: EventBus, private val bankInv: BankInvScript) 
             IfButtonOp.Op2 -> depositInventoryItem(bankInv, slot, 1)
             IfButtonOp.Op3 -> depositInventoryItem(bankInv, slot, 5)
             IfButtonOp.Op4 -> depositInventoryItem(bankInv, slot, 10)
-            IfButtonOp.Op5 -> { // x quantity
+            IfButtonOp.Op5 -> {
                 val input = countDialog()
                 if (input > 0) {
                     depositInventoryItem(bankInv, slot, input)

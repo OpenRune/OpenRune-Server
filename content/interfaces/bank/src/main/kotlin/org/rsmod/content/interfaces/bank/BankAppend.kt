@@ -9,7 +9,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.placeholder
 
-var Player.bankMainTabSize by intVarBit("varbit.bank_tab_main")
+private var Player.bankMainTabSize by intVarBit("varbit.bank_tab_main")
 
 /**
  * Moves the obj in [fromSlot] of [from] into the player's bank without needing protected access
@@ -71,8 +71,7 @@ fun Player.bankAdd(type: ItemServerType, count: Int): Int {
     return added
 }
 
-/** The slot [type] would be banked in, or `-1` when the bank has no room for it. */
-fun Player.bankAppendSlot(bank: Inventory, type: ItemServerType): Int {
+private fun Player.bankAppendSlot(bank: Inventory, type: ItemServerType): Int {
     val placeholder = placeholder(type)
     val existing = bank.indexOfFirst { it?.id == type.id || it?.id == placeholder.id }
     if (existing != -1) return existing

@@ -116,6 +116,10 @@ constructor(
             objExamine(bank, slot)
             return
         }
+        if (op == IfButtonOp.Op9) {
+            // TODO(content): `Configure-Charges` (auto-charging on withdrawal).
+            return
+        }
         mainInvWithdraw(slot, op)
     }
 
@@ -235,7 +239,8 @@ constructor(
         }
 
         val lockedSlots = if (inventory === inv) lockedInvSlots() else emptySet()
-        val fromSlot = resolveUnlockedSlot(slot, obj, objType, inventory, lockedSlots) ?: return false
+        val fromSlot =
+            resolveUnlockedSlot(slot, obj, objType, inventory, lockedSlots) ?: return false
 
         val tab = selectedTab
 
@@ -317,7 +322,6 @@ constructor(
         return true
     }
 
-    /** Finds the slot to deposit from, falling back to an unlocked copy of a non-stackable obj. */
     private fun ProtectedAccess.resolveUnlockedSlot(
         slot: Int,
         obj: InvObj,
@@ -332,13 +336,10 @@ constructor(
             mes("You have locked this slot. View the bank's Lock settings to unlock it.")
             return null
         }
-        val unlocked = inventory.indices.firstOrNull {
-            it !in lockedSlots && inventory[it]?.id == obj.id
-        }
+        val unlocked =
+            inventory.indices.firstOrNull { it !in lockedSlots && inventory[it]?.id == obj.id }
         if (unlocked == null) {
-            mes(
-                "The inventory has locked slots. View the bank's Lock settings to unlock slots."
-            )
+            mes("The inventory has locked slots. View the bank's Lock settings to unlock slots.")
         }
         return unlocked
     }

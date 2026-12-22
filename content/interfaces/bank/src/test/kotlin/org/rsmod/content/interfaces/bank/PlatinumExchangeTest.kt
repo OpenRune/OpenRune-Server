@@ -1,4 +1,4 @@
-package org.rsmod.content.generic.locs.banks
+package org.rsmod.content.interfaces.bank
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
@@ -14,8 +14,6 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
-import org.rsmod.content.interfaces.bank.coinsToPlatinum
-import org.rsmod.content.interfaces.bank.platinumToCoins
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
@@ -37,6 +35,25 @@ class PlatinumExchangeTest {
         assertEquals(5, player.held(PLATINUM))
         assertEquals(0, player.coinsToPlatinum())
         assertEquals(999, player.held(COINS))
+    }
+
+    @Test
+    fun `stacks away from the first slot convert without touching other items`() {
+        val player = player()
+        player.inv[2] = InvObj("obj.spade")
+        player.inv[10] = InvObj(COINS, 5_250)
+        player.inv[20] = InvObj("obj.cert_oak_logs", 40)
+
+        assertEquals(5, player.coinsToPlatinum())
+        assertEquals(250, player.held(COINS))
+        assertEquals(5, player.held(PLATINUM))
+        assertEquals(5, player.platinumToCoins())
+        assertEquals(5_250, player.held(COINS))
+        assertEquals(0, player.held(PLATINUM))
+
+        assertEquals(InvObj("obj.spade"), player.inv[2])
+        assertEquals(InvObj("obj.cert_oak_logs", 40), player.inv[20])
+        assertEquals(25, player.inv.freeSpace())
     }
 
     @Test
@@ -106,7 +123,8 @@ class PlatinumExchangeTest {
         uuid = 893L
         slotId = 1
         assignUid()
-        inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+        val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
+        inv = Inventory(type, arrayOfNulls(28))
         objs.forEachIndexed { slot, obj -> inv[slot] = obj }
     }
 
@@ -129,13 +147,15 @@ class PlatinumExchangeTest {
             val root = generateSequence(Path.of("").toAbsolutePath()) { it.parent }
                 .first { Files.isRegularFile(it.resolve("game.yml")) }
             val revision = Files.readAllLines(root.resolve("game.yml"))
-                .first { it.startsWith("revision:") }.substringAfter(':').trim().substringBefore('.').toInt()
+                .first { it.startsWith("revision:") }
+                .substringAfter(':').trim().substringBefore('.').toInt()
             ServerCacheManager.init(revision).close()
             for ((owner, name) in listOf(
                 "org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions",
                 "org.rsmod.api.invtx.VirtualInvTransactionsKt" to "cachedPlayerItemStorage",
             )) {
-                val field = Class.forName(owner).getDeclaredField(name).apply { isAccessible = true }
+                val field = Class.forName(owner).getDeclaredField(name)
+                field.isAccessible = true
                 val old = field.get(null)
                 RESTORED += { field.set(null, old) }
             }
