@@ -14,7 +14,7 @@ poh_build_hotspot = 207
 poh_door_hotspot = 485
 
 [gamevals.inv]
-poh_servant_inv = -1
+poh_servant_inv = 65535
 
 [gamevals.timer]
 poh_servant_return = 48
