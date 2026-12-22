@@ -20,6 +20,8 @@ import org.rsmod.content.areas.misc.motherlode.sackCapacity
 import org.rsmod.content.areas.misc.motherlode.sackTotal
 import org.rsmod.content.areas.misc.motherlode.veins.MotherlodeVeins
 import org.rsmod.content.skills.mining.configs.MiningParams
+import org.rsmod.content.skills.mining.drops.GemPreRoll
+import org.rsmod.content.skills.mining.drops.RandomGems
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeWallAnim
@@ -81,12 +83,21 @@ constructor(
             actionDelay = mapClock + delay
         } else if (actionDelay == mapClock) {
             actionDelay = mapClock + delay
-            val subject = ServerCacheManager.getObject(vein.id)?.internalName
-            if (statRandom("stat.mining", SUCCESS_LOW, SUCCESS_HIGH, invisibleLvls, subject)) {
-                awardPayDirt(vein)
+            when (val gem = RandomGems.roll(player)) {
+                GemPreRoll.SkipOre -> Unit
+                is GemPreRoll.Gem ->
+                    if (invAdd(inv, gem.item).success) spam(RandomGems.foundMessage(gem.item))
+                GemPreRoll.KeepOre -> rollPayDirt(vein)
             }
         }
         opLoc3(vein)
+    }
+
+    private fun ProtectedAccess.rollPayDirt(vein: BoundLocInfo) {
+        val subject = ServerCacheManager.getObject(vein.id)?.internalName
+        if (statRandom("stat.mining", SUCCESS_LOW, SUCCESS_HIGH, invisibleLvls, subject)) {
+            awardPayDirt(vein)
+        }
     }
 
     private fun ProtectedAccess.canMine(vein: BoundLocInfo): Boolean {

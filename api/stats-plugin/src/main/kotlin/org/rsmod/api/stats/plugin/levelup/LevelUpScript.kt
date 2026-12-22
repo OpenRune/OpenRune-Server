@@ -67,6 +67,7 @@ constructor(
             skillGuidePrompt(stat, advance.previousLevel, guideUnlocked, guideList)
         }
         mes(LevelUpText.message(stat.label, level, maxed = level >= type.maxLevel))
+        totalLevelMessage(gained = level - advance.previousLevel)?.let { mes(it) }
         player.levelUpFireworks(worldRepo, fireworksSpotanim(level, type.maxLevel))
         playJingle(RSCM.getReverseMapping(RSCMType.JINGLE, jingle))
 
@@ -77,6 +78,12 @@ constructor(
                 LevelUpText.level(stat.levelPrefix, level),
             )
         }
+    }
+
+    private fun ProtectedAccess.totalLevelMessage(gained: Int): String? {
+        val total = LevelUpStat.all.sumOf { statBase(it.stat.internalName) }
+        val highest = LevelUpStat.all.sumOf { it.stat.maxLevel }
+        return LevelUpText.totalLevel(previous = total - gained, total, highest)
     }
 
     private fun popupDue(level: Int, maxLevel: Int): Boolean =
