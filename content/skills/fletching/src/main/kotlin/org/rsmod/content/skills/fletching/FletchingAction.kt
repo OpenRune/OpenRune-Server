@@ -43,7 +43,7 @@ private fun ProtectedAccess.hasRequirements(recipe: FletchingRecipe): Boolean =
     hasStatReqs(recipe.statReq) && hasSlayerUnlock(recipe) && hasReachedQuest(recipe)
 
 private fun ProtectedAccess.hasStatReqs(reqs: List<Tuple2<StatType, Int>>): Boolean =
-    reqs.all { statBase(it.t0.internalName) >= it.t1 }
+    reqs.all { stat(it.t0.internalName) >= it.t1 }
 
 private suspend fun ProtectedAccess.meetsRequirements(recipe: FletchingRecipe): Boolean {
     if (!meetsStatReqs(recipe.statReq)) return false
@@ -62,10 +62,10 @@ private suspend fun ProtectedAccess.meetsRequirements(recipe: FletchingRecipe): 
 
 private suspend fun ProtectedAccess.meetsStatReqs(reqs: List<Tuple2<StatType, Int>>): Boolean {
     for (req in reqs) {
-        val stat = req.t0
+        val type = req.t0
         val level = req.t1
-        if (statBase(stat.internalName) < level) {
-            val name = stat.displayName.ifEmpty { stat.internalName.removePrefix("stat.") }
+        if (stat(type.internalName) < level) {
+            val name = type.displayName.ifEmpty { type.internalName.removePrefix("stat.") }
             mesbox("You need a $name level of $level.")
             return false
         }
