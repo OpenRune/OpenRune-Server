@@ -85,7 +85,7 @@ constructor(
         player.resetFaceEntity()
         // A root world loc clicked from a world entity's deck (a gangplank from a boat) can't be
         // walked to: content decides whether the entity is near enough.
-        val offDeck = player.worldEntity?.containsDeck(coords) == false
+        val offDeck = player.deckEntity?.containsDeck(coords) == false
         if (!offDeck) {
             player.faceLoc(loc, type.width, type.length)
         }

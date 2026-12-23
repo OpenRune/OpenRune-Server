@@ -5,6 +5,7 @@ package org.rsmod.content.skills.sailing
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.enums.enum
 import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -110,6 +111,79 @@ class ShipyardTest {
             advanceUntil({ player.inv.indices.any { player.inv[it]?.id == "obj.poh_saw".asRSCM(RSCMType.OBJ) } }, timeoutTicks = 5)
         }
 
+    @Test
+    fun GameTestState.`a shipwright builds a facility for its fee below the Construction level`() =
+        runShipyardTest(BoatType.Skiff) { boats ->
+            val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
+            val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
+            player.inv[2] = InvObj(COINS, fee)
+            val xp = player.statMap.getXP("stat.construction")
+            openHotspot(spot, placeholder)
+            trigger(facility.row)
+            advance(1)
+
+            assertEquals(facility, BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
+            assertEquals(0, held(COINS))
+            facility.materials.forEach { (obj, _) -> assertEquals(0, held(obj)) }
+            assertEquals(xp, player.statMap.getXP("stat.construction"))
+        }
+
+    @Test
+    fun GameTestState.`a shipwright's fee the player can't pay keeps their coins and materials`() =
+        runShipyardTest(BoatType.Skiff) { boats ->
+            val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
+            val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
+            player.inv[2] = InvObj(COINS, fee - 1)
+            openHotspot(spot, placeholder)
+            trigger(facility.row)
+            advance(1)
+
+            assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
+            assertEquals(fee - 1, held(COINS))
+            facility.materials.forEach { (obj, count) -> assertEquals(count, held(obj)) }
+        }
+
+    private fun GameTestScope.held(obj: Int): Int =
+        player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == obj }?.count ?: 0 }
+
+    private fun GameTestScope.boat(boats: SailingBoats): Boat = checkNotNull(boats.boatOf(player))
+
+    /**
+     * Aboard a boat in the yard with a saw, a hammer and the materials for a facility that a
+     * shipwright builds for coins, at Construction 1 so that only the fee lets the player build it.
+     */
+    private fun GameTestScope.assistedSetup(boats: SailingBoats): AssistedSetup {
+        val boat = enterShipyard(boats)
+        board(boat)
+        val (hotspot, facility) =
+            BoatFacilities.hotspots(boat.type).firstNotNullOf { hotspot ->
+                hotspot.allowed
+                    .firstOrNull {
+                        it.constructionCoinsAlternative &&
+                            it.constructionLevel > 1 &&
+                            it.materials.isNotEmpty() &&
+                            BoatFacilities.schematicVarbit(it) == null &&
+                            it.questRow == null &&
+                            it.otherStat == null
+                    }
+                    ?.let { hotspot to it }
+            }
+        val placeholder = checkNotNull(ServerCacheManager.getObject(boat.type.placeholders[hotspot.id].asRSCM(RSCMType.LOC)))
+        player.inv[0] = InvObj("obj.poh_saw".asRSCM(RSCMType.OBJ), 1)
+        player.inv[1] = InvObj("obj.hammer".asRSCM(RSCMType.OBJ), 1)
+        facility.materials.forEachIndexed { index, (obj, count) -> player.inv[3 + index] = InvObj(obj, count) }
+        player.setBaseLevel("stat.sailing", 99)
+        player.setBaseLevel("stat.construction", 1)
+        return AssistedSetup(boat.deck(hotspot.tile), placeholder, hotspot, facility)
+    }
+
+    private data class AssistedSetup(
+        val spot: CoordGrid,
+        val placeholder: dev.openrune.types.ObjectServerType,
+        val hotspot: BoatHotspot,
+        val facility: Facility,
+    )
+
     private fun GameTestScope.trigger(row: Int) {
         val component = ServerCacheManager.fromComponent("component.sailing_customisation:facility_click_layer")
         player.withProtectedAccessBeside { eventBus.publish(this, IfOverlayScriptTrigger(component, 0, null, 0, listOf(row, 0))) }
@@ -194,6 +268,7 @@ class ShipyardTest {
 
     private companion object {
         const val SHIPWRIGHT = "npc.sailing_shipwright_port_sarim"
+        val COINS = "obj.coins".asRSCM(RSCMType.OBJ)
         const val CUSTOMISATION = "interface.sailing_customisation"
         val ARRIVAL = CoordGrid(2084, 2730, 0)
         val GANGPLANK_TILE = CoordGrid(2087, 2723, 0)

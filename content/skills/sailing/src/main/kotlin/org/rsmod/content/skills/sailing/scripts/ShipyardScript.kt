@@ -3,9 +3,13 @@ package org.rsmod.content.skills.sailing.scripts
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.invtx.InvCost
+import org.rsmod.api.invtx.invConsume
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.IfScriptArgs
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -352,34 +356,21 @@ constructor(
             refreshCustomisation()
             return
         }
-        val assisted =
-            statBase(CONSTRUCTION) < option.constructionLevel && option.constructionCoinsAlternative
-        val assistanceFee = if (assisted) option.constructionLevel * ASSISTANCE_FEE_PER_LEVEL else 0
-        if (statBase(SAILING) < option.sailingLevel || (statBase(CONSTRUCTION) < option.constructionLevel && !assisted)) {
-            mes(
-                "You need a Sailing level of ${option.sailingLevel} and a Construction level of " +
-                    "${option.constructionLevel} to build that."
-            )
+        val assistanceFee =
+            assistanceFee(option.sailingLevel, option.constructionLevel, option.constructionCoinsAlternative)
+        if (assistanceFee == null) {
             refreshCustomisation()
             return
         }
-        if (assistanceFee > 0 && inv.count("obj.coins") < assistanceFee && !BuildCheat.isOn(player)) {
-            mes("You need ${"%,d".format(assistanceFee)} coins to pay the shipwright to build that.")
-            refreshCustomisation()
-            return
-        }
-        if (option.materials.any { (obj, count) -> held(obj) < count } && !BuildCheat.isOn(player)) {
+        val kept = option.materials.filter { (obj, _) -> obj in BoatParts.KEPT_MATERIALS }
+        if (kept.any { (obj, count) -> held(obj) < count } && !BuildCheat.isOn(player)) {
             mes("You don't have the materials needed to build that.")
             refreshCustomisation()
             return
         }
-        if (assistanceFee > 0 && !BuildCheat.isOn(player)) {
-            invDel(inv, "obj.coins", assistanceFee)
-        }
-        for ((obj, count) in option.materials) {
-            if (!BuildCheat.isOn(player) && obj !in BoatParts.KEPT_MATERIALS) {
-                invDel(inv, RSCM.getReverseMapping(RSCMType.OBJ, obj), count)
-            }
+        if (!payForBuild(assistanceFee, option.materials - kept.toSet())) {
+            refreshCustomisation()
+            return
         }
         BoatParts.build(player, visit.slot, option)
         ifClose()
@@ -474,23 +465,14 @@ constructor(
             refreshCustomisation()
             return
         }
-        val assisted =
-            statBase(CONSTRUCTION) < facility.constructionLevel && facility.constructionCoinsAlternative
-        val assistanceFee = if (assisted) facility.constructionLevel * ASSISTANCE_FEE_PER_LEVEL else 0
-        if (statBase(SAILING) < facility.sailingLevel || (statBase(CONSTRUCTION) < facility.constructionLevel && !assisted)) {
-            mes(
-                "You need a Sailing level of ${facility.sailingLevel} and a Construction level of " +
-                    "${facility.constructionLevel} to build that."
-            )
+        val assistanceFee =
+            assistanceFee(facility.sailingLevel, facility.constructionLevel, facility.constructionCoinsAlternative)
+        if (assistanceFee == null) {
             refreshCustomisation()
             return
         }
-        if (assistanceFee > 0 && inv.count("obj.coins") < assistanceFee && !BuildCheat.isOn(player)) {
-            mes("You need ${"%,d".format(assistanceFee)} coins to pay the shipwright to build that.")
-            refreshCustomisation()
-            return
-        }
-        if (facility.materials.any { (obj, count) -> held(obj) < count } && !BuildCheat.isOn(player)) {
+        val kept = facility.materials.filter { (obj, _) -> obj == CAPTURED_WIND_MOTE }
+        if (kept.any { (obj, count) -> held(obj) < count } && !BuildCheat.isOn(player)) {
             mes("You don't have the materials needed to build that.")
             refreshCustomisation()
             return
@@ -499,22 +481,60 @@ constructor(
             refreshCustomisation()
             return
         }
-        if (assistanceFee > 0 && !BuildCheat.isOn(player)) {
-            invDel(inv, "obj.coins", assistanceFee)
-        }
-        for ((obj, count) in facility.materials) {
-            if (!BuildCheat.isOn(player) && obj != CAPTURED_WIND_MOTE) {
-                invDel(inv, RSCM.getReverseMapping(RSCMType.OBJ, obj), count)
-            }
+        if (!payForBuild(assistanceFee, facility.materials - kept.toSet())) {
+            refreshCustomisation()
+            return
         }
         BoatFacilities.build(player, visit.slot, visit.type, hotspot, facility)
         ifClose()
-        if (!assisted) {
+        if (assistanceFee == 0) {
             FACILITY_XP[facility.name]?.let { statAdvance(CONSTRUCTION, it.toDouble()) }
         }
         anim(BUILD_SEQ)
         soundSynth(BUILD_SOUND)
         showHotspot(visit, hotspot)
+    }
+
+    /**
+     * The shipwright's fee for building something that needs [constructionLevel] Construction: 0
+     * when the player's own level does, the fee when [coinsAlternative] lets them pay instead, and
+     * null (with the reason given) when they can't build it. As in the client, both levels count
+     * boosts, and Construction counts three more with the crystal saw.
+     */
+    private fun ProtectedAccess.assistanceFee(sailingLevel: Int, constructionLevel: Int, coinsAlternative: Boolean): Int? {
+        val sawBoost = if (inv.count(CRYSTAL_SAW) > 0 || worn.count(CRYSTAL_SAW) > 0) CRYSTAL_SAW_BOOST else 0
+        val construction = stat(CONSTRUCTION) + sawBoost
+        val fee = if (construction >= constructionLevel || !coinsAlternative) 0 else ASSISTANCE_FEES[constructionLevel]
+        if (stat(SAILING) < sailingLevel || (construction < constructionLevel && (fee == null || fee == 0))) {
+            mes(
+                "You need a Sailing level of $sailingLevel and a Construction level of " +
+                    "$constructionLevel to build that."
+            )
+            return null
+        }
+        return fee
+    }
+
+    /**
+     * Takes the [fee] and the [materials] in one go, so a build never takes the coins without the
+     * materials or the other way round. Says what's missing and takes nothing when the player is
+     * short of any of it.
+     */
+    private fun ProtectedAccess.payForBuild(fee: Int, materials: List<Pair<Int, Int>>): Boolean {
+        if (BuildCheat.isOn(player)) {
+            return true
+        }
+        if (fee > 0 && inv.count("obj.coins") < fee) {
+            mes("You need ${"%,d".format(fee)} coins to pay the shipwright to build that.")
+            return false
+        }
+        val costs = materials.map { (obj, count) -> InvCost(obj, count) }
+        val withFee = if (fee > 0) costs + InvCost(COINS.asRSCM(RSCMType.OBJ), fee) else costs
+        if (player.invConsume(inv, withFee).failure) {
+            mes("You don't have the materials needed to build that.")
+            return false
+        }
+        return true
     }
 
     /** Schematics, quests and other stats the client shows a facility locked behind. */
@@ -718,6 +738,9 @@ constructor(
                 "Fathom pearl" to 2307,
             )
 
-        const val ASSISTANCE_FEE_PER_LEVEL = 100
+        const val COINS = "obj.coins"
+        const val CRYSTAL_SAW = "obj.eyeglo_crystal_saw"
+        const val CRYSTAL_SAW_BOOST = 3
+        val ASSISTANCE_FEES by lazy { enum<Int, Int>("enum_5901") }
     }
 }

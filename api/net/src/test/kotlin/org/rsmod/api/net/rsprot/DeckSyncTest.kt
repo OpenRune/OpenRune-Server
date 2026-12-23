@@ -52,18 +52,37 @@ class DeckSyncTest {
     }
 
     @Test
-    fun `forgetting an index before building its replacement preserves next tick animations`() {
+    fun `a flush that removes and re-adds an index builds the replacement and animates it next flush`() {
         val original = unevenDeck()
-        sync.built(original)
+        flush(added = listOf(original))
 
         val replacement = unevenDeck()
-        sync.forget(listOf(original.index))
-        sync.built(replacement)
+        assertEquals(original.index, replacement.index)
+        sent.clear()
+        flush(removed = listOf(original.index), added = listOf(replacement))
+        assertEquals(TEMPLATE.size, sent.filterIsInstance<UpdateZoneFullFollowsV2>().size)
 
         replacement.addDeckEvent(DeckEvent.LocAnim(loc(id = 1, z = 4, level = 0), seq = 9))
         sent.clear()
-        sync.update(replacement)
+        flush(kept = listOf(replacement))
         assertEquals(1, sent.filterIsInstance<LocAnim>().size)
+    }
+
+    private fun flush(
+        removed: List<Int> = emptyList(),
+        added: List<WorldEntity> = emptyList(),
+        kept: List<WorldEntity> = emptyList(),
+    ) {
+        val worlds = added.map { it to true } + kept.map { it to false }
+        sync.flush(
+            removed = removed,
+            worlds = worlds,
+            entityOf = { it.first },
+            isAdded = { it.second },
+            activate = {},
+            rebuild = { _, _ -> },
+            refresh = {},
+        )
     }
 
     private fun UpdateZoneFullFollowsV2.zone(): ZoneKey = ZoneKey(zoneX / 8, zoneZ / 8, level)
