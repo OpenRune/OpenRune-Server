@@ -11,6 +11,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.table.GotrPortalRow
 import org.rsmod.content.minigames.gotr.RiftMap.level
+import org.rsmod.content.minigames.gotr.quest.TempleLesson
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.runecrafting.altar.AltarExitEvent
 import org.rsmod.map.CoordGrid
@@ -18,8 +19,13 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** The portal guardians, the altars behind them and the ways to the guardian remains. */
-class RiftPortals @Inject constructor(private val game: RiftGame, private val hud: RiftHud) :
-    PluginScript() {
+class RiftPortals
+@Inject
+constructor(
+    private val game: RiftGame,
+    private val travel: RiftTravel,
+    private val lesson: TempleLesson,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         for (portal in RiftMap.portals) {
             onOpLoc1(portal.portalGameval) { enter(portal) }
@@ -41,7 +47,7 @@ class RiftPortals @Inject constructor(private val game: RiftGame, private val hu
             return
         }
         if (!canEnter(portal)) return
-        travel(portal)
+        travel.toAltar(this, portal, random.pick(portal.landings))
     }
 
     private suspend fun ProtectedAccess.shatterTalisman(portal: GotrPortalRow) {
@@ -49,7 +55,7 @@ class RiftPortals @Inject constructor(private val game: RiftGame, private val hu
         if (!canEnter(portal)) return
         if (invDel(inv, portal.talismanGameval, 1).failure) return
         spam("The portal talisman shatters and you find yourself at the altar it originated from.")
-        travel(portal)
+        travel.toAltar(this, portal, random.pick(portal.landings))
     }
 
     /** UNVERIFIED: the wording for a missing level or quest has never been recorded. */
@@ -79,23 +85,13 @@ class RiftPortals @Inject constructor(private val game: RiftGame, private val hu
         return false
     }
 
-    private suspend fun ProtectedAccess.travel(portal: GotrPortalRow) {
-        stepThrough(
-            portal.model,
-            portal.colour,
-            random.pick(portal.landings),
-            "You step through the rift and find yourself at the ${portal.name} Altar.",
-        )
-    }
-
     private suspend fun ProtectedAccess.returnFromAltar(altar: Int) {
         val portal = RiftMap.portals.firstOrNull { it.altar.id == altar } ?: return
-        stepThrough(
-            portal.model,
-            portal.colour,
-            RiftMap.ALTAR_RETURN,
-            "You step through the portal and find yourself back in the temple.",
-        )
+        if (lesson.isRunning(player)) {
+            lesson.returnFromAltar(this, portal)
+        } else {
+            travel.toTemple(this, portal, RiftMap.ALTAR_RETURN)
+        }
     }
 
     private suspend fun ProtectedAccess.enterMine() {
@@ -111,27 +107,13 @@ class RiftPortals @Inject constructor(private val game: RiftGame, private val hu
     }
 
     private suspend fun ProtectedAccess.stepThroughMine(dest: CoordGrid) =
-        stepThrough(
+        travel.stepThrough(
+            this,
             MINE_MODEL,
             MINE_COLOUR,
             dest,
             "You step through the portal and find yourself in another part of the temple.",
         )
-
-    private suspend fun ProtectedAccess.stepThrough(
-        model: Int,
-        colour: Int,
-        dest: CoordGrid,
-        message: String,
-    ) {
-        resetAnim()
-        soundSynth("synth.ft_fairy_teleport")
-        hud.startPortalEffect(player, model, colour)
-        delay(PORTAL_TICKS)
-        spam(message)
-        telejump(dest)
-        hud.endPortalEffect(player)
-    }
 
     /** UNVERIFIED: the message that the option gives has never been recorded, so there is none. */
     private fun ProtectedAccess.toggleTalisman(portal: GotrPortalRow) {
@@ -154,7 +136,6 @@ class RiftPortals @Inject constructor(private val game: RiftGame, private val hu
     }
 
     private companion object {
-        const val PORTAL_TICKS = 2
         const val MINE_MODEL = 44090
         const val MINE_COLOUR = 15855475
         const val MINE_EXIT_RADIUS = 6

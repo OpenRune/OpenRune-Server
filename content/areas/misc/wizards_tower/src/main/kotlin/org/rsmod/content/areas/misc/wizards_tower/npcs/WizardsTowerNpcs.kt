@@ -11,6 +11,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.content.minigames.gotr.quest.TowerTalks
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
@@ -18,7 +19,9 @@ import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQuest) :
+class WizardsTowerNpcs
+@Inject
+constructor(private val demonSlayer: DemonSlayerQuest, private val tower: TowerTalks) :
     PluginScript() {
     private var Player.rickOpenedShop by intVarBit("varbit.rick_has_opened_shop")
 
@@ -36,13 +39,15 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
         if (with(demonSlayer) { traibornDemonSlayer() }) {
             return
         }
-        val topic =
-            menu(
+        val apprentices = tower.traibornTopic(player)
+        val options =
+            listOfNotNull(
                 "What's a thingummywut?" to 0,
+                apprentices?.let { it.question to 3 },
                 "Teach me to be a mighty and powerful wizard." to 1,
                 "I'd better go." to 2,
             )
-        when (topic) {
+        when (menu(options)) {
             0 -> {
                 chatPlayer(quiz, "What's a thingummywut?")
                 chatNpc(confused, "A thingummywut? Where? Where?")
@@ -107,6 +112,7 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
                     chatNpc(happy, "Cheerio then. It was nice chatting to you.")
                 }
             }
+            3 -> apprentices?.talk?.invoke(this)
             else -> {
                 chatPlayer(confused, "I'd better go.")
                 chatNpc(happy, "Cheerio then.")

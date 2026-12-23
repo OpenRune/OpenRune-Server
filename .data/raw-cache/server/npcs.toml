@@ -27029,3 +27029,23 @@ inherit = "npc.wildy_agility_skeleton_5"
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.tote_persten_temple"
+inherit = "npc.tote_persten_temple"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tote_tamara_temple"
+inherit = "npc.tote_tamara_temple"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tote_cordelia_temple"
+inherit = "npc.tote_cordelia_temple"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tote_felix_temple"
+inherit = "npc.tote_felix_temple"
+wanderRange = 1

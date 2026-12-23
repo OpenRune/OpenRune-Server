@@ -85,7 +85,5 @@ object Tiara {
             columnRSCM(ALTER, "loc.wrath_altar")
             column(XP, 525)
         }
-
     }
-
 }

@@ -24,6 +24,7 @@ import org.rsmod.api.table.GotrPortalRow
 import org.rsmod.content.interfaces.bank.scripts.BankInvScript
 import org.rsmod.content.interfaces.depositbox.depositMatching
 import org.rsmod.content.interfaces.depositbox.openDepositBox
+import org.rsmod.content.minigames.gotr.quest.TempleLesson
 import org.rsmod.content.skills.runecrafting.items.AbyssalLantern
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -38,6 +39,7 @@ constructor(
     private val game: RiftGame,
     private val random: GameRandom,
     private val bankInv: BankInvScript,
+    private val lesson: TempleLesson,
 ) : PluginScript() {
     /** Messages about the product that is being bound; an altar binds it within one call. */
     private var bindingMessages: List<String> = emptyList()
@@ -73,14 +75,19 @@ constructor(
 
     private fun addStones(product: SkillingProduct) {
         val player = product.player
-        if (!player.isInRift) return
-        val portal = RiftMap.altarPortal(player.coords) ?: return
+        val portal =
+            if (player.isInRift) RiftMap.altarPortal(player.coords) else lesson.altarPortal(player)
+        if (portal == null) return
         val essence = product.inputs.filter { it.item == RiftItems.ESSENCE }.sumOf { it.count }
         if (essence == 0) return
         val messages = mutableListOf<String>()
         product.byproducts += SkillingByproduct(stone(portal, product.source), essence)
+        if (!player.isInRift) product.experience *= TempleLesson.RUNE_XP_FACTOR
         chargeCell(player, portal, product, messages)
-        if (findsTalisman(player, portal, essence)) {
+        val findsTalisman =
+            if (player.isInRift) findsTalisman(player, portal, essence)
+            else lesson.findsTalisman(player, portal)
+        if (findsTalisman) {
             product.byproducts += SkillingByproduct(portal.talismanGameval)
             messages += "You discover a strange talisman during the runecrafting process!"
         }
@@ -150,9 +157,7 @@ constructor(
             }
             return
         }
-        anim("seq.human_runecraft_walkmerge")
-        spotanim("spotanim.runecrafting", height = SPOTANIM_HEIGHT)
-        soundSynth("synth.gotr_portal_guardian_feeding_essence_great_guardian_04")
+        feedingGesture()
         delay(1)
         feedStones()
     }
@@ -202,11 +207,16 @@ constructor(
 
     private companion object {
         const val TALISMAN_CHANCE = 250
-        const val SPOTANIM_HEIGHT = 92
         const val STONE_XP = 5.0
         const val CHARGED_CELL_XP = 10.0
         const val STONE_ENERGY = 2
         const val COMBINED_STONE_ENERGY = 3
         const val SPECIAL_ENERGY_PER_PERCENT = 100
     }
+}
+
+internal fun ProtectedAccess.feedingGesture() {
+    anim("seq.human_runecraft_walkmerge")
+    spotanim("spotanim.runecrafting", height = 92)
+    soundSynth("synth.gotr_portal_guardian_feeding_essence_great_guardian_04")
 }

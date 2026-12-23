@@ -7,6 +7,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.script.advanced.onWearposChange
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpLoc1
@@ -157,7 +158,9 @@ class AltarEvents @Inject constructor(
         val exitPortal = altar.exitPortal ?: return
         val exit = altar.exit ?: return
         onOpLoc1(exitPortal.internalName) {
-            if (vars["varbit.gotr_is_playing"] == 1 && publish(AltarExitEvent(altar))) {
+            val isFromRift =
+                vars["varbit.gotr_is_playing"] == 1 || RegionRegistry.inWorkingArea(coords)
+            if (isFromRift && publish(AltarExitEvent(altar))) {
                 return@onOpLoc1
             }
             mes("You step through the portal...", ChatType.Spam)

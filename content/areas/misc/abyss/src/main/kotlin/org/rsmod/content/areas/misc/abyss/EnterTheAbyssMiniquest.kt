@@ -3,11 +3,13 @@ package org.rsmod.content.areas.misc.abyss
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.dialogue.DialogueTopic
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.minigames.gotr.quest.AmuletTrace
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.menu
@@ -21,7 +23,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * UNVERIFIED: the other branches are the wiki's, so their expressions are guesses.
  */
-class EnterTheAbyssMiniquest @Inject constructor(private val objRepo: ObjRepository) :
+class EnterTheAbyssMiniquest
+@Inject
+constructor(private val objRepo: ObjRepository, private val amulet: AmuletTrace) :
     QuestScript(
         questKey = ENTER_THE_ABYSS,
         questVarp = ABYSS_STAGE_VARP,
@@ -71,15 +75,16 @@ class EnterTheAbyssMiniquest @Inject constructor(private val objRepo: ObjReposit
             chatNpc(angry, "How dare you wear such disrespectful attire in this holy place? Remove those immediately if you wish to speak to me.")
             return
         }
-        when (player.abyssStage) {
-            STAGE_ORB -> askForOrb()
+        when {
+            player.abyssStage == STAGE_ORB -> askForOrb()
             // UNVERIFIED: he never got interrupted here; he picks up where he stopped.
-            STAGE_ORB_DELIVERED -> shareSecrets()
-            STAGE_COMPLETE -> {
+            player.abyssStage == STAGE_ORB_DELIVERED -> shareSecrets()
+            player.abyssStage == STAGE_COMPLETE || amulet.mageTopic(player) != null -> {
                 chatNpc(neutral, "Ah, you again. What do you want?")
-                answerQuestions("Nothing. I'm just looking around.")
+                answerQuestions(NOTHING)
             }
-            else -> if (player.heardOffer) reconsiderOffer() else askAboutBusiness()
+            player.heardOffer -> reconsiderOffer()
+            else -> askAboutBusiness()
         }
     }
 
@@ -322,32 +327,41 @@ class EnterTheAbyssMiniquest @Inject constructor(private val objRepo: ObjReposit
 
     /** Once he has answered something, the question he just answered is left out. */
     private suspend fun Dialogue.answerQuestions(goodbye: String) {
-        var answered: Question? = null
+        var closing = goodbye
+        var amuletTopic = amulet.mageTopic(player)
+        var answered: DialogueTopic? = null
         while (true) {
-            val closing = if (answered == null) goodbye else "No thanks."
-            val options = buildList {
-                for (question in Question.entries) {
-                    if (question != answered) add(question.text to question)
-                }
-                add(closing to null)
-            }
-            val question = menu(options)
-            if (question == null) {
+            val topics = listOfNotNull(amuletTopic) + questions.filter { it !== answered }
+            val topic = menu(topics.map { it.question to it } + (closing to null))
+            if (topic == null) {
                 chatPlayer(neutral, closing)
-                if (closing != "I'd better be off.") chatNpc(neutral, "Very well.")
+                if (closing in repliedTo) chatNpc(neutral, "Very well.")
                 return
             }
-            chatPlayer(quiz, question.text)
-            when (question) {
-                Question.Abyss -> describeAbyss()
-                Question.Institute -> describeInstitute()
-            }
-            chatNpc(quiz, "Now, did you want something else?")
-            answered = question
+            closing = topic.talk(this) ?: return
+            if (topic === amuletTopic) amuletTopic = null else answered = topic
         }
     }
 
+    private val questions =
+        listOf(
+            DialogueTopic("Can you tell me more about the Abyss?") {
+                describeAbyss()
+                offerMoreAnswers()
+            },
+            DialogueTopic("Can you tell me more about your group?") {
+                describeInstitute()
+                offerMoreAnswers()
+            },
+        )
+
+    private suspend fun Dialogue.offerMoreAnswers(): String {
+        chatNpc(quiz, "Now, did you want something else?")
+        return NO_THANKS
+    }
+
     private suspend fun Dialogue.describeAbyss() {
+        chatPlayer(quiz, "Can you tell me more about the Abyss?")
         chatNpc(neutral, "It is a hard place to describe. We often refer to it as another plane, but that isn't quite accurate. If anything, it is more like a plane that sits between all other planes.")
         chatPlayer(confused, "Right... And what does it have to do with runecrafting?")
         chatNpc(neutral, "In truth, nothing at all. However, it has everything to do with teleportation. You see, time and space work differently in the Abyss.")
@@ -363,6 +377,7 @@ class EnterTheAbyssMiniquest @Inject constructor(private val objRepo: ObjReposit
     }
 
     private suspend fun Dialogue.describeInstitute() {
+        chatPlayer(quiz, "Can you tell me more about your group?")
         chatNpc(neutral, "We are a group of mages in service to Zamorak. Our group is called the Zamorak Magical Institute, or Z.M.I. for short.")
         chatNpc(angry, "Few actually know of us. Saradominist groups like the Order of Wizards hold sway over these lands, so we are forced to work in the shadows. However, make no mistake, our power far exceeds theirs.")
         chatPlayer(quiz, "You don't seem to like the Order of Wizards very much.")
@@ -389,16 +404,15 @@ class EnterTheAbyssMiniquest @Inject constructor(private val objRepo: ObjReposit
         PetRat,
     }
 
-    private enum class Question(val text: String) {
-        Abyss("Can you tell me more about the Abyss?"),
-        Institute("Can you tell me more about your group?"),
-    }
-
     private companion object {
         const val EMPTY_ORB = "obj.scrying_orb_empty"
         const val FULL_ORB = "obj.scrying_orb_full"
         const val BOOK = "obj.rcu_instruction_book"
         const val SMALL_POUCH = "obj.rcu_pouch_small"
         const val REWARD_XP = 1000.0
+
+        const val NOTHING = "Nothing. I'm just looking around."
+        const val NO_THANKS = "No thanks."
+        val repliedTo = setOf(NOTHING, NO_THANKS)
     }
 }

@@ -2,10 +2,12 @@ package org.rsmod.content.areas.misc.wizards_tower.npcs
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.dialogue.DialogueTopic
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.content.minigames.gotr.quest.TowerTalks
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.rmBackstory
 import org.rsmod.content.quest.area.lumbridge.rmKnowName
@@ -14,6 +16,7 @@ import org.rsmod.content.quest.area.lumbridge.rmNotesGiven
 import org.rsmod.content.quest.area.lumbridge.rmOwedTalisman
 import org.rsmod.content.quest.area.lumbridge.rmPackage
 import org.rsmod.content.quest.area.lumbridge.rmTalismanGiven
+import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.skills.runecrafting.essence.teleportToRuneEssenceMine
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -23,6 +26,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class ArchmageSedridor @Inject constructor(
     private val runeMysteries: RuneMysteriesQuest,
     private val worldRepo: WorldRepository,
+    private val tower: TowerTalks,
 ) : PluginScript() {
 
     private val quest
@@ -43,9 +47,12 @@ class ArchmageSedridor @Inject constructor(
     }
 
     private suspend fun Dialogue.sedridorDialogue(npc: Npc) {
+        if (with(tower) { interruptSedridor() }) return
+        val isUnstarted = quest.getQuestStage(player) == 0
         when {
             quest.isQuestCompleted(player) -> sedridorAfterQuest(npc)
-            quest.getQuestStage(player) == 0 -> sedridorBeforeQuest(npc)
+            isUnstarted && tower.sedridorTopic(player) != null -> sedridorAfterQuest(npc)
+            isUnstarted -> sedridorBeforeQuest(npc)
             else -> sedridorDuringQuest(npc)
         }
     }
@@ -446,7 +453,7 @@ class ArchmageSedridor @Inject constructor(
         if (player.rmOwedTalisman) {
             giveOwedAirTalisman()
         }
-        sedridorAfterQuestOptions()
+        sedridorAfterQuestOptions(tower.sedridorTopic(player), JUST_LOOKING)
     }
 
     private suspend fun Dialogue.giveOwedAirTalisman() {
@@ -466,19 +473,16 @@ class ArchmageSedridor @Inject constructor(
         chatNpc(happy, "There you are. I'm sure you will find it useful.")
     }
 
-    private suspend fun Dialogue.sedridorAfterQuestOptions() {
-        when (
-            choice4(
-                "Can you teleport me to the Rune Essence Mine?",
-                1,
-                "Who else knows the teleport to the Rune Essence Mine?",
-                2,
-                "Could you tell me about the old Wizards' Tower?",
-                3,
-                "Nothing thanks, I'm just looking around.",
-                4,
+    private suspend fun Dialogue.sedridorAfterQuestOptions(topic: DialogueTopic?, goodbye: String) {
+        val options =
+            listOfNotNull(
+                "Can you teleport me to the Rune Essence Mine?" to 1,
+                topic?.let { it.question to 5 },
+                "Who else knows the teleport to the Rune Essence Mine?" to 2,
+                "Could you tell me about the old Wizards' Tower?" to 3,
+                goodbye to 4,
             )
-        ) {
+        when (menu(options)) {
             1 -> teleportToRuneEssenceMine(worldRepo)
             2 -> {
                 chatPlayer(quiz, "Who else knows the teleport to the Rune Essence Mine?")
@@ -489,7 +493,7 @@ class ArchmageSedridor @Inject constructor(
                         "Ardougne, Brimstail in the Tree Gnome Stronghold and Wizard Distentor in " +
                         "Yanille's Wizards' Guild.",
                 )
-                sedridorAfterQuestOptions()
+                sedridorAfterQuestOptions(topic, goodbye)
             }
             3 -> {
                 chatPlayer(quiz, "Could you tell me about the old Wizards' Tower?")
@@ -530,10 +534,16 @@ class ArchmageSedridor @Inject constructor(
                     "Of course, one secret I am no longer looking for is the teleportation " +
                         "incantation to the Rune Essence Mine. We have you to thank for that.",
                 )
-                sedridorAfterQuestOptions()
+                with(tower) { doubtOldTowerStory() }
+                sedridorAfterQuestOptions(topic, goodbye)
             }
-            4 -> {
-                chatPlayer(quiz, "Nothing thanks, I'm just looking around.")
+            5 -> {
+                val nextGoodbye = topic?.talk?.invoke(this) ?: return
+                sedridorAfterQuestOptions(topic = null, nextGoodbye)
+            }
+            else -> {
+                chatPlayer(quiz, goodbye)
+                if (goodbye != JUST_LOOKING) return
                 chatNpc(
                     happy,
                     "Well, take care. You stand on the ruins of the old destroyed Wizards' Tower. " +
@@ -545,4 +555,8 @@ class ArchmageSedridor @Inject constructor(
 
     private fun hasAirTalisman(player: Player): Boolean =
         player.inv.contains(RuneMysteriesQuest.AIR_TALISMAN)
+
+    private companion object {
+        const val JUST_LOOKING = "Nothing thanks, I'm just looking around."
+    }
 }

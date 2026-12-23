@@ -6,9 +6,9 @@ import org.rsmod.map.CoordGrid
 
 private val logger = InlineLogger()
 
-internal const val SceneSnapRate = 232
+const val SceneSnapRate = 232
 
-internal class SceneCamera(
+class SceneCamera(
     val eye: CoordGrid,
     val eyeHeight: Int,
     val lookAt: CoordGrid,
@@ -24,11 +24,11 @@ internal const val SceneCreepRate = 5
 /** Ticks to let a 50-client-cycle (1s) fade finish before closing the overlay. */
 internal const val SceneFadeTicks = 2
 
-internal const val SceneFadeDuration = 50
+const val SceneFadeDuration = 50
 
 private const val OVERLAPPING_EXIT_FADE_TICKS = 3
 
-internal suspend fun ProtectedAccess.lockedScene(
+suspend fun ProtectedAccess.lockedScene(
     vantage: CoordGrid,
     faceAt: CoordGrid,
     camera: SceneCamera,
@@ -66,7 +66,7 @@ internal suspend fun ProtectedAccess.lockedScene(
     }
 }
 
-internal suspend fun ProtectedAccess.beginScene(
+suspend fun ProtectedAccess.beginScene(
     vantage: CoordGrid,
     faceAt: CoordGrid,
     camera: SceneCamera,

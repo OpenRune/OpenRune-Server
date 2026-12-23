@@ -12,6 +12,7 @@ kotlin {
 dependencies {
     api(projects.api.player)
     api(projects.api.random)
+    api(projects.api.registry)
     api(projects.api.repo)
     api(projects.content.interfaces.bank)
     api(projects.content.other.pets)

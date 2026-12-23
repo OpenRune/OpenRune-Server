@@ -1,15 +1,17 @@
 package org.rsmod.content.areas.misc.wizards_tower
 
+import jakarta.inject.Inject
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
+import org.rsmod.content.minigames.gotr.quest.EyeTemple
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class WizardsTowerLocs : PluginScript() {
+class WizardsTowerLocs @Inject constructor(private val eyeTemple: EyeTemple) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.fai_wiztower_spiralstairs") { climb(FIRST_FLOOR) }
         onOpLoc1("loc.fai_wiztower_spiralstairs_middle") { climbMiddle() }
@@ -18,7 +20,7 @@ class WizardsTowerLocs : PluginScript() {
         onOpLoc1("loc.fai_wiztower_spiralstairstop") { climb(FIRST_FLOOR) }
         onOpLoc1("loc.fai_wiztower_bookcase") { searchBookcase() }
         onOpLoc1("loc.fai_wiztower_bookcase_wall") { searchBookcase() }
-        onOpLoc1("loc.tote_portal_to_gotr_parent") { stepThroughPortal(GUARDIANS_OF_THE_RIFT) }
+        onOpLoc1("loc.tote_portal_to_gotr_parent") { enterTempleOfTheEye() }
         onOpLoc1("loc.gotr_entry") { stepThroughPortal(TOWER_BASEMENT) }
     }
 
@@ -53,6 +55,11 @@ class WizardsTowerLocs : PluginScript() {
             mesbox("'$book'")
             mesbox("Interesting...")
         }
+    }
+
+    private suspend fun ProtectedAccess.enterTempleOfTheEye() {
+        val isOnQuest = eyeTemple.enter(this) { stepThroughPortal(it) }
+        if (!isOnQuest) stepThroughPortal(GUARDIANS_OF_THE_RIFT)
     }
 
     private suspend fun ProtectedAccess.stepThroughPortal(dest: CoordGrid) {

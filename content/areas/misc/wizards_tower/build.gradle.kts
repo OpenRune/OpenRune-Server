@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.content.minigames.guardiansOfTheRift)
     implementation(projects.content.quest)
     implementation(projects.content.skills.runecrafting)
     integrationImplementation(projects.api.net)

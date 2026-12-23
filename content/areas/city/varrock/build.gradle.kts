@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.api.instances)
     implementation(projects.api.repo)
     implementation(projects.api.script)
+    implementation(projects.content.minigames.guardiansOfTheRift)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
     implementation(projects.content.skills.herblore)

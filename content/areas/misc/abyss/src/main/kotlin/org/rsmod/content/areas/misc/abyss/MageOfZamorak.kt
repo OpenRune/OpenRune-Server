@@ -6,7 +6,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.disablePrayers
-import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.script.onOpNpc1
@@ -17,6 +16,7 @@ import org.rsmod.api.table.AbyssEntranceRow
 import org.rsmod.content.areas.wilderness.isSkulled
 import org.rsmod.content.areas.wilderness.skullForAbyss
 import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.content.skills.runecrafting.essence.teleportByWizard
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
@@ -95,23 +95,14 @@ class MageOfZamorak @Inject constructor(private val shops: Shops) : PluginScript
         shops.open(player, mage, "Battle Runes", stock)
     }
 
-    /** Tele Block doesn't stop him, and nothing that hits the player on the way does any damage. */
+    /** Nothing that hits the player on the way does any damage. */
     private suspend fun ProtectedAccess.teleportToAbyss(mage: Npc) {
         if (player.abyssStage != STAGE_COMPLETE) return
-        mage.anim("seq.human_teleport_other_casting")
-        mage.spotanim("spotanim.teleport_other_casting")
-        mage.say("Veniens! Sallakar! Rinnesset!")
-        soundSynth("synth.tele_other_cast")
-        delay(2)
-        anim("seq.human_teleport_other_impact")
-        spotanim("spotanim.teleport_other_impact", height = 92)
-        soundSynth("synth.teleport_all")
-        delay(3)
         val entrance = random.pick(ENTRANCES)
-        player.abyssLayout = entrance.blockedLayout
         val dest = mapFindSquareNone(entrance.arrival, 0, ARRIVAL_SCATTER) ?: entrance.arrival
-        telejump(dest, TeleportType.Exempt)
-        resetAnim()
+        teleportByWizard(mage, dest, "Veniens! Sallakar! Rinnesset!") {
+            player.abyssLayout = entrance.blockedLayout
+        }
         player.disablePrayers()
         statSub("stat.prayer", player.stat("stat.prayer"), 0)
         if (!spendBraceletCharge()) player.skullForAbyss()

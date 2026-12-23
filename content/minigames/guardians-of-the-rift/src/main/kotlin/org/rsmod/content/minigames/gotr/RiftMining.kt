@@ -11,6 +11,7 @@ import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.content.minigames.gotr.quest.TempleLesson
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.game.loc.BoundLocInfo
@@ -26,7 +27,9 @@ private enum class Remains(val obj: String, val resource: String, val least: Int
 }
 
 /** The remains of old guardians and the workbench that turns their fragments into essence. */
-class RiftMining @Inject constructor(private val game: RiftGame) : PluginScript() {
+class RiftMining
+@Inject
+constructor(private val game: RiftGame, private val lesson: TempleLesson) : PluginScript() {
     override fun ScriptContext.startup() {
         for (loc in SMALL_REMAINS) mining(loc, Remains.Small)
         mining("loc.gotr_essence_tier_2", Remains.Large)
@@ -56,6 +59,7 @@ class RiftMining @Inject constructor(private val game: RiftGame) : PluginScript(
             resetAnim()
             return
         }
+        if (lesson.stopMining(this)) return
         if (actionDelay <= mapClock) {
             collect(remains)
             swing()
@@ -65,7 +69,7 @@ class RiftMining @Inject constructor(private val game: RiftGame) : PluginScript(
     }
 
     private suspend fun ProtectedAccess.canMine(remains: Remains): Boolean {
-        if (!game.isMiningTime) {
+        if (!game.isMiningTime && !lesson.allowsMining(player)) {
             mes("There's no need to do that right now.")
             return false
         }
@@ -104,6 +108,10 @@ class RiftMining @Inject constructor(private val game: RiftGame) : PluginScript(
         spam("You manage to mine some ${remains.resource}.")
         soundSynth("synth.mine_ore")
 
+        if (lesson.isRunning(player)) {
+            statAdvance("stat.mining", MINING_XP)
+            return
+        }
         val mined = player.resourcesMined
         if (mined >= MAX_RESOURCES) return
         statAdvance("stat.mining", MINING_XP)

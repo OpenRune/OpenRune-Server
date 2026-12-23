@@ -10,6 +10,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.table.GotrCellRow
+import org.rsmod.content.minigames.gotr.quest.TempleLesson
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
@@ -23,10 +24,12 @@ constructor(
     private val game: RiftGame,
     private val battle: RiftBattle,
     private val locs: LocRepository,
+    private val lesson: TempleLesson,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.gotr_uncharged_cells") { takeUncharged(MAX_UNCHARGED) }
         onOpLoc2("loc.gotr_uncharged_cells") { takeUncharged(1) }
+        onOpLoc1("loc.tote_tutorial_uncharged_cells") { takeUncharged(1) }
         onOpLoc1("loc.gotr_weak_cells") { takeWeak() }
         onOpLoc2("loc.gotr_weak_cells") { takeChisel() }
 
@@ -101,6 +104,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placeCell(tile: CoordGrid) {
+        if (lesson.isRunning(player)) {
+            lesson.placeCell(this)
+            return
+        }
         val barrier = battle.barrierAt(tile) ?: return
         if (!canBuild() || barrier.isTileBroken) return
         val cell = usableCell()
@@ -191,6 +198,10 @@ constructor(
 
     private suspend fun ProtectedAccess.assemble(isCatalytic: Boolean) {
         arriveDelay()
+        if (lesson.isRunning(player)) {
+            lesson.assemble(this, isCatalytic)
+            return
+        }
         if (!canBuild()) return
         if (usableCell() == null) {
             mesbox(
@@ -207,15 +218,7 @@ constructor(
             mes(NOTHING_INTERESTING)
             return
         }
-        spam("You scrape together what usable components you can find.")
-        anim("seq.human_pickupfloor")
-        soundSynth("synth.poh_cloth", loops = 2)
-        delay(2)
-        spam("You carve out a place for the cell and carefully place it inside the guardian.")
-        anim("seq.gotr_chisel_guardian")
-        soundSynth("synth.chisel", loops = 2)
-        delay(2)
-
+        shapeGuardian()
         val cell = usableCell()
         if (cell == null || !game.isMiningTime) return
         val hasRoom = battle.guardianCount < RiftBattle.MAX_GUARDIANS
@@ -245,7 +248,7 @@ constructor(
     private fun usePile(isCatalytic: Boolean) {
         val coords = if (isCatalytic) RiftBattle.CATALYTIC_PILE else RiftBattle.ELEMENTAL_PILE
         val pile = locs.findExact(coords, LocShape.CentrepieceStraight) ?: return
-        locs.del(pile, PILE_TICKS)
+        locs.del(pile, RiftBattle.PILE_TICKS)
     }
 
     private data class UsedCell(val type: GotrCellRow, val isCharged: Boolean)
@@ -262,9 +265,19 @@ constructor(
         const val REPAIR_FRAGMENTS = 12
         const val REPAIR_ENERGY = 25
         const val GUARDIAN_CRAFTING_XP = 80.0
-        const val PILE_TICKS = 6
 
         val TILES = listOf(RiftBattle.INACTIVE_TILE) + RiftItems.cells.map { it.tileGameval }
         val CELLS = listOf(RiftItems.UNCHARGED_CELL) + RiftItems.cells.map { it.cellGameval }
     }
+}
+
+internal suspend fun ProtectedAccess.shapeGuardian() {
+    spam("You scrape together what usable components you can find.")
+    anim("seq.human_pickupfloor")
+    soundSynth("synth.poh_cloth", loops = 2)
+    delay(2)
+    spam("You carve out a place for the cell and carefully place it inside the guardian.")
+    anim("seq.gotr_chisel_guardian")
+    soundSynth("synth.chisel", loops = 2)
+    delay(2)
 }
