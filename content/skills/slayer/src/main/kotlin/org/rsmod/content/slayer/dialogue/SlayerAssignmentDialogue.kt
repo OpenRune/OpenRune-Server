@@ -1,5 +1,6 @@
 package org.rsmod.content.slayer.dialogue
 
+import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.content.slayer.core.AssignmentRoll
@@ -171,11 +172,15 @@ object SlayerAssignmentDialogue {
 
     // UNVERIFIED: the wording of the live offer.
     suspend fun Dialogue.offerJadChallenge(): Boolean {
-        SlayerTaskManager.openJadOffer(access.player, access.mapClock)
-        chatNpc(quiz, "You can take on TzTok-Jad instead of the TzHaar, if you're up to it.")
-        val accepted =
-            choice2("I'll take on TzTok-Jad.", true, "I'll stick with the TzHaar.", false)
         SlayerTaskManager.closeJadOffer(access.player)
+        val accepted =
+            try {
+                chatNpc(quiz, "You can take on TzTok-Jad instead of the TzHaar, if you're up to it.")
+                choice2("I'll take on TzTok-Jad.", true, "I'll stick with the TzHaar.", false)
+            } catch (e: CancellationException) {
+                SlayerTaskManager.openJadOffer(access.player, access.mapClock)
+                throw e
+            }
         if (accepted) SlayerTaskManager.acceptJadChallenge(access.player)
         return accepted
     }
