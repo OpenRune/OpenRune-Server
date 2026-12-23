@@ -27,6 +27,7 @@ isServerOnly = true
 id = "inv.gravestone"
 inherit = "inv.gravestone"
 scope = "Perm"
+stack = "Normal"
 protect = false
 
 [[inventory]]
