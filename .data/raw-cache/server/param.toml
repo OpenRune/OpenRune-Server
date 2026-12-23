@@ -994,3 +994,22 @@ isServerOnly = true
 type = "BOOLEAN"
 defaultInt = 0
 isMembers = true
+
+[[params]]
+id = "param.attack_anim_npc"
+isServerOnly = true
+type = "SEQ"
+isMembers = true
+
+[[params]]
+id = "param.attack_sound_npc"
+isServerOnly = true
+type = "SYNTH"
+isMembers = true
+
+[[params]]
+id = "param.proj_launch_delay"
+isServerOnly = true
+type = "INT"
+defaultInt = 0
+isMembers = true
