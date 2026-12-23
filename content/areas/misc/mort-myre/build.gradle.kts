@@ -8,6 +8,7 @@ dependencies {
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.death)
     implementation(projects.api.hunt)
+    implementation(projects.content.quest)
 
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invStorage)

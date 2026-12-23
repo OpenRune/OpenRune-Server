@@ -1,0 +1,66 @@
+[[npc]]
+isServerOnly = true
+id = "npc.filliman_tarlock_spirit"
+inherit = "npc.filliman_tarlock_spirit"
+wanderRange = 0
+
+[[npc]]
+isServerOnly = true
+id = "npc.filliman_tarlock_ns"
+inherit = "npc.filliman_tarlock_ns"
+wanderRange = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.drezel_blessing"
+startHeight = 128
+endHeight = 128
+delay = 30
+angle = 90
+lengthAdjustment = 60
+progress = 0
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.filliman_ritual"
+startHeight = 0
+endHeight = 192
+delay = 30
+angle = 180
+lengthAdjustment = 80
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.filliman_transformation"
+startHeight = 0
+endHeight = 128
+delay = 30
+angle = 180
+lengthAdjustment = 46
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.nature_spirit_blessing"
+startHeight = 0
+endHeight = 168
+delay = 30
+angle = 180
+lengthAdjustment = 80
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.nature_spirit_altar"
+startHeight = 0
+endHeight = 168
+delay = 30
+angle = 180
+lengthAdjustment = 46
+progress = 0
+stepMultiplier = 10

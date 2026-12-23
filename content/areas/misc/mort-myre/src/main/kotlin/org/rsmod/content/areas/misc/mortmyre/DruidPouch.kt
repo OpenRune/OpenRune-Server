@@ -2,6 +2,7 @@ package org.rsmod.content.areas.misc.mortmyre
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
 import org.rsmod.api.enums.NamedEnums.druid_pouch_charges
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
@@ -10,12 +11,13 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpirit
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** The number of filled pouches in the stack is the number of charges. */
-class DruidPouch : PluginScript() {
+class DruidPouch @Inject constructor(private val quest: NatureSpirit) : PluginScript() {
     private val charges by lazy {
         druid_pouch_charges.backing.entries
             .map { Blossom(it.key.id, it.key.internalName, checkNotNull(it.value)) }
@@ -24,14 +26,22 @@ class DruidPouch : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (pouch in listOf(FILLED, EMPTY)) {
-            onOpHeld4(pouch) { fill() }
+            onOpHeld4(pouch) { fillIfTold(pouch) }
             for (blossom in listOf(FUNGUS, STEM, PEAR)) {
-                onOpHeldU(blossom, pouch) { fill() }
+                onOpHeldU(blossom, pouch) { fillIfTold(pouch) }
             }
         }
     }
 
     fun isFilled(player: Player): Boolean = FILLED in player.inv
+
+    private suspend fun ProtectedAccess.fillIfTold(pouch: String) {
+        if (quest.hasReached(player, NatureSpirit.SICKLE_BLESSED)) {
+            fill()
+        } else {
+            objbox(pouch, "You've not been told how to use this item yet.")
+        }
+    }
 
     fun ProtectedAccess.fill() {
         val carried = charges.flatMap { blossom -> List(inv.physicalCount(blossom.obj)) { blossom } }
@@ -46,6 +56,7 @@ class DruidPouch : PluginScript() {
         }
         mes("You add ${NUMBERS[gained]} harvested items to your druid pouch.")
         soundSynth("synth.lunar_hunter_kit_inv")
+        quest.filledPouch(player)
     }
 
     private fun Player.fill(used: List<Blossom>, gained: Int): Boolean {

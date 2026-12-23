@@ -17,6 +17,7 @@ import org.rsmod.api.npc.opPlayer1
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.npc.vars.intVarn
 import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statAdvance
@@ -27,6 +28,7 @@ import org.rsmod.api.script.onAiOpPlayer1
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpirit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -52,6 +54,7 @@ constructor(
     private val pouch: DruidPouch,
     private val foodRot: FoodRot,
     private val death: NpcDeath,
+    private val quest: NatureSpirit,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         val unseen = checkNotNull(ServerCacheManager.getNpc(UNSEEN))
@@ -186,7 +189,10 @@ constructor(
 
     private suspend fun StandardNpcAccess.die() {
         npc.spotanim("spotanim.ghast_spotdeath")
-        findHero(players)?.statAdvance("stat.prayer", PRAYER_XP)
+        findHero(players)?.let { hero ->
+            hero.statAdvance("stat.prayer", PRAYER_XP)
+            quest.killedGhast(hero)?.let(hero::mes)
+        }
         death.deathWithDrops(this)
     }
 

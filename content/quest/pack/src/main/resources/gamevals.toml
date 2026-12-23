@@ -1,4 +1,5 @@
 [gamevals.varp]
+nature_spirit_state = 65464
 restless_ghost_rising_tile = 63703
 restless_ghost_return_tile = 63704
 restless_ghost_rewards_pending = 64490
@@ -21,6 +22,10 @@ shield_of_arrav_state = 64630
 witchs_house_state = 64760
 
 [gamevals.varbit]
+nature_spirit_progress = 65396
+nature_spirit_fungus_placed = 65395
+nature_spirit_spell_placed = 65394
+nature_spirit_heard_wailing = 65393
 romeo_juliet_progress = 64720
 restless_ghost_progress = 63702
 imp_catcher_progress = 63703
@@ -172,3 +177,10 @@ phoenixdoor_open = 64630
 [gamevals.queue]
 witchs_house_caught = 64760
 witchs_house_experiment_dead = 64761
+
+[gamevals.projanim]
+drezel_blessing = 65522
+filliman_ritual = 65521
+filliman_transformation = 65520
+nature_spirit_blessing = 65519
+nature_spirit_altar = 65518

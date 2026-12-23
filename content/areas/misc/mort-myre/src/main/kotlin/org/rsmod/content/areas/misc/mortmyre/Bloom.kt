@@ -18,6 +18,7 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpWorn2
+import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpirit
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.map.Direction
@@ -38,8 +39,10 @@ constructor(
     private val npcRepo: NpcRepository,
     private val world: WorldRepository,
     private val worldQueues: WorldQueueList,
+    private val quest: NatureSpirit,
 ) : PluginScript() {
     private val withered by lazy { PLANTS.associateBy { it.dead.asRSCM(RSCMType.LOC) } }
+    private val logs by lazy { withered.filterValues { it.dead == LOG } }
     private val bareCrab by lazy { SWAMP_CRAB.asRSCM(RSCMType.NPC) }
     private val bloomingCrab by lazy { checkNotNull(ServerCacheManager.getNpc(BLOOMING_CRAB)) }
 
@@ -78,26 +81,41 @@ constructor(
     }
 
     fun bloom(caster: Player, center: CoordGrid) {
-        val spotanim =
-            SpotanimType("spotanim.druidicspirit_bloom_spotanim".asRSCM(RSCMType.SPOTANIM))
-        for (direction in RING) {
-            val tile = center.translate(direction)
-            world.spotanimMap(spotanim, tile, height = 150, delay = 15)
-            grow(caster, tile)
+        var grown = false
+        for (tile in ring(center, height = 150, delay = 15)) {
+            grown = grow(caster, tile, withered) || grown
             growOnCrabs(tile)
+        }
+        if (grown) {
+            quest.grewWithSickle(caster)
         }
     }
 
-    private fun grow(caster: Player, tile: CoordGrid) {
+    /** The scroll's version of the spell, which no branch or bush answers to. */
+    fun bloomLogs(caster: Player, center: CoordGrid): Boolean =
+        ring(center, height = 46, delay = 30).count { grow(caster, it, logs) } > 0
+
+    private fun ring(center: CoordGrid, height: Int, delay: Int): List<CoordGrid> {
+        val spotanim =
+            SpotanimType("spotanim.druidicspirit_bloom_spotanim".asRSCM(RSCMType.SPOTANIM))
+        return RING.map(center::translate).onEach {
+            world.spotanimMap(spotanim, it, height = height, delay = delay)
+        }
+    }
+
+    private fun grow(caster: Player, tile: CoordGrid, plants: Map<Int, Plant>): Boolean {
+        var grew = false
         for (loc in locRepo.findAll(tile).toList()) {
-            val plant = withered[loc.id] ?: continue
+            val plant = plants[loc.id] ?: continue
             if (random.of(GROWTH_ROLL) >= plant.growth) {
                 continue
             }
             val grown = checkNotNull(ServerCacheManager.getObject(plant.grown))
             locRepo.change(loc, grown, GROWN_TICKS)
             caster.soundSynth(plant.sound, loops = plant.loops)
+            grew = true
         }
+        return grew
     }
 
     // UNVERIFIED: from the wiki; no recording has a swamp crab beside the caster.
@@ -119,6 +137,7 @@ constructor(
         anim("seq.human_pickupfloor")
         soundSynth("synth.pick")
         spam(plant.message)
+        quest.picked(player, plant.item)
     }
 
     internal data class Plant(
@@ -149,6 +168,7 @@ constructor(
                 Direction.NorthWest,
             )
 
+        const val LOG = "loc.log_druidicspirit"
         const val SWAMP_CRAB = "npc.swampcrab"
         const val BLOOMING_CRAB = "npc.swampcrab_bloom"
 
@@ -177,7 +197,7 @@ constructor(
         val PLANTS =
             listOf(
                 Plant(
-                    dead = "loc.log_druidicspirit",
+                    dead = LOG,
                     grown = "loc.log_druidicspirit2",
                     item = "obj.mortmyremushroom",
                     message = "You pick a mushroom from the log.",

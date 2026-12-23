@@ -313,7 +313,7 @@ class PriestInPerilTest {
     }
 
     private class Fixture(stage: Int) {
-        val script = PriestInPeril()
+        val script = PriestInPeril(mockk())
 
         val player =
             Player().apply {

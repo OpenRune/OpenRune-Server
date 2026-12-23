@@ -1,12 +1,14 @@
 package org.rsmod.content.quest.area.morytania.priestinperil
 
 import dev.openrune.types.MesAnimType
+import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpiritDrezel
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
@@ -18,7 +20,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PriestInPeril :
+class PriestInPeril @Inject constructor(private val natureSpirit: NatureSpiritDrezel) :
     QuestScript(
         QUEST,
         "varp.priestperil",
@@ -969,7 +971,7 @@ class PriestInPeril :
                 false,
             )
         ) {
-            askForWork()
+            with(natureSpirit) { talk() }
         } else {
             chatPlayer(neutral, "And you. See you later.")
         }
@@ -998,16 +1000,7 @@ class PriestInPeril :
             chatPlayer(happy, "Thanks for that!")
             return
         }
-        askForWork()
-    }
-
-    private suspend fun Dialogue.askForWork() {
-        chatPlayer(
-            quiz,
-            "Hello again, Drezel. Is there anything that I can help you out with around here?",
-        )
-        // TODO(content): [quest:nature_spirit] offer the quest once it is implemented.
-        chatNpc(neutral, "Well... I don't think so. There's not much to do in that place.")
+        with(natureSpirit) { talk() }
     }
 
     fun ownsWolfbane(player: Player): Boolean =

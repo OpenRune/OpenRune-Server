@@ -92,6 +92,25 @@ class MortMyreItemsTest {
             assertTrue(locExists(log))
         }
 
+    @Test
+    fun GameTestState.`Filliman's scroll is used up once and only by a log that grew`() =
+        runInjectedGameTest(SpellDeps::class, null, Bloom::class) { deps ->
+            player.placeAt(SWAMP)
+            val log = placeMapLoc(SWAMP.translateX(1), "loc.log_druidicspirit")
+            carry(SPELL, SPELL, FUNGUS)
+            val untouched = carried()
+            player.withProtectedAccess { with(deps.spell) { read(slot = 2) } }
+            assertEquals(untouched, carried())
+            assertTrue(locExists(log))
+
+            repeat(2) { player.withProtectedAccess { with(deps.spell) { read(slot = 0) } } }
+            val used = InvObj(USED_SPELL)
+            assertEquals(listOf(used, InvObj(SPELL), InvObj(FUNGUS)), carried())
+
+            player.withProtectedAccess { with(deps.spell) { read(slot = 1) } }
+            assertEquals(InvObj(SPELL), player.inv[1])
+        }
+
     private fun GameTestScope.fill(pouch: DruidPouch) {
         player.withProtectedAccess { with(pouch) { fill() } }
     }
@@ -117,12 +136,16 @@ class MortMyreItemsTest {
 
     class BloomDeps @Inject constructor(val bloom: Bloom, val locs: LocRepository)
 
+    class SpellDeps @Inject constructor(val spell: DruidicSpell)
+
     private companion object {
         val SWAMP = CoordGrid(3440, 3400)
         const val POUCH = "obj.druid_pouch"
         const val EMPTY = "obj.druid_pouch_empty"
         const val FUNGUS = "obj.mortmyremushroom"
         const val STEM = "obj.mortmyrebuddingstem"
+        const val SPELL = "obj.bloom_spell"
+        const val USED_SPELL = "obj.used_bloom_spell"
         const val PEAR = "obj.mortmyrepear"
         const val ROTTEN = "obj.rotten_food"
         const val ROTTEN_ID = 2959

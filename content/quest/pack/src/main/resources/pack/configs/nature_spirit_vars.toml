@@ -1,0 +1,33 @@
+[[varbit]]
+isServerOnly = true
+id = "varbit.nature_spirit_progress"
+varp = "varp.druidspirit"
+startBit = 0
+endBit = 6
+
+[[varp]]
+isServerOnly = true
+id = "varp.nature_spirit_state"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.nature_spirit_fungus_placed"
+varp = "varp.nature_spirit_state"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.nature_spirit_spell_placed"
+varp = "varp.nature_spirit_state"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.nature_spirit_heard_wailing"
+varp = "varp.nature_spirit_state"
+startBit = 2
+endBit = 2
