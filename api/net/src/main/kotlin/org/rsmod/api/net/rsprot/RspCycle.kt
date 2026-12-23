@@ -83,22 +83,22 @@ class RspCycle(
         session.queuePacketResult(rootPackets.playerInfo)
         session.queueNpcInfoPacket(rootPackets.npcInfo)
 
-        decks.forget(infoPackets.removedWorldIndices)
-        for (world in infoPackets.activeWorlds) {
-            session.queue(world.activeWorld)
-            val entity = worldEntities[world.worldId]
-            if (world.added && entity != null) {
-                // Live: npc update origin, the deck rebuild, its npc info, then the zone resets.
+        decks.flush(
+            removed = infoPackets.removedWorldIndices,
+            worlds = infoPackets.activeWorlds,
+            entityOf = { worldEntities[it.worldId] },
+            isAdded = { it.added },
+            activate = { session.queue(it.activeWorld) },
+            rebuild = { world, entity ->
                 session.queue(world.npcUpdateOrigin)
                 rebuildWorldEntity(entity)
                 session.queueNpcInfoPacket(world.npcInfo)
-                decks.built(entity)
-                continue
-            }
-            entity?.let(decks::update)
-            session.queue(world.npcUpdateOrigin)
-            session.queueNpcInfoPacket(world.npcInfo)
-        }
+            },
+            refresh = { world ->
+                session.queue(world.npcUpdateOrigin)
+                session.queueNpcInfoPacket(world.npcInfo)
+            },
+        )
 
         session.queue(rootPackets.activeWorld)
     }
