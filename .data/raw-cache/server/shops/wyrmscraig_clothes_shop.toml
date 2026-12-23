@@ -25,37 +25,32 @@ count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_robetop01"
+obj = "obj.wyrmscraig_noble_robetop02"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_robetop01"
+obj = "obj.wyrmscraig_noble_robetop03"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_robetop01"
+obj = "obj.wyrmscraig_noble_robetop04"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_robetop01"
+obj = "obj.wyrmscraig_noble_robetop05"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_robetop01"
+obj = "obj.wyrmscraig_noble_robetop06"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_robetop01"
-count = 5
-restockCycles = 90
-
-[[inventory.stock]]
-obj = "obj.wyrmscraig_noble_skirt01"
+obj = "obj.wyrmscraig_noble_robetop07"
 count = 5
 restockCycles = 90
 
@@ -65,27 +60,32 @@ count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_skirt01"
+obj = "obj.wyrmscraig_noble_skirt02"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_skirt01"
+obj = "obj.wyrmscraig_noble_skirt03"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_skirt01"
+obj = "obj.wyrmscraig_noble_skirt04"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_skirt01"
+obj = "obj.wyrmscraig_noble_skirt05"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_noble_skirt01"
+obj = "obj.wyrmscraig_noble_skirt06"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_noble_skirt07"
 count = 5
 restockCycles = 90
 
@@ -95,42 +95,37 @@ count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robetop02"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robetop03"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robetop04"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robetop05"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robetop06"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robetop07"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
-count = 5
-restockCycles = 100
-
-[[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robetop08"
 count = 5
 restockCycles = 100
 
@@ -140,97 +135,102 @@ count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom_striped02"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom_striped03"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom_striped04"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom_striped05"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom_striped06"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom_striped07"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom01"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom02"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom03"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom04"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom05"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robebottom_striped01"
+obj = "obj.wyrmscraig_villager_robebottom06"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_robebottom07"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_dress_robetop01"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_dress_robetop02"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_dress_robetop03"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_dress_robetop04"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_dress_robetop05"
 count = 5
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_robetop01"
+obj = "obj.wyrmscraig_villager_dress_robetop06"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_dress_robetop07"
 count = 5
 restockCycles = 100
 
@@ -240,37 +240,32 @@ count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_skirt01"
+obj = "obj.wyrmscraig_villager_skirt02"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_skirt01"
+obj = "obj.wyrmscraig_villager_skirt03"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_skirt01"
+obj = "obj.wyrmscraig_villager_skirt04"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_skirt01"
+obj = "obj.wyrmscraig_villager_skirt05"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_skirt01"
+obj = "obj.wyrmscraig_villager_skirt06"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_skirt01"
-count = 5
-restockCycles = 90
-
-[[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_skirt07"
 count = 5
 restockCycles = 90
 
@@ -280,32 +275,37 @@ count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_work_skirt02"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_work_skirt03"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_work_skirt04"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_work_skirt05"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_work_skirt06"
 count = 5
 restockCycles = 90
 
 [[inventory.stock]]
-obj = "obj.wyrmscraig_villager_work_skirt01"
+obj = "obj.wyrmscraig_villager_work_skirt07"
+count = 5
+restockCycles = 90
+
+[[inventory.stock]]
+obj = "obj.wyrmscraig_villager_work_skirt08"
 count = 5
 restockCycles = 90
 

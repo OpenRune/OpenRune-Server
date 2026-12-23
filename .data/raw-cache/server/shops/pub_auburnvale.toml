@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.pub_auburnvale"
-name = "Auburn Pub"
+name = "The Auburn Pub"
 
 scope = "Shared"
 stack = "Always"
