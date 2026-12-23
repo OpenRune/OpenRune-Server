@@ -27,6 +27,8 @@ ecto_grinder_recipe=65498
 
 [gamevals.dbrow]
 infernalashes=65535
+strykewyrmbones = 63155
+frostdragonbones = 63154
 abyssalashes=65529
 maliciousashes=65528
 vileashes=65527
