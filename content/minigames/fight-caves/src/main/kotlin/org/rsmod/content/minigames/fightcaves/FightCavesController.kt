@@ -369,13 +369,21 @@ constructor(
 
     private fun complete(run: FightCaveRun) {
         val player = playerOf(run) ?: return
-        launchWhenFree(player) {
-            if (runs[run.session.id] !== run) return@launchWhenFree
-            val exit = instances.leave(player, run.session, deps.mapClock.cycle)
-            telejump(exit, TeleportType.Exempt)
-            midiJingle(WAVE_JINGLE)
-            with(rewards) { victoryTalk() }
-        }
+        deps.repeatTick(
+            Int.MAX_VALUE,
+            onTick = { _ ->
+                runs[run.session.id] === run &&
+                    player.isSlotAssigned &&
+                    !launcher.launch(player) { exitVictorious(run) }
+            },
+        )
+    }
+
+    private suspend fun ProtectedAccess.exitVictorious(run: FightCaveRun) {
+        val exit = instances.leave(player, run.session, deps.mapClock.cycle)
+        telejump(exit, TeleportType.Exempt)
+        midiJingle(WAVE_JINGLE)
+        with(rewards) { victoryTalk() }
     }
 
     private fun giveVictory(run: FightCaveRun, player: Player) {
