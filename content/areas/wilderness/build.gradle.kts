@@ -4,9 +4,17 @@ plugins {
     id("game-cache-test-conventions")
 }
 
+kotlin {
+    target.compilations.named("integration") {
+        associateWith(target.compilations.getByName("main"))
+    }
+}
+
 dependencies {
     implementation(projects.api.areaChecker)
     implementation(projects.api.death)
+    implementation(projects.api.invtx)
+    implementation(projects.api.mechanics.toxins)
     implementation(projects.api.player)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.attr)
@@ -20,6 +28,7 @@ dependencies {
     integrationImplementation(projects.api.account)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.dropTablePlugin)
+    integrationImplementation(projects.api.invStorage)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.content.drops)
     testImplementation(libs.jackson.databind)

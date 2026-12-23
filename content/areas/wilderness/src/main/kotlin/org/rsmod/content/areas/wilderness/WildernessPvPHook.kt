@@ -22,7 +22,7 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
             return PvPAttackValidateResult.Pass
         }
 
-        if (areaChecker.inArea("area.ferox_enclave", target.coords)
+        if (ENCLAVE_AREAS.any { areaChecker.inArea(it, target.coords) }
             && target.vars["varbit.teleblock_cycles"] <= 0
             && attacker.vars["varbit.teleblock_cycles"] <= 0
         ) {
@@ -124,5 +124,9 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
         if (target.vars["varp.pk_predator2"] == playerPacked) return false
 
         return true
+    }
+
+    private companion object {
+        val ENCLAVE_AREAS = listOf("area.ferox_enclave", "area.ferox_enclave_outskirts")
     }
 }
