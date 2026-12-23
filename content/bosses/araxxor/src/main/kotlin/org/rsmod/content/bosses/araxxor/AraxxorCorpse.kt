@@ -162,7 +162,7 @@ constructor(
         boss: Npc,
     ) {
         if (manager.sessionsForKey(INSTANCE_KEY).none { it === session }) return
-        val type = ServerCacheManager.getNpc(CORPSE_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(CORPSE_NPC) ?: return
         val corpse = Npc(type, coords)
         corpse.mode = NpcMode.None
         deps.npcRepo.add(corpse, Int.MAX_VALUE)

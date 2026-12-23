@@ -38,7 +38,7 @@ class DiangoHolidayItems : PluginScript() {
         if (!isUnlocked(index)) return
         val obj = holidayItem(index) ?: return
         val name = obj.internalName
-        if (inv.count(name) > 0 || bank.count(name) > 0) {
+        if (inv.count(name) > 0 || bank.count(name) > 0 || worn.count(name) > 0) {
             mes("You already have one of those.")
             return
         }
@@ -56,7 +56,7 @@ class DiangoHolidayItems : PluginScript() {
     }
 
     private fun holidayItem(index: Int) =
-        ServerCacheManager.getEnum(HOLIDAY_ITEMS.asRSCM(RSCMType.ENUM))
+        ServerCacheManager.getEnum(HOLIDAY_ITEMS)
             ?.values
             ?.get(index)
             ?.let { ServerCacheManager.getItem((it as Number).toInt()) }

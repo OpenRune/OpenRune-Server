@@ -29,22 +29,47 @@ object TrailTiers {
     private val trail_clue_step = param<DBRowType>("trail_clue_step")
     private val trail_item_group = param<Int>("trail_item_group")
 
-    private val clueObjDifficulty: Map<Int, Int> by lazy {
-        ServerCacheManager.getItems()
-            .values
-            .filter(::isStepScroll)
-            .associate { it.id to ClueSteps.step(checkNotNull(objStep(it))).difficulty }
+    /**
+     * One pass over the obj types answers every "which objs are these" question this module asks.
+     * Three separate passes used to run at boot, each over all ~35k types.
+     */
+    private class ObjIndex(
+        val clueDifficulty: Map<Int, Int>,
+        val challengeObjs: Map<Int, ItemServerType>,
+        val puzzleBoxes: List<ItemServerType>,
+    )
+
+    private val index: ObjIndex by lazy { buildIndex() }
+
+    private fun buildIndex(): ObjIndex {
+        val clueDifficulty = HashMap<Int, Int>()
+        val challengeObjs = HashMap<Int, ItemServerType>()
+        val puzzleBoxes = mutableListOf<ItemServerType>()
+        for (type in ServerCacheManager.getItemTypes()) {
+            if (ClueSlidePuzzle.isBox(type)) {
+                puzzleBoxes += type
+            }
+            val step = objStep(type) ?: continue
+            if (!ClueSteps.isStep(step)) {
+                continue
+            }
+            if (type.interfaceOptions.getOrNull(1) == CHECK_STEPS_OP) {
+                clueDifficulty[type.id] = ClueSteps.difficulty(step)
+            } else if (type.isChallengeScroll()) {
+                challengeObjs[step] = type
+            }
+        }
+        return ObjIndex(clueDifficulty, challengeObjs, puzzleBoxes)
     }
 
-    private val challengeObjs: Map<Int, ItemServerType> by lazy {
-        ServerCacheManager.getItems()
-            .values
-            .filter { obj ->
-                val step = objStep(obj)
-                step != null && ClueSteps.isStep(step) && !isStepScroll(obj) && obj.isChallengeScroll()
-            }
-            .associateBy { checkNotNull(objStep(it)) }
-    }
+    private val clueObjDifficulty: Map<Int, Int>
+        get() = index.clueDifficulty
+
+    private val challengeObjs: Map<Int, ItemServerType>
+        get() = index.challengeObjs
+
+    internal val puzzleBoxes: List<ItemServerType>
+        get() = index.puzzleBoxes
 
     fun tier(difficulty: Int): TrailTierRow =
         TrailTierRow.all().first { it.difficulty == difficulty }
@@ -79,7 +104,7 @@ object TrailTiers {
     fun challengeObj(step: Int): ItemServerType? = challengeObjs[step]
 
     fun challengeObjs(difficulty: Int): List<ItemServerType> =
-        challengeObjs.filterKeys { ClueSteps.step(it).difficulty == difficulty }.values.toList()
+        challengeObjs.filterKeys { ClueSteps.difficulty(it) == difficulty }.values.toList()
 
     fun boxDifficulty(type: ItemServerType): Int? =
         TrailTierRow.all().firstOrNull { it.boxObj.id == type.id }?.difficulty
@@ -107,11 +132,6 @@ object TrailTiers {
         val clues = ownedClues(player, tier.difficulty)
         if (!boxes) return clues == 0
         return clues + ownedBoxes(player, tier.difficulty) < capacity(player, tier)
-    }
-
-    private fun isStepScroll(type: ItemServerType): Boolean {
-        val step = objStep(type) ?: return false
-        return type.interfaceOptions.getOrNull(1) == CHECK_STEPS_OP && ClueSteps.isStep(step)
     }
 
     private fun ItemServerType.isChallengeScroll(): Boolean =

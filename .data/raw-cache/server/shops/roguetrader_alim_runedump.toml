@@ -1,0 +1,84 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.roguetrader_alim_runedump"
+name = "Ali Morrisane's discount rune store."
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1300
+buyMultiplier = 500
+delta = 0
+
+size = 13
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.firerune"
+count = 88
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.earthrune"
+count = 16
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.waterrune"
+count = 30
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.airrune"
+count = 74
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bloodrune"
+count = 20
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.deathrune"
+count = 34
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.mindrune"
+count = 33
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.lawrune"
+count = 17
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.naturerune"
+count = 20
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bodyrune"
+count = 34
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.chaosrune"
+count = 48
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.soulrune"
+count = 22
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.cosmicrune"
+count = 38
+restockCycles = 100

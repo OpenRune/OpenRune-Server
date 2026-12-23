@@ -27,6 +27,15 @@ repo's `content`/`api` modules (see `AGENTS.md`). External plugins are the same 
 but discovered from a `plugins/` directory at the repo root instead of the server's own build
 output — nothing here changes how you *write* a plugin, only how it's packaged and loaded.
 
+Inventory item use on scenery, NPCs and players dispatches to `onApLocU`, `onApNpcU`
+and `onApPlayerU` while approaching, and the corresponding `onOp*U` handlers at
+operate range. The inventory plugin bridges these from `component.inventory:items`;
+content does not need to register a separate `onAp*T` handler for that component.
+Without a matching item-use approach handler, the interaction falls back to
+operate range. An approach handler that needs a closer target must set `apRange`
+or use `isWithinApRange` so routing continues.
+Route continuation preserves temporary control-click run/walk overrides.
+
 A plugin source under `plugins/` is either:
 
 - a `.jar` file, or
@@ -177,3 +186,14 @@ override it.
 Either way, reload only changes what runs for *future* dispatch. It can't retroactively fix state
 the old code already left behind before you added (or if you never add) a `shutdown()` override —
 a full server restart is still the reliable way back to a clean slate.
+
+## Player weak queues
+
+A weak queue scheduled by a queue handler counts down on that same tick, regardless of
+how many ordinary player queues are pending. For a continuation that should run `N` ticks
+later, schedule it with `N + 1` cycles. Each queue counts down at most once per tick.
+A handler that repeatedly requeues itself with one cycle without suspending never yields.
+
+For skill continuations, add the scheduling cycle after `Player.skillCycles` returns.
+Skill-speed modifiers then receive the gameplay interval, not the queue overhead, and
+even a one-tick action yields until the next tick.

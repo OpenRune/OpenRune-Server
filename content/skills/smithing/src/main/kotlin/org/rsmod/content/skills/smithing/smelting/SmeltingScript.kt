@@ -36,7 +36,6 @@ import org.rsmod.content.skills.smithing.util.SmithingBonuses.rollVarrockDoubleB
 import org.rsmod.content.skills.smithing.util.SmithingBonuses.shouldConsumeSmithingCatalyst
 import org.rsmod.content.skills.smithing.util.SmithingBonuses.varrockArmourTier
 import org.rsmod.content.skills.smithing.util.SmithingUtils
-import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -105,7 +104,7 @@ constructor(
                 actionType = SkillingActionType.SMELT,
                 entries = smeltable.map { smeltEntry(it) },
                 maxCountProvider = { inventory, entry ->
-                    barsByOutput[entry.internal]?.let { maxSmeltCount(inventory, player, it) } ?: 0
+                    barsByOutput[entry.internal]?.let { maxSmeltCount(inventory, it) } ?: 0
                 },
             ),
         ) { selection ->
@@ -126,7 +125,7 @@ constructor(
                 actionType = SkillingActionType.SMELT,
                 entries = listOf(smeltEntry(bar)),
                 maxCountProvider = { inventory, _ ->
-                    maxSmeltCount(inventory, player, bar, regularFurnace = false)
+                    maxSmeltCount(inventory, bar, regularFurnace = false)
                 },
             ),
         ) { selection ->
@@ -146,7 +145,7 @@ constructor(
             val secondary = bar.input.getOrNull(1)
             val secondaryAmt = bar.input.getOrNull(1)?.let { bar.inputAmount.getOrNull(1) }
             if (secondary != null && secondaryAmt != null && secondaryAmt > 0) {
-                add(Material(secondary.internalName, effectiveCoalAmount(player, inv, bar, regularFurnace = true)))
+                add(Material(secondary.internalName, effectiveCoalAmount(inv, bar, regularFurnace = true)))
             }
         }
         return SkillMultiEntry(bar.output.internalName, materials)
@@ -159,7 +158,7 @@ constructor(
         furnaceCoords: org.rsmod.map.CoordGrid,
         regularFurnace: Boolean = true,
     ) {
-        val amount = minOf(requestedAmount, maxSmeltCount(inv, player, bar, regularFurnace))
+        val amount = minOf(requestedAmount, maxSmeltCount(inv, bar, regularFurnace))
         if (amount <= 0) {
             return
         }
@@ -302,10 +301,10 @@ constructor(
         add(SkillingInput(bar.input.first().internalName, bar.inputAmount.first()))
         val secondary = bar.input.getOrNull(1)
         if (secondary != null && (bar.inputAmount.getOrNull(1) ?: 0) > 0) {
-            val amount = effectiveCoalAmount(player, inv, bar, regularFurnace)
+            val amount = effectiveCoalAmount(inv, bar, regularFurnace)
             add(SkillingInput(secondary.internalName, amount))
         }
-        if (shouldConsumeSmithingCatalyst(player, inv, bar, regularFurnace)) {
+        if (shouldConsumeSmithingCatalyst(inv, bar, regularFurnace)) {
             add(SkillingInput(SmithingBonuses.SMITHING_CATALYST))
         }
     }
@@ -328,7 +327,7 @@ constructor(
     private suspend fun ProtectedAccess.canSmelt(bar: SmithingBarsRow, regularFurnace: Boolean = true): Boolean {
         val primaryAmt = bar.inputAmount.first()
         val secondary = bar.input.getOrNull(1)
-        val secondaryAmt = effectiveCoalAmount(player, inv, bar, regularFurnace)
+        val secondaryAmt = effectiveCoalAmount(inv, bar, regularFurnace)
         val primaryName = SmithingUtils.itemName(bar.input.first(), "ore")
 
         val hasPrimary = inv.count(bar.input.first().internalName) >= primaryAmt
@@ -359,7 +358,7 @@ constructor(
 
     private fun ProtectedAccess.hasItemsForBar(bar: SmithingBarsRow, regularFurnace: Boolean = true): Boolean {
         val primaryAmt = bar.inputAmount.first()
-        val secondaryAmt = effectiveCoalAmount(player, inv, bar, regularFurnace)
+        val secondaryAmt = effectiveCoalAmount(inv, bar, regularFurnace)
         val secondary = bar.input.getOrNull(1)
         val hasPrimary = inv.count(bar.input.first().internalName) >= primaryAmt
         val requiresSecondary = secondary != null && (bar.input.getOrNull(1)?.let { bar.inputAmount.getOrNull(1) } ?: 0) > 0
@@ -369,12 +368,11 @@ constructor(
 
     private fun maxSmeltCount(
         inventory: Inventory,
-        player: Player,
         bar: SmithingBarsRow,
         regularFurnace: Boolean = true,
     ): Int {
         val primaryAmt = bar.inputAmount.first()
-        val effectiveSecondaryAmt = effectiveCoalAmount(player, inventory, bar, regularFurnace)
+        val effectiveSecondaryAmt = effectiveCoalAmount(inventory, bar, regularFurnace)
         val secondary = bar.input.getOrNull(1)
         val requiresSecondary = secondary != null && (bar.input.getOrNull(1)?.let { bar.inputAmount.getOrNull(1) } ?: 0) > 0
 

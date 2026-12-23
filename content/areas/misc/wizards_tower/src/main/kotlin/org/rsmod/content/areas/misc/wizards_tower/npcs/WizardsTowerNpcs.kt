@@ -1,6 +1,12 @@
 package org.rsmod.content.areas.misc.wizards_tower.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
@@ -8,6 +14,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
+import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -220,7 +227,7 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
         var topic =
             menu(
                 "Who are you?" to RickTopic.Who,
-                "Can I buy a Escape crystal?" to RickTopic.Buy,
+                "Can I buy an Escape crystal?" to RickTopic.Buy,
                 "Which places can the Escape crystal teleport me out of?" to RickTopic.Where,
                 "What are you doing here?" to RickTopic.Doing,
                 "Goodbye." to RickTopic.Bye,
@@ -329,7 +336,7 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
             "They also now work in any place a ring of life would. Talking about rings of life, " +
                 "they can also act just like one if you configure them to be so.",
         )
-        chatNpc(happy, "So, would you like to buy one? They cost 75000 gold each!")
+        chatNpc(happy, "So, would you like to buy one? They cost $CRYSTAL_PRICE gold each!")
         val choice =
             menu(
                 "Sure - I'd like to buy a crystal." to 0,
@@ -357,7 +364,7 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
                 "feature that teleports you if you zone out and have a crystal on you when " +
                 "entering, it will continue to work within.",
         )
-        chatNpc(happy, "So, would you like to buy one? They cost 75000 gold each!")
+        chatNpc(happy, "So, would you like to buy one? They cost $CRYSTAL_PRICE gold each!")
         if (menu("Sure - I'd like to buy a crystal." to true, "No way, that's too expensive!" to false)) {
             sureBuy()
         } else {
@@ -381,34 +388,36 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
     }
 
     private suspend fun Dialogue.buyCrystals() {
-        if (access.inv.count(COINS) < CRYSTAL_PRICE) {
+        if (access.inv.physicalCount(COINS) < CRYSTAL_PRICE) {
             cantAfford()
             return
         }
         val confirm =
-            menu("Yes" to true, "No" to false, title = "Buy an escape crystal for 75000 coins?")
+            menu("Yes" to true, "No" to false, title = "Buy an escape crystal for $CRYSTAL_PRICE coins?")
         if (confirm) purchaseCrystals()
     }
 
     private suspend fun Dialogue.purchaseCrystals() {
-        val inv = access.inv
-        val affordable = inv.count(COINS) / CRYSTAL_PRICE
-        if (affordable == 0) {
+        if (access.inv.physicalCount(COINS) < CRYSTAL_PRICE) {
             cantAfford()
             return
         }
         val requested = access.countDialog("How many would you like to buy?")
-        val amount = minOf(requested, affordable, inv.freeSpace())
-        if (amount <= 0) return
-        if (access.invDel(inv, COINS, amount * CRYSTAL_PRICE).failure) return
-        access.invAdd(inv, ESCAPE_CRYSTAL, amount)
-        player.rickOpenedShop = 1
+        when (player.buyRickCrystals(requested)) {
+            null -> player.rickOpenedShop = 1
+            TransactionResult.NotEnoughObjCount -> cantAfford()
+            TransactionResult.NotEnoughSpace -> {
+                // UNVERIFIED: Rick's inventory-space message (standard shop behaviour).
+                access.mes("You don't have enough inventory space.")
+            }
+            else -> Unit
+        }
     }
 
     private suspend fun Dialogue.cantAfford() {
         chatNpc(
             neutral,
-            "It looks like you can't afford any crystals. They cost 75000 coins each.",
+            "It looks like you can't afford any crystals. They cost $CRYSTAL_PRICE coins each.",
         )
     }
 
@@ -453,10 +462,22 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
     }
 
     private companion object {
-        const val COINS = "obj.coins"
         const val HOLLOW_BARK = "obj.hollow_bark"
         const val FINE_CLOTH = "obj.fine_cloth"
-        const val ESCAPE_CRYSTAL = "obj.gauntlet_escape_crystal"
-        const val CRYSTAL_PRICE = 75_000
     }
+}
+
+private const val COINS = "obj.coins"
+private const val CRYSTAL_PRICE = 10_000
+
+internal fun Player.buyRickCrystals(requested: Int): TransactionResult.Err? {
+    if (requested <= 0) return TransactionResult.InvalidCountRequest
+    val amount = minOf(requested, inv.physicalCount(COINS) / CRYSTAL_PRICE)
+    if (amount == 0) return TransactionResult.NotEnoughObjCount
+
+    return invTransaction(inv) {
+        val target = select(inv)
+        delete(target, COINS.asRSCM(RSCMType.OBJ), amount * CRYSTAL_PRICE)
+        add(target, "obj.tob_teleport".asRSCM(RSCMType.OBJ), amount)
+    }.err
 }

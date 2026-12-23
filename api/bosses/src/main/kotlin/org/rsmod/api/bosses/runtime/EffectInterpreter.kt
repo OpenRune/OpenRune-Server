@@ -331,7 +331,7 @@ class EffectInterpreter internal constructor(
 
     private fun showHeadbar(effect: Effect.Headbar) {
         val bar =
-            checkNotNull(ServerCacheManager.getHealthBar(effect.headbar.asRSCM(RSCMType.HEADBAR))) {
+            checkNotNull(ServerCacheManager.getHealthBar(effect.headbar)) {
                 "Headbar type not found: ${effect.headbar}"
             }
         val from = bar.segments * effect.fromPercent / 100
@@ -457,7 +457,7 @@ class EffectInterpreter internal constructor(
 
     private fun projAnimType(proj: Effect.Projectile): ProjAnimType {
         proj.travel?.let {
-            return ServerCacheManager.getProjectile(it.asRSCM(RSCMType.PROJANIM))
+            return ServerCacheManager.getProjectile(it)
                 ?: error("Projectile not found: $it")
         }
         val cfg = proj.config ?: ProjectileConfig()
@@ -650,7 +650,8 @@ class EffectInterpreter internal constructor(
 
     private fun showMissSpotanim(hit: Effect.Hit, t: Player, rolled: Int, clientDelay: Int) {
         if (rolled <= 0) {
-            hit.missSpotanim?.let { t.spotanim(it, delay = clientDelay, height = hit.spotanimHeight) }
+            val height = hit.missSpotanimHeight ?: hit.spotanimHeight
+            hit.missSpotanim?.let { t.spotanim(it, delay = clientDelay, height = height) }
             hit.missSound?.let { t.soundSynth(it, 1, clientDelay) }
         }
     }
@@ -1021,6 +1022,7 @@ class EffectInterpreter internal constructor(
                 BossHitType.Magic,
                 BossHitType.Dragonfire,
                 BossHitType.DragonfireMetal,
+                BossHitType.DragonfireElvarg,
                 BossHitType.WyvernIce -> deps.maxHit.getMagicMaxHit(npc, t)
                 BossHitType.Melee,
                 BossHitType.Typeless -> deps.maxHit.getMeleeMaxHit(npc, t, expr.meleeAttackType)
@@ -1033,6 +1035,7 @@ class EffectInterpreter internal constructor(
         when (t) {
             BossHitType.Dragonfire -> DragonfireProtection.DragonfireType.Chromatic
             BossHitType.DragonfireMetal -> DragonfireProtection.DragonfireType.Metal
+            BossHitType.DragonfireElvarg -> DragonfireProtection.DragonfireType.Elvarg
             BossHitType.WyvernIce -> DragonfireProtection.DragonfireType.WyvernIce
             else -> null
         }
@@ -1097,6 +1100,7 @@ class EffectInterpreter internal constructor(
             BossHitType.Magic,
             BossHitType.Dragonfire,
             BossHitType.DragonfireMetal,
+            BossHitType.DragonfireElvarg,
             BossHitType.WyvernIce -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
             BossHitType.Typeless -> true
         }

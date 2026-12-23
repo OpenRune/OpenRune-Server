@@ -452,6 +452,8 @@ fun rotation(block: RotationBuilder.() -> Unit): Selector.Rotation = RotationBui
 class RotationBuilder internal constructor() {
     private val sequence = mutableListOf<String>()
 
+    var randomStart: Boolean = false
+
     @BossDsl
     inner class ThenPending(private val abilityName: String) {
         operator fun unaryPlus() {
@@ -463,7 +465,7 @@ class RotationBuilder internal constructor() {
 
     fun then(ability: String): ThenPending = ThenPending(ability)
 
-    internal fun build(): Selector.Rotation = Selector.Rotation(sequence)
+    internal fun build(): Selector.Rotation = Selector.Rotation(sequence, randomStart)
 }
 
 // Re-exports for clean spec authoring
@@ -497,6 +499,7 @@ val Ranged: HitType = HitType.Ranged
 val Magic: HitType = HitType.Magic
 val Dragonfire: HitType = HitType.Dragonfire
 val DragonfireMetal: HitType = HitType.DragonfireMetal
+val DragonfireElvarg: HitType = HitType.DragonfireElvarg
 val WyvernIce: HitType = HitType.WyvernIce
 val Typeless: HitType = HitType.Typeless
 val MagicalRanged: AccuracyKind = AccuracyKind.MagicalRanged

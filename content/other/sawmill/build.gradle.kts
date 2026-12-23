@@ -8,8 +8,7 @@ dependencies {
     testImplementation(projects.api.gameProcess)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)
-    testImplementation(libs.fastutil)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.shops)
+    implementation(projects.content.other.plankSack)
     implementation(projects.content.skills.utils)
 }

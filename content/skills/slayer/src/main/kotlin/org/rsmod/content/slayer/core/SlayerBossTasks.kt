@@ -38,7 +38,11 @@ object SlayerBossTasks {
         statLevel: (StatType) -> Int,
     ): List<SlayerTaskSublistRow> =
         bossesById.values
-            .filter { meetsBossRequirements(it.task, statLevel) && masterAllows(master, it) }
+            .filter { boss ->
+                val task = boss.task
+                meetsTaskStatRequirements(task.minStatRequirementAll, task.minStatRequirementAny, statLevel) &&
+                    masterAllows(master, boss)
+            }
             .sortedBy { it.taskSubtableId }
 
     fun eligibleBosses(access: ProtectedAccess, master: SlayerMastersRow): List<SlayerTaskSublistRow> =
@@ -57,14 +61,6 @@ object SlayerBossTasks {
 
     fun maxKillCount(task: SlayerTaskRow): Int =
         if ("barrows" in task.nameLowercase) BARROWS_MAX_KILL_COUNT else DEFAULT_MAX_KILL_COUNT
-
-    fun meetsBossRequirements(task: SlayerTaskRow, statLevel: (StatType) -> Int): Boolean {
-        val meetsAll = task.minStatRequirementAll.all { (level, stat) -> statLevel(stat) >= level }
-        val anyRequirements = task.minStatRequirementAny
-        val meetsAny =
-            anyRequirements.isEmpty() || anyRequirements.any { (level, stat) -> statLevel(stat) >= level }
-        return meetsAll && meetsAny
-    }
 
     private fun masterAllows(master: SlayerMastersRow, boss: SlayerTaskSublistRow): Boolean {
         val bosses = master.bosses.map { it.rowId }

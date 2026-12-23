@@ -14,11 +14,6 @@ import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 
-/**
- * Up to [MAX_STACKS] independent burns, each lasting [STACK_TICKS] ticks and dealing one damage
- * every [TICK_INTERVAL] ticks on its own schedule. The stacks' remaining ticks are packed into one
- * var, [BITS_PER_STACK] bits each.
- */
 public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
     /** `false` when the target is immune or already carries [MAX_STACKS] burns. */
     public fun inflict(target: PathingEntity): Boolean {
@@ -26,8 +21,8 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
             return false
         }
         val stacks = read(target)
-        val slot = (0 until MAX_STACKS).firstOrNull { remainingTicks(stacks, it) == 0 } ?: return false
-        write(target, stacks or (STACK_TICKS shl (slot * BITS_PER_STACK)))
+        val slot = (0 until MAX_STACKS).firstOrNull { remainingHits(stacks, it) == 0 } ?: return false
+        write(target, stacks or (STACK_HITS shl (slot * BITS_PER_STACK)))
         if (stacks == 0) {
             startTimer(target)
         }
@@ -37,7 +32,7 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
     /** Damage the burns on [target] have yet to deal. */
     public fun remainingDamage(target: PathingEntity): Int {
         val stacks = read(target)
-        return (0 until MAX_STACKS).sumOf { (remainingTicks(stacks, it) + TICK_INTERVAL - 1) / TICK_INTERVAL }
+        return (0 until MAX_STACKS).sumOf { remainingHits(stacks, it) }
     }
 
     /** Clears every burn on [target] and returns the damage they had yet to deal. */
@@ -65,23 +60,19 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         var damage = 0
         var next = 0
         for (slot in 0 until MAX_STACKS) {
-            val before = remainingTicks(stacks, slot)
-            if (before == 0) {
+            val hits = remainingHits(stacks, slot)
+            if (hits == 0) {
                 continue
             }
-            val remaining = before - 1
-            if (remaining % TICK_INTERVAL == 0) {
-                damage++
-            }
-            next = next or (remaining shl (slot * BITS_PER_STACK))
+            damage++
+            next = next or ((hits - 1) shl (slot * BITS_PER_STACK))
         }
 
-        if (damage > 0) {
-            queueDamage(target, damage)
-        }
-        write(target, next)
-        if (next != 0) {
-            startTimer(target)
+        queueDamage(target, damage)
+        if (next == 0) {
+            clear(target)
+        } else {
+            write(target, next)
         }
     }
 
@@ -90,7 +81,7 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
             is Npc ->
                 target.queueHit(
                     delay = 1,
-                    type = HitType.Typeless,
+                    type = HitType.Ranged,
                     damage = damage,
                     modifier = npcModifier,
                     hitmark = hitmark_groups.burn,
@@ -114,8 +105,8 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
 
     private fun startTimer(target: PathingEntity) {
         when (target) {
-            is Npc -> target.timer(NPC_TIMER, 1)
-            is Player -> target.timer(PLAYER_TIMER, 1)
+            is Npc -> target.timer(NPC_TIMER, TICK_INTERVAL)
+            is Player -> target.timer(PLAYER_TIMER, TICK_INTERVAL)
         }
     }
 
@@ -132,7 +123,7 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         }
     }
 
-    private fun remainingTicks(stacks: Int, slot: Int): Int =
+    private fun remainingHits(stacks: Int, slot: Int): Int =
         (stacks shr (slot * BITS_PER_STACK)) and STACK_MASK
 
     public companion object {
@@ -141,9 +132,9 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         private const val NPC_VAR = "varn.burn_stacks"
         private const val PLAYER_VAR = "varp.burn_stacks"
         private const val MAX_STACKS = 5
-        private const val STACK_TICKS = 40
+        private const val STACK_HITS = 10
         private const val TICK_INTERVAL = 4
-        private const val BITS_PER_STACK = 6
+        private const val BITS_PER_STACK = 4
         private const val STACK_MASK = (1 shl BITS_PER_STACK) - 1
     }
 }

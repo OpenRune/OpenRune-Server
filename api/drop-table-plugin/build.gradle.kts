@@ -7,7 +7,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(libs.jackson.dataformat.toml)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.kotlin.inline.logger)

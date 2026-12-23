@@ -59,6 +59,8 @@ data class PatchState(
         return when {
             health == Health.DEAD && art.dead.isNotEmpty() -> art.dead[stage]
             health == Health.DISEASED && art.diseased.isNotEmpty() -> art.diseased[stage]
+            phase == Phase.STUMP && art.stump != null -> art.stump
+            art.produce != null && grown(crop) && phase == Phase.CHECKED -> art.produce
             watered && art.watered.isNotEmpty() -> art.watered[stage]
             else -> art.healthy[stage]
         }

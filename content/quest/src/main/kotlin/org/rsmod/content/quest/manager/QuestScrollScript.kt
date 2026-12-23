@@ -2,14 +2,17 @@ package org.rsmod.content.quest.manager
 
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifCloseChat
 import org.rsmod.api.player.ui.ifCloseSub
+import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -18,6 +21,8 @@ private typealias ScrollContinuation = suspend ProtectedAccess.() -> Unit
 private val SCROLL_CONTINUATION = AttributeKey<ScrollContinuation>(temp = true)
 
 private const val SCROLL_CONTINUE_QUEUE = "queue.quest_scroll_continue"
+
+internal var Player.questScrollClosesFade by boolVarp("varp.quest_scroll_closes_fade")
 
 /**
  * Runs [block] once the player closes the open quest scroll with its close button. Closing it any
@@ -38,7 +43,13 @@ class QuestScrollScript @Inject constructor(private val eventBus: EventBus) : Pl
             player.ifCloseSub("interface.questscroll", eventBus)
         }
         onIfModalButton("component.questscroll:close_button") { closeScroll() }
-        onIfClose("interface.questscroll") { player.attr.remove(SCROLL_CONTINUATION) }
+        onIfClose("interface.questscroll") {
+            player.attr.remove(SCROLL_CONTINUATION)
+            if (player.questScrollClosesFade) {
+                player.questScrollClosesFade = false
+                Cinematic.closeFadeOverlay(player, eventBus)
+            }
+        }
         onPlayerQueueWithArgs<ScrollContinuation>(SCROLL_CONTINUE_QUEUE) { it.args(this) }
     }
 

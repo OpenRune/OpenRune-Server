@@ -1,6 +1,7 @@
 package org.rsmod.api.repo.obj
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
@@ -34,8 +35,6 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         obj.setTimers(mapClock.cycle, mapClock + reveal, mapClock + duration)
         val register = registry.add(obj)
         when (register) {
-            // TODO: Check how the duration is supposed to be calculated. Does it take the
-            //  greater duration comparing the existing obj vs `duration` input from this call?
             is ObjRegistryResult.Add.Merge -> updateDurations(register.merged, duration, reveal)
             is ObjRegistryResult.Add.Split -> addDurations(register.split, duration, reveal)
             is ObjRegistryResult.Add.Stack -> addDuration(obj, duration, reveal)
@@ -120,6 +119,11 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
 
     public fun findAll(coords: CoordGrid): Sequence<Obj> = registry.findAll(coords)
 
+    public fun containsOwned(type: String, player: Player): Boolean {
+        val ownerId = player.observerUUID ?: return false
+        return registry.containsOwned(type.asRSCM(RSCMType.OBJ), ownerId)
+    }
+
     private fun addDurations(objs: Iterable<Obj>, duration: Int, reveal: Int) {
         for (obj in objs) {
             addDuration(obj, duration, reveal)
@@ -141,7 +145,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
             return
         }
         val oldDuration = addDurations.firstOrNull { it.obj === obj } ?: return
-        oldDuration.triggerCycle = mapClock + newDuration
+        oldDuration.triggerCycle = maxOf(oldDuration.triggerCycle, mapClock + newDuration)
         oldDuration.revealCycle = mapClock + newReveal
         obj.setTimers(mapClock.cycle, oldDuration.revealCycle, oldDuration.triggerCycle)
     }

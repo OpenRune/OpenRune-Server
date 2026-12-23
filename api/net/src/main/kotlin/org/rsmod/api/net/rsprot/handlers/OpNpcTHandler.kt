@@ -4,7 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
-import net.rsprot.protocol.game.incoming.npcs.OpNpcT
+import net.rsprot.protocol.game.incoming.npcs.OpNpcTV2
 import org.rsmod.api.net.rsprot.player.InterfaceEvents
 import org.rsmod.api.player.interact.NpcTInteractions
 import org.rsmod.api.player.output.clearMapFlag
@@ -23,13 +23,13 @@ constructor(
     private val eventBus: EventBus,
     private val npcList: NpcList,
     private val npcInteractions: NpcTInteractions,
-) : MessageHandler<OpNpcT> {
+) : MessageHandler<OpNpcTV2> {
     private val logger = InlineLogger()
 
-    private val OpNpcT.asComponent: Component
+    private val OpNpcTV2.asComponent: Component
         get() = Component(selectedInterfaceId, selectedComponentId)
 
-    override fun handle(player: Player, message: OpNpcT) {
+    override fun handle(player: Player, message: OpNpcTV2) {
         if (player.isDelayed) {
             player.clearMapFlag()
             return
@@ -48,7 +48,7 @@ constructor(
         val objType =
             message.selectedObj
                 .takeIf { it != -1 }
-                ?.let { id -> ServerCacheManager.getItems().values.firstOrNull { it.id == id } }
+                ?.let { id -> ServerCacheManager.getItem(id) }
 
         val isValidInterface =
             player.ui.containsOverlay(interfaceType) || player.ui.containsModal(interfaceType)
@@ -86,6 +86,8 @@ constructor(
         player.interaction = interaction
         player.routeRequest = routeRequest
         player.tempMoveSpeed = speed
-        logger.debug { "OpNpcT: npc=$npc, comsub=$comsub, component=$componentType, obj=$objType" }
+        logger.debug {
+            "OpNpcTV2: npc=$npc, comsub=$comsub, component=$componentType, obj=$objType"
+        }
     }
 }

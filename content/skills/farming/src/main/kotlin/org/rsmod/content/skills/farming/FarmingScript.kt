@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
@@ -25,6 +23,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class FarmingScript @Inject constructor(
     private val farming: FarmingService,
     private val compost: FarmingCompostService,
+    private val treeChop: FarmingTreeChop,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (patch in FarmingPatches.all) {
@@ -48,7 +47,7 @@ class FarmingScript @Inject constructor(
 
     private suspend fun ProtectedAccess.op(patch: PatchDef, loc: String, op: Int, bound: BoundLocInfo) {
         val state = farming.state(player, patch)
-        val parent = ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC))
+        val parent = ServerCacheManager.getObject(loc)
         val shown = parent?.multiLoc?.getOrNull(state.transmit(state.crop))
         val action = shown?.let(ServerCacheManager::getObject)?.actions?.getOpOrNull(op - 1)?.lowercase()
         with(farming) {
@@ -56,6 +55,9 @@ class FarmingScript @Inject constructor(
                 action == "rake" -> rake(patch, bound)
                 action == "inspect" -> inspect(patch)
                 action == "cure" -> plantCure(patch)
+                action == "check-health" -> checkHealth(patch)
+                action == "chop down" ->
+                    if (!with(treeChop) { chop(patch, bound, state) }) mes(NOTHING)
                 action == "clear" -> if (!dig(patch)) mes(NOTHING)
                 action in HARVEST_OPS || action?.startsWith("pick") == true ->
                     if (!harvest(patch, bound)) mes(NOTHING)
@@ -75,7 +77,7 @@ class FarmingScript @Inject constructor(
                 obj == RAKE -> rake(patch, bound)
                 obj == PLANT_CURE -> plantCure(patch)
                 WateringCans.isCan(obj) -> water(patch, obj, slot)
-                FarmingCrops.bySeed(obj) != null -> plant(patch, obj)
+                FarmingCrops.bySeed(obj) != null -> plant(patch, obj, slot)
                 else -> mes(NOTHING)
             }
         }

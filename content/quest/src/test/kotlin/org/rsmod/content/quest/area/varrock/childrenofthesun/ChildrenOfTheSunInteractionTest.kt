@@ -1,12 +1,12 @@
 package org.rsmod.content.quest.area.varrock.childrenofthesun
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.startCoroutine
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.*
@@ -38,6 +38,7 @@ import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.map.Direction
@@ -176,6 +177,75 @@ class ChildrenOfTheSunInteractionTest {
         assertEquals(CotsStage.ReportToTobyn, f.stage())
         assertEquals(1, f.scenes.eavesdrops)
         assertEquals(CotsStage.Eavesdropping, f.scenes.stageDuringEavesdrop)
+    }
+
+    @Test fun `interrupting eavesdropping allows another tail after relog`() {
+        for (npc in listOf(Alina, Noah)) {
+            val f = Fixture(CotsStage.Tailing)
+            f.scenes.pauseEavesdrop = true
+            f.tails.results += TailResult.Arrived
+            f.tick()
+            assertEquals(CotsStage.Eavesdropping, f.stage())
+            f.cancel()
+            assertEquals(CotsStage.Tailing, f.stage())
+            f.events.publish(SessionStateEvent.Logout(f.player))
+            f.events.publish(SessionStateEvent.Login(f.player))
+            f.talk(npc)
+            f.finish()
+            assertEquals(CotsStage.Tailing, f.stage())
+            assertEquals(1, f.tails.starts)
+            f.scenes.pauseEavesdrop = false
+            f.tails.results += TailResult.Arrived
+            f.tick()
+            f.finish()
+            assertEquals(CotsStage.ReportToTobyn, f.stage())
+            assertEquals(0, f.player.vars["varp.qp"])
+        }
+    }
+
+    @Test fun `interrupting the exit preserves the report stage and visible guards after relog`() {
+        val f = Fixture(CotsStage.Tailing)
+        f.scenes.cancelAfterHeard = true
+        f.tails.results += TailResult.Arrived
+        assertThrows(CancellationException::class.java) { f.tick() }
+        assertEquals(CotsStage.ReportToTobyn, f.stage())
+        for (guard in 1..10) {
+            assertEquals(3, f.player.vars[CotsNpc.guardVarbit(guard)], "guard $guard")
+        }
+        f.events.publish(SessionStateEvent.Logout(f.player))
+        f.events.publish(SessionStateEvent.Login(f.player))
+        assertEquals(CotsStage.ReportToTobyn, f.stage())
+        for (guard in 1..10) {
+            assertEquals(3, f.player.vars[CotsNpc.guardVarbit(guard)], "guard $guard after relog")
+        }
+        assertEquals(0, f.player.vars["varp.qp"])
+    }
+
+    @Test fun `login recovers saved eavesdropping without advancing the quest`() {
+        for (npc in listOf(Alina, Noah)) {
+            val f = Fixture(CotsStage.Eavesdropping)
+            f.events.publish(SessionStateEvent.Login(f.player))
+            assertEquals(CotsStage.Tailing, f.stage())
+            assertEquals(0, f.tails.starts)
+            f.talk(npc)
+            f.finish()
+            assertEquals(CotsStage.Tailing, f.stage())
+            assertEquals(1, f.tails.starts)
+            assertEquals(0, f.scenes.eavesdrops)
+            assertEquals(0, f.scenes.delegations)
+        }
+    }
+
+    @Test fun `login preserves stages outside the interrupted scene`() {
+        for (stage in listOf(CotsStage.Tailing, CotsStage.ReportToTobyn, CotsStage.MarkedAll)) {
+            val f = Fixture(stage)
+            VarPlayerIntMapSetter.set(f.player, "varbit.vmq1_guard_1", 2)
+            f.events.publish(SessionStateEvent.Login(f.player))
+            assertEquals(stage, f.stage())
+            if (stage == CotsStage.MarkedAll) {
+                assertEquals(2, f.player.vars["varbit.vmq1_guard_1"])
+            }
+        }
     }
 
     @Test fun `Tobyn waves the player on while they are tailing`() {
@@ -336,7 +406,27 @@ class ChildrenOfTheSunInteractionTest {
         assertTrue(f.output().contains("Good to see you"), f.output())
     }
 
-    @Test fun `guards appear only while the player is marking`() {
+    @Test fun `reporting enables the disguised guards without allowing marks yet`() {
+        val f = Fixture(CotsStage.ReportToTobyn)
+        f.script.syncGuards(f.player)
+        for (guard in 1..10) {
+            assertEquals(3, f.player.vars[CotsNpc.guardVarbit(guard)], "guard $guard")
+        }
+        f.mark(1)
+        assertEquals(0, f.script.markedCount(f.player))
+        assertEquals(CotsStage.ReportToTobyn, f.stage())
+        f.talk(Tobyn)
+        f.finish()
+        assertEquals(CotsStage.Marking, f.stage())
+        for (guard in 1..10) {
+            assertEquals(1, f.player.vars[CotsNpc.guardVarbit(guard)], "guard $guard")
+        }
+        f.mark(1)
+        f.script.syncGuards(f.player)
+        assertEquals(2, f.player.vars["varbit.vmq1_guard_1"])
+    }
+
+    @Test fun `marked guards stay marked until the roof transition hides them`() {
         val f = Fixture(CotsStage.Marking)
         f.script.syncGuards(f.player)
         assertEquals(1, f.player.vars["varbit.vmq1_guard_1"])
@@ -419,14 +509,14 @@ class ChildrenOfTheSunInteractionTest {
                 "guard_7_noop",
             ) + (1..6).map { "knight_$it" }
         for (name in names) {
-            assertNotNull(ServerCacheManager.getNpc("npc.vmq1_$name".asRSCM()), name)
+            assertNotNull(ServerCacheManager.getNpc("npc.vmq1_$name"), name)
         }
-        assertNotNull(ServerCacheManager.getNpc("npc.vmq1_bag_guard".asRSCM()))
+        assertNotNull(ServerCacheManager.getNpc("npc.vmq1_bag_guard"))
     }
 
     @Test fun `static quest npcs keep the recorded facing and wander`() {
         fun type(name: String) =
-            checkNotNull(ServerCacheManager.getNpc("npc.vmq1_$name".asRSCM())) { name }
+            checkNotNull(ServerCacheManager.getNpc("npc.vmq1_$name")) { name }
         assertEquals(Direction.North, type("alina").respawnDir)
         assertEquals(Direction.East, type("noah").respawnDir)
         assertEquals(Direction.South, type("guard_sergeant").respawnDir)
@@ -494,14 +584,19 @@ class ChildrenOfTheSunInteractionTest {
         var interrogations = 0
         var stageDuringEavesdrop = -1
         var stageDuringRoofTrip = -1
+        var pauseEavesdrop = false
+        var cancelAfterHeard = false
 
         override suspend fun delegation(access: ProtectedAccess) {
             delegations++
         }
 
-        override suspend fun eavesdrop(access: ProtectedAccess) {
+        override suspend fun eavesdrop(access: ProtectedAccess, onHeard: () -> Unit) {
             eavesdrops++
             stageDuringEavesdrop = fixture().stage()
+            if (pauseEavesdrop) access.delay(1)
+            onHeard()
+            if (cancelAfterHeard) throw CancellationException("Interrupted scene exit")
         }
 
         override suspend fun toRoof(access: ProtectedAccess) {
@@ -555,15 +650,9 @@ class ChildrenOfTheSunInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         val scenes = FakeScenes { this }
@@ -615,6 +704,13 @@ class ChildrenOfTheSunInteractionTest {
                 }
             )
             result?.getOrThrow()
+        }
+
+        fun cancel() {
+            coroutine.cancel()
+            assertInstanceOf(CancellationException::class.java, result?.exceptionOrNull())
+            result = null
+            player.activeCoroutine = null
         }
 
         fun finish(options: List<Int> = emptyList()) {

@@ -1,8 +1,6 @@
 package org.rsmod.api.bosses.runtime
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import kotlin.math.max
 import kotlin.math.min
@@ -22,7 +20,7 @@ internal class HitRules(private val spec: BossSpec, private val deps: BossDeps) 
     private val reactions: List<Pair<HitReaction, List<ItemServerType>>> =
         spec.hitReactions.map { reaction ->
             reaction to reaction.withObj.map { name ->
-                ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)) ?: error("Obj type not found: $name")
+                ServerCacheManager.getItem(name) ?: error("Obj type not found: $name")
             }
         }
 
@@ -48,8 +46,7 @@ internal class HitRules(private val spec: BossSpec, private val deps: BossDeps) 
                     if (hit.damage > 0) hit.damage = max(1, hit.damage / action.divisor)
                 is IncomingAction.FloorPercentOfMaxHit -> {
                     val maxHit = playerMaxHit(attacker, event.npc, action.style)
-                    val floor = (maxHit * action.percent + 99) / 100
-                    if (hit.damage < floor) hit.damage = deps.random.of(floor, max(floor, maxHit))
+                    hit.damage = floorDamage(hit.damage, maxHit, action.percent)
                 }
                 is IncomingAction.Run -> run(event.npc, attacker, encounter, action)
             }
@@ -79,6 +76,9 @@ internal class HitRules(private val spec: BossSpec, private val deps: BossDeps) 
         }
 }
 
+internal fun floorDamage(damage: Int, maxHit: Int, percent: Int): Int =
+    max(damage, (maxHit * percent + 99) / 100)
+
 /**
  * A player hit on the boss, for hit conditions: before the incoming rules settle it (`Modify`) or
  * as it landed (`Impact`). The objs are the ones snapshot when the hit was queued.
@@ -101,5 +101,6 @@ internal fun BossHitType.toEngine(): HitType =
         BossHitType.Magic,
         BossHitType.Dragonfire,
         BossHitType.DragonfireMetal,
+        BossHitType.DragonfireElvarg,
         BossHitType.WyvernIce -> HitType.Magic
     }

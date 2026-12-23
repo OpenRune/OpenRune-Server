@@ -13,19 +13,29 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.DeathGrave
+import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
+import org.rsmod.api.death.PlayerDeathHook
+import org.rsmod.api.death.PlayerDeathOverrideHook
+import org.rsmod.api.death.PlayerDeathPreDropHook
+import org.rsmod.api.death.PlayerDeathStorageHook
 import org.rsmod.api.death.PlayerGraveHook
+import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.death.UntradeableHandling
+import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.death.plugin.StandardPvmDeathHook
 import org.rsmod.api.player.SupplyItems
 import org.rsmod.api.player.input.PlayerInput
+import org.rsmod.api.player.queueDeath
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.raids.toa.raid.ToaRetrievalDeathHook
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 
 /* Obj transaction system is not thread-safe. */
@@ -212,7 +222,7 @@ class GravestonesTest {
     @Test
     fun GameTestState.`looting puts objs back where they were and re-equips worn ones`() =
         runGraveTest { deps ->
-            val wearable = checkNotNull(ServerCacheManager.getItem("obj.leather_boots".asRSCM(RSCMType.OBJ)))
+            val wearable = checkNotNull(ServerCacheManager.getItem("obj.leather_boots"))
             val wornSlot = wearable.wearpos1
             player.inv[5] = InvObj(cheap, 1)
             player.worn[wornSlot] = InvObj(wearable, 1)
@@ -236,7 +246,7 @@ class GravestonesTest {
     @Test
     fun GameTestState.`kept worn objs go back on first so grave objs regain their slots`() =
         runGraveTest { deps ->
-            val boots = checkNotNull(ServerCacheManager.getItem("obj.leather_boots".asRSCM(RSCMType.OBJ)))
+            val boots = checkNotNull(ServerCacheManager.getItem("obj.leather_boots"))
             player.inv[0] = InvObj(cheap, 1)
             player.worn[boots.wearpos1] = InvObj(boots, 1)
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(cheap, 1)))
@@ -280,6 +290,100 @@ class GravestonesTest {
             val held = player.inv.filterNotNull { true } + player.grave.filterNotNull { true }
             assertEquals(setOf(InvObj(pricey, 1), InvObj(cheap, 1), InvObj(stack, 9)), held.toSet())
             assertEquals(1, player.inv.occupiedSpace())
+        }
+
+    @Test
+    fun GameTestState.`standard death keeps an equipped item when bonds fill the inventory`() =
+        runGraveTest { deps ->
+            val bond = InvObj("obj.osrs_bond_untradeable")
+            val staff = InvObj("obj.dramen_staff")
+            val wornSlot = getInvObj(staff).wearpos1
+            for (slot in player.inv.indices) {
+                player.inv[slot] = bond
+            }
+            player.worn[wornSlot] = staff
+            val context = deathContext(inInstance = false)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(List(28) { bond }, player.inv.objs.toList())
+            assertEquals(staff, player.worn[wornSlot])
+            assertEquals(1, player.worn.occupiedSpace())
+            assertTrue(player.grave.isEmpty())
+            assertTrue(deps.objs.findAll(DEATH).none { it.type == bond.id || it.type == staff.id })
+        }
+
+    @Test
+    fun GameTestState.`instance death keeps a full inventory and equipped untradeable`() =
+        runGraveTest { deps ->
+            val staff = InvObj("obj.dramen_staff")
+            val wornSlot = getInvObj(staff).wearpos1
+            for (slot in player.inv.indices) {
+                player.inv[slot] = InvObj(staff)
+            }
+            player.worn[wornSlot] = staff
+            val context = deathContext(inInstance = true)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(List(28) { staff }, player.inv.filterNotNull { true })
+            assertEquals(staff, player.worn[wornSlot])
+            assertEquals(1, player.worn.occupiedSpace())
+            assertTrue(player.grave.isEmpty())
+            assertTrue(deps.objs.findAll(DEATH).none { it.type == staff.id })
+        }
+
+    @Test
+    fun GameTestState.`instance death moves a kept worn item into the last free inventory slot`() =
+        runGraveTest { deps ->
+            val staff = InvObj("obj.dramen_staff")
+            for (slot in 1 until player.inv.size) {
+                player.inv[slot] = InvObj(staff)
+            }
+            player.worn[getInvObj(staff).wearpos1] = staff
+            val context = deathContext(inInstance = true)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(List(28) { staff }, player.inv.objs.toList())
+            assertTrue(player.worn.isEmpty())
+            assertTrue(player.grave.isEmpty())
+            assertTrue(deps.objs.findAll(DEATH).none { it.type == staff.id })
+        }
+
+    @Test
+    fun GameTestState.`instance death leaves only the lowest priority worn overflow equipped`() =
+        runGraveTest { deps ->
+            val staff = InvObj("obj.dramen_staff")
+            val amulet = InvObj("obj.amulet_of_ghostspeak")
+            val boots = InvObj("obj.leather_boots")
+            for (slot in 1 until player.inv.size) {
+                player.inv[slot] = InvObj(staff)
+            }
+            player.worn[getInvObj(staff).wearpos1] = staff
+            player.worn[getInvObj(amulet).wearpos1] = amulet
+            player.worn[getInvObj(boots).wearpos1] = boots
+            val context = deathContext(inInstance = true)
+            val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context)).copy(keepCount = 0)
+
+            val result = deps.drops.selectDrops(player, context, handling)
+            val overflow = result.kept.last { it === staff || it === amulet }
+            deps.drops.applyDrops(player, result, handling, DEATH)
+
+            assertEquals(result.kept.filterNot { it === overflow }, player.inv.objs.toList())
+            assertEquals(28, player.inv.occupiedSpace())
+            assertEquals(1, player.worn.occupiedSpace())
+            assertEquals(overflow, player.worn[getInvObj(overflow).wearpos1])
+            assertTrue(player.grave.isEmpty())
+            val ground = deps.objs.findAll(DEATH)
+            assertTrue(ground.none { it.type == staff.id || it.type == amulet.id })
+            assertEquals(1, ground.single { it.type == boots.id }.count)
         }
 
     @Test
@@ -449,6 +553,57 @@ class GravestonesTest {
             assertEquals(start, player.coords)
         }
 
+    @Test
+    fun GameTestState.`a death and looting the grave conserve every obj`() =
+        runInjectedGameTest(
+            Deps::class,
+            FullDeathModule(),
+            GravestoneScript::class,
+            PlayerDeathScript::class,
+        ) { deps ->
+            preparePlayer()
+            val carried =
+                mapOf(
+                    "obj.rune_platebody" to 1,
+                    "obj.rune_platelegs" to 1,
+                    "obj.rune_kiteshield" to 1,
+                    "obj.coal" to 1,
+                    "obj.iron_ore" to 1,
+                    "obj.shark" to 2,
+                    "obj.abyssal_whip" to 1,
+                )
+            val objs = carried.flatMap { (obj, count) -> List(count) { InvObj(obj, 1) } }
+            for ((slot, obj) in objs.withIndex()) {
+                player.inv[slot] = obj
+            }
+            val totals = {
+                val floor = deps.objs.findAll(DEATH).toList()
+                carried.mapValues { (obj, _) ->
+                    val id = obj.asRSCM(RSCMType.OBJ)
+                    player.inv.count(obj) +
+                        player.worn.count(obj) +
+                        player.grave.count(obj) +
+                        floor.filter { it.type == id }.sumOf { it.count }
+                }
+            }
+            assertEquals(carried, totals())
+
+            player.queueDeath()
+            advance(ticks = 12)
+
+            assertEquals(carried, totals())
+            assertTrue(player.grave.isNotEmpty())
+
+            val grave = checkNotNull(player.graveCoords)
+            player.teleport(grave.translateX(1))
+            player.opNpc3(checkNotNull(npcRepo.findAll(grave).firstOrNull()))
+            advance(ticks = 4)
+
+            assertTrue(player.grave.isEmpty())
+            assertNull(player.graveCoords)
+            assertEquals(carried, totals())
+        }
+
     class Deps
     @Inject
     constructor(val graves: Gravestones, val drops: PlayerDeathDrops, val objs: ObjRepository)
@@ -461,17 +616,38 @@ class GravestonesTest {
         }
     }
 
+    /** Includes the Tombs of Amascut hook, which empties its own retrieval chest on any death. */
+    private class FullDeathModule : AbstractModule() {
+        override fun configure() {
+            install(GraveHookModule())
+            Multibinder.newSetBinder(binder(), PlayerDeathHook::class.java)
+                .addBinding()
+                .to(StandardPvmDeathHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
+                .addBinding()
+                .to(ToaRetrievalDeathHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathPreDropHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathOverrideHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathStorageHook::class.java)
+        }
+    }
+
     private fun GameTestState.runGraveTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, GraveHookModule(), GravestoneScript::class) { deps ->
-            player.placeAt(DEATH)
-            player.clearAllInvs()
-            // Owner-only floor drops need it; test players don't log in.
-            player.observerUUID = 1L
-            player.deathCoffer = 0
-            // Past the first-death tutorial, which holds the grave's timer.
-            player.metDeath = true
+            preparePlayer()
             body(deps)
         }
+
+    private fun GameTestScope.preparePlayer() {
+        player.placeAt(DEATH)
+        player.clearAllInvs()
+        // Owner-only floor drops need it; test players don't log in.
+        player.observerUUID = 1L
+        player.deathCoffer = 0
+        // Past the first-death tutorial, which holds the grave's timer.
+        player.metDeath = true
+    }
 
     /** Dies with a pricey obj, a cheap obj and a food; returns what the inv and grave hold. */
     private fun GameTestScope.standardDeath(deps: Deps, supplyPilesDisabled: Boolean): List<InvObj> {
@@ -479,25 +655,27 @@ class GravestonesTest {
         player.inv[0] = InvObj(pricey, 1)
         player.inv[1] = InvObj(cheap, 1)
         player.inv[2] = InvObj(food, 1)
-        val context =
-            PlayerDeathContext(
-                player = player,
-                coords = DEATH,
-                inWilderness = false,
-                wildernessLevel = 0,
-                inRevenantCaves = false,
-                inInstance = false,
-                isSkulled = false,
-                hasProtectItem = false,
-                recentPvpDamage = false,
-                gamemode = 0,
-                killer = null,
-            )
+        val context = deathContext(inInstance = false)
         val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context)).copy(keepCount = 1)
         val result = deps.drops.selectDrops(player, context, handling)
         deps.drops.applyDrops(player, result, handling, DEATH)
         return player.inv.filterNotNull { true } + player.grave.filterNotNull { true }
     }
+
+    private fun GameTestScope.deathContext(inInstance: Boolean) =
+        PlayerDeathContext(
+            player = player,
+            coords = DEATH,
+            inWilderness = false,
+            wildernessLevel = 0,
+            inRevenantCaves = false,
+            inInstance = inInstance,
+            isSkulled = false,
+            hasProtectItem = false,
+            recentPvpDamage = false,
+            gamemode = 0,
+            killer = null,
+        )
 
     private fun GameTestScope.openGrave() {
         player.ifOpenOverlay(Gravestones.INTERFACE, "component.toplevel_osrs_stretch:floater")
@@ -521,7 +699,7 @@ class GravestonesTest {
         get() = firstObjType { it.isStackable && it.cost in 1 until 100 }
 
     private fun component(name: String) =
-        ServerCacheManager.fromComponent(name.asRSCM(RSCMType.COMPONENT))
+        ServerCacheManager.fromComponent(name)
 
     private companion object {
         val DEATH = CoordGrid(0, 50, 50, 21, 18)

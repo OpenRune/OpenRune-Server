@@ -26,6 +26,8 @@ internal const val SceneFadeTicks = 2
 
 internal const val SceneFadeDuration = 50
 
+private const val OVERLAPPING_EXIT_FADE_TICKS = 3
+
 internal suspend fun ProtectedAccess.lockedScene(
     vantage: CoordGrid,
     faceAt: CoordGrid,
@@ -37,13 +39,30 @@ internal suspend fun ProtectedAccess.lockedScene(
     fadeInDuration: Int = SceneFadeDuration,
     reveal: (suspend ProtectedAccess.() -> Unit)? = null,
     exitCut: Boolean = false,
+    afterPositioning: suspend () -> Unit = {},
+    overlapFades: Boolean = false,
     body: suspend ProtectedAccess.() -> Unit,
 ) {
+    var finished = false
     try {
-        beginScene(vantage, faceAt, camera, underFade, fadeOutDuration, fadeInDuration, reveal)
+        beginScene(vantage, faceAt, camera, underFade, fadeOutDuration, fadeInDuration, reveal, afterPositioning, overlapFades)
         body()
+        finished = true
     } finally {
-        endScene(returnTo, teardown, fadeOutDuration, fadeInDuration, exitCut)
+        if (finished) {
+            endScene(returnTo, teardown, fadeOutDuration, fadeInDuration, exitCut, overlapFades)
+        } else {
+            try {
+                teardown()
+            } catch (t: Throwable) {
+                logger.error(t) { "Scene teardown failed; continuing with scene restore." }
+            }
+            if (returnTo != null) telejump(returnTo)
+            rebuildAppearance()
+            restoreSceneState()
+            closeFadeOverlayNow()
+            player.delay = player.processedMapClock
+        }
     }
 }
 
@@ -55,6 +74,8 @@ internal suspend fun ProtectedAccess.beginScene(
     fadeOutDuration: Int = SceneFadeDuration,
     fadeInDuration: Int = SceneFadeDuration,
     reveal: (suspend ProtectedAccess.() -> Unit)? = null,
+    afterPositioning: suspend () -> Unit = {},
+    overlapFades: Boolean = false,
 ) {
     fadeOverlay(
         startColour = 0,
@@ -63,7 +84,7 @@ internal suspend fun ProtectedAccess.beginScene(
         endTransparency = 0,
         clientDuration = fadeOutDuration,
     )
-    delay(2)
+    if (!overlapFades) delay(2)
 
     hideEntityOps()
     hideTopLevel()
@@ -85,6 +106,8 @@ internal suspend fun ProtectedAccess.beginScene(
 
     telejump(vantage)
     rebuildAppearance()
+    afterPositioning()
+    if (overlapFades) delay(SceneFadeTicks)
 
     camMoveToV3(camera.eye, height = camera.eyeHeight, rate = camera.rate, rate2 = camera.rate2)
     camLookAtV3(
@@ -97,7 +120,7 @@ internal suspend fun ProtectedAccess.beginScene(
 
     underFade()
 
-    delay(1)
+    if (!overlapFades) delay(1)
 
     if (reveal != null) {
         delay(SceneFadeTicks)
@@ -113,9 +136,10 @@ internal suspend fun ProtectedAccess.beginScene(
         clientDuration = fadeInDuration,
     )
 
-    // Wait for the fade before closing the overlay; closing early cancels it.
-    delay(SceneFadeTicks)
-    closeFadeOverlayNow()
+    if (!overlapFades) {
+        delay(SceneFadeTicks)
+        closeFadeOverlayNow()
+    }
 }
 
 // Cancellation cleanup cannot suspend again; restore camera, HUD and movement synchronously on failure.
@@ -125,6 +149,7 @@ internal suspend fun ProtectedAccess.endScene(
     fadeOutDuration: Int = SceneFadeDuration,
     fadeInDuration: Int = SceneFadeDuration,
     exitCut: Boolean = false,
+    overlapFades: Boolean = false,
 ) {
     var teardownRan = false
     fun runTeardown() {
@@ -146,7 +171,7 @@ internal suspend fun ProtectedAccess.endScene(
             endTransparency = 0,
             clientDuration = if (exitCut) 0 else fadeOutDuration,
         )
-        delay(if (exitCut) 1 else SceneFadeTicks)
+        if (!overlapFades) delay(if (exitCut) 1 else SceneFadeTicks)
 
         runTeardown()
 
@@ -154,7 +179,7 @@ internal suspend fun ProtectedAccess.endScene(
             telejump(returnTo)
         }
         rebuildAppearance()
-        restoreSceneState()
+        restoreSceneState(closeInterfaces = !overlapFades)
 
         if (exitCut) {
             delay(1)
@@ -168,8 +193,8 @@ internal suspend fun ProtectedAccess.endScene(
             clientDuration = fadeInDuration,
         )
 
-        delay(SceneFadeTicks)
-        closeFadeOverlayNow()
+        delay(if (overlapFades) OVERLAPPING_EXIT_FADE_TICKS else SceneFadeTicks)
+        if (!overlapFades) closeFadeOverlayNow()
     } catch (cancelled: Throwable) {
         runTeardown()
         if (returnTo != null) {
@@ -178,12 +203,13 @@ internal suspend fun ProtectedAccess.endScene(
         rebuildAppearance()
         restoreSceneState()
         closeFadeOverlayNow()
+        player.delay = player.processedMapClock
         throw cancelled
     }
 }
 
-private fun ProtectedAccess.restoreSceneState() {
-    ifClose()
+private fun ProtectedAccess.restoreSceneState(closeInterfaces: Boolean = true) {
+    if (closeInterfaces) ifClose()
 
     showEntityOps()
     restoreLastAcceptAid()

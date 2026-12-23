@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -153,8 +152,8 @@ class FarmingSiteAccessTest {
             coords = patch.coords.first()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             inv[0] = InvObj("obj.potato_seed", 3)
             inv[1] = InvObj(DIBBER)
             set(this, "varp.farming_clock", Int.MAX_VALUE)
@@ -167,7 +166,7 @@ class FarmingSiteAccessTest {
             player.activeCoroutine = coroutine
             val context = ProtectedAccessContextFactory.empty().copy(getEventBus = { events }, getRandom = { random })
             val access = ProtectedAccess(player, coroutine, context)
-            val body: suspend () -> Unit = { with(service) { access.plant(patch, "obj.potato_seed") } }
+            val body: suspend () -> Unit = { with(service) { access.plant(patch, "obj.potato_seed", 0) } }
             body.startCoroutine(object : Continuation<Unit> {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { this@Fixture.result = result }

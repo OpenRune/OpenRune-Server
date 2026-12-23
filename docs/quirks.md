@@ -66,6 +66,12 @@ example, if `zone(0, 1, 0)` receives a `soundarea` update first and
 to fixed iteration order; whereas the official game would send `zone(0, 1, 0)`
 first since it was the earliest update.
 
+## Quest list availability
+
+OSRS lists the full official quest catalogue. This server hides quests without a
+server-side implementation and limits the quest-count and quest-point maxima to
+implemented quests, so the displayed totals track playable content.
+
 ## Level-up popups
 
 `LevelUpScript` sets `varbit.busy` while `levelup_display` is open and clears
@@ -254,3 +260,22 @@ finished Black Arm player at the doors and NPCs (rev 232) and a Leagues auto-com
   Fossil Island topics come with those quests. King Roald only has the Shield of Arrav and
   lamp topics. Baraek has no Ring of Charos(a) or Treasure Trail dialogue.
 - Chathead expressions are chosen by hand.
+
+## Warriors' Guild basement entry
+
+OSRS takes ten tokens on the final approach step. This server takes them on the
+crossing so an interrupted approach does not cost tokens.
+
+## Shooting star tablet
+
+Unlike OSRS, this server offers a custom tablet to reach the active shooting star
+as a travel convenience. It uses Standard teleport restrictions, not an exemption
+from Wilderness level limits or Tele Block.
+
+## Charter fare quest policy
+
+Charter fares apply the Cabin Fever discount through the configured quest-requirements
+policy. `assume-completed` therefore grants the discount without saved quest completion,
+whereas OSRS requires the quest to be completed. This deliberately keeps discounts
+consistent with the same policy used for destination access. `respect-progress` checks
+saved completion; `virtual-completions` also accepts the configured virtual completion.

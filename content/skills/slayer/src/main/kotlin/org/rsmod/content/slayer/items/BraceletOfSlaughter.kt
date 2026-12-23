@@ -1,6 +1,6 @@
 package org.rsmod.content.slayer.items
 
-import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import org.rsmod.api.invtx.invDel
@@ -17,7 +17,11 @@ object BraceletOfSlaughter {
     const val MAX_CHARGES = 30
     private const val PROC_ROLL_EXCLUSIVE = 4
 
-    private val BLOCKED_NPCS = listOf("npc.tzhaar_fightcave_swarm_boss", "npc.inferno_tzkalzuk_placeholder")
+    private val BLOCKED_NPCS: Set<Int> =
+        setOf(
+            "npc.tzhaar_fightcave_swarm_boss".asRSCM(RSCMType.NPC),
+            "npc.inferno_tzkalzuk_placeholder".asRSCM(RSCMType.NPC),
+        )
 
     private const val ELITE_COMBAT_ACHIEVEMENTS_COMPLETE = false
     private const val COMBAT_ACHIEVEMENT_RECHARGE_ROLL = 10
@@ -31,30 +35,25 @@ object BraceletOfSlaughter {
         if (isBlockedNpc(npc)) {
             return false
         }
-        val charges = player.slaughterBraceletCharges
-        if (charges <= 0) {
-            return false
-        }
         if (!random.randomBoolean(PROC_ROLL_EXCLUSIVE)) {
             return false
         }
 
-        val remaining = charges - 1
-        player.slaughterBraceletCharges = remaining.coerceAtLeast(0)
+        val remaining = charges(player) - 1
 
         val suffix =
             when {
                 remaining > 0 -> " It has $remaining charges left."
                 ELITE_COMBAT_ACHIEVEMENTS_COMPLETE &&
                     random.randomBoolean(COMBAT_ACHIEVEMENT_RECHARGE_ROLL) -> {
-                    player.slaughterBraceletCharges = MAX_CHARGES
                     " It then regenerates itself to full charge!"
                 }
                 else -> {
-                    crumbleWornBracelet(player)
+                    player.invDel(player.worn, ITEM, slot = Wearpos.Hands.slot)
                     " It then crumbles to dust."
                 }
             }
+        player.slaughterBraceletCharges = if (remaining == 0) MAX_CHARGES else remaining
         player.mes(
             "Your bracelet of slaughter prevents your slayer count from decreasing.$suffix",
         )
@@ -62,31 +61,15 @@ object BraceletOfSlaughter {
     }
 
     fun checkCharges(player: Player) {
-        val charges = player.slaughterBraceletCharges
-        if (charges <= 0) {
-            player.mes("Your bracelet of slaughter has run out of charges.")
-            if (isWearing(player)) {
-                crumbleWornBracelet(player)
-            }
-            return
-        }
-        player.mes("Your bracelet of slaughter has $charges charges left.")
+        player.mes("Your bracelet of slaughter has ${charges(player)} charges left.")
     }
 
     fun prepareBreak(player: Player) {
         player.slaughterBraceletCharges = MAX_CHARGES
     }
 
-    private fun isBlockedNpc(npc: Npc): Boolean {
-        val internal = RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id) ?: return false
-        return internal in BLOCKED_NPCS
-    }
+    private fun isBlockedNpc(npc: Npc): Boolean = npc.visType.id in BLOCKED_NPCS
 
-    private fun crumbleWornBracelet(player: Player) {
-        val handsSlot = Wearpos.Hands.slot
-        if (player.worn[handsSlot]?.isType(ITEM) != true) {
-            return
-        }
-        player.invDel(player.worn, ITEM, count = 1, slot = handsSlot)
-    }
+    private fun charges(player: Player): Int =
+        player.slaughterBraceletCharges.takeUnless { it == 0 } ?: MAX_CHARGES
 }

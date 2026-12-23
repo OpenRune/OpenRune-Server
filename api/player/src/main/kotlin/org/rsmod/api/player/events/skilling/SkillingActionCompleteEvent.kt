@@ -17,6 +17,7 @@ public sealed class SkillingActionContext {
     public data class Product(
         public val skill: String,
         public val item: String,
+        /** Zero when the action succeeds but its product is destroyed, such as an infernal catch. */
         public val count: Int,
         public val experienceGranted: Double,
         public val source: SkillingProductSource,

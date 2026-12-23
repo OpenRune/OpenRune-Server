@@ -11720,16 +11720,58 @@ inherit = "npc.vetion_hellhound_jnr"
 [[npc]]
 id = "npc.scorpia"
 inherit = "npc.scorpia"
+huntMode = 6
+huntRange = 30
+maxRange = 30
+respawnRate = 14
+moveRestrict = "PassThru"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.scorpion_update_attack_tail"
+"param.defend_anim"="seq.scorpion_update_defend"
+"param.death_anim"="seq.scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
+"param.attack_melee"=60
+"param.defence_light"=284
+"param.defence_standard"=284
+"param.defence_heavy"=284
+"param.killcount_varp"="varp.total_scorpia_kills"
+
+[[npc]]
+id = "npc.scorpia_minion"
+inherit = "npc.scorpia_minion"
+huntMode = 8
+huntRange = 8
+maxRange = 16
+attackRange = 7
+respawnRate = 5
+[npc.params]
+"param.elemental_weakness_type"=3
+"param.elemental_weakness_percent"=35
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.small_scorpion_update_attack"
+"param.defend_anim"="seq.small_scorpion_update_defend"
+"param.death_anim"="seq.small_scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
 
 [[npc]]
 id = "npc.scorpia_guardian"
 inherit = "npc.scorpia_guardian"
+moveRestrict = "PassThru"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.small_scorpion_update_attack"
+"param.defend_anim"="seq.small_scorpion_update_defend"
+"param.death_anim"="seq.small_scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
+"param.npc_com_xp_multiplier"=25
 
 [[npc]]
 id = "npc.fairy2_rivertrollguardian_1"
@@ -17336,6 +17378,12 @@ id = "npc.death_office_death"
 inherit = "npc.death_office_death"
 moveRestrict = "NoMove"
 wanderRange = 0
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 1000
+"param.shop_change_percentage" = 0
+"param.shop_inventory" = "inv.silvercast_commandrod"
+"param.shop_name" = "Death"
 
 [[npc]]
 id = "npc.poh_sawmill_opp"

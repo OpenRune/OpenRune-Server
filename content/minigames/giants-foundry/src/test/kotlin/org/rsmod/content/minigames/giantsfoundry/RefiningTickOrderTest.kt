@@ -235,8 +235,8 @@ class RefiningTickOrderTest {
             coords = CoordGrid(3364, 11492, 0)
             currentMapClock = 99
             processedMapClock = 99
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             worn[Wearpos.RightHand.slot] = InvObj(PREFORM, 1)
             preformQuality = 48
             preformStartQuality = 60
@@ -316,7 +316,7 @@ class RefiningTickOrderTest {
         fun worldEffects() = zoneUpdates.updatedZones.values.flatMap { it.toList() }
 
         fun operate(name: String) {
-            val type = checkNotNull(ServerCacheManager.getObject(name.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getObject(name))
             val loc = BoundLocInfo(player.coords, LocEntity(type.id, 10, 0), 0, 1, 1, 0)
             val coroutine = GameCoroutine("foundry-tick-test")
             val access = ProtectedAccess(player, coroutine, ProtectedAccessContextFactory.empty())

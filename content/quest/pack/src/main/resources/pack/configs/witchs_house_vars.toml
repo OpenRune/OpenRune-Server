@@ -1,0 +1,19 @@
+[[varp]]
+isServerOnly = true
+id = "varp.witchs_house_state"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.witchs_house_shed_unlocked"
+varp = "varp.witchs_house_state"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.witchs_house_progress"
+varp = "varp.ballquest"
+startBit = 0
+endBit = 2

@@ -13,7 +13,8 @@ internal object MaxHitOperations {
     ): Int {
         var modified = startDamage
 
-        if (DamageReductionAttributes.ElysianProc in reductionAttributes) {
+        val elysianProc = DamageReductionAttributes.ElysianProc in reductionAttributes
+        if (elysianProc) {
             modified = scale(modified, multiplier = 3, divisor = 4)
         }
 
@@ -23,8 +24,8 @@ internal object MaxHitOperations {
 
         if (DamageReductionAttributes.Justiciar in reductionAttributes) {
             val factor = checkNotNull(activeDefenceBonus) / 3000.0
-            // Damage reduction effect will always reduce at least `1`.
-            val reduction = max(1, (modified * factor).toInt())
+            val damageBase = if (elysianProc) startDamage else modified
+            val reduction = max(1, (damageBase * factor).toInt())
             modified = max(0, modified - reduction)
         }
 

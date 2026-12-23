@@ -43,8 +43,7 @@ internal class AncientSpellEffectsTest {
         fun `poisons npc with wiki severity`(spell: AncientSpell, sceptre: Boolean, severity: Int) {
             val target = npc("npc.man")
             AncientSpellEffects(landing).apply(spell, player(), target, damage = 5, sceptre)
-            // The first poison hit is queued immediately, consuming one point of severity.
-            assertEquals(severity - 1, target.vars["varn.poison_severity"])
+            assertEquals(severity, target.vars["varn.poison_severity"])
         }
 
         @Test
@@ -79,7 +78,7 @@ internal class AncientSpellEffectsTest {
         fun `poisons players`() {
             val target = player()
             AncientSpellEffects(landing).apply(AncientSpell.SmokeBlitz, player(), target, 5, false)
-            assertEquals(19, target.vars["varp.poison_severity"])
+            assertEquals(20, target.vars["varp.poison_severity"])
         }
     }
 
@@ -247,6 +246,25 @@ internal class AncientSpellEffectsTest {
             VarPlayerIntMapSetter.set(target, "varbit.prayer_protectfrommagic", 1)
             AncientSpellEffects(landing).apply(AncientSpell.IceBarrage, player(), target, 5, false)
             assertEquals(16, target.freezeTimerInterval())
+        }
+
+        @Test
+        fun `stun during a longer freeze keeps the freeze expiry`() {
+            val target = player(clock = 100)
+            CombatEffects.freeze(target, 32)
+            target.currentMapClock = 104
+            CombatEffects.stun(target, 8)
+            assertEquals(28, CombatEffects.frozenTicks(target))
+            assertEquals(112, target.actionDelay)
+        }
+
+        @Test
+        fun `stun outlasting a freeze extends it to the stun`() {
+            val target = player(clock = 100)
+            CombatEffects.freeze(target, 8)
+            target.currentMapClock = 104
+            CombatEffects.stun(target, 8)
+            assertEquals(8, CombatEffects.frozenTicks(target))
         }
 
         @OptIn(InternalApi::class)

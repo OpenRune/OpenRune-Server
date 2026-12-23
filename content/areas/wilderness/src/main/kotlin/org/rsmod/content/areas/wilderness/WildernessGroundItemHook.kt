@@ -39,6 +39,8 @@ public class WildernessGroundItemHook @Inject constructor(private val areaChecke
         val adjustedReveal =
             when {
                 isSupply -> NEVER_REVEAL
+                context.source == GroundItemDropSource.Death && reveal == NEVER_REVEAL ->
+                    NEVER_REVEAL
                 context.source == GroundItemDropSource.Death &&
                     context.receiver != null &&
                     context.receiver !== context.player ->

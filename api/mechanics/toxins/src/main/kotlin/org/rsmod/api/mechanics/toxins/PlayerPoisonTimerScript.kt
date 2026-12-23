@@ -19,6 +19,8 @@ constructor(
     private val worldClock: MapClock,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        Toxin.checkPoisonBuff()
+
         onPlayerLogin {
             val clock =
                 worldClock.cycle
@@ -69,9 +71,13 @@ constructor(
                 player = player,
                 clock = clock,
             )
+            if (PlayerPoison.isPoisoned(player) && !PlayerVenom.isEnvenomed(player)) {
+                Toxin.restartPoisonBuff(player, clock)
+            }
         }
 
         onPlayerLogout {
+            PlayerDisease.snapshotImmunityOnLogout(player, worldClock.cycle)
             ToxinImmunity.onLogout(player)
         }
 

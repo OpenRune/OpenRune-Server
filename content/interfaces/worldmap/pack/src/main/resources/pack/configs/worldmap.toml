@@ -1,0 +1,4 @@
+[[varp]]
+id = "varp.worldmap_last_position"
+scope = "Temp"
+transmit = "Never"

@@ -11,9 +11,9 @@ import org.rsmod.game.entity.Player
 public var Player.musicClocks: Int by intVarBit("varbit.music_curr_clocks")
 
 /** @see [MidiJingle] */
-public fun Player.midiJingle(jingle: String) {
+public fun Player.midiJingle(jingle: String, lengthMillis: Int = 0) {
     musicClocks = 0 // Client restarts music when a jingle is played.
-    client.write(MidiJingle(jingle.asRSCM(RSCMType.JINGLE)))
+    client.write(MidiJingle(jingle.asRSCM(RSCMType.JINGLE), lengthMillis))
 }
 
 /** @see [MidiSongV2] */

@@ -1,8 +1,6 @@
 package org.rsmod.content.generic.npcs.crabs
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.game.process.npc.AiTimerProcessor
 import org.rsmod.api.game.process.npc.hunt.NpcHuntProcessor
@@ -92,7 +90,7 @@ class CrabWorld {
             AiLocInteractions(BoundValidator(collision), events),
         )
     private val aiTimers = AiTimerProcessor(events)
-    private val disguises = DisguisedNpcs(hunt, tolerance, playerList, collision)
+    private val disguises = DisguisedNpcs(hunt, tolerance, collision)
     private var nextSlot = 1
 
     init {
@@ -129,6 +127,7 @@ class CrabWorld {
         val from = ZoneKey.from(player.coords)
         player.coords = to
         players.change(player, from, ZoneKey.from(to))
+        tolerance.onPostTick(player)
     }
 
     fun tick(count: Int = 1) {
@@ -151,7 +150,7 @@ class CrabWorld {
     }
 
     fun ticks(seq: String): Int =
-        checkNotNull(ServerCacheManager.getAnim(seq.asRSCM(RSCMType.SEQ))).tickDuration
+        checkNotNull(ServerCacheManager.getAnim(seq)).tickDuration
 
     private fun allocate(at: CoordGrid) {
         for (dx in -16..16 step 8) {

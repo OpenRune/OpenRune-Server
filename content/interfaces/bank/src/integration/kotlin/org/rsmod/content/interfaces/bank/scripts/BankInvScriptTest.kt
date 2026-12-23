@@ -1,26 +1,35 @@
 package org.rsmod.content.interfaces.bank.scripts
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetEventsV2
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.factory.itemType
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.getOrNull
+import org.rsmod.game.type.placeholder
 
 /* Obj transaction system is not thread-safe. */
-@Execution(ExecutionMode.SAME_THREAD)
-@OptIn(UncheckedType::class)
 /*
  * It is important to note that the bank inv type automatically uncertifies banknotes, so you may
  * run into unexpected bank inv results after certain transactions if you are not aware of the
  * objs being used as input.
  */
+@Execution(ExecutionMode.SAME_THREAD)
+@OptIn(UncheckedType::class)
 class BankInvScriptTest {
     @Test
     fun GameTestState.`withdraw single obj`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             bank[0] = InvObj(1, 1)
             bank[1] = InvObj(2, 1)
@@ -28,14 +37,14 @@ class BankInvScriptTest {
             bank[4] = InvObj(4, 1)
             player.bankTabSizeMain = 5
 
-            player.ifButton(bank_components.main_inventory, comsub = 3, op = MAIN_INV_WITHDRAW_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 3, op = MAIN_INV_WITHDRAW_1)
             advance()
 
             assertEquals(InvObj(3, 1), player.inv[0])
             assertEquals(InvObj(3, 4), bank[3])
 
             // Withdrawing from first slot.
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_1)
             advance()
 
             // Rest of objs should shift to occupy the empty slot.
@@ -48,11 +57,10 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`withdraw obj with MAX_VALUE count`() =
-        runGameTest(BankInvScript::class) {
-            val stackable = objTypes.values.firstOrNull { it.isStackable }
-            checkNotNull(stackable) { "Could not find an ItemServerType with `isStackable` flag." }
+        runBankTest {
+            val stackable = itemType("obj.coins")
 
-            val nonStackable = objTypes.values.firstOrNull { !it.isStackable }
+            val nonStackable = ServerCacheManager.getItems().values.firstOrNull { !it.isStackable }
             checkNotNull(nonStackable) {
                 "Could not find an ItemServerType without `isStackable` flag."
             }
@@ -65,7 +73,7 @@ class BankInvScriptTest {
             player.bankTabSizeMain = 5
 
             // Withdraw stackable obj.
-            player.ifButton(bank_components.main_inventory, comsub = 4, op = MAIN_INV_WITHDRAW_X)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 4, op = MAIN_INV_WITHDRAW_X)
             advance()
 
             player.resumeCountDialog(Int.MAX_VALUE)
@@ -76,7 +84,7 @@ class BankInvScriptTest {
 
             // Withdraw non-stackable obj.
             val expectedWithdraw = player.inv.freeSpace()
-            player.ifButton(bank_components.main_inventory, comsub = 3, op = MAIN_INV_WITHDRAW_X)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 3, op = MAIN_INV_WITHDRAW_X)
             advance()
 
             player.resumeCountDialog(Int.MAX_VALUE)
@@ -92,15 +100,15 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`withdraw un-certifiable obj as cert`() =
-        runGameTest(BankInvScript::class) {
-            val noCert = firstItemServerType { it.certlink == 0 }
+        runBankTest {
+            val noCert = firstObjType { it.certlink == 0 }
             val bank = openBank(player)
             bank[0] = InvObj(noCert, 100)
             player.bankTabSizeMain = 1
             player.withdrawCert = true
 
             player.clearInv()
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_5)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_5)
             advance()
 
             assertEquals(InvObj(noCert, 1), player.inv[0])
@@ -113,14 +121,14 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`withdraw over non-stackable capacity`() =
-        runGameTest(BankInvScript::class) {
-            val noStack = firstItemServerType { !it.isStackable }
+        runBankTest {
+            val noStack = firstObjType { !it.isStackable }
             val bank = openBank(player)
             bank[0] = InvObj(noStack, 100)
             player.bankTabSizeMain = 1
 
             player.clearInv()
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
             advance()
 
             val expectedInv = player.inv.indices.map { InvObj(noStack, 1) }
@@ -130,8 +138,8 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`withdraw over stackable capacity`() =
-        runGameTest(BankInvScript::class) {
-            val stackable = firstItemServerType { it.isStackable }
+        runBankTest {
+            val stackable = firstObjType { it.isStackable }
             val bank = openBank(player)
             bank[0] = InvObj(stackable, Int.MAX_VALUE)
             player.bankTabSizeMain = 1
@@ -139,7 +147,7 @@ class BankInvScriptTest {
             player.clearInv()
             player.inv[0] = InvObj(stackable, 1000)
 
-            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
             advance()
 
             assertEquals(InvObj(stackable, Int.MAX_VALUE), player.inv[0])
@@ -147,8 +155,96 @@ class BankInvScriptTest {
         }
 
     @Test
+    fun GameTestState.`examine op leaves the bank alone`() =
+        runBankTest {
+            val lobster = itemType("obj.lobster")
+            val bank = openBank(player)
+            bank[0] = InvObj(lobster, 10)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+            advance()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_EXAMINE,
+            )
+            advance()
+
+            val examined =
+                client.filterIsInstance<RunClientScript>().filter { it.id == EXAMINE_SCRIPT }
+            assertEquals(1, examined.size)
+            assertEquals(InvObj(lobster, 10), bank[0])
+            assertTrue(player.inv.isEmpty())
+        }
+
+    @Test
+    fun GameTestState.`placeholder op withdraws the stack and keeps its slot`() =
+        runBankTest {
+            val lobster = itemType("obj.lobster")
+            val bank = openBank(player)
+            bank[0] = InvObj("obj.coins", 500)
+            bank[1] = InvObj(lobster, 3)
+            bank[2] = InvObj("obj.spade", 1)
+            player.bankTabSizeMain = 3
+            player.clearInv()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 1,
+                op = MAIN_INV_PLACEHOLDER,
+            )
+            advance()
+
+            assertEquals(3, player.inv.count(lobster))
+            assertEquals(InvObj("obj.coins", 500), bank[0])
+            assertEquals(placeholder(lobster).id, bank[1]?.id)
+            assertEquals(InvObj("obj.spade", 1), bank[2])
+            assertEquals(3, player.bankTabSizeMain)
+        }
+
+    @Test
+    fun GameTestState.`bank items enable configure charges, placeholder and examine ops`() =
+        runBankTest {
+            val items = ServerCacheManager.fromComponent("component.bankmain:items")
+            openBank(player)
+
+            val message =
+                client.filterIsInstance<IfSetEventsV2>().single {
+                    it.interfaceId == items.interfaceId &&
+                        it.componentId == items.component &&
+                        it.start == 0
+                }
+            val events =
+                (message.events2.toLong() shl 32) or (message.events1.toLong() and 0xFFFFFFFFL)
+            for (op in listOf(IfEvent.Op9, IfEvent.Op10, IfEvent.Op11)) {
+                assertTrue(events and op.bitmask != 0L)
+            }
+        }
+
+    @Test
+    fun GameTestState.`configure charges op does not withdraw anything`() =
+        runBankTest {
+            val blowpipe = itemType("obj.toxic_blowpipe_loaded")
+            val bank = openBank(player)
+            bank[0] = InvObj(blowpipe, 1)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_CONFIGURE_CHARGES,
+            )
+            advance()
+
+            assertEquals(InvObj(blowpipe, 1), bank[0])
+            assertTrue(player.inv.isEmpty())
+        }
+
+    @Test
     fun GameTestState.`deposit single obj`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             player.inv[0] = InvObj(1, 1)
             player.inv[3] = InvObj(2, 100)
@@ -158,7 +254,7 @@ class BankInvScriptTest {
 
             check(bank.isEmpty())
 
-            player.ifButton(bank_components.side_inventory, comsub = 3, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 3, op = SIDE_INV_DEPOSIT_1)
             advance()
 
             assertEquals(InvObj(2, 1), bank[0])
@@ -167,9 +263,35 @@ class BankInvScriptTest {
             assertEquals(5, player.inv.occupiedSpace())
         }
 
+    @ParameterizedTest
+    @ValueSource(ints = [0, 2])
+    fun `deposit notes into another tab preserves tab boundaries`(stackSlot: Int, state: GameTestState) =
+        state.runBankTest {
+            val bank = openBank(player)
+            val contents = mutableListOf(InvObj("obj.bronze_dagger"), InvObj("obj.bronze_sword"), InvObj("obj.airrune", 7))
+            contents[stackSlot] = InvObj("obj.lobster", 10)
+            contents.forEachIndexed { slot, obj -> bank[slot] = obj }
+            player.bankTabSize1 = 1
+            player.bankTabSize2 = 1
+            player.bankTabSize3 = 1
+            player.selectedTab = BankTab.Tab2
+            player.inv[0] = InvObj("obj.cert_lobster", 5)
+            val tabSizes = BankTab.entries.map { it.occupiedSpace(player) }
+
+            val component = ServerCacheManager.fromComponent("component.bankside:items")
+            player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_ALL)
+            advance()
+
+            contents[stackSlot] = InvObj("obj.lobster", 15)
+            assertNull(player.inv[0])
+            assertEquals(tabSizes, BankTab.entries.map { it.occupiedSpace(player) })
+            assertEquals(contents, bank.toList().take(contents.size))
+            assertEquals(contents.size, bank.occupiedSpace())
+        }
+
     @Test
     fun GameTestState.`deposit obj with MAX_VALUE count`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             player.inv[0] = InvObj(1, 1)
             player.inv[3] = InvObj(2, 100)
@@ -179,7 +301,7 @@ class BankInvScriptTest {
 
             check(bank.isEmpty())
 
-            player.ifButton(bank_components.side_inventory, comsub = 3, op = SIDE_INV_DEPOSIT_X)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 3, op = SIDE_INV_DEPOSIT_X)
             advance()
 
             player.resumeCountDialog(Int.MAX_VALUE)
@@ -193,7 +315,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`deposit full inv`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             player.inv[0] = InvObj(1, 1)
             player.inv[3] = InvObj(2, 100)
@@ -203,7 +325,7 @@ class BankInvScriptTest {
 
             check(bank.isEmpty())
 
-            player.ifButton(bank_components.deposit_inventory)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
             advance()
 
             assertEquals(5, bank.occupiedSpace())
@@ -212,7 +334,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`deposit full worn`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             player.worn[3] = InvObj(1, 1)
             player.worn[12] = InvObj(2, 100)
@@ -220,7 +342,7 @@ class BankInvScriptTest {
 
             check(bank.isEmpty())
 
-            player.ifButton(bank_components.deposit_worn)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositworn"))
             advance()
 
             assertEquals(3, bank.occupiedSpace())
@@ -229,8 +351,8 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`deposit single unbankable obj`() =
-        runGameTest(BankInvScript::class) {
-            val unbankable = objTypes.values.firstOrNull { it.param(params.no_bank) != 0 }
+        runBankTest {
+            val unbankable = ServerCacheManager.getItems().values.firstOrNull { it.param(params.no_bank) != 0 }
             checkNotNull(unbankable) { "Could not find an ItemServerType with `no_bank` param." }
 
             val bank = openBank(player)
@@ -238,7 +360,7 @@ class BankInvScriptTest {
 
             check(bank.isEmpty())
 
-            player.ifButton(bank_components.side_inventory, comsub = 3, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 3, op = SIDE_INV_DEPOSIT_1)
             advance()
 
             assertEquals(InvObj(unbankable, 1), player.inv[3])
@@ -248,8 +370,8 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`deposit full inv with unbankable obj`() =
-        runGameTest(BankInvScript::class) {
-            val unbankable = objTypes.values.firstOrNull { it.param(params.no_bank) != 0 }
+        runBankTest {
+            val unbankable = ServerCacheManager.getItems().values.firstOrNull { it.param(params.no_bank) != 0 }
             checkNotNull(unbankable) { "Could not find an ItemServerType with `no_bank` param." }
 
             val bank = openBank(player)
@@ -261,7 +383,7 @@ class BankInvScriptTest {
 
             check(bank.isEmpty())
 
-            player.ifButton(bank_components.deposit_inventory)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
             advance()
 
             assertEquals(4, bank.occupiedSpace())
@@ -271,7 +393,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`deposit into focused tab`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             player.inv[0] = InvObj(1, 1)
             player.inv[3] = InvObj(2, 100)
@@ -282,7 +404,7 @@ class BankInvScriptTest {
             check(bank.isEmpty())
 
             player.selectedTab = BankTab.Tab1
-            player.ifButton(bank_components.side_inventory, comsub = 3, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 3, op = SIDE_INV_DEPOSIT_1)
 
             advance()
             assertEquals(InvObj(2, 99), player.inv[3])
@@ -292,7 +414,7 @@ class BankInvScriptTest {
             assertEquals(1, BankTab.Tab1.occupiedSpace(player))
 
             player.selectedTab = BankTab.Main
-            player.ifButton(bank_components.side_inventory, comsub = 0, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 0, op = SIDE_INV_DEPOSIT_1)
 
             advance()
             assertNull(player.inv[0])
@@ -302,7 +424,7 @@ class BankInvScriptTest {
             assertEquals(1, BankTab.Main.occupiedSpace(player))
             assertEquals(1, BankTab.Tab1.occupiedSpace(player))
 
-            player.ifButton(bank_components.side_inventory, comsub = 3, op = SIDE_INV_DEPOSIT_5)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 3, op = SIDE_INV_DEPOSIT_5)
 
             advance()
             assertEquals(InvObj(2, 94), player.inv[3])
@@ -312,7 +434,7 @@ class BankInvScriptTest {
             assertEquals(1, BankTab.Tab1.occupiedSpace(player))
 
             player.selectedTab = BankTab.Tab1
-            player.ifButton(bank_components.side_inventory, comsub = 4, op = SIDE_INV_DEPOSIT_1)
+            player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 4, op = SIDE_INV_DEPOSIT_1)
 
             advance()
             assertNull(player.inv[4])
@@ -327,14 +449,14 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`drag side inv`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             openBank(player)
 
             player.inv[0] = InvObj(1, 1)
             player.inv[3] = InvObj(2, 5)
             player.inv[6] = InvObj(3, 1)
 
-            player.ifButtonD(bank_components.side_inventory, fromComsub = 0, intoComsub = 3)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankside:items"), fromComsub = 0, intoComsub = 3)
 
             advance()
             assertEquals(InvObj(2, 5), player.inv[0])
@@ -342,7 +464,7 @@ class BankInvScriptTest {
             assertEquals(InvObj(3, 1), player.inv[6])
             assertEquals(3, player.inv.occupiedSpace())
 
-            player.ifButtonD(bank_components.side_inventory, fromComsub = 3, intoComsub = 10)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankside:items"), fromComsub = 3, intoComsub = 10)
 
             advance()
             assertEquals(InvObj(2, 5), player.inv[0])
@@ -354,7 +476,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`drag main inv`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -381,7 +503,7 @@ class BankInvScriptTest {
 
             // Insert from slot 7 to slot 11 in tab 2.
             player.insertMode = true
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 7, intoComsub = 11)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 7, intoComsub = 11)
 
             advance()
             assertEquals(InvObj(7, 1), bank[7])
@@ -393,7 +515,7 @@ class BankInvScriptTest {
 
             // Insert from slot 16 to slot 18 in tab 3.
             player.insertMode = true
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 16, intoComsub = 18)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 16, intoComsub = 18)
 
             advance()
             assertEquals(InvObj(11, 1), bank[12])
@@ -407,7 +529,7 @@ class BankInvScriptTest {
 
             // Swap slot 0 obj with occupied slot 2.
             player.insertMode = false
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 0, intoComsub = 2)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 0, intoComsub = 2)
 
             advance()
             assertEquals(InvObj(3, 1), bank[0])
@@ -415,7 +537,7 @@ class BankInvScriptTest {
 
             // Swap slot 0 with empty slot 3. This should cause all items to shift to the left.
             player.insertMode = false
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 0, intoComsub = 3)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 0, intoComsub = 3)
 
             advance()
             assertEquals(InvObj(2, 1), bank[0])
@@ -429,7 +551,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`drag between tab invs`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -455,7 +577,7 @@ class BankInvScriptTest {
             player.bankTabSize3 = tab3.size
 
             player.insertMode = false
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 9, intoComsub = 0)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 9, intoComsub = 0)
 
             advance()
             assertEquals(InvObj(8, 1), bank[0])
@@ -473,7 +595,7 @@ class BankInvScriptTest {
 
             // Swap back to initial state.
             player.insertMode = false
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 9, intoComsub = 0)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 9, intoComsub = 0)
 
             advance()
             assertEquals(InvObj(1, 1), bank[0])
@@ -491,7 +613,7 @@ class BankInvScriptTest {
 
             // Insert from tab 2 into tab 1.
             player.insertMode = true
-            player.ifButtonD(bank_components.main_inventory, fromComsub = 9, intoComsub = 0)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:items"), fromComsub = 9, intoComsub = 0)
 
             advance()
             assertEquals(InvObj(8, 1), bank[0])
@@ -511,7 +633,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`drag from tab inv to tab upper component`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -541,10 +663,10 @@ class BankInvScriptTest {
             // Even with swap mode enabled, dragging into a new tab acts as a shift/insert.
             player.insertMode = false
             player.ifButtonD(
-                fromComponent = bank_components.main_inventory,
+                fromComponent = ServerCacheManager.fromComponent("component.bankmain:items"),
                 fromComsub = 9,
-                fromObj = objTypes[bank[9]?.id],
-                intoComponent = bank_components.tabs,
+                fromObj = getOrNull(bank[9]),
+                intoComponent = ServerCacheManager.fromComponent("component.bankmain:tabs"),
                 intoComsub = tab1Comsub + 2,
                 intoObj = null,
             )
@@ -566,7 +688,7 @@ class BankInvScriptTest {
 
     @Test
     fun GameTestState.`drag bank tabs`() =
-        runGameTest(BankInvScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -602,7 +724,7 @@ class BankInvScriptTest {
             }
 
             // Shift from 1st tab index to 3rd tab index.
-            player.ifButtonD(bank_components.tabs, tab1Comsub, tab1Comsub + 2)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:tabs"), tab1Comsub, tab1Comsub + 2)
 
             advance()
             assertEquals(tab2, bank.objs.copyOfRange(0, tab2.size).toList())
@@ -611,7 +733,7 @@ class BankInvScriptTest {
             assertTabSizes(tab2.size, tab3.size, tab1.size)
 
             // Shift from 1st tab index to 3rd tab index.
-            player.ifButtonD(bank_components.tabs, tab1Comsub, tab1Comsub + 2)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:tabs"), tab1Comsub, tab1Comsub + 2)
 
             advance()
             assertEquals(tab3, bank.objs.copyOfRange(0, tab3.size).toList())
@@ -620,7 +742,7 @@ class BankInvScriptTest {
             assertTabSizes(tab3.size, tab1.size, tab2.size)
 
             // Shift from 2nd tab index to 1st tab index.
-            player.ifButtonD(bank_components.tabs, tab1Comsub + 1, tab1Comsub)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:tabs"), tab1Comsub + 1, tab1Comsub)
 
             advance()
             assertEquals(tab1, bank.objs.copyOfRange(0, tab1.size).toList())
@@ -629,7 +751,7 @@ class BankInvScriptTest {
             assertTabSizes(tab1.size, tab3.size, tab2.size)
 
             // Shift from 2nd tab index to 3rd tab index.
-            player.ifButtonD(bank_components.tabs, tab1Comsub + 1, tab1Comsub + 2)
+            player.ifButtonD(ServerCacheManager.fromComponent("component.bankmain:tabs"), tab1Comsub + 1, tab1Comsub + 2)
 
             advance()
             assertEquals(tab1, bank.objs.copyOfRange(0, tab1.size).toList())
@@ -646,7 +768,7 @@ class BankInvScriptTest {
      */
     @Test
     fun GameTestState.`compress bank on close`() =
-        runGameTest(BankInvScript::class, BankOpenScript::class) {
+        runBankTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
@@ -680,4 +802,8 @@ class BankInvScriptTest {
             assertEquals(2, player.bankTabSize2)
             assertEquals(1, player.bankTabSizeMain)
         }
+
+    private companion object {
+        private const val EXAMINE_SCRIPT = 6003
+    }
 }

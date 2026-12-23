@@ -1,8 +1,6 @@
 package org.rsmod.game.entity
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.WalkTriggerType
 import it.unimi.dsi.fastutil.longs.LongArrayList
 import kotlin.coroutines.startCoroutine
@@ -104,7 +102,7 @@ public sealed class PathingEntity {
     public val routeDestination: RouteDestination = RouteDestination()
     public var routeRequest: RouteRequest? = null
 
-    /** Collision bypass for a scripted crossing; cleared when its route is aborted. */
+    /** Lets a scripted crossing ignore collision and open modals; cleared by [abortRoute]. */
     public var forcedRoute: Boolean = false
 
     // Used for setting temporary move speed for single requests, aka ctrl run mode.
@@ -285,7 +283,7 @@ public sealed class PathingEntity {
     }
 
     public abstract fun anim(
-        seq: String, delay: Int = 0, priority: Int = ServerCacheManager.getAnim(seq.asRSCM(RSCMType.SEQ))!!.priority
+        seq: String, delay: Int = 0, priority: Int = ServerCacheManager.getAnim(seq)!!.priority
     )
 
     public abstract fun resetAnim()
@@ -493,7 +491,7 @@ public sealed class PathingEntity {
      */
     public fun walkTrigger(trigger: String): Boolean {
 
-        val triggerType = ServerCacheManager.getWalkTrigger(trigger.asRSCM(RSCMType.WALKTRIGGER))
+        val triggerType = ServerCacheManager.getWalkTrigger(trigger)
             ?: error("Invalid walk trigger: $trigger")
 
         val previous = walkTrigger?.priority

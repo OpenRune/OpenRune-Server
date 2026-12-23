@@ -1,8 +1,6 @@
 package org.rsmod.api.player.headbar
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.HealthBarServerType
 import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hit.Hitmark
@@ -52,7 +50,7 @@ internal object InternalPlayerHeadbars {
         clientDelay: Int,
     ): Headbar {
 
-        val headbar = ServerCacheManager.getHealthBar(internal.asRSCM(RSCMType.HEADBAR))
+        val headbar = ServerCacheManager.getHealthBar(internal)
             ?: error("No headbar found for $internal")
 
         val fill = calculateFill(headbar.segments, currHp, maxHp)
@@ -75,7 +73,7 @@ internal object InternalPlayerHeadbars {
         clientDelay: Int,
         specific: Boolean,
     ): Headbar {
-        val headbar = ServerCacheManager.getHealthBar(internal.asRSCM(RSCMType.HEADBAR))
+        val headbar = ServerCacheManager.getHealthBar(internal)
             ?: error("No headbar found for $internal")
 
         val fill = calculateFill(headbar.segments, currHp, maxHp)
@@ -97,7 +95,7 @@ internal object InternalPlayerHeadbars {
         clientDelay: Int,
     ): Headbar {
 
-        val headbar = ServerCacheManager.getHealthBar(internal.asRSCM(RSCMType.HEADBAR))
+        val headbar = ServerCacheManager.getHealthBar(internal)
             ?: error("No headbar found for $internal")
 
         val fill = calculateFill(headbar.segments, currHp, maxHp)

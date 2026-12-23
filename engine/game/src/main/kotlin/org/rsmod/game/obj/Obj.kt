@@ -170,14 +170,25 @@ public class Obj(
             return fromPvp(killer, target, obj.id, count)
         }
 
-        public fun fromPvp(killer: Player, target: Player, obj: InvObj): Obj {
-            return fromPvp(killer, target, obj.id, obj.count)
+        public fun fromPvp(
+            killer: Player,
+            target: Player,
+            obj: InvObj,
+            coords: CoordGrid = target.coords,
+        ): Obj {
+            return fromPvp(killer, target, obj.id, obj.count, coords)
         }
 
-        private fun fromPvp(killer: Player, target: Player, obj: Int, count: Int): Obj {
+        private fun fromPvp(
+            killer: Player,
+            target: Player,
+            obj: Int,
+            count: Int,
+            coords: CoordGrid = target.coords,
+        ): Obj {
             val entity = ObjEntity(obj, count, ObjScope.Private.id)
             return Obj(
-                coords = target.coords,
+                coords = coords,
                 entity = entity,
                 creationCycle = killer.currentMapClock,
                 receiverId = killer.observerId(),

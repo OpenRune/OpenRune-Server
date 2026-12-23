@@ -1,8 +1,6 @@
 package org.rsmod.api.bosses.runtime
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import kotlin.math.abs
 import kotlin.random.Random
@@ -39,7 +37,7 @@ class BossEncounter(
 
     private fun showPersonalHeadbar(personal: PersonalHpSpec, player: Player, hitpoints: Int) {
         val name = personal.headbar ?: return
-        val bar = ServerCacheManager.getHealthBar(name.asRSCM(RSCMType.HEADBAR)) ?: return
+        val bar = ServerCacheManager.getHealthBar(name) ?: return
         val fill = if (hitpoints <= 0) 0 else (hitpoints * bar.segments).ceilDiv(personal.maxHitpoints)
         npc.showHeadbar(
             Headbar.fromPlayerSource(bar.id, null, fill, fill, 0, 0, player.slotId)
@@ -360,6 +358,7 @@ class BossEncounter(
             HitType.Magic,
             HitType.Dragonfire,
             HitType.DragonfireMetal,
+            HitType.DragonfireElvarg,
             HitType.WyvernIce -> vars[PROTECT_FROM_MAGIC] > 0
             HitType.Typeless -> false
         }
@@ -371,7 +370,7 @@ class BossEncounter(
     }
 }
 
-internal fun cacheNpcType(name: String): NpcServerType? = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))
+internal fun cacheNpcType(name: String): NpcServerType? = ServerCacheManager.getNpc(name)
 
 @OptIn(InternalApi::class)
 internal fun Npc.bossTransmog(type: NpcServerType, duration: Int) {

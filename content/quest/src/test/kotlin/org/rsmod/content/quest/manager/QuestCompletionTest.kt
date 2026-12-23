@@ -60,6 +60,40 @@ class QuestCompletionTest {
     }
 
     @Test
+    fun `reward preview accounts for a coin stack but does not reserve inventory`() {
+        val f = Fixture(items = listOf("obj.mba_lamp" to 4, "obj.coins" to 500))
+        f.fillLeaving(4)
+        assertFalse(f.quest.canReceiveItemRewards(f.access))
+
+        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 499)
+        assertFalse(f.quest.canReceiveItemRewards(f.access))
+
+        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 500)
+        f.player.inv.clearModifiedSlots()
+        val before = f.snapshot()
+        assertTrue(f.quest.canReceiveItemRewards(f.access))
+        assertEquals(before, f.snapshot())
+        assertFalse(f.player.inv.hasModifiedSlots())
+
+        f.player.inv[24] = InvObj("obj.black_bead", 1)
+        val reduced = f.snapshot()
+        assertFalse(f.quest.canReceiveItemRewards(f.access))
+        assertFalse(f.quest.completeQuest(f.access))
+        assertEquals(reduced, f.snapshot())
+
+        f.player.inv[24] = null
+        assertTrue(f.quest.completeQuest(f.access))
+        f.assertCompleted()
+        assertEquals(4, f.player.inv.count("obj.mba_lamp"))
+        assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins"))
+        assertEquals(0, f.player.inv.freeSpace())
+
+        val completed = f.snapshot()
+        assertTrue(f.quest.completeQuest(f.access))
+        assertEquals(completed, f.snapshot())
+    }
+
+    @Test
     fun `coin overflow rolls back the whole bundle even with ample empty slots`() {
         val f = Fixture(items = GEMS.map { it to 1 } + ("obj.coins" to 50))
         f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 49)
@@ -137,6 +171,65 @@ class QuestCompletionTest {
         }
     }
 
+    @Test
+    fun `deferred presentation does not delay or repeat persistent rewards`() {
+        val f = Fixture()
+        assertTrue(f.quest.commitCompletion(f.access))
+
+        val committed = f.snapshot()
+        assertEquals(f.quest.maxSteps, committed.stage)
+        assertEquals(f.quest.questPoints, committed.questPoints)
+        assertEquals(1, committed.completedCount)
+        assertEquals(600, committed.xp)
+        GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
+        assertFalse(committed.questScroll)
+        assertFalse(f.quest.commitCompletion(f.access))
+
+        f.quest.presentCompletion(f.access)
+        val shown = f.snapshot()
+        assertTrue(shown.questScroll)
+        assertEquals(committed, shown.copy(questScroll = false, packets = committed.packets))
+    }
+
+    @Test
+    fun `deferred completion retains entitlement and retries an atomic reward bundle once`() {
+        for (native in listOf(false, true)) {
+            val f = Fixture(native = native)
+            f.fillLeaving(1)
+            assertTrue(f.quest.deferCompletion(f.access, PENDING_VARP))
+            assertEquals(f.quest.maxSteps, f.quest.getQuestStage(f.player))
+            assertEquals(1, f.player.vars[PENDING_VARP])
+            assertEquals(0, f.player.vars["varp.qp"])
+            assertEquals(0, f.player.statMap.getXP("stat.crafting"))
+            assertFalse(f.player.ui.containsModal("interface.questscroll"))
+            val pending = f.snapshot()
+            assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+            assertEquals(pending, f.snapshot())
+            assertEquals(1, f.player.vars[PENDING_VARP])
+            f.player.inv[25] = null
+            f.player.inv[26] = null
+            assertTrue(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+            f.assertCompleted()
+            GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
+            assertEquals(0, f.player.vars[PENDING_VARP])
+            val completed = f.snapshot()
+            assertFalse(f.quest.deferCompletion(f.access, PENDING_VARP))
+            assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+            assertTrue(f.quest.completeQuest(f.access))
+            assertEquals(completed, f.snapshot())
+        }
+    }
+
+    @Test
+    fun `previously completed characters have no deferred entitlement`() {
+        val f = Fixture()
+        assertTrue(f.quest.completeQuest(f.access))
+        val before = f.snapshot()
+        assertFalse(f.quest.deferCompletion(f.access, PENDING_VARP))
+        assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
+        assertEquals(before, f.snapshot())
+    }
+
     private enum class Entry {
         SetStage,
         Complete,
@@ -181,8 +274,8 @@ class QuestCompletionTest {
             assignUid()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
         val access = ProtectedAccess(
             player,
@@ -253,6 +346,7 @@ class QuestCompletionTest {
     }
 
     companion object {
+        private const val PENDING_VARP = "varp.restless_ghost_rewards_pending"
         private val GEMS = listOf("obj.uncut_ruby", "obj.uncut_emerald", "obj.uncut_sapphire")
         private val restored = mutableListOf<() -> Unit>()
 

@@ -19,6 +19,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.market.MarketPrices
+import org.rsmod.api.player.hook.HeldEquipValidateHook
 import org.rsmod.api.player.hook.PlayerGroundItemDropHook
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
@@ -129,15 +130,9 @@ class FletchingKnifeEquipTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
         val offhand: Int = item(KNIFE).wearpos1
 
@@ -207,6 +202,7 @@ class FletchingKnifeEquipTest {
                                 }
                             )
                             Multibinder.newSetBinder(binder(), PlayerGroundItemDropHook::class.java)
+                            Multibinder.newSetBinder(binder(), HeldEquipValidateHook::class.java)
                         }
                     }
                 )
@@ -214,7 +210,7 @@ class FletchingKnifeEquipTest {
         }
 
         private fun item(obj: String): ItemServerType =
-            checkNotNull(ServerCacheManager.getItem(obj.asRSCM())) { obj }
+            checkNotNull(ServerCacheManager.getItem(obj)) { obj }
 
         @OptIn(InternalApi::class)
         @JvmStatic

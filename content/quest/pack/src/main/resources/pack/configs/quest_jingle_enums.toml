@@ -1,0 +1,9 @@
+[[enum]]
+isServerOnly = true
+id = "enum.quest_complete_jingle_millis"
+keyType = "JINGLE"
+valueType = "INT"
+
+[enum.values]
+"jingle.quest_complete_1" = 6325
+"jingle.quest_complete_2" = 9955

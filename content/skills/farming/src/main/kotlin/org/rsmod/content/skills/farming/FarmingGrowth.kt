@@ -4,8 +4,9 @@ import org.rsmod.api.random.GameRandom
 
 /**
  * Replays the global farming clock over every patch. A crop with cycle `C` advances at each minute
- * `m` where `(m + offset) % C == 0`; weeds regrow on the 5-minute tick. Disease replaces the
- * stage advance; diseased crops use their sourced `deathMinutes` boundary.
+ * `m` where `(m + offset) % C == 0` (the first stage may use its own shorter cycle); weeds regrow
+ * on the 5-minute tick. Disease replaces the stage advance; diseased crops use their sourced
+ * `deathMinutes` boundary.
  */
 internal class FarmingGrowth(
     private val patches: List<PatchDef>,
@@ -37,7 +38,8 @@ internal class FarmingGrowth(
             return if (time % death == 0L) state.copy(health = Health.DEAD, watered = false) else state
         }
         if (state.grown(crop)) return state
-        if (time % crop.cycleMinutes != 0L) return state
+        val stageMinutes = if (state.stage == 0 && crop.firstStageMinutes > 0) crop.firstStageMinutes else crop.cycleMinutes
+        if (time % stageMinutes != 0L) return state
         if (!immune && diseases(state, crop)) {
             return state.copy(health = Health.DISEASED, watered = false)
         }
@@ -90,4 +92,5 @@ internal fun PatchState.matured(crop: Crop): PatchState =
     when (crop.harvest) {
         HarvestModel.LIVES -> copy(produce = FarmingComposts.get(compost).harvestLives)
         HarvestModel.BATCH -> copy(produce = 1)
+        HarvestModel.CHOP -> this
     }

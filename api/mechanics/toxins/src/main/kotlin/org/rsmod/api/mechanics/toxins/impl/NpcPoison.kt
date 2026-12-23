@@ -16,7 +16,7 @@ public object NpcPoison {
         (npc.visType.paramOrNull(params.poison_immunity) ?: 0) > 0
 
     public fun tryPoison(npc: Npc, severity: Int): Boolean {
-        if (severity <= 0 || isImmune(npc)) {
+        if (severity <= 0 || isImmune(npc) || NpcVenom.isVenomed(npc)) {
             return false
         }
         val current = npc.vars["varn.poison_severity"]
@@ -26,8 +26,11 @@ public object NpcPoison {
             if (incomingDamage < currentDamage) return false
             if (incomingDamage == currentDamage && severity <= current) return false
         }
-        queuePoisonHit(npc, PlayerPoison.damageForSeverity(severity))
-        setSeverity(npc, severity - 1)
+        if (current <= 0) {
+            setSeverity(npc, severity)
+        } else {
+            npc.vars["varn.poison_severity"] = severity
+        }
         return true
     }
 

@@ -18,6 +18,8 @@ public class LootItem(
     public var item: String,
     public var count: Int,
     public var destination: Inventory?,
+    public val duration: Int? = null,
+    public val keepPrivate: Boolean = false,
 )
 
 /**

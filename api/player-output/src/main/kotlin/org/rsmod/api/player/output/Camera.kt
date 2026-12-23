@@ -9,7 +9,7 @@ import net.rsprot.protocol.game.outgoing.camera.CamReset
 import net.rsprot.protocol.game.outgoing.camera.CamRotateToCoordinateV3
 import net.rsprot.protocol.game.outgoing.camera.CamShake
 import net.rsprot.protocol.game.outgoing.camera.CamSkybox
-import net.rsprot.protocol.game.outgoing.camera.CamTargetV4
+import net.rsprot.protocol.game.outgoing.camera.CamTargetV3
 import net.rsprot.protocol.game.outgoing.camera.CamUnlock
 import net.rsprot.protocol.game.outgoing.camera.util.CameraEaseFunction
 import org.rsmod.game.entity.Player
@@ -196,8 +196,8 @@ public object Camera {
      * When the client cannot find the entity identified by [target], it focuses on the local
      * player instead.
      */
-    public fun camTarget(player: Player, target: CamTargetV4.CamTargetType) {
-        player.client.write(CamTargetV4(target))
+    public fun camTarget(player: Player, target: CamTargetV3.CamTargetType) {
+        player.client.write(CamTargetV3(target))
     }
 
     /**

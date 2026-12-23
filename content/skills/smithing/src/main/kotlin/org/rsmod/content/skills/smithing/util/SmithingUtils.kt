@@ -8,10 +8,11 @@ import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.game.entity.Player
 
 object SmithingUtils {
-    private val smithsUniformPieces = listOf(
+    private val SMITHS_UNIFORM_PIECES = listOf(
         "obj.smithing_uniform_torso",
         "obj.smithing_uniform_legs",
         "obj.smithing_uniform_gloves",
+        "obj.smithing_uniform_gloves_ice",
         "obj.smithing_uniform_boots"
     )
 
@@ -69,7 +70,7 @@ object SmithingUtils {
         inv.contains("obj.imcando_hammer_offhand")
 
     fun anvilActionDelay(player: Player): Int {
-        val piecesWorn = smithsUniformPieces.count { it in player.worn }
+        val piecesWorn = SMITHS_UNIFORM_PIECES.count { it in player.worn }
         return when {
             piecesWorn >= 4 -> 4
             piecesWorn > 0 && Random.nextDouble() < piecesWorn * 0.2 -> 4

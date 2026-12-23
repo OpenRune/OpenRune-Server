@@ -245,7 +245,7 @@ public object ExternalPluginLoader {
             sources.flatMap { source -> scanSourceModules(classLoaderFor(source)) }
         if (sources.isNotEmpty()) {
             val names = sources.joinToString { sourceName(it) }
-            logger.info {
+            logger.debug {
                 "plugins/: found ${sources.size} source(s) [$names], contributing " +
                     "${modules.size} Guice module(s) to the injector."
             }

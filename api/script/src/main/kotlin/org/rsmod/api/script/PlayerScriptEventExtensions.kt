@@ -71,6 +71,11 @@ public fun ScriptContext.onOpPlayerU(
 
 /* Ap functions */
 public fun ScriptContext.onApPlayerT(
+    component: String,
+    action: suspend ProtectedAccess.(PlayerTEvents.Ap) -> Unit,
+): Unit = onProtectedEvent(component.asRSCM(RSCMType.COMPONENT), action)
+
+public fun ScriptContext.onApPlayerT(
     component: ComponentType,
     action: suspend ProtectedAccess.(PlayerTEvents.Ap) -> Unit,
 ): Unit = onProtectedEvent(component.packed, action)

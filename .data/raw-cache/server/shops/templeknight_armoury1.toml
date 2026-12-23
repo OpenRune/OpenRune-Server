@@ -6,6 +6,7 @@ name = "Initiate Temple Knight Armoury"
 scope = "Shared"
 stack = "Always"
 
+sellMultiplier = 1000
 buyMultiplier = 500
 delta = 0
 

@@ -5,7 +5,3 @@ plugins {
 kotlin {
     explicitApi()
 }
-
-dependencies {
-    implementation(libs.guice)
-}

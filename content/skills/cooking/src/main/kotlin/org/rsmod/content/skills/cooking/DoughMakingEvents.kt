@@ -1,5 +1,9 @@
 package org.rsmod.content.skills.cooking
 
+import dev.openrune.rscm.RSCM.asRSCM
+import org.rsmod.api.invtx.InvCost
+import org.rsmod.api.invtx.InvGain
+import org.rsmod.api.invtx.invConsumeAndAdd
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.content.skills.Material
@@ -33,18 +37,26 @@ class DoughMakingEvents : PluginScript() {
                 SkillMultiEntry("obj.pizza_base", materials),
             ),
         )) { selection ->
-            val dough = selection.entry.internal
-            val amount = selection.amount
-            repeat(amount) {
-                if (!inv.contains("obj.pot_flour") || !inv.contains(water)) return@repeat
-                invDel(inv, "obj.pot_flour", 1)
-                invDel(inv, water, 1)
-                invAdd(inv, dough, 1)
-                invAdd(inv, "obj.pot_empty", 1)
-                invAdd(inv, emptyContainer, 1)
+            val consume = listOf(
+                InvCost("obj.pot_flour".asRSCM(), 1),
+                InvCost(water.asRSCM(), 1),
+            )
+            val byproducts = listOf(
+                InvGain("obj.pot_empty".asRSCM(), 1),
+                InvGain(emptyContainer.asRSCM(), 1),
+            )
+            var madeDough = false
+            for (i in 0 until selection.amount) {
+                val result = player.invConsumeAndAdd(
+                    inv, consume, selection.entry.item.id, 1, byproducts,
+                )
+                if (result.failure) break
+                madeDough = true
             }
-            val name = selection.entry.item.name
-            mes("You mix the flour and water to make some $name.")
+            if (madeDough) {
+                val name = selection.entry.item.name
+                mes("You mix the flour and water to make some $name.")
+            }
         }
     }
 }

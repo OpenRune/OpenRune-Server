@@ -28,27 +28,35 @@ public object TestCacheTypes {
 
     private val stubs = lazy {
         mockkObject(ServerCacheManager)
-        every { ServerCacheManager.getNpc(any()) } answers { npcs[firstArg()] ?: callOriginal() }
-        every { ServerCacheManager.getNpcOrDefault(any()) } answers
+        // The id overloads are named explicitly because these lookups also accept a gameval
+        // `String`; stubbing the id form still covers the `String` form, which delegates to it.
+        every { ServerCacheManager.getNpc(any<Int>()) } answers
             {
-                npcs[firstArg()] ?: callOriginal()
+                npcs[firstArg<Int>()] ?: callOriginal()
+            }
+        every { ServerCacheManager.getNpcOrDefault(any<Int>()) } answers
+            {
+                npcs[firstArg<Int>()] ?: callOriginal()
             }
         every { ServerCacheManager.getNpcs() } answers { npcs.overlay(callOriginal()) }
 
-        every { ServerCacheManager.getObject(any()) } answers
+        every { ServerCacheManager.getObject(any<Int>()) } answers
             {
-                objects[firstArg()] ?: callOriginal()
+                objects[firstArg<Int>()] ?: callOriginal()
             }
-        every { ServerCacheManager.getObjectOrDefault(any()) } answers
+        every { ServerCacheManager.getObjectOrDefault(any<Int>()) } answers
             {
-                objects[firstArg()] ?: callOriginal()
+                objects[firstArg<Int>()] ?: callOriginal()
             }
         every { ServerCacheManager.getObjects() } answers { objects.overlay(callOriginal()) }
 
-        every { ServerCacheManager.getItem(any()) } answers { items[firstArg()] ?: callOriginal() }
-        every { ServerCacheManager.getItemOrDefault(any()) } answers
+        every { ServerCacheManager.getItem(any<Int>()) } answers
             {
-                items[firstArg()] ?: callOriginal()
+                items[firstArg<Int>()] ?: callOriginal()
+            }
+        every { ServerCacheManager.getItemOrDefault(any<Int>()) } answers
+            {
+                items[firstArg<Int>()] ?: callOriginal()
             }
         every { ServerCacheManager.getItems() } answers { items.overlay(callOriginal()) }
         every { ServerCacheManager.getItemTypes() } answers { ServerCacheManager.getItems().values }

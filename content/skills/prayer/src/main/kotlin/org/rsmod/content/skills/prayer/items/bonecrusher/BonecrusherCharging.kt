@@ -23,21 +23,19 @@ internal fun Player.chargeCrusherItemWithEcto(
     crusherSlot: Int,
     tokenSlot: Int,
 ): Int? {
-    val tokenCount = inv.count("obj.ectotoken")
+    val storedCharges = bonecrusherCharges
+    val tokenCount = minOf(inv.count("obj.ectotoken"), (Int.MAX_VALUE - storedCharges) / 25)
+    if (tokenCount == 0) {
+        return null
+    }
     val removed = invDel(inv, "obj.ectotoken", count = tokenCount, slot = tokenSlot)
     if (removed.failure) {
         return null
     }
 
-    val add = tokenCount * 25
-    val next = (bonecrusherCharges + add).coerceAtMost(60_000)
-    if (next == bonecrusherCharges) {
-        invAdd(inv, "obj.ectotoken", count = tokenCount)
-        return null
-    }
+    val next = storedCharges + tokenCount * 25
     bonecrusherCharges = next
-
-    return bonecrusherCharges
+    return next
 }
 
 internal fun Player.tryUnchargeBonecrusher(

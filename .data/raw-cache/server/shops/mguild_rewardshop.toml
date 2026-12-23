@@ -18,6 +18,8 @@ restock = true
 allStock = false
 placeholders = false
 
+# unresolved: Soft clay pack
+
 [[inventory.stock]]
 obj = "obj.mguild_gloves"
 count = 100
@@ -29,11 +31,11 @@ count = 100
 restockCycles = 1
 
 [[inventory.stock]]
-obj = "obj.pack_softclay_guild"
+obj = "obj.star_pack_softclay"
 count = 1000
-restockCycles = 1
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.reward_gem_bag_guild"
+obj = "obj.star_reward_gem_bag"
 count = 100
-restockCycles = 1
+restockCycles = 100

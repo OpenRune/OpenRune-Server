@@ -64,12 +64,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_5"
+obj = "obj.vyrelord_legs_1"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_9"
+obj = "obj.vyrelord_legs_1"
 count = 10
 restockCycles = 100
 
@@ -79,12 +79,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_5"
+obj = "obj.vyrelord_torso_1"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_9"
+obj = "obj.vyrelord_torso_1"
 count = 10
 restockCycles = 100
 
@@ -94,12 +94,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_6"
+obj = "obj.vyrelord_legs_2"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_10"
+obj = "obj.vyrelord_legs_2"
 count = 10
 restockCycles = 100
 
@@ -109,12 +109,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_6"
+obj = "obj.vyrelord_torso_2"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_10"
+obj = "obj.vyrelord_torso_2"
 count = 10
 restockCycles = 100
 
@@ -124,12 +124,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_7"
+obj = "obj.vyrelord_legs_3"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_11"
+obj = "obj.vyrelord_legs_3"
 count = 10
 restockCycles = 100
 
@@ -139,12 +139,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_7"
+obj = "obj.vyrelord_torso_3"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_11"
+obj = "obj.vyrelord_torso_3"
 count = 10
 restockCycles = 100
 
@@ -154,12 +154,12 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_8"
+obj = "obj.vyrelord_legs_4"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_legs_12"
+obj = "obj.vyrelord_legs_4"
 count = 10
 restockCycles = 100
 
@@ -169,12 +169,11 @@ count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_8"
+obj = "obj.vyrelord_torso_4"
 count = 10
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.vyrelord_torso_12"
+obj = "obj.vyrelord_torso_4"
 count = 10
 restockCycles = 100
-

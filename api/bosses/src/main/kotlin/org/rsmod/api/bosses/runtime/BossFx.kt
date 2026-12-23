@@ -204,12 +204,14 @@ fun BossDeps.spawnOwnedNpc(
     tile: CoordGrid,
     duration: Int = Int.MAX_VALUE,
 ): Npc? {
-    val npcType = ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC)) ?: return null
+    val npcType = ServerCacheManager.getNpc(type) ?: return null
     val spawned = Npc(npcType, tile)
     npcRepo.add(spawned, duration)
     encounterRegistry.of(owner).addOwnedNpc(spawned)
     return spawned
 }
+
+fun BossDeps.ownerOf(npc: Npc): Npc? = encounterRegistry.ownerOf(npc)
 
 fun BossDeps.clearOwnedNpcs(owner: Npc) {
     removeNpcs(encounterRegistry.of(owner).releaseOwnedNpcs())
