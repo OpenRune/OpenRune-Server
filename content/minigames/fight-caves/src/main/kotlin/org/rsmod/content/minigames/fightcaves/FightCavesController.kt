@@ -26,6 +26,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.movement.RouteRequestPathingEntity
 import org.rsmod.map.CoordGrid
 
 @Singleton
@@ -127,7 +128,10 @@ constructor(
         // UNVERIFIED: healers still alive from an earlier spawn count towards the four.
         val missing = FightCaves.HEALER_SPAWNS.size - healers(run).size
         for (point in FightCaves.HEALER_SPAWNS.take(missing)) {
-            instances.resolveCoord(run.session, point)?.let { add(run, FightCaveNpc.YT_HURKOT, it) }
+            val coords = instances.resolveCoord(run.session, point) ?: continue
+            val healer = add(run, FightCaveNpc.YT_HURKOT, coords)
+            healer.noneMode()
+            healer.followJad(jad)
         }
     }
 
@@ -273,29 +277,35 @@ constructor(
 
     private fun tickHealers(run: FightCaveRun, jad: Npc): Boolean {
         if (!isActive(run) || !jad.isSlotAssigned) return false
-        if (deps.mapClock.cycle < run.nextHealCycle) return true
-        run.nextHealCycle = deps.mapClock.cycle + HEAL_INTERVAL
+        val cycle = deps.mapClock.cycle
         val healers = healers(run).filter { it.hitpoints > 0 }
-        for (healer in healers) {
-            when {
-                healer.uid in run.taggedHealers -> {
-                    val target = healers.firstOrNull { it.isHurtNextTo(healer) } ?: continue
-                    healer.anim(FightCaves.HEAL_SEQ)
-                    healWith(run, target, HURKOT_HEAL, showHitsplat = true)
-                }
-                healer.isWithinDistance(jad, 1) -> {
-                    healer.faceNpc(jad)
-                    healer.anim(FightCaves.HEAL_SEQ)
-                    healWith(run, jad, HURKOT_HEAL, showHitsplat = false)
-                }
-                else -> {
-                    healer.resetFaceEntity()
-                    healer.walk(jad.coords)
-                }
+        val (tagged, untagged) = healers.partition { it.uid in run.taggedHealers }
+        for (healer in untagged) {
+            healer.followJad(jad)
+            if (healer.isWithinDistance(jad, 1) && cycle >= healer.actionDelay) {
+                healer.actionDelay = cycle + HEAL_INTERVAL
+                healer.anim(FightCaves.HEAL_SEQ)
+                healWith(run, jad, HURKOT_HEAL, showHitsplat = false)
+            }
+        }
+        if (cycle >= run.nextHealCycle) {
+            run.nextHealCycle = cycle + HEAL_INTERVAL
+            for (healer in tagged) {
+                val target = healers.firstOrNull { it.isHurtNextTo(healer) } ?: continue
+                healer.anim(FightCaves.HEAL_SEQ)
+                healWith(run, target, HURKOT_HEAL, showHitsplat = true)
             }
         }
         if (jad.hitpoints >= jad.baseHitpointsLvl) run.healersReady = true
         return true
+    }
+
+    private fun Npc.followJad(jad: Npc) {
+        faceNpc(jad)
+        val underJad = isWithinDistance(jad, 0)
+        if (underJad || !isWithinDistance(jad, 1)) {
+            routeRequest = RouteRequestPathingEntity(jad.avatar)
+        }
     }
 
     private fun Npc.isHurtNextTo(healer: Npc): Boolean =

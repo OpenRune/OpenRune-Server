@@ -18,19 +18,13 @@ internal object FightCaves {
     val OUTSIDE = CoordGrid(2438, 5170, 0)
     val DEATH_RESPAWN = CoordGrid(2437, 5172, 0)
 
-    val HEALER_SPAWNS =
-        listOf(
-            CoordGrid(2379, 5072, 0),
-            CoordGrid(2379, 5105, 0),
-            CoordGrid(2403, 5072, 0),
-            CoordGrid(2418, 5081, 0),
-        )
-
     private val NORTH_WEST = CoordGrid(2378, 5106, 0)
     private val CENTRE = CoordGrid(2398, 5086, 0)
     private val SOUTH_EAST = CoordGrid(2418, 5081, 0)
     private val SOUTH_WEST = CoordGrid(2378, 5071, 0)
     private val SOUTH = CoordGrid(2403, 5071, 0)
+
+    val HEALER_SPAWNS = listOf(NORTH_WEST, SOUTH_EAST, SOUTH_WEST, SOUTH)
 
     val ROTATION =
         listOf(
