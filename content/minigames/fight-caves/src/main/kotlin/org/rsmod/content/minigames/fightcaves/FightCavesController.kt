@@ -16,7 +16,6 @@ import org.rsmod.api.npc.heal
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.BaseMesAnims
-import org.rsmod.api.player.forceDisconnect
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.ironman.markNextDeathSafe
 import org.rsmod.api.player.midiJingle
@@ -72,7 +71,7 @@ constructor(
             return
         }
         if (player.loggingOut || player.pendingLogout) {
-            player.fcElapsedTicks = elapsed(run)
+            if (!run.paused) player.fcElapsedTicks = elapsed(run)
         } else {
             player.fcWave = 0
         }
@@ -217,13 +216,25 @@ constructor(
         val player = playerOf(run) ?: return
         val next = run.wave + 1
         if (player.fcLogoutRequested) {
-            player.fcWave = next
-            player.fcLogoutRequested = false
-            run.finished = true
-            player.forceDisconnect()
+            pause(run, player, next)
             return
         }
         startWave(run, next)
+    }
+
+    /** The player stays in the cave until they log out; [next] starts when they return. */
+    private fun pause(run: FightCaveRun, player: Player, next: Int) {
+        run.finished = true
+        run.paused = true
+        player.fcWave = next
+        player.fcElapsedTicks = elapsed(run)
+        player.midiSong("midi.silence")
+        player.midiJingle(WAVE_JINGLE)
+        deps.worldQueues.add(1) {
+            playerOf(run)
+                ?.takeIf { runs[run.session.id] === run }
+                ?.mes("<col=ef1020>The Fight Cave has been paused. You may now log out.")
+        }
     }
 
     private fun splitKek(run: FightCaveRun, kek: Npc) {

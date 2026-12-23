@@ -14,6 +14,7 @@ internal class FightCaveRun(
 
     /** No further wave may start: the run was won, lost or paused. */
     var finished: Boolean = false
+    var paused: Boolean = false
     var jadKilled: Boolean = false
     var rewarded: Boolean = false
     var healersReady: Boolean = false

@@ -63,10 +63,8 @@ constructor(private val controller: FightCavesController) : PlayerLogoutRequestH
         player.fcLogoutRequested = true
         player.mes(
             "<col=ef1020>Your logout request has been received. The minigame will be paused at the " +
-                "end of this wave.</col>"
-        )
-        player.mes(
-            "<col=ef1020>If you try to log out before that, you will have to repeat this wave.</col>"
+                "end of this wave.<br><col=ef1020>If you try to log out before that, you will have " +
+                "to repeat this wave."
         )
         return true
     }
