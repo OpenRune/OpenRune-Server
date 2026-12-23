@@ -35,10 +35,10 @@ import org.rsmod.api.server.config.GameplayConfig
 import org.rsmod.api.server.config.GravestonesYaml
 import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.api.table.PriestPerilMonumentsRow
+import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.content.quest.manager.QuestRequirementMode
 import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
-import org.rsmod.content.quest.util.doorCrossing
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock

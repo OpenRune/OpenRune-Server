@@ -1,6 +1,9 @@
 [gamevals.enum]
 swamp_cave_light_strengths = 64480
 
+[gamevals.queue]
+ham_trapdoor_pick = 65506
+
 [gamevals.timer]
 swamp_cave_insects = 401
 

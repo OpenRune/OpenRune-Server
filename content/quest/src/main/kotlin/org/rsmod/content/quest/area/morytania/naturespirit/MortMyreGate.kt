@@ -10,10 +10,10 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.generic.locs.doors.swingDoubleThrough
 import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpirit.Companion.COMPLETE
 import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpirit.Companion.ENTERED_SWAMP
 import org.rsmod.content.quest.area.morytania.naturespirit.NatureSpirit.Companion.STARTED
-import org.rsmod.content.quest.util.swingDoubleThrough
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocShape

@@ -1,2 +1,8 @@
 [gamevals.mesanim]
 sleep = 65529
+
+[gamevals.varp]
+port_sarim_jail = 65418
+
+[gamevals.varbit]
+port_sarim_jail_failures = 65347

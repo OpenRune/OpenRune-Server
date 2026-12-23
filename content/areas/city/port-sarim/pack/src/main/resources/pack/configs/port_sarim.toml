@@ -4,3 +4,16 @@ len1="seq.chat_sleep"
 len2="seq.chat_sleep"
 len3="seq.chat_sleep"
 len4="seq.chat_sleep"
+
+[[varp]]
+isServerOnly = true
+id = "varp.port_sarim_jail"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.port_sarim_jail_failures"
+varp = "varp.port_sarim_jail"
+startBit = 0
+endBit = 1
