@@ -7,16 +7,19 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.table.RecordedPassageRow
 import org.rsmod.api.table.TeleportLeverRow
 
 /**
- * The Shortest Path transport rows keyed by loc id and op slot. Scripts that own a loc's op
- * themselves can still hand a click on a copy they don't handle to [travel].
+ * The Shortest Path transport rows, and our own recorded ones, keyed by loc id and op slot.
+ * Scripts that own a loc's op themselves can still hand a click on a copy they don't handle to
+ * [travel].
  */
 @Singleton
 class MapTransportTable @Inject constructor() {
     val rows: List<MapTransport> =
         WALKED_FILES.flatMap { MapTransports.parse(read(it), TeleportType.Exempt) } +
+            RecordedPassageRow.all().map { it.toTransport() } +
             MapTransports.parse(read(LEVER_FILE), TeleportType.WildernessLevelExempt) +
             MapTransports.parse(read(PORTAL_FILE), TeleportType.Standard)
 
@@ -85,3 +88,13 @@ class MapTransportTable @Inject constructor() {
         const val PORTAL_FILE = "teleportation_portals.tsv"
     }
 }
+
+private fun RecordedPassageRow.toTransport(): MapTransport =
+    MapTransport(
+        origin = origin,
+        destination = destination,
+        menu = menu,
+        loc = locGameval,
+        skills = skill?.let { listOf(it.internalName to (skillLevel ?: 1)) }.orEmpty(),
+        duration = duration,
+    )

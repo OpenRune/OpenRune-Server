@@ -1,0 +1,25 @@
+[[object]]
+id = "loc.piscarilius_ladder_bottom"
+inherit = "loc.piscarilius_ladder_bottom"
+contentGroup = "content.ladder_up"
+
+[[object]]
+id = "loc.wotw_piscarilius_ladder_bottom"
+inherit = "loc.wotw_piscarilius_ladder_bottom"
+contentGroup = "content.ladder_up"
+
+[[object]]
+id = "loc.piscarilius_ladder_top_01"
+inherit = "loc.piscarilius_ladder_top_01"
+contentGroup = "content.ladder_down"
+
+[object.params]
+"param.climb_anim" = "seq.human_pickupfloor"
+
+[[object]]
+id = "loc.piscarilius_ladder_top_02"
+inherit = "loc.piscarilius_ladder_top_02"
+contentGroup = "content.ladder_down"
+
+[object.params]
+"param.climb_anim" = "seq.human_pickupfloor"

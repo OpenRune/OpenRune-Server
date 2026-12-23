@@ -19,6 +19,7 @@ arrive_sound = "SYNTH"
 fade_in_tick = "INT"
 fade_out_cycles = { type = "INT", default = 50 }
 fade_in_cycles = { type = "INT", default = 50 }
+start_delay = { type = "INT", default = 0 }
 
 [[dbrow.map_transport_style_climb_up]]
 locs = [
@@ -54,6 +55,7 @@ locs = [
     "loc.quest_lunar_galleon_stairs_base",
     "loc.quest_lunar_galleon_stairs_base_level1",
     "loc.vmq4_crypt_shortcut_2_bottom",
+    "loc.hunterguild_rope_up01",
 ]
 ticks = 1
 start_seq = "seq.human_reachforladder"
@@ -122,6 +124,29 @@ ticks = 1
 start_seq = "seq.human_longcrawl"
 reset_seq = true
 start_sound = "synth.tightrope"
+
+[[dbrow.map_transport_style_slayer_cave_tunnel]]
+locs = ["loc.slayer_cave_tunnel_left", "loc.slayer_cave_tunnel_right"]
+ticks = 2
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.tightrope"
+
+[[dbrow.map_transport_style_isle_of_souls_dungeon]]
+locs = ["loc.sw_dungeon_entrance", "loc.sw_dungeon_exit"]
+ticks = 2
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 3
+sound_delay = 4
+fade_in_tick = 1
+
+[[dbrow.map_transport_style_quetzacalli_gate]]
+locs = ["loc.quetzacalli_gate_in", "loc.quetzacalli_gate_out"]
+ticks = 2
+fade_in_tick = 1
+start_delay = 1
 
 [[dbrow.map_transport_style_coa_mastaba_exit]]
 locs = [

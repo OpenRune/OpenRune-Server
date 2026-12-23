@@ -1,6 +1,7 @@
 [gamevals.dbtable]
 teleport_lever = 62610
 map_transport_style = -1
+recorded_passage = -1
 
 [gamevals.dbrow]
 teleport_lever_ardougne = 62610
@@ -91,3 +92,17 @@ map_transport_style_myarm_ladder = -1
 map_transport_style_myarm_exit = -1
 map_transport_style_hellhound_cave_entrance_a_01 = -1
 map_transport_style_wild_slayer_cave_south_entrance = -1
+map_transport_style_slayer_cave_tunnel = -1
+map_transport_style_isle_of_souls_dungeon = -1
+map_transport_style_quetzacalli_gate = -1
+recorded_passage_isle_of_souls_enter = -1
+recorded_passage_isle_of_souls_exit = -1
+recorded_passage_slayer_cave_tunnel_in = -1
+recorded_passage_slayer_cave_tunnel_out = -1
+recorded_passage_quetzacalli_gate_in = -1
+recorded_passage_quetzacalli_gate_out = -1
+recorded_passage_carnillean_ladder_down = -1
+recorded_passage_carnillean_ladder_up = -1
+recorded_passage_hosidius_basement_down = -1
+recorded_passage_hosidius_basement_up = -1
+recorded_passage_hunter_guild_rope = -1
