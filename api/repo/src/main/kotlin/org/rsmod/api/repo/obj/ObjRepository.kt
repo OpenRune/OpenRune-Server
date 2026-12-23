@@ -109,7 +109,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
     private fun Obj.defaultReveal(): Int =
         if (isPrivate && !getObj(this).tradeable) Obj.NO_TIMER else DEFAULT_REVEAL_DELAY
 
-    private fun Obj.respawnRate(): Int = getObj(this).respawnRate
+    private fun Obj.respawnRate(): Int = (getObj(this).respawnRate - 1).coerceAtLeast(0)
 
     private fun Obj.canRespawn(): Boolean = scope == ObjScope.Perm
 
