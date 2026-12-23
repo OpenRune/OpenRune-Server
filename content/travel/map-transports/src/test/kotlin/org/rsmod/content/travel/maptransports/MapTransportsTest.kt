@@ -1,6 +1,7 @@
 package org.rsmod.content.travel.maptransports
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.map.CoordGrid
@@ -15,6 +16,7 @@ class MapTransportsTest {
         3150 9653 0	3165 3251 0	Climb-up Ladder loc.ladder						2
 
         3055 3245 0	3055 3242 1	Cross Gangplank loc.gangplank						3
+        3680 3854 0	3595 10291 0	Climb Down Trap Door loc.trap_door						1
         """.trimIndent()
 
     private val shortcuts =
@@ -27,13 +29,20 @@ class MapTransportsTest {
     @Test
     fun `rows read their tiles, option and loc`() {
         val rows = MapTransports.parse(transports)
-        assertEquals(4, rows.size)
+        assertEquals(5, rows.size)
         val trapdoor = rows.first()
         assertEquals(CoordGrid(3165, 3252, 0), trapdoor.origin)
         assertEquals(CoordGrid(3149, 9652, 0), trapdoor.destination)
-        assertEquals("Climb-down", trapdoor.option)
+        assertTrue(trapdoor.hasOption("Climb-down"))
+        assertFalse(trapdoor.hasOption("Climb"))
         assertEquals("loc.trapdoor", trapdoor.loc)
         assertEquals(1, trapdoor.duration)
+    }
+
+    @Test
+    fun `an option of several words is matched whole`() {
+        val trapDoor = MapTransports.parse(transports).last()
+        assertTrue(trapDoor.hasOption("Climb Down"))
     }
 
     @Test

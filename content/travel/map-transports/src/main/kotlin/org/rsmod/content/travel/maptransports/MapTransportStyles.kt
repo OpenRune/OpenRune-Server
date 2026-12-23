@@ -36,9 +36,9 @@ internal class MapTransportStyles {
         if (type?.name != "Ladder") {
             return null
         }
-        return when (transport.option.lowercase()) {
-            "climb-up" -> "seq.human_reachforladder"
-            "climb-down" -> "seq.human_pickupfloor"
+        return when {
+            CLIMB_UP.any(transport::hasOption) -> "seq.human_reachforladder"
+            CLIMB_DOWN.any(transport::hasOption) -> "seq.human_pickupfloor"
             else -> null
         }
     }
@@ -91,5 +91,7 @@ internal class MapTransportStyles {
     private companion object {
         const val BOX = 115
         const val OVERLAY_CLOSE_TICKS = 2
+        val CLIMB_UP = listOf("Climb-up", "Climb up")
+        val CLIMB_DOWN = listOf("Climb-down", "Climb down")
     }
 }
