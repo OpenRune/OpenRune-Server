@@ -326,7 +326,7 @@ constructor(
     }
 
     private fun tickHealers(run: FightCaveRun, jad: Npc): Boolean {
-        if (!isActive(run) || !jad.isSlotAssigned) return false
+        if (!isActive(run) || !jad.isSlotAssigned || jad.hitpoints <= 0) return false
         val cycle = deps.mapClock.cycle
         for (healer in healers(run)) {
             if (healer.hitpoints <= 0) continue
