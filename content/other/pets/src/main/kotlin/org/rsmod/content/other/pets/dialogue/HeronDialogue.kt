@@ -81,6 +81,7 @@ class HeronDialogue @Inject constructor(private val followers: PetFollowers) : P
     private fun cookedFish(): Set<String> =
         cachedCookedFish
             ?: CookingFoodsRow.all()
+                .filter { it.category == "Fish" }
                 .mapTo(HashSet()) { it.output.internalName }
                 .also { cachedCookedFish = it }
 
