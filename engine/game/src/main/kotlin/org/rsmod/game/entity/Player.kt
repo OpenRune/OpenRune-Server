@@ -40,6 +40,7 @@ import org.rsmod.game.hit.HitOrigin
 import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.InventoryMap
+import org.rsmod.game.map.Direction
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.queue.EngineQueueList
 import org.rsmod.game.queue.EngineQueueType
@@ -302,6 +303,9 @@ public class Player(
 
     public var boundFacing: CoordGrid = CoordGrid.NULL
 
+    /** Where the player looks: the way of the last step, or towards the last thing faced since. */
+    public var facingDir: Direction = Direction.South
+
     public var lootDropDuration: Int? = null
 
     public val appearance: Appearance = Appearance()
@@ -559,9 +563,21 @@ public class Player(
         pendingSpotanims.add(spotanim.packed)
     }
 
-    public fun facePlayer(target: Player): Unit = PathingEntityCommon.facePlayer(this, target)
+    public fun facePlayer(target: Player) {
+        PathingEntityCommon.facePlayer(this, target)
+        lookTowards(target)
+    }
 
-    public fun faceNpc(target: Npc): Unit = PathingEntityCommon.faceNpc(this, target)
+    public fun faceNpc(target: Npc) {
+        PathingEntityCommon.faceNpc(this, target)
+        lookTowards(target)
+    }
+
+    private fun lookTowards(target: PathingEntity) {
+        if (target.level == level && target.coords != coords) {
+            facingDir = Direction.between(bounds(), target.bounds())
+        }
+    }
 
     public fun resetFaceEntity(): Unit = PathingEntityCommon.resetFaceEntity(this)
 
