@@ -1,0 +1,4 @@
+[[varp]]
+id = "varp.chronicle_charges"
+scope = "Perm"
+transmit = "Never"
