@@ -12,8 +12,12 @@ data class MapTransport(
     val duration: Int,
     val teleportType: TeleportType = TeleportType.Exempt,
 ) {
-    /** The menu text is the option followed by the loc's name, and options can hold spaces. */
-    fun hasOption(option: String): Boolean = "$menu ".startsWith("$option ", ignoreCase = true)
+    /**
+     * The menu text is the option followed by the loc's name, and options can hold spaces. The
+     * tables hyphenate some of those.
+     */
+    fun hasOption(option: String): Boolean =
+        listOf(option, option.replace(' ', '-')).any { "$menu ".startsWith("$it ", ignoreCase = true) }
 }
 
 /**

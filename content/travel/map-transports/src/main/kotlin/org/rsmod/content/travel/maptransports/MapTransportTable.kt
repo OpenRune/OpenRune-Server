@@ -10,7 +10,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.table.TeleportLeverRow
 
 /**
- * The Shortest Path transport rows keyed by loc id and op slot. Scripts that own a loc's op
+ * The Shortest Path transport rows, and our own recorded ones, keyed by loc id and op slot. Scripts that own a loc's op
  * themselves can still hand a click on a copy they don't handle to [travel].
  */
 @Singleton
@@ -80,7 +80,7 @@ class MapTransportTable @Inject constructor() {
             .orEmpty()
 
     private companion object {
-        val WALKED_FILES = listOf("transports.tsv", "agility_shortcuts.tsv")
+        val WALKED_FILES = listOf("transports.tsv", "agility_shortcuts.tsv", "recorded_passages.tsv")
         const val LEVER_FILE = "teleportation_levers.tsv"
         const val PORTAL_FILE = "teleportation_portals.tsv"
     }

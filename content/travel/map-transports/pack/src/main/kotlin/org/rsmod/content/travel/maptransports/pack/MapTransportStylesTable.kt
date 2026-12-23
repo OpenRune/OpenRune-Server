@@ -25,6 +25,7 @@ object MapTransportStylesTable {
     const val FADE_IN_TICK = 14
     const val FADE_OUT_CYCLES = 15
     const val FADE_IN_CYCLES = 16
+    const val START_DELAY = 17
 
     /** Client chat types; a [BOX] message fills the chatbox instead. */
     private const val GAME = 0
@@ -52,6 +53,7 @@ object MapTransportStylesTable {
             column("fade_in_tick", FADE_IN_TICK, VarType.INT)
             column("fade_out_cycles", FADE_OUT_CYCLES, VarType.INT)
             column("fade_in_cycles", FADE_IN_CYCLES, VarType.INT)
+            column("start_delay", START_DELAY, VarType.INT)
 
             fun style(
                 row: String,
@@ -72,6 +74,7 @@ object MapTransportStylesTable {
                 fadeInTick: Int? = null,
                 fadeOutCycles: Int = DEFAULT_FADE_CYCLES,
                 fadeInCycles: Int = DEFAULT_FADE_CYCLES,
+                startDelay: Int = 0,
             ) {
                 row(row) {
                     columnRSCM(LOCS, *locs.toTypedArray())
@@ -95,6 +98,7 @@ object MapTransportStylesTable {
                     fadeInTick?.let { column(FADE_IN_TICK, it) }
                     column(FADE_OUT_CYCLES, fadeOutCycles)
                     column(FADE_IN_CYCLES, fadeInCycles)
+                    column(START_DELAY, startDelay)
                 }
             }
 
@@ -134,6 +138,7 @@ object MapTransportStylesTable {
                         "loc.quest_lunar_galleon_stairs_base",
                         "loc.quest_lunar_galleon_stairs_base_level1",
                         "loc.vmq4_crypt_shortcut_2_bottom",
+                        "loc.hunterguild_rope_up01",
                     ),
                 ticks = 1,
                 startSeq = "seq.human_reachforladder",
@@ -210,6 +215,32 @@ object MapTransportStylesTable {
                 startSeq = "seq.human_longcrawl",
                 resetSeq = true,
                 startSound = "synth.tightrope",
+            )
+            style(
+                "dbrow.map_transport_style_slayer_cave_tunnel",
+                locs = listOf("loc.slayer_cave_tunnel_left", "loc.slayer_cave_tunnel_right"),
+                ticks = 2,
+                startSeq = "seq.human_longcrawl",
+                resetSeq = true,
+                startSound = "synth.tightrope",
+            )
+            style(
+                "dbrow.map_transport_style_isle_of_souls_dungeon",
+                locs = listOf("loc.sw_dungeon_entrance", "loc.sw_dungeon_exit"),
+                ticks = 2,
+                startSeq = "seq.human_longcrawl",
+                resetSeq = true,
+                startSound = "synth.climbing_loop",
+                soundLoops = 3,
+                soundDelay = 4,
+                fadeInTick = 1,
+            )
+            style(
+                "dbrow.map_transport_style_quetzacalli_gate",
+                locs = listOf("loc.quetzacalli_gate_in", "loc.quetzacalli_gate_out"),
+                ticks = 2,
+                fadeInTick = 1,
+                startDelay = 1,
             )
             style(
                 "dbrow.map_transport_style_coa_mastaba_exit",

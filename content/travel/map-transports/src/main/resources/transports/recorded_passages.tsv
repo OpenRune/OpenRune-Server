@@ -1,0 +1,19 @@
+# Passages seen in recordings that the Shortest Path tables lack. Maintained by hand.
+# Origin	Destination	menuOption menuTarget objectID	Skills
+# Isle of Souls Dungeon. UNVERIFIED: no recording leaves it, so the exit leads back to the entrance.
+2310 2919 0	2167 9308 0	Enter Cave loc.sw_dungeon_entrance
+2167 9308 0	2310 2919 0	Exit Opening loc.sw_dungeon_exit
+# Stronghold Slayer Cave
+2429 9807 0	2435 9807 0	Enter Tunnel loc.slayer_cave_tunnel_left	72 stat.agility
+2435 9806 0	2429 9806 0	Enter Tunnel loc.slayer_cave_tunnel_left
+# Quetzacalli Gorge
+1512 3243 0	1518 3248 0	Pass-through Gate loc.quetzacalli_gate_out
+1518 3248 0	1513 3243 0	Pass-through Gate loc.quetzacalli_gate_in
+# Carnillean Mansion
+2570 3268 0	2544 9695 0	Climb-down Ladder loc.carnillean_ladder_down
+2544 9695 0	2570 3268 0	Climb-up Ladder loc.carnillean_ladder_up
+# Hosidius
+1788 3521 0	1749 9933 0	Climb-down Ladder loc.hosidius_basement_ladder_entry
+1749 9933 0	1788 3521 0	Climb-up Ladder loc.hosidius_basement_ladder_exit
+# Hunter Guild
+1559 3046 0	1556 3046 2	Climb-up Rope loc.hunterguild_rope_up01

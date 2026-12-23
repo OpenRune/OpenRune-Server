@@ -45,6 +45,9 @@ internal class MapTransportStyles {
 
     private suspend fun ProtectedAccess.move(transport: MapTransport, style: MapTransportStyleRow) {
         val fadeInTick = style.fadeInTick
+        if (style.startDelay > 0) {
+            delay(style.startDelay)
+        }
         style.startSeqGameval?.let { anim(it) }
         style.startSound?.let { soundSynth(SynthType(it), style.soundLoops, style.soundDelay) }
         style.laterSound?.let { soundSynth(SynthType(it), delay = style.laterSoundDelay) }

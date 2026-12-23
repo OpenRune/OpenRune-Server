@@ -90,3 +90,6 @@ map_transport_style_myarm_ladder = 63387
 map_transport_style_myarm_exit = 63386
 map_transport_style_hellhound_cave_entrance_a_01 = 63385
 map_transport_style_wild_slayer_cave_south_entrance = 63384
+map_transport_style_slayer_cave_tunnel = 63021
+map_transport_style_isle_of_souls_dungeon = 63020
+map_transport_style_quetzacalli_gate = 63019
