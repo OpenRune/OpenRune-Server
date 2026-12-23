@@ -1,0 +1,38 @@
+[[dbtable.skillcape_shop]]
+isServerOnly = true
+
+[columns]
+shop = "INV"
+stat = "STAT"
+cape_shop = "INV"
+trimmed_cape_shop = "INV"
+
+[[dbrow.skillcape_shop_fletching]]
+shop = "inv.archeryshop2"
+stat = "stat.fletching"
+cape_shop = "inv.archeryshop2_skillcape"
+trimmed_cape_shop = "inv.archeryshop2_skillcape_trimmed"
+
+[[dbrow.skillcape_shop_magic]]
+shop = "inv.magicguildshop2"
+stat = "stat.magic"
+cape_shop = "inv.magicguildshop2_skillcape"
+trimmed_cape_shop = "inv.magicguildshop2_skillcape_trimmed"
+
+[[dbrow.skillcape_shop_ranged]]
+shop = "inv.ranging_guild_armourshop"
+stat = "stat.ranged"
+cape_shop = "inv.ranging_guild_armourshop_skillcape"
+trimmed_cape_shop = "inv.ranging_guild_armourshop_skillcape_trimmed"
+
+[[dbrow.skillcape_shop_runecraft]]
+shop = "inv.runeshop"
+stat = "stat.runecrafting"
+cape_shop = "inv.runeshop_skillcape"
+trimmed_cape_shop = "inv.runeshop_skillcape_trimmed"
+
+[[dbrow.skillcape_shop_thieving]]
+shop = "inv.roguesden_shop"
+stat = "stat.thieving"
+cape_shop = "inv.roguesden_shop_skillcape"
+trimmed_cape_shop = "inv.roguesden_shop_skillcape_trimmed"
