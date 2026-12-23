@@ -1,0 +1,73 @@
+[[varp]]
+isServerOnly = true
+id = "varp.roguesden_maze"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.roguesden_maze_explained"
+varp = "varp.roguesden_maze"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.roguesden_agility_used"
+varp = "varp.roguesden_maze"
+startBit = 1
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.roguesden_thieving_used"
+varp = "varp.roguesden_maze"
+startBit = 8
+endBit = 14
+
+[[varp]]
+isServerOnly = true
+id = "varp.roguesden_step_start"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.roguesden_still_since"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.roguesden_traps_off_until"
+scope = "Temp"
+transmit = "Never"
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.roguesden_flash_powder"
+startHeight = 163
+endHeight = 146
+delay = 41
+angle = 15
+lengthAdjustment = 5
+progress = 11
+stepMultiplier = 5
+
+[[npc]]
+isServerOnly = true
+id = "npc.roguesden_guard1"
+inherit = "npc.roguesden_guard1"
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.roguesden_guard2"
+inherit = "npc.roguesden_guard2"
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.roguesden_guard3"
+inherit = "npc.roguesden_guard3"
+timer = 1

@@ -1,0 +1,41 @@
+[gamevals.area]
+roguesden_maze = 32459
+
+[gamevals.dbtable]
+roguesden_stage = 65452
+
+[gamevals.dbrow]
+roguesden_stage_first_hall = 63029
+roguesden_stage_safe_room = 63028
+roguesden_stage_guard_room = 63027
+roguesden_stage_north_corridor = 63026
+roguesden_stage_south_corridor = 63025
+roguesden_stage_poison_gas = 63024
+roguesden_stage_mosaic = 63023
+roguesden_stage_grilles = 63022
+
+[gamevals.droptrigger]
+roguesden_jewel = 65525
+
+[gamevals.projanim]
+roguesden_flash_powder = 65509
+
+[gamevals.queue]
+roguesden_caught = 65507
+
+[gamevals.timer]
+roguesden_maze = 65519
+
+[gamevals.varbit]
+roguesden_maze_explained = 65350
+roguesden_agility_used = 65349
+roguesden_thieving_used = 65348
+
+[gamevals.varn]
+roguesden_guard_calm_until = 65520
+
+[gamevals.varp]
+roguesden_maze = 65423
+roguesden_step_start = 65422
+roguesden_still_since = 65421
+roguesden_traps_off_until = 65419
