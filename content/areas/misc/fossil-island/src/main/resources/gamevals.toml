@@ -1,0 +1,8 @@
+[gamevals.varp]
+fossil_mushtrees = 65429
+
+[gamevals.varbit]
+fossil_mushtree_house = 65383
+fossil_mushtree_valley = 65382
+fossil_mushtree_swamp = 65381
+fossil_mushtree_meadow = 65380
