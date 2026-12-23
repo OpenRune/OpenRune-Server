@@ -43,11 +43,8 @@ constructor(
      */
     public fun processEndOfTick(players: Iterable<Player>) {
         for (player in players) {
-            if (!player.canProcess) {
-                continue
-            }
-            if (player.invMap.values.any { it.type.scope == InvScope.Perm && it.hasModifiedSlots() }) {
-                onPersistenceRelevantChange(player)
+            if (player.persistenceSaveEligible()) {
+                markModifiedInvs(player)
             }
         }
         periodicCounter--
@@ -69,6 +66,23 @@ constructor(
             }
         }
         accountManager.capturePendingSaves()
+    }
+
+    /**
+     * The inventory update processor only clears transmitted invs. The rest are cleared here, or one
+     * change would request a new save every tick until logout.
+     */
+    private fun markModifiedInvs(player: Player) {
+        for (inv in player.invMap.values) {
+            if (inv.type.scope != InvScope.Perm || !inv.hasModifiedSlots()) {
+                continue
+            }
+            onPersistenceRelevantChange(player)
+            val id = inv.type.id
+            if (id !in player.transmittedInvs && id !in player.transmittedInvAddQueue) {
+                inv.clearModifiedSlots()
+            }
+        }
     }
 
     private fun onPersistentAttrMutated(@Suppress("UNUSED_PARAMETER") key: AttributeKey<*>) {
