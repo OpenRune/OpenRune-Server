@@ -705,11 +705,15 @@ class EffectInterpreter internal constructor(
         val onHit = landingEffect(hit, roll.damage)
         val heal = landed * hit.lifesteal / 100
         if (onHit == null && heal <= 0) return
-        deps.worldQueues.add(serverDelay) {
-            if (!npc.isValidTarget() || !canAct) return@add
-            if (heal > 0) npc.heal(heal, hit.lifestealHitsplat)
-            onHit?.let { run(access, it) }
+        val land = {
+            if (npc.isValidTarget() && canAct) {
+                if (heal > 0) npc.heal(heal, hit.lifestealHitsplat)
+                onHit?.let { run(access, it) }
+            }
         }
+        // Players process their hit queue after npcs, so the hit lands one tick before serverDelay.
+        val ticks = serverDelay - 1
+        if (ticks > 0) deps.worldQueues.add(ticks, land) else land()
     }
 
     private fun landingEffect(hit: Effect.Hit, rolled: Int): Effect? =
