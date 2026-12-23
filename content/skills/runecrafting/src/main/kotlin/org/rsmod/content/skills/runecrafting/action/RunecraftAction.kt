@@ -40,6 +40,9 @@ object RunecraftAction {
             it.internalName == "obj.scar_extract_twisted"
         }
 
+    private val RunecraftingRunesRow.experience: Double
+        get() = xp / 10.0
+
     suspend fun ProtectedAccess.preCraft(instant: Boolean = false) {
         playCraftEffects(spotanimHeight = 100)
         if (!instant) {
@@ -102,7 +105,7 @@ object RunecraftAction {
         finishEssenceCraft(
             rune,
             listOf(SkillingInput(DAEYALT_ESSENCE, daeyaltEssCount)),
-            daeyaltEssCount * rune.xp * xpMultiplier,
+            daeyaltEssCount * rune.experience * xpMultiplier,
             xpMods,
             ouraniaAltar,
             produced,
@@ -149,7 +152,7 @@ object RunecraftAction {
         val baseGuardian = guardianEssCount * baseMultiplier
         val baseDark = darkEssCount * baseMultiplier
         val baseRune = runeEssCount * baseMultiplier
-        val totalXp = totalEssence * rune.xp
+        val totalXp = totalEssence * rune.experience
         val xpMultiplier = if (ouraniaAltar) OURANIA_XP_MULTIPLIER else 1.0
         val produced =
             applyBonus(basePure) +
@@ -315,7 +318,7 @@ object RunecraftAction {
             val rune = rolled.first()
             val multiplier = getBonusMultiplier(output, level).toInt()
             val produced = rolled.sumOf { applyBonus(multiplier) }
-            val xp = rolled.size * rune.xp * xpMultiplier
+            val xp = rolled.size * rune.experience * xpMultiplier
             val source = SkillingProductSource.Runecrafting(rune, ourania = true)
             val inputs = essenceInputs(rolled.size)
             if (!awardRunecraftProduct(output, produced, xp, xpMods, source, inputs)) {
@@ -348,7 +351,7 @@ object RunecraftAction {
         awardRunecraftProduct(
             rune.output.internalName,
             produced,
-            rune.xp * CORE_XP_MULTIPLIER.toDouble(),
+            rune.experience * CORE_XP_MULTIPLIER,
             xpMods,
             SkillingProductSource.Runecrafting(rune),
             listOf(SkillingInput(coreItem)),
@@ -391,7 +394,7 @@ object RunecraftAction {
         awardRunecraftProduct(
             aetherRune.output.internalName,
             totalRunes,
-            craftCount * aetherRune.xp.toDouble(),
+            craftCount * aetherRune.experience,
             xpMods,
             SkillingProductSource.Runecrafting(aetherRune),
             buildList {
