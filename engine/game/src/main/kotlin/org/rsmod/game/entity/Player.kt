@@ -240,6 +240,13 @@ public class Player(
     /** The world entity (such as a boat) whose deck the player stands on, if any. */
     public var worldEntity: WorldEntity? = null
 
+    /**
+     * The world entity a dev jump took the player off, kept apart from [worldEntity] so that
+     * content can clean up after it (a boat left behind) while movement follows where the
+     * player landed. Content clears it once it has.
+     */
+    public var departedWorldEntity: WorldEntity? = null
+
     /** Where the player is in the root world: the tile under them while aboard a world entity. */
     public val rootCoords: CoordGrid
         get() = deckEntity?.deckToRoot(coords) ?: coords
@@ -247,6 +254,7 @@ public class Player(
     /**
      * [worldEntity], while the player still stands on its deck. A teleport off the deck leaves
      * [worldEntity] set until content sees it: the player is in the root world from that tick.
+     * Movement and interaction decisions go by this, never by a [worldEntity] left behind.
      */
     public val deckEntity: WorldEntity?
         get() = worldEntity?.takeIf { it.containsDeck(coords) }

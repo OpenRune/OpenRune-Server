@@ -35,7 +35,14 @@ internal fun Player.deckAwareTelejump(
         val context = ProtectedAccessContextFactory.empty()
         val access = ProtectedAccess(this@deckAwareTelejump, this, context)
         access.telejump(dest, collision, TeleportType.Exempt)
-        if (coords == dest && target != null && worldEntity == null) {
+        if (coords != dest) {
+            return@launch
+        }
+        val previous = worldEntity
+        if (previous !== target) {
+            if (previous != null) {
+                departedWorldEntity = previous
+            }
             worldEntity = target
         }
     }

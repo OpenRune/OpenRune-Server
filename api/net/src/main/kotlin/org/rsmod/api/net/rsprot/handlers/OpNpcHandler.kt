@@ -71,7 +71,7 @@ constructor(
         player.clearPendingAction(eventBus)
         // A root world npc clicked from a world entity's deck (a mermaid in the water from a boat)
         // can't be walked to: content decides whether the entity is near enough.
-        val offDeck = player.worldEntity?.containsDeck(npc.coords) == false
+        val offDeck = player.deckEntity?.containsDeck(npc.coords) == false
         if (!offDeck) {
             player.faceNpc(npc)
         }
