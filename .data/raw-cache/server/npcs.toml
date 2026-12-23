@@ -13106,6 +13106,9 @@ inherit = "npc.mm_jungle_bird_blue"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=25
+"param.attack_anim"="seq.bird_flying_update_attack"
+"param.defend_anim"="seq.bird_flying_update_defend"
+"param.death_anim"="seq.bird_flying_update_death"
 
 [[npc]]
 id = "npc.mm_jungle_scorpion"
@@ -17754,6 +17757,7 @@ inherit = "npc.boar"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=20
 "param.death_anim"="seq.npc_boar_combat_death"
+"param.attack_anim"="seq.npc_boar_combat_melee"
 
 [[npc]]
 id = "npc.boar02"
@@ -17763,6 +17767,7 @@ inherit = "npc.boar02"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=20
 "param.death_anim"="seq.npc_boar_combat_death"
+"param.attack_anim"="seq.npc_boar_combat_melee"
 
 [[npc]]
 id = "npc.tobquest_nyloboss"
@@ -18788,6 +18793,9 @@ inherit = "npc.avium_giant1"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=25
+"param.attack_anim"="seq.giant_update_basic_attack"
+"param.defend_anim"="seq.giant_update_basic_defend"
+"param.death_anim"="seq.giant_update_basic_death"
 
 [[npc]]
 id = "npc.avium_giant2"
@@ -18795,6 +18803,9 @@ inherit = "npc.avium_giant2"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=25
+"param.attack_anim"="seq.giant_update_basic_attack"
+"param.defend_anim"="seq.giant_update_basic_defend"
+"param.death_anim"="seq.giant_update_basic_death"
 
 [[npc]]
 id = "npc.avium_giant3"
@@ -18809,6 +18820,9 @@ inherit = "npc.rabbit_1"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=20
+"param.attack_anim"="seq.rabbit_update_attack"
+"param.defend_anim"="seq.rabbit_update_defend"
+"param.death_anim"="seq.rabbit_update_death"
 
 [[npc]]
 id = "npc.rabbit_2"
@@ -18816,6 +18830,9 @@ inherit = "npc.rabbit_2"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=20
+"param.attack_anim"="seq.rabbit_update_attack"
+"param.defend_anim"="seq.rabbit_update_defend"
+"param.death_anim"="seq.rabbit_update_death"
 
 [[npc]]
 id = "npc.rabbit_3"
@@ -19578,6 +19595,9 @@ inherit = "npc.sarim_seagull_pier_big_outdoors"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=20
+"param.attack_anim"="seq.seagull_attack"
+"param.defend_anim"="seq.seagull_defend"
+"param.death_anim"="seq.seagull_death"
 
 [[npc]]
 id = "npc.tinyscorpion"
@@ -22270,6 +22290,9 @@ inherit = "npc.wildy_agility_skeleton_2"
 respawnRate = 15
 [npc.params]
 "param.npc_attack_type"="category.attacktype_slash"
+"param.attack_anim"="seq.skeleton_update_attack_weapon"
+"param.defend_anim"="seq.skeleton_update_defend"
+"param.death_anim"="seq.skeleton_update_death"
 
 [[npc]]
 id = "npc.wildy_agility_skeleton_4"
@@ -22277,6 +22300,9 @@ inherit = "npc.wildy_agility_skeleton_4"
 respawnRate = 15
 [npc.params]
 "param.npc_attack_type"="category.attacktype_slash"
+"param.attack_anim"="seq.skeleton_update_attack_sword"
+"param.defend_anim"="seq.skeleton_update_defend"
+"param.death_anim"="seq.skeleton_update_death"
 
 [[npc]]
 id = "npc.wildy_agility_skeleton_1_longhunt"
@@ -22284,6 +22310,9 @@ inherit = "npc.wildy_agility_skeleton_1_longhunt"
 respawnRate = 15
 [npc.params]
 "param.npc_attack_type"="category.attacktype_slash"
+"param.attack_anim"="seq.skeleton_update_attack_weapon"
+"param.defend_anim"="seq.skeleton_update_defend"
+"param.death_anim"="seq.skeleton_update_death"
 
 [[npc]]
 id = "npc.wildy_agility_skeleton_2_longhunt"
@@ -22321,6 +22350,7 @@ inherit = "npc.lynx02"
 [npc.params]
 "param.npc_attack_type"="category.attacktype_slash"
 "param.death_anim"="seq.npc_jaguar_combat_death"
+"param.attack_anim"="seq.npc_lynx_combat_melee"
 
 [[npc]]
 id = "npc.fai_falador_dwarf_normal1"
@@ -26154,6 +26184,8 @@ id = "npc.rogue"
 inherit = "npc.rogue"
 [npc.params]
 "param.npc_attack_type"="category.attacktype_stab"
+"param.attack_anim"="seq.human_sword_stab"
+"param.defend_anim"="seq.human_sword_def"
 
 [[npc]]
 id = "npc.dark_warrior"
@@ -26618,3 +26650,168 @@ attackRange = 10
 "param.defend_anim"="seq.dragon_block"
 "param.attack_anim"="seq.dragon_attack"
 "param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.auburnvale_guard_f_1"
+inherit = "npc.auburnvale_guard_f_1"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.auburnvale_guard_f_2"
+inherit = "npc.auburnvale_guard_f_2"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.auburnvale_guard_m_1"
+inherit = "npc.auburnvale_guard_m_1"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.auburnvale_guard_m_2"
+inherit = "npc.auburnvale_guard_m_2"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.tlati_guard_f_1"
+inherit = "npc.tlati_guard_f_1"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.tlati_guard_f_2"
+inherit = "npc.tlati_guard_f_2"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.tlati_guard_m_1"
+inherit = "npc.tlati_guard_m_1"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.tlati_guard_m_2"
+inherit = "npc.tlati_guard_m_2"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.varlamore_guard_f_1"
+inherit = "npc.varlamore_guard_f_1"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.varlamore_guard_f_2"
+inherit = "npc.varlamore_guard_f_2"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.varlamore_guard_f_3"
+inherit = "npc.varlamore_guard_f_3"
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+
+[[npc]]
+id = "npc.varlamore_guard_f_4"
+inherit = "npc.varlamore_guard_f_4"
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+
+[[npc]]
+id = "npc.varlamore_guard_f_5"
+inherit = "npc.varlamore_guard_f_5"
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+
+[[npc]]
+id = "npc.varlamore_guard_m_1"
+inherit = "npc.varlamore_guard_m_1"
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+
+[[npc]]
+id = "npc.varlamore_guard_m_2"
+inherit = "npc.varlamore_guard_m_2"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.varlamore_guard_m_3"
+inherit = "npc.varlamore_guard_m_3"
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+
+[[npc]]
+id = "npc.varlamore_guard_m_4"
+inherit = "npc.varlamore_guard_m_4"
+[npc.params]
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+
+[[npc]]
+id = "npc.varlamore_guard_m_5"
+inherit = "npc.varlamore_guard_m_5"
+[npc.params]
+"param.attack_anim"="seq.human_spear_spike"
+"param.defend_anim"="seq.human_spear_block"
+
+[[npc]]
+id = "npc.varlamore_snake_savannah"
+inherit = "npc.varlamore_snake_savannah"
+[npc.params]
+"param.attack_anim"="seq.snake_attack"
+"param.defend_anim"="seq.snake_block"
+"param.death_anim"="seq.snake_death"
+
+[[npc]]
+id = "npc.wilderness_rogue"
+inherit = "npc.wilderness_rogue"
+[npc.params]
+"param.attack_anim"="seq.human_sword_stab"
+"param.defend_anim"="seq.human_sword_def"
+
+[[npc]]
+id = "npc.wildy_agility_skeleton_1"
+inherit = "npc.wildy_agility_skeleton_1"
+[npc.params]
+"param.attack_anim"="seq.skeleton_update_attack_weapon"
+"param.defend_anim"="seq.skeleton_update_defend"
+"param.death_anim"="seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.wildy_agility_skeleton_3"
+inherit = "npc.wildy_agility_skeleton_3"
+[npc.params]
+"param.attack_anim"="seq.skeleton_update_attack_sword"
+"param.defend_anim"="seq.skeleton_update_defend"
+"param.death_anim"="seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.wildy_agility_skeleton_5"
+inherit = "npc.wildy_agility_skeleton_5"
+[npc.params]
+"param.attack_anim"="seq.skeleton_update_attack_weapon"
+"param.defend_anim"="seq.skeleton_update_defend"
+"param.death_anim"="seq.skeleton_update_death"
