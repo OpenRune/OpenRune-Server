@@ -57,7 +57,7 @@ internal fun crossingTiles(start: CoordGrid, route: List<CoordGrid>): Int {
     return maxOf(1, tiles)
 }
 
-// The op tick cannot move; keep the door open for route polling and the final waypoint.
+// Keeps the door open for route polling and the final waypoint.
 internal fun crossingOpenTicks(tiles: Int): Int = maxOf(MinOpenTicks, tiles + OpenTailTicks)
 
 private const val MinOpenTicks = 4
