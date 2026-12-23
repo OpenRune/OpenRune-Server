@@ -26,6 +26,10 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.slayer)
     integrationImplementation(libs.mockk)
+    integrationImplementation(projects.api.account)
+    integrationImplementation(projects.api.db)
+    integrationImplementation(projects.server.services)
+    integrationImplementation(projects.api.registry)
     integrationImplementation(projects.api.music)
     integrationImplementation(projects.engine.coroutine)
 }

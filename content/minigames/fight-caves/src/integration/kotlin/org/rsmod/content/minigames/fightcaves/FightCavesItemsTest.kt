@@ -6,9 +6,12 @@ import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.or2.sql.OpenRuneSql
 import io.mockk.every
 import io.mockk.mockk
 import jakarta.inject.Inject
+import java.sql.PreparedStatement
+import java.sql.ResultSet
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -16,6 +19,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.account.AccountManager
+import org.rsmod.api.account.character.inv.CharacterInventoryApplier
+import org.rsmod.api.account.character.inv.CharacterInventoryPipeline
+import org.rsmod.api.account.character.main.CharacterAccountRepository
+import org.rsmod.api.account.saver.AccountSavingService
+import org.rsmod.api.account.saver.request.AccountSaveRequest
+import org.rsmod.api.db.DatabaseConnection
 import org.rsmod.api.death.NpcDeathDropHook
 import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.game.process.player.PlayerLogoutProcessor
@@ -24,11 +34,15 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.registry.account.AccountRegistry
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.pets.PetRewards
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
@@ -56,7 +70,8 @@ class FightCavesItemsTest {
         }
 
     @Test
-    fun GameTestState.`logging out before the victory exit rewards once across a relog`() =
+    fun GameTestState.`logging out before the victory exit saves the rewards`() {
+        val saves = mutableListOf<AccountSaveRequest>()
         runInjectedGameTest(
             Deps::class,
             TestBindings(),
@@ -74,20 +89,26 @@ class FightCavesItemsTest {
             advance(2)
             assertEquals(0, player.inv.count(FightCaves.FIRE_CAPE))
 
+            val saver = mockk<AccountSavingService>()
+            every { saver.queue(any()) } answers { saves.add(firstArg()) }
+            val inventories = CharacterInventoryPipeline(CharacterInventoryApplier())
+            val manager = AccountManager(mockk(), saver, deps.accounts, setOf(inventories))
+            val registry = AccountRegistry(deps.eventBus, deps.players, manager)
+
             player.loggingOut = true
-            deps.logout.process(player)
-            advance(VICTORY_TICKS)
+            PlayerLogoutProcessor(deps.eventBus, registry).process(player)
+            manager.capturePendingSaves()
+            val save = saves.last()
+            unregisterPlayer(player)
 
-            assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
-            assertEquals(FightCaves.COMPLETION_TOKKUL, player.inv.count(FightCaves.TOKKUL))
-
-            player.loggingOut = false
-            login()
-
-            assertNull(deps.instances.sessionForPlayer(player))
-            assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
-            assertEquals(FightCaves.COMPLETION_TOKKUL, player.inv.count(FightCaves.TOKKUL))
+            val restored = restore(save)
+            assertNull(deps.instances.sessionForPlayer(restored))
+            assertEquals(0, restored.fcWave)
+            assertEquals(1, restored.fcJadKills)
+            assertEquals(1, restored.inv.count(FightCaves.FIRE_CAPE))
+            assertEquals(FightCaves.COMPLETION_TOKKUL, restored.inv.count(FightCaves.TOKKUL))
         }
+    }
 
     @Test
     fun GameTestState.`a winning gamble takes exactly one cape for one pet`() =
@@ -166,6 +187,51 @@ class FightCavesItemsTest {
             body(spawnNpc(TILE.translate(0, 1), type))
         }
 
+    /** A new player holding only what [save] would have written to the database. */
+    private fun GameTestScope.restore(save: AccountSaveRequest): Player {
+        val restored =
+            registerPlayer(player = Player().apply { vars.backing.putAll(save.account.varps) })
+        for ((slot, obj, count) in savedInventory(save)) {
+            restored.inv[slot] = InvObj(obj, count)
+        }
+        eventBus.publish(SessionStateEvent.Login(restored))
+        advance(10)
+        return restored
+    }
+
+    private fun savedInventory(save: AccountSaveRequest): List<Triple<Int, String, Int>> {
+        val rows = mutableListOf<Triple<Int, String, Int>>()
+        val connection = mockk<DatabaseConnection> {
+            every { prepareStatement(any()) } answers
+                {
+                    val sql = firstArg<String>()
+                    val params = mutableMapOf<Int, Any?>()
+                    mockk<PreparedStatement>(relaxed = true) {
+                        every { setInt(any(), any()) } answers { params[firstArg()] = secondArg<Int>() }
+                        every { setString(any(), any()) } answers
+                            {
+                                params[firstArg()] = secondArg<String>()
+                            }
+                        every { addBatch() } answers
+                            {
+                                val upsert = "game/inventory/upsert_inventory_obj.sql"
+                                if (sql == OpenRuneSql.text(upsert) && params[2] == "inv.inv") {
+                                    val slot = params[3] as Int
+                                    rows += Triple(slot, params[4] as String, params[5] as Int)
+                                }
+                            }
+                        every { executeQuery() } returns
+                            mockk<ResultSet>(relaxed = true) {
+                                every { next() } returns true
+                                every { getString("inv") } answers { params[2] as String }
+                            }
+                    }
+                }
+        }
+        save.segments.forEach { it.save(connection, save.characterId) }
+        return rows
+    }
+
     private fun GameTestScope.login(wave: Int = 0) {
         if (wave > 0) player.fcWave = wave
         eventBus.publish(SessionStateEvent.Login(player))
@@ -231,7 +297,9 @@ class FightCavesItemsTest {
         val controller: FightCavesController,
         val instances: InstanceManager,
         val objs: ObjRepository,
-        val logout: PlayerLogoutProcessor,
+        val eventBus: EventBus,
+        val accounts: CharacterAccountRepository,
+        val players: PlayerRegistry,
     )
 
     private companion object {
