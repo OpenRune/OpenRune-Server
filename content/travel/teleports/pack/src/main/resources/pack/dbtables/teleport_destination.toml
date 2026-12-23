@@ -718,3 +718,14 @@ coords = [3191, 2924, 0]
 network = "grand_seed_pod"
 name = "Grand Tree"
 coords = [2465, 3495, 0]
+
+[[dbrow.teleport_dest_mythical_cape_0]]
+network = "mythical_cape"
+name = "Myths' Guild"
+coords = [2458, 2850, 0]
+quests = "quest_dragonslayer2"
+
+[[dbrow.teleport_dest_quest_point_cape_0]]
+network = "quest_point_cape"
+name = "Legends' Guild"
+coords = [2730, 3347, 0]
