@@ -26,15 +26,21 @@ internal object FightCaves {
 
     val HEALER_SPAWNS = listOf(NORTH_WEST, SOUTH_EAST, SOUTH_WEST, SOUTH)
 
-    val ROTATION =
+    private val SPAWN_CYCLE =
         listOf(
-            NORTH_WEST, CENTRE, SOUTH_EAST, SOUTH_WEST, SOUTH,
-            NORTH_WEST, CENTRE, SOUTH, SOUTH_EAST, SOUTH_WEST,
-            CENTRE, NORTH_WEST, SOUTH_WEST, SOUTH_EAST, SOUTH,
+            SOUTH_EAST, SOUTH_WEST, CENTRE, NORTH_WEST, SOUTH_WEST,
+            SOUTH_EAST, SOUTH, NORTH_WEST, CENTRE, SOUTH_EAST,
+            SOUTH_WEST, SOUTH, NORTH_WEST, CENTRE, SOUTH,
         )
 
+    /**
+     * Where in the spawn cycle a run entered during [epochMinute] starts. The rotation moves on
+     * each minute in a 16 minute loop over 15 rotations, so one of them lasts two.
+     */
+    fun rotationAt(epochMinute: Long): Int = ((epochMinute % 16 + 12) % SPAWN_CYCLE.size).toInt()
+
     fun spawnPoint(wave: Int, index: Int, rotation: Int): CoordGrid =
-        ROTATION[(wave - 1 + index + rotation) % ROTATION.size]
+        SPAWN_CYCLE[(wave - 1 + index + rotation) % SPAWN_CYCLE.size]
 
     fun consolationTokkul(completedWaves: Int): Int = completedWaves * (completedWaves + 1)
 }

@@ -52,7 +52,7 @@ constructor(
         val resumed = player.fcWave in 1..FightCaves.FINAL_WAVE
         if (!resumed) {
             player.fcWave = 1
-            player.fcRotation = deps.random.of(FightCaves.ROTATION.size)
+            player.fcRotation = currentRotation()
             player.fcElapsedTicks = 0
         }
         val wave = player.fcWave
@@ -105,6 +105,7 @@ constructor(
         val run = runFor(player)
         if (run == null) {
             player.fcWave = wave
+            player.fcRotation = currentRotation()
             player.fcElapsedTicks = 0
             player.mes("Your next Fight Caves run starts on wave $wave.")
             return
@@ -240,6 +241,9 @@ constructor(
             onTick = { _ -> player.isSlotAssigned && !launcher.launch(player, block = block) },
         )
     }
+
+    private fun currentRotation(): Int =
+        FightCaves.rotationAt(System.currentTimeMillis() / MILLIS_PER_MINUTE)
 
     private fun isActive(run: FightCaveRun): Boolean =
         runs[run.session.id] === run && !run.finished
@@ -426,6 +430,7 @@ constructor(
     }
 
     private companion object {
+        private const val MILLIS_PER_MINUTE = 60_000L
         private const val FIRST_WAVE_DELAY = 6
         private const val JAD_FIRST_ATTACK_DELAY = 4
         private const val JAD_INFERNO_DELAY = 3
