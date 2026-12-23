@@ -31,7 +31,7 @@ class MapTransportTable @Inject constructor() {
                 val type = ServerCacheManager.getObject(locId) ?: continue
                 val op =
                     (1..5).firstOrNull {
-                        type.actions.getOpOrNull(it - 1).equals(row.option, ignoreCase = true)
+                        type.actions.getOpOrNull(it - 1)?.let(row::hasOption) == true
                     } ?: continue
                 getOrPut(locId to op) { mutableListOf() } += row
             }
@@ -64,7 +64,8 @@ class MapTransportTable @Inject constructor() {
         for ((stat, level) in transport.skills) {
             if (statBase(stat) < level) {
                 val name = stat.removePrefix("stat.").replaceFirstChar { it.uppercase() }
-                mes("You need a $name level of $level to do that.")
+                val article = if (name.first() in "AEIOU") "an" else "a"
+                mes("You need $article $name level of $level to do that.")
                 return
             }
         }

@@ -152,6 +152,7 @@ object MapTransportStylesTable {
                         "loc.ds2_lithkren_surface_trapdoor_1",
                         "loc.dt2_digsite_winch",
                         "loc.fossil_dkl_trapdoor_open",
+                        "loc.fossil_mushroom_trapdoor",
                         "loc.quest_lunar_galleon_stairs_top_level1",
                     ),
                 ticks = 1,
