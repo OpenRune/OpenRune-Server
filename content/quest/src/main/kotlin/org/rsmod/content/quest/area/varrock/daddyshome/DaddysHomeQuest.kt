@@ -12,6 +12,12 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.table.DaddysHomeFurnitureRow
+import org.rsmod.content.minigames.mahoganyhomes.ASK_CURRENT_CONTRACT
+import org.rsmod.content.minigames.mahoganyhomes.ASK_FOR_CONTRACT
+import org.rsmod.content.minigames.mahoganyhomes.currentContract
+import org.rsmod.content.minigames.mahoganyhomes.hasConstructionContract
+import org.rsmod.content.minigames.mahoganyhomes.requestContract
+import org.rsmod.content.minigames.mahoganyhomes.worksForMahoganyHomes
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.menu
@@ -30,7 +36,6 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
 
     private var Player.crateOpened by boolVarBit("varbit.daddyshome_crate_opened")
     private var Player.houseLocation by intVarBit("varbit.poh_house_location")
-    private var Player.contractorDiscussed by intVarBit("varbit.con_contract_discussed")
     private var Player.miniquestsCompleted by intVarBit("varbit.miniquests_completed_count")
 
     override fun ScriptContext.init() {
@@ -147,21 +152,45 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
     }
 
     private suspend fun Dialogue.marloBeforeStart() {
+        val about =
+            when {
+                player.worksForMahoganyHomes -> contractQuestion()
+                player.houseLocation != 0 -> ASK_WORKING to MarloOption.Working
+                else -> ASK_COMPANY to MarloOption.Company
+            }
         chatNpc(
             happy,
-            "Hello - it's lovely to see a Mahogany Homes contractor on their rounds! Now, can I " +
-                "help you with something? Or might you be able to do me a little favour?",
+            when (about.second) {
+                MarloOption.Working ->
+                    "Welcome to the Varrock branch of Mahogany Homes, Gielinor's first " +
+                        "construction company. Would you like to work for us? Or might you be " +
+                        "able to do me a little favour?"
+                MarloOption.Company ->
+                    "Welcome to the Varrock branch of Mahogany Homes, Gielinor's first " +
+                        "construction company.<br>I wonder... could you maybe do me a little favour?"
+                else ->
+                    "Hello - it's lovely to see a Mahogany Homes contractor on their rounds! Now, " +
+                        "can I help you with something? Or might you be able to do me a little " +
+                        "favour?"
+            },
         )
         while (true) {
-            val options = buildList {
-                if (player.contractorDiscussed == 0) add(ASK_COMPANY to MarloOption.Company)
-                add(ASK_CONTRACT to MarloOption.Contract)
-                add("What kind of favour do you want me to do?" to MarloOption.Favour)
-                add("Maybe another time." to MarloOption.Leave)
-            }
+            val options =
+                listOf(
+                    about,
+                    "What kind of favour do you want me to do?" to MarloOption.Favour,
+                    "Maybe another time." to MarloOption.Leave,
+                )
             when (menu(options)) {
                 MarloOption.Company -> aboutCompany()
-                MarloOption.Contract -> noContract()
+                MarloOption.Working -> {
+                    // UNVERIFIED: the recordings leave before the answer; this is what he says later.
+                    chatPlayer(quiz, ASK_WORKING)
+                    seeAmy()
+                    return
+                }
+                MarloOption.CurrentContract -> return currentContract()
+                MarloOption.NewContract -> return requestContract()
                 MarloOption.Favour -> {
                     if (favour()) return
                 }
@@ -189,9 +218,29 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
         )
     }
 
-    private suspend fun Dialogue.noContract() {
-        chatPlayer(quiz, ASK_CONTRACT)
-        chatNpc(neutral, "You haven't got a contract at the moment.")
+    private fun Dialogue.contractQuestion(): Pair<String, MarloOption> =
+        if (player.hasConstructionContract) {
+            ASK_CURRENT_CONTRACT to MarloOption.CurrentContract
+        } else {
+            ASK_FOR_CONTRACT to MarloOption.NewContract
+        }
+
+    private suspend fun Dialogue.seeAmy() {
+        chatNpc(
+            happy,
+            "If you go see Amy in the Falador branch, she'll fill you in. Her office is just " +
+                "east of the Estate Agent in Falador.",
+        )
+        chatPlayer(happy, "Nice, thank you.")
+    }
+
+    private suspend fun Dialogue.otherWork() {
+        chatPlayer(quiz, ASK_OTHER_WORK)
+        chatNpc(
+            sad,
+            "I'm so sorry, but you're not qualified to do contracts for Mahogany Homes yet. Just " +
+                "keep helping my dad, for now, and perhaps I can sort that out for you.",
+        )
     }
 
     private suspend fun Dialogue.favour(): Boolean {
@@ -247,16 +296,14 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
                             "build replacements. Dad will talk you through it - he's a retired " +
                             "carpenter himself. He loves talking about construction.",
                     )
+                    if (choice2("Yes.", true, "No.", false, title = START_PROMPT)) {
+                        acceptFavour()
+                        return true
+                    }
                     detailed = true
                 }
                 FavourOption.Accept -> {
-                    chatPlayer(happy, "Tell me where he lives, and I'll do the job.")
-                    chatNpc(
-                        happy,
-                        "Fabulous! Dad lives in the south-east of Varrock, west of Aubury's " +
-                            "Rune Shop. His name's Yarlo. Old Man Yarlo, they call him.",
-                    )
-                    quest.setQuestStage(access, STARTED)
+                    acceptFavour()
                     return true
                 }
                 FavourOption.Refuse -> {
@@ -268,13 +315,26 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
         }
     }
 
+    private suspend fun Dialogue.acceptFavour() {
+        chatPlayer(neutral, "Tell me where he lives, and I'll do the job.")
+        chatNpc(
+            happy,
+            "Fabulous! Dad lives in the south-east of Varrock, west of Aubury's Rune Shop. His " +
+                "name's Yarlo. Old Man Yarlo, they call him.",
+        )
+        quest.setQuestStage(access, STARTED)
+    }
+
+    /** What the player can ask besides [first] while the favour is being done. */
+    private fun Dialogue.workOptions(first: Pair<String, MarloOption>): List<Pair<String, MarloOption>> =
+        listOf(
+            first,
+            if (player.worksForMahoganyHomes) contractQuestion() else ASK_OTHER_WORK to MarloOption.OtherWork,
+        )
+
     private suspend fun Dialogue.marloInProgress() {
         chatNpc(quiz, "How are you getting on with helping my dad?")
-        val options =
-            listOf(
-                "Where did you say he lived?" to MarloOption.Where,
-                ASK_CONTRACT to MarloOption.Contract,
-            )
+        val options = workOptions("Where did you say he lived?" to MarloOption.Where)
         when (menu(options)) {
             MarloOption.Where -> {
                 chatPlayer(quiz, "Where did you say he lived?")
@@ -285,7 +345,9 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
                         "keep looking around.",
                 )
             }
-            else -> noContract()
+            MarloOption.CurrentContract -> currentContract()
+            MarloOption.NewContract -> requestContract()
+            else -> otherWork()
         }
     }
 
@@ -304,27 +366,20 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
                     "time for that?",
             )
         }
-        val options =
-            listOf(
-                "Yeah, what have you got for me?" to MarloOption.Reward,
-                ASK_CONTRACT to MarloOption.Contract,
-                "Can I do some other kind of building work for you?" to MarloOption.OtherWork,
-            )
+        val options = workOptions("Yeah, what have you got for me?" to MarloOption.Reward)
         when (menu(options)) {
             MarloOption.Reward -> claimReward()
-            MarloOption.Contract -> {
-                noContract()
+            MarloOption.CurrentContract -> {
                 rewardPending()
+                currentContract()
+            }
+            MarloOption.NewContract -> {
+                rewardPending()
+                requestContract()
             }
             else -> {
-                chatPlayer(quiz, "Can I do some other kind of building work for you?")
-                chatNpc(
-                    sad,
-                    "I'm so sorry, but you're not qualified to do contracts for Mahogany Homes " +
-                        "yet. Just keep helping my dad, for now, and perhaps I can sort that out " +
-                        "for you.",
-                )
                 rewardPending()
+                otherWork()
             }
         }
     }
@@ -358,8 +413,12 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
         chatNpc(
             happy,
             "I've included some handy spell tablets that'll take you to your house, to cut down " +
-                "on the walking a bit, as well as one for visiting my boss in Falador. Now, let " +
-                "me tell you some tricks of the trade too...",
+                "on the walking a bit, as well as one for visiting my boss in Falador. " +
+                if (hasHouse) {
+                    "Hope you find it all useful."
+                } else {
+                    "Now, let me tell you some tricks of the trade too..."
+                },
         )
         if (stage(player) !in BUILT until COMPLETE) return
         val payout = completeMiniquest(hasHouse)
@@ -410,20 +469,26 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
             access.invAddOrDrop(objRepo, CRATE)
             objbox(CRATE, "Marlo gives you another crate of supplies.")
         }
-        chatNpc(neutral, "Hey, how can I help you?")
-        chatPlayer(quiz, "What do you do here?")
         chatNpc(
             happy,
-            "This is one of the branches for Mahogany Homes, Gielinor's first construction " +
-                "company.",
+            "Thanks again for helping my dad.<br>He's so much more comfortable in his home now." +
+                "<br>You're a really good friend, you know!",
         )
-        chatPlayer(quiz, "Oh wow, how can I get involved?")
-        chatNpc(
-            happy,
-            "If you go see Amy in the Falador branch, she'll fill you in. Her office is just " +
-                "east of the Estate Agent in Falador.",
-        )
-        chatPlayer(happy, "Nice, thank you.")
+        val work =
+            if (player.hasConstructionContract) ASK_CURRENT_CONTRACT else ASK_MORE_BUILDING
+        if (!choice2(work, true, LEAVE_TO_IT, false)) {
+            chatPlayer(happy, LEAVE_TO_IT)
+            return
+        }
+        when {
+            player.hasConstructionContract -> currentContract()
+            player.worksForMahoganyHomes -> requestContract(ASK_MORE_BUILDING)
+            else -> {
+                // UNVERIFIED: the recording ends before the answer; this is his earlier one.
+                chatPlayer(quiz, ASK_MORE_BUILDING)
+                seeAmy()
+            }
+        }
     }
 
     private fun Dialogue.crateOwned(): Boolean =
@@ -777,7 +842,9 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
 
     private enum class MarloOption {
         Company,
-        Contract,
+        Working,
+        CurrentContract,
+        NewContract,
         Favour,
         Leave,
         Where,
@@ -828,7 +895,11 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
         private const val REMAINING_PER_PAGE = 3
 
         private const val ASK_COMPANY = "What does this Mahogany Homes company do?"
-        private const val ASK_CONTRACT = "What's my current construction contract?"
+        private const val ASK_WORKING = "Tell me about working for Mahogany Homes."
+        private const val ASK_OTHER_WORK = "Can I do some other kind of building work for you?"
+        private const val ASK_MORE_BUILDING = "So can I do some more building for you?"
+        private const val LEAVE_TO_IT = "Great. I'll leave you to it."
+        private const val START_PROMPT = "Start the Daddy's Home quest?"
         private const val ASK_CONSTRUCTION = "Aren't you in a construction company yourself though?"
         private const val ASK_BAD_HOUSE = "Why has he got such a bad house?"
     }

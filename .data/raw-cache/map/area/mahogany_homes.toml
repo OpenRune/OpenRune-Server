@@ -1,0 +1,163 @@
+[[area]]
+name = "Mahogany Homes: Bob's House"
+area_id = "area.mahogany_homes_bob"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3232, 3480],
+    [3248, 3480],
+    [3248, 3496],
+    [3232, 3496],
+]
+
+[[area]]
+name = "Mahogany Homes: Jeff's House"
+area_id = "area.mahogany_homes_jeff"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3232, 3440],
+    [3248, 3440],
+    [3248, 3464],
+    [3232, 3464],
+]
+
+[[area]]
+name = "Mahogany Homes: Sarah's House"
+area_id = "area.mahogany_homes_sarah"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3232, 3376],
+    [3240, 3376],
+    [3240, 3392],
+    [3232, 3392],
+]
+
+[[area]]
+name = "Mahogany Homes: Tau's House"
+area_id = "area.mahogany_homes_tau"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3044, 3336],
+    [3056, 3336],
+    [3056, 3351],
+    [3044, 3351],
+]
+
+[[area]]
+name = "Mahogany Homes: Norman's House"
+area_id = "area.mahogany_homes_norman"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3032, 3336],
+    [3044, 3336],
+    [3044, 3350],
+    [3032, 3350],
+]
+
+[[area]]
+name = "Mahogany Homes: Larry's House"
+area_id = "area.mahogany_homes_larry"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3024, 3360],
+    [3048, 3360],
+    [3048, 3368],
+    [3024, 3368],
+]
+
+[[area.polygons]]
+vertices = [
+    [3032, 3352],
+    [3048, 3352],
+    [3048, 3360],
+    [3032, 3360],
+]
+
+[[area]]
+name = "Mahogany Homes: Noella's House"
+area_id = "area.mahogany_homes_noella"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [2648, 3312],
+    [2672, 3312],
+    [2672, 3328],
+    [2648, 3328],
+]
+
+[[area]]
+name = "Mahogany Homes: Ross's House"
+area_id = "area.mahogany_homes_ross"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [2600, 3304],
+    [2624, 3304],
+    [2624, 3328],
+    [2600, 3328],
+]
+
+[[area]]
+name = "Mahogany Homes: Jess's House"
+area_id = "area.mahogany_homes_jess"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [2600, 3288],
+    [2632, 3288],
+    [2632, 3304],
+    [2600, 3304],
+]
+
+[[area]]
+name = "Mahogany Homes: Mariah's House"
+area_id = "area.mahogany_homes_mariah"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [1760, 3608],
+    [1776, 3608],
+    [1776, 3632],
+    [1760, 3632],
+]
+
+[[area]]
+name = "Mahogany Homes: Leela's House"
+area_id = "area.mahogany_homes_leela"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [1776, 3584],
+    [1792, 3584],
+    [1792, 3600],
+    [1776, 3600],
+]
+
+[[area]]
+name = "Mahogany Homes: Barbara's House"
+area_id = "area.mahogany_homes_barbara"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [1736, 3520],
+    [1760, 3520],
+    [1760, 3544],
+    [1736, 3544],
+]

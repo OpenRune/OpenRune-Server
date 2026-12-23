@@ -1,0 +1,65 @@
+[gamevals.varp]
+mahogany_homes_contract = 65438
+mahogany_homes_hotspots = 65437
+mahogany_homes_points = 65436
+mahogany_homes_completed = 65435
+mahogany_homes_visit = 65434
+
+[gamevals.varbit]
+mahogany_homes_active = 65392
+mahogany_homes_tier = 65391
+mahogany_homes_client = 65390
+mahogany_homes_house = 65389
+
+[gamevals.enum]
+mahogany_homes_rewards = 2645
+mahogany_homes_reward_costs = 65459
+mahogany_homes_hammers = 65458
+mahogany_homes_saws = 65457
+
+[gamevals.queue]
+mahogany_homes_client_happy = 65512
+
+[gamevals.area]
+mahogany_homes_bob = 32461
+mahogany_homes_jeff = 32462
+mahogany_homes_sarah = 32463
+mahogany_homes_tau = 32464
+mahogany_homes_norman = 32465
+mahogany_homes_larry = 32466
+mahogany_homes_noella = 32467
+mahogany_homes_ross = 32468
+mahogany_homes_jess = 32469
+mahogany_homes_mariah = 32470
+mahogany_homes_leela = 32471
+mahogany_homes_barbara = 32472
+
+[gamevals.dbtable]
+mahogany_homes_client = 65474
+mahogany_homes_tier = 65468
+mahogany_homes_supplies = 65467
+
+[gamevals.dbrow]
+mahogany_homes_client_bob = 63373
+mahogany_homes_client_jeff = 63372
+mahogany_homes_client_sarah = 63371
+mahogany_homes_client_tau = 63370
+mahogany_homes_client_norman = 63369
+mahogany_homes_client_larry = 63368
+mahogany_homes_client_noella = 63367
+mahogany_homes_client_ross = 63366
+mahogany_homes_client_jess = 63365
+mahogany_homes_client_mariah = 63364
+mahogany_homes_client_leela = 63363
+mahogany_homes_client_barbara = 63362
+mahogany_homes_tier_beginner = 63361
+mahogany_homes_tier_novice = 63360
+mahogany_homes_tier_adept = 63359
+mahogany_homes_tier_expert = 63358
+mahogany_homes_supply_cloth = 63357
+mahogany_homes_supply_limestone_brick = 63356
+mahogany_homes_supply_mahogany_plank = 63355
+mahogany_homes_supply_oak_plank = 63354
+mahogany_homes_supply_soft_clay = 63353
+mahogany_homes_supply_steel_bar = 63352
+mahogany_homes_supply_teak_plank = 63351

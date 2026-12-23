@@ -3,5 +3,6 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.content.minigames.mahoganyHomes)
     implementation(projects.content.quest)
 }

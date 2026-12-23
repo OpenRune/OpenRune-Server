@@ -1,0 +1,87 @@
+[[varp]]
+id = "varp.mahogany_homes_contract"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.mahogany_homes_active"
+varp = "varp.mahogany_homes_contract"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.mahogany_homes_tier"
+varp = "varp.mahogany_homes_contract"
+startBit = 1
+endBit = 3
+
+[[varbit]]
+id = "varbit.mahogany_homes_client"
+varp = "varp.mahogany_homes_contract"
+startBit = 4
+endBit = 7
+
+[[varp]]
+id = "varp.mahogany_homes_hotspots"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.mahogany_homes_points"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.mahogany_homes_completed"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.mahogany_homes_visit"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.mahogany_homes_house"
+varp = "varp.mahogany_homes_visit"
+startBit = 0
+endBit = 3
+
+[[enum]]
+isServerOnly = true
+id = "enum.mahogany_homes_reward_costs"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+0 = 400
+1 = 800
+2 = 600
+3 = 200
+4 = 350
+5 = 25
+6 = 500
+7 = 2000
+
+[[enum]]
+isServerOnly = true
+id = "enum.mahogany_homes_hammers"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.hammer"
+2 = "obj.imcando_hammer"
+3 = "obj.imcando_hammer_offhand"
+
+[[enum]]
+isServerOnly = true
+id = "enum.mahogany_homes_saws"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.poh_saw"
+2 = "obj.wearable_saw"
+3 = "obj.wearable_saw_offhand"
+4 = "obj.eyeglo_crystal_saw"

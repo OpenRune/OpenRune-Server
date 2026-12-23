@@ -7,12 +7,15 @@ import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.minigames.mahoganyhomes.ContractVisits
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** Talk-to dialogue for Falador's non-shop NPCs, taken from the wiki's standard transcripts. */
-class FaladorTownsfolkScript @Inject constructor(private val objRepo: ObjRepository) :
+class FaladorTownsfolkScript
+@Inject
+constructor(private val objRepo: ObjRepository, private val contracts: ContractVisits) :
     PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.rd_teleporter_guy") { startDialogue(it.npc) { sirTiffy() } }
@@ -22,14 +25,13 @@ class FaladorTownsfolkScript @Inject constructor(private val objRepo: ObjReposit
         onOpNpc1("npc.wyson") { startDialogue(it.npc) { wyson() } }
         onOpNpc1("npc.pmod_town_crier_falador") { startDialogue(it.npc) { townCrier() } }
         onOpNpc1("npc.aluft_gnome_diplomat_falador") { startDialogue(it.npc) { spanfipple() } }
-        onOpNpc1("npc.falador_man4") { startDialogue(it.npc) { norman() } }
+        onOpNpc1("npc.falador_man4") {
+            startDialogue(it.npc) { if (!contracts.run { visit("Norman") }) norman() }
+        }
         onOpNpc1("npc.falador_man1") { startDialogue(it.npc) { drunkenMan() } }
         onOpNpc1("npc.falador_woman") { startDialogue(it.npc) { cecilia() } }
         onOpNpc1("npc.falador_workman_fat") { startDialogue(it.npc) { workman() } }
         onOpNpc1("npc.falador_workman_young") { startDialogue(it.npc) { apprenticeWorkman() } }
-        for (client in MAHOGANY_HOMES_CLIENTS) {
-            onOpNpc1(client) { startDialogue(it.npc) { mahoganyHomesClient() } }
-        }
     }
 
     private suspend fun Dialogue.sirTiffy() {
@@ -569,18 +571,11 @@ class FaladorTownsfolkScript @Inject constructor(private val objRepo: ObjReposit
         chatPlayer(neutral, "Ok, bye.")
     }
 
-    private suspend fun Dialogue.mahoganyHomesClient() {
-        chatNpc(neutral, "Please excuse me, I'm rather busy.")
-    }
-
     private companion object {
         const val SEQ_DANCE = "seq.emote_dance"
         const val SEQ_CHEER = "seq.emote_cheer"
         const val SEQ_BOW = "seq.emote_bow"
         const val DANCE_CYCLES = 5
         const val CHEER_CYCLES = 3
-
-        val MAHOGANY_HOMES_CLIENTS =
-            listOf("npc.con_contract_client_4", "npc.con_contract_client_5")
     }
 }

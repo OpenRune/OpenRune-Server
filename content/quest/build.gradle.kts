@@ -20,6 +20,7 @@ dependencies {
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)
     implementation(projects.content.bosses.moonsOfPeril)
+    implementation(projects.content.minigames.mahoganyHomes)
     implementation(projects.content.other.sawmill)
     implementation(projects.content.interfaces.worldmap)
     implementation(projects.api.attr)
