@@ -3732,7 +3732,7 @@ coords = "0_44_159_38_23"
 
 [[spawn]]
 npc = "npc.dwarf_city_excentric_dwarf"
-coords = "0_44_159_19_49"
+coords = "0_44_159_21_45"
 
 [[spawn]]
 npc = "npc.dwarf_city_gardener_dwarf"
@@ -8512,7 +8512,7 @@ coords = "0_32_61_37_10"
 
 [[spawn]]
 npc = "npc.lunar_moonclan_monk_watering"
-coords = "0_32_61_61_16"
+coords = "0_32_61_50_19"
 
 [[spawn]]
 npc = "npc.lunar_oneiromancer"

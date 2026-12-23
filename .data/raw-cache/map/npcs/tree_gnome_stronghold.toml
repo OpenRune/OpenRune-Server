@@ -532,11 +532,11 @@ coords = "0_38_53_6_26"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_38_53_46_52"
+coords = "0_38_53_43_57"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_38_53_7_22"
+coords = "0_38_53_6_27"
 
 [[spawn]]
 npc = "npc.gnome"
@@ -648,7 +648,7 @@ coords = "1_38_54_16_53"
 
 [[spawn]]
 npc = "npc.gnome_rometti"
-coords = "1_38_54_50_54"
+coords = "1_38_54_50_51"
 
 [[spawn]]
 npc = "npc.gnome_tortoise_trainer"
@@ -1316,7 +1316,7 @@ coords = "0_38_53_57_31"
 
 [[spawn]]
 npc = "npc.gnometrainer"
-coords = "0_38_53_57_35"
+coords = "0_38_53_52_33"
 
 [[spawn]]
 npc = "npc.gnometrainer"

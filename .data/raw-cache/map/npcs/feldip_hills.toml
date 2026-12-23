@@ -212,7 +212,7 @@ coords = "0_40_46_43_22"
 
 [[spawn]]
 npc = "npc.toban"
-coords = "0_40_47_16_19"
+coords = "0_40_47_13_19"
 
 [[spawn]]
 npc = "npc.wolf"
@@ -898,3 +898,6 @@ coords = "0_39_47_17_26"
 
 ## Gu'tanoth End
 
+[[spawn]]
+npc = "npc.hairy_grub"
+coords = "0_38_47_23_20"

@@ -1,6 +1,6 @@
 [[spawn]]
 npc = "npc.blessed_spider"
-coords = "0_36_154_45_38"
+coords = "0_36_154_49_44"
 
 [[spawn]]
 npc = "npc.blessed_spider"
@@ -32,7 +32,7 @@ coords = "0_36_154_49_40"
 
 [[spawn]]
 npc = "npc.blessed_spider_kalrag"
-coords = "0_36_154_43_60"
+coords = "0_36_154_56_52"
 
 [[spawn]]
 npc = "npc.blessed_spider_kalrag"
@@ -92,11 +92,11 @@ coords = "0_36_154_53_60"
 
 [[spawn]]
 npc = "npc.blessed_spider_kalrag"
-coords = "0_36_154_54_46"
+coords = "0_36_154_48_44"
 
 [[spawn]]
 npc = "npc.blessed_spider_kalrag"
-coords = "0_36_154_54_60"
+coords = "0_36_154_52_52"
 
 [[spawn]]
 npc = "npc.blessed_spider_kalrag"
@@ -780,7 +780,7 @@ coords = "0_36_154_60_41"
 
 [[spawn]]
 npc = "npc.upass_little_spider"
-coords = "0_36_154_60_58"
+coords = "0_36_154_56_51"
 
 [[spawn]]
 npc = "npc.upassdwarf1"

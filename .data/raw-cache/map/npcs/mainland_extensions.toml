@@ -1364,7 +1364,7 @@ coords = "0_37_75_39_27"
 
 [[spawn]]
 npc = "npc.mm_jungle_bird_green"
-coords = "0_37_75_12_39"
+coords = "0_37_75_19_42"
 
 [[spawn]]
 npc = "npc.mm_jungle_bird_green"
@@ -2480,7 +2480,7 @@ coords = "0_34_49_22_51"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_34_49_23_47"
+coords = "0_34_49_18_50"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2564,7 +2564,7 @@ coords = "0_35_49_11_5"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_12_4"
+coords = "0_35_49_9_0"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2584,7 +2584,7 @@ coords = "0_35_49_15_39"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_16_37"
+coords = "0_35_49_16_44"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2592,7 +2592,7 @@ coords = "0_35_49_17_41"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_1_3"
+coords = "0_35_49_17_1"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2604,7 +2604,7 @@ coords = "0_35_49_2_14"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_3_4"
+coords = "0_35_49_6_8"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2628,7 +2628,7 @@ coords = "0_35_49_47_17"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_4_1"
+coords = "0_35_49_7_1"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2800,7 +2800,7 @@ coords = "0_35_49_10_44"
 
 [[spawn]]
 npc = "npc.butterfly2"
-coords = "0_35_49_12_3"
+coords = "0_35_49_15_2"
 
 [[spawn]]
 npc = "npc.butterfly2"
@@ -2812,7 +2812,7 @@ coords = "0_35_49_2_15"
 
 [[spawn]]
 npc = "npc.butterfly2"
-coords = "0_35_49_2_7"
+coords = "0_35_49_7_6"
 
 [[spawn]]
 npc = "npc.butterfly2"
@@ -2836,7 +2836,7 @@ coords = "0_35_49_4_2"
 
 [[spawn]]
 npc = "npc.butterfly2"
-coords = "0_35_49_4_43"
+coords = "0_35_49_7_46"
 
 [[spawn]]
 npc = "npc.butterfly2"
@@ -3736,7 +3736,7 @@ coords = "0_45_73_44_30"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_02"
-coords = "2_45_73_48_45"
+coords = "2_45_73_51_45"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_03"

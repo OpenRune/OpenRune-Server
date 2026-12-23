@@ -370,7 +370,7 @@ coords = "1_41_62_51_16"
 
 [[spawn]]
 npc = "npc.peng_larry_ice"
-coords = "1_41_62_37_22"
+coords = "1_41_62_43_21"
 
 [[spawn]]
 npc = "npc.peng_multi_kgp"
@@ -744,7 +744,7 @@ coords = "0_42_59_53_7"
 
 [[spawn]]
 npc = "npc.butterfly_snowy"
-coords = "0_42_59_13_28"
+coords = "0_42_59_13_24"
 
 [[spawn]]
 npc = "npc.butterfly_snowy"
@@ -1236,3 +1236,14 @@ coords = "0_45_61_6_41"
 
 ## Weiss Region End
 
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_42_58_13_50"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_42_58_16_34"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_42_58_33_32"
