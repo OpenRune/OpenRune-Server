@@ -105,20 +105,6 @@ object TeleportRouteTable {
             Route("npc.captain_barnaby_rimmington", 3, 2915, 3225, 0, "Ardougne", 2683, 3271, 0),
             Route("npc.captain_barnaby_rimmington", 4, 2915, 3225, 0, "Brimhaven", 2772, 3234, 0),
             Route(
-                "npc.corscurs_cabinboy_2ops",
-                3, 2909, 3226, 0,
-                "Rimmington, Corsair Cove",
-                2578, 2840, 0,
-                quests = listOf("quest_corsaircurse"),
-            ),
-            Route(
-                "npc.corscurs_cabinboy_2ops",
-                3, 2578, 2840, 0,
-                "Rimmington, Corsair Cove",
-                2909, 3226, 0,
-                quests = listOf("quest_corsaircurse"),
-            ),
-            Route(
                 "npc.fossilquest_barge_guard_port_postquest",
                 4, 3362, 3445, 0,
                 "Digsite, Fossil Island",
