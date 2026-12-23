@@ -35,7 +35,7 @@ internal var Player.skullSource by enumVarpOrNull<SkullSource>("varp.wilderness_
 private var Player.forinthrySurgeExpiration by intVarp("varp.forinthry_surge_expiration")
 private var Player.skullPreventionEnabled by boolVarBit("varbit.skull_prevent_enabled")
 
-internal fun Player.isSkulled(): Boolean = attr.getOrDefault(IS_SKULLED, false)
+fun Player.isSkulled(): Boolean = attr.getOrDefault(IS_SKULLED, false)
 
 internal fun Player.isSkullPreventionEnabled(): Boolean = skullPreventionEnabled
 
@@ -80,6 +80,13 @@ internal fun Player.applyVoluntarySkull() {
         return
     }
     applySkull(SkullSource.VOLUNTARY)
+}
+
+fun Player.skullForAbyss() {
+    if (isSkullEquipLocked()) {
+        return
+    }
+    applySkull(SkullSource.ABYSS)
 }
 
 internal fun Player.extendEmblemTraderSkull(): Boolean {

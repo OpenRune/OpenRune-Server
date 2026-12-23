@@ -1,0 +1,93 @@
+[[dbtable.abyss_entrance]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+blocked_layout = "INT"
+outside = "COORDGRID"
+inside = "COORDGRID"
+arrival = "COORDGRID"
+
+[[dbrow.abyss_entrance_south]]
+loc = "loc.rcu_outer_multi1"
+blocked_layout = 0
+outside = [3042, 4810, 0]
+inside = [3041, 4819, 0]
+arrival = [3042, 4809, 0]
+
+[[dbrow.abyss_entrance_south_south_west]]
+loc = "loc.rcu_outer_multi2"
+blocked_layout = 1
+outside = [3027, 4812, 0]
+inside = [3030, 4821, 0]
+arrival = [3027, 4809, 0]
+
+[[dbrow.abyss_entrance_west_south_west]]
+loc = "loc.rcu_outer_multi3"
+blocked_layout = 2
+outside = [3017, 4822, 0]
+inside = [3027, 4826, 0]
+arrival = [3016, 4824, 0]
+
+[[dbrow.abyss_entrance_west]]
+loc = "loc.rcu_outer_multi4"
+blocked_layout = 3
+outside = [3017, 4834, 0]
+inside = [3026, 4834, 0]
+arrival = [3015, 4834, 0]
+
+[[dbrow.abyss_entrance_west_north_west]]
+loc = "loc.rcu_outer_multi5"
+blocked_layout = 4
+outside = [3020, 4843, 0]
+inside = [3028, 4841, 0]
+arrival = [3018, 4844, 0]
+
+[[dbrow.abyss_entrance_north_north_west]]
+loc = "loc.rcu_outer_multi6"
+blocked_layout = 5
+outside = [3029, 4851, 0]
+inside = [3032, 4844, 0]
+arrival = [3029, 4854, 0]
+
+[[dbrow.abyss_entrance_north]]
+loc = "loc.rcu_outer_multi7"
+blocked_layout = 6
+outside = [3039, 4855, 0]
+inside = [3039, 4844, 0]
+arrival = [3039, 4856, 0]
+
+[[dbrow.abyss_entrance_north_north_east]]
+loc = "loc.rcu_outer_multi8"
+blocked_layout = 7
+outside = [3050, 4851, 0]
+inside = [3047, 4843, 0]
+arrival = [3052, 4854, 0]
+
+[[dbrow.abyss_entrance_east_north_east]]
+loc = "loc.rcu_outer_multi9"
+blocked_layout = 8
+outside = [3060, 4840, 0]
+inside = [3051, 4839, 0]
+arrival = [3062, 4841, 0]
+
+[[dbrow.abyss_entrance_east]]
+loc = "loc.rcu_outer_multi10"
+blocked_layout = 9
+outside = [3062, 4831, 0]
+inside = [3052, 4831, 0]
+arrival = [3063, 4832, 0]
+
+[[dbrow.abyss_entrance_east_south_east]]
+loc = "loc.rcu_outer_multi11"
+blocked_layout = 10
+outside = [3059, 4822, 0]
+inside = [3050, 4823, 0]
+arrival = [3062, 4823, 0]
+
+[[dbrow.abyss_entrance_south_south_east]]
+loc = "loc.rcu_outer_multi12"
+blocked_layout = 11
+outside = [3050, 4812, 0]
+inside = [3047, 4820, 0]
+arrival = [3052, 4810, 0]
