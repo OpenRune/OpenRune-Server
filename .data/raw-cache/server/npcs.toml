@@ -9312,6 +9312,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=100
 "param.attack_anim"="seq.firebat_attack"
 "param.defend_anim"="seq.firebat_defend"
 "param.death_anim"="seq.firebat_death"
@@ -9330,6 +9331,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=100
 "param.attack_anim"="seq.firebat_attack"
 "param.defend_anim"="seq.firebat_defend"
 "param.death_anim"="seq.firebat_death"
@@ -9348,6 +9350,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=200
 "param.attack_anim"="seq.lavabeast_attack"
 "param.defend_anim"="seq.lavabeast_defend"
 "param.death_anim"="seq.lavabeast_death"
@@ -9366,6 +9369,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=200
 "param.attack_anim"="seq.lavabeast_attack"
 "param.defend_anim"="seq.lavabeast_defend"
 "param.death_anim"="seq.lavabeast_death"
@@ -9384,6 +9388,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=100
 "param.attack_anim"="seq.lavabeast_attack"
 "param.defend_anim"="seq.lavabeast_defend"
 "param.death_anim"="seq.lavabeast_death"
@@ -9402,6 +9407,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 8
 [npc.params]
+"param.slayer_experience"=400
 "param.attack_anim"="seq.magmaquris_punch"
 "param.defend_anim"="seq.magmaquris_defend"
 "param.death_anim"="seq.magmaquris_death"
@@ -9419,6 +9425,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 8
 [npc.params]
+"param.slayer_experience"=400
 "param.attack_anim"="seq.magmaquris_punch"
 "param.defend_anim"="seq.magmaquris_defend"
 "param.death_anim"="seq.magmaquris_death"
@@ -9436,6 +9443,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=800
 "param.attack_anim"="seq.lizard_cleric_attack"
 "param.defend_anim"="seq.lizard_cleric_defend"
 "param.death_anim"="seq.lizard_cleric_death"
@@ -9453,6 +9461,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 6
 [npc.params]
+"param.slayer_experience"=800
 "param.attack_anim"="seq.lizard_cleric_attack"
 "param.defend_anim"="seq.lizard_cleric_defend"
 "param.death_anim"="seq.lizard_cleric_death"
@@ -9470,6 +9479,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 8
 [npc.params]
+"param.slayer_experience"=1600
 "param.attack_anim"="seq.igniferum_attack"
 "param.defend_anim"="seq.igniferum_defend"
 "param.death_anim"="seq.igniferum_death"
@@ -9487,6 +9497,7 @@ maxRange = 64
 huntRange = 64
 huntMode = 8
 [npc.params]
+"param.slayer_experience"=1600
 "param.attack_anim"="seq.igniferum_attack"
 "param.defend_anim"="seq.igniferum_defend"
 "param.death_anim"="seq.igniferum_death"
@@ -9519,6 +9530,7 @@ inherit = "npc.tzhaar_fightcave_swarm_boss_cleric"
 attackRange = 1
 maxRange = 64
 [npc.params]
+"param.slayer_experience"=600
 "param.attack_anim"="seq.lizard_cleric_attack"
 "param.defend_anim"="seq.lizard_cleric_defend"
 "param.death_anim"="seq.lizard_cleric_death"

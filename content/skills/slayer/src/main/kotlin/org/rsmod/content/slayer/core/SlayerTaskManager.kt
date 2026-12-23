@@ -44,6 +44,8 @@ object SlayerTaskManager {
 
     private val jadTaskId = SlayerTaskRow.getRow("dbrow.slayer_target_jad").id
 
+    private val jadNpcId = "npc.tzhaar_fightcave_swarm_boss".asRSCM(RSCMType.NPC)
+
     fun canTakeJadChallenge(player: Player): Boolean =
         player.vars["varp.slayer_target"] == tzhaarTaskId
 
@@ -238,8 +240,11 @@ object SlayerTaskManager {
     fun isTaskNpcType(type: NpcServerType, taskKey: Int): Boolean =
         SlayerTaskCredit.counts(type, taskKey)
 
+    /** The Jad challenge covers the whole cave, but only TzTok-Jad completes it. */
     fun countsAsTaskKill(npc: Npc, taskKey: Int): Boolean =
-        isTaskNpc(npc, taskKey) && npc.visType.paramOrNull(BaseParams.slayer_no_task_credit) != true
+        isTaskNpc(npc, taskKey) &&
+            npc.visType.paramOrNull(BaseParams.slayer_no_task_credit) != true &&
+            (taskKey != jadTaskId || npc.visType.id == jadNpcId)
 
     fun slayerXpForKill(npc: Npc): Double {
         val paramXp = npc.visType.paramOrNull(BaseParams.slayer_experience)

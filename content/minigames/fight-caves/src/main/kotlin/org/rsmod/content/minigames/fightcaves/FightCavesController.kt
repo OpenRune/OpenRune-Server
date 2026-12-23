@@ -324,7 +324,7 @@ constructor(
     private fun awardSlayerXp(run: FightCaveRun, npc: Npc) {
         val player = playerOf(run) ?: return
         if (!SlayerTaskManager.isOnJadTask(player)) return
-        player.statAdvance("stat.slayer", npc.type.hitpoints.toDouble())
+        player.statAdvance("stat.slayer", SlayerTaskManager.slayerXpForKill(npc))
     }
 
     private fun splitKek(run: FightCaveRun, kek: Npc) {
