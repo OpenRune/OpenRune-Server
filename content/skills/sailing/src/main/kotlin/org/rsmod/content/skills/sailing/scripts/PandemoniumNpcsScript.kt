@@ -9,6 +9,8 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onPlayerShopBuyPrepare
 import org.rsmod.api.shops.Shops
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -19,6 +21,12 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
     override fun ScriptContext.startup() {
         onOpNpc1(BRASS_HAND_HARRY) { talkBrassHandHarry(it.npc) }
         onOpNpc1(STEVE_BEANIE) { talkSteveBeanie(it.npc) }
+        onOpNpc3(STEVE_BEANIE) { openPub() }
+        onPlayerShopBuyPrepare {
+            if (shop.inv.type.id == PUB_INV_ID) {
+                depletesStock = false
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.talkBrassHandHarry(npc: Npc) {
@@ -93,6 +101,20 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
                 "work to master the seas. However, a cape like this doesn't come for free. It will cost you " +
                 "99,000 coins.",
         )
+        harryOffers()
+    }
+
+    // TODO(content): the wiki's repeat-purchase transcript is incomplete; only the options it lists are offered.
+    private suspend fun Dialogue.harryRepeatCustomer() {
+        chatNpc(neutral, "Ah, you again. Do you need something?")
+        chatPlayer(quiz, "I'd like to talk about your cape again.")
+        chatNpc(quiz, "What about it?")
+        chatPlayer(quiz, "Could I buy another one?")
+        chatNpc(neutral, "Aye, but a cape like this doesn't come for free. It will cost you 99,000 coins.")
+        harryOffers()
+    }
+
+    private suspend fun Dialogue.harryOffers() {
         val buy =
             choice2(
                 "A small price to pay for such a fantastic cape.",
@@ -105,16 +127,6 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
             chatNpc(neutral, "Suit yourself. The offer still stands.")
             return
         }
-        harrySells()
-    }
-
-    // TODO(content): the wiki's repeat-purchase transcript is incomplete; only the options it lists are offered.
-    private suspend fun Dialogue.harryRepeatCustomer() {
-        chatNpc(neutral, "Ah, you again. Do you need something?")
-        chatPlayer(quiz, "I'd like to talk about your cape again.")
-        chatNpc(quiz, "What about it?")
-        chatPlayer(quiz, "Could I buy another one?")
-        chatNpc(neutral, "Aye, but a cape like this doesn't come for free. It will cost you 99,000 coins.")
         harrySells()
     }
 
@@ -134,8 +146,9 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         chatNpc(neutral, "Treat it well.")
     }
 
-    // TODO(content): Steve's first meeting and "Got any work that needs doing here?" belong to the
-    // Pandemonium and Prying Times quests, which aren't implemented yet.
+    // TODO(content): Steve's menu changes with Pandemonium's stage: the first meeting and "About Will
+    // and Anne..." while it's under way, and "Got any work that needs doing here?" for Prying Times.
+    // Neither quest is scripted yet, so only the menu after Pandemonium is offered.
     private suspend fun ProtectedAccess.talkSteveBeanie(npc: Npc) {
         startDialogue(npc) {
             chatNpc(happy, "Yarr! What will it be?")
@@ -155,7 +168,7 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
                     1 -> {
                         chatPlayer(happy, "Let's see what you have.")
                         chatNpc(happy, "Aye!")
-                        shops.open(player, npc, PUB_NAME, PUB_INV)
+                        openPub()
                         return@startDialogue
                     }
                     2 -> {
@@ -196,6 +209,19 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         }
     }
 
+    // TODO(content): the whirlpool surprise (300 coins) once the player has claimed it from
+    // Rum-dashed Ralph. The stock never runs out and prices are the items' own values.
+    private fun ProtectedAccess.openPub() {
+        shops.open(
+            player = player,
+            title = PUB_NAME,
+            shopInv = PUB_INV,
+            buyPercentage = PUB_PERCENTAGE,
+            sellPercentage = PUB_PERCENTAGE,
+            changePercentage = PUB_CHANGE_PERCENTAGE,
+        )
+    }
+
     private fun ProtectedAccess.count99s(): Int =
         ALL_STATS.count { statBase(it) >= MAX_LEVEL }
 
@@ -204,6 +230,9 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         private const val STEVE_BEANIE = "npc.steve_beanie"
         private const val PUB_NAME = "The Pandemonium"
         private const val PUB_INV = "inv.pub_pandemonium"
+        private val PUB_INV_ID = PUB_INV.asRSCM(RSCMType.INV)
+        private const val PUB_PERCENTAGE = 100.0
+        private const val PUB_CHANGE_PERCENTAGE = 0.0
         private const val SAILING = "stat.sailing"
         private const val COINS = "obj.coins"
         private const val MAX_LEVEL = 99

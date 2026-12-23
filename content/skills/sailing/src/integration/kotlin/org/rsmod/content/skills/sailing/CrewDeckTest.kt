@@ -22,6 +22,7 @@ import org.rsmod.content.skills.sailing.crew.CrewLines
 import org.rsmod.content.skills.sailing.scripts.CrewDeckScript
 import org.rsmod.content.skills.sailing.scripts.CrewScript
 import org.rsmod.content.skills.sailing.scripts.SailingScript
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 
@@ -57,6 +58,44 @@ class CrewDeckTest {
         assertEquals(Crew.ON_DOCK, player.vars[crew[0].varbitVisibility])
         assertEquals(Crew.AT_PANDEMONIUM, player.vars[crew[1].varbitVisibility])
     }
+
+    @Test
+    fun GameTestState.`the crewmate waits only on the pier where the boat was left`() = runCrewDeckTest { deck ->
+        val crew = recruit("generic_1")
+        board(deck.boats, BoatType.Sloop)
+        player.opLoc1(gangplank())
+        advanceUntil({ player.worldEntity == null }, timeoutTicks = 10)
+        assertEquals(crew[0].id, player.vars[Crew.VARBIT_ON_DOCK])
+
+        val elsewhere = SailingPorts.all.first { it.portId != port.portId && port.landing.chebyshevDistance(it.landing) > 100 }
+        allocZoneCollision(elsewhere.landing)
+        player.placeAt(elsewhere.landing)
+        advance(3)
+        assertEquals(0, player.vars[Crew.VARBIT_ON_DOCK])
+        assertEquals(Crew.ON_DOCK, player.vars[crew[0].varbitVisibility])
+
+        player.placeAt(port.landing)
+        advance(3)
+        assertEquals(crew[0].id, player.vars[Crew.VARBIT_ON_DOCK])
+    }
+
+    @Test
+    fun GameTestState.`banking the cargo moves what the bank can take and leaves the rest in the hold`() =
+        runCrewDeckTest { _ ->
+            val hold = CargoHold.inventory(player, 1)
+            hold.indices.forEach { hold[it] = null }
+            val bank = player.invMap.getOrPut("inv.bank")
+            bank.indices.forEach { bank[it] = null }
+            VarPlayerIntMapSetter.set(player, "varbit.bank_capacity", 1)
+            hold[0] = InvObj("obj.mcannonball", 50)
+            hold[1] = InvObj("obj.bronze_cannonball", 30)
+
+            assertEquals(1, CargoHold.bank(player, hold))
+            assertEquals(50, bank.count("obj.mcannonball"))
+            assertEquals(0, hold.count("obj.mcannonball"))
+            assertEquals(30, hold.count("obj.bronze_cannonball"))
+            assertEquals(0, bank.count("obj.bronze_cannonball"))
+        }
 
     @Test
     fun GameTestState.`a skiff takes two, and crew management at sea changes who is aboard`() = runCrewDeckTest { deck ->

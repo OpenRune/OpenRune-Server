@@ -49,9 +49,9 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
 
     override fun ScriptContext.startup() {
         for (crew in Crew.ALL) {
-            // TODO(content): the deck form's Command op and the dock form's Bank-cargo op have no
-            // transcript or capture yet.
+            // TODO(content): the deck form's Command op has no transcript or capture yet.
             onOpNpc1(crew.dockNpc) { talk(it.npc) { atPort(crew) } }
+            onOpNpc3(crew.dockNpc) { talk(it.npc) { bankCargo(crew) } }
             if (crew.key == "captain_siad") {
                 onOpNpc1(SIAD_RECRUITED) { talk(it.npc) { siadPandemonium() } }
                 continue
@@ -123,18 +123,36 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
                 3,
             )
         ) {
-            1 -> {
-                if (PlayerBoats.all(player).none { CargoHold.hasCargo(CargoHold.inventory(player, it.slot)) }) {
-                    chatNpc(neutral, "Yer hold's already empty, Cap'n.")
-                }
-                // TODO(content): the Move Cargo to Bank interface for a hold that has cargo.
-            }
+            1 -> bankCargo(crew)
             2 -> {
                 chatPlayer(quiz, "How are you getting on?")
                 chatNpc(neutral, "Could do with more dough, but can't complain 'bout conditions.")
             }
             else -> chatPlayer(neutral, "I'd best be off.")
         }
+    }
+
+    // TODO(content): Jim's lines and the Move Cargo to Bank interface for a hold that has cargo
+    // aren't captured, so the cargo goes straight to the bank with game messages.
+    private suspend fun Dialogue.bankCargo(crew: Crewmate) {
+        val port = CrewDeck.waitingPort(player)
+        val holds =
+            PlayerBoats.all(player)
+                .filter { port != null && it.portId == port.portId }
+                .map { CargoHold.inventory(player, it.slot) }
+                .filter(CargoHold::hasCargo)
+        if (holds.isEmpty()) {
+            chatNpc(neutral, "Yer hold's already empty, Cap'n.")
+            return
+        }
+        val left = holds.sumOf { CargoHold.bank(player, it) }
+        access.mes(
+            if (left == 0) {
+                "${crew.name} moves your cargo to your bank."
+            } else {
+                "${crew.name} moves what your bank has room for. The rest stays in your cargo hold."
+            }
+        )
     }
 
     /* Shared steps */

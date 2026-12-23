@@ -5,6 +5,7 @@ package org.rsmod.content.skills.sailing
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.util.UncheckedType
 import org.rsmod.api.table.sailing.SailingBoatCargoholdWhitelistObjRow
+import org.rsmod.content.interfaces.bank.bankAppend
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -32,6 +33,13 @@ public object CargoHold {
 
     /** Whether anything at all is in the hold, which a shipwright warns about. */
     public fun hasCargo(hold: Inventory): Boolean = hold.indices.any { hold[it] != null }
+
+    /**
+     * Moves the hold's cargo into the owner's bank, a slot at a time, and returns how many slots
+     * the bank had no room for. Those stay in the hold untouched.
+     */
+    public fun bank(owner: Player, hold: Inventory): Int =
+        hold.indices.count { slot -> hold[slot] != null && !owner.bankAppend(hold, slot) }
 
     /**
      * Salvage, cargo crates, fish and bounty items: what a boat loses when it is lost at sea or a
