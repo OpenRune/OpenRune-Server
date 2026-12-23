@@ -4,6 +4,7 @@ fossil_pool = 65428
 fossil_pool_run = 65427
 fossil_island_tasks = 65426
 fossil_notebook = 65425
+fossil_tar_mired_until = 65424
 
 [gamevals.varbit]
 fossil_mushtree_house = 65383
@@ -39,6 +40,13 @@ fossil_found_birdhouse = 65354
 fossil_found_rowboat = 65353
 fossil_found_diving = 65352
 digsite_pendant_house = 65351
+
+[gamevals.varn]
+fossil_tar_risen = 65521
+
+[gamevals.projanim]
+fossil_tar_throw = 65512
+fossil_hoopsnake_roll = 65511
 
 [gamevals.timer]
 fossil_pool = 65522

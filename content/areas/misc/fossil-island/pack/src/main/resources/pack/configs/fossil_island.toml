@@ -220,3 +220,69 @@ id = "varbit.digsite_pendant_house"
 varp = "varp.fossil_notebook"
 startBit = 15
 endBit = 15
+
+[[varp]]
+id = "varp.fossil_tar_mired_until"
+scope = "Temp"
+transmit = "Never"
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.fossil_tar_throw"
+startHeight = 80
+endHeight = 64
+delay = 35
+angle = 15
+lengthAdjustment = 11
+progress = 32
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.fossil_hoopsnake_roll"
+startHeight = 0
+endHeight = 0
+delay = 0
+angle = 127
+lengthAdjustment = 105
+progress = 0
+stepMultiplier = 0
+
+[[npc]]
+isServerOnly = true
+id = "npc.fossil_hoopsnake"
+inherit = "npc.fossil_hoopsnake"
+respawnRate = 17
+[npc.params]
+"param.npc_attack_type" = "category.attacktype_crush"
+"param.attack_anim" = "seq.fossil_npc_hoopsnake_attack"
+"param.defend_anim" = "seq.fossil_npc_hoopsnake_defend"
+"param.death_anim" = "seq.fossil_npc_hoopsnake_idle"
+"param.deathanim_delay" = 2
+"param.cannon_immunity" = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.fossil_tarmonster_bubbles"
+inherit = "npc.fossil_tarmonster_bubbles"
+respawnRate = 50
+attackRange = 10
+maxRange = 3
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.fossil_tarmonster"
+inherit = "npc.fossil_tarmonster"
+respawnRate = 50
+attackRange = 10
+maxRange = 3
+huntRange = 5
+huntMode = "hunt.aggressive_ranged"
+giveChase = false
+[npc.params]
+"param.attack_anim" = "seq.fossil_npc_lavabeast_attack"
+"param.defend_anim" = "seq.fossil_npc_lavabeast_defend"
+"param.death_anim" = "seq.fossil_npc_lavabeast_despawn"
+"param.deathanim_delay" = 2
+"param.cannon_immunity" = 1

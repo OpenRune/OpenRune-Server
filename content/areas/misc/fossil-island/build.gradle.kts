@@ -10,6 +10,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.api.bosses)
     implementation(projects.api.generated)
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.skills.woodcutting)
