@@ -222,20 +222,6 @@ coords = "0_47_51_1_43"
 npc = "npc.man4"
 coords = "0_46_51_15_43"
 
-## Mudskipper Point
-
-[[spawn]]
-npc = "npc.mudskipper_ogre"
-coords = "0_46_48_38_41"
-
-[[spawn]]
-npc = "npc.mudskipper_ogre"
-coords = "0_46_48_52_34"
-
-[[spawn]]
-npc = "npc.mudskipper_ogre"
-coords = "0_46_48_61_45"
-
 ## North Of Mudskipper
 
 [[spawn]]
