@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.account)
     implementation(projects.api.scriptAdvanced)
 
     integrationImplementation(projects.api.net)

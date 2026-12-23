@@ -24,7 +24,6 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.typePlayerUidVarp
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.scope.GameTestScope
@@ -32,6 +31,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
 
 // Transactions share a static slot buffer that is only safe on one thread, like the game loop.
@@ -110,6 +110,42 @@ class TradeScriptTest {
             assertModalNotOpen(MAIN)
             assertModalNotOpen(MAIN, other)
         }
+
+    @ParameterizedTest
+    @ValueSource(
+        ints =
+            [
+                PlayerGamemode.GROUP_IRONMAN,
+                PlayerGamemode.HARDCORE_GROUP_IRONMAN,
+                PlayerGamemode.UNRANKED_GROUP_IRONMAN,
+            ]
+    )
+    fun `group ironmen cannot trade without a verified group`(mode: Int, state: GameTestState) =
+        state.trade {
+            for (partnerMode in listOf(PlayerGamemode.NORMAL, mode)) {
+                player.gamemode = partnerMode
+                other.gamemode = mode
+                requestTrade(other, player)
+                advance()
+                assertMessageSent("You are a Group Ironman. You can only trade members of your group.", other)
+                assertEquals(emptyList<Any>(), player.messages())
+
+                requestTrade(player, other)
+                advance()
+                assertEquals(emptyList<Any>(), other.messages())
+                assertModalNotOpen(MAIN)
+                assertModalNotOpen(MAIN, other)
+            }
+        }
+
+    @Test
+    fun GameTestState.`players on different world types cannot trade`() = trade {
+        other.worldType = WorldType.GRIDMASTER
+        requestTrade(player, other)
+        advance()
+        assertMessageSent("Other player is playing a different game mode.")
+        assertEquals(emptyList<Any>(), other.messages())
+    }
 
     @ParameterizedTest
     @CsvSource("Op1,1", "Op2,5", "Op3,10", "Op4,20")
@@ -438,17 +474,33 @@ class TradeScriptTest {
     }
 
     @Test
-    fun GameTestState.`an offer that no longer fits its owner is dropped, not lost`() = trade { objs ->
+    fun GameTestState.`an offer that no longer fits is kept and reclaimed once`() = trade {
         player.inv[0] = InvObj(DAGGER)
+        player.inv[1] = InvObj(COINS, 5)
         open()
         offer(player, 0)
+        offer(player, 1, IfButtonOp.Op4)
         advance()
         player.fillInv(InvObj(SWORD))
+        player.inv[27] = null
         player.closeModal()
         advance()
-        assertClosed()
-        assertEquals(28, player.inv.count(SWORD))
-        assertEquals(1, objs.findAll(player.coords).count { it.type == InvObj(DAGGER).id })
+        assertTrue(player.ui.modals.isEmpty())
+        assertEquals(1, player.inv.count(DAGGER) + player.inv.count(COINS) / 5)
+        assertEquals(1, player.tradeOffer.occupiedSpace())
+        assertMessageSent(NO_SPACE)
+
+        requestTrade(player, other)
+        advance()
+        assertMessageSent(NO_SPACE)
+        assertEquals(emptyList<Any>(), other.messages())
+
+        player.inv[0] = null
+        repeat(2) { eventBus.publish(SessionStateEvent.Login(player)) }
+        assertTrue(player.tradeOffer.isEmpty())
+        assertEquals(1, player.inv.count(DAGGER))
+        assertEquals(5, player.inv.count(COINS))
+        assertEquals(26, player.inv.count(SWORD))
     }
 
     @ParameterizedTest
@@ -500,10 +552,18 @@ class TradeScriptTest {
     }
 
     @ParameterizedTest
-    @CsvSource("Offer,Logout", "Offer,Disconnect", "Confirm,Logout", "Confirm,Disconnect")
-    fun `accepting as the partner leaves either trades fully or not at all`(
+    @CsvSource(
+        "Offer,Logout,true",
+        "Offer,Disconnect,true",
+        "Offer,Disconnect,false",
+        "Confirm,Logout,true",
+        "Confirm,Disconnect,true",
+        "Confirm,Disconnect,false",
+    )
+    fun `one side leaving cancels the trade even as the partner accepts`(
         stage: String,
         exit: Exit,
+        partnerAccepts: Boolean,
         state: GameTestState,
     ) = state.trade {
         player.inv[0] = InvObj(COINS, 100)
@@ -515,20 +575,43 @@ class TradeScriptTest {
         if (stage == "Confirm") {
             confirm()
             acceptConfirm(player)
-            advance()
-            exit(player, exit)
-            acceptConfirm(other)
         } else {
             accept(player)
-            advance()
-            exit(player, exit)
-            accept(other)
+        }
+        advance()
+        exit(player, exit)
+        if (partnerAccepts) {
+            if (stage == "Confirm") acceptConfirm(other) else accept(other)
         }
         advance()
         assertClosed()
-        assertConserved(COINS, 100)
-        assertConserved(DAGGER, 1)
-        assertEquals(player.inv.count(COINS), 100 * other.inv.count(DAGGER))
+        assertEquals(100, player.inv.count(COINS))
+        assertEquals(1, other.inv.count(DAGGER))
+        assertEquals(1, player.inv.occupiedSpace())
+        assertEquals(1, other.inv.occupiedSpace())
+        assertTrue(ChatType.Trade.id to "Other player declined trade." in other.messages())
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `ending a trade clears the chat partner for both`(
+        complete: Boolean,
+        state: GameTestState,
+    ) = state.trade {
+        open()
+        confirm()
+        if (complete) {
+            acceptConfirm(player)
+            acceptConfirm(other)
+        } else {
+            player.closeModal()
+        }
+        advance()
+        assertClosed()
+        for (trader in listOf(player, other)) {
+            val partners = trader.capture.filterIsInstance<RunClientScript>().filter { it.id == PARTNER_SET }
+            assertEquals(listOf<Any>(""), partners.last().values)
+        }
     }
 
     @Test
@@ -563,15 +646,15 @@ class TradeScriptTest {
         Disconnect,
     }
 
-    private fun GameTestState.trade(body: GameTestScope.(ObjRepository) -> Unit) =
-        runInjectedGameTest(ObjRepository::class, null, TradeScript::class) { objs ->
+    private fun GameTestState.trade(body: GameTestScope.() -> Unit) =
+        runGameTest(TradeScript::class) {
             player.displayName = "Alice"
             player.observerUUID = 1L
             player.placeAt(CoordGrid(0, 50, 50, 21, 18))
             player.delayDisabled = true
             trader("Bob", player.coords.translateX(1))
             advance()
-            body(objs)
+            body()
         }
 
     private fun GameTestScope.trader(name: String, coords: CoordGrid): Player {
@@ -704,6 +787,9 @@ class TradeScriptTest {
         const val DAGGER = "obj.bronze_dagger"
         const val SWORD = "obj.bronze_sword"
 
+        const val NO_SPACE = "You don't have enough inventory space to take back all of your trade offer."
+
+        val PARTNER_SET = "clientscript.[clientscript,trade_partner_set]".asRSCM(RSCMType.CLIENTSCRIPT)
         val SLOT_CHANGED = "clientscript.[clientscript,trade_slot_changed]".asRSCM(RSCMType.CLIENTSCRIPT)
     }
 }

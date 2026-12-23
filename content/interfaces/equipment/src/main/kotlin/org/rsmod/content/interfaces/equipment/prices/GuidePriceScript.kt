@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.invCompress
 import org.rsmod.api.invtx.invMoveAll
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.output.ClientScripts.ifSetTextAlign
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -53,7 +54,9 @@ constructor(
     }
 
     private fun ProtectedAccess.openGuide() {
-        invClear(tempInv)
+        if (!player.returnTradeOffer()) {
+            return
+        }
         invTransmit(tempInv)
         invTransmit(inv)
         ifOpenMainSidePair(
@@ -93,6 +96,20 @@ constructor(
             IfEvent.Op5,
             IfEvent.Op10,
         )
+    }
+
+    /** Trading shares this inventory, and both keep what its owner had no space to take back. */
+    private fun Player.returnTradeOffer(): Boolean {
+        val offer = invMap["inv.tradeoffer"] ?: return true
+        if (offer.isEmpty()) {
+            return true
+        }
+        invMoveAll(from = offer, into = inv)
+        if (offer.isEmpty()) {
+            return true
+        }
+        mes("You don't have enough inventory space to take back all of your trade offer.")
+        return false
     }
 
     private fun Player.updateGuidePrices() {
@@ -232,7 +249,11 @@ constructor(
             result.inventories.any {
                 it.output === tempInv.objs && it.image.all { obj -> obj == null }
             }
-        check(result.success && returnedAll) { "Could not move `tempInv` into `inv`: $tempInv" }
+        if (!result.success || !returnedAll) {
+            mes("You don't have enough inventory space to take back your items.")
+            mes("Make some space, then open the price checker or log in again to get them back.")
+            return
+        }
         result.commitAll()
     }
 

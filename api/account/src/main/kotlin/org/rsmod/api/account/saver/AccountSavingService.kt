@@ -17,6 +17,8 @@ import org.rsmod.api.account.saver.request.AccountSaveRequest
 import org.rsmod.api.account.saver.request.AccountSaveResponse
 import org.rsmod.api.db.jdbc.GameDatabase
 import org.rsmod.api.server.config.ServerConfig
+import org.rsmod.game.entity.Player
+import org.rsmod.game.world.WorldType
 import org.rsmod.server.services.concurrent.ScheduledDrainService
 
 // Serialized account saves: one writer at a time avoids overlapping transactions on the game DB.
@@ -30,19 +32,38 @@ constructor(
 ) : ScheduledDrainService {
     private val logger = InlineLogger()
 
-    private val pendingRequests = ConcurrentLinkedQueue<AccountSaveRequest>()
+    private val pendingRequests = ConcurrentLinkedQueue<SaveGroup>()
 
-    private val pendingBatch = ArrayDeque<AccountSaveRequest>(REQUESTS_PER_BATCH)
+    private val pendingBatch = ArrayDeque<SaveGroup>(REQUESTS_PER_BATCH)
+    private val unsavedExchanges = ArrayList<SaveGroup>()
+    private var nextExchangeRetry = 0L
     private var consecutiveFailureCount = AtomicInteger(0)
 
     public fun queue(request: AccountSaveRequest) {
-        pendingRequests.add(request)
+        pendingRequests.add(SaveGroup(listOf(request)))
+    }
+
+    /**
+     * Saves every request in one transaction, so that no side of an exchange is stored alone.
+     *
+     * A group that runs out of retries is kept, and any later save of one of its characters joins it
+     * instead of being written separately. Until then none of their callbacks are invoked, which also
+     * keeps a logged out player from loading a save that predates the exchange.
+     */
+    public fun queueTogether(requests: List<AccountSaveRequest>) {
+        require(requests.distinctBy { it.worldType }.size == 1) {
+            "Characters saved together must share a world type: $requests"
+        }
+        pendingRequests.add(SaveGroup(requests))
     }
 
     override suspend fun run() {
         val failureBackoffEnabled = consecutiveFailureCount.get() >= MAX_CONSECUTIVE_FAILURES
         val batchPollCount = if (failureBackoffEnabled) 1 else REQUESTS_PER_BATCH
 
+        if (unsavedExchanges.isNotEmpty() && System.nanoTime() >= nextExchangeRetry) {
+            requeueUnsavedExchanges()
+        }
         batchPendingRequests(batchPollCount)
         handlePendingBatch()
 
@@ -66,52 +87,73 @@ constructor(
 
     private suspend fun handlePendingBatch() {
         while (pendingBatch.isNotEmpty()) {
-            handleRequestWithTimeout(pendingBatch.first(), REQUEST_TIMEOUT_MS)
+            joinUnsavedExchanges()
+            handleGroupWithTimeout(pendingBatch.first(), REQUEST_TIMEOUT_MS)
             pendingBatch.removeFirst()
         }
     }
 
-    private suspend fun handleRequestWithTimeout(request: AccountSaveRequest, timeoutMillis: Long) {
+    /** Unsaved exchanges hold older snapshots than anything queued, so they go first. */
+    private fun requeueUnsavedExchanges() {
+        pendingBatch.addAll(0, unsavedExchanges)
+        unsavedExchanges.clear()
+    }
+
+    private fun joinUnsavedExchanges() {
+        val group = pendingBatch.first()
+        val related = unsavedExchanges.filter { it.sharesCharacter(group) }
+        if (related.isEmpty()) {
+            return
+        }
+        unsavedExchanges.removeAll(related)
+        pendingBatch[0] = SaveGroup(related.flatMap { it.requests } + group.requests)
+    }
+
+    private suspend fun handleGroupWithTimeout(group: SaveGroup, timeoutMillis: Long) {
         while (true) {
             try {
                 val result = withTimeoutOrNull(timeoutMillis) {
-                    saveSegments(request)
+                    saveSegments(group)
                     true
                 }
                 if (result != null) {
-                    invokeSaveCallback(request)
+                    invokeCallbacks(group, AccountSaveResponse::Success)
                     resetConsecutiveFailures()
                     return
                 }
-                logger.warn { "Account save timed out for character: ${request.characterId}" }
+                logger.warn { "Account save timed out for ${group.label}" }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logger.warn(e) { "Could not save character: ${request.characterId}" }
+                logger.warn(e) { "Could not save ${group.label}" }
             }
             incrementConsecutiveFailures()
-            if (!incrementSaveAttempts(request)) {
+            if (!incrementSaveAttempts(group)) {
                 return
             }
         }
     }
 
-    private suspend fun saveSegments(request: AccountSaveRequest) {
-        database.withSchemaTransaction(request.worldType.key) { connection ->
-            repository.save(
-                connection,
-                request.account,
-                request.characterId,
-                serverConfig.world,
-            )
-            for (segment in request.segments) {
-                segment.save(connection, request.characterId)
+    private suspend fun saveSegments(group: SaveGroup) {
+        database.withSchemaTransaction(group.worldType.key) { connection ->
+            for (request in group.latest.values) {
+                repository.save(
+                    connection,
+                    request.account,
+                    request.characterId,
+                    serverConfig.world,
+                )
+                for (segment in request.segments) {
+                    segment.save(connection, request.characterId)
+                }
             }
         }
     }
 
-    private fun invokeSaveCallback(request: AccountSaveRequest) {
-        safeInvokeCallback(request, AccountSaveResponse.Success(request.player))
+    private fun invokeCallbacks(group: SaveGroup, response: (Player) -> AccountSaveResponse) {
+        for (request in group.requests) {
+            safeInvokeCallback(request, response(request.player))
+        }
     }
 
     override fun createExecutor(): ExecutorService {
@@ -141,13 +183,20 @@ constructor(
     }
 
     private suspend fun handleShutdownRequests() {
+        requeueUnsavedExchanges()
         var saveCount = 0
         val result =
             withTimeoutOrNull(SHUTDOWN_TIMEOUT_MS) {
                 while (isActive) {
-                    val request = nextPendingRequest() ?: break
-                    handleRequestWithTimeout(request, SHUTDOWN_REQUEST_TIMEOUT_MS)
-                    removePendingRequest()
+                    if (pendingBatch.isEmpty()) {
+                        batchPendingRequests(1)
+                    }
+                    if (pendingBatch.isEmpty()) {
+                        break
+                    }
+                    joinUnsavedExchanges()
+                    handleGroupWithTimeout(pendingBatch.first(), SHUTDOWN_REQUEST_TIMEOUT_MS)
+                    pendingBatch.removeFirst()
                     saveCount++
                 }
             }
@@ -156,10 +205,13 @@ constructor(
             logger.info { "Saved $saveCount pending requests before shut down." }
         }
 
-        // If `result` did not time out, we can return early. If it failed due to a timeout,
-        // we switch to an "emergency mode" where we inform the remaining callbacks about
-        // the internal server error so they can handle it appropriately.
+        requeueUnsavedExchanges()
+
+        // If `result` did not time out, only exchanges that kept failing are left to reject. If it
+        // failed due to a timeout, we switch to an "emergency mode" where we inform the remaining
+        // callbacks about the internal server error so they can handle it appropriately.
         if (result != null) {
+            rejectPendingRequests()
             return
         }
 
@@ -176,6 +228,7 @@ constructor(
 
         val usernames =
             (pendingBatch.asSequence() + pendingRequests.asSequence())
+                .flatMap { it.requests }
                 .take(100).joinToString(",") { it.account.displayName }
         logger.error {
             "Emergency shutdown measure timed out! " +
@@ -183,7 +236,7 @@ constructor(
         }
     }
 
-    private fun nextPendingRequest(): AccountSaveRequest? =
+    private fun nextPendingRequest(): SaveGroup? =
         pendingBatch.firstOrNull() ?: pendingRequests.peek()
 
     private fun removePendingRequest() {
@@ -197,19 +250,23 @@ constructor(
     /** Rejects remaining saves, including any batch interrupted during shutdown. */
     private fun rejectPendingRequests() {
         while (true) {
-            val request = nextPendingRequest() ?: break
-            val response = AccountSaveResponse.InternalShutdownError(request.player)
-            safeInvokeCallback(request, response)
+            val group = nextPendingRequest() ?: break
+            invokeCallbacks(group, AccountSaveResponse::InternalShutdownError)
             removePendingRequest()
         }
     }
 
-    private fun incrementSaveAttempts(request: AccountSaveRequest): Boolean {
-        if (request.attempts++ < REQUEST_RETRIES_BEFORE_FAILURE) {
+    private fun incrementSaveAttempts(group: SaveGroup): Boolean {
+        if (group.attempts++ < REQUEST_RETRIES_BEFORE_FAILURE) {
             return true
         }
-        safeInvokeCallback(request, AccountSaveResponse.ExcessiveRetries(request.player))
-        logger.error { "Reached max retry attempts for character: ${request.characterId}" }
+        logger.error { "Reached max retry attempts for ${group.label}" }
+        if (group.latest.size > 1) {
+            unsavedExchanges += SaveGroup(group.requests)
+            nextExchangeRetry = System.nanoTime() + EXCHANGE_RETRY_NANOS
+        } else {
+            invokeCallbacks(group, AccountSaveResponse::ExcessiveRetries)
+        }
         return false
     }
 
@@ -237,6 +294,17 @@ constructor(
         logger.info { "Account saving service recovered after $previous failure(s)." }
     }
 
+    /** [requests] are ordered oldest to newest; only the newest of each character is written. */
+    private class SaveGroup(val requests: List<AccountSaveRequest>) {
+        val latest: Map<Int, AccountSaveRequest> = requests.associateBy { it.characterId }
+        val worldType: WorldType = requests.first().worldType
+        val label: String = "character(s): ${latest.keys.joinToString()}"
+        var attempts: Int = 0
+
+        fun sharesCharacter(other: SaveGroup): Boolean =
+            worldType == other.worldType && latest.keys.any(other.latest::containsKey)
+    }
+
     private companion object {
         private const val SERVICE_THREAD_NAME = "account-writer"
 
@@ -256,13 +324,13 @@ constructor(
          * The number of times a request will retry before returning a failure response to the
          * callback. The caller is responsible for any backup or recovery strategy.
          *
-         * This is compared against [AccountSaveRequest.attempts].
+         * This is compared against [SaveGroup.attempts].
          */
         private const val REQUEST_RETRIES_BEFORE_FAILURE = 3
 
         /**
          * The timeout (in ms) before a request is considered failed and its attempt count
-         * ([AccountSaveRequest.attempts]) is incremented.
+         * ([SaveGroup.attempts]) is incremented.
          *
          * If the request still has remaining retries, it will be re-queued for another attempt.
          */
@@ -279,6 +347,9 @@ constructor(
          * systems time to recover (e.g. Database under load).
          */
         private const val ERROR_BACKOFF_MS = 10_000L
+
+        /** The delay before an exchange that ran out of retries is attempted again by itself. */
+        private const val EXCHANGE_RETRY_NANOS = 10_000_000_000L
 
         /**
          * The maximum number of consecutive batch failures before the service enters a backoff

@@ -5,6 +5,8 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.account.AccountManager
 import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invMoveAll
 import org.rsmod.api.invtx.invTransaction
@@ -28,7 +30,6 @@ import org.rsmod.api.player.ui.ifOpenMainModal
 import org.rsmod.api.player.ui.ifOpenMainSidePair
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.ui.ifSetText
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.advanced.onOpPlayer4
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
@@ -52,7 +53,7 @@ constructor(
     private val eventBus: EventBus,
     private val playerList: PlayerList,
     private val marketPrices: MarketPrices,
-    private val objRepo: ObjRepository,
+    private val accountManager: AccountManager,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onPlayerLogin { player.returnOffer() }
@@ -75,6 +76,16 @@ constructor(
     private fun ProtectedAccess.requestTrade(target: Player) {
         if (IronmanRestrictions.blockTrade(player, target)) {
             return
+        }
+        if (player.worldType != target.worldType) {
+            mes("Other player is playing a different game mode.")
+            return
+        }
+        if (player.tradeStage == TradeStage.None) {
+            player.returnOffer()
+            if (!player.tradeOffer.isEmpty()) {
+                return
+            }
         }
         if (target.isAccessProtected) {
             mes("Other player is busy at the moment.")
@@ -242,6 +253,9 @@ constructor(
 
     private fun Player.acceptOffer() {
         val partner = resolvePartner() ?: return
+        if (cancelIfLeaving(partner)) {
+            return
+        }
         if (acceptDelay > 0 || !checkSpace(partner)) {
             return
         }
@@ -276,6 +290,9 @@ constructor(
 
     private fun Player.acceptConfirm() {
         val partner = resolvePartner() ?: return
+        if (cancelIfLeaving(partner)) {
+            return
+        }
         tradeAccepted = true
         if (partner.tradeAccepted) {
             completeTrade(partner)
@@ -283,6 +300,14 @@ constructor(
         }
         ifSetText("component.tradeconfirm:title", "Waiting for other player...")
         partner.ifSetText("component.tradeconfirm:title", "Other player has accepted.")
+    }
+
+    /** Input is read before a lost connection closes the trade, so an accept can still arrive. */
+    @OptIn(InternalApi::class)
+    private fun Player.cancelIfLeaving(partner: Player): Boolean {
+        val leaving = listOf(this, partner).firstOrNull { it.isPendingLogout() } ?: return false
+        leaving.ifClose(eventBus)
+        return true
     }
 
     private fun Player.completeTrade(partner: Player) {
@@ -300,6 +325,9 @@ constructor(
         }
         endTrade()
         partner.endTrade()
+        if (success) {
+            accountManager.saveExchange(this, partner)
+        }
         ifClose(eventBus)
         partner.ifClose(eventBus)
     }
@@ -342,6 +370,7 @@ constructor(
 
     private fun Player.endTrade() {
         resetTradeVars()
+        runClientScript(PARTNER_SET.asRSCM(RSCMType.CLIENTSCRIPT), "")
         returnOffer()
     }
 
@@ -359,13 +388,16 @@ constructor(
         clearSoftTimer(ACCEPT_DELAY_TIMER)
     }
 
+    /** What does not fit stays in the saved offer, to be returned on login or the next request. */
     private fun Player.returnOffer() {
         val offer = invMap["inv.tradeoffer"] ?: return
+        if (offer.isEmpty()) {
+            return
+        }
         invMoveAll(from = offer, into = inv)
-        for (slot in offer.indices) {
-            val leftover = offer[slot] ?: continue
-            offer[slot] = null
-            objRepo.add(leftover, coords, constants.lootdrop_duration, receiver = this)
+        if (!offer.isEmpty()) {
+            mes("You don't have enough inventory space to take back all of your trade offer.")
+            mes("Make some space, then request a trade or log in again to get the rest.")
         }
     }
 
