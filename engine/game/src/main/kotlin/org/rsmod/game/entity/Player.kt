@@ -241,11 +241,11 @@ public class Player(
     public var worldEntity: WorldEntity? = null
 
     /**
-     * The world entity a dev jump took the player off, kept apart from [worldEntity] so that
-     * content can clean up after it (a boat left behind) while movement follows where the
-     * player landed. Content clears it once it has.
+     * The world entities dev jumps took the player off since content last looked, oldest first,
+     * kept apart from [worldEntity] so that content can clean up after each one (a boat left
+     * behind) while movement follows where the player landed. Content empties it once it has.
      */
-    public var departedWorldEntity: WorldEntity? = null
+    public val departedWorldEntities: MutableList<WorldEntity> = ArrayList(1)
 
     /** Where the player is in the root world: the tile under them while aboard a world entity. */
     public val rootCoords: CoordGrid
