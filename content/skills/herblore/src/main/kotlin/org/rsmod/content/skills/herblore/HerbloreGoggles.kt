@@ -6,7 +6,6 @@ import org.rsmod.api.table.herblore.HerbloreFinishedRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 
-
 object HerbloreGoggles {
 
     val GOGGLE_TYPES = listOf("obj.mm_alchemist_hat", "obj.mm_alchemist_hat_alt")
@@ -26,15 +25,15 @@ object HerbloreGoggles {
         return potion.secondaries.none { it.internalName in EXCLUDED_SECONDARIES }
     }
 
+    fun rollSave(player: Player, random: GameRandom): Boolean =
+        isWearing(player) && random.randomBoolean(10)
+
     fun rollSavedSecondaryCounts(
         player: Player,
         random: GameRandom,
         potion: HerbloreFinishedRow,
     ): SavedSecondaries {
-        if (!isWearing(player) || !canSaveForRecipe(potion)) {
-            return SavedSecondaries.NONE
-        }
-        if (!random.randomBoolean(100 / 10)) {
+        if (!canSaveForRecipe(potion) || !rollSave(player, random)) {
             return SavedSecondaries.NONE
         }
         return if (potion.secondaries.size == 1) {
