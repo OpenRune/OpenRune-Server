@@ -140,6 +140,33 @@ class RunecraftActionTest {
     }
 
     @Test
+    fun `a lit lantern adds to the base runes only and grants no XP`() {
+        val magic = Fixture()
+        repeat(2) { magic.give(EssencePouch.PURE_ESSENCE) }
+        magic.give(WARPED)
+        magic.give("obj.abyssal_lantern_magic")
+        magic.air()
+        assertEquals(272, magic.count(AIR))
+        assertEquals(1, magic.count("obj.abyssal_lantern_magic"))
+        assertEquals(100, magic.fineXp())
+
+        val blisterwood = Fixture()
+        blisterwood.give(EssencePouch.PURE_ESSENCE)
+        blisterwood.give("obj.abyssal_lantern_blisterwood")
+        blisterwood.air()
+        assertEquals(10, blisterwood.count(AIR))
+
+        val combination = Fixture(success = true)
+        repeat(2) { combination.give(EssencePouch.PURE_ESSENCE) }
+        combination.give("obj.waterrune", 2)
+        combination.give("obj.water_talisman")
+        combination.give("obj.abyssal_lantern_redwood")
+        combination.combo()
+        assertEquals(4, combination.count("obj.mistrune"))
+        assertEquals(160, combination.fineXp())
+    }
+
+    @Test
     fun `failed combinations do not consume extracts or award runes`() {
         val f = Fixture(success = false)
         f.give(EssencePouch.PURE_ESSENCE)

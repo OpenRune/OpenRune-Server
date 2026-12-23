@@ -161,7 +161,7 @@ constructor(
     private fun ProtectedAccess.reward(cell: UsedCell, energy: Int, xp: Int) {
         if (!cell.isCharged) return
         statAdvance("stat.runecrafting", xp.toDouble())
-        player.earnEnergy(elemental = energy, catalytic = energy)
+        awardEnergy(elemental = energy, catalytic = energy)
     }
 
     /** UNVERIFIED: that the energy limit counts both kinds together. */
@@ -186,7 +186,7 @@ constructor(
         }
         anim("seq.human_pickupfloor")
         battle.repairTile(barrier)
-        player.earnEnergy(elemental = REPAIR_ENERGY, catalytic = REPAIR_ENERGY)
+        awardEnergy(elemental = REPAIR_ENERGY, catalytic = REPAIR_ENERGY)
     }
 
     private suspend fun ProtectedAccess.assemble(isCatalytic: Boolean) {
@@ -236,7 +236,7 @@ constructor(
         statAdvance("stat.crafting", GUARDIAN_CRAFTING_XP)
         statAdvance("stat.runecrafting", cell.type.xp.toDouble())
         val energy = cell.type.guardianEnergy
-        player.earnEnergy(
+        awardEnergy(
             elemental = if (isCatalytic) 0 else energy,
             catalytic = if (isCatalytic) energy else 0,
         )

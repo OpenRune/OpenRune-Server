@@ -5,12 +5,26 @@ rune_essence_mine = 57
 runecrafting_runes=65517
 runecrafting_altars=65516
 runecrafting_tiara=65515
+abyssal_lantern = 65459
 
 [gamevals.enum]
 essence_mine_teleporter_exits=63890
 runecrafting_extract_bonus=5182
 
 [gamevals.dbrow]
+abyssal_lantern_normal = 63266
+abyssal_lantern_normal_blue = 63265
+abyssal_lantern_normal_red = 63264
+abyssal_lantern_normal_white = 63263
+abyssal_lantern_normal_purple = 63262
+abyssal_lantern_normal_green = 63261
+abyssal_lantern_oak = 63260
+abyssal_lantern_willow = 63259
+abyssal_lantern_maple = 63258
+abyssal_lantern_yew = 63257
+abyssal_lantern_blisterwood = 63256
+abyssal_lantern_magic = 63255
+abyssal_lantern_redwood = 63254
 runecrafting_rune_sunfire=65173
 runecrafting_rune_blood_dark=65172
 runecrafting_rune_aether=65171

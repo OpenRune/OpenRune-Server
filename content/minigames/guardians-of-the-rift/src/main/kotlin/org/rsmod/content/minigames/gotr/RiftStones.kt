@@ -24,6 +24,7 @@ import org.rsmod.api.table.GotrPortalRow
 import org.rsmod.content.interfaces.bank.scripts.BankInvScript
 import org.rsmod.content.interfaces.depositbox.depositMatching
 import org.rsmod.content.interfaces.depositbox.openDepositBox
+import org.rsmod.content.skills.runecrafting.items.AbyssalLantern
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.getInvObj
@@ -40,16 +41,20 @@ constructor(
 ) : PluginScript() {
     /** Messages about the product that is being bound; an altar binds it within one call. */
     private var bindingMessages: List<String> = emptyList()
+    private var isLanternFlashing = false
 
     override fun ScriptContext.startup() {
         onEvent<SkillingProductPrepareEvent> {
             bindingMessages = emptyList()
+            isLanternFlashing = false
             addStones(product)
         }
         onEvent<SkillingActionCompleteEvent> {
             if ((context as? SkillingActionContext.Product)?.isBonus == false) {
                 bindingMessages.forEach { player.mes(it) }
                 bindingMessages = emptyList()
+                if (isLanternFlashing) AbyssalLantern.flash(player)
+                isLanternFlashing = false
             }
         }
 
@@ -112,10 +117,17 @@ constructor(
         messages += "Your cell absorbs ${charged.absorbed} of excess energy."
     }
 
+    /**
+     * A lit lantern lets the altar look a second time in some cases. UNVERIFIED: a maple lantern was
+     * seen to flash at 4 of 15 altar visits; that this is the second look is inferred.
+     */
     private fun findsTalisman(player: Player, portal: GotrPortalRow, essence: Int): Boolean {
         val isOff = player.vars[portal.toggle] == 1
         if (isOff || player.inv.count(portal.talismanGameval) > 0) return false
-        return (1..essence).any { random.of(TALISMAN_CHANCE) == 0 }
+        val percent = AbyssalLantern.carried(player)?.talisman ?: 0
+        isLanternFlashing = AbyssalLantern.succeeds(percent, random)
+        val looks = if (isLanternFlashing) essence * 2 else essence
+        return (1..looks).any { random.of(TALISMAN_CHANCE) == 0 }
     }
 
     private suspend fun ProtectedAccess.powerUp(npc: Npc) {
@@ -152,10 +164,8 @@ constructor(
         val stones = elemental + catalytic + polyelemental + polycatalytic
         if (stones == 0) return
         statAdvance("stat.runecrafting", stones * STONE_XP)
-        player.earnEnergy(
-            elemental = elemental * STONE_ENERGY + polyelemental * COMBINED_STONE_ENERGY,
-            catalytic = catalytic * STONE_ENERGY + polycatalytic * COMBINED_STONE_ENERGY,
-        )
+        awardEnergy(elemental * STONE_ENERGY, catalytic * STONE_ENERGY)
+        awardEnergy(polyelemental * COMBINED_STONE_ENERGY, polycatalytic * COMBINED_STONE_ENERGY)
         game.feed(stones)
         restoreRunEnergy(stones)
     }

@@ -8,6 +8,7 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.content.skills.runecrafting.colossalPouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.items.AbyssalLantern
 import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
 import org.rsmod.game.entity.Player
@@ -317,7 +318,8 @@ object EssencePouch {
     fun playerHasDegradeProtection(player: Player): Boolean =
         "obj.skillcape_runecrafting" in player.worn ||
             "obj.skillcape_runecrafting_trimmed" in player.worn ||
-            "obj.skillcape_max" in player.worn
+            "obj.skillcape_max" in player.worn ||
+            AbyssalLantern.keepsPouches(player)
 
     private fun degradedCapacity(player: Player, tier: Tier, threshold: Int): Int {
         val base = baseCapacity(player, tier)

@@ -15,6 +15,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.ComboruneRecipeRow
 import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
+import org.rsmod.content.skills.runecrafting.items.AbyssalLantern
 import org.rsmod.content.skills.runecrafting.items.BindingNecklace.consumeChargeAfterCombo
 import org.rsmod.content.skills.runecrafting.items.BindingNecklace.isWearing
 import org.rsmod.content.skills.runecrafting.items.BloodEssence
@@ -86,7 +87,7 @@ object RunecraftAction {
         val level = player.baseRunecraftingLvl
         val baseMultiplier = getBonusMultiplier(rune.output.internalName, level).toInt()
         val baseProduced = daeyaltEssCount * baseMultiplier
-        val produced = applyBonus(baseProduced)
+        val produced = applyBonus(baseProduced) + lanternRunes(rune.output.internalName, baseProduced)
 
         val xpMultiplier =
             if (ouraniaAltar) {
@@ -151,7 +152,8 @@ object RunecraftAction {
             applyBonus(basePure) +
                 applyBonus(baseGuardian) +
                 applyBonus(baseDark) +
-                applyBonus(baseRune)
+                applyBonus(baseRune) +
+                lanternRunes(rune.output.internalName, totalEssence * baseMultiplier)
 
         finishEssenceCraft(
             rune,
@@ -310,7 +312,8 @@ object RunecraftAction {
         for ((output, rolled) in rolls.groupBy { it.output.internalName }) {
             val rune = rolled.first()
             val multiplier = getBonusMultiplier(output, level).toInt()
-            val produced = rolled.sumOf { applyBonus(multiplier) }
+            val produced =
+                rolled.sumOf { applyBonus(multiplier) } + lanternRunes(output, rolled.size * multiplier)
             val xp = rolled.size * rune.xp * xpMultiplier
             val source = SkillingProductSource.Runecrafting(rune, ourania = true)
             val inputs = essenceInputs(rolled.size)
@@ -340,7 +343,8 @@ object RunecraftAction {
         preCraft()
 
         val multiplier = getBonusMultiplier(rune.output.internalName, level).toInt()
-        val produced = applyBonus(CORE_RUNE_MULTIPLIER * multiplier)
+        val baseProduced = CORE_RUNE_MULTIPLIER * multiplier
+        val produced = applyBonus(baseProduced) + lanternRunes(rune.output.internalName, baseProduced)
         awardRunecraftProduct(
             rune.output.internalName,
             produced,
@@ -380,12 +384,15 @@ object RunecraftAction {
 
         val extract = aetherRune.extract
         val usedExtracts = minOf(craftCount, inv.count(extract.internalName))
+        val output = aetherRune.output.internalName
+        val lanternRunes = lanternCombinedRunes(output, craftCount)
         val totalRunes =
             applyBonus(craftCount) +
+                lanternRunes +
                 usedExtracts * NamedEnums.runecrafting_extract_bonus.getValue(extract)
 
-        awardRunecraftProduct(
-            aetherRune.output.internalName,
+        val crafted = awardRunecraftProduct(
+            output,
             totalRunes,
             craftCount * aetherRune.xp.toDouble(),
             xpMods,
@@ -399,7 +406,16 @@ object RunecraftAction {
                 }
             },
         )
+        if (crafted && lanternRunes > 0) {
+            AbyssalLantern.flash(player)
+        }
     }
+
+    private fun ProtectedAccess.lanternRunes(rune: String, baseRunes: Int): Int =
+        AbyssalLantern.extraRunes(player, rune, baseRunes, random)
+
+    private fun ProtectedAccess.lanternCombinedRunes(rune: String, baseRunes: Int): Int =
+        AbyssalLantern.extraCombinedRunes(player, rune, baseRunes, random)
 
     private fun rollOuraniaRune(level: Int): RunecraftingRunesRow {
         val eligible =
@@ -473,8 +489,10 @@ object RunecraftAction {
             return
         }
         val usedExtracts = minOf(finalCount, inv.count(TWISTED_EXTRACT.internalName))
+        val lanternRunes = lanternCombinedRunes(output.internalName, finalCount)
         val totalRunes =
             finalCount +
+                lanternRunes +
                 usedExtracts * NamedEnums.runecrafting_extract_bonus.getValue(TWISTED_EXTRACT)
         val craftInputs =
             if (usedExtracts > 0) {
@@ -492,6 +510,9 @@ object RunecraftAction {
                 SkillingProductSource.CombinationRunecrafting(combo),
                 craftInputs,
             )
+        if (crafted && lanternRunes > 0) {
+            AbyssalLantern.flash(player)
+        }
         if (crafted && wearingBinding) {
             consumeChargeAfterCombo()
         }
