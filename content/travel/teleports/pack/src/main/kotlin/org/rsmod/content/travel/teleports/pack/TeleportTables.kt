@@ -345,6 +345,9 @@ object TeleportTables {
                     Destination("Enakhra's Temple Entrance", 3191, 2924),
                 ),
             "grand_seed_pod" to listOf(Destination("Grand Tree", 2465, 3495)),
+            "mythical_cape" to
+                listOf(Destination("Myths' Guild", 2458, 2850, quests = listOf("quest_dragonslayer2"))),
+            "quest_point_cape" to listOf(Destination("Legends' Guild", 2730, 3347)),
         )
 
     val ITEMS: List<Item> =
@@ -473,6 +476,20 @@ object TeleportTables {
                 label = "seed pod",
                 objs = listOf("obj.aluft_seed_pod"),
                 teleportType = LEVEL_30,
+            ),
+            Item(
+                key = "mythical_cape",
+                network = "mythical_cape",
+                label = "cape",
+                objs = listOf("obj.mythical_cape"),
+                unlimited = true,
+            ),
+            Item(
+                key = "quest_point_cape",
+                network = "quest_point_cape",
+                label = "cape",
+                objs = listOf("obj.skillcape_qp", "obj.skillcape_qp_trimmed"),
+                unlimited = true,
             ),
         )
 
