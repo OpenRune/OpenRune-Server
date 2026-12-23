@@ -21794,6 +21794,7 @@ id = "npc.zamorak_mage"
 inherit = "npc.zamorak_mage"
 respawnRate = 150
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_staff_block"
@@ -21808,6 +21809,7 @@ id = "npc.saradomin_mage"
 inherit = "npc.saradomin_mage"
 respawnRate = 150
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_staff_block"
@@ -21822,12 +21824,13 @@ id = "npc.guthix_mage"
 inherit = "npc.guthix_mage"
 respawnRate = 150
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.attack_anim"="seq.gnome_chanting"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.proj_impact"="spotanim.guthix_claw_green"
+"param.proj_impact"="spotanim.gunthix_claw"
 "param.proj_impact_height"=96
 "param.proj_impact_sound"="synth.claws_of_guthix"
 "param.proj_miss_sound"="synth.claws_of_guthix_fail"
