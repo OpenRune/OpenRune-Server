@@ -17,6 +17,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.NpcInteractions
@@ -86,8 +87,11 @@ class SawmillOperatorTest {
         val teak = checkNotNull(PlankSack.plank("obj.plank_teak"))
         val oak = checkNotNull(PlankSack.plank("obj.plank_oak"))
         PlankSack.add(f.player, teak, 26)
+        val made = mutableListOf<Pair<String, Int>>()
+        f.events.subscribeUnbound(PlayerActivityEvent::class.java) { made += activity to amount }
         f.buyPlank(SawmillOperators.lumberYard)
         f.finish(plank = plank("oak") to 5)
+        assertEquals(listOf("sawmill:obj.plank_oak" to 5), made)
 
         assertEquals(26, PlankSack.stored(f.player, teak))
         assertEquals(2, PlankSack.stored(f.player, oak))

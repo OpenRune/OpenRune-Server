@@ -38,6 +38,9 @@ internal fun pocketOwnerName(visible: String, lowercase: Boolean, properName: Bo
     return if (properName || name.contains(" the ")) name else "the $name"
 }
 
+internal fun pocketOwner(type: NpcServerType, target: ThievingPickpocketRow): String =
+    target.pocketName ?: pocketOwnerName(type.name, target.lowercaseName, target.properName)
+
 internal fun ThievingPickpocketRow.pickpocketTypes(): List<NpcServerType> =
     npcTypes().filter { it.hasPickpocketOp(op) }
 

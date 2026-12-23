@@ -279,3 +279,8 @@ policy. `assume-completed` therefore grants the discount without saved quest com
 whereas OSRS requires the quest to be completed. This deliberately keeps discounts
 consistent with the same policy used for destination access. `respect-progress` checks
 saved completion; `virtual-completions` also accepts the configured virtual completion.
+
+## Gertrude's kitten colours
+
+Gertrude lets anyone pick a kitten's colour. OSRS requires the activated ring of charos, which comes
+from Garden of Tranquillity, a quest this server does not have.

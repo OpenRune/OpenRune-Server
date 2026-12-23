@@ -52,6 +52,14 @@ class FarmingHarvestTest {
     }
 
     @Test
+    fun `item percent scales and floors each endpoint before the diary bonus`() {
+        assertEquals(28, herb.saveThreshold(1, itemPercent = 10))
+        assertEquals(89, herb.saveThreshold(99, itemPercent = 10))
+        assertEquals(53, herb.saveThreshold(1, bonus = 25, itemPercent = 10))
+        assertEquals(114, herb.saveThreshold(99, bonus = 25, itemPercent = 10))
+    }
+
+    @Test
     fun `saving preserves a life while spending decrements one and empties the last`() {
         val mature = PatchState(weeds = 3, cropIndex = 1, stage = 4, compost = Compost.SUPER, produce = 5)
         assertEquals(mature, mature.harvested(saveLife = true))

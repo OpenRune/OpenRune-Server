@@ -54,10 +54,13 @@ class FarmingScript @Inject constructor(
             when {
                 action == "rake" -> rake(patch, bound)
                 action == "inspect" -> inspect(patch)
-                action == "cure" -> plantCure(patch)
+                action == "cure" || (action == "prune" && !patch.kind.prunes) -> plantCure(patch)
+                action == "prune" -> prune(patch)
+                action == "remove" -> removeScarecrow(patch)
                 action == "check-health" -> checkHealth(patch)
                 action == "chop down" ->
                     if (!with(treeChop) { chop(patch, bound, state) }) mes(NOTHING)
+                action == "chop" -> if (!chopHarvested(patch)) mes(NOTHING)
                 action == "clear" -> if (!dig(patch)) mes(NOTHING)
                 action in HARVEST_OPS || action?.startsWith("pick") == true ->
                     if (!harvest(patch, bound)) mes(NOTHING)
@@ -76,6 +79,8 @@ class FarmingScript @Inject constructor(
                 obj == SPADE -> if (!dig(patch)) mes(NOTHING)
                 obj == RAKE -> rake(patch, bound)
                 obj == PLANT_CURE -> plantCure(patch)
+                obj == SECATEURS || obj == MAGIC_SECATEURS -> prune(patch)
+                obj == SCARECROW -> placeScarecrow(patch, slot)
                 WateringCans.isCan(obj) -> water(patch, obj, slot)
                 FarmingCrops.bySeed(obj) != null -> plant(patch, obj, slot)
                 else -> mes(NOTHING)

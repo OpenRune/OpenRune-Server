@@ -62,6 +62,154 @@ object Smithing {
         }
     }
 
+    /** What the smithing interface has no page for: barbarian weapons, blurite and gold. */
+    fun specials() = productionTable("dbtable.smithing_specials", serverOnly = true, defaultCategory = "Anvil") {
+        row("dbrow.smithing_bronze_spear") {
+            production {
+                input("obj.bronze_bar", 1)
+                input("obj.logs", 1)
+                statReq("stat.smithing", 5)
+                xp(250)
+                output("obj.bronze_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_bronze_hasta") {
+            production {
+                input("obj.bronze_bar", 1)
+                input("obj.logs", 1)
+                statReq("stat.smithing", 5)
+                xp(250)
+                output("obj.brut_bronze_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_iron_spear") {
+            production {
+                input("obj.iron_bar", 1)
+                input("obj.oak_logs", 1)
+                statReq("stat.smithing", 20)
+                xp(500)
+                output("obj.iron_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_iron_hasta") {
+            production {
+                input("obj.iron_bar", 1)
+                input("obj.oak_logs", 1)
+                statReq("stat.smithing", 20)
+                xp(500)
+                output("obj.brut_iron_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_steel_spear") {
+            production {
+                input("obj.steel_bar", 1)
+                input("obj.willow_logs", 1)
+                statReq("stat.smithing", 35)
+                xp(750)
+                output("obj.steel_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_steel_hasta") {
+            production {
+                input("obj.steel_bar", 1)
+                input("obj.willow_logs", 1)
+                statReq("stat.smithing", 35)
+                xp(750)
+                output("obj.brut_steel_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_mithril_spear") {
+            production {
+                input("obj.mithril_bar", 1)
+                input("obj.maple_logs", 1)
+                statReq("stat.smithing", 55)
+                xp(1000)
+                output("obj.mithril_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_mithril_hasta") {
+            production {
+                input("obj.mithril_bar", 1)
+                input("obj.maple_logs", 1)
+                statReq("stat.smithing", 55)
+                xp(1000)
+                output("obj.brut_mithril_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_adamant_spear") {
+            production {
+                input("obj.adamantite_bar", 1)
+                input("obj.yew_logs", 1)
+                statReq("stat.smithing", 75)
+                xp(1250)
+                output("obj.adamant_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_adamant_hasta") {
+            production {
+                input("obj.adamantite_bar", 1)
+                input("obj.yew_logs", 1)
+                statReq("stat.smithing", 75)
+                xp(1250)
+                output("obj.brut_adamant_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_rune_spear") {
+            production {
+                input("obj.runite_bar", 1)
+                input("obj.magic_logs", 1)
+                statReq("stat.smithing", 90)
+                xp(1500)
+                output("obj.rune_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_rune_hasta") {
+            production {
+                input("obj.runite_bar", 1)
+                input("obj.magic_logs", 1)
+                statReq("stat.smithing", 90)
+                xp(1500)
+                output("obj.brut_rune_spear", 1)
+                category("Barbarian")
+            }
+        }
+        row("dbrow.smithing_blurite_bolts") {
+            production {
+                input("obj.blurite_bar", 1)
+                statReq("stat.smithing", 8)
+                xp(175)
+                output("obj.xbows_crossbow_bolts_blurite_unfeathered", 10)
+            }
+        }
+        row("dbrow.smithing_blurite_limbs") {
+            production {
+                input("obj.blurite_bar", 1)
+                statReq("stat.smithing", 13)
+                xp(175)
+                output("obj.xbows_crossbow_limbs_blurite", 1)
+            }
+        }
+        row("dbrow.smithing_gold_helmet") {
+            production {
+                input("obj.gold_bar", 3)
+                statReq("stat.smithing", 50)
+                xp(300)
+                output("obj.dwarf_goldrock_helmet", 1)
+            }
+        }
+    }
+
     fun dragonForge() = productionTable("dbtable.smithing_dragon_forge", serverOnly = true, defaultCategory = "Forge") {
         row("dbrow.dragon_keel_parts") {
             production {

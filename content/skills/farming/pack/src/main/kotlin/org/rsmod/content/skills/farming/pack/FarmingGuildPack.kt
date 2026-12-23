@@ -13,6 +13,7 @@ class FarmingGuildPack : PluginPack() {
     private fun guild() = dbTable("dbtable.farming_guild", serverOnly = true) {
         column("gates", 0, VarType.INT, VarType.COORDGRID, VarType.COORDGRID, VarType.STRING, VarType.INT)
         column("entrance", 1, VarType.LOC, VarType.LOC, VarType.COORDGRID, VarType.COORDGRID, VarType.INT)
+        column("bounds", 2, VarType.COORDGRID, VarType.COORDGRID)
         row("dbrow.farming_guild") {
             column(0,
                 1, CoordGrid(1248, 3723, 0).packed, CoordGrid(1249, 3723, 0).packed, "NORTH", 45,
@@ -27,6 +28,7 @@ class FarmingGuildPack : PluginPack() {
                 "loc.kebos_farming_guild_door_right_open".asRSCM(),
                 CoordGrid(1249, 3723, 0).packed, CoordGrid(1249, 3722, 0).packed, 2,
             )
+            column(2, CoordGrid(1220, 3723, 0).packed, CoordGrid(1277, 3765, 0).packed)
         }
     }
 }

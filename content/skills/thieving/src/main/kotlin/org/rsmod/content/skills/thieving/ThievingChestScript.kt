@@ -8,6 +8,7 @@ import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -205,6 +206,7 @@ constructor(
             return null
         }
         loot.forEach { CollectionLog.grant(player, it.obj, it.count) }
+        publish(PlayerActivityEvent(player, "chest:${chest.loc.internalName}"))
         return loot
     }
 

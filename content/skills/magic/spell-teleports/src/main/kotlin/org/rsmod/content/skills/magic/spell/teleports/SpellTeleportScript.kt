@@ -59,6 +59,20 @@ constructor(
         return spells.getObjSpell(spellObj)
     }
 
+    /** The client puts the chosen spot on left-click; the options themselves keep their meaning. */
+    private suspend fun ProtectedAccess.chooseDefaultSpot(alternate: TeleportOption) {
+        val setting = alternate.defaultVarBit ?: return
+        if (alternate.requiredDiary != null && vars[alternate.requiredDiary] == 0) {
+            mes(alternate.diaryMessage)
+            return
+        }
+        val (standard, other) = alternate.names
+        val picked =
+            choice2(standard, 0, other, 1, title = "Where should the spell take you by default?")
+        vars[setting] = picked
+        mes("The spell will now take you to ${if (picked == 1) other else standard} by default.")
+    }
+
     private suspend fun ProtectedAccess.castSpellTeleport(
         spell: MagicSpell,
         teleport: SpellTeleport,
@@ -72,7 +86,16 @@ constructor(
             return
         }
 
+        if (op == IfButtonOp.Op10 && teleport.alternate != null) {
+            chooseDefaultSpot(teleport.alternate)
+            return
+        }
+
         val option = teleport.option(op)
+        if (option.requiredDiary != null && vars[option.requiredDiary] == 0) {
+            mes(option.diaryMessage)
+            return
+        }
         val destination = teleport.destination(spell, option)
         if (destination == null) {
             mes(option.missingDestinationMessage)
@@ -295,7 +318,14 @@ constructor(
         ),
         Varrock(
             "obj.25_varrock_teleport",
-            alternate = TeleportOption(destination = CoordGrid(3163, 3478, 0)),
+            alternate =
+                TeleportOption(
+                    destination = CoordGrid(3163, 3478, 0),
+                    requiredDiary = "varbit.varrock_medium_reward",
+                    defaultVarBit = "varbit.varrock_ge_teleport",
+                    names = "Varrock Square" to "the Grand Exchange",
+                    diaryMessage = "You need to complete the medium Varrock Diary to do that.",
+                ),
         ),
         Lumbridge(
             "obj.31_lumbridge_teleport",
@@ -314,7 +344,14 @@ constructor(
         ),
         Camelot(
             "obj.45_camelot_teleport",
-            alternate = TeleportOption(destination = CoordGrid(2726, 3484, 0)),
+            alternate =
+                TeleportOption(
+                    destination = CoordGrid(2726, 3484, 0),
+                    requiredDiary = "varbit.kandarin_hard_reward",
+                    defaultVarBit = "varbit.seers_camelot_teleport",
+                    names = "Camelot" to "Seers' Village",
+                    diaryMessage = "You need to complete the hard Kandarin Diary to do that.",
+                ),
         ),
         KourendCastle(
             // Cache name is wrong, but its spell params match Kourend Castle Teleport.
@@ -335,7 +372,14 @@ constructor(
         ),
         Watchtower(
             "obj.58_watchtower_teleport",
-            alternate = TeleportOption(destination = CoordGrid(2544, 3095, 0)),
+            alternate =
+                TeleportOption(
+                    destination = CoordGrid(2544, 3095, 0),
+                    requiredDiary = "varbit.ardougne_hard_reward",
+                    defaultVarBit = "varbit.yanille_teleport_location",
+                    names = "the Watchtower" to "Yanille",
+                    diaryMessage = "You need to complete the hard Ardougne Diary to do that.",
+                ),
             requiredQuest = "quest_watchtowerquest",
             lockedMessage = "You need to complete Watchtower to cast this spell.",
         ),
@@ -381,6 +425,19 @@ constructor(
         Carrallanger("obj.84_carrallagar_teleport", style = TeleportStyle.Ancient),
         Annakarl("obj.90_annakarl_teleport", style = TeleportStyle.Ancient),
         Ghorrock("obj.96_ghorrock_teleport", style = TeleportStyle.Ancient),
+        LunarHome(
+            "obj.01_lunar_home_tele",
+            CoordGrid(2094, 3913, 0),
+            landingRadius = 0,
+            homeTeleport = true,
+        ),
+        Moonclan("obj.69_tele_moonclan", CoordGrid(2113, 3915), style = TeleportStyle.Lunar),
+        Waterbirth("obj.72_tele_waterbirth", CoordGrid(2546, 3755), style = TeleportStyle.Lunar),
+        BarbarianOutpost("obj.75_tele_barb_outpost", CoordGrid(2543, 3569), style = TeleportStyle.Lunar),
+        PortKhazard("obj.78_tele_port_khazard", CoordGrid(2636, 3167), style = TeleportStyle.Lunar),
+        FishingGuild("obj.85_tele_fish_guild", CoordGrid(2613, 3391), style = TeleportStyle.Lunar),
+        Catherby("obj.87_tele_catherby", CoordGrid(2802, 3449), style = TeleportStyle.Lunar),
+        IcePlateau("obj.89_tele_ghorrock", CoordGrid(2975, 3938), style = TeleportStyle.Lunar),
         ArceuusHome(
             "obj.deadman_level99_lamp",
             CoordGrid(1699, 3879, 0),
@@ -466,6 +523,10 @@ constructor(
         val destination: CoordGrid? = null,
         val destinationLevel: Int? = null,
         val missingDestinationMessage: String = "That teleport is not implemented yet.",
+        val requiredDiary: String? = null,
+        val diaryMessage: String = "",
+        val defaultVarBit: String? = null,
+        val names: Pair<String, String> = "" to "",
     )
 
     private enum class TeleportStyle(
@@ -485,6 +546,12 @@ constructor(
             endAnim = null,
             spotanim = "spotanim.zaros_teleport",
             spotanimHeight = 0,
+        ),
+        Lunar(
+            startAnim = "seq.lunar_teleport",
+            endAnim = null,
+            spotanim = "spotanim.lunar_teleport_spotanim",
+            spotanimHeight = 92,
         ),
         Arceuus(
             startAnim = "seq.arceuus_necromancy_anim",

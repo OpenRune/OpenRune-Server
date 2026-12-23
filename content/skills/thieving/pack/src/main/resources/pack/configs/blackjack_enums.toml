@@ -1,0 +1,16 @@
+[[enum]]
+isServerOnly = true
+id = "enum.blackjack_stun_ticks"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.blackjack_oak" = 1
+"obj.blackjack_willow" = 2
+"obj.roguetrader_bj_maple" = 3
+"obj.roguetrader_bj_assault_oak" = 1
+"obj.roguetrader_bj_assault_willow" = 2
+"obj.roguetrader_bj_assault_maple" = 3
+"obj.roguetrader_bj_defend_oak" = 1
+"obj.roguetrader_bj_defend_willow" = 2
+"obj.roguetrader_bj_defend_maple" = 3

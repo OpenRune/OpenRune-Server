@@ -747,6 +747,90 @@ object Cooking {
             column(COL_LOW, 50)
             column(COL_HIGH, 256)
         }
+        row("dbrow.cooking_thin_snail") {
+            production {
+                input("obj.snail_corpse1")
+                statReq("stat.cooking", 12)
+                xp(70)
+                output("obj.snail_corpse_cooked1")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_snail")
+            column(COL_STOP_BURN_FIRE, 47)
+            column(COL_STOP_BURN_RANGE, 47)
+            column(COL_LOW, 93)
+            column(COL_HIGH, 444)
+        }
+        row("dbrow.cooking_lean_snail") {
+            production {
+                input("obj.snail_corpse2")
+                statReq("stat.cooking", 17)
+                xp(80)
+                output("obj.snail_corpse_cooked2")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_snail")
+            column(COL_STOP_BURN_FIRE, 47)
+            column(COL_STOP_BURN_RANGE, 47)
+            column(COL_LOW, 93)
+            column(COL_HIGH, 444)
+        }
+        row("dbrow.cooking_fat_snail") {
+            production {
+                input("obj.snail_corpse3")
+                statReq("stat.cooking", 22)
+                xp(95)
+                output("obj.snail_corpse_cooked3")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_snail")
+            column(COL_STOP_BURN_FIRE, 56)
+            column(COL_STOP_BURN_RANGE, 56)
+            column(COL_LOW, 73)
+            column(COL_HIGH, 402)
+        }
+        row("dbrow.cooking_spider_on_stick") {
+            production {
+                input("obj.tbw_spider_on_stick_raw")
+                statReq("stat.cooking", 16)
+                xp(80)
+                output("obj.tbw_spider_on_stick_cooked")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.tbw_spider_on_stick_burnt")
+            column(COL_STOP_BURN_FIRE, 48)
+            column(COL_STOP_BURN_RANGE, 48)
+            column(COL_LOW, 91)
+            column(COL_HIGH, 438)
+        }
+        row("dbrow.cooking_gnomebowl") {
+            production {
+                input("obj.raw_gnomebowl")
+                statReq("stat.cooking", 1)
+                xp(30)
+                output("obj.half_baked_bowl")
+                category("Gnome")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_gnomebowl")
+            column(COL_STOP_BURN_FIRE, 37)
+            column(COL_STOP_BURN_RANGE, 37)
+            column(COL_LOW, 118)
+            column(COL_HIGH, 492)
+        }
+        row("dbrow.cooking_chocolate_bomb") {
+            production {
+                input("obj.aluft_half_baked_choc_bomb")
+                statReq("stat.cooking", 42)
+                xp(0)
+                output("obj.aluft_baked_choc_bomb")
+                category("Gnome")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_gnomebowl")
+            column(COL_STOP_BURN_FIRE, 42)
+            column(COL_STOP_BURN_RANGE, 42)
+            column(COL_LOW, 256)
+            column(COL_HIGH, 256)
+        }
         row("dbrow.cooking_stew") {
             production {
                 input("obj.uncooked_stew")

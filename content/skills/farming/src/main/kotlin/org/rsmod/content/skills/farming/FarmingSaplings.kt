@@ -58,6 +58,17 @@ object FarmingSaplings {
         return WateringCans.water(player, seedlingSlot, can, canSlot, chain.dry.id, chain.wet.id)
     }
 
+    fun hasDry(player: Player): Boolean = player.inv.any { it != null && it.id in dry }
+
+    fun waterAll(player: Player, millis: Long = System.currentTimeMillis()) {
+        grow(player, millis)
+        for (slot in player.inv.indices) {
+            val obj = player.inv[slot] ?: continue
+            val chain = dry[obj.id] ?: continue
+            player.inv[slot] = InvObj(chain.wet, obj.count)
+        }
+    }
+
     fun grow(player: Player, millis: Long = System.currentTimeMillis()) {
         val cycle = FarmingClock.cycle(player, 5, millis).toInt()
         val previous = player.vars[CLOCK]

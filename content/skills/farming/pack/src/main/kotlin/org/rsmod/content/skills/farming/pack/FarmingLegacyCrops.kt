@@ -10,12 +10,10 @@ private const val ALLOTMENT_SAVE_HIGH = 180
 private const val HERB_SAVE_HIGH = 80
 private const val HERB_DISEASE_MAX = 26
 
-/** Diseased herbs die on the next slower (40-minute) tick. */
+/** Diseased crops die on the next slower growth tick than their healthy cycle. */
 private const val HERB_DEATH_MINUTES = 40
-
-// UNVERIFIED: allotments and flowers die one growth cycle after disease (guess)
-private const val INHERITED_ALLOTMENT_DEATH = ALLOTMENT_MINUTES
-private const val INHERITED_FLOWER_DEATH = FLOWER_MINUTES
+private const val ALLOTMENT_DEATH_MINUTES = 20
+private const val FLOWER_DEATH_MINUTES = 10
 
 /** `seedling`, `1`..`stages-1`, `fullygrown` under one loc prefix. */
 internal fun growArt(seed: String, prefix: String, stages: Int): List<String> =
@@ -61,7 +59,7 @@ private fun allotment(
     saveHigh = saveHigh,
     protection = protection,
     diseaseLegacy = true,
-    deathMinutes = INHERITED_ALLOTMENT_DEATH,
+    deathMinutes = ALLOTMENT_DEATH_MINUTES,
 )
 
 private fun flower(
@@ -98,7 +96,7 @@ private fun flower(
     harvestLevelDivisor = harvestLevelDivisor,
     harvest = "BATCH",
     diseaseLegacy = true,
-    deathMinutes = INHERITED_FLOWER_DEATH,
+    deathMinutes = FLOWER_DEATH_MINUTES,
 )
 
 private fun herb(
@@ -187,7 +185,7 @@ internal val LEGACY_CROPS: List<CropSpec> =
             saveLow = 148,
             saveHigh = 195,
             diseaseLegacy = true,
-            deathMinutes = INHERITED_ALLOTMENT_DEATH,
+            deathMinutes = ALLOTMENT_DEATH_MINUTES,
         ),
         // UNVERIFIED: Huasca save threshold 58; another estimate gives 59 (guess)
         herb("huasca", 28, "huasca", "obj.unidentified_huasca", 65, 86.5, 110.0, "herb_huasca", 58),

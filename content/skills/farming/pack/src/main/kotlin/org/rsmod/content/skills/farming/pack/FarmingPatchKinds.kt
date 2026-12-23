@@ -24,6 +24,8 @@ internal val FARMING_PATCH_KINDS: List<PatchKindSpec> =
                     PatchSpec("loc.farming_veg_patch_15", "varp.farming_patch_25", "prifddinas_allotment_flower", CoordGrid(3288, 6095, 0)),
                     PatchSpec("loc.farming_veg_patch_16", "varp.farming_patch_31", "ortus_farm", CoordGrid(1581, 3098, 0)),
                     PatchSpec("loc.farming_veg_patch_17", "varp.farming_patch_32", "ortus_farm", CoordGrid(1585, 3094, 0)),
+                    PatchSpec("loc.farming_veg_patch_12", "varp.farming_patch_54", "farming_guild_allotment", CoordGrid(1269, 3734, 0)),
+                    PatchSpec("loc.farming_veg_patch_13", "varp.farming_patch_55", "farming_guild_allotment", CoordGrid(1269, 3725, 0)),
                 ),
             diseaseFree =
                 listOf(
@@ -68,6 +70,13 @@ internal val FARMING_PATCH_KINDS: List<PatchKindSpec> =
                     variable = "varbit.sote", minimum = 200,
                     message = "You need to complete Song of the Elves to use this patch."),
             ),
+            scarecrowArt =
+                listOf(
+                    "loc.farming_scarecrow_weeds_3",
+                    "loc.farming_scarecrow_weeds_2",
+                    "loc.farming_scarecrow_weeds_1",
+                    "loc.farming_scarecrow",
+                ),
         ),
         PatchKindSpec(
             kind = "HERB",
@@ -129,6 +138,14 @@ internal val FARMING_PATCH_KINDS: List<PatchKindSpec> =
             diseaseFree =
                 listOf(
                     SiteRule("falador_park_tree", "varbit.falador_diary_elite_complete", 1),
+                ),
+        ),
+        PatchKindSpec(
+            kind = "CELASTRUS",
+            row = "dbrow.farming_patch_celastrus",
+            patches =
+                listOf(
+                    PatchSpec("loc.farming_celastrus_patch_1", "varp.farming_patch_53", "farming_guild_celastrus", CoordGrid(1243, 3749, 0)),
                 ),
         ),
     )

@@ -142,3 +142,12 @@ thieving_stall_mor_ul_rek_ore = 62788
 thieving_stall_sophanem_tea = 62798
 thieving_stall_contact_tea = 62799
 thieving_pickpocket_tol_builder = 62780
+thieving_pickpocket_villager = 58200
+
+[gamevals.varn]
+blackjack_knocked_out_until = 57800
+blackjack_provoked_until = 57801
+blackjack_lured_until = 57802
+
+[gamevals.enum]
+blackjack_stun_ticks = 58200

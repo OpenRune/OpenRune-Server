@@ -1,0 +1,13 @@
+[[varbit]]
+isServerOnly = true
+id = "varbit.diary_loose_dagannoth_bones"
+varp = "varp.diary_dailies"
+startBit = 15
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.diary_loose_dragon_bones"
+varp = "varp.diary_dailies"
+startBit = 16
+endBit = 16

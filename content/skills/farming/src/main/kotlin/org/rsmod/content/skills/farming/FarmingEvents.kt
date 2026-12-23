@@ -42,8 +42,25 @@ enum class CureResult {
     NOT_DISEASED,
     DEAD,
     PRUNE_ONLY,
+    CURE_ONLY,
     UNPAID,
     CURED,
+}
+
+enum class FellResult {
+    NO_TREE,
+    UNPAID,
+    FELLED,
+}
+
+enum class GuardResult {
+    EMPTY,
+    DEAD,
+    DISEASED,
+    GROWN,
+    ALREADY,
+    UNPAID,
+    GUARDED,
 }
 
 enum class TreatResult {

@@ -99,6 +99,30 @@ class FarmingGrowthTest {
     }
 
     @Test
+    fun `a guarded crop skips the roll`() {
+        val guam = crop("obj.guam_seed")
+        val minute = guam.cycleMinutes.toLong()
+        val growing = planted(guam).copy(stage = 1, guarded = true)
+        val next = replay(patchFor(guam), growing, minute - 1, minute, 0, FixedRandom(roll = 0))
+        assertEquals(growing.copy(stage = 2), next)
+    }
+
+    @Test
+    fun `a scarecrow protects only sweetcorn on its own site and outlives the weeds`() {
+        val flower = FarmingPatches.all.first { it.kind == PatchKind.FLOWER }
+        val near = FarmingPatches.all.first { it.kind == PatchKind.ALLOTMENT && it.site == flower.site }
+        val far = FarmingPatches.all.first { it.kind == PatchKind.ALLOTMENT && it.site != flower.site }
+        val scarecrow = PatchState().empty().copy(scarecrow = true)
+        val sweetcorn = crop("obj.sweetcorn_seed")
+        assertTrue(scarecrow.protectsAllotment(flower, near, sweetcorn))
+        assertEquals(false, scarecrow.protectsAllotment(flower, far, sweetcorn))
+        assertEquals(false, scarecrow.protectsAllotment(flower, near, crop("obj.potato_seed")))
+        val overgrown = replay(flower, scarecrow, 0, 60, 0)
+        assertEquals(PatchState(weeds = 0, scarecrow = true), overgrown)
+        assertTrue(overgrown.protectsAllotment(flower, near, sweetcorn))
+    }
+
+    @Test
     fun `disease-free patches skip the roll`() {
         val guam = crop("obj.guam_seed")
         val patch = patchFor(guam)

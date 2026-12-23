@@ -78,7 +78,8 @@ constructor(
                     dropType = droppedRemains,
                     dropCoords = dropCoords,
                     duration = duration,
-                    objRepo = objRepo
+                    objRepo = objRepo,
+                    npc = this,
                 )
 
                 var dropConsumed = false
@@ -89,7 +90,10 @@ constructor(
                     }
                 }
                 if (!dropConsumed) {
-                    val spawned = objRepo.add(droppedRemains, dropCoords, duration, hero)
+                    val dropped =
+                        deathDropHooks.firstNotNullOfOrNull { it.replaceDrop(ctx) }
+                            ?: droppedRemains
+                    val spawned = objRepo.add(dropped, dropCoords, duration, hero)
                     ClientScripts.lootTrackerAddLoot(
                         hero,
                         visType.id,

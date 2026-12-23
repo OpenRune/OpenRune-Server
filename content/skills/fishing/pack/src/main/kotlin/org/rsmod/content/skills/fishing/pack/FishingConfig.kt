@@ -54,7 +54,7 @@ object FishingConfig {
         method("dbrow.fishing_method_sandworm", 7, "obj.fishing_rod", "obj.piscarilius_sandworms", "seq.human_fishing_casting", "a", "You need a fishing rod to fish here.", altTool = "obj.fishingrod_pearl")
         method("dbrow.fishing_method_dark_crab_cage", 8, "obj.lobster_pot", "obj.wilderness_fishing_bait", "seq.human_lobster", "a", "You need a lobster pot to catch these fish.")
         method("dbrow.fishing_method_barbarian", 9, "obj.brut_fishing_rod", "obj.fishing_bait", "seq.human_fishing_casting", "a", "You need a barbarian rod to fish here.", altTool = "obj.fishingrod_pearl_brut")
-        method("dbrow.fishing_method_barehand", 10, null, null, "seq.human_harpoon", "a", "You need to learn how to fish with your bare hands first.")
+        method("dbrow.fishing_method_barehand", 10, null, null, "seq.brut_player_hand_fishing_ready", "a", "You need to learn how to fish with your bare hands first.")
     }
 
     const val S_ID = 0

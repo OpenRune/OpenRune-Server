@@ -483,6 +483,126 @@ object Herblore {
                     category("Potions")
                 }
             }
+            row("dbrow.herblore_antivenom_1") {
+                production {
+                    input("obj.antidote++1")
+                    input("obj.snakeboss_scale", 5)
+                    statReq("stat.herblore", 87)
+                    xp(300)
+                    output("obj.antivenom1")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_antivenom_2") {
+                production {
+                    input("obj.antidote++2")
+                    input("obj.snakeboss_scale", 10)
+                    statReq("stat.herblore", 87)
+                    xp(600)
+                    output("obj.antivenom2")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_antivenom_3") {
+                production {
+                    input("obj.antidote++3")
+                    input("obj.snakeboss_scale", 15)
+                    statReq("stat.herblore", 87)
+                    xp(900)
+                    output("obj.antivenom3")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_antivenom_4") {
+                production {
+                    input("obj.antidote++4")
+                    input("obj.snakeboss_scale", 20)
+                    statReq("stat.herblore", 87)
+                    xp(1200)
+                    output("obj.antivenom4")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_unf_1") {
+                production {
+                    input("obj.1dosestatrestore")
+                    input("obj.garlic")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_unfinished_guthix_balance_1")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_1") {
+                production {
+                    input("obj.burgh_unfinished_guthix_balance_1")
+                    input("obj.silver_dust")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_guthix_balance_1")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_unf_2") {
+                production {
+                    input("obj.2dosestatrestore")
+                    input("obj.garlic")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_unfinished_guthix_balance_2")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_2") {
+                production {
+                    input("obj.burgh_unfinished_guthix_balance_2")
+                    input("obj.silver_dust")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_guthix_balance_2")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_unf_3") {
+                production {
+                    input("obj.3dosestatrestore")
+                    input("obj.garlic")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_unfinished_guthix_balance_3")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_3") {
+                production {
+                    input("obj.burgh_unfinished_guthix_balance_3")
+                    input("obj.silver_dust")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_guthix_balance_3")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_unf_4") {
+                production {
+                    input("obj.4dosestatrestore")
+                    input("obj.garlic")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_unfinished_guthix_balance_4")
+                    category("Potions")
+                }
+            }
+            row("dbrow.herblore_guthix_balance_4") {
+                production {
+                    input("obj.burgh_unfinished_guthix_balance_4")
+                    input("obj.silver_dust")
+                    statReq("stat.herblore", 22)
+                    xp(250)
+                    output("obj.burgh_guthix_balance_4")
+                    category("Potions")
+                }
+            }
             row("dbrow.herblore_stamina_potion_1") {
                 production {
                     input("obj.1dose2energy")

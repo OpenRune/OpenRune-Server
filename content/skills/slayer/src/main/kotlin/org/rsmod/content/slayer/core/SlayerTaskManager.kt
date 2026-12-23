@@ -29,6 +29,15 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
+private const val SLAYER_TOWER_XP_PER_TIER = 0.025
+private val MORYTANIA_REWARDS =
+    listOf(
+        "varbit.morytania_easy_reward",
+        "varbit.morytania_medium_reward",
+        "varbit.morytania_hard_reward",
+        "varbit.morytania_elite_reward",
+    )
+
 object SlayerTaskManager {
 
     val tasks: Map<SlayerMastersRow, List<SlayerMasterTaskRow>> = run {
@@ -125,13 +134,21 @@ object SlayerTaskManager {
                 } else {
                     xp
                 }
-            player.statAdvance("stat.slayer", boosted)
+            player.statAdvance("stat.slayer", boosted * slayerTowerModifier(player))
         }
 
         if (newCount == 0) {
             completeTask(player, eventBus)
         }
         return true
+    }
+
+    private fun slayerTowerModifier(player: Player): Double {
+        val inTower =
+            player.coords.x in 3403..3453 &&
+                (player.coords.z in 3529..3582 || player.coords.z in 9927..9981)
+        val tiers = if (inTower) MORYTANIA_REWARDS.count { player.vars[it] != 0 } else 0
+        return 1.0 + tiers * SLAYER_TOWER_XP_PER_TIER
     }
 
     private fun completeTask(player: Player, eventBus: EventBus) {

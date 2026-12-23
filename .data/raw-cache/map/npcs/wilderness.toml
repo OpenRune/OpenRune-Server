@@ -2405,46 +2405,6 @@ npc = "npc.wbr_poisonspider"
 coords = "0_51_59_9_19"
 
 [[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_11_42"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_18_49"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_1_36"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_23_23"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_2_21"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_31_54"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_35_2"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_37_13"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_41_30"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_42_47"
-
-[[spawn]]
 npc = "npc.wilderness_ankou"
 coords = "0_46_58_16_32"
 

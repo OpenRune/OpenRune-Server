@@ -237,3 +237,21 @@ id = "varp.farming_patch_52"
 isServerOnly = true
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_53"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_54"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_55"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"

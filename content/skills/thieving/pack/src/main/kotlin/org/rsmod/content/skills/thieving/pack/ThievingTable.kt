@@ -25,6 +25,7 @@ object ThievingTable {
     const val COL_OP = 18
     const val COL_POCKET_NAME = 19
     const val COL_ROGUE_BONUS_COINS = 20
+    const val COL_KNOCK_OUT_XP = 21
 
     const val COL_STALL_LOC = 0
     const val COL_STALL_EMPTY_LOC = 1
@@ -46,6 +47,8 @@ object ThievingTable {
     private const val SILK_STALL_ROCKY_CHANCE = 68_926
     private const val TEA_STALL_ROCKY_CHANCE = 68_926
     private const val VEG_STALL_ROCKY_CHANCE = 206_777
+    private const val KNOCK_OUT_XP = 100
+    private const val VILLAGER_KNOCK_OUT_XP = 80
     private const val DEFAULT_CAUGHT_SHOUT = "What do you think you're doing?"
 
     fun pickpockets() =
@@ -71,6 +74,7 @@ object ThievingTable {
             column("op", COL_OP, VarType.INT)
             column("pocket_name", COL_POCKET_NAME, VarType.STRING)
             column("rogue_bonus_coins", COL_ROGUE_BONUS_COINS, VarType.INT)
+            column("knock_out_xp", COL_KNOCK_OUT_XP, VarType.INT)
 
             fun target(
                 row: String,
@@ -93,6 +97,7 @@ object ThievingTable {
                 op: Int = DEFAULT_OP,
                 pocketName: String? = null,
                 rogueBonusCoins: Int? = null,
+                knockOutXp: Int? = null,
             ) =
                 row(row) {
                     column(COL_LOOT_TABLE, lootTable)
@@ -108,8 +113,8 @@ object ThievingTable {
                     column(COL_STUN_DAMAGE_MAX, stunDamage.last)
                     column(COL_STUN_TICKS, stunTicks)
                     column(COL_CAUGHT_SHOUT, caughtShout)
-                    if (pouch != null) {
-                        columnRSCM(COL_COIN_POUCH, pouch)
+                    if (pouch != null) columnRSCM(COL_COIN_POUCH, pouch)
+                    if (pouch != null || pouchCoins != 0..0) {
                         column(COL_POUCH_COINS_MIN, pouchCoins.first)
                         column(COL_POUCH_COINS_MAX, pouchCoins.last)
                     }
@@ -120,6 +125,7 @@ object ThievingTable {
                     column(COL_OP, op)
                     if (pocketName != null) column(COL_POCKET_NAME, pocketName)
                     if (rogueBonusCoins != null) column(COL_ROGUE_BONUS_COINS, rogueBonusCoins)
+                    if (knockOutXp != null) column(COL_KNOCK_OUT_XP, knockOutXp)
                 }
 
             target(
@@ -555,6 +561,7 @@ object ThievingTable {
                 npcs = listOf("npc.feud_arabian_guard2_1", "npc.feud_arabian_guard2_2"),
                 pouch = "obj.pickpocket_coin_pouch_bandit2",
                 pouchCoins = 40..40,
+                knockOutXp = KNOCK_OUT_XP,
                 lowercaseName = true,
             )
             target(
@@ -589,6 +596,7 @@ object ThievingTable {
                 npcs = listOf("npc.feud_arabian_guard1_1", "npc.feud_arabian_guard1_2"),
                 pouch = "obj.pickpocket_coin_pouch_bandit",
                 pouchCoins = 50..50,
+                knockOutXp = KNOCK_OUT_XP,
                 lowercaseName = true,
             )
             target(
@@ -602,6 +610,26 @@ object ThievingTable {
                 npcs = listOf("npc.feud_egyptian_doorman_2"),
                 pouch = "obj.pickpocket_coin_pouch_menaphite",
                 pouchCoins = 60..60,
+                knockOutXp = KNOCK_OUT_XP,
+                pocketName = "the Menaphite",
+            )
+            target(
+                "dbrow.thieving_pickpocket_villager",
+                lootTable = "villager",
+                level = 30,
+                xp = 0,
+                low = 0,
+                high = 0,
+                stunDamage = 1..1,
+                npcs =
+                    listOf(
+                        "npc.feud_villager_1_3",
+                        "npc.feud_villager_2_3",
+                        "npc.feud_villager_3_3",
+                    ),
+                pouchCoins = 5..5,
+                lowercaseName = true,
+                knockOutXp = VILLAGER_KNOCK_OUT_XP,
             )
         }
 

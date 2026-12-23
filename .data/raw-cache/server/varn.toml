@@ -324,6 +324,16 @@ id = "varn.protect_ranged"
 
 [[varn]]
 id = "varn.protect_magic"
+
+[[varn]]
+id = "varn.blackjack_knocked_out_until"
+
+[[varn]]
+id = "varn.blackjack_provoked_until"
+
+[[varn]]
+id = "varn.blackjack_lured_until"
+
 [[varn]]
 id = "varn.nex_special_in"
 [[varn]]

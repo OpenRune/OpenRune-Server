@@ -7,12 +7,15 @@ import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.other.diaries.DiaryRewards
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** Talk-to dialogue for Falador's non-shop NPCs, taken from the wiki's standard transcripts. */
-class FaladorTownsfolkScript @Inject constructor(private val objRepo: ObjRepository) :
+class FaladorTownsfolkScript
+@Inject
+constructor(private val objRepo: ObjRepository, private val diaryRewards: DiaryRewards) :
     PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.rd_teleporter_guy") { startDialogue(it.npc) { sirTiffy() } }
@@ -241,6 +244,7 @@ class FaladorTownsfolkScript @Inject constructor(private val objRepo: ObjReposit
                     "Just complete the tasks in the Falador area so they're ticked off, then come and " +
                         "speak to me for your rewards.",
                 )
+                with(diaryRewards) { claimDiaryRewards("npc.white_knight_diary") }
             }
             else -> return false
         }

@@ -1,0 +1,7 @@
+[gamevals.enum]
+jewellery_enchant_result = 64770
+jewellery_enchant_spell = 64771
+humidify_vessels = 64772
+
+[gamevals.queue]
+plank_make = 64480

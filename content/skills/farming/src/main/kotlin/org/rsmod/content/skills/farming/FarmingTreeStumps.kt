@@ -32,8 +32,11 @@ class FarmingTreeStumps @Inject constructor(private val farming: FarmingService)
 
     internal fun regrow(player: Player, patch: PatchDef) {
         val state = farming.stored(player, patch)
-        if (state.phase == Phase.STUMP) farming.store(player, patch, state.copy(phase = Phase.CHECKED))
+        if (state.regrows) farming.store(player, patch, state.copy(phase = Phase.CHECKED))
     }
+
+    private val PatchState.regrows: Boolean
+        get() = phase == Phase.STUMP && crop?.harvest == HarvestModel.CHOP
 
     internal fun regrowAll(player: Player) {
         FarmingPatches.all.forEach { regrow(player, it) }
@@ -41,7 +44,7 @@ class FarmingTreeStumps @Inject constructor(private val farming: FarmingService)
 
     // TODO: how a stump saved at logout regrows is uncaptured; until then the countdown restarts.
     internal fun resume(player: Player) {
-        if (FarmingPatches.all.any { farming.stored(player, it).phase == Phase.STUMP }) {
+        if (FarmingPatches.all.any { farming.stored(player, it).regrows }) {
             player.softTimer(TIMER, REGROW_TICKS)
         }
     }

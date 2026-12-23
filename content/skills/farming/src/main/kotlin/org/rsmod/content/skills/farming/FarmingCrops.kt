@@ -10,6 +10,9 @@ internal const val DIBBER: String = "obj.dibber"
 internal const val SPADE: String = "obj.spade"
 internal const val PLANT_CURE: String = "obj.plant_cure"
 internal const val WEEDS: String = "obj.weeds"
+internal const val SCARECROW: String = "obj.scarecrow_complete"
+internal const val SECATEURS: String = "obj.secateurs"
+internal const val MAGIC_SECATEURS: String = "obj.fairy_enchanted_secateurs"
 
 internal const val NOTHING: String = "Nothing interesting happens."
 
@@ -29,7 +32,8 @@ enum class PatchKind {
     ALLOTMENT,
     FLOWER,
     HERB,
-    TREE;
+    TREE,
+    CELASTRUS;
 
     val label: String
         get() = if (this == ALLOTMENT) "allotment" else "${name.lowercase().replace('_', ' ')} patch"
@@ -40,7 +44,7 @@ enum class PatchKind {
 
     /** Planted as a potted sapling with a spade rather than a seed with a dibber. */
     val sapling: Boolean
-        get() = this == TREE
+        get() = this == TREE || this == CELASTRUS
 
     /** Crops cured by pruning with secateurs rather than plant cure. */
     val prunes: Boolean
@@ -65,7 +69,11 @@ data class CropArt(
     val dead: List<Int> = emptyList(),
     val produce: Int? = null,
     val stump: Int? = null,
+    val harvest: List<Int> = emptyList(),
 )
+
+/** What a gardener asks to protect a crop; [label] is how gardeners word it. */
+data class Payment(val obj: String, val count: Int, val label: String)
 
 data class Crop(
     val index: Int,
@@ -93,9 +101,15 @@ data class Crop(
     val deathMinutes: Int? = null,
     val roots: String? = null,
     val woodLoc: String? = null,
+    val payment: Payment? = null,
+    val pruneLeaves: String? = null,
 ) {
     val checksHealth: Boolean
         get() = checkXp > 0.0
+
+    /** Bark is stripped off a tree that stays up until it is chopped down and its stump dug out. */
+    val standsAfterHarvest: Boolean
+        get() = harvest == HarvestModel.LIVES && art.stump != null
 
     /**
      * Whether this crop's harvest is source-backed: unsourced yields (null save constants) stay
@@ -134,6 +148,7 @@ private fun FarmingCropRow.toCrop(indices: Map<Int, Int>): Crop =
                 dead = artDead,
                 produce = artProduce,
                 stump = artStump,
+                harvest = artHarvest,
             ),
         harvest = HarvestModel.valueOf(harvest),
         checkXp = checkXp / 10.0,
@@ -149,6 +164,8 @@ private fun FarmingCropRow.toCrop(indices: Map<Int, Int>): Crop =
         deathMinutes = deathMinutes,
         roots = roots?.internalName,
         woodLoc = woodLoc?.internalName,
+        payment = payment.singleOrNull()?.let { Payment(it.t0.internalName, it.t1, it.t2) },
+        pruneLeaves = pruneLeaves?.internalName,
     )
 
 object FarmingCrops {
