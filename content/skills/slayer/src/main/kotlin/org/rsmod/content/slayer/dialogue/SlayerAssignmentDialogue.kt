@@ -170,10 +170,12 @@ object SlayerAssignmentDialogue {
     }
 
     // UNVERIFIED: the wording of the live offer.
-    private suspend fun Dialogue.offerJadChallenge(): Boolean {
+    suspend fun Dialogue.offerJadChallenge(): Boolean {
+        SlayerTaskManager.openJadOffer(access.player, access.mapClock)
         chatNpc(quiz, "You can take on TzTok-Jad instead of the TzHaar, if you're up to it.")
         val accepted =
             choice2("I'll take on TzTok-Jad.", true, "I'll stick with the TzHaar.", false)
+        SlayerTaskManager.closeJadOffer(access.player)
         if (accepted) SlayerTaskManager.acceptJadChallenge(access.player)
         return accepted
     }

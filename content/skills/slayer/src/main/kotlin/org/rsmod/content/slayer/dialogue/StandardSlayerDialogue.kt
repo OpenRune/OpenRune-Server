@@ -208,6 +208,11 @@ object StandardSlayerDialogue {
             return
         }
 
+        if (SlayerTaskManager.hasOpenJadOffer(access.player, access.mapClock)) {
+            reofferJadChallenge()
+            return
+        }
+
         val count = access.vars["varp.slayer_count"]
         val monster = currentTask.nameUppercase
         if (ineligibleForTask()) {
@@ -218,6 +223,13 @@ object StandardSlayerDialogue {
         chatNpc(neutral, activeTaskMessage(profile.activeTaskStyle, monster, count))
         if (profile.supportsTaskSkip && masterDoesNotHaveCurrentTask(access, npcId)) {
             offerTuraelReroll(npcId)
+        }
+    }
+
+    private suspend fun Dialogue.reofferJadChallenge() {
+        val accepted = with(SlayerAssignmentDialogue) { offerJadChallenge() }
+        if (accepted) {
+            chatNpc(neutral, "Your new task is to kill 1 TzTok-Jad.")
         }
     }
 

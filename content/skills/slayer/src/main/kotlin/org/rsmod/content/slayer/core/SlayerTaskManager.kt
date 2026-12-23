@@ -36,6 +36,9 @@ object SlayerTaskManager {
         SlayerMastersRow.all().associateWith { tasksByMaster[it.masterId].orEmpty() }
     }
 
+    private const val JAD_OFFER_VARP = "varp.slayer_jad_offer"
+    private const val JAD_OFFER_TICKS = 100
+
     val slayerTargets = SlayerTaskRow.all()
 
     val slayerMasterNpcs = tasks.keys.flatMap { it.npcIds }
@@ -47,7 +50,20 @@ object SlayerTaskManager {
     private val jadNpcId = "npc.tzhaar_fightcave_swarm_boss".asRSCM(RSCMType.NPC)
 
     fun canTakeJadChallenge(player: Player): Boolean =
-        player.vars["varp.slayer_target"] == tzhaarTaskId
+        player.vars["varp.slayer_target"] == tzhaarTaskId &&
+            player.vars["varp.slayer_count"] == player.vars["varp.slayer_count_original"]
+
+    fun openJadOffer(player: Player, cycle: Int) {
+        VarPlayerIntMapSetter.set(player, JAD_OFFER_VARP, cycle + JAD_OFFER_TICKS)
+    }
+
+    fun closeJadOffer(player: Player) {
+        VarPlayerIntMapSetter.set(player, JAD_OFFER_VARP, 0)
+    }
+
+    /** An offer closed without an answer can be taken up again for a minute. */
+    fun hasOpenJadOffer(player: Player, cycle: Int): Boolean =
+        cycle < player.vars[JAD_OFFER_VARP] && canTakeJadChallenge(player)
 
     fun acceptJadChallenge(player: Player) {
         VarPlayerIntMapSetter.set(player, "varp.slayer_target", jadTaskId)
