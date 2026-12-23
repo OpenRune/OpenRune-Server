@@ -1,0 +1,87 @@
+[gamevals.varp]
+gotr_points = 65433
+gotr_searches = 65432
+gotr_recharge_limits = 65431
+
+[gamevals.varbit]
+gotr_elemental_points = 65388
+gotr_catalytic_points = 65387
+gotr_pearl_searches = 65386
+gotr_recharge_xp = 65385
+gotr_recharge_energy = 65384
+
+[gamevals.projanim]
+gotr_abyssal_pyramid = 65515
+
+[gamevals.dbtable]
+gotr_portal = 65466
+gotr_shortcut = 65465
+gotr_barrier_site = 65464
+gotr_cell = 65463
+gotr_wave = 65462
+gotr_reward = 65461
+gotr_talisman_reward = 65460
+
+[gamevals.dbrow]
+gotr_portal_air = 63398
+gotr_portal_water = 63350
+gotr_portal_earth = 63349
+gotr_portal_fire = 63348
+gotr_portal_mind = 63347
+gotr_portal_body = 63346
+gotr_portal_cosmic = 63345
+gotr_portal_chaos = 63344
+gotr_portal_nature = 63343
+gotr_portal_law = 63342
+gotr_portal_death = 63341
+gotr_portal_blood = 63340
+gotr_shortcut_east = 63339
+gotr_shortcut_south_east = 63338
+gotr_shortcut_south_west = 63337
+gotr_shortcut_south = 63336
+gotr_barrier_site_east = 63335
+gotr_barrier_site_north_east_outer = 63334
+gotr_barrier_site_north_east_inner = 63333
+gotr_barrier_site_north = 63332
+gotr_barrier_site_north_west_inner = 63331
+gotr_barrier_site_north_west_outer = 63330
+gotr_barrier_site_west = 63329
+gotr_cell_weak = 63328
+gotr_cell_medium = 63327
+gotr_cell_strong = 63326
+gotr_cell_overcharged = 63325
+gotr_wave_0 = 63324
+gotr_wave_15 = 63323
+gotr_wave_24 = 63322
+gotr_wave_60 = 63321
+gotr_wave_38 = 63320
+gotr_wave_67 = 63319
+gotr_wave_78 = 63316
+gotr_reward_air_rune = 63315
+gotr_reward_water_rune = 63314
+gotr_reward_earth_rune = 63313
+gotr_reward_fire_rune = 63312
+gotr_reward_mind_rune = 63311
+gotr_reward_body_rune = 63310
+gotr_reward_chaos_rune = 63309
+gotr_reward_cosmic_rune = 63308
+gotr_reward_nature_rune = 63307
+gotr_reward_law_rune = 63306
+gotr_reward_death_rune = 63305
+gotr_reward_blood_rune = 63299
+gotr_reward_abyssal_pearls = 63298
+gotr_reward_intricate_pouch = 63297
+gotr_reward_abyssal_ashes = 63296
+gotr_reward_needle = 63295
+gotr_talisman_reward_air = 63278
+gotr_talisman_reward_water = 63277
+gotr_talisman_reward_earth = 63276
+gotr_talisman_reward_fire = 63275
+gotr_talisman_reward_mind = 63274
+gotr_talisman_reward_body = 63273
+gotr_talisman_reward_chaos = 63272
+gotr_talisman_reward_cosmic = 63271
+gotr_talisman_reward_nature = 63270
+gotr_talisman_reward_elemental = 63269
+gotr_talisman_reward_law = 63268
+gotr_talisman_reward_death = 63267

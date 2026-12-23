@@ -702,13 +702,6 @@ object MapTransportStylesTable {
                 arriveMessages = listOf("You enter the cave."),
             )
             style(
-                "dbrow.map_transport_style_bloodtemple_exit_portal",
-                locs = listOf("loc.bloodtemple_exit_portal"),
-                arriveMessages = listOf("You step through the portal..."),
-                messageType = FILTERED,
-                arriveSound = "synth.teleport_all",
-            )
-            style(
                 "dbrow.map_transport_style_fever_gangplank_exit_harmless",
                 locs = listOf("loc.fever_gangplank_exit_harmless"),
                 arriveMessages = listOf("You cross the plank onto the dock."),

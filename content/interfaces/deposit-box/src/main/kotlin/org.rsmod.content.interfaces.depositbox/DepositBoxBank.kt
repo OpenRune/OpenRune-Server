@@ -4,6 +4,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.scripts.BankInvScript
 import org.rsmod.content.interfaces.bank.selectedTab
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 
 /** A deposit box only deposits into the main tab, so each deposit runs with the main tab selected and the player's tab selection in the bank is restored afterward. */
@@ -38,6 +39,21 @@ internal fun ProtectedAccess.bankDepositInv(bankInv: BankInvScript): Boolean {
     val freeBefore = inv.freeSpace()
     intoMainTab { with(bankInv) { this@bankDepositInv.depositInv() } }
     return inv.freeSpace() != freeBefore
+}
+
+/** Deposits every inventory item that [matches] and returns whether any of them went in. */
+fun ProtectedAccess.depositMatching(
+    bankInv: BankInvScript,
+    matches: (InvObj) -> Boolean,
+): Boolean {
+    var deposited = false
+    for (slot in inv.indices) {
+        val obj = inv[slot] ?: continue
+        if (matches(obj) && bankDeposit(bankInv, slot, Int.MAX_VALUE, inv)) {
+            deposited = true
+        }
+    }
+    return deposited
 }
 
 internal fun ProtectedAccess.bankDepositWorn(bankInv: BankInvScript): Boolean {

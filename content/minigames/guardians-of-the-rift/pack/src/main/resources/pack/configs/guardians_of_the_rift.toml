@@ -1,0 +1,204 @@
+[[varp]]
+id = "varp.gotr_points"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.gotr_elemental_points"
+varp = "varp.gotr_points"
+startBit = 0
+endBit = 10
+
+[[varbit]]
+id = "varbit.gotr_catalytic_points"
+varp = "varp.gotr_points"
+startBit = 11
+endBit = 21
+
+[[varbit]]
+id = "varbit.gotr_pearl_searches"
+varp = "varp.gotr_points"
+startBit = 22
+endBit = 30
+
+[[varp]]
+id = "varp.gotr_searches"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.gotr_recharge_limits"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.gotr_recharge_xp"
+varp = "varp.gotr_recharge_limits"
+startBit = 0
+endBit = 11
+
+[[varbit]]
+id = "varbit.gotr_recharge_energy"
+varp = "varp.gotr_recharge_limits"
+startBit = 12
+endBit = 20
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.gotr_abyssal_pyramid"
+startHeight = 100
+endHeight = 146
+delay = 25
+angle = 15
+lengthAdjustment = 35
+progress = 11
+stepMultiplier = 0
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_abyssal_leech"
+inherit = "npc.gotr_abyssal_leech"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_abyssal_walker"
+inherit = "npc.gotr_abyssal_walker"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_abyssal_pyramid"
+inherit = "npc.gotr_abyssal_pyramid"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_air"
+inherit = "npc.gotr_guardian_air"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_water"
+inherit = "npc.gotr_guardian_water"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_earth"
+inherit = "npc.gotr_guardian_earth"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_fire"
+inherit = "npc.gotr_guardian_fire"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_mind"
+inherit = "npc.gotr_guardian_mind"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_chaos"
+inherit = "npc.gotr_guardian_chaos"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_death"
+inherit = "npc.gotr_guardian_death"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_guardian_blood"
+inherit = "npc.gotr_guardian_blood"
+defaultMode = "None"
+blockWalk = "None"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier1"
+inherit = "npc.gotr_barrier_npc_tier1"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier1_large"
+inherit = "npc.gotr_barrier_npc_tier1_large"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier2"
+inherit = "npc.gotr_barrier_npc_tier2"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier2_large"
+inherit = "npc.gotr_barrier_npc_tier2_large"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier3"
+inherit = "npc.gotr_barrier_npc_tier3"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier3_large"
+inherit = "npc.gotr_barrier_npc_tier3_large"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier4"
+inherit = "npc.gotr_barrier_npc_tier4"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"
+
+[[npc]]
+isServerOnly = true
+id = "npc.gotr_barrier_npc_tier4_large"
+inherit = "npc.gotr_barrier_npc_tier4_large"
+defaultMode = "None"
+blockWalk = "None"
+[npc.params]
+"param.headbar" = "headbar.health_50"

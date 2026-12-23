@@ -146,6 +146,9 @@ class AltarEvents @Inject constructor(
         val exitPortal = altar.exitPortal ?: return
         val exit = altar.exit ?: return
         onOpLoc1(exitPortal.internalName) {
+            if (vars["varbit.gotr_is_playing"] == 1 && publish(AltarExitEvent(altar))) {
+                return@onOpLoc1
+            }
             mes("You step through the portal...", ChatType.Spam)
             telejump(exit)
             soundSynth("synth.teleport_all")

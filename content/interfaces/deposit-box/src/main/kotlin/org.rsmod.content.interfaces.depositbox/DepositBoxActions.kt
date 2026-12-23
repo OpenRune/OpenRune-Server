@@ -1,6 +1,7 @@
 package org.rsmod.content.interfaces.depositbox
 
 import dev.openrune.ServerCacheManager
+import org.rsmod.api.player.ironman.IronmanRestrictions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -22,7 +23,6 @@ deposit box will deposit the full stack. Otherwise, it will prompt for the quant
 The varbit value appears inverted, so the naming is inverted in code to reflect this.  */
 internal val ProtectedAccess.opLocUDepositAll by boolVarBit("varbit.bank_depositbox_oplocu_askquantity")
 
-
 /** Matches QuantityMode.varValue except swaps the 10 and All values. */
 private fun QuantityMode.toDepositBoxMode(): Int =
     when (this) {
@@ -38,7 +38,6 @@ private fun quantityModeOf(depositBoxMode: Int): QuantityMode =
         QuantityMode.All.varValue -> QuantityMode.Ten
         else -> QuantityMode.entries.firstOrNull { it.varValue == depositBoxMode } ?: QuantityMode.One
     }
-
 
 /** Selected quantity button. Writing it persists the selection and updates the client render state. */
 internal var ProtectedAccess.depositQuantityMode: QuantityMode
@@ -98,6 +97,14 @@ internal suspend fun ProtectedAccess.requestDepositQuantity(count: Int): Int {
         )
     }
     return amount ?: countDialog("How many would you like to deposit? 1 - ${count.formatAmount}")
+}
+
+suspend fun ProtectedAccess.openDepositBox() {
+    arriveDelay()
+    if (IronmanRestrictions.blockUimBank(player)) {
+        return
+    }
+    ifOpenMainModal(DepositBoxConstants.INTERFACE_MAIN)
 }
 
 internal fun ProtectedAccess.playDepositAnim() {
