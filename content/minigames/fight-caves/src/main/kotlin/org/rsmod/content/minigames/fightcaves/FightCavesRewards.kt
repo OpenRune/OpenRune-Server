@@ -43,8 +43,8 @@ internal class FightCavesRewards @Inject constructor(private val objRepo: ObjRep
         CollectionLog.grant(player, FightCaves.FIRE_CAPE)
     }
 
-    fun giveConsolation(player: Player, wave: Int, coords: CoordGrid) {
-        val tokkul = FightCaves.consolationTokkul(wave)
+    fun giveConsolation(player: Player, completedWaves: Int, coords: CoordGrid) {
+        val tokkul = FightCaves.consolationTokkul(completedWaves)
         if (tokkul > 0) player.invAddOrDrop(objRepo, FightCaves.TOKKUL, tokkul, coords = coords)
     }
 
@@ -56,8 +56,8 @@ internal class FightCavesRewards @Inject constructor(private val objRepo: ObjRep
         )
     }
 
-    suspend fun ProtectedAccess.consolationTalk(wave: Int) {
-        if (FightCaves.consolationTokkul(wave) == 0) {
+    suspend fun ProtectedAccess.consolationTalk(completedWaves: Int) {
+        if (completedWaves == 0) {
             masterTalk(BaseMesAnims.sad, "Well I suppose you tried... better luck next time.")
         } else {
             masterTalk(BaseMesAnims.neutral, "Well done in the cave, here take TokKul as reward.")

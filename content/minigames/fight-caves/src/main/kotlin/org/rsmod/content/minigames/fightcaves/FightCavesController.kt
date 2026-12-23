@@ -58,6 +58,7 @@ constructor(
         val wave = player.fcWave
         val startCycle = deps.mapClock.cycle - player.fcElapsedTicks
         val run = FightCaveRun(player.uid, session, player.fcRotation, startCycle)
+        run.completedWaves = wave - 1
         runs[session.id] = run
         deps.worldQueues.add(FIRST_WAVE_DELAY) {
             if (isActive(run) && run.wave == 0) startWave(run, wave)
@@ -195,8 +196,8 @@ constructor(
         player.markNextDeathSafe()
         player.mes("You have been defeated!")
         player.midiJingle("jingle.death2")
-        rewards.giveConsolation(player, run.wave, FightCaves.DEATH_RESPAWN)
-        launchWhenFree(player) { with(rewards) { consolationTalk(run.wave) } }
+        rewards.giveConsolation(player, run.completedWaves, FightCaves.DEATH_RESPAWN)
+        launchWhenFree(player) { with(rewards) { consolationTalk(run.completedWaves) } }
         return true
     }
 
@@ -223,6 +224,7 @@ constructor(
     private fun startWave(run: FightCaveRun, wave: Int) {
         val player = playerOf(run) ?: return
         run.wave = wave
+        run.completedWaves = wave - 1
         player.fcWave = wave
         player.fcElapsedTicks = elapsed(run)
         player.mes("<col=ef1020>Wave: $wave</col>")
@@ -261,6 +263,7 @@ constructor(
     private fun pause(run: FightCaveRun, player: Player, next: Int) {
         run.finished = true
         run.paused = true
+        run.completedWaves = run.wave
         player.fcWave = next
         player.fcElapsedTicks = elapsed(run)
         player.midiSong("midi.silence")

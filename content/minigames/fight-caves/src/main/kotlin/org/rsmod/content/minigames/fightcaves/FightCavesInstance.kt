@@ -85,8 +85,8 @@ internal constructor(
             with(rewards) { victoryTalk() }
             return
         }
-        rewards.giveConsolation(player, run.wave, FightCaves.OUTSIDE)
-        with(rewards) { consolationTalk(run.wave) }
+        rewards.giveConsolation(player, run.completedWaves, FightCaves.OUTSIDE)
+        with(rewards) { consolationTalk(run.completedWaves) }
     }
 
     private companion object {

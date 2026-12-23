@@ -36,5 +36,5 @@ internal object FightCaves {
     fun spawnPoint(wave: Int, index: Int, rotation: Int): CoordGrid =
         ROTATION[(wave - 1 + index + rotation) % ROTATION.size]
 
-    fun consolationTokkul(wave: Int): Int = if (wave < 2) 0 else wave * (wave + 1)
+    fun consolationTokkul(completedWaves: Int): Int = completedWaves * (completedWaves + 1)
 }

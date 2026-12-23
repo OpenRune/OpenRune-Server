@@ -11,6 +11,7 @@ internal class FightCaveRun(
     val startCycle: Int,
 ) {
     var wave: Int = 0
+    var completedWaves: Int = 0
 
     /** No further wave may start: the run was won, lost or paused. */
     var finished: Boolean = false
