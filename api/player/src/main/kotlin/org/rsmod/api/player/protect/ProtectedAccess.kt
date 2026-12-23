@@ -2146,13 +2146,20 @@ public class ProtectedAccess(
      *   the coroutine suspension.
      * @see [resumePauseButtonWithProtectedAccess]
      */
-    public suspend fun mesbox(text: String) {
+    public suspend fun mesbox(text: String, synth: String? = null, replacing: String? = null) {
         val alignment = context.alignment
         val pages = alignment.generateMesPageList(text)
-        for (page in pages) {
-            val (pgText, lineCount) = page
+        for (index in pages.indices) {
+            val (pgText, lineCount) = pages[index]
             val lineHeight = alignment.mesLineHeight(lineCount)
-            mesboxPage(pgText, lineHeight, constants.cm_pausebutton, context.eventBus)
+            mesboxPage(
+                pgText,
+                lineHeight,
+                constants.cm_pausebutton,
+                context.eventBus,
+                if (index == 0) synth else null,
+                if (index == 0) replacing else null,
+            )
         }
     }
 
@@ -2161,8 +2168,11 @@ public class ProtectedAccess(
         lineHeight: Int,
         pauseText: String,
         eventBus: EventBus,
+        synth: String?,
+        replacing: String?,
     ) {
-        player.ifMesbox(text, pauseText, lineHeight, eventBus)
+        player.ifMesbox(text, pauseText, lineHeight, eventBus, synth)
+        if (replacing != null) ifCloseSub(replacing)
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.messagebox:continue")

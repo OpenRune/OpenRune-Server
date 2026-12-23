@@ -18,6 +18,7 @@ import org.rsmod.api.specials.combat.RangedSpecialAttack
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.getOrNull
 
@@ -93,11 +94,10 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
             quiverType: ItemServerType,
             travelSpot: String,
         ) {
-            val launchSpot = quiverType.paramOrNull(params.proj_launch_double)
             anim("seq.human_bow")
             soundSynth("synth.darkbow_doublefire")
             soundSynth("synth.darkbow_shadow_attack")
-            spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM, launchSpot!!.id), height = 96, slot = constants.spotanim_slot_combat)
+            player.queueDarkBowLaunchGraphic(quiverType)
 
             val descentTravel = "spotanim.darkbow_generic_smoke_arrow_flight"
             val descentImpact = "spotanim.darkbow_smoke_arrow_impact"
@@ -150,11 +150,10 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
             quiverType: ItemServerType,
             travelSpot: String,
         ) {
-            val launchSpot = quiverType.paramOrNull(params.proj_launch_double)
             anim("seq.human_bow")
             soundSynth("synth.darkbow_doublefire")
             soundSynth("synth.darkbow_dragon_attack")
-            spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM, launchSpot!!.id), height = 96, slot = constants.spotanim_slot_combat)
+            player.queueDarkBowLaunchGraphic(quiverType)
 
             val descentTravel = "spotanim.darkbow_dragon_head_flying_projanim"
             val descentImpact = "spotanim.darkbow_dragon_head_flying_impact_anim"
@@ -227,6 +226,19 @@ class DarkBowSpecialAttack @Inject constructor(private val ammunition: RangedAmm
             }
         }
     }
+}
+
+private const val RESET_SPOTANIM = 65535
+
+internal fun Player.queueDarkBowLaunchGraphic(ammo: ItemServerType) {
+    // UNVERIFIED: Single-arrow launch graphic for the special attack (cache params).
+    val graphic =
+        ammo.paramOrNull(params.proj_launch_double)?.id?.takeIf { it >= 0 }
+            ?: ammo.paramOrNull(params.proj_launch)?.id?.takeIf { it >= 0 }
+            ?: RESET_SPOTANIM
+    PathingEntityCommon.spotanim(
+        this, graphic, delay = 0, height = 96, slot = constants.spotanim_slot_combat,
+    )
 }
 
 internal inline fun rollDescentHits(
