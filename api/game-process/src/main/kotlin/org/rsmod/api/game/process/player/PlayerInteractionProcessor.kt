@@ -290,7 +290,7 @@ constructor(
 
     /** Whether [coords] is in the root world while the player stands on a world entity's deck. */
     private fun Player.isOffDeck(coords: CoordGrid): Boolean =
-        worldEntity?.containsDeck(coords) == false
+        deckEntity?.containsDeck(coords) == false
 
     /* Npc interactions */
     private fun Player.preMovementStep(interaction: InteractionNpc): InteractionStep =
@@ -477,7 +477,7 @@ constructor(
         return target.isValidTarget() && uid == target.uid && observer.rootLevel() == target.coords.level
     }
 
-    private fun Player.rootLevel(): Int = worldEntity?.deckToRoot(coords)?.level ?: level
+    private fun Player.rootLevel(): Int = deckEntity?.deckToRoot(coords)?.level ?: level
 
     private fun InteractionObj.isValid(observer: Player): Boolean {
         return objRegistry.isValid(observer, target)

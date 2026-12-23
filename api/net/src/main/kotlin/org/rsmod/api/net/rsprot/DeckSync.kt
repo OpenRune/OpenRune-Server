@@ -33,6 +33,35 @@ internal class DeckSync(private val queue: (OutgoingGameMessage) -> Unit) {
         sendEvents(entity)
     }
 
+    /**
+     * One flush's decks, in live order: indices gone this tick are forgotten first, so a deck
+     * that takes a freed index is tracked from its own build. An added world is rebuilt (its
+     * npc update origin, deck and npc info, by [rebuild]) and then its zones are reset; any other
+     * is sent its deck changes before its npc update origin and npc info ([refresh]).
+     */
+    fun <W> flush(
+        removed: Collection<Int>,
+        worlds: Iterable<W>,
+        entityOf: (W) -> WorldEntity?,
+        isAdded: (W) -> Boolean,
+        activate: (W) -> Unit,
+        rebuild: (W, WorldEntity) -> Unit,
+        refresh: (W) -> Unit,
+    ) {
+        forget(removed)
+        for (world in worlds) {
+            activate(world)
+            val entity = entityOf(world)
+            if (isAdded(world) && entity != null) {
+                rebuild(world, entity)
+                built(entity)
+                continue
+            }
+            entity?.let(::update)
+            refresh(world)
+        }
+    }
+
     /** Forgets the decks that left this client's view; one coming back is built afresh. */
     fun forget(indices: Collection<Int>) {
         for (index in indices) {

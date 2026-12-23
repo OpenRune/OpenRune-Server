@@ -1,171 +1,135 @@
-## Sailing piers: the first-slot crewmate's dock form, shown per player by varbit.
-
-# Port Sarim
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_47_49_42_57"
 
-# The Pandemonium
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_47_46_61_43"
 
-# Land's End
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_23_53_34_11"
 
-# Musa Point
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_46_49_16_10"
 
-# Hosidius
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_26_53_62_61"
 
-# Rimmington
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_45_50_27_25"
 
-# Catherby
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_43_53_44_21"
 
-# Port Piscarilius
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_28_57_53_40"
 
-# Brimhaven
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_43_50_7_30"
 
-# Ardougne
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_41_51_47_2"
 
-# Port Khazard
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_41_49_61_26"
 
-# Witchaven
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_42_51_58_41"
 
-# Entrana
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_44_52_62_8"
 
-# Civitas illa Fortis
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_27_49_48_6"
 
-# Corsair Cove
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_40_44_19_28"
 
-# Cairn Isle
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_42_46_63_8"
 
-# Sunset Coast
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_23_46_41_30"
 
-# The Summer Shore
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_49_37_38_0"
 
-# Aldarin
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_22_46_44_25"
 
-# Ruins of Unkah
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_49_44_9_9"
 
-# Void Knights' Outpost
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_41_41_27_53"
 
-# Port Roberts
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_29_51_6_43"
 
-# Red Rock
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_43_39_56_13"
 
-# Rellekka
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_41_57_6_56"
 
-# Etceteria
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_40_60_53_1"
 
-# Port Tyras
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_33_48_32_49"
 
-# Deepfin Point
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_30_43_3_7"
 
-# Jatizso
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_37_59_44_5"
 
-# Neitiznot
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_36_59_6_6"
 
-# Prifddinas
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_33_51_46_61"
 
-# Piscatoris
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_36_57_1_41"
 
-# Lunar Isle
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_33_60_39_41"
 
-# Wyrmscraig
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_40_35_9_55"
 
-# Wyrmscraig Cavern
 [[spawn]]
 npc = "npc.sailing_crew_on_dock"
 coords = "0_40_134_23_29"

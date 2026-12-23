@@ -42,7 +42,7 @@ constructor(
                 2 -> player.modLevelTeleMoveSpeed(developmentMode = realm.config.devMode)
                 else -> null
             }
-        val worldEntity = player.worldEntity
+        val worldEntity = player.deckEntity
         if (speed == MoveSpeed.Stationary) {
             player.clearPendingAction(eventBus)
             player.resetFaceEntity()
