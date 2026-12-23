@@ -2,6 +2,8 @@ package org.rsmod.content.minigames.fightcaves
 
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.spec.BossSpec
+import org.rsmod.api.bosses.spec.Condition
+import org.rsmod.game.entity.Npc
 
 internal object FightCaveSpecs {
     const val MEJKOT_HEAL_HANDLER = "fightcaves.mejkot_heal"
@@ -45,7 +47,7 @@ internal object FightCaveSpecs {
             }
         }
 
-    val ytMejKot: BossSpec =
+    fun ytMejKot(canHeal: (Npc) -> Boolean): BossSpec =
         boss(FightCaveNpc.YT_MEJKOT.gameval, FightCaveNpc.YT_MEJKOT_ALT.gameval) {
             stats(attackRate = 4)
             val melee =
@@ -67,10 +69,7 @@ internal object FightCaveSpecs {
                 )
             phase("combat") {
                 weightedSelectorRandom { +random(melee, weight = 1, requires = WithinMeleeRange) }
-                forceWhen(
-                    HpBelow(0.5, inclusive = true) and lastAbility(melee) and WithinMeleeRange,
-                    heal,
-                )
+                forceWhen(WithinMeleeRange and Condition.Custom { npc, _ -> canHeal(npc) }, heal)
             }
         }
 

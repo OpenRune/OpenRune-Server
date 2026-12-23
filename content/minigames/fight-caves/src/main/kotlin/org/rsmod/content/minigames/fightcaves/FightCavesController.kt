@@ -95,6 +95,7 @@ constructor(
         if (run.finished) return
         npcs(run).forEach(::remove)
         run.taggedHealers.clear()
+        run.mejKotHealCycles.clear()
         startWave(run, wave)
     }
 
@@ -103,6 +104,7 @@ constructor(
         val run = runFor(npc) ?: return
         instances.detachNpc(npc)
         run.taggedHealers.remove(npc.uid)
+        run.mejKotHealCycles.remove(npc.uid)
         if (run.finished) return
         val split = type == FightCaveNpc.TZ_KEK || type == FightCaveNpc.TZ_KEK_ALT
         if (split && npc.hitpoints == 0) {
@@ -112,15 +114,24 @@ constructor(
         if (run.wave < FightCaves.FINAL_WAVE && npcs(run).isEmpty()) waveCleared(run)
     }
 
+    fun canMejKotHeal(mejKot: Npc): Boolean {
+        val run = runFor(mejKot) ?: return false
+        val readyCycle = run.mejKotHealCycles[mejKot.uid] ?: 0
+        return deps.mapClock.cycle >= readyCycle && mejKotHealTarget(run, mejKot) != null
+    }
+
     fun mejKotHeal(mejKot: Npc) {
-        val run = runFor(mejKot)
-        val target =
-            if (run == null || mejKot.hitpoints < mejKot.baseHitpointsLvl) {
-                mejKot
-            } else {
-                npcs(run).firstOrNull { it !== mejKot && it.isHurtNextTo(mejKot) } ?: return
-            }
+        val run = runFor(mejKot) ?: return
+        val target = mejKotHealTarget(run, mejKot) ?: return
+        run.mejKotHealCycles[mejKot.uid] = deps.mapClock.cycle + COMBAT_HEAL_INTERVAL
         healWith(run, target, MEJKOT_HEAL)
+    }
+
+    private fun mejKotHealTarget(run: FightCaveRun, mejKot: Npc): Npc? {
+        if (mejKot.isBelowHalfHealth()) return mejKot
+        return npcs(run).firstOrNull {
+            it.isBelowHalfHealth() && it.isWithinDistance(mejKot, ALLY_HEAL_RANGE)
+        }
     }
 
     fun onJadHit(jad: Npc) {
@@ -178,7 +189,7 @@ constructor(
         val npcs = npcs(run).filter { it.isBelowHalfHealth() }
         return npcs.firstOrNull {
             FightCaveNpc.of(it) == FightCaveNpc.YT_HURKOT &&
-                healer.isWithinDistance(it, HEALER_HEAL_RANGE)
+                healer.isWithinDistance(it, ALLY_HEAL_RANGE)
         }
             ?: npcs.firstOrNull {
                 FightCaveNpc.of(it) == FightCaveNpc.TZTOK_JAD &&
@@ -343,11 +354,8 @@ constructor(
         }
     }
 
-    private fun Npc.isHurtNextTo(healer: Npc): Boolean =
-        hitpoints in 1 until baseHitpointsLvl && isWithinDistance(healer, 1)
-
     /** Always shows the heal splat, where the live game hides most of them on TzTok-Jad. */
-    private fun healWith(run: FightCaveRun?, target: Npc, amount: Int) {
+    private fun healWith(run: FightCaveRun, target: Npc, amount: Int) {
         val height =
             when (target.size) {
                 1 -> 64
@@ -356,7 +364,7 @@ constructor(
             }
         target.spotanim("spotanim.tzhaar_heal", height = height)
         target.heal(amount, showHitsplat = true)
-        run?.let(::playerOf)?.soundSynth(FightCaves.HEAL_SYNTH)
+        playerOf(run)?.soundSynth(FightCaves.HEAL_SYNTH)
     }
 
     private fun complete(run: FightCaveRun) {
@@ -384,7 +392,7 @@ constructor(
         private const val HEALER_SPAWN_HP = 150
         private const val HEAL_INTERVAL = 4
         private const val COMBAT_HEAL_INTERVAL = 12
-        private const val HEALER_HEAL_RANGE = 2
+        private const val ALLY_HEAL_RANGE = 2
         private const val JAD_HEAL_RANGE = 4
         private const val HURKOT_HEAL = 5
         private const val MEJKOT_HEAL = 10

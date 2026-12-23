@@ -26,7 +26,7 @@ internal constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         BossCombat.register(this, FightCaveSpecs.tokXil, deps)
-        BossCombat.register(this, FightCaveSpecs.ytMejKot, deps)
+        BossCombat.register(this, FightCaveSpecs.ytMejKot(controller::canMejKotHeal), deps)
         BossCombat.register(this, FightCaveSpecs.ketZek, deps)
         BossCombat.register(
             this,

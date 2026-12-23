@@ -22,4 +22,7 @@ internal class FightCaveRun(
 
     /** Healers fighting the player, with the cycle from which each may heal again. */
     val taggedHealers: MutableMap<NpcUid, Int> = hashMapOf()
+
+    /** The cycle from which each Yt-MejKot that has healed may heal again. */
+    val mejKotHealCycles: MutableMap<NpcUid, Int> = hashMapOf()
 }
