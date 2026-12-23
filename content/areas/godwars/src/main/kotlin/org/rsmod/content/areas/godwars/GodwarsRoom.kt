@@ -15,6 +15,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 public abstract class GodwarsRoom(
     registry: BossInstanceRegistry,
     private val door: String,
+    private val altar: String,
     private val counter: String,
     private val god: String,
 ) : InstanceScript(registry) {
@@ -22,7 +23,7 @@ public abstract class GodwarsRoom(
         onEnterObject { enterPublic() }
         onOpLoc2(door) { if (canPayForEntry()) defaultInstanceEntry() }
         onOpLoc3(door) { peek() }
-        onExitObject { defaultLeaveFlow() }
+        onOpLoc2(altar) { defaultLeaveFlow() }
     }
 
     private suspend fun ProtectedAccess.enterPublic() {

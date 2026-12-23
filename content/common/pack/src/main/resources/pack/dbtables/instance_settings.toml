@@ -78,7 +78,6 @@ loot_multiplier = "x1.0"
 description = "Leader of Bandos' forces in the God Wars Dungeon."
 enter_coord = [2864, 5354, 2]
 enter_object = "loc.godwars_dungeon_door_bandos"
-exit_object = "loc.godwars_dungeon_bandos_altar01"
 
 [[dbrow.instance_kreearra]]
 key = "kreearra"
@@ -93,7 +92,6 @@ loot_multiplier = "x1.0"
 description = "Armadyl's aerial commander in the God Wars Dungeon."
 enter_coord = [2839, 5296, 2]
 enter_object = "loc.godwars_dungeon_door_armadyl"
-exit_object = "loc.godwars_dungeon_armadyl_altar01"
 
 [[dbrow.instance_zilyana]]
 key = "zilyana"
@@ -108,7 +106,6 @@ loot_multiplier = "x1.0"
 description = "Leader of Saradomin's forces in the God Wars Dungeon."
 enter_coord = [2907, 5265, 0]
 enter_object = "loc.godwars_dungeon_door_saradomin"
-exit_object = "loc.godwars_dungeon_saradomin_altar01"
 
 [[dbrow.instance_kril]]
 key = "kril"
@@ -123,7 +120,6 @@ loot_multiplier = "x1.0"
 description = "Leader of Zamorak's forces in the God Wars Dungeon."
 enter_coord = [2925, 5331, 2]
 enter_object = "loc.godwars_dungeon_door_zamorak"
-exit_object = "loc.godwars_dungeon_zamorak_altar01"
 
 [[dbrow.instance_cowboss]]
 key = "cowboss"
