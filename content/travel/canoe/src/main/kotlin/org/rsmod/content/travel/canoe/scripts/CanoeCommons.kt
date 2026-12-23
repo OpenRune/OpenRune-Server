@@ -1,13 +1,11 @@
 package org.rsmod.content.travel.canoe.scripts
 
-import dev.openrune.definition.type.VarBitType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.SequenceServerType
 import dev.openrune.types.enums.EnumTypeMap
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.enumVarBitOrNull
@@ -15,6 +13,7 @@ import org.rsmod.api.player.vars.typeCoordVarp
 import org.rsmod.api.utils.vars.VarEnumDelegate
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 
 /* Canoe station helpers */
@@ -145,31 +144,24 @@ internal fun axeSuccessRates(
 
 internal val ItemServerType.axeWoodcuttingReq: Int by objParam(params.levelrequire)
 
-internal fun findAxe(player: Player): InvObj? {
-    val worn = player.wornAxe()
-    val carried = player.carriedAxes()
-    val candidates =
-        buildList {
-            if (worn != null) {
-                add(worn)
-            }
-            addAll(carried)
-        }
-    return candidates.maxWithOrNull(axeComparator)
-}
+internal data class AxeSlot(val inv: Inventory, val slot: Int, val obj: InvObj)
 
-private val axeComparator: Comparator<InvObj> =
-    Comparator { left, right ->
-        getInvObj(left).axeWoodcuttingReq.compareTo(getInvObj(right).axeWoodcuttingReq)
+/** The axe a canoe guide is holding for the player. */
+internal val Player.canoeAxe: Inventory
+    get() = invMap.getOrPut("inv.canoe_axe")
+
+internal fun findAxe(player: Player): InvObj? =
+    player.findAxe(player.worn, player.inv, player.canoeAxe)?.obj
+
+internal fun Player.findAxe(vararg from: Inventory): AxeSlot? =
+    from.flatMap { inv -> usableAxes(inv) }
+        .maxByOrNull { getInvObj(it.obj).axeWoodcuttingReq }
+
+private fun Player.usableAxes(inv: Inventory): List<AxeSlot> =
+    inv.indices.mapNotNull { slot ->
+        val obj = inv[slot]?.takeIf { getInvObj(it).isUsableAxe(woodcuttingLvl) }
+        obj?.let { AxeSlot(inv, slot, it) }
     }
-
-private fun Player.wornAxe(): InvObj? {
-    val righthand = righthand ?: return null
-    return righthand.takeIf { getInvObj(it).isUsableAxe(woodcuttingLvl) }
-}
-
-private fun Player.carriedAxes(): List<InvObj> =
-    inv.filterNotNull { getInvObj(it).isUsableAxe(woodcuttingLvl) }
 
 private fun ItemServerType.isUsableAxe(woodcuttingLevel: Int): Boolean =
     isContentType("content.woodcutting_axe") && woodcuttingLevel >= axeWoodcuttingReq
