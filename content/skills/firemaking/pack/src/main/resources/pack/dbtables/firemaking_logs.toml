@@ -14,7 +14,7 @@ forester_animation = "SEQ"
 [[dbrow.firemaking_normal_logs]]
 input = "obj.logs"
 statReq = ["stat.firemaking", 1]
-xp = 40
+xp = 400
 forester_initial_ticks = 102
 forester_log_ticks = 3
 forester_animation = "seq.forestry_campfire_burning_logs"
@@ -22,7 +22,7 @@ forester_animation = "seq.forestry_campfire_burning_logs"
 [[dbrow.firemaking_achey_tree_logs]]
 input = "obj.achey_tree_logs"
 statReq = ["stat.firemaking", 1]
-xp = 40
+xp = 400
 forester_initial_ticks = 102
 forester_log_ticks = 3
 forester_animation = "seq.forestry_campfire_burning_achey_tree_logs"
@@ -30,7 +30,7 @@ forester_animation = "seq.forestry_campfire_burning_achey_tree_logs"
 [[dbrow.firemaking_oak_logs]]
 input = "obj.oak_logs"
 statReq = ["stat.firemaking", 15]
-xp = 60
+xp = 600
 forester_initial_ticks = 109
 forester_log_ticks = 10
 forester_animation = "seq.forestry_campfire_burning_oak_logs"
@@ -38,7 +38,7 @@ forester_animation = "seq.forestry_campfire_burning_oak_logs"
 [[dbrow.firemaking_willow_logs]]
 input = "obj.willow_logs"
 statReq = ["stat.firemaking", 30]
-xp = 90
+xp = 900
 forester_initial_ticks = 116
 forester_log_ticks = 17
 forester_animation = "seq.forestry_campfire_burning_willow_logs"
@@ -46,15 +46,23 @@ forester_animation = "seq.forestry_campfire_burning_willow_logs"
 [[dbrow.firemaking_teak_logs]]
 input = "obj.teak_logs"
 statReq = ["stat.firemaking", 35]
-xp = 105
+xp = 1050
 forester_initial_ticks = 118
 forester_log_ticks = 19
 forester_animation = "seq.forestry_campfire_burning_teak_logs"
 
+[[dbrow.firemaking_jatoba_logs]]
+input = "obj.jatoba_logs"
+statReq = ["stat.firemaking", 40]
+xp = 1200
+forester_initial_ticks = 120
+forester_log_ticks = 21
+forester_animation = "seq.forestry_campfire_burning_jatoba_logs"
+
 [[dbrow.firemaking_arctic_pine_logs]]
 input = "obj.arctic_pine_log"
 statReq = ["stat.firemaking", 42]
-xp = 125
+xp = 1250
 forester_initial_ticks = 121
 forester_log_ticks = 22
 forester_animation = "seq.forestry_campfire_burning_arctic_pine_log"
@@ -62,7 +70,7 @@ forester_animation = "seq.forestry_campfire_burning_arctic_pine_log"
 [[dbrow.firemaking_maple_logs]]
 input = "obj.maple_logs"
 statReq = ["stat.firemaking", 45]
-xp = 135
+xp = 1350
 forester_initial_ticks = 123
 forester_log_ticks = 24
 forester_animation = "seq.forestry_campfire_burning_maple_logs"
@@ -70,7 +78,7 @@ forester_animation = "seq.forestry_campfire_burning_maple_logs"
 [[dbrow.firemaking_mahogany_logs]]
 input = "obj.mahogany_logs"
 statReq = ["stat.firemaking", 50]
-xp = 157
+xp = 1575
 forester_initial_ticks = 125
 forester_log_ticks = 26
 forester_animation = "seq.forestry_campfire_burning_mahogany_logs"
@@ -78,7 +86,7 @@ forester_animation = "seq.forestry_campfire_burning_mahogany_logs"
 [[dbrow.firemaking_yew_logs]]
 input = "obj.yew_logs"
 statReq = ["stat.firemaking", 60]
-xp = 202
+xp = 2025
 forester_initial_ticks = 130
 forester_log_ticks = 31
 forester_animation = "seq.forestry_campfire_burning_yew_logs"
@@ -86,15 +94,23 @@ forester_animation = "seq.forestry_campfire_burning_yew_logs"
 [[dbrow.firemaking_blisterwood_logs]]
 input = "obj.blisterwood_logs"
 statReq = ["stat.firemaking", 62]
-xp = 96
+xp = 960
 forester_initial_ticks = 131
 forester_log_ticks = 32
 forester_animation = "seq.forestry_campfire_burning_blisterwood_logs"
 
+[[dbrow.firemaking_camphor_logs]]
+input = "obj.camphor_logs"
+statReq = ["stat.firemaking", 66]
+xp = 1800
+forester_initial_ticks = 133
+forester_log_ticks = 34
+forester_animation = "seq.forestry_campfire_burning_camphor_logs"
+
 [[dbrow.firemaking_magic_logs]]
 input = "obj.magic_logs"
 statReq = ["stat.firemaking", 75]
-xp = 305
+xp = 3038
 forester_initial_ticks = 137
 forester_log_ticks = 38
 forester_animation = "seq.forestry_campfire_burning_magic_logs"
@@ -102,15 +118,15 @@ forester_animation = "seq.forestry_campfire_burning_magic_logs"
 [[dbrow.firemaking_ironwood_logs]]
 input = "obj.ironwood_logs"
 statReq = ["stat.firemaking", 80]
-xp = 220
-forester_initial_ticks = 144
-forester_log_ticks = 45
+xp = 2205
+forester_initial_ticks = 139
+forester_log_ticks = 40
 forester_animation = "seq.forestry_campfire_burning_ironwood_logs"
 
 [[dbrow.firemaking_redwood_logs]]
 input = "obj.redwood_logs"
 statReq = ["stat.firemaking", 90]
-xp = 350
+xp = 3500
 forester_initial_ticks = 144
 forester_log_ticks = 45
 forester_animation = "seq.forestry_campfire_burning_redwood_logs"
@@ -118,42 +134,42 @@ forester_animation = "seq.forestry_campfire_burning_redwood_logs"
 [[dbrow.firemaking_rosewood_logs]]
 input = "obj.rosewood_logs"
 statReq = ["stat.firemaking", 92]
-xp = 268
-forester_initial_ticks = 144
-forester_log_ticks = 45
+xp = 2680
+forester_initial_ticks = 145
+forester_log_ticks = 46
 forester_animation = "seq.forestry_campfire_burning_rosewood_logs"
 
 [[dbrow.firemaking_blue_logs]]
 input = "obj.blue_logs"
 statReq = ["stat.firemaking", 1]
-xp = 50
+xp = 500
 forester_initial_ticks = 102
 forester_log_ticks = 3
 
 [[dbrow.firemaking_green_logs]]
 input = "obj.green_logs"
 statReq = ["stat.firemaking", 1]
-xp = 50
+xp = 500
 forester_initial_ticks = 102
 forester_log_ticks = 3
 
 [[dbrow.firemaking_purple_logs]]
 input = "obj.trail_logs_purple"
 statReq = ["stat.firemaking", 1]
-xp = 50
+xp = 500
 forester_initial_ticks = 102
 forester_log_ticks = 3
 
 [[dbrow.firemaking_red_logs]]
 input = "obj.red_logs"
 statReq = ["stat.firemaking", 1]
-xp = 50
+xp = 500
 forester_initial_ticks = 102
 forester_log_ticks = 3
 
 [[dbrow.firemaking_white_logs]]
 input = "obj.trail_logs_white"
 statReq = ["stat.firemaking", 1]
-xp = 50
+xp = 500
 forester_initial_ticks = 102
 forester_log_ticks = 3
