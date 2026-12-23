@@ -103,46 +103,75 @@ internal constructor(
 
     private suspend fun Dialogue.capeTalk() {
         chatPlayer(happy, "I have a fire cape here.")
+        chatNpc(
+            neutral,
+            "Indeed, JalYt. You want to sell it back? I swap it for 8,000 TokKul if you want.",
+        )
+        val sell = "Yes, sell it for 8,000 TokKul."
+        val keep = "No, keep it."
+        val title = "Sell your fire cape for 8,000 TokKul?"
         val pick =
-            choice3(
-                "Yes, sell it for 8,000 TokKul.",
-                1,
-                "No, keep it.",
-                2,
-                "Bargain for TzRek-Jad.",
-                3,
-                title = "Sell your fire cape?",
-            )
-        if (pick == 2) return
-        if (FightCaves.FIRE_CAPE !in access.player.inv) {
-            access.mes("You don't have a fire cape in your inventory.")
-            return
+            if (pets.owns(access.player, JAD_PET)) {
+                choice2(sell, 1, keep, 2, title = title)
+            } else {
+                choice3(sell, 1, keep, 2, "Bargain for TzRek-Jad.", 3, title = title)
+            }
+        when (pick) {
+            1 -> sellCape()
+            2 -> chatNpc(neutral, "Wise choice, JalYt.")
+            3 -> gambleCape()
         }
-        if (pick == 1) sellCape() else gambleCape()
     }
 
-    private fun Dialogue.sellCape() {
-        if (access.invDel(access.inv, FightCaves.FIRE_CAPE, 1).failure) return
+    private suspend fun Dialogue.sellCape() {
+        val exchange =
+            choice2(
+                "No, keep the fire cape.",
+                false,
+                "Yes, exchange the fire cape for 8,000 TokKul.",
+                true,
+            )
+        if (!exchange) {
+            chatNpc(neutral, "Wise choice, JalYt.")
+            return
+        }
+        if (!takeCape()) return
         access.invAddOrDrop(objRepo, FightCaves.TOKKUL, CAPE_SELL_TOKKUL)
+        objbox(FightCaves.FIRE_CAPE, "You exchange your fire cape for 8,000 TokKul.")
     }
 
     private suspend fun Dialogue.gambleCape() {
+        chatPlayer(quiz, "I wonder if I might take on a TzHaar apprentice instead?")
+        chatNpc(
+            neutral,
+            "Maybe. Give me fire cape. If you make lucky tokkul toss, apprentice trust you, JalYt.",
+        )
+        chatPlayer(quiz, "Don't I get the cape back?")
+        chatNpc(neutral, "No. Try or no try. There is no cape back.")
         val confirm =
             choice2(
                 "Yes, I know I won't get my cape back.",
                 true,
                 "No, I like my cape!",
                 false,
-                title = "Sacrifice your firecape for a chance at TzRek-Jad?",
             )
-        if (!confirm) return
-        if (access.invDel(access.inv, FightCaves.FIRE_CAPE, 1).failure) return
+        if (!confirm) {
+            chatPlayer(neutral, "I think I'll keep my cape.")
+            return
+        }
+        if (pets.owns(access.player, JAD_PET) || !takeCape()) return
         if (random.of(PET_CHANCE) != 0) {
             chatNpc(happy, "You not lucky. Maybe next time, JalYt.")
             return
         }
         if (pets.give(access.player, JAD_PET)) CollectionLog.grant(access.player, JAD_PET)
         chatNpc(happy, "You lucky. Better train him good else TzTok-Jad find you, JalYt.")
+    }
+
+    private fun Dialogue.takeCape(): Boolean {
+        val taken = access.invDel(access.inv, FightCaves.FIRE_CAPE, 1).success
+        if (!taken) access.mes("You don't have a fire cape in your inventory.")
+        return taken
     }
 
     private companion object {
