@@ -204,13 +204,12 @@ constructor(
 
     private fun combatHealTarget(run: FightCaveRun, healer: Npc): Npc? {
         if (healer.isBelowHalfHealth()) return healer
-        val npcs = npcs(run).filter { it.isBelowHalfHealth() }
-        return npcs.firstOrNull {
-            FightCaveNpc.of(it) == FightCaveNpc.YT_HURKOT &&
-                healer.isWithinDistance(it, ALLY_HEAL_RANGE)
+        return healers(run).firstOrNull {
+            it.isBelowHalfHealth() && healer.isWithinDistance(it, ALLY_HEAL_RANGE)
         }
-            ?: npcs.firstOrNull {
+            ?: npcs(run).firstOrNull {
                 FightCaveNpc.of(it) == FightCaveNpc.TZTOK_JAD &&
+                    it.hitpoints in 1 until it.baseHitpointsLvl &&
                     healer.isWithinDistance(it, JAD_HEAL_RANGE)
             }
     }
