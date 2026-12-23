@@ -22,6 +22,8 @@ dependencies {
     implementation(projects.content.bosses.moonsOfPeril)
     implementation(projects.content.minigames.mahoganyHomes)
     implementation(projects.content.other.sawmill)
+    implementation(projects.content.skills.utils)
+    implementation(projects.content.travel.mapTransports)
     implementation(projects.content.interfaces.worldmap)
     implementation(projects.api.attr)
     implementation(projects.api.bottomlessMilk)

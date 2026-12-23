@@ -1,0 +1,71 @@
+# UNVERIFIED: the recordings only show Kolodion standing right next to his opponent, so how far away
+# he can still attack from is taken over from the battle mages.
+[[npc]]
+isServerOnly = true
+id = "npc.kolhuman"
+inherit = "npc.kolhuman"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 7
+respawnRate = 0
+timer = 10
+[npc.params]
+"param.defend_anim" = "seq.human_unarmed_def"
+"param.defend_sound" = "synth.human_hit"
+
+[[npc]]
+isServerOnly = true
+id = "npc.kologre"
+inherit = "npc.kologre"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 7
+respawnRate = 0
+timer = 10
+[npc.params]
+"param.defend_anim" = "seq.giant_block"
+"param.defend_sound" = "synth.giant_hit"
+
+[[npc]]
+isServerOnly = true
+id = "npc.kolspider"
+inherit = "npc.kolspider"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 7
+respawnRate = 0
+timer = 10
+[npc.params]
+"param.defend_anim" = "seq.spider_update_defend_large"
+"param.defend_sound" = "synth.kilrag_hit"
+
+[[npc]]
+isServerOnly = true
+id = "npc.kolethereal"
+inherit = "npc.kolethereal"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 7
+respawnRate = 0
+timer = 10
+[npc.params]
+"param.defend_anim" = "seq.human_sword_transdef"
+"param.defend_sound" = "synth.screech2"
+
+[[npc]]
+isServerOnly = true
+id = "npc.koldemon"
+inherit = "npc.koldemon"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 7
+respawnRate = 0
+timer = 10
+[npc.params]
+"param.defend_anim" = "seq.demon_block"
+"param.defend_sound" = "synth.black_demon_hit"

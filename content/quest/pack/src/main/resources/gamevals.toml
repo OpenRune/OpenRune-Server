@@ -161,6 +161,8 @@ pmoon_ruins_ancient_prison = 32449
 pmoon_ruins_earthbound_cavern = 32450
 pmoon_ruins_streambound_cavern = 32451
 pmoon_ruins_vault = 32452
+mage_arena = 32473
+mage_arena_ring = 32474
 
 [gamevals.mesanim]
 priest_peril_concerned = 64790

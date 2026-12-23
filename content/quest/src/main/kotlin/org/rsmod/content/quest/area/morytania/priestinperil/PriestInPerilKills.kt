@@ -34,6 +34,7 @@ import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Compan
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.MONK_DEAD
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.MONK_HUNT
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.ROALD_ANGRY
+import org.rsmod.content.quest.manager.canEngageInSingles
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
@@ -81,7 +82,7 @@ constructor(
                     npc.coords.chebyshevDistance(it.coords) <= HUNT_RANGE &&
                     huntsPlayer(it, leader) &&
                     !it.isBusy &&
-                    PriestMonkCombat.canEngage(npc, it, areas) &&
+                    canEngageInSingles(npc, it, areas) &&
                     RayCastValidator(collision).hasLineOfSight(npc.coords, it.coords)
             } ?: return
         npc.opPlayer2(target, interactions)
