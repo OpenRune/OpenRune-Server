@@ -113,10 +113,12 @@ internal constructor(
                 3,
                 title = "Sell your fire cape?",
             )
-        when (pick) {
-            1 -> sellCape()
-            3 -> gambleCape()
+        if (pick == 2) return
+        if (FightCaves.FIRE_CAPE !in access.player.inv) {
+            access.mes("You don't have a fire cape in your inventory.")
+            return
         }
+        if (pick == 1) sellCape() else gambleCape()
     }
 
     private fun Dialogue.sellCape() {
