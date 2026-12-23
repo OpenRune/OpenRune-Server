@@ -16,6 +16,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.runecrafting.RunecraftingAltarsRow
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftOurania
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
+import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftSunfire
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -34,12 +35,21 @@ class AltarEvents @Inject constructor(
         }
 
         registerOuraniaAltar()
+        registerRalosShrines()
         registerElementalCatalyticAccess(altars)
     }
 
     private fun ScriptContext.registerOuraniaAltar() {
         onOpLoc1("loc.rc_zmi_dungeon_cracked_center_altar") {
             craftOurania(xpMods)
+        }
+    }
+
+    private fun ScriptContext.registerRalosShrines() {
+        for (shrine in ralosShrines) {
+            for (ingredient in sunfireIngredients) {
+                onOpLocU(shrine, ingredient) { craftSunfire(xpMods) }
+            }
         }
     }
 
@@ -133,11 +143,12 @@ class AltarEvents @Inject constructor(
     }
 
     private fun ScriptContext.registerAltar(altar: RunecraftingAltarsRow) {
-        if (altar.altarObject.internalName == "loc.rc_zmi_dungeon_cracked_center_altar") {
+        val altarLoc = altar.altarObject.internalName
+        if (altarLoc == "loc.rc_zmi_dungeon_cracked_center_altar" || altarLoc in ralosShrines) {
             return
         }
 
-        onOpLoc1(altar.altarObject.internalName) {
+        onOpLoc1(altarLoc) {
             craftRune(altar.rune, xpMods)
         }
     }
@@ -234,6 +245,16 @@ class AltarEvents @Inject constructor(
     }
 
     private companion object {
+        val ralosShrines = listOf("loc.ralos_shrine", "loc.ralos_shrine_taur01")
+
+        val sunfireIngredients =
+            listOf(
+                "obj.firerune",
+                "obj.sunfiresplinter",
+                "obj.blankrune_high",
+                "obj.blankrune_daeyalt",
+            )
+
         val elementalAltarLocs =
             setOf(
                 "loc.air_altar",

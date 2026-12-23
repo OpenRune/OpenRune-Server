@@ -26,6 +26,7 @@ import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftAether
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombination
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
+import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftSunfire
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
@@ -200,6 +201,26 @@ class RunecraftActionTest {
     }
 
     @Test
+    fun `sunfire runes take a fire rune and a splinter per essence`() {
+        val f = Fixture()
+        repeat(3) { f.give(EssencePouch.PURE_ESSENCE) }
+        f.give(SPLINTER, 5)
+        val withoutFireRunes = f.snapshot()
+        f.run { craftSunfire(XP_MODS) }
+        assertEquals(withoutFireRunes, f.snapshot())
+
+        f.give(FIRE, 2)
+        f.give(TWISTED)
+        f.run { craftSunfire(XP_MODS) }
+        assertEquals(66, f.count("obj.sunfirerune"))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(3, f.count(SPLINTER))
+        assertEquals(0, f.count(FIRE))
+        assertEquals(0, f.count(TWISTED))
+        assertEquals(180, f.fineXp())
+    }
+
+    @Test
     fun `repair preserves essence in degraded and intact pouches`() {
         val f = Fixture()
         val player = f.player
@@ -302,6 +323,8 @@ class RunecraftActionTest {
     companion object {
         private const val STAT = "stat.runecrafting"
         private const val AIR = "obj.airrune"
+        private const val FIRE = "obj.firerune"
+        private const val SPLINTER = "obj.sunfiresplinter"
         private const val WARPED = "obj.scar_extract_warped"
         private const val TWISTED = "obj.scar_extract_twisted"
         private val XP_MODS = XpModifiers(emptySet())

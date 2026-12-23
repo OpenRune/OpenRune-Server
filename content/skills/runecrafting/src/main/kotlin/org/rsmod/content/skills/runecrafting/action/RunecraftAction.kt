@@ -31,10 +31,13 @@ object RunecraftAction {
     private const val DAEYALT_ESSENCE = EssencePouch.DAEYALT_ESSENCE
     private const val GUARDIAN_ESSENCE = EssencePouch.GUARDIAN_ESSENCE
     private const val DARK_ESSENCE = EssencePouch.DARK_ESSENCE_FRAGMENT
+    private const val SUNFIRE_RUNE = "obj.sunfirerune"
     private const val DAEYALT_XP_MULTIPLIER = 1.5
     private const val OURANIA_XP_MULTIPLIER = 1.7
     private const val CORE_RUNE_MULTIPLIER = 11
     private const val CORE_XP_MULTIPLIER = 10
+
+    private val SUNFIRE_CATALYSTS = listOf("obj.firerune", "obj.sunfiresplinter")
 
     private val TWISTED_EXTRACT =
         NamedEnums.runecrafting_extract_bonus.keys.single {
@@ -172,10 +175,11 @@ object RunecraftAction {
         xpMods: XpModifiers,
         ouraniaAltar: Boolean,
         producedRunes: Int,
+        maxExtracts: Int = inputs.sumOf { it.count },
     ) {
         val essenceCount = inputs.sumOf { it.count }
         val extract = rune.extract.internalName
-        val usedExtracts = minOf(essenceCount, inv.count(extract))
+        val usedExtracts = minOf(maxExtracts, inv.count(extract))
         var totalRunes = producedRunes
         val craftInputs =
             if (usedExtracts > 0) {
@@ -355,6 +359,35 @@ object RunecraftAction {
         )
     }
 
+    // UNVERIFIED: recipe, doubling and extract use are from the wiki, the messages are not recorded.
+    suspend fun ProtectedAccess.craftSunfire(xpMods: XpModifiers) {
+        val rune = RunecraftingRunesRow.all().first { it.output.internalName == SUNFIRE_RUNE }
+        if (!canCraftRune(rune)) {
+            return
+        }
+        val daeyalt = inv.physicalCount(DAEYALT_ESSENCE) > 0
+        val essence = if (daeyalt) DAEYALT_ESSENCE else PURE_ESSENCE
+        val count = SUNFIRE_CATALYSTS.minOf { inv.physicalCount(it) }.coerceAtMost(inv.physicalCount(essence))
+        if (count <= 0) {
+            mes("Nothing interesting happens.")
+            return
+        }
+
+        preCraft()
+
+        val multiplier = getBonusMultiplier(SUNFIRE_RUNE, player.baseRunecraftingLvl).toInt()
+        val baseRunes = count * multiplier
+        finishEssenceCraft(
+            rune,
+            SUNFIRE_CATALYSTS.map { SkillingInput(it, count) } + SkillingInput(essence, count),
+            count * rune.xp * if (daeyalt) DAEYALT_XP_MULTIPLIER else 1.0,
+            xpMods,
+            ouraniaAltar = false,
+            producedRunes = applyBonus(baseRunes) + lanternRunes(SUNFIRE_RUNE, baseRunes),
+            maxExtracts = baseRunes,
+        )
+    }
+
     suspend fun ProtectedAccess.craftAether(xpMods: XpModifiers) {
         val aetherRune =
             RunecraftingRunesRow.all().firstOrNull {
@@ -447,6 +480,7 @@ object RunecraftAction {
             "obj.cosmicrune" -> floor(level / 59.0) + 1
             "obj.chaosrune" -> floor(level / 74.0) + 1
             "obj.naturerune" -> floor(level / 91.0) + 1
+            "obj.sunfirerune" -> floor(level / 49.0) + 1
             else -> 1.0
         }
 
