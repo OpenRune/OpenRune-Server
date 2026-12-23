@@ -9,6 +9,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.repeatTick
 import org.rsmod.api.bosses.runtime.suppressAttacks
+import org.rsmod.api.config.SlayerTaskCredit
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
@@ -25,6 +26,8 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.content.slayer.core.SlayerTaskManager
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.movement.RouteRequestPathingEntity
@@ -124,6 +127,8 @@ constructor(
         run.taggedHealers.remove(npc.uid)
         run.mejKotHealCycles.remove(npc.uid)
         if (run.finished) return
+        // TzTok-Jad's own kill is credited by the normal task kill hook.
+        if (npc.hitpoints == 0 && type != FightCaveNpc.TZTOK_JAD) awardSlayerXp(run, npc)
         val split = type == FightCaveNpc.TZ_KEK || type == FightCaveNpc.TZ_KEK_ALT
         if (split && npc.hitpoints == 0) {
             splitKek(run, npc)
@@ -311,6 +316,15 @@ constructor(
                 ?.takeIf { runs[run.session.id] === run }
                 ?.mes("<col=ef1020>The Fight Cave has been paused. You may now log out.")
         }
+    }
+
+    /** On a task that TzTok-Jad counts for, the rest of the cave gives XP but no task credit. */
+    private fun awardSlayerXp(run: FightCaveRun, npc: Npc) {
+        val player = playerOf(run) ?: return
+        if (player.vars["varp.slayer_count"] <= 0) return
+        val jad = FightCaveNpc.TZTOK_JAD.type
+        if (!SlayerTaskManager.isTaskNpcType(jad, SlayerTaskCredit.taskKey(player))) return
+        player.statAdvance("stat.slayer", npc.type.hitpoints.toDouble())
     }
 
     private fun splitKek(run: FightCaveRun, kek: Npc) {

@@ -9508,6 +9508,7 @@ huntMode = 8
 "param.defend_anim"="seq.lordmagmus_defend"
 "param.death_anim"="seq.lordmagmus_death"
 "param.death_sound"=409
+"param.slayer_experience"=252500
 "param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40

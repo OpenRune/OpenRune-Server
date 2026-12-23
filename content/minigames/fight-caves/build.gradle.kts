@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.config)
     implementation(projects.api.death)
     implementation(projects.api.instances)
     implementation(projects.api.invtx)
@@ -15,4 +16,5 @@ dependencies {
     implementation(projects.api.repo)
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.pets)
+    implementation(projects.content.skills.slayer)
 }
