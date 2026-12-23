@@ -5,6 +5,7 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onAreaExit
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.content.areas.wilderness.teleblock.isTeleBlocked
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -32,7 +33,7 @@ class FeroxBarriers : PluginScript() {
         if (leaving && !confirmLeaving()) {
             return
         }
-        if (!leaving && vars["varbit.teleblock_cycles"] > 0) {
+        if (!leaving && player.isTeleBlocked) {
             mes(
                 "<col=ef1020>You are currently teleblocked, it would be too dangerous to allow you " +
                     "into the Enclave.</col>"

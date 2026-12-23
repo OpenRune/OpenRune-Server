@@ -12,6 +12,7 @@ import org.rsmod.api.death.PvPSkullHook
 import org.rsmod.api.player.isInPvpCombat
 import org.rsmod.api.player.subjectPronoun
 import org.rsmod.content.areas.wilderness.WildernessAreaScript.Companion.canPvp
+import org.rsmod.content.areas.wilderness.teleblock.isTeleBlocked
 import org.rsmod.game.entity.Player
 
 public class WildernessPvPHook @Inject constructor(private val areaChecker: AreaChecker) :
@@ -23,8 +24,8 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
         }
 
         if (ENCLAVE_AREAS.any { areaChecker.inArea(it, target.coords) }
-            && target.vars["varbit.teleblock_cycles"] <= 0
-            && attacker.vars["varbit.teleblock_cycles"] <= 0
+            && !target.isTeleBlocked
+            && !attacker.isTeleBlocked
         ) {
             return PvPAttackValidateResult.Deny(
                 "You cannot fight another player whilst next to the Enclave, please move further out.",
