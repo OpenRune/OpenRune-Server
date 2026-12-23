@@ -9,6 +9,7 @@ import org.rsmod.api.combat.formulas.attributes.CombatSpellAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatStaffAttributes
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.BaseParams
+import org.rsmod.api.player.back
 import org.rsmod.api.player.front
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.hat
@@ -106,8 +107,7 @@ public class CombatMagicAttributeCollector {
             attributes += CombatSpellAttributes.BoltSpell
         }
 
-        val chargeBuffCooldown = player.vars["varbit.buff_charge_spell_disabled"]
-        if (MagicSpellChecks.isGodSpell(spell) && chargeBuffCooldown > 0) {
+        if (player.vars["varp.magearena_charge"] > 0 && wearsCapeOfSpell(player, spell)) {
             attributes += CombatSpellAttributes.ChargeSpell
         }
 
@@ -249,6 +249,14 @@ public class CombatMagicAttributeCollector {
 
         return attributes
     }
+
+    private fun wearsCapeOfSpell(player: Player, spell: ItemServerType): Boolean =
+        when {
+            spell.isType("obj.60_saradomin_strike") -> EquipmentChecks.isSaradominCape(player.back)
+            spell.isType("obj.60_claws_of_guthix") -> EquipmentChecks.isGuthixCape(player.back)
+            spell.isType("obj.60_flames_of_zamorak") -> EquipmentChecks.isZamorakCape(player.back)
+            else -> false
+        }
 
     private fun ItemServerType.hasImbuedBlackMaskAttribute(): Boolean {
         return param(BaseParams.blackmask_imbued) != 0 || param(BaseParams.slayer_helm_imbued) != 0
