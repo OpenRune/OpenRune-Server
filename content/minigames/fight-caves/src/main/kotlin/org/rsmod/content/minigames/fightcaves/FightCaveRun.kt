@@ -8,8 +8,10 @@ internal class FightCaveRun(
     val player: PlayerUid,
     val session: InstanceSession,
     val rotation: Int,
-    val startCycle: Int,
 ) {
+    /** When the fight clock began; null until the first wave of this visit. */
+    var startCycle: Int? = null
+
     var wave: Int = 0
     var completedWaves: Int = 0
 

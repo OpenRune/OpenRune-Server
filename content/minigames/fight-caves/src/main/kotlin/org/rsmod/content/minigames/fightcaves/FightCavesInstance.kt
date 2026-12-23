@@ -43,7 +43,7 @@ internal constructor(
             enter()
             musicPlay(MusicRow.getRow("dbrow.music_tzhaar"))
             controller.begin(player, session)
-            chatNpcSpecificNp(
+            chatNpcSpecific(
                 FightCaves.MASTER_NAME,
                 FightCaves.MASTER,
                 BaseMesAnims.angry,

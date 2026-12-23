@@ -56,13 +56,30 @@ constructor(
             player.fcElapsedTicks = 0
         }
         val wave = player.fcWave
-        val startCycle = deps.mapClock.cycle - player.fcElapsedTicks
-        val run = FightCaveRun(player.uid, session, player.fcRotation, startCycle)
+        val run = FightCaveRun(player.uid, session, player.fcRotation)
         run.completedWaves = wave - 1
         runs[session.id] = run
-        deps.worldQueues.add(FIRST_WAVE_DELAY) {
-            if (isActive(run) && run.wave == 0) startWave(run, wave)
-        }
+        awaitWelcome(run, wave)
+    }
+
+    /** The first wave waits until the welcome has been closed, and no less than its delay. */
+    private fun awaitWelcome(run: FightCaveRun, wave: Int) {
+        val earliest = deps.mapClock.cycle + FIRST_WAVE_DELAY
+        deps.repeatTick(
+            Int.MAX_VALUE,
+            onTick = { _ ->
+                val player = playerOf(run)
+                if (player == null || !isActive(run) || run.wave != 0) {
+                    return@repeatTick false
+                }
+                val reading = player.ui.getModalOrNull("component.chatbox:chatmodal") != null
+                if (reading || deps.mapClock.cycle < earliest) {
+                    return@repeatTick true
+                }
+                startWave(run, wave)
+                false
+            },
+        )
     }
 
     /** Forgets the run; a player who only logged out keeps their wave to resume from. */
@@ -74,7 +91,7 @@ constructor(
             return
         }
         if (player.loggingOut || player.pendingLogout) {
-            if (!run.paused) player.fcElapsedTicks = elapsed(run)
+            if (!run.paused && run.startCycle != null) player.fcElapsedTicks = elapsed(run)
         } else {
             player.fcWave = 0
         }
@@ -229,7 +246,8 @@ constructor(
 
     private fun playerOf(run: FightCaveRun): Player? = run.player.resolve(deps.playerList)
 
-    private fun elapsed(run: FightCaveRun): Int = deps.mapClock.cycle - run.startCycle
+    private fun elapsed(run: FightCaveRun): Int =
+        run.startCycle?.let { deps.mapClock.cycle - it } ?: 0
 
     private fun npcs(run: FightCaveRun): List<Npc> =
         instances.npcsForInstance(run.session.id).filter { FightCaveNpc.of(it) != null }
@@ -239,6 +257,7 @@ constructor(
 
     private fun startWave(run: FightCaveRun, wave: Int) {
         val player = playerOf(run) ?: return
+        if (run.startCycle == null) run.startCycle = deps.mapClock.cycle - player.fcElapsedTicks
         run.wave = wave
         run.completedWaves = wave - 1
         player.fcWave = wave
