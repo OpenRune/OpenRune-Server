@@ -207,16 +207,19 @@ constructor(
         return true
     }
 
+    /** An injured TzTok-Jad in reach comes first; only otherwise does a healer look to itself. */
     private fun combatHealTarget(run: FightCaveRun, healer: Npc): Npc? {
-        if (healer.isBelowHalfHealth()) return healer
-        return healers(run).firstOrNull {
-            it.isBelowHalfHealth() && healer.isWithinDistance(it, ALLY_HEAL_RANGE)
-        }
-            ?: npcs(run).firstOrNull {
+        val jad =
+            npcs(run).firstOrNull {
                 FightCaveNpc.of(it) == FightCaveNpc.TZTOK_JAD &&
                     it.hitpoints in 1 until it.baseHitpointsLvl &&
                     healer.isWithinDistance(it, JAD_HEAL_RANGE)
             }
+        if (jad != null) return jad
+        if (healer.isBelowHalfHealth()) return healer
+        return healers(run).firstOrNull {
+            it.isBelowHalfHealth() && healer.isWithinDistance(it, ALLY_HEAL_RANGE)
+        }
     }
 
     private fun Npc.isBelowHalfHealth(): Boolean =
