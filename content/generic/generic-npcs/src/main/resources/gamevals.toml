@@ -11,3 +11,6 @@ aggression_tolerance_older_centre = 64497
 
 [gamevals.varobj]
 bottomless_milk_type = 64400
+
+[gamevals.content]
+shopkeeper = 65516

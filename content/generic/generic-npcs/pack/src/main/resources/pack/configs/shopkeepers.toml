@@ -1,0 +1,2038 @@
+# Npcs that only need their shop opened. The title is the inventory name unless it is set here.
+
+[[npc]]
+id = "npc.aemad"
+inherit = "npc.aemad"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.adventurershop"
+
+[[npc]]
+id = "npc.ahoy_akharanu"
+inherit = "npc.ahoy_akharanu"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.ahoy_akharanu_shop"
+
+[[npc]]
+id = "npc.ahoy_ghost_shopkeeper"
+inherit = "npc.ahoy_ghost_shopkeeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.ahoy_generalshop"
+
+[[npc]]
+id = "npc.aldarin_bartender"
+inherit = "npc.aldarin_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_aldarin"
+
+[[npc]]
+id = "npc.aldarin_food_store"
+inherit = "npc.aldarin_food_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.aldarin_food_store"
+
+[[npc]]
+id = "npc.aldarin_gem_store"
+inherit = "npc.aldarin_gem_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.aldarin_gem_store"
+
+[[npc]]
+id = "npc.aldarin_general_store"
+inherit = "npc.aldarin_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.aldarin_general_store"
+
+[[npc]]
+id = "npc.aldarin_wine_store"
+inherit = "npc.aldarin_wine_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.aldarin_wine_store"
+
+[[npc]]
+id = "npc.alfonse_the_waiter"
+inherit = "npc.alfonse_the_waiter"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.karamja_fishrestaurant"
+
+[[npc]]
+id = "npc.arceuus_generalstore"
+inherit = "npc.arceuus_generalstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_hunting_birds"
+
+[[npc]]
+id = "npc.arceuus_runeshop"
+inherit = "npc.arceuus_runeshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_runecrafting"
+
+[[npc]]
+id = "npc.arceuus_staffshop"
+inherit = "npc.arceuus_staffshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_crafting_staffs"
+
+[[npc]]
+id = "npc.arhein"
+inherit = "npc.arhein"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.arheinstore"
+
+[[npc]]
+id = "npc.auburn_axe_store"
+inherit = "npc.auburn_axe_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lunami_axe_store"
+
+[[npc]]
+id = "npc.auburn_bartender"
+inherit = "npc.auburn_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_auburnvale"
+
+[[npc]]
+id = "npc.auburn_general_store"
+inherit = "npc.auburn_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.auburn_general_store"
+
+[[npc]]
+id = "npc.auburn_staff_store"
+inherit = "npc.auburn_staff_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.sebamo_staff_store"
+
+[[npc]]
+id = "npc.baker_merchant"
+inherit = "npc.baker_merchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.bakery3"
+
+[[npc]]
+id = "npc.baker_merchant_ardougne"
+inherit = "npc.baker_merchant_ardougne"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.bakery"
+
+[[npc]]
+id = "npc.baker_merchant_ardougne2"
+inherit = "npc.baker_merchant_ardougne2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.bakery2"
+
+[[npc]]
+id = "npc.bedabin"
+inherit = "npc.bedabin"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.bedabincampshop"
+
+[[npc]]
+id = "npc.boardgames_barmaid"
+inherit = "npc.boardgames_barmaid"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.death_pub"
+
+[[npc]]
+id = "npc.boardgames_barmaid2"
+inherit = "npc.boardgames_barmaid2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.death_pub"
+
+[[npc]]
+id = "npc.burgh_general_store_owner"
+inherit = "npc.burgh_general_store_owner"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.burgh_general_store"
+
+[[npc]]
+id = "npc.cam_torum_bartender"
+inherit = "npc.cam_torum_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_cam_torum"
+
+[[npc]]
+id = "npc.chadwell"
+inherit = "npc.chadwell"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.upassgeneralshop"
+
+[[npc]]
+id = "npc.contact_market_baker"
+inherit = "npc.contact_market_baker"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.contact_bakery"
+
+[[npc]]
+id = "npc.contact_market_craft"
+inherit = "npc.contact_market_craft"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.contact_craftingshop"
+
+[[npc]]
+id = "npc.contact_market_dagger"
+inherit = "npc.contact_market_dagger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.contact_daggershop"
+
+[[npc]]
+id = "npc.darkm_trader_candles"
+inherit = "npc.darkm_trader_candles"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_smithing_rune"
+
+[[npc]]
+id = "npc.darkm_trader_clothes"
+inherit = "npc.darkm_trader_clothes"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_smithing_mithril"
+
+[[npc]]
+id = "npc.darkm_trader_food"
+inherit = "npc.darkm_trader_food"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_smithing_steel"
+
+[[npc]]
+id = "npc.darkm_trader_general"
+inherit = "npc.darkm_trader_general"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_smithing_iron"
+
+[[npc]]
+id = "npc.davon"
+inherit = "npc.davon"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.amuletshop"
+
+[[npc]]
+id = "npc.death_barman"
+inherit = "npc.death_barman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.death_pub"
+
+[[npc]]
+id = "npc.death_shopkeeper"
+inherit = "npc.death_shopkeeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.death_generalshop"
+
+[[npc]]
+id = "npc.dorgesh_female_lamp_seller"
+inherit = "npc.dorgesh_female_lamp_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dorgesh_lamp_shop"
+
+[[npc]]
+id = "npc.dorgesh_male_leather_seller"
+inherit = "npc.dorgesh_male_leather_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dorgesh_leather_shop"
+
+[[npc]]
+id = "npc.dorgesh_market_head"
+inherit = "npc.dorgesh_market_head"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dorgesh_general_store"
+
+[[npc]]
+id = "npc.dt2_vault_bandit_vis"
+inherit = "npc.dt2_vault_bandit_vis"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dt2_vault_shop"
+
+[[npc]]
+id = "npc.dt_bandit_shopkeeper"
+inherit = "npc.dt_bandit_shopkeeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dt_bandit_shop"
+
+[[npc]]
+id = "npc.dttd_bone_dealer"
+inherit = "npc.dttd_bone_dealer"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dorgeshuun_weapon_shop"
+
+[[npc]]
+id = "npc.duel_fadli"
+inherit = "npc.duel_fadli"
+
+[npc.params]
+"param.shop_inventory" = "inv.duel_rottenfruitshop"
+
+[[npc]]
+id = "npc.dwarf_city_shop_armour"
+inherit = "npc.dwarf_city_shop_armour"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_quality_armour_shop"
+
+[[npc]]
+id = "npc.dwarf_city_shop_bakery"
+inherit = "npc.dwarf_city_shop_bakery"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_bread_stall"
+
+[[npc]]
+id = "npc.dwarf_city_shop_cloth"
+inherit = "npc.dwarf_city_shop_cloth"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_clothes_shop"
+
+[[npc]]
+id = "npc.dwarf_city_shop_cloth_poor"
+inherit = "npc.dwarf_city_shop_cloth_poor"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_clothes_stall"
+
+[[npc]]
+id = "npc.dwarf_city_shop_craft"
+inherit = "npc.dwarf_city_shop_craft"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_crafting_stall"
+
+[[npc]]
+id = "npc.dwarf_city_shop_gems"
+inherit = "npc.dwarf_city_shop_gems"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_gem_stall"
+
+[[npc]]
+id = "npc.dwarf_city_shop_general_store"
+inherit = "npc.dwarf_city_shop_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_general_shop"
+
+[[npc]]
+id = "npc.dwarf_city_shop_pickaxe"
+inherit = "npc.dwarf_city_shop_pickaxe"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_pickaxe_shop"
+
+[[npc]]
+id = "npc.dwarf_city_shop_silver"
+inherit = "npc.dwarf_city_shop_silver"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_silver_stall"
+
+[[npc]]
+id = "npc.dwarf_city_shop_warhammer"
+inherit = "npc.dwarf_city_shop_warhammer"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_warhammer_shop"
+
+[[npc]]
+id = "npc.dwarf_city_shop_weapons"
+inherit = "npc.dwarf_city_shop_weapons"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.keldagrim_quality_weapons_shop"
+
+[[npc]]
+id = "npc.elid_choc_ice_seller"
+inherit = "npc.elid_choc_ice_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.chociceshopnardah"
+
+[[npc]]
+id = "npc.elid_shield_seller"
+inherit = "npc.elid_shield_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.armourshopnardah"
+
+[[npc]]
+id = "npc.etc_fish_monger"
+inherit = "npc.etc_fish_monger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.etc_fishmonger"
+
+[[npc]]
+id = "npc.etc_veg_monger"
+inherit = "npc.etc_veg_monger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.etc_greengrocer"
+
+[[npc]]
+id = "npc.fairy2_repair_2ops"
+inherit = "npc.fairy2_repair_2ops"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.farming_tools_fairyversion"
+
+[[npc]]
+id = "npc.farming_shopkeeper_2"
+inherit = "npc.farming_shopkeeper_2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.farming_shop_2"
+
+[[npc]]
+id = "npc.farming_shopkeeper_3"
+inherit = "npc.farming_shopkeeper_3"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.farming_shop_3"
+
+[[npc]]
+id = "npc.farming_shopkeeper_4"
+inherit = "npc.farming_shopkeeper_4"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.farming_shop_4"
+
+[[npc]]
+id = "npc.fat_tony"
+inherit = "npc.fat_tony"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pizzabaseshop"
+
+[[npc]]
+id = "npc.feud_ali_m"
+inherit = "npc.feud_ali_m"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.feud_morrisanes"
+
+[[npc]]
+id = "npc.feud_ali_the_barman"
+inherit = "npc.feud_ali_the_barman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.feud_alispub"
+
+[[npc]]
+id = "npc.feud_ali_the_barman_postquest"
+inherit = "npc.feud_ali_the_barman_postquest"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.feud_alispub"
+
+[[npc]]
+id = "npc.feud_marketseller"
+inherit = "npc.feud_marketseller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pollnivneach_generalstore"
+
+[[npc]]
+id = "npc.fever_dodgy_mike"
+inherit = "npc.fever_dodgy_mike"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mikeshop"
+
+[[npc]]
+id = "npc.fever_harpoon_joe"
+inherit = "npc.fever_harpoon_joe"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.joeshop"
+
+[[npc]]
+id = "npc.fever_pirate_two_feet_charley"
+inherit = "npc.fever_pirate_two_feet_charley"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.charleyshop"
+
+[[npc]]
+id = "npc.fever_smithing_smith"
+inherit = "npc.fever_smithing_smith"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.smithsshop"
+
+[[npc]]
+id = "npc.fionella"
+inherit = "npc.fionella"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.generallegends"
+
+[[npc]]
+id = "npc.fishguildshop"
+inherit = "npc.fishguildshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fishingguild"
+
+[[npc]]
+id = "npc.fortis_bartender_1"
+inherit = "npc.fortis_bartender_1"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_fortis_1"
+
+[[npc]]
+id = "npc.fortis_bartender_2"
+inherit = "npc.fortis_bartender_2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_fortis_2"
+
+[[npc]]
+id = "npc.fortis_shop_baker"
+inherit = "npc.fortis_shop_baker"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_baker"
+
+[[npc]]
+id = "npc.fortis_shop_blacksmith"
+inherit = "npc.fortis_shop_blacksmith"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_blacksmith"
+
+[[npc]]
+id = "npc.fortis_shop_crafting"
+inherit = "npc.fortis_shop_crafting"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_crafting"
+
+[[npc]]
+id = "npc.fortis_shop_food"
+inherit = "npc.fortis_shop_food"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_food"
+
+[[npc]]
+id = "npc.fortis_shop_fur"
+inherit = "npc.fortis_shop_fur"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_fur"
+
+[[npc]]
+id = "npc.fortis_shop_gems"
+inherit = "npc.fortis_shop_gems"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_gems"
+
+[[npc]]
+id = "npc.fortis_shop_general_1"
+inherit = "npc.fortis_shop_general_1"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_general_1"
+
+[[npc]]
+id = "npc.fortis_shop_general_2"
+inherit = "npc.fortis_shop_general_2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_general_2"
+
+[[npc]]
+id = "npc.fortis_shop_maces"
+inherit = "npc.fortis_shop_maces"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_maces"
+
+[[npc]]
+id = "npc.fortis_shop_seamstress_league"
+inherit = "npc.fortis_shop_seamstress_league"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_seamstress"
+
+[[npc]]
+id = "npc.fortis_shop_seamstress_normal"
+inherit = "npc.fortis_shop_seamstress_normal"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_seamstress"
+
+[[npc]]
+id = "npc.fortis_shop_silk"
+inherit = "npc.fortis_shop_silk"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_silk"
+
+[[npc]]
+id = "npc.fortis_shop_spices"
+inherit = "npc.fortis_shop_spices"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fortis_shop_spices"
+
+[[npc]]
+id = "npc.fossil_general_store"
+inherit = "npc.fossil_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fossil_general_store"
+
+[[npc]]
+id = "npc.fourdiamonds_bartender"
+inherit = "npc.fourdiamonds_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fd_bandit_bar"
+
+[[npc]]
+id = "npc.frenita"
+inherit = "npc.frenita"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.cookeryshop"
+
+[[npc]]
+id = "npc.frincos"
+inherit = "npc.frincos"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.herbloreshop2"
+
+[[npc]]
+id = "npc.frisb_n_sto"
+inherit = "npc.frisb_n_sto"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.frisb_n_shop"
+
+[[npc]]
+id = "npc.frisd_armourmerchant"
+inherit = "npc.frisd_armourmerchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.frisd_armourshop"
+
+[[npc]]
+id = "npc.frisd_cook"
+inherit = "npc.frisd_cook"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.frisd_cook"
+
+[[npc]]
+id = "npc.frisd_fishmerchant"
+inherit = "npc.frisd_fishmerchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.frisd_fishmonger"
+
+[[npc]]
+id = "npc.frisd_oremerchant"
+inherit = "npc.frisd_oremerchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.frisd_oreshop"
+
+[[npc]]
+id = "npc.frisd_weaponmerchant"
+inherit = "npc.frisd_weaponmerchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.frisd_weaponshop"
+
+[[npc]]
+id = "npc.fur_merchant_ardougne"
+inherit = "npc.fur_merchant_ardougne"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.furshop"
+
+[[npc]]
+id = "npc.gaius"
+inherit = "npc.gaius"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.2handedshop"
+
+[[npc]]
+id = "npc.gem_merchant"
+inherit = "npc.gem_merchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.kourendgemstall"
+
+[[npc]]
+id = "npc.gem_merchant_ardougne"
+inherit = "npc.gem_merchant_ardougne"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.ardougnegemstall"
+
+[[npc]]
+id = "npc.gnome_gulluck"
+inherit = "npc.gnome_gulluck"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.gnomeshop_gulluck"
+
+[[npc]]
+id = "npc.gnome_heckelfunch"
+inherit = "npc.gnome_heckelfunch"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.gnomeshop_heck"
+
+[[npc]]
+id = "npc.gnome_hudo"
+inherit = "npc.gnome_hudo"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.gnomeshop_hudo"
+
+[[npc]]
+id = "npc.gnome_rometti"
+inherit = "npc.gnome_rometti"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.gnomeshop_rometti"
+
+[[npc]]
+id = "npc.gnome_waiter"
+inherit = "npc.gnome_waiter"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.giannerestaurant"
+
+[[npc]]
+id = "npc.helemos"
+inherit = "npc.helemos"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dragonaxeshop"
+
+[[npc]]
+id = "npc.hg_fur_trader"
+inherit = "npc.hg_fur_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fur_shop_guild"
+
+[[npc]]
+id = "npc.hickton"
+inherit = "npc.hickton"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.archeryshop2"
+
+[[npc]]
+id = "npc.horror_lighthousekeeeper_well"
+inherit = "npc.horror_lighthousekeeeper_well"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lighthouseshop"
+
+[[npc]]
+id = "npc.hosidius_bartender_1"
+inherit = "npc.hosidius_bartender_1"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.royal_bar"
+"param.shop_name" = "The Golden Field"
+
+[[npc]]
+id = "npc.hosidius_bartender_2"
+inherit = "npc.hosidius_bartender_2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.royal_bar"
+"param.shop_name" = "The Golden Field"
+
+[[npc]]
+id = "npc.hosidius_foodstore"
+inherit = "npc.hosidius_foodstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_cooking_dairy"
+
+[[npc]]
+id = "npc.hosidius_generalstore"
+inherit = "npc.hosidius_generalstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_farming_veg"
+
+[[npc]]
+id = "npc.ics_little_embalmer"
+inherit = "npc.ics_little_embalmer"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.contact_embalmer"
+
+[[npc]]
+id = "npc.ics_little_linen1_2op"
+inherit = "npc.ics_little_linen1_2op"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.sophanem_cloth_store_updated"
+
+[[npc]]
+id = "npc.irksol"
+inherit = "npc.irksol"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.cheapringshop"
+
+[[npc]]
+id = "npc.jakut"
+inherit = "npc.jakut"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.dragonswordshop"
+
+[[npc]]
+id = "npc.jatix"
+inherit = "npc.jatix"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.herbloreshop"
+
+[[npc]]
+id = "npc.jiminua"
+inherit = "npc.jiminua"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.junglestore"
+
+[[npc]]
+id = "npc.kastori_farming_trader"
+inherit = "npc.kastori_farming_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.kastorifarmingstore"
+
+[[npc]]
+id = "npc.kebos_spear_salesmen"
+inherit = "npc.kebos_spear_salesmen"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.kebos_weapon_shop"
+
+[[npc]]
+id = "npc.khazard_shopkeeper"
+inherit = "npc.khazard_shopkeeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.khazardshop"
+
+[[npc]]
+id = "npc.kortan"
+inherit = "npc.kortan"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.adventurershop"
+
+[[npc]]
+id = "npc.lathas_shopkeeper"
+inherit = "npc.lathas_shopkeeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lathastrainingstore"
+
+[[npc]]
+id = "npc.lovakengj_bartender"
+inherit = "npc.lovakengj_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_fletching_arrows"
+
+[[npc]]
+id = "npc.lovakengj_generalstore"
+inherit = "npc.lovakengj_generalstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.smithing_bronze3"
+
+[[npc]]
+id = "npc.lovakengj_sulphur_keeper"
+inherit = "npc.lovakengj_sulphur_keeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_mining_pickaxes"
+
+[[npc]]
+id = "npc.lovakengj_thirus_post_diary"
+inherit = "npc.lovakengj_thirus_post_diary"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lovakengj_dynamite_shop"
+
+[[npc]]
+id = "npc.lovakengj_thirus_pre_diary"
+inherit = "npc.lovakengj_thirus_pre_diary"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lovakengj_dynamite_shop"
+
+[[npc]]
+id = "npc.lunar_moonclan_baba_yaga"
+inherit = "npc.lunar_moonclan_baba_yaga"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lunar_runeshop_compl"
+
+[[npc]]
+id = "npc.lunar_moonclan_monk3"
+inherit = "npc.lunar_moonclan_monk3"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lunar_general"
+
+[[npc]]
+id = "npc.lunar_moonclan_monk5"
+inherit = "npc.lunar_moonclan_monk5"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lunar_clotheshop"
+
+[[npc]]
+id = "npc.mag_emelio_2op"
+inherit = "npc.mag_emelio_2op"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mag_emelio_shop"
+
+[[npc]]
+id = "npc.magearena_guardian"
+inherit = "npc.magearena_guardian"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.magearena_staffshop"
+
+[[npc]]
+id = "npc.magearena_runeshop"
+inherit = "npc.magearena_runeshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.magearena_runeshop"
+
+[[npc]]
+id = "npc.magic_store_owner"
+inherit = "npc.magic_store_owner"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.magicguildshop"
+
+[[npc]]
+id = "npc.magic_store_owner2"
+inherit = "npc.magic_store_owner2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.magicguildshop2"
+
+[[npc]]
+id = "npc.merchant_pies"
+inherit = "npc.merchant_pies"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shop_pies"
+
+[[npc]]
+id = "npc.misc_fish_monger"
+inherit = "npc.misc_fish_monger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.misc_fishmonger"
+
+[[npc]]
+id = "npc.misc_veg_monger"
+inherit = "npc.misc_veg_monger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.misc_greengrocer"
+
+[[npc]]
+id = "npc.mistrock_shield_store"
+inherit = "npc.mistrock_shield_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mistrock_shield_store"
+
+[[npc]]
+id = "npc.mm2_javelinstoreowner"
+inherit = "npc.mm2_javelinstoreowner"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mm2_javelin_store"
+
+[[npc]]
+id = "npc.mm_daga"
+inherit = "npc.mm_daga"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mm_scimitar_shop"
+
+[[npc]]
+id = "npc.mm_hamab"
+inherit = "npc.mm_hamab"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mm_crafting_shop"
+
+[[npc]]
+id = "npc.mm_ifaba"
+inherit = "npc.mm_ifaba"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mm_general_shop"
+
+[[npc]]
+id = "npc.mm_solihib"
+inherit = "npc.mm_solihib"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mm_food_shop"
+
+[[npc]]
+id = "npc.mm_tutab"
+inherit = "npc.mm_tutab"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.mm_magic_shop"
+
+[[npc]]
+id = "npc.mourning_bow_seller"
+inherit = "npc.mourning_bow_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lletyaarcheryshop1"
+
+[[npc]]
+id = "npc.mourning_elven_cook"
+inherit = "npc.mourning_elven_cook"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lletyafoodshop1"
+
+[[npc]]
+id = "npc.mourning_seamstress"
+inherit = "npc.mourning_seamstress"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lletyaseamstressshop1"
+
+[[npc]]
+id = "npc.mourning_stores_man"
+inherit = "npc.mourning_stores_man"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.lletyageneralshop1"
+
+[[npc]]
+id = "npc.myarm_leprechaun"
+inherit = "npc.myarm_leprechaun"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.myarm_shop"
+
+[[npc]]
+id = "npc.myq3_black_market_trader"
+inherit = "npc.myq3_black_market_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.meiyerditch_black_market"
+
+[[npc]]
+id = "npc.myq5_ivan_child_blisterwood_trade"
+inherit = "npc.myq5_ivan_child_blisterwood_trade"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_thieving_stalls"
+
+[[npc]]
+id = "npc.myths_guild_cape_seller"
+inherit = "npc.myths_guild_cape_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.myths_guild_capes"
+
+[[npc]]
+id = "npc.myths_guild_herbalist"
+inherit = "npc.myths_guild_herbalist"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.myths_guild_herbalist"
+
+[[npc]]
+id = "npc.myths_guild_smith"
+inherit = "npc.myths_guild_smith"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.myths_guild_armoury"
+
+[[npc]]
+id = "npc.myths_guild_weapon_seller"
+inherit = "npc.myths_guild_weapon_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.myths_guild_weaponry"
+
+[[npc]]
+id = "npc.nemus_retreat_bartender"
+inherit = "npc.nemus_retreat_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_nemus"
+
+[[npc]]
+id = "npc.noterazzo"
+inherit = "npc.noterazzo"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.taxfree"
+
+[[npc]]
+id = "npc.ogre_merchant"
+inherit = "npc.ogre_merchant"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.herbloreshopogre"
+
+[[npc]]
+id = "npc.pest_squire_rangeshop"
+inherit = "npc.pest_squire_rangeshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pest_archery_store"
+
+[[npc]]
+id = "npc.pest_squire_runeshop"
+inherit = "npc.pest_squire_runeshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pest_rune_store"
+
+[[npc]]
+id = "npc.pest_squire_storemaster"
+inherit = "npc.pest_squire_storemaster"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pest_general_store"
+"param.shop_name" = "Void Knight General Store"
+
+[[npc]]
+id = "npc.piscarilius_fish_trader"
+inherit = "npc.piscarilius_fish_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.piscarilius_fish_trader_1000"
+
+[[npc]]
+id = "npc.piscarilius_fishing_supplies_trader"
+inherit = "npc.piscarilius_fishing_supplies_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.piscarilius_fishing_supplies"
+
+[[npc]]
+id = "npc.piscarilius_foodshop"
+inherit = "npc.piscarilius_foodshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_cooking_bread"
+
+[[npc]]
+id = "npc.piscarilius_generalstore_keeper"
+inherit = "npc.piscarilius_generalstore_keeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.piscarilius_generalstore"
+
+[[npc]]
+id = "npc.port_roberts_fish_trader"
+inherit = "npc.port_roberts_fish_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_fish_trader"
+
+[[npc]]
+id = "npc.port_roberts_fur_trader"
+inherit = "npc.port_roberts_fur_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_fur_trader"
+
+[[npc]]
+id = "npc.port_roberts_gem_trader"
+inherit = "npc.port_roberts_gem_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_gem_trader"
+
+[[npc]]
+id = "npc.port_roberts_ore_trader"
+inherit = "npc.port_roberts_ore_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_ore_trader"
+
+[[npc]]
+id = "npc.port_roberts_silk_trader"
+inherit = "npc.port_roberts_silk_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_silk_trader"
+
+[[npc]]
+id = "npc.port_roberts_silver_trader"
+inherit = "npc.port_roberts_silver_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_silver_trader"
+
+[[npc]]
+id = "npc.port_roberts_spice_trader"
+inherit = "npc.port_roberts_spice_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_spice_trader"
+
+[[npc]]
+id = "npc.port_roberts_veg_trader"
+inherit = "npc.port_roberts_veg_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.port_roberts_veg_trader"
+
+[[npc]]
+id = "npc.prif_armourstore"
+inherit = "npc.prif_armourstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_farming_spirit_tree"
+
+[[npc]]
+id = "npc.prif_farmingstore"
+inherit = "npc.prif_farmingstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_fletching_bolts"
+
+[[npc]]
+id = "npc.prif_foodstore"
+inherit = "npc.prif_foodstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.prif_food_store"
+
+[[npc]]
+id = "npc.prif_generalstore"
+inherit = "npc.prif_generalstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_farming_scarecrow"
+
+[[npc]]
+id = "npc.prif_herbstore"
+inherit = "npc.prif_herbstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_herblore_herbs"
+
+[[npc]]
+id = "npc.prif_lliann"
+inherit = "npc.prif_lliann"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.prif_leigh_store"
+
+[[npc]]
+id = "npc.prif_macestore"
+inherit = "npc.prif_macestore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.prif_mace_store"
+
+[[npc]]
+id = "npc.prif_miningstore"
+inherit = "npc.prif_miningstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_fletching_darts"
+
+[[npc]]
+id = "npc.prif_rangestore"
+inherit = "npc.prif_rangestore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_fletching_bows"
+
+[[npc]]
+id = "npc.prif_runestore"
+inherit = "npc.prif_runestore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_farming_herbs"
+
+[[npc]]
+id = "npc.prif_seamstress"
+inherit = "npc.prif_seamstress"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_farming_cactus"
+
+[[npc]]
+id = "npc.prif_staffstore"
+inherit = "npc.prif_staffstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_farming_bushes"
+
+[[npc]]
+id = "npc.prif_weaponstore"
+inherit = "npc.prif_weaponstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.prif_weapon_store"
+
+[[npc]]
+id = "npc.quetzacalli_bartender"
+inherit = "npc.quetzacalli_bartender"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_quetzacalli"
+
+[[npc]]
+id = "npc.quetzacalli_general_store"
+inherit = "npc.quetzacalli_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.quetzacalli_general_store"
+
+[[npc]]
+id = "npc.ranging_guild_armour_salesman"
+inherit = "npc.ranging_guild_armour_salesman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.ranging_guild_armourshop"
+
+[[npc]]
+id = "npc.ranging_guild_bow_salesman"
+inherit = "npc.ranging_guild_bow_salesman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.ranging_guild_bowshop"
+
+[[npc]]
+id = "npc.ranging_guild_tribal_salesman"
+inherit = "npc.ranging_guild_tribal_salesman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.ranging_guild_tribalshop"
+
+[[npc]]
+id = "npc.regicidegeneralshopkeeper"
+inherit = "npc.regicidegeneralshopkeeper"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.regicide_general_shop_2"
+
+[[npc]]
+id = "npc.roguesden_trader"
+inherit = "npc.roguesden_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.roguesden_shop"
+
+[[npc]]
+id = "npc.royal_barmaid"
+inherit = "npc.royal_barmaid"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.royal_bar"
+
+[[npc]]
+id = "npc.royal_clotheshop_owner"
+inherit = "npc.royal_clotheshop_owner"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.royal_clotheshop"
+
+[[npc]]
+id = "npc.royal_foodshop_owner"
+inherit = "npc.royal_foodshop_owner"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.royal_foodshop"
+
+[[npc]]
+id = "npc.salvager_overlook_platebody_store"
+inherit = "npc.salvager_overlook_platebody_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.salvager_overlook_platebody_store"
+
+[[npc]]
+id = "npc.scavvo"
+inherit = "npc.scavvo"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.runiteshop"
+
+[[npc]]
+id = "npc.scrambled_king"
+inherit = "npc.scrambled_king"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pub_tal_teklan"
+
+[[npc]]
+id = "npc.shadow_warrior_rasool"
+inherit = "npc.shadow_warrior_rasool"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.rasoolshop1"
+
+[[npc]]
+id = "npc.shayzien_armourshop"
+inherit = "npc.shayzien_armourshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_combat_armours"
+
+[[npc]]
+id = "npc.shayzien_barmaid"
+inherit = "npc.shayzien_barmaid"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shayzien_pub"
+
+[[npc]]
+id = "npc.shayzien_barman"
+inherit = "npc.shayzien_barman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shayzien_pub"
+
+[[npc]]
+id = "npc.shayzien_clothesshop"
+inherit = "npc.shayzien_clothesshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shayzien_clothesshop"
+
+[[npc]]
+id = "npc.shayzien_generalstore"
+inherit = "npc.shayzien_generalstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.pest_general_store"
+
+[[npc]]
+id = "npc.shayzien_rangeshop"
+inherit = "npc.shayzien_rangeshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shayzien_rangeshop"
+
+[[npc]]
+id = "npc.shayzien_weaponshop"
+inherit = "npc.shayzien_weaponshop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_combat_weapons"
+
+[[npc]]
+id = "npc.shilofishowner"
+inherit = "npc.shilofishowner"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shilofishingshop"
+
+[[npc]]
+id = "npc.shilogeneralstore"
+inherit = "npc.shilogeneralstore"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.shilojunglestore"
+
+[[npc]]
+id = "npc.siegfried_erkle"
+inherit = "npc.siegfried_erkle"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.legendsguildshop"
+
+[[npc]]
+id = "npc.silver_merchant_ardougne"
+inherit = "npc.silver_merchant_ardougne"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.silvershop"
+
+[[npc]]
+id = "npc.slug2_lovecraft"
+inherit = "npc.slug2_lovecraft"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.fishingshop"
+"param.shop_name" = "Lovecraft's Tackle"
+
+[[npc]]
+id = "npc.smithing_guild_buyer"
+inherit = "npc.smithing_guild_buyer"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.smithing_guild_buyer"
+
+[[npc]]
+id = "npc.smithing_guild_ore_seller"
+inherit = "npc.smithing_guild_ore_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.smithing_guild_ore_seller"
+
+[[npc]]
+id = "npc.spice_merchant_ardougne"
+inherit = "npc.spice_merchant_ardougne"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.spicestall"
+
+[[npc]]
+id = "npc.stonecutter_stonemason"
+inherit = "npc.stonecutter_stonemason"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.stonecutter_stonemason"
+
+[[npc]]
+id = "npc.sunset_coast_general_store"
+inherit = "npc.sunset_coast_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.sunset_coast_general_store"
+
+[[npc]]
+id = "npc.sunset_coast_helmet_shop"
+inherit = "npc.sunset_coast_helmet_shop"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.sunset_coast_helmet_shop"
+
+[[npc]]
+id = "npc.swan_arnold"
+inherit = "npc.swan_arnold"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_crafting_leather"
+
+[[npc]]
+id = "npc.tal_teklan_archery_trader"
+inherit = "npc.tal_teklan_archery_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.tal_teklan_archershop"
+
+[[npc]]
+id = "npc.tal_teklan_dye_trader"
+inherit = "npc.tal_teklan_dye_trader"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.tal_teklan_dyeshop"
+
+[[npc]]
+id = "npc.tal_teklan_general_store"
+inherit = "npc.tal_teklan_general_store"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.tal_teklan_generalstore"
+
+[[npc]]
+id = "npc.tbwt_tiadeche_final"
+inherit = "npc.tbwt_tiadeche_final"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.tbwt_tiadeche_final_inventory"
+
+[[npc]]
+id = "npc.tea_seller"
+inherit = "npc.tea_seller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.teashop"
+
+[[npc]]
+id = "npc.tempoross_ishmael"
+inherit = "npc.tempoross_ishmael"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.roguesden_puzzle_rotation"
+
+[[npc]]
+id = "npc.tob_stranger_2op"
+inherit = "npc.tob_stranger_2op"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.silvercast_commandrod"
+
+[[npc]]
+id = "npc.tob_stranger_replacement_2op"
+inherit = "npc.tob_stranger_replacement_2op"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.silvercast_commandrod"
+
+[[npc]]
+id = "npc.treevillage_shopkeeper1"
+inherit = "npc.treevillage_shopkeeper1"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.gnomeshop"
+
+[[npc]]
+id = "npc.valaine"
+inherit = "npc.valaine"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.championshop"
+
+[[npc]]
+id = "npc.viking_fish_monger"
+inherit = "npc.viking_fish_monger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.viking_fishmonger"
+
+[[npc]]
+id = "npc.viking_fur_monger"
+inherit = "npc.viking_fur_monger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.viking_furshop"
+
+[[npc]]
+id = "npc.viking_longhall_barkeep"
+inherit = "npc.viking_longhall_barkeep"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.viking_bar"
+
+[[npc]]
+id = "npc.viking_sigmund"
+inherit = "npc.viking_sigmund"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.viking_general_store"
+
+[[npc]]
+id = "npc.viking_weapons_salesman"
+inherit = "npc.viking_weapons_salesman"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.viking_weapons_shop"
+
+[[npc]]
+id = "npc.warrens_fishmonger"
+inherit = "npc.warrens_fishmonger"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.warrens_fishmonger"
+
+[[npc]]
+id = "npc.wcguild_axeseller"
+inherit = "npc.wcguild_axeseller"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.skill_guide_strength_weapons_and_armour"
+
+[[npc]]
+id = "npc.werewolfshopkeeper1"
+inherit = "npc.werewolfshopkeeper1"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.werewolfstore1"
+
+[[npc]]
+id = "npc.werewolfshopkeeper2"
+inherit = "npc.werewolfshopkeeper2"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.werewolfstore2"
+
+[[npc]]
+id = "npc.werewolfshopkeeper3"
+inherit = "npc.werewolfshopkeeper3"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.werewolfgeneralstore"
+
+[[npc]]
+id = "npc.wilderness_capeseller_1"
+inherit = "npc.wilderness_capeseller_1"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_10"
+inherit = "npc.wilderness_capeseller_10"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_2"
+inherit = "npc.wilderness_capeseller_2"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_3"
+inherit = "npc.wilderness_capeseller_3"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_4"
+inherit = "npc.wilderness_capeseller_4"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_5"
+inherit = "npc.wilderness_capeseller_5"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_6"
+inherit = "npc.wilderness_capeseller_6"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_7"
+inherit = "npc.wilderness_capeseller_7"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_8"
+inherit = "npc.wilderness_capeseller_8"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.wilderness_capeseller_9"
+inherit = "npc.wilderness_capeseller_9"
+contentGroup = "content.shopkeeper"
+
+[[npc]]
+id = "npc.xbows_sales_dwarf_keldegrim"
+inherit = "npc.xbows_sales_dwarf_keldegrim"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.xbows_shop_addy"
+
+[[npc]]
+id = "npc.xbows_sales_dwarf_white_wolf_mt"
+inherit = "npc.xbows_sales_dwarf_white_wolf_mt"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.xbows_shop"
+
+[[npc]]
+id = "npc.zenesha"
+inherit = "npc.zenesha"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.topshop"
+
+[[npc]]
+id = "npc.zogre_uglug_nar"
+inherit = "npc.zogre_uglug_nar"
+contentGroup = "content.shopkeeper"
+
+[npc.params]
+"param.shop_inventory" = "inv.uglug_nar_shop"
