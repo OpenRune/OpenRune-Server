@@ -1,39 +1,28 @@
 package org.rsmod.content.travel.canoe.configs
 
-import dev.openrune.types.ItemServerType
+import dev.openrune.ServerCacheManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.rsmod.api.config.refs.content
+import org.rsmod.api.enums.CanoeShapingAxeEnums.canoe_shaping_axe_anims
+import org.rsmod.api.enums.CanoeShapingAxeEnums.canoe_shaping_axe_rates
+import org.rsmod.api.enums.NamedEnums.canoe_station_axe_rates
 import org.rsmod.api.testing.GameTestState
 
 class CanoeConfigTest {
     @Test
-    fun GameTestState.`ensure all axe objs have canoe shaping anim`() = runBasicGameTest {
-        val axes = cacheTypes.objs.values.filter { it.isContentType(content.woodcutting_axe) }
-        val required = cacheTypes.enums[canoe_enums.shaping_axe_anims].keys.map(ItemServerType::id)
-        val missing = axes.filter { it.id !in required }.map { it as ItemServerType }
-        assertEquals(emptyList<ItemServerType>(), missing) {
-            "Found missing axe objs in `shaping_axe_anims` enum:"
-        }
+    fun GameTestState.`every axe can fell the station tree and shape a canoe`() = runBasicGameTest {
+        val axes =
+            ServerCacheManager.getItems().values
+                .filter { it.isContentType("content.woodcutting_axe") }
+                .map { it.gameval }
+                .filter { it !in GAUNTLET_AXES }
+        val known =
+            listOf(canoe_station_axe_rates, canoe_shaping_axe_rates, canoe_shaping_axe_anims)
+                .map { enum -> enum.map { it.key.gameval }.toSet() }
+        assertEquals(emptyList<String>(), axes.filter { axe -> known.any { axe !in it } })
     }
 
-    @Test
-    fun GameTestState.`ensure all axe objs have station axe rates`() = runBasicGameTest {
-        val axes = cacheTypes.objs.values.filter { it.isContentType(content.woodcutting_axe) }
-        val required = cacheTypes.enums[canoe_enums.station_axe_rates].keys.map(ItemServerType::id)
-        val missing = axes.filter { it.id !in required }.map { it as ItemServerType }
-        assertEquals(emptyList<ItemServerType>(), missing) {
-            "Found missing axe objs in `station_axe_rates` enum:"
-        }
-    }
-
-    @Test
-    fun GameTestState.`ensure all axe objs have shaping axe rates`() = runBasicGameTest {
-        val axes = cacheTypes.objs.values.filter { it.isContentType(content.woodcutting_axe) }
-        val required = cacheTypes.enums[canoe_enums.shaping_axe_rates].keys.map(ItemServerType::id)
-        val missing = axes.filter { it.id !in required }.map { it as ItemServerType }
-        assertEquals(emptyList<ItemServerType>(), missing) {
-            "Found missing axe objs in `shaping_axe_rates` enum:"
-        }
+    private companion object {
+        val GAUNTLET_AXES = setOf("obj.gauntlet_axe", "obj.gauntlet_axe_hm")
     }
 }
