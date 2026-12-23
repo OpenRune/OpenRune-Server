@@ -40,11 +40,13 @@ object RunecraftAction {
             it.internalName == "obj.scar_extract_twisted"
         }
 
-    suspend fun ProtectedAccess.preCraft() {
+    suspend fun ProtectedAccess.preCraft(instant: Boolean = false) {
         anim("seq.human_runecraft")
-        spotanim("spotanim.runecrafting", height = 100)
+        spotanim("spotanim.runecrafting", height = 92)
         soundSynth(RUNECRAFT_SOUND)
-        delay(RUNECRAFT_WAIT_CYCLE)
+        if (!instant) {
+            delay(RUNECRAFT_WAIT_CYCLE)
+        }
     }
 
     suspend fun ProtectedAccess.craftRune(
@@ -56,13 +58,13 @@ object RunecraftAction {
             return
         }
 
-        preCraft()
+        preCraft(instant = inv.physicalCount(GUARDIAN_ESSENCE) > 0)
 
         val validEssence = rune.input.map { it.internalName }.toSet()
         val acceptsDaeyalt = PURE_ESSENCE in validEssence
         val daeyaltEssCount =
             if (acceptsDaeyalt) {
-                inv.count(DAEYALT_ESSENCE)
+                inv.physicalCount(DAEYALT_ESSENCE)
             } else {
                 0
             }
@@ -109,17 +111,17 @@ object RunecraftAction {
         validEssence: Set<String>,
         ouraniaAltar: Boolean,
     ) {
-        val runeEssCount = if (RUNE_ESSENCE in validEssence) inv.count(RUNE_ESSENCE) else 0
-        val pureEssCount = if (PURE_ESSENCE in validEssence) inv.count(PURE_ESSENCE) else 0
+        val runeEssCount = if (RUNE_ESSENCE in validEssence) inv.physicalCount(RUNE_ESSENCE) else 0
+        val pureEssCount = if (PURE_ESSENCE in validEssence) inv.physicalCount(PURE_ESSENCE) else 0
         val guardianEssCount =
             if (PURE_ESSENCE in validEssence) {
-                inv.count(GUARDIAN_ESSENCE)
+                inv.physicalCount(GUARDIAN_ESSENCE)
             } else {
                 0
             }
         val darkEssCount =
             if (DARK_ESSENCE in validEssence) {
-                inv.count(DARK_ESSENCE)
+                inv.physicalCount(DARK_ESSENCE)
             } else {
                 0
             }
@@ -247,7 +249,7 @@ object RunecraftAction {
                     validEssenceIds
                 else -> validEssenceIds
             }
-        val hasEssence = checkIds.any(inv::contains)
+        val hasEssence = checkIds.any { inv.physicalCount(it) > 0 }
         if (!hasEssence) {
             val essenceName = rune.input.first().name.lowercase()
             if (acceptsPureSubstitutes) {
@@ -264,7 +266,7 @@ object RunecraftAction {
     }
 
     suspend fun ProtectedAccess.craftOurania(xpMods: XpModifiers) {
-        val daeyaltCount = inv.count(DAEYALT_ESSENCE)
+        val daeyaltCount = inv.physicalCount(DAEYALT_ESSENCE)
         if (daeyaltCount > 0) {
             craftOuraniaDaeyalt(xpMods, daeyaltCount)
             return
@@ -361,7 +363,7 @@ object RunecraftAction {
             return
         }
 
-        val guardianCount = inv.count(GUARDIAN_ESSENCE)
+        val guardianCount = inv.physicalCount(GUARDIAN_ESSENCE)
         val soulCount = inv.count("obj.soulrune")
         val craftCount = minOf(guardianCount, soulCount)
         if (craftCount <= 0) {
@@ -496,12 +498,12 @@ object RunecraftAction {
     }
 
     private fun ProtectedAccess.countPureLikeEssence(): Int =
-        inv.count(PURE_ESSENCE) + inv.count(GUARDIAN_ESSENCE)
+        inv.physicalCount(PURE_ESSENCE) + inv.physicalCount(GUARDIAN_ESSENCE)
 
     private fun ProtectedAccess.hasPureLikeEssence(): Boolean = countPureLikeEssence() > 0
 
     private fun ProtectedAccess.pureLikeInputs(amount: Int): List<SkillingInput> {
-        val pure = minOf(amount, inv.count(PURE_ESSENCE))
+        val pure = minOf(amount, inv.physicalCount(PURE_ESSENCE))
         return listOf(
             SkillingInput(PURE_ESSENCE, pure),
             SkillingInput(GUARDIAN_ESSENCE, amount - pure),

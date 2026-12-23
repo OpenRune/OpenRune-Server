@@ -28,6 +28,7 @@ import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombina
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
+import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
 import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
@@ -63,6 +64,20 @@ class RunecraftActionTest {
         assertEquals(10, f.count(AIR))
         assertEquals(0, f.count(EssencePouch.DAEYALT_ESSENCE))
         assertEquals(75, f.fineXp())
+    }
+
+    @Test
+    fun `essence inside a pouch stays there when runes are crafted`() {
+        val f = Fixture()
+        f.give(Tier.Small.intactItem)
+        f.give(EssencePouch.PURE_ESSENCE)
+        EssencePouch.depositUpTo(f.player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(f.player, Tier.Small, EssencePouch.PURE_ESSENCE)
+        f.air()
+        assertEquals(10, f.count(AIR))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(3, EssencePouch.storedAmount(f.player, Tier.Small))
+        assertEquals(50, f.fineXp())
     }
 
     @Test
@@ -284,7 +299,7 @@ class RunecraftActionTest {
             }
             val oldStorage = InvVirtualStorageHolder.instance
             RESTORED += { InvVirtualStorageHolder.instance = oldStorage }
-            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
+            with(InvTransactionsScript(PlayerItemStorage(setOf(EssencePouchStorageHook())))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }
         }
