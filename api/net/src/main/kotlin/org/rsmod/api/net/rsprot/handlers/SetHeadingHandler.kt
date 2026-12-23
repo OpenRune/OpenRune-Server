@@ -9,7 +9,7 @@ import org.rsmod.game.entity.Player
 class SetHeadingHandler @Inject constructor(private val eventBus: EventBus) :
     MessageHandler<SetHeading> {
     override fun handle(player: Player, message: SetHeading) {
-        if (player.worldEntity == null || message.heading !in 0..MAX_HEADING) {
+        if (player.deckEntity == null || message.heading !in 0..MAX_HEADING) {
             return
         }
         eventBus.publish(WorldEntityEvents.SetHeading(player, message.heading))

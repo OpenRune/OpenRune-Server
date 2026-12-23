@@ -15,6 +15,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.worldentity.WorldEntity
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -185,6 +186,48 @@ class SailingScriptTest {
         }
 
     @Test
+    fun GameTestState.`a dev jump ashore from the helm at sea sends the boat, its cargo and passenger away`() =
+        runSailingTest { boats ->
+            val hold = CargoHold.inventory(player, 1)
+            hold[0] = InvObj("obj.raw_shark".asRSCM(RSCMType.OBJ), 5)
+            player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+            val boat = checkNotNull(boats.boatOf(player))
+            boat.dockedAt = null
+            boat.helmPlayer = player
+            val passenger = registerPlayer(coords = boat.deck(BoatType.Raft.boardingTile))
+            passenger.worldEntity = boat.entity
+
+            devJump(CoordGrid(3222, 3218, 0), boat.entity)
+            advance(2)
+
+            assertNull(boats.boatOf(player))
+            assertNull(boat.helmPlayer)
+            assertNull(player.departedWorldEntity)
+            assertNull(hold[0])
+            assertNull(passenger.worldEntity)
+            assertEquals(port.landing, passenger.coords)
+            assertEquals(0, player.vars["varbit.sailing_player_is_on_player_boat"])
+        }
+
+    @Test
+    fun GameTestState.`a dev jump off a boat at its port keeps the cargo`() =
+        runSailingTest { boats ->
+            val hold = CargoHold.inventory(player, 1)
+            hold[0] = InvObj("obj.raw_shark".asRSCM(RSCMType.OBJ), 5)
+            player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+            val boat = checkNotNull(boats.boatOf(player))
+            assertEquals(port, boat.dockedAt)
+
+            devJump(CoordGrid(3222, 3218, 0), boat.entity)
+            advance(2)
+
+            assertNull(boats.boatOf(player))
+            assertEquals(InvObj("obj.raw_shark".asRSCM(RSCMType.OBJ), 5), hold[0])
+        }
+
+    @Test
     fun GameTestState.`escaping at sea loses the boat and what the hold would lose`() =
         runSailingTest { boats ->
             val hold = CargoHold.inventory(player, 1)
@@ -227,6 +270,14 @@ class SailingScriptTest {
             assertEquals(port.landing, player.coords)
             assertEquals(port.portId, PlayerBoats.get(player, 1)?.portId)
         }
+
+    /** Where a dev jump leaves the player: on [dest], with the boat they left handed to cleanup. */
+    private fun GameTestScope.devJump(dest: CoordGrid, left: WorldEntity) {
+        allocZoneCollision(dest)
+        player.placeAt(dest)
+        player.worldEntity = null
+        player.departedWorldEntity = left
+    }
 
     private val port: SailingPort
         get() = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))

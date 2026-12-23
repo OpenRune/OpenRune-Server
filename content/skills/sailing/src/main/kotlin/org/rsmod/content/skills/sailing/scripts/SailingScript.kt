@@ -49,6 +49,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.map.Direction
+import org.rsmod.game.worldentity.WorldEntity
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -319,41 +320,49 @@ constructor(
     }
 
     /**
-     * A teleport off a deck (a spell, a tablet, a command) leaves the boat as a logout does: the
-     * boat goes back to the port it last set sail from, cargo and all, and anyone else aboard is
-     * put ashore there. A guest who teleports away just leaves the boat. The shipyard's own visit
-     * handling sees to a boat being customised there.
+     * A teleport off a deck (a spell, a tablet, a dev jump) sends the boat back to the port it last
+     * set sail from, its cargo lost if it was at sea, and puts anyone else aboard ashore there. A
+     * guest who teleports away just leaves the boat. The shipyard's own visit handling sees to a
+     * boat being customised there.
      */
     private fun leftByTeleport() {
         for (player in players.filterNotNull()) {
-            val entity = player.worldEntity ?: continue
-            if (entity.containsDeck(player.coords)) {
-                continue
-            }
+            val entity =
+                player.departedWorldEntity
+                    ?: player.worldEntity?.takeUnless { it.containsDeck(player.coords) }
+                    ?: continue
+            player.departedWorldEntity = null
             val boat = boats.boatOf(player)?.takeIf { it.entity === entity }
             if (boat == null || boat.inShipyard) {
                 if (boat == null) {
-                    player.worldEntity = null
-                    sendLeft(player)
+                    leave(player, entity)
                 }
                 continue
             }
             val port = PlayerBoats.get(player, boat.slot)?.port
-            CargoHold.loseCargo(CargoHold.inventory(player, boat.slot), player)
+            if (boat.dockedAt == null) {
+                CargoHold.loseCargo(CargoHold.inventory(player, boat.slot), player)
+            }
             boat.helmPlayer?.let { releaseHelm(it, boat, stop = true) }
             val aboard = players.filterNotNull().filter { it !== player && it.worldEntity === entity }
             boats.despawn(boat)
-            player.worldEntity = null
-            sendLeft(player)
+            leave(player, entity)
             for (other in aboard) {
-                other.worldEntity = null
                 if (port != null) {
                     PathingEntityCommon.telejump(other, collision, port.landing)
                 }
-                sendLeft(other)
+                leave(other, entity)
             }
             eventBus.publish(BoatLeft(player, boat, disembarked = false))
         }
+    }
+
+    /** [player] is off [entity]: a jump onto another deck keeps them on that one. */
+    private fun leave(player: Player, entity: WorldEntity) {
+        if (player.worldEntity === entity) {
+            player.worldEntity = null
+        }
+        sendLeft(player)
     }
 
     /**
