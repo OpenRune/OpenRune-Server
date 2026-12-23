@@ -114,6 +114,7 @@ constructor(
             }
         product.inputs += SkillingInput(used)
         product.byproducts += SkillingByproduct(charged.cellGameval)
+        product.experience += CHARGED_CELL_XP
         messages += "Your cell absorbs ${charged.absorbed} of excess energy."
     }
 
@@ -203,6 +204,7 @@ constructor(
         const val TALISMAN_CHANCE = 250
         const val SPOTANIM_HEIGHT = 92
         const val STONE_XP = 5.0
+        const val CHARGED_CELL_XP = 10.0
         const val STONE_ENERGY = 2
         const val COMBINED_STONE_ENERGY = 3
         const val SPECIAL_ENERGY_PER_PERCENT = 100
