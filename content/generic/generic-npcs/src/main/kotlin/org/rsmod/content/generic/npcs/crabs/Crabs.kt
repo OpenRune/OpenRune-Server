@@ -41,7 +41,11 @@ class Crabs @Inject constructor(private val disguises: DisguisedNpcs) : PluginSc
                     dormant = "npc.fossil_ammonitecrab_inactive",
                     awake = "npc.fossil_ammonitecrab",
                 ),
-                Disguise(dormant = "npc.swampcrab_inactive", awake = "npc.swampcrab"),
+                Disguise(
+                    dormant = "npc.swampcrab_inactive",
+                    awake = "npc.swampcrab",
+                    variants = listOf("npc.swampcrab_bloom"),
+                ),
                 Disguise(
                     dormant = "npc.kourend_rockcrab_inactive",
                     awake = "npc.kourend_rockcrab",

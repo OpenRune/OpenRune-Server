@@ -1,0 +1,33 @@
+[[area]]
+name = "Mort Myre Swamp Decay"
+area_id = "area.mort_myre_decay"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3408, 3328],
+    [3520, 3328],
+    [3520, 3456],
+    [3408, 3456],
+]
+
+[[area]]
+name = "Filliman's Camp"
+area_id = "area.mort_myre_grotto"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [3439, 3331],
+    [3442, 3331],
+    [3442, 3338],
+    [3439, 3338],
+]
+
+[[area.polygons]]
+vertices = [
+    [3435, 9728],
+    [3450, 9728],
+    [3450, 9746],
+    [3435, 9746],
+]

@@ -394,6 +394,25 @@ timer = 1
 
 [[npc]]
 isServerOnly = true
+id = "npc.swampcrab_bloom"
+inherit = "npc.swampcrab_bloom"
+defaultMode = "None"
+wanderRange = 0
+huntRange = 1
+respawnRate = 50
+timer = 1
+[npc.params]
+"param.attack_anim" = "seq.horror_crab_attack"
+"param.defend_anim" = "seq.horror_crab_defend"
+"param.death_anim" = "seq.horror_crab_hide"
+"param.deathanim_delay"=2
+"param.npc_attack_type" = "category.attacktype_crush"
+"param.elemental_weakness_type" = 2
+"param.elemental_weakness_percent" = 35
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
 id = "npc.frostcrab_inactive"
 inherit = "npc.frostcrab_inactive"
 defaultMode = "None"

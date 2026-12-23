@@ -1,0 +1,67 @@
+[[varp]]
+id = "varp.ghast_follow_clock"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+id = "varp.ghast_attack_clock"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+id = "varp.bloom_clock"
+scope = "Temp"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.druid_pouch_charges"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.mortmyrepear" = 3
+"obj.mortmyrebuddingstem" = 2
+"obj.mortmyremushroom" = 1
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.druid_pouch"
+startHeight = 172
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = 39
+progress = 64
+stepMultiplier = 0
+
+[[npc]]
+isServerOnly = true
+id = "npc.ghast_invis"
+inherit = "npc.ghast_invis"
+maxRange = 12
+respawnRate = 40
+timer = 1
+[npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
+"param.attack_anim"="seq.ghast_attack"
+"param.defend_anim"="seq.ghast_block"
+"param.death_anim"="seq.ghast_death"
+"param.attack_sound"="synth.ghast_attack"
+"param.defend_sound"="synth.ghast_hit"
+"param.death_sound"="synth.ghast_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.ghast_vis"
+inherit = "npc.ghast_vis"
+maxRange = 12
+respawnRate = 40
+timer = 1
+[npc.params]
+"param.attack_anim"="seq.ghast_attack"
+"param.defend_anim"="seq.ghast_block"
+"param.death_anim"="seq.ghast_death"
+"param.attack_sound"="synth.ghast_attack"
+"param.defend_sound"="synth.ghast_hit"
+"param.death_sound"="synth.ghast_death"

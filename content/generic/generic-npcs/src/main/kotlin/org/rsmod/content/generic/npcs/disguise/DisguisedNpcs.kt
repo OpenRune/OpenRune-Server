@@ -26,6 +26,8 @@ data class Disguise(
     /** Woken by what a player does to it instead of by a player coming near. */
     val provoked: Boolean = false,
     val wakeDelay: Int = 1,
+    /** Other forms it can take while awake. */
+    val variants: List<String> = emptyList(),
 )
 
 private const val AGGRESSIVE_MELEE = 6
@@ -42,9 +44,11 @@ constructor(
         if (!disguise.provoked) {
             onAiTimer(disguise.dormant) { dormantTick(npc, disguise) }
         }
-        onAiTimer(disguise.awake) {
-            if (npc.type.id == dormant) {
-                awakeTick(npc, disguise)
+        for (awake in listOf(disguise.awake) + disguise.variants) {
+            onAiTimer(awake) {
+                if (npc.type.id == dormant) {
+                    awakeTick(npc, disguise)
+                }
             }
         }
     }

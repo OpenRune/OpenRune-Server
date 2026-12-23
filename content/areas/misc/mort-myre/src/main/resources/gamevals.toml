@@ -1,0 +1,21 @@
+[gamevals.area]
+mort_myre_decay = 32742
+mort_myre_grotto = 32743
+
+[gamevals.enum]
+druid_pouch_charges = 65464
+
+[gamevals.projanim]
+druid_pouch = 65523
+
+[gamevals.timer]
+mort_myre_decay = 65524
+
+[gamevals.varn]
+ghast_reveal = 65524
+ghast_visible_since = 65523
+
+[gamevals.varp]
+ghast_follow_clock = 65467
+ghast_attack_clock = 65466
+bloom_clock = 65465
