@@ -12,3 +12,26 @@ valueType = "COORDGRID"
 [enum.values]
 "npc.aubury" = 53300553
 "npc.head_wizard" = 50881892
+"npc.guild_wizard" = 42503185
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.essence_mine_teleport"
+startHeight = 124
+endHeight = 124
+delay = 61
+angle = 16
+lengthAdjustment = 39
+progress = 128
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.essence_mine_exit"
+startHeight = 62
+endHeight = 124
+delay = 0
+angle = 16
+lengthAdjustment = 30
+progress = 128
+stepMultiplier = 0

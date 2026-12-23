@@ -5,6 +5,7 @@ import org.rsmod.api.config.Constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
@@ -21,6 +22,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class Aubury @Inject constructor(
     private val shops: Shops,
     private val runeMysteries: RuneMysteriesQuest,
+    private val worldRepo: WorldRepository,
 ) : PluginScript() {
 
     private val quest
@@ -29,7 +31,7 @@ class Aubury @Inject constructor(
     override fun ScriptContext.startup() {
         onOpNpc1("npc.aubury") { startAuburyDialogue(it.npc) }
         onOpNpc3("npc.aubury") { player.openAuburyShop(it.npc) }
-        onOpNpc4("npc.aubury") { teleportToRuneEssenceMine(it.npc) }
+        onOpNpc4("npc.aubury") { teleportToRuneEssenceMine(it.npc, worldRepo) }
     }
 
     private suspend fun ProtectedAccess.startAuburyDialogue(npc: Npc) {
@@ -218,7 +220,7 @@ class Aubury @Inject constructor(
                         "Of course. By the way, if you end up making any runes from the essence you " +
                             "mine, I'll happily buy them from you.",
                     )
-                    teleportToRuneEssenceMine()
+                    teleportToRuneEssenceMine(worldRepo)
                 }
             }
         } else {
