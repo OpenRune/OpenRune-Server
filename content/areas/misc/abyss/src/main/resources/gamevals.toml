@@ -1,0 +1,19 @@
+[gamevals.enum]
+guthix_items = 65452
+
+[gamevals.dbtable]
+abyss_entrance = 65458
+
+[gamevals.dbrow]
+abyss_entrance_south = 63253
+abyss_entrance_south_south_west = 63252
+abyss_entrance_west_south_west = 63251
+abyss_entrance_west = 63250
+abyss_entrance_west_north_west = 63249
+abyss_entrance_north_north_west = 63248
+abyss_entrance_north = 63247
+abyss_entrance_north_north_east = 63246
+abyss_entrance_east_north_east = 63245
+abyss_entrance_east = 63244
+abyss_entrance_east_south_east = 63239
+abyss_entrance_south_south_east = 63235

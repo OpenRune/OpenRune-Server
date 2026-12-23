@@ -218,18 +218,18 @@ constructor(
             get() = hasParam(params.despawn_time)
 
         fun findAxe(player: Player, tree: ObjectServerType): InvObj? {
-            val worn = player.wornAxe()
-            val carried = player.carriedAxes()
-            val candidates =
-                buildList {
-                    if (worn != null) {
-                        add(worn)
-                    }
-                    addAll(carried)
-                }
-            val best = candidates.maxWithOrNull(axeComparator(tree))
+            val best = player.usableAxes().maxWithOrNull(axeComparator(tree))
             return player.skillTool("stat.woodcutting", best, tree.internalName)
         }
+
+        /** For chopping things that are not trees, which have no success rates per axe. */
+        fun findAxe(player: Player): InvObj? =
+            player.skillTool(
+                "stat.woodcutting",
+                player.usableAxes().maxByOrNull { getInvObj(it).axeWoodcuttingReq },
+            )
+
+        private fun Player.usableAxes(): List<InvObj> = listOfNotNull(wornAxe()) + carriedAxes()
 
         private fun axeComparator(tree: ObjectServerType): Comparator<InvObj> =
             Comparator { left, right ->

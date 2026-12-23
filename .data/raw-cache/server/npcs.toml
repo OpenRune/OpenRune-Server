@@ -26096,24 +26096,45 @@ inherit = "npc.mm_religious_guard"
 [[npc]]
 id = "npc.abyssal_leech"
 inherit = "npc.abyssal_leech"
+huntMode = "hunt.aggressive_melee"
+huntRange = 7
 [npc.params]
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attackrate"=2
 "param.attack_anim"="seq.abyssal_leech_attack"
+"param.defend_anim"="seq.abyssal_leech_defend"
+"param.death_anim"="seq.abyssal_leech_death"
+"param.attack_sound"="synth.abyssal_leech_suck"
+"param.defend_sound"="synth.abyssal_leech_hit"
+"param.death_sound"="synth.abyssal_leech_death"
 
 [[npc]]
 id = "npc.abyssal_pyramid"
 inherit = "npc.abyssal_pyramid"
+huntMode = "hunt.aggressive_melee"
+huntRange = 7
 [npc.params]
 "param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim"="seq.abyssal_pyramid_attack"
+"param.defend_anim"="seq.abyssal_pyramid_defend"
+"param.death_anim"="seq.abyssal_pyramid_death"
+"param.attack_sound"="synth.fourface_attack"
+"param.defend_sound"="synth.fourface_hit"
+"param.death_sound"="synth.fourface_death"
 
 [[npc]]
 id = "npc.abyssal_walker"
 inherit = "npc.abyssal_walker"
+huntMode = "hunt.aggressive_melee"
+huntRange = 7
 [npc.params]
 "param.attackrate"=5
 "param.attack_anim"="seq.abyssal_walker_attack"
+"param.defend_anim"="seq.abyssal_walker_defend"
+"param.death_anim"="seq.abyssal_walker_death"
+"param.attack_sound"="synth.abyssal_walker_attack"
+"param.defend_sound"="synth.abyssal_walker_hit"
+"param.death_sound"="synth.abyssal_walker_death"
 
 [[npc]]
 id = "npc.regicide_tyras_guard"
