@@ -8,6 +8,42 @@ public object EquipmentChecks {
     public fun isSmokeStaff(obj: InvObj?): Boolean =
         obj.isAnyType("obj.smoke_battlestaff", "obj.mystic_smoke_battlestaff", "obj.twinflame_staff")
 
+    public fun isSaradominCape(obj: InvObj?): Boolean =
+        obj.isAnyType(
+            "obj.saradomin_cape",
+            "obj.ma2_saradomin_cape",
+            "obj.ma2_saradomin_cape_trouver",
+            "obj.skillcape_max_saradomin",
+            "obj.skillcape_max_saradomin2",
+            "obj.skillcape_max_saradomin2_trouver",
+            "obj.br_ma2_saradomin_cape",
+            "obj.deadman_ma2_saradomin_cape",
+        )
+
+    public fun isGuthixCape(obj: InvObj?): Boolean =
+        obj.isAnyType(
+            "obj.guthix_cape",
+            "obj.ma2_guthix_cape",
+            "obj.ma2_guthix_cape_trouver",
+            "obj.skillcape_max_guthix",
+            "obj.skillcape_max_guthix2",
+            "obj.skillcape_max_guthix2_trouver",
+            "obj.br_ma2_guthix_cape",
+            "obj.deadman_ma2_guthix_cape",
+        )
+
+    public fun isZamorakCape(obj: InvObj?): Boolean =
+        obj.isAnyType(
+            "obj.zamorak_cape",
+            "obj.ma2_zamorak_cape",
+            "obj.ma2_zamorak_cape_trouver",
+            "obj.skillcape_max_zamorak",
+            "obj.skillcape_max_zamorak2",
+            "obj.skillcape_max_zamorak2_trouver",
+            "obj.br_ma2_zamorak_cape",
+            "obj.deadman_ma2_zamorak_cape",
+        )
+
     public fun isSoulreaperAxe(obj: InvObj?): Boolean = obj.isType("obj.soulreaper")
 
     public fun isTumekensShadow(obj: InvObj?): Boolean = obj.isType("obj.tumekens_shadow")
