@@ -88,3 +88,7 @@ essence_mine_teleporter=63889
 
 [gamevals.queue]
 runecraft_magic_imbue_expire=65526
+
+[gamevals.projanim]
+essence_mine_teleport = 65514
+essence_mine_exit = 65513

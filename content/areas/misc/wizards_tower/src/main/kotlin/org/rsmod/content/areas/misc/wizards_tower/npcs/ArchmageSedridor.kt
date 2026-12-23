@@ -3,6 +3,7 @@ package org.rsmod.content.areas.misc.wizards_tower.npcs
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
@@ -19,7 +20,10 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMysteriesQuest) : PluginScript() {
+class ArchmageSedridor @Inject constructor(
+    private val runeMysteries: RuneMysteriesQuest,
+    private val worldRepo: WorldRepository,
+) : PluginScript() {
 
     private val quest
         get() = runeMysteries.quest
@@ -29,7 +33,7 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
 
     override fun ScriptContext.startup() {
         onOpNpc1("npc.head_wizard") { startSedridorDialogue(it.npc) }
-        onOpNpc3("npc.head_wizard") { teleportToRuneEssenceMine(it.npc) }
+        onOpNpc3("npc.head_wizard") { teleportToRuneEssenceMine(it.npc, worldRepo) }
     }
 
     private suspend fun ProtectedAccess.startSedridorDialogue(npc: Npc) {
@@ -432,7 +436,7 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
 
         when (choice2("I'd better get going.", 1, "Can you teleport me to the Rune Essence Mine?", 2)) {
             1 -> chatPlayer(happy, "I'd better get going.")
-            2 -> teleportToRuneEssenceMine()
+            2 -> teleportToRuneEssenceMine(worldRepo)
         }
     }
 
@@ -475,7 +479,7 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
                 4,
             )
         ) {
-            1 -> teleportToRuneEssenceMine()
+            1 -> teleportToRuneEssenceMine(worldRepo)
             2 -> {
                 chatPlayer(quiz, "Who else knows the teleport to the Rune Essence Mine?")
                 player.rmKnowOthers = true
