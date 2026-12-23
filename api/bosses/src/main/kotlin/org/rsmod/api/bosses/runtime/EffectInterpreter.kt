@@ -554,6 +554,7 @@ class EffectInterpreter internal constructor(
             val delay = hit.spotanimDelay ?: projAnim.clientCycles
             hit.spotanim?.let { player.spotanim(it, delay = delay, height = hit.spotanimHeight) }
         }
+        hit.impactSound?.let { player.soundSynth(it, 1, projAnim.clientCycles) }
         if (proj.resolveOnImpact) {
             val conditionalPenetration = hit.penetrationWhen != null
             player.queueCombatRetaliate(npc, ticks)

@@ -1,0 +1,18 @@
+[gamevals.varp]
+fight_caves_state = 65434
+fight_caves_best = 65435
+fight_caves_elapsed = 65436
+
+[gamevals.varbit]
+fight_caves_wave = 65395
+fight_caves_rotation = 65396
+
+[gamevals.dbrow]
+instance_fight_caves = 63616
+
+[gamevals.projanim]
+tzhaar_fightcave_xil_spine = 65519
+tzhaar_fightcave_ketzek_fire = 65520
+tzhaar_fightcave_jad_spit = 65521
+tzhaar_fightcave_jad_spit_follow = 65522
+tzhaar_fightcave_jad_spit_end = 65523
