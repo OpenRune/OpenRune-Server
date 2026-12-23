@@ -21,6 +21,9 @@ class SlayerNpcKillHook @Inject constructor(
     private val eventBus: EventBus,
 ) : NpcDeathKillHook {
 
+    // After the drop roll, so the kill that completes a task still counts as on task there.
+    override val priority: Int = -1
+
     override fun onKill(context: NpcDeathKillContext) {
         if (superiors.isSuperior(context.npc)) {
             superiors.onSuperiorDeath(context.npc)
