@@ -193,7 +193,12 @@ constructor(
         val run = runFor(player) ?: return false
         run.finished = true
         player.fcLogoutRequested = false
+        player.fcWave = 0
         player.markNextDeathSafe()
+        if (run.jadKilled) {
+            launchWhenFree(player) { with(rewards) { victoryTalk() } }
+            return true
+        }
         player.mes("You have been defeated!")
         player.midiJingle("jingle.death2")
         rewards.giveConsolation(player, run.completedWaves, FightCaves.DEATH_RESPAWN)
