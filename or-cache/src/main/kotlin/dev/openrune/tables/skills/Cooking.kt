@@ -1,18 +1,20 @@
 package dev.openrune.tables.skills
 
 import dev.openrune.definition.util.VarType
+import dev.openrune.tables.production.ProductionTableRowScope
+import dev.openrune.tables.production.ProductionTableScope
 import dev.openrune.tables.production.productionTable
 
 object Cooking {
 
     const val COL_BURNT = 7
-    const val COL_STOP_BURN_FIRE = 8
-    const val COL_STOP_BURN_RANGE = 9
-    const val COL_LOW = 10
-    const val COL_HIGH = 11
-    const val COL_GAUNTLET = 12
-    const val COL_COOK_TICKS = 13
-    const val COL_SUCCESS_ARTICLE = 14
+    const val COL_FIRE = 8
+    const val COL_RANGE = 9
+    const val COL_LUMBRIDGE = 10
+    const val COL_GAUNTLETS = 11
+    const val COL_COOK_TICKS = 12
+    const val COL_SUCCESS_MESSAGE = 13
+    const val COL_BURN_MESSAGE = 14
 
     const val COL_VAT_OFFSET = 7
     const val COL_BARREL_OFFSET = 8
@@ -150,645 +152,532 @@ object Cooking {
         }
     }
 
+    // XP is stored in tenths; a food without a fire chance needs a range.
     fun foods() = productionTable(
         "dbtable.cooking_foods",
         serverOnly = true,
         extraColumns = {
             column("burnt", COL_BURNT, VarType.OBJ)
-            column("stop_burn_fire", COL_STOP_BURN_FIRE, VarType.INT)
-            column("stop_burn_range", COL_STOP_BURN_RANGE, VarType.INT)
-            column("low", COL_LOW, VarType.INT)
-            column("high", COL_HIGH, VarType.INT)
-            column("supports_gauntlet", COL_GAUNTLET, VarType.BOOLEAN)
+            column("fire", COL_FIRE, VarType.INT, VarType.INT)
+            column("range", COL_RANGE, VarType.INT, VarType.INT)
+            column("lumbridge", COL_LUMBRIDGE, VarType.INT, VarType.INT)
+            column("gauntlets", COL_GAUNTLETS, VarType.INT, VarType.INT)
             column("cook_ticks", COL_COOK_TICKS, VarType.INT)
-            column("success_article", COL_SUCCESS_ARTICLE, VarType.STRING)
+            column("success_message", COL_SUCCESS_MESSAGE, VarType.STRING)
+            column("burn_message", COL_BURN_MESSAGE, VarType.STRING)
         },
     ) {
-        row("dbrow.cooking_shrimp") {
-            production {
-                input("obj.raw_shrimp")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.shrimp")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_shrimp")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_SUCCESS_ARTICLE, "some")
+        food("dbrow.cooking_shrimp", "obj.raw_shrimp", "obj.shrimp", "obj.burnt_shrimp") {
+            level(1, 300, "Fish")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You successfully cook some shrimps.")
         }
-        row("dbrow.cooking_anchovies") {
-            production {
-                input("obj.raw_anchovies")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.anchovies")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish1")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_anchovies", "obj.raw_anchovies", "obj.anchovies", "obj.burntfish1") {
+            level(1, 300, "Fish")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You successfully cook some anchovies.")
         }
-        row("dbrow.cooking_sardine") {
-            production {
-                input("obj.raw_sardine")
-                statReq("stat.cooking", 1)
-                xp(40)
-                output("obj.sardine")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish1")
-            column(COL_STOP_BURN_FIRE, 38)
-            column(COL_STOP_BURN_RANGE, 38)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_sardine", "obj.raw_sardine", "obj.sardine", "obj.burntfish1") {
+            level(1, 400, "Fish")
+            fireAndRange(118, 492)
+            lumbridge(128, 512)
+            success("You successfully cook a sardine.")
         }
-        row("dbrow.cooking_herring") {
-            production {
-                input("obj.raw_herring")
-                statReq("stat.cooking", 5)
-                xp(50)
-                output("obj.herring")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish2")
-            column(COL_STOP_BURN_FIRE, 41)
-            column(COL_STOP_BURN_RANGE, 41)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_karambwanji", "obj.tbwt_raw_karambwanji", "obj.tbwt_cooked_karambwanji", "obj.ashes") {
+            level(1, 100, "Fish")
+            fireAndRange(200, 400)
+            burned("You accidentally burn the karambwanji to ashes.")
         }
-        row("dbrow.cooking_mackerel") {
-            production {
-                input("obj.raw_mackerel")
-                statReq("stat.cooking", 10)
-                xp(60)
-                output("obj.mackerel")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish3")
-            column(COL_STOP_BURN_FIRE, 45)
-            column(COL_STOP_BURN_RANGE, 45)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_herring", "obj.raw_herring", "obj.herring", "obj.burntfish2") {
+            level(5, 500, "Fish")
+            fireAndRange(108, 472)
+            lumbridge(118, 492)
         }
-        row("dbrow.cooking_trout") {
-            production {
-                input("obj.raw_trout")
-                statReq("stat.cooking", 15)
-                xp(70)
-                output("obj.trout")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish3")
-            column(COL_STOP_BURN_FIRE, 49)
-            column(COL_STOP_BURN_RANGE, 49)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_mackerel", "obj.raw_mackerel", "obj.mackerel", "obj.burntfish3") {
+            level(10, 600, "Fish")
+            fireAndRange(98, 452)
+            lumbridge(108, 472)
         }
-        row("dbrow.cooking_cod") {
-            production {
-                input("obj.raw_cod")
-                statReq("stat.cooking", 18)
-                xp(75)
-                output("obj.cod")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish3")
-            column(COL_STOP_BURN_FIRE, 52)
-            column(COL_STOP_BURN_RANGE, 52)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_trout", "obj.raw_trout", "obj.trout", "obj.burntfish3") {
+            level(15, 700, "Fish")
+            fireAndRange(88, 432)
+            lumbridge(98, 452)
+            success("You successfully cook a trout.")
         }
-        row("dbrow.cooking_pike") {
-            production {
-                input("obj.raw_pike")
-                statReq("stat.cooking", 20)
-                xp(80)
-                output("obj.pike")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish3")
-            column(COL_STOP_BURN_FIRE, 64)
-            column(COL_STOP_BURN_RANGE, 64)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_cod", "obj.raw_cod", "obj.cod", "obj.burntfish3") {
+            level(18, 750, "Fish")
+            fire(83, 422)
+            range(88, 432)
+            lumbridge(93, 442)
         }
-        row("dbrow.cooking_salmon") {
-            production {
-                input("obj.raw_salmon")
-                statReq("stat.cooking", 25)
-                xp(90)
-                output("obj.salmon")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish3")
-            column(COL_STOP_BURN_FIRE, 58)
-            column(COL_STOP_BURN_RANGE, 58)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_pike", "obj.raw_pike", "obj.pike", "obj.burntfish3") {
+            level(20, 800, "Fish")
+            fireAndRange(78, 412)
+            lumbridge(88, 432)
         }
-        row("dbrow.cooking_tuna") {
-            production {
-                input("obj.raw_tuna")
-                statReq("stat.cooking", 30)
-                xp(100)
-                output("obj.tuna")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish4")
-            column(COL_STOP_BURN_FIRE, 63)
-            column(COL_STOP_BURN_RANGE, 63)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_red_crab", "obj.raw_red_crab_meat", "obj.red_crab_meat", "obj.burnt_crab_meat") {
+            level(21, 850, "Fish")
+            fire(36, 426)
+            range(36, 466)
         }
-        row("dbrow.cooking_lobster") {
-            production {
-                input("obj.raw_lobster")
-                statReq("stat.cooking", 40)
-                xp(120)
-                output("obj.lobster")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_lobster")
-            column(COL_STOP_BURN_FIRE, 74)
-            column(COL_STOP_BURN_RANGE, 68)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_giant_crab", "obj.hundred_pirate_giant_crab_meat", "obj.hundred_pirate_giant_crab_meat_5", "obj.hundred_pirate_burned_giant_crab_meat") {
+            level(21, 1000, "Fish")
+            fireAndRange(57, 377)
         }
-        row("dbrow.cooking_bass") {
-            production {
-                input("obj.raw_bass")
-                statReq("stat.cooking", 43)
-                xp(130)
-                output("obj.bass")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burntfish4")
-            column(COL_STOP_BURN_FIRE, 80)
-            column(COL_STOP_BURN_RANGE, 80)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_salmon", "obj.raw_salmon", "obj.salmon", "obj.burntfish3") {
+            level(25, 900, "Fish")
+            fireAndRange(68, 392)
+            lumbridge(78, 402)
+            success("You successfully cook a salmon.")
         }
-        row("dbrow.cooking_swordfish") {
-            production {
-                input("obj.raw_swordfish")
-                statReq("stat.cooking", 45)
-                xp(140)
-                output("obj.swordfish")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_swordfish")
-            column(COL_STOP_BURN_FIRE, 86)
-            column(COL_STOP_BURN_RANGE, 81)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_slimy_eel", "obj.mort_slimey_eel", "obj.mort_slimey_eel_cooked", "obj.burnt_eel") {
+            level(28, 950, "Fish")
+            fireAndRange(63, 382)
         }
-        row("dbrow.cooking_monkfish") {
-            production {
-                input("obj.raw_monkfish")
-                statReq("stat.cooking", 62)
-                xp(150)
-                output("obj.monkfish")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_monkfish")
-            column(COL_STOP_BURN_FIRE, 92)
-            column(COL_STOP_BURN_RANGE, 90)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_tuna", "obj.raw_tuna", "obj.tuna", "obj.burntfish4") {
+            level(30, 1000, "Fish")
+            fireAndRange(58, 372)
+            success("You manage to cook a tuna.")
         }
-        row("dbrow.cooking_shark") {
-            production {
-                input("obj.raw_shark")
-                statReq("stat.cooking", 80)
-                xp(210)
-                output("obj.shark")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_shark")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 94)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_karambwan", "obj.tbwt_raw_karambwan", "obj.tbwt_cooked_karambwan", "obj.tbwt_burnt_karambwan") {
+            level(30, 1900, "Fish")
+            fireAndRange(70, 255)
         }
-        row("dbrow.cooking_manta_ray") {
-            production {
-                input("obj.raw_mantaray")
-                statReq("stat.cooking", 91)
-                xp(216)
-                output("obj.mantaray")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_mantaray")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_fishcake", "obj.hundred_pirate_raw_fishcake", "obj.hundred_pirate_fishcake", "obj.hundred_pirate_burned_fishcake") {
+            level(31, 1000, "Fish")
+            fireAndRange(57, 377)
+            success("You manage to cook a fishcake.")
         }
-        row("dbrow.cooking_sea_turtle") {
-            production {
-                input("obj.raw_seaturtle")
-                statReq("stat.cooking", 82)
-                xp(211)
-                output("obj.seaturtle")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_seaturtle")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_rainbow_fish", "obj.hunting_raw_fish_special", "obj.hunting_fish_special", "obj.hunting_raw_fish_special_burnt") {
+            level(35, 1100, "Fish")
+            fireAndRange(56, 370)
         }
-        row("dbrow.cooking_dark_crab") {
-            production {
-                input("obj.raw_dark_crab")
-                statReq("stat.cooking", 90)
-                xp(215)
-                output("obj.dark_crab")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_dark_crab")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_cave_eel", "obj.raw_cave_eel", "obj.cave_eel", "obj.burnt_cave_eel") {
+            level(38, 1150, "Fish")
+            fireAndRange(38, 332)
         }
-        row("dbrow.cooking_anglerfish") {
-            production {
-                input("obj.raw_anglerfish")
-                statReq("stat.cooking", 84)
-                xp(230)
-                output("obj.anglerfish")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_anglerfish")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
-            column(COL_GAUNTLET, true)
+        food("dbrow.cooking_lobster", "obj.raw_lobster", "obj.lobster", "obj.burnt_lobster") {
+            level(40, 1200, "Fish")
+            fireAndRange(38, 332)
+            gauntlets(55, 368)
+            success("You roast a lobster.")
         }
-        row("dbrow.cooking_chicken") {
-            production {
-                input("obj.raw_chicken")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.cooked_chicken")
-                category("Meat")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_chicken")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_bass", "obj.raw_bass", "obj.bass", "obj.burntfish4") {
+            level(43, 1300, "Fish")
+            fireAndRange(33, 312)
+            success("You cook a bass.")
         }
-        row("dbrow.cooking_meat") {
-            production {
-                input("obj.raw_beef")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.cooked_meat")
-                category("Meat")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_meat")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_swordfish", "obj.raw_swordfish", "obj.swordfish", "obj.burnt_swordfish") {
+            level(45, 1400, "Fish")
+            fire(18, 292)
+            range(30, 310)
+            gauntlets(30, 310)
+            success("You successfully cook a swordfish.")
         }
-        row("dbrow.cooking_bear_meat") {
-            production {
-                input("obj.raw_bear_meat")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.cooked_meat")
-                category("Meat")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_meat")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_blue_crab", "obj.raw_blue_crab_meat", "obj.blue_crab_meat", "obj.burnt_crab_meat") {
+            level(48, 1450, "Fish")
+            fire(-80, 320)
+            range(-80, 352)
         }
-        row("dbrow.cooking_rat_meat") {
-            production {
-                input("obj.raw_rat_meat")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.cooked_meat")
-                category("Meat")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_meat")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_lava_eel", "obj.raw_lava_eel", "obj.lava_eel", "obj.burnt_eel") {
+            level(53, 300, "Fish")
+            fireAndRange(256, 256)
+            success("You successfully cook a lava eel.")
         }
-        row("dbrow.cooking_rabbit") {
-            production {
-                input("obj.raw_rabbit")
-                statReq("stat.cooking", 1)
-                xp(30)
-                output("obj.cooked_rabbit")
-                category("Meat")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_meat")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_swordtip_squid", "obj.raw_swordtip_squid", "obj.swordtip_squid", "obj.burnt_swordtip_squid") {
+            level(56, 1500, "Fish")
+            fire(-150, 295)
+            range(-150, 325)
+            success("You successfully cook a swordtip squid.")
         }
-        row("dbrow.cooking_cave_eel") {
-            production {
-                input("obj.raw_cave_eel")
-                statReq("stat.cooking", 38)
-                xp(115)
-                output("obj.cave_eel")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_cave_eel")
-            column(COL_STOP_BURN_FIRE, 74)
-            column(COL_STOP_BURN_RANGE, 74)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_monkfish", "obj.raw_monkfish", "obj.monkfish", "obj.burnt_monkfish") {
+            level(62, 1500, "Fish")
+            fire(11, 275)
+            range(13, 280)
+            gauntlets(24, 290)
+            success("You successfully cook a monkfish.")
         }
-        row("dbrow.cooking_lava_eel") {
-            production {
-                input("obj.raw_lava_eel")
-                statReq("stat.cooking", 53)
-                xp(30)
-                output("obj.lava_eel")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_eel")
-            column(COL_STOP_BURN_FIRE, 53)
-            column(COL_STOP_BURN_RANGE, 53)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_giant_krill", "obj.raw_giant_krill", "obj.giant_krill", "obj.burnt_giant_krill") {
+            level(69, 1775, "Fish")
+            fire(-229, 242)
+            range(-239, 252)
         }
-        row("dbrow.cooking_karambwan") {
-            production {
-                input("obj.tbwt_raw_karambwan")
-                statReq("stat.cooking", 30)
-                xp(190)
-                output("obj.tbwt_cooked_karambwan")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.tbwt_burnt_karambwan")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_jumbo_squid", "obj.raw_jumbo_squid", "obj.jumbo_squid", "obj.burnt_jumbo_squid") {
+            level(71, 1800, "Fish")
+            fire(-260, 230)
+            range(-260, 250)
+            success("You successfully cook a jumbo squid.")
         }
-        row("dbrow.cooking_bread") {
-            production {
-                input("obj.bread_dough")
-                statReq("stat.cooking", 1)
-                xp(40)
-                output("obj.bread")
-                category("Bread")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_bread")
-            column(COL_STOP_BURN_FIRE, 34)
-            column(COL_STOP_BURN_RANGE, 34)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_haddock", "obj.raw_haddock", "obj.haddock", "obj.burnt_haddock") {
+            level(73, 1800, "Fish")
+            fire(-330, 237)
+            range(-320, 247)
         }
-        row("dbrow.cooking_redberry_pie") {
-            production {
-                input("obj.uncooked_redberry_pie")
-                statReq("stat.cooking", 10)
-                xp(78)
-                output("obj.redberry_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 50)
-            column(COL_STOP_BURN_RANGE, 50)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_rainbow_crab", "obj.raw_rainbow_crab_meat", "obj.rainbow_crab_meat", "obj.burnt_rainbow_crab_meat") {
+            level(77, 2000, "Fish")
+            fire(-325, 230)
+            range(-325, 250)
         }
-        row("dbrow.cooking_meat_pie") {
-            production {
-                input("obj.uncooked_meat_pie")
-                statReq("stat.cooking", 20)
-                xp(110)
-                output("obj.meat_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 50)
-            column(COL_STOP_BURN_RANGE, 50)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_yellowfin", "obj.raw_yellowfin", "obj.yellowfin", "obj.burnt_yellowfin") {
+            level(79, 2000, "Fish")
+            fire(-505, 232)
+            range(-495, 242)
         }
-        row("dbrow.cooking_apple_pie") {
-            production {
-                input("obj.uncooked_apple_pie")
-                statReq("stat.cooking", 30)
-                xp(130)
-                output("obj.apple_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 50)
-            column(COL_STOP_BURN_RANGE, 50)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_shark", "obj.raw_shark", "obj.shark", "obj.burnt_shark") {
+            level(80, 2100, "Fish")
+            fire(1, 202)
+            range(1, 232)
+            gauntlets(15, 270)
+            success("You successfully cook a shark.")
         }
-        row("dbrow.cooking_pizza") {
-            production {
-                input("obj.uncooked_pizza")
-                statReq("stat.cooking", 35)
-                xp(143)
-                output("obj.plain_pizza")
-                category("Pizza")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pizza")
-            column(COL_STOP_BURN_FIRE, 68)
-            column(COL_STOP_BURN_RANGE, 68)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_sea_turtle", "obj.raw_seaturtle", "obj.seaturtle", "obj.burnt_seaturtle") {
+            level(82, 2113, "Fish")
+            fire(1, 202)
+            range(1, 222)
         }
-        row("dbrow.cooking_mud_pie") {
-            production {
-                input("obj.uncooked_mud_pie")
-                statReq("stat.cooking", 29)
-                xp(128)
-                output("obj.mud_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 50)
-            column(COL_STOP_BURN_RANGE, 50)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_halibut", "obj.raw_halibut", "obj.halibut", "obj.burnt_halibut") {
+            level(83, 2125, "Fish")
+            fire(-694, 227)
+            range(-684, 237)
         }
-        row("dbrow.cooking_garden_pie") {
-            production {
-                input("obj.uncooked_garden_pie")
-                statReq("stat.cooking", 34)
-                xp(138)
-                output("obj.garden_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 68)
-            column(COL_STOP_BURN_RANGE, 68)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_anglerfish", "obj.raw_anglerfish", "obj.anglerfish", "obj.burnt_anglerfish") {
+            level(84, 2300, "Fish")
+            fire(1, 200)
+            range(1, 220)
+            gauntlets(12, 260)
         }
-        row("dbrow.cooking_fish_pie") {
-            production {
-                input("obj.uncooked_fish_pie")
-                statReq("stat.cooking", 47)
-                xp(164)
-                output("obj.fish_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 80)
-            column(COL_STOP_BURN_RANGE, 80)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_bluefin", "obj.raw_bluefin", "obj.bluefin", "obj.burnt_bluefin") {
+            level(87, 2150, "Fish")
+            fire(-1007, 222)
+            range(-997, 232)
         }
-        row("dbrow.cooking_botanical_pie") {
-            production {
-                input("obj.uncooked_botanical_pie")
-                statReq("stat.cooking", 52)
-                xp(180)
-                output("obj.botanical_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 85)
-            column(COL_STOP_BURN_RANGE, 85)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_dark_crab", "obj.raw_dark_crab", "obj.dark_crab", "obj.burnt_dark_crab") {
+            level(90, 2150, "Fish")
+            fireAndRange(10, 222)
         }
-        row("dbrow.cooking_mushroom_pie") {
-            production {
-                input("obj.uncooked_mushroom_pie")
-                statReq("stat.cooking", 60)
-                xp(200)
-                output("obj.mushroom_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 90)
-            column(COL_STOP_BURN_RANGE, 90)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_manta_ray", "obj.raw_mantaray", "obj.mantaray", "obj.burnt_mantaray") {
+            level(91, 2163, "Fish")
+            fire(1, 202)
+            range(1, 222)
         }
-        row("dbrow.cooking_admiral_pie") {
-            production {
-                input("obj.uncooked_admiral_pie")
-                statReq("stat.cooking", 70)
-                xp(210)
-                output("obj.admiral_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 94)
-            column(COL_STOP_BURN_RANGE, 94)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_marlin", "obj.raw_marlin", "obj.marlin", "obj.burnt_marlin") {
+            level(91, 2250, "Fish")
+            fire(-1626, 217)
+            range(-1616, 227)
         }
-        row("dbrow.cooking_dragonfruit_pie") {
-            production {
-                input("obj.uncooked_dragonfruit_pie")
-                statReq("stat.cooking", 73)
-                xp(210)
-                output("obj.dragonfruit_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 97)
-            column(COL_STOP_BURN_RANGE, 97)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_paddlefish", "obj.gauntlet_raw_food", "obj.gauntlet_food", "obj.gauntlet_burnt_food") {
+            level(1, 150, "Fish")
+            range(155, 368)
+            ticks(1)
         }
-        row("dbrow.cooking_wild_pie") {
-            production {
-                input("obj.uncooked_wild_pie")
-                statReq("stat.cooking", 85)
-                xp(240)
-                output("obj.wild_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+
+        food("dbrow.cooking_sinew_beef", "obj.raw_beef", "obj.xbows_sinew", "obj.burnt_meat") {
+            level(1, 30, "Sinew")
+            range(128, 512)
         }
-        row("dbrow.cooking_summer_pie") {
-            production {
-                input("obj.uncooked_summer_pie")
-                statReq("stat.cooking", 95)
-                xp(260)
-                output("obj.summer_pie")
-                category("Pie")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 99)
-            column(COL_STOP_BURN_RANGE, 99)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_sinew_bear", "obj.raw_bear_meat", "obj.xbows_sinew", "obj.burnt_meat") {
+            level(1, 30, "Sinew")
+            range(128, 512)
         }
-        row("dbrow.cooking_stew") {
-            production {
-                input("obj.uncooked_stew")
-                statReq("stat.cooking", 25)
-                xp(117)
-                output("obj.stew")
-                category("Stew")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_stew")
-            column(COL_STOP_BURN_FIRE, 58)
-            column(COL_STOP_BURN_RANGE, 58)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+        food("dbrow.cooking_sinew_boar", "obj.raw_boar_meat", "obj.xbows_sinew", "obj.burnt_meat") {
+            level(1, 30, "Sinew")
+            range(128, 512)
         }
-        row("dbrow.cooking_paddlefish") {
-            production {
-                input("obj.gauntlet_raw_food")
-                statReq("stat.cooking", 1)
-                xp(15)
-                output("obj.gauntlet_food")
-                category("Fish")
-            }
-            columnRSCM(COL_BURNT, "obj.gauntlet_burnt_food")
-            column(COL_STOP_BURN_FIRE, 47)
-            column(COL_STOP_BURN_RANGE, 47)
-            column(COL_LOW, 155)
-            column(COL_HIGH, 368)
-            column(COL_COOK_TICKS, 1)
+        food("dbrow.cooking_sinew_impaler", "obj.raw_impaler_meat", "obj.xbows_sinew", "obj.burnt_meat") {
+            level(1, 30, "Sinew")
+            range(128, 512)
         }
-        row("dbrow.cooking_cake") {
-            production {
-                input("obj.uncooked_cake")
-                statReq("stat.cooking", 40)
-                xp(180)
-                output("obj.cake")
-                category("Cake")
-            }
-            columnRSCM(COL_BURNT, "obj.burnt_cake")
-            column(COL_STOP_BURN_FIRE, 74)
-            column(COL_STOP_BURN_RANGE, 74)
-            column(COL_LOW, 38)
-            column(COL_HIGH, 332)
+        food("dbrow.cooking_meat", "obj.raw_beef", "obj.cooked_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
         }
+        food("dbrow.cooking_bear_meat", "obj.raw_bear_meat", "obj.cooked_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_rat_meat", "obj.raw_rat_meat", "obj.cooked_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_boar_meat", "obj.raw_boar_meat", "obj.cooked_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_yak_meat", "obj.yak_meat_raw", "obj.cooked_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_impaler_meat", "obj.raw_impaler_meat", "obj.cooked_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_undead_meat", "obj.raw_beef_undead", "obj.cooked_meat_undead", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_mystery_meat", "obj.raw_mystery_meat", "obj.cooked_mystery_meat", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+            success("You cook a piece of meat.")
+        }
+        food("dbrow.cooking_chicken", "obj.raw_chicken", "obj.cooked_chicken", "obj.burnt_chicken") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+        }
+        food("dbrow.cooking_undead_chicken", "obj.raw_chicken_undead", "obj.cooked_chicken_undead", "obj.burnt_chicken") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+            lumbridge(138, 532)
+        }
+        food("dbrow.cooking_rabbit", "obj.raw_rabbit", "obj.cooked_rabbit", "obj.burnt_meat") {
+            level(1, 300, "Meat")
+            fireAndRange(128, 512)
+        }
+        food("dbrow.cooking_ugthanki_meat", "obj.raw_ugthanki_meat", "obj.cooked_ugthanki_meat", "obj.burnt_meat") {
+            level(1, 400, "Meat")
+            fire(40, 252)
+            range(30, 253)
+        }
+        food("dbrow.cooking_tbone_steak", "obj.raw_tbone_steak", "obj.tbone_steak", "obj.tbone_steak_burned") {
+            level(13, 900, "Meat")
+            fireAndRange(92, 423)
+        }
+        food("dbrow.cooking_wild_kebbit", "obj.huntingbeast_wild_meat", "obj.wildkebbit_cooked", "obj.burnt_kebbit") {
+            level(23, 730, "Meat")
+            fireAndRange(84, 428)
+        }
+        food("dbrow.cooking_larupia", "obj.hunting_larupia_meat", "obj.larupia_cooked", "obj.burnt_largebeast") {
+            level(31, 920, "Meat")
+            fireAndRange(65, 390)
+        }
+        food("dbrow.cooking_barbtailed_kebbit", "obj.huntingbeast_barbed_meat", "obj.barbkebbit_cooked", "obj.burnt_kebbit") {
+            level(32, 1060, "Meat")
+            fireAndRange(56, 370)
+        }
+        food("dbrow.cooking_graahk", "obj.hunting_graahk_meat", "obj.graahk_cooked", "obj.burnt_largebeast") {
+            level(41, 1240, "Meat")
+            fireAndRange(32, 328)
+        }
+        food("dbrow.cooking_oomlie_wrap", "obj.wrapped_oomlie", "obj.cooked_oomlie", "obj.burnt_oomlie") {
+            level(50, 300, "Meat")
+            fire(106, 450)
+            range(112, 476)
+            ticks(2)
+        }
+        food("dbrow.cooking_kyatt", "obj.hunting_kyatt_meat", "obj.kyatt_cooked", "obj.burnt_largebeast") {
+            level(51, 1430, "Meat")
+            fire(18, 292)
+            range(30, 310)
+            gauntlets(30, 310)
+        }
+        food("dbrow.cooking_pyre_fox", "obj.hunting_fennecfox_meat", "obj.fennecfox_cooked", "obj.burnt_foxmeat") {
+            level(59, 1540, "Meat")
+            fire(10, 273)
+            range(11, 276)
+        }
+        food("dbrow.cooking_sunlight_antelope", "obj.hunting_antelopesun_meat", "obj.antelopesun_cooked", "obj.burnt_antelope") {
+            level(68, 1750, "Meat")
+            fire(8, 254)
+            range(8, 265)
+        }
+        food("dbrow.cooking_dashing_kebbit", "obj.huntingbeast_speedy2_meat", "obj.dashingkebbit_cooked", "obj.burnt_kebbit") {
+            level(82, 2150, "Meat")
+            fire(1, 194)
+            range(1, 224)
+        }
+        food("dbrow.cooking_moonlight_antelope", "obj.hunting_antelopemoon_meat", "obj.antelopemoon_cooked", "obj.burnt_antelope") {
+            level(92, 2200, "Meat")
+            fire(1, 185)
+            range(1, 200)
+        }
+
+        food("dbrow.cooking_bread", "obj.bread_dough", "obj.bread", "obj.burnt_bread") {
+            level(1, 400, "Bread")
+            range(118, 492)
+            lumbridge(128, 512)
+            success("You successfully bake some bread.")
+        }
+        food("dbrow.cooking_pitta_bread", "obj.uncooked_pitta_bread", "obj.pitta_bread", "obj.burnt_pitta_bread") {
+            level(58, 400, "Bread")
+            range(118, 492)
+        }
+        food("dbrow.cooking_redberry_pie", "obj.uncooked_redberry_pie", "obj.redberry_pie", "obj.burnt_pie") {
+            level(10, 780, "Pie")
+            range(98, 452)
+            lumbridge(108, 462)
+        }
+        food("dbrow.cooking_meat_pie", "obj.uncooked_meat_pie", "obj.meat_pie", "obj.burnt_pie") {
+            level(20, 1100, "Pie")
+            range(78, 412)
+            lumbridge(88, 432)
+        }
+        food("dbrow.cooking_mud_pie", "obj.uncooked_mud_pie", "obj.mud_pie", "obj.burnt_pie") {
+            level(29, 1280, "Pie")
+            range(58, 372)
+        }
+        food("dbrow.cooking_apple_pie", "obj.uncooked_apple_pie", "obj.apple_pie", "obj.burnt_pie") {
+            level(30, 1300, "Pie")
+            range(58, 372)
+        }
+        food("dbrow.cooking_garden_pie", "obj.uncooked_garden_pie", "obj.garden_pie", "obj.burnt_pie") {
+            level(34, 1380, "Pie")
+            range(48, 352)
+        }
+        food("dbrow.cooking_fish_pie", "obj.uncooked_fish_pie", "obj.fish_pie", "obj.burnt_pie") {
+            level(47, 1640, "Pie")
+            range(38, 332)
+        }
+        food("dbrow.cooking_botanical_pie", "obj.uncooked_botanical_pie", "obj.botanical_pie", "obj.burnt_pie") {
+            level(52, 1800, "Pie")
+            range(20, 300)
+            lumbridge(108, 462)
+        }
+        food("dbrow.cooking_mushroom_pie", "obj.uncooked_mushroom_pie", "obj.mushroom_pie", "obj.burnt_pie") {
+            level(60, 2000, "Pie")
+            range(17, 285)
+            lumbridge(140, 450)
+        }
+        food("dbrow.cooking_admiral_pie", "obj.uncooked_admiral_pie", "obj.admiral_pie", "obj.burnt_pie") {
+            level(70, 2100, "Pie")
+            range(15, 270)
+        }
+        food("dbrow.cooking_dragonfruit_pie", "obj.uncooked_dragonfruit_pie", "obj.dragonfruit_pie", "obj.burnt_pie") {
+            level(73, 2200, "Pie")
+            range(8, 250)
+        }
+        food("dbrow.cooking_wild_pie", "obj.uncooked_wild_pie", "obj.wild_pie", "obj.burnt_pie") {
+            level(85, 2400, "Pie")
+            range(1, 222)
+        }
+        food("dbrow.cooking_summer_pie", "obj.uncooked_summer_pie", "obj.summer_pie", "obj.burnt_pie") {
+            level(95, 2600, "Pie")
+            range(1, 212)
+        }
+        food("dbrow.cooking_stew", "obj.uncooked_stew", "obj.stew", "obj.burnt_stew") {
+            level(25, 1170, "Stew")
+            fireAndRange(68, 392)
+            lumbridge(78, 412)
+            success("You cook some stew.")
+        }
+        food("dbrow.cooking_curry", "obj.uncooked_curry", "obj.curry", "obj.burnt_curry") {
+            level(60, 2800, "Stew")
+            fireAndRange(38, 332)
+        }
+        food("dbrow.cooking_pizza", "obj.uncooked_pizza", "obj.plain_pizza", "obj.burnt_pizza") {
+            level(35, 1430, "Pizza")
+            range(48, 352)
+        }
+        food("dbrow.cooking_cake", "obj.uncooked_cake", "obj.cake", "obj.burnt_cake") {
+            level(40, 1800, "Cake")
+            range(38, 332)
+        }
+        food("dbrow.cooking_baked_potato", "obj.potato", "obj.potato_baked", "obj.potato_burnt") {
+            level(7, 150, "Vegetable")
+            range(108, 472)
+        }
+        food("dbrow.cooking_scrambled_egg", "obj.bowl_egg_raw", "obj.bowl_egg_scrambled", "obj.bowl_egg_burnt") {
+            level(13, 500, "Vegetable")
+            fireAndRange(90, 438)
+        }
+        food("dbrow.cooking_sweetcorn", "obj.sweetcorn", "obj.sweetcorn_cooked", "obj.sweetcorn_burnt") {
+            level(28, 1040, "Vegetable")
+            fireAndRange(78, 412)
+        }
+        food("dbrow.cooking_fried_onions", "obj.bowl_onion", "obj.bowl_onion_fried", "obj.bowl_onion_burnt") {
+            level(42, 600, "Vegetable")
+            fireAndRange(36, 322)
+        }
+        food("dbrow.cooking_fried_mushrooms", "obj.bowl_mushroom_raw", "obj.bowl_mushroom_fried", "obj.bowl_mushroom_burnt") {
+            level(46, 600, "Vegetable")
+            fireAndRange(16, 282)
+        }
+
+        food("dbrow.cooking_seaweed", "obj.seaweed", "obj.soda_ash", "obj.soda_ash") {
+            level(1, 0, "Weed")
+            fireAndRange(256, 256)
+            success("You burn the weed to soda ash.")
+            burned("You burn the weed to soda ash.")
+        }
+        food("dbrow.cooking_swamp_weed", "obj.dorgesh_swamp_weed", "obj.soda_ash", "obj.soda_ash") {
+            level(1, 0, "Weed")
+            fireAndRange(256, 256)
+            success("You burn the weed to soda ash.")
+            burned("You burn the weed to soda ash.")
+        }
+        food("dbrow.cooking_edible_seaweed", "obj.edible_seaweed", "obj.soda_ash", "obj.soda_ash") {
+            level(1, 0, "Weed")
+            fireAndRange(256, 256)
+            success("You burn the weed to soda ash.")
+            burned("You burn the weed to soda ash.")
+        }
+        food("dbrow.cooking_giant_seaweed", "obj.giant_seaweed", "obj.soda_ash", "obj.soda_ash") {
+            level(1, 0, "Weed", outputAmount = 6)
+            fireAndRange(0, 500)
+            success("You burn the weed to soda ash.")
+            burned("You burn the weed to soda ash.")
+        }
+    }
+
+    private fun ProductionTableScope.food(
+        row: String,
+        raw: String,
+        cooked: String,
+        burnt: String,
+        block: FoodRow.() -> Unit,
+    ) = row(row) {
+        columnRSCM(COL_BURNT, burnt)
+        FoodRow(this, raw, cooked).block()
+    }
+
+    private class FoodRow(
+        private val row: ProductionTableRowScope,
+        private val raw: String,
+        private val cooked: String,
+    ) {
+        fun level(level: Int, xpTenths: Int, category: String, outputAmount: Int = 1) =
+            row.production {
+                input(raw)
+                statReq("stat.cooking", level)
+                xp(xpTenths)
+                output(cooked, outputAmount)
+                category(category)
+            }
+
+        fun fire(low: Int, high: Int) = row.column(COL_FIRE, low, high)
+
+        fun range(low: Int, high: Int) = row.column(COL_RANGE, low, high)
+
+        fun fireAndRange(low: Int, high: Int) {
+            fire(low, high)
+            range(low, high)
+        }
+
+        fun lumbridge(low: Int, high: Int) = row.column(COL_LUMBRIDGE, low, high)
+
+        fun gauntlets(low: Int, high: Int) = row.column(COL_GAUNTLETS, low, high)
+
+        fun ticks(ticks: Int) = row.column(COL_COOK_TICKS, ticks)
+
+        fun success(message: String) = row.column(COL_SUCCESS_MESSAGE, message)
+
+        fun burned(message: String) = row.column(COL_BURN_MESSAGE, message)
     }
 }
