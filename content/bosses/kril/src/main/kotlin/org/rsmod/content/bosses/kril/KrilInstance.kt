@@ -24,7 +24,7 @@ constructor(registry: BossInstanceRegistry) : InstanceScript(registry) {
         onEnterObject { enterZamorakPublic() }
         onOpLoc2(GOD_DOOR) { enterZamorakPrivate() }
         onOpLoc3(GOD_DOOR) { peekZamorakPublic() }
-        onExitObject { defaultLeaveFlow() }
+        onOpLoc2(ALTAR) { defaultLeaveFlow() }
     }
 
     private suspend fun ProtectedAccess.enterZamorakPublic() {
@@ -75,6 +75,7 @@ constructor(registry: BossInstanceRegistry) : InstanceScript(registry) {
         private const val REQUIRED_KILLCOUNT = 40
 
         private const val GOD_DOOR = "loc.godwars_dungeon_door_zamorak"
+        private const val ALTAR = "loc.godwars_dungeon_zamorak_altar01"
 
         private val INSTANCE =
             InstanceArea.copyRegions(

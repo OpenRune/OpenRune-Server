@@ -1,4 +1,4 @@
-package org.rsmod.content.bosses.nex
+package org.rsmod.content.areas.godwars
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
@@ -34,7 +34,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-class NexAltarCooldownTest {
+class GodwarsAltarCooldownTest {
     private val events = EventBus()
     private val saves = mutableListOf<AccountSaveRequest>()
     private val saver =
@@ -51,7 +51,7 @@ class NexAltarCooldownTest {
     private val autosave = PlayerAutosaveOrchestrator(accounts)
 
     init {
-        with(NexPrison(mockk(relaxed = true), mockk(relaxed = true))) {
+        with(GodwarsAltars()) {
             ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
         }
     }

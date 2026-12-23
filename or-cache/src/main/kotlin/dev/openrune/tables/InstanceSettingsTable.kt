@@ -93,7 +93,6 @@ object InstanceSettingsTable {
             column(LOOT_MULTIPLIER, "x1.0")
             column(DESCRIPTION, "Leader of Bandos' forces in the God Wars Dungeon.")
             columnRSCM(ENTER_OBJECT, "loc.godwars_dungeon_door_bandos")
-            columnRSCM(EXIT_OBJECT, "loc.godwars_dungeon_bandos_altar01")
         }
 
         row("dbrow.instance_kreearra") {
@@ -111,7 +110,6 @@ object InstanceSettingsTable {
             column(LOOT_MULTIPLIER, "x1.0")
             column(DESCRIPTION, "Armadyl's aerial commander in the God Wars Dungeon.")
             columnRSCM(ENTER_OBJECT, "loc.godwars_dungeon_door_armadyl")
-            columnRSCM(EXIT_OBJECT, "loc.godwars_dungeon_armadyl_altar01")
         }
 
         row("dbrow.instance_zilyana") {
@@ -129,7 +127,6 @@ object InstanceSettingsTable {
             column(LOOT_MULTIPLIER, "x1.0")
             column(DESCRIPTION, "Leader of Saradomin's forces in the God Wars Dungeon.")
             columnRSCM(ENTER_OBJECT, "loc.godwars_dungeon_door_saradomin")
-            columnRSCM(EXIT_OBJECT, "loc.godwars_dungeon_saradomin_altar01")
         }
 
         row("dbrow.instance_kril") {
@@ -147,7 +144,6 @@ object InstanceSettingsTable {
             column(LOOT_MULTIPLIER, "x1.0")
             column(DESCRIPTION, "Leader of Zamorak's forces in the God Wars Dungeon.")
             columnRSCM(ENTER_OBJECT, "loc.godwars_dungeon_door_zamorak")
-            columnRSCM(EXIT_OBJECT, "loc.godwars_dungeon_zamorak_altar01")
         }
 
         row("dbrow.instance_cowboss") {

@@ -23,7 +23,7 @@ class KreeArraInstance @Inject constructor(registry: BossInstanceRegistry) :
         onEnterObject { enterArmadylPublic() }
         onOpLoc2(GOD_DOOR) { enterArmadylPrivate() }
         onOpLoc3(GOD_DOOR) { peekArmadylPublic() }
-        onExitObject { defaultLeaveFlow() }
+        onOpLoc2(ALTAR) { defaultLeaveFlow() }
     }
 
     private suspend fun ProtectedAccess.enterArmadylPublic() {
@@ -74,6 +74,7 @@ class KreeArraInstance @Inject constructor(registry: BossInstanceRegistry) :
         private const val REQUIRED_KILLCOUNT = 40
 
         private const val GOD_DOOR = "loc.godwars_dungeon_door_armadyl"
+        private const val ALTAR = "loc.godwars_dungeon_armadyl_altar01"
 
         private val INSTANCE =
             InstanceArea.copyRegions(

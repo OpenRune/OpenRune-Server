@@ -1,0 +1,8 @@
+[gamevals.enum]
+bandos_items = 65456
+armadyl_items = 65455
+saradomin_items = 65454
+zamorak_items = 65453
+
+[gamevals.varn]
+godwars_noticed_rival = 65522

@@ -24,7 +24,7 @@ constructor(registry: BossInstanceRegistry) : InstanceScript(registry) {
         onEnterObject { enterBandosPublic() }
         onOpLoc2(GOD_DOOR) { enterBandosPrivate() }
         onOpLoc3(GOD_DOOR) { peekBandosPublic() }
-        onExitObject { defaultLeaveFlow() }
+        onOpLoc2(ALTAR) { defaultLeaveFlow() }
     }
 
     private suspend fun ProtectedAccess.enterBandosPublic() {
@@ -75,6 +75,7 @@ constructor(registry: BossInstanceRegistry) : InstanceScript(registry) {
         private const val REQUIRED_KILLCOUNT = 40
 
         private const val GOD_DOOR = "loc.godwars_dungeon_door_bandos"
+        private const val ALTAR = "loc.godwars_dungeon_bandos_altar01"
 
         private val INSTANCE =
             InstanceArea.copyRegions(
