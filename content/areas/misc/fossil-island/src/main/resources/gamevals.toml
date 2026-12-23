@@ -1,8 +1,80 @@
 [gamevals.varp]
 fossil_mushtrees = 65429
+fossil_pool = 65428
+fossil_pool_run = 65427
+fossil_island_tasks = 65426
 
 [gamevals.varbit]
 fossil_mushtree_house = 65383
 fossil_mushtree_valley = 65382
 fossil_mushtree_swamp = 65381
 fossil_mushtree_meadow = 65380
+fossil_pool_small = 65379
+fossil_pool_medium = 65378
+fossil_pool_large = 65377
+fossil_pool_rare = 65376
+fossil_pool_calcite = 65375
+fossil_pool_pyrophosphite = 65374
+fossil_task_enriched_bone = 65373
+fossil_task_ancient_diary = 65372
+fossil_task_mermaid_tears = 65371
+fossil_task_charles_diary = 65370
+fossil_task_archaeologist = 65369
+fossil_task_ultracompost = 65368
+fossil_task_rope_shortcut = 65367
+
+[gamevals.timer]
+fossil_pool = 65522
+
+[gamevals.queue]
+fossil_pool_finished = 65510
+fossil_cleaning = 65509
+fossil_bone_grinder = 65508
+
+[gamevals.dbtable]
+fossil_island_fossil = 65457
+fossil_island_fossil_size = 65456
+museum_camp_building = 65455
+
+[gamevals.dbrow]
+fossil_island_fossil_small_1 = 63100
+fossil_island_fossil_small_2 = 63099
+fossil_island_fossil_small_3 = 63098
+fossil_island_fossil_small_4 = 63097
+fossil_island_fossil_small_5 = 63096
+fossil_island_fossil_medium_1 = 63095
+fossil_island_fossil_medium_2 = 63094
+fossil_island_fossil_medium_3 = 63093
+fossil_island_fossil_medium_4 = 63092
+fossil_island_fossil_medium_5 = 63091
+fossil_island_fossil_large_1 = 63090
+fossil_island_fossil_large_2 = 63089
+fossil_island_fossil_large_3 = 63088
+fossil_island_fossil_large_4 = 63087
+fossil_island_fossil_large_5 = 63086
+fossil_island_fossil_plant_1 = 63085
+fossil_island_fossil_plant_2 = 63084
+fossil_island_fossil_plant_3 = 63083
+fossil_island_fossil_plant_4 = 63082
+fossil_island_fossil_plant_5 = 63081
+fossil_island_fossil_rare_1 = 63080
+fossil_island_fossil_rare_2 = 63079
+fossil_island_fossil_rare_3 = 63078
+fossil_island_fossil_rare_4 = 63077
+fossil_island_fossil_rare_5 = 63076
+fossil_island_fossil_rare_6 = 63075
+fossil_island_fossil_small_unid = 63074
+fossil_island_fossil_medium_unid = 63073
+fossil_island_fossil_large_unid = 63072
+fossil_island_fossil_rare_unid = 63071
+fossil_island_size_small = 63070
+fossil_island_size_medium = 63069
+fossil_island_size_large = 63068
+fossil_island_size_rare = 63067
+fossil_island_size_plant = 63066
+museum_camp_cleaning_bench = 63065
+museum_camp_bank_chest = 63064
+museum_camp_well = 63063
+museum_camp_range = 63062
+museum_camp_spinning_wheel = 63061
+museum_camp_loom = 63060

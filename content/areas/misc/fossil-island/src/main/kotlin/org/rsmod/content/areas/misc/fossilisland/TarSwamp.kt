@@ -117,6 +117,7 @@ constructor(private val locRepo: LocRepository, private val worldRepo: WorldRepo
             return
         }
         vars[BED] = 1
+        vars["varbit.fossil_activity_mushroombed"] = 1
         anim("seq.farming_pick_mushroom")
         soundSynth("synth.farming_dibbing")
         objbox(MUSHROOM, "You fill the pit with Bittercap mushrooms.")

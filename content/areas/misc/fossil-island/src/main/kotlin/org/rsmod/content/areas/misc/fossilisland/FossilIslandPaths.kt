@@ -69,6 +69,7 @@ class FossilIslandPaths : PluginScript() {
         anim("seq.death_human_climbing_down", delay = 10)
         soundSynth("synth.climbing_loop", loops = 6, delay = 13)
         exactMove(ROPE_TOP, ROPE_BOTTOM, 10, 120, FACE_EAST, TeleportType.Exempt)
+        vars["varbit.fossil_task_rope_shortcut"] = 1
         delay(4)
         resetAnim()
     }
@@ -85,6 +86,7 @@ class FossilIslandPaths : PluginScript() {
             player.bas = ropeClimb
             rebuildAppearance()
             forcedWalk(ROPE_TOP, crossTiles = ROPE_TOP.x - ROPE_BOTTOM.x)
+            vars["varbit.fossil_task_rope_shortcut"] = 1
         } finally {
             player.bas = null
             rebuildAppearance()
