@@ -1,28 +1,43 @@
 package org.rsmod.content.minigames.fightcaves
 
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import io.mockk.every
 import io.mockk.mockk
 import jakarta.inject.Inject
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.NpcDeathDropHook
+import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.game.process.player.PlayerLogoutProcessor
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
+import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 
 @Execution(ExecutionMode.SAME_THREAD)
 class FightCavesItemsTest {
+    private lateinit var pets: PetRewards
+
     @Test
     fun GameTestState.`a full inventory at victory puts each reward on the ground once`() =
         runInjectedGameTest(Deps::class) { deps ->
@@ -41,19 +56,61 @@ class FightCavesItemsTest {
         }
 
     @Test
-    fun GameTestState.`logging out before the victory exit still rewards exactly once`() =
-        runInjectedGameTest(Deps::class) { deps ->
-            val instance = killJad(deps)
+    fun GameTestState.`logging out before the victory exit rewards once across a relog`() =
+        runInjectedGameTest(
+            Deps::class,
+            TestBindings(),
+            script("org.rsmod.api.instances.hook.InstanceLifecycleScript"),
+            script("org.rsmod.api.music.scripts.MusicRepositoryScript"),
+            FightCavesInstance::class,
+            FightCavesScript::class,
+        ) { deps ->
+            player.observerUUID = 1L
+            player.placeAt(TILE)
+            login(FightCaves.FINAL_WAVE)
+            val session = checkNotNull(deps.instances.sessionForPlayer(player))
+            val jad = deps.instances.npcsForInstance(session.id).single()
+            deps.controller.onJadKilled(jad)
             advance(2)
             assertEquals(0, player.inv.count(FightCaves.FIRE_CAPE))
 
             player.loggingOut = true
-            deps.controller.onPlayerLeft(player, instance)
-            player.loggingOut = false
+            deps.logout.process(player)
             advance(VICTORY_TICKS)
 
             assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
             assertEquals(FightCaves.COMPLETION_TOKKUL, player.inv.count(FightCaves.TOKKUL))
+
+            player.loggingOut = false
+            login()
+
+            assertNull(deps.instances.sessionForPlayer(player))
+            assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
+            assertEquals(FightCaves.COMPLETION_TOKKUL, player.inv.count(FightCaves.TOKKUL))
+        }
+
+    @Test
+    fun GameTestState.`a winning gamble takes exactly one cape for one pet`() =
+        runExchangeTest { master ->
+            player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
+            player.inv[1] = InvObj(FightCaves.FIRE_CAPE)
+            random.next = 0
+
+            talk(master, listOf(GAMBLE, SACRIFICE))
+
+            assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
+            assertTrue(pets.owns(player, "obj.jad_pet"))
+        }
+
+    @Test
+    fun GameTestState.`a pet gained mid-conversation keeps the cape`() =
+        runExchangeTest { master ->
+            player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
+
+            talk(master, listOf(GAMBLE, SACRIFICE)) { player.inv[1] = InvObj("obj.jad_pet") }
+
+            assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
+            assertEquals(1, player.inv.count("obj.jad_pet"))
         }
 
     @Test
@@ -101,12 +158,26 @@ class FightCavesItemsTest {
         }
 
     private fun GameTestState.runExchangeTest(body: GameTestScope.(Npc) -> Unit) =
-        runGameTest(TzHaarMejJal::class) {
+        runInjectedGameTest(PetRewards::class, null, TzHaarMejJal::class) { rewards ->
+            pets = rewards
             val type =
                 checkNotNull(ServerCacheManager.getNpc(FightCaves.MASTER.asRSCM(RSCMType.NPC)))
             player.placeAt(TILE)
             body(spawnNpc(TILE.translate(0, 1), type))
         }
+
+    private fun GameTestScope.login(wave: Int = 0) {
+        if (wave > 0) player.fcWave = wave
+        eventBus.publish(SessionStateEvent.Login(player))
+        advance(2)
+        player.ifClose()
+        advance(10)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun script(name: String): KClass<out PluginScript> =
+        Class.forName(name).kotlin
+            as KClass<out PluginScript>
 
     /** Answers each menu with the next of [choices], clicking through everything in between. */
     private fun GameTestScope.talk(master: Npc, choices: List<Int>, beforeLast: () -> Unit = {}) {
@@ -146,12 +217,21 @@ class FightCavesItemsTest {
             .filter { it.type == obj.asRSCM(RSCMType.OBJ) }
             .sumOf { it.count }
 
+    private class TestBindings : AbstractModule() {
+        override fun configure() {
+            bind(MusicRepository::class.java).`in`(Scopes.SINGLETON)
+            Multibinder.newSetBinder(binder(), NpcDeathDropHook::class.java)
+            Multibinder.newSetBinder(binder(), NpcDeathKillHook::class.java)
+        }
+    }
+
     private class Deps
     @Inject
     constructor(
         val controller: FightCavesController,
         val instances: InstanceManager,
         val objs: ObjRepository,
+        val logout: PlayerLogoutProcessor,
     )
 
     private companion object {
