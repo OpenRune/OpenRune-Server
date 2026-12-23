@@ -34,24 +34,58 @@ class InstanceRegionProtectionTest {
         }
 
     @Test
-    fun GameTestState.`destroyed instance releases its region to the sweep`() =
+    fun GameTestState.`logout before entry releases the region without setting a login exit`() =
         runInjectedGameTest(Deps::class) { deps ->
             val session = deps.create(player)
             val region = checkNotNull(deps.manager.regionOf(session))
 
-            deps.manager.cancelPendingEntry(player, mapClock.cycle)
+            deps.manager.handleLogout(player, mapClock.cycle)
             removeInactiveRegions()
 
             assertEquals(Region.INVALID_SLOT, region.slot)
+            assertNull(player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
+        }
+
+    @Test
+    fun GameTestState.`logout inside an instance without an exit keeps its login exit unset`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            deps.enter(player, CoordGrid.ZERO, mapClock.cycle)
+
+            deps.manager.handleLogout(player, mapClock.cycle)
+
+            assertNull(player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
+        }
+
+    @Test
+    fun GameTestState.`logout inside an instance stores its configured login exit`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            deps.enter(player, EXIT_COORD, mapClock.cycle)
+
+            deps.manager.handleLogout(player, mapClock.cycle)
+
+            assertEquals(EXIT_COORD.packed, player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
         }
 
     class Deps
     @Inject
     constructor(val manager: InstanceManager, private val regionRepo: RegionRepository) {
-        fun create(owner: Player): InstanceSession {
-            val result = manager.create(owner, KEY, SPEC, InstanceAccess.Private, currentTick = 0)
+        fun create(owner: Player): InstanceSession = create(owner, EXIT_COORD, currentTick = 0).session
+
+        fun enter(player: Player, exitCoord: CoordGrid, currentTick: Int) {
+            val created = create(player, exitCoord, currentTick)
+            player.coords = created.enter
+            manager.finalizeEntry(player, created.session, currentTick)
+        }
+
+        private fun create(
+            owner: Player,
+            exitCoord: CoordGrid,
+            currentTick: Int,
+        ): InstanceManager.Result.Created {
+            val spec = SPEC.copy(area = AREA.copy(exitCoord = exitCoord))
+            val result = manager.create(owner, KEY, spec, InstanceAccess.Private, currentTick)
             check(result is InstanceManager.Result.Created) { "Create failed: $result" }
-            return result.session
+            return result
         }
 
         fun isValid(session: InstanceSession): Boolean {
@@ -71,6 +105,15 @@ class InstanceRegionProtectionTest {
                 }
             }
 
+        private val EXIT_COORD = CoordGrid(0, 50, 50, 0, 0)
+
+        private val AREA =
+            InstanceArea.template(
+                template = TEMPLATE,
+                enterCoord = RegionLocal(0, 28, 70, 9, 17),
+                exitCoord = EXIT_COORD,
+            )
+
         private val SPEC =
             InstanceSpec(
                 fee = 0,
@@ -78,12 +121,7 @@ class InstanceRegionProtectionTest {
                 reclaimTicks = 0,
                 graceTicks = 0,
                 destroyWhenEmpty = true,
-                area =
-                    InstanceArea.template(
-                        template = TEMPLATE,
-                        enterCoord = RegionLocal(0, 28, 70, 9, 17),
-                        exitCoord = CoordGrid(0, 50, 50, 0, 0),
-                    ),
+                area = AREA,
                 settingsRowId = 0,
             )
     }

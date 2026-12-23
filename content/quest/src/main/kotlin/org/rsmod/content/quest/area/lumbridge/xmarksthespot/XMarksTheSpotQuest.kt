@@ -1,5 +1,7 @@
 package org.rsmod.content.quest.area.lumbridge.xmarksthespot
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
@@ -9,6 +11,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.table.StatComponentsRow
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestJournalBuilder
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -34,6 +37,8 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
         questVarbit = "varbit.cluequest",
     ),
     SpadeDigHook {
+
+    private val lampSkillLabels = StatComponentsRow.all().associate { it.stat.id to it.levelupLabel }
 
     override fun ScriptContext.init() {
         check(quest.maxSteps == STAGE_COMPLETE) {
@@ -222,11 +227,20 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
     }
 
     private suspend fun ProtectedAccess.rubLamp() {
-        withLampSkill("Choose the stat you wish to be advanced!") { stat ->
+        withLampSkill(
+            "Choose the stat you wish to be advanced!",
+            closePickerBeforeReward = false,
+        ) { stat ->
+            val skill = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
             if (invDel(inv, LAMP).failure) return@withLampSkill
             player.lampUsed = true
-            statAdvance(stat, LAMP_XP)
-            mes("Your wish has been granted!")
+            statAdvance(stat, LAMP_XP.toDouble())
+            mesbox(
+                "<col=0000ff>Your wish has been granted!</col><br>" +
+                    "You have been awarded $LAMP_XP $skill experience!",
+                synth = "synth.found_gem",
+                replacing = "interface.xpreward",
+            )
         }
     }
 
@@ -263,7 +277,7 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
         private const val QUEST_KEY = "quest_xmarksthespot"
 
         internal const val COIN_REWARD = 200
-        private const val LAMP_XP = 300.0
+        private const val LAMP_XP = 300
 
         private const val VEOS_LUMBRIDGE_VISIBLE = 2
         private const val VEOS_SARIM_VISIBLE = 3
