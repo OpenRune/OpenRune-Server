@@ -63,7 +63,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.leave() {
-        arriveDelay()
         mes("You prepare to exit the Druid's grotto.")
         delay(1)
         mes("You crawl back out of the grotto.")
@@ -71,7 +70,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.search() {
-        arriveDelay()
         val waiting = visits.find(player)
         if (waiting != null) {
             speak(waiting)

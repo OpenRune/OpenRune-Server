@@ -68,7 +68,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.enterGrotto() {
-        arriveDelay()
         mes("You prepare to enter the Druid's grotto.")
         if (quest.hasReached(player, RITUAL_DONE)) {
             with(grotto) { enter() }
@@ -93,7 +92,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchTree() {
-        arriveDelay()
         // UNVERIFIED: the wiki only says that the journal cannot be found after the quest.
         if (quest.stage(player) !in STARTED..CONVINCED || JOURNAL in inv) {
             mes("You find nothing interesting.")
@@ -199,7 +197,6 @@ constructor(
         message: String,
         complete: () -> Unit,
     ) {
-        arriveDelay()
         delay(1)
         anim("seq.human_pickupfloor")
         delay(1)

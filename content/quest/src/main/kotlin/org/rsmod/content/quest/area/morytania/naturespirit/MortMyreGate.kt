@@ -46,7 +46,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.useGate(gate: BoundLocInfo) {
-        arriveDelay()
         when {
             coords.z < GATE_Z -> leaveSwamp(gate)
             !quest.hasReached(player, STARTED) -> refuse()

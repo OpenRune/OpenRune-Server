@@ -43,7 +43,6 @@ class ShantayGate : PluginScript() {
     }
 
     private suspend fun ProtectedAccess.goThrough() {
-        arriveDelay()
         val lane = nearestLane()
         if (!lane.entering(coords)) {
             cross(lane.route.reversed())

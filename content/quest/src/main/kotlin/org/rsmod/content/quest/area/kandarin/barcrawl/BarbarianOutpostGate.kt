@@ -28,7 +28,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.open() {
-        arriveDelay()
         if (coords.x > GATE_X || QuestRequirements.hasCompleted(player, BARCRAWL_QUEST)) {
             passThrough()
             return
