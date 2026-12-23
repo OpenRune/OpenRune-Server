@@ -2,3 +2,8 @@
 id = "varp.wilderness_skull_source"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.deadman_teleblock_transmit"
+scope = "Temp"

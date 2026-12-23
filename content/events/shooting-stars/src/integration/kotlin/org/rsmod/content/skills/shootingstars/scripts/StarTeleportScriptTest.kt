@@ -44,7 +44,7 @@ class StarTeleportScriptTest {
     fun GameTestState.`teleblock refuses before consuming the tablet`() =
         runStarTest {
             start(SHALLOW_WILDERNESS)
-            player.setVarBit("varbit.teleblock_cycles", 100)
+            player.setVarBit("varbit.teleblock_cycles", 200)
             open()
             assertEquals(2, tablets())
             assertEquals(SHALLOW_WILDERNESS, player.coords)
@@ -76,7 +76,7 @@ class StarTeleportScriptTest {
             start(SHALLOW_WILDERNESS)
             open()
             assertEquals(1, tablets())
-            player.setVarBit("varbit.teleblock_cycles", 100)
+            player.setVarBit("varbit.teleblock_cycles", 200)
             advance(3)
             assertMessageSent(TELEBLOCK_DENIAL)
             assertEquals(1, tablets())
@@ -102,7 +102,7 @@ class StarTeleportScriptTest {
             start(SHALLOW_WILDERNESS)
             open()
             resume("component.messagebox:continue")
-            player.setVarBit("varbit.teleblock_cycles", 100)
+            player.setVarBit("varbit.teleblock_cycles", 200)
             resume("component.chatmenu:options", 1)
             assertMessageSent(TELEBLOCK_DENIAL)
             advance(6)
@@ -165,7 +165,8 @@ class StarTeleportScriptTest {
     private companion object {
         const val TABLET = "obj.poh_tablet_shootingstar"
         const val LEVEL_20_DENIAL = "You can't use this teleport after level 20 wilderness."
-        const val TELEBLOCK_DENIAL = "A teleport block has been cast on you."
+        const val TELEBLOCK_DENIAL =
+            "A teleport block has been cast on you. It should wear off in 1 minute."
         val SAFE = CoordGrid(3222, 3218, 0)
         val DEST = CoordGrid(3213, 3428, 0)
         val DEEP_WILDERNESS = CoordGrid(3000, 3700, 0)

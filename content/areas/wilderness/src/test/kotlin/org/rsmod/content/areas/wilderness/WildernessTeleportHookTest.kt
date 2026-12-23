@@ -30,9 +30,12 @@ class WildernessTeleportHookTest {
     }
 
     @Test
-    fun `tele block stops levers`() {
-        VarPlayerIntMapSetter.set(player, "varbit.teleblock_cycles", 100)
+    fun `tele block stops levers but the immunity after it does not`() {
+        VarPlayerIntMapSetter.set(player, "varbit.teleblock_cycles", 101)
         assertNotNull(hook.validate(player, TeleportType.WildernessLevelExempt, areas))
+
+        VarPlayerIntMapSetter.set(player, "varbit.teleblock_cycles", 100)
+        assertNull(hook.validate(player, TeleportType.WildernessLevelExempt, areas))
     }
 
     companion object {

@@ -6,6 +6,9 @@ import org.rsmod.api.area.checker.wildernessLevel
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.hook.PlayerTeleportValidateHook
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.content.areas.wilderness.teleblock.isTeleBlocked
+import org.rsmod.content.areas.wilderness.teleblock.teleBlockDuration
+import org.rsmod.content.areas.wilderness.teleblock.teleBlockTicks
 import org.rsmod.game.entity.Player
 
 public class WildernessTeleportHook @Inject constructor() : PlayerTeleportValidateHook {
@@ -27,8 +30,9 @@ public class WildernessTeleportHook @Inject constructor() : PlayerTeleportValida
             return "You cannot teleport to a minigame from the Wilderness."
         }
 
-        if (player.vars["varbit.teleblock_cycles"] > 0) {
-            return "A teleport block has been cast on you."
+        if (player.isTeleBlocked) {
+            val remaining = teleBlockDuration(player.teleBlockTicks)
+            return "A teleport block has been cast on you. It should wear off in $remaining."
         }
 
         if (isPvpSpecTeleportBlocked(player)) {

@@ -12,6 +12,7 @@ import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onAreaExit
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.content.areas.wilderness.teleblock.clearTeleBlock
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -66,6 +67,7 @@ constructor(
 
         onAreaExit("area.wilderness") {
             player.insideWilderness = false
+            player.clearTeleBlock()
             setUnAttackable(player)
         }
     }
