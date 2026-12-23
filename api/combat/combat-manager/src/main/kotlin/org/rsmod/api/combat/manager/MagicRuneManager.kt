@@ -32,7 +32,6 @@ import org.rsmod.api.spells.runes.fake.FakeRuneRepository
 import org.rsmod.api.spells.runes.staves.StaffSubstituteRepository
 import org.rsmod.api.spells.runes.subs.RuneSubstituteRepository
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
-import org.rsmod.api.table.QuestRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -324,13 +323,12 @@ constructor(
             return CastResult.Failure.IncorrectSpellbook
         }
         if (player.magicLvl < spell.levelReq) {
-            player.mes("Your Magic level is not high enough for this spell.")
+            player.mes("You need a Magic level of ${spell.levelReq} to cast this spell.")
             return CastResult.Failure.MissingLevelRequirement
         }
         val quest = spell.questReq
         if (quest != null && questRequirements.any { !it.hasCompleted(player, quest) }) {
-            val name = QuestRow.getRow("dbrow.$quest").displayname
-            player.mes("You need to complete $name to cast this spell.")
+            player.mes("You haven't learnt how to cast this spell yet.")
             return CastResult.Failure.MissingQuestRequirement
         }
         return null
