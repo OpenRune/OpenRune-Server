@@ -80,6 +80,9 @@ public object Crew {
     /** The crewmate waiting on the docks (their id), set on disembarking while ashore. */
     public const val VARBIT_ON_DOCK: String = "varbit.sailing_crew_on_dock"
 
+    /** The crewmate left waiting with the boat and the port they wait at, as [CrewDeck.dockWaiting] packs them. */
+    public const val VARP_DOCK_WAITING: String = "varp.sailing_crew_dock_waiting"
+
     public fun slotVarbit(slot: Int): String = VARBIT_CREW_SLOT.getValue("${slot + 1}")
 
     /** The sidepanel's crew list: who is aboard in each slot, and their job. */
@@ -283,7 +286,7 @@ public object Crew {
      * player is ashore. Jenkins haunts Crandor until recruited.
      */
     public fun refreshVisibility(player: Player, aboard: Collection<Int> = emptyList()) {
-        val onDock = if (player.worldEntity == null) player.vars[VARBIT_ON_DOCK] else 0
+        val onDock = if (player.worldEntity == null) CrewDeck.waitingCrew(player) else 0
         for (crew in ALL) {
             val visibility =
                 when {

@@ -2,6 +2,7 @@ package org.rsmod.api.net.rsprot.player
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -26,13 +27,38 @@ class DeckJumpTest {
     }
 
     @Test
-    fun `a jump that lands in the root world keeps worldEntity for leftByTeleport cleanup`() {
+    fun `a jump that lands in the root world leaves the boat and hands it to cleanup`() {
         val player = deckPlayer()
         val dest = CoordGrid(3300, 3300, 0)
         collision.allocateIfAbsent(dest.x, dest.z, dest.level)
         player.deckAwareTelejump(collision, worldEntities, dest)
         assertEquals(dest, player.coords)
+        assertNull(player.worldEntity)
+        assertNull(player.deckEntity)
+        assertSame(boat, player.departedWorldEntity)
+    }
+
+    @Test
+    fun `a jump from one deck to another joins the second boat and hands the first to cleanup`() {
+        val second = boat(ownerOnly = false, southWest = SECOND_DECK).also(worldEntities::add)
+        val player = deckPlayer()
+        val dest = SECOND_DECK.translate(3, 5)
+        collision.allocateIfAbsent(dest.x, dest.z, dest.level)
+        player.deckAwareTelejump(collision, worldEntities, dest)
+        assertEquals(dest, player.coords)
+        assertSame(second, player.worldEntity)
+        assertSame(second, player.deckEntity)
+        assertSame(boat, player.departedWorldEntity)
+    }
+
+    @Test
+    fun `a jump along the same deck stays on the boat with nothing to clean up`() {
+        val player = deckPlayer()
+        val dest = DECK_TILE.translate(1, 1)
+        player.deckAwareTelejump(collision, worldEntities, dest)
+        assertEquals(dest, player.coords)
         assertSame(boat, player.worldEntity)
+        assertNull(player.departedWorldEntity)
     }
 
     @Test
@@ -66,11 +92,11 @@ class DeckJumpTest {
             worldEntity = boat
         }
 
-    private fun boat(ownerOnly: Boolean): WorldEntity =
+    private fun boat(ownerOnly: Boolean, southWest: CoordGrid = CoordGrid(1000, 1000, 0)): WorldEntity =
         WorldEntity(
             type = 0,
             ownerSlot = 1,
-            deckSouthWest = CoordGrid(1000, 1000, 0),
+            deckSouthWest = southWest,
             zoneWidth = 1,
             zoneLength = 2,
             deckCentreX = 4 * 128,
@@ -85,5 +111,6 @@ class DeckJumpTest {
 
     private companion object {
         val DECK_TILE = CoordGrid(1003, 1005, 0)
+        val SECOND_DECK = CoordGrid(1200, 1000, 0)
     }
 }
