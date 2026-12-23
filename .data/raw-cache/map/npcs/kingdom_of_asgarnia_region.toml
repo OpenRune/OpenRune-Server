@@ -168,10 +168,6 @@ coords = "0_45_53_20_57"
 
 [[spawn]]
 npc = "npc.druid"
-coords = "0_45_53_22_57"
-
-[[spawn]]
-npc = "npc.druid"
 coords = "0_45_53_26_49"
 
 [[spawn]]

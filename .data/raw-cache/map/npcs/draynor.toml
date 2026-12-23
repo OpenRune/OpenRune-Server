@@ -151,10 +151,6 @@ npc = "npc.wom_bed_inactive"
 coords = "1_48_50_15_54"
 
 [[spawn]]
-npc = "npc.wom_fakeplayer5"
-coords = "0_48_50_9_53"
-
-[[spawn]]
 npc = "npc.wom_gossip"
 coords = "0_48_50_23_52"
 

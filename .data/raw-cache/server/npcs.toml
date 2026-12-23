@@ -22628,6 +22628,7 @@ inherit = "npc.goblin_red_soldier_5"
 id = "npc.kalrag"
 inherit = "npc.kalrag"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_stab"
 "param.death_anim"="seq.spider_update_death_large"
 "param.attack_anim"="seq.spider_update_attack_large"
 "param.defend_anim"="seq.spider_update_defend_large"
@@ -26420,6 +26421,32 @@ id = "npc.rc_zmi_melee"
 inherit = "npc.rc_zmi_melee"
 [npc.params]
 "param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.upass_paladin1"
+inherit = "npc.upass_paladin1"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.upass_paladin2"
+inherit = "npc.upass_paladin2"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.upass_paladin3"
+inherit = "npc.upass_paladin3"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.souless"
+inherit = "npc.souless"
+[npc.params]
+"param.attack_anim"="seq.souless_attack"
+"param.defend_anim"="seq.souless_block"
+"param.death_anim"="seq.souless_death"
 
 [[npc]]
 id = "npc.upass_paladin1_vis"

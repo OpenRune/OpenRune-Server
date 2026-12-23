@@ -3,18 +3,6 @@ npc = "npc.deadman_banker_pest_north"
 coords = "0_41_41_42_27"
 
 [[spawn]]
-npc = "npc.deadman_guard_voidknight"
-coords = "0_41_41_28_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_voidknight"
-coords = "0_41_41_34_34"
-
-[[spawn]]
-npc = "npc.deadman_guard_voidknight"
-coords = "0_41_41_38_30"
-
-[[spawn]]
 npc = "npc.pest_squire_1"
 coords = "0_41_41_34_44"
 
@@ -89,4 +77,3 @@ coords = "0_41_41_38_29"
 [[spawn]]
 npc = "npc.pest_voidknight_elite"
 coords = "0_41_41_43_24"
-

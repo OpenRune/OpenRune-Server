@@ -818,10 +818,6 @@ coords = "0_42_58_32_52"
 npc = "npc.huntingbeast_sabreteeth"
 coords = "0_42_59_29_0"
 
-[[spawn]]
-npc = "npc.olaf"
-coords = "0_42_58_36_17"
-
 ## Trollweiss Mountain
 
 [[spawn]]
@@ -1135,10 +1131,6 @@ npc = "npc.my2arm_mushroom_outside"
 coords = "0_44_61_63_42"
 
 [[spawn]]
-npc = "npc.my2arm_sentry_boulder"
-coords = "0_44_61_28_31"
-
-[[spawn]]
 npc = "npc.my2arm_sentry_boulder_background"
 coords = "0_44_61_30_30"
 
@@ -1247,3 +1239,7 @@ coords = "0_42_58_16_34"
 [[spawn]]
 npc = "npc.seagull"
 coords = "0_42_58_33_32"
+
+[[spawn]]
+npc = "npc.olaf_camp"
+coords = "0_42_58_36_17"

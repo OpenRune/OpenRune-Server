@@ -223,42 +223,6 @@ npc = "npc.cws_doomsayer"
 coords = "0_50_50_32_23"
 
 [[spawn]]
-npc = "npc.deadman_gelin"
-coords = "0_50_50_45_0"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "0_50_50_21_22"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "0_50_50_21_38"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "0_50_50_32_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "0_50_50_36_17"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "0_50_50_8_34"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "0_50_50_9_4"
-
-[[spawn]]
-npc = "npc.deadman_insurancebroker"
-coords = "0_50_50_48_1"
-
-[[spawn]]
-npc = "npc.deadman_nigel"
-coords = "0_50_50_43_1"
-
-[[spawn]]
 npc = "npc.dttd_delivery_dwarf"
 coords = "0_50_51_24_22"
 
@@ -397,10 +361,6 @@ coords = "0_49_50_53_34"
 [[spawn]]
 npc = "npc.favour_seth_groats"
 coords = "0_50_51_23_29"
-
-[[spawn]]
-npc = "npc.forestry_poh_bees"
-coords = "0_50_50_38_0"
 
 [[spawn]]
 npc = "npc.fred_the_farmer"
@@ -747,10 +707,6 @@ npc = "npc.lamb2"
 coords = "0_50_50_8_60"
 
 [[spawn]]
-npc = "npc.lost_property_merchant_combatty"
-coords = "0_50_50_23_20"
-
-[[spawn]]
 npc = "npc.lumbridge_guide"
 coords = "0_50_50_38_20"
 
@@ -760,15 +716,7 @@ coords = "0_50_50_20_27"
 
 [[spawn]]
 npc = "npc.lumbridge_guide2_man"
-coords = "0_50_50_28_38"
-
-[[spawn]]
-npc = "npc.lumbridge_guide2_man"
 coords = "0_50_50_40_57"
-
-[[spawn]]
-npc = "npc.lumbridge_guide2_woman"
-coords = "0_50_50_28_38"
 
 [[spawn]]
 npc = "npc.lumbridge_guide2_woman"
@@ -861,10 +809,6 @@ coords = "0_50_50_5_3"
 [[spawn]]
 npc = "npc.rat"
 coords = "0_50_50_5_4"
-
-[[spawn]]
-npc = "npc.rat"
-coords = "0_50_50_6_2"
 
 [[spawn]]
 npc = "npc.rat"
@@ -999,10 +943,6 @@ npc = "npc.cook"
 coords = "0_50_50_8_15"
 
 [[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "2_50_50_28_19"
-
-[[spawn]]
 npc = "npc.man"
 coords = "0_50_50_7_27"
 
@@ -1027,14 +967,6 @@ coords = "1_50_50_8_23"
 [[spawn]]
 npc = "npc.deadman_banker_blue_south"
 coords = "2_50_50_9_22"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "1_50_50_6_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_lumbridge"
-coords = "2_50_50_6_19"
 
 [[spawn]]
 npc = "npc.man"
@@ -1134,10 +1066,6 @@ coords = "0_50_51_57_22"
 
 [[spawn]]
 npc = "npc.cow2"
-coords = "0_50_51_61_28"
-
-[[spawn]]
-npc = "npc.cow2"
 coords = "0_50_51_62_13"
 
 [[spawn]]
@@ -1167,10 +1095,6 @@ coords = "0_50_51_52_18"
 [[spawn]]
 npc = "npc.cow3"
 coords = "0_50_51_56_28"
-
-[[spawn]]
-npc = "npc.cow3"
-coords = "0_50_51_57_31"
 
 [[spawn]]
 npc = "npc.cow3"
@@ -1345,10 +1269,6 @@ coords = "0_49_51_29_62"
 [[spawn]]
 npc = "npc.cow3"
 coords = "0_49_51_37_59"
-
-[[spawn]]
-npc = "npc.cow3"
-coords = "0_49_51_51_58"
 
 [[spawn]]
 npc = "npc.cow3"

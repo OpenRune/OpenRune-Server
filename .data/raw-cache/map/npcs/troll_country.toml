@@ -33,14 +33,6 @@ npc = "npc.rooster"
 coords = "0_44_55_0_40"
 
 [[spawn]]
-npc = "npc.warguild_ghommal_npc"
-coords = "0_44_55_63_27"
-
-[[spawn]]
-npc = "npc.warguild_laidee"
-coords = "0_44_55_63_27"
-
-[[spawn]]
 npc = "npc.wgs_thaerisk_cemphier_multinpc2"
 coords = "0_44_55_61_26"
 
@@ -57,10 +49,6 @@ coords = "0_44_61_55_30"
 [[spawn]]
 npc = "npc.my2arm_mushroom_throneroom"
 coords = "0_44_61_59_31"
-
-[[spawn]]
-npc = "npc.my2arm_snowflake"
-coords = "0_44_61_56_31"
 
 [[spawn]]
 npc = "npc.my2arm_snowflake_postquest"
@@ -81,20 +69,8 @@ coords = "0_44_61_56_32"
 ## Troll Ice Path
 
 [[spawn]]
-npc = "npc.fd_troll_dad"
-coords = "0_44_58_20_29"
-
-[[spawn]]
-npc = "npc.fd_troll_mum"
-coords = "0_44_58_20_29"
-
-[[spawn]]
 npc = "npc.fourdiamonds_troll_child"
 coords = "0_44_58_20_28"
-
-[[spawn]]
-npc = "npc.godwars_dying_paladin"
-coords = "0_45_58_32_37"
 
 [[spawn]]
 npc = "npc.godwars_paladin_multi"
@@ -589,66 +565,6 @@ coords = "0_45_57_6_50"
 ## Warriors Guild
 
 [[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_24_30"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_29_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_30_22"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_35_28"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_41_21"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_52_21"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_44_55_54_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_28_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_34_24"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_34_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_38_15"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_39_29"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_40_22"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "1_44_55_52_20"
-
-[[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "2_44_55_26_19"
-
-[[spawn]]
 npc = "npc.strength_referree2"
 coords = "1_44_55_51_24"
 
@@ -725,10 +641,6 @@ npc = "npc.warguild_gamfred"
 coords = "1_44_55_24_21"
 
 [[spawn]]
-npc = "npc.warguild_harrallak_npc"
-coords = "0_44_55_50_27"
-
-[[spawn]]
 npc = "npc.warguild_kamfreena"
 coords = "2_44_55_30_19"
 
@@ -770,3 +682,10 @@ coords = "0_44_61_53_12"
 
 ## Weiss Region End
 
+[[spawn]]
+npc = "npc.warguild_ghommal"
+coords = "0_44_55_62_26"
+
+[[spawn]]
+npc = "npc.warguild_harrallak"
+coords = "0_44_55_50_26"

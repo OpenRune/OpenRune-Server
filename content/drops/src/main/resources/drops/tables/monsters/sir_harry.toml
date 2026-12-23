@@ -1,5 +1,5 @@
 id = "Sir Harry Drops"
-npcs = ["npc.upass_paladin3_vis"]
+npcs = ["npc.upass_paladin3", "npc.upass_paladin3_vis"]
 
 [[guaranteed]]
 obj = "obj.paladinbadge3"

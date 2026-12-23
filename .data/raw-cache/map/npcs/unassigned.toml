@@ -2695,15 +2695,7 @@ npc = "npc.dorgesh_dark_wizard"
 coords = "3_42_81_18_56"
 
 [[spawn]]
-npc = "npc.dorgesh_dark_wizard_there"
-coords = "3_42_81_18_56"
-
-[[spawn]]
 npc = "npc.dorgesh_khazard_bodyguard"
-coords = "3_42_81_19_55"
-
-[[spawn]]
-npc = "npc.dorgesh_khazard_bodyguard_there"
 coords = "3_42_81_19_55"
 
 [[spawn]]
@@ -9691,10 +9683,6 @@ npc = "npc.mm_dugopul"
 coords = "0_43_42_50_58"
 
 [[spawn]]
-npc = "npc.mm_duke_noncombat"
-coords = "0_42_43_41_13"
-
-[[spawn]]
 npc = "npc.mm_duke_postquest"
 coords = "0_42_43_38_14"
 
@@ -15841,4 +15829,3 @@ coords = "0_45_148_43_35"
 [[spawn]]
 npc = "npc.zqzombie_unarmed3"
 coords = "0_45_148_34_57"
-

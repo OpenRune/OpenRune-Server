@@ -19,26 +19,6 @@ npc = "npc.cow"
 coords = "0_40_48_44_42"
 
 [[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_39_48_44_20"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_39_48_62_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_15_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_39_15"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_54_32"
-
-[[spawn]]
 npc = "npc.dragon_bartender"
 coords = "0_39_48_60_6"
 
@@ -306,10 +286,6 @@ coords = "0_40_48_55_19"
 npc = "npc.deadman_banker_grey_west"
 coords = "0_40_48_55_22"
 
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_52_20"
-
 ## Yanille Dungeon
 
 [[spawn]]
@@ -525,4 +501,3 @@ npc = "npc.yanille_watchman"
 coords = "1_39_48_53_44"
 
 ## Yanille Watchtower Middle End
-
