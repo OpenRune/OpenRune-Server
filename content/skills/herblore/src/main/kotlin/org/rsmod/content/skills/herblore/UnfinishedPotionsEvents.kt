@@ -45,7 +45,7 @@ class UnfinishedPotionsEvents : PluginScript() {
             HerbloreDefinitions.unfinishedPotions.filter { potion ->
                 inv.contains(potion.herbItem.internalName) &&
                     inv.contains("obj.vial_water") &&
-                    potion.statReq.all { statBase(it.t0.internalName) >= it.t1 }
+                    hasStatReqs(potion.statReq)
             }
 
         if (validCandidates.isEmpty()) {
