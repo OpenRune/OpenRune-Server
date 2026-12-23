@@ -315,7 +315,8 @@ constructor(
         delay(1)
         if (!npc.isSlotAssigned) return
         val rates = ThievingEquipment.rates(player, target.successLow, target.successHigh)
-        if (!statRandom(THIEVING, rates.low, rates.high, invisibleLevels, subject)) {
+        val unwatched = npc.isDistracted(mapClock)
+        if (!unwatched && !statRandom(THIEVING, rates.low, rates.high, invisibleLevels, subject)) {
             if (rates.glovesApplied) {
                 degradeGlovesOfSilence()
             }
@@ -341,10 +342,12 @@ constructor(
     /**
      * Re-issues the op the player used, so the engine walks them back to the target and runs this
      * handler again two ticks after the last theft. Every refusal above returns before this, which
-     * is what ends the run: a stun, a full inventory, a pouch cap or the target leaving.
+     * is what ends the run: a stun, a full inventory, a pouch cap or the target leaving. A target
+     * kept busy by an urchin is always robbed again for as long as the next theft is certain.
      */
     private fun ProtectedAccess.repeatPickpocket(npc: Npc, target: ThievingPickpocketRow) {
-        if (!config.gameplay.autoPickpocket || !npc.isSlotAssigned) return
+        val unwatched = npc.isDistracted(mapClock + REPEAT_TICKS)
+        if (!unwatched && !config.gameplay.autoPickpocket || !npc.isSlotAssigned) return
         if (target.op == 1) opNpc1(npc) else opNpc3(npc)
     }
 
@@ -479,6 +482,7 @@ constructor(
     private companion object {
         const val THIEVING = "stat.thieving"
         const val SPOT_RANGE = 5
+        const val REPEAT_TICKS = 2
         const val KELDAGRIM_CLOTHES_STALL = "loc.dwarf_market_clothes"
         const val SHADOW_VEIL_ACTIVE = "varbit.arceuus_shadow_veil_active"
         const val SHADOW_VEIL_CHANCE = 15

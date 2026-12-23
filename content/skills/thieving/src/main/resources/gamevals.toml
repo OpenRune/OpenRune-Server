@@ -42,6 +42,9 @@ tal_teklan_citizen_rich = 2258
 gloves_of_silence_failures = 63250
 dodgy_necklace_uses = 63251
 
+[gamevals.varn]
+thieving_distraction_since = 65525
+
 [gamevals.timer]
 thieving_stall_theft = 64920
 
@@ -49,6 +52,7 @@ thieving_stall_theft = 64920
 thieving_pickpocket = 64000
 thieving_stall = 64001
 thieving_chest_config = 64002
+thieving_urchin_distraction = 65482
 
 [gamevals.dbrow]
 thieving_pickpocket_citizen = 62700
@@ -142,3 +146,8 @@ thieving_stall_mor_ul_rek_ore = 62788
 thieving_stall_sophanem_tea = 62798
 thieving_stall_contact_tea = 62799
 thieving_pickpocket_tol_builder = 62780
+thieving_urchin_robbed = 63383
+thieving_urchin_sobbing = 63382
+thieving_urchin_lost = 63381
+thieving_urchin_leg = 63380
+thieving_urchin_dancing = 63379
