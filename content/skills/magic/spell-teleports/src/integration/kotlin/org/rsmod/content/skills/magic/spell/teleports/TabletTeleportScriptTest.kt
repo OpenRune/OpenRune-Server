@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quest.manager.QuestRequirementMode
@@ -80,7 +81,39 @@ class TabletTeleportScriptTest {
             }
         }
 
+    @Test
+    fun GameTestState.`a Wilderness tablet is only used up after a yes`() =
+        runInjectedGameTest(TabletTeleportScript::class, MagicSpellModule(), TabletTeleportScript::class) {
+            script ->
+            val start = CoordGrid(0, 50, 50, 10, 10)
+            val ghorrock = CoordGrid(2976, 3872, 0)
+            allocZoneCollision(start)
+            for (dx in -1..1) for (dz in -1..1) allocZoneCollision(ghorrock.translate(dx * 8, dz * 8))
+            val tablet = ServerCacheManager.getItem(GHORROCK)!!
+            player.teleport(start)
+            player.clearInv()
+            player.inv[0] = InvObj(tablet.id, 1)
+
+            fun answer(option: Int) {
+                with(script) { player.withProtectedAccess { breakTablet(tablet, slot = 0) } }
+                advance(ticks = 1)
+                player.resumeActiveCoroutine(
+                    ResumePauseButtonInput("component.chatmenu:options", option)
+                )
+                advance(ticks = 6)
+            }
+
+            answer(option = 2)
+            assertEquals(1, player.inv.count(GHORROCK))
+            assertEquals(start, player.coords)
+
+            answer(option = 1)
+            assertEquals(0, player.inv.count(GHORROCK))
+            assertTrue(player.coords.chebyshevDistance(ghorrock) <= 2, "${player.coords}")
+        }
+
     private companion object {
+        const val GHORROCK = "obj.tablet_ghorrock"
         const val VARROCK = "obj.poh_tablet_varrockteleport"
         const val ARDOUGNE = "obj.poh_tablet_ardougneteleport"
     }

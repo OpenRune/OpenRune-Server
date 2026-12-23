@@ -53432,3 +53432,81 @@ respawnRate = 50
 id = "obj.tortugan_scute"
 inherit = "obj.tortugan_scute"
 respawnRate = 50
+
+[[item]]
+id = "obj.nzone_teletab_rimmington"
+inherit = "obj.nzone_teletab_rimmington"
+[item.params]
+"param.spell_telecoord"=48401560
+
+[[item]]
+id = "obj.nzone_teletab_taverley"
+inherit = "obj.nzone_teletab_taverley"
+[item.params]
+"param.spell_telecoord"=47418761
+
+[[item]]
+id = "obj.nzone_teletab_pollnivneach"
+inherit = "obj.nzone_teletab_pollnivneach"
+[item.params]
+"param.spell_telecoord"=54725564
+
+[[item]]
+id = "obj.nzone_teletab_kourend"
+inherit = "obj.nzone_teletab_kourend"
+[item.params]
+"param.spell_telecoord"=28577213
+
+[[item]]
+id = "obj.nzone_teletab_rellekka"
+inherit = "obj.nzone_teletab_rellekka"
+[item.params]
+"param.spell_telecoord"=43748912
+
+[[item]]
+id = "obj.nzone_teletab_brimhaven"
+inherit = "obj.nzone_teletab_brimhaven"
+[item.params]
+"param.spell_telecoord"=45190250
+
+[[item]]
+id = "obj.nzone_teletab_yanille"
+inherit = "obj.nzone_teletab_yanille"
+[item.params]
+"param.spell_telecoord"=41683991
+
+[[item]]
+id = "obj.nzone_teletab_trollheim"
+inherit = "obj.nzone_teletab_trollheim"
+[item.params]
+"param.spell_telecoord"=47353439
+
+[[item]]
+id = "obj.nzone_teletab_prifddinas"
+inherit = "obj.nzone_teletab_prifddinas"
+[item.params]
+"param.spell_telecoord"=53073852
+
+[[item]]
+id = "obj.nzone_teletab_aldarin"
+inherit = "obj.nzone_teletab_aldarin"
+[item.params]
+"param.spell_telecoord"=23301013
+
+[[item]]
+id = "obj.tablet_wildycrabs"
+inherit = "obj.tablet_wildycrabs"
+[item.params]
+"param.spell_telecoord"=54922950
+
+[[item]]
+id = "obj.tablet_lassar"
+inherit = "obj.tablet_lassar"
+[item.params]
+"param.spell_telecoord"=49188238
+
+[[item]]
+id = "obj.lunar_tablet_ice_plateau_teleport"
+inherit = "obj.lunar_tablet_ice_plateau_teleport"
+[item.params]
+"param.spell_telecoord"=48746338
