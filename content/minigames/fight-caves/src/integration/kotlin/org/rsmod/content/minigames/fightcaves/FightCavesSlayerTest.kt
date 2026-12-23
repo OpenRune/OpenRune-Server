@@ -29,13 +29,13 @@ import org.rsmod.map.CoordGrid
 class FightCavesSlayerTest {
     @Test
     fun GameTestState.`a wave kill counts towards a regular tzhaar task`() =
-        killTzKih("dbrow.slayer_target_tzhaar", expectedCount = 49)
+        killTzKih("dbrow.slayer_target_tzhaar", count = 50, expectedCount = 49)
 
     @Test
     fun GameTestState.`a wave kill gives xp without completing the jad task`() =
-        killTzKih("dbrow.slayer_target_jad", expectedCount = 50)
+        killTzKih("dbrow.slayer_target_jad", count = 1, expectedCount = 1)
 
-    private fun GameTestState.killTzKih(task: String, expectedCount: Int) =
+    private fun GameTestState.killTzKih(task: String, count: Int, expectedCount: Int) =
         runInjectedGameTest(
             Deps::class,
             TestBindings(),
@@ -47,7 +47,7 @@ class FightCavesSlayerTest {
             val session = mockk<InstanceSession> { every { id } returns instance }
             player.placeAt(TILE)
             VarPlayerIntMapSetter.set(player, "varp.slayer_target", SlayerTaskRow.getRow(task).id)
-            VarPlayerIntMapSetter.set(player, "varp.slayer_count", 50)
+            VarPlayerIntMapSetter.set(player, "varp.slayer_count", count)
             deps.controller.begin(player, session)
             val tzKih = spawnNpc(TILE.translate(3, 3), FightCaveNpc.TZ_KIH.type)
             deps.instances.attachNpc(instance, tzKih)
