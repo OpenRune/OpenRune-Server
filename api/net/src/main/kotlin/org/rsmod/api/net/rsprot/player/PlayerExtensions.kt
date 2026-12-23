@@ -40,8 +40,11 @@ internal fun Player.deckAwareTelejump(
         }
         val previous = worldEntity
         if (previous !== target) {
-            if (previous != null) {
-                departedWorldEntity = previous
+            if (previous != null && previous !in departedWorldEntities) {
+                departedWorldEntities += previous
+            }
+            if (target != null) {
+                departedWorldEntities.remove(target)
             }
             worldEntity = target
         }

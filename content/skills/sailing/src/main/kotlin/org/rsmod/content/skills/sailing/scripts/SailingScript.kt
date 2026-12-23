@@ -327,34 +327,38 @@ constructor(
      */
     private fun leftByTeleport() {
         for (player in players.filterNotNull()) {
-            val entity =
-                player.departedWorldEntity
-                    ?: player.worldEntity?.takeUnless { it.containsDeck(player.coords) }
-                    ?: continue
-            player.departedWorldEntity = null
-            val boat = boats.boatOf(player)?.takeIf { it.entity === entity }
-            if (boat == null || boat.inShipyard) {
-                if (boat == null) {
-                    leave(player, entity)
-                }
-                continue
+            val departed = player.departedWorldEntities.toMutableList()
+            player.departedWorldEntities.clear()
+            player.worldEntity?.takeUnless { it.containsDeck(player.coords) || it in departed }?.let(departed::add)
+            for (entity in departed) {
+                leftByTeleport(player, entity)
             }
-            val port = PlayerBoats.get(player, boat.slot)?.port
-            if (boat.dockedAt == null) {
-                CargoHold.loseCargo(CargoHold.inventory(player, boat.slot), player)
-            }
-            boat.helmPlayer?.let { releaseHelm(it, boat, stop = true) }
-            val aboard = players.filterNotNull().filter { it !== player && it.worldEntity === entity }
-            boats.despawn(boat)
-            leave(player, entity)
-            for (other in aboard) {
-                if (port != null) {
-                    PathingEntityCommon.telejump(other, collision, port.landing)
-                }
-                leave(other, entity)
-            }
-            eventBus.publish(BoatLeft(player, boat, disembarked = false))
         }
+    }
+
+    private fun leftByTeleport(player: Player, entity: WorldEntity) {
+        val boat = boats.boatOf(player)?.takeIf { it.entity === entity }
+        if (boat == null || boat.inShipyard) {
+            if (boat == null) {
+                leave(player, entity)
+            }
+            return
+        }
+        val port = PlayerBoats.get(player, boat.slot)?.port
+        if (boat.dockedAt == null) {
+            CargoHold.loseCargo(CargoHold.inventory(player, boat.slot), player)
+        }
+        boat.helmPlayer?.let { releaseHelm(it, boat, stop = true) }
+        val aboard = players.filterNotNull().filter { it !== player && it.worldEntity === entity }
+        boats.despawn(boat)
+        leave(player, entity)
+        for (other in aboard) {
+            if (port != null) {
+                PathingEntityCommon.telejump(other, collision, port.landing)
+            }
+            leave(other, entity)
+        }
+        eventBus.publish(BoatLeft(player, boat, disembarked = false))
     }
 
     /** [player] is off [entity]: a jump onto another deck keeps them on that one. */
