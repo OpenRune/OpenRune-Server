@@ -11,6 +11,8 @@ public data class TomlDropTableDef(
     val tertiary: List<TomlChanceEntry> = emptyList(),
     val brimstoneKeyRoll: Boolean = false,
     val brimstoneKeyRollKonarBonus: Boolean = false,
+    val fossilRollChance: Int = 0,
+    val fossilRollNumulites: Int = 10,
     val notes: List<String> = emptyList(),
 )
 

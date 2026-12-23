@@ -1,6 +1,8 @@
 id = "Deranged archaeologist Drops"
 npcs = ["npc.fossil_crazy_archaeologist"]
 brimstone_key_roll = true
+fossil_roll_chance = 12
+fossil_roll_numulites = 28
 
 [main]
 total = 131

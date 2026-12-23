@@ -2,6 +2,8 @@ id = "Ancient Wyvern Drops"
 npcs = ["npc.ancient_wyvern"]
 brimstone_key_roll = true
 brimstone_key_roll_konar_bonus = true
+fossil_roll_chance = 12
+fossil_roll_numulites = 20
 
 [main]
 total = 132

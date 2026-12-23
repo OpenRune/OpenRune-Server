@@ -14,6 +14,10 @@ public object DropTableTomlWriter {
                 sb.appendLine("brimstone_key_roll_konar_bonus = true")
             }
         }
+        if (def.fossilRollChance > 0) {
+            sb.appendLine("fossil_roll_chance = ${def.fossilRollChance}")
+            sb.appendLine("fossil_roll_numulites = ${def.fossilRollNumulites}")
+        }
         sb.appendLine()
 
         for (entry in def.guaranteed) {

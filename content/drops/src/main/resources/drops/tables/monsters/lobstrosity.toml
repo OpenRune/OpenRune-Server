@@ -1,5 +1,7 @@
 id = "Lobstrosity Drops"
 npcs = ["npc.fossil_lobster"]
+fossil_roll_chance = 5
+fossil_roll_numulites = 10
 
 [main]
 total = 118

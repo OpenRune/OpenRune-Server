@@ -1,5 +1,7 @@
 id = "Tar Monster Drops"
 npcs = ["npc.fossil_tarmonster"]
+fossil_roll_chance = 5
+fossil_roll_numulites = 10
 
 [[guaranteed]]
 obj = "obj.swamp_tar"

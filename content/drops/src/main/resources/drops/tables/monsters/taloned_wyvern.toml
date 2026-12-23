@@ -2,6 +2,8 @@ id = "Taloned Wyvern Drops"
 npcs = ["npc.wyvern_taloned"]
 brimstone_key_roll = true
 brimstone_key_roll_konar_bonus = true
+fossil_roll_chance = 10
+fossil_roll_numulites = 20
 
 [main]
 total = 123

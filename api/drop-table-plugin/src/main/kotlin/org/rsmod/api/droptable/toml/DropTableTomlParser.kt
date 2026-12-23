@@ -156,12 +156,17 @@ public object DropTableTomlParser {
         def: TomlDropTableDef,
         resolver: DropTableTomlResolver,
     ): RSPreRollTable<Player, DropRollItem> {
-        if (def.tertiary.isEmpty() && !def.brimstoneKeyRoll) {
+        if (def.tertiary.isEmpty() && !def.brimstoneKeyRoll && def.fossilRollChance == 0) {
             return RSPreRollTable.Empty()
         }
         return rsPlayerTertiaryTable {
             if (def.brimstoneKeyRoll) {
                 onBuilder { resolver.applyBrimstoneKeyRoll(this, def.brimstoneKeyRollKonarBonus) }
+            }
+            if (def.fossilRollChance > 0) {
+                onBuilder {
+                    resolver.applyFossilRoll(this, def.fossilRollChance, def.fossilRollNumulites)
+                }
             }
             for (entry in def.tertiary) {
                 addChanceEntry(entry, resolver, useRolls = false)

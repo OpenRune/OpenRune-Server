@@ -68,6 +68,7 @@ clue = "easy"
 | `shared = "gem"` | `SharedDropTables.gem` (and other known shared names) |
 | `nothing = true` | Empty main-table roll |
 | `brimstone_key_roll = true` | Tertiary `{Brimstone rarity}` roll |
+| `fossil_roll_chance = 5` / `fossil_roll_numulites = 10` | Fossil Island roll (wiki `{{FossilDropLines}}`): a fossil in 5 of 175, 5 to 14 numulites in 45 of 175 |
 | `should_drop_looting_bag = true` | Wilderness check; neither an open nor a closed looting bag may be owned in inventory, bank or worn equipment |
 | `should_drop_brimstone_key = true` | Konar task brimstone key check |
 | `quest` / `quest_mode` | Quest gate (`during`, `completed`, `not_completed`) |
@@ -277,6 +278,7 @@ Replace `true` with real logic when you implement the check.
 | `ringNothing()` | Empty roll that leaves the pool while a ring of wealth is worn: rare and gem drop tables, TzHaar gems |
 | `onBuilder { brimstoneKeyRoll() }` | Tertiary brimstone key roll from combat level (wiki `{{Brimstone rarity}}`) |
 | `onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }` | Same, with Konar task bonus |
+| `onBuilder { fossilRoll(chance = 3, numulites = 10) }` | Fossil Island roll for a fossil or numulites (wiki `{{FossilDropLines}}`) |
 | `SharedDropTables.gem` / `.herb` / `.seed` / etc. | Standard OSRS subtables in `tables/shared/` |
 
 Brimstone keys on **guaranteed** tables use `killCondition` (see above). Tertiary `{Brimstone rarity}` lines use `brimstoneKeyRoll()` instead.

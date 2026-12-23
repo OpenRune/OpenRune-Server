@@ -10,6 +10,7 @@ import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.fossilRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -49,6 +50,7 @@ public val ammoniteCrabDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         1 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
+        onBuilder { fossilRoll(chance = 3, numulites = 10) }
         1 outOf 121 chance clue(ClueTier.Easy)
     },
 )

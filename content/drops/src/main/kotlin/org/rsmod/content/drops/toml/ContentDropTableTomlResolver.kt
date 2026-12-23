@@ -12,6 +12,7 @@ import org.rsmod.api.droptable.PendingDropItemConfig
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.droptable.toml.TomlDropHooks
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.fossilRoll
 import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.shouldDropLootingBag
@@ -44,6 +45,14 @@ constructor(
         konarTaskBonus: Boolean,
     ) {
         builder.brimstoneKeyRoll(konarTaskBonus = konarTaskBonus)
+    }
+
+    override fun applyFossilRoll(
+        builder: RSPrerollTableBuilder<Player, DropRollItem>,
+        chance: Int,
+        numulites: Int,
+    ) {
+        builder.fossilRoll(chance, numulites)
     }
 
     override fun applyHooks(config: PendingDropItemConfig, hooks: TomlDropHooks) {

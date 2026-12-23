@@ -1,5 +1,7 @@
 id = "Hoop Snake Drops"
 npcs = ["npc.fossil_hoopsnake"]
+fossil_roll_chance = 3
+fossil_roll_numulites = 10
 
 [main]
 total = 10

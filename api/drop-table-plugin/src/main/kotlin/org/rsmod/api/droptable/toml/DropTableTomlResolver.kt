@@ -14,4 +14,10 @@ public interface DropTableTomlResolver {
         builder: dtx.rs.RSPrerollTableBuilder<Player, DropRollItem>,
         konarTaskBonus: Boolean,
     )
+
+    public fun applyFossilRoll(
+        builder: dtx.rs.RSPrerollTableBuilder<Player, DropRollItem>,
+        chance: Int,
+        numulites: Int,
+    )
 }

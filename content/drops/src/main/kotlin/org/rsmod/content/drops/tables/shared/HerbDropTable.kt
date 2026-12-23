@@ -55,3 +55,10 @@ public val combatHerbDropTable: RSWeightedTable<Player, DropRollItem> = rsWeight
     4 weight DropRollItem("obj.unidentified_cadantine", 1)
     3 weight DropRollItem("obj.unidentified_lantadyme", 1)
 }
+
+public val doubleRollCombatHerbDropTable: RSGuaranteedTable<Player, DropRollItem> =
+    rsGuaranteedTable {
+        name("Double combat herb roll")
+        add(combatHerbDropTable)
+        add(combatHerbDropTable)
+    }
