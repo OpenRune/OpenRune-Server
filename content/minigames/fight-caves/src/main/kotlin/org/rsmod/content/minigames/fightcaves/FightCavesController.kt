@@ -9,7 +9,6 @@ import jakarta.inject.Singleton
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.repeatTick
 import org.rsmod.api.bosses.runtime.suppressAttacks
-import org.rsmod.api.config.SlayerTaskCredit
 import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
@@ -97,6 +96,7 @@ constructor(
             if (!run.paused && run.startCycle != null) player.fcElapsedTicks = elapsed(run)
         } else {
             player.fcWave = 0
+            SlayerTaskManager.cancelJadChallenge(player)
         }
     }
 
@@ -234,6 +234,7 @@ constructor(
         }
         player.mes("You have been defeated!")
         player.midiJingle("jingle.death2")
+        SlayerTaskManager.cancelJadChallenge(player)
         rewards.giveConsolation(player, run.completedWaves, FightCaves.DEATH_RESPAWN)
         launchWhenFree(player) { with(rewards) { consolationTalk(run.completedWaves) } }
         return true
@@ -318,12 +319,10 @@ constructor(
         }
     }
 
-    /** On a task that TzTok-Jad counts for, the rest of the cave gives XP but no task credit. */
+    /** On the Jad challenge, the rest of the cave gives XP but no task credit. */
     private fun awardSlayerXp(run: FightCaveRun, npc: Npc) {
         val player = playerOf(run) ?: return
-        if (player.vars["varp.slayer_count"] <= 0) return
-        val jad = FightCaveNpc.TZTOK_JAD.type
-        if (!SlayerTaskManager.isTaskNpcType(jad, SlayerTaskCredit.taskKey(player))) return
+        if (!SlayerTaskManager.isOnJadTask(player)) return
         player.statAdvance("stat.slayer", npc.type.hitpoints.toDouble())
     }
 

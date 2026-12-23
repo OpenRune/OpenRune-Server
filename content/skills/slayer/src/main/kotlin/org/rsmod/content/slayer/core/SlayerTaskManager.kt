@@ -40,6 +40,27 @@ object SlayerTaskManager {
 
     val slayerMasterNpcs = tasks.keys.flatMap { it.npcIds }
 
+    private val tzhaarTaskId = SlayerTaskRow.getRow("dbrow.slayer_target_tzhaar").id
+
+    private val jadTaskId = SlayerTaskRow.getRow("dbrow.slayer_target_jad").id
+
+    fun canTakeJadChallenge(player: Player): Boolean =
+        player.vars["varp.slayer_target"] == tzhaarTaskId
+
+    fun acceptJadChallenge(player: Player) {
+        VarPlayerIntMapSetter.set(player, "varp.slayer_target", jadTaskId)
+        VarPlayerIntMapSetter.set(player, "varp.slayer_count", 1)
+        VarPlayerIntMapSetter.set(player, "varp.slayer_count_original", 1)
+    }
+
+    fun isOnJadTask(player: Player): Boolean =
+        player.vars["varp.slayer_target"] == jadTaskId && player.vars["varp.slayer_count"] > 0
+
+    /** Dying in or leaving the Fight Caves forfeits the challenge, at no cost in points. */
+    fun cancelJadChallenge(player: Player) {
+        if (isOnJadTask(player)) resetTask(player)
+    }
+
     fun getCurrentSlayerTask(access: ProtectedAccess): SlayerTaskRow? =
         getCurrentSlayerTask(access.player)
 
@@ -480,7 +501,7 @@ object SlayerTaskManager {
 
     fun isCurrentTaskIneligible(access: ProtectedAccess): Boolean {
         val taskId = access.vars["varp.slayer_target"]
-        if (taskId == 0) return false
+        if (taskId == 0 || taskId == jadTaskId) return false
 
         val master = getCurrentAssignedMaster(access.player) ?: return false
         val masterTask = tasks[master].orEmpty().find { it.task.id == taskId } ?: return true
