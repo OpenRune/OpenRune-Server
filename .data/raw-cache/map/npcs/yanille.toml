@@ -48,7 +48,7 @@ coords = "0_40_48_18_29"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_40_48_13_36"
+coords = "0_40_48_11_34"
 
 [[spawn]]
 npc = "npc.fat_cow_dumby_npc"
@@ -112,7 +112,7 @@ coords = "0_40_48_46_28"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_02"
-coords = "2_39_48_48_45"
+coords = "2_39_48_49_42"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_03"
@@ -242,7 +242,7 @@ coords = "1_40_48_7_37"
 
 [[spawn]]
 npc = "npc.aluft_gnome_mage_2"
-coords = "0_40_48_30_20"
+coords = "0_40_48_30_16"
 
 [[spawn]]
 npc = "npc.guild_wizard"

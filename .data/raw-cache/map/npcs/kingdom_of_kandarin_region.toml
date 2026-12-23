@@ -1216,7 +1216,7 @@ coords = "0_38_50_36_43"
 
 [[spawn]]
 npc = "npc.chaosmonk2"
-coords = "0_38_50_38_43"
+coords = "0_38_50_46_43"
 
 [[spawn]]
 npc = "npc.chaosmonk2"
@@ -1292,7 +1292,7 @@ coords = "0_39_50_27_11"
 
 [[spawn]]
 npc = "npc.cow"
-coords = "0_41_52_33_13"
+coords = "0_41_52_38_16"
 
 [[spawn]]
 npc = "npc.cow"
@@ -1688,7 +1688,7 @@ coords = "0_41_52_22_36"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_38_49_53_42"
+coords = "0_38_49_55_47"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
@@ -3128,15 +3128,15 @@ coords = "0_41_54_59_28"
 
 [[spawn]]
 npc = "npc.plaguesheep_1"
-coords = "0_40_52_49_16"
+coords = "0_40_52_46_19"
 
 [[spawn]]
 npc = "npc.plaguesheep_1"
-coords = "0_40_52_50_15"
+coords = "0_40_52_49_21"
 
 [[spawn]]
 npc = "npc.plaguesheep_1"
-coords = "0_40_52_50_17"
+coords = "0_40_52_48_21"
 
 [[spawn]]
 npc = "npc.plaguesheep_2"
@@ -3144,7 +3144,7 @@ coords = "0_40_52_61_39"
 
 [[spawn]]
 npc = "npc.plaguesheep_2"
-coords = "0_40_52_62_38"
+coords = "0_40_52_55_41"
 
 [[spawn]]
 npc = "npc.plaguesheep_2"
@@ -3172,7 +3172,7 @@ coords = "0_40_52_51_62"
 
 [[spawn]]
 npc = "npc.plaguesheep_4"
-coords = "0_40_52_52_63"
+coords = "0_40_52_50_59"
 
 [[spawn]]
 npc = "npc.pmod_town_crier_seers"
@@ -3336,7 +3336,7 @@ coords = "0_38_50_36_42"
 
 [[spawn]]
 npc = "npc.salamander_red"
-coords = "0_38_50_40_39"
+coords = "0_38_50_44_37"
 
 [[spawn]]
 npc = "npc.salamander_red"
@@ -3464,7 +3464,7 @@ coords = "0_39_49_39_45"
 
 [[spawn]]
 npc = "npc.spider"
-coords = "0_39_49_39_47"
+coords = "0_39_49_50_51"
 
 [[spawn]]
 npc = "npc.spider"
@@ -3756,7 +3756,7 @@ coords = "0_40_52_15_56"
 
 [[spawn]]
 npc = "npc.wgs_washerman"
-coords = "0_40_49_7_36"
+coords = "0_40_49_4_36"
 
 [[spawn]]
 npc = "npc.wolf"
@@ -3870,3 +3870,14 @@ coords = "0_38_48_27_36"
 npc = "npc.zep_multi_assistant_cast"
 coords = "0_38_48_28_36"
 
+[[spawn]]
+npc = "npc.chaosmonk2"
+coords = "0_38_50_50_40"
+
+[[spawn]]
+npc = "npc.salamander_red"
+coords = "0_38_50_29_24"
+
+[[spawn]]
+npc = "npc.salamander_red"
+coords = "0_38_50_48_41"

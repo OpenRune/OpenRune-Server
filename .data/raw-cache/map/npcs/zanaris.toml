@@ -10,7 +10,7 @@ coords = "0_36_69_48_41"
 
 [[spawn]]
 npc = "npc.fairyliquid_multi"
-coords = "0_36_69_49_30"
+coords = "0_36_69_49_34"
 
 [[spawn]]
 npc = "npc.fairyliquid_multi2"
@@ -340,7 +340,7 @@ coords = "0_37_69_59_45"
 
 [[spawn]]
 npc = "npc.fairy_multi"
-coords = "0_37_69_5_31"
+coords = "0_37_69_9_28"
 
 [[spawn]]
 npc = "npc.fairy_multi"

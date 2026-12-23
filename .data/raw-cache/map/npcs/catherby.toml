@@ -52,7 +52,7 @@ coords = "0_44_54_4_7"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_43_54_63_11"
+coords = "0_43_54_63_10"
 
 [[spawn]]
 npc = "npc.harry"
@@ -84,7 +84,7 @@ coords = "0_43_53_53_36"
 
 [[spawn]]
 npc = "npc.sailing_transport_trader_stan_crew_man3"
-coords = "0_43_53_44_23"
+coords = "0_43_53_40_22"
 
 [[spawn]]
 npc = "npc.sailing_transport_trader_stan_crew_woman3"

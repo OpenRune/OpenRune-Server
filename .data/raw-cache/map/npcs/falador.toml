@@ -224,7 +224,7 @@ coords = "0_46_52_57_45"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_47_52_0_42"
+coords = "0_46_52_61_42"
 
 [[spawn]]
 npc = "npc.guard1"
@@ -364,7 +364,7 @@ coords = "0_46_52_39_15"
 
 [[spawn]]
 npc = "npc.white_knight"
-coords = "0_46_52_52_14"
+coords = "0_46_52_42_5"
 
 [[spawn]]
 npc = "npc.white_knight"
@@ -498,7 +498,7 @@ coords = "0_47_52_19_51"
 
 [[spawn]]
 npc = "npc.cassie"
-coords = "0_46_52_35_55"
+coords = "0_46_52_32_55"
 
 ## Falador General Store
 
@@ -614,7 +614,7 @@ coords = "0_46_52_7_58"
 
 [[spawn]]
 npc = "npc.con_contract_client_4"
-coords = "0_47_52_39_15"
+coords = "0_47_52_40_18"
 
 [[spawn]]
 npc = "npc.con_contract_client_5"

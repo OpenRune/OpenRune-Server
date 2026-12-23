@@ -40,7 +40,7 @@ coords = "0_47_46_41_6"
 
 [[spawn]]
 npc = "npc.seabird1"
-coords = "0_47_46_43_58"
+coords = "0_47_46_27_63"
 
 [[spawn]]
 npc = "npc.seabird1"
@@ -56,7 +56,7 @@ coords = "0_47_46_47_9"
 
 [[spawn]]
 npc = "npc.seabird1"
-coords = "0_47_46_4_58"
+coords = "0_47_46_8_57"
 
 [[spawn]]
 npc = "npc.seabird1"
@@ -79,8 +79,8 @@ npc = "npc.tempoross_island_crab"
 coords = "0_47_46_30_61"
 
 [[spawn]]
-npc = "npc.tempoross_island_crab"
-coords = "0_47_46_33_60"
+npc = "npc.crab_1"
+coords = "0_47_46_29_53"
 
 [[spawn]]
 npc = "npc.tempoross_island_crab"
@@ -110,3 +110,38 @@ coords = "0_47_46_42_22"
 npc = "npc.seaman_morris"
 coords = "0_47_46_56_59"
 
+[[spawn]]
+npc = "npc.crab_3"
+coords = "0_47_46_27_52"
+
+[[spawn]]
+npc = "npc.crab_3"
+coords = "0_47_46_29_54"
+
+[[spawn]]
+npc = "npc.pandemonium_dawson"
+coords = "0_47_46_38_29"
+
+[[spawn]]
+npc = "npc.sarim_seagull_pier_big"
+coords = "0_47_46_54_43"
+
+[[spawn]]
+npc = "npc.sarim_seagull_pier_big"
+coords = "0_47_46_56_51"
+
+[[spawn]]
+npc = "npc.sarim_seagull_pier_big_outdoors"
+coords = "0_47_46_35_37"
+
+[[spawn]]
+npc = "npc.sarim_seagull_pier_big_outdoors"
+coords = "0_47_46_45_34"
+
+[[spawn]]
+npc = "npc.seabird2"
+coords = "0_47_46_19_15"
+
+[[spawn]]
+npc = "npc.seabird2"
+coords = "0_47_46_48_10"

@@ -330,7 +330,7 @@ coords = "0_47_50_52_56"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_47_50_56_55"
+coords = "0_47_50_52_63"
 
 [[spawn]]
 npc = "npc.gerrant"
@@ -398,7 +398,7 @@ coords = "0_47_50_19_4"
 
 [[spawn]]
 npc = "npc.sarim_seagull_pier"
-coords = "0_47_50_20_2"
+coords = "0_47_50_14_7"
 
 [[spawn]]
 npc = "npc.sarim_seagull_pier"
@@ -676,7 +676,7 @@ coords = "0_45_50_60_23"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_45_50_59_19"
+coords = "0_45_50_60_25"
 
 [[spawn]]
 npc = "npc.gambler1"
@@ -712,7 +712,7 @@ coords = "0_45_50_61_36"
 
 [[spawn]]
 npc = "npc.multi_skippy"
-coords = "0_46_49_39_60"
+coords = "0_46_49_35_59"
 
 [[spawn]]
 npc = "npc.rat"
@@ -918,3 +918,15 @@ coords = "0_47_50_16_8"
 [[spawn]]
 npc = "npc.port_task_master_port_sarim"
 coords = "0_47_49_21_58"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_46_49_42_22"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_46_49_46_1"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_47_49_22_12"

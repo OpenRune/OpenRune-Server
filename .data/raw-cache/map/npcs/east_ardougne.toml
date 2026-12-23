@@ -120,7 +120,7 @@ coords = "0_40_51_59_1"
 
 [[spawn]]
 npc = "npc.camel"
-coords = "0_40_51_61_2"
+coords = "0_40_51_58_1"
 
 [[spawn]]
 npc = "npc.captain_barnaby"
@@ -344,7 +344,7 @@ coords = "0_40_51_45_16"
 
 [[spawn]]
 npc = "npc.mm_zoo_monkey"
-coords = "0_40_51_46_15"
+coords = "0_40_51_43_15"
 
 [[spawn]]
 npc = "npc.monkey"

@@ -384,7 +384,7 @@ coords = "0_49_51_63_25"
 
 [[spawn]]
 npc = "npc.farmer_farming"
-coords = "0_50_51_50_46"
+coords = "0_50_51_57_45"
 
 [[spawn]]
 npc = "npc.farming_gardener_tree_4"
@@ -392,7 +392,7 @@ coords = "0_49_50_57_33"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_49_50_60_28"
+coords = "0_49_50_53_34"
 
 [[spawn]]
 npc = "npc.favour_seth_groats"
@@ -720,7 +720,7 @@ coords = "0_50_50_60_40"
 
 [[spawn]]
 npc = "npc.hans"
-coords = "0_50_50_7_33"
+coords = "0_50_50_18_12"
 
 [[spawn]]
 npc = "npc.imp"
@@ -756,7 +756,7 @@ coords = "0_50_50_38_20"
 
 [[spawn]]
 npc = "npc.lumbridge_guide2_man"
-coords = "0_50_50_19_30"
+coords = "0_50_50_20_27"
 
 [[spawn]]
 npc = "npc.lumbridge_guide2_man"
@@ -764,7 +764,7 @@ coords = "0_50_50_28_38"
 
 [[spawn]]
 npc = "npc.lumbridge_guide2_man"
-coords = "0_50_50_45_61"
+coords = "0_50_50_40_57"
 
 [[spawn]]
 npc = "npc.lumbridge_guide2_woman"
@@ -788,7 +788,7 @@ coords = "0_50_50_35_19"
 
 [[spawn]]
 npc = "npc.man3"
-coords = "0_50_50_17_36"
+coords = "0_50_50_25_35"
 
 [[spawn]]
 npc = "npc.man3"
@@ -876,7 +876,7 @@ coords = "0_50_50_7_2"
 
 [[spawn]]
 npc = "npc.rat"
-coords = "0_50_50_7_3"
+coords = "0_50_50_15_27"
 
 [[spawn]]
 npc = "npc.sheep_shearer_the_thing"
@@ -904,7 +904,7 @@ coords = "0_49_51_62_8"
 
 [[spawn]]
 npc = "npc.sheepunsheered"
-coords = "0_50_50_4_59"
+coords = "0_50_50_1_63"
 
 [[spawn]]
 npc = "npc.sheepunsheered"
@@ -912,7 +912,7 @@ coords = "0_50_50_7_60"
 
 [[spawn]]
 npc = "npc.sheepunsheered3"
-coords = "0_49_50_57_62"
+coords = "0_49_50_61_63"
 
 [[spawn]]
 npc = "npc.sheepunsheered3"
@@ -960,7 +960,7 @@ coords = "0_50_50_28_42"
 
 [[spawn]]
 npc = "npc.woman"
-coords = "0_50_50_17_5"
+coords = "0_50_50_22_12"
 
 [[spawn]]
 npc = "npc.woman"
@@ -968,7 +968,7 @@ coords = "0_50_50_35_6"
 
 [[spawn]]
 npc = "npc.woman2"
-coords = "0_50_50_36_3"
+coords = "0_50_49_34_62"
 
 ## Bob
 
@@ -1020,7 +1020,7 @@ coords = "0_50_50_6_9"
 
 [[spawn]]
 npc = "npc.woman"
-coords = "1_50_50_11_13"
+coords = "1_50_50_8_23"
 
 ## Lumbridge Castle Dining Room
 
@@ -1202,7 +1202,7 @@ coords = "0_50_51_52_11"
 
 [[spawn]]
 npc = "npc.fat_cow_dumby_npc"
-coords = "0_50_51_54_8"
+coords = "0_50_51_53_7"
 
 [[spawn]]
 npc = "npc.gillie_the_milkmaid"
@@ -1484,3 +1484,22 @@ coords = "0_50_50_11_25"
 
 ## Zeke End
 
+[[spawn]]
+npc = "npc.banker2_new"
+coords = "2_50_50_8_22"
+
+[[spawn]]
+npc = "npc.lumbridge_blacksmith"
+coords = "0_50_50_27_53"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_50_50_2_31"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_50_50_3_33"
+
+[[spawn]]
+npc = "npc.wilfred"
+coords = "0_50_50_28_45"

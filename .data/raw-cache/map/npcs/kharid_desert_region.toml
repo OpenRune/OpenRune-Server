@@ -286,7 +286,7 @@ coords = "0_51_51_35_24"
 
 [[spawn]]
 npc = "npc.scorpion"
-coords = "0_51_51_36_51"
+coords = "0_51_51_34_39"
 
 [[spawn]]
 npc = "npc.scorpion"
@@ -738,7 +738,7 @@ coords = "0_53_48_22_3"
 
 [[spawn]]
 npc = "npc.salamander_orange"
-coords = "0_53_48_23_8"
+coords = "0_53_48_19_6"
 
 [[spawn]]
 npc = "npc.salamander_orange"
@@ -1784,7 +1784,7 @@ coords = "0_49_46_23_37"
 
 [[spawn]]
 npc = "npc.fourdiamonds_elder"
-coords = "0_49_46_49_39"
+coords = "0_49_46_49_35"
 
 [[spawn]]
 npc = "npc.fourdiamonds_indiana"
@@ -3188,7 +3188,7 @@ coords = "0_51_43_35_34"
 
 [[spawn]]
 npc = "npc.ics_little_cat"
-coords = "0_51_43_34_5"
+coords = "0_51_43_48_14"
 
 [[spawn]]
 npc = "npc.ics_little_linen1"
@@ -3750,3 +3750,10 @@ coords = "0_54_47_54_16"
 
 ## Uzer Oasis End
 
+[[spawn]]
+npc = "npc.salamander_orange"
+coords = "0_53_48_20_12"
+
+[[spawn]]
+npc = "npc.salamander_orange"
+coords = "0_53_48_22_14"
