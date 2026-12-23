@@ -7,10 +7,6 @@ npc = "npc.enakh_akthanakos_multinpc"
 coords = "1_48_145_33_17"
 
 [[spawn]]
-npc = "npc.enakh_bone_pile"
-coords = "2_48_145_32_27"
-
-[[spawn]]
 npc = "npc.enakh_boneguard_multinpc"
 coords = "2_48_145_32_27"
 

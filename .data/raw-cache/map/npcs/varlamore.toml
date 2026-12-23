@@ -180,10 +180,6 @@ coords = "0_21_52_34_54"
 
 [[spawn]]
 npc = "npc.butterfly_ruby"
-coords = "0_21_52_41_55"
-
-[[spawn]]
-npc = "npc.butterfly_ruby"
 coords = "0_21_52_48_51"
 
 [[spawn]]
@@ -201,10 +197,6 @@ coords = "0_21_52_45_61"
 [[spawn]]
 npc = "npc.butterfly_ruby"
 coords = "0_21_52_55_51"
-
-[[spawn]]
-npc = "npc.butterfly_ruby"
-coords = "0_21_52_59_57"
 
 [[spawn]]
 npc = "npc.butterfly_ruby"
@@ -541,42 +533,6 @@ npc = "npc.fortis_shop_spices"
 coords = "0_26_48_22_28"
 
 [[spawn]]
-npc = "npc.fortis_teoki_ralos_vis"
-coords = "0_26_48_35_15"
-
-[[spawn]]
-npc = "npc.frog_quest_cuthbert_named"
-coords = "0_26_46_21_59"
-
-[[spawn]]
-npc = "npc.frog_quest_dave_named"
-coords = "0_26_46_33_40"
-
-[[spawn]]
-npc = "npc.frog_quest_gary_named"
-coords = "0_26_46_31_52"
-
-[[spawn]]
-npc = "npc.frog_quest_jane_named"
-coords = "0_26_46_32_39"
-
-[[spawn]]
-npc = "npc.frog_quest_sue_named"
-coords = "0_26_46_31_51"
-
-[[spawn]]
-npc = "npc.man2"
-coords = "0_24_46_44_44"
-
-[[spawn]]
-npc = "npc.man2"
-coords = "0_24_46_47_52"
-
-[[spawn]]
-npc = "npc.man2"
-coords = "0_24_46_51_46"
-
-[[spawn]]
 npc = "npc.moth_sunlight"
 coords = "0_24_46_32_51"
 
@@ -818,10 +774,6 @@ coords = "0_24_48_21_21"
 
 [[spawn]]
 npc = "npc.moth_sunlight"
-coords = "0_24_48_24_14"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
 coords = "0_24_48_24_19"
 
 [[spawn]]
@@ -850,19 +802,7 @@ coords = "0_25_47_11_12"
 
 [[spawn]]
 npc = "npc.moth_sunlight"
-coords = "0_25_47_15_20"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
-coords = "0_25_47_17_16"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
 coords = "0_25_47_14_29"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
-coords = "0_25_47_2_25"
 
 [[spawn]]
 npc = "npc.moth_sunlight"
@@ -1470,14 +1410,6 @@ coords = "0_25_48_1_21"
 
 [[spawn]]
 npc = "npc.varlamore_jerboa"
-coords = "0_25_48_30_19"
-
-[[spawn]]
-npc = "npc.varlamore_jerboa"
-coords = "0_25_48_31_18"
-
-[[spawn]]
-npc = "npc.varlamore_jerboa"
 coords = "0_26_47_11_8"
 
 [[spawn]]
@@ -1643,18 +1575,6 @@ coords = "0_26_48_49_32"
 [[spawn]]
 npc = "npc.varlamore_thieving_street_urchin_c"
 coords = "0_26_48_17_15"
-
-[[spawn]]
-npc = "npc.vmq2_citizen_vis"
-coords = "0_26_48_22_37"
-
-[[spawn]]
-npc = "npc.vmq2_metzli_vis"
-coords = "0_26_48_35_15"
-
-[[spawn]]
-npc = "npc.vmq4_captain_vibia_visible"
-coords = "2_25_49_52_10"
 
 ## Tal Teklan - Indoors ground level
 
@@ -5637,3 +5557,39 @@ coords = "0_21_50_43_39"
 [[spawn]]
 npc = "npc.whitewolf"
 coords = "0_24_50_4_44"
+
+[[spawn]]
+npc = "npc.fortis_teoki_ralos"
+coords = "0_26_48_34_16"
+
+[[spawn]]
+npc = "npc.frog_quest_cuthbert"
+coords = "0_26_46_21_59"
+
+[[spawn]]
+npc = "npc.frog_quest_dave"
+coords = "0_26_46_33_40"
+
+[[spawn]]
+npc = "npc.frog_quest_gary"
+coords = "0_26_46_29_52"
+
+[[spawn]]
+npc = "npc.frog_quest_jane"
+coords = "0_26_46_32_39"
+
+[[spawn]]
+npc = "npc.frog_quest_sue"
+coords = "0_26_46_31_51"
+
+[[spawn]]
+npc = "npc.vmq2_citizen"
+coords = "0_26_48_21_38"
+
+[[spawn]]
+npc = "npc.vmq2_metzli_fortis"
+coords = "0_26_48_34_14"
+
+[[spawn]]
+npc = "npc.vmq4_captain_vibia_headquarters"
+coords = "2_25_49_53_12"

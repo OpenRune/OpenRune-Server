@@ -857,22 +857,6 @@ npc = "npc.0_37_59_tuna"
 coords = "0_37_59_54_13"
 
 [[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_25_25"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_37_32"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_45_27"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_45_43"
-
-[[spawn]]
 npc = "npc.fris_mine_guard"
 coords = "0_37_59_30_38"
 
@@ -1459,22 +1443,6 @@ npc = "npc.deadman_banker_neitiznot"
 coords = "0_36_59_35_31"
 
 [[spawn]]
-npc = "npc.deadman_banker_neitiznot_model"
-coords = "0_36_59_33_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_36_59_28_25"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_36_59_39_34"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_36_59_53_23"
-
-[[spawn]]
 npc = "npc.fris_r_burgher"
 coords = "0_36_59_31_23"
 
@@ -1717,34 +1685,6 @@ npc = "npc.chicken_brown"
 coords = "0_41_57_57_15"
 
 [[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_16_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_19_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_39_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_46_27"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_48_60"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_54_47"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_60_9"
-
-[[spawn]]
 npc = "npc.fat_cow_dumby_npc"
 coords = "0_41_57_54_22"
 
@@ -1855,10 +1795,6 @@ coords = "0_41_57_34_52"
 [[spawn]]
 npc = "npc.olaf_ingrid"
 coords = "0_41_57_46_14"
-
-[[spawn]]
-npc = "npc.olaf_volf"
-coords = "0_41_57_35_50"
 
 [[spawn]]
 npc = "npc.rooftops_bigredjapan"
@@ -2163,3 +2099,7 @@ coords = "0_42_57_29_48"
 [[spawn]]
 npc = "npc.viking_ant_hambling"
 coords = "0_41_57_33_30"
+
+[[spawn]]
+npc = "npc.olaf_volf_multi"
+coords = "0_41_57_35_50"

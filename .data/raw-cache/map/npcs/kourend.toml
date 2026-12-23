@@ -3986,14 +3986,6 @@ coords = "0_26_156_42_17"
 
 [[spawn]]
 npc = "npc.kourend_rockcrab_inactive"
-coords = "0_26_156_43_9"
-
-[[spawn]]
-npc = "npc.kourend_rockcrab_inactive"
-coords = "0_26_156_45_14"
-
-[[spawn]]
-npc = "npc.kourend_rockcrab_inactive"
 coords = "0_26_156_47_11"
 
 [[spawn]]
@@ -4303,10 +4295,6 @@ coords = "0_22_59_43_27"
 [[spawn]]
 npc = "npc.lovakengj_assistant"
 coords = "0_23_58_15_36"
-
-[[spawn]]
-npc = "npc.lovakengj_assistant_vis"
-coords = "0_23_58_14_37"
 
 [[spawn]]
 npc = "npc.lovakengj_banker_f_east"
@@ -8199,10 +8187,6 @@ npc = "npc.kourend_protester_9"
 coords = "0_26_57_6_26"
 
 [[spawn]]
-npc = "npc.kourend_protester_leader"
-coords = "0_26_57_0_22"
-
-[[spawn]]
 npc = "npc.kourend_wayfarer1"
 coords = "0_26_57_34_37"
 
@@ -8413,10 +8397,6 @@ coords = "0_26_56_28_57"
 [[spawn]]
 npc = "npc.misc_rabbit"
 coords = "0_26_56_41_28"
-
-[[spawn]]
-npc = "npc.misc_rabbit"
-coords = "0_26_57_36_16"
 
 [[spawn]]
 npc = "npc.misc_rabbit"
@@ -8685,10 +8665,6 @@ coords = "0_28_59_4_6"
 [[spawn]]
 npc = "npc.piscquest_target"
 coords = "0_28_58_55_22"
-
-[[spawn]]
-npc = "npc.piscquest_target_alive"
-coords = "0_28_58_54_24"
 
 [[spawn]]
 npc = "npc.pmod_town_crier_kingstown"
@@ -9476,10 +9452,6 @@ coords = "0_28_56_0_23"
 
 [[spawn]]
 npc = "npc.zeah_man"
-coords = "0_28_57_28_33"
-
-[[spawn]]
-npc = "npc.zeah_man"
 coords = "0_28_57_2_41"
 
 [[spawn]]
@@ -9597,14 +9569,6 @@ coords = "0_27_58_23_26"
 [[spawn]]
 npc = "npc.zeah_pirate2"
 coords = "0_27_58_36_43"
-
-[[spawn]]
-npc = "npc.zeah_pirate2"
-coords = "0_28_57_14_27"
-
-[[spawn]]
-npc = "npc.zeah_pirate2"
-coords = "0_28_57_14_33"
 
 [[spawn]]
 npc = "npc.zeah_pirate2"
@@ -9892,10 +9856,6 @@ coords = "0_26_54_32_26"
 
 [[spawn]]
 npc = "npc.zeah_sandcrab_small_inactive"
-coords = "0_26_54_33_30"
-
-[[spawn]]
-npc = "npc.zeah_sandcrab_small_inactive"
 coords = "0_26_54_34_23"
 
 [[spawn]]
@@ -10064,10 +10024,6 @@ coords = "0_27_54_58_10"
 
 [[spawn]]
 npc = "npc.zeah_sandcrab_small_inactive"
-coords = "0_27_54_59_16"
-
-[[spawn]]
-npc = "npc.zeah_sandcrab_small_inactive"
 coords = "0_27_54_5_14"
 
 [[spawn]]
@@ -10209,10 +10165,6 @@ coords = "0_27_58_27_39"
 [[spawn]]
 npc = "npc.zeah_woman3"
 coords = "0_28_57_29_36"
-
-[[spawn]]
-npc = "npc.zeah_woman3"
-coords = "0_28_57_43_41"
 
 [[spawn]]
 npc = "npc.zeah_woman3"

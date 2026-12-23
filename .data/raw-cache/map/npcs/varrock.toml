@@ -55,10 +55,6 @@ npc = "npc.bond_james_bond"
 coords = "0_49_54_34_5"
 
 [[spawn]]
-npc = "npc.bond_james_visible"
-coords = "0_49_54_34_5"
-
-[[spawn]]
 npc = "npc.brownbear"
 coords = "0_50_54_30_44"
 
@@ -749,10 +745,6 @@ npc = "npc.deadman_banker_blue_north"
 coords = "0_50_53_51_26"
 
 ## Varrock East Bank Center
-
-[[spawn]]
-npc = "npc.deadman_guard_varrock"
-coords = "0_50_53_51_29"
 
 ## Varrock General Store
 

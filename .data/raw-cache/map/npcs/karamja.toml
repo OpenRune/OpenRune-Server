@@ -191,18 +191,6 @@ npc = "npc.guarddog"
 coords = "0_43_49_35_59"
 
 [[spawn]]
-npc = "npc.gub_musa_child_1"
-coords = "0_45_49_24_42"
-
-[[spawn]]
-npc = "npc.gub_musa_child_2"
-coords = "0_45_49_27_38"
-
-[[spawn]]
-npc = "npc.gub_musa_child_3"
-coords = "0_45_49_26_36"
-
-[[spawn]]
 npc = "npc.gub_musa_multi_child_1"
 coords = "0_45_49_24_42"
 
@@ -1392,10 +1380,6 @@ coords = "0_44_49_11_1"
 
 [[spawn]]
 npc = "npc.seabird1"
-coords = "0_46_47_30_60"
-
-[[spawn]]
-npc = "npc.seabird1"
 coords = "0_46_47_33_44"
 
 [[spawn]]
@@ -1417,18 +1401,6 @@ coords = "0_45_48_51_36"
 [[spawn]]
 npc = "npc.shadow_maj_multi_scout1"
 coords = "0_44_47_19_45"
-
-[[spawn]]
-npc = "npc.shadow_maj_scout1"
-coords = "0_44_47_19_45"
-
-[[spawn]]
-npc = "npc.shark"
-coords = "0_46_47_59_61"
-
-[[spawn]]
-npc = "npc.shark"
-coords = "0_46_47_63_55"
 
 [[spawn]]
 npc = "npc.shiloantiques"
@@ -1947,16 +1919,8 @@ npc = "npc.uncerter_jiminua"
 coords = "0_43_48_13_48"
 
 [[spawn]]
-npc = "npc.wgs_surok_transition"
-coords = "0_45_49_45_7"
-
-[[spawn]]
 npc = "npc.wgs_thaerisk_cemphier_multinpc1_instance"
 coords = "1_44_46_53_38"
-
-[[spawn]]
-npc = "npc.zadimus_ghost"
-coords = "0_43_48_44_17"
 
 [[spawn]]
 npc = "npc.zembo"

@@ -69,10 +69,6 @@ npc = "npc.grim_grimgnash"
 coords = "0_44_54_45_54"
 
 [[spawn]]
-npc = "npc.grim_grimgnash_awake"
-coords = "0_44_54_49_54"
-
-[[spawn]]
 npc = "npc.icegiant"
 coords = "0_43_54_59_50"
 
@@ -173,4 +169,3 @@ npc = "npc.wolfpack_leader_whiter"
 coords = "0_44_54_24_41"
 
 ## White Wolf Mountain Environment End
-

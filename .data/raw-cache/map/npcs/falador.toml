@@ -15,26 +15,6 @@ npc = "npc.con_contractor"
 coords = "0_46_52_46_37"
 
 [[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_15_11"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_17_32"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_2_51"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_37_11"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_50_43"
-
-[[spawn]]
 npc = "npc.deadman_tournament_timer"
 coords = "0_46_52_46_17"
 
@@ -249,10 +229,6 @@ coords = "0_46_52_3_1"
 [[spawn]]
 npc = "npc.imp"
 coords = "0_46_52_7_32"
-
-[[spawn]]
-npc = "npc.lost_property_merchant_combatty"
-coords = "0_46_52_32_19"
 
 [[spawn]]
 npc = "npc.macro_cubenpc"
@@ -535,10 +511,6 @@ npc = "npc.partyroom_barmaid2"
 coords = "1_47_52_38_55"
 
 [[spawn]]
-npc = "npc.partyroom_knight"
-coords = "0_47_52_38_50"
-
-[[spawn]]
 npc = "npc.partyroom_pete"
 coords = "0_47_52_44_45"
 
@@ -671,4 +643,3 @@ npc = "npc.imp"
 coords = "0_47_51_7_50"
 
 ## South Falador Farm End
-

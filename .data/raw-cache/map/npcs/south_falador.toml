@@ -3,10 +3,6 @@ npc = "npc.0_46_49_saltfish"
 coords = "0_46_49_42_40"
 
 [[spawn]]
-npc = "npc.agrith_noncombat_ghost"
-coords = "0_46_51_46_4"
-
-[[spawn]]
 npc = "npc.air_wizard"
 coords = "0_46_51_45_5"
 
@@ -113,18 +109,6 @@ coords = "0_45_51_28_27"
 [[spawn]]
 npc = "npc.rimmington_hobgoblin_unarmed_3"
 coords = "0_45_51_29_18"
-
-[[spawn]]
-npc = "npc.unattackable_skeleton"
-coords = "0_46_51_46_4"
-
-[[spawn]]
-npc = "npc.unattackable_skeleton_mage"
-coords = "0_46_51_46_4"
-
-[[spawn]]
-npc = "npc.unattackable_zombie"
-coords = "0_46_51_46_4"
 
 [[spawn]]
 npc = "npc.water_wizard"
@@ -345,10 +329,6 @@ npc = "npc.klarense"
 coords = "0_47_50_38_4"
 
 [[spawn]]
-npc = "npc.lake_beggar"
-coords = "0_47_50_6_47"
-
-[[spawn]]
 npc = "npc.man"
 coords = "0_47_50_9_38"
 
@@ -446,10 +426,6 @@ coords = "0_47_50_18_17"
 
 [[spawn]]
 npc = "npc.secret_ghost12"
-coords = "0_47_50_36_4"
-
-[[spawn]]
-npc = "npc.secret_ghost_spy"
 coords = "0_47_50_36_4"
 
 [[spawn]]
@@ -887,10 +863,6 @@ coords = "0_47_51_45_41"
 [[spawn]]
 npc = "npc.fat_cow_dumby_npc"
 coords = "0_47_51_32_37"
-
-[[spawn]]
-npc = "npc.hw24_straydog"
-coords = "0_47_51_28_32"
 
 [[spawn]]
 npc = "npc.porcine_sheepdog_multi"

@@ -230,10 +230,6 @@ coords = "0_48_149_4_21"
 npc = "npc.wyvern_cave_guardian"
 coords = "0_47_149_50_22"
 
-[[spawn]]
-npc = "npc.wyvern_cave_pieve"
-coords = "0_47_149_52_23"
-
 ## Asgarnia Ice Dungeon Snowy End
 
 [[spawn]]
