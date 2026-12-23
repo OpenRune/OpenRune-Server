@@ -203,11 +203,43 @@ class SailingScriptTest {
 
             assertNull(boats.boatOf(player))
             assertNull(boat.helmPlayer)
-            assertNull(player.departedWorldEntity)
+            assertTrue(player.departedWorldEntities.isEmpty())
             assertNull(hold[0])
             assertNull(passenger.worldEntity)
             assertEquals(port.landing, passenger.coords)
             assertEquals(0, player.vars["varbit.sailing_player_is_on_player_boat"])
+        }
+
+    @Test
+    fun GameTestState.`two dev jumps in one tick still send the first boat away`() =
+        runSailingTest { boats ->
+            player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+            val boat = checkNotNull(boats.boatOf(player))
+            val otherDeck =
+                WorldEntity(
+                    type = 0,
+                    ownerSlot = 2,
+                    deckSouthWest = CoordGrid(1200, 1000, 0),
+                    zoneWidth = 1,
+                    zoneLength = 2,
+                    deckCentreX = 4 * 128,
+                    deckCentreZ = 8 * 128,
+                    templateZones = emptyMap(),
+                    fineX = 3200 * 128,
+                    fineZ = 3200 * 128,
+                    level = 0,
+                    angle = 0,
+                    ownerOnly = false,
+                )
+
+            devJump(CoordGrid(3222, 3218, 0), boat.entity)
+            player.departedWorldEntities += otherDeck
+            advance(2)
+
+            assertNull(boats.boatOf(player))
+            assertNull(player.worldEntity)
+            assertTrue(player.departedWorldEntities.isEmpty())
         }
 
     @Test
@@ -276,7 +308,7 @@ class SailingScriptTest {
         allocZoneCollision(dest)
         player.placeAt(dest)
         player.worldEntity = null
-        player.departedWorldEntity = left
+        player.departedWorldEntities += left
     }
 
     private val port: SailingPort
