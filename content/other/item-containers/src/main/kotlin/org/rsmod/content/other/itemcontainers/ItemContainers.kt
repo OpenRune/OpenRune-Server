@@ -8,7 +8,7 @@ import org.rsmod.api.table.ItemContainersRow
 import org.rsmod.game.entity.Player
 
 object ItemContainers {
-    val all: List<ItemContainer> by lazy { ItemContainersRow.all().map(ItemContainer::from) }
+    val all: List<ItemContainer> = ItemContainersRow.all().map(ItemContainer::from)
 
     fun forObj(obj: String): ItemContainer? = all.firstOrNull { it.closed == obj || it.open == obj }
 

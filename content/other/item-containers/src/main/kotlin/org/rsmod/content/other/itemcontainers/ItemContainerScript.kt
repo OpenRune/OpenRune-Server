@@ -12,7 +12,6 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
-import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -20,8 +19,18 @@ import org.rsmod.plugin.scripts.ScriptContext
 class ItemContainerScript : PluginScript() {
     override fun ScriptContext.startup() {
         for (container in ItemContainers.all) {
-            bindOps(container, container.closed)
-            bindOps(container, container.open)
+            val closed = container.closed
+            onOpHeld1(closed) { fillContainer(container) }
+            onOpHeld2(closed) { swapContainer(it.slot, closed, container.open) }
+            onOpHeld3(closed) { checkContainer(container) }
+            onOpHeld4(closed) { emptyContainer(container) }
+
+            val open = container.open
+            onOpHeld1(open) { fillContainer(container) }
+            onOpHeld2(open) { swapContainer(it.slot, open, container.closed) }
+            onOpHeld3(open) { checkContainer(container) }
+            onOpHeld4(open) { emptyContainer(container) }
+
             for (slot in container.slots) {
                 onOpHeldU(slot.obj, container.closed) { fillContainer(container, listOf(slot)) }
                 onOpHeldU(slot.obj, container.open) { fillContainer(container, listOf(slot)) }
@@ -32,39 +41,6 @@ class ItemContainerScript : PluginScript() {
         }
         onOpHeldU(SPIDER_SILK, HERB_SACK_OPEN) {
             lineHerbSack(it.secondSlot, HERB_SACK_OPEN, HERB_SACK_SILK_OPEN)
-        }
-    }
-
-    private fun ScriptContext.bindOps(container: ItemContainer, obj: String) {
-        val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return
-        val options = type.interfaceOptions
-        options.forEachIndexed { index, option ->
-            val action: (suspend ProtectedAccess.(Int) -> Unit)? =
-                when (option?.lowercase()) {
-                    "fill" -> { _ -> fillContainer(container) }
-                    "check" -> { _ -> checkContainer(container) }
-                    "empty" -> { _ -> emptyContainer(container) }
-                    "open" -> { slot -> swapContainer(slot, obj, container.open) }
-                    "close" -> { slot -> swapContainer(slot, obj, container.closed) }
-                    else -> null
-                }
-            if (action != null) {
-                bindOp(index + 1, obj, action)
-            }
-        }
-    }
-
-    private fun ScriptContext.bindOp(
-        op: Int,
-        obj: String,
-        action: suspend ProtectedAccess.(Int) -> Unit,
-    ) {
-        when (op) {
-            1 -> onOpHeld1(obj) { action(it.slot) }
-            2 -> onOpHeld2(obj) { action(it.slot) }
-            3 -> onOpHeld3(obj) { action(it.slot) }
-            4 -> onOpHeld4(obj) { action(it.slot) }
-            5 -> onOpHeld5(obj) { action(it.slot) }
         }
     }
 

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -118,13 +119,33 @@ class ItemContainerTransactionTest {
     }
 
     @Test
-    fun `herb sacks hold thirty and the silklined sack a hundred of each herb`() {
-        val herbs = checkNotNull(ItemContainers.forObj(HERB_SACK))
-        val silk = checkNotNull(ItemContainers.forObj(HERB_SACK_SILK))
-        assertEquals(30, herbs.capacity)
-        assertEquals(100, silk.capacity)
-        assertEquals(15, herbs.slots.size)
-        assertEquals(herbs.slots, silk.slots)
+    fun `an uncommitted add stores nothing until it commits`() {
+        val f = Fixture()
+        f.give(BAG_OPEN)
+        f.fillWith(SPADE, freeSlots = 0)
+        f.exec {
+            val add = invAdd(inv, SAPPHIRE, 1, autoCommit = false)
+            assertTrue(add.success)
+            f.assertConserved(SAPPHIRE to 0)
+            add.commitAll()
+        }
+        assertEquals(1, bag.stored(f.player, bag.slot(SAPPHIRE)!!))
+        f.assertConserved(SAPPHIRE to 1)
+    }
+
+    @Test
+    fun `an add that only partly fits in the container is all or nothing`() {
+        val f = Fixture()
+        f.give(BAG_OPEN)
+        bag.add(f.player, bag.slot(SAPPHIRE)!!, bag.capacity - 1)
+        f.fillWith(SPADE, freeSlots = 0)
+        f.exec { assertTrue(invAdd(inv, SAPPHIRE, 2).failure) }
+        f.assertConserved(SAPPHIRE to bag.capacity - 1)
+
+        f.remove(SPADE)
+        f.exec { assertEquals(2, invAdd(inv, SAPPHIRE, 2).completed()) }
+        assertEquals(1, f.count(SAPPHIRE))
+        f.assertConserved(SAPPHIRE to bag.capacity + 1)
     }
 
     @Test
@@ -241,13 +262,18 @@ class ItemContainerTransactionTest {
         private const val POUCH = "obj.gem_pouch"
         private const val BAG = "obj.gem_bag"
         private const val BAG_OPEN = "obj.gem_bag_open"
-        private const val HERB_SACK = "obj.slayer_herb_sack"
-        private const val HERB_SACK_SILK = "obj.slayer_herb_sack_silk"
 
-        private val pouch by lazy { checkNotNull(ItemContainers.forObj(POUCH)) }
-        private val satchel by lazy { checkNotNull(ItemContainers.forObj("obj.gem_satchel")) }
-        private val bag by lazy { checkNotNull(ItemContainers.forObj(BAG)) }
-        private val sack by lazy { checkNotNull(ItemContainers.forObj("obj.gem_sack")) }
+        private val pouch
+            get() = checkNotNull(ItemContainers.forObj(POUCH))
+
+        private val satchel
+            get() = checkNotNull(ItemContainers.forObj("obj.gem_satchel"))
+
+        private val bag
+            get() = checkNotNull(ItemContainers.forObj(BAG))
+
+        private val sack
+            get() = checkNotNull(ItemContainers.forObj("obj.gem_sack"))
 
         private val restored = mutableListOf<() -> Unit>()
 

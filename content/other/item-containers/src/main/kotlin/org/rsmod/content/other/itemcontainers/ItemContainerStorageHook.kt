@@ -17,6 +17,12 @@ class ItemContainerStorageHook @Inject constructor() : PlayerItemStorageHook {
 
     override fun remove(ctx: PlayerItemStorageContext, amount: Int): Int = 0
 
+    override fun space(ctx: PlayerItemStorageContext): Int {
+        val container = ItemContainers.openAccepting(ctx.player, ctx.itemInternal) ?: return 0
+        val slot = container.slot(ctx.itemInternal) ?: return 0
+        return container.freeSpace(ctx.player, slot)
+    }
+
     override fun add(ctx: PlayerItemStorageContext, amount: Int): Int {
         val container = ItemContainers.openAccepting(ctx.player, ctx.itemInternal) ?: return 0
         val slot = container.slot(ctx.itemInternal) ?: return 0

@@ -5,7 +5,5 @@ plugins {
 
 dependencies {
     implementation(projects.api.invStorage)
-    implementation(projects.api.pluginCommons)
     testImplementation(projects.api.registry)
-    testImplementation(libs.guice)
 }
