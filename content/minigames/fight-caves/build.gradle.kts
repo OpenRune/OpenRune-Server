@@ -30,6 +30,9 @@ dependencies {
     integrationImplementation(projects.api.db)
     integrationImplementation(projects.server.services)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.deathPlugin)
+    integrationImplementation(projects.api.generated)
+    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.music)
     integrationImplementation(projects.engine.coroutine)
 }
