@@ -70,6 +70,7 @@ class BoatRouteScript : PluginScript() {
             mes("You pay the boarding charge of $fare coins.")
         }
         ride(route.destination(), DEPART_MESSAGE)
+        route.visitVarbit?.let { vars[it] = 1 }
     }
 
     private fun ProtectedAccess.hasKaramjaGloves(): Boolean =

@@ -71,6 +71,7 @@ class FossilCleaning : PluginScript() {
         if (invReplaceSlot(inv, slot, 1, found.fossil).failure) {
             return
         }
+        vars["varbit.fossil_found_fossils"] = 1
         if (random.randomBoolean()) {
             mes("You clean the fossil with your brush.")
             anim("seq.vm_player_use_specimen_brush")

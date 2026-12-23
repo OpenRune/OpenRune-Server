@@ -126,5 +126,77 @@ object BooksTable {
                     page(),
                 )
             }
+
+            row("dbrow.book_archaeologists_diary") {
+                column(TITLE, "Charles' Diary")
+                column(
+                    PAGES,
+                    page(
+                        "Day 19",
+                        "",
+                        "Lost. Swamp. Eating away at",
+                        "everything I've ever known.",
+                        "Everyone I've ever loved.",
+                        "It's fine though, isnt it?",
+                        "Everything is fine. Skely",
+                        "over there is keeping me",
+                        "company. Day in. Day out.",
+                        "Never leaving my side.",
+                    ),
+                    page(
+                        "Day 23",
+                        "",
+                        "Skely is angry with me, I",
+                        "don't know why. I snapped at",
+                        "him earlier; for what, I don't",
+                        "remember. My mind is",
+                        "slowly deteriorating. This",
+                        "swamp is evil, I just want it",
+                        "to stop. To be over. Please",
+                        "someone find me...",
+                    ),
+                )
+            }
+
+            row("dbrow.book_ancient_diary") {
+                column(TITLE, "Ancient Diary")
+                column(
+                    PAGES,
+                    page(
+                        "He came. I always knew he",
+                        "would. The years have not",
+                        "softened him. He is still filled",
+                        "with the same anger as the",
+                        "day I left him. I was half",
+                        "tempted to turn him away",
+                        "before he even set foot on",
+                        "the island.",
+                        "",
+                        "However, I decided to hear",
+                        "him out. I knew I wouldn't",
+                        "like it, but I hoped a little",
+                        "piece of him may remain. I",
+                        "was wrong of course. He",
+                        "didn't come here for me. He",
+                    ),
+                    page(
+                        "didn't even know I was still",
+                        "alive. He was here for only",
+                        "one reason, war. He desired",
+                        "access to the island so that he",
+                        "may conduct his own",
+                        "experiments on the flora",
+                        "here.",
+                        "",
+                        "I turned him away. I have",
+                        "no more desire now to",
+                        "involve myself in his war than",
+                        "I did all those years ago, and",
+                        "I do not intend to see him",
+                        "turn my island to ash. He",
+                        "argued, just as he did before.",
+                    ),
+                )
+            }
         }
 }

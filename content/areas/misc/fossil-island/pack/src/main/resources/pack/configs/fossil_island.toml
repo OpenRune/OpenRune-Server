@@ -119,3 +119,104 @@ id = "varbit.fossil_task_rope_shortcut"
 varp = "varp.fossil_island_tasks"
 startBit = 6
 endBit = 6
+
+[[varp]]
+id = "varp.fossil_notebook"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.fossil_note_1"
+varp = "varp.fossil_notebook"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.fossil_note_2"
+varp = "varp.fossil_notebook"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+id = "varbit.fossil_note_3"
+varp = "varp.fossil_notebook"
+startBit = 2
+endBit = 2
+
+[[varbit]]
+id = "varbit.fossil_note_4"
+varp = "varp.fossil_notebook"
+startBit = 3
+endBit = 3
+
+[[varbit]]
+id = "varbit.fossil_note_5"
+varp = "varp.fossil_notebook"
+startBit = 4
+endBit = 4
+
+[[varbit]]
+id = "varbit.fossil_note_6"
+varp = "varp.fossil_notebook"
+startBit = 5
+endBit = 5
+
+[[varbit]]
+id = "varbit.fossil_note_7"
+varp = "varp.fossil_notebook"
+startBit = 6
+endBit = 6
+
+[[varbit]]
+id = "varbit.fossil_note_8"
+varp = "varp.fossil_notebook"
+startBit = 7
+endBit = 7
+
+[[varbit]]
+id = "varbit.fossil_note_9"
+varp = "varp.fossil_notebook"
+startBit = 8
+endBit = 8
+
+[[varbit]]
+id = "varbit.fossil_note_10"
+varp = "varp.fossil_notebook"
+startBit = 9
+endBit = 9
+
+[[varbit]]
+id = "varbit.fossil_chest_hole_known"
+varp = "varp.fossil_notebook"
+startBit = 10
+endBit = 10
+
+[[varbit]]
+id = "varbit.fossil_found_fossils"
+varp = "varp.fossil_notebook"
+startBit = 11
+endBit = 11
+
+[[varbit]]
+id = "varbit.fossil_found_birdhouse"
+varp = "varp.fossil_notebook"
+startBit = 12
+endBit = 12
+
+[[varbit]]
+id = "varbit.fossil_found_rowboat"
+varp = "varp.fossil_notebook"
+startBit = 13
+endBit = 13
+
+[[varbit]]
+id = "varbit.fossil_found_diving"
+varp = "varp.fossil_notebook"
+startBit = 14
+endBit = 14
+
+[[varbit]]
+id = "varbit.digsite_pendant_house"
+varp = "varp.fossil_notebook"
+startBit = 15
+endBit = 15

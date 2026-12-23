@@ -24,6 +24,7 @@ object TeleportRouteTable {
     const val QUESTS = 6
     const val FARE = 7
     const val KARAMJA_GLOVES_DISCOUNT = 8
+    const val VISIT_VARBIT = 9
 
     class Route(
         val target: String,
@@ -38,6 +39,7 @@ object TeleportRouteTable {
         val quests: List<String> = emptyList(),
         val fare: Int = 0,
         val karamjaGlovesDiscount: Boolean = false,
+        val visitVarbit: String? = null,
     )
 
     val ROUTES: List<Route> =
@@ -347,12 +349,14 @@ object TeleportRouteTable {
                 1, 3734, 3893, 0,
                 "Fossil Island, Underwater",
                 3724, 3807, 0,
+                visitVarbit = "varbit.fossil_found_rowboat",
             ),
             Route(
                 "loc.fossil_rowboat_north",
                 1, 3734, 3893, 0,
                 "Fossil Island, Underwater",
                 3764, 3899, 0,
+                visitVarbit = "varbit.fossil_found_rowboat",
             ),
             Route(
                 "loc.fossil_rowboat_diving",
@@ -458,6 +462,7 @@ object TeleportRouteTable {
             column("quests", QUESTS, VarType.STRING)
             column("fare", FARE, VarType.INT)
             column("karamja_gloves_discount", KARAMJA_GLOVES_DISCOUNT, VarType.BOOLEAN)
+            column("visit_varbit", VISIT_VARBIT, VarType.STRING)
 
             ROUTES.forEachIndexed { index, route ->
                 row("dbrow.teleport_route_$index") {
@@ -475,6 +480,7 @@ object TeleportRouteTable {
                     if (route.quests.isNotEmpty()) {
                         column(QUESTS, *route.quests.toTypedArray())
                     }
+                    route.visitVarbit?.let { column(VISIT_VARBIT, it) }
                 }
             }
         }

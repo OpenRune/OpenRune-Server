@@ -241,6 +241,7 @@ object TeleportJewelleryTable {
                 "Fossil Island",
                 CoordGrid(3763, 3870, 1),
                 quest = "quest_bonevoyage",
+                varbit = "varbit.digsite_pendant_house",
             )
             destination(
                 "dbrow.teleport_jewellery_digsite_lithkren_dungeon",
