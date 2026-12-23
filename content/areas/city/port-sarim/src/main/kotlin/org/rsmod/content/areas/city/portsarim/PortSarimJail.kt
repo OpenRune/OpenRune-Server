@@ -25,7 +25,6 @@ class PortSarimJail @Inject constructor(private val locRepo: LocRepository) : Pl
             return
         }
         if (actionDelay < mapClock) {
-            arriveDelay()
             spam("You attempt to pick the lock on the door.")
             delay(1)
             anim("seq.human_openingchest_mid")

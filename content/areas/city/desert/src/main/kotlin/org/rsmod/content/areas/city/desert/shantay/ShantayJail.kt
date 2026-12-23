@@ -44,7 +44,6 @@ class ShantayJail @Inject constructor(private val locRepo: LocRepository) {
     }
 
     suspend fun ProtectedAccess.openCellDoor(door: BoundLocInfo) {
-        arriveDelay()
         val inside = coords.x <= door.coords.x
         if (!player.owesJailTime) {
             walkThrough(door, if (inside) door.coords.translateX(1) else door.coords)
