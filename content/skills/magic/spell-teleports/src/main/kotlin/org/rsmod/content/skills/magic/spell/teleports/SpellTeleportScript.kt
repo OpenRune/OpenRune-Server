@@ -530,7 +530,10 @@ constructor(
         ),
     }
 
-    private companion object {
+    internal companion object {
+        fun requiredQuest(spellObj: ItemServerType): String? =
+            SpellTeleport.entries.firstOrNull { it.spellObj == spellObj.gameval }?.requiredQuest
+
         private const val Banana = "obj.banana"
         private const val TeleportQueue = "queue.spell_teleport"
         private const val TeleportSound = "synth.teleport_all"
