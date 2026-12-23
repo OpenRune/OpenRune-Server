@@ -35,7 +35,7 @@ class DeckJumpTest {
         assertEquals(dest, player.coords)
         assertNull(player.worldEntity)
         assertNull(player.deckEntity)
-        assertSame(boat, player.departedWorldEntity)
+        assertEquals(listOf(boat), player.departedWorldEntities)
     }
 
     @Test
@@ -48,7 +48,32 @@ class DeckJumpTest {
         assertEquals(dest, player.coords)
         assertSame(second, player.worldEntity)
         assertSame(second, player.deckEntity)
-        assertSame(boat, player.departedWorldEntity)
+        assertEquals(listOf(boat), player.departedWorldEntities)
+    }
+
+    @Test
+    fun `two jumps before content looks hand both boats to cleanup, oldest first`() {
+        val second = boat(ownerOnly = false, southWest = SECOND_DECK).also(worldEntities::add)
+        val player = deckPlayer()
+        val onSecond = SECOND_DECK.translate(3, 5)
+        val ashore = CoordGrid(3300, 3300, 0)
+        collision.allocateIfAbsent(onSecond.x, onSecond.z, onSecond.level)
+        collision.allocateIfAbsent(ashore.x, ashore.z, ashore.level)
+        player.deckAwareTelejump(collision, worldEntities, onSecond)
+        player.deckAwareTelejump(collision, worldEntities, ashore)
+        assertNull(player.worldEntity)
+        assertEquals(listOf(boat, second), player.departedWorldEntities)
+    }
+
+    @Test
+    fun `jumping back onto a boat before content looks takes it out of cleanup`() {
+        val player = deckPlayer()
+        val ashore = CoordGrid(3300, 3300, 0)
+        collision.allocateIfAbsent(ashore.x, ashore.z, ashore.level)
+        player.deckAwareTelejump(collision, worldEntities, ashore)
+        player.deckAwareTelejump(collision, worldEntities, DECK_TILE)
+        assertSame(boat, player.worldEntity)
+        assertTrue(player.departedWorldEntities.isEmpty())
     }
 
     @Test
@@ -58,7 +83,7 @@ class DeckJumpTest {
         player.deckAwareTelejump(collision, worldEntities, dest)
         assertEquals(dest, player.coords)
         assertSame(boat, player.worldEntity)
-        assertNull(player.departedWorldEntity)
+        assertTrue(player.departedWorldEntities.isEmpty())
     }
 
     @Test
