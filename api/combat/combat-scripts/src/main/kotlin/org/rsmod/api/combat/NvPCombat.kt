@@ -255,7 +255,9 @@ constructor(
         anim(attackAnim)
         npc.visType.paramOrNull(params.attack_sound)?.let(target::soundSynth)
         npc.visType.paramOrNull(params.proj_launch)?.let { launch ->
-            spotanim(launch.gameval, height = npc.visType.param(params.proj_launch_height))
+            val delay = npc.visType.param(params.proj_launch_delay)
+            val height = npc.visType.param(params.proj_launch_height)
+            spotanim(launch.gameval, delay, height)
         }
         attackHooks.forEach { it.onAttack(npc, target) }
     }
