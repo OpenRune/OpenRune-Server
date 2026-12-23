@@ -1011,8 +1011,18 @@ object Herblore {
                 production {
                     input("obj.2dose1attack")
                     input("obj.brut_roe")
-                    statReq("stat.herblore", 3)
-                    xp(0)
+                    statReq("stat.herblore", 4)
+                    xp(8)
+                    output("obj.brutal_2dose1attack")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_attack_mix_caviar") {
+                production {
+                    input("obj.2dose1attack")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 4)
+                    xp(8)
                     output("obj.brutal_2dose1attack")
                     category("Barbarian Mixes")
                 }
@@ -1021,19 +1031,39 @@ object Herblore {
                 production {
                     input("obj.2doseantipoison")
                     input("obj.brut_roe")
-                    statReq("stat.herblore", 5)
-                    xp(0)
+                    statReq("stat.herblore", 6)
+                    xp(12)
                     output("obj.brutal_2doseantipoison")
                     category("Barbarian Mixes")
                 }
             }
-            row("dbrow.herblore_attack_mix_caviar") {
+            row("dbrow.herblore_antipoison_mix_caviar") {
                 production {
-                    input("obj.2dose1attack")
+                    input("obj.2doseantipoison")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 3)
-                    xp(0)
-                    output("obj.brutal_2dose1attack")
+                    statReq("stat.herblore", 6)
+                    xp(12)
+                    output("obj.brutal_2doseantipoison")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_relicyms_mix") {
+                production {
+                    input("obj.relicyms_balm2")
+                    input("obj.brut_roe")
+                    statReq("stat.herblore", 9)
+                    xp(14)
+                    output("obj.brutal_relicyms_balm2")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_relicyms_mix_caviar") {
+                production {
+                    input("obj.relicyms_balm2")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 9)
+                    xp(14)
+                    output("obj.brutal_relicyms_balm2")
                     category("Barbarian Mixes")
                 }
             }
@@ -1041,8 +1071,18 @@ object Herblore {
                 production {
                     input("obj.2dose1strength")
                     input("obj.brut_roe")
-                    statReq("stat.herblore", 12)
-                    xp(0)
+                    statReq("stat.herblore", 14)
+                    xp(17)
+                    output("obj.brutal_2dose1strength")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_strength_mix_caviar") {
+                production {
+                    input("obj.2dose1strength")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 14)
+                    xp(17)
                     output("obj.brutal_2dose1strength")
                     category("Barbarian Mixes")
                 }
@@ -1051,8 +1091,18 @@ object Herblore {
                 production {
                     input("obj.2dosestatrestore")
                     input("obj.brut_roe")
-                    statReq("stat.herblore", 22)
-                    xp(0)
+                    statReq("stat.herblore", 24)
+                    xp(21)
+                    output("obj.brutal_2dosestatrestore")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_stat_restore_mix_caviar") {
+                production {
+                    input("obj.2dosestatrestore")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 24)
+                    xp(21)
                     output("obj.brutal_2dosestatrestore")
                     category("Barbarian Mixes")
                 }
@@ -1060,9 +1110,9 @@ object Herblore {
             row("dbrow.herblore_energy_mix") {
                 production {
                     input("obj.2dose1energy")
-                    input("obj.brut_roe")
-                    statReq("stat.herblore", 26)
-                    xp(0)
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 29)
+                    xp(23)
                     output("obj.brutal_2dose1energy")
                     category("Barbarian Mixes")
                 }
@@ -1070,9 +1120,9 @@ object Herblore {
             row("dbrow.herblore_defence_mix") {
                 production {
                     input("obj.2dose1defense")
-                    input("obj.brut_roe")
-                    statReq("stat.herblore", 30)
-                    xp(0)
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 33)
+                    xp(25)
                     output("obj.brutal_2dose1defense")
                     category("Barbarian Mixes")
                 }
@@ -1080,19 +1130,29 @@ object Herblore {
             row("dbrow.herblore_agility_mix") {
                 production {
                     input("obj.2dose1agility")
-                    input("obj.brut_roe")
-                    statReq("stat.herblore", 34)
-                    xp(0)
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 37)
+                    xp(27)
                     output("obj.brutal_2dose1agility")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_combat_mix") {
+                production {
+                    input("obj.2dosecombat")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 40)
+                    xp(28)
+                    output("obj.brutal_2dosecombat")
                     category("Barbarian Mixes")
                 }
             }
             row("dbrow.herblore_prayer_mix") {
                 production {
                     input("obj.2doseprayerrestore")
-                    input("obj.brut_roe")
-                    statReq("stat.herblore", 38)
-                    xp(0)
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 42)
+                    xp(29)
                     output("obj.brutal_2doseprayerrestore")
                     category("Barbarian Mixes")
                 }
@@ -1101,8 +1161,8 @@ object Herblore {
                 production {
                     input("obj.2dose2attack")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 45)
-                    xp(0)
+                    statReq("stat.herblore", 47)
+                    xp(33)
                     output("obj.brutal_2dose2attack")
                     category("Barbarian Mixes")
                 }
@@ -1111,8 +1171,8 @@ object Herblore {
                 production {
                     input("obj.2dose2antipoison")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 48)
-                    xp(0)
+                    statReq("stat.herblore", 51)
+                    xp(35)
                     output("obj.brutal_2dose2antipoison")
                     category("Barbarian Mixes")
                 }
@@ -1121,8 +1181,8 @@ object Herblore {
                 production {
                     input("obj.2dosefisherspotion")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 50)
-                    xp(0)
+                    statReq("stat.herblore", 53)
+                    xp(38)
                     output("obj.brutal_2dosefisherspotion")
                     category("Barbarian Mixes")
                 }
@@ -1131,9 +1191,19 @@ object Herblore {
                 production {
                     input("obj.2dose2energy")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 52)
-                    xp(0)
+                    statReq("stat.herblore", 56)
+                    xp(39)
                     output("obj.brutal_2dose2energy")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_hunting_mix") {
+                production {
+                    input("obj.2dosehunting")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 58)
+                    xp(40)
+                    output("obj.brutal_2dose1hunting")
                     category("Barbarian Mixes")
                 }
             }
@@ -1141,9 +1211,19 @@ object Herblore {
                 production {
                     input("obj.2dose2strength")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 55)
-                    xp(0)
+                    statReq("stat.herblore", 59)
+                    xp(42)
                     output("obj.brutal_2dose2strength")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_magic_essence_mix") {
+                production {
+                    input("obj.2dosemagicess")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 61)
+                    xp(43)
+                    output("obj.brutal_2dosemagicess")
                     category("Barbarian Mixes")
                 }
             }
@@ -1151,8 +1231,8 @@ object Herblore {
                 production {
                     input("obj.2dose2restore")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 63)
-                    xp(0)
+                    statReq("stat.herblore", 67)
+                    xp(48)
                     output("obj.brutal_2dose2restore")
                     category("Barbarian Mixes")
                 }
@@ -1161,9 +1241,19 @@ object Herblore {
                 production {
                     input("obj.2dose2defense")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 66)
-                    xp(0)
+                    statReq("stat.herblore", 71)
+                    xp(50)
                     output("obj.brutal_2dose2defense")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_antidote_plus_mix") {
+                production {
+                    input("obj.antidote+2")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 74)
+                    xp(52)
+                    output("obj.brutal_antidote+2")
                     category("Barbarian Mixes")
                 }
             }
@@ -1171,8 +1261,8 @@ object Herblore {
                 production {
                     input("obj.2dose1antidragon")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 69)
-                    xp(0)
+                    statReq("stat.herblore", 75)
+                    xp(53)
                     output("obj.brutal_2dose1antidragon")
                     category("Barbarian Mixes")
                 }
@@ -1181,8 +1271,8 @@ object Herblore {
                 production {
                     input("obj.2doserangerspotion")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 72)
-                    xp(0)
+                    statReq("stat.herblore", 80)
+                    xp(54)
                     output("obj.brutal_2doserangerspotion")
                     category("Barbarian Mixes")
                 }
@@ -1191,8 +1281,8 @@ object Herblore {
                 production {
                     input("obj.2dose1magic")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 76)
-                    xp(0)
+                    statReq("stat.herblore", 83)
+                    xp(57)
                     output("obj.brutal_2dose1magic")
                     category("Barbarian Mixes")
                 }
@@ -1201,16 +1291,66 @@ object Herblore {
                 production {
                     input("obj.2dosepotionofzamorak")
                     input("obj.brut_caviar")
-                    statReq("stat.herblore", 78)
-                    xp(0)
+                    statReq("stat.herblore", 85)
+                    xp(58)
                     output("obj.brutal_2dosepotionofzamorak")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_stamina_mix") {
+                production {
+                    input("obj.2dosestamina")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 86)
+                    xp(60)
+                    output("obj.brutal_2dosestamina")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_extended_antifire_mix") {
+                production {
+                    input("obj.2dose2antidragon")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 91)
+                    xp(61)
+                    output("obj.brutal_2dose2antidragon")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_ancient_mix") {
+                production {
+                    input("obj.2doseancientbrew")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 92)
+                    xp(63)
+                    output("obj.brutal_2doseancientbrew")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_super_antifire_mix") {
+                production {
+                    input("obj.2dose3antidragon")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 98)
+                    xp(70)
+                    output("obj.brutal_2dose3antidragon")
+                    category("Barbarian Mixes")
+                }
+            }
+            row("dbrow.herblore_extended_super_antifire_mix") {
+                production {
+                    input("obj.2dose4antidragon")
+                    input("obj.brut_caviar")
+                    statReq("stat.herblore", 99)
+                    xp(78)
+                    output("obj.brutal_2dose4antidragon")
                     category("Barbarian Mixes")
                 }
             }
         }
 
     /**
-     * Table for creating swamp tar
+     * Table for creating swamp tar, with experience in tenths
      */
     fun swampTar() =
         productionTable("dbtable.herblore_swamp_tar", serverOnly = true) {
@@ -1219,7 +1359,7 @@ object Herblore {
                 production {
                     input("obj.guam_leaf")
                     statReq("stat.herblore", 19)
-                    xp(30)
+                    xp(300)
                     output("obj.salamander_tar_green")
                     category("Swamp Tar")
                 }
@@ -1228,7 +1368,7 @@ object Herblore {
                 production {
                     input("obj.ground_guam")
                     statReq("stat.herblore", 19)
-                    xp(30)
+                    xp(300)
                     output("obj.salamander_tar_green")
                     category("Swamp Tar")
                 }
@@ -1237,7 +1377,7 @@ object Herblore {
                 production {
                     input("obj.marentill")
                     statReq("stat.herblore", 31)
-                    xp(42)
+                    xp(425)
                     output("obj.salamander_tar_orange")
                     category("Swamp Tar")
                 }
@@ -1246,7 +1386,7 @@ object Herblore {
                 production {
                     input("obj.tarromin")
                     statReq("stat.herblore", 39)
-                    xp(55)
+                    xp(550)
                     output("obj.salamander_tar_red")
                     category("Swamp Tar")
                 }
@@ -1255,7 +1395,7 @@ object Herblore {
                 production {
                     input("obj.harralander")
                     statReq("stat.herblore", 44)
-                    xp(72)
+                    xp(725)
                     output("obj.salamander_tar_black")
                     category("Swamp Tar")
                 }
@@ -1264,7 +1404,7 @@ object Herblore {
                 production {
                     input("obj.irit_leaf")
                     statReq("stat.herblore", 55)
-                    xp(85)
+                    xp(850)
                     output("obj.salamander_tar_mountain")
                     category("Swamp Tar")
                 }
