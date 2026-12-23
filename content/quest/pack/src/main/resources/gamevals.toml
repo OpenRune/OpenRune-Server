@@ -213,3 +213,7 @@ bim_aftermath = 64771
 bim_pillar_settle = 64772
 corsair_curse_ithoi_slain = 65512
 fishing_contest_catch = 65499
+
+[gamevals.projanim]
+fishing_explosive = 65517
+skippy_bottle = 65516
