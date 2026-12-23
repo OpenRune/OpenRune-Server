@@ -422,8 +422,7 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.pray() {
-        arriveDelay()
+    private fun ProtectedAccess.pray() {
         if (player.prayerLvl >= player.basePrayerLvl + PRAYER_BOOST) {
             mes("You already have full Prayer Points.")
             return
