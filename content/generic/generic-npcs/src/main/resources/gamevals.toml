@@ -14,3 +14,13 @@ bottomless_milk_type = 64400
 
 [gamevals.content]
 shopkeeper = 65516
+
+[gamevals.dbtable]
+skillcape_shop = 65481
+
+[gamevals.dbrow]
+skillcape_shop_fletching = 63378
+skillcape_shop_magic = 63377
+skillcape_shop_ranged = 63376
+skillcape_shop_runecraft = 63375
+skillcape_shop_thieving = 63374

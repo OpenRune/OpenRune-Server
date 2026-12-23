@@ -45,6 +45,7 @@ import dev.openrune.tables.InstanceSettingsTable
 import dev.openrune.tables.PickableObjects
 import dev.openrune.tables.SettingConfigs
 import dev.openrune.tables.ShopCurrencyTable
+import dev.openrune.tables.SkillcapeShopTable
 import dev.openrune.tables.StatComponents
 import dev.openrune.tables.consumables.food.FoodTable
 import dev.openrune.tables.consumables.potion.PotionEffectTable
@@ -407,6 +408,7 @@ private fun tablesToPack(
     GauntletRoomSlotsTable.table(),
     CollectionLogCategoriesTable.collectionLogCategories(),
     ShopCurrencyTable.shopCurrencies(),
+    SkillcapeShopTable.skillcapeShops(),
 )
 
 private fun newCacheTool(type: TaskType, packTasks: List<CacheTask>): CacheTool {

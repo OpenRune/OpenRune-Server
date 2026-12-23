@@ -58,14 +58,15 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         currency: String = "currency.standard_gp",
         type: NpcServerType = activeNpc.type,
     ) {
-        val inv = ServerCacheManager.getInventory(shopInv)?.takeIf { it.sellMultiplier > 0 }
+        val stock = SkillcapeShops.stockFor(player, shopInv)
+        val inv = ServerCacheManager.getInventory(stock)?.takeIf { it.sellMultiplier > 0 }
         val buy = type.paramOrNull(ShopParams.shop_buy_percentage) ?: inv?.buyMultiplier
         val sell = type.paramOrNull(ShopParams.shop_sell_percentage) ?: inv?.sellMultiplier
         val change = type.paramOrNull(ShopParams.shop_change_percentage) ?: inv?.delta
         open(
             player = player,
             title = title,
-            shopInv = shopInv,
+            shopInv = stock,
             buyPercentage = (buy ?: type.param(ShopParams.shop_buy_percentage)) / 10.0,
             sellPercentage = (sell ?: type.param(ShopParams.shop_sell_percentage)) / 10.0,
             changePercentage = (change ?: type.param(ShopParams.shop_change_percentage)) / 10.0,

@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.api.cache)
     implementation(projects.api.config)
     implementation(projects.api.gameProcess)
+    implementation(projects.api.generated)
     implementation(projects.api.invtx)
     implementation(projects.api.market)
     implementation(projects.api.player)
