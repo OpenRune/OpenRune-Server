@@ -62,8 +62,10 @@ object SlayerTaskManager {
     }
 
     /** An offer closed without an answer can be taken up again for a minute. */
-    fun hasOpenJadOffer(player: Player, cycle: Int): Boolean =
-        cycle < player.vars[JAD_OFFER_VARP] && canTakeJadChallenge(player)
+    fun hasOpenJadOffer(player: Player, masterNpcId: Int, cycle: Int): Boolean =
+        cycle < player.vars[JAD_OFFER_VARP] &&
+            canTakeJadChallenge(player) &&
+            getCurrentAssignedMaster(player)?.npcIds?.any { it.id == masterNpcId } == true
 
     fun acceptJadChallenge(player: Player) {
         VarPlayerIntMapSetter.set(player, "varp.slayer_target", jadTaskId)

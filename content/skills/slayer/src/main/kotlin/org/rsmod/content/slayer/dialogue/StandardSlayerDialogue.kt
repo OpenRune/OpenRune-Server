@@ -208,7 +208,7 @@ object StandardSlayerDialogue {
             return
         }
 
-        if (SlayerTaskManager.hasOpenJadOffer(access.player, access.mapClock)) {
+        if (SlayerTaskManager.hasOpenJadOffer(access.player, npcId, access.mapClock)) {
             reofferJadChallenge()
             return
         }
