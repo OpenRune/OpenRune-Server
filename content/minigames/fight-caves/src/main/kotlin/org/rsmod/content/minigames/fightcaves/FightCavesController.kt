@@ -294,11 +294,24 @@ constructor(
     private fun splitKek(run: FightCaveRun, kek: Npc) {
         val player = playerOf(run) ?: return
         deps.worldRepo.soundArea(kek.coords, "synth.pop1")
-        spawn(run, FightCaveNpc.TZ_KEK_SMALL, kek.coords, player)
-        spawn(run, FightCaveNpc.TZ_KEK_SMALL, kek.coords.translate(1, 0), player)
+        val small =
+            listOf(kek.coords, kek.coords.translate(1, 0)).map {
+                spawn(run, FightCaveNpc.TZ_KEK_SMALL, it, player)
+            }
+        // Deleting the big Tz-Kek clears the collision under it, including that of the new spawns.
+        deps.worldQueues.add(1) {
+            small.filter(Npc::isSlotAssigned).forEach {
+                it.addBlockWalkCollision(deps.collision, it.coords)
+            }
+        }
     }
 
-    private fun spawn(run: FightCaveRun, type: FightCaveNpc, coords: CoordGrid, target: Player) {
+    private fun spawn(
+        run: FightCaveRun,
+        type: FightCaveNpc,
+        coords: CoordGrid,
+        target: Player,
+    ): Npc {
         val npc = add(run, type, coords)
         if (type == FightCaveNpc.TZTOK_JAD) {
             run.healersReady = true
@@ -310,6 +323,7 @@ constructor(
         } else {
             npc.opPlayer2(target, interactions)
         }
+        return npc
     }
 
     private fun add(run: FightCaveRun, type: FightCaveNpc, coords: CoordGrid): Npc {
