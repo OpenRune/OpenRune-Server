@@ -18,6 +18,7 @@ internal class FightCaveRun(
     var jadKilled: Boolean = false
     var rewarded: Boolean = false
     var healersReady: Boolean = false
-    var nextHealCycle: Int = 0
-    val taggedHealers: MutableSet<NpcUid> = hashSetOf()
+
+    /** Healers fighting the player, with the cycle from which each may heal again. */
+    val taggedHealers: MutableMap<NpcUid, Int> = hashMapOf()
 }

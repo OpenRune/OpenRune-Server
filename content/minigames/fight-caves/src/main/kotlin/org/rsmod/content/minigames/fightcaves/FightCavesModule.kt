@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.fightcaves
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.npc.NpcAttackHook
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHook
@@ -10,6 +11,7 @@ import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.player.hook.PlayerLogoutRequestHook
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.module.PluginModule
@@ -70,8 +72,18 @@ constructor(private val controller: FightCavesController) : PlayerLogoutRequestH
     }
 }
 
+internal class FightCavesHealerHook
+@Inject
+constructor(private val controller: FightCavesController) : NpcAttackHook {
+    override fun onAttack(npc: Npc, target: Player) {}
+
+    override fun replacesAttack(npc: Npc, target: Player): Boolean =
+        FightCaveNpc.of(npc) == FightCaveNpc.YT_HURKOT && controller.healInsteadOfAttack(npc)
+}
+
 class FightCavesModule : PluginModule() {
     override fun bind() {
+        addSetBinding<NpcAttackHook>(FightCavesHealerHook::class.java)
         addSetBinding<PlayerDeathHook>(FightCavesDeathHook::class.java)
         addSetBinding<PlayerRespawnHook>(FightCavesRespawnHook::class.java)
         addSetBinding<PlayerDeathOverrideHook>(FightCavesVictoryDeathHook::class.java)
