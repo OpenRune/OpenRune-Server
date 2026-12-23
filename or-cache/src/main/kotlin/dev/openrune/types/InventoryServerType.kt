@@ -25,6 +25,13 @@ data class InventoryServerType(
     var stock: List<InvStock> = emptyList(),
     var overstockThreshold: Int = 0,
     var overstockPercent: Int = 0,
+    var name: String = "",
+    /** Tenths of a percent of an obj's value that the shop sells it for. */
+    var sellMultiplier: Int = 0,
+    /** Tenths of a percent of an obj's value that the shop pays for it. */
+    var buyMultiplier: Int = 0,
+    /** Tenths of a percent the price moves for every obj above or below the usual stock. */
+    var delta: Int = 0,
 ) : Definition {
 
     public val gameval: String

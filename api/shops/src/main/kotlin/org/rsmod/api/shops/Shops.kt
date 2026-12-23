@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvScope
+import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.ClientScripts.interfaceInvInit
 import org.rsmod.api.player.output.ClientScripts.shopMainInit
@@ -30,23 +31,22 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
     public fun open(
         player: Player,
         activeNpc: Npc,
-        currency: String = "currency.standard_gp"
+        currency: String = "currency.standard_gp",
+        type: NpcServerType = activeNpc.type,
     ) {
-        val buyPercentage = activeNpc.type.param(ShopParams.shop_buy_percentage) / 10.0
-        val sellPercentage = activeNpc.type.param(ShopParams.shop_sell_percentage) / 10.0
-        val changePercentage = activeNpc.type.param(ShopParams.shop_change_percentage) / 10.0
-
-        val inventoryID = activeNpc.paramOrNull(ShopParams.shop_invetnory) ?: return
-        val title = activeNpc.paramOrNull(ShopParams.shop_name) ?: "${activeNpc.name} Shop"
+        val inventoryID = type.paramOrNull(ShopParams.shop_invetnory) ?: return
+        val title =
+            type.paramOrNull(ShopParams.shop_name)
+                ?: ServerCacheManager.getInventory(inventoryID)?.name?.ifEmpty { null }
+                ?: "${activeNpc.name} Shop"
 
         open(
             player = player,
+            activeNpc = activeNpc,
             title = title,
             shopInv = RSCM.getReverseMapping(RSCMType.INV, inventoryID),
-            buyPercentage = buyPercentage,
-            sellPercentage = sellPercentage,
-            changePercentage = changePercentage,
-            currency = currency
+            currency = currency,
+            type = type,
         )
     }
 
@@ -56,17 +56,19 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         title: String,
         shopInv: String,
         currency: String = "currency.standard_gp",
+        type: NpcServerType = activeNpc.type,
     ) {
-        val buyPercentage = activeNpc.type.param(ShopParams.shop_buy_percentage) / 10.0
-        val sellPercentage = activeNpc.type.param(ShopParams.shop_sell_percentage) / 10.0
-        val changePercentage = activeNpc.type.param(ShopParams.shop_change_percentage) / 10.0
+        val inv = ServerCacheManager.getInventory(shopInv)?.takeIf { it.sellMultiplier > 0 }
+        val buy = type.paramOrNull(ShopParams.shop_buy_percentage) ?: inv?.buyMultiplier
+        val sell = type.paramOrNull(ShopParams.shop_sell_percentage) ?: inv?.sellMultiplier
+        val change = type.paramOrNull(ShopParams.shop_change_percentage) ?: inv?.delta
         open(
             player = player,
             title = title,
             shopInv = shopInv,
-            buyPercentage = buyPercentage,
-            sellPercentage = sellPercentage,
-            changePercentage = changePercentage,
+            buyPercentage = (buy ?: type.param(ShopParams.shop_buy_percentage)) / 10.0,
+            sellPercentage = (sell ?: type.param(ShopParams.shop_sell_percentage)) / 10.0,
+            changePercentage = (change ?: type.param(ShopParams.shop_change_percentage)) / 10.0,
             currency = currency,
         )
     }

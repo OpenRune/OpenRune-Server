@@ -84,17 +84,17 @@ count = 100
 restockCycles = 30000
 
 [[inventory.stock]]
-obj = "obj.prif_elven_clothes_top_1"
+obj = "obj.prif_elven_clothes_top_2"
 count = 100
 restockCycles = 30000
 
 [[inventory.stock]]
-obj = "obj.prif_elven_clothes_bottoms_1"
+obj = "obj.prif_elven_clothes_bottoms_2"
 count = 100
 restockCycles = 30000
 
 [[inventory.stock]]
-obj = "obj.prif_elven_clothes_top_1"
+obj = "obj.prif_elven_clothes_top_3"
 count = 100
 restockCycles = 30000
 
@@ -104,6 +104,6 @@ count = 100
 restockCycles = 30000
 
 [[inventory.stock]]
-obj = "obj.prif_elven_clothes_top_1"
+obj = "obj.prif_elven_clothes_top_4"
 count = 100
 restockCycles = 30000
