@@ -81,8 +81,8 @@ constructor(
         npc.coords = respawnCoords
         npc.lastProcessedZone = respawnZone
 
-        npc.addBlockWalkCollision(collision, npc.coords)
         npc.setRespawnValues()
+        npc.addBlockWalkCollision(collision, npc.coords)
         eventBus.publish(NpcStateEvents.Respawn(npc))
         npc.hidden = false
         npc.revealAvatar()

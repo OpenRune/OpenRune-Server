@@ -4,10 +4,13 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.util.Bounds
 
 public sealed class PathingEntityAvatar(
-    public val size: Int,
+    size: Int,
     public var coords: CoordGrid = CoordGrid.ZERO,
     public var previousCoords: CoordGrid = CoordGrid.ZERO,
 ) {
+    public var size: Int = size
+        internal set
+
     public var x: Int
         get() = coords.x
         set(value) {
