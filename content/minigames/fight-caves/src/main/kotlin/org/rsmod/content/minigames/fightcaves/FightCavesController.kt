@@ -272,10 +272,8 @@ constructor(
         player.fcWave = wave
         player.fcElapsedTicks = elapsed(run)
         player.mes("<col=ef1020>Wave: $wave</col>")
-        if (wave > 1) {
-            player.midiSong("midi.silence")
-            player.midiJingle(WAVE_JINGLE)
-        }
+        player.midiSong("midi.silence")
+        player.midiJingle(WAVE_JINGLE)
         if (wave == FightCaves.FINAL_WAVE) {
             player.mes("<col=ef1020>Final Challenge!</col>")
             launcher.launch(player) {
