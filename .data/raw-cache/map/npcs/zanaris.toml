@@ -523,46 +523,6 @@ npc = "npc.slayer_master_4"
 coords = "0_38_69_12_15"
 
 [[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_44_18"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_48_24"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_51_22"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_52_25"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_53_18"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_44_54"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_46_51"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_47_59"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_51_51"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_51_58"
-
-[[spawn]]
 npc = "npc.slayer_mutated_zygomite_adolescent_cap"
 coords = "0_37_69_44_54"
 

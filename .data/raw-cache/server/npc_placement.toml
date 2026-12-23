@@ -2002,11 +2002,6 @@ inherit = "npc.fossil_shopkeeper"
 wanderRange = 1
 
 [[npc]]
-id = "npc.fossil_zygomite_cap"
-inherit = "npc.fossil_zygomite_cap"
-wanderRange = 0
-
-[[npc]]
 id = "npc.fossilquest_barge_guard_port"
 inherit = "npc.fossilquest_barge_guard_port"
 wanderRange = 0
@@ -4487,16 +4482,6 @@ wanderRange = 3
 id = "npc.slayer_master_6"
 inherit = "npc.slayer_master_6"
 wanderRange = 0
-
-[[npc]]
-id = "npc.slayer_mutated_zygomite_adolescent_cap"
-inherit = "npc.slayer_mutated_zygomite_adolescent_cap"
-wanderRange = 2
-
-[[npc]]
-id = "npc.slayer_mutated_zygomite_adult_cap"
-inherit = "npc.slayer_mutated_zygomite_adult_cap"
-wanderRange = 2
 
 [[npc]]
 id = "npc.slayer_tower_dungeon_ghost"
