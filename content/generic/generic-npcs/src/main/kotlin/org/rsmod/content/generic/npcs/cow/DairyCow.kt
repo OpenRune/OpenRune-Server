@@ -9,6 +9,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpContentLoc1
 import org.rsmod.api.script.onOpContentLoc2
 import org.rsmod.api.script.onOpContentLocU
+import org.rsmod.api.script.onOpContentMixedLocU
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLocU
@@ -24,7 +25,7 @@ class DairyCow @Inject constructor(private val charges: ObjChargeManager) : Plug
         onOpContentLoc1("content.dairy_cow") { attemptMilkingCow(it.loc) }
         onOpContentLoc2("content.dairy_cow") { stealCowbell(it.loc) }
         onOpContentLocU("content.dairy_cow") { mes("The cow doesn't want that.") }
-        onOpContentLocU("content.dairy_cow", "obj.bucket_empty") { attemptMilkingCow(it.loc) }
+        onOpContentMixedLocU("content.dairy_cow", "obj.bucket_empty") { attemptMilkingCow(it.loc) }
 
         // TODO(content): its Talk-to option.
         onOpLoc2(ZANARIS_COW) { attemptMilkingCow(it.loc) }

@@ -1,3 +1,6 @@
+[gamevals.enum]
+swamp_cave_light_strengths = 64480
+
 [gamevals.timer]
 swamp_cave_insects = 401
 

@@ -180,6 +180,12 @@ hardcode raw numeric ids in content code.
   shooting_star_dwarven_mine = 64678
   ```
 
+  Don't pick ids by hand. Write `my_symbol = -1` and `buildCache` replaces the `-1` with a free
+  id; commit the assigned number, not the placeholder. When you need the numbers up front, or a
+  consecutive block, run
+  `gradlew :or-cache:freeGamevals -Ptable=varbit -Pcount=5 [-Pconsecutive]`. Without `-Ptable` it
+  lists how many ids each table has left.
+
   `PluginGamevalMerger` walks `content/` for these files and merges them into
   `.data/gamevals` during the cache build (`mergePluginGamevals` /
   `buildCache`) — re-run it after adding or changing symbols. Custom ids sit in the

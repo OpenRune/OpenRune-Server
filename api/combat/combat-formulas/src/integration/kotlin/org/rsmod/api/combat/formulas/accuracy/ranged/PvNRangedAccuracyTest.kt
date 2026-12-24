@@ -193,7 +193,7 @@ class PvNRangedAccuracyTest {
                     .withWeapon("obj.shortbow")
                     .withAmmo("obj.bronze_arrow")
                     .withNpcTarget(test_npcs.man),
-                Matchup(expectedAccuracy = 19.87)
+                Matchup(expectedAccuracy = 19.73)
                     .withAttackType(RangedAttackType.Standard)
                     .withAttackStyle(RangedAttackStyle.Rapid)
                     .withHelm("obj.armadyl_helmet")

@@ -26,6 +26,8 @@ dependencies {
 dependencies {
     integrationImplementation(libs.guice)
     integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.invStorage)
+    integrationImplementation(projects.api.invtx)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.repo)
     integrationImplementation(projects.engine.game)

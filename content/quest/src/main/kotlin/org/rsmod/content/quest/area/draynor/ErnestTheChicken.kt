@@ -17,8 +17,8 @@ import org.rsmod.content.quest.area.draynor.ErnestProgress.Companion.LAMP
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestProgressState
 import org.rsmod.content.quest.manager.QuestScript
-import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.rewards
+import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.proj.ProjAnim
@@ -156,15 +156,16 @@ constructor(
 
     private suspend fun ProtectedAccess.rubLamp(slot: Int) {
         if (!progress.canUseLamp(player)) return
-        val stat = chooseLampSkill("Choose the stat you wish to be advanced!", minLevel = 1) ?: return
-        val name = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
-        if (!progress.spendLamp(this, slot)) return
-        statAdvance(stat, LAMP_XP.toDouble())
-        soundSynth("synth.found_gem")
-        mesbox(
-            "<col=0000ff>Your wish has been granted!</col><br>" +
-                "You have been awarded $LAMP_XP $name experience!"
-        )
+        withLampSkill("Choose the stat you wish to be advanced!", minLevel = 1) { stat ->
+            val name = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
+            if (!progress.spendLamp(this, slot)) return@withLampSkill
+            statAdvance(stat, LAMP_XP.toDouble())
+            soundSynth("synth.found_gem")
+            mesbox(
+                "<col=0000ff>Your wish has been granted!</col><br>" +
+                    "You have been awarded $LAMP_XP $name experience!"
+            )
+        }
     }
 
     private suspend fun Dialogue.oddenstein(npc: Npc) {

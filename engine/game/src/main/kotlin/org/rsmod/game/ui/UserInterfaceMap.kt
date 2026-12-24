@@ -26,6 +26,10 @@ public class UserInterfaceMap(
 
     public var frameResizable: Boolean = false
 
+    public var clientPlatform: ClientPlatform = ClientPlatform.DESKTOP
+
+    public var clientOs: ClientOs = ClientOs.UNKNOWN
+
     public var frameWidth: Int = 0
         private set
 
