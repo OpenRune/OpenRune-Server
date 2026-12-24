@@ -73,7 +73,7 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
         if (wouldSkull(attacker, target)) {
             attacker.applySkull(SkullSource.COMBAT)
         } else if (attacker.isSkulled()) {
-            attacker.attr[SKULL_SOURCE] = SkullSource.COMBAT
+            attacker.skullSource = SkullSource.COMBAT
             attacker.softTimer("timer.skull_timer", SkullSource.COMBAT.timerTicks)
             attacker.refreshSkullIcon()
         }
@@ -98,7 +98,7 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
         if (!attacker.isSkulled()) {
             attacker.applySkull(SkullSource.COMBAT)
         } else {
-            attacker.attr[SKULL_SOURCE] = SkullSource.COMBAT
+            attacker.skullSource = SkullSource.COMBAT
             attacker.softTimer("timer.skull_timer", SkullSource.COMBAT.timerTicks)
             attacker.refreshSkullIcon()
         }

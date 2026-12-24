@@ -70,11 +70,8 @@ class GameValProvider(
 
         listOfNotNull(contentDir, apiDir).forEach { dir ->
             dir.walk()
-                .filter {
-                    it.isFile &&
-                        it.name == "gamevals.toml" &&
-                        !it.isGeneratedOutputPath()
-                }
+                .onEnter { it.name !in GENERATED_DIRS }
+                .filter { it.name == "gamevals.toml" && it.isFile }
                 .forEach(::processGameValToml)
         }
 
@@ -415,10 +412,7 @@ class GameValProvider(
     }
 }
 
-private fun File.isGeneratedOutputPath(): Boolean {
-    val normalized = invariantSeparatorsPath
-    return "/build/" in normalized || "/out/" in normalized || "/target/" in normalized
-}
+private val GENERATED_DIRS = setOf("build", "out", "target")
 
 private fun File.lineSeparator(): String =
     if (exists() && readText().contains("\r\n")) "\r\n" else "\n"

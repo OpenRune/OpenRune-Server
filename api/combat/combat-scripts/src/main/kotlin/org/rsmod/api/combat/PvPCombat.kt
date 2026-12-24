@@ -249,7 +249,7 @@ constructor(
         val projanim = manager.spawnProjectile(player, target, travelSpotanim, projanimType)
         val (serverDelay, clientDelay) = projanim.durations
 
-        val damage = manager.rollRangedDamage(player, target, attack)
+        val damage = manager.rollRangedDamage(player, target, attack, clientDelay = clientDelay, ammo = quiverType.takeUnless { usingThrown })
         manager.giveCombatXp(player, target, attack, damage)
 
         val hitAmmoObj = if (usingThrown) null else quiverType

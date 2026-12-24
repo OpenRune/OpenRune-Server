@@ -10,6 +10,7 @@ import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.hit.FULL_STYLE_PROTECTION
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onNpcQueue
@@ -59,6 +60,7 @@ internal constructor(
         }
         val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.playerList) } ?: return
         deps.runAbility(npc, attacker, PROTECT_ABILITIES.getValue(style))
+        hit.penetration = FULL_STYLE_PROTECTION
     }
 
     private fun protectValue(type: HitType): Int? =

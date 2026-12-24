@@ -10,15 +10,18 @@ public class PlayerBuildAreaProcessor {
     }
 
     private fun Player.processBuildAreaChange() {
+        if (regionUid == null) {
+            sceneBuildArea = null
+        }
         val rebuildBuildArea =
             regionRebuildPending ||
-                BuildAreaUtils.isOutsideOfBuildArea(rootCoords, buildArea)
+                (sceneBuildArea == null && BuildAreaUtils.isOutsideOfBuildArea(rootCoords, buildArea))
         if (rebuildBuildArea) {
             enterBuildArea()
         }
     }
 
     private fun Player.enterBuildArea() {
-        buildArea = BuildAreaUtils.calculateBuildArea(ZoneKey.from(rootCoords))
+        buildArea = sceneBuildArea?.base ?: BuildAreaUtils.calculateBuildArea(ZoneKey.from(rootCoords))
     }
 }
