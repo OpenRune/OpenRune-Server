@@ -28,6 +28,7 @@ import org.rsmod.content.skills.smithing.util.SmithingData
 import org.rsmod.content.skills.smithing.util.SmithingProductMeta
 import org.rsmod.content.skills.smithing.util.SmithingUtils
 import org.rsmod.content.skills.smithing.util.SmithingUtils.hasHammer
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -46,6 +47,8 @@ constructor(
     )
 
     private var ProtectedAccess.smithingBarType by intVarBit(SmithingData.SMITHING_BAR_TYPE_VARBIT)
+    private var ProtectedAccess.smithingBarLastType by intVarBit("varbit.smithing_bar_lasttype")
+    private var ProtectedAccess.smithingItemLastType by intVarBit("varbit.smithing_item_lasttype")
 
     override fun ScriptContext.startup() {
         hammers.forEach { hammer ->
@@ -119,6 +122,12 @@ constructor(
         if (denial != null) {
             mes(denial)
             return
+        }
+
+        SmithingData.barIndexFor(bar)?.let { smithingBarLastType = it }
+        val productIndex = SmithingData.smithingButtonComponents.indexOf(componentString) + 1
+        if (productIndex > 0) {
+            smithingItemLastType = productIndex
         }
 
         ifCloseSub(SmithingData.SMITHING_INTERFACE)
@@ -237,8 +246,14 @@ constructor(
             resetAnim()
             return
         }
-        spam(forgedMessage(meta))
+        val tutorialDagger = player.isInTutorial && meta.product.internalName == "obj.bronze_dagger"
+        if (!tutorialDagger) {
+            spam(forgedMessage(meta))
+        }
     }
+
+    private val Player.isInTutorial: Boolean
+        get() = vars["varp.tutorial"] in 1 until 1000
 
     private fun forgedMessage(meta: SmithingProductMeta): String {
         val item = meta.name.removePrefix("${meta.bar.prefix} ")

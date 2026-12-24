@@ -195,8 +195,20 @@ public class Dialogue(
     }
 
     /** @see [ProtectedAccess.chatNpc] */
-    public suspend fun chatNpc(mesanim: MesAnimType, text: String) {
-        access.chatNpc(npcOrThrow(), mesanim, text, faceFar = faceFar)
+    public suspend fun chatNpc(
+        mesanim: MesAnimType,
+        text: String,
+        onShown: (() -> Unit)? = null,
+        waitForInput: Boolean = true,
+    ) {
+        access.chatNpc(
+            npcOrThrow(),
+            mesanim,
+            text,
+            faceFar = faceFar,
+            onShown = onShown,
+            waitForInput = waitForInput,
+        )
     }
 
     /** @see [ProtectedAccess.chatNpcNoTurn] */

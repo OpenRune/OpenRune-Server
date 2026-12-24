@@ -23,6 +23,7 @@ import net.rsprot.protocol.game.outgoing.interfaces.IfSetNpcHead
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetNpcHeadActive
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetPlayerHead
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetPosition
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetRotateSpeed
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.TriggerOnDialogAbort
@@ -218,6 +219,14 @@ public fun Player.ifCloseModals(eventBus: EventBus) {
     }
 }
 
+public fun Player.ifResendModal(interf: String): Boolean {
+    val interfaceID = interf.asRSCM(RSCMType.INTERFACE)
+    val entry = ui.modals.entries().firstOrNull { it.value == interfaceID } ?: return false
+    val translated = ui.translate(Component(entry.key))
+    client.write(IfOpenSub(translated.parent, translated.child, interfaceID, IfSubType.Modal.id))
+    return true
+}
+
 /**
  * Resends the server's current interface layout and event masks to this client.
  *
@@ -265,6 +274,10 @@ public fun Player.ifSetText(internal: String, text: String) {
 public fun Player.ifSetHide(internal: String, hide: Boolean) {
     val target = ServerCacheManager.fromComponent(internal)
     client.write(IfSetHide(target.interfaceId, target.component, hide))
+}
+
+public fun Player.ifSetPosition(internal: String, x: Int, y: Int) {
+    client.write(IfSetPosition(internal.asRSCM(RSCMType.COMPONENT), x, y))
 }
 
 public fun Player.ifOpenTop(topLevel: String) {

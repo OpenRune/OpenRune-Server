@@ -4,7 +4,6 @@ import dev.openrune.definition.type.widget.IfEvent
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetEvents
-import org.rsmod.api.player.ui.ifSetHide
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 
@@ -176,8 +175,6 @@ internal object TutorialTabs {
         if (!player.ui.containsOverlay(tab.interf)) {
             player.ifOpenOverlay(tab.interf, tab.target, eventBus)
         }
-        player.ifSetHide(tab.stone, false)
-        player.ifSetHide(tab.icon, false)
         player.ifSetEvents(tab.stone, -1..-1, *tab.events)
     }
 
@@ -185,8 +182,6 @@ internal object TutorialTabs {
         if (player.ui.containsOverlay(tab.interf)) {
             player.ifCloseSub(tab.interf, eventBus)
         }
-        player.ifSetHide(tab.stone, true)
-        player.ifSetHide(tab.icon, true)
         player.ifSetEvents(tab.stone, -1..-1)
     }
 }

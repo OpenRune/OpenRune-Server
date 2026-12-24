@@ -17377,6 +17377,7 @@ defence = 3
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.newbiegiantrat2"
@@ -17395,6 +17396,7 @@ defence = 3
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.newbiegiantrat3"
@@ -17413,6 +17415,7 @@ defence = 3
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.newbiechicken"
@@ -17426,3 +17429,4 @@ respawnRate = 25
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"

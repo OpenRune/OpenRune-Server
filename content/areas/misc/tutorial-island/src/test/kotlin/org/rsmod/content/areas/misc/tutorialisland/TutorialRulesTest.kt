@@ -1,7 +1,5 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
-import com.google.inject.AbstractModule
-import com.google.inject.multibindings.Multibinder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -10,7 +8,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.invtx.invAdd
-import org.rsmod.api.player.hook.HeldEquipValidateHook
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.map.CoordGrid
@@ -19,7 +16,7 @@ import org.rsmod.map.CoordGrid
 class TutorialRulesTest {
     @Test
     fun GameTestState.`logs advance the woodcutting stage`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.AXE_GIVEN
             player.invAdd(player.inv, TutorialObj.LOGS, 1)
             assertEquals(TutorialStage.LOGS_CUT, rules.nextStage(player))
@@ -27,7 +24,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`copper can be mined before tin`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.MINING_GUIDE_TALKED
             player.invAdd(player.inv, TutorialObj.COPPER_ORE, 1)
             assertEquals(TutorialStage.COPPER_MINED_FIRST, rules.nextStage(player))
@@ -38,7 +35,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`the journal only shows reached sections`() =
-        runInjectedGameTest(TutorialQuest::class, TestHooks()) { quest ->
+        runInjectedGameTest(TutorialQuest::class) { quest ->
             player.tutorialStage = TutorialStage.SWORD_EQUIPPED
             var log = ""
             player.withProtectedAccess { log = quest.questLog(this) }
@@ -51,7 +48,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`the mining journal uses the captured wording`() =
-        runInjectedGameTest(TutorialQuest::class, TestHooks()) { quest ->
+        runInjectedGameTest(TutorialQuest::class) { quest ->
             player.tutorialStage = TutorialStage.DAGGER_SMITHED
             var log = ""
             player.withProtectedAccess { log = quest.questLog(this) }
@@ -62,7 +59,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`the completed journal has the post-completion lines last`() =
-        runInjectedGameTest(TutorialQuest::class, TestHooks()) { quest ->
+        runInjectedGameTest(TutorialQuest::class) { quest ->
             player.tutorialStage = TutorialStage.LEFT_ISLAND
             var log = ""
             player.withProtectedAccess { log = quest.completedLog(this) }
@@ -74,7 +71,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`the bank journal starts with the bank objective`() =
-        runInjectedGameTest(TutorialQuest::class, TestHooks()) { quest ->
+        runInjectedGameTest(TutorialQuest::class) { quest ->
             player.tutorialStage = TutorialStage.BANK_OPENED
             var log = ""
             player.withProtectedAccess { log = quest.questLog(this) }
@@ -84,7 +81,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`the bank journal completes after the account guide`() =
-        runInjectedGameTest(TutorialQuest::class, TestHooks()) { quest ->
+        runInjectedGameTest(TutorialQuest::class) { quest ->
             player.tutorialStage = TutorialStage.ACCOUNT_GUIDE_DONE
             var log = ""
             player.withProtectedAccess { log = quest.questLog(this) }
@@ -93,7 +90,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`a bronze bar advances the smelting stage`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.COPPER_MINED
             player.invAdd(player.inv, TutorialObj.BRONZE_BAR, 1)
             assertEquals(TutorialStage.BAR_SMELTED, rules.nextStage(player))
@@ -101,7 +98,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`a smithed dagger advances from the bar stage`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.BAR_SMELTED
             player.invAdd(player.inv, TutorialObj.BRONZE_DAGGER, 1)
             assertEquals(TutorialStage.DAGGER_SMITHED, rules.nextStage(player))
@@ -109,7 +106,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`an equipped sword alone does not advance the combat stage`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.COMBAT_GUIDE_SWORD
             player.invAdd(player.worn, TutorialObj.BRONZE_SWORD, 1)
             assertNull(rules.nextStage(player))
@@ -117,7 +114,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`an equipped sword and shield advance the combat stage`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.COMBAT_GUIDE_SWORD
             player.invAdd(player.worn, TutorialObj.BRONZE_SWORD, 1)
             player.invAdd(player.worn, TutorialObj.WOODEN_SHIELD, 1)
@@ -126,7 +123,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`entering the quest house advances the quest stage`() =
-        runInjectedGameTest(TutorialRules::class, TestHooks()) { rules ->
+        runInjectedGameTest(TutorialRules::class) { rules ->
             player.tutorialStage = TutorialStage.QUEST_HOUSE_ENTERED
             player.coords = CoordGrid(3086, 3125, 0)
             assertEquals(TutorialStage.QUEST_HOUSE_INSIDE, rules.nextStage(player))
@@ -134,7 +131,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`tutorial xp stops at level three`() =
-        runInjectedGameTest(TutorialXpMod::class, TestHooks()) { mod ->
+        runInjectedGameTest(TutorialXpMod::class) { mod ->
             player.tutorialStage = TutorialStage.SHRIMP_CAUGHT
             repeat(30) { player.tutorialStatAdvance("stat.fishing", 10.0) }
 
@@ -149,7 +146,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`tutorial xp normalizes the realm rate`() =
-        runInjectedGameTest(TutorialXpMod::class, TestHooks()) { mod ->
+        runInjectedGameTest(TutorialXpMod::class) { mod ->
             player.tutorialStage = TutorialStage.SHRIMP_CAUGHT
             player.xpRate = 150.0
             player.globalXpRate = 1.0
@@ -159,7 +156,7 @@ class TutorialRulesTest {
 
     @Test
     fun GameTestState.`exit grants the completion kit and clears the bank`() =
-        runInjectedGameTest(TutorialExit::class, TestHooks()) { exit ->
+        runInjectedGameTest(TutorialExit::class) { exit ->
             player.tutorialStage = TutorialStage.READY_TO_LEAVE
             player.adventurePaths = 2
             player.invAdd(player.inv, TutorialObj.SHRIMP, 1)
@@ -188,10 +185,4 @@ class TutorialRulesTest {
             assertEquals(10_000, player.runEnergy)
             assertEquals(1, player.tutorialFreeStuffCheck)
         }
-
-    private class TestHooks : AbstractModule() {
-        override fun configure() {
-            Multibinder.newSetBinder(binder(), HeldEquipValidateHook::class.java)
-        }
-    }
 }

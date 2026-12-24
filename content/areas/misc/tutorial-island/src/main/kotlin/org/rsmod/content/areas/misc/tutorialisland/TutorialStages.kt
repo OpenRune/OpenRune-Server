@@ -24,6 +24,20 @@ internal var Player.adventurePaths by intVarBit("varbit.adventurepath_player_par
 internal var Player.usedHomeTeleport by intVarBit("varbit.steam_used_home_teleport")
 internal var Player.chatoverlayAllowMesOverlap by
     intVarBit("varbit.chatoverlay_allowmesoverlap")
+internal var Player.tutorialSanity by intVarBit("varbit.sanity")
+internal var Player.tutorialHotkey0 by intVarBit("varbit.osm_hotkey_0")
+internal var Player.tutorialMobileMinimenuIcon by
+    intVarBit("varbit.settings_mobile_minimenu_icon_enabled")
+internal var Player.tutorialMagicFilterBlockLackLevel by
+    intVarBit("varbit.magic_filter_blocklacklevel")
+internal var Player.tutorialBankShowIncinerator by intVarBit("varbit.bank_showincinerator")
+internal var Player.tutorialLevelUpChatboxList by
+    intVarBit("varbit.option_level_up_chatbox_list")
+internal var Player.combatWeaponCategory by intVarBit("varbit.combat_weapon_category")
+internal var Player.pollPlayerShouldVote by intVarBit("varbit.poll_playershouldvote")
+internal var Player.pollAccessLocation by intVarBit("varbit.poll_access_location")
+internal var Player.pollVoteStatus by intVarBit("varbit.poll_vote_status")
+internal var Player.pollPollRunning by intVarBit("varbit.poll_pollrunning")
 
 internal val RUN_TOGGLED = AttributeKey<Boolean>(temp = true)
 internal val LAST_RUN_STATE = AttributeKey<Int>(temp = true)
@@ -51,6 +65,14 @@ internal object TutorialExperience {
             else -> null
         }
 }
+
+internal val Player.adventurePathEligible: Boolean
+    get() =
+        tutorialExperience == TutorialExperience.NEW ||
+            tutorialExperience == TutorialExperience.RETURNING
+
+internal val Player.isBrandNewPlayer: Boolean
+    get() = tutorialExperience == TutorialExperience.NEW
 
 internal val Player.inTutorial: Boolean
     get() = tutorialStage in TutorialStage.START until TutorialStage.LEFT_ISLAND
@@ -147,6 +169,7 @@ internal object TutorialStage {
 internal object TutorialCoords {
     val START = CoordGrid(3094, 3107, 0)
     val LUMBRIDGE = CoordGrid(3232, 3232, 0)
+    val LUMBRIDGE_DEFAULT = CoordGrid(3221, 3218, 0)
     val QUEST_HOUSE = CoordGrid(3086, 3125, 0)
     val CELLAR = CoordGrid(3088, 9520, 0)
 }

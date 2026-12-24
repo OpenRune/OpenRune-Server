@@ -106,15 +106,16 @@ internal class TutorialQuest :
             stage < TutorialStage.BREAD_BAKED -> Unit
             stage < TutorialStage.QUEST_GUIDE_TALKED ->
                 line(
-                    "I should speak to the Quest Guide in the house to the north to learn about " +
-                        "quests.",
+                    "I should speak to the <col=800000>Quest Guide<col=000080> in the house to " +
+                        "the north to learn about quests.",
                 )
             stage < TutorialStage.QUEST_GUIDE_DONE ->
                 line(
-                    "The Quest Guide is teaching me about the quest list and quest journals. " +
-                        "The journals are useful tools for tracking my progress through quests " +
-                        "in Gielinor, and I can keep reminders here of what I have to do next. " +
-                        "Right now I should speak to the Quest Guide again!",
+                    "The <col=800000>Quest Guide<col=000080> is teaching me about the quest list " +
+                        "and quest journals. The journals are useful tools for tracking my " +
+                        "progress through quests in Gielinor, and I can keep reminders here of " +
+                        "what I have to do next. Right now I should speak to the " +
+                        "<col=800000>Quest Guide<col=000080> again!",
                 )
             else ->
                 strike(

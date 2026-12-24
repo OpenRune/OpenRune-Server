@@ -18,7 +18,12 @@ internal object GamePersistenceRscmKeys {
         return varpId?.takeIf { it >= 0 && ServerCacheManager.getVarp(it) != null }
     }
 
-    fun encodeVarpKey(varpId: Int): String = RSCM.getReverseMapping(RSCMType.VARP, varpId)
+    fun encodeVarpKey(varpId: Int): String =
+        try {
+            RSCM.getReverseMapping(RSCMType.VARP, varpId)
+        } catch (_: IllegalStateException) {
+            varpId.toString()
+        }
 
     /** Returns the inv map key string (same as [org.rsmod.game.inv.Inventory.internalName]). */
     fun decodeInvTypeKey(db: String): String {

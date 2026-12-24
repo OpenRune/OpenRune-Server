@@ -31,6 +31,12 @@ class JournalTabScript @Inject constructor(private val eventBus: EventBus) : Plu
             player.switchJournalTab(SideJournalTab.Tasks)
         }
 
+        onIfOverlayButton("component.side_journal:adventurepath_list") {
+            if (it.op == IfButtonOp.Op1) {
+                player.switchJournalTab(SideJournalTab.AdventurePaths)
+            }
+        }
+
         onIfOverlayButton("component.toplevel_osrs_stretch:stone2") { player.selectStoneOp(it.op) }
     }
 
