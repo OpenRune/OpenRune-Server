@@ -132,20 +132,25 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
         }
     }
 
-    // TODO(content): Jim's lines and the Move Cargo to Bank interface for a hold that has cargo
-    // aren't captured, so the cargo goes straight to the bank with game messages.
+    // TODO(content): Jim's lines, the Move Cargo to Bank window and its confirmation, the choice
+    // of another boat at the port and which ports have a deposit box aren't captured. Until they
+    // are, the crewmate banks the boat left at this dock after a plain yes or no.
     private suspend fun Dialogue.bankCargo(crew: Crewmate) {
+        if (Crew.deckhandiness(player, crew) < BANK_CARGO_DECKHANDINESS) {
+            access.mes("${crew.name} needs a Deckhandiness of at least $BANK_CARGO_DECKHANDINESS to bank your cargo.")
+            return
+        }
         val port = CrewDeck.waitingPort(player)
-        val holds =
-            PlayerBoats.all(player)
-                .filter { port != null && it.portId == port.portId }
-                .map { CargoHold.inventory(player, it.slot) }
-                .filter(CargoHold::hasCargo)
-        if (holds.isEmpty()) {
+        val boat = PlayerBoats.get(player, player.vars[LAST_BOAT])?.takeIf { port != null && it.portId == port.portId }
+        val hold = boat?.let { CargoHold.inventory(player, it.slot) }?.takeIf(CargoHold::hasBankable)
+        if (hold == null) {
             chatNpc(neutral, "Yer hold's already empty, Cap'n.")
             return
         }
-        val left = holds.sumOf { CargoHold.bank(player, it) }
+        if (!choice2("Yes, bank the cargo.", true, "No.", false, title = "Bank your cargo?")) {
+            return
+        }
+        val left = CargoHold.bank(player, hold)
         access.mes(
             if (left == 0) {
                 "${crew.name} moves your cargo to your bank."
@@ -1043,6 +1048,8 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
         }
 
         const val INTERFACE = "interface.sailing_crew"
+        const val LAST_BOAT = "varbit.sailing_last_personal_boat_boarded"
+        const val BANK_CARGO_DECKHANDINESS = 2
         const val VARBIT_BUSY = "varbit.busy"
 
         const val REGISTRAR = "npc.sailing_crew_manager"

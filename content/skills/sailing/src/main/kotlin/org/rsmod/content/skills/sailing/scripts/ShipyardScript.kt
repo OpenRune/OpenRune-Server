@@ -5,6 +5,7 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.enums.EnumTypeMap
 import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
@@ -87,7 +88,10 @@ constructor(
      */
     internal data class BuildArgs(val row: Int, val unused: Int) : IfScriptArgs
 
+    private lateinit var assistanceFees: EnumTypeMap<Int, Int>
+
     override fun ScriptContext.startup() {
+        assistanceFees = enum("enum_5901")
         entrance.customise = { port -> chooseAndEnter(port) }
         for (port in SailingPorts.shipwrights) {
             val npc = port.shipwright ?: continue
@@ -504,7 +508,7 @@ constructor(
     private fun ProtectedAccess.assistanceFee(sailingLevel: Int, constructionLevel: Int, coinsAlternative: Boolean): Int? {
         val sawBoost = if (inv.count(CRYSTAL_SAW) > 0 || worn.count(CRYSTAL_SAW) > 0) CRYSTAL_SAW_BOOST else 0
         val construction = stat(CONSTRUCTION) + sawBoost
-        val fee = if (construction >= constructionLevel || !coinsAlternative) 0 else ASSISTANCE_FEES[constructionLevel]
+        val fee = if (construction >= constructionLevel || !coinsAlternative) 0 else assistanceFees[constructionLevel]
         if (stat(SAILING) < sailingLevel || (construction < constructionLevel && (fee == null || fee == 0))) {
             mes(
                 "You need a Sailing level of $sailingLevel and a Construction level of " +
@@ -741,6 +745,5 @@ constructor(
         const val COINS = "obj.coins"
         const val CRYSTAL_SAW = "obj.eyeglo_crystal_saw"
         const val CRYSTAL_SAW_BOOST = 3
-        val ASSISTANCE_FEES by lazy { enum<Int, Int>("enum_5901") }
     }
 }

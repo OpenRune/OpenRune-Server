@@ -21,7 +21,7 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
     override fun ScriptContext.startup() {
         onOpNpc1(BRASS_HAND_HARRY) { talkBrassHandHarry(it.npc) }
         onOpNpc1(STEVE_BEANIE) { talkSteveBeanie(it.npc) }
-        onOpNpc3(STEVE_BEANIE) { openPub() }
+        onOpNpc3(STEVE_BEANIE) { openPub(it.npc) }
         onPlayerShopBuyPrepare {
             if (shop.inv.type.id == PUB_INV_ID) {
                 depletesStock = false
@@ -168,7 +168,7 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
                     1 -> {
                         chatPlayer(happy, "Let's see what you have.")
                         chatNpc(happy, "Aye!")
-                        openPub()
+                        openPub(npc)
                         return@startDialogue
                     }
                     2 -> {
@@ -210,16 +210,9 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
     }
 
     // TODO(content): the whirlpool surprise (300 coins) once the player has claimed it from
-    // Rum-dashed Ralph. The stock never runs out and prices are the items' own values.
-    private fun ProtectedAccess.openPub() {
-        shops.open(
-            player = player,
-            title = PUB_NAME,
-            shopInv = PUB_INV,
-            buyPercentage = PUB_PERCENTAGE,
-            sellPercentage = PUB_PERCENTAGE,
-            changePercentage = PUB_CHANGE_PERCENTAGE,
-        )
+    // Rum-dashed Ralph. The stock never runs out; Steve's shop parameters set the prices.
+    private fun ProtectedAccess.openPub(steve: Npc) {
+        shops.open(player, steve, PUB_NAME, PUB_INV)
     }
 
     private fun ProtectedAccess.count99s(): Int =
@@ -231,8 +224,6 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         private const val PUB_NAME = "The Pandemonium"
         private const val PUB_INV = "inv.pub_pandemonium"
         private val PUB_INV_ID = PUB_INV.asRSCM(RSCMType.INV)
-        private const val PUB_PERCENTAGE = 100.0
-        private const val PUB_CHANGE_PERCENTAGE = 0.0
         private const val SAILING = "stat.sailing"
         private const val COINS = "obj.coins"
         private const val MAX_LEVEL = 99
