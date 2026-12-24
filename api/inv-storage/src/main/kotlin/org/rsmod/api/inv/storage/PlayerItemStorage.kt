@@ -69,6 +69,11 @@ constructor(private val hooks: Set<@JvmSuppressWildcards PlayerItemStorageHook>)
         return removed
     }
 
+    public fun incomingSpace(player: Player, inventory: Inventory, itemInternal: String): Int {
+        val ctx = PlayerItemStorageContext(player, inventory, itemInternal)
+        return hooks.sumOf { if (it.shouldProcess(ctx)) it.space(ctx) else 0 }
+    }
+
     public fun storeIncoming(
         player: Player,
         inventory: Inventory,

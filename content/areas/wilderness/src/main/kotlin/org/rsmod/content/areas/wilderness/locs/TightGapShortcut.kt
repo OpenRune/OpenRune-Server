@@ -2,7 +2,9 @@ package org.rsmod.content.areas.wilderness.locs
 
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -12,6 +14,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * three steps through are forced rather than routed, bookended by the sidestep animations.
  */
 class TightGapShortcut : PluginScript() {
+    private val Player.faladorEasyDiaryComplete by boolVarBit("varbit.falador_diary_easy_complete")
+
     override fun ScriptContext.startup() {
         onOpLoc1("loc.burthorpe_diary_shortcut") { squeeze() }
     }
@@ -22,15 +26,23 @@ class TightGapShortcut : PluginScript() {
             mes("You need an Agility level of $GAP_AGILITY to negotiate this obstacle.")
             return
         }
+        if (!player.faladorEasyDiaryComplete) {
+            // UNVERIFIED: Refusal message text (wiki description).
+            mes("You need to complete the easy Falador Diary to use this shortcut.")
+            return
+        }
         val westbound = coords.z < WEST_END.z
         val path = if (westbound) WESTBOUND else EASTBOUND
 
         anim(ENTER_SEQ)
-        soundSynth("synth.balancing_ledge", loops = SQUEEZE_LOOPS)
         var from = coords
-        for (step in path) {
+        for (index in path.indices) {
+            val step = path[index]
             exactMove(from, step, 0, STEP_CYCLES, facing(from, step))
-            delay(1)
+            if (index == 1) {
+                soundSynth("synth.balancing_ledge", loops = SQUEEZE_LOOPS)
+            }
+            delay(if (index == path.lastIndex) 2 else 1)
             from = step
         }
         anim(LEAVE_SEQ)

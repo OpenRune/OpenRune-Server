@@ -3,9 +3,6 @@ package org.rsmod.api.specials
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.types.ProjAnimType
-import dev.openrune.types.aconverted.SpotanimType
-import dev.openrune.types.aconverted.SynthType
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.styles.MagicAttackStyle
@@ -187,6 +184,8 @@ constructor(
         attackStyle: RangedAttackStyle? = attack.style,
         blockType: RangedAttackType? = attack.type,
         boltSpecDamage: Int = 0,
+        clientDelay: Int = 0,
+        forceBoltEffect: Boolean = false,
     ): Int =
         manager.rollRangedDamage(
             source = source.player,
@@ -198,6 +197,8 @@ constructor(
             attackStyle = attackStyle,
             blockType = blockType,
             boltSpecDamage = boltSpecDamage,
+            clientDelay = clientDelay,
+            forceBoltEffect = forceBoltEffect,
         )
 
     /** @see [PlayerAttackManager.rollRangedAccuracy] */

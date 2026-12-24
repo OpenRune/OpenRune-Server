@@ -1,6 +1,5 @@
 package org.rsmod.api.net.rsprot
 
-import net.rsprot.protocol.api.Session
 import net.rsprot.protocol.game.outgoing.info.Infos
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoPacket
 import net.rsprot.protocol.game.outgoing.info.util.BuildArea
@@ -26,7 +25,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
 class RspCycle(
-    private val session: Session<Player>,
+    private val client: RspClient,
     private val infos: Infos,
     private val regions: RegionRegistry,
     private val worldEntities: WorldEntityList = WorldEntityList(),
@@ -42,7 +41,7 @@ class RspCycle(
 
     private var cachedRegionZoneProvider: RebuildRegionV2.RebuildRegionZoneProvider? = null
 
-    private val decks = DeckSync(session::queue)
+    private val decks = DeckSync(client::write)
 
     private val playerInfo
         get() = infos.playerInfo
@@ -64,7 +63,7 @@ class RspCycle(
 
     private fun Player.queueRebuildLogin() {
         val rebuild = RebuildLoginV2(x shr 3, z shr 3, worldArea, playerInfo)
-        session.queue(rebuild)
+        client.write(rebuild)
     }
 
     override fun update(player: Player) {
@@ -77,30 +76,30 @@ class RspCycle(
         val infoPackets = infos.getPackets()
         val rootPackets = infoPackets.rootWorldInfoPackets
 
-        session.queue(rootPackets.activeWorld)
-        session.queue(rootPackets.npcUpdateOrigin)
-        session.queuePacketResult(rootPackets.worldEntityInfo)
-        session.queuePacketResult(rootPackets.playerInfo)
-        session.queueNpcInfoPacket(rootPackets.npcInfo)
+        client.write(rootPackets.activeWorld)
+        client.write(rootPackets.npcUpdateOrigin)
+        client.queuePacketResult(rootPackets.worldEntityInfo)
+        client.queuePacketResult(rootPackets.playerInfo)
+        client.queueNpcInfoPacket(rootPackets.npcInfo)
 
         decks.flush(
             removed = infoPackets.removedWorldIndices,
             worlds = infoPackets.activeWorlds,
             entityOf = { worldEntities[it.worldId] },
             isAdded = { it.added },
-            activate = { session.queue(it.activeWorld) },
+            activate = { client.write(it.activeWorld) },
             rebuild = { world, entity ->
-                session.queue(world.npcUpdateOrigin)
+                client.write(world.npcUpdateOrigin)
                 rebuildWorldEntity(entity)
-                session.queueNpcInfoPacket(world.npcInfo)
+                client.queueNpcInfoPacket(world.npcInfo)
             },
             refresh = { world ->
-                session.queue(world.npcUpdateOrigin)
-                session.queueNpcInfoPacket(world.npcInfo)
+                client.write(world.npcUpdateOrigin)
+                client.queueNpcInfoPacket(world.npcInfo)
             },
         )
 
-        session.queue(rootPackets.activeWorld)
+        client.write(rootPackets.activeWorld)
     }
 
     override fun release() {
@@ -115,13 +114,11 @@ class RspCycle(
         }
     }
 
-    private fun <T : OutgoingGameMessage> Session<Player>.queuePacketResult(
-        result: PacketResult<T>
-    ) {
-        queue(result.getOrThrow())
+    private fun <T : OutgoingGameMessage> RspClient.queuePacketResult(result: PacketResult<T>) {
+        write(result.getOrThrow())
     }
 
-    private fun Session<Player>.queueNpcInfoPacket(result: PacketResult<NpcInfoPacket>) {
+    private fun RspClient.queueNpcInfoPacket(result: PacketResult<NpcInfoPacket>) {
         if (result.isEmpty()) {
             result.safeReleaseOrThrow()
             return
@@ -171,13 +168,25 @@ class RspCycle(
             }
         }
 
+        val scene = sceneBuildArea
+        if (scene != null) {
+            val zoneProvider = createSceneZoneProvider(scene.zones)
+            val rebuild =
+                RebuildRegionV2(scene.center.x, scene.center.z, scene.reload, zoneProvider)
+            knownBuildArea = buildArea
+            knownRegionUid = regionUid
+            cachedRegionZoneProvider = null
+            client.write(rebuild)
+            return
+        }
+
         if (regionUid == null) {
             val root = rootCoords
             val rebuild = RebuildNormalV3(root.x shr 3, root.z shr 3, worldArea)
             knownBuildArea = buildArea
             knownRegionUid = null
             cachedRegionZoneProvider = null
-            session.queue(rebuild)
+            client.write(rebuild)
             return
         }
 
@@ -200,7 +209,25 @@ class RspCycle(
         val rebuild = RebuildRegionV2(x shr 3, z shr 3, true, zoneProvider)
         knownBuildArea = buildArea
         cachedRegionZoneProvider = zoneProvider
-        session.queue(rebuild)
+        client.write(rebuild)
+    }
+
+    private fun createSceneZoneProvider(
+        zones: Map<ZoneKey, RegionZoneCopy>,
+    ): RebuildRegionV2.RebuildRegionZoneProvider {
+        val references =
+            zones.mapValues { (_, copyZone) ->
+                val reference = ReferenceZone(copyZone.packed)
+                RebuildRegionZone(
+                    zoneX = reference.zoneX,
+                    zoneZ = reference.zoneZ,
+                    level = reference.level,
+                    rotation = reference.rotation,
+                )
+            }
+        return RebuildRegionV2.RebuildRegionZoneProvider { zoneX, zoneZ, level ->
+            references[ZoneKey(zoneX, zoneZ, level)]
+        }
     }
 
     /** Builds the deck scene of a world entity freshly added to the player's view. */
@@ -221,7 +248,7 @@ class RspCycle(
             }
         val rebuild =
             RebuildWorldEntityV2(base.x, base.z, entity.zoneWidth, entity.zoneLength, provider)
-        session.queue(rebuild)
+        client.write(rebuild)
     }
 
     private fun createRegionZoneProvider(region: Region): RebuildRegionV2.RebuildRegionZoneProvider {

@@ -1,7 +1,9 @@
 package org.rsmod.content.quest.area.varrock.demonslayer
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
@@ -10,6 +12,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.CamShakeAxis
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -30,6 +33,7 @@ import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.SILVERLIGHT
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.WORDS
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.content.quest.manager.questScrollClosesFade
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -40,6 +44,7 @@ import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -60,6 +65,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val aiPlayerInteractions: AiPlayerInteractions,
     private val playerList: PlayerList,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript() {
 
     private class Session(val player: Player, val region: Region) {
@@ -85,12 +91,13 @@ constructor(
         }
 
         val delrith = npcType(DELRITH)
+        val weakened = npcType(WEAKENED)
         onModifyNpcHit(delrith) {
             if (hit.attacker()?.righthand.isType(SILVERLIGHT) == true) {
                 hit.damage *= 2
             }
         }
-        onNpcHit(delrith) { if (npc.hitpoints <= 0) weaken(npc) }
+        onNpcHit(delrith) { if (npc.hitpoints == 0) queueWeakening(npc, weakened) }
         onOpNpc1(WEAKENED) { banish(it.npc) }
     }
 
@@ -260,22 +267,36 @@ constructor(
         return npc
     }
 
-    private fun weaken(delrith: Npc) {
-        delrith.clearQueue(DEATH_QUEUE)
+    private fun queueWeakening(delrith: Npc, weakened: NpcServerType) {
         val session = sessions.values.firstOrNull { it.delrith === delrith } ?: return
-        val weakened = Npc(WEAKENED, delrith.coords)
-        if (delrith.isSlotAssigned) npcRepo.del(delrith, Int.MAX_VALUE)
-        session.npcs.remove(delrith)
-        npcRepo.add(weakened, SCENE_TICKS)
-        weakened.noneMode()
-        session.npcs += weakened
-        session.delrith = weakened
+        delrith.clearQueue(DEATH_QUEUE)
+        delrith.killingHit = null
+        if (delrith.ignoreCombatInteractions) return
+        delrith.ignoreCombatInteractions = true
+        delrith.resetMovement()
+        delrith.lifecycleDelCycle = delrith.currentMapClock + SCENE_TICKS
+        // Keep the lethal hitsplat on the combat form until the following tick.
+        worldQueues.add(1) { weaken(session, delrith, weakened) }
+    }
+
+    @OptIn(InternalApi::class)
+    private fun weaken(session: Session, delrith: Npc, weakened: NpcServerType) {
+        if (!delrith.isSlotAssigned) return
+        delrith.queueList.clear()
+        delrith.clearTimer("timer.npc_poison")
+        delrith.clearTimer("timer.npc_venom")
+        delrith.noneMode()
+        delrith.showAllOps()
+        delrith.transmog(weakened, Int.MAX_VALUE)
+        delrith.assignUid()
+        delrith.copyStats(weakened)
         for (wizard in session.wizards()) wizard.resetMode()
+        if (!session.player.isValidTarget()) return
         launcher.launch(session.player) {
             stopAction()
             combatClearQueue()
             soundSynth("synth.ds_portal_open")
-            banish(weakened)
+            banish(delrith)
         }
     }
 
@@ -310,19 +331,42 @@ constructor(
             locRepo.add(table, "loc.qip_ds_stone_table", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             soundSynth("synth.ds_replace_table")
-            val exit = StoneCircle.toStatic(session.region, player.coords)
-            try {
-                mesbox("...back into the dark dimension from which he came.")
-            } finally {
-                end(player)
-                quest.completeBanishing(this)
-                telejump(exit, TeleportType.Exempt)
-            }
+            finishBanishment()
+        } finally {
+            session.banishing = false
+        }
+    }
+
+    private suspend fun ProtectedAccess.finishBanishment() {
+        var continued = false
+        val completed: Boolean
+        try {
+            mesbox("...back into the dark dimension from which he came.")
+            continued = true
+        } finally {
+            end(player)
+            // Keep the stage and rewards together across autosave, logout and cancellation.
+            completed = quest.commitBanishing(this)
+            telejump(BANISHMENT_EXIT, TeleportType.Exempt)
+            if (completed && !continued) quest.presentBanishing(this)
+        }
+        if (!completed) return
+
+        var scrollOwnsFade = false
+        fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, EXIT_FADE_CYCLES)
+        try {
+            delay(EXIT_FADE_TICKS)
+            mes("You scurry away from the enraged dark wizards having defeated the demon.")
+            fadeOverlay(0, FADE_BLACK, 0, FADE_CLEAR, EXIT_FADE_CYCLES)
+            delay(1)
             anim("seq.qip_ds_recieving_silverlight")
             spotanim("spotanim.qip_ds_sword_glint_spotanim")
             soundSynth("synth.equip_silverlight")
+            quest.presentBanishing(this)
+            player.questScrollClosesFade = true
+            scrollOwnsFade = true
         } finally {
-            session.banishing = false
+            if (!scrollOwnsFade) closeFadeOverlayNow()
         }
     }
 
@@ -377,6 +421,12 @@ constructor(
         const val SCENE_TICKS = 3000
         const val BANISH_TICKS = 16
         const val DENATH_ESCAPE_TICKS = 6
+        const val FADE_BLACK = 0
+        const val FADE_CLEAR = 255
+        const val EXIT_FADE_CYCLES = 15
+        const val EXIT_FADE_TICKS = 2
+
+        val BANISHMENT_EXIT = CoordGrid(3212, 3373, 0)
 
         val WIZARDS =
             listOf(

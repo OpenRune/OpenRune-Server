@@ -19,6 +19,7 @@ pirates_treasure_state = 64620
 romeo_juliet_return_tile = 64720
 shield_of_arrav_state = 64630
 witchs_house_state = 64760
+bim_return_tile = 64770
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -132,6 +133,8 @@ witchs_house_boxes_needle = 63441
 witchs_house_boxes_boots = 63442
 witchs_house_boxes_thread = 63443
 witchs_house_boxes_gloves = 63444
+music_modern_camdozaal_ruins = 59047
+music_modern_camdozaal_vault = 59048
 
 [gamevals.enum]
 daddys_home_hammers = 65460
@@ -156,6 +159,8 @@ pmoon_ruins_ancient_prison = 32449
 pmoon_ruins_earthbound_cavern = 32450
 pmoon_ruins_streambound_cavern = 32451
 pmoon_ruins_vault = 32452
+camdozaal_ruins = 32739
+camdozaal_vault = 32740
 
 [gamevals.mesanim]
 priest_peril_concerned = 64790
@@ -172,3 +177,6 @@ phoenixdoor_open = 64630
 [gamevals.queue]
 witchs_house_caught = 64760
 witchs_house_experiment_dead = 64761
+bim_flex = 64770
+bim_aftermath = 64771
+bim_pillar_settle = 64772

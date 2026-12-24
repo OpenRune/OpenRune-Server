@@ -5,9 +5,12 @@ import dev.openrune.cache.gameval.GameValHandler
 import dev.openrune.cache.tools.Builder
 import dev.openrune.cache.tools.CacheEnvironment
 import dev.openrune.cache.tools.CacheTool
+import dev.openrune.cache.tools.autocert.AutoCertSettings
+import dev.openrune.cache.tools.autocert.CertCandidateScanner
 import dev.openrune.cache.tools.cacheTool
 import dev.openrune.cache.tools.cs2.PackCs2
 import dev.openrune.cache.tools.cs2.UnpackDefaultCs2
+import dev.openrune.cache.tools.gameval.GameValAssigner
 import dev.openrune.cache.tools.iftype.PackIfType
 import dev.openrune.cache.tools.incremental.CacheVerification
 import dev.openrune.cache.tools.incremental.IncrementalSession
@@ -36,6 +39,7 @@ import dev.openrune.map.packing.MapPackers
 import dev.openrune.pack.PluginPacks
 import dev.openrune.tables.CollectionLogCategoriesTable
 import dev.openrune.tables.DidYouKnow
+import dev.openrune.tables.EnchantedBoltsTable
 import dev.openrune.tables.GauntletRoomSlotsTable
 import dev.openrune.tables.InstanceSettingsTable
 import dev.openrune.tables.PickableObjects
@@ -59,6 +63,7 @@ import dev.openrune.tables.skills.prayer.PrayerBlessedBone
 import dev.openrune.tables.skills.prayer.PrayerTable
 import dev.openrune.toml.rsconfig.rsconfig
 import dev.openrune.toml.tomlMapper
+import dev.openrune.tools.FreeGamevals
 import dev.openrune.tools.GamevalChecker
 import dev.openrune.tools.LocSpawnDumper
 import dev.openrune.tools.MinifyServerCache
@@ -70,6 +75,11 @@ import dev.openrune.tools.SlayerBossKeys
 import dev.openrune.tools.SlayerTargetMonsterLoader
 import dev.openrune.types.SlayerNpcData
 import java.io.File
+import java.nio.channels.FileChannel
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE
+import java.nio.file.StandardOpenOption.WRITE
 import kotlin.system.exitProcess
 
 private val logger = InlineLogger()
@@ -93,7 +103,7 @@ fun main(args: Array<String>) {
     val command = args.first().uppercase()
 
     if (command == "CLEAN_CS2") {
-        DirectoryConstants.cleanCs2()
+        withBuildLock { DirectoryConstants.cleanCs2() }
         return
     }
 
@@ -132,8 +142,20 @@ fun main(args: Array<String>) {
         return
     }
 
+    if (command == "FREE_GAMEVALS") {
+        FreeGamevals.report(
+            provider = GameValProvider.loadIsolated("../"),
+            cache = Cache.load(File(getCacheLocation()).toPath()),
+            table = args[1],
+            count = args[2].toInt(),
+            consecutive = "--consecutive" in args,
+        )
+        return
+    }
+
+    val type = TaskType.valueOf(command)
     registerCacheLiterals()
-    downloadRev(TaskType.valueOf(command))
+    withBuildLock { downloadRev(type) }
 }
 
 private fun checkGamevals(args: Array<String>) {
@@ -182,6 +204,20 @@ private fun exportBaseGamevals() {
         revision.first,
     )
     File(output, "revision.txt").writeText("${revisionLabel()}\n")
+}
+
+private fun withBuildLock(block: () -> Unit) {
+    val lockFile = Path.of(System.getProperty("java.io.tmpdir"), "openrune-buildcache.lock")
+    // Leave the file in place so waiting and newly started processes lock the same file.
+    FileChannel.open(lockFile, CREATE, WRITE, NOFOLLOW_LINKS).use { channel ->
+        val lock =
+            channel.tryLock()
+                ?: run {
+                    logger.info { "Another cache build is running; waiting for it to finish..." }
+                    channel.lock()
+                }
+        lock.use { block() }
+    }
 }
 
 fun downloadRev(type: TaskType) {
@@ -249,6 +285,10 @@ fun buildCache(type: TaskType, force: Boolean = false) {
     val packs = PluginPacks.discover(projectRoot)
     packs.validate()
 
+    if (type == TaskType.BUILD) {
+        assignPlaceholderGamevals(packs)
+    }
+
     val cs2Overrides = packs.cs2Overrides(
         DirectoryConstants.CS2_PATH.toFile(),
         ConstantProvider.getCurrentProviders().filterIsInstance<GameValProvider>().firstOrNull(),
@@ -262,6 +302,28 @@ fun buildCache(type: TaskType, force: Boolean = false) {
     }
 
     finalizeServerCache(force)
+}
+
+/**
+ * The cache tool assigns `-1` gamevals too, but only once it is built. The db tables and CS2 symbols
+ * handed to it resolve their ids before that and would be packed as -1.
+ */
+private fun assignPlaceholderGamevals(packs: PluginPacks) {
+    val provider = ConstantProvider.loadedProviders().filterIsInstance<GameValProvider>().first()
+    if (provider.unassignedGameVals().isEmpty()) return
+
+    val settings = AutoCertSettings(listOf(File("../.data/raw-cache/")) + packs.configDirectories())
+    val cache = Cache.load(File(getCacheLocation()).toPath())
+    val candidates =
+        try {
+            CertCandidateScanner(settings).scan(cache, revision.first)
+        } finally {
+            cache.close()
+        }
+
+    GameValAssigner.assign(candidates, settings).assigned
+        .filterNot { it.generated }
+        .forEach { logger.info { "Assigned ${it.table}.${it.key} = ${it.id}" } }
 }
 
 private fun buildServerCache(packTasks: List<CacheTask>, packs: PluginPacks) {
@@ -361,6 +423,7 @@ private fun tablesToPack(
     SettingConfigs.settings(),
     DidYouKnow.didYouknow(),
     InstanceSettingsTable.instanceSettings(),
+    EnchantedBoltsTable.enchantedBolts(),
     GauntletRoomSlotsTable.table(),
     CollectionLogCategoriesTable.collectionLogCategories(),
     ShopCurrencyTable.shopCurrencies(),

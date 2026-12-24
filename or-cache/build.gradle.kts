@@ -115,6 +115,21 @@ tasks {
         }
     }
 
+    register<JavaExec>("freeGamevals") {
+        group = "tools"
+        description =
+            "Prints -Pcount free ids for the gameval table in -Ptable (-Pconsecutive for one block), " +
+                "or how many ids every table has left"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = buildList {
+            add("FREE_GAMEVALS")
+            add(providers.gradleProperty("table").getOrElse(""))
+            add(providers.gradleProperty("count").getOrElse("1"))
+            if (project.hasProperty("consecutive")) add("--consecutive")
+        }
+    }
+
     register<JavaExec>("mergePluginGamevals") {
         group = "cache"
         description =
