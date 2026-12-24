@@ -2,6 +2,7 @@ package org.rsmod.content.skills.sailing.crew
 
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.table.sailing.SailingCrewRow
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.SailingQuests
@@ -79,6 +80,8 @@ public object Crew {
 
     /** The crewmate waiting on the docks (their id), set on disembarking while ashore. */
     public const val VARBIT_ON_DOCK: String = "varbit.sailing_crew_on_dock"
+
+    private const val VARBIT_WHIRLPOOL_SURPRISE = "varbit.sailing_sidepanel_whirlpool_surprise_active"
 
     /** The crewmate left waiting with the boat and the port they wait at, as [CrewDeck.dockWaiting] packs them. */
     public const val VARP_DOCK_WAITING: String = "varp.sailing_crew_dock_waiting"
@@ -274,6 +277,16 @@ public object Crew {
         }
         player.setVarbit(slotVarbit(slot), id)
         player.setVarbit(positionVarbit(slot), POSITION_IDLE)
+    }
+
+    /**
+     * The crewmate's Deckhandiness, from 1 to 5, as the client works it out: their cache stat, at
+     * least 2 while a whirlpool surprise is active.
+     */
+    public fun deckhandiness(player: Player, crew: Crewmate): Int {
+        val stat = SailingCrewRow.all().firstOrNull { it.uniqueId == crew.id }?.statDeckhandiness ?: 1
+        val boosted = if (player.vars[VARBIT_WHIRLPOOL_SURPRISE] == 1) maxOf(stat, 2) else stat
+        return boosted.coerceIn(1, 5)
     }
 
     /** The crewmates in the slots that sail on a boat holding [capacity], first slots first. */

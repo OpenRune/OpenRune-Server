@@ -231,7 +231,7 @@ constructor(
         private const val PORT_SHIFT = 8
         private const val CREW_MASK = (1 shl PORT_SHIFT) - 1
 
-        internal fun dockWaiting(crew: Int, portId: Int): Int = (portId shl PORT_SHIFT) or crew
+        public fun dockWaiting(crew: Int, portId: Int): Int = (portId shl PORT_SHIFT) or crew
 
         /** The port where the crewmate waits with the boat, or null. */
         public fun waitingPort(player: Player): SailingPort? =
