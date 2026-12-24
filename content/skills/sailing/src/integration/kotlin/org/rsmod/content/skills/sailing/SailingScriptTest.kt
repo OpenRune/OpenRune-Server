@@ -211,15 +211,18 @@ class SailingScriptTest {
         }
 
     @Test
-    fun GameTestState.`a dev jump onto someone else's boat keeps the sailing sidepanel for that boat`() =
+    fun GameTestState.`a dev jump onto someone else's boat shows that boat to the player as a guest`() =
         runSailingTest { boats ->
             player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
             advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
             val boat = checkNotNull(boats.boatOf(player))
             val other = registerPlayer(coords = port.landing)
             val elsewhere = SailingPorts.all.first { it.portId != port.portId }
-            val theirs = checkNotNull(boats.spawn(other, 1, BoatType.Raft, elsewhere.mooring(BoatType.Raft)))
-            val onTheirs = theirs.deck(BoatType.Raft.boardingTile)
+            PlayerBoats.add(other, 1, BoatType.Skiff, elsewhere)
+            val skiffHp = BoatParts.look(other, 1, BoatType.Skiff).stats.hitpoints
+            VarPlayerIntMapSetter.set(other, BoatHitpoints.storedVarbit(1), skiffHp - 3)
+            val theirs = checkNotNull(boats.spawn(other, 1, BoatType.Skiff, elsewhere.mooring(BoatType.Skiff)))
+            val onTheirs = theirs.deck(BoatType.Skiff.boardingTile)
             allocZoneCollision(onTheirs)
 
             player.placeAt(onTheirs)
@@ -230,7 +233,10 @@ class SailingScriptTest {
             assertNull(boats.boatOf(player))
             assertTrue(player.worldEntity === theirs.entity)
             assertEquals(1, player.vars["varbit.sailing_boarded_boat"])
-            assertEquals(BoatType.Raft.typeId, player.vars["varbit.sailing_boarded_boat_type"])
+            assertEquals(BoatType.Skiff.typeId, player.vars["varbit.sailing_boarded_boat_type"])
+            assertEquals(skiffHp - 3, player.vars[BoatHitpoints.SIDEPANEL_HP])
+            assertEquals(0, player.vars["varbit.sailing_sidepanel_player_role"])
+            assertEquals(1, player.vars["varbit.sailing_last_personal_boat_boarded"])
         }
 
     @Test
