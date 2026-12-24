@@ -16,6 +16,7 @@ import org.rsmod.api.player.deathResetTimers
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hasProtectItemPrayer
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -69,7 +70,7 @@ constructor(
 
         mes("Oh dear, you are dead!")
         midiSong("midi.silence")
-        midiJingle("jingle.death")
+        player.midiJingle("jingle.death2", lengthMillis = 4_718)
         telejump(randomRespawn ?: respawn, TeleportType.Exempt)
         resetAnim()
         resetPlayerState()
