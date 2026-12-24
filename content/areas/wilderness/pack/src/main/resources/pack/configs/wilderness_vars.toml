@@ -1,0 +1,4 @@
+[[varp]]
+id = "varp.wilderness_skull_source"
+scope = "Perm"
+transmit = "Never"

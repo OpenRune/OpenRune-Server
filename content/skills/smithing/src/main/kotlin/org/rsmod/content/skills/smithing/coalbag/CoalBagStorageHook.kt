@@ -13,6 +13,9 @@ internal class CoalBagStorageHook @Inject constructor() : PlayerItemStorageHook 
     override fun remove(ctx: PlayerItemStorageContext, amount: Int): Int =
         CoalBag.removeStored(ctx.player, amount)
 
+    override fun space(ctx: PlayerItemStorageContext): Int =
+        if (CoalBag.shouldInterceptIncoming(ctx.player)) CoalBag.freeSpace(ctx.player) else 0
+
     override fun add(ctx: PlayerItemStorageContext, amount: Int): Int {
         if (!CoalBag.shouldInterceptIncoming(ctx.player)) return 0
         return CoalBag.depositUpTo(ctx.player, amount)

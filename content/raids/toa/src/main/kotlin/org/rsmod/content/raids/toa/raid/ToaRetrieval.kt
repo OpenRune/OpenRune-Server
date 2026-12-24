@@ -5,22 +5,23 @@ import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.invtx.invAdd
-import org.rsmod.api.invtx.invMoveAll
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.api.player.vars.intVarp
-import org.rsmod.content.other.gravestones.grave
-import org.rsmod.content.other.gravestones.graveCoords
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
+import org.rsmod.map.CoordGrid
 
 internal object ToaRetrieval {
     const val INV = "inv.toa_retrieval"
+    private const val LEGACY_INV = "inv.gravestone"
+    private const val GRAVE_COORD = "varp.gravestone_coord"
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
-    private var Player.legacyMigrated by intVarp("varp.toa_retrieval_migrated")
+    private var Player.legacyChestMigrated by boolVarp("varp.toa_retrieval_migrated")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
     val Player.retrievalChest: Inventory
         get() = invMap.getOrPut(INV)
@@ -70,31 +71,37 @@ internal object ToaRetrieval {
             untradeableHandling = UntradeableHandling.DROP,
         )
 
-    /**
-     * Saves from before the chest had its own inventory keep its items in the gravestone's. With no
-     * grave on the save, anything there is the chest's, so it moves across. With a grave, the items
-     * could be the grave's own from a build before the Tombs cleanup hook, so they stay where they
-     * are and the grave (or Death's Office, once it expires) hands them back. The check runs once
-     * per account; after it the inventory belongs to graves alone. Returns whether the save points
-     * at a grave with nothing in it, which the caller removes.
-     */
-    fun migrateLegacy(player: Player): Boolean {
-        if (player.legacyMigrated == 1) return false
-        val legacy = player.grave
-        val hasGrave = player.graveCoords != null
-        if (legacy.isNotEmpty() && !hasGrave) {
-            val moved = player.invMoveAll(from = legacy, into = player.retrievalChest)
-            if (moved.failure) return false
-        }
-        player.legacyMigrated = 1
-        return hasGrave && legacy.isEmpty()
-    }
-
     fun discard(player: Player) {
         val chest = player.invMap[INV] ?: return
         if (chest.isEmpty()) return
         chest.fillNulls()
         player.retrievalLocked = 0
+    }
+
+    /**
+     * The chest used to share the player's grave inv. Objs there belong to the chest when no grave
+     * stands, or when the chest is locked, which only storing objs in it does. With a grave standing
+     * and no lock the two look the same, so the objs stay in the grave, where they can be looted.
+     *
+     * Runs once per save even with nothing to move: a grave that expired on the shared inv left the
+     * lock set, which would otherwise claim the next grave's objs.
+     */
+    fun migrateLegacyChest(player: Player) {
+        if (player.legacyChestMigrated) return
+        player.legacyChestMigrated = true
+        val legacy = player.invMap[LEGACY_INV] ?: return
+        if (legacy.isEmpty() || player.invMap[INV]?.isNotEmpty() == true) return
+        if (player.hasGrave() && player.retrievalLocked == 0) return
+        val chest = player.retrievalChest
+        for (slot in legacy.indices) {
+            chest[slot] = legacy[slot]
+            legacy[slot] = null
+        }
+    }
+
+    private fun Player.hasGrave(): Boolean {
+        val coord = vars[GRAVE_COORD]
+        return coord != 0 && coord != CoordGrid.NULL.packed
     }
 
     fun fee(player: Player, prices: MarketPrices): Int {

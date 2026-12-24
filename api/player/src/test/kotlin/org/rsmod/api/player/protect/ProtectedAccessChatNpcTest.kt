@@ -4,7 +4,11 @@ import dev.openrune.ServerCacheManager
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetEventsV2
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
@@ -12,6 +16,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -79,6 +85,29 @@ class ProtectedAccessChatNpcTest {
 
         assertTrue(completed)
         assertTrue(coroutine.isIdle)
+    }
+
+    @OptIn(InternalApi::class)
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `non-pausing NPC dialogue uses the packet order for its chat log mode`(logInChat: Boolean) {
+        val client = CaptureClient()
+        val player = Player(client = client)
+        val context =
+            ProtectedAccessContextFactory.empty()
+                .copy(getEventBus = { EventBus() }, getAlignment = { TextAlignment() })
+        val access = ProtectedAccess(player, GameCoroutine("chat-npc-cutscene-test"), context)
+        val line = "Release! Thank you stranger.."
+        val body = IfSetText(231, 6, line)
+        val align = RunClientScript(600, listOf(1, 1, 16, (231 shl 16) or 6))
+        val mask = IfSetEventsV2(231, 5, -1, -1, 0, 0)
+        val clear = IfSetText(231, 5, "")
+
+        access.chatNpcSpecificNp("Restless ghost", "npc.ghostx", null, line, logInChat)
+
+        val expected = if (logInChat) listOf(body, align, mask, clear) else listOf(mask, clear, align, body)
+        assertEquals(expected, client.outgoingMessages.takeLast(expected.size))
+        assertEquals(if (logInChat) 1 else 0, client.countOf<MessageGame>())
     }
 
     companion object {

@@ -1,5 +1,6 @@
 package org.rsmod.content.raids.toa.raid
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -15,9 +16,11 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.objtx.isOk
 import org.rsmod.plugin.scripts.PluginScript
@@ -27,10 +30,9 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
     private var Player.retrievalType by intVarp("varp.if1")
 
     override fun ScriptContext.startup() {
+        onPlayerLogin { ToaRetrieval.migrateLegacyChest(player) }
         onOpLoc1(CHEST) { openChest() }
-        onIfClose(INTERFACE) {
-            UpdateInventory.updateInvStopTransmit(player, CHEST_SCREEN_INV.asRSCM(RSCMType.INV))
-        }
+        onIfClose(INTERFACE) { UpdateInventory.updateInvStopTransmit(player, clientView(player)) }
         onIfModalButton(BUTTON) { unlockOrTakeAll() }
         onIfModalButton(DISCARD) { discardAll() }
         onIfModalButton(ITEMS) { itemOp(it.comsub, it.op) }
@@ -43,20 +45,26 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
             return
         }
 
-        ifCloseSub(GRAVE_INTERFACE)
         val fee = if (player.retrievalLocked == 1) ToaRetrieval.fee(player, prices) else 0
         if (fee == 0) player.retrievalLocked = 0
 
         player.runClientScript(SCRIPT_TRANSMIT_DATA.asRSCM(RSCMType.CLIENTSCRIPT), fee, COFFER)
         player.retrievalType = if (fee > 0) TYPE_LOCKED else TYPE_UNLOCKED
-        showChest()
+        sendChest()
         ifOpenMainModal(INTERFACE)
         ifSetEvents(ITEMS, chest.indices, IfEvent.Op2, IfEvent.Op9, IfEvent.Op10)
     }
 
-    private fun ProtectedAccess.showChest() {
-        val screenInv = CHEST_SCREEN_INV.asRSCM(RSCMType.INV)
-        UpdateInventory.updateInvFull(player, player.retrievalChest, screenInv)
+    private fun ProtectedAccess.sendChest() =
+        UpdateInventory.updateInvFull(player, clientView(player))
+
+    /**
+     * The interface's clientscripts only read the client's `gravestone` inv, which the player's own
+     * grave also uses, so the chest is stored apart from it and sent under its id.
+     */
+    private fun clientView(player: Player): Inventory {
+        val type = checkNotNull(ServerCacheManager.getInventory(CLIENT_INV.asRSCM(RSCMType.INV)))
+        return Inventory(type, player.retrievalChest.objs)
     }
 
     internal fun ProtectedAccess.unlockOrTakeAll() {
@@ -94,7 +102,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
         }
         invCompress(chest)
         if (chest.isNotEmpty()) {
-            showChest()
+            sendChest()
             mes("Not enough space in your inventory to reclaim all of the items.")
             return
         }
@@ -148,7 +156,7 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
                     ifClose()
                     mes("You reclaim all of your items from the retrieval service.")
                 } else {
-                    showChest()
+                    sendChest()
                 }
             }
             IfButtonOp.Op9 -> {
@@ -167,9 +175,8 @@ class ToaRetrievalScript @Inject constructor(private val prices: MarketPrices) :
 
     private companion object {
         const val CHEST = "loc.toa_lobby_gravestone_chest"
+        const val CLIENT_INV = "inv.gravestone"
         const val INTERFACE = "interface.gravestone_retrieval"
-        const val CHEST_SCREEN_INV = "inv.gravestone"
-        const val GRAVE_INTERFACE = "interface.gravestone_generic"
         const val ITEMS = "component.gravestone_retrieval:items"
         const val BUTTON = "component.gravestone_retrieval:button"
         const val DISCARD = "component.gravestone_retrieval:discard"

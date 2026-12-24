@@ -93,10 +93,14 @@ constructor(
 
     override fun ScriptContext.configure() {
         onEnterPrelude { result, enter ->
-            withInstanceEnterTransition(InstanceEnterTransition(message = ENTER_MESSAGE), enter)
             if (result is InstanceManager.Result.Created && pendingAwakened.remove(player)) {
-                manager.npcsForInstance(result.session.id).firstOrNull()?.let(::markAwakened)
+                val boss = manager.npcsForInstance(result.session.id).firstOrNull()
+                // UNVERIFIED: Orb removal timing relative to the entry fade (wiki description).
+                if (boss != null && invDel(inv, AWAKENERS_ORB, 1, ignoreVirtualStorage = true).success) {
+                    markAwakened(boss)
+                }
             }
+            withInstanceEnterTransition(InstanceEnterTransition(message = ENTER_MESSAGE), enter)
         }
 
         onEnterObject { enterInstance() }
@@ -158,29 +162,27 @@ constructor(
 
     private suspend fun ProtectedAccess.enterInstance() {
         val owned = player.uuid?.let { manager.sessionOwnedBy(key, it) }
-        if (owned == null && tryConsumeAwakenersOrb()) {
+        if (owned == null && confirmAwakening()) {
             pendingAwakened += player
         }
-        defaultInstanceEntry()
+        try {
+            defaultInstanceEntry()
+        } finally {
+            pendingAwakened.remove(player)
+        }
     }
 
-    private suspend fun ProtectedAccess.tryConsumeAwakenersOrb(): Boolean {
+    private suspend fun ProtectedAccess.confirmAwakening(): Boolean {
         if (AWAKENERS_ORB !in inv) {
             return false
         }
-        val useOrb =
-            choice2(
-                "Yes - consume an Awakener's orb.",
-                true,
-                "No - fight the normal encounter.",
-                false,
-                title = "Use an Awakener's orb to fight an Awakened Duke Sucellus?",
-            )
-        if (!useOrb) {
-            return false
-        }
-        invDel(inv, AWAKENERS_ORB, 1)
-        return true
+        return choice2(
+            "Yes - consume an Awakener's orb.",
+            true,
+            "No - fight the normal encounter.",
+            false,
+            title = "Use an Awakener's orb to fight an Awakened Duke Sucellus?",
+        )
     }
 
     private fun markAwakened(npc: Npc) {

@@ -40,6 +40,5 @@ restockCycles = 400
 
 [[inventory.stock]]
 obj = "obj.dragon_scimitar"
-count = 0
+count = 4
 restockCycles = 500
-

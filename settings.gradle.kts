@@ -22,8 +22,12 @@ dependencyResolutionManagement {
         mavenCentral()
         mavenLocal()
         maven("https://jitpack.io")
-        maven("https://repo.openrs2.org/repository/openrs2")
-        maven("https://repo.openrs2.org/repository/openrs2-snapshots")
+        maven("https://repo.openrs2.org/repository/openrs2") {
+            content { includeGroup("org.openrs2") }
+        }
+        maven("https://repo.openrs2.org/repository/openrs2-snapshots") {
+            content { includeGroup("org.openrs2") }
+        }
         maven("https://raw.githubusercontent.com/OpenRune/hosting/master")
     }
 }
@@ -52,12 +56,11 @@ gradle.extra["contentPackProjects"] = contentPackProjects.toList()
 
 fun includeProjects(pluginProject: ProjectDescriptor) {
     val projectPath = pluginProject.projectDir.toPath()
-    Files.walk(projectPath).forEach {
-        if (!Files.isDirectory(it)) {
-            return@forEach
-        }
-        searchProject(pluginProject.name, projectPath, it)
-    }
+    pluginProject.projectDir
+        .walk()
+        .onEnter { it.name != "build" && it.name != "src" }
+        .filter(File::isDirectory)
+        .forEach { searchProject(pluginProject.name, projectPath, it.toPath()) }
 }
 
 fun searchProject(parentName: String, root: Path, currentPath: Path) {

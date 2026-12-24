@@ -23,17 +23,9 @@ scope = "Perm"
 transmit = "Never"
 
 [[inventory]]
-isServerOnly = true
-id = "inv.gravestone"
-inherit = "inv.gravestone"
-scope = "Perm"
-protect = false
-
-[[inventory]]
 id = "inv.toa_retrieval"
-size = 50
+size = 120
 scope = "Perm"
-stack = "Normal"
 protect = false
 
 [[inventory]]
