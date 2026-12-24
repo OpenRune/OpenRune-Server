@@ -10,17 +10,12 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.random.Random
 import org.rsmod.api.player.output.spam
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.content.skills.sailing.Boat
-import org.rsmod.content.skills.sailing.PlayerBoats
 import org.rsmod.content.skills.sailing.SailingBoats
-import org.rsmod.content.skills.sailing.SailingPort
-import org.rsmod.content.skills.sailing.SailingPorts
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
 
 /** A crewmate aboard: their crew slot, their ship NPC and the job they hold there. */
 public class CrewMember(public var slot: Int, public val crew: Crewmate, public val npc: Npc, public var position: Int)
@@ -28,25 +23,16 @@ public class CrewMember(public var slot: Int, public val crew: Crewmate, public 
 /**
  * as many as the boat holds, onto the boarding tile as their ship NPCs, and lists them on the
  * sidepanel. Idle crewmates walk the deck and say a line now and then. Leaving takes them off;
- * disembarking at a dock leaves the first slot's crewmate waiting on that dock: the pier's
- * map-spawned dock NPC shows them through [Crew.VARBIT_ON_DOCK] while the player is near it, and
- * no other pier does. A crewmate cleared from the crew at sea leaves the deck when crew management closes,
+ * disembarking at a dock leaves the first slot's crewmate waiting on the docks while the player
+ * is ashore: each pier's map-spawned dock NPC shows them through [Crew.VARBIT_ON_DOCK]. A crewmate cleared from the crew at sea leaves the deck when crew management closes,
  * and one put in a sailing slot there comes aboard.
  */
 @Singleton
-public class CrewDeck
-@Inject
-constructor(
-    private val npcRepo: NpcRepository,
-    public val boats: SailingBoats,
-    private val players: PlayerList,
-) {
+public class CrewDeck @Inject constructor(private val npcRepo: NpcRepository, public val boats: SailingBoats) {
     /** Crewmates taken off the crew at sea, still on deck until crew management closes. */
     private val leaving = HashMap<Boat, MutableList<CrewMember>>()
 
     public var random: Random = Random
-
-    private var dockCycle = 0
 
     /** The ids of the crew aboard the boat [player] owns and stands on, this trip. */
     public fun aboardIds(player: Player): Set<Int> = ownBoatAboard(player)?.crewSailed ?: emptySet()
@@ -56,7 +42,7 @@ constructor(
         if (Crew.members(player).size > capacity) {
             player.spam(Crew.TOO_MANY)
         }
-        setDockWaiting(player, 0, null)
+        player.setVarbit(Crew.VARBIT_ON_DOCK, 0)
         for ((slot, crew) in Crew.sailing(player, capacity)) {
             boat.crew += spawn(player, boat, slot, crew)
         }
@@ -74,30 +60,8 @@ constructor(
         boat.crewSailed.clear()
         clearSidepanel(player)
         val waiting = if (disembarked) Crew.slot(player, 0) else 0
-        val port = PlayerBoats.get(player, boat.slot)?.portId?.let(SailingPorts::byPortId)
-        setDockWaiting(player, waiting, port)
+        player.setVarbit(Crew.VARBIT_ON_DOCK, waiting)
         Crew.refreshVisibility(player)
-    }
-
-    private fun setDockWaiting(player: Player, crew: Int, port: SailingPort?) {
-        val packed = if (crew == 0 || port == null) 0 else dockWaiting(crew, port.portId)
-        VarPlayerIntMapSetter.set(player, Crew.VARP_DOCK_WAITING, packed)
-        showDock(player)
-    }
-
-    /** Shows the waiting crewmate on the pier where the boat was left while the player is near it, and on no other. */
-    public fun showDock(player: Player) {
-        val crew = waitingCrew(player)
-        val port = waitingPort(player)
-        val near =
-            port != null &&
-                player.worldEntity == null &&
-                port.landing.level == player.coords.level &&
-                port.landing.chebyshevDistance(player.coords) <= DOCK_VIEW_RANGE
-        val shown = if (near) crew else 0
-        if (player.vars[Crew.VARBIT_ON_DOCK] != shown) {
-            player.setVarbit(Crew.VARBIT_ON_DOCK, shown)
-        }
     }
 
     /**
@@ -156,13 +120,6 @@ constructor(
 
     /** Idle crewmates step somewhere near on deck and say something now and then. */
     public fun tick() {
-        if (++dockCycle % DOCK_CHECK_CYCLES == 0) {
-            for (player in players) {
-                if (player.vars[Crew.VARP_DOCK_WAITING] != 0 || player.vars[Crew.VARBIT_ON_DOCK] != 0) {
-                    showDock(player)
-                }
-            }
-        }
         for (boat in boats.all) {
             for (member in boat.crew) {
                 if (member.position != Crew.POSITION_IDLE) {
@@ -218,26 +175,12 @@ constructor(
     private fun ownBoatAboard(player: Player): Boat? =
         boats.boatAboard(player)?.takeIf { it.owner === player && !it.inShipyard }
 
-    public companion object {
+    private companion object {
         /** An idle crewmate steps somewhere new about once in 8 ticks. */
-        private const val WANDER_ONE_IN = 8
-        private const val WANDER_RANGE = 3
+        const val WANDER_ONE_IN = 8
+        const val WANDER_RANGE = 3
 
         /** Idle chatter: about a line every 220 ticks. */
-        private const val CHATTER_ONE_IN = 220
-
-        private const val DOCK_CHECK_CYCLES = 2
-        private const val DOCK_VIEW_RANGE = 15
-        private const val PORT_SHIFT = 8
-        private const val CREW_MASK = (1 shl PORT_SHIFT) - 1
-
-        public fun dockWaiting(crew: Int, portId: Int): Int = (portId shl PORT_SHIFT) or crew
-
-        /** The port where the crewmate waits with the boat, or null. */
-        public fun waitingPort(player: Player): SailingPort? =
-            SailingPorts.byPortId(player.vars[Crew.VARP_DOCK_WAITING] shr PORT_SHIFT).takeIf { waitingCrew(player) != 0 }
-
-        /** The crewmate waiting with the boat left at a dock, or 0. */
-        public fun waitingCrew(player: Player): Int = player.vars[Crew.VARP_DOCK_WAITING] and CREW_MASK
+        const val CHATTER_ONE_IN = 220
     }
 }
