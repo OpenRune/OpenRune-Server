@@ -3,6 +3,7 @@ package org.rsmod.api.net.rsprot.player
 import com.github.michaelbull.logging.InlineLogger
 import dev.or2.central.account.AccountData
 import dev.or2.central.account.Rights
+import java.sql.SQLException
 import java.time.LocalDateTime
 import net.rsprot.protocol.api.Session
 import net.rsprot.protocol.api.login.GameLoginResponseHandler
@@ -137,6 +138,13 @@ class AccountLoadResponseHook(
                 writeErrorResponse(LoginResponse.UpdateInProgress)
             }
             is AccountLoadResponse.Err.Exception -> {
+                val reason = response.reason
+                val type = reason.javaClass.name
+                val sqlState = (reason as? SQLException)?.sqlState
+                val summary = if (sqlState == null) type else "$type (SQLSTATE $sqlState)"
+                // Database error messages can contain credential data from the rejected row.
+                val diagnostic = RuntimeException(summary).apply { stackTrace = reason.stackTrace }
+                logger.error(diagnostic) { "Account load failed for login: ${loginBlock.username}" }
                 writeErrorResponse(LoginResponse.UnknownReplyFromLoginServer)
             }
         }
