@@ -79,8 +79,10 @@ class ShipyardTest {
             player.inv[0] = InvObj("obj.poh_saw".asRSCM(RSCMType.OBJ), 1)
             player.inv[1] = InvObj("obj.hammer".asRSCM(RSCMType.OBJ), 1)
             facility.materials.forEachIndexed { index, (obj, count) -> player.inv[2 + index] = InvObj(obj, count) }
-            player.setBaseLevel("stat.sailing", 99)
-            player.setBaseLevel("stat.construction", 99)
+            for (stat in listOf("stat.sailing", "stat.construction")) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
             val xp = player.statMap.getXP("stat.construction")
             trigger(facility.row)
             advance(1)
@@ -138,6 +140,7 @@ class ShipyardTest {
             trigger(facility.row)
             advance(1)
 
+            assertMessageSent("You need ${"%,d".format(fee)} coins to pay the shipwright to build that.")
             assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
             assertEquals(fee - 1, held(COINS))
             facility.materials.forEach { (obj, count) -> assertEquals(count, held(obj)) }
@@ -156,6 +159,7 @@ class ShipyardTest {
             trigger(facility.row)
             advance(1)
 
+            assertMessageSent("You don't have the materials needed to build that.")
             assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
             assertEquals(fee, held(COINS))
             assertEquals(shortCount - 1, held(shortObj))
@@ -193,7 +197,9 @@ class ShipyardTest {
         player.inv[1] = InvObj("obj.hammer".asRSCM(RSCMType.OBJ), 1)
         facility.materials.forEachIndexed { index, (obj, count) -> player.inv[3 + index] = InvObj(obj, count) }
         player.setBaseLevel("stat.sailing", 99)
+        player.setCurrentLevel("stat.sailing", 99)
         player.setBaseLevel("stat.construction", 1)
+        player.setCurrentLevel("stat.construction", 1)
         return AssistedSetup(boat.deck(hotspot.tile), placeholder, hotspot, facility)
     }
 

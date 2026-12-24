@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.sailing.scripts
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -8,6 +9,7 @@ import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.IfModalButton
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfClose
@@ -18,6 +20,8 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.CrewManagementClosed
 import org.rsmod.content.skills.sailing.PlayerBoats
+import org.rsmod.content.skills.sailing.SailingPort
+import org.rsmod.content.skills.sailing.SailingPorts
 import org.rsmod.content.skills.sailing.crew.Crew
 import org.rsmod.content.skills.sailing.crew.CrewDeck
 import org.rsmod.content.skills.sailing.crew.Crewmate
@@ -43,7 +47,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class CrewScript
 @Inject
-constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, private val eventBus: EventBus) :
+constructor(
+    private val npcRepo: NpcRepository,
+    private val locRepo: LocRepository,
+    private val deck: CrewDeck,
+    private val eventBus: EventBus,
+) :
     PluginScript() {
     private var spawned = false
 
@@ -51,7 +60,7 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
         for (crew in Crew.ALL) {
             // TODO(content): the deck form's Command op has no transcript or capture yet.
             onOpNpc1(crew.dockNpc) { talk(it.npc) { atPort(crew) } }
-            onOpNpc3(crew.dockNpc) { talk(it.npc) { bankCargo(crew) } }
+            onOpNpc3(crew.dockNpc) { talk(it.npc) { bankCargo(it.npc) } }
             if (crew.key == "captain_siad") {
                 onOpNpc1(SIAD_RECRUITED) { talk(it.npc) { siadPandemonium() } }
                 continue
@@ -123,7 +132,7 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
                 3,
             )
         ) {
-            1 -> bankCargo(crew)
+            1 -> bankCargo(checkNotNull(npc))
             2 -> {
                 chatPlayer(quiz, "How are you getting on?")
                 chatNpc(neutral, "Could do with more dough, but can't complain 'bout conditions.")
@@ -132,32 +141,60 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
         }
     }
 
-    // TODO(content): Jim's lines, the Move Cargo to Bank window and its confirmation, the choice
-    // of another boat at the port and which ports have a deposit box aren't captured. Until they
-    // are, the crewmate banks the boat left at this dock after a plain yes or no.
-    private suspend fun Dialogue.bankCargo(crew: Crewmate) {
-        if (Crew.deckhandiness(player, crew) < BANK_CARGO_DECKHANDINESS) {
-            access.mes("${crew.name} needs a Deckhandiness of at least $BANK_CARGO_DECKHANDINESS to bank your cargo.")
-            return
-        }
-        val port = CrewDeck.waitingPort(player)
-        val boat = PlayerBoats.get(player, player.vars[LAST_BOAT])?.takeIf { port != null && it.portId == port.portId }
-        val hold = boat?.let { CargoHold.inventory(player, it.slot) }?.takeIf(CargoHold::hasBankable)
-        if (hold == null) {
+    // TODO(content): the Move Cargo to Bank window. Its question and the lines are Jobless Jim's
+    // from the wiki's transcript; other crewmates say his lines until theirs are known.
+    private suspend fun Dialogue.bankCargo(dock: Npc) {
+        val port = SailingPorts.all.firstOrNull { it.landing.chebyshevDistance(dock.coords) <= DOCK_RANGE }
+        val owned = PlayerBoats.get(player, player.vars[LAST_BOAT])?.takeIf { port != null && it.portId == port.portId }
+        val hold = owned?.let { CargoHold.inventory(player, it.slot) }?.takeIf(CargoHold::hasBankable)
+        if (port == null || owned == null || hold == null) {
             chatNpc(neutral, "Yer hold's already empty, Cap'n.")
             return
         }
-        if (!choice2("Yes, bank the cargo.", true, "No.", false, title = "Bank your cargo?")) {
+        if (!hasDepositBox(port)) {
+            // UNVERIFIED: no capture at a dock without a deposit box.
+            access.mes("There's no bank deposit box at this dock for your crew to use.")
             return
         }
-        val left = CargoHold.bank(player, hold)
-        access.mes(
-            if (left == 0) {
-                "${crew.name} moves your cargo to your bank."
-            } else {
-                "${crew.name} moves what your bank has room for. The rest stays in your cargo hold."
+        val crew = Crew.sailing(player, Crew.capacity(owned.type)).map { it.second }
+        if (crew.none { Crew.deckhandiness(player, it) >= BANK_CARGO_DECKHANDINESS }) {
+            // UNVERIFIED: no capture of a crew without the Deckhandiness.
+            access.mes("Your crew needs a Deckhandiness of at least $BANK_CARGO_DECKHANDINESS to bank your cargo.")
+            return
+        }
+        if (!choice2("Yes.", true, "No.", false, title = "Move all available items from your cargo hold to your bank?")) {
+            return
+        }
+        chatNpc(happy, "Time to earn me shorts...")
+        mesbox("Your crew start moving the contents of the cargo hold...")
+        if (CargoHold.bank(player, hold)) {
+            chatNpc(happy, "Yep, yer cargo hold's barren now. All's in yer' bank.")
+        } else {
+            chatNpc(neutral, "Bank be a dead fiddle 'n all that. They didn't take anything from your cargo hold.")
+        }
+    }
+
+    /** Whether a bank deposit box stands near the port's landing, as the crew need one to bank. */
+    private fun hasDepositBox(port: SailingPort): Boolean {
+        val landing = port.landing
+        for (dx in -DOCK_RANGE..DOCK_RANGE step ZONE_SIZE) {
+            for (dz in -DOCK_RANGE..DOCK_RANGE step ZONE_SIZE) {
+                val zone = ZoneKey.from(landing.translate(dx, dz))
+                val found =
+                    locRepo.findAll(zone).any { loc ->
+                        loc.coords.chebyshevDistance(landing) <= DOCK_RANGE && isDepositBox(loc.id)
+                    }
+                if (found) {
+                    return true
+                }
             }
-        )
+        }
+        return false
+    }
+
+    private fun isDepositBox(loc: Int): Boolean {
+        val type = ServerCacheManager.getObject(loc) ?: return false
+        return type.name.equals(DEPOSIT_BOX, ignoreCase = true)
     }
 
     /* Shared steps */
@@ -1050,6 +1087,9 @@ constructor(private val npcRepo: NpcRepository, private val deck: CrewDeck, priv
         const val INTERFACE = "interface.sailing_crew"
         const val LAST_BOAT = "varbit.sailing_last_personal_boat_boarded"
         const val BANK_CARGO_DECKHANDINESS = 2
+        const val DOCK_RANGE = 16
+        const val ZONE_SIZE = 8
+        const val DEPOSIT_BOX = "Bank deposit box"
         const val VARBIT_BUSY = "varbit.busy"
 
         const val REGISTRAR = "npc.sailing_crew_manager"

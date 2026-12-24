@@ -4,11 +4,13 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.output.locAddChangePrivate
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -21,7 +23,11 @@ import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.skills.sailing.LostSchematics
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -35,8 +41,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * comes out on the third. Once its key has been used, the box opens without one, for a schematic
  * the player neither knows nor owns.
  */
-class LostSchematicScript @Inject constructor(private val locRepo: LocRepository) : PluginScript() {
+class LostSchematicScript @Inject constructor(private val players: PlayerList, private val clock: MapClock) :
+    PluginScript() {
+    /** Lockboxes shown open to one player, closed again on [Reclose.cycle]. */
+    private val reclosing = ArrayList<Reclose>()
+
     override fun ScriptContext.startup() {
+        onEvent<GameLifecycle.StartCycle> { reclose() }
         for (schematic in LostSchematics.all) {
             onRead(schematic.obj) { slot -> read(schematic, slot) }
             val map = schematic.map ?: continue
@@ -112,7 +123,8 @@ class LostSchematicScript @Inject constructor(private val locRepo: LocRepository
         invAdd(inv, schematic.obj, 1)
         CollectionLog.grant(player, schematic.obj.asRSCM(RSCMType.OBJ))
         soundSynth(SOUND_FIND, delay = SOUND_FIND_DELAY)
-        locRepo.change(loc, box.open, OPEN_TICKS)
+        player.locAddChangePrivate(loc.coords, box.open, loc.shapeId, loc.angleId)
+        reclosing += Reclose(player.uid, loc.coords, box.closed, loc.shapeId, loc.angleId, clock.cycle + OPEN_TICKS)
         objbox(schematic.obj, FOUND)
     }
 
@@ -146,6 +158,26 @@ class LostSchematicScript @Inject constructor(private val locRepo: LocRepository
         )
     }
 
+    private fun reclose() {
+        val due = reclosing.filter { it.cycle <= clock.cycle }
+        if (due.isEmpty()) {
+            return
+        }
+        reclosing.removeAll(due)
+        for (box in due) {
+            box.player.resolve(players)?.locAddChangePrivate(box.coords, box.closed, box.shape, box.angle)
+        }
+    }
+
+    private data class Reclose(
+        val player: PlayerUid,
+        val coords: CoordGrid,
+        val closed: String,
+        val shape: Int,
+        val angle: Int,
+        val cycle: Int,
+    )
+
     private companion object {
         const val READ = "Read"
         const val OPEN = "Open"
@@ -163,7 +195,10 @@ class LostSchematicScript @Inject constructor(private val locRepo: LocRepository
         const val SOUND_FIND = "synth.chest_close"
         const val SOUND_FIND_DELAY = 45
 
-        /** The box shows open until the capture's task ends, two ticks after the schematic. */
+        /**
+         * The box shows open, to the player who opened it, until the capture's task ends, two ticks
+         * after the schematic. Everyone else still sees it closed and can open it.
+         */
         const val OPEN_TICKS = 2
         const val KNOWN = "You already know everything this schematic can teach you."
 

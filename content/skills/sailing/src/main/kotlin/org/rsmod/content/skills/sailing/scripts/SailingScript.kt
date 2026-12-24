@@ -28,6 +28,7 @@ import org.rsmod.content.skills.sailing.BoatFacilities
 import org.rsmod.content.skills.sailing.BoatFacilityButton
 import org.rsmod.content.skills.sailing.BoatHeading
 import org.rsmod.content.skills.sailing.BoatLeft
+import org.rsmod.content.skills.sailing.BoatLeftReason
 import org.rsmod.content.skills.sailing.BoatMoveMode
 import org.rsmod.content.skills.sailing.BoatParts
 import org.rsmod.content.skills.sailing.BoatSelection.selectBoat
@@ -204,14 +205,18 @@ constructor(
         soundSynth(DOCK_SOUND)
     }
 
-    private fun ProtectedAccess.leaveBoat(boat: Boat, port: SailingPort, disembarked: Boolean = true) {
+    private fun ProtectedAccess.leaveBoat(
+        boat: Boat,
+        port: SailingPort,
+        reason: BoatLeftReason = BoatLeftReason.Disembarked,
+    ) {
         boat.helmPlayer?.let { releaseHelm(it, boat, stop = true) }
         PlayerBoats.setPort(player, boat.slot, port)
         boats.despawn(boat)
         player.worldEntity = null
         telejump(port.landing)
         sendLeft(player)
-        eventBus.publish(BoatLeft(player, boat, disembarked))
+        eventBus.publish(BoatLeft(player, boat, reason))
     }
 
     private fun ProtectedAccess.meetsLevel(port: SailingPort, verb: String): Boolean {
@@ -314,7 +319,7 @@ constructor(
         }
         val hold = CargoHold.inventory(player, boat.slot)
         val cargoLost = CargoHold.loseCargo(hold, player)
-        leaveBoat(boat, port, disembarked = false)
+        leaveBoat(boat, port, BoatLeftReason.Lost)
         PlayerBoats.markLost(player, boat.slot)
         mes(if (cargoLost) "$ABANDONED The contents of your cargo hold are lost with it." else ABANDONED)
     }
@@ -333,7 +338,22 @@ constructor(
             for (entity in departed) {
                 leftByTeleport(player, entity)
             }
+            if (departed.isEmpty()) {
+                arrivedByJump(player)
+            }
         }
+    }
+
+    /** A dev jump from the shore onto a boat: the sidepanel for that boat, as boarding sends it. */
+    private fun arrivedByJump(player: Player) {
+        if (player.vars[BOARDED] != 0) {
+            return
+        }
+        val aboard = boats.boatAboard(player) ?: return
+        if (aboard.inShipyard || !aboard.entity.containsDeck(player.coords)) {
+            return
+        }
+        showDeckPanel(player, aboard)
     }
 
     private fun leftByTeleport(player: Player, entity: WorldEntity) {
@@ -358,7 +378,7 @@ constructor(
             }
             leave(other, entity)
         }
-        eventBus.publish(BoatLeft(player, boat, disembarked = false))
+        eventBus.publish(BoatLeft(player, boat, BoatLeftReason.Teleported))
     }
 
     /**
@@ -374,11 +394,24 @@ constructor(
             return
         }
         val aboard = boats.boatAboard(player) ?: return
+        showDeckPanel(player, aboard)
+    }
+
+    /**
+     * The sidepanel for [boat], which [player] now stands on: the boarded one for its owner, the
+     * guest one for anyone else, without the catcher of a boat they left or a boat of theirs that
+     * is no longer out.
+     */
+    private fun showDeckPanel(player: Player, boat: Boat) {
         launcher.launch(player) {
-            if (aboard.owner === player) {
-                sendBoarded(aboard)
-            } else {
-                BoatSidepanel.sendGuest(this, aboard, eventBus)
+            if (boat.owner === player) {
+                sendBoarded(boat)
+                return@launch
+            }
+            WindCatcher.left(player)
+            BoatSidepanel.sendGuest(this, boat, eventBus)
+            if (boats.boatOf(player) == null) {
+                player.setVarbit(BOAT_SPAWNED, 0)
             }
         }
     }
@@ -403,7 +436,7 @@ constructor(
             player.coords = back
         }
         if (!boat.inShipyard) {
-            eventBus.publish(BoatLeft(player, boat, disembarked = false))
+            eventBus.publish(BoatLeft(player, boat, BoatLeftReason.LoggedOut))
         }
     }
 
@@ -539,6 +572,8 @@ constructor(
     }
 
     internal companion object {
+        private const val BOAT_SPAWNED = "varbit.sailing_boat_spawned"
+
         /**
          * Lets go of the helm for another action (a charting spot, the spyglass), as letting go of
          * it does: true when [player] was at it, as live then answers the action a tick later.

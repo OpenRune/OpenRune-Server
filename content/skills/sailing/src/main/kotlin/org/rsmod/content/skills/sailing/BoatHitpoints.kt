@@ -157,7 +157,7 @@ constructor(
         }
         PlayerBoats.markCapsized(player, boat.slot)
         player.setVarbit(storedVarbit(boat.slot), 0)
-        eventBus.publish(BoatLeft(player, boat, disembarked = false))
+        eventBus.publish(BoatLeft(player, boat, BoatLeftReason.Lost))
     }
 
     /** The owner left mid-capsize (logged out): the boat is capsized all the same. */

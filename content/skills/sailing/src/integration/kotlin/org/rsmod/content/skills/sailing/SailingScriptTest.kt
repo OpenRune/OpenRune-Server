@@ -225,6 +225,9 @@ class SailingScriptTest {
             val onTheirs = theirs.deck(BoatType.Skiff.boardingTile)
             allocZoneCollision(onTheirs)
 
+            VarPlayerIntMapSetter.set(player, WindCatcher.VARBIT_CHARGES, 4)
+            VarPlayerIntMapSetter.set(player, WindCatcher.VARBIT_MAX_CHARGES, 6)
+            VarPlayerIntMapSetter.set(player, WindCatcher.VARBIT_PANEL_ENABLED, 1)
             player.placeAt(onTheirs)
             player.worldEntity = theirs.entity
             player.departedWorldEntities += boat.entity
@@ -237,6 +240,30 @@ class SailingScriptTest {
             assertEquals(skiffHp - 3, player.vars[BoatHitpoints.SIDEPANEL_HP])
             assertEquals(0, player.vars["varbit.sailing_sidepanel_player_role"])
             assertEquals(1, player.vars["varbit.sailing_last_personal_boat_boarded"])
+            assertEquals(0, player.vars["varbit.sailing_boat_spawned"])
+            assertEquals(0, player.vars[WindCatcher.VARBIT_CHARGES])
+            assertEquals(0, player.vars[WindCatcher.VARBIT_MAX_CHARGES])
+            assertEquals(0, player.vars[WindCatcher.VARBIT_PANEL_ENABLED])
+        }
+
+    @Test
+    fun GameTestState.`a dev jump from the shore onto someone's boat opens the guest sidepanel`() =
+        runSailingTest { boats ->
+            val other = registerPlayer(coords = port.landing)
+            val elsewhere = SailingPorts.all.first { it.portId != port.portId }
+            PlayerBoats.add(other, 1, BoatType.Skiff, elsewhere)
+            val theirs = checkNotNull(boats.spawn(other, 1, BoatType.Skiff, elsewhere.mooring(BoatType.Skiff)))
+            val onTheirs = theirs.deck(BoatType.Skiff.boardingTile)
+            allocZoneCollision(onTheirs)
+            assertEquals(0, player.vars["varbit.sailing_boarded_boat"])
+
+            player.placeAt(onTheirs)
+            player.worldEntity = theirs.entity
+            advance(2)
+
+            assertEquals(1, player.vars["varbit.sailing_boarded_boat"])
+            assertEquals(BoatType.Skiff.typeId, player.vars["varbit.sailing_boarded_boat_type"])
+            assertEquals(0, player.vars["varbit.sailing_sidepanel_player_role"])
         }
 
     @Test
