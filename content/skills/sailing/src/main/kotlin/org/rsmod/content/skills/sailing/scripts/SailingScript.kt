@@ -374,7 +374,13 @@ constructor(
             return
         }
         val aboard = boats.boatAboard(player) ?: return
-        launcher.launch(player) { sendBoarded(aboard) }
+        launcher.launch(player) {
+            if (aboard.owner === player) {
+                sendBoarded(aboard)
+            } else {
+                BoatSidepanel.sendGuest(this, aboard, eventBus)
+            }
+        }
     }
 
     /**
