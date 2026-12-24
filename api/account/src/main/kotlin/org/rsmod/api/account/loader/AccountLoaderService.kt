@@ -43,7 +43,7 @@ constructor(
     private val pendingRequests = ConcurrentLinkedQueue<AccountLoadRequest>()
     private val activeRequests = AtomicInteger(0)
 
-    private val pendingBatch = ArrayList<AccountLoadRequest>(REQUESTS_PER_BATCH)
+    private val pendingBatch = ArrayList<AccountLoadRequest?>(REQUESTS_PER_BATCH)
     private var consecutiveFailureCount = AtomicInteger(0)
 
     /**
@@ -113,15 +113,16 @@ constructor(
 
     private suspend fun handlePendingBatch() {
         if (pendingBatch.isNotEmpty()) {
+            val size = pendingBatch.size
             try {
-                handleRequests(pendingBatch)
+                handleRequests()
                 resetConsecutiveFailures()
-                pendingBatch.clear()
             } catch (e: Exception) {
-                val size = pendingBatch.size
                 incrementConsecutiveFailures()
                 rejectPendingBatch()
                 logger.error(e) { "Error processing account batch. (size=$size)" }
+            } finally {
+                pendingBatch.clear()
             }
         }
     }
@@ -165,35 +166,39 @@ constructor(
     private fun rejectPendingRequests() {
         while (true) {
             val request = pendingRequests.poll() ?: break
-            request.callback(AccountLoadResponse.Err.ShutdownInProgress)
+            deliverResponse(request, AccountLoadResponse.Err.ShutdownInProgress)
         }
     }
 
-    private suspend fun handleRequests(requests: List<AccountLoadRequest>) = supervisorScope {
-        val readOnly = requests.filterIsInstance<AccountLoadRequest.ReadOnly>()
-        val writeRequired = requests.filterIsInstance<AccountLoadRequest.WriteRequired>()
+    private suspend fun handleRequests() = supervisorScope {
+        val readOnlyJobs =
+            pendingBatch.mapIndexedNotNull { index, request ->
+                if (request !is AccountLoadRequest.ReadOnly) return@mapIndexedNotNull null
+                async { handleRequestWithTimeout(index, request, REQUEST_READ_TIMEOUT_MS) }
+            }
+        readOnlyJobs.awaitAll()
 
-        if (readOnly.isNotEmpty()) {
-            val timeout = REQUEST_READ_TIMEOUT_MS
-            val readOnlyJobs =
-                readOnly.map { request -> async { handleRequestWithTimeout(request, timeout) } }
-            readOnlyJobs.awaitAll()
-        }
-
-        for (request in writeRequired) {
-            handleRequestWithTimeout(request, REQUEST_WRITE_TIMEOUT_MS)
-        }
-    }
-
-    private suspend fun handleRequestWithTimeout(request: AccountLoadRequest, timeoutMillis: Long) {
-        val result = withTimeoutOrNull(timeoutMillis) { handleRequest(request) }
-        if (result == null) {
-            logger.warn { "Account load timed out for: '${request.accountName}' ($request)" }
-            request.callback(AccountLoadResponse.Err.Timeout)
+        pendingBatch.forEachIndexed { index, request ->
+            if (request is AccountLoadRequest.WriteRequired) {
+                handleRequestWithTimeout(index, request, REQUEST_WRITE_TIMEOUT_MS)
+            }
         }
     }
 
-    private suspend fun handleRequest(request: AccountLoadRequest) {
+    private suspend fun handleRequestWithTimeout(
+        index: Int,
+        request: AccountLoadRequest,
+        timeoutMillis: Long,
+    ) {
+        val response = withTimeoutOrNull(timeoutMillis) { handleRequest(request) }
+        if (response == null) {
+            logger.warn { "Account load timed out for: '${request.accountName}'" }
+        }
+        pendingBatch[index] = null
+        deliverResponse(request, response ?: AccountLoadResponse.Err.Timeout)
+    }
+
+    private suspend fun handleRequest(request: AccountLoadRequest): AccountLoadResponse {
         val startedAt = System.nanoTime()
         val worldType = resolveWorldType(request)
         val response =
@@ -215,7 +220,7 @@ constructor(
                 logger.info { message }
             }
         }
-        request.callback(response)
+        return response
     }
 
     /**
@@ -325,19 +330,20 @@ constructor(
         return metadataList
     }
 
-    /**
-     * Rejects all requests in [pendingBatch] with a generic internal error.
-     *
-     * This is used in the rare case that the entire batch fails due to a system exception. It
-     * ensures that these requests do not hang indefinitely without a callback.
-     *
-     * _Note: [pendingBatch] is cleared after sending the error response._
-     */
     private fun rejectPendingBatch() {
         for (request in pendingBatch) {
-            request.callback(AccountLoadResponse.Err.InternalServiceError)
+            if (request != null) {
+                deliverResponse(request, AccountLoadResponse.Err.InternalServiceError)
+            }
         }
-        pendingBatch.clear()
+    }
+
+    private fun deliverResponse(request: AccountLoadRequest, response: AccountLoadResponse) {
+        try {
+            request.callback(response)
+        } catch (e: Exception) {
+            logger.error(e) { "Error delivering account load response." }
+        }
     }
 
     private fun incrementConsecutiveFailures() {
