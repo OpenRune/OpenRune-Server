@@ -143,6 +143,24 @@ class ShipyardTest {
             facility.materials.forEach { (obj, count) -> assertEquals(count, held(obj)) }
         }
 
+    @Test
+    fun GameTestState.`a build short of a material keeps the full fee and the other materials`() =
+        runShipyardTest(BoatType.Skiff) { boats ->
+            val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
+            val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
+            player.inv[2] = InvObj(COINS, fee)
+            val (shortObj, shortCount) = facility.materials.first()
+            player.inv[3] = if (shortCount > 1) InvObj(shortObj, shortCount - 1) else null
+            openHotspot(spot, placeholder)
+            trigger(facility.row)
+            advance(1)
+
+            assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
+            assertEquals(fee, held(COINS))
+            assertEquals(shortCount - 1, held(shortObj))
+            facility.materials.drop(1).forEach { (obj, count) -> assertEquals(count, held(obj)) }
+        }
+
     private fun GameTestScope.held(obj: Int): Int =
         player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == obj }?.count ?: 0 }
 
