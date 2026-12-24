@@ -123,6 +123,41 @@ class LostSchematicTest {
         }
 
     @Test
+    fun GameTestState.`a lockbox interrupted after it takes the key gives the schematic once on reopening`() =
+        runInjectedGameTest(LocRepositoryHolder::class, null, LostSchematicScript::class) {
+            val schematic = LostSchematics.all.first { it.obj == "obj.lost_schematic_rosewood_hull" }
+            val box = checkNotNull(schematic.box)
+            val type = checkNotNull(ServerCacheManager.getObject(box.closed.asRSCM(RSCMType.LOC)))
+            val tile = CoordGrid(3050, 2960, 0)
+            allocZoneCollision(tile)
+            val loc = placeMapLoc(tile, box.closed)
+            player.teleport(tile.translate(0, 1))
+            advance(1)
+            player.clearInv()
+            player.inv[0] = InvObj(box.key, 1)
+
+            val op = (0 until 5).first { type.actions.getOpOrNull(it).equals("Open", ignoreCase = true) } + 1
+            when (op) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                else -> player.opLoc5(loc)
+            }
+            advanceUntil({ count(box.key) == 0 }, timeoutTicks = 10)
+            player.cancelActiveCoroutine()
+            advance(1)
+            assertEquals(1, player.vars[box.unlocked])
+            assertEquals(0, count(schematic.obj))
+
+            open(loc, box.closed)
+            assertEquals(1, count(schematic.obj))
+            val again = open(loc, box.closed)
+            assertEquals(1, count(schematic.obj))
+            assertTrue(ALREADY in again) { again.toString() }
+        }
+
+    @Test
     fun GameTestState.`in a full pack the schematic takes the key's slot`() =
         runInjectedGameTest(LocRepositoryHolder::class, null, LostSchematicScript::class) {
             val schematic = LostSchematics.all.first { it.obj == "obj.lost_schematic_dragon_keel" }
