@@ -2150,13 +2150,20 @@ public class ProtectedAccess(
      *   the coroutine suspension.
      * @see [resumePauseButtonWithProtectedAccess]
      */
-    public suspend fun mesbox(text: String) {
+    public suspend fun mesbox(text: String, synth: String? = null, replacing: String? = null) {
         val alignment = context.alignment
         val pages = alignment.generateMesPageList(text)
-        for (page in pages) {
-            val (pgText, lineCount) = page
+        for (index in pages.indices) {
+            val (pgText, lineCount) = pages[index]
             val lineHeight = alignment.mesLineHeight(lineCount)
-            mesboxPage(pgText, lineHeight, constants.cm_pausebutton, context.eventBus)
+            mesboxPage(
+                pgText,
+                lineHeight,
+                constants.cm_pausebutton,
+                context.eventBus,
+                if (index == 0) synth else null,
+                if (index == 0) replacing else null,
+            )
         }
     }
 
@@ -2165,8 +2172,11 @@ public class ProtectedAccess(
         lineHeight: Int,
         pauseText: String,
         eventBus: EventBus,
+        synth: String?,
+        replacing: String?,
     ) {
-        player.ifMesbox(text, pauseText, lineHeight, eventBus)
+        player.ifMesbox(text, pauseText, lineHeight, eventBus, synth)
+        if (replacing != null) ifCloseSub(replacing)
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.messagebox:continue")
@@ -2879,7 +2889,13 @@ public class ProtectedAccess(
      * This dialogue is meant to be used in a script sequence where the script itself will replace
      * or close the dialogue after a certain number of cycles.
      */
-    public fun chatNpcSpecificNp(title: String, type: String, mesanim: MesAnimType?, text: String) {
+    public fun chatNpcSpecificNp(
+        title: String,
+        type: String,
+        mesanim: MesAnimType?,
+        text: String,
+        logInChat: Boolean = true,
+    ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
         if (pages.size > 1) {
@@ -2890,7 +2906,7 @@ public class ProtectedAccess(
         val anim = mesanim?.let {
             ServerCacheManager.getAnim(it.splitGetAnim(lineCount)) ?: return
         }
-        player.ifChatNpcSpecific(title, type, pgText, anim, "", lineHeight, context.eventBus)
+        player.ifChatNpcSpecific(title, type, pgText, anim, "", lineHeight, context.eventBus, logInChat)
     }
 
     /**

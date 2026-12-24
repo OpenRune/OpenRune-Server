@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.skills.crafting.interfaces.setMakeQuantity
 import org.rsmod.content.skills.smithing.util.SmithingData
@@ -24,7 +25,7 @@ class AnvilSmithingTimingTest {
         assertCadence("obj.smithing_uniform_gloves_ice", 4)
 
     private fun GameTestState.assertCadence(gloves: String?, interval: Int) =
-        runGameTest(AnvilSmithingScript::class) {
+        runInjectedGameTest(XpModifiers::class, SmithingModule(), AnvilSmithingScript::class) {
             player.clearAllInvs()
             player.inv[0] = InvObj("obj.hammer", 1)
             repeat(4) { player.inv[it + 1] = InvObj("obj.bronze_bar", 1) }

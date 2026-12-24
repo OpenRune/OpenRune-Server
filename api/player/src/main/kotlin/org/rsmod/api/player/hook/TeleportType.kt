@@ -13,6 +13,9 @@ public enum class TeleportType {
     /** Minigame teleports - cannot be used anywhere in the Wilderness. */
     Minigame,
 
+    /** Works at any Wilderness level, but not while teleblocked (e.g. teleport levers). */
+    WildernessLevelExempt,
+
     /** Bypasses wilderness teleport restrictions (e.g. admin commands). */
     Exempt,
 }

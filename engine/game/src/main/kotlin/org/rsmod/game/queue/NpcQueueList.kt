@@ -92,6 +92,18 @@ public class NpcQueueList {
         return false
     }
 
+    public fun sumOf(type: String, value: (Any?) -> Int): Int {
+        var current = first
+        if (current == null) return 0
+        val id = type.asRSCM(RSCMType.QUEUE)
+        var sum = 0
+        while (current != null) {
+            if (current.queue.id == id) sum += value(current.queue.args)
+            current = current.next
+        }
+        return sum
+    }
+
     public fun clear() {
         iterator?.cleanUp()
         first = null

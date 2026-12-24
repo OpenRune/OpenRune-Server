@@ -94,13 +94,40 @@ internal fun Player.invAddWithVirtualStorage(
         return raw(inv, type, count, vars, slot, strict, cert, uncert, autoCommit)
     }
 
-    val redirected = storage.storeIncoming(this, inv, type, count)
-    val toInv = count - redirected
-    if (toInv <= 0) {
-        check(redirected == count) { "Partial virtual add redirect is not supported." }
-        return virtualOnlyTransactionResult(count, autoCommit)
+    val redirected = minOf(count, storage.incomingSpace(this, inv, type))
+    if (redirected <= 0) {
+        return raw(inv, type, count, vars, slot, strict, cert, uncert, autoCommit)
     }
-    return raw(inv, type, toInv, vars, slot, strict, cert, uncert, autoCommit)
+
+    val toInv = count - redirected
+    val result =
+        if (toInv > 0) {
+            val invResult = raw(inv, type, toInv, vars, slot, strict, cert, uncert, false)
+            if (invResult.failure) {
+                return invResult
+            }
+            invResult.withCounts(count, redirected + invResult.completed()).also {
+                it.commitInterceptor = invResult.commitInterceptor
+            }
+        } else {
+            virtualOnlyTransactionResult(count, autoCommit = false)
+        }
+    result.storeOnCommit {
+        val stored = storage.storeIncoming(this, inv, type, redirected)
+        check(stored == redirected) { "Storage took $stored of $type, $redirected were expected." }
+    }
+    if (autoCommit) {
+        result.commitAll()
+    }
+    return result
+}
+
+private fun TransactionResultList<InvObj>.storeOnCommit(store: () -> Unit) {
+    val interceptor = commitInterceptor
+    commitInterceptor = { inventories, commit ->
+        if (interceptor == null) commit() else interceptor(inventories, commit)
+        store()
+    }
 }
 
 private fun virtualOnlyTransactionResult(

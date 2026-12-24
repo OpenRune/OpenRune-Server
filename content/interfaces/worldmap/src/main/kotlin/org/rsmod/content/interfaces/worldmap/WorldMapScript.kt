@@ -61,6 +61,7 @@ class WorldMapScript @Inject constructor(
 
     private var Player.isFullScreenMap by boolVarBit("varbit.fullscreen_worldmap")
     private var Player.orbsMinimized by boolVarBit("varbit.minimap_toggle")
+    private var Player.osmMinimapMinimized by boolVarBit("varbit.osm_minimap_toggle")
 
     private val synthSound = "synth.interface_select1"
 
@@ -69,12 +70,18 @@ class WorldMapScript @Inject constructor(
 
     private val fullscreenTopLevel = "interface.toplevel_display"
 
+    private val mobileControl = "component.toplevel_osm:control"
+    private val mobilePaneRedirect = "enum.mobile_pane_redirect"
+    private val scriptToplevelResize = 904
+
     override fun ScriptContext.startup() {
         onPlayerLogin {
             player.orbsMinimized = false
         }
         onIfOverlayButton(worldMapOrb) { player.openMap(it.op) }
         onIfOverlayButton("component.orbs_nomap:worldmap") { player.openMap(it.op) }
+        onIfOverlayButton("component.orbs_osm:worldmap") { player.openMap(it.op) }
+        onIfOverlayButton("component.orbs_osm_nomap:worldmap") { player.openMap(it.op) }
 
         onIfOverlayButton(worldMapClose) { player.closeMap() }
         onIfClose(MAP_INTERFACE) { player.clearSoftTimer(POSITION_TIMER) }
@@ -102,13 +109,28 @@ class WorldMapScript @Inject constructor(
 
         when (option) {
             IfButtonOp.Op2 -> openWorldMapOverlay(eventBus)
-            IfButtonOp.Op3 -> openFullscreen()
-            IfButtonOp.Op4 -> {
-                this.ifOpenOverlay(if (orbsMinimized) "interface.orbs" else "interface.orbs_nomap", "component.toplevel_osrs_stretch:orbs", eventBus)
-                orbsMinimized = !orbsMinimized
-            }
+            // Mobile has no fullscreen map toplevel, so its "open" op reuses the overlay.
+            IfButtonOp.Op3 -> if (ui.clientPlatform.isMobile) openWorldMapOverlay(eventBus) else openFullscreen()
+            IfButtonOp.Op4 -> if (ui.clientPlatform.isMobile) toggleMobileMinimap() else toggleMinimap()
             else -> error("Invalid option on world map: $option")
         }
+    }
+
+    private fun Player.toggleMinimap() {
+        val orbs = if (orbsMinimized) "interface.orbs" else "interface.orbs_nomap"
+        ifOpenOverlay(orbs, "component.toplevel_osrs_stretch:orbs", eventBus)
+        orbsMinimized = !orbsMinimized
+    }
+
+    private fun Player.toggleMobileMinimap() {
+        osmMinimapMinimized = !osmMinimapMinimized
+        val orbs = if (osmMinimapMinimized) "interface.orbs_osm_nomap" else "interface.orbs_osm"
+        ifOpenOverlay(orbs, "component.toplevel_osrs_stretch:orbs", eventBus)
+        runClientScript(
+            scriptToplevelResize,
+            mobileControl.asRSCM(RSCMType.COMPONENT),
+            mobilePaneRedirect.asRSCM(RSCMType.ENUM),
+        )
     }
 
     private fun Player.closeMap() {

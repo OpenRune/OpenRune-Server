@@ -103,11 +103,13 @@ class LateZoneUpdateTest {
                     ladder = null
                 }
             }
+            val players = ShuffledPlayerList(list)
+            val exceptionHandler = GameExceptionHandler { error, _ -> failures += error }
             process = PlayerPostTickProcess(
-                events, ShuffledPlayerList(list), zones, PlayerBuildAreaProcessor(),
+                events, players, zones, PlayerBuildAreaProcessor(),
                 PlayerRegionProcessor(regions, events), mockk(relaxed = true), mockk(relaxed = true),
-                mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-                GameExceptionHandler { error, _ -> failures += error },
+                mockk(relaxed = true), PlayerInvUpdateProcessor(players, exceptionHandler, emptySet()),
+                mockk(relaxed = true), exceptionHandler,
                 mockk<PlayerAutosaveOrchestrator>(relaxed = true),
                 hook?.let { setOf(PlayerPostTickHook { player -> it(player, updates) }) } ?: emptySet(),
             )
@@ -130,8 +132,14 @@ class LateZoneUpdateTest {
     internal class RecordingClient : Client<Any, Any> {
         val enclosed = mutableListOf<ByteArray>()
         val persistent = mutableListOf<LocAddChangeV3>()
-        fun clear() { enclosed.clear(); persistent.clear() }
+        val outgoing = mutableListOf<Any>()
+        fun clear() {
+            enclosed.clear()
+            persistent.clear()
+            outgoing.clear()
+        }
         override fun write(message: Any) {
+            outgoing += message
             when (message) {
                 is UpdateZonePartialEnclosedV2 -> enclosed += ByteArray(message.payload.readableBytes()).also {
                     message.payload.getBytes(message.payload.readerIndex(), it)

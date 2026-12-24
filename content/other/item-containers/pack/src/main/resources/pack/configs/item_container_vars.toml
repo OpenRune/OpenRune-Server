@@ -1,0 +1,201 @@
+# Shared storage for the gem containers and herb sacks. Every container in a family reads the
+# same varbits, so an upgraded container keeps what the previous one held (the gem containers
+# do this in game: "Gems stored in the previous container are retained in the upgraded one").
+# Gems are 6 bits each (max 60 per gem), grimy herbs 7 bits each (max 100 per herb).
+
+[[varp]]
+isServerOnly = true
+id = "varp.gem_container_storage_0"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.gem_container_storage_1"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_opal"
+varp = "varp.gem_container_storage_0"
+startBit = 0
+endBit = 5
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_jade"
+varp = "varp.gem_container_storage_0"
+startBit = 6
+endBit = 11
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_red_topaz"
+varp = "varp.gem_container_storage_0"
+startBit = 12
+endBit = 17
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_sapphire"
+varp = "varp.gem_container_storage_0"
+startBit = 18
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_emerald"
+varp = "varp.gem_container_storage_0"
+startBit = 24
+endBit = 29
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_ruby"
+varp = "varp.gem_container_storage_1"
+startBit = 0
+endBit = 5
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_diamond"
+varp = "varp.gem_container_storage_1"
+startBit = 6
+endBit = 11
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.gem_container_dragonstone"
+varp = "varp.gem_container_storage_1"
+startBit = 12
+endBit = 17
+
+[[varp]]
+isServerOnly = true
+id = "varp.herb_sack_storage_0"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.herb_sack_storage_1"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.herb_sack_storage_2"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.herb_sack_storage_3"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_guam"
+varp = "varp.herb_sack_storage_0"
+startBit = 0
+endBit = 6
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_marrentill"
+varp = "varp.herb_sack_storage_0"
+startBit = 7
+endBit = 13
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_tarromin"
+varp = "varp.herb_sack_storage_0"
+startBit = 14
+endBit = 20
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_harralander"
+varp = "varp.herb_sack_storage_0"
+startBit = 21
+endBit = 27
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_ranarr"
+varp = "varp.herb_sack_storage_1"
+startBit = 0
+endBit = 6
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_toadflax"
+varp = "varp.herb_sack_storage_1"
+startBit = 7
+endBit = 13
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_irit"
+varp = "varp.herb_sack_storage_1"
+startBit = 14
+endBit = 20
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_avantoe"
+varp = "varp.herb_sack_storage_1"
+startBit = 21
+endBit = 27
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_kwuarm"
+varp = "varp.herb_sack_storage_2"
+startBit = 0
+endBit = 6
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_huasca"
+varp = "varp.herb_sack_storage_2"
+startBit = 7
+endBit = 13
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_snapdragon"
+varp = "varp.herb_sack_storage_2"
+startBit = 14
+endBit = 20
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_cadantine"
+varp = "varp.herb_sack_storage_2"
+startBit = 21
+endBit = 27
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_lantadyme"
+varp = "varp.herb_sack_storage_3"
+startBit = 0
+endBit = 6
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_dwarf_weed"
+varp = "varp.herb_sack_storage_3"
+startBit = 7
+endBit = 13
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.herb_sack_torstol"
+varp = "varp.herb_sack_storage_3"
+startBit = 14
+endBit = 20

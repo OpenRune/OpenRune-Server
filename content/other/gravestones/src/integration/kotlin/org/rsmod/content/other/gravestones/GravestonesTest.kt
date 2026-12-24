@@ -4,6 +4,8 @@ import com.google.inject.AbstractModule
 import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
@@ -11,18 +13,27 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.DeathGrave
+import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
+import org.rsmod.api.death.PlayerDeathHook
+import org.rsmod.api.death.PlayerDeathOverrideHook
+import org.rsmod.api.death.PlayerDeathPreDropHook
+import org.rsmod.api.death.PlayerDeathStorageHook
 import org.rsmod.api.death.PlayerGraveHook
+import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.death.UntradeableHandling
+import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.death.plugin.StandardPvmDeathHook
 import org.rsmod.api.player.SupplyItems
 import org.rsmod.api.player.input.PlayerInput
+import org.rsmod.api.player.queueDeath
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.raids.toa.raid.ToaRetrievalDeathHook
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
@@ -542,6 +553,57 @@ class GravestonesTest {
             assertEquals(start, player.coords)
         }
 
+    @Test
+    fun GameTestState.`a death and looting the grave conserve every obj`() =
+        runInjectedGameTest(
+            Deps::class,
+            FullDeathModule(),
+            GravestoneScript::class,
+            PlayerDeathScript::class,
+        ) { deps ->
+            preparePlayer()
+            val carried =
+                mapOf(
+                    "obj.rune_platebody" to 1,
+                    "obj.rune_platelegs" to 1,
+                    "obj.rune_kiteshield" to 1,
+                    "obj.coal" to 1,
+                    "obj.iron_ore" to 1,
+                    "obj.shark" to 2,
+                    "obj.abyssal_whip" to 1,
+                )
+            val objs = carried.flatMap { (obj, count) -> List(count) { InvObj(obj, 1) } }
+            for ((slot, obj) in objs.withIndex()) {
+                player.inv[slot] = obj
+            }
+            val totals = {
+                val floor = deps.objs.findAll(DEATH).toList()
+                carried.mapValues { (obj, _) ->
+                    val id = obj.asRSCM(RSCMType.OBJ)
+                    player.inv.count(obj) +
+                        player.worn.count(obj) +
+                        player.grave.count(obj) +
+                        floor.filter { it.type == id }.sumOf { it.count }
+                }
+            }
+            assertEquals(carried, totals())
+
+            player.queueDeath()
+            advance(ticks = 12)
+
+            assertEquals(carried, totals())
+            assertTrue(player.grave.isNotEmpty())
+
+            val grave = checkNotNull(player.graveCoords)
+            player.teleport(grave.translateX(1))
+            player.opNpc3(checkNotNull(npcRepo.findAll(grave).firstOrNull()))
+            advance(ticks = 4)
+
+            assertTrue(player.grave.isEmpty())
+            assertNull(player.graveCoords)
+            assertEquals(carried, totals())
+        }
+
     class Deps
     @Inject
     constructor(val graves: Gravestones, val drops: PlayerDeathDrops, val objs: ObjRepository)
@@ -554,17 +616,38 @@ class GravestonesTest {
         }
     }
 
+    /** Includes the Tombs of Amascut hook, which empties its own retrieval chest on any death. */
+    private class FullDeathModule : AbstractModule() {
+        override fun configure() {
+            install(GraveHookModule())
+            Multibinder.newSetBinder(binder(), PlayerDeathHook::class.java)
+                .addBinding()
+                .to(StandardPvmDeathHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
+                .addBinding()
+                .to(ToaRetrievalDeathHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathPreDropHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathOverrideHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathStorageHook::class.java)
+        }
+    }
+
     private fun GameTestState.runGraveTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, GraveHookModule(), GravestoneScript::class) { deps ->
-            player.placeAt(DEATH)
-            player.clearAllInvs()
-            // Owner-only floor drops need it; test players don't log in.
-            player.observerUUID = 1L
-            player.deathCoffer = 0
-            // Past the first-death tutorial, which holds the grave's timer.
-            player.metDeath = true
+            preparePlayer()
             body(deps)
         }
+
+    private fun GameTestScope.preparePlayer() {
+        player.placeAt(DEATH)
+        player.clearAllInvs()
+        // Owner-only floor drops need it; test players don't log in.
+        player.observerUUID = 1L
+        player.deathCoffer = 0
+        // Past the first-death tutorial, which holds the grave's timer.
+        player.metDeath = true
+    }
 
     /** Dies with a pricey obj, a cheap obj and a food; returns what the inv and grave hold. */
     private fun GameTestScope.standardDeath(deps: Deps, supplyPilesDisabled: Boolean): List<InvObj> {

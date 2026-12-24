@@ -1,4 +1,5 @@
 [versions]
+acme4j = "3.5.1"
 apache-commons = "1.18.0"
 classgraph = "4.8.180"
 clikt = "5.0.3"
@@ -37,6 +38,7 @@ or2TomlRsconfig = "1.1"
 hikaricp = "6.2.1"
 
 [libraries]
+acme4j-client = { module = "org.shredzone.acme4j:acme4j-client", version.ref = "acme4j" }
 apache-commons = { module = "commons-codec:commons-codec", version.ref = "apache-commons" }
 classgraph = { module = "io.github.classgraph:classgraph", version.ref = "classgraph" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
@@ -66,6 +68,7 @@ mcp-kotlin-sdk = { module = "io.modelcontextprotocol:kotlin-sdk", version.ref = 
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 netty-buffer = { module = "io.netty:netty-buffer", version.ref = "netty" }
 netty-codec = { module = "io.netty:netty-codec", version.ref = "netty" }
+netty-codec-http = { module = "io.netty:netty-codec-http", version.ref = "netty" }
 netty-handler = { module = "io.netty:netty-handler", version.ref = "netty" }
 netty-transport = { module = "io.netty:netty-transport", version.ref = "netty" }
 otp-kotlin = { module = "dev.turingcomplete:kotlin-onetimepassword", version.ref = "otp-kotlin" }
