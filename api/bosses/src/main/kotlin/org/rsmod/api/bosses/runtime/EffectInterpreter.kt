@@ -21,6 +21,7 @@ import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.heal
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.isAliveInWorld
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.disableOverheadPrayers
 import org.rsmod.api.player.disablePrayers
@@ -65,6 +66,7 @@ class EffectInterpreter internal constructor(
     private val deps: BossDeps,
     private val abilityRun: AbilityRun,
     private val bindings: TileBindings,
+    private val requireLiveCaster: Boolean = true,
 ) {
     constructor(
         npc: Npc,
@@ -80,7 +82,9 @@ class EffectInterpreter internal constructor(
     private fun child(
         target: Player? = this.targetOrNull,
         bindings: TileBindings = this.bindings,
-    ): EffectInterpreter = EffectInterpreter(npc, target, spec, encounter, deps, abilityRun, bindings)
+        requireLiveCaster: Boolean = this.requireLiveCaster,
+    ): EffectInterpreter =
+        EffectInterpreter(npc, target, spec, encounter, deps, abilityRun, bindings, requireLiveCaster)
 
     private fun tileScope(target: Player?): TileScope =
         object : TileScope {
@@ -93,7 +97,11 @@ class EffectInterpreter internal constructor(
     private val interrupted: Boolean
         get() = encounter.epoch != abilityRun.epoch
 
+    private val canAct: Boolean
+        get() = npc.isAliveInWorld() && deps.encounterRegistry.isActive(encounter)
+
     fun run(access: StandardNpcAccess?, effect: Effect, onComplete: () -> Unit = {}) {
+        if (requireLiveCaster && !canAct) return
         when (effect) {
             is Effect.Anim -> npc.anim(effect.seq, effect.delay)
             is Effect.IdleAnim -> effect.seq?.let(npc::setIdleAnim) ?: npc.clearIdleAnim()
@@ -290,8 +298,10 @@ class EffectInterpreter internal constructor(
             }
             is Effect.After -> {
                 deps.worldQueues.add(effect.ticks) {
-                    val alive = npc.isSlotAssigned && npc.hitpoints > 0
-                    if (alive || !effect.requireAlive) run(access, effect.effect)
+                    val interpreter =
+                        if (effect.requireAlive == requireLiveCaster) this
+                        else child(requireLiveCaster = effect.requireAlive)
+                    interpreter.run(access, effect.effect)
                 }
             }
             is Effect.SpawnLoc -> {
@@ -342,7 +352,9 @@ class EffectInterpreter internal constructor(
     private fun scheduleWait(ticks: Int, onComplete: () -> Unit) {
         require(ticks > 0) { "`ticks` must be greater than 0. (ticks=$ticks)" }
         deps.suppressAttacks(npc, ticks)
-        deps.worldQueues.add(ticks) { if (npc.isValidTarget() && !interrupted) onComplete() }
+        deps.worldQueues.add(ticks) {
+            if (npc.isValidTarget() && !interrupted && (!requireLiveCaster || canAct)) onComplete()
+        }
     }
 
     private fun runSequence(
@@ -543,7 +555,9 @@ class EffectInterpreter internal constructor(
 
         proj.onImpact?.let { onImpact ->
             deps.worldQueues.add(ticks) {
-                child(bindings = bindings.copy(impactTile = destCoord)).run(access, onImpact)
+                if (!deps.encounterRegistry.isActive(encounter)) return@add
+                child(bindings = bindings.copy(impactTile = destCoord), requireLiveCaster = false)
+                    .run(access, onImpact)
             }
         }
 
@@ -614,7 +628,7 @@ class EffectInterpreter internal constructor(
             if (hit.spotanimUnlessPraying && !praying) {
                 hit.spotanim?.let { t.spotanim(it, height = hit.spotanimHeight) }
             }
-            if (!npc.isValidTarget()) return@PlayerHitModifier
+            if (!npc.isValidTarget() || !canAct) return@PlayerHitModifier
             val heal = damage * hit.lifesteal / 100
             if (heal > 0) npc.heal(heal)
             onHit?.let { child(target = t).run(access, it) }
@@ -639,7 +653,7 @@ class EffectInterpreter internal constructor(
         val heal = landed * hit.lifesteal / 100
         if (onHit == null && heal <= 0) return
         deps.worldQueues.add(serverDelay) {
-            if (!npc.isValidTarget()) return@add
+            if (!npc.isValidTarget() || !canAct) return@add
             if (heal > 0) npc.heal(heal)
             onHit?.let { run(access, it) }
         }
@@ -670,7 +684,14 @@ class EffectInterpreter internal constructor(
                 t.finishNpcHit(npc, 1, aoe.type.toEngine(), damage, deps.playerHitModifier)
             }
         }
-        if (windup > 0) deps.worldQueues.add(windup) { strike() } else strike()
+        if (windup > 0) {
+            deps.worldQueues.add(windup) {
+                // UNVERIFIED: Pending tile attacks are cancelled when the boss dies (guess).
+                if (canAct) strike()
+            }
+        } else {
+            strike()
+        }
     }
 
     private fun applyBleed(access: StandardNpcAccess?, bleed: Effect.Bleed) {
@@ -680,16 +701,18 @@ class EffectInterpreter internal constructor(
             duration = bleed.duration,
             stillInterval = bleed.stillInterval,
             onApply = { player ->
-                if (npc.isValidTarget()) {
+                if (npc.isValidTarget() && canAct) {
                     bleed.applyDamage?.let { bleedHit(player, it, bleed.hitmark) }
                     bleed.onApply?.let { EffectInterpreter(npc, player, spec, encounter, deps).run(access, it) }
                 }
             },
             onStill = { player ->
-                if (npc.isValidTarget()) bleed.stillDamage?.let { bleedHit(player, it, bleed.hitmark) }
+                if (npc.isValidTarget() && canAct) {
+                    bleed.stillDamage?.let { bleedHit(player, it, bleed.hitmark) }
+                }
             },
             onMoving = { player ->
-                if (npc.isValidTarget()) {
+                if (npc.isValidTarget() && canAct) {
                     bleedHit(player, bleed.movingDamage, bleed.hitmark)
                     bleed.onMovingHit?.let { EffectInterpreter(npc, player, spec, encounter, deps).run(access, it) }
                 }
@@ -730,6 +753,8 @@ class EffectInterpreter internal constructor(
         tiles.forEach { deps.worldRepo.spotanimMap(telegraphSpot, it) }
 
         deps.worldQueues.add(effect.windup) {
+            // UNVERIFIED: Pending debris is cancelled when the boss dies (guess).
+            if (!canAct) return@add
             effect.impact?.let { impact ->
                 val impactSpot = SpotanimType(impact.asRSCM(RSCMType.SPOTANIM))
                 tileSet.forEach { deps.worldRepo.spotanimMap(impactSpot, it) }

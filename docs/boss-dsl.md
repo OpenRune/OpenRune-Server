@@ -317,7 +317,7 @@ Semantics (`runtime/BossTimers.kt`):
   tick. A fire is dropped (not deferred) if that player is no longer a valid target or the boss is
   dead/despawned; the timer still reschedules.
 - **Stop**: a timer runs until its phase is left (phase timers) or the encounter is no longer the
-  active one in `EncounterRegistry` (removed on death/respawn/delete or replaced by
+  active one in `EncounterRegistry` (removed on respawn or deletion, or replaced by
   `startEncounter`).
 - **`skipWhileBusy`**: if the timer comes due while `tick < busyUntil`, that fire is skipped and the
   timer waits its next interval.
@@ -615,8 +615,8 @@ Identical at runtime (`scheduleWait`): the interpreter
    wait runs,
 3. queues the continuation on the world queue `ticks` ticks later.
 
-The continuation only runs if the boss is still a valid target (not dead/despawned) and the
-ability run has not been interrupted. Otherwise the rest of the sequence is silently dropped.
+The continuation runs only if the boss is still a valid target in the same encounter and the
+ability run has not been interrupted. Otherwise the rest of the sequence is dropped.
 
 Note: waits hold attacks wherever they appear, including inside timers and inside the body of an
 `after`.
@@ -635,7 +635,7 @@ enclosing sequence carries on this tick and the boss's next attack is not held. 
 | Parameter | Meaning |
 |---|---|
 | `ticks` | Must be `> 0` (validated). |
-| `requireAlive` | When `true` (default), the effect is dropped if the boss npc no longer has a slot or has 0 hp. Set `false` for clean-up such as `camReset()`. |
+| `requireAlive` | When `true` (default), the effect is dropped if the boss is dead, has a death queue, was removed, or has a new encounter. Set `false` for effects such as `camReset()` that must outlive the boss. |
 
 `after` itself is not cancelled by `interrupt()`; in-flight `after`s always fire. The body is
 validated as a *deferred* scope, so `interrupt()` is not allowed inside it.
@@ -890,9 +890,10 @@ Runtime (`fireProjectile`), all on the launch tick unless stated:
 
 1. Resolve the destination: the target player's coords, or the resolved tile.
 2. Play `launch` on the caster, send the projectile, compute the impact tick count `ticks`.
-3. Queue `impact` (map spotanim at the destination) and `onImpact` for `ticks` later. `onImpact`
-   runs in a child interpreter with `ImpactTile` bound to the destination; it is a deferred scope
-   (no `interrupt()`), and `ImpactTile` is only valid inside it (validated).
+3. Queue `impact` (map spotanim at the destination) and `onImpact` for `ticks` later. The graphic
+   still plays if the boss is removed. `onImpact` runs only while the encounter is current, even
+   during the death animation. It is a deferred scope (no `interrupt()`), with `ImpactTile` bound
+   to the destination.
 4. If there is a `hit` and a target player: roll damage now. If > 0 and not `unlessPraying`, send
    the hit spotanim now with client delay `spotanimDelay ?: projAnim.clientCycles`, so it appears
    as the projectile lands.
@@ -934,7 +935,8 @@ fun tileAoE(
 
 Computes the tile set now from the Kotlin lambda, plays the telegraph spotanim on each tile, then
 after `windup` ticks (or immediately with no telegraph) hits every player standing on one of those
-tiles via `finishNpcHit` with delay 1. Completes immediately; the windup does not hold attacks.
+tiles via `finishNpcHit` with delay 1. The strike is skipped if the boss died or the encounter ended.
+Completes immediately; the windup does not hold attacks.
 For new work, `onTiles(...)` with `after(...)` and `hit { target = playersOn(CurrentTile) }` is the
 more composable equivalent.
 
@@ -959,7 +961,8 @@ A telegraphed, dodgeable area attack (Scurrius' falling rocks). At cast time it 
 from `count`, marks the tile under every player within `targetRadius` of `center`, and fills the
 remainder (if any) with random tiles within `scatterRadius` of `center`, playing `telegraph` on
 each. After `windup` ticks it plays `impact` on each tile and hits every living player within
-`targetRadius` still standing on a marked tile (`finishNpcHit`, delay 1).
+`targetRadius` still standing on a marked tile (`finishNpcHit`, delay 1). If the boss died or the
+encounter ended, neither the impact graphic nor the hit occurs.
 
 Notes: every in-range player is always targeted even if that exceeds `count`; scatter tiles are not
 checked for walkability; the windup does not hold attacks.
@@ -1103,7 +1106,7 @@ fun spawnLoc(loc: String, at: TargetExpr.Single, angle: Int = 0, blockPlayersOnl
 Spawns `loc` (shape `CentrepieceStraight`, permanent) at the resolved tile and records it as owned
 by the encounter. Skipped if the encounter already owns a loc on that tile. Owned tiles stop
 counting as free for every `TileSet` and for `knockback`, and the locs are removed when the
-encounter ends (death/respawn/`startEncounter`). `angle` must be 0..3 (validated).
+encounter ends (respawn, deletion or `startEncounter`). `angle` must be 0..3 (validated).
 `blockPlayersOnly` replaces the loc's collision with a player-only block, so npcs (and the boss)
 can still walk through. Clearing them earlier is done from Kotlin (`BossDeps.clearOwnedLocs`); see
 "Incoming hits, Kotlin integration and validation".
