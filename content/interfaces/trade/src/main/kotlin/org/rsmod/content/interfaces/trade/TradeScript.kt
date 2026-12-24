@@ -87,6 +87,10 @@ constructor(
                 return
             }
         }
+        if (accountManager.isSaverRejectingExchanges()) {
+            mes("Trading is temporarily unavailable. Please try again later.")
+            return
+        }
         if (target.isAccessProtected) {
             mes("Other player is busy at the moment.")
             return
@@ -94,6 +98,11 @@ constructor(
         if (target.tradeRequest == player.uid) {
             target.clearPendingAction(eventBus)
             target.abortRoute()
+            target.returnOffer()
+            if (!target.tradeOffer.isEmpty()) {
+                mes("Other player doesn't have enough inventory space for this trade.")
+                return
+            }
             player.openOffer(target)
             target.openOffer(player)
             return

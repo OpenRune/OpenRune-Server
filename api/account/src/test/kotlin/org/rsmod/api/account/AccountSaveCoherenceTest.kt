@@ -319,6 +319,50 @@ class AccountSaveCoherenceTest {
     }
 
     @Test
+    fun `exchanges are refused while too many are unsaved, and older snapshots are dropped`() = runBlocking {
+        val database = mockk<GameDatabase>()
+        val config = mockk<ServerConfig> { every { world } returns 1 }
+        var available = false
+        val saved = mutableListOf<SqlWrites>()
+        coEvery { database.withSchemaTransaction<Unit>(any(), any()) } coAnswers {
+            if (!available) error("database unavailable")
+            val writes = SqlWrites()
+            secondArg<(DatabaseConnection) -> Unit>()(writes.connection)
+            saved += writes
+        }
+        val service = AccountSavingService(database, repository, config)
+        every { saver.queueTogether(any()) } answers { service.queueTogether(firstArg()) }
+        every { saver.isRejectingExchanges() } answers { service.isRejectingExchanges() }
+        val first = player(characterId = 2)
+        val second = player(characterId = 3)
+        var exchanges = 0
+        while (!manager.isSaverRejectingExchanges()) {
+            first.vars.backing.put(varpId, ++exchanges)
+            manager.saveExchange(first, second)
+        }
+        var replies = 0
+        repeat(2) { manager.save(first) { replies++ } }
+        manager.capturePendingSaves()
+        requests.forEach(service::queue)
+
+        // Failing saves share both characters, so they collapse into one snapshot of each.
+        service.run()
+        assertTrue(!manager.isSaverRejectingExchanges())
+        assertEquals(0, replies)
+
+        available = true
+        service.shutdown()
+        assertEquals(mapOf(2 to exchanges, 3 to 0), saved.map { it.varpValues() }.last { it.size == 2 })
+        assertEquals(2, replies)
+
+        // Saved exchanges no longer count, so the same number fits again.
+        repeat(exchanges - 1) { manager.saveExchange(first, second) }
+        assertTrue(!manager.isSaverRejectingExchanges())
+        manager.saveExchange(first, second)
+        assertTrue(manager.isSaverRejectingExchanges())
+    }
+
+    @Test
     fun `shutdown rejects both sides of an exchange that still cannot be saved`() = runBlocking {
         val responses = mutableListOf<AccountSaveResponse>()
         for (characterId in 2..3) {

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
+import org.rsmod.api.account.AccountManager
 import org.rsmod.api.net.rsprot.handlers.CloseModalHandler
 import org.rsmod.api.net.rsprot.handlers.OpPlayerHandler
 import org.rsmod.api.player.interact.PlayerInteractions
@@ -503,6 +504,51 @@ class TradeScriptTest {
         assertEquals(26, player.inv.count(SWORD))
     }
 
+    @Test
+    fun GameTestState.`an outstanding request does not open a trade over kept items`() = trade {
+        requestTrade(other, player)
+        advance()
+        other.fillInv(InvObj(SWORD))
+        other.inv[27] = null
+        other.tradeOffer[0] = InvObj(DAGGER)
+        other.tradeOffer[1] = InvObj(DAGGER)
+        requestTrade(player, other)
+        advance()
+        assertMessageSent("Other player doesn't have enough inventory space for this trade.")
+        assertMessageSent(NO_SPACE, other)
+        for (trader in listOf(player, other)) {
+            assertModalNotOpen(MAIN, trader)
+            assertEquals(0, trader.tradeStage)
+        }
+        assertEquals(1, other.inv.count(DAGGER))
+        assertEquals(1, other.tradeOffer.count(DAGGER))
+
+        other.inv[0] = null
+        requestTrade(player, other)
+        advance()
+        assertModalOpen(MAIN)
+        assertModalOpen(MAIN, other)
+        assertTrue(other.tradeOffer.isEmpty())
+        assertEquals(2, other.inv.count(DAGGER))
+        assertEquals(26, other.inv.count(SWORD))
+    }
+
+    @Test
+    fun GameTestState.`no trade starts while too many are waiting to be saved`() =
+        runInjectedGameTest(AccountManager::class, null, TradeScript::class) { accounts ->
+            setUpTraders()
+            requestTrade(other, player)
+            advance()
+            while (!accounts.isSaverRejectingExchanges()) {
+                accounts.saveExchange(player, other)
+            }
+            requestTrade(player, other)
+            advance()
+            assertMessageSent("Trading is temporarily unavailable. Please try again later.")
+            assertModalNotOpen(MAIN)
+            assertModalNotOpen(MAIN, other)
+        }
+
     @ParameterizedTest
     @CsvSource(
         "Offer,Decline",
@@ -648,14 +694,18 @@ class TradeScriptTest {
 
     private fun GameTestState.trade(body: GameTestScope.() -> Unit) =
         runGameTest(TradeScript::class) {
-            player.displayName = "Alice"
-            player.observerUUID = 1L
-            player.placeAt(CoordGrid(0, 50, 50, 21, 18))
-            player.delayDisabled = true
-            trader("Bob", player.coords.translateX(1))
-            advance()
+            setUpTraders()
             body()
         }
+
+    private fun GameTestScope.setUpTraders() {
+        player.displayName = "Alice"
+        player.observerUUID = 1L
+        player.placeAt(CoordGrid(0, 50, 50, 21, 18))
+        player.delayDisabled = true
+        trader("Bob", player.coords.translateX(1))
+        advance()
+    }
 
     private fun GameTestScope.trader(name: String, coords: CoordGrid): Player {
         allocZoneCollision(coords)

@@ -22,7 +22,7 @@ player.markNextDeathSafe()
 ## Enforced
 
 - Trade, foreign loot, Accept Aid
-- Group Ironman: no trading at all until group membership is tracked
+- Group Ironman: no trading at all until group membership is tracked (see `quirks.md`)
 - UIM: no bank / deposit box; death keeps 0 items
 - HCIM: unsafe death demotes
 - Ironman: no combat XP (and ironman-blocked hitmark) on NPCs already damaged by another player

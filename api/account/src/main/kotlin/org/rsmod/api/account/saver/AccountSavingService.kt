@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
 import org.rsmod.api.account.character.main.CharacterAccountRepository
+import org.rsmod.api.account.saver.request.AccountSaveCallback
 import org.rsmod.api.account.saver.request.AccountSaveRequest
 import org.rsmod.api.account.saver.request.AccountSaveResponse
 import org.rsmod.api.db.jdbc.GameDatabase
@@ -38,9 +39,10 @@ constructor(
     private val unsavedExchanges = ArrayList<SaveGroup>()
     private var nextExchangeRetry = 0L
     private var consecutiveFailureCount = AtomicInteger(0)
+    private val exchangeSnapshotCount = AtomicInteger(0)
 
     public fun queue(request: AccountSaveRequest) {
-        pendingRequests.add(SaveGroup(listOf(request)))
+        pendingRequests.add(SaveGroup(listOf(request), exchange = false))
     }
 
     /**
@@ -49,13 +51,21 @@ constructor(
      * A group that runs out of retries is kept, and any later save of one of its characters joins it
      * instead of being written separately. Until then none of their callbacks are invoked, which also
      * keeps a logged out player from loading a save that predates the exchange.
+     *
+     * Callers should check [isRejectingExchanges] before letting a new exchange start.
      */
     public fun queueTogether(requests: List<AccountSaveRequest>) {
         require(requests.distinctBy { it.worldType }.size == 1) {
             "Characters saved together must share a world type: $requests"
         }
-        pendingRequests.add(SaveGroup(requests))
+        val group = SaveGroup(requests, exchange = true)
+        exchangeSnapshotCount.addAndGet(group.exchangeSnapshots)
+        pendingRequests.add(group)
     }
+
+    /** Whether too many exchanges are still waiting to be saved. Safe to call from any thread. */
+    public fun isRejectingExchanges(): Boolean =
+        exchangeSnapshotCount.get() >= MAX_EXCHANGE_SNAPSHOTS
 
     override suspend fun run() {
         val failureBackoffEnabled = consecutiveFailureCount.get() >= MAX_CONSECUTIVE_FAILURES
@@ -106,7 +116,10 @@ constructor(
             return
         }
         unsavedExchanges.removeAll(related)
-        pendingBatch[0] = SaveGroup(related.flatMap { it.requests } + group.requests)
+        val joined = (related + group).reduce(SaveGroup::join)
+        val previousSnapshots = related.sumOf { it.exchangeSnapshots } + group.exchangeSnapshots
+        exchangeSnapshotCount.addAndGet(joined.exchangeSnapshots - previousSnapshots)
+        pendingBatch[0] = joined
     }
 
     private suspend fun handleGroupWithTimeout(group: SaveGroup, timeoutMillis: Long) {
@@ -151,8 +164,9 @@ constructor(
     }
 
     private fun invokeCallbacks(group: SaveGroup, response: (Player) -> AccountSaveResponse) {
-        for (request in group.requests) {
-            safeInvokeCallback(request, response(request.player))
+        exchangeSnapshotCount.addAndGet(-group.exchangeSnapshots)
+        for (pending in group.callbacks) {
+            safeInvokeCallback(pending, response(pending.player))
         }
     }
 
@@ -228,7 +242,7 @@ constructor(
 
         val usernames =
             (pendingBatch.asSequence() + pendingRequests.asSequence())
-                .flatMap { it.requests }
+                .flatMap { it.latest.values }
                 .take(100).joinToString(",") { it.account.displayName }
         logger.error {
             "Emergency shutdown measure timed out! " +
@@ -262,7 +276,8 @@ constructor(
         }
         logger.error { "Reached max retry attempts for ${group.label}" }
         if (group.latest.size > 1) {
-            unsavedExchanges += SaveGroup(group.requests)
+            group.attempts = 0
+            unsavedExchanges += group
             nextExchangeRetry = System.nanoTime() + EXCHANGE_RETRY_NANOS
         } else {
             invokeCallbacks(group, AccountSaveResponse::ExcessiveRetries)
@@ -273,11 +288,11 @@ constructor(
     // Ideally, any errors would be handled within the callback itself. However, since this is
     // executed on the service thread, we add a safeguard to prevent one faulty callback from
     // affecting other pending requests.
-    private fun safeInvokeCallback(request: AccountSaveRequest, response: AccountSaveResponse) {
+    private fun safeInvokeCallback(pending: PendingCallback, response: AccountSaveResponse) {
         try {
-            request.callback(response)
+            pending.callback(response)
         } catch (e: Exception) {
-            val message = "Error handling save callback for character: ${request.characterId}"
+            val message = "Error handling save callback for character: ${pending.characterId}"
             logger.error(e) { message }
         }
     }
@@ -294,15 +309,44 @@ constructor(
         logger.info { "Account saving service recovered after $previous failure(s)." }
     }
 
-    /** [requests] are ordered oldest to newest; only the newest of each character is written. */
-    private class SaveGroup(val requests: List<AccountSaveRequest>) {
-        val latest: Map<Int, AccountSaveRequest> = requests.associateBy { it.characterId }
-        val worldType: WorldType = requests.first().worldType
+    private class PendingCallback(
+        val characterId: Int,
+        val player: Player,
+        val callback: AccountSaveCallback,
+    )
+
+    /** Holds only the [latest] snapshot of each character, but every callback still owed a reply. */
+    private class SaveGroup(
+        val latest: Map<Int, AccountSaveRequest>,
+        val callbacks: List<PendingCallback>,
+        val exchange: Boolean,
+    ) {
+        constructor(
+            requests: List<AccountSaveRequest>,
+            exchange: Boolean,
+        ) : this(
+            latest = requests.associateBy { it.characterId },
+            callbacks =
+                requests
+                    .filter { it.callback !== AccountSaveCallback.None }
+                    .map { PendingCallback(it.characterId, it.player, it.callback) },
+            exchange = exchange,
+        )
+
+        val worldType: WorldType = latest.values.first().worldType
+        val exchangeSnapshots: Int = if (exchange) latest.size else 0
         val label: String = "character(s): ${latest.keys.joinToString()}"
         var attempts: Int = 0
 
         fun sharesCharacter(other: SaveGroup): Boolean =
             worldType == other.worldType && latest.keys.any(other.latest::containsKey)
+
+        fun join(newer: SaveGroup): SaveGroup =
+            SaveGroup(
+                latest = latest + newer.latest,
+                callbacks = callbacks + newer.callbacks,
+                exchange = exchange || newer.exchange,
+            )
     }
 
     private companion object {
@@ -350,6 +394,9 @@ constructor(
 
         /** The delay before an exchange that ran out of retries is attempted again by itself. */
         private const val EXCHANGE_RETRY_NANOS = 10_000_000_000L
+
+        /** The number of character snapshots held for unsaved exchanges before new ones are refused. */
+        private const val MAX_EXCHANGE_SNAPSHOTS = 200
 
         /**
          * The maximum number of consecutive batch failures before the service enters a backoff

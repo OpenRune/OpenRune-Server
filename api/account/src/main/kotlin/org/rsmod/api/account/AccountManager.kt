@@ -45,11 +45,16 @@ constructor(
      */
     public fun saveExchange(first: Player, second: Player) {
         val requests =
-            listOf(first, second).filter { it.characterId > 0 }.map { capture(it, callback = {}) }
+            listOf(first, second)
+                .filter { it.characterId > 0 }
+                .map { capture(it, AccountSaveCallback.None) }
         if (requests.isNotEmpty()) {
             saver.queueTogether(requests)
         }
     }
+
+    /** New exchanges should not be started while this is `true`. */
+    public fun isSaverRejectingExchanges(): Boolean = saver.isRejectingExchanges()
 
     private fun capture(player: Player, callback: AccountSaveCallback): AccountSaveRequest =
         AccountSaveRequest(
