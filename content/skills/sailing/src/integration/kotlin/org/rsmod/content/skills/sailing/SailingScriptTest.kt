@@ -211,6 +211,29 @@ class SailingScriptTest {
         }
 
     @Test
+    fun GameTestState.`a dev jump onto someone else's boat keeps the sailing sidepanel for that boat`() =
+        runSailingTest { boats ->
+            player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+            val boat = checkNotNull(boats.boatOf(player))
+            val other = registerPlayer(coords = port.landing)
+            val elsewhere = SailingPorts.all.first { it.portId != port.portId }
+            val theirs = checkNotNull(boats.spawn(other, 1, BoatType.Raft, elsewhere.mooring(BoatType.Raft)))
+            val onTheirs = theirs.deck(BoatType.Raft.boardingTile)
+            allocZoneCollision(onTheirs)
+
+            player.placeAt(onTheirs)
+            player.worldEntity = theirs.entity
+            player.departedWorldEntities += boat.entity
+            advance(2)
+
+            assertNull(boats.boatOf(player))
+            assertTrue(player.worldEntity === theirs.entity)
+            assertEquals(1, player.vars["varbit.sailing_boarded_boat"])
+            assertEquals(BoatType.Raft.typeId, player.vars["varbit.sailing_boarded_boat_type"])
+        }
+
+    @Test
     fun GameTestState.`two dev jumps in one tick still send the first boat away`() =
         runSailingTest { boats ->
             player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
