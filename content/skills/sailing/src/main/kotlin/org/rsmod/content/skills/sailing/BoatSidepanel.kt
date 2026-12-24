@@ -26,6 +26,23 @@ public object BoatSidepanel {
     }
 
     /**
+     * The sidepanel for someone aboard [boat] who doesn't own it: the boat's facilities, parts and
+     * hitpoints as its owner has them, and none of the captain's controls.
+     */
+    public fun sendGuest(access: ProtectedAccess, boat: Boat, eventBus: EventBus) {
+        val player = access.player
+        for ((varbit, value) in boardedVarbits(boat)) {
+            if (varbit !in OWNER_VARBITS) {
+                player.setVarbit(varbit, value)
+            }
+        }
+        player.setVarbit(PLAYER_ROLE, GUEST_ROLE)
+        sendHotspots(player, boat.slot, boat.type, from = boat.owner)
+        openSidepanel(access, boat, eventBus)
+        player.inv.modifiedSlots.set(0)
+    }
+
+    /**
      * The sidepanel in the shipyard, describing the boat shown there from the yard: its
      * facilities, the shipyard mode and how the boat lies.
      */
@@ -49,34 +66,34 @@ public object BoatSidepanel {
     }
 
     /** The sidepanel's facility list: what each hotspot of the boat in [slot] holds. */
-    public fun sendHotspots(player: Player, slot: Int, type: BoatType) {
+    public fun sendHotspots(player: Player, slot: Int, type: BoatType, from: Player = player) {
         val count = BoatFacilities.hotspots(type).size
         for ((index, varbit) in HOTSPOT_VARBITS.withIndex()) {
-            val value = if (index < count) player.varbit(VARBIT_BOAT_HOTSPOT.getValue("$slot|$index")) else 0
+            val value = if (index < count) from.varbit(VARBIT_BOAT_HOTSPOT.getValue("$slot|$index")) else 0
             player.setVarbit(varbit, value)
         }
-        sendParts(player, slot, type)
+        sendParts(player, slot, type, from)
     }
 
     /**
      * The sidepanel's parts and stats: each part's varbit value (the trim's place in its list, the
      */
-    private fun sendParts(player: Player, slot: Int, type: BoatType) {
+    private fun sendParts(player: Player, slot: Int, type: BoatType, from: Player) {
         for ((part, varbit) in PART_VARBITS) {
             val value =
                 if (part == BoatPart.Trim) {
-                    BoatParts.built(player, slot, type, part)?.index ?: 0
+                    BoatParts.built(from, slot, type, part)?.index ?: 0
                 } else {
-                    BoatParts.value(player, slot, part)
+                    BoatParts.value(from, slot, part)
                 }
             player.setVarbit(varbit, value)
         }
-        val stats = BoatParts.look(player, slot, type).stats
+        val stats = BoatParts.look(from, slot, type).stats
         for ((varbit, value) in statVarbits(stats)) {
             player.setVarbit(varbit, value)
         }
         // What's left of the boat's hitpoints, full for one never damaged.
-        val stored = player.varbit(BoatHitpoints.storedVarbit(slot))
+        val stored = from.varbit(BoatHitpoints.storedVarbit(slot))
         player.setVarbit(BoatHitpoints.SIDEPANEL_HP, if (stored in 1..stats.hitpoints) stored else stats.hitpoints)
     }
 
@@ -158,7 +175,7 @@ public object BoatSidepanel {
             "varbit.sailing_previous_boat_data_slot" to boat.slot,
             "varbit.sailing_previous_boat_type_id" to boat.type.typeId,
             "varbit.sailing_preloaded_anims" to 1,
-            "varbit.sailing_sidepanel_player_role" to CAPTAIN_ROLE,
+            PLAYER_ROLE to CAPTAIN_ROLE,
             "varbit.sailing_sidepanel_players_on_board_total" to 1,
             HELM_STATUS to HELM_FREE,
             "varbit.sailing_sidepanel_visible" to 1,
@@ -183,6 +200,19 @@ public object BoatSidepanel {
     private const val SIDEPANEL_INIT_SCRIPT = 8776
     private const val BOAT_TYPE = "varp.sailing_sidepanel_boat_type"
     private const val CAPTAIN_ROLE = 10
+    private const val PLAYER_ROLE = "varbit.sailing_sidepanel_player_role"
+
+    /** UNVERIFIED: no capture of a guest aboard, so a guest holds no role. */
+    private const val GUEST_ROLE = 0
+
+    /** What only the boat's owner tracks: which of their boats is out and was last boarded. */
+    private val OWNER_VARBITS =
+        setOf(
+            "varbit.sailing_boat_spawned",
+            "varbit.sailing_last_personal_boat_boarded",
+            "varbit.sailing_previous_boat_data_slot",
+            "varbit.sailing_previous_boat_type_id",
+        )
     private const val VISIBLE = "varbit.sailing_sidepanel_visible"
     private const val SHIPYARD_MODE = "varbit.sailing_sidepanel_shipyard_mode"
     private const val SHIPYARD_BOAT_ANGLE = "varbit.sailing_shipyard_boat_angle"

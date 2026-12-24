@@ -144,13 +144,14 @@ class ShipyardTest {
         }
 
     @Test
-    fun GameTestState.`a build short of a material keeps the full fee and the other materials`() =
+    fun GameTestState.`a build short of its last material keeps the full fee and the earlier materials`() =
         runShipyardTest(BoatType.Skiff) { boats ->
-            val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
+            val (spot, placeholder, hotspot, facility) = assistedSetup(boats, minMaterials = 2)
             val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee)
-            val (shortObj, shortCount) = facility.materials.first()
-            player.inv[3] = if (shortCount > 1) InvObj(shortObj, shortCount - 1) else null
+            val lastSlot = 3 + facility.materials.lastIndex
+            val (shortObj, shortCount) = facility.materials.last()
+            player.inv[lastSlot] = if (shortCount > 1) InvObj(shortObj, shortCount - 1) else null
             openHotspot(spot, placeholder)
             trigger(facility.row)
             advance(1)
@@ -158,7 +159,7 @@ class ShipyardTest {
             assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
             assertEquals(fee, held(COINS))
             assertEquals(shortCount - 1, held(shortObj))
-            facility.materials.drop(1).forEach { (obj, count) -> assertEquals(count, held(obj)) }
+            facility.materials.dropLast(1).forEach { (obj, count) -> assertEquals(count, held(obj)) }
         }
 
     private fun GameTestScope.held(obj: Int): Int =
@@ -170,7 +171,7 @@ class ShipyardTest {
      * Aboard a boat in the yard with a saw, a hammer and the materials for a facility that a
      * shipwright builds for coins, at Construction 1 so that only the fee lets the player build it.
      */
-    private fun GameTestScope.assistedSetup(boats: SailingBoats): AssistedSetup {
+    private fun GameTestScope.assistedSetup(boats: SailingBoats, minMaterials: Int = 1): AssistedSetup {
         val boat = enterShipyard(boats)
         board(boat)
         val (hotspot, facility) =
@@ -179,7 +180,8 @@ class ShipyardTest {
                     .firstOrNull {
                         it.constructionCoinsAlternative &&
                             it.constructionLevel > 1 &&
-                            it.materials.isNotEmpty() &&
+                            it.materials.size >= minMaterials &&
+                            it.materials.map { m -> m.first }.toSet().size == it.materials.size &&
                             BoatFacilities.schematicVarbit(it) == null &&
                             it.questRow == null &&
                             it.otherStat == null
