@@ -51,4 +51,5 @@ dependencies {
     implementation(projects.server.services)
     testImplementation(projects.api.repo)
     testImplementation(projects.api.testing.testCapture)
+    testImplementation(projects.api.utils.utilsLogging)
 }

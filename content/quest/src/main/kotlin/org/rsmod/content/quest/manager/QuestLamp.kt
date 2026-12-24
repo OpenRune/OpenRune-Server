@@ -36,6 +36,7 @@ suspend fun ProtectedAccess.withLampSkill(
     title: String,
     minLevel: Int = 0,
     stats: Collection<String> = LampStats,
+    closePickerBeforeReward: Boolean = true,
     redeem: suspend (String) -> Unit,
 ) {
     val skillMask =
@@ -54,7 +55,7 @@ suspend fun ProtectedAccess.withLampSkill(
         ifSetEvents("component.xpreward:universe", LampStats.indices, IfEvent.PauseButton)
         ifSetText("component.xpreward:title", title)
         val input = pauseButton()
-        ifClose()
+        if (closePickerBeforeReward) ifClose()
         if (!input.isComponentType("component.xpreward:universe")) return
         val stat = LampStats.getOrNull(input.subcomponent) ?: return
         if (stat in stats) redeem(stat)

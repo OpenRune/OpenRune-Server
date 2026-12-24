@@ -2,9 +2,15 @@ package org.rsmod.content.quest.area.lumbridge.xmarksthespot
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.interfaces.IfCloseSub
+import net.rsprot.protocol.game.outgoing.interfaces.IfOpenSub
+import net.rsprot.protocol.game.outgoing.sound.SynthSound
+import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeAll
@@ -15,6 +21,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
@@ -24,6 +31,7 @@ import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.protect.clearPendingAction
+import org.rsmod.api.player.ui.closeSubs
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
@@ -40,6 +48,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.game.ui.Component
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -228,21 +237,75 @@ class XMarksTheSpotInteractionTest {
         assertEquals(0, f.player.inv.count(ScrollBox))
     }
 
-    @Test fun `the antique lamp grants experience in the chosen skill`() {
+    @Test fun `the antique lamp opens its reward before closing the picker`() {
         val f = Fixture(8)
-        f.player.inv[0] = InvObj(Lamp, 1)
-        f.held(Lamp, lampChoice = 0)
+        f.startHeld(Lamp)
+        val before = f.packets.size
+        f.clickPause("component.xpreward:universe", 18)
+        f.clickPause("component.xpreward:universe", 18)
+
         assertEquals(0, f.player.inv.count(Lamp))
-        assertEquals(300, f.player.statMap.getXP("stat.attack"))
+        assertEquals(300, f.player.statMap.getXP("stat.fletching"))
         assertEquals(1, f.player.vars["varbit.cluequest_lamp_reward"])
+        assertEquals(1, f.player.vars["varbit.busy"])
+        assertTrue(f.player.ui.containsModal("interface.messagebox"))
+        assertFalse(f.player.ui.containsModal("interface.xpreward"))
+        val transition =
+            f.packets.drop(before).filter { it is SynthSound || it is IfOpenSub || it is IfCloseSub }
+        assertEquals(
+            listOf(SynthSound::class, IfOpenSub::class, IfCloseSub::class),
+            transition.map { it::class },
+        )
+        assertEquals(SynthSound("synth.found_gem".asRSCM(RSCMType.SYNTH), 1, 0), transition.first())
+        assertEquals(transition.last(), f.packets.last())
+        assertTrue(
+            f.output().contains(
+                "<col=0000ff>Your wish has been granted!</col><br>" +
+                    "You have been awarded 300 Fletching experience!"
+            )
+        )
+
+        f.flushQueuedCloses()
+        f.clickPause("component.messagebox:continue", -1)
+        f.flushQueuedCloses()
+        assertFalse(f.player.ui.containsModal("interface.messagebox"))
+        assertEquals(0, f.player.vars["varbit.busy"])
+        assertEquals(300, f.player.statMap.getXP("stat.fletching"))
+    }
+
+    @Test fun `closing the antique lamp picker keeps the lamp and awards no experience`() {
+        val f = Fixture(8)
+        f.startHeld(Lamp)
+        f.access().ifClose()
+
+        assertEquals(1, f.player.inv.count(Lamp))
+        assertEquals(0, f.player.statMap.getXP("stat.fletching"))
+        assertEquals(0, f.player.vars["varbit.cluequest_lamp_reward"])
+        assertEquals(0, f.player.vars["varbit.busy"])
+        assertFalse(f.player.ui.containsModal("interface.messagebox"))
+    }
+
+    @Test fun `confirming without the antique lamp awards no experience`() {
+        val f = Fixture(8)
+        f.startHeld(Lamp)
+        f.player.inv[0] = null
+        f.clickPause("component.xpreward:universe", 18)
+        f.flushQueuedCloses()
+
+        assertEquals(0, f.player.statMap.getXP("stat.fletching"))
+        assertEquals(0, f.player.vars["varbit.cluequest_lamp_reward"])
+        assertEquals(0, f.player.vars["varbit.busy"])
+        assertFalse(f.player.ui.containsModal("interface.xpreward"))
+        assertFalse(f.player.ui.containsModal("interface.messagebox"))
     }
 
     private class Fixture(stage: Int = 0) {
         val events = EventBus()
         private val client = RecordingClient()
+        val packets: List<Any>
+            get() = client.messages
         private val coroutine = GameCoroutine("x-marks-test")
         private var result: Result<Unit>? = null
-        private var lampChoice = 0
         private val context =
             ProtectedAccessContextFactory.empty()
                 .copy(
@@ -301,8 +364,12 @@ class XMarksTheSpotInteractionTest {
             finish()
         }
 
-        fun held(obj: String, lampChoice: Int = 0) {
-            this.lampChoice = lampChoice
+        fun held(obj: String) {
+            startHeld(obj)
+            finish()
+        }
+
+        fun startHeld(obj: String) {
             val slot = (0 until 28).firstOrNull { player.inv[it]?.id == obj.asRSCM() } ?: 0
             if (player.inv[slot] == null) player.inv[slot] = InvObj(obj, 1)
             val type = checkNotNull(ServerCacheManager.getItem(obj))
@@ -310,7 +377,21 @@ class XMarksTheSpotInteractionTest {
                 val event = HeldObjEvents.Op1(slot, checkNotNull(inv[slot]), type, inv)
                 assertTrue(events.publish(this, event))
             }
-            finish()
+        }
+
+        fun clickPause(component: String, sub: Int) {
+            val packed = component.asRSCM()
+            val id = CombinedId(packed ushr 16, packed and 0xffff)
+            ResumePauseButtonHandler().handle(player, ResumePauseButton(id, sub))
+            result?.getOrThrow()
+        }
+
+        @OptIn(InternalApi::class)
+        fun flushQueuedCloses() {
+            for (target in player.ui.closeQueue.intIterator()) {
+                player.closeSubs(Component(target), events)
+            }
+            player.ui.closeQueue.clear()
         }
 
         private fun start(block: suspend ProtectedAccess.() -> Unit) {
@@ -361,8 +442,6 @@ class XMarksTheSpotInteractionTest {
                                 "component.chatmenu:options",
                                 if (options.hasNext()) options.next() else 1,
                             )
-                        player.ui.containsModal("interface.xpreward") ->
-                            ResumePauseButtonInput("component.xpreward:universe", lampChoice)
                         player.ui.containsModal("interface.objectbox") ->
                             ResumePauseButtonInput("component.objectbox:universe", -1)
                         else -> {
