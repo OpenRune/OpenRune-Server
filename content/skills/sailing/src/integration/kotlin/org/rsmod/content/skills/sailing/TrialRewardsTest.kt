@@ -145,6 +145,26 @@ class TrialRewardsTest {
         }
 
     @Test
+    fun GameTestState.`a crate's coupon goes to the bank when the pack is full`() =
+        runRewardsTest { t ->
+            val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
+            val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
+            val bank = player.invMap.getOrPut("inv.bank")
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
+            bank.indices.forEach { bank[it] = null }
+
+            t.trials.giveCoupon(player, TemporTantrum.COUPON)
+
+            assertEquals(0, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(1, bank.count(TemporTantrum.COUPON))
+
+            player.inv[0] = null
+            t.trials.giveCoupon(player, TemporTantrum.COUPON)
+            assertEquals(1, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(1, bank.count(TemporTantrum.COUPON))
+        }
+
+    @Test
     fun GameTestState.`barracuda paint waits with the masters when the pack and bank are full`() =
         runRewardsTest { t ->
             val paint = BarracudaTrials.PAINT.asRSCM(RSCMType.OBJ)

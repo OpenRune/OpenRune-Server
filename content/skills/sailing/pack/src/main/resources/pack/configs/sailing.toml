@@ -102,9 +102,3 @@ isServerOnly = true
 id = "varp.sailing_bt_paint_owed"
 scope = "Perm"
 transmit = "Never"
-
-[[varp]]
-isServerOnly = true
-id = "varp.sailing_crew_dock_waiting"
-scope = "Perm"
-transmit = "Never"

@@ -4,6 +4,8 @@ package org.rsmod.content.skills.sailing
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.util.UncheckedType
+import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.sailing.SailingBoatCargoholdWhitelistObjRow
 import org.rsmod.content.interfaces.bank.bankAppend
 import org.rsmod.content.skills.sailing.porttasks.PortTaskCargo
@@ -11,6 +13,7 @@ import org.rsmod.content.skills.sailing.porttasks.PortTasks
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.type.getInvObj
 
 /**
  * A boat's cargo hold: an inventory per boat slot (`sailing_boat_N_cargohold`) whose usable size
@@ -36,20 +39,37 @@ public object CargoHold {
     /** Whether anything at all is in the hold, which a shipwright warns about. */
     public fun hasCargo(hold: Inventory): Boolean = hold.indices.any { hold[it] != null }
 
-    /** Whether the hold has anything a crewmate can bank: anything but port-task crates. */
+    /** Whether the hold has anything a crewmate can bank. */
     public fun hasBankable(hold: Inventory): Boolean = hold.indices.any { isBankable(hold, it) }
 
     /**
-     * Moves the hold's cargo into the owner's bank, a slot at a time, and returns how many slots
-     * the bank had no room for. Those, and port-task crates, stay in the hold untouched.
+     * Moves everything bankable in the hold to the owner's bank, or nothing when the bank can't
+     * take all of it: true when it moved. What the game keeps out of banks (courier crates, bounty
+     * parts) stays in the hold.
      */
-    public fun bank(owner: Player, hold: Inventory): Int =
-        hold.indices.count { slot -> isBankable(hold, slot) && !owner.bankAppend(hold, slot) }
+    public fun bank(owner: Player, hold: Inventory): Boolean {
+        val bank = owner.invMap.getOrPut(BANK)
+        val holdBefore = hold.indices.map { hold[it] }
+        val bankBefore = bank.indices.map { bank[it] }
+        val mainTab = owner.vars[BANK_MAIN_TAB]
+        for (slot in hold.indices) {
+            if (isBankable(hold, slot) && !owner.bankAppend(hold, slot)) {
+                holdBefore.forEachIndexed { index, obj -> hold[index] = obj }
+                bankBefore.forEachIndexed { index, obj -> bank[index] = obj }
+                VarPlayerIntMapSetter.set(owner, BANK_MAIN_TAB, mainTab)
+                return false
+            }
+        }
+        return true
+    }
 
     private fun isBankable(hold: Inventory, slot: Int): Boolean {
         val obj = hold[slot] ?: return false
-        return !PortTasks.isCrate(obj.id)
+        return getInvObj(obj).param(params.no_bank) == 0
     }
+
+    private const val BANK = "inv.bank"
+    private const val BANK_MAIN_TAB = "varbit.bank_tab_main"
 
     /**
      * Salvage, cargo crates, fish and bounty items: what a boat loses when it is lost at sea or a

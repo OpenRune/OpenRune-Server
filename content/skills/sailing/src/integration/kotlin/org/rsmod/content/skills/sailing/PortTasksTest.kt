@@ -195,6 +195,31 @@ class PortTasksTest {
         }
 
     @Test
+    fun GameTestState.`a crate taken from the hold stays in the hands down the gangplank`() =
+        runInjectedGameTest(SailingBoats::class, null, SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
+            boats ->
+            boats.sailable = SailableCheck { _, _, level -> level == 0 }
+            preparePort()
+            PlayerBoats.add(player, 1, BoatType.Raft, port)
+            val gangplank = placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim")
+            player.opLoc1(gangplank)
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+            checkNotNull(boats.boatOf(player))
+
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 1, 0))
+            PortTaskCargo.carry(player, task.crate, 0)
+            advance(3)
+
+            player.opLoc1(gangplank)
+            advanceUntil({ player.worldEntity == null }, timeoutTicks = 10)
+            advance(3)
+
+            assertEquals(task.crate, PortTasks.heldCrate(player))
+            assertMessageNotSent("Your cargo has been confiscated by the S.W.A.T. team.")
+        }
+
+    @Test
     fun GameTestState.`a crate goes into a boat's cargo hold and back into the hands`() =
         runInjectedGameTest(SailingBoats::class, null, SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
             boats ->

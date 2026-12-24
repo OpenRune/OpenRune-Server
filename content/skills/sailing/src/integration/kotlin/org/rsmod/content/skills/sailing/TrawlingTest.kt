@@ -212,6 +212,52 @@ class TrawlingTest {
     }
 
     /** Gives the skiff a rope trawling net, boards it and finds the net. */
+    @Test
+    fun GameTestState.`a teleport at sea lets the net's fish go and leaves the hold as it was`() =
+        runTrawlingTest { deps ->
+            val hold = buildHold()
+            boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            boat.dockedAt = null
+            val nets = checkNotNull(deps.nets.of(boat))
+            nets.add(KRILL, 20)
+
+            val ashore = CoordGrid(3222, 3218, 0)
+            allocZoneCollision(ashore)
+            player.placeAt(ashore)
+            player.worldEntity = null
+            player.departedWorldEntities += boat.entity
+            advance(2)
+
+            assertNull(deps.boats.boatOf(player))
+            assertFalse(hold.indices.any { hold[it] != null })
+            assertEquals(0, player.inv.count(KRILL))
+        }
+
+    @Test
+    fun GameTestState.`logging out puts the net's fish in the hold`() =
+        runTrawlingTest { deps ->
+            val hold = buildHold()
+            boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            val nets = checkNotNull(deps.nets.of(boat))
+            nets.add(KRILL, 20)
+
+            deps.eventBus.publish(BoatLeft(player, boat, BoatLeftReason.LoggedOut))
+
+            assertTrue(hold.indices.any { hold[it] != null })
+        }
+
+    /** A cargo hold on the boat in slot 1, empty, built before boarding. */
+    private fun GameTestScope.buildHold(): org.rsmod.game.inv.Inventory {
+        val spot =
+            BoatFacilities.hotspots(BOAT).first { hotspot ->
+                hotspot.allowed.any { it.cargoCapacity > 0 } && hotspot.allowed.none { name(it.loc) == NET }
+            }
+        BoatFacilities.build(player, 1, BOAT, spot.id, spot.allowed.first { it.cargoCapacity > 0 })
+        return CargoHold.inventory(player, 1).also { hold -> hold.indices.forEach { hold[it] = null } }
+    }
+
     private fun GameTestScope.boardWithNet(boats: SailingBoats): BoundLocInfo {
         val spot = BoatFacilities.hotspots(BOAT).first { hotspot -> hotspot.allowed.any { name(it.loc) == NET } }
         val facility = spot.allowed.first { name(it.loc) == NET }

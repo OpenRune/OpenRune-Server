@@ -392,9 +392,21 @@ constructor(
         player.statAdvance(SAILING, KegBonuses.sailingXp(player, run.course.crateXp))
         val coupon = run.course.coupon
         if (coupon != null && random.nextDouble() < run.course.couponChance) {
-            val name = ServerCacheManager.getItem(coupon.asRSCM(RSCMType.OBJ))?.name ?: "Sawmill coupon"
-            player.spam("You find something inside the crate: $name!")
-            player.invAdd(player.inv, coupon.asRSCM(RSCMType.OBJ), 1)
+            giveCoupon(player, coupon)
+        }
+    }
+
+    /** A coupon found in a crate: into the pack, or the bank when the pack is full. */
+    public fun giveCoupon(player: Player, coupon: String) {
+        val obj = coupon.asRSCM(RSCMType.OBJ)
+        val name = ServerCacheManager.getItem(obj)?.name ?: "Sawmill coupon"
+        when {
+            player.invAdd(player.inv, obj, 1).success -> player.spam("You find something inside the crate: $name!")
+            player.invAdd(player.invMap.getOrPut(BANK), obj, 1).success ->
+                // UNVERIFIED: no live capture of a coupon found with a full pack.
+                player.spam("You find something inside the crate: $name! It has been sent to your bank.")
+            // UNVERIFIED: no live capture of a coupon found with a full pack and bank.
+            else -> player.spam("You find something inside the crate: $name, but you have no room for it.")
         }
     }
 
