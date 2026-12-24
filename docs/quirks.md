@@ -157,8 +157,9 @@ consume the same snapshot before newer requests. Shutdown drains an interrupted 
 before queued requests, retaining each request until it succeeds or reports failure.
 
 `AccountManager.saveExchange` stores both sides of a trade in one transaction. If it keeps
-failing, only the newest snapshot of each character is held until it can be saved. New
-trades are refused while too many are waiting, which OSRS has no equivalent message for.
+failing, only the newest snapshot of each character is held until it can be saved. While too
+many are waiting, new trades are refused and open ones are cancelled at the final accept,
+which OSRS has no equivalent message for.
 
 ## Group Ironman trading
 

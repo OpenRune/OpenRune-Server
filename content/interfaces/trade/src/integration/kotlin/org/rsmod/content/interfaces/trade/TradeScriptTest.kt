@@ -544,9 +544,38 @@ class TradeScriptTest {
             }
             requestTrade(player, other)
             advance()
-            assertMessageSent("Trading is temporarily unavailable. Please try again later.")
+            assertMessageSent(UNAVAILABLE)
             assertModalNotOpen(MAIN)
             assertModalNotOpen(MAIN, other)
+        }
+
+    @Test
+    fun GameTestState.`a confirmed trade is cancelled if too many are waiting to be saved`() =
+        runInjectedGameTest(AccountManager::class, null, TradeScript::class) { accounts ->
+            setUpTraders()
+            player.characterId = other.characterId + 1
+            player.inv[0] = InvObj(COINS, 100)
+            other.inv[0] = InvObj(DAGGER)
+            open()
+            offer(player, 0, IfButtonOp.Op4)
+            offer(other, 0)
+            advance()
+            confirm()
+            acceptConfirm(player)
+            advance()
+            assertFalse(accounts.isSaverRejectingExchanges())
+            repeat(MAX_UNSAVED_TRADES) { accounts.saveExchange(player, other) }
+            assertTrue(accounts.isSaverRejectingExchanges())
+
+            acceptConfirm(other)
+            advance()
+            assertMessageSent(UNAVAILABLE)
+            assertMessageSent(UNAVAILABLE, other)
+            assertClosed()
+            assertEquals(100, player.inv.count(COINS))
+            assertEquals(1, other.inv.count(DAGGER))
+            assertEquals(1, player.inv.occupiedSpace())
+            assertEquals(1, other.inv.occupiedSpace())
         }
 
     @ParameterizedTest
@@ -838,6 +867,8 @@ class TradeScriptTest {
         const val SWORD = "obj.bronze_sword"
 
         const val NO_SPACE = "You don't have enough inventory space to take back all of your trade offer."
+        const val UNAVAILABLE = "Trading is temporarily unavailable. Please try again later."
+        const val MAX_UNSAVED_TRADES = 100
 
         val PARTNER_SET = "clientscript.[clientscript,trade_partner_set]".asRSCM(RSCMType.CLIENTSCRIPT)
         val SLOT_CHANGED = "clientscript.[clientscript,trade_slot_changed]".asRSCM(RSCMType.CLIENTSCRIPT)

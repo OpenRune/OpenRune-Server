@@ -52,7 +52,7 @@ constructor(
      * instead of being written separately. Until then none of their callbacks are invoked, which also
      * keeps a logged out player from loading a save that predates the exchange.
      *
-     * Callers should check [isRejectingExchanges] before letting a new exchange start.
+     * Callers should check [isRejectingExchanges] before an exchange starts and again before it commits.
      */
     public fun queueTogether(requests: List<AccountSaveRequest>) {
         require(requests.distinctBy { it.worldType }.size == 1) {

@@ -88,7 +88,7 @@ constructor(
             }
         }
         if (accountManager.isSaverRejectingExchanges()) {
-            mes("Trading is temporarily unavailable. Please try again later.")
+            mes(TRADING_UNAVAILABLE)
             return
         }
         if (target.isAccessProtected) {
@@ -322,12 +322,16 @@ constructor(
     private fun Player.completeTrade(partner: Player) {
         val received = receive(partner.tradeOffer)
         val given = partner.receive(tradeOffer)
-        val success = received.err == null && given.err == null
+        val rejected = accountManager.isSaverRejectingExchanges()
+        val success = !rejected && received.err == null && given.err == null
         if (success) {
             received.commitAll()
             given.commitAll()
             mes("Accepted trade.", ChatType.Trade)
             partner.mes("Accepted trade.", ChatType.Trade)
+        } else if (rejected) {
+            mes(TRADING_UNAVAILABLE)
+            partner.mes(TRADING_UNAVAILABLE)
         } else {
             checkSpace(partner)
             partner.checkSpace(this)
@@ -428,6 +432,8 @@ constructor(
     private companion object {
         const val ACCEPT_DELAY_TIMER = "timer.trade_accept_delay"
         const val ACCEPT_DELAY_TICKS = 5
+
+        const val TRADING_UNAVAILABLE = "Trading is temporarily unavailable. Please try again later."
 
         const val PARTNER_SET = "clientscript.[clientscript,trade_partner_set]"
         const val PRICES_YOURS = "clientscript.[clientscript,script1216]"

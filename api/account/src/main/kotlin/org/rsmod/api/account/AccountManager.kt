@@ -53,7 +53,7 @@ constructor(
         }
     }
 
-    /** New exchanges should not be started while this is `true`. */
+    /** Exchanges should not be started or committed while this is `true`. */
     public fun isSaverRejectingExchanges(): Boolean = saver.isRejectingExchanges()
 
     private fun capture(player: Player, callback: AccountSaveCallback): AccountSaveRequest =
