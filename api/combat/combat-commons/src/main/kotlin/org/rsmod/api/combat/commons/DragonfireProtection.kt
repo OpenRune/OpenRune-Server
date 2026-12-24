@@ -82,6 +82,12 @@ public object DragonfireProtection {
             else -> baseMax
         }
 
+    public fun isProtected(player: Player): Boolean =
+        hasAntifireShield(player) ||
+            hasAntifire(player) ||
+            hasSuperAntifire(player) ||
+            isProtectingFromMagic(player)
+
     private fun hasAntifireShield(player: Player): Boolean =
         antifireShields.any { it in player.worn }
 

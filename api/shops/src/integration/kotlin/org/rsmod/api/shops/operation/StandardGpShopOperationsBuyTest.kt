@@ -1,20 +1,14 @@
 package org.rsmod.api.shops.operation
 
-import dev.openrune.types.ItemServerType
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
-import dev.openrune.types.inv.InvScope
-import dev.openrune.types.inv.InvStackType
-import dev.openrune.types.inv.InvTypeList
 import org.junit.jupiter.api.Test
-import org.rsmod.api.config.Constants
-import org.rsmod.api.config.refs.currencies
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.shops.Shops
-import org.rsmod.api.shops.config.ShopComponents
-import org.rsmod.api.shops.config.ShopInterfaces
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.api.type.script.dsl.InvPluginBuilder
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.shop.Shop
@@ -31,8 +25,8 @@ class StandardGpShopOperationsBuyTest {
             buyStock(shop, "obj.newcomer_map", OP_BUY1)
 
             assertEquals(4, shop.inv.count("obj.newcomer_map"))
-            assertEquals(1, player.count("obj.newcomer_map"))
-            assertEquals(4, player.count("obj.coins"))
+            assertEquals(1, player.inv.count("obj.newcomer_map"))
+            assertEquals(4, player.inv.count("obj.coins"))
             assertNoMessageSent()
         }
 
@@ -61,12 +55,12 @@ class StandardGpShopOperationsBuyTest {
 
             player.fillInv()
             player.inv[0] = null
-            player.inv[1] = InvObj("obj.coins", 6)
+            player.inv[1] = InvObj("obj.coins", 2)
             shop.inv[0] = InvObj("obj.newcomer_map", 5)
 
             buyStock(shop, "obj.newcomer_map", OP_BUY5)
 
-            assertEquals(1, player.count("obj.newcomer_map"))
+            assertEquals(1, player.inv.count("obj.newcomer_map"))
             assertEquals(4, shop.inv.count("obj.newcomer_map"))
             assertMessageSent("You don't have enough inventory space.")
         }
@@ -88,8 +82,29 @@ class StandardGpShopOperationsBuyTest {
             buyStock(shop, "obj.newcomer_map", OP_BUY50)
 
             assertEquals(0, shop.inv.count("obj.newcomer_map"))
-            assertEquals(5, player.count("obj.newcomer_map"))
+            assertEquals(5, player.inv.count("obj.newcomer_map"))
             assertNoMessageSent()
+        }
+
+    @Test
+    fun GameTestState.`buy 50 objs with spare slots and too few coins for the next item`() =
+        runGameTest(ShopScript::class) {
+            val shop = openGeneralShop(sellPercentage = 100.0)
+
+            player.fillInv()
+            for (slot in 0 until 5) {
+                player.inv[slot] = null
+            }
+            player.inv[5] = InvObj("obj.coins", 25)
+            shop.inv[0] = InvObj("obj.bronze_dagger", 10)
+
+            buyStock(shop, "obj.bronze_dagger", OP_BUY50)
+
+            assertEquals(2, player.inv.count("obj.bronze_dagger"))
+            assertEquals(5, player.inv.count("obj.coins"))
+            assertEquals(8, shop.inv.count("obj.bronze_dagger"))
+            assertMessageSent("You don't have enough coins.")
+            assertMessageNotSent("You don't have enough inventory space.")
         }
 
     @Test
@@ -104,7 +119,7 @@ class StandardGpShopOperationsBuyTest {
             buyStock(shop, "obj.sos_security_book", OP_BUY50)
 
             assertEquals(4, shop.inv.count("obj.sos_security_book"))
-            assertEquals(1, player.count("obj.sos_security_book"))
+            assertEquals(1, player.inv.count("obj.sos_security_book"))
             assertMessageSent("You don't have enough coins.")
         }
 
@@ -119,56 +134,39 @@ class StandardGpShopOperationsBuyTest {
             buyStock(shop, "obj.newcomer_map", OP_BUY50)
 
             assertEquals(0, shop.inv.count("obj.newcomer_map"))
-            assertEquals(5, player.count("obj.newcomer_map"))
+            assertEquals(5, player.inv.count("obj.newcomer_map"))
             assertNoMessageSent()
         }
 
-    private fun GameTestScope.buyStock(shop: Shop, obj: ItemServerType, op: IfButtonOp) {
-        val slot = shop.inv.indexOfFirst { it?.id == obj.id }
+    private fun GameTestScope.buyStock(shop: Shop, obj: String, op: IfButtonOp) {
+        val id = obj.asRSCM(RSCMType.OBJ)
+        val slot = shop.inv.indexOfFirst { it?.id == id }
         check(slot != -1) { "Obj not found in stock: obj=$obj, stock=${shop.inv}" }
 
-        val obj = shop.inv.getValue(slot)
-        player.ifButton(ShopComponents.shop_inv, comsub = slot + 1, obj = obj.id, op = op)
+        val component = ServerCacheManager.fromComponent("component.shopmain:items")
+        player.ifButton(component, comsub = slot + 1, obj = id, op = op)
         advance(ticks = 1)
     }
 
-    private fun GameTestScope.openGeneralShop(): Shop {
-        val inventory = createShopInv()
-        val invTypes = InvTypeList(mutableMapOf(inventory.type.id to inventory.type))
-        val shops = Shops(invTypes, eventBus)
+    private fun GameTestScope.openGeneralShop(sellPercentage: Double = 130.0): Shop {
+        val inventory = Inventory.create("inv.swordshop").apply { fillNulls() }
+        val shops = Shops(eventBus)
 
         shops.open(
             player = player,
             title = "",
             shopInv = inventory,
             sideInv = player.inv,
-            currency = currencies.standard_gp,
             buyPercentage = 40.0,
-            sellPercentage = 130.0,
+            sellPercentage = sellPercentage,
             changePercentage = 3.0,
         )
 
-        // Clear out the player's outgoing messages from opening shop.
         client.clearOutgoing()
 
-        check(player.ui.containsModal(ShopInterfaces.shop_main))
-        check(player.ui.containsModal(ShopInterfaces.shop_side))
-        val shop = checkNotNull(player.openedShop)
-        return shop
-    }
-
-    private fun createShopInv(): Inventory {
-        val builder =
-            InvPluginBuilder().apply {
-                internal = "test_shop"
-                scope = InvScope.Shared
-                stack = InvStackType.Always
-                size = Constants.shop_default_size
-                restock = true
-                allStock = true
-            }
-        val type = builder.build(-1)
-        return Inventory.create(type)
+        check(player.ui.containsModal("interface.shopmain"))
+        check(player.ui.containsModal("interface.shopside"))
+        return checkNotNull(player.openedShop)
     }
 
     private companion object {

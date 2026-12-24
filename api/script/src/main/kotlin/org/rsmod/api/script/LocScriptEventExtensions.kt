@@ -244,7 +244,7 @@ public fun ScriptContext.onOpContentLocU(
     locContent: String,
     objContent: String,
     action: suspend ProtectedAccess.(LocUContentEvents.OpContent) -> Unit,
-): Unit = onProtectedEvent(EventBus.composeLongKey(locContent.asRSCM(RSCMType.CONTENT), objContent.asRSCM(RSCMType.OBJ)), action)
+): Unit = onOpContentU(locContent, objContent, action)
 
 /* Ap functions */
 public fun ScriptContext.onApLoc1(

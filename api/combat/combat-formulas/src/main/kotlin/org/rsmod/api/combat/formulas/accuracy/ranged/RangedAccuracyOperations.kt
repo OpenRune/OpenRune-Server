@@ -67,7 +67,7 @@ public object RangedAccuracyOperations {
             val deviation = (3 * magic / 10) - (10 * factor)
             val quadraticPenalty = (deviation * deviation) / 100
 
-            val multiplier = base + linearBonus - quadraticPenalty
+            val multiplier = (base + linearBonus - quadraticPenalty).coerceIn(0, 140)
             modified = scale(modified, multiplier, divisor = 100)
         }
 

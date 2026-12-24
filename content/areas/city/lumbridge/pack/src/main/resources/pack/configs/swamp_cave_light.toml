@@ -1,0 +1,41 @@
+[[enum]]
+isServerOnly = true
+id = "enum.swamp_cave_light_strengths"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.lit_candle" = 1
+"obj.lit_black_candle" = 1
+"obj.torch_lit" = 1
+"obj.candle_lantern_lit" = 1
+"obj.candle_lantern_black_lit" = 1
+"obj.oil_lamp_lit" = 2
+"obj.oil_lantern_lit" = 2
+"obj.cave_goblin_mining_helmet_lit" = 2
+"obj.tog_sapphire_lantern_lit" = 2
+"obj.seers_headband_easy" = 2
+"obj.seers_headband_medium" = 2
+"obj.seers_headband_hard" = 2
+"obj.seers_headband_elite" = 2
+"obj.wint_torch" = 2
+"obj.wint_torch_offhand" = 2
+"obj.bullseye_lantern_lit" = 3
+"obj.bullseye_lantern_lit_lunar_quest" = 3
+"obj.skillcape_firemaking" = 3
+"obj.skillcape_firemaking_trimmed" = 3
+"obj.skillcape_max" = 3
+"obj.jar_of_light" = 3
+"obj.abyssal_lantern_normal" = 3
+"obj.abyssal_lantern_normal_blue" = 3
+"obj.abyssal_lantern_normal_green" = 3
+"obj.abyssal_lantern_normal_purple" = 3
+"obj.abyssal_lantern_normal_red" = 3
+"obj.abyssal_lantern_normal_white" = 3
+"obj.abyssal_lantern_oak" = 3
+"obj.abyssal_lantern_willow" = 3
+"obj.abyssal_lantern_maple" = 3
+"obj.abyssal_lantern_yew" = 3
+"obj.abyssal_lantern_blisterwood" = 3
+"obj.abyssal_lantern_magic" = 3
+"obj.abyssal_lantern_redwood" = 3
