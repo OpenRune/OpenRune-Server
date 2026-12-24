@@ -1,0 +1,8 @@
+[[npc]]
+id = "npc.steve_beanie"
+inherit = "npc.steve_beanie"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 1000
+"param.shop_change_percentage" = 0

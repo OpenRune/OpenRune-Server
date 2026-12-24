@@ -36,12 +36,20 @@ public object CargoHold {
     /** Whether anything at all is in the hold, which a shipwright warns about. */
     public fun hasCargo(hold: Inventory): Boolean = hold.indices.any { hold[it] != null }
 
+    /** Whether the hold has anything a crewmate can bank: anything but port-task crates. */
+    public fun hasBankable(hold: Inventory): Boolean = hold.indices.any { isBankable(hold, it) }
+
     /**
      * Moves the hold's cargo into the owner's bank, a slot at a time, and returns how many slots
-     * the bank had no room for. Those stay in the hold untouched.
+     * the bank had no room for. Those, and port-task crates, stay in the hold untouched.
      */
     public fun bank(owner: Player, hold: Inventory): Int =
-        hold.indices.count { slot -> hold[slot] != null && !owner.bankAppend(hold, slot) }
+        hold.indices.count { slot -> isBankable(hold, slot) && !owner.bankAppend(hold, slot) }
+
+    private fun isBankable(hold: Inventory, slot: Int): Boolean {
+        val obj = hold[slot] ?: return false
+        return !PortTasks.isCrate(obj.id)
+    }
 
     /**
      * Salvage, cargo crates, fish and bounty items: what a boat loses when it is lost at sea or a
