@@ -25474,6 +25474,7 @@ respawnRate = 25
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=3
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.slug2_hobgoblin_armed_1"
@@ -25529,6 +25530,7 @@ defence = 3
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=6
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.sos_fam_giantrat3"
@@ -27213,6 +27215,7 @@ defence = 3
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.newbiegiantrat3"
@@ -27231,4 +27234,5 @@ defence = 3
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
 

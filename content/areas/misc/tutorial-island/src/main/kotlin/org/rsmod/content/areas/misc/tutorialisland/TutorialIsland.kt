@@ -26,12 +26,15 @@ import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerCoordsChanged
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.findPickaxe
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
@@ -74,11 +77,16 @@ constructor(
         bindDamageFloor()
         onPlayerCoordsChanged {
             if (player.tutorialStage == TutorialStage.READY_TO_LEAVE &&
-                player.coords.chebyshevDistance(TutorialCoords.LUMBRIDGE) <= 4
+                (player.coords.chebyshevDistance(TutorialCoords.LUMBRIDGE) <= 4 ||
+                    player.coords.chebyshevDistance(TutorialCoords.LUMBRIDGE_DEFAULT) <= 4)
             ) {
                 protectedAccess.launch(player) { with(exit) { complete() } }
             }
         }
+        onPlayerQueueWithArgs<Int>(TutorialPoll.QUEUE) {
+            TutorialPoll.build(player, it.args)
+        }
+        onIfOverlayButton("component.ballot:close") { TutorialPoll.close(player, eventBus) }
     }
 
     private fun ScriptContext.bindInstructors() {
@@ -212,10 +220,14 @@ constructor(
 
     private fun ScriptContext.bindObjects() {
         onOpLoc1(TutorialLoc.BANK_BOOTH) {
-            if (player.tutorialStage == TutorialStage.LADDER_UP) {
-                guide.advance(player, TutorialStage.BANK_OPENED)
+            val advancing = player.tutorialStage == TutorialStage.LADDER_UP
+            if (advancing) {
+                guide.setStage(player, TutorialStage.BANK_OPENED)
             }
             player.ifOpenMainSidePair("interface.bankmain", "interface.bankside", -1, -2, eventBus)
+            if (advancing) {
+                guide.apply(player, TutorialStage.BANK_OPENED)
+            }
         }
         onOpLoc1(TutorialLoc.POLL_BOOTH) {
             if (player.tutorialStage < TutorialStage.BANK_OPENED) {
@@ -233,6 +245,7 @@ constructor(
                         "of 300</col>. To preserve the old-school character of this game, an " +
                         "update must gain <col=7f0000>70%</col> support to be released.",
                 )
+                player.pollPlayerShouldVote = 1
                 camMoveToV3(CoordGrid(3123, 3123, 0), 450, 232, 100, false)
                 camLookAtV3(CoordGrid(3119, 3121, 0), 350, 232, 100, false)
                 objbox(
@@ -241,7 +254,11 @@ constructor(
                         "a poll.",
                 )
                 camReset()
-                guide.advance(player, TutorialStage.POLL_BOOTH)
+                guide.setStage(player, TutorialStage.POLL_BOOTH)
+                player.pollAccessLocation = 1
+                player.pollPlayerShouldVote = 0
+                guide.apply(player, TutorialStage.POLL_BOOTH)
+                TutorialPoll.open(player, eventBus)
             }
         }
     }
@@ -259,6 +276,11 @@ constructor(
             }
         }
         onOpNpc1(TutorialNpc.FISHING_SPOT) { catchShrimp(it.npc) }
+        onOpNpcU(TutorialNpc.FISHING_SPOT) {
+            if (it.objType.internalName == TutorialObj.NET) {
+                catchShrimp(it.npc)
+            }
+        }
         for (tree in listOf(TutorialLoc.TREE, TutorialLoc.TREE_2)) {
             onOpLoc1(tree) { chopTree(it.loc, it.type) }
             onOpLocU(tree, TutorialObj.BRONZE_AXE) { chopTree(it.loc, it.type) }
@@ -359,15 +381,21 @@ constructor(
         }
 
     private suspend fun ProtectedAccess.openDoor(loc: BoundLocInfo) {
+        val duration =
+            if (loc.internalName == TutorialLoc.DOOR_7) {
+                DOOR_7_OPEN_TICKS
+            } else {
+                DOOR_OPEN_TICKS
+            }
         val leaves = DOOR_OPEN[loc.internalName]
         if (leaves == null) {
-            locRepo.del(loc, DOOR_OPEN_TICKS)
+            locRepo.del(loc, duration)
             return
         }
-        locRepo.del(loc, DOOR_OPEN_TICKS)
+        locRepo.del(loc, duration)
         soundSynth(DOOR_SOUND)
-        player.addOpenLeaves(leaves, DOOR_OPEN_TICKS)
-        locRepo.change(loc, TutorialLoc.INVISWALL, DOOR_OPEN_TICKS)
+        player.addOpenLeaves(leaves, duration)
+        locRepo.change(loc, TutorialLoc.INVISWALL, duration)
         val from = coords
         val dest = doorExit(from, loc)
         if (from != dest) {
@@ -504,14 +532,31 @@ constructor(
         ) {
             return
         }
-        mesOverlay("Your character is now attempting to light a fire. This should only take a few seconds.")
+        val fireCoords = player.coords
+        val groundLogs = Obj.fromOwner(player, fireCoords, TutorialObj.LOGS, 1)
+        groundLogs.setTimers(
+            worldClock.cycle,
+            Obj.NO_TIMER,
+            worldClock.cycle + GROUND_LOG_DESPAWN_TICKS,
+        )
+        objRegistry.add(groundLogs)
         anim("seq.human_createfire")
-        delay(8)
-        resetAnim()
         if (invDel(inv, TutorialObj.LOGS, 1).failure) {
+            objRegistry.del(groundLogs)
             return
         }
-        val fireCoords = player.coords
+        mesOverlay(
+            "Your character is now attempting to light a fire. This should only take a few seconds.",
+        )
+        TutorialHighlights.clearItems(player)
+        delay(FIREMAKING_WALK_DELAY_TICKS)
+        val destination = collision.firstStepDestination(fireCoords, FIRE_WALK_DIRECTIONS)
+        if (destination != null) {
+            walk(destination)
+        }
+        delay(FIREMAKING_LIGHT_DELAY_TICKS)
+        resetAnim()
+        objRegistry.del(groundLogs)
         locRepo.add(
             fireCoords,
             TutorialLoc.FIRE,
@@ -530,10 +575,6 @@ constructor(
             TutorialHighlights.item(player, TutorialObj.RAW_SHRIMP)
         }
         guide.advanceOrRestore(player, TutorialStage.FIRE_LIT)
-        val destination = collision.firstStepDestination(fireCoords, FIRE_WALK_DIRECTIONS)
-        if (destination != null) {
-            walk(destination)
-        }
         faceSquare(fireCoords)
     }
 
@@ -811,20 +852,22 @@ constructor(
         if (!player.isWithinDistance(loc, 1)) {
             return
         }
-        mes("You smelt the copper and tin together in the furnace.")
+        mesOverlay("You smelt the copper and tin together in the furnace.")
         anim("seq.human_furnace")
         soundSynth("synth.furnace")
         delay(3)
-        resetAnim()
         if (invDel(inv, TutorialObj.TIN_ORE, 1).failure ||
             invDel(inv, TutorialObj.COPPER_ORE, 1).failure
         ) {
             return
         }
-        mes("You retrieve a bar of bronze.")
-        tutorialStat("stat.smithing", 6.2)
+        guide.setStage(player, TutorialStage.BAR_SMELTED)
+        anim("seq.human_furnace")
         invAdd(inv, TutorialObj.BRONZE_BAR, 1)
-        guide.advance(player, TutorialStage.BAR_SMELTED)
+        mesOverlay("You retrieve a bar of bronze.")
+        tutorialStat("stat.smithing", 6.2)
+        delay(FURNACE_HINT_DELAY_TICKS)
+        guide.apply(player, TutorialStage.BAR_SMELTED)
     }
 
     private suspend fun ProtectedAccess.buryBones(slot: Int) {
@@ -858,8 +901,9 @@ constructor(
                     "You will find many inhabitants of this world have useful things to say to " +
                         "you. By clicking on them you can talk to them.",
                 )
+                guide.setStage(player, TutorialStage.SETTINGS_REQUESTED)
                 chatNpc(happy, "Now then, let's start by looking at your settings menu.")
-                guide.advance(player, TutorialStage.SETTINGS_REQUESTED)
+                guide.apply(player, TutorialStage.SETTINGS_REQUESTED)
             }
             player.tutorialStage == TutorialStage.SETTINGS_REQUESTED ->
                 chatNpc(neutral, "You should take a look at that menu before we continue.")
@@ -869,8 +913,9 @@ constructor(
                     "Looks like you're making good progress! The menu you've just opened is one " +
                         "of many. You'll learn about the rest as you progress through the tutorial.",
                 )
+                guide.setStage(player, TutorialStage.GUIDE_DONE)
                 chatNpc(happy, "Anyway, I'd say it's time for you to go and meet your first instructor!")
-                guide.advance(player, TutorialStage.GUIDE_DONE)
+                guide.apply(player, TutorialStage.GUIDE_DONE)
             }
             else -> {
                 chatNpc(
@@ -895,6 +940,10 @@ constructor(
     private suspend fun Dialogue.survivalExpert() {
         when (player.tutorialStage) {
             TutorialStage.OUTSIDE -> {
+                val gaveNet = access.giveTutorialItems(TutorialObj.NET to 1)
+                if (gaveNet) {
+                    guide.setStage(player, TutorialStage.NET_GIVEN)
+                }
                 chatNpc(
                     neutral,
                     "Hello there, newcomer. My name is Brynna. My job is to teach you about the " +
@@ -905,12 +954,12 @@ constructor(
                     "The first skill we're going to look at is Fishing. There's some shrimp in " +
                         "this pond here. Let's try and catch some.",
                 )
-                if (access.giveTutorialItems(TutorialObj.NET to 1)) {
-                    guide.advance(player, TutorialStage.NET_GIVEN)
+                if (gaveNet) {
                     objbox(
                         TutorialObj.NET,
                         "The survival expert gives you a <col=000080>small fishing net<col=000000>.",
                     )
+                    guide.apply(player, TutorialStage.NET_GIVEN)
                 }
             }
             TutorialStage.NET_GIVEN, TutorialStage.INVENTORY_VIEWED -> {
@@ -933,18 +982,15 @@ constructor(
                 chatNpc(neutral, "Hello again. You should take a look at that menu before we continue.")
             }
             TutorialStage.SKILLS_VIEWED -> {
-                chatPlayer(happy, "I've managed to catch some shrimp.")
+                chatPlayer(neutral, "I've managed to catch some shrimp.")
+                guide.setStage(player, TutorialStage.AXE_GIVEN)
                 chatNpc(
                     happy,
                     "Excellent work. Next you'll want to cook those shrimp. To do that, you'll " +
                         "need a fire. This brings us on to the Woodcutting and Firemaking skills.",
                 )
                 replaceSurvivalItems()
-                if (player.hasItem(TutorialObj.BRONZE_AXE) &&
-                    player.hasItem(TutorialObj.TINDERBOX)
-                ) {
-                    guide.advance(player, TutorialStage.AXE_GIVEN)
-                }
+                guide.apply(player, TutorialStage.AXE_GIVEN)
             }
             TutorialStage.AXE_GIVEN -> {
                 replaceSurvivalItems()
@@ -1157,21 +1203,22 @@ constructor(
                     "you how to cook food truly fit for a king.",
             )
             chatPlayer(angry, "I already know how to cook. Brynna taught me just now.")
+            guide.setStage(player, TutorialStage.CHEF_TALKED)
             chatNpc(
                 laugh,
                 "Hahahahahaha! You call THAT cooking? Some shrimp on an open log fire? Oh, no, " +
                     "no, no. I am going to teach you the fine art of cooking bread.",
             )
             if (access.giveTutorialItems(TutorialObj.POT_FLOUR to 1, TutorialObj.BUCKET_WATER to 1)) {
-                guide.advance(player, TutorialStage.CHEF_TALKED)
-                TutorialHighlights.item(player, TutorialObj.POT_FLOUR)
-                TutorialHighlights.item(player, TutorialObj.BUCKET_WATER)
                 doubleobjbox(
                     TutorialObj.POT_FLOUR,
                     TutorialObj.BUCKET_WATER,
                     "The master chef gives you some <col=000080>flour<col=000000> and some " +
                         "<col=000080>water<col=000000>.",
                 )
+                TutorialHighlights.item(player, TutorialObj.POT_FLOUR)
+                TutorialHighlights.item(player, TutorialObj.BUCKET_WATER)
+                guide.apply(player, TutorialStage.CHEF_TALKED)
             }
         } else if (player.tutorialStage < TutorialStage.BREAD_BAKED) {
             chatNpc(neutral, "Time for you to learn the fine art of cooking bread.")
@@ -1368,12 +1415,13 @@ constructor(
     private suspend fun Dialogue.questGuide() {
         when (player.tutorialStage) {
             TutorialStage.QUEST_HOUSE_INSIDE -> {
+                guide.setStage(player, TutorialStage.QUEST_GUIDE_TALKED)
                 chatNpc(
                     neutral,
                     "Ah. Welcome, adventurer. I'm here to tell you all about quests. Let's start " +
                         "by opening your quest list.",
                 )
-                guide.advance(player, TutorialStage.QUEST_GUIDE_TALKED)
+                guide.apply(player, TutorialStage.QUEST_GUIDE_TALKED)
             }
             TutorialStage.QUEST_GUIDE_TALKED ->
                 chatNpc(neutral, "Have you not opened that menu yet?")
@@ -1406,13 +1454,14 @@ constructor(
                         "dragons. Completing quests will reward you with all sorts of things, such " +
                         "as new areas and better weapons!",
                 )
+                guide.setStage(player, TutorialStage.QUEST_GUIDE_DONE)
                 chatNpc(
                     neutral,
                     "There's not a lot more I can tell you about questing. You have to experience " +
                         "the thrill of it yourself to fully understand. Let me know if you want a " +
                         "recap, otherwise you can move on.",
                 )
-                guide.advance(player, TutorialStage.QUEST_GUIDE_DONE)
+                guide.apply(player, TutorialStage.QUEST_GUIDE_DONE)
             }
             else -> {
                 chatNpc(neutral, "Would you like to hear about quests again?")
@@ -1444,7 +1493,6 @@ constructor(
         replaceMiningItems()
         when (player.tutorialStage) {
             TutorialStage.LADDER_DOWN -> {
-                guide.advance(player, TutorialStage.MINING_GUIDE_GREETED)
                 chatNpc(
                     neutral,
                     "Hi there. You must be new around here. So what do I call you? 'Newcomer' seems " +
@@ -1457,34 +1505,38 @@ constructor(
                     "Ok then, ${player.displayName}. My name is Dezzick and I'm a miner by trade. " +
                         "Let's teach you how to mine.",
                 )
+                guide.setStage(player, TutorialStage.MINING_GUIDE_GREETED)
+                val gavePickaxe = access.giveTutorialItems(TutorialObj.BRONZE_PICKAXE to 1)
                 chatNpc(
                     happy,
                     "Mining is very simple, all you need is a pickaxe. The rocks around here " +
                         "contain tin and copper. Why don't you get started by mining some?",
                 )
-                if (access.giveTutorialItems(TutorialObj.BRONZE_PICKAXE to 1)) {
-                    guide.advance(player, TutorialStage.MINING_GUIDE_TALKED)
+                if (gavePickaxe) {
                     objbox(
                         TutorialObj.BRONZE_PICKAXE,
                         "The mining instructor gives you a <col=000080>bronze pickaxe<col=000000>.",
                     )
                 }
+                guide.advance(player, TutorialStage.MINING_GUIDE_TALKED)
             }
             TutorialStage.BAR_SMELTED -> {
                 chatPlayer(quiz, "I have a bronze bar. What now?")
+                guide.setStage(player, TutorialStage.MINING_GUIDE_BAR)
                 chatNpc(
                     happy,
                     "Now that you've got a bar, you can smith it into a weapon. To smith something, " +
                         "you need a hammer and an anvil. There's some anvils just here that you can " +
                         "use. See if you can make a bronze dagger.",
                 )
-                if (access.giveTutorialItems(TutorialObj.HAMMER to 1)) {
-                    guide.advance(player, TutorialStage.MINING_GUIDE_BAR)
+                val gaveHammer = access.giveTutorialItems(TutorialObj.HAMMER to 1)
+                if (gaveHammer) {
                     objbox(
                         TutorialObj.HAMMER,
                         "The mining instructor gives you a <col=000080>hammer<col=000000>.",
                     )
                 }
+                guide.apply(player, TutorialStage.MINING_GUIDE_BAR)
             }
             TutorialStage.MINING_GUIDE_BAR, TutorialStage.ANVIL_OPENED -> {
                 chatNpc(neutral, "See if you can use the anvil here to make a bronze dagger.")
@@ -1607,26 +1659,58 @@ constructor(
                     "Do I look like I care? To me you're just another newcomer who thinks they're " +
                         "ready to fight.",
                 )
+                guide.setStage(player, TutorialStage.DAGGER_EQUIP_TASK)
                 chatNpc(
                     neutral,
                     "I am Vannaka, the greatest swordsman alive, and I'm here to teach you the " +
                         "basics of combat.",
                 )
-                chatNpc(neutral, "Let's get started by teaching you to wield a weapon.")
-                guide.advance(player, TutorialStage.DAGGER_EQUIP_TASK)
+                guide.apply(player, TutorialStage.DAGGER_EQUIP_TASK)
                 TutorialHighlights.item(player, TutorialObj.BRONZE_DAGGER)
+                chatNpc(
+                    neutral,
+                    "Let's get started by teaching you to wield a weapon.",
+                    waitForInput = false,
+                )
             }
             TutorialStage.DAGGER_EQUIP_TASK ->
                 chatNpc(neutral, "Let's get started by teaching you to wield a weapon.")
             TutorialStage.DAGGER_EQUIPPED -> {
-                chatNpc(
-                    neutral,
-                    "Very good, but that little butter knife isn't going to protect you much. " +
-                        "Let's get you something a bit better. Once you're properly equipped we " +
-                        "can move on to some actual combat.",
-                )
-                if (giveCombatGear()) {
-                    guide.advance(player, TutorialStage.COMBAT_GUIDE_SWORD)
+                val canGrantBoth =
+                    !player.hasItem(TutorialObj.BRONZE_SWORD) &&
+                        !player.hasItem(TutorialObj.WOODEN_SHIELD) &&
+                        player.inv.freeSpace() >= 2
+                if (canGrantBoth) {
+                    guide.setStage(player, TutorialStage.COMBAT_GUIDE_SWORD)
+                    access.giveTutorialItems(
+                        TutorialObj.BRONZE_SWORD to 1,
+                        TutorialObj.WOODEN_SHIELD to 1,
+                    )
+                    chatNpc(
+                        neutral,
+                        "Very good, but that little butter knife isn't going to protect you much. " +
+                            "Let's get you something a bit better. Once you're properly equipped we " +
+                            "can move on to some actual combat.",
+                    )
+                    doubleobjbox(
+                        TutorialObj.BRONZE_SWORD,
+                        TutorialObj.WOODEN_SHIELD,
+                        "The combat instructor gives you a <col=000080>bronze sword<col=000000> and a " +
+                            "<col=000080>wooden shield<col=000000>.",
+                    )
+                    TutorialHighlights.item(player, TutorialObj.BRONZE_SWORD)
+                    TutorialHighlights.item(player, TutorialObj.WOODEN_SHIELD)
+                    guide.apply(player, TutorialStage.COMBAT_GUIDE_SWORD)
+                } else {
+                    chatNpc(
+                        neutral,
+                        "Very good, but that little butter knife isn't going to protect you much. " +
+                            "Let's get you something a bit better. Once you're properly equipped we " +
+                            "can move on to some actual combat.",
+                    )
+                    if (giveCombatGear()) {
+                        guide.advance(player, TutorialStage.COMBAT_GUIDE_SWORD)
+                    }
                 }
             }
             TutorialStage.COMBAT_GUIDE_SWORD -> {
@@ -1648,6 +1732,7 @@ constructor(
                     "I saw. You seem better at this than I thought. Now that you have grasped basic " +
                         "swordplay, let's move on.",
                 )
+                guide.setStage(player, TutorialStage.RANGED_GIVEN)
                 chatNpc(
                     neutral,
                     "Next up we have ranged combat. With this you can kill foes from a distance. " +
@@ -1655,7 +1740,7 @@ constructor(
                         "meaning they won't be able to fight back.",
                 )
                 if (giveRangedGear()) {
-                    guide.advance(player, TutorialStage.RANGED_GIVEN)
+                    guide.apply(player, TutorialStage.RANGED_GIVEN)
                 }
             }
             TutorialStage.RANGED_GIVEN -> {
@@ -1917,12 +2002,13 @@ constructor(
                     "Your character IS your account! It's what you are using to play the game " +
                         "right now. Everyone here has one and some people even have multiple!",
                 )
+                guide.setStage(player, TutorialStage.ACCOUNT_GUIDE_TALKED)
                 chatNpc(
                     neutral,
                     "There's various things you can do with your account which is where the Account " +
                         "Management menu comes into play. Let's take a look at it now.",
                 )
-                guide.advance(player, TutorialStage.ACCOUNT_GUIDE_TALKED)
+                guide.apply(player, TutorialStage.ACCOUNT_GUIDE_TALKED)
             }
             TutorialStage.ACCOUNT_GUIDE_TALKED ->
                 chatNpc(neutral, "Before we go any further, you should have a look at the Account Management menu.")
@@ -1943,11 +2029,34 @@ constructor(
                         "can swap worlds with the World Switcher in the Logout menu.",
                 )
                 toplevelSidebuttonSwitch(player, ACCOUNT_TAB)
+                if (player.members) {
+                    chatNpc(
+                        happy,
+                        "You are currently on a members' world so you already have access to " +
+                            "everything that being a member has to offer. Enjoy!",
+                    )
+                } else {
+                    chatNpc(
+                        happy,
+                        "You are currently on a free world. If you want to switch to a members' " +
+                            "world and enjoy all of the benefits, you'll need to purchase " +
+                            "membership. You can do so using the store in the Account Management " +
+                            "menu.",
+                    )
+                }
                 chatNpc(
                     happy,
-                    "You are currently on a free world. If you want to switch to a members' world " +
-                        "and enjoy all of the benefits, you'll need to purchase membership. You can " +
-                        "do so using the store in the Account Management menu.",
+                    "You can access the same worlds and play the same character on desktop or " +
+                        "mobile too! Nothing extra required.",
+                )
+                chatNpc(
+                    happy,
+                    "You might see some players with a special icon in the minimenu when you " +
+                        "interact with them. This means they are playing on mobile currently.",
+                )
+                chatNpc(
+                    happy,
+                    "Give Old School Runescape a go on mobile too!",
                 )
                 chatNpc(
                     happy,
@@ -1982,23 +2091,24 @@ constructor(
                 )
                 chatPlayer(quiz, "Awesome. Is there anything else I should know about accounts?")
                 chatNpc(
-                    happy,
+                    neutral,
                     "Your account is very valuable and it's important you look after it. Various " +
                         "tools can help with this, such as Bank PINs and two-factor authentication " +
                             "options.",
                 )
                 chatNpc(
-                    happy,
+                    neutral,
                     "You'll find more information on account security on the Customer Support " +
                         "webpage. You can use the Useful Links section of the Account Management " +
                         "menu to get there.",
                 )
+                guide.setStage(player, TutorialStage.ACCOUNT_GUIDE_DONE)
                 chatNpc(
                     happy,
                     "Anyway, that's everything I have to tell you about accounts. Let me know if you " +
                         "need a recap, otherwise head on to your next instructor.",
                 )
-                guide.advance(player, TutorialStage.ACCOUNT_GUIDE_DONE)
+                guide.apply(player, TutorialStage.ACCOUNT_GUIDE_DONE)
             }
             else -> {
                 chatNpc(happy, "Hello. Would you like to hear about your account again?")
@@ -2023,9 +2133,10 @@ constructor(
     private suspend fun Dialogue.brotherBrace() {
         when (player.tutorialStage) {
             TutorialStage.CHAPEL_ARRIVED -> {
-                chatPlayer(happy, "Good day, brother.")
-                chatNpc(happy, "Hello, I'm Brother Brace.<br>I'm here to tell you all about Prayer.")
-                guide.advance(player, TutorialStage.PRAYER_GUIDE_TALKED)
+                chatPlayer(neutral, "Good day, brother.")
+                guide.setStage(player, TutorialStage.PRAYER_GUIDE_TALKED)
+                chatNpc(neutral, "Hello, I'm Brother Brace.<br>I'm here to tell you all about Prayer.")
+                guide.apply(player, TutorialStage.PRAYER_GUIDE_TALKED)
             }
             TutorialStage.PRAYER_GUIDE_TALKED ->
                 chatNpc(neutral, "You should open the indicated menu to continue.")
@@ -2045,13 +2156,14 @@ constructor(
                     "As you noticed, most enemies will drop bones when defeated. Burying bones, " +
                         "by clicking them in your inventory, will gain you Prayer experience.",
                 )
+                guide.advance(player, TutorialStage.PRAYER_GUIDE_TALKED_2)
+                guide.setStage(player, TutorialStage.PRAYER_GUIDE_DONE)
                 chatNpc(
-                    happy,
+                    neutral,
                     "That's all I have to teach you for now. If you need a reminder about your " +
                         "prayers, just speak to me again.",
                 )
-                guide.advance(player, TutorialStage.PRAYER_GUIDE_TALKED_2)
-                guide.advance(player, TutorialStage.PRAYER_GUIDE_DONE)
+                guide.apply(player, TutorialStage.PRAYER_GUIDE_DONE)
             }
             else -> {
                 chatNpc(happy, "Peace be with you, my child. Can I help you?")
@@ -2085,9 +2197,9 @@ constructor(
     private suspend fun Dialogue.magicInstructor() {
         when {
             player.tutorialStage == TutorialStage.MAGIC_GUIDE_ARRIVED -> {
-                chatPlayer(happy, "Hello.")
+                chatPlayer(neutral, "Hello.")
                 chatNpc(
-                    happy,
+                    neutral,
                     "Good day, newcomer. My name is Terrova. I'm here to tell you about Magic. " +
                         "Let's start by opening your magic interface.",
                 )
@@ -2104,16 +2216,19 @@ constructor(
                     "Currently you can only cast one offensive spell called Wind Strike. Let's " +
                         "try it out on one of those chickens.",
                 )
-                if (access.giveTutorialItems(TutorialObj.AIR_RUNE to 5, TutorialObj.MIND_RUNE to 5)) {
-                    guide.advance(player, TutorialStage.RUNES_GIVEN)
-                    TutorialHighlights.windStrike(player)
-                    doubleobjbox(
-                        TutorialObj.AIR_RUNE,
-                        TutorialObj.MIND_RUNE,
-                        "Terrova gives you some <col=000080>air runes<col=000000> and " +
-                            "<col=000080>mind runes<col=000000>.",
-                    )
-                }
+                access.giveTutorialItems(
+                    TutorialObj.AIR_RUNE to 5,
+                    TutorialObj.MIND_RUNE to 5,
+                    notifyFailure = false,
+                )
+                guide.advance(player, TutorialStage.RUNES_GIVEN)
+                TutorialHighlights.windStrike(player)
+                doubleobjbox(
+                    TutorialObj.AIR_RUNE,
+                    TutorialObj.MIND_RUNE,
+                    "Terrova gives you some <col=000080>air runes<col=000000> and " +
+                        "<col=000080>mind runes<col=000000>.",
+                )
             }
             player.tutorialStage == TutorialStage.RUNES_GIVEN -> {
                 val airRunes = player.inv.count(TutorialObj.AIR_RUNE)
@@ -2131,15 +2246,14 @@ constructor(
                             if (missingAir > 0) add(TutorialObj.AIR_RUNE to missingAir)
                             if (missingMind > 0) add(TutorialObj.MIND_RUNE to missingMind)
                         }
-                    if (access.giveTutorialItems(*missing.toTypedArray())) {
-                        doubleobjbox(
-                            TutorialObj.AIR_RUNE,
-                            TutorialObj.MIND_RUNE,
-                            "Terrova gives you some <col=000080>air runes<col=000000> and " +
-                                "<col=000080>mind runes<col=000000>.",
-                        )
-                        TutorialHighlights.windStrike(player)
-                    }
+                    access.giveTutorialItems(*missing.toTypedArray(), notifyFailure = false)
+                    doubleobjbox(
+                        TutorialObj.AIR_RUNE,
+                        TutorialObj.MIND_RUNE,
+                        "Terrova gives you some <col=000080>air runes<col=000000> and " +
+                            "<col=000080>mind runes<col=000000>.",
+                    )
+                    TutorialHighlights.windStrike(player)
                 }
             }
             player.tutorialStage == TutorialStage.COMPLETE -> finalMagicDialogue()
@@ -2160,19 +2274,28 @@ constructor(
 
     private suspend fun Dialogue.finalMagicDialogue() {
         chatNpc(
-            happy,
+            neutral,
             "Well, you're all finished here now. I'll give you a reasonable number of runes when " +
                 "you leave.",
         )
         if (choice2("Yes.", 1, "No.", 2, title = "Do you want to go to the mainland?") != 1) {
             return
         }
-        player.adventurePaths = 1
+        player.adventurePaths =
+            if (player.adventurePathEligible && !player.isAnyIronman) {
+                ADVENTURE_PATHS_PARTICIPATING
+            } else {
+                0
+            }
         if (player.isAnyIronman) {
             lumbridgeGuideSendOff()
             return
         }
-        chatNpc(neutral, "Were you planning to become an Ironman, by the way?")
+        if (player.isBrandNewPlayer) {
+            adventurerJonSendOff()
+            return
+        }
+        chatNpc(quiz, "Were you planning to become an Ironman, by the way?")
         when (
             choice3(
                 "What's an Ironman?",
@@ -2190,6 +2313,7 @@ constructor(
                     "If you're interested in that, you should go and ask the Ironman tutor before " +
                         "you leave this island. He's standing outside my house.",
                 )
+                chatPlayer(neutral, "Thanks, I'd better go and find him.")
                 return
             }
             2 -> {
@@ -2199,12 +2323,21 @@ constructor(
                     "If you're interested in that, you should go and ask the Ironman tutor before " +
                         "you leave this island. He's standing outside my house.",
                 )
+                chatPlayer(neutral, "Thanks, I'd better go and find him.")
                 return
             }
-            else -> chatPlayer(neutral, "No, I'm not planning to do that.")
+            else -> chatPlayer(bored, "No, I'm not planning to do that.")
         }
+        if (player.adventurePaths == ADVENTURE_PATHS_PARTICIPATING) {
+            adventurerJonSendOff()
+        } else {
+            lumbridgeGuideSendOff()
+        }
+    }
+
+    private suspend fun Dialogue.adventurerJonSendOff() {
         chatNpc(
-            happy,
+            neutral,
             "When you get to the mainland you will find yourself in the town of Lumbridge. If " +
                 "you want some ideas on where to go next, talk to my friend Adventurer Jon. You " +
                 "can't miss him; he's wearing light blue armour with a huge sword. There are also " +
@@ -2219,9 +2352,9 @@ constructor(
             happy,
             "Excellent, I think that covers everything. When you're ready to go, use your home " +
                 "teleport spell to teleport to Lumbridge!",
+            onShown = { guide.showOverlayHint(player, 23) },
         )
-        TutorialHighlights.homeTeleport(player)
-        guide.advance(player, TutorialStage.READY_TO_LEAVE)
+        guide.advanceReadyToLeave(player)
     }
 
     private suspend fun Dialogue.lumbridgeGuideSendOff() {
@@ -2246,9 +2379,9 @@ constructor(
             happy,
             "Excellent, I think that covers everything. When you're ready to go, use your home " +
                 "teleport spell to teleport to Lumbridge!",
+            onShown = { guide.showOverlayHint(player, 23) },
         )
-        TutorialHighlights.homeTeleport(player)
-        guide.advance(player, TutorialStage.READY_TO_LEAVE)
+        guide.advanceReadyToLeave(player)
     }
 
     private suspend fun Dialogue.ironmanTutor() {
@@ -2386,16 +2519,22 @@ constructor(
     )
 
     private companion object {
+        private const val ADVENTURE_PATHS_PARTICIPATING = 1
         private const val FIRE_DURATION = 150
         private const val EXTRA_COOK_BURN_CHANCE = 50
+        private const val FIREMAKING_WALK_DELAY_TICKS = 7
+        private const val FIREMAKING_LIGHT_DELAY_TICKS = 1
+        private const val GROUND_LOG_DESPAWN_TICKS = 300
+        private const val FURNACE_HINT_DELAY_TICKS = 3
         private const val DOOR_OPEN_TICKS = 2
+        private const val DOOR_7_OPEN_TICKS = 1
         private const val DOOR_SOUND = "synth.door_open"
         private const val WOODEN_GATE_SOUND = "synth.gate_open"
         private const val METAL_GATE_SOUND = "synth.iron_door_open"
         private const val LOGOUT_TAB = 10
         private const val ACCOUNT_TAB = 8
-        private const val TREE_STUMP_TICKS = 16
-        private const val ROCK_DEPLETED_TICKS = 10
+        private const val TREE_STUMP_TICKS = 3
+        private const val ROCK_DEPLETED_TICKS = 2
         private val FIRE_WALK_DIRECTIONS =
             listOf(Direction.West, Direction.East, Direction.South, Direction.North)
         private val MESOVERLAY =

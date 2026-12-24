@@ -1,8 +1,24 @@
 [gamevals.timer]
 tutorial_island = 63520
 
+[gamevals.queue]
+tutorial_poll = 63521
+
 [gamevals.area]
 tutorial_island = 32762
 
 [gamevals.dbrow]
 music_modern_tutorial_island = 59009
+
+[gamevals.clientscript]
+ballot_list_begin_loading = 8324
+ballot_overview_build_start = 8332
+ballot_overview_build_end = 8333
+ballot_overview_poll_running = 8335
+ballot_overview_build_single_choice = 8342
+poll_booth_highlight_setup = 8318
+ballot_add_header = 8372
+ballot_add_text = 8374
+ballot_add_divider = 8377
+ballot_add_infolink = 8382
+ballot_add_question = 8383

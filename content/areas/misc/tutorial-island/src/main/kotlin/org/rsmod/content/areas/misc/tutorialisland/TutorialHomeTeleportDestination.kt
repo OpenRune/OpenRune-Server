@@ -12,6 +12,9 @@ constructor() : PlayerHomeTeleportDestinationHook {
         if (!player.inTutorial || player.tutorialStage != TutorialStage.READY_TO_LEAVE) {
             return null
         }
+        if (player.adventurePaths != 1) {
+            return null
+        }
         return TutorialCoords.LUMBRIDGE
     }
 }

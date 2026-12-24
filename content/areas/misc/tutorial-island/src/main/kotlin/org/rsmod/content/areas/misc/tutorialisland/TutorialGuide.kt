@@ -7,11 +7,13 @@ import org.rsmod.api.player.output.HintArrowPosition
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.ui.ifCloseSub
+import org.rsmod.api.player.ui.ifOpenFullOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetHide
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -22,6 +24,12 @@ constructor(
     private val eventBus: EventBus,
 ) {
 
+    fun setStage(player: Player, stage: Int) {
+        if (stage > player.tutorialStage) {
+            player.tutorialStage = stage
+        }
+    }
+
     fun advance(player: Player, stage: Int) {
         val current = player.tutorialStage
         if (stage <= current) {
@@ -29,6 +37,29 @@ constructor(
         }
         player.tutorialStage = stage
         apply(player, stage)
+    }
+
+    fun advanceReadyToLeave(player: Player) {
+        if (player.tutorialStage >= TutorialStage.READY_TO_LEAVE) {
+            return
+        }
+        if (player.tutorialStage < TutorialStage.COMPLETE) {
+            return
+        }
+        player.tutorialStage = TutorialStage.READY_TO_LEAVE
+        player.currentHintArrow = 0
+        player.openMesOverlay()
+        player.chatoverlayAllowMesOverlap = 1
+        player.runClientScript(MESOVERLAY, COMPLETED_TUTORIAL_TEXT)
+        player.ifOpenFullOverlay("interface.tutorial_overlay", eventBus)
+        TutorialTabs.sync(player, eventBus)
+        player.flashSide = 0
+        player.ifSetHide("component.tutorial_overlay:noclick", true)
+        clearArrow(player)
+        TutorialHighlights.homeTeleport(player)
+        player.openMesOverlay()
+        player.runClientScript(MESOVERLAY, READY_TO_LEAVE_TEXT)
+        player.runClientScript(OVERLAY_HINT, 23)
     }
 
     fun advanceOrRestore(player: Player, stage: Int) {
@@ -108,6 +139,31 @@ constructor(
         player.currentHintArrow = 0
     }
 
+    fun showOverlayHint(player: Player, hintId: Int) {
+        player.runClientScript(OVERLAY_HINT, hintId)
+    }
+
+    fun refreshCombatArrow(player: Player) {
+        if (player.tutorialStage != TutorialStage.RAT_ENGAGED &&
+            player.tutorialStage != TutorialStage.RAT_ENGAGED_RANGED
+        ) {
+            return
+        }
+        val interaction = player.interaction as? InteractionNpc ?: return
+        val npc = interaction.target
+        if (npc.visType.internalName !in TutorialNpc.GIANT_RATS &&
+            npc.type.internalName !in TutorialNpc.GIANT_RATS
+        ) {
+            return
+        }
+        if (npc.hitpoints <= 0) {
+            return
+        }
+        clearArrow(player)
+        MiscOutput.hintArrowNpc(player, npc.slotId)
+        player.currentHintArrow = 1
+    }
+
     fun showSmithingMenuOpened(player: Player) {
         player.openMesOverlay()
         player.runClientScript(MESOVERLAY, SMITHING_MENU_OPENED_TEXT)
@@ -143,7 +199,7 @@ constructor(
             TutorialStage.COPPER_MINED -> 9
             TutorialStage.COMBAT_GATE -> 10
             TutorialStage.COMBAT_TAB_OPENED -> 11
-            TutorialStage.RANGED_GIVEN -> 11
+            TutorialStage.RANGED_GIVEN -> 12
             TutorialStage.RAT_ENGAGED_RANGED -> 12
             TutorialStage.LADDER_UP -> 14
             TutorialStage.ACCOUNT_GUIDE_ARRIVED -> 15
@@ -180,6 +236,14 @@ constructor(
             "<col=0000ff>Moving on</col><br>Follow the path to the next guide. When you get " +
                 "there, click on the door to pass through it. Remember, you can use your arrow " +
                 "keys to rotate the camera."
+        private const val COMPLETED_TUTORIAL_TEXT =
+            "<col=0000ff>To the mainland!</col><br>You have completed the tutorial! All you " +
+                "need to do now is move on to the mainland. Just cast Home Teleport and you'll " +
+                "arrive in Lumbridge."
+        private const val READY_TO_LEAVE_TEXT =
+            "<col=0000ff>To the mainland!</col><br>You're nearly finished with the tutorial. " +
+                "All you need to do now is move on to the mainland. Cast your Home Teleport " +
+                "spell to be taken to Lumbridge."
         private const val SMITHING_MENU_OPENED_TEXT =
             "<col=0000ff>Smithing a dagger</col><br>Now you have the smithing menu open, you " +
                 "will see a list of all the things you can make. Only the dagger can be made at " +
@@ -627,7 +691,6 @@ constructor(
                                 "don't need to enter the pen this time. To attack a rat, just " +
                                 "click on it.",
                         hintId = 16,
-                        arrow = Arrow.Npc(TutorialNpc.GIANT_RAT, CoordGrid(3106, 9519, 0)),
                     ),
                 TutorialStage.COMBAT_GUIDE_DONE to
                     Hint(
@@ -775,20 +838,9 @@ constructor(
                         hintId = 20,
                         arrow = Arrow.Npc(TutorialNpc.MAGIC_INSTRUCTOR, CoordGrid(3141, 3088, 0)),
                     ),
-                TutorialStage.COMPLETE to
-                    Hint(
-                        text =
-                            "<col=0000ff>To the mainland!</col><br>You're nearly finished " +
-                                "with the tutorial. All you need to do now is move on to the " +
-                                "mainland. Cast your Home Teleport spell to be taken to Lumbridge.",
-                        hintId = 23,
-                    ),
                 TutorialStage.READY_TO_LEAVE to
                     Hint(
-                        text =
-                            "<col=0000ff>To the mainland!</col><br>You're nearly finished " +
-                                "with the tutorial. All you need to do now is move on to the " +
-                                "mainland. Cast your Home Teleport spell to be taken to Lumbridge.",
+                        text = READY_TO_LEAVE_TEXT,
                         hintId = 23,
                     ),
             )
