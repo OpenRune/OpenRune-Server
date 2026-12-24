@@ -2,11 +2,13 @@ package org.rsmod.content.areas.misc.warriorsguild
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.game.process.player.PlayerMovementProcessor
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
 /**
@@ -14,7 +16,10 @@ import org.rsmod.map.CoordGrid
  * shown beside it, and the player takes a single step through.
  */
 @Singleton
-class GuildDoors @Inject constructor(private val locRepo: LocRepository) {
+class GuildDoors @Inject constructor(
+    private val locRepo: LocRepository,
+    private val movement: PlayerMovementProcessor,
+) {
     /**
      * The tile the player steps onto if they pass through [door] from where they stand. The side is
      * judged against the wall line, not the door tile, as a player can reach a wall from beside it.
@@ -36,19 +41,47 @@ class GuildDoors @Inject constructor(private val locRepo: LocRepository) {
         openLoc: String,
         sound: String = DOOR_SOUND,
         partner: String? = null,
+        admit: (() -> (() -> Unit)?)? = null,
     ) {
         val dest = destination(access, door)
         val start = if (dest == door.coords) beyond(door) else door.coords
         if (access.coords != start) {
             access.walk(start)
             access.delay(APPROACH_TICKS)
-            if (access.coords != start) return
+        } else if (admit != null) {
+            access.delay()
         }
+        if (access.coords != start) return
+        if (admit == null) {
+            open(access, door, openLoc, sound, partner)
+            access.playerWalk(dest)
+            return
+        }
+
+        check(door.shape == LocShape.WallStraight)
+        movement.queueDoorCrossing(access.player, dest) {
+            if (locRepo.findExact(door.coords, door.shape)?.entity != door.entity) {
+                return@queueDoorCrossing null
+            }
+            val commit = admit() ?: return@queueDoorCrossing null
+            return@queueDoorCrossing {
+                commit()
+                open(access, door, openLoc, sound, partner)
+            }
+        }
+    }
+
+    private fun open(
+        access: ProtectedAccess,
+        door: BoundLocInfo,
+        openLoc: String,
+        sound: String,
+        partner: String?,
+    ) {
         val openCoords = DoorTranslations.translateOpen(door.coords, door.shape, door.angle)
         locRepo.del(door, OPEN_CYCLES)
         locRepo.add(openCoords, openLoc, OPEN_CYCLES, openAngle(door, partner), door.shape)
         access.soundSynth(sound)
-        access.playerWalk(dest)
     }
 
     /**
