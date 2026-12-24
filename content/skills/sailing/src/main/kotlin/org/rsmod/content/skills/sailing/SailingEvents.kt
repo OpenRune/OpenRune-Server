@@ -6,11 +6,25 @@ import org.rsmod.game.entity.Player
 /** The owner has boarded their boat at a dock, after "You board your boat.". */
 public data class BoatBoarded(val player: Player, val boat: Boat) : UnboundEvent
 
-/**
- * The owner has left their boat: [disembarked] at a dock, or it went with them (logging out, or
- * the boat abandoned). The boat is gone from the sea by now.
- */
-public data class BoatLeft(val player: Player, val boat: Boat, val disembarked: Boolean) : UnboundEvent
+/** The owner has left their boat, for [reason]. The boat is gone from the sea by now. */
+public data class BoatLeft(val player: Player, val boat: Boat, val reason: BoatLeftReason) : UnboundEvent {
+    val disembarked: Boolean
+        get() = reason == BoatLeftReason.Disembarked
+}
+
+public enum class BoatLeftReason {
+    /** Down the gangplank, or an escape while docked. */
+    Disembarked,
+
+    /** A spell, a tablet or a dev jump off the deck. */
+    Teleported,
+
+    /** The logout button: the boat is saved to come back with them. */
+    LoggedOut,
+
+    /** An escape at sea, or a capsize. */
+    Lost,
+}
 
 /**
  * A click on a facility row of the sidepanel that the sails and wind catcher don't use (a
