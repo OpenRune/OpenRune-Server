@@ -106,11 +106,6 @@ constructor(
 
     // Interactions implicitly handle movement processing as well.
     private fun Player.processInteractions() {
-        // Do not process interactions while "fake-logged."
-        if (pendingLogout) {
-            clearInteraction()
-            return
-        }
         interact.process(this)
     }
 

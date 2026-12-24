@@ -34,9 +34,10 @@ constructor(
             }
             if (player.isSkulled()) {
                 player.expireForinthrySurgeIfNeeded()
-                val source = player.attr.getOrDefault(SKULL_SOURCE, SkullSource.COMBAT)
-                if (source.timerTicks != Int.MAX_VALUE) {
-                    player.softTimer("timer.skull_timer", source.timerTicks)
+                // UNVERIFIED: Full skull timer restart on relog (guess).
+                val ticks = player.skullSource?.timerTicks ?: LEGACY_SKULL_TICKS
+                if (ticks != Int.MAX_VALUE) {
+                    player.softTimer("timer.skull_timer", ticks)
                 }
                 player.refreshSkullIcon()
             }
@@ -86,6 +87,7 @@ constructor(
     }
 
     companion object {
+        private const val LEGACY_SKULL_TICKS = 3000
         private val WILDERNESS_OPT_OUT = AttributeKey<Boolean>(persistenceKey = "wilderness_opt_out")
         private val CAN_PVP = AttributeKey<Boolean>()
         private val DUEL_FLAG = AttributeKey<Boolean>()
