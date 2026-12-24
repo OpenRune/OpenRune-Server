@@ -158,6 +158,37 @@ class LostSchematicTest {
         }
 
     @Test
+    fun GameTestState.`opening a lockbox leaves it closed for everyone else`() =
+        runInjectedGameTest(LocRepositoryHolder::class, null, LostSchematicScript::class) {
+            val schematic = LostSchematics.all.first { it.obj == "obj.lost_schematic_rosewood_hull" }
+            val box = checkNotNull(schematic.box)
+            val closed = checkNotNull(ServerCacheManager.getObject(box.closed.asRSCM(RSCMType.LOC)))
+            val tile = CoordGrid(3050, 2960, 0)
+            allocZoneCollision(tile)
+            val loc = placeMapLoc(tile, box.closed)
+            player.teleport(tile.translate(0, 1))
+            advance(1)
+            player.clearInv()
+            player.inv[0] = InvObj(box.key, 1)
+
+            val op = (0 until 5).first { closed.actions.getOpOrNull(it).equals("Open", ignoreCase = true) } + 1
+            when (op) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                else -> player.opLoc5(loc)
+            }
+            repeat(6) {
+                advance(1)
+                assertNotNull(findLoc(tile, closed))
+            }
+            finish()
+            assertEquals(1, count(schematic.obj))
+            assertNotNull(findLoc(tile, closed))
+        }
+
+    @Test
     fun GameTestState.`in a full pack the schematic takes the key's slot`() =
         runInjectedGameTest(LocRepositoryHolder::class, null, LostSchematicScript::class) {
             val schematic = LostSchematics.all.first { it.obj == "obj.lost_schematic_dragon_keel" }

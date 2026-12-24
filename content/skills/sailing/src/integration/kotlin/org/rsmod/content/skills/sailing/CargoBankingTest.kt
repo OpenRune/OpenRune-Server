@@ -19,7 +19,6 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.crew.Crew
 import org.rsmod.content.skills.sailing.crew.CrewDeck
 import org.rsmod.content.skills.sailing.crew.Crewmate
-import org.rsmod.content.skills.sailing.porttasks.PortTasks
 import org.rsmod.content.skills.sailing.scripts.CrewDeckScript
 import org.rsmod.content.skills.sailing.scripts.CrewScript
 import org.rsmod.content.skills.sailing.scripts.SailingScript
@@ -40,36 +39,84 @@ class CargoBankingTest {
     }
 
     @Test
-    fun GameTestState.`saying yes banks only the boat left at this dock and keeps port-task crates`() = runBankingTest { holds ->
+    fun GameTestState.`saying yes banks the boat left at this dock and keeps what can't be banked`() = runBankingTest { holds ->
         val jim = Crew.byKey("generic_1")
         waitWith(jim)
         bankCargo(jim, option = 1)
 
         assertEquals(0, holds.first.count("obj.mcannonball"))
         assertEquals(50, bank().count("obj.mcannonball"))
-        assertEquals(1, holds.first.indices.count { holds.first[it]?.id == CRATE })
+        assertEquals(1, holds.first.count(NO_BANK))
+        assertEquals(0, bank().count(NO_BANK))
         assertEquals(30, holds.second.count("obj.bronze_cannonball"))
         assertEquals(0, bank().count("obj.bronze_cannonball"))
     }
 
     @Test
-    fun GameTestState.`a crewmate without the Deckhandiness banks nothing`() = runBankingTest { holds ->
-        val weak = Crew.ALL.firstOrNull { crew -> SailingCrewRow.all().any { it.uniqueId == crew.id && it.statDeckhandiness < 2 } }
-        assumeTrue(weak != null) { "Every crewmate has Deckhandiness 2 or more" }
-        VarPlayerIntMapSetter.set(player, "varbit.sailing_sidepanel_whirlpool_surprise_active", 0)
-        waitWith(checkNotNull(weak))
-        player.opNpc3(dockNpc(weak))
+    fun GameTestState.`a dock without a deposit box banks nothing`() = runBankingTest(depositBox = false) { holds ->
+        val jim = Crew.byKey("generic_1")
+        waitWith(jim)
+        player.opNpc3(dockNpc(jim))
         advance(3)
 
         assertEquals(50, holds.first.count("obj.mcannonball"))
         assertEquals(0, bank().count("obj.mcannonball"))
     }
 
+    @Test
+    fun GameTestState.`a crew with nobody handy enough on deck banks nothing`() = runBankingTest { holds ->
+        val weak = Crew.ALL.filter { crew -> deckhandiness(crew) < 2 }
+        assumeTrue(weak.isNotEmpty()) { "Every crewmate has Deckhandiness 2 or more" }
+        VarPlayerIntMapSetter.set(player, WHIRLPOOL_SURPRISE, 0)
+        clearCrew()
+        waitWith(weak.first())
+        player.opNpc3(dockNpc(weak.first()))
+        advance(3)
+
+        assertEquals(50, holds.first.count("obj.mcannonball"))
+        assertEquals(0, bank().count("obj.mcannonball"))
+    }
+
+    @Test
+    fun GameTestState.`one handy crewmate aboard is enough even when the one on the dock isn't`() = runBankingTest { holds ->
+        val weak = Crew.ALL.firstOrNull { deckhandiness(it) < 2 }
+        val handy = Crew.ALL.firstOrNull { deckhandiness(it) >= 2 }
+        assumeTrue(weak != null && handy != null) { "No crewmate pair for this case" }
+        VarPlayerIntMapSetter.set(player, WHIRLPOOL_SURPRISE, 0)
+        clearCrew()
+        waitWith(checkNotNull(weak))
+        Crew.recruit(player, checkNotNull(handy))
+        bankCargo(weak, option = 1)
+
+        assertEquals(0, holds.first.count("obj.mcannonball"))
+        assertEquals(50, bank().count("obj.mcannonball"))
+    }
+
+    private fun deckhandiness(crew: Crewmate): Int =
+        SailingCrewRow.all().firstOrNull { it.uniqueId == crew.id }?.statDeckhandiness ?: 1
+
+    private fun GameTestScope.clearCrew() {
+        for (slot in 0 until Crew.MAX_SLOTS) {
+            Crew.setSlot(player, slot, 0)
+        }
+    }
+
     private fun GameTestScope.bankCargo(crew: Crewmate, option: Int) {
         player.opNpc3(dockNpc(crew))
         advanceUntil({ player.ui.containsModal("interface.chatmenu") }, timeoutTicks = 5)
         player.activeCoroutine?.resumeWith(ResumePauseButtonInput("component.chatmenu:options", option))
-        advance(1)
+        repeat(10) {
+            advance(1)
+            val coroutine = player.activeCoroutine ?: return
+            val input =
+                when {
+                    player.ui.containsModal("interface.chat_left") -> ResumePauseButtonInput("component.chat_left:continue", -1)
+                    player.ui.containsModal("interface.chat_right") -> ResumePauseButtonInput("component.chat_right:continue", -1)
+                    player.ui.containsModal("interface.messagebox") -> ResumePauseButtonInput("component.messagebox:continue", -1)
+                    else -> null
+                }
+            input?.let { coroutine.resumeWith(it) }
+        }
     }
 
     private fun GameTestScope.dockNpc(crew: Crewmate) =
@@ -77,18 +124,24 @@ class CargoBankingTest {
 
     private fun GameTestScope.waitWith(crew: Crewmate) {
         Crew.recruit(player, crew)
-        VarPlayerIntMapSetter.set(player, Crew.VARP_DOCK_WAITING, CrewDeck.dockWaiting(crew.id, port.portId))
+        VarPlayerIntMapSetter.set(player, Crew.VARBIT_ON_DOCK, crew.id)
     }
 
     private fun GameTestScope.bank(): Inventory = player.invMap.getOrPut("inv.bank")
 
-    private fun GameTestState.runBankingTest(body: GameTestScope.(Pair<Inventory, Inventory>) -> Unit) =
+    private fun GameTestState.runBankingTest(
+        depositBox: Boolean = true,
+        body: GameTestScope.(Pair<Inventory, Inventory>) -> Unit,
+    ) =
         runInjectedGameTest(CrewDeck::class, null, SailingScript::class, CrewDeckScript::class, CrewScript::class) {
             VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
-            VarPlayerIntMapSetter.set(player, "varbit.sailing_sidepanel_whirlpool_surprise_active", 1)
+            VarPlayerIntMapSetter.set(player, WHIRLPOOL_SURPRISE, 1)
             player.setBaseLevel("stat.sailing", 99)
             player.setCurrentLevel("stat.sailing", 99)
             allocZoneCollision(port.landing)
+            if (depositBox) {
+                placeMapLoc(port.landing.translate(3, 0), "loc.sarim_deposit_box")
+            }
             player.placeAt(port.landing)
             PlayerBoats.add(player, 1, BoatType.Raft, port)
             PlayerBoats.add(player, 2, BoatType.Raft, port)
@@ -96,7 +149,7 @@ class CargoBankingTest {
             val first = CargoHold.inventory(player, 1).also { hold -> hold.indices.forEach { hold[it] = null } }
             val second = CargoHold.inventory(player, 2).also { hold -> hold.indices.forEach { hold[it] = null } }
             first[0] = InvObj("obj.mcannonball", 50)
-            first[1] = InvObj(CRATE, 1)
+            first[1] = InvObj(NO_BANK, 1)
             second[0] = InvObj("obj.bronze_cannonball", 30)
             bank().indices.forEach { bank()[it] = null }
             VarPlayerIntMapSetter.set(player, "varbit.bank_capacity", 800)
@@ -107,6 +160,7 @@ class CargoBankingTest {
         get() = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))
 
     private companion object {
-        val CRATE: Int by lazy { PortTasks.crates.first() }
+        const val NO_BANK = "obj.sailing_bull_shark_jaw"
+        const val WHIRLPOOL_SURPRISE = "varbit.sailing_sidepanel_whirlpool_surprise_active"
     }
 }

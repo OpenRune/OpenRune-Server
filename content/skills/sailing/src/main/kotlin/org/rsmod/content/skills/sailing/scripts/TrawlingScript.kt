@@ -27,6 +27,7 @@ import org.rsmod.content.skills.sailing.BoatBoarded
 import org.rsmod.content.skills.sailing.BoatFacilities
 import org.rsmod.content.skills.sailing.BoatFacilityButton
 import org.rsmod.content.skills.sailing.BoatLeft
+import org.rsmod.content.skills.sailing.BoatLeftReason
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.DeckTile
 import org.rsmod.content.skills.sailing.KegBonuses
@@ -92,7 +93,7 @@ constructor(
         }
         onEvent<BoatFacilityButton> { button(player, boat, comsub) }
         onEvent<BoatBoarded> { nets.of(boat)?.let { nets.updatePanel(it, player) } }
-        onEvent<BoatLeft> { left(player, boat, disembarked) }
+        onEvent<BoatLeft> { left(player, boat, reason) }
         onPlayerLogout { sessions.remove(player) }
     }
 
@@ -374,15 +375,18 @@ constructor(
         }
     }
 
-    /** The owner left the boat: at a dock the fish swim off, otherwise they go to the hold. */
-    private fun left(player: Player, boat: Boat, disembarked: Boolean) {
+    /**
+     * The owner left the boat. The net's fish go to the hold only when they log out; leaving any
+     * other way (a dock, a teleport, losing the boat) lets them go, as the net's wiki page says.
+     */
+    private fun left(player: Player, boat: Boat, reason: BoatLeftReason) {
         sessions.remove(player)
         nets.clearPanel(player)
         val boatNets = nets.remove(boat) ?: return
         if (boatNets.total == 0) {
             return
         }
-        if (!disembarked) {
+        if (reason == BoatLeftReason.LoggedOut) {
             val capacity = BoatFacilities.cargoCapacity(player, boat.slot, boat.type)
             if (capacity > 0) {
                 toCargo(boatNets, CargoHold.inventory(player, boat.slot), capacity)

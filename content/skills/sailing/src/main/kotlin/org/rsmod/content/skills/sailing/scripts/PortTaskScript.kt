@@ -31,6 +31,8 @@ import org.rsmod.api.script.onOpWorn1
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.skills.sailing.BoatFacilities
+import org.rsmod.content.skills.sailing.BoatLeft
+import org.rsmod.content.skills.sailing.BoatLeftReason
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.KegBonuses
@@ -130,6 +132,11 @@ constructor(
             carriers.remove(player)
         }
         onEvent<GameLifecycle.StartCycle> { cycle() }
+        onEvent<BoatLeft> {
+            if (reason == BoatLeftReason.Disembarked) {
+                carriers[player]?.last = player.coords
+            }
+        }
     }
 
     /* The notice board */
