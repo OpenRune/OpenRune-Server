@@ -129,18 +129,16 @@ constructor(
         with(caster) {
             cast(piece.teleportType, target) {
                 when (val result = piece.chain.spend(container, slot, obj.id)) {
-                    SpendResult.Vanished -> false
-                    SpendResult.Unlimited -> true
-                    SpendResult.Depleted -> {
-                        mes(coloured(piece.row.lastChargeMessage))
-                        true
-                    }
+                    SpendResult.Vanished -> return@cast false
+                    SpendResult.Unlimited -> return@cast true
+                    SpendResult.Depleted -> mes(coloured(piece.row.lastChargeMessage))
                     is SpendResult.Remaining -> {
                         val left = countWord(result.charges, piece)
                         mes(coloured("Your ${piece.row.noun} has $left left."))
-                        true
                     }
                 }
+                if (container === worn) rebuildAppearance()
+                true
             }
         }
     }

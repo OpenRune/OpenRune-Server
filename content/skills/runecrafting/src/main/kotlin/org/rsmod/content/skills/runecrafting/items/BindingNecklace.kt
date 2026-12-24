@@ -36,9 +36,8 @@ object BindingNecklace {
 
     private fun ProtectedAccess.disintegrateWornNecklace() {
         val slot = player.worn.indexOfFirst { obj -> obj != null && obj.isType(ITEM) }
-        if (slot >= 0) {
-            invDel(worn, ITEM, 1, slot = slot)
-        }
-        mes("Your binding necklace has disintegrated.")
+        if (slot < 0 || invDel(worn, ITEM, 1, slot = slot).failure) return
+        rebuildAppearance()
+        mes("<col=7f007f>Your Binding necklace has disintegrated.</col>")
     }
 }
