@@ -361,12 +361,20 @@ constructor(
         eventBus.publish(BoatLeft(player, boat, disembarked = false))
     }
 
-    /** [player] is off [entity]: a jump onto another deck keeps them on that one. */
+    /**
+     * [player] is off [entity]. A jump onto another deck keeps them on that one, with its boat's
+     * sidepanel in place of the one they left.
+     */
     private fun leave(player: Player, entity: WorldEntity) {
         if (player.worldEntity === entity) {
             player.worldEntity = null
         }
-        sendLeft(player)
+        if (player.worldEntity == null) {
+            sendLeft(player)
+            return
+        }
+        val aboard = boats.boatAboard(player) ?: return
+        launcher.launch(player) { sendBoarded(aboard) }
     }
 
     /**
