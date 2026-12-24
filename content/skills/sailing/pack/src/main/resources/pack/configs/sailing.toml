@@ -94,9 +94,3 @@ isServerOnly = true
 id = "varp.sailing_gerardus_trinkets"
 scope = "Perm"
 transmit = "Never"
-
-[[varp]]
-isServerOnly = true
-id = "varp.sailing_crew_dock_waiting"
-scope = "Perm"
-transmit = "Never"
