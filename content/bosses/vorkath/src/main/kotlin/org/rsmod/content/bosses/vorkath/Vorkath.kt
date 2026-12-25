@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.vorkath
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
@@ -557,6 +555,6 @@ constructor(
         private val sleepingType: NpcServerType = npcType("npc.vorkath_sleeping")
 
         private fun npcType(name: String): NpcServerType =
-            checkNotNull(ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))) { "Missing $name." }
+            checkNotNull(ServerCacheManager.getNpc(name)) { "Missing $name." }
     }
 }

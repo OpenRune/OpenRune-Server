@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.vorkath
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.CurrentTarget
 import org.rsmod.api.bosses.dsl.Self
@@ -23,6 +21,7 @@ import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.runtime.encounter
+import org.rsmod.api.bosses.runtime.ownerOf
 import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.combat.commons.CombatEffects
@@ -35,7 +34,6 @@ import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -47,7 +45,6 @@ internal class VorkathSpawn
 @Inject
 constructor(
     deps: BossDeps,
-    private val npcList: NpcList,
     private val npcDeath: NpcDeath,
     private val aiPlayerInteractions: AiPlayerInteractions,
 ) : BossPluginScript(deps) {
@@ -105,7 +102,7 @@ constructor(
         deps.extensionRegistry.register(HUNT) { _, npc, target, _ -> hunt(npc, target) }
         deps.extensionRegistry.register(GONE) { _, npc, target, _ -> remove(npc, target) }
 
-        val type = checkNotNull(ServerCacheManager.getNpc("npc.vorkath_spawn".asRSCM(RSCMType.NPC)))
+        val type = checkNotNull(ServerCacheManager.getNpc("npc.vorkath_spawn"))
         onNpcQueue(type, "queue.death") { spawnDeath() }
     }
 
@@ -120,7 +117,7 @@ constructor(
     }
 
     private fun remove(npc: Npc, target: Player) {
-        val vorkath = ownerOf(npc)
+        val vorkath = deps.ownerOf(npc)
         if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)
         if (vorkath != null) deps.runAbility(vorkath, target, Vorkath.SPAWN_GONE)
     }
@@ -130,7 +127,7 @@ constructor(
         noneMode()
         hideAllOps()
         delay(CRUMBLE_TICKS)
-        val vorkath = ownerOf(npc)
+        val vorkath = deps.ownerOf(npc)
         val target = vorkath?.let { deps.encounter(it).lastTarget }
         if (vorkath != null && target != null) {
             CombatEffects.unfreeze(target)
@@ -140,11 +137,6 @@ constructor(
         deps.worldRepo.soundArea(npc, "synth.abyssal_leech_death", radius = DEATH_SOUND_RADIUS)
         npcDeath.deathNoDrops(this)
     }
-
-    private fun ownerOf(spawn: Npc): Npc? =
-        npcList.firstOrNull {
-            it.isType("npc.vorkath") && deps.encounter(it).hasOwnedNpc { owned -> owned === spawn }
-        }
 
     internal companion object {
         const val HUNT = "vorkath_spawn.hunt"
