@@ -86,8 +86,8 @@ class GravestoneScript @Inject constructor(private val graves: Gravestones) : Pl
 
     private fun ProtectedAccess.openGrave() {
         graves.sendFeeThresholds(player)
-        invTransmit(player.grave)
         ifOpenOverlay(INTERFACE)
+        invTransmit(player.grave)
         ifSetEvents(FREE_ITEMS, ITEM_SLOTS, IfEvent.Op1, IfEvent.Op10)
         ifSetEvents(PAY_ITEMS, ITEM_SLOTS, IfEvent.Op1, IfEvent.Op10, IfEvent.Depth2)
         sendFee()

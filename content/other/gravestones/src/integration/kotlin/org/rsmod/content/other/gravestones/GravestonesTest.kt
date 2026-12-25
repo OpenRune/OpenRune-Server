@@ -9,6 +9,8 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvStopTransmit
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -601,17 +603,30 @@ class GravestonesTest {
         }
 
     @Test
-    fun GameTestState.`the grave's op opens it for its owner`() =
+    fun GameTestState.`checking a grave twice still transmits its items until close`() =
         runGraveTest { deps ->
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(cheap, 1)))
             val grave = checkNotNull(player.graveCoords)
             player.teleport(grave.translateX(1))
             val npc = checkNotNull(npcRepo.findAll(grave).firstOrNull())
+            val inventoryId = player.grave.type.id
 
-            player.opNpc1(npc)
-            advance(ticks = 3)
+            repeat(2) {
+                client.clear()
+                player.opNpc1(npc)
+                advanceUntil(
+                    predicate = { client.anyOf<UpdateInvFull> { it.inventoryId == inventoryId } },
+                    timeoutTicks = 3,
+                )
 
-            assertTrue(player.ui.containsOverlay(Gravestones.INTERFACE))
+                assertTrue(player.ui.containsOverlay(Gravestones.INTERFACE))
+            }
+
+            player.ifButton(component("component.gravestone_generic:close"))
+            advance()
+
+            assertFalse(player.ui.containsOverlay(Gravestones.INTERFACE))
+            assertTrue(client.anyOf<UpdateInvStopTransmit> { it.inventoryId == inventoryId })
         }
 
     @Test
