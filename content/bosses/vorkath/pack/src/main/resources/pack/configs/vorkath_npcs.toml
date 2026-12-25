@@ -15,6 +15,7 @@ id = "npc.vorkath"
 inherit = "npc.vorkath"
 moveRestrict = "NoMove"
 wanderRange = 0
+maxRange = 16
 respawnDir = "South"
 defaultMode = "None"
 
@@ -32,6 +33,7 @@ defaultMode = "None"
 id = "npc.vorkath_spawn"
 inherit = "npc.vorkath_spawn"
 wanderRange = 0
+maxRange = 16
 defaultMode = "None"
 
 [npc.params]
