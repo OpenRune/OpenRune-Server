@@ -79,7 +79,7 @@ class CerberusLava @Inject constructor(private val deps: BossDeps) {
             return
         }
         showLiquid(tile)
-        for (player in playersNear(tile)) player.burn(LANDING_DAMAGE)
+        for (player in playersOn(tile)) player.burn(LANDING_DAMAGE)
 
         deps.repeatTick(
             ticks = BURN_OUT_TICK,
@@ -98,9 +98,7 @@ class CerberusLava @Inject constructor(private val deps: BossDeps) {
 
     private fun burn(tile: CoordGrid) {
         showLiquid(tile)
-        for (player in playersNear(tile)) {
-            player.burn(if (player.coords == tile) player.poolDamage() else SPLASH_DAMAGE)
-        }
+        for (player in playersOn(tile)) player.burn(player.poolDamage())
     }
 
     private fun Player.poolDamage(): Int =
@@ -116,10 +114,8 @@ class CerberusLava @Inject constructor(private val deps: BossDeps) {
         queueHit(1, HitType.Typeless, damage, NoopPlayerHitModifier)
     }
 
-    private fun playersNear(tile: CoordGrid): List<Player> =
-        deps.playerList.filter {
-            it.coords.level == tile.level && it.coords.chebyshevDistance(tile) <= 1 && it.isValidTarget()
-        }
+    private fun playersOn(tile: CoordGrid): List<Player> =
+        deps.playerList.filter { it.coords == tile && it.isValidTarget() }
 
     private fun showLiquid(tile: CoordGrid, delay: Int = 0) {
         val liquid = SpotanimType("spotanim.fire_liquid".asRSCM(RSCMType.SPOTANIM))
@@ -145,7 +141,6 @@ class CerberusLava @Inject constructor(private val deps: BossDeps) {
         private const val BURN_OUT_TICK = 14
 
         private const val LANDING_DAMAGE = 10
-        private const val SPLASH_DAMAGE = 7
         private const val POOL_DAMAGE = 15
         private const val POOL_DAMAGE_PROTECTED = 12
         private const val POOL_DAMAGE_SUPER_ANTIFIRE = 11
