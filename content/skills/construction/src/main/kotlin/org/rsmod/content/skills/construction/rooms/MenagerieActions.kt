@@ -52,12 +52,12 @@ constructor(
     private val roamingNpcs = HashMap<Int, MutableList<RoamingPet>>()
 
     override fun ScriptContext.startup() {
-        for (id in PohLocResolver.resolveLocIds("poh_menagerie_pethouse")) {
+        for (id in PohLocResolver.requireLocIds("poh_menagerie_pethouse", op = 1, action = "View pet house")) {
             petHouseLocIds.add(id)
             onProtectedEvent<LocEvents.Op1>(id) { openMenagerie() }
             ServerCacheManager.getObject(id)?.let { lt -> onOpLocU(lt) { storeViaItem(it.objType) } }
         }
-        for (id in PohLocResolver.resolveLocIds("poh_menagerie_petlist")) {
+        for (id in PohLocResolver.requireLocIds("poh_menagerie_petlist", op = 1, action = "Read pet list")) {
             onProtectedEvent<LocEvents.Op1>(id) { openPetList() }
         }
         onIfOpen(MAIN) { player.drawMenagerie() }

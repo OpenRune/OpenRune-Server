@@ -32,23 +32,19 @@ class DungeonActions @Inject constructor(
         val open = mutableSetOf<Int>()
         val ladders = mutableSetOf<Int>()
         for (pair in TRAPDOOR_PAIRS) {
-            val closedId = PohLocResolver.resolveLocId(pair.closed)
-            val openId = PohLocResolver.resolveLocId(pair.open)
-            if (closedId != null) {
-                closed += closedId
-                if (openId != null) closedToOpenName[closedId] = pair.open
-            }
-            if (openId != null) {
-                open += openId
-                openToClosedName[openId] = pair.closed
-            }
+            val closedId = PohLocResolver.requireLocId(pair.closed, op = 1, action = "Open trapdoor")
+            val openId = PohLocResolver.requireLocId(pair.open, op = 1, action = "Use trapdoor")
+            closed += closedId
+            open += openId
+            closedToOpenName[closedId] = pair.open
+            openToClosedName[openId] = pair.closed
         }
-        for (name in LADDERS) PohLocResolver.resolveLocId(name)?.let { ladders += it }
+        for (name in LADDERS) ladders += PohLocResolver.requireLocId(name, op = 1, action = "Climb ladder")
         trapdoorClosedIds = closed
         trapdoorOpenIds = open
         ladderIds = ladders
 
-        PohLocResolver.resolveLocId(DUNGEON_ENTRANCE)?.let { id ->
+        PohLocResolver.requireLocId(DUNGEON_ENTRANCE, op = 1, action = "Enter dungeon").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { descendToDungeon(it.loc.coords) }
             onProtectedEvent<LocEvents.Op4>(id) { removeRoom(it.loc.coords, it.loc.coords.level - 1) }
         }
@@ -68,7 +64,7 @@ class DungeonActions @Inject constructor(
         }
 
         for (locName in LEVERS) {
-            PohLocResolver.resolveLocId(locName)?.let { id ->
+            PohLocResolver.requireLocId(locName, op = 1, action = "Pull lever").let { id ->
                 onProtectedEvent<LocEvents.Op1>(id) { mes("You pull the lever.") }
             }
         }

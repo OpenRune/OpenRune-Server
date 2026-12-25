@@ -17,7 +17,7 @@ class ParlourActions @Inject constructor(
 
     override fun ScriptContext.startup() {
         for (name in FIREPLACES) {
-            val id = PohLocResolver.resolveLocId(name) ?: continue
+            val id = PohLocResolver.requireLocId(name, op = 1, action = "Light fireplace")
             onProtectedEvent<LocEvents.Op1>(id) { lightFireplace(it.loc, name) }
         }
     }

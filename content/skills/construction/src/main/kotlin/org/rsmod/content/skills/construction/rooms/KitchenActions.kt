@@ -18,7 +18,7 @@ class KitchenActions : PluginScript() {
     override fun ScriptContext.startup() {
         for ((locNames, items) in SHELF_TIERS + LARDER_TIERS) {
             for (locName in locNames) {
-                val id = PohLocResolver.resolveLocId(locName) ?: continue
+                val id = PohLocResolver.requireLocId(locName, op = 1, action = "Search shelves")
                 onProtectedEvent<LocEvents.Op1>(id) { dispense(items) }
             }
         }

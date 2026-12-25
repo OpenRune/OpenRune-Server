@@ -38,8 +38,11 @@ constructor(
                     player.mes("You don't have a servant.")
                     return@cheat
                 }
-                servantNpc.fireServant(player)
-                player.mes("Servant fired.")
+                if (servantNpc.fireServant(player)) {
+                    player.mes("Servant fired.")
+                } else {
+                    player.mes("Your bank has no room for the items your servant is holding.")
+                }
             }
         }
 

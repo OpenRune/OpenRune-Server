@@ -12,7 +12,7 @@ class WorkshopActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for ((locName, items) in TOOL_TIERS) {
-            val id = PohLocResolver.resolveLocId(locName) ?: continue
+            val id = PohLocResolver.requireLocId(locName, op = 1, action = "Search tools")
             onProtectedEvent<LocEvents.Op1>(id) { takeTool(items) }
         }
     }

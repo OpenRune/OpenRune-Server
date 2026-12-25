@@ -8,6 +8,7 @@ import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.events.PlayerMovementEvent
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.content.skills.construction.servants.ServantState
@@ -16,8 +17,10 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.table.FurnitureRow
+import org.rsmod.api.table.construction.ConstructionHouseLocationRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.PohVars.pohDefaultBuildMode
@@ -91,6 +94,7 @@ constructor(
                 player.attr.remove(PohInstance.POH_ROOMS_ATTR)
                 player.attr.remove(PohBuildingMode.POH_FURNITURE_ATTR)
                 player.attr.remove(PohBuildingMode.POH_STAIR_OVERLAY_ATTR)
+                player.attr.remove(PohPortalDestinations.ATTR)
                 player.attr.remove(ServantState.ATTR)
                 servantNpc.fireServant(player)
                 player.mes("House data cleared. Buy a new house from the estate agent.")
@@ -149,15 +153,23 @@ constructor(
             }
         }
 
-        for (portalLocId in PORTAL_LOC_IDS) {
-            onProtectedEvent<LocEvents.Op1>(portalLocId) {
-                enterFromPortal()
+        for (location in PohHouseLocations.all) {
+            onProtectedEvent<LocEvents.Op1>(location.portal.id) { enterFromPortal(location) }
+            onProtectedEvent<LocEvents.Op2>(location.portal.id) { visitFromPortal(location) }
+            onProtectedEvent<LocEvents.Op3>(location.portal.id) {
+                enterFromPortalBuildMode(location)
             }
-            onProtectedEvent<LocEvents.Op2>(portalLocId) {
-                visitFromPortal()
+        }
+
+        onPlayerQueueWithArgs<HouseSession>(EXPEL_QUEUE) {
+            if (pohInstance.sessionOf(player) === it.args) {
+                with(pohInstance) { leaveHouse() }
             }
-            onProtectedEvent<LocEvents.Op3>(portalLocId) {
-                enterFromPortalBuildMode()
+        }
+
+        onEvent<PlayerMovementEvent.CoordsMovedEvent> {
+            if (pohInstance.sessionOf(player) != null && !pohInstance.isInHouse(player)) {
+                pohInstance.leaveByTeleport(player)
             }
         }
 
@@ -210,7 +222,8 @@ constructor(
             }
         }
 
-        for (bellPullId in BELL_PULL_IDS) {
+        for (bellPull in BELL_PULLS) {
+            val bellPullId = PohLocResolver.requireLocId(bellPull, op = 1, action = "Ring bell-pull")
             onProtectedEvent<LocEvents.Op1>(bellPullId) {
                 if (servantNpc.getState(player) == null) {
                     mes("You don't have a servant.")
@@ -227,16 +240,22 @@ constructor(
             }
         }
 
-        for (locId in POH_STAIRS_UP) {
+        for (stairs in POH_STAIRS_UP) {
+            val locId = PohLocResolver.requireLocId(stairs, op = 1, action = "Climb up")
             onProtectedEvent<LocEvents.Op1>(locId) { pohClimb(it.loc.coords, 1) }
         }
-        for (locId in POH_STAIRS_DOWN) {
+        for (stairs in POH_STAIRS_DOWN) {
+            val locId = PohLocResolver.requireLocId(stairs, op = 1, action = "Climb down")
             onProtectedEvent<LocEvents.Op1>(locId) { pohClimb(it.loc.coords, -1) }
         }
-        for (locId in POH_STAIRS_OPTION) {
+        for (stairs in POH_STAIRS_OPTION) {
+            val locId = PohLocResolver.requireLocId(stairs, op = 1, action = "Climb")
             onProtectedEvent<LocEvents.Op1>(locId) { pohStairOption(it.loc.coords) }
+            onProtectedEvent<LocEvents.Op2>(locId) { pohClimb(it.loc.coords, 1) }
+            onProtectedEvent<LocEvents.Op3>(locId) { pohClimb(it.loc.coords, -1) }
         }
-        for (locId in POH_STAIRS_UP + POH_STAIRS_DOWN + POH_STAIRS_OPTION) {
+        for (stairs in POH_STAIRS_UP + POH_STAIRS_DOWN + POH_STAIRS_OPTION) {
+            val locId = PohLocResolver.requireLocId(stairs)
             onProtectedEvent<LocEvents.Op4>(locId) { removeRoomAbove(it.loc.coords) }
         }
 
@@ -400,9 +419,8 @@ constructor(
             return
         }
 
-        val guests = guestSlots.mapNotNull { playerList[it] }
-        for (guest in guests) {
-            protectedAccess.launch(guest) { with(pohInstance) { leaveHouse() } }
+        for (guest in guestSlots.mapNotNull { playerList[it] }) {
+            guest.strongQueue(EXPEL_QUEUE, 1, session)
         }
     }
 
@@ -425,27 +443,40 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.enterFromPortal() {
-        if (!hasAnyRoom(player)) {
-            mes("You don't own a house. Speak to an estate agent to purchase one.")
-            return
-        }
+    private suspend fun ProtectedAccess.enterFromPortal(
+        portal: ConstructionHouseLocationRow? = null
+    ) {
+        if (!canEnterOwnHouse(portal)) return
         with(pohInstance) {
             enterHouse(buildingMode = player.pohDefaultBuildMode)
         }
     }
 
-    private suspend fun ProtectedAccess.enterFromPortalBuildMode() {
-        if (!hasAnyRoom(player)) {
-            mes("You don't own a house. Speak to an estate agent to purchase one.")
-            return
-        }
+    private suspend fun ProtectedAccess.enterFromPortalBuildMode(
+        portal: ConstructionHouseLocationRow? = null
+    ) {
+        if (!canEnterOwnHouse(portal)) return
         with(pohInstance) {
             enterHouse(buildingMode = true)
         }
     }
 
-    private suspend fun ProtectedAccess.visitFromPortal() {
+    private fun ProtectedAccess.canEnterOwnHouse(portal: ConstructionHouseLocationRow?): Boolean {
+        if (!hasAnyRoom(player)) {
+            mes("You don't own a house. Speak to an estate agent to purchase one.")
+            return false
+        }
+        val location = pohInstance.houseLocation(player)
+        if (portal != null && location != portal.locationId) {
+            mes("Your house is in ${PohHouseLocations.name(location)}.")
+            return false
+        }
+        return true
+    }
+
+    private suspend fun ProtectedAccess.visitFromPortal(
+        portal: ConstructionHouseLocationRow? = null
+    ) {
         val name = stringDialog("Enter the name of the house owner:")
         if (name.isBlank()) {
             return
@@ -455,17 +486,21 @@ constructor(
             mes("Could not find a player with that name.")
             return
         }
+        val location = pohInstance.houseLocation(host)
+        if (portal != null && location != portal.locationId) {
+            mes("Their house is in ${PohHouseLocations.name(location)}.")
+            return
+        }
         with(pohInstance) {
             visitHouse(host)
         }
     }
 
-    private companion object {
-        private val BELL_PULL_IDS: IntArray by lazy {
+    internal companion object {
+        private const val EXPEL_QUEUE = "queue.poh_expelled"
+
+        private val BELL_PULLS =
             listOf("loc.poh_bellpull_1", "loc.poh_bellpull_2", "loc.poh_bellpull_3")
-                .mapNotNull { PohLocResolver.resolveLocId(it) }
-                .toIntArray()
-        }
 
         const val DOORS_CLOSED = 0
         const val DOORS_OPEN = 1
@@ -478,31 +513,10 @@ constructor(
         private val DOORS_NONE_COMPONENTS =
             listOf("component.poh_options:icon_doors_none", "component.poh_options:doors_none")
 
-        private val PORTAL_LOC_IDS = intArrayOf(
-            15477,
-            15478,
-            15479,
-            15480,
-            15481,
-            15482,
-            28822,
-            34947,
-        )
-
-        private val POH_STAIRS_UP: IntArray by lazy {
+        private val POH_STAIRS_UP =
             listOf("loc.poh_stairs_3", "loc.poh_stairs_4", "loc.poh_stairs_5")
-                .mapNotNull { PohLocResolver.resolveLocId(it) }
-                .toIntArray()
-        }
-        private val POH_STAIRS_DOWN: IntArray by lazy {
+        private val POH_STAIRS_DOWN =
             listOf("loc.poh_stairstop_3", "loc.poh_stairstop_4", "loc.poh_stairstop_5")
-                .mapNotNull { PohLocResolver.resolveLocId(it) }
-                .toIntArray()
-        }
-        private val POH_STAIRS_OPTION: IntArray by lazy {
-            listOf("loc.poh_spiralstairs", "loc.poh_spiralstairs_2")
-                .mapNotNull { PohLocResolver.resolveLocId(it) }
-                .toIntArray()
-        }
+        private val POH_STAIRS_OPTION = listOf("loc.poh_spiralstairs", "loc.poh_spiralstairs_2")
     }
 }

@@ -18,25 +18,8 @@ class SuperiorGardenActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for ((locName, tier) in POOL_TIERS) {
-            val id = PohLocResolver.resolveLocId(locName) ?: continue
+            val id = PohLocResolver.requireLocId(locName, op = 1, action = "Drink")
             onProtectedEvent<LocEvents.Op1>(id) { drinkFromPool(tier) }
-        }
-
-        PohLocResolver.resolveLocId("loc.poh_spirit_tree")?.let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { mes("The spirit tree sways gently.") }
-        }
-
-        PohLocResolver.resolveLocId("loc.poh_fairy_ring")?.let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { mes("The fairy ring shimmers with magic.") }
-        }
-
-        PohLocResolver.resolveLocId("loc.poh_spirit_ring")?.let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { mes("The spirit tree sways gently.") }
-            onProtectedEvent<LocEvents.Op2>(id) { mes("The fairy ring shimmers with magic.") }
-        }
-
-        PohLocResolver.resolveLocId("loc.poh_wilderness_obelisk")?.let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { mes("The obelisk hums with energy.") }
         }
     }
 

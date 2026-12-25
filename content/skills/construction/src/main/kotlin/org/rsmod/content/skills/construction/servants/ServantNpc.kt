@@ -6,7 +6,6 @@ import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.concurrent.ConcurrentHashMap
-import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.game.MapClock
@@ -38,14 +37,8 @@ constructor(
         val typeId = player.servantTypeVarbit
         if (typeId <= 0) return null
         val type = ServantType.fromOrdinal(typeId - 1) ?: return null
-        val tripsUntilPay = player.servantPayVarbit.takeIf { it > 0 } ?: ServantState.TRIPS_PER_PAYMENT
-        val phase =
-            if (heldInv(player).isNotEmpty()) {
-                ServantState.Phase.AwaitingPickup
-            } else {
-                ServantState.Phase.Idle
-            }
-        val state = ServantState(type, phase, tripsUntilPay)
+        val tripsUntilPay = player.servantPayVarbit
+        val state = ServantState(type, restoredPhase(heldInv(player), tripsUntilPay), tripsUntilPay)
         player.attr[ServantState.ATTR] = state
         return state
     }
@@ -107,12 +100,8 @@ constructor(
         return true
     }
 
-    fun sendOnTrip(player: Player, items: List<Pair<Int, Int>>) {
+    fun startTrip(player: Player) {
         val state = getState(player) ?: return
-        val held = heldInv(player)
-        for ((objId, count) in items) {
-            player.invAdd(held, objId, count)
-        }
         state.phase = ServantState.Phase.Fetching
         state.returnTick = mapClock + state.type.tripTicks
         setState(player, state)
@@ -130,10 +119,16 @@ constructor(
         setState(player, ServantState(type = type))
     }
 
-    fun fireServant(player: Player) {
+    /** Returns false, keeping the servant, when the bank has no room for what they are holding. */
+    fun fireServant(player: Player): Boolean {
+        val held = heldInv(player)
+        val bank = player.invMap.getOrPut("inv.bank")
+        handBackHeldItems(player, held, bank, overflow = null)
+        if (held.isNotEmpty()) return false
         despawnServant(player)
         player.attr.remove(ServantState.ATTR)
         player.servantTypeVarbit = 0
         player.servantPayVarbit = 0
+        return true
     }
 }

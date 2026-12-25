@@ -11,41 +11,32 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onProtectedEvent
-import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
-import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class AchievementGalleryActions
-@Inject
-constructor(private val pohInstance: PohInstance) : PluginScript() {
+class AchievementGalleryActions : PluginScript() {
 
     private var Player.spellbook: Int by intVarBit("varbit.spellbook")
 
     override fun ScriptContext.startup() {
-        PohLocResolver.resolveLocId("loc.poh_altar_ancient")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_altar_ancient", op = 1, action = "Venerate").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchAncient() }
         }
-        PohLocResolver.resolveLocId("loc.poh_altar_lunar")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_altar_lunar", op = 1, action = "Venerate").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchLunar() }
         }
-        PohLocResolver.resolveLocId("loc.poh_altar_dark")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_altar_dark", op = 1, action = "Venerate").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchArceuus() }
         }
-        PohLocResolver.resolveLocId("loc.poh_altar_occult")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_altar_occult", op = 1, action = "Venerate").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { switchOccult() }
         }
 
-        val boxTierMap = mutableMapOf<Int, Int>()
-        for ((prefix, tier) in JEWELLERY_BOX_TIERS) {
-            for (id in PohLocResolver.resolveLocIds(prefix)) {
-                boxTierMap[id] = tier
-            }
-        }
-        for ((id, tier) in boxTierMap) {
+        for ((box, tier) in JEWELLERY_BOX_TIERS) {
+            val id = PohLocResolver.requireLocId(box, op = 2, action = "Teleport menu")
             onProtectedEvent<LocEvents.Op2>(id) { openJewelleryBox(tier) }
         }
 
@@ -53,23 +44,19 @@ constructor(private val pohInstance: PohInstance) : PluginScript() {
             ClientScripts.chatDefaultRestoreInput(player)
         }
 
-        for (id in PohLocResolver.resolveLocIds("poh_adventure_log")) {
+        for (id in PohLocResolver.requireLocIds("poh_adventure_log", op = 1, action = "Read log")) {
             onProtectedEvent<LocEvents.Op1>(id) { mes("You read the adventure log...") }
         }
 
-        PohLocResolver.resolveLocId("loc.poh_display_blank")?.let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { admire("An impressive display of your conquests.") }
-        }
-
-        PohLocResolver.resolveLocId("loc.poh_quest_list")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_quest_list", op = 1, action = "Read quest list").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("A list of your completed quests.") }
         }
 
-        PohLocResolver.resolveLocId("loc.poh_mounted_emblem")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_mounted_emblem", op = 1, action = "Admire").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("A mounted emblem commemorating your achievements.") }
         }
 
-        PohLocResolver.resolveLocId("loc.poh_mounted_coins")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_mounted_coins", op = 1, action = "Admire").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("A mounted display of your wealth.") }
         }
 
@@ -138,7 +125,6 @@ constructor(private val pohInstance: PohInstance) : PluginScript() {
         val dest = JEWELLERY_TELEPORTS[slot]
         ifClose()
         teleport(dest.coords)
-        pohInstance.leaveByTeleport(player)
     }
 
     private data class JewelleryDest(val name: String, val coords: CoordGrid)

@@ -381,7 +381,7 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_party_game_1") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_party_game_1")
-            columnRSCM(BUILT_LOC, "loc.poh_jester_in_the_box")
+            columnRSCM(BUILT_LOC, "loc.poh_mime_jester")
         }
         row("dbrow.construction_loc_override_poh_party_game_2") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_party_game_2")

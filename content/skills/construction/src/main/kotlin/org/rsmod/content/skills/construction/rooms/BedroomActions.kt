@@ -11,7 +11,7 @@ class BedroomActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (name in CLOCKS) {
-            PohLocResolver.resolveLocId(name)?.let { id ->
+            PohLocResolver.requireLocId(name, op = 1, action = "Read clock").let { id ->
                 onProtectedEvent<LocEvents.Op1>(id) { tellTime() }
             }
         }

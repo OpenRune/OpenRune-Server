@@ -39,10 +39,8 @@ constructor(private val pohInstance: PohInstance, private val npcRepo: NpcReposi
     private val guessers = HashMap<Int, Guess>()
 
     override fun ScriptContext.startup() {
-        val boardId = PohLocResolver.resolveLocId("loc.poh_hangman_chest")
-        if (boardId != null) {
-            onProtectedEvent<LocEvents.Op1>(boardId) { operateBoard(it.loc.coords) }
-        }
+        val boardId = PohLocResolver.requireLocId("loc.poh_hangman_chest", op = 1, action = "Play hangman")
+        onProtectedEvent<LocEvents.Op1>(boardId) { operateBoard(it.loc.coords) }
         for (index in 0 until 26) {
             val letter = 'A' + index
             onIfModalButton("component.poh_hangman:poh_hangman_letter${index + 1}") {

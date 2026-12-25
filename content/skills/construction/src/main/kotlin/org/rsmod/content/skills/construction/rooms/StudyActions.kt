@@ -14,6 +14,7 @@ import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
+import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.game.entity.Player
@@ -28,17 +29,19 @@ class StudyActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (name in TELESCOPE_LOCS) {
-            val id = PohLocResolver.resolveLocId(name) ?: continue
+            val id = PohLocResolver.requireLocId(name, op = 1, action = "Observe telescope")
             onProtectedEvent<LocEvents.Op1>(id) { observeTelescope() }
         }
 
         for ((name, tier) in CRYSTAL_BALL_TIERS) {
-            val id = PohLocResolver.resolveLocId(name) ?: continue
-            onProtectedEvent<LocEvents.Op1>(id) { consultCrystalBall(tier) }
+            PohLocResolver.requireLocId(name)
+            for (staff in stavesOf(tier)) {
+                onOpLocU(name, staff) { attuneStaff(tier, staff) }
+            }
         }
 
         for ((name, enumId) in LECTERN_ENUMS) {
-            val id = PohLocResolver.resolveLocId(name) ?: continue
+            val id = PohLocResolver.requireLocId(name, op = 1, action = "Study lectern")
             onProtectedEvent<LocEvents.Op1>(id) { openLectern(enumId) }
         }
 
@@ -58,27 +61,13 @@ class StudyActions : PluginScript() {
         mes("You can see a shooting star heading towards ${directions.random()}.")
     }
 
-    private suspend fun ProtectedAccess.consultCrystalBall(tier: Int) {
+    private suspend fun ProtectedAccess.attuneStaff(tier: Int, fromStaff: String) {
         val element = choice4(
             "Air", 0, "Water", 1, "Earth", 2, "Fire", 3,
             title = "Which element would you like to attune to?",
         )
 
-        val staffTypes = when (tier) {
-            1 -> BASIC_STAVES
-            2 -> BATTLE_STAVES
-            3 -> MYSTIC_STAVES
-            else -> return
-        }
-
-        val fromStaff = staffTypes.flatMap { it }.firstOrNull { inv.contains(it) }
-        val toStaff = staffTypes[element].first()
-
-        if (fromStaff == null) {
-            val staffType = when (tier) { 1 -> "elemental staff"; 2 -> "battlestaff"; else -> "mystic staff" }
-            mes("You don't have a $staffType to attune.")
-            return
-        }
+        val toStaff = stavesOf(tier)[element]
         if (fromStaff == toStaff) {
             mes("Your staff is already attuned to that element.")
             return
@@ -86,18 +75,23 @@ class StudyActions : PluginScript() {
 
         val runeCost = when (tier) { 2 -> 100; 3 -> 1000; else -> 0 }
         if (runeCost > 0) {
-            val runeObj = ELEMENT_RUNES[element]
-            if (inv.count(runeObj) < runeCost) {
+            if (invDel(inv, fromStaff, 1, ELEMENT_RUNES[element], runeCost).failure) {
                 mes("You need $runeCost runes to attune that staff.")
                 return
             }
-            invDel(inv, runeObj, runeCost)
+        } else if (invDel(inv, fromStaff, 1).failure) {
+            return
         }
-
-        invDel(inv, fromStaff, 1)
         player.invAdd(inv, toStaff, 1)
         mes("The crystal ball glows and your staff is attuned.")
     }
+
+    private fun stavesOf(tier: Int): List<String> =
+        when (tier) {
+            1 -> BASIC_STAVES
+            2 -> BATTLE_STAVES
+            else -> MYSTIC_STAVES
+        }
 
     private suspend fun ProtectedAccess.openLectern(tabletEnum: String) {
         player.teletabEnum = tabletEnum.asRSCM(RSCMType.ENUM)
@@ -170,16 +164,16 @@ class StudyActions : PluginScript() {
         val ELEMENT_RUNES = listOf("obj.airrune", "obj.waterrune", "obj.earthrune", "obj.firerune")
 
         val BASIC_STAVES = listOf(
-            listOf("obj.staff_of_air"), listOf("obj.staff_of_water"),
-            listOf("obj.staff_of_earth"), listOf("obj.staff_of_fire"),
+            "obj.staff_of_air", "obj.staff_of_water",
+            "obj.staff_of_earth", "obj.staff_of_fire",
         )
         val BATTLE_STAVES = listOf(
-            listOf("obj.air_battlestaff"), listOf("obj.water_battlestaff"),
-            listOf("obj.earth_battlestaff"), listOf("obj.fire_battlestaff"),
+            "obj.air_battlestaff", "obj.water_battlestaff",
+            "obj.earth_battlestaff", "obj.fire_battlestaff",
         )
         val MYSTIC_STAVES = listOf(
-            listOf("obj.mystic_air_staff"), listOf("obj.mystic_water_staff"),
-            listOf("obj.mystic_earth_staff"), listOf("obj.mystic_fire_staff"),
+            "obj.mystic_air_staff", "obj.mystic_water_staff",
+            "obj.mystic_earth_staff", "obj.mystic_fire_staff",
         )
 
         val LECTERN_ENUMS = listOf(

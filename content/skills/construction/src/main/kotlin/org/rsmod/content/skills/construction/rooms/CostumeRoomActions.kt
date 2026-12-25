@@ -29,7 +29,7 @@ class CostumeRoomActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (row in ConstructionCostumeUnitRow.all()) {
-            for (id in PohLocResolver.resolveLocIds(row.locPrefix)) {
+            for (id in PohLocResolver.requireLocIds(row.locPrefix, op = 1, action = "Open costume storage")) {
                 onProtectedEvent<LocEvents.Op1>(id) { openCostumeUnit(row) }
             }
         }

@@ -1,8 +1,5 @@
 package org.rsmod.content.skills.construction.npcs
 
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
-import dev.openrune.types.aconverted.EnumHelper
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseConstructionLvl
@@ -13,6 +10,7 @@ import org.rsmod.api.table.construction.ConstructionHouseLocationRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.skills.construction.PohDefinitions
 import org.rsmod.content.skills.construction.PohDefinitions.GARDEN_ROOM_TYPE
+import org.rsmod.content.skills.construction.PohHouseLocations
 import org.rsmod.content.skills.construction.PohInstance.Companion.GRID_CENTER
 import org.rsmod.content.skills.construction.PohInstance.Companion.STARTER_LOCATION
 import org.rsmod.content.skills.construction.PohInstance.Companion.STARTER_STYLE
@@ -125,21 +123,15 @@ class EstateAgentDialogues : PluginScript() {
     }
 
     private suspend fun Dialogue.completePurchase() {
-        if (access.inv.count("obj.coins") < HOUSE_COST) {
-            chatNpc(neutral, "Well come back when you have it then.")
-            return
-        }
-
-        val coinDel = access.invDel(access.inv, "obj.coins", count = HOUSE_COST, strict = true)
-        if (coinDel.failure) {
-            chatNpc(neutral, "Well come back when you have it then.")
-            return
-        }
-
         val garden = PohDefinitions.roomsByRoomType[GARDEN_ROOM_TYPE]
         if (garden == null) {
-            access.invAdd(access.inv, "obj.coins", HOUSE_COST)
             chatNpc(sad, "Something went wrong. Please try again later.")
+            return
+        }
+
+        if (access.invDel(access.inv, "obj.coins", count = HOUSE_COST, strict = true).failure) {
+            chatPlayer(sad, "I haven't got 1,000 coins on me.")
+            chatNpc(neutral, "Well come back when you have it then.")
             return
         }
 
@@ -148,6 +140,9 @@ class EstateAgentDialogues : PluginScript() {
             pohHouseStyle = STARTER_STYLE
         }
         setRoomGrid(player, GRID_CENTER, GRID_CENTER, 1, garden.roomType, 0)
+        if (access.inv.freeSpace() >= 1) {
+            access.invAdd(access.inv, "obj.poh_guide_book", 1)
+        }
 
         chatNpc(
             neutral,
@@ -157,9 +152,6 @@ class EstateAgentDialogues : PluginScript() {
             neutral,
             "This book will help you to start building your house.",
         )
-        if (access.inv.freeSpace() >= 1) {
-            access.invAdd(access.inv, "obj.poh_guide_book", 1)
-        }
     }
 
     private suspend fun Dialogue.moveHouse() {
@@ -169,26 +161,44 @@ class EstateAgentDialogues : PluginScript() {
     }
 
     private suspend fun Dialogue.houseRelocationMenu() {
-        val areas = ConstructionHouseLocationRow.all().sortedBy { it.menuOrder }
+        val areas = PohHouseLocations.all
         val labels = areas.map { "${locationName(it.locationId)} (${formatCoins(it.cost)})" }
-        val picked = areas.getOrNull(access.menu("Select a New Location", hotkeys = true, labels))
-        if (picked == null) return
+        val picked =
+            areas.getOrNull(access.menu("Select a New Location", hotkeys = true, labels)) ?: return
         val name = locationName(picked.locationId)
-        if (with(access) { pohHouseLocation } == picked.locationId) {
-            chatNpc(neutral, "Your house is already in $name.")
-            return
-        }
         chatPlayer(happy, "To $name please!")
-        if (access.inv.count("obj.coins") < picked.cost) {
-            chatNpc(neutral, "You don't have enough coins for that.")
-            return
-        }
+        if (!canRelocateTo(picked)) return
         if (access.invDel(access.inv, "obj.coins", count = picked.cost, strict = true).failure) {
-            chatNpc(neutral, "You don't have enough coins for that.")
+            chatNpc(neutral, "Hmph. Come back when you have ${formatCoins(picked.cost)} coins.")
             return
         }
         with(access) { pohHouseLocation = picked.locationId }
         chatNpc(happy, "Your house has been moved to $name.")
+    }
+
+    private suspend fun Dialogue.canRelocateTo(location: ConstructionHouseLocationRow): Boolean {
+        if (!PohHouseLocations.questDone(player, location)) {
+            chatNpc(neutral, "Where? Never heard of it.")
+            return false
+        }
+        if (!PohHouseLocations.hasVisited(player, location)) {
+            // UNVERIFIED: wording for a land the player has not been to yet
+            chatNpc(neutral, "You'll need to visit that land before I can move your house there.")
+            return false
+        }
+        if (player.baseConstructionLvl < location.level) {
+            chatNpc(
+                neutral,
+                "I'm afraid you don't have a high enough Construction level to move there. You " +
+                    "need to have level ${location.level}.",
+            )
+            return false
+        }
+        if (with(access) { pohHouseLocation } == location.locationId) {
+            chatNpc(neutral, "Your house is already there!")
+            return false
+        }
+        return true
     }
 
     private suspend fun Dialogue.redecorateHouse() {
@@ -352,26 +362,12 @@ class EstateAgentDialogues : PluginScript() {
     }
 
     private fun locationName(locationId: Int): String =
-        HOUSE_LOCATION_NAMES[locationId] ?: "nowhere"
+        PohHouseLocations.name(locationId)
 
     private fun formatCoins(amount: Int): String =
         amount.toString().reversed().chunked(3).joinToString(",").reversed()
 
     private companion object {
         private const val HOUSE_COST = 1_000
-
-        private val HOUSE_LOCATION_NAMES: Map<Int, String> by lazy {
-            EnumHelper.of("enum.poh_house_locations".asRSCM(RSCMType.ENUM))
-                .enum
-                .values
-                .entries
-                .mapNotNull { (key, value) ->
-                    val id = (key as? Number)?.toInt() ?: return@mapNotNull null
-                    val name = value as? String ?: return@mapNotNull null
-                    id to name
-                }
-                .toMap()
-        }
-
     }
 }

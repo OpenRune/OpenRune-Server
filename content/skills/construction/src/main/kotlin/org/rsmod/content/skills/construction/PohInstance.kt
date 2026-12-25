@@ -88,6 +88,21 @@ constructor(
             pohLevelToRegionLevel(level),
         )
 
+    /** The room of [owner]'s own house that [coords] stand in. */
+    fun roomAt(owner: Player, coords: CoordGrid): PlacedRoom? {
+        val region = hostSession(owner.slotId)?.region ?: return null
+        val cellX = (coords.x - region.southWest.x) / 8 - REGION_OFFSET
+        val cellZ = (coords.z - region.southWest.z) / 8 - REGION_OFFSET
+        if (cellX !in 0 until GRID_SIZE || cellZ !in 0 until GRID_SIZE) return null
+        val packed = getRoom(owner, cellX, cellZ, coords.level)
+        val row = PohDefinitions.roomsByRoomType[packed shr 2]
+        if (packed == 0 || row == null) return null
+        return PlacedRoom(row, ZoneKey.from(coords), coords.level, cellX, cellZ, packed and 3)
+    }
+
+    fun cellZoneOf(owner: Player, level: Int, cellX: Int, cellZ: Int): ZoneKey? =
+        hostSession(owner.slotId)?.region?.let { cellZone(it, level, cellX, cellZ) }
+
     private fun Region.contains(coords: CoordGrid): Boolean =
         coords.x in southWest.x..northEast.x && coords.z in southWest.z..northEast.z
 
@@ -100,6 +115,9 @@ constructor(
 
     fun houseStyle(player: Player): Int =
         with(PohVars) { player.pohHouseStyle }.takeIf { it in styleRows.keys } ?: STARTER_STYLE
+
+    fun houseLocation(player: Player): Int =
+        with(PohVars) { player.pohHouseLocation }.takeIf { it > 0 } ?: STARTER_LOCATION
 
     fun clearRegion(player: Player) {
         removeOccupant(player)
@@ -479,7 +497,8 @@ constructor(
                         swapMap[tile.markerLocId] = tile.builtLocId
                     }
                 } else {
-                    val builtLoc = PohDefinitions.resolveBuiltLoc(furniture) ?: continue
+                    val key = PohBuildingMode.furnitureKey(level, cellX, cellZ, hsIndex)
+                    val builtLoc = PohBuiltLocs.resolve(player, key, furniture) ?: continue
                     val builtName = builtLoc.internalName
                     val hsMarkers = cellLocs
                         .filter {
@@ -556,6 +575,9 @@ constructor(
     }
 
     fun leaveByTeleport(player: Player) {
+        if (sessionOf(player)?.ownerSlot == player.slotId) {
+            servantNpc.despawnServant(player)
+        }
         clearRegion(player)
         with(PohVars) { player.pohEntryCoord = null }
     }
@@ -630,6 +652,18 @@ constructor(
         rebuildAppearance()
         finishHouseEntry()
         mes("You enter ${host.displayName}'s house.")
+    }
+
+    data class PlacedRoom(
+        val row: PohRoomRow,
+        val zone: ZoneKey,
+        val level: Int,
+        val cellX: Int,
+        val cellZ: Int,
+        val rotation: Int,
+    ) {
+        fun furnitureKey(hotspot: Int): String =
+            PohBuildingMode.furnitureKey(level, cellX, cellZ, hotspot)
     }
 
     data class PohRoomData(
@@ -841,9 +875,9 @@ constructor(
             val grid = getGrid(player)
             val idx = gridIndex(cellX, cellZ, level)
             if (idx !in grid.indices) return
-            val wasEmpty = grid[idx] == 0
+            val order = getRoomOrder(player)
             grid[idx] = (roomType shl 2) or (rotation and 3)
-            if (wasEmpty) getRoomOrder(player).add(idx)
+            if (idx !in order) order.add(idx)
         }
 
         fun clearRoomCell(player: Player, cellX: Int, cellZ: Int, level: Int) {
@@ -869,11 +903,12 @@ constructor(
             val fromIdx = gridIndex(fromCellX, fromCellZ, fromLevel)
             val toIdx = gridIndex(toCellX, toCellZ, toLevel)
             if (fromIdx !in grid.indices || toIdx !in grid.indices) return
-            grid[fromIdx] = 0
-            grid[toIdx] = (roomType shl 2) or (rotation and 3)
             val order = getRoomOrder(player)
+            if (fromIdx != toIdx) order.remove(toIdx)
             val slot = order.indexOf(fromIdx)
             if (slot >= 0) order[slot] = toIdx else order.add(toIdx)
+            grid[fromIdx] = 0
+            grid[toIdx] = (roomType shl 2) or (rotation and 3)
         }
 
         fun removeRoomFromGrid(player: Player, cellX: Int, cellZ: Int, level: Int) {
@@ -882,8 +917,9 @@ constructor(
         }
 
         private fun clearFurnitureForCell(player: Player, level: Int, cellX: Int, cellZ: Int) {
-            val map = player.attr[PohBuildingMode.POH_FURNITURE_ATTR] ?: return
             val prefix = "${level}_${cellX}_${cellZ}_"
+            PohPortalDestinations.clear(player, prefix)
+            val map = player.attr[PohBuildingMode.POH_FURNITURE_ATTR] ?: return
             map.keys.removeAll { it.startsWith(prefix) }
         }
 
@@ -926,7 +962,8 @@ constructor(
             val raw: Any? = player.attr[POH_ROOM_ORDER_ATTR]
             val order =
                 if (raw is MutableList<*>) {
-                    val normalised = raw.mapNotNull { (it as? Number)?.toInt() }.toMutableList()
+                    val normalised =
+                        raw.mapNotNull { (it as? Number)?.toInt() }.distinct().toMutableList()
                     player.attr[POH_ROOM_ORDER_ATTR] = normalised
                     normalised
                 } else {

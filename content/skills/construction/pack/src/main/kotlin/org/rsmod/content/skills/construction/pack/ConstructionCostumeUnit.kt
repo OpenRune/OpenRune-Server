@@ -39,7 +39,7 @@ object ConstructionCostumeUnit {
             columnRSCM(ITEM_SET_ENUM, "enum.costume_fancy_dress_box")
         }
         row("dbrow.construction_costume_unit_treasure_chest") {
-            column(LOC_PREFIX, "poh_cos_room_treasure_chest")
+            column(LOC_PREFIX, "poh_cos_room_tresure_chest")
             column(BACKING_INV, "inv.poh_costume_room_treasure_trail_1_inv")
             columnRSCM(ITEM_SET_ENUM, "enum.costume_treasure_chest")
         }

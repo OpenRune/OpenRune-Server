@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.construction
 
 import com.github.michaelbull.logging.InlineLogger
+import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -16,6 +17,7 @@ import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
@@ -34,6 +36,7 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.removeRoomFro
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -43,9 +46,14 @@ class PohRoomPlacement
 constructor(
     private val protectedAccess: ProtectedAccessLauncher,
     private val pohInstance: PohInstance,
+    private val templates: PohTemplates,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
 
     private val logger = InlineLogger()
+    private val previewWall = "loc.poh_preview_wall".asRSCM(RSCMType.LOC)
+    private val buildHotspotCategory = "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
+    private val doorHotspotCategory = "category.poh_door_hotspot".asRSCM(RSCMType.CATEGORY)
 
     private var Player.selectedRoomIndex: Int by intVarBit("varbit.poh_viewer_selectedroom")
     private var Player.targetPosition: Int by intVarBit("varbit.poh_viewer_destination")
@@ -206,46 +214,89 @@ constructor(
             mes("You need $cost coins to build that room."); return
         }
 
-        val doorRotation =
-            if (requiredDoorDirection >= 0) calculateRotation(roomRow, requiredDoorDirection) else 0
-        val rotation = chooseRotation(doorRotation) ?: return
-        if (cost > 0) {
-            if (inv.count("obj.coins") < cost) { mes("You need $cost coins to build that room."); return }
-            invDel(inv, "obj.coins", cost)
+        ifClose()
+        val rotations = fittingRotations(roomRow, requiredDoorDirection)
+        val rotation =
+            chooseRotation(rotations) { previewRoom(roomRow, cellX, cellZ, level, it) } ?: return
+        if (cost > 0 && invDel(inv, "obj.coins", cost).failure) {
+            mes("You need $cost coins to build that room."); return
         }
         setRoomGrid(player, cellX, cellZ, level, roomRow.roomType, rotation)
         rebuildHouse()
     }
 
-    private suspend fun ProtectedAccess.chooseRotation(startRotation: Int): Int? {
-        var rotation = startRotation
+    /** Shows the room with [preview] for each rotation tried, and clears it however this ends. */
+    private suspend fun ProtectedAccess.chooseRotation(
+        rotations: List<Int>,
+        preview: (Int) -> List<LocInfo>,
+    ): Int? {
+        var index = 0
         while (true) {
-            val choice =
-                choice4(
-                    "Rotate clockwise",
-                    1,
-                    "Rotate anticlockwise",
-                    2,
-                    "Build",
-                    3,
-                    "Cancel",
-                    4,
-                )
-            when (choice) {
-                1 -> rotation = (rotation + 1) and 3
-                2 -> rotation = (rotation + 3) and 3
-                3 -> return rotation
-                else -> return null
+            val shown = preview(rotations[index])
+            val step =
+                try {
+                    chooseRotationStep(canRotate = rotations.size > 1)
+                } finally {
+                    shown.forEach { locRepo.del(it, Int.MAX_VALUE) }
+                }
+            when (step) {
+                RotationStep.Clockwise -> index = (index + 1) % rotations.size
+                RotationStep.Anticlockwise -> index = (index + rotations.size - 1) % rotations.size
+                RotationStep.Build -> return rotations[index]
+                RotationStep.Cancel -> return null
             }
         }
     }
 
-    private fun calculateRotation(room: PohRoomRow, requiredDirection: Int): Int {
-        for (rot in 0..3) {
-            val rotatedDoors = room.doorLocations.map { (it + rot) and 3 }
-            if (requiredDirection in rotatedDoors) return rot
+    private suspend fun ProtectedAccess.chooseRotationStep(canRotate: Boolean): RotationStep =
+        if (canRotate) {
+            choice4(
+                "Rotate clockwise",
+                RotationStep.Clockwise,
+                "Rotate anticlockwise",
+                RotationStep.Anticlockwise,
+                "Build",
+                RotationStep.Build,
+                "Cancel",
+                RotationStep.Cancel,
+            )
+        } else {
+            choice2("Build", RotationStep.Build, "Cancel", RotationStep.Cancel)
         }
-        return 0
+
+    private fun ProtectedAccess.previewRoom(
+        room: PohRoomRow,
+        cellX: Int,
+        cellZ: Int,
+        level: Int,
+        rotation: Int,
+    ): List<LocInfo> {
+        val zone = pohInstance.cellZoneOf(player, level, cellX, cellZ) ?: return emptyList()
+        return templates
+            .locsIn(room, pohInstance.houseStyle(player), zone, rotation)
+            .mapNotNull { loc ->
+                when (ServerCacheManager.getObject(loc.id)?.category) {
+                    buildHotspotCategory -> loc
+                    doorHotspotCategory -> loc.copy(entity = loc.entity.copy(id = previewWall))
+                    else -> null
+                }
+            }
+            .filter { locRepo.add(it, Int.MAX_VALUE) }
+    }
+
+    /** The rotations that put a door on [requiredDirection], or all of them when it is negative. */
+    private fun fittingRotations(room: PohRoomRow, requiredDirection: Int): List<Int> {
+        if (requiredDirection < 0) return ALL_ROTATIONS
+        return ALL_ROTATIONS.filter { rotation ->
+            room.doorLocations.any { (it + rotation) and 3 == requiredDirection }
+        }.ifEmpty { listOf(0) }
+    }
+
+    private enum class RotationStep {
+        Clockwise,
+        Anticlockwise,
+        Build,
+        Cancel,
     }
 
     private suspend fun ProtectedAccess.openViewer(reset: Boolean) {
@@ -572,6 +623,8 @@ constructor(
             PohBuildingMode.saveFurniture(player, toLevel, toX, toZ, h, rowId)
         }
 
+        PohPortalDestinations.move(player, prefix, "${toLevel}_${toX}_${toZ}_")
+
         val overlays = PohBuildingMode.getStairOverlays(player).filterKeys { it.startsWith(prefix) }
         for ((key, rowId) in overlays) {
             val h = key.removePrefix(prefix).toIntOrNull() ?: continue
@@ -762,6 +815,7 @@ constructor(
     companion object {
 
         private const val MAX_ROOM_TYPE = 29
+        private val ALL_ROTATIONS = listOf(0, 1, 2, 3)
 
         private const val BASE_ROOM_LIMIT = 24
         private const val FIRST_BONUS_LEVEL = 26

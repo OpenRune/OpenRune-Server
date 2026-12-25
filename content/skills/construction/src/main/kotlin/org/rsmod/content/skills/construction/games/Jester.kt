@@ -64,10 +64,8 @@ constructor(
                 Emote(announce, op1, setOf(id1, id2))
             }
 
-        val locId = PohLocResolver.resolveLocId(LOC)
-        if (locId != null) {
-            onProtectedEvent<LocEvents.Op1>(locId) { startRound(player.coords.translateX(1)) }
-        }
+        val locId = PohLocResolver.requireLocId(LOC, op = 1, action = "Activate jester")
+        onProtectedEvent<LocEvents.Op1>(locId) { startRound(player.coords.translateX(1)) }
 
         onEvent<PlayerEmoteEvent> { onEmote(player, seq.id) }
         onEvent<GameLifecycle.LateCycle> { tickRounds() }
@@ -213,7 +211,7 @@ constructor(
     }
 
     private companion object {
-        const val LOC = "loc.poh_jester_in_the_box"
+        const val LOC = "loc.poh_mime_jester"
         const val NPC = "npc.poh_mimic"
         const val WIN_COUNT = 10
         const val WINDOW_TICKS = 8

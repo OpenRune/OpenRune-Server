@@ -1,0 +1,17 @@
+package org.rsmod.content.skills.construction
+
+import dev.openrune.types.ObjectServerType
+import org.rsmod.api.table.FurnitureRow
+import org.rsmod.game.entity.Player
+
+/** Resolves furniture to the loc standing in [Player]'s house, including any state it carries. */
+internal object PohBuiltLocs {
+    fun resolve(player: Player, key: String, furniture: FurnitureRow): ObjectServerType? {
+        val base = PohDefinitions.resolveBuiltLoc(furniture) ?: return null
+        if (base.internalName == PohBossDisplays.BLANK_DISPLAY) {
+            return PohBossDisplays.shown(player)?.display ?: base
+        }
+        val destination = PohPortalDestinations.get(player, key) ?: return base
+        return PohPortalDestinations.portalLoc(base, destination) ?: base
+    }
+}

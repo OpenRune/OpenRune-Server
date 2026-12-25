@@ -11,13 +11,13 @@ import org.rsmod.plugin.scripts.ScriptContext
 class WeaponsRackActions : PluginScript() {
 
     override fun ScriptContext.startup() {
-        PohLocResolver.resolveLocId("loc.poh_weapons_rack_gloves")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_weapons_rack_gloves", op = 1, action = "Search weapons rack").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { takeWeapon(1) }
         }
-        PohLocResolver.resolveLocId("loc.poh_weapons_rack_gloves+woodenstuff")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_weapons_rack_gloves+woodenstuff", op = 1, action = "Search weapons rack").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { takeWeapon(2) }
         }
-        PohLocResolver.resolveLocId("loc.poh_weapons_rack_gloves+woodenstuff+pugels")?.let { id ->
+        PohLocResolver.requireLocId("loc.poh_weapons_rack_gloves+woodenstuff+pugels", op = 1, action = "Search weapons rack").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { takeWeapon(3) }
         }
     }

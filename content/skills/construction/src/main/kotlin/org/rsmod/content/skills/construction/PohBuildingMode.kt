@@ -39,6 +39,7 @@ class PohBuildingMode @Inject constructor(
     private val locRepo: LocRepository,
     private val pohInstance: PohInstance,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val templates: PohTemplates,
 ) : PluginScript() {
 
     private val logger = InlineLogger()
@@ -220,6 +221,7 @@ class PohBuildingMode @Inject constructor(
 
         val clickedLocId = event.loc.id
         val cell = getCellInfo(player, event.loc.coords)
+        val clickedHotspot = hotspotAt(player, event.loc.coords)
         val saved = getSavedFurniture(player)
 
         var foundHotspotIndex: Int? = null
@@ -239,12 +241,12 @@ class PohBuildingMode @Inject constructor(
             val matches = when {
                 rugVariant != null -> clickedLocId in PohDefinitions.rugPartLocIds(rugVariant)
                 multiTile != null -> multiTile.tiles.any { it.builtLocId == clickedLocId }
-                else -> PohDefinitions.resolveBuiltLoc(fur)?.id == clickedLocId
+                else -> PohBuiltLocs.resolve(player, key, fur)?.id == clickedLocId
             }
-            if (matches) {
+            if (matches && (foundHotspotIndex == null || hi == clickedHotspot)) {
                 foundHotspotIndex = hi
                 foundFurniture = fur
-                break
+                if (clickedHotspot == null || clickedHotspot == hi) break
             }
         }
 
@@ -462,11 +464,8 @@ class PohBuildingMode @Inject constructor(
                 return
             }
 
-            val missing = furniture.materialCost.mapNotNull { material ->
-                val name = resolveMaterial(material.t0.internalName)
-                if (name == null || inv.count(name) < material.t1) material else null
-            }
-            if (missing.isNotEmpty()) {
+            val missing = furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 }
+            if (missing) {
                 mes("You don't have all the required materials.")
                 return
             }
@@ -510,8 +509,7 @@ class PohBuildingMode @Inject constructor(
 
         val nailMaterial =
             if (isAdmin) null
-            else furniture.materialCost.firstOrNull { isNailMaterial(it.t0.internalName) }
-        val nailObj = nailMaterial?.let { resolveMaterial(it.t0.internalName) }
+            else furniture.materialCost.firstOrNull { PohNails.isNailMaterial(it.t0.internalName) }
 
         val planting = isPlanting(furniture)
         if (nailMaterial == null) {
@@ -526,15 +524,14 @@ class PohBuildingMode @Inject constructor(
         if (!isAdmin) {
             for (material in furniture.materialCost) {
                 if (material === nailMaterial) continue
-                val name = resolveMaterial(material.t0.internalName) ?: continue
-                invDel(inv, name, material.t1)
+                invDel(inv, material.t0.internalName, material.t1)
             }
         }
 
         if (nailMaterial == null) soundSynth(if (planting) PLANT_SOUND else BUILD_SOUND)
         ifClose()
-        if (nailMaterial != null && nailObj != null) {
-            if (!driveNails(nailObj, nailMaterial.t1)) return
+        if (nailMaterial != null) {
+            if (!driveNails(nailMaterial.t0.internalName, nailMaterial.t1)) return
         }
 
         val cell = getCellInfo(player, markerLoc.coords)
@@ -596,8 +593,9 @@ class PohBuildingMode @Inject constructor(
             }
             saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIndex, furniture.rowId)
         } else {
-            val builtLocType = finalBuiltLoc!!
             val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
+            val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, hsIndex)
+            val builtLocType = PohBuiltLocs.resolve(player, key, furniture) ?: finalBuiltLoc!!
             if (PohDefinitions.isStraightStaircase(furniture)) {
                 val zone = ZoneKey.from(markerLoc.coords)
                 val stairMarkers = locRepo.findAll(zone).filter {
@@ -696,6 +694,15 @@ class PohBuildingMode @Inject constructor(
         return null
     }
 
+    /** Furniture of the same kind can fill several hotspots of a room; its tile tells them apart. */
+    private fun hotspotAt(player: Player, coords: CoordGrid): Int? {
+        val room = pohInstance.roomAt(player, coords) ?: return null
+        return templates
+            .locsIn(room.row, pohInstance.houseStyle(player), room.zone, room.rotation)
+            .firstOrNull { it.coords == coords && it.id in markerToHotspotIndex }
+            ?.let { markerToHotspotIndex[it.id] }
+    }
+
     data class CellInfo(val level: Int, val cellX: Int, val cellZ: Int, val rotation: Int)
 
     private fun ProtectedAccess.getCellInfo(player: Player, coords: CoordGrid): CellInfo {
@@ -757,22 +764,10 @@ class PohBuildingMode @Inject constructor(
         }
     }
 
-    private fun isNailMaterial(name: String): Boolean =
-        name.removePrefix("obj.") in NAIL_OBJS
-
-    private fun ProtectedAccess.resolveMaterial(name: String): String? {
-        if (name.removePrefix("obj.") != ANY_NAILS) return name
-        return inv.firstNotNullOfOrNull { obj ->
-            obj?.id?.let(ServerCacheManager::getItem)?.internalName?.takeIf {
-                it.removePrefix("obj.") in REAL_NAIL_OBJS
-            }
-        }
-    }
-
     private fun isPlanting(furniture: FurnitureRow): Boolean =
         furniture.materialCost.any { it.t0.internalName.startsWith(SAPLING_OBJ_PREFIX) }
 
-    private suspend fun ProtectedAccess.driveNails(nailName: String, needed: Int): Boolean {
+    private suspend fun ProtectedAccess.driveNails(material: String, needed: Int): Boolean {
         var driven = 0
         var tick = 0
         anim(BUILD_ANIM)
@@ -780,11 +775,11 @@ class PohBuildingMode @Inject constructor(
         while (driven < needed) {
             delay(1)
             tick++
-            if (inv.count(nailName) < 1) {
+            val nailName = PohNails.next(inv, material)
+            if (nailName == null || invDel(inv, nailName, 1).failure) {
                 mes("You've run out of nails.")
                 return false
             }
-            invDel(inv, nailName, 1)
             if (rollNailBend(nailName)) {
                 spam("You accidentally bend a nail.")
             } else {
@@ -839,7 +834,6 @@ class PohBuildingMode @Inject constructor(
         private val SAWS =
             listOf("obj.poh_saw", "obj.wearable_saw", "obj.wearable_saw_offhand")
 
-        private const val ANY_NAILS = "any_nails"
         private const val BUILD_ANIM = "seq.human_poh_build"
         private const val BUILD_SOUND = "synth.poh_build_wood"
         private const val REMOVE_ANIM = "seq.human_throw_away"
@@ -849,20 +843,6 @@ class PohBuildingMode @Inject constructor(
         private const val PLANT_SOUND = "synth.farming_watering"
         private const val PLANT_SPOTANIM = "spotanim.farming_wateringcan_water_spotanim"
         private const val PLANT_SPOTANIM_HEIGHT = 92
-
-        private val REAL_NAIL_OBJS =
-            setOf(
-                "nails",
-                "nails_bronze",
-                "nails_iron",
-                "nails_black",
-                "nails_mithril",
-                "nails_adamant",
-                "nails_rune",
-                "nails_dragon",
-            )
-
-        private val NAIL_OBJS = REAL_NAIL_OBJS + ANY_NAILS
 
         val POH_FURNITURE_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_furniture")
         val POH_STAIR_OVERLAY_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_stair_overlay")

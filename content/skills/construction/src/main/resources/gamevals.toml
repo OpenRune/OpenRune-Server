@@ -7,6 +7,8 @@ construction_furniture_xp = 65481
 construction_costume_unit = 65474
 construction_prize_reward = 65468
 construction_house_location = 65465
+construction_portal_destination = 65464
+construction_boss_display = 65463
 
 [gamevals.category]
 poh_built_furniture = 206
@@ -15,9 +17,14 @@ poh_door_hotspot = 485
 
 [gamevals.varp]
 poh_entry_coord = 65469
+poh_boss_display = 65467
+poh_boss_jars = 65466
 
 [gamevals.inv]
 poh_servant_inv = 65535
+
+[gamevals.queue]
+poh_expelled = 65512
 
 [gamevals.timer]
 poh_servant_return = 48
@@ -1255,3 +1262,59 @@ construction_house_location_yanille = 61703
 construction_house_location_hosidius = 61702
 construction_house_location_prifddinas = 61701
 construction_house_location_aldarin = 61700
+construction_portal_destination_varrock = 63050
+construction_portal_destination_lumbridge = 63049
+construction_portal_destination_falador = 63048
+construction_portal_destination_camelot = 63047
+construction_portal_destination_ardougne = 63046
+construction_portal_destination_yanille = 63045
+construction_portal_destination_kharyrll = 63044
+construction_portal_destination_lunarisle = 63043
+construction_portal_destination_senntisten = 63042
+construction_portal_destination_annakarl = 63041
+construction_portal_destination_waterbirth = 63040
+construction_portal_destination_fishingguild = 62618
+construction_portal_destination_marim = 62617
+construction_portal_destination_kourend = 62616
+construction_portal_destination_stronghold = 62615
+construction_portal_destination_catherby = 62614
+construction_portal_destination_ghorrock = 62613
+construction_portal_destination_carrallangar = 62612
+construction_portal_destination_weiss = 62611
+construction_portal_destination_arceuus_library = 62610
+construction_portal_destination_draynor_manor = 61679
+construction_portal_destination_battlefront = 61678
+construction_portal_destination_mind_altar = 61677
+construction_portal_destination_salve_graveyard = 61676
+construction_portal_destination_fenkenstrain = 61675
+construction_portal_destination_west_ardougne = 61674
+construction_portal_destination_harmony_island = 61673
+construction_portal_destination_cemetery = 61672
+construction_portal_destination_barrows = 61671
+construction_portal_destination_ape_atoll = 61670
+construction_portal_destination_fortis = 61669
+construction_portal_destination_trollheim = 61668
+construction_portal_destination_paddewwa = 61667
+construction_portal_destination_lassar = 61666
+construction_portal_destination_dareeyak = 61665
+construction_portal_destination_ourania = 61664
+construction_portal_destination_barbarian = 61663
+construction_portal_destination_khazard = 61662
+construction_portal_destination_iceplateau = 61661
+construction_portal_destination_respawn = 61660
+construction_boss_display_kraken = 61659
+construction_boss_display_zulrah = 61658
+construction_boss_display_kq = 61657
+construction_boss_display_cerberus = 61656
+construction_boss_display_sire = 61655
+construction_boss_display_skotizo = 61654
+construction_boss_display_gargoyle = 61653
+construction_boss_display_vorkath = 61652
+construction_boss_display_hydra = 61651
+construction_boss_display_sarachnis = 61650
+construction_boss_display_nightmare = 61649
+construction_boss_display_corp = 61648
+construction_boss_display_thermy = 61647
+construction_boss_display_araxyte = 61646
+construction_boss_display_gryphon = 61645
+construction_boss_display_angel = 61644

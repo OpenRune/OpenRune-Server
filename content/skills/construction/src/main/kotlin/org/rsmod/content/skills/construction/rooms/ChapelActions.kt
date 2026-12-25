@@ -11,7 +11,7 @@ class ChapelActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for (prefix in PRAYER_ALTAR_PREFIXES) {
-            for (id in PohLocResolver.resolveLocIds(prefix)) {
+            for (id in PohLocResolver.requireLocIds(prefix, op = 1, action = "Pray")) {
                 onProtectedEvent<LocEvents.Op1>(id) { prayAtAltar() }
             }
         }

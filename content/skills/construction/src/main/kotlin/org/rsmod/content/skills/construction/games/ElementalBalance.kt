@@ -77,7 +77,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (tier in 1..3) {
-            val locId = PohLocResolver.resolveLocId("loc.poh_elemental_orb_$tier") ?: continue
+            val locId = PohLocResolver.requireLocId(ORB_LOCS[tier - 1], op = 1, action = "Activate elemental balance")
             onProtectedEvent<LocEvents.Op1>(locId) { startOrJoin(tier, it.loc.coords) }
         }
         val orbTypeNames = mutableListOf<String>()
@@ -225,4 +225,13 @@ constructor(
             5 -> "seq.human_cast_surge"
             else -> "seq.human_caststrike"
         }
+
+    private companion object {
+        val ORB_LOCS =
+            listOf(
+                "loc.poh_elemental_orb_1",
+                "loc.poh_elemental_orb_2",
+                "loc.poh_elemental_orb_3",
+            )
+    }
 }

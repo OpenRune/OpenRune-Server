@@ -1,144 +1,235 @@
 package org.rsmod.content.skills.construction.rooms
 
+import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
-import org.rsmod.api.attr.AttributeKey
-import org.rsmod.api.player.output.mes
-import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.baseMagicLvl
-import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.api.combat.commons.magic.MagicSpell
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.magicLvl
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.api.spells.MagicSpellRegistry
+import org.rsmod.api.spells.runes.combo.ComboRuneRepository
+import org.rsmod.api.table.FurnitureRow
+import org.rsmod.api.table.construction.ConstructionPortalDestinationRow
+import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.content.skills.construction.PohBuildingMode
+import org.rsmod.content.skills.construction.PohBuiltLocs
 import org.rsmod.content.skills.construction.PohInstance
-import org.rsmod.game.entity.Player
+import org.rsmod.content.skills.construction.PohPortalDestinations
+import org.rsmod.content.skills.construction.PohPortalDestinations.PORTAL_HOTSPOTS
+import org.rsmod.content.skills.construction.PohTemplates
+import org.rsmod.content.skills.construction.servants.ObjCount
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class PortalChamberActions
 @Inject
-constructor(private val pohInstance: PohInstance) : PluginScript() {
+constructor(
+    private val pohInstance: PohInstance,
+    private val templates: PohTemplates,
+    private val locRepo: LocRepository,
+    private val spells: MagicSpellRegistry,
+    private val combos: ComboRuneRepository,
+) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for (focusName in FOCUS_LOC_NAMES) {
-            PohLocResolver.resolveLocId(focusName)?.let { id ->
-                onProtectedEvent<LocEvents.Op1>(id) { focusInteract() }
-            }
+        for (focus in FOCUS_LOCS) {
+            val id = PohLocResolver.requireLocId(focus, op = 1, action = "Direct portal")
+            onProtectedEvent<LocEvents.Op1>(id) { directPortal(it.loc) }
         }
-
-        for ((slot, prefixes) in PORTAL_SLOT_PREFIXES) {
-            for (prefix in prefixes) {
-                for (id in PohLocResolver.resolveLocIds(prefix)) {
-                    onProtectedEvent<LocEvents.Op1>(id) { portalEnter(slot) }
+        for (destination in PohPortalDestinations.all) {
+            for (portal in destination.portals()) {
+                val id = PohLocResolver.requireLocId(portal, op = 1, action = "Enter portal")
+                onProtectedEvent<LocEvents.Op1>(id) { enter(destination, usesAlt(destination)) }
+                if (destination.altCoords != null) {
+                    onProtectedEvent<LocEvents.Op2>(id) { enter(destination, !usesAlt(destination)) }
+                    onProtectedEvent<LocEvents.Op3>(id) { toggleDefault(destination) }
                 }
             }
         }
     }
 
-    private suspend fun ProtectedAccess.focusInteract() {
-        val destinations = getDestinationMap(player)
-        val slot = pickPortalSlot(destinations)
-        if (slot < 0) return
-        val destIndex = pickDestination()
-        if (destIndex < 0) return
-        val slotKey = slot.toString()
-        destinations[slotKey] = destIndex
-        player.attr[POH_PORTAL_DESTINATIONS_ATTR] = destinations
-        val dest = DESTINATIONS[destIndex]
-        mes("The portal now leads to ${dest.name}.")
-    }
-
-    private suspend fun ProtectedAccess.pickPortalSlot(destinations: MutableMap<String, Int>): Int {
-        fun slotLabel(slot: Int): String {
-            val idx = destinations[slot.toString()]
-            return if (idx != null) "Portal $slot: ${DESTINATIONS[idx].name}" else "Portal $slot: Not focused"
-        }
-        return choice3(
-            slotLabel(1), 1,
-            slotLabel(2), 2,
-            slotLabel(3), 3,
-            title = "Which portal to focus?",
-        )
-    }
-
-    private suspend fun ProtectedAccess.pickDestination(): Int {
-        val page1 = choice5(
-            DESTINATIONS[0].name, 0,
-            DESTINATIONS[1].name, 1,
-            DESTINATIONS[2].name, 2,
-            DESTINATIONS[3].name, 3,
-            "More options...", PAGE2_SENTINEL,
-            title = "Choose a destination...",
-        )
-        if (page1 != PAGE2_SENTINEL) return page1
-        val page2 = choice5(
-            DESTINATIONS[4].name, 4,
-            DESTINATIONS[5].name, 5,
-            DESTINATIONS[6].name, 6,
-            DESTINATIONS[7].name, 7,
-            "More options...", PAGE3_SENTINEL,
-            title = "Choose a destination...",
-        )
-        if (page2 != PAGE3_SENTINEL) return page2
-        return choice3(
-            DESTINATIONS[8].name, 8,
-            DESTINATIONS[9].name, 9,
-            DESTINATIONS[10].name, 10,
-            title = "Choose a destination...",
-        )
-    }
-
-    private suspend fun ProtectedAccess.portalEnter(slot: Int) {
-        val destinations = getDestinationMap(player)
-        val destIndex = destinations[slot.toString()]
-        if (destIndex == null) {
-            mes("This portal has not been focused.")
+    private suspend fun ProtectedAccess.directPortal(focus: BoundLocInfo) {
+        val session = pohInstance.sessionOf(player) ?: return
+        if (session.ownerSlot != player.slotId) {
+            // UNVERIFIED: wording for guests
+            mes("Only the house owner can direct the portals.")
             return
         }
-        val dest = DESTINATIONS[destIndex]
-        if (player.baseMagicLvl < dest.magicLevel) {
-            mes("You need a Magic level of ${dest.magicLevel} to use this portal.")
+        val room = pohInstance.roomAt(player, focus.coords) ?: return
+        mesbox(RUNES_NEEDED)
+        val hotspot = choosePortal(room) ?: return
+        val picked =
+            menu(
+                "Select a destination",
+                hotkeys = true,
+                choices = PohPortalDestinations.all.map { it.name } + "Cancel",
+            )
+        val destination = PohPortalDestinations.all.getOrNull(picked) ?: return
+        val key = room.furnitureKey(hotspot)
+        if (PohPortalDestinations.get(player, key)?.rowId == destination.rowId) {
+            // UNVERIFIED: wording
+            mes("That portal already leads to ${destination.name}.")
             return
         }
-        teleport(dest.coords)
-        pohInstance.leaveByTeleport(player)
+        val spell = destination.requireSpell()
+        if (!canDirect(destination, spell)) return
+
+        val cost = portalPayment(player.inv, runesFor(destination, spell), combos.comboRunes)
+        if (cost == null || !takeAll(player, player.inv, cost)) {
+            mesbox(RUNES_MISSING)
+            return
+        }
+        PohPortalDestinations.set(player, key, destination)
+        showPortal(room, hotspot)
+        if (spell != null) {
+            statAdvance("stat.magic", spell.castXp * XP_CASTS)
+        }
     }
 
-    private fun getDestinationMap(player: Player): MutableMap<String, Int> {
-        return player.attr.getOrPut(POH_PORTAL_DESTINATIONS_ATTR) { mutableMapOf() }
+    private suspend fun ProtectedAccess.choosePortal(room: PohInstance.PlacedRoom): Int? {
+        val furniture = PohBuildingMode.getSavedFurniture(player)
+        val labels =
+            PORTAL_HOTSPOTS.mapIndexed { index, hotspot ->
+                val key = room.furnitureKey(hotspot)
+                val label =
+                    if (key in furniture) {
+                        PohPortalDestinations.get(player, key)?.name ?: "Nowhere"
+                    } else {
+                        "<str>No portal frame</str>"
+                    }
+                "${index + 1}: $label"
+            }
+        val index =
+            choice4(
+                labels[0],
+                0,
+                labels[1],
+                1,
+                labels[2],
+                2,
+                "Cancel",
+                -1,
+                title = "Redirect which portal?",
+            )
+        return PORTAL_HOTSPOTS.getOrNull(index)?.takeIf { room.furnitureKey(it) in furniture }
     }
 
-    private data class PortalDest(val name: String, val coords: CoordGrid, val magicLevel: Int)
+    private fun ProtectedAccess.canDirect(
+        destination: ConstructionPortalDestinationRow,
+        spell: MagicSpell?,
+    ): Boolean {
+        val quest = destination.quest
+        if (quest != null && !QuestRequirements.hasCompleted(player, quest)) {
+            // UNVERIFIED: wording
+            mes("You haven't completed the quest needed to teleport there.")
+            return false
+        }
+        if (spell != null && player.magicLvl < spell.levelReq) {
+            // UNVERIFIED: wording
+            mes("You need a Magic level of ${spell.levelReq} to direct a portal there.")
+            return false
+        }
+        return true
+    }
 
-    companion object {
-        val POH_PORTAL_DESTINATIONS_ATTR =
-            AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_portal_destinations")
+    private fun runesFor(
+        destination: ConstructionPortalDestinationRow,
+        spell: MagicSpell?,
+    ): List<ObjCount> {
+        if (spell == null) {
+            return destination.material.zip(destination.materialCount) { obj, count ->
+                ObjCount(obj.id, count)
+            }
+        }
+        return spell.objReqs
+            .filter { it.wornSlot == null }
+            .map { ObjCount(it.obj.id, it.count * CASTINGS) }
+    }
 
-        private const val PAGE2_SENTINEL = -2
-        private const val PAGE3_SENTINEL = -3
+    private fun ProtectedAccess.showPortal(room: PohInstance.PlacedRoom, hotspot: Int) {
+        val key = room.furnitureKey(hotspot)
+        val furniture = PohBuildingMode.getSavedFurniture(player)[key] ?: return
+        val portal = PohBuiltLocs.resolve(player, key, FurnitureRow.getRow(furniture)) ?: return
+        val marker =
+            templates
+                .locsIn(room.row, pohInstance.houseStyle(player), room.zone, room.rotation)
+                .firstOrNull { PohBuildingMode.getMarkerToHotspotIndex()[it.id] == hotspot }
+                ?: return
+        val standing =
+            locRepo.findAll(ZoneKey.from(marker.coords)).firstOrNull {
+                it.coords == marker.coords && it.layer == marker.layer
+            } ?: return
+        locRepo.change(standing, portal, Int.MAX_VALUE)
+    }
 
-        private val FOCUS_LOC_NAMES = listOf(
-            "loc.poh_teleport_centrepiece",
-            "loc.poh_teleport_centrepiece_grand",
-            "loc.poh_scrying_pool",
-        )
+    private fun ProtectedAccess.enter(
+        destination: ConstructionPortalDestinationRow,
+        alternate: Boolean,
+    ) {
+        if (alternate && !hasDiary(destination)) return
+        teleport(if (alternate) destination.altCoords ?: return else destination.landing())
+    }
 
-        private val PORTAL_SLOT_PREFIXES: Map<Int, List<String>> = mapOf(
-            1 to listOf("loc.poh_portal_teak_1_", "loc.poh_portal_mag_1_", "loc.poh_portal_marble_1_"),
-            2 to listOf("loc.poh_portal_teak_2_", "loc.poh_portal_mag_2_", "loc.poh_portal_marble_2_"),
-            3 to listOf("loc.poh_portal_teak_3_", "loc.poh_portal_mag_3_", "loc.poh_portal_marble_3_"),
-        )
+    private fun ProtectedAccess.toggleDefault(destination: ConstructionPortalDestinationRow) {
+        if (!hasDiary(destination)) return
+        val varbit = destination.altSelected?.let(ServerCacheManager::getVarbit) ?: return
+        val alternate = !usesAlt(destination)
+        vars[varbit] = if (alternate) 1 else 0
+        // UNVERIFIED: wording
+        val name = if (alternate) destination.altName else destination.name
+        mes("The portal's default destination is now $name.")
+    }
 
-        private val DESTINATIONS = listOf(
-            PortalDest("Varrock", CoordGrid(3213, 3423, 0), 25),
-            PortalDest("Lumbridge", CoordGrid(3222, 3218, 0), 31),
-            PortalDest("Falador", CoordGrid(2965, 3378, 0), 37),
-            PortalDest("Camelot", CoordGrid(2757, 3479, 0), 45),
-            PortalDest("Ardougne", CoordGrid(2661, 3306, 0), 51),
-            PortalDest("Watchtower", CoordGrid(2547, 3112, 2), 58),
-            PortalDest("Kharyrll", CoordGrid(3492, 3471, 0), 66),
-            PortalDest("Lunar Isle", CoordGrid(2112, 3915, 0), 69),
-            PortalDest("Kourend", CoordGrid(1643, 3673, 0), 69),
-            PortalDest("Annakarl", CoordGrid(3288, 3886, 0), 90),
-            PortalDest("Senntisten", CoordGrid(3348, 3346, 0), 60),
-        )
+    private fun ProtectedAccess.usesAlt(destination: ConstructionPortalDestinationRow): Boolean {
+        val varbit = destination.altSelected?.let(ServerCacheManager::getVarbit) ?: return false
+        return player.vars[varbit] != 0
+    }
+
+    private fun ProtectedAccess.hasDiary(destination: ConstructionPortalDestinationRow): Boolean {
+        val varbit = destination.altDiary?.let(ServerCacheManager::getVarbit) ?: return true
+        if (player.vars[varbit] != 0) return true
+        // UNVERIFIED: wording
+        mes("You haven't completed the achievement diary needed to use that destination.")
+        return false
+    }
+
+    private fun ConstructionPortalDestinationRow.landing(): CoordGrid =
+        coords
+            ?: spell?.paramOrNull(params.spell_telecoord)
+            ?: error("Portal destination '$name' has nowhere to land.")
+
+    private fun ConstructionPortalDestinationRow.requireSpell(): MagicSpell? =
+        spell?.let { obj ->
+            checkNotNull(spells.getObjSpell(obj)) { "Portal destination '$name' has no spell." }
+        }
+
+    private fun ConstructionPortalDestinationRow.portals(): List<String> =
+        listOf(teakGameval, mahoganyGameval, marbleGameval, leagueGameval)
+
+    private companion object {
+        const val CASTINGS = 100
+        const val XP_CASTS = 5
+
+        // UNVERIFIED: the text since combination runes became accepted
+        const val RUNES_NEEDED =
+            "To direct a portal you need enough runes for <col=800000>100<col=000000> castings of " +
+                "that <col=000000>teleport spell. (Runes in pouches and staffs cannot be used.)"
+        const val RUNES_MISSING =
+            "You do not have enough runes. To create a portal you need enough runes for " +
+                "<col=800000>100<col=000000> castings of that teleport spell. (Runes in pouches " +
+                "and staffs cannot be used.)"
+
+        val FOCUS_LOCS =
+            listOf(
+                "loc.poh_teleport_centrepiece",
+                "loc.poh_teleport_centrepiece_grand",
+                "loc.poh_scrying_pool",
+            )
     }
 }

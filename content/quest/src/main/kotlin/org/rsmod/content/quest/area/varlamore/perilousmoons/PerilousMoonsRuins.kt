@@ -76,6 +76,11 @@ private class RuinsCopy(val part: PmoonRuinsPartsRow, val region: Region) {
         )
 }
 
+/**
+ * Neypotzli as the quest sees it. From the first entry until the talismans are enchanted each
+ * part of the ruins is a private copy, which is what lets the three camps start out unbuilt for
+ * one player while the shared map has them standing.
+ */
 @Singleton
 class PerilousMoonsRuins
 @Inject
@@ -194,7 +199,7 @@ constructor(
     override suspend fun ProtectedAccess.beforeFight(moon: NeypotzliMoon) {
         if (moon == NeypotzliMoon.Eclipse && player.pmoonStage == PmoonStage.FIGHT_MOONS) {
             val copy = copies[player]
-
+            // The scene can fall back to the shared map before it teleports back.
             copy?.returningFromEclipse = true
             try {
                 scenes.eclipseMoon(this)
@@ -217,6 +222,7 @@ constructor(
         regionRepo.unprotect(copy.region)
     }
 
+    /** A player saved inside a private copy comes back at the ruins entrance. */
     fun restoreLogin(player: Player) {
         if (player.pmoonStage !in PmoonStage.INSTANCED) return
         if (!RegionRegistry.inWorkingArea(player.coords)) return

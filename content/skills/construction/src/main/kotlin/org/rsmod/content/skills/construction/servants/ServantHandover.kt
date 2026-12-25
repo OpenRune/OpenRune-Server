@@ -28,3 +28,25 @@ internal fun handBackHeldItems(
     }
     return usedOverflow
 }
+
+internal fun restoredPhase(held: Inventory, tripsUntilPay: Int): ServantState.Phase =
+    when {
+        held.isNotEmpty() -> ServantState.Phase.AwaitingPickup
+        tripsUntilPay <= 0 -> ServantState.Phase.AwaitingPayment
+        else -> ServantState.Phase.Idle
+    }
+
+internal fun depositSlots(player: Player, inv: Inventory, bank: Inventory, slots: List<Int>): Boolean {
+    for (slot in slots) {
+        val obj = inv[slot] ?: continue
+        player.invTransfer(
+            from = inv,
+            fromSlot = slot,
+            count = obj.count,
+            into = bank,
+            strict = false,
+            uncert = true,
+        )
+    }
+    return slots.all { inv[it] == null }
+}

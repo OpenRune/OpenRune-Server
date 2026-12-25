@@ -17,6 +17,7 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.uncert
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -227,13 +228,14 @@ constructor(
     private suspend fun Dialogue.askBankFetchCount(state: ServantState, objName: String) {
         val count = access.countDialog("How many should I bring? (max ${state.type.capacity})")
         if (count <= 0) return
-        val capped = minOf(count, state.type.capacity)
-        val items = ServantBankFetch.fetchFromBank(access, state, objName, capped)
-        if (items.isEmpty()) {
+        val held = servantNpc.heldInv(player)
+        val loaded =
+            ServantBankFetch.fetchFromBank(player, state.type, access.bank, held, objName, count)
+        if (!loaded) {
             chatNpc(sad, "You don't seem to have any of those in your bank.")
             return
         }
-        servantNpc.sendOnTrip(player, items)
+        servantNpc.startTrip(player)
         chatNpc(happy, "Very well, I'll be right back.")
     }
 
@@ -241,28 +243,20 @@ constructor(
         chatPlayer(neutral, "Could you take some items to the bank for me?")
         chatNpc(neutral, "Of course. Give me the items and I'll take them right away.")
 
-        val toDeposit = mutableListOf<Pair<Int, Int>>()
-        for (slot in access.inv.indices) {
-            val obj = access.inv[slot] ?: continue
-            val type = dev.openrune.ServerCacheManager.getItem(obj.id) ?: continue
-            if (type.internalName == "obj.hammer" || type.internalName == "obj.poh_saw" ||
-                type.internalName == "obj.eyeglo_crystal_saw" || type.internalName == "obj.coins"
-            ) continue
-            toDeposit.add(obj.id to obj.count)
+        val slots = access.inv.indices.filter { slot ->
+            val obj = access.inv[slot]
+            obj != null && KEPT_WHEN_BANKING.none { obj.isType(it) }
         }
-
-        if (toDeposit.isEmpty()) {
+        if (slots.isEmpty()) {
             chatNpc(neutral, "You don't seem to have any items for me to take.")
             return
         }
 
-        for ((objId, count) in toDeposit) {
-            val type = dev.openrune.ServerCacheManager.getItem(objId) ?: continue
-            access.invDel(access.inv, type.internalName, count)
-            access.invAdd(access.bank, type.internalName, count)
+        if (depositSlots(player, access.inv, access.bank, slots)) {
+            chatNpc(happy, "I've deposited your items in the bank.")
+        } else {
+            chatNpc(sad, "Your bank is too full for me to take everything.")
         }
-
-        chatNpc(happy, "I've deposited your items in the bank.")
     }
 
     private suspend fun Dialogue.sawmillDialogue(state: ServantState) {
@@ -289,13 +283,12 @@ constructor(
             }
         val count = access.countDialog("How many should I convert? (max ${state.type.capacity})")
         if (count <= 0) return
-        val capped = minOf(count, state.type.capacity)
-        val items = ServantSawmill.sendToSawmill(access, state, logObj, capped)
-        if (items == null) {
+        val held = servantNpc.heldInv(player)
+        if (!ServantSawmill.sendToSawmill(player, state.type, access.inv, held, logObj, count)) {
             chatNpc(sad, "I'm unable to do that right now. Check you have enough logs and coins.")
             return
         }
-        servantNpc.sendOnTrip(player, items)
+        servantNpc.startTrip(player)
         chatNpc(happy, "Very well, I'll be right back with your planks.")
     }
 
@@ -339,8 +332,11 @@ constructor(
             )
         ) {
             1 -> {
-                servantNpc.fireServant(player)
-                chatNpc(sad, "If you say so. Goodbye.")
+                if (servantNpc.fireServant(player)) {
+                    chatNpc(sad, "If you say so. Goodbye.")
+                } else {
+                    chatNpc(sad, STILL_HOLDING_ITEMS)
+                }
             }
         }
     }
@@ -348,6 +344,10 @@ constructor(
     internal fun ProtectedAccess.giveItems(state: ServantState) {
         val banked = handBackHeldItems(player, servantNpc.heldInv(player), inv, bank)
         if (banked) mes("Some items have been sent to your bank.")
+        if (servantNpc.heldInv(player).isNotEmpty()) {
+            mes("Your servant is still holding items for you. Make some space and speak to them again.")
+            return
+        }
         state.tripsUntilPay--
         if (state.tripsUntilPay <= 0) {
             val wage = state.type.wagePerTrip
@@ -397,11 +397,10 @@ constructor(
             )
         ) {
             1 -> {
-                if (access.inv.count("obj.coins") < type.hireCost) {
+                if (access.invDel(access.inv, "obj.coins", type.hireCost, strict = true).failure) {
                     chatNpc(sad, "You don't have enough coins.")
                     return
                 }
-                access.invDel(access.inv, "obj.coins", type.hireCost)
                 servantNpc.hireServant(player, type)
                 chatNpc(happy, "Thank you! I'll be waiting for you in your house.")
             }
@@ -427,8 +426,11 @@ constructor(
                 )
             ) {
                 1 -> {
-                    servantNpc.fireServant(player)
-                    chatNpc(neutral, "Done. You may now hire a new servant.")
+                    if (servantNpc.fireServant(player)) {
+                        chatNpc(neutral, "Done. You may now hire a new servant.")
+                    } else {
+                        chatNpc(sad, STILL_HOLDING_ITEMS)
+                    }
                 }
             }
         }
@@ -455,7 +457,7 @@ constructor(
                     mes("You don't have any coins to deposit.")
                     return
                 }
-                invDel(inv, "obj.coins", toDeposit)
+                if (invDel(inv, "obj.coins", toDeposit, strict = true).failure) return
                 player.attr[ServantState.MONEY_BAG_ATTR] = current + toDeposit
                 mes("You deposit $toDeposit coins. Total: ${current + toDeposit}.")
             }
@@ -467,8 +469,11 @@ constructor(
                 val amount = countDialog("How many coins to withdraw? (max $current)")
                 if (amount <= 0) return
                 val toWithdraw = minOf(amount, current)
+                if (invAdd(inv, "obj.coins", toWithdraw, strict = true).failure) {
+                    mes("You don't have enough space to hold those coins.")
+                    return
+                }
                 player.attr[ServantState.MONEY_BAG_ATTR] = current - toWithdraw
-                invAdd(inv, "obj.coins", toWithdraw)
                 mes("You withdraw $toWithdraw coins. Remaining: ${current - toWithdraw}.")
             }
         }
@@ -492,22 +497,20 @@ constructor(
         val count = countDialog("How many should I un-note? (max $maxAmount)")
         if (count <= 0) return
         val toUnnote = minOf(count, maxAmount)
-
-        val logConversion = if (state.type.canSawmill) {
-            ServantSawmill.CONVERSIONS.find { it.logObj == uncertedType.internalName }
-        } else null
-
-        invDel(inv, itemType.internalName, toUnnote)
-
-        if (logConversion != null) {
-            val items = listOf(uncertedType.id to toUnnote)
-            servantNpc.sendOnTrip(player, items)
-            mes("Your servant takes the noted logs to un-note them.")
-        } else {
-            val items = listOf(uncertedType.id to toUnnote)
-            servantNpc.sendOnTrip(player, items)
-            mes("Your servant takes the items to un-note them.")
+        val loaded =
+            loadServant(
+                player,
+                inv,
+                servantNpc.heldInv(player),
+                cost = listOf(ObjCount(itemType.id, toUnnote)),
+                goods = ObjCount(uncertedType.id, toUnnote),
+            )
+        if (!loaded) {
+            mes("Your servant can't take those items.")
+            return
         }
+        servantNpc.startTrip(player)
+        mes("Your servant takes the items to un-note them.")
     }
 
     private fun ProtectedAccess.reapplyFollow(npc: Npc) {
@@ -516,6 +519,12 @@ constructor(
     }
 
     private companion object {
+        private const val STILL_HOLDING_ITEMS =
+            "I'm still holding some of your items, and there's no room for them in your bank."
+
+        private val KEPT_WHEN_BANKING =
+            listOf("obj.hammer", "obj.poh_saw", "obj.eyeglo_crystal_saw", "obj.coins")
+
         private val MONEY_BAG_LOC: Int by lazy {
             "loc.poh_servant_moneybag".asRSCM(RSCMType.LOC)
         }

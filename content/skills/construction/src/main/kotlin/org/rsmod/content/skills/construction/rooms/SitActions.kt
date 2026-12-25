@@ -19,7 +19,7 @@ class SitActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for ((name, idleSeq) in SEATS) {
-            PohLocResolver.resolveLocId(name)?.let { id ->
+            PohLocResolver.requireLocId(name, op = 1, action = "Sit").let { id ->
                 onProtectedEvent<LocEvents.Op1>(id) { sit(it.loc, idleSeq) }
             }
         }

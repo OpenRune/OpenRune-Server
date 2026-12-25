@@ -6,6 +6,7 @@ import dev.openrune.pack.PluginPack
 class ConstructionPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
         listOf(
+            ConstructionBossDisplay.table(),
             ConstructionCostumeUnit.table(),
             ConstructionFurnitureXp.table(),
             ConstructionHotspotMarker.table(),
@@ -13,6 +14,7 @@ class ConstructionPluginPack : PluginPack() {
             ConstructionHouseStyle.table(),
             ConstructionLocOverride.table(),
             ConstructionMultiTile.table(),
+            ConstructionPortalDestination.table(),
             ConstructionPrizeReward.table(),
         )
 }

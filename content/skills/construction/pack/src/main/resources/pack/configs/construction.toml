@@ -3,6 +3,16 @@ id = "varp.poh_entry_coord"
 scope = "Perm"
 transmit = "Never"
 
+[[varp]]
+id = "varp.poh_boss_display"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_boss_jars"
+scope = "Perm"
+transmit = "Never"
+
 [[inventory]]
 isServerOnly = true
 id = "inv.poh_servant_inv"

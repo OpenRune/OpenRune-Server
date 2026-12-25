@@ -11,7 +11,7 @@ class GamesRoomActions : PluginScript() {
 
     override fun ScriptContext.startup() {
         for ((locName, tier) in PRIZE_CHEST_TIERS) {
-            val id = PohLocResolver.resolveLocId(locName) ?: continue
+            val id = PohLocResolver.requireLocId(locName, op = 1, action = "Open prize chest")
             onProtectedEvent<LocEvents.Op1>(id) { openPrizeChest(tier) }
         }
     }
@@ -19,11 +19,8 @@ class GamesRoomActions : PluginScript() {
     private companion object {
         val PRIZE_CHEST_TIERS =
             listOf(
-                "loc.poh_prize_chest_oak_open" to 1,
                 "loc.poh_prize_chest_oak_closed" to 1,
-                "loc.poh_prize_chest_teak_open" to 2,
                 "loc.poh_prize_chest_teak_closed" to 2,
-                "loc.poh_prize_chest_mag_open" to 3,
                 "loc.poh_prize_chest_mag_closed" to 3,
             )
     }

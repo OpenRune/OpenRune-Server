@@ -52,7 +52,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (locName in CHEST_LOCS) {
-            val id = PohLocResolver.resolveLocId(locName) ?: continue
+            val id = PohLocResolver.requireLocId(locName, op = 1, action = "Activate fairy house")
             onProtectedEvent<LocEvents.Op1>(id) { startHunt(it.loc.coords) }
         }
         onOpHeld1(STONE) { searchStone() }

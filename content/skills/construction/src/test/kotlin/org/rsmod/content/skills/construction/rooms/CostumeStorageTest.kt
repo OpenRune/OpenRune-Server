@@ -68,7 +68,10 @@ class CostumeStorageTest {
         assertFalse(moved, "full storage must refuse the deposit")
         assertEquals(1, backpack.count(PIECE), "the piece must stay in the backpack")
         assertEquals(before, backpack.count(PIECE) + storage.count(PIECE))
-        assertEquals(STORAGE_SIZE, storage.count(FILLER), "stored pieces must be untouched")
+        assertTrue(
+            storage.objs.all { it == InvObj(FILLER) },
+            "stored pieces must be untouched",
+        )
     }
 
     @Test
