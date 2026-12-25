@@ -180,7 +180,7 @@ public object BoatSidepanel {
             HELM_STATUS to HELM_FREE,
             "varbit.sailing_sidepanel_visible" to 1,
             "varbit.sailing_sidepanel_visible_from_combat_tab" to 1,
-            MOVE_MODE to MOVE_MODE_MOORED,
+            MOVE_MODE to if (boat.dockedAt == null) boat.motion.moveMode.varValue else MOVE_MODE_MOORED,
         )
 
     /** How many buttons the sidepanel's facilities list has for each boat. */

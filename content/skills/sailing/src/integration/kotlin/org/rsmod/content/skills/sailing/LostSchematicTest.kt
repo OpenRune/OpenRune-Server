@@ -8,6 +8,8 @@ import dev.openrune.types.varp.VarpLifetime
 import dev.openrune.types.varp.baseVar
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV4
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -15,6 +17,7 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.scripts.LostSchematicScript
 import org.rsmod.game.inv.InvObj
@@ -167,9 +170,18 @@ class LostSchematicTest {
             allocZoneCollision(tile)
             val loc = placeMapLoc(tile, box.closed)
             player.teleport(tile.translate(0, 1))
+            val bystander = registerPlayer(coords = tile.translate(1, 1))
             advance(1)
             player.clearInv()
             player.inv[0] = InvObj(box.key, 1)
+
+            val openId = box.open.asRSCM(RSCMType.LOC)
+            val opener = ArrayList<Int>()
+            val other = ArrayList<Int>()
+            fun capture() {
+                opener += locChanges(player)
+                other += locChanges(bystander)
+            }
 
             val op = (0 until 5).first { closed.actions.getOpOrNull(it).equals("Open", ignoreCase = true) } + 1
             when (op) {
@@ -179,14 +191,30 @@ class LostSchematicTest {
                 4 -> player.opLoc4(loc)
                 else -> player.opLoc5(loc)
             }
-            repeat(6) {
+            repeat(12) {
+                capture()
                 advance(1)
+                capture()
                 assertNotNull(findLoc(tile, closed))
+                player.activeCoroutine?.let { coroutine ->
+                    if (coroutine.isAwaiting(ResumePauseButtonInput::class) && player.ui.containsModal("interface.objectbox")) {
+                        coroutine.resumeWith(ResumePauseButtonInput("component.objectbox:universe", -1))
+                    }
+                }
             }
-            finish()
             assertEquals(1, count(schematic.obj))
             assertNotNull(findLoc(tile, closed))
+
+            val opened = opener.indexOf(openId)
+            assertTrue(opened >= 0) { "The opener never saw the lockbox open: $opener" }
+            assertTrue(opener.drop(opened + 1).contains(closed.id)) { "The opener never saw it close: $opener" }
+            assertTrue(openId !in other && closed.id !in other) { "Someone else saw the lockbox change: $other" }
         }
+
+    private fun locChanges(of: org.rsmod.game.entity.Player): List<Int> {
+        val client = of.client as CaptureClient
+        return client.mapOf(LocAddChangeV3::id) + client.mapOf(LocAddChangeV4::id)
+    }
 
     @Test
     fun GameTestState.`in a full pack the schematic takes the key's slot`() =
