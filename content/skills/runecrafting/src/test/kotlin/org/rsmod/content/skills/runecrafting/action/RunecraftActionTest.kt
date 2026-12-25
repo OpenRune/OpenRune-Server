@@ -31,6 +31,7 @@ import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
 import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.magicImbueActive
 import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
@@ -139,6 +140,24 @@ class RunecraftActionTest {
         assertEquals(0, f.count("obj.waterrune"))
         assertEquals(0, f.count("obj.water_talisman"))
         assertEquals(0, f.fineXp())
+    }
+
+    @Test
+    fun `combinations without a talisman take nothing unless Magic Imbue is active`() {
+        val f = Fixture(success = true)
+        repeat(2) { f.give(EssencePouch.PURE_ESSENCE) }
+        f.give("obj.waterrune", 3)
+        val before = f.snapshot()
+        f.combo()
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
+
+        f.player.magicImbueActive = 1
+        f.combo()
+        assertEquals(2, f.count("obj.mistrune"))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(160, f.fineXp())
     }
 
     @Test
