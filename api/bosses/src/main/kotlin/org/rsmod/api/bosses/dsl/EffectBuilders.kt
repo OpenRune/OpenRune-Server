@@ -117,6 +117,7 @@ fun projectile(
     onImpact: Effect? = null,
     from: TargetExpr.Single? = null,
     impactRounding: ImpactRounding = ImpactRounding.Down,
+    launchSound: Effect.Sound? = null,
 ): Effect =
     Effect.Projectile(
         spotanim,
@@ -130,6 +131,7 @@ fun projectile(
         onImpact,
         from,
         impactRounding,
+        launchSound,
     )
 
 fun tileAoE(
