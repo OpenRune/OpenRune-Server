@@ -8,6 +8,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.other.gravestones.ItemRetrieval
+import org.rsmod.content.quest.util.fremennikName
 import org.rsmod.content.travel.teleports.RouteTravel.ride
 import org.rsmod.content.travel.teleports.TeleportDestination
 import org.rsmod.game.entity.Npc
@@ -37,7 +38,6 @@ constructor(private val retrieval: ItemRetrieval, private val service: TorfinnRe
         }
     }
 
-    // TODO: Torfinn uses the name the Fremennik gave the player in The Fremennik Trials.
     private suspend fun ProtectedAccess.talk(
         npc: Npc,
         greeting: String,
@@ -46,7 +46,7 @@ constructor(private val retrieval: ItemRetrieval, private val service: TorfinnRe
     ) {
         var choice = Choice.Decline
         startDialogue(npc) {
-            chatNpc(happy, "$greeting ${player.displayName}. $offer")
+            chatNpc(happy, "$greeting ${player.fremennikName}. $offer")
             choice =
                 choice3(
                     "Yes please.",
@@ -62,11 +62,11 @@ constructor(private val retrieval: ItemRetrieval, private val service: TorfinnRe
                 Choice.Items -> {
                     chatPlayer(quiz, "Do you have any of my items?")
                     if (service.storage(player).isEmpty()) {
-                        chatNpc(sad, "I'm afraid not ${player.displayName}. $LOST_ITEMS")
+                        chatNpc(sad, "I'm afraid not ${player.fremennikName}. $LOST_ITEMS")
                     } else {
                         chatNpc(
                             happy,
-                            "I do have some of your items here ${player.displayName}. Try not to " +
+                            "I do have some of your items here ${player.fremennikName}. Try not to " +
                                 "lose them next time.",
                         )
                     }
@@ -86,7 +86,10 @@ constructor(private val retrieval: ItemRetrieval, private val service: TorfinnRe
             return
         }
         startDialogue(npc) {
-            chatNpc(sad, "I'm afraid I don't have anything for you ${player.displayName}. $LOST_ITEMS")
+            chatNpc(
+                sad,
+                "I'm afraid I don't have anything for you ${player.fremennikName}. $LOST_ITEMS",
+            )
         }
     }
 
