@@ -1,0 +1,18 @@
+[[varp]]
+isServerOnly = true
+id = "varp.corsair_curse_return_tile"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.corsair_curse_first_report"
+scope = "Perm"
+transmit = "Never"
+
+[[mesanim]]
+id = "mesanim.corsair_curse_chant"
+len1 = "seq.chatchant1"
+len2 = "seq.chatchant1"
+len3 = "seq.chatchant1"
+len4 = "seq.chatchant1"
