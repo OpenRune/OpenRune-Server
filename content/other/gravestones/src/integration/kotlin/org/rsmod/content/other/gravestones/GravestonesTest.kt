@@ -9,6 +9,8 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvStopTransmit
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -117,6 +119,83 @@ class GravestonesTest {
 
             assertEquals(1, player.grave.count(cheap.internalName))
             assertEquals(0, player.inv.count(cheap.internalName))
+        }
+
+    @Test
+    fun GameTestState.`looting grouped unstackables takes what fits and keeps the remainder`() =
+        runGraveTest { deps ->
+            val food = InvObj("obj.mantaray")
+            deps.graves.store(player, QUIET_DEATH, DeathGrave(), List(6) { food })
+            assertEquals(listOf(food.copy(count = 6)), player.grave.filterNotNull { true })
+            player.fillInv()
+            player.inv[3] = null
+            player.inv[9] = null
+            openGrave()
+
+            repeat(2) {
+                player.ifButton(component(FREE_BUTTON))
+                advance()
+
+                assertEquals(2, player.inv.count(food.gameval))
+                assertEquals(4, player.grave.count(food.gameval))
+                assertMessageSent(NO_SPACE)
+                assertMessageNotSent(COMPLETE)
+            }
+
+            for (slot in 10..13) {
+                player.inv[slot] = null
+            }
+            player.ifButton(component(FREE_BUTTON))
+            advance()
+
+            assertEquals(6, player.inv.count(food.gameval))
+            assertTrue(player.grave.isEmpty())
+            assertMessageSent(COMPLETE)
+            assertMessageNotSent(NO_SPACE)
+        }
+
+    @Test
+    fun GameTestState.`looting grouped charged objs keeps every charge`() =
+        runGraveTest { deps ->
+            val charged = InvObj("obj.cowbell_amulet", vars = 1000)
+            deps.graves.store(player, QUIET_DEATH, DeathGrave(), List(3) { charged })
+            assertEquals(listOf(charged.copy(count = 3)), player.grave.filterNotNull { true })
+            player.fillInv()
+            player.inv[3] = null
+            openGrave()
+
+            player.ifButton(component(FREE_BUTTON))
+            advance()
+
+            assertEquals(charged, player.inv[3])
+            assertEquals(listOf(charged.copy(count = 2)), player.grave.filterNotNull { true })
+            assertMessageSent(NO_SPACE)
+
+            player.inv[4] = null
+            player.inv[5] = null
+            player.ifButton(component(FREE_BUTTON))
+            advance()
+
+            assertEquals(List(3) { charged }, player.inv.objs.slice(3..5))
+            assertTrue(player.grave.isEmpty())
+            assertMessageSent(COMPLETE)
+            assertMessageNotSent(NO_SPACE)
+        }
+
+    @Test
+    fun GameTestState.`taking a group beside the same obj with charges empties its slot`() =
+        runGraveTest { deps ->
+            val plain = InvObj("obj.cowbell_amulet")
+            val charged = plain.copy(vars = 1000)
+            deps.graves.store(player, QUIET_DEATH, DeathGrave(), listOf(charged, plain, plain, plain))
+            openGrave()
+
+            player.ifButton(component(FREE_ITEMS), comsub = player.grave.indexOfFirst { it?.vars == 0 })
+            advance()
+
+            assertEquals(List(3) { plain }, player.inv.filterNotNull { true })
+            assertEquals(listOf(charged), player.grave.filterNotNull { true })
+            assertMessageNotSent(NO_SPACE)
         }
 
     @Test
@@ -524,17 +603,30 @@ class GravestonesTest {
         }
 
     @Test
-    fun GameTestState.`the grave's op opens it for its owner`() =
+    fun GameTestState.`checking a grave twice still transmits its items until close`() =
         runGraveTest { deps ->
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(cheap, 1)))
             val grave = checkNotNull(player.graveCoords)
             player.teleport(grave.translateX(1))
             val npc = checkNotNull(npcRepo.findAll(grave).firstOrNull())
+            val inventoryId = player.grave.type.id
 
-            player.opNpc1(npc)
-            advance(ticks = 3)
+            repeat(2) {
+                client.clear()
+                player.opNpc1(npc)
+                advanceUntil(
+                    predicate = { client.anyOf<UpdateInvFull> { it.inventoryId == inventoryId } },
+                    timeoutTicks = 3,
+                )
 
-            assertTrue(player.ui.containsOverlay(Gravestones.INTERFACE))
+                assertTrue(player.ui.containsOverlay(Gravestones.INTERFACE))
+            }
+
+            player.ifButton(component("component.gravestone_generic:close"))
+            advance()
+
+            assertFalse(player.ui.containsOverlay(Gravestones.INTERFACE))
+            assertTrue(client.anyOf<UpdateInvStopTransmit> { it.inventoryId == inventoryId })
         }
 
     @Test
@@ -703,6 +795,11 @@ class GravestonesTest {
 
     private companion object {
         val DEATH = CoordGrid(0, 50, 50, 21, 18)
+
+        // Collision flags outlive a test, so tests that empty their grave stay clear of DEATH.
+        val QUIET_DEATH = CoordGrid(0, 50, 50, 21, 40)
+        const val COMPLETE = "You successfully retrieved everything from your gravestone."
+        const val NO_SPACE = "You don't have enough inventory space."
         const val GRAVE_SIZE = 120
         const val FREE_ITEMS = "component.gravestone_generic:freeitems"
         const val PAY_ITEMS = "component.gravestone_generic:payitems"

@@ -8,6 +8,7 @@ kotlin {
 }
 
 dependencies {
+    api(projects.api.death)
     implementation(projects.api.attr)
     implementation(projects.api.config)
     implementation(projects.api.random)
@@ -25,5 +26,6 @@ dependencies {
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
 
+    testImplementation(projects.api.gameProcess)
     testImplementation(projects.engine.annotations)
 }
