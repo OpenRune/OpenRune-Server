@@ -10,3 +10,9 @@ isServerOnly = true
 id = "varp.vorkath_retrieval_locked"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.vorkath_real_quest_stage"
+scope = "Perm"
+transmit = "Never"
