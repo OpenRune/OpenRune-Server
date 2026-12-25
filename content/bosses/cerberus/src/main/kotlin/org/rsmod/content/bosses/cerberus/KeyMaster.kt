@@ -34,15 +34,7 @@ class KeyMaster @Inject constructor(private val lair: CerberusLair) : PluginScri
 
     private suspend fun Dialogue.listen(npc: Npc) {
         chatPlayer(quiz, LISTEN)
-        val report =
-            CerberusRoom.entries.joinToString("<br>") { room ->
-                when (val count = lair.visitors(room)) {
-                    0 -> "No adventurers are in the ${room.caveName} cave."
-                    1 -> "One adventurer is in the ${room.caveName} cave."
-                    else -> "$count adventurers are in the ${room.caveName} cave."
-                }
-            }
-        access.chatNpc(npc, neutral, report, title = "Keeper of Keys")
+        access.chatNpc(npc, neutral, lair.visitorReport(), title = REPORT_TITLE)
     }
 
     // UNVERIFIED: where this older story joins the current dialogue, and its expressions.
@@ -153,8 +145,9 @@ class KeyMaster @Inject constructor(private val lair: CerberusLair) : PluginScri
         return SlayerTaskCredit.counts(cerberus, SlayerTaskCredit.taskKey(player))
     }
 
-    private companion object {
-        private const val KEY_MASTER = "npc.keeper_of_keys"
+    internal companion object {
+        const val KEY_MASTER = "npc.keeper_of_keys"
+        const val REPORT_TITLE = "Keeper of Keys"
         private const val LISTEN = "Can you hear many other people around here?"
     }
 }

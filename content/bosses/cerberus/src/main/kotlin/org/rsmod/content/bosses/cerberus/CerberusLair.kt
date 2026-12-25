@@ -62,11 +62,18 @@ constructor(
             onOpLoc1(FLAMES) { crossFlames(it.loc) }
             onOpLoc2(FLAMES) { crossFlames(it.loc) }
             onOpLoc1(WINCH) { turnWinch(it.loc) }
-            onOpLoc2(WINCH) { peek(it.loc) }
+            onOpLoc2(WINCH) { peek() }
         }
     }
 
-    internal fun visitors(room: CerberusRoom): Int = deps.playerList.count { room.containsVisitor(it.coords) }
+    internal fun visitorReport(): String =
+        CerberusRoom.entries.joinToString("<br>") { room ->
+            when (val count = deps.playerList.count { room.containsVisitor(it.coords) }) {
+                0 -> "No adventurers are in the ${room.caveName} cave."
+                1 -> "One adventurer is in the ${room.caveName} cave."
+                else -> "$count adventurers are in the ${room.caveName} cave."
+            }
+        }
 
     private fun tick(npc: Npc, spec: BossSpec) {
         if (npc.isGone()) return
@@ -183,15 +190,11 @@ constructor(
         mesbox(ENTER_TEXT)
     }
 
-    // UNVERIFIED: wording and where it is shown.
-    private fun ProtectedAccess.peek(winch: BoundLocInfo) {
-        val text =
-            when (val count = visitors(CerberusRoom.ofWinch(winch.coords))) {
-                0 -> "No adventurers are inside the cave."
-                1 -> "1 adventurer is inside the cave."
-                else -> "$count adventurers are inside the cave."
-            }
-        mes(text)
+    // UNVERIFIED: that the winch shows the report as Key Master dialogue.
+    private suspend fun ProtectedAccess.peek() {
+        startDialogue {
+            chatNpcSpecific(KeyMaster.REPORT_TITLE, KeyMaster.KEY_MASTER, neutral, visitorReport())
+        }
     }
 
     private companion object {
