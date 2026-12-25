@@ -147,6 +147,27 @@ class PlayerInteractionObserverTest {
     }
 
     @Test
+    fun `op that follows an approach fallback in the same cycle ends the interaction`() {
+        val f = Fixture()
+        var ops = 0
+        f.player.interaction = f.interaction()
+        f.events.subscribeSuspend<ProtectedAccess, PlayerEvents.Ap1>(
+            PlayerEvents.Ap1::class.java,
+            ApDefaultEvent.ID.toLong(),
+        ) {
+            apRange(-1)
+        }
+        f.onOp { ops++ }
+
+        f.processAp()
+        f.processOp()
+        f.clearFinished()
+
+        assertEquals(1, ops)
+        assertNull(f.player.interaction)
+    }
+
+    @Test
     fun `completed approach clears temporary speed and waypoints`() {
         val f = Fixture()
         f.player.interaction = f.interaction()
@@ -262,7 +283,21 @@ class PlayerInteractionObserverTest {
 
         fun triggerOp() = processor.triggerOp(player, interaction())
 
-        fun processAp() {
+        fun processAp() = processStep(InteractionStep.TriggerScriptAp)
+
+        fun processOp() = processStep(InteractionStep.TriggerScriptOp)
+
+        fun clearFinished() {
+            val clear =
+                PlayerInteractionProcessor::class.java.getDeclaredMethod(
+                    "clearFinishedInteraction",
+                    Player::class.java,
+                )
+            clear.isAccessible = true
+            clear.invoke(processor, player)
+        }
+
+        private fun processStep(interactionStep: InteractionStep) {
             val step =
                 PlayerInteractionProcessor::class.java.getDeclaredMethod(
                     "processInteractionStep",
@@ -271,7 +306,7 @@ class PlayerInteractionObserverTest {
                     InteractionStep::class.java,
                 )
             step.isAccessible = true
-            step.invoke(processor, player, checkNotNull(player.interaction), InteractionStep.TriggerScriptAp)
+            step.invoke(processor, player, checkNotNull(player.interaction), interactionStep)
         }
 
         fun tick() {

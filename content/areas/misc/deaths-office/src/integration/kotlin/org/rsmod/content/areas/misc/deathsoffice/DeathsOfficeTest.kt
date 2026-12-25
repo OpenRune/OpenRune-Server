@@ -2,15 +2,27 @@ package org.rsmod.content.areas.misc.deathsoffice
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
+import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.DeathGrave
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.ui.ifOpenMainModal
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.gravestones.GravestoneScript
+import org.rsmod.content.other.gravestones.Gravestones
 import org.rsmod.content.other.gravestones.deathOffice
+import org.rsmod.content.other.gravestones.graveCoords
+import org.rsmod.content.other.gravestones.graveDuration
+import org.rsmod.content.other.gravestones.metDeath
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
@@ -102,6 +114,13 @@ class DeathsOfficeTest {
             assertEquals(1, player.inv.count(pricey.internalName))
             assertEquals(2, player.deathOffice.count(pricey.internalName))
             assertEquals(fee * 2, player.inv.count("obj.coins"))
+
+            player.ifButton(component(TAKE_1))
+            advance()
+
+            assertEquals(2, player.inv.count(pricey.internalName))
+            assertEquals(1, player.deathOffice.count(pricey.internalName))
+            assertEquals(fee, player.inv.count("obj.coins"))
         }
 
     @Test
@@ -118,6 +137,105 @@ class DeathsOfficeTest {
             assertEquals(1, player.deathOffice.count(cheap.internalName))
             assertEquals(1, player.deathOffice.count(pricey.internalName))
             assertEquals(pricey.cost, player.inv.count("obj.coins"))
+        }
+
+    @Test
+    fun GameTestState.`grave expiry cannot replace the selected paid item`() =
+        runExpiryTest { graves, replacement ->
+            val coins = player.inv.count("obj.coins")
+            player.ifButton(component(ITEMS), comsub = 0)
+            advance()
+            assertEquals(pricey.cost / 20, player.vars["varp.if3"])
+            expireGrave(graves, replacement)
+            assertEquals(-1, player.vars["varp.if2"])
+            assertEquals(0, player.vars["varp.if3"])
+
+            player.ifButton(component(TAKE_1))
+            advance()
+
+            assertEquals(coins, player.inv.count("obj.coins"))
+            assertEquals(0, player.vars["varp.tracking_coins_lost"])
+            assertEquals(0, player.inv.count(replacement.internalName))
+            assertEquals(0, player.inv.count(pricey.internalName))
+            assertEquals(InvObj(replacement), player.deathOffice[0])
+            assertEquals(InvObj(pricey), player.deathOffice[1])
+
+            player.ifButton(component(ITEMS), comsub = 1)
+            advance()
+            player.ifButton(component(TAKE_1))
+            advance()
+
+            assertEquals(coins - pricey.cost / 20, player.inv.count("obj.coins"))
+            assertEquals(1, player.inv.count(pricey.internalName))
+            assertEquals(InvObj(replacement), player.deathOffice[0])
+            assertEquals(null, player.deathOffice[1])
+        }
+
+    @Test
+    fun GameTestState.`grave expiry during Take X cannot move items or charge a fee`() =
+        runExpiryTest { graves, replacement ->
+            val coins = player.inv.count("obj.coins")
+            player.ifButton(component(ITEMS), comsub = 0)
+            advance()
+            player.ifButton(component(TAKE_X))
+            advance()
+            expireGrave(graves, replacement)
+
+            player.resumeCountDialog(1)
+            advance()
+
+            assertEquals(coins, player.inv.count("obj.coins"))
+            assertEquals(0, player.vars["varp.tracking_coins_lost"])
+            assertEquals(0, player.inv.count(replacement.internalName))
+            assertEquals(0, player.inv.count(pricey.internalName))
+            assertEquals(InvObj(replacement), player.deathOffice[0])
+            assertEquals(InvObj(pricey), player.deathOffice[1])
+        }
+
+    @Test
+    fun GameTestState.`grave expiry preserves an unchanged paid selection`() =
+        runExpiryTest { graves, _ ->
+            val coins = player.inv.count("obj.coins")
+            player.ifButton(component(ITEMS), comsub = 0)
+            advance()
+            expireGrave(graves, cheap)
+
+            player.ifButton(component(TAKE_1))
+            advance()
+
+            assertEquals(coins - pricey.cost / 20, player.inv.count("obj.coins"))
+            assertEquals(1, player.inv.count(pricey.internalName))
+            assertEquals(InvObj(cheap), player.deathOffice[1])
+        }
+
+    @Test
+    fun GameTestState.`grave expiry invalidates a Take-All quote before payment`() =
+        runExpiryTest { graves, replacement ->
+            val coins = player.inv.count("obj.coins")
+            for (slot in 1 until player.inv.size - 1) {
+                player.inv[slot] = InvObj(other)
+            }
+            quoteTakeAll(pricey.cost / 20)
+            expireGrave(graves, replacement)
+
+            payTakeAll()
+
+            assertEquals(coins, player.inv.count("obj.coins"))
+            assertEquals(0, player.vars["varp.tracking_coins_lost"])
+            assertEquals(0, player.inv.count(replacement.internalName))
+            assertEquals(0, player.inv.count(pricey.internalName))
+            assertEquals(InvObj(replacement), player.deathOffice[0])
+            assertEquals(InvObj(pricey), player.deathOffice[1])
+
+            quoteTakeAll(pricey.cost / 20 + replacement.cost / 20)
+            payTakeAll()
+
+            assertEquals(coins - replacement.cost / 20, player.inv.count("obj.coins"))
+            assertEquals(replacement.cost / 20, player.vars["varp.tracking_coins_lost"])
+            assertEquals(1, player.inv.count(replacement.internalName))
+            assertEquals(0, player.inv.count(pricey.internalName))
+            assertEquals(null, player.deathOffice[0])
+            assertEquals(InvObj(pricey), player.deathOffice[1])
         }
 
     @Test
@@ -149,6 +267,52 @@ class DeathsOfficeTest {
             assertEquals(Int.MAX_VALUE - 10L + 40, total)
             assertTrue(player.inv.count(stack.internalName) <= Int.MAX_VALUE)
         }
+
+    private fun GameTestState.runExpiryTest(
+        body: GameTestScope.(Gravestones, ItemServerType) -> Unit,
+    ) =
+        runInjectedGameTest(
+            Gravestones::class,
+            null,
+            DeathsOfficeScript::class,
+            GravestoneScript::class,
+        ) { graves ->
+            player.placeAt(CoordGrid(3171, 5726))
+            player.clearAllInvs()
+            player.metDeath = true
+            player.inv[0] = InvObj("obj.coins", 250_000)
+            expireGrave(graves, pricey)
+            openOffice()
+            val replacement =
+                firstObjType { !it.isStackable && it.cost in 1_000_000..2_000_000 && it.tradeable }
+            body(graves, replacement)
+        }
+
+    private fun GameTestScope.expireGrave(graves: Gravestones, type: ItemServerType) {
+        graves.store(player, player.coords.translateZ(-1), DeathGrave(), listOf(InvObj(type)))
+        player.graveDuration = Gravestones.TIMER_INTERVAL
+        advanceUntil({ player.graveCoords == null }, timeoutTicks = Gravestones.TIMER_INTERVAL * 2)
+    }
+
+    private fun GameTestScope.quoteTakeAll(fee: Int) {
+        player.ifButton(component(TAKE_EVERYTHING))
+        advance()
+        val amount = "%,d".format(fee)
+        val quote = RunClientScript(
+            "clientscript.[clientscript,chatbox_multi_init]".asRSCM(RSCMType.CLIENTSCRIPT),
+            listOf("Death will charge $amount coins.", "Pay Death's fee.|Cancel"),
+        )
+        assertTrue(client.anyOf<RunClientScript> { it == quote })
+    }
+
+    private fun GameTestScope.payTakeAll() {
+        val packed = "component.chatmenu:options".asRSCM(RSCMType.COMPONENT)
+        ResumePauseButtonHandler().handle(
+            player,
+            ResumePauseButton(CombinedId(packed ushr 16, packed and 0xffff), 1),
+        )
+        advance()
+    }
 
     private fun GameTestState.runOfficeTest(body: GameTestScope.() -> Unit) =
         runGameTest(DeathsOfficeScript::class) {

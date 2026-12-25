@@ -317,7 +317,7 @@ Semantics (`runtime/BossTimers.kt`):
   tick. A fire is dropped (not deferred) if that player is no longer a valid target or the boss is
   dead/despawned; the timer still reschedules.
 - **Stop**: a timer runs until its phase is left (phase timers) or the encounter is no longer the
-  active one in `EncounterRegistry` (removed on death/respawn/delete or replaced by
+  active one in `EncounterRegistry` (removed on respawn or deletion, or replaced by
   `startEncounter`).
 - **`skipWhileBusy`**: if the timer comes due while `tick < busyUntil`, that fire is skipped and the
   timer waits its next interval.
@@ -618,8 +618,8 @@ Identical at runtime (`scheduleWait`): the interpreter
    wait runs,
 3. queues the continuation on the world queue `ticks` ticks later.
 
-The continuation only runs if the boss is still a valid target (not dead/despawned) and the
-ability run has not been interrupted. Otherwise the rest of the sequence is silently dropped.
+The continuation runs only if the boss is still a valid target in the same encounter and the
+ability run has not been interrupted. Otherwise the rest of the sequence is dropped.
 
 Note: waits hold attacks wherever they appear, including inside timers and inside the body of an
 `after`.
@@ -638,7 +638,7 @@ enclosing sequence carries on this tick and the boss's next attack is not held. 
 | Parameter | Meaning |
 |---|---|
 | `ticks` | Must be `> 0` (validated). |
-| `requireAlive` | When `true` (default), the effect is dropped if the boss npc no longer has a slot or has 0 hp. Set `false` for clean-up such as `camReset()`. |
+| `requireAlive` | When `true` (default), the effect is dropped if the boss is dead, has a death queue, was removed, or has a new encounter. Set `false` for effects such as `camReset()` that must outlive the boss. |
 
 `after` itself is not cancelled by `interrupt()`; in-flight `after`s always fire. The body is
 validated as a *deferred* scope, so `interrupt()` is not allowed inside it.
@@ -796,8 +796,9 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `DragonfireElvarg`, `DragonfireVorkath`, `WyvernIce`, `Typeless`. |
 | `target = ...` | `target` | Default `CurrentTarget`. `Single` or `Multi` player expression. |
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
-| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying` | Graphic on the struck player. |
-| `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0 (uses `spotanimHeight`). |
+| `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false, onAccuracy = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying`, `spotanimOnAccuracy` | Graphic on the struck player, by default on a non-zero hit. `onAccuracy` shows it whenever the accuracy roll passes, even on a 0; it needs `damage(Accuracy(...))` and cannot be combined with `unlessPraying`. |
+| `spotanimSound(synth, radius = 1)` | `spotanimSound`, `spotanimSoundRadius` | Area sound at the struck player, played whenever `spotanim` shows and with the same delay. |
+| `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0, or with `onAccuracy` when the accuracy roll fails (uses `spotanimHeight`). |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
 | `onHit(effect, evenOnMiss = false)` | `onHit`, `onHitEvenOnMiss` | Effect run when the hit lands. |
@@ -811,13 +812,13 @@ cap is part of that, so give his breath `penetration(100)` or Protect from Magic
 Runtime (`applyHit`), for each resolved player:
 
 1. Damage is rolled now.
-2. If rolled damage > 0 and `spotanim` is set, the spotanim is sent now with client delay
-   `spotanimDelay ?: 0`.
+2. If rolled damage > 0 (with `onAccuracy`: if the accuracy roll passed) and `spotanim` is set, the
+   spotanim and `spotanimSound` are sent now with client delay `spotanimDelay ?: 0`.
 3. `hazard`: `queueHit(npc, delay, ...)` and stop. Penetration, `missSpotanim`, `onHit` and
    `lifesteal` are all ignored for hazard hits.
 4. Otherwise `finishNpcHit(npc, delay, type, damage, modifier, penetration)` applies prayer,
    retaliation and the defend anim as a normal npc hit; the miss spotanim is sent if rolled damage
-   is 0; `onHit`/`lifesteal` are scheduled `delay` ticks later (skipped if the boss has died).
+   is 0 (with `onAccuracy`: if the accuracy roll failed); `onHit`/`lifesteal` are scheduled `delay` ticks later (skipped if the boss has died).
 
 Target resolution: `CurrentTarget` is the interpreter's target; tile-only expressions (`Self`,
 `CurrentTile`, `tile("x")`, ...) resolve to no player, so the hit does nothing. Use
@@ -854,6 +855,7 @@ fun projectile(
     impactRounding: ImpactRounding = ImpactRounding.Down,
     landing: LandingFx? = null,
     onImpactWithHit: Boolean = false,
+    launchSound: Effect.Sound? = null,
 ): Effect
 // AbilityBuilder: the same parameters, plus projectile { spotanim = "..."; ...; hit { ... } }
 ```
@@ -873,6 +875,7 @@ fun projectile(
 | `impactRounding` | Which tick a flight ending mid-tick resolves on. |
 | `landing` | `landingFx(spotanim, height, synth)` on the target player as the flight ends, whatever the hit rolls and even with no `hit`. |
 | `onImpactWithHit` | Runs `onImpact` on the tick a `hit` of this projectile would land, one earlier than the default. |
+| `launchSound` | Sound played at launch, queued after the projectile and before the hit's graphics and sounds (e.g. the cast sound). Takes an `Effect.Sound(...)` directly, so nothing here can wait. |
 
 `ProjectileConfig` (`spec/BossSpec.kt`):
 
@@ -898,16 +901,27 @@ fun projectile(
 Runtime (`fireProjectile`), all on the launch tick unless stated:
 
 1. Resolve the destination: the target player's coords, or the resolved tile.
-2. Play `launch` on the caster, send the projectile, compute the impact tick count `ticks`.
+2. Play `launch` on the caster, send the projectile, play `launchSound`, compute the impact tick count
+   `ticks`.
 3. Queue `impact` (map spotanim at the destination) and `onImpact` for `ticks` later. `onImpact`
    runs in a child interpreter with `ImpactTile` bound to the destination; it is a deferred scope
    (no `interrupt()`), and `ImpactTile` is only valid inside it (validated).
+4. If there is a `hit` and a target player: roll damage now. If > 0 (with `onAccuracy`: if the
+   accuracy roll passed) and not `unlessPraying`, send the hit spotanim and `spotanimSound` now
+   with client delay `spotanimDelay ?: projAnim.clientCycles`, so it appears
+2. Play `launch` on the caster, send the projectile, compute the impact tick count `ticks`.
+3. Queue `impact` (map spotanim at the destination) and `onImpact` for `ticks` later. The graphic
+   still plays if the boss is removed. `onImpact` runs only while the encounter is current, even
+   during the death animation. It is a deferred scope (no `interrupt()`), with `ImpactTile` bound
+   to the destination.
 4. If there is a `hit` and a target player: roll damage now. If > 0 and not `unlessPraying`, send
    the hit spotanim now with client delay `spotanimDelay ?: projAnim.clientCycles`, so it appears
    as the projectile lands.
-5. Without `resolveOnImpact`: `finishNpcHit(npc, ticks, ...)`, so prayer and penetration are
-   decided **at launch** (switching prayer mid-flight does nothing), then `onHit`/`lifesteal` are
-   scheduled for `ticks` later.
+5. Without `resolveOnImpact`: retaliation and the hit are queued now, so prayer and penetration are
+   decided **at launch** (switching prayer mid-flight does nothing). The defend anim is sent with
+   client delay `projAnim.clientCycles`, whether or not the hit is accurate; a flight longer than
+   the anim delay field allows (254 cycles) waits the whole ticks first and sends the remainder.
+   Then `onHit`/`lifesteal` are scheduled for `ticks` later.
 6. With `resolveOnImpact`: queue retaliation and an impact hit for `ticks`. On the impact tick the
    modifier decides prayer, applies `penetration` (or only when `penetrationWhen` holds for the
    target then), plays the defend anim, shows the `unlessPraying` spotanim if the target is not
@@ -943,7 +957,8 @@ fun tileAoE(
 
 Computes the tile set now from the Kotlin lambda, plays the telegraph spotanim on each tile, then
 after `windup` ticks (or immediately with no telegraph) hits every player standing on one of those
-tiles via `finishNpcHit` with delay 1. Completes immediately; the windup does not hold attacks.
+tiles via `finishNpcHit` with delay 1. The strike is skipped if the boss died or the encounter ended.
+Completes immediately; the windup does not hold attacks.
 For new work, `onTiles(...)` with `after(...)` and `hit { target = playersOn(CurrentTile) }` is the
 more composable equivalent.
 
@@ -968,7 +983,8 @@ A telegraphed, dodgeable area attack (Scurrius' falling rocks). At cast time it 
 from `count`, marks the tile under every player within `targetRadius` of `center`, and fills the
 remainder (if any) with random tiles within `scatterRadius` of `center`, playing `telegraph` on
 each. After `windup` ticks it plays `impact` on each tile and hits every living player within
-`targetRadius` still standing on a marked tile (`finishNpcHit`, delay 1).
+`targetRadius` still standing on a marked tile (`finishNpcHit`, delay 1). If the boss died or the
+encounter ended, neither the impact graphic nor the hit occurs.
 
 Notes: every in-range player is always targeted even if that exceeds `count`; scatter tiles are not
 checked for walkability; the windup does not hold attacks.
@@ -1087,7 +1103,7 @@ players. This is how Araxxor's cleave hits his own araxytes. Players are still h
 | `resetAnim()` | `ResetAnim` | Stops the caster's current anim. |
 | `spotanim(spot, height = 0, delay = 0)` | `Spotanim` | Plays on the **caster**, not the target. For the target use the hit's `spotanim(...)`; for a tile use `mapSpotanim`. |
 | `mapSpotanim(spot, at, height = 0, delay = 0)` | `MapSpotanim` | Map (tile) spotanim at the resolved `at`. Top-level only. |
-| `sound(synth, radius = 10, at = null, delay = 0)` | `Sound` | Area sound to everyone within `radius` of `at` (the caster's tile when null). The `AbilityBuilder` member only takes `synth` and `radius`. |
+| `sound(synth, radius = 10, at = null, delay = 0)` | `Sound` | Area sound to everyone within `radius` of `at` (the caster's tile when null). The `AbilityBuilder` member takes `synth`, `radius` and `loops = 1`. |
 | `soundTo(synth, target = CurrentTarget, loops = 1, delay = 0)` | `SoundTo` | Plays to each resolved player only. |
 | `say(text)` | `Say` | Overhead chat on the caster. |
 | `message(text, target = CurrentTarget)` | `Message` | Game message to each resolved player. |
@@ -1119,7 +1135,7 @@ fun spawnLoc(loc: String, at: TargetExpr.Single, angle: Int = 0, blockPlayersOnl
 Spawns `loc` (shape `CentrepieceStraight`, permanent) at the resolved tile and records it as owned
 by the encounter. Skipped if the encounter already owns a loc on that tile. Owned tiles stop
 counting as free for every `TileSet` and for `knockback`, and the locs are removed when the
-encounter ends (death/respawn/`startEncounter`). `angle` must be 0..3 (validated).
+encounter ends (respawn, deletion or `startEncounter`). `angle` must be 0..3 (validated).
 `blockPlayersOnly` replaces the loc's collision with a player-only block, so npcs (and the boss)
 can still walk through. Clearing them earlier is done from Kotlin (`BossDeps.clearOwnedLocs`); see
 "Incoming hits, Kotlin integration and validation".
@@ -2391,6 +2407,7 @@ Hits:
   `Melee`.
 - `penetration(whenever = ...)` and `spotanim(unlessPraying = true)` only on a projectile hit with
   `resolveOnImpact = true`.
+- `spotanim(onAccuracy = true)` only with `damage(Accuracy(...))`, and never with `unlessPraying`.
 - `hazard()` is rejected on a projectile hit.
 
 Tiles (see the targets and tiles section for what these are):

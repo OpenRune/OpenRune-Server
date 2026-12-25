@@ -42,6 +42,7 @@ sealed interface Effect {
         val radius: Int = 10,
         val at: TargetExpr.Single? = null,
         val delay: Int = 0,
+        val loops: Int = 1,
     ) : Effect
 
     /** Plays [synth] to [target] only, rather than to the area around the caster like [Sound]. */
@@ -108,6 +109,14 @@ sealed interface Effect {
          */
         val spotanimUnlessPraying: Boolean = false,
         /**
+         * Show [spotanim] whenever the accuracy roll passes, even on a 0. Needs [damage] to be a
+         * [DamageExpr.Accuracy].
+         */
+        val spotanimOnAccuracy: Boolean = false,
+        /** Plays to everyone within [spotanimSoundRadius] of the target, whenever [spotanim] shows. */
+        val spotanimSound: String? = null,
+        val spotanimSoundRadius: Int = 1,
+        /**
          * When set, [penetration] only applies if this holds for the target on impact. Needs a
          * projectile with [Projectile.resolveOnImpact].
          */
@@ -158,6 +167,8 @@ sealed interface Effect {
          * start of the tick after, like the rest of the deferred effects.
          */
         val onImpactWithHit: Boolean = false,
+        /** Plays at launch, after the projectile is sent and before any of [hit]'s effects. */
+        val launchSound: Effect.Sound? = null,
     ) : Effect
 
     data class TileAoE(

@@ -82,13 +82,16 @@ class SlayerBraceletChargesTest {
         assertEquals(0, charges.get(player))
         assertEquals(bracelet, player.worn[hands])
 
+        player.appearance.clearRebuildFlag()
         assertTrue(proc(player))
         assertEquals(29, charges.get(player))
         assertEquals(bracelet, player.worn[hands])
+        assertFalse(player.appearance.rebuild)
 
         charges.set(player, 1)
         assertTrue(proc(player))
         assertNull(player.worn[hands])
+        assertTrue(player.appearance.rebuild)
         assertEquals(30, charges.get(player))
         assertFalse(proc(player))
         assertEquals(inventoryBefore, player.inv.toList())

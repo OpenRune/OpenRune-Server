@@ -73,6 +73,7 @@ private constructor(
             return
         }
         if (player.prayerLvl == 0) {
+            player.resyncVar(prayer.enabled)
             ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
             return
         }

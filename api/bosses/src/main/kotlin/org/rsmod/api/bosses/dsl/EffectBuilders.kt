@@ -119,6 +119,7 @@ fun projectile(
     impactRounding: ImpactRounding = ImpactRounding.Down,
     landing: LandingFx? = null,
     onImpactWithHit: Boolean = false,
+    launchSound: Effect.Sound? = null,
 ): Effect =
     Effect.Projectile(
         spotanim,
@@ -134,6 +135,7 @@ fun projectile(
         impactRounding,
         landing,
         onImpactWithHit,
+        launchSound,
     )
 
 fun landingFx(spotanim: String, height: Int = 0, synth: String? = null): LandingFx =
