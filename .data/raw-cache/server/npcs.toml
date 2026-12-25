@@ -6164,6 +6164,8 @@ inherit = "npc.hellhound"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.dog_update_small_dog_attack"
+"param.attack_sound"="synth.dog_attack"
 
 [[npc]]
 id = "npc.hellhound_strongholdcave"
@@ -6172,6 +6174,8 @@ inherit = "npc.hellhound_strongholdcave"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.dog_update_small_dog_attack"
+"param.attack_sound"="synth.dog_attack"
 
 [[npc]]
 id = "npc.wolf"
@@ -8363,6 +8367,8 @@ inherit = "npc.mossgiant"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.mossgiant2"
@@ -8370,6 +8376,8 @@ inherit = "npc.mossgiant2"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.mossgiant3"
@@ -8377,6 +8385,8 @@ inherit = "npc.mossgiant3"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.mossgiant4"
@@ -8384,6 +8394,8 @@ inherit = "npc.mossgiant4"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.jogre"
@@ -11720,16 +11732,58 @@ inherit = "npc.vetion_hellhound_jnr"
 [[npc]]
 id = "npc.scorpia"
 inherit = "npc.scorpia"
+huntMode = 6
+huntRange = 30
+maxRange = 30
+respawnRate = 14
+moveRestrict = "PassThru"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.scorpion_update_attack_tail"
+"param.defend_anim"="seq.scorpion_update_defend"
+"param.death_anim"="seq.scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
+"param.attack_melee"=60
+"param.defence_light"=284
+"param.defence_standard"=284
+"param.defence_heavy"=284
+"param.killcount_varp"="varp.total_scorpia_kills"
+
+[[npc]]
+id = "npc.scorpia_minion"
+inherit = "npc.scorpia_minion"
+huntMode = 8
+huntRange = 8
+maxRange = 16
+attackRange = 7
+respawnRate = 5
+[npc.params]
+"param.elemental_weakness_type"=3
+"param.elemental_weakness_percent"=35
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.small_scorpion_update_attack"
+"param.defend_anim"="seq.small_scorpion_update_defend"
+"param.death_anim"="seq.small_scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
 
 [[npc]]
 id = "npc.scorpia_guardian"
 inherit = "npc.scorpia_guardian"
+moveRestrict = "PassThru"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.small_scorpion_update_attack"
+"param.defend_anim"="seq.small_scorpion_update_defend"
+"param.death_anim"="seq.small_scorpion_update_death"
+"param.defend_sound"="synth.scorpion_hit"
+"param.death_sound"="synth.scorpion_death"
+"param.npc_com_xp_multiplier"=25
 
 [[npc]]
 id = "npc.fairy2_rivertrollguardian_1"
@@ -11927,6 +11981,8 @@ inherit = "npc.kourend_hellhound"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.dog_update_small_dog_attack"
+"param.attack_sound"="synth.dog_attack"
 
 [[npc]]
 id = "npc.kourend_ankou"
@@ -11969,6 +12025,8 @@ inherit = "npc.kourend_mossgiant"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.kourend_ghost1"

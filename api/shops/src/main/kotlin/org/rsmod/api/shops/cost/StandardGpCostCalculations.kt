@@ -87,7 +87,7 @@ public object StandardGpCostCalculations {
         var totalValue = 0
         var exchangeCount = 0
 
-        while (exchangeCount < requestedCount && totalValue + currentCost <= availableCurrency) {
+        while (exchangeCount < requestedCount && currentCost <= availableCurrency - totalValue) {
             totalValue += currentCost
             exchangeCount++
             currentCost =
@@ -150,7 +150,7 @@ public object StandardGpCostCalculations {
         var totalValue = 0
         var exchangeCount = 0
 
-        while (exchangeCount < requestedCount && totalValue + currentPrice <= currencyCap) {
+        while (exchangeCount < requestedCount && currentPrice <= currencyCap - totalValue) {
             totalValue += currentPrice
             exchangeCount++
             currentPrice =

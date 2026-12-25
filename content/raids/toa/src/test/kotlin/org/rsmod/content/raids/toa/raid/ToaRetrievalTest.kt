@@ -14,6 +14,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.account.character.inv.CharacterInventoryApplier
+import org.rsmod.api.account.character.inv.CharacterInventoryData
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
@@ -21,6 +23,7 @@ import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.coroutine.GameCoroutine
@@ -29,6 +32,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
@@ -172,6 +176,22 @@ class ToaRetrievalTest {
         f.player.retrievalLocked = 1
         ToaRetrieval.discard(f.player)
         assertEquals(1, f.player.retrievalLocked)
+    }
+
+    @Test
+    fun `storing and discarding the chest leaves the player's gravestone alone`() {
+        val f = Fixture()
+        val grave = f.player.invMap.getOrPut("inv.gravestone")
+        grave[0] = InvObj(CANNONBALL, 500)
+        f.give(f.player.inv, MONKFISH, 5)
+
+        f.store(protectItem = false)
+        assertEquals(2, f.chest.count(MONKFISH))
+        assertEquals(500, grave.count(CANNONBALL))
+
+        ToaRetrieval.discard(f.player)
+        assertTrue(f.chest.isEmpty())
+        assertEquals(500, grave.count(CANNONBALL))
     }
 
     @Test
@@ -350,6 +370,115 @@ class ToaRetrievalTest {
         assertEquals(0, f.player.inv.count(SHARK))
     }
 
+    @Test
+    fun `an old save's locked chest is migrated and reclaimed once for one fee`() {
+        val f = Fixture(prices = mapOf(SHARK to 100_000))
+        f.loadOldSave(SHARK to 1, CANNONBALL to 500)
+        f.player.retrievalLocked = 1
+        f.player.inv[0] = InvObj(COINS, 5_000)
+
+        f.login()
+
+        assertTrue(f.grave.isEmpty())
+        assertEquals(1, f.player.retrievalLocked)
+        f.unlockOrTakeAll()
+        f.unlockOrTakeAll()
+        f.login()
+        f.unlockOrTakeAll()
+
+        assertTrue(f.chest.isEmpty())
+        assertEquals(1, f.player.inv.count(SHARK))
+        assertEquals(500, f.player.inv.count(CANNONBALL))
+        assertEquals(4_000, f.player.inv.count(COINS))
+        f.assertConserved(mapOf(SHARK to 1, CANNONBALL to 500))
+    }
+
+    @Test
+    fun `an old save's unlocked chest is migrated without another fee`() {
+        val f = Fixture(prices = mapOf(SHARK to 100_000))
+        f.loadOldSave(SHARK to 1, CANNONBALL to 500)
+        f.player.inv[0] = InvObj(COINS, 5_000)
+
+        f.login()
+        f.unlockOrTakeAll()
+
+        assertEquals(5_000, f.player.inv.count(COINS))
+        assertEquals(1, f.player.inv.count(SHARK))
+        assertTrue(f.chest.isEmpty())
+        f.assertConserved(mapOf(SHARK to 1, CANNONBALL to 500))
+    }
+
+    @Test
+    fun `an old save's locked chest is migrated while a grave stands`() {
+        val f = Fixture()
+        f.loadOldSave(SHARK to 1)
+        f.standGrave()
+        f.player.retrievalLocked = 1
+
+        f.login()
+
+        assertEquals(1, f.chest.count(SHARK))
+        assertEquals(1, f.player.retrievalLocked)
+        f.assertConserved(mapOf(SHARK to 1))
+    }
+
+    @Test
+    fun `logging in leaves the objs of a standing grave alone`() {
+        val f = Fixture()
+        f.loadOldSave(SHARK to 1, CANNONBALL to 500)
+        f.standGrave()
+
+        f.login()
+
+        assertTrue(f.chest.isEmpty())
+        assertEquals(1, f.grave.count(SHARK))
+        assertEquals(500, f.grave.count(CANNONBALL))
+    }
+
+    @Test
+    fun `logging in with both a grave and a locked chest moves nothing`() {
+        val f = Fixture()
+        f.loadOldSave(CANNONBALL to 500)
+        f.standGrave()
+        f.lockedChestWithShark()
+
+        f.login()
+
+        assertEquals(500, f.grave.count(CANNONBALL))
+        assertEquals(1, f.chest.count(SHARK))
+        assertEquals(0, f.chest.count(CANNONBALL))
+    }
+
+    @Test
+    fun `a stale lock from an old save never claims a later grave`() {
+        val f = Fixture()
+        f.loadOldSave()
+        f.player.retrievalLocked = 1
+        f.login()
+
+        f.standGrave()
+        f.grave[0] = InvObj(CANNONBALL, 500)
+        ToaRetrieval.discard(f.player)
+        f.login()
+
+        assertEquals(500, f.grave.count(CANNONBALL))
+        assertEquals(0, f.chest.count(CANNONBALL))
+
+        ToaRetrieval.discard(f.player)
+        f.assertConserved(mapOf(CANNONBALL to 500))
+    }
+
+    @Test
+    fun `logging in without chest items creates no chest`() {
+        val f = Fixture()
+        f.loadOldSave(CANNONBALL to 500)
+        f.standGrave()
+
+        f.login()
+
+        assertFalse(ToaRetrieval.INV in f.player.invMap)
+    }
+
     private class Fixture(
         private val gamemode: Int = PlayerGamemode.NORMAL,
         private val prices: Map<String, Int> = emptyMap(),
@@ -383,12 +512,17 @@ class ToaRetrievalTest {
         val chest: Inventory
             get() = player.retrievalChest
 
+        val grave: Inventory
+            get() = player.invMap.getOrPut("inv.gravestone")
+
         val bank: Inventory
             get() = player.invMap.getOrPut("inv.bank")
 
         init {
-            chest.fillNulls()
             bank.fillNulls()
+            with(script) {
+                ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
+            }
         }
 
         private fun access() = ProtectedAccess(player, coroutine, context)
@@ -414,6 +548,23 @@ class ToaRetrievalTest {
             }
         }
 
+        fun loadOldSave(vararg objs: Pair<String, Int>) {
+            val slots =
+                objs.withIndex().associateTo(mutableMapOf()) { (slot, obj) ->
+                    slot to CharacterInventoryData.Obj(obj.first, obj.second, vars = 0)
+                }
+            val saved = CharacterInventoryData.Inventory(1, "inv.gravestone", "inv.gravestone", slots)
+            CharacterInventoryApplier().apply(player, CharacterInventoryData(listOf(saved)))
+        }
+
+        fun standGrave() {
+            VarPlayerIntMapSetter.set(player, "varp.gravestone_coord", GRAVE_COORDS.packed)
+        }
+
+        fun login() {
+            events.publish(SessionStateEvent.Login(player))
+        }
+
         fun lockedChestWithShark() {
             chest[0] = InvObj(SHARK, 1)
             player.retrievalLocked = 1
@@ -427,6 +578,7 @@ class ToaRetrievalTest {
                     player.inv.count(obj) +
                         player.worn.count(obj) +
                         chest.count(obj) +
+                        grave.count(obj) +
                         bank.count(obj)
                 assertEquals(count, total, "total of $obj")
             }
@@ -458,6 +610,7 @@ class ToaRetrievalTest {
         private const val MANTA = "obj.mantaray"
         private const val CANNONBALL = "obj.mcannonball"
         private const val COINS = "obj.coins"
+        private val GRAVE_COORDS = CoordGrid(3222, 3218, 0)
 
         private val restored = mutableListOf<() -> Unit>()
 

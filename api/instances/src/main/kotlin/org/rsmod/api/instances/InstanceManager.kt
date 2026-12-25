@@ -326,7 +326,7 @@ constructor(
             ownerIndex.remove(playerId)
             return
         }
-        if (playerId in session.occupants) {
+        if (session.hasCompletedEntry) {
             return
         }
         destroy(session)
@@ -400,7 +400,9 @@ constructor(
         if (session != null) {
             val exit = session.placement.exitCoord
             removeOccupant(player, session, currentTick)
-            player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = exit.packed
+            if (exit != CoordGrid.ZERO) {
+                player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = exit.packed
+            }
             return
         }
         cancelPendingEntry(player, currentTick)

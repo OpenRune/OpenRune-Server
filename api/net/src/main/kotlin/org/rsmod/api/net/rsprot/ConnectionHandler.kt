@@ -60,23 +60,23 @@ private constructor(
         block: LoginBlock<AuthenticationType>,
     ) {
         if (!scriptBootGate.isReady()) {
-            responseHandler.writeFailedResponse(LoginResponse.LoginServerOffline)
+            responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.LoginServerOffline)
             return
         }
 
         if (accountManager.isLoaderShuttingDown()) {
-            responseHandler.writeFailedResponse(LoginResponse.LoginServerOffline)
+            responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.LoginServerOffline)
             return
         }
 
         if (accountManager.isLoaderRejectingRequests()) {
-            responseHandler.writeFailedResponse(LoginResponse.LoginServerNoReply)
+            responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.LoginServerNoReply)
             return
         }
 
         when (val auth = block.authentication) {
             is AuthenticationType.PasswordAuthentication -> passLogin(responseHandler, block, auth)
-            is AuthenticationType.TokenAuthentication -> tokenLogin(responseHandler, block, auth)
+            is AuthenticationType.TokenAuthentication -> tokenLogin(responseHandler, block)
         }
     }
 
@@ -106,7 +106,7 @@ private constructor(
         // This may be filtered earlier at the protocol layer (e.g., rsprot), but we defensively
         // check again to ensure the password is not empty.
         if (password.isEmpty()) {
-            responseHandler.writeFailedResponse(LoginResponse.InvalidUsernameOrPassword)
+            responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.InvalidUsernameOrPassword)
             return
         }
         // Capture a local snapshot, as `realm.config` is mutable and may change.
@@ -117,7 +117,7 @@ private constructor(
                     "Set `central` in game.yml (`host` + `world-key`, or `same-instance: true` for embedded), " +
                     "or env OPENRUNE_CENTRAL_HOST and OPENRUNE_WORLD_KEY."
             }
-            responseHandler.writeFailedResponse(LoginResponse.LoginServerOffline)
+            responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.LoginServerOffline)
             return
         }
         val loadAuth = auth.otpAuthentication.toAccountLoadAuth()
@@ -168,7 +168,7 @@ private constructor(
 
         if (!requestSubmitted) {
             passwordForLocalCreate.fill('\u0000')
-            responseHandler.writeFailedResponse(LoginResponse.LoginServerLoadError)
+            responseHook.writeErrorResponse(LoginResponse.LoginServerLoadError)
         }
     }
 
@@ -195,10 +195,8 @@ private constructor(
     private fun tokenLogin(
         responseHandler: GameLoginResponseHandler<Player>,
         block: LoginBlock<AuthenticationType>,
-        @Suppress("unused") auth: AuthenticationType.TokenAuthentication,
     ) {
-        logger.warn { "Unhandled login authentication for: $block" }
-        responseHandler.writeFailedResponse(LoginResponse.InvalidLoginPacket)
+        responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.InvalidLoginPacket)
     }
 
     private fun OtpAuthenticationType.toAccountLoadAuth(): AccountLoadAuth =
@@ -222,6 +220,22 @@ private constructor(
         block: LoginBlock<XteaKey>,
     ) {
         // TODO: Reconnection.
-        responseHandler.writeFailedResponse(LoginResponse.ConnectFail)
+        responseHandler.writeRefusedLogin(logger, block.username, LoginResponse.Duplicate, reconnect = true)
     }
+}
+
+private val UNSAFE_LOG_NAME_CHARACTERS = Regex("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}']")
+
+internal fun GameLoginResponseHandler<Player>.writeRefusedLogin(
+    logger: InlineLogger,
+    username: String,
+    response: LoginResponse,
+    reconnect: Boolean = false,
+) {
+    logger.info {
+        val logName = username.replace(UNSAFE_LOG_NAME_CHARACTERS, "_")
+        val context = if (reconnect) " (reconnect)" else ""
+        "Login refused for '$logName': ${response::class.simpleName}$context"
+    }
+    writeFailedResponse(response)
 }
