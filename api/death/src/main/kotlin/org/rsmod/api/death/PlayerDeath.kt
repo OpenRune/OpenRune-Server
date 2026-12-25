@@ -10,6 +10,7 @@ import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWildernessBasic
 import org.rsmod.api.mechanics.burn.Burn
 import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
+import org.rsmod.api.player.canReceivePvpLoot
 import org.rsmod.api.player.death.DEATH_CAUSE_ATTR
 import org.rsmod.api.player.death.DeathCause
 import org.rsmod.api.player.deathResetTimers
@@ -21,6 +22,7 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.map.CoordGrid
 
 @Singleton
@@ -37,6 +39,7 @@ constructor(
     private val deathOverrideHooks: Set<PlayerDeathOverrideHook>,
     private val areaChecker: AreaChecker,
     private val burn: Burn,
+    private val players: PlayerList,
 ) {
     private var Player.specialAttackType by intVarp("varp.sa_attack")
     private var Player.inInstance by boolVarBit("varbit.player_in_instance")
@@ -118,20 +121,27 @@ constructor(
 
     private fun buildContext(player: Player, deathCoords: CoordGrid, killer: Player?): PlayerDeathContext {
         val wildernessLevel = deathCoords.wildernessLevel()
-        val recentPvp = wasRecentlyHitByPlayer(player)
+        val inWilderness = player.insideWilderness
+        val recipient =
+            if (killer != null && killer !== player && inWilderness) {
+                player.damageContributions.pvpLootRecipient(killer, players, Player::canReceivePvpLoot)
+            } else {
+                killer
+            }
 
         return PlayerDeathContext(
             player = player,
             coords = deathCoords,
-            inWilderness = player.insideWilderness,
+            inWilderness = inWilderness,
             wildernessLevel = wildernessLevel,
             inRevenantCaves = areaChecker.inArea("area.revenant_caves", deathCoords),
             inInstance = player.inInstance,
             isSkulled = player.hasSkullDeathPenalty(),
             hasProtectItem = player.hasProtectItemPrayer() && !player.isHighRiskSkulled(),
-            recentPvpDamage = recentPvp,
+            // Losing the recipient during the death animation must not turn PvP into PvM.
+            recentPvpDamage = (killer != null && recipient == null) || wasRecentlyHitByPlayer(player),
             gamemode = player.gamemode,
-            killer = killer,
+            killer = recipient,
         )
     }
 

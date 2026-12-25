@@ -178,10 +178,4 @@ internal fun Player.refreshSkullIconIfLootKeysChanged() {
     refreshSkullIcon()
 }
 
-private fun Player.countWildyLootKeys(): Int {
-    var total = 0
-    for (i in 0..4) {
-        total += inv.physicalCount("obj.wildy_loot_key$i")
-    }
-    return total
-}
+private fun Player.countWildyLootKeys(): Int = LOOT_TABS.count { it.heldBy(this) }

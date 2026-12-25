@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathHook
+import org.rsmod.api.death.PlayerDeathLootHook
 import org.rsmod.api.death.PlayerDeathOverrideHook
 import org.rsmod.api.death.PlayerDeathPreDropHook
 import org.rsmod.api.death.PlayerDeathStorageHook
@@ -104,6 +105,7 @@ class DeathTutorialTest {
             Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
                 .addBinding()
                 .to(DeathTutorialArrival::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathLootHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathPreDropHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathOverrideHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)

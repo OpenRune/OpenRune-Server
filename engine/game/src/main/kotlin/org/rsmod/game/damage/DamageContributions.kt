@@ -21,11 +21,20 @@ public class DamageContributions {
     }
 
     public fun record(source: Player, damage: Int) {
+        record(source, damage, pvpTick = -1)
+    }
+
+    internal fun record(source: Player, damage: Int, pvpTick: Int) {
         if (damage <= 0) {
             return
         }
         val uuid = source.uuid ?: error("Unexpected null uuid for player: $source")
-        recordPlayer(uuid, damage)
+        val contributor = recordPlayer(uuid, damage)
+        if (pvpTick >= 0) {
+            val previous = if (contributor.activeAt(pvpTick)) contributor.pvpDamage else 0
+            contributor.pvpDamage = min(Int.MAX_VALUE.toLong(), previous + damage.toLong()).toInt()
+            contributor.lastPvpHit = pvpTick
+        }
     }
 
     public fun record(source: Npc, damage: Int) {
@@ -79,20 +88,45 @@ public class DamageContributions {
 
     public fun topPlayer(playerList: PlayerList): Player? = topPlayer()?.resolve(playerList)
 
+    /** Compare impacts, not the later tick when the death animation finishes and loot drops. */
+    public fun pvpLootRecipient(
+        finisher: Player,
+        players: PlayerList,
+        eligible: (Player) -> Boolean,
+    ): Player? {
+        val uuid = finisher.uuid ?: return null
+        var recipient = finisher.takeIf { players[it.slotId] === it && eligible(it) }
+        val last = entries[DamageContributorKey.Player(uuid)] as? DamageContributor.ByPlayer
+            ?: return recipient
+        if (last.lastPvpHit < 0) return recipient
+        var bestDamage = if (recipient != null) last.pvpDamage else 0
+        for (entry in entries.values) {
+            if (entry !is DamageContributor.ByPlayer || entry === last) continue
+            if (entry.pvpDamage <= bestDamage || !entry.activeAt(last.lastPvpHit)) continue
+            recipient = entry.resolve(players)?.takeIf(eligible) ?: continue
+            bestDamage = entry.pvpDamage
+        }
+        return recipient
+    }
+
+    // UNVERIFIED: disengagement is measured from the last damaging hit, not a zero-damage attack.
+    private fun DamageContributor.ByPlayer.activeAt(tick: Int): Boolean =
+        lastPvpHit >= 0 && tick - lastPvpHit in 0..PVP_CREDIT_TICKS
+
     public fun leastPlayer(playerList: PlayerList): Player? = leastPlayer()?.resolve(playerList)
 
     public fun topNpc(npcList: NpcList): Npc? = topNpc()?.resolve(npcList)
 
     public fun leastNpc(npcList: NpcList): Npc? = leastNpc()?.resolve(npcList)
 
-    private fun recordPlayer(uuid: Long, damage: Int) {
+    private fun recordPlayer(uuid: Long, damage: Int): DamageContributor.ByPlayer {
         val key = DamageContributorKey.Player(uuid)
         val existing = entries[key] as? DamageContributor.ByPlayer
         if (existing != null) {
             existing.damage = min(Int.MAX_VALUE.toLong(), existing.damage + damage.toLong()).toInt()
-            return
+            return existing
         }
-        entries[key] = DamageContributor.ByPlayer(uuid, damage)
+        return DamageContributor.ByPlayer(uuid, damage).also { entries[key] = it }
     }
 
     private fun recordNpc(uid: NpcUid, damage: Int) {
@@ -103,5 +137,9 @@ public class DamageContributions {
             return
         }
         entries[key] = DamageContributor.ByNpc(uid, damage)
+    }
+
+    private companion object {
+        const val PVP_CREDIT_TICKS = 30
     }
 }

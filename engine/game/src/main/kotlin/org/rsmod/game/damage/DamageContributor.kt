@@ -10,6 +10,9 @@ public sealed class DamageContributor {
     public abstract val damage: Int
 
     public data class ByPlayer(val uuid: Long, override var damage: Int) : DamageContributor() {
+        internal var lastPvpHit: Int = -1
+        internal var pvpDamage: Int = 0
+
         public fun resolve(playerList: PlayerList): Player? =
             playerList.firstOrNull { it.uuid == uuid }
     }

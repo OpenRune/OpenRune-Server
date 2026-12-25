@@ -518,7 +518,11 @@ public sealed class PathingEntity {
         if (damage <= 0) {
             return
         }
-        damageContributions.record(source, damage)
+        if (this is Player && source !== this) {
+            damageContributions.record(source, damage, pvpTick = currentMapClock)
+        } else {
+            damageContributions.record(source, damage)
+        }
         heroPoints(source, damage)
     }
 
