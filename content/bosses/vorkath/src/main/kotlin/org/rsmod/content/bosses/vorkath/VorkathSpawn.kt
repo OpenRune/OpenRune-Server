@@ -108,6 +108,7 @@ constructor(
 
     /** The spawn stands still on the tick it crawls out of the egg. */
     private fun hunt(npc: Npc, target: Player) {
+        npc.respawns = false
         deps.worldQueues.add(1) {
             if (!npc.isValidTarget() || !target.isValidTarget()) return@add
             npc.apRangeOverride = 1
