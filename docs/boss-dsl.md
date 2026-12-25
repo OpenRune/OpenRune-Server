@@ -430,6 +430,9 @@ completes, or a `repeat` gap elapses, the continuation is dropped if the epoch h
 interrupt cancels the *remaining steps* of every in-flight ability, trigger, entry and timer
 effect that is currently waiting.
 
+Ending an encounter interrupts it too: when the boss is deleted, respawns or is given a new spec with
+`startEncounter`, nothing it was still doing carries on.
+
 What it does not cancel: effects already applied; hits, projectiles and impacts already queued;
 `after(ticks, effect)` blocks (only gated on the boss being alive); the `forceNext` queue;
 `nextAttackTick` and `lastAbilityTick`; timers themselves.
