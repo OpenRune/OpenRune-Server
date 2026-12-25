@@ -601,6 +601,9 @@ public class Transaction<T>(
                 return TransactionResult.NotEnoughObjCount
             }
             val intoSlot = intoSlot
+            if (from === into && fromSlot == intoSlot) {
+                return TransactionResult.Ok(requested = 0, completed = 0)
+            }
             if (intoSlot == null) {
                 // This type of transaction, where we do not care what slot the
                 // obj gets placed into, is better suited as a transfer query.

@@ -28,6 +28,61 @@ import org.rsmod.routefinder.flag.CollisionFlag
 @Execution(ExecutionMode.SAME_THREAD)
 class CyclopsDoorTest {
     @Test
+    fun GameTestState.`the left top-floor leaf swings both doors outward for two cycles`() =
+        topFloorExit(clickRight = false)
+
+    @Test
+    fun GameTestState.`the right top-floor leaf swings both doors outward for two cycles`() =
+        topFloorExit(clickRight = true)
+
+    private fun GameTestState.topFloorExit(clickRight: Boolean) =
+        runGameTest(CyclopsRoomScript::class) {
+            player.inv[0] = InvObj(TOKENS, 100)
+            val left = placeMapLoc(TOP_LEFT, "loc.warguild_door_armour_l", LocShape.WallStraight)
+            val right =
+                placeMapLoc(TOP_LEFT.translateZ(1), "loc.warguild_door_armour_r", LocShape.WallStraight)
+            val clicked = if (clickRight) right else left
+            player.placeAt(clicked.coords)
+            player.opLoc1(clicked)
+            val landing = clicked.coords.translateX(-1)
+            advanceUntil({ player.coords == landing }, timeoutTicks = 5) { describeEntry() }
+
+            val openLeft = left.coords.translateX(-1)
+            val openRight = right.coords.translateX(-1)
+            val mask = "loc.inviswall".asRSCM(RSCMType.LOC)
+            val leftOpen = "loc.warguild_door_inactive_armour_l".asRSCM(RSCMType.LOC)
+            val rightOpen = "loc.warguild_door_inactive_armour_r".asRSCM(RSCMType.LOC)
+            repeat(2) {
+                val leaves = findLocs(left.coords).associateBy { it.coords }
+                assertEquals(mask, leaves[left.coords]?.id)
+                assertEquals(mask, leaves[right.coords]?.id)
+                assertEquals(leftOpen, leaves[openLeft]?.id)
+                assertEquals(LocAngle[3], leaves[openLeft]?.angle)
+                assertEquals(rightOpen, leaves[openRight]?.id)
+                assertEquals(LocAngle[1], leaves[openRight]?.angle)
+                advance()
+            }
+
+            val leaves = findLocs(left.coords).associateBy { it.coords }
+            assertEquals(left.entity, leaves[left.coords]?.entity)
+            assertEquals(right.entity, leaves[right.coords]?.entity)
+            assertEquals(null, leaves[openLeft])
+            assertEquals(null, leaves[openRight])
+            assertEquals(100, player.inv.count(TOKENS))
+        }
+
+    @Test
+    fun GameTestState.`an unavailable top-floor partner prevents a partial swing`() =
+        runGameTest(CyclopsRoomScript::class) {
+            val left = placeMapLoc(TOP_LEFT, "loc.warguild_door_armour_l", LocShape.WallStraight)
+            player.placeAt(left.coords)
+            player.opLoc1(left)
+            advance(3)
+            assertEquals(left.coords, player.coords)
+            assertTrue(locExists(left))
+        }
+
+    @Test
     fun GameTestState.`stopping the basement approach keeps tokens and room state`() =
         runGameTest(CyclopsRoomScript::class) {
             val outside = DOOR.translateZ(1)
@@ -265,5 +320,6 @@ class CyclopsDoorTest {
         const val ROOM = "varbit.warguild_cyclops_room"
         const val TIMER = "timer.warguild_cyclops"
         val DOOR = CoordGrid(2911, 9968)
+        val TOP_LEFT = CoordGrid(2847, 3540, 2)
     }
 }

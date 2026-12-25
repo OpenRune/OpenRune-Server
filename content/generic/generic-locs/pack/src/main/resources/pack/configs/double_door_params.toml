@@ -1,0 +1,12 @@
+[[params]]
+id = "param.double_door_in_place"
+isServerOnly = true
+type = "BOOLEAN"
+defaultInt = 0
+isMembers = true
+
+[[params]]
+id = "param.double_door_open_sound_radius"
+isServerOnly = true
+type = "INT"
+isMembers = true

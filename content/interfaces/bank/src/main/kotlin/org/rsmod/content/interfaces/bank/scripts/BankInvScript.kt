@@ -202,6 +202,10 @@ constructor(
             }
             return
         }
+        // The client switches the container view for this op.
+        if (op == IfButtonOp.Op1) {
+            return
+        }
         val count =
             when (op) {
                 IfButtonOp.Op2 -> resolveLeftClickQty()
