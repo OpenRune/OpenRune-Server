@@ -36,6 +36,12 @@ interface RetrievalService {
     fun setLocked(player: Player, locked: Boolean)
 
     fun fee(player: Player): Int
+
+    /** Any unsafe death, wherever it happens, costs the player what is still stored. */
+    fun loseItems(player: Player) {
+        storage(player).fillNulls()
+        setLocked(player, false)
+    }
 }
 
 private var Player.shownType by intVarp("varp.if1")

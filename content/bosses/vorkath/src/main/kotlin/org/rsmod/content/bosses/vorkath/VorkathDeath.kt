@@ -65,13 +65,13 @@ internal class TorfinnRetrieval @Inject constructor(private val worldQueues: Wor
 
     override fun fee(player: Player): Int = FEE
 
-    override fun beforeDrops(player: Player) {
-        val storage = storage(player)
-        if (storage.isEmpty()) {
+    override fun beforeDrops(player: Player) = loseItems(player)
+
+    override fun loseItems(player: Player) {
+        if (storage(player).isEmpty()) {
             return
         }
-        storage.fillNulls()
-        player.retrievalLocked = false
+        super.loseItems(player)
         player.mes("You have died again, so Torfinn has lost the items he was holding for you.")
     }
 
