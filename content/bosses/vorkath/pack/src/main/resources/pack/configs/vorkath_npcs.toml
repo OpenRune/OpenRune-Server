@@ -20,6 +20,7 @@ respawnDir = "South"
 defaultMode = "None"
 
 [npc.params]
+"param.undead" = 1
 "param.killcount_varp" = "varp.total_vorkath_kills"
 "param.boss_hp_bar_mode" = 2
 "param.elemental_weakness_type" = 3
@@ -37,6 +38,7 @@ maxRange = 16
 defaultMode = "None"
 
 [npc.params]
+"param.undead" = 1
 "param.death_anim" = "seq.ds2_spawn_death"
 "param.defend_anim" = "seq.ds2_spawn_defend"
 "param.defend_sound" = "synth.abyssal_leech_hit"
