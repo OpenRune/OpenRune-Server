@@ -149,6 +149,7 @@ internal suspend fun ProtectedAccess.wipeAftermath(room: ToaEncounter, retry: Bo
         ToaRaidManager.leave(player, logout = false)
         val protectItem = player.protectItemAtDeath
         val deps = raid.deps
+        deps.retrievalServices.forEach { it.loseItems(player) }
         if (ToaRetrieval.store(player, deps.deathDrops, deps.marketPrices, protectItem)) {
             mes(
                 "A magical chest has retrieved some of your items. You can collect them from it " +

@@ -6,5 +6,6 @@ import org.rsmod.plugin.module.PluginModule
 class GravestoneModule : PluginModule() {
     override fun bind() {
         addSetBinding<PlayerGraveHook>(Gravestones::class.java)
+        newSetBinding<RetrievalService>()
     }
 }

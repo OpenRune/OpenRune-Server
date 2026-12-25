@@ -173,6 +173,7 @@ class EffectInterpreter internal constructor(
             is Effect.Poison -> applyPoison(effect)
             is Effect.Venom -> applyVenom(effect)
             is Effect.Freeze -> applyFreeze(effect)
+            is Effect.Unfreeze -> CombatEffects.unfreeze(target)
             is Effect.DisablePrayers ->
                 if (effect.overheadsOnly) target.disableOverheadPrayers() else target.disablePrayers()
             is Effect.StatDrain -> applyStatDrain(effect)
@@ -573,8 +574,15 @@ class EffectInterpreter internal constructor(
             }
         }
 
+        proj.landing?.let { fx ->
+            if (player == null) return@let
+            player.spotanim(fx.spotanim, delay = projAnim.clientCycles, height = fx.height)
+            fx.synth?.let { player.soundSynth(it, 1, projAnim.clientCycles) }
+        }
+
         proj.onImpact?.let { onImpact ->
-            deps.worldQueues.add(ticks) {
+            val impactTicks = if (proj.onImpactWithHit) (ticks - 1).coerceAtLeast(1) else ticks
+            deps.worldQueues.add(impactTicks) {
                 if (!deps.encounterRegistry.isActive(encounter)) return@add
                 child(bindings = bindings.copy(impactTile = destCoord), requireLiveCaster = false)
                     .run(access, onImpact)
@@ -662,7 +670,7 @@ class EffectInterpreter internal constructor(
             }
             if (!npc.isValidTarget() || !canAct) return@PlayerHitModifier
             val heal = damage * hit.lifesteal / 100
-            if (heal > 0) npc.heal(heal)
+            if (heal > 0) npc.heal(heal, hit.lifestealHitsplat)
             onHit?.let { child(target = t).run(access, it) }
         }
     }
@@ -686,7 +694,7 @@ class EffectInterpreter internal constructor(
         if (onHit == null && heal <= 0) return
         deps.worldQueues.add(serverDelay) {
             if (!npc.isValidTarget() || !canAct) return@add
-            if (heal > 0) npc.heal(heal)
+            if (heal > 0) npc.heal(heal, hit.lifestealHitsplat)
             onHit?.let { run(access, it) }
         }
     }
@@ -878,7 +886,7 @@ class EffectInterpreter internal constructor(
 
     private fun applyFreeze(effect: Effect.Freeze) {
         if (deps.random.of(effect.outOf) < effect.chance) {
-            CombatEffects.freeze(target, effect.ticks)
+            CombatEffects.freeze(target, effect.ticks, effect.force, effect.notify)
         }
     }
 
@@ -1080,6 +1088,7 @@ class EffectInterpreter internal constructor(
                 BossHitType.Dragonfire,
                 BossHitType.DragonfireMetal,
                 BossHitType.DragonfireElvarg,
+                BossHitType.DragonfireVorkath,
                 BossHitType.WyvernIce -> deps.maxHit.getMagicMaxHit(npc, t)
                 BossHitType.Melee,
                 BossHitType.Typeless -> deps.maxHit.getMeleeMaxHit(npc, t, expr.meleeAttackType)
@@ -1093,6 +1102,7 @@ class EffectInterpreter internal constructor(
             BossHitType.Dragonfire -> DragonfireProtection.DragonfireType.Chromatic
             BossHitType.DragonfireMetal -> DragonfireProtection.DragonfireType.Metal
             BossHitType.DragonfireElvarg -> DragonfireProtection.DragonfireType.Elvarg
+            BossHitType.DragonfireVorkath -> DragonfireProtection.DragonfireType.Vorkath
             BossHitType.WyvernIce -> DragonfireProtection.DragonfireType.WyvernIce
             else -> null
         }
@@ -1160,6 +1170,7 @@ class EffectInterpreter internal constructor(
             BossHitType.Dragonfire,
             BossHitType.DragonfireMetal,
             BossHitType.DragonfireElvarg,
+            BossHitType.DragonfireVorkath,
             BossHitType.WyvernIce -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
             BossHitType.Typeless -> true
         }

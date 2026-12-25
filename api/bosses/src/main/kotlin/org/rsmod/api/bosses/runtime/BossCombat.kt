@@ -132,7 +132,7 @@ object BossCombat {
             }
             onEvent<NpcStateEvents.Delete> {
                 if (npc.type.id in bossIds) {
-                    deps.encounterRegistry.remove(npc)?.let(deps::disposeOwned)
+                    deps.encounterRegistry.remove(npc)?.let(deps::dispose)
                 }
             }
         }
@@ -157,7 +157,7 @@ object BossCombat {
      * lazily on the next combat tick.
      */
     private fun resetBoss(npc: Npc, deps: BossDeps) {
-        deps.encounterRegistry.remove(npc)?.let(deps::disposeOwned)
+        deps.encounterRegistry.remove(npc)?.let(deps::dispose)
         PlayerBleed.clearOwnedBy(npc, deps.playerList)
         npc.movementLocked = false
         npc.apRangeOverride = null

@@ -23,13 +23,21 @@ public object CombatEffects {
 
     private const val FREEZE_IMMUNITY_TICKS = 5
 
-    public fun freeze(target: Player, ticks: Int): Boolean {
-        if (target.isFrozen) return false
-        if (target.freezeImmune) return false
+    /**
+     * With [force] the freeze always takes, replacing one already running and ignoring the immunity
+     * left by an earlier one. [notify] sends the standard message.
+     */
+    public fun freeze(
+        target: Player,
+        ticks: Int,
+        force: Boolean = false,
+        notify: Boolean = true,
+    ): Boolean {
+        if (!force && (target.isFrozen || target.freezeImmune)) return false
         target.frozen = true
         target.routeDestination.clear()
         target.timer("timer.combat_freeze", ticks)
-        target.mes("You have been frozen!", ChatType.Spam)
+        if (notify) target.mes("You have been frozen!", ChatType.Spam)
         return true
     }
 

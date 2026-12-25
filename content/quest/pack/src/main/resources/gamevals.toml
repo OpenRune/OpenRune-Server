@@ -146,6 +146,8 @@ druidic_ritual_meats = 64680
 quest_complete_jingle_millis = 64490
 dragon_slayer_wear_locked = 64640
 witchs_house_gloves = 64760
+fremennik_name_prefixes = 65467
+fremennik_name_suffixes = 65468
 
 [gamevals.clientscript]
 poh_furniture_creation_entry_old = 7988

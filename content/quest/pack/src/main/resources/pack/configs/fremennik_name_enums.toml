@@ -1,0 +1,47 @@
+[[enum]]
+isServerOnly = true
+id = "enum.fremennik_name_prefixes"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+0 = "Bal"
+1 = "Bar"
+2 = "Dal"
+3 = "Dar"
+4 = "Den"
+5 = "Dok"
+6 = "Jar"
+7 = "Jik"
+8 = "Lar"
+9 = "Rak"
+10 = "Ral"
+11 = "Ril"
+12 = "Sig"
+13 = "Tal"
+14 = "Thor"
+15 = "Ton"
+
+[[enum]]
+isServerOnly = true
+id = "enum.fremennik_name_suffixes"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+0 = "dar"
+1 = "dor"
+2 = "dur"
+3 = "kal"
+4 = "kar"
+5 = "kir"
+6 = "kur"
+7 = "lah"
+8 = "lak"
+9 = "lim"
+10 = "lor"
+11 = "rak"
+12 = "tin"
+13 = "ton"
+14 = "tor"
+15 = "vald"
