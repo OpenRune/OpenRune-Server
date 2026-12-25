@@ -30,4 +30,6 @@ dependencies {
     testImplementation(projects.api.registry)
     testImplementation(projects.api.repo)
     testImplementation(projects.api.serverConfig)
+    testImplementation(projects.api.testing.testCapture)
+    testImplementation(projects.content.travel.mapTransports)
 }

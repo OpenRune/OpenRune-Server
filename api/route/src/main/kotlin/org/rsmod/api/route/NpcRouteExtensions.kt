@@ -2,8 +2,10 @@ package org.rsmod.api.route
 
 import dev.openrune.types.MoveRestrict
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntityAvatar
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.Route
 import org.rsmod.routefinder.collision.CollisionStrategy
 
 /**
@@ -32,7 +34,26 @@ public fun Npc.walkTo(
     speed: MoveSpeed = MoveSpeed.Walk,
     onArrival: (() -> Unit)? = null,
 ) {
-    val route = routeFactory.create(avatar, dest, collision)
+    walkRoute(routeFactory.create(avatar, dest, collision), passThroughEntities, speed, onArrival)
+}
+
+public fun Npc.walkTo(
+    routeFactory: RouteFactory,
+    target: PathingEntityAvatar,
+    collision: CollisionStrategy = CollisionStrategy.Normal,
+    passThroughEntities: Boolean = true,
+    speed: MoveSpeed = MoveSpeed.Walk,
+    onArrival: (() -> Unit)? = null,
+) {
+    walkRoute(routeFactory.create(avatar, target, collision), passThroughEntities, speed, onArrival)
+}
+
+private fun Npc.walkRoute(
+    route: Route,
+    passThroughEntities: Boolean,
+    speed: MoveSpeed,
+    onArrival: (() -> Unit)?,
+) {
     walk(
         route.map { CoordGrid(it.x, it.z, it.level) },
         moveRestrictOverride = if (passThroughEntities) MoveRestrict.PassThru else null,

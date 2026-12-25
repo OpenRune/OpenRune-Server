@@ -186,6 +186,37 @@ class AccountSaveCoherenceTest {
     }
 
     @Test
+    fun `a change to an inv that is not transmitted is saved once, even during another save`() {
+        val player = player()
+        val autosave = PlayerAutosaveOrchestrator(manager)
+        autosave.processEndOfTick(listOf(player))
+        assertEquals(1, requests.size)
+        player.worn[0] = null
+        autosave.processEndOfTick(listOf(player))
+        assertEquals(1, requests.size)
+
+        requests.last().callback(AccountSaveResponse.Success(player))
+        autosave.processEndOfTick(listOf(player))
+        assertEquals(2, requests.size)
+        val writes = SqlWrites()
+        persist(requests.last(), writes)
+        assertTrue(writes.rows("game/inventory/upsert_inventory_obj.sql").isEmpty())
+
+        requests.last().callback(AccountSaveResponse.Success(player))
+        autosave.processEndOfTick(listOf(player))
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun `autosave leaves the modified slots of a transmitted inv for the client update`() {
+        val player = player()
+        player.transmittedInvs.add(player.worn.type.id)
+        PlayerAutosaveOrchestrator(manager).processEndOfTick(listOf(player))
+        assertEquals(1, requests.size)
+        assertTrue(player.worn.hasModifiedSlots())
+    }
+
+    @Test
     fun `retry consumes the same snapshot before the newer final logout save`() = runBlocking {
         val player = player()
         manager.save(player) {}
