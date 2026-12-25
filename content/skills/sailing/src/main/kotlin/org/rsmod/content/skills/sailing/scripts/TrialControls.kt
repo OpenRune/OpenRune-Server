@@ -349,9 +349,11 @@ constructor(
         while (couponOwed(player) > 0) {
             if (!trials.takeOwedCoupon(player, coupon)) {
                 // UNVERIFIED: no live capture of a coupon claim with a full pack.
-                mesbox("You need room in your inventory to take the rest of your ${name.lowercase()}s.")
+                val coupons = name.lowercase().replaceFirst("coupon", "coupons")
+                mesbox("You need room in your inventory to take the rest of your $coupons.")
                 return
             }
+            // UNVERIFIED: no live capture of a coupon claim.
             mesbox("${course.masterName} hands you a reward: $name.")
         }
     }
