@@ -3,15 +3,15 @@ package org.rsmod.content.skills.construction.rooms
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onIfClose
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -59,7 +59,6 @@ class AchievementGalleryActions : PluginScript() {
         PohLocResolver.requireLocId("loc.poh_mounted_coins", op = 1, action = "Admire").let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("A mounted display of your wealth.") }
         }
-
     }
 
     private suspend fun ProtectedAccess.admire(message: String) {
@@ -183,6 +182,5 @@ class AchievementGalleryActions : PluginScript() {
             JewelleryDest("Draynor Village", CoordGrid(3104, 3249, 0)),
             JewelleryDest("Al Kharid", CoordGrid(3292, 3163, 0)),
         )
-
     }
 }

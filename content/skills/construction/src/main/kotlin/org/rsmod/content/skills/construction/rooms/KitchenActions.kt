@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBoost
@@ -9,7 +10,6 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -320,6 +320,5 @@ class KitchenActions : PluginScript() {
         val SINK_LOCS = listOf("loc.poh_sink_1", "loc.poh_sink_2", "loc.poh_sink_3", "loc.poh_sink_4")
 
         val BOILABLE_STOVES = listOf("loc.poh_stove_2", "loc.poh_stove_3", "loc.poh_stove_4", "loc.poh_stove_5", "loc.poh_stove_6", "loc.poh_stove_7")
-
     }
 }

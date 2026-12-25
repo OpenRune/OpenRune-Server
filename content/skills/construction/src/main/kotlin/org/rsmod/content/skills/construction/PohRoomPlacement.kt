@@ -15,12 +15,11 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.baseConstructionLvl
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.ui.ifSetEvents
-import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onIfModalButton
-import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.PohRoomRow
@@ -199,7 +198,6 @@ constructor(
                 val belowType = belowPacked shr 2
                 val belowRow = PohDefinitions.roomsByRoomType[belowType]
                 if (belowRow?.hasRoof != null && belowRow.hasRoof != 0) {
-
                 } else {
                     mes("You can't build a room that would have no room to support it."); return
                 }

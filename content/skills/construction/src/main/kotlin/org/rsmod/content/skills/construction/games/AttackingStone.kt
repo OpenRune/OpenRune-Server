@@ -9,13 +9,13 @@ import org.rsmod.api.combat.commons.styles.AttackStyle
 import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statAdvance
-import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onNpcHit

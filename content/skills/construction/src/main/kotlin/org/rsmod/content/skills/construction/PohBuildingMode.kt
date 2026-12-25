@@ -2,16 +2,15 @@ package org.rsmod.content.skills.construction
 
 import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
-import dev.or2.central.account.Rights
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.EnumHelper
+import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.events.interact.LocCategoryEvents
-import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -19,7 +18,6 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onCommand
-import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow

@@ -12,8 +12,8 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
-import org.rsmod.game.inv.Inventory
 import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
 
 @Singleton

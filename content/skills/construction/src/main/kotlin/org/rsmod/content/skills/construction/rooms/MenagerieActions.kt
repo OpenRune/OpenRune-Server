@@ -29,8 +29,8 @@ import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.type.getInvObj
 import org.rsmod.game.region.Region
+import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript

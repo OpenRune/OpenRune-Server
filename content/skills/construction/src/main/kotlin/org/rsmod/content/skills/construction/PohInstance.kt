@@ -8,10 +8,6 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.attr.AttributeKey
-import org.rsmod.api.table.FurnitureRow
-import org.rsmod.api.table.PohRoomRow
-import org.rsmod.api.table.construction.ConstructionHouseStyleRow
-import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.output.mes
@@ -20,7 +16,11 @@ import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
+import org.rsmod.api.table.FurnitureRow
+import org.rsmod.api.table.PohRoomRow
+import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocInfo

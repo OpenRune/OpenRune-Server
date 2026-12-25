@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.EnumHelper
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -16,7 +17,6 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext

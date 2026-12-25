@@ -1,10 +1,10 @@
 package org.rsmod.content.skills.construction.rooms
 
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
