@@ -1086,7 +1086,7 @@
       "image": "https://oldschool.runescape.wiki/images/thumb/Tolna_%28boy%29.png/48px-Tolna_%28boy%29.png?0e3b5"
     },
     "Salarin the twisted": {
-      "image": "https://oldschool.runescape.wiki/images/thumb/Salarin_the_twisted.png/48px-Salarin_the_twisted.png?079fa"
+      "image": "https://oldschool.runescape.wiki/images/thumb/Salarin_the_twisted.png/48px-Salarin_the_twisted.png?f8b63"
     },
     "Melzar the Mad": {
       "image": "https://oldschool.runescape.wiki/images/thumb/Melzar_the_Mad.png/48px-Melzar_the_Mad.png?b3424"
@@ -1492,6 +1492,27 @@
     },
     "Barracuda Trials": {
       "image": "https://oldschool.runescape.wiki/images/thumb/The_Tempor_Tantrum.png/48px-The_Tempor_Tantrum.png?0ab4e"
+    },
+    "Diamond dragon": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%2819%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%2819%29.png?80eb9"
+    },
+    "Grumm": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%2811%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%2811%29.png?645b4"
+    },
+    "King Horror": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%2814%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%2814%29.png?a8d55"
+    },
+    "Ripgut": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%284%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%284%29.png?3288b"
+    },
+    "Kroakar": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%281%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%281%29.png?a00c5"
+    },
+    "Mire Lord": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%288%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%288%29.png?66f7a"
+    },
+    "Necromancer Morvain": {
+      "image": "https://oldschool.runescape.wiki/images/thumb/Dungeons_of_Gielinor-_Rewards_and_Bosses_%2817%29.png/48px-Dungeons_of_Gielinor-_Rewards_and_Bosses_%2817%29.png?0de2f"
     }
   },
   "categories": {
@@ -1553,6 +1574,7 @@
       "Dessourt",
       "Dessous",
       "Dharok the Wretched",
+      "Diamond dragon",
       "Doom of Mokhaiotl",
       "Dreadnoth the Jellied",
       "Duke Sucellus",
@@ -1580,6 +1602,7 @@
       "Great Olm",
       "Grey golem",
       "Grotesque Guardians",
+      "Grumm",
       "Guthan the Infested",
       "Hespori",
       "Ice Troll King",
@@ -1593,18 +1616,22 @@
       "Karil the Tainted",
       "Kephri",
       "King Black Dragon",
+      "King Horror",
       "Koschei the deathless",
       "Kraken",
       "Kree'arra",
+      "Kroakar",
       "Lowerniel Drakan",
       "Mad Angel",
       "Maggot King",
       "Me",
       "Melzar the Mad",
+      "Mire Lord",
       "Moia",
       "Moons of Peril",
       "Moss Guardian",
       "Muttadile",
+      "Necromancer Morvain",
       "Nex",
       "Nezikchened",
       "Nylocas Vasilias",
@@ -1615,6 +1642,7 @@
       "Phantom Muspah",
       "Phosani's Nightmare",
       "Revenant maledictus",
+      "Ripgut",
       "Royal Titans",
       "Salarin the twisted",
       "Sarachnis",
@@ -1731,5 +1759,5 @@
       "Volcanic Mine"
     ]
   },
-  "fetched": "2026-12-21"
+  "fetched": "2026-12-25"
 }
