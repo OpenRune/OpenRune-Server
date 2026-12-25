@@ -4,6 +4,7 @@ import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 
 /** Death's Coffer: coins credited for items sacrificed to Death, spent only on death fees. */
 var Player.deathCoffer by intVarp("varp.death_coffer")
@@ -42,6 +43,31 @@ fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? {
     }
     player.coinsLost += fee
     return source
+}
+
+/**
+ * Takes an item retrieval service's [fee] and returns whether it could be covered. Unlike a grave's
+ * fee it is split over several sources, the coins held in the service's [storage] among them.
+ */
+internal fun ProtectedAccess.payRetrievalFee(fee: Int, storage: Inventory): Boolean {
+    // UNVERIFIED: the order beyond carried coins going before the stored ones.
+    val sources = listOf(inv, storage, bank)
+    val covered = player.deathCoffer.toLong() + sources.sumOf { it.count(COINS).toLong() }
+    if (covered < fee) {
+        return false
+    }
+    val fromCoffer = minOf(fee, player.deathCoffer)
+    player.deathCoffer -= fromCoffer
+    var left = fee - fromCoffer
+    for (source in sources) {
+        val taken = minOf(left, source.count(COINS))
+        if (taken > 0) {
+            invDel(source, COINS, taken, ignoreVirtualStorage = true)
+            left -= taken
+        }
+    }
+    player.coinsLost += fee
+    return true
 }
 
 fun deathFeeMessage(source: DeathFeeSource, fee: Int): String {

@@ -24,6 +24,7 @@ import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.content.other.gravestones.ItemRetrieval
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalChest
 import org.rsmod.content.raids.toa.raid.ToaRetrieval.retrievalLocked
 import org.rsmod.coroutine.GameCoroutine
@@ -492,7 +493,9 @@ class ToaRetrievalTest {
             object : MarketPrices {
                 override fun get(type: ItemServerType): Int? = prices[type.internalName]
             }
-        private val script = ToaRetrievalScript(marketPrices)
+        private val service = ToaRetrievalService(marketPrices)
+        private val retrieval = ItemRetrieval(marketPrices)
+        private val script = ToaRetrievalScript(retrieval, service)
 
         @OptIn(InternalApi::class)
         val player =
@@ -534,9 +537,13 @@ class ToaRetrievalTest {
             return ToaRetrieval.store(player, drops, marketPrices, protectItem)
         }
 
-        fun unlockOrTakeAll() = with(script) { access().unlockOrTakeAll() }
+        fun unlockOrTakeAll() =
+            with(retrieval) {
+                if (service.isLocked(player)) access().pay(service) else access().takeAll(service)
+            }
 
-        fun itemOp(slot: Int, op: IfButtonOp) = with(script) { access().itemOp(slot, op) }
+        fun itemOp(slot: Int, op: IfButtonOp) =
+            with(retrieval) { access().itemOp(service, slot, op) }
 
         fun give(into: Inventory, obj: String, count: Int) {
             var remaining = count
