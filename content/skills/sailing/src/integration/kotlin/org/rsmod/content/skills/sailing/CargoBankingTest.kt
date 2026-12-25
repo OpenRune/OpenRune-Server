@@ -6,6 +6,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -57,9 +58,8 @@ class CargoBankingTest {
         val jim = Crew.byKey("generic_1")
         waitWith(jim)
         player.opNpc3(dockNpc(jim))
-        advance(3)
+        advanceUntilMessage("There's no bank deposit box at this dock for your crew to use.")
 
-        assertMessageSent("There's no bank deposit box at this dock for your crew to use.")
         assertEquals(50, holds.first.count("obj.mcannonball"))
         assertEquals(0, bank().count("obj.mcannonball"))
     }
@@ -72,9 +72,8 @@ class CargoBankingTest {
         clearCrew()
         waitWith(weak.first())
         player.opNpc3(dockNpc(weak.first()))
-        advance(3)
+        advanceUntilMessage("Your crew needs a Deckhandiness of at least 2 to bank your cargo.")
 
-        assertMessageSent("Your crew needs a Deckhandiness of at least 2 to bank your cargo.")
         assertMessageNotSent("There's no bank deposit box at this dock for your crew to use.")
         assertEquals(50, holds.first.count("obj.mcannonball"))
         assertEquals(0, bank().count("obj.mcannonball"))
@@ -94,6 +93,12 @@ class CargoBankingTest {
         assertEquals(0, holds.first.count("obj.mcannonball"))
         assertEquals(50, bank().count("obj.mcannonball"))
     }
+
+    /** Each tick drops the last one's messages, so this looks after every tick. */
+    private fun GameTestScope.advanceUntilMessage(text: String) =
+        advanceUntil({ text in client.mapOf(MessageGame::message) }, timeoutTicks = 5) {
+            "Message not sent: $text"
+        }
 
     private fun deckhandiness(crew: Crewmate): Int =
         SailingCrewRow.all().firstOrNull { it.uniqueId == crew.id }?.statDeckhandiness ?: 1
