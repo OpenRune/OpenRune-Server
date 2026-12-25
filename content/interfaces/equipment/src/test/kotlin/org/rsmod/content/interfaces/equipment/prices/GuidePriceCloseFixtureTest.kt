@@ -6,7 +6,6 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -97,7 +96,7 @@ class GuidePriceCloseFixtureTest {
     }
 
     @Test
-    fun `a full destination still rejects a nonempty return without item loss`() {
+    fun `a full destination keeps every item in the checker`() {
         val f = Fixture()
         val checker = f.openChecker()
         f.player.inv.indices.forEach { f.player.inv[it] = InvObj("obj.logs") }
@@ -106,7 +105,7 @@ class GuidePriceCloseFixtureTest {
         val heldBefore = f.player.inv.toList()
         val checkerBefore = checker.toList()
 
-        assertThrows(IllegalStateException::class.java) { f.closeChecker() }
+        assertDoesNotThrow { f.closeChecker() }
 
         assertEquals(before, f.totals(checker))
         assertEquals(heldBefore, f.player.inv.toList())
@@ -114,7 +113,7 @@ class GuidePriceCloseFixtureTest {
     }
 
     @Test
-    fun `running out of space during return rolls back every item`() {
+    fun `running out of space during return keeps every item in the checker`() {
         val f = Fixture()
         val checker = f.openChecker()
         (0 until f.player.inv.size - 1).forEach { f.player.inv[it] = InvObj("obj.logs") }
@@ -124,7 +123,7 @@ class GuidePriceCloseFixtureTest {
         val heldBefore = f.player.inv.toList()
         val checkerBefore = checker.toList()
 
-        assertThrows(IllegalStateException::class.java) { f.closeChecker() }
+        assertDoesNotThrow { f.closeChecker() }
 
         assertEquals(before, f.totals(checker))
         assertEquals(heldBefore, f.player.inv.toList())
@@ -132,14 +131,14 @@ class GuidePriceCloseFixtureTest {
     }
 
     @Test
-    fun `stack overflow still rejects the return without wrapping or losing coins`() {
+    fun `stack overflow keeps the coins in the checker without wrapping`() {
         val f = Fixture()
         val checker = f.openChecker()
         f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE)
         checker[0] = InvObj("obj.coins", 1)
         val before = f.totals(checker)
 
-        assertThrows(IllegalStateException::class.java) { f.closeChecker() }
+        assertDoesNotThrow { f.closeChecker() }
 
         assertEquals(before, f.totals(checker))
         assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins"))
