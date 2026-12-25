@@ -88,15 +88,15 @@ public object DragonfireProtection {
             hasSuperAntifire(player) ||
             isProtectingFromMagic(player)
 
-    private fun hasAntifireShield(player: Player): Boolean =
+    public fun hasAntifireShield(player: Player): Boolean =
         antifireShields.any { it in player.worn }
 
-    private fun hasSuperAntifire(player: Player): Boolean =
+    public fun hasSuperAntifire(player: Player): Boolean =
         player.vars["varbit.super_antifire_potion"] > 0
 
-    private fun hasAntifire(player: Player): Boolean =
+    public fun hasAntifire(player: Player): Boolean =
         player.vars["varbit.antifire_potion"] > 0
 
-    private fun isProtectingFromMagic(player: Player): Boolean =
+    public fun isProtectingFromMagic(player: Player): Boolean =
         player.vars["varbit.prayer_protectfrommagic"] > 0
 }

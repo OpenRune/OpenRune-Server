@@ -70,3 +70,6 @@ valueType = "INT"
 "npc.toa_kephri_scarab_rangekite" = 1
 "npc.toa_kephri_guardian_melee" = 1
 "npc.toa_scabaras_scarab" = 1
+"npc.cerberus_sitting" = 1
+"npc.cerberus_attacking" = 1
+"npc.cerberus_resetting" = 1

@@ -1,0 +1,5 @@
+[gamevals.varn]
+cerberus_attacks = 108
+cerberus_lair_ticks = 109
+cerberus_posture_at = 110
+cerberus_dying = 111

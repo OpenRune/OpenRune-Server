@@ -1,0 +1,19 @@
+plugins {
+    id("base-conventions")
+}
+
+dependencies {
+    implementation(projects.api.bosses)
+    implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.config)
+    implementation(projects.api.death)
+    implementation(projects.api.npc)
+    implementation(projects.api.player)
+    implementation(projects.api.repo)
+    implementation(projects.api.script)
+    implementation(projects.content.travel.mapTransports)
+    implementation(projects.engine.annotations)
+    implementation(projects.engine.game)
+    implementation(projects.engine.map)
+    implementation(projects.engine.plugin)
+}

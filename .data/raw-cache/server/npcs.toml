@@ -1865,7 +1865,24 @@ inherit = "npc.cave_crawler_ice_2"
 [[npc]]
 id = "npc.cerberus_attacking"
 inherit = "npc.cerberus_attacking"
+huntMode = 8
+huntRange = 24
+maxRange = 24
+attackRange = 10
+wanderRange = 8
+respawnRate = 20
 [npc.params]
+"param.attack_melee"=50
+"param.defence_light"=100
+"param.defence_standard"=100
+"param.defence_heavy"=100
+"param.defend_anim"="seq.cerberus_defend"
+"param.death_anim"="seq.cerberus_death"
+"param.slayer_experience"=6900
+"param.dropped_remains"="obj.infernal_ashes"
+"param.poison_immunity"=1
+"param.venom_immunity"=2
+"param.burn_immunity"=1
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
@@ -1874,7 +1891,24 @@ inherit = "npc.cerberus_attacking"
 [[npc]]
 id = "npc.cerberus_resetting"
 inherit = "npc.cerberus_resetting"
+huntMode = 8
+huntRange = 24
+maxRange = 24
+attackRange = 10
+wanderRange = 8
+respawnRate = 20
 [npc.params]
+"param.attack_melee"=50
+"param.defence_light"=100
+"param.defence_standard"=100
+"param.defence_heavy"=100
+"param.defend_anim"="seq.cerberus_defend"
+"param.death_anim"="seq.cerberus_death"
+"param.slayer_experience"=6900
+"param.dropped_remains"="obj.infernal_ashes"
+"param.poison_immunity"=1
+"param.venom_immunity"=2
+"param.burn_immunity"=1
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
@@ -1883,11 +1917,35 @@ inherit = "npc.cerberus_resetting"
 [[npc]]
 id = "npc.cerberus_sitting"
 inherit = "npc.cerberus_sitting"
+huntMode = 8
+huntRange = 24
+maxRange = 24
+attackRange = 10
+wanderRange = 8
+respawnRate = 20
+timer = 1
 [npc.params]
+"param.attack_melee"=50
+"param.defence_light"=100
+"param.defence_standard"=100
+"param.defence_heavy"=100
+"param.defend_anim"="seq.cerberus_defend"
+"param.death_anim"="seq.cerberus_death"
+"param.slayer_experience"=6900
+"param.dropped_remains"="obj.infernal_ashes"
+"param.poison_immunity"=1
+"param.venom_immunity"=2
+"param.burn_immunity"=1
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.total_cerberus_kills"
+
+[[npc]]
+id = "npc.keeper_of_keys"
+inherit = "npc.keeper_of_keys"
+defaultMode = "None"
+respawnDir = "East"
 
 [[npc]]
 id = "npc.crypt_of_tonali_grimy_lizard"
