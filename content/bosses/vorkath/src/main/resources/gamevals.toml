@@ -1,2 +1,8 @@
 [gamevals.dbrow]
 instance_vorkath = 63232
+
+[gamevals.inv]
+vorkath_retrieval = 65525
+
+[gamevals.varp]
+vorkath_retrieval_locked = 65469

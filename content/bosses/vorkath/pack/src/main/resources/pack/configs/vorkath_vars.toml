@@ -1,0 +1,12 @@
+[[inventory]]
+id = "inv.vorkath_retrieval"
+size = 120
+scope = "Perm"
+stack = "Always"
+protect = false
+
+[[varp]]
+isServerOnly = true
+id = "varp.vorkath_retrieval_locked"
+scope = "Perm"
+transmit = "Never"

@@ -2,6 +2,9 @@ package org.rsmod.content.bosses.vorkath
 
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
+import org.rsmod.api.death.PlayerDeathHook
+import org.rsmod.api.death.PlayerDeathPreDropHook
+import org.rsmod.content.other.gravestones.RetrievalService
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.module.PluginModule
@@ -9,6 +12,9 @@ import org.rsmod.plugin.module.PluginModule
 internal class VorkathModule : PluginModule() {
     override fun bind() {
         addSetBinding<NpcAttackValidateHook>(VorkathAttackValidateHook::class.java)
+        addSetBinding<PlayerDeathHook>(VorkathDeathHook::class.java)
+        addSetBinding<PlayerDeathPreDropHook>(TorfinnRetrieval::class.java)
+        addSetBinding<RetrievalService>(TorfinnRetrieval::class.java)
     }
 }
 
