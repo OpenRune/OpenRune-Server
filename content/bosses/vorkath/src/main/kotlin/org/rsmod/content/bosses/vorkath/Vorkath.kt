@@ -487,8 +487,19 @@ constructor(
         anim("seq.ds2_vorkath_death")
         delay(DEATH_TICKS)
 
-        npcDeath.spawnDrops(this, tiles.loot(npc.spawnCoords, target?.coords ?: npc.spawnCoords))
+        spawnLoot(target)
         sleepAgain(npc, target)
+    }
+
+    private fun StandardNpcAccess.spawnLoot(target: Player?) {
+        val coords = tiles.loot(npc.spawnCoords, target?.coords ?: npc.spawnCoords)
+        val usualDuration = target?.lootDropDuration
+        target?.lootDropDuration = LOOT_TICKS
+        try {
+            npcDeath.spawnDrops(this, coords)
+        } finally {
+            target?.lootDropDuration = usualDuration
+        }
     }
 
     private fun sleepAgain(npc: Npc, target: Player?) {
@@ -519,7 +530,8 @@ constructor(
         private const val ACID_ATTACK_DELAY = 33
         private const val SPITS = 25
         private const val RISE_TICKS = 7
-        private const val DEATH_TICKS = 5
+        private const val DEATH_TICKS = 6
+        private const val LOOT_TICKS = 18_000
         private const val CRATER_RADIUS = 16
 
         private const val SPAWN_DUE_TICKS = 12
