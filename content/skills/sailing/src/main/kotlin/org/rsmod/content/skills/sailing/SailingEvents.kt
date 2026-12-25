@@ -22,7 +22,10 @@ public enum class BoatLeftReason {
     /** The logout button: the boat is saved to come back with them. */
     LoggedOut,
 
-    /** The connection dropped: the boat is saved, as on [LoggedOut], but nothing else is. */
+    /**
+     * Any other logout (idle kick, lost connection, server shutdown): the boat is saved, as on
+     * [LoggedOut], but nothing else is.
+     */
     Disconnected,
 
     /** An escape at sea, or a capsize. */

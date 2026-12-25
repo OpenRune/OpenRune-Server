@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -151,6 +152,37 @@ class SailingScriptTest {
             assertNull(back.dockedAt)
             assertEquals(1, player.vars["varbit.sailing_boarded_boat"])
         }
+
+    @Test
+    fun GameTestState.`the logout button leaves the boat as logged out`() = runSailingTest { _ ->
+        val reasons = mutableListOf<BoatLeftReason>()
+        eventBus.subscribeUnbound(BoatLeft::class.java) { reasons += reason }
+        boardAtPort()
+        advanceUntil({ !player.isLogoutBlocked() })
+
+        player.withProtectedAccess { logOut() }
+        advanceUntil({ player.loggingOut }, timeoutTicks = 5)
+
+        assertEquals(listOf(BoatLeftReason.LoggedOut), reasons)
+    }
+
+    @Test
+    fun GameTestState.`a server shutdown does not leave the boat as logged out`() =
+        runSailingTest { _ ->
+            val reasons = mutableListOf<BoatLeftReason>()
+            eventBus.subscribeUnbound(BoatLeft::class.java) { reasons += reason }
+            boardAtPort()
+
+            player.pendingShutdown = true
+            advanceUntil({ player.loggingOut }, timeoutTicks = 5)
+
+            assertEquals(listOf(BoatLeftReason.Disconnected), reasons)
+        }
+
+    private fun GameTestScope.boardAtPort() {
+        player.opLoc1(placeMapLoc(port.gangplank, "loc.sailing_gangplank_port_sarim"))
+        advanceUntil({ player.worldEntity != null }, timeoutTicks = 10)
+    }
 
     @Test
     fun GameTestState.`an account saved aboard with no boat to go back to stands ashore`() =
