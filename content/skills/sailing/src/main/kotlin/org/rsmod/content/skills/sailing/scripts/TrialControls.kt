@@ -341,7 +341,7 @@ constructor(
 
     fun couponOwed(player: Player): Int = player.vars[BarracudaTrials.VARP_COUPON_OWED]
 
-    /** Hands back coupons kept for a full pack and bank, as many as the pack has room for. */
+    /** Hands back coupons kept for a full pack, as many as the pack has room for. */
     suspend fun Dialogue.handBackCoupons(course: TrialCourse) {
         val coupon = course.coupon ?: return
         val player = access.player
