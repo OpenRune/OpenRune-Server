@@ -117,7 +117,7 @@ class ShipyardTest {
     fun GameTestState.`a shipwright builds a facility for its fee below the Construction level`() =
         runShipyardTest(BoatType.Skiff) { boats ->
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
-            val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
+            val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee)
             val xp = player.statMap.getXP("stat.construction")
             openHotspot(spot, placeholder)
@@ -134,7 +134,7 @@ class ShipyardTest {
     fun GameTestState.`a shipwright's fee the player can't pay keeps their coins and materials`() =
         runShipyardTest(BoatType.Skiff) { boats ->
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
-            val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
+            val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee - 1)
             openHotspot(spot, placeholder)
             trigger(facility.row)
@@ -150,7 +150,7 @@ class ShipyardTest {
     fun GameTestState.`a build short of its last material keeps the full fee and the earlier materials`() =
         runShipyardTest(BoatType.Skiff) { boats ->
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats, minMaterials = 2)
-            val fee = checkNotNull(enum<Int, Int>("enum_5901")[facility.constructionLevel])
+            val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee)
             val lastSlot = 3 + facility.materials.lastIndex
             val (shortObj, shortCount) = facility.materials.last()
