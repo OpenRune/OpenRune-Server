@@ -18,10 +18,12 @@ class VorkathTilesTest {
         offset(tile).let { (dx, dz) -> dx in 0..6 && dz in 0..6 }
 
     @Test
-    fun `shots leave from the side of the body facing the player`() {
-        assertEquals(1 to 1, offset(open.head(SW, SW.translate(-3, -3))))
-        assertEquals(3 to 1, offset(open.head(SW, SW.translate(3, -5))))
-        assertEquals(5 to 5, offset(open.head(SW, SW.translate(9, 4))))
+    fun `shots leave from halfway to the player, up to two tiles from the centre`() {
+        assertEquals(3 to 1, offset(open.head(SW, SW.translate(2, -3))))
+        assertEquals(2 to 1, offset(open.head(SW, SW.translate(1, -5))))
+        assertEquals(1 to 4, offset(open.head(SW, SW.translate(-5, 6))))
+        assertEquals(1 to 2, offset(open.head(SW, SW.translate(-3, 1))))
+        assertEquals(4 to 1, offset(open.head(SW, SW.translate(6, -2))))
     }
 
     @Test

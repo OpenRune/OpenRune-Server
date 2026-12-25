@@ -7,12 +7,12 @@ import org.rsmod.map.CoordGrid
 
 /** Picks crater tiles, measured from the south-west corner of Vorkath's body ([sw] below). */
 internal class VorkathTiles(private val blocked: (CoordGrid) -> Boolean) {
-    /** Where projectiles leave from: the side of the body his head is turned to. */
+    /** Where projectiles leave from: halfway to the player, no further than his head reaches. */
     fun head(sw: CoordGrid, target: CoordGrid): CoordGrid {
         val centre = sw.translate(CENTRE, CENTRE)
         return centre.translate(
-            HEAD_REACH * (target.x - centre.x).sign,
-            HEAD_REACH * (target.z - centre.z).sign,
+            ((target.x - centre.x) / 2).coerceIn(-HEAD_REACH, HEAD_REACH),
+            ((target.z - centre.z) / 2).coerceIn(-HEAD_REACH, HEAD_REACH),
         )
     }
 
