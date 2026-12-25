@@ -1,7 +1,13 @@
 package org.rsmod.content.areas.city.ardougne.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
@@ -106,10 +112,17 @@ class Civilian @Inject constructor(private val care: CatCare) : PluginScript() {
             return
         }
         val runes = runes(player)
-        if (!invDel(inv, cat.obj, 1).success) {
+        val sale =
+            player.invTransaction(inv) {
+                val target = select(inv)
+                delete(target, cat.obj.asRSCM(RSCMType.OBJ), count = 1)
+                add(target, DEATH_RUNE.asRSCM(RSCMType.OBJ), count = runes)
+            }
+        if (!sale.success) {
+            // UNVERIFIED: Full death rune stack refusal (guess).
+            mes("You don't have enough inventory space.")
             return
         }
-        invAdd(inv, DEATH_RUNE, runes)
         startDialogue(npc) {
             mesbox("You hand over the cat. You are given $runes Death Runes.")
             chatNpc(happy, "Great, thanks for that!")
