@@ -1,0 +1,516 @@
+id = 9
+name = "Wilderness"
+started = "varbit.started_wilderness_diary"
+taskmaster = "npc.lesser_fanatic_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.wilderness_easy_count"
+complete = "varbit.wilderness_diary_easy_complete"
+claimed = "varbit.wilderness_easy_reward"
+reward = "obj.wilderness_sword_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Cast Low Alchemy at the Fountain of Rune."
+varp = "varp.wilderness_achievement_diary"
+bit = 1
+
+[[tier.task.step]]
+trigger = "alchemy"
+box = [[3366, 3890, 3380, 3902]]
+high = false
+
+[[tier.task]]
+text = "Enter the Wilderness from the Ardougne or Edgeville lever."
+varp = "varp.wilderness_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "interact"
+loc = ["loc.edgeville_wildy_lever", "loc.wildinlever"]
+
+[[tier.task]]
+text = "Pray at the Chaos Altar in the Western Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.chaosaltar"
+box = [[2940, 3812, 2962, 3830]]
+
+[[tier.task]]
+text = "Enter the Chaos Runecrafting temple."
+varp = "varp.wilderness_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2240, 4800, 2303, 4863]]
+
+[[tier.task]]
+text = "Kill a Mammoth in the Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Mammoth"
+box = [[2943, 3522, 3393, 3978]]
+
+[[tier.task]]
+text = "Kill an Earth Warrior in the Wilderness beneath Edgeville."
+varp = "varp.wilderness_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Earth warrior"
+box = [[3067, 9821, 3288, 10000]]
+
+[[tier.task]]
+text = "Restore some prayer points at the demonic ruins."
+varp = "varp.wilderness_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "demonic_ruins"
+
+[[tier.task]]
+text = "Enter the King Black Dragon's lair."
+varp = "varp.wilderness_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2250, 4675, 2295, 4720]]
+
+[[tier.task]]
+text = "Collect 5 Red spiders' eggs from the Wilderness"
+varp = "varp.wilderness_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.red_spiders_eggs"
+box = [[3113, 9946, 3132, 9962]]
+counter = "varbit.diary_wilderness_easy_9"
+count = 5
+
+[[tier.task]]
+text = "Mine some Iron ore in the Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 10
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.iron_ore"
+box = [[2943, 3522, 3393, 3978]]
+
+[[tier.task]]
+text = "Have the Mage of Zamorak teleport you to the Abyss."
+varp = "varp.wilderness_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "abyss_teleport"
+
+[[tier.task]]
+text = "Equip any team cape in the Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "equip"
+box = [[2943, 3522, 3393, 3978]]
+wearing = [
+    [
+        "obj.wilderness_cape_1",
+        "obj.wilderness_cape_2",
+        "obj.wilderness_cape_3",
+        "obj.wilderness_cape_4",
+        "obj.wilderness_cape_5",
+        "obj.wilderness_cape_6",
+        "obj.wilderness_cape_7",
+        "obj.wilderness_cape_8",
+        "obj.wilderness_cape_9",
+        "obj.wilderness_cape_10",
+        "obj.wilderness_cape_11",
+        "obj.wilderness_cape_12",
+        "obj.wilderness_cape_13",
+        "obj.wilderness_cape_14",
+        "obj.wilderness_cape_15",
+        "obj.wilderness_cape_16",
+        "obj.wilderness_cape_17",
+        "obj.wilderness_cape_18",
+        "obj.wilderness_cape_19",
+        "obj.wilderness_cape_20",
+        "obj.wilderness_cape_21",
+        "obj.wilderness_cape_22",
+        "obj.wilderness_cape_23",
+        "obj.wilderness_cape_24",
+        "obj.wilderness_cape_25",
+        "obj.wilderness_cape_26",
+        "obj.wilderness_cape_27",
+        "obj.wilderness_cape_28",
+        "obj.wilderness_cape_29",
+        "obj.wilderness_cape_30",
+        "obj.wilderness_cape_31",
+        "obj.wilderness_cape_32",
+        "obj.wilderness_cape_33",
+        "obj.wilderness_cape_34",
+        "obj.wilderness_cape_35",
+        "obj.wilderness_cape_36",
+        "obj.wilderness_cape_37",
+        "obj.wilderness_cape_38",
+        "obj.wilderness_cape_39",
+        "obj.wilderness_cape_40",
+        "obj.wilderness_cape_41",
+        "obj.wilderness_cape_42",
+        "obj.wilderness_cape_43",
+        "obj.wilderness_cape_44",
+        "obj.wilderness_cape_45",
+        "obj.wilderness_cape_46",
+        "obj.wilderness_cape_47",
+        "obj.wilderness_cape_48",
+        "obj.wilderness_cape_49",
+        "obj.wilderness_cape_50",
+    ],
+]
+
+[[tier]]
+name = "Medium"
+count = "varbit.wilderness_med_count"
+complete = "varbit.wilderness_diary_medium_complete"
+claimed = "varbit.wilderness_medium_reward"
+reward = "obj.wilderness_sword_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Mine some Mithril ore in the wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mithril_ore"
+box = [[2943, 3522, 3393, 3978]]
+
+[[tier.task]]
+text = "Chop some yew logs from a fallen Ent."
+varp = "varp.wilderness_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "ent_logs:obj.cert_yew_logs"
+box = [[2943, 3522, 3393, 3978]]
+
+[[tier.task]]
+text = "Enter the Wilderness Godwars Dungeon."
+varp = "varp.wilderness_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3014, 10115, 3076, 10177]]
+
+[[tier.task]]
+text = "Complete a lap of the Wilderness Agility course."
+varp = "varp.wilderness_achievement_diary"
+bit = 16
+
+[[tier.task]]
+text = "Kill a Green Dragon."
+varp = "varp.wilderness_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Green dragon"
+
+[[tier.task]]
+text = "Kill an Ankou in the Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Ankou"
+box = [[2943, 3522, 3393, 3978], [3327, 10043, 3456, 10165]]
+
+[[tier.task]]
+text = "Charge an Earth Orb."
+varp = "varp.wilderness_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.60_charge_earth_orb"
+
+[[tier.task]]
+text = "Kill a Bloodveld in the Wilderness Godwars Dungeon."
+varp = "varp.wilderness_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Bloodveld"
+box = [[3014, 10115, 3076, 10177]]
+
+[[tier.task]]
+text = "Talk to the Emblem Trader in Edgeville about emblems. (He's just north of the bank)"
+varp = "varp.wilderness_achievement_diary"
+bit = 22
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Emblem Trader"
+box = [[3085, 3490, 3105, 3515]]
+option = 1
+
+[[tier.task]]
+text = "Smith a Golden helmet in the Resource Area."
+varp = "varp.wilderness_achievement_diary"
+bit = 23
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.dwarf_goldrock_helmet"
+box = [[3174, 3924, 3196, 3944]]
+
+[[tier.task]]
+text = "Open the Muddy Chest in the lava maze."
+varp = "varp.wilderness_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.uncut_ruby"
+box = [[3083, 3853, 3095, 3865]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.wilderness_hard_count"
+complete = "varbit.wilderness_diary_hard_complete"
+claimed = "varbit.wilderness_hard_reward"
+reward = "obj.wilderness_sword_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Cast any of the 3 God spells against another player in the Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "god_spell_player"
+box = [[2943, 3522, 3393, 3978]]
+
+[[tier.task]]
+text = "Charge an Air Orb."
+varp = "varp.wilderness_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.66_charge_air_orb"
+
+[[tier.task]]
+text = "Catch a Black Salamander in the Wilderness."
+varp = "varp.wilderness_achievement_diary"
+bit = 27
+
+[[tier.task]]
+text = "Smith an Adamant scimitar in the Resource Area."
+varp = "varp.wilderness_achievement_diary"
+bit = 28
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.adamant_scimitar"
+box = [[3174, 3924, 3196, 3944]]
+
+[[tier.task]]
+text = "Kill a Lava Dragon."
+varp = "varp.wilderness_achievement_diary"
+bit = 29
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Lava dragon"
+
+[[tier.task]]
+text = "Kill the Chaos Elemental."
+varp = "varp.wilderness_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Chaos Elemental"
+
+[[tier.task]]
+text = "Kill the Crazy Arc., Chaos Fanatic & Scorpia."
+varp = "varp.wilderness_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Crazy archaeologist"
+counter = "varbit.diary_wilderness_hard_7_step1"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Chaos Fanatic"
+counter = "varbit.diary_wilderness_hard_7_step2"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Scorpia"
+counter = "varbit.diary_wilderness_hard_7_step3"
+
+[[tier.task]]
+text = "Take the agility shortcut from Trollheim into the Wilderness."
+varp = "varp.wilderness_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.trollheim_wildy_climb_rocks"
+stat = "stat.agility"
+level = 64
+
+[[tier.task]]
+text = "Kill a Spiritual warrior in the Wilderness Godwars Dungeon."
+varp = "varp.wilderness_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Spiritual warrior"
+box = [[3014, 10115, 3076, 10177]]
+
+[[tier.task]]
+text = "Fish some Raw Lava Eel in the Wilderness."
+varp = "varp.wilderness_achievement_diary2"
+bit = 2
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_lava_eel"
+box = [[2943, 3522, 3393, 3978]]
+
+[[tier]]
+name = "Elite"
+count = "varbit.wilderness_elite_count"
+complete = "varbit.wilderness_diary_elite_complete"
+claimed = "varbit.wilderness_elite_reward"
+reward = "obj.wilderness_sword_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Kill Callisto, Venenatis & Vet'ion."
+varp = "varp.wilderness_achievement_diary2"
+bit = 3
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Callisto", "Artio"]
+counter = "varbit.diary_wilderness_elite_1_step1"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Venenatis", "Spindel"]
+counter = "varbit.diary_wilderness_elite_1_step2"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Vet'ion", "Calvar'ion"]
+counter = "varbit.diary_wilderness_elite_1_step3"
+
+[[tier.task]]
+text = "Teleport to Ghorrock."
+varp = "varp.wilderness_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.96_ghorrock_teleport"
+
+[[tier.task]]
+text = "Fish and Cook a Dark Crab in the Resource Area."
+varp = "varp.wilderness_achievement_diary2"
+bit = 7
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_dark_crab"
+box = [[3174, 3924, 3196, 3944]]
+counter = "varbit.diary_wilderness_elite_3_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.dark_crab"
+box = [[3174, 3924, 3196, 3944]]
+counter = "varbit.diary_wilderness_elite_3_step2"
+
+[[tier.task]]
+text = "Smith a rune scimitar from scratch in the Resource Area."
+varp = "varp.wilderness_achievement_diary2"
+bit = 8
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.runite_bar"
+box = [[3174, 3924, 3196, 3944]]
+counter = "varbit.diary_wilderness_elite_4_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.rune_scimitar"
+box = [[3174, 3924, 3196, 3944]]
+counter = "varbit.diary_wilderness_elite_4_step2"
+
+[[tier.task]]
+text = "Steal from the Rogues' chest."
+varp = "varp.wilderness_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "chest:loc.wilderness_rogue_chest"
+stat = "stat.thieving"
+level = 84
+
+[[tier.task]]
+text = "Slay a spiritual mage inside the wilderness Godwars Dungeon."
+varp = "varp.wilderness_achievement_diary2"
+bit = 10
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Spiritual mage"
+box = [[3014, 10115, 3076, 10177]]
+
+[[tier.task]]
+text = "Cut and burn some magic logs in the Resource Area."
+varp = "varp.wilderness_achievement_diary2"
+bit = 11
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.magic_logs"
+box = [[3174, 3924, 3196, 3944]]
+counter = "varbit.diary_wilderness_elite_7_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.magic_logs"
+box = [[3174, 3924, 3196, 3944]]
+counter = "varbit.diary_wilderness_elite_7_step2"

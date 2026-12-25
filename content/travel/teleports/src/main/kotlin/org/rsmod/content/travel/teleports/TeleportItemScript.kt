@@ -8,6 +8,7 @@ import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.hook.PlayerTeleportValidator
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
@@ -75,17 +76,19 @@ constructor(
             }
         } else if (menuOp != -1) {
             onHeldOp(menuOp, obj) { inv, slot -> menu(item, inv, slot) }
-            onOpHeldSubOp(obj) { event ->
-                if (event.op.slot != menuOp + 1) {
-                    mes("That option is not available yet.")
-                    return@onOpHeldSubOp
+            if (item.destinations.size > 1) {
+                onOpHeldSubOp(obj) { event ->
+                    if (event.op.slot != menuOp + 1) {
+                        mes("That option is not available yet.")
+                        return@onOpHeldSubOp
+                    }
+                    val destination = item.destinations.getOrNull(event.subop)
+                    if (destination == null) {
+                        logger.warn { "Unknown sub-op ${event.subop} on $obj" }
+                        return@onOpHeldSubOp
+                    }
+                    teleport(item, event.inventory, event.slot, destination)
                 }
-                val destination = item.destinations.getOrNull(event.subop)
-                if (destination == null) {
-                    logger.warn { "Unknown sub-op ${event.subop} on $obj" }
-                    return@onOpHeldSubOp
-                }
-                teleport(item, event.inventory, event.slot, destination)
             }
         } else {
             logger.warn { "No teleport op on $obj: $ops" }
@@ -253,6 +256,7 @@ constructor(
         telejump(destination.coords, TeleportType.Exempt)
         anim(TELEPORT_END_ANIM)
         item.arriveMessage?.let(::mes)
+        publish(PlayerActivityEvent(player, "item_teleport:${destination.name}"))
     }
 
     private suspend fun ProtectedAccess.confirmWilderness(destination: TeleportDestination) =

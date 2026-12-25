@@ -1,0 +1,53 @@
+[[varp]]
+isServerOnly = true
+id = "varp.balloon_log_storage"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.balloon_log_storage_2"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.balloon_stored_logs"
+varp = "varp.balloon_log_storage"
+startBit = 0
+endBit = 6
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.balloon_stored_oak_logs"
+varp = "varp.balloon_log_storage"
+startBit = 7
+endBit = 13
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.balloon_stored_willow_logs"
+varp = "varp.balloon_log_storage"
+startBit = 14
+endBit = 20
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.balloon_stored_yew_logs"
+varp = "varp.balloon_log_storage"
+startBit = 21
+endBit = 27
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.balloon_stored_magic_logs"
+varp = "varp.balloon_log_storage_2"
+startBit = 0
+endBit = 6
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.balloon_storage_first"
+varp = "varp.balloon_log_storage_2"
+startBit = 7
+endBit = 7

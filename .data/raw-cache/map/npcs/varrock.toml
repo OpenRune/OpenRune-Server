@@ -463,10 +463,6 @@ npc = "npc.zaff"
 coords = "0_50_53_3_41"
 
 [[spawn]]
-npc = "npc.zep_assist_varr"
-coords = "0_51_54_35_24"
-
-[[spawn]]
 npc = "npc.zep_multi_assistant_varr"
 coords = "0_51_54_34_27"
 

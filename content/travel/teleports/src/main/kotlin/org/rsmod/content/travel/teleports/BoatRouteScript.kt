@@ -2,6 +2,7 @@ package org.rsmod.content.travel.teleports
 
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -70,6 +71,10 @@ class BoatRouteScript : PluginScript() {
             mes("You pay the boarding charge of $fare coins.")
         }
         ride(route.destination(), DEPART_MESSAGE)
+        if (coords == route.destination) {
+            publish(PlayerActivityEvent(player, "ship:${route.name}"))
+            publish(PlayerActivityEvent(player, "sailed_with:${route.target()}:${route.name}"))
+        }
     }
 
     private fun ProtectedAccess.hasKaramjaGloves(): Boolean =

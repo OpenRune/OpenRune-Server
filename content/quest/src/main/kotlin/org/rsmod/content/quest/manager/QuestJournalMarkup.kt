@@ -5,7 +5,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.FontType
 import java.nio.charset.Charset
 
-internal fun journalLines(text: String): List<String> = text.lines().flatMap(::journalLine)
+fun journalLines(text: String): List<String> = text.lines().flatMap(::journalLine)
 
 private class Glyph(
     val text: String,
