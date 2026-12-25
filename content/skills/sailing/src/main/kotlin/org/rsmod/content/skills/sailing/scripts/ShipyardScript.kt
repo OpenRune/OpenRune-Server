@@ -91,7 +91,8 @@ constructor(
     private lateinit var assistanceFees: EnumTypeMap<Int, Int>
 
     override fun ScriptContext.startup() {
-        assistanceFees = enum("enum_5901")
+        // By id: cache enums have no gameval name to look up.
+        assistanceFees = enum(5901)
         entrance.customise = { port -> chooseAndEnter(port) }
         for (port in SailingPorts.shipwrights) {
             val npc = port.shipwright ?: continue
