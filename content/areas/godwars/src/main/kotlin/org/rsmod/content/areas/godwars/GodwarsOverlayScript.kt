@@ -108,6 +108,7 @@ constructor(
                 "varbit.godwars_counter_armadyl",
                 "varbit.godwars_counter_saradomin",
                 "varbit.godwars_counter_zamorak",
+                "varbit.godwars_counter_zaros",
             )
 
         val BOSS_INSTANCE_ROWS =
