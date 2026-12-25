@@ -186,26 +186,30 @@ class GravestoneScript @Inject constructor(private val graves: Gravestones) : Pl
         sendFee()
     }
 
+    /** Moves what fits out of the grave's [slot]; false if the inv filled up before it was empty. */
     private fun ProtectedAccess.moveToInv(slot: Int): Boolean {
-        val obj = player.grave[slot] ?: return true
-        val type = getInvObj(obj)
-        val single = obj.count == 1 || (type.isStackable && obj.id !in player.inv.map { it?.id })
-        val intoSlot = if (single) GraveLayout.invSlot(player, obj.id) else null
-        val result =
-            invMoveFromSlot(
-                from = player.grave,
-                into = player.inv,
-                fromSlot = slot,
-                count = obj.count,
-                intoSlot = intoSlot,
-            )
-        if (result.failure) {
-            return false
+        while (true) {
+            val obj = player.grave[slot] ?: return true
+            // A transfer copies one obj's vars, so grouped charged objs move one at a time.
+            val count = if (obj.vars != 0) 1 else obj.count
+            val single = count == 1 || (getInvObj(obj).isStackable && obj.id !in player.inv.map { it?.id })
+            val intoSlot = if (single) GraveLayout.invSlot(player, obj.id) else null
+            val result =
+                invMoveFromSlot(
+                    from = player.grave,
+                    into = player.inv,
+                    fromSlot = slot,
+                    count = count,
+                    intoSlot = intoSlot,
+                    strict = false,
+                )
+            if (result.failure) {
+                return false
+            }
+            if (intoSlot != null) {
+                GraveLayout.consumeInv(player, intoSlot)
+            }
         }
-        if (intoSlot != null) {
-            GraveLayout.consumeInv(player, intoSlot)
-        }
-        return true
     }
 
     private fun ProtectedAccess.reequipWorn() {
