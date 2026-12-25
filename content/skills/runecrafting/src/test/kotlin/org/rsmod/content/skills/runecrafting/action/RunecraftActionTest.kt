@@ -28,6 +28,7 @@ import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombina
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
+import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
 import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
@@ -158,6 +159,29 @@ class RunecraftActionTest {
     }
 
     @Test
+    fun `banked pouch does not supply essence to the altar`() {
+        val f = Fixture()
+        val player = f.player
+        val mediumPouch = checkNotNull(Tier.Medium.degradedItem)
+        val essence = EssencePouch.PURE_ESSENCE
+        f.give(Tier.Small.intactItem)
+        f.run { bank[0] = InvObj(mediumPouch) }
+        EssencePouch.depositUpTo(player, Tier.Medium, 3)
+        EssencePouch.setStoredEssenceType(player, Tier.Medium, essence)
+
+        assertEquals(0, EssencePouch.storedAmountForType(player, essence))
+        assertEquals(0, EssencePouch.removeStoredForType(player, essence, 3))
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+        assertEquals(essence, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+
+        f.give(essence)
+        f.air()
+        assertEquals(10, f.count(AIR))
+        assertEquals(0, f.count(essence))
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+    }
+
+    @Test
     fun `repair preserves essence in degraded and intact pouches`() {
         val f = Fixture()
         val player = f.player
@@ -201,7 +225,7 @@ class RunecraftActionTest {
             assignUid()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory("inv.inv", 28)
+            inv = Inventory("inv.inv", 28).also { it.owner = this }
             worn = Inventory("inv.worn", 14)
             statMap.setXP(STAT, 13_034_431)
             statMap.setBaseLevel(STAT, 99)
@@ -284,7 +308,7 @@ class RunecraftActionTest {
             }
             val oldStorage = InvVirtualStorageHolder.instance
             RESTORED += { InvVirtualStorageHolder.instance = oldStorage }
-            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
+            with(InvTransactionsScript(PlayerItemStorage(setOf(EssencePouchStorageHook())))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }
         }
