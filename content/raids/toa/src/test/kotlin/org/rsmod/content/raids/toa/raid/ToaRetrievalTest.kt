@@ -469,6 +469,17 @@ class ToaRetrievalTest {
     }
 
     @Test
+    fun `an old save's ambiguous grave is told to keep its overflow`() {
+        val f = Fixture()
+        f.loadOldSave(CANNONBALL to 500)
+        f.standGrave()
+
+        f.login()
+
+        assertEquals(1, f.player.vars["varp.gravestone_keeps_overflow"])
+    }
+
+    @Test
     fun `logging in without chest items creates no chest`() {
         val f = Fixture()
         f.loadOldSave(CANNONBALL to 500)

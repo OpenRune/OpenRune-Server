@@ -12,6 +12,7 @@ import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.DeathGrave
 import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathContext
@@ -27,6 +28,7 @@ import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.death.plugin.StandardPvmDeathHook
 import org.rsmod.api.player.SupplyItems
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.input.PlayerInput
 import org.rsmod.api.player.queueDeath
 import org.rsmod.api.player.ui.ifSetEvents
@@ -414,6 +416,36 @@ class GravestonesTest {
             assertEquals(lost.toSet(), player.deathOffice.filterNotNull { true }.toSet())
             assertNull(player.graveCoords)
             assertEquals(0, player.graveDuration)
+        }
+
+    @OptIn(InternalApi::class)
+    @Test
+    fun GameTestState.`a grave that keeps its overflow loses nothing to a full Death's Office`() =
+        runGraveTest { deps ->
+            val filler = firstObjTypes(player.deathOffice.size + 2) { !it.isStackable }
+            val held = filler.drop(2)
+            for ((slot, type) in held.withIndex()) {
+                player.deathOffice[slot] = InvObj(type, 1)
+            }
+            val before = player.deathOffice.filterNotNull { true }.toSet()
+            val lost = filler.take(2).map { InvObj(it, 1) }
+            deps.graves.store(player, DEATH, DeathGrave(), lost)
+            VarPlayerIntMapSetter.set(player, "varp.gravestone_keeps_overflow", 1)
+
+            deps.graves.expire(player)
+
+            assertEquals(lost.toSet(), player.grave.filterNotNull { true }.toSet())
+            assertEquals(before, player.deathOffice.filterNotNull { true }.toSet())
+            assertNotNull(player.graveCoords)
+            assertEquals(Gravestones.DURATION, player.graveDuration)
+
+            player.deathOffice.fillNulls()
+            deps.graves.expire(player)
+
+            assertTrue(player.grave.isEmpty())
+            assertEquals(lost.toSet(), player.deathOffice.filterNotNull { true }.toSet())
+            assertNull(player.graveCoords)
+            assertEquals(0, player.vars["varp.gravestone_keeps_overflow"])
         }
 
     @Test

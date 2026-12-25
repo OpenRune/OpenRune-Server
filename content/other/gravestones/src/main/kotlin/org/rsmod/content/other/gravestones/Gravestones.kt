@@ -12,6 +12,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.typeCoordVarp
@@ -76,6 +77,12 @@ internal var Player.graveNpc: NpcUid?
     set(value) = VarPlayerIntMapSetter.set(this, NPC_VARP, value?.packed ?: 0)
 private var Player.creationDeathCoord by typeCoordVarp("varp.gravestone_creation_death_coord")
 private var Player.hasMerged by boolVarBit("varbit.gravestone_has_merged")
+
+/**
+ * The grave may hold objs that must never be deleted (an old save's Tombs chest), so what Death's
+ * Office has no room for stays in the grave. Cleared with the grave.
+ */
+private var Player.keepsOverflow by boolVarp("varp.gravestone_keeps_overflow")
 private var Player.feeUnder100k by intVarBit("varbit.gravestone_feethreshold_under100k")
 private var Player.feeUnder1m by intVarBit("varbit.gravestone_feethreshold_under1m")
 private var Player.feeUnder10m by intVarBit("varbit.gravestone_feethreshold_under10m")
@@ -190,7 +197,7 @@ constructor(
         }
         storeInGrave(grave, emptyList(), ::value)
         if (toOffice.isNotEmpty()) {
-            sendToOffice(player, toOffice)
+            storeInGrave(grave, sendToOffice(player, toOffice), ::value)
             // Before "Oh dear, you are dead!".
             player.mes(PRUNED_MESSAGE)
         }
@@ -208,18 +215,30 @@ constructor(
         player.mes(EXPIRED_MESSAGE)
         val items = player.grave.filterNotNull { true }
         player.grave.fillNulls()
-        sendToOffice(player, items)
-        remove(player)
+        val unsent = sendToOffice(player, items)
+        if (unsent.isEmpty()) {
+            remove(player)
+            return
+        }
+        storeInGrave(player.grave, unsent, ::value)
+        player.graveDuration = DURATION
+        spawn(player)
+        player.mes(OFFICE_FULL_MESSAGE)
     }
 
     /**
      * Death's Office holds 120 slots; "items from an expired gravestone [are] deleted when the
-     * limit is reached".
+     * limit is reached". Returns what the grave has to keep instead, which is nothing unless it
+     * keeps its overflow.
      */
-    private fun sendToOffice(player: Player, items: List<InvObj>) {
+    private fun sendToOffice(player: Player, items: List<InvObj>): List<InvObj> {
+        if (player.keepsOverflow) {
+            return addWithoutDiscarding(player.deathOffice, items)
+        }
         // UNVERIFIED: that the office sorts by value like the grave, and which items go first
         // when it's full (the least valuable are deleted here).
         storeInGrave(player.deathOffice, items, ::value)
+        return emptyList()
     }
 
     fun spawn(player: Player) {
@@ -260,6 +279,7 @@ constructor(
         player.graveCoords = null
         player.feePaid = false
         player.hasMerged = false
+        player.keepsOverflow = false
         GraveLayout.clear(player)
     }
 
@@ -378,6 +398,10 @@ constructor(
             "Some of your dropped items are being held in a gravestone, near where you died."
         private const val MERGED_MESSAGE =
             "Some of your items have been added to your previous gravestone."
+        // UNVERIFIED: our own line; only an old save's grave can be held back.
+        private const val OFFICE_FULL_MESSAGE =
+            "Death's Office is full, so your gravestone is holding on to the rest of your items."
+
         private const val PRUNED_MESSAGE =
             "Some items have been moved to Death's Office from your gravestone."
 
