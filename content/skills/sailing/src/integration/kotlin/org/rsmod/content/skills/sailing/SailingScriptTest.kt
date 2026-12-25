@@ -253,6 +253,8 @@ class SailingScriptTest {
             val elsewhere = SailingPorts.all.first { it.portId != port.portId }
             PlayerBoats.add(other, 1, BoatType.Skiff, elsewhere)
             val theirs = checkNotNull(boats.spawn(other, 1, BoatType.Skiff, elsewhere.mooring(BoatType.Skiff)))
+            theirs.dockedAt = null
+            theirs.motion.moveMode = BoatMoveMode.Full
             val onTheirs = theirs.deck(BoatType.Skiff.boardingTile)
             allocZoneCollision(onTheirs)
             assertEquals(0, player.vars["varbit.sailing_boarded_boat"])
@@ -264,6 +266,7 @@ class SailingScriptTest {
             assertEquals(1, player.vars["varbit.sailing_boarded_boat"])
             assertEquals(BoatType.Skiff.typeId, player.vars["varbit.sailing_boarded_boat_type"])
             assertEquals(0, player.vars["varbit.sailing_sidepanel_player_role"])
+            assertEquals(BoatMoveMode.Full.varValue, player.vars["varbit.sailing_sidepanel_boat_move_mode"])
         }
 
     @Test
