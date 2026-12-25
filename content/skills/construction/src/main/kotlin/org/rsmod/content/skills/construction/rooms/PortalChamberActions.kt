@@ -116,8 +116,8 @@ constructor(private val pohInstance: PohInstance) : PluginScript() {
         private const val PAGE3_SENTINEL = -3
 
         private val FOCUS_LOC_NAMES = listOf(
-            "loc.poh_teleport_focus_1",
-            "loc.poh_teleport_focus_2",
+            "loc.poh_teleport_centrepiece",
+            "loc.poh_teleport_centrepiece_grand",
             "loc.poh_scrying_pool",
         )
 

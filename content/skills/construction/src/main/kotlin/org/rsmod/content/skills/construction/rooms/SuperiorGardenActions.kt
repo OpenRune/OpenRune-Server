@@ -30,12 +30,12 @@ class SuperiorGardenActions : PluginScript() {
             onProtectedEvent<LocEvents.Op1>(id) { mes("The fairy ring shimmers with magic.") }
         }
 
-        PohLocResolver.resolveLocId("loc.poh_spirit_tree_fairy_ring")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_spirit_ring")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("The spirit tree sways gently.") }
             onProtectedEvent<LocEvents.Op2>(id) { mes("The fairy ring shimmers with magic.") }
         }
 
-        PohLocResolver.resolveLocId("loc.poh_obelisk")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_wilderness_obelisk")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("The obelisk hums with energy.") }
         }
     }

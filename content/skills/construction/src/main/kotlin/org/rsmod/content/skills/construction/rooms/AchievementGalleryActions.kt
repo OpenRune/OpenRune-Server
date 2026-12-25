@@ -57,16 +57,12 @@ constructor(private val pohInstance: PohInstance) : PluginScript() {
             onProtectedEvent<LocEvents.Op1>(id) { mes("You read the adventure log...") }
         }
 
-        PohLocResolver.resolveLocId("loc.poh_boss_display")?.let { id ->
+        PohLocResolver.resolveLocId("loc.poh_display_blank")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { admire("An impressive display of your conquests.") }
         }
 
         PohLocResolver.resolveLocId("loc.poh_quest_list")?.let { id ->
             onProtectedEvent<LocEvents.Op1>(id) { mes("A list of your completed quests.") }
-        }
-
-        PohLocResolver.resolveLocId("loc.poh_cape_hanger")?.let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { admire("A fine display of your achievement capes.") }
         }
 
         PohLocResolver.resolveLocId("loc.poh_mounted_emblem")?.let { id ->
