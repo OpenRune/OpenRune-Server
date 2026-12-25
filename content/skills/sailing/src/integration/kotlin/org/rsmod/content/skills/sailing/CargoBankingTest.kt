@@ -59,6 +59,7 @@ class CargoBankingTest {
         player.opNpc3(dockNpc(jim))
         advance(3)
 
+        assertMessageSent("There's no bank deposit box at this dock for your crew to use.")
         assertEquals(50, holds.first.count("obj.mcannonball"))
         assertEquals(0, bank().count("obj.mcannonball"))
     }
@@ -73,6 +74,8 @@ class CargoBankingTest {
         player.opNpc3(dockNpc(weak.first()))
         advance(3)
 
+        assertMessageSent("Your crew needs a Deckhandiness of at least 2 to bank your cargo.")
+        assertMessageNotSent("There's no bank deposit box at this dock for your crew to use.")
         assertEquals(50, holds.first.count("obj.mcannonball"))
         assertEquals(0, bank().count("obj.mcannonball"))
     }
@@ -143,8 +146,8 @@ class CargoBankingTest {
                 placeMapLoc(port.landing.translate(3, 0), "loc.sarim_deposit_box")
             }
             player.placeAt(port.landing)
-            PlayerBoats.add(player, 1, BoatType.Raft, port)
-            PlayerBoats.add(player, 2, BoatType.Raft, port)
+            PlayerBoats.add(player, 1, BoatType.Skiff, port)
+            PlayerBoats.add(player, 2, BoatType.Skiff, port)
             VarPlayerIntMapSetter.set(player, "varbit.sailing_last_personal_boat_boarded", 1)
             val first = CargoHold.inventory(player, 1).also { hold -> hold.indices.forEach { hold[it] = null } }
             val second = CargoHold.inventory(player, 2).also { hold -> hold.indices.forEach { hold[it] = null } }

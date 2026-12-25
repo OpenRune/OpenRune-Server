@@ -24,6 +24,7 @@ import org.rsmod.content.skills.sailing.trawling.Shoals
 import org.rsmod.content.skills.sailing.trawling.Trawling
 import org.rsmod.content.skills.sailing.trawling.TrawlingNets
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
@@ -235,17 +236,36 @@ class TrawlingTest {
         }
 
     @Test
-    fun GameTestState.`logging out puts the net's fish in the hold`() =
+    fun GameTestState.`the logout button puts all of the net's fish in the hold`() =
         runTrawlingTest { deps ->
             val hold = buildHold()
             boardWithNet(deps.boats)
             val boat = checkNotNull(deps.boats.boatOf(player))
-            val nets = checkNotNull(deps.nets.of(boat))
-            nets.add(KRILL, 20)
+            boat.dockedAt = null
+            checkNotNull(deps.nets.of(boat)).add(KRILL, 20)
 
-            deps.eventBus.publish(BoatLeft(player, boat, BoatLeftReason.LoggedOut))
+            deps.eventBus.publish(SessionStateEvent.Logout(player))
+            assertNull(deps.boats.boatOf(player))
+            deps.eventBus.publish(SessionStateEvent.Login(player))
+            advanceUntil({ player.worldEntity != null }, timeoutTicks = 5)
 
-            assertTrue(hold.indices.any { hold[it] != null })
+            assertEquals(20, hold.count(KRILL))
+        }
+
+    @Test
+    fun GameTestState.`a dropped connection lets the net's fish go`() =
+        runTrawlingTest { deps ->
+            val hold = buildHold()
+            boardWithNet(deps.boats)
+            val boat = checkNotNull(deps.boats.boatOf(player))
+            boat.dockedAt = null
+            checkNotNull(deps.nets.of(boat)).add(KRILL, 20)
+
+            player.clientDisconnected.set(true)
+            deps.eventBus.publish(SessionStateEvent.Logout(player))
+
+            assertEquals(0, hold.count(KRILL))
+            assertFalse(hold.indices.any { hold[it] != null })
         }
 
     /** A cargo hold on the boat in slot 1, empty, built before boarding. */

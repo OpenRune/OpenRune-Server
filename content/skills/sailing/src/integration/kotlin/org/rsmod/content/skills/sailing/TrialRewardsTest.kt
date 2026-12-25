@@ -145,23 +145,51 @@ class TrialRewardsTest {
         }
 
     @Test
-    fun GameTestState.`a crate's coupon goes to the bank when the pack is full`() =
+    fun GameTestState.`a crate's coupon goes to the bank's main tab when the pack is full`() =
         runRewardsTest { t ->
             val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
             val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
             val bank = player.invMap.getOrPut("inv.bank")
             for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
             bank.indices.forEach { bank[it] = null }
+            VarPlayerIntMapSetter.set(player, "varbit.bank_capacity", 800)
+            VarPlayerIntMapSetter.set(player, "varbit.bank_tab_main", 0)
 
             t.trials.giveCoupon(player, TemporTantrum.COUPON)
 
             assertEquals(0, player.inv.count(TemporTantrum.COUPON))
             assertEquals(1, bank.count(TemporTantrum.COUPON))
+            assertEquals(1, player.vars["varbit.bank_tab_main"])
+            assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
 
             player.inv[0] = null
             t.trials.giveCoupon(player, TemporTantrum.COUPON)
             assertEquals(1, player.inv.count(TemporTantrum.COUPON))
             assertEquals(1, bank.count(TemporTantrum.COUPON))
+        }
+
+    @Test
+    fun GameTestState.`a crate's coupon waits with the master when the pack and bank are full`() =
+        runRewardsTest { t ->
+            val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
+            val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
+            val bank = player.invMap.getOrPut("inv.bank")
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
+            for (slot in bank.indices) bank[slot] = InvObj(filler.next(), 1)
+            VarPlayerIntMapSetter.set(player, "varbit.bank_capacity", bank.size)
+
+            t.trials.giveCoupon(player, TemporTantrum.COUPON)
+
+            assertEquals(0, player.inv.count(TemporTantrum.COUPON) + bank.count(TemporTantrum.COUPON))
+            assertEquals(1, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+            assertFalse(t.trials.takeOwedCoupon(player, TemporTantrum.COUPON))
+            assertEquals(1, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+
+            player.inv[0] = null
+            assertTrue(t.trials.takeOwedCoupon(player, TemporTantrum.COUPON))
+            assertEquals(1, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+            assertFalse(t.trials.takeOwedCoupon(player, TemporTantrum.COUPON))
         }
 
     @Test

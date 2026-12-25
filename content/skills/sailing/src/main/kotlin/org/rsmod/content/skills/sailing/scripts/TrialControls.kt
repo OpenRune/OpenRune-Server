@@ -339,6 +339,23 @@ constructor(
         }
     }
 
+    fun couponOwed(player: Player): Int = player.vars[BarracudaTrials.VARP_COUPON_OWED]
+
+    /** Hands back coupons kept for a full pack and bank, as many as the pack has room for. */
+    suspend fun Dialogue.handBackCoupons(course: TrialCourse) {
+        val coupon = course.coupon ?: return
+        val player = access.player
+        val name = ServerCacheManager.getItem(coupon.asRSCM(RSCMType.OBJ))?.name ?: "Sawmill coupon"
+        while (couponOwed(player) > 0) {
+            if (!trials.takeOwedCoupon(player, coupon)) {
+                // UNVERIFIED: no live capture of a coupon claim with a full pack.
+                mesbox("You need room in your inventory to take the rest of your ${name.lowercase()}s.")
+                return
+            }
+            mesbox("${course.masterName} hands you a reward: $name.")
+        }
+    }
+
     companion object {
         const val SELECTION = "interface.sailing_bt_selection"
         const val SELECTION_RANK = "component.sailing_bt_selection:click_layer"

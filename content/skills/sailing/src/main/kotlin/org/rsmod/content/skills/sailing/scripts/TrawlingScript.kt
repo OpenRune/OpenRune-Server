@@ -376,8 +376,9 @@ constructor(
     }
 
     /**
-     * The owner left the boat. The net's fish go to the hold only when they log out; leaving any
-     * other way (a dock, a teleport, losing the boat) lets them go, as the net's wiki page says.
+     * The owner left the boat. The net's fish go to the hold only when they use the logout
+     * button; leaving any other way (a dock, a teleport, losing the boat, a dropped connection)
+     * lets them go, as the net's wiki page says.
      */
     private fun left(player: Player, boat: Boat, reason: BoatLeftReason) {
         sessions.remove(player)

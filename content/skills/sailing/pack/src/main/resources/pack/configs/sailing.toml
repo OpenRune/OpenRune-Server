@@ -102,3 +102,11 @@ isServerOnly = true
 id = "varp.sailing_bt_paint_owed"
 scope = "Perm"
 transmit = "Never"
+
+# Sawmill coupons found with a full pack and bank, held by the trial master until claimed.
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_bt_coupon_owed"
+scope = "Perm"
+transmit = "Never"

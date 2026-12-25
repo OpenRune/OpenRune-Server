@@ -27,6 +27,7 @@ import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.MusicRow
+import org.rsmod.content.interfaces.bank.bankAdd
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatDeck
@@ -396,18 +397,35 @@ constructor(
         }
     }
 
-    /** A coupon found in a crate: into the pack, or the bank when the pack is full. */
+    /**
+     * A coupon found in a crate: into the pack, or the bank when the pack is full. With neither
+     * room, the trial master keeps it until it is claimed.
+     */
     public fun giveCoupon(player: Player, coupon: String) {
-        val obj = coupon.asRSCM(RSCMType.OBJ)
-        val name = ServerCacheManager.getItem(obj)?.name ?: "Sawmill coupon"
+        val type = checkNotNull(ServerCacheManager.getItem(coupon.asRSCM(RSCMType.OBJ)))
         when {
-            player.invAdd(player.inv, obj, 1).success -> player.spam("You find something inside the crate: $name!")
-            player.invAdd(player.invMap.getOrPut(BANK), obj, 1).success ->
+            player.invAdd(player.inv, type.id, 1).success -> player.spam("You find something inside the crate: ${type.name}!")
+            player.bankAdd(type, 1) == 1 ->
                 // UNVERIFIED: no live capture of a coupon found with a full pack.
-                player.spam("You find something inside the crate: $name! It has been sent to your bank.")
-            // UNVERIFIED: no live capture of a coupon found with a full pack and bank.
-            else -> player.spam("You find something inside the crate: $name, but you have no room for it.")
+                player.spam("You find something inside the crate: ${type.name}! It has been sent to your bank.")
+            else -> {
+                VarPlayerIntMapSetter.set(player, VARP_COUPON_OWED, player.vars[VARP_COUPON_OWED] + 1)
+                // UNVERIFIED: no live capture of a coupon found with a full pack and bank.
+                player.spam("You find something inside the crate: ${type.name}! Claim it from the trial master.")
+            }
         }
+    }
+
+    /** One coupon the trial master kept into [player]'s pack, if it has room: true when one was handed over. */
+    public fun takeOwedCoupon(player: Player, coupon: String): Boolean {
+        if (player.vars[VARP_COUPON_OWED] <= 0) {
+            return false
+        }
+        if (!player.invAdd(player.inv, coupon.asRSCM(RSCMType.OBJ), 1).success) {
+            return false
+        }
+        VarPlayerIntMapSetter.set(player, VARP_COUPON_OWED, player.vars[VARP_COUPON_OWED] - 1)
+        return true
     }
 
     /* The rum */
@@ -564,7 +582,7 @@ constructor(
                 CollectionLog.grant(player, paint)
                 player.mes("You receive a reward: ${blue(name)}!")
             }
-            player.invAdd(player.invMap.getOrPut(BANK), paint, 1).success -> {
+            player.bankAdd(checkNotNull(ServerCacheManager.getItem(paint)), 1) == 1 -> {
                 CollectionLog.grant(player, paint)
                 player.mes("You receive a reward: ${blue(name)}! It has been sent to your bank.")
             }
@@ -740,7 +758,7 @@ constructor(
         public const val SAILING: String = "stat.sailing"
         public const val PAINT: String = "obj.sailing_paint_barracuda"
         public const val VARP_PAINT_OWED: String = "varp.sailing_bt_paint_owed"
-        private const val BANK = "inv.bank"
+        public const val VARP_COUPON_OWED: String = "varp.sailing_bt_coupon_owed"
         private const val MARLIN = 3
 
         public const val VARP_TRIAL_DATA: String = "varp.sailing_bt_trial_data_if"
