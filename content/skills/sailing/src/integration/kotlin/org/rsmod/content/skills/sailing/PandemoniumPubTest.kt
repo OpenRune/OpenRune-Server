@@ -10,6 +10,7 @@ import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.areas.city.karamja.npcs.PandemoniumShopkeepersScript
 import org.rsmod.content.skills.sailing.scripts.PandemoniumNpcsScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
@@ -17,7 +18,7 @@ import org.rsmod.map.CoordGrid
 class PandemoniumPubTest {
     @Test
     fun GameTestState.`Steve's Trade opens the pub, where a beer costs 2 coins and the stock never runs down`() =
-        runGameTest(PandemoniumNpcsScript::class, ShopScript::class) {
+        runGameTest(PandemoniumNpcsScript::class, PandemoniumShopkeepersScript::class, ShopScript::class) {
             allocZoneCollision(STEVE_TILE)
             player.placeAt(STEVE_TILE.translate(0, -1))
             val steve = spawnNpc(STEVE_TILE, checkNotNull(ServerCacheManager.getNpc("npc.steve_beanie".asRSCM(RSCMType.NPC))))
