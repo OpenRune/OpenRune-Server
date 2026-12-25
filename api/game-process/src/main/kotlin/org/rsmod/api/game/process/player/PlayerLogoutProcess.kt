@@ -102,6 +102,7 @@ constructor(
             return
         }
 
+        logoutByButton = !idleLogout
         queueLogout()
         closeClient()
     }

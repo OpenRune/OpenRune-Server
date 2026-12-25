@@ -437,7 +437,7 @@ constructor(
         }
         if (!boat.inShipyard) {
             val reason =
-                if (player.clientDisconnected.get()) BoatLeftReason.Disconnected else BoatLeftReason.LoggedOut
+                if (player.logoutByButton) BoatLeftReason.LoggedOut else BoatLeftReason.Disconnected
             eventBus.publish(BoatLeft(player, boat, reason))
         }
     }
