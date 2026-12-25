@@ -39,6 +39,7 @@ object BindingNecklace {
         if (slot >= 0) {
             invDel(worn, ITEM, 1, slot = slot)
         }
+        rebuildAppearance()
         mes("<col=7f007f>Your Binding necklace has disintegrated.</col>")
     }
 }

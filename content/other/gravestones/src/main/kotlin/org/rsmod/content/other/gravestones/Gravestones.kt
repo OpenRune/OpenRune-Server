@@ -79,6 +79,8 @@ private var Player.hasMerged by boolVarBit("varbit.gravestone_has_merged")
 private var Player.feeUnder100k by intVarBit("varbit.gravestone_feethreshold_under100k")
 private var Player.feeUnder1m by intVarBit("varbit.gravestone_feethreshold_under1m")
 private var Player.feeUnder10m by intVarBit("varbit.gravestone_feethreshold_under10m")
+private var Player.officeSelectedSlot by intVarp("varp.if2")
+private var Player.officeSelectedFee by intVarp("varp.if3")
 
 /**
  * A grave is an npc of type `gravestone_<style>_<n>`, a multinpc on `gravestone_visible` that is
@@ -217,9 +219,18 @@ constructor(
      * limit is reached".
      */
     private fun sendToOffice(player: Player, items: List<InvObj>) {
+        val office = player.deathOffice
+        val slot =
+            if (player.ui.containsModal("interface.death_office")) player.officeSelectedSlot else -1
+        val selected = office[slot]
         // UNVERIFIED: that the office sorts by value like the grave, and which items go first
         // when it's full (the least valuable are deleted here).
-        storeInGrave(player.deathOffice, items, ::value)
+        storeInGrave(office, items, ::value)
+        if (selected != null && office[slot] != selected) {
+            // UNVERIFIED: immediate selection reset on expiry, including during Take X (wiki description).
+            player.officeSelectedFee = 0
+            player.officeSelectedSlot = -1
+        }
     }
 
     fun spawn(player: Player) {

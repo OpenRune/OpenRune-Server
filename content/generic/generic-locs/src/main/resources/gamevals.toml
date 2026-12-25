@@ -46,3 +46,7 @@ water_container_fills = 64402
 
 [gamevals.queue]
 water_source_fill = 64400
+
+[gamevals.param]
+double_door_in_place = 64400
+double_door_open_sound_radius = 64401

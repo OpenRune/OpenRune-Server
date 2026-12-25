@@ -6,14 +6,13 @@ import dev.openrune.rscm.RSCMType
 import org.rsmod.api.config.constants
 import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
 import org.rsmod.api.player.death.DEATH_CAUSE_ATTR
-import org.rsmod.api.player.deathResetTimers
-import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.resetPrayersAndTimersOnDeath
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statRestore
@@ -174,9 +173,8 @@ internal suspend fun ProtectedAccess.wipeAftermath(room: ToaEncounter, retry: Bo
 // }
 
 internal fun Player.toaRestore() {
-    disablePrayers()
+    resetPrayersAndTimersOnDeath()
     cureAllToxins()
-    deathResetTimers()
     statRestoreAll(ALL_STATS)
     specialAttackType = 0
     skullIcon = null
