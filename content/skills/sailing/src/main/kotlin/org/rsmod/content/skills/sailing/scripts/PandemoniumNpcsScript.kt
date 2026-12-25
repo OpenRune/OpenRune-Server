@@ -9,7 +9,6 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerShopBuyPrepare
 import org.rsmod.api.shops.Shops
 import org.rsmod.game.entity.Npc
@@ -21,7 +20,6 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
     override fun ScriptContext.startup() {
         onOpNpc1(BRASS_HAND_HARRY) { talkBrassHandHarry(it.npc) }
         onOpNpc1(STEVE_BEANIE) { talkSteveBeanie(it.npc) }
-        onOpNpc3(STEVE_BEANIE) { openPub(it.npc) }
         onPlayerShopBuyPrepare {
             if (shop.inv.type.id == PUB_INV_ID) {
                 depletesStock = false

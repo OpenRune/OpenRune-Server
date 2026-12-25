@@ -30,6 +30,7 @@ dependencies {
     integrationImplementation(projects.content.interfaces.omnishop)
     integrationImplementation(projects.content.other.consumables)
     integrationImplementation(projects.content.drops)
+    integrationImplementation(projects.content.areas.city.karamja)
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.hitPlugin)
 }
