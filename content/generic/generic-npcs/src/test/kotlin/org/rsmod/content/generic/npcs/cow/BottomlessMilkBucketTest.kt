@@ -20,6 +20,7 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.LocUContentEvents
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -63,6 +64,42 @@ class BottomlessMilkBucketTest {
         fixture.run { events.publish(this, event) }
 
         assertSame(event, received)
+    }
+
+    @Test
+    fun `emptying milk replaces only the clicked slot even in a full inventory`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        val milk = InvObj(MILK)
+        val type = checkNotNull(ServerCacheManager.getItem(MILK))
+        val events = EventBus()
+        val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
+        with(DairyCow(ObjChargeManager())) { scripts.startup() }
+        for (slot in inv.indices) {
+            inv[slot] = InvObj("obj.bronze_axe")
+        }
+        inv[1] = milk
+        inv[2] = milk
+        val click = HeldObjEvents.Op4(2, milk, type, inv)
+
+        f.run {
+            events.publish(this, click)
+            events.publish(this, click)
+        }
+
+        assertTrue(inv[2].isType(BUCKET))
+        assertTrue(inv[1].isType(MILK))
+        assertEquals(1, inv.count(BUCKET))
+        assertEquals(1, inv.count(MILK))
+        assertEquals(inv.size - 2, inv.count("obj.bronze_axe"))
+
+        inv[0] = null
+        f.run { events.publish(this, HeldObjEvents.Op4(1, milk, type, inv)) }
+
+        assertEquals(null, inv[0])
+        assertTrue(inv[1].isType(BUCKET))
+        assertEquals(2, inv.count(BUCKET))
+        assertEquals(0, inv.count(MILK))
     }
 
     @Test
