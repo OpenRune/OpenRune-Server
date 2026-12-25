@@ -11,6 +11,10 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceNpc
 import org.rsmod.api.instances.InstanceScript
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -34,6 +38,7 @@ constructor(
     override fun runsPreludeOnFreshRun(): Boolean = true
 
     override fun ScriptContext.configure() {
+        onPlayerLogin { openUngael(player) }
         onEnterPrelude { result, enter ->
             val session =
                 when (result) {
@@ -69,7 +74,21 @@ constructor(
         }
     }
 
+    /**
+     * With quests treated as complete (game.yml `quest-requirements`) this varbit must read finished
+     * too: Torfinn, his boat and the crater's northern way out only offer their ops from there.
+     */
+    private fun openUngael(player: Player) {
+        if (QuestRequirements.hasCompleted(player, QUEST) && player.ungaelStage < UNGAEL_OPEN) {
+            player.ungaelStage = UNGAEL_OPEN
+        }
+    }
+
     private companion object {
+        private var Player.ungaelStage by intVarBit("varbit.ds2_frem")
+
+        private const val QUEST = "quest_dragonslayer2"
+        private const val UNGAEL_OPEN = 45
         private const val RIM_WIDTH = 2
         private const val CLIMB_CLIENT_CYCLES = 60
         private const val CLIMB_TICKS = 2
