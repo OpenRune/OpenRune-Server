@@ -1,12 +1,22 @@
 [[npc]]
 id = "npc.vorkath_sleeping"
 inherit = "npc.vorkath_sleeping"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "South"
+defaultMode = "None"
+
 [npc.params]
 "param.boss_hp_bar_mode" = 0
 
 [[npc]]
 id = "npc.vorkath_sleeping_noop"
 inherit = "npc.vorkath_sleeping_noop"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "South"
+defaultMode = "None"
+
 [npc.params]
 "param.boss_hp_bar_mode" = 0
 
