@@ -64,7 +64,7 @@ class FoundryLifecycleTest {
         every { config.gameplay.gravestones.enabled } returns false
         val drops = PlayerDeathDrops(MapClock(), repo, prices, GroundItemDropResolver(emptySet()), emptySet(), config)
         val death = PlayerDeath(
-            MapClock(), drops, PlayerDeathHandlingResolver(emptySet()),
+            MapClock(), drops, PlayerDeathHandlingResolver(emptySet(), emptySet()),
             setOf(FoundryDeathPreDropHook(f.events)), emptySet(), emptySet(),
             PlayerRespawnPoint(emptySet()), emptySet(),
             mockk<AreaChecker>(relaxed = true), mockk<org.rsmod.api.mechanics.burn.Burn>(relaxed = true),

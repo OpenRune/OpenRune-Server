@@ -194,7 +194,8 @@ class PriestInPerilTest {
         every { travel.isGuardianInstance(f.player) } returns true
         val context = f.death(pvp, uim)
         val handling =
-            PlayerDeathHandlingResolver(setOf(PriestInPerilDeathHook(travel))).resolve(context)
+            PlayerDeathHandlingResolver(setOf(PriestInPerilDeathHook(travel)), emptySet())
+                .resolve(context)
         val graves = mockk<PlayerGraveHook>()
         val market = mockk<MarketPrices>()
         every { market[any()] } returns null

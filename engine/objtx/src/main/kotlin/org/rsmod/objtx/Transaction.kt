@@ -39,6 +39,27 @@ public class Transaction<T>(
         execute(query)
     }
 
+    public fun transferFromSlot(
+        from: TransactionInventory<T>,
+        into: TransactionInventory<T>,
+        slot: Int,
+        count: Int,
+    ) {
+        check(from !== into) { "Use a swap for transfers within the same inventory." }
+        execute {
+            val obj = from[slot] ?: return@execute TransactionResult.ObjNotFound
+            if (count <= 0) return@execute TransactionResult.InvalidCountRequest
+            if (count > obj.count) return@execute TransactionResult.NotEnoughObjCount
+
+            val insert =
+                InsertQuery(into = into, obj = obj.id, strictCount = count, vars = obj.vars).result()
+            if (insert is TransactionResult.Ok) {
+                from[slot] = if (count == obj.count) null else obj.copy(count = obj.count - count)
+            }
+            insert
+        }
+    }
+
     public inline fun swap(init: SwapQuery.() -> Unit) {
         val query = SwapQuery().apply(init)
         execute(query)

@@ -14,12 +14,13 @@ import org.rsmod.api.script.onIfOverlayDrag
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.HeldOp
+import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 public class HeldOpScript
 @Inject
-private constructor(
+internal constructor(
     private val eventBus: EventBus,
     private val interactions: HeldInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
@@ -30,15 +31,21 @@ private constructor(
     }
 
     private suspend fun ProtectedAccess.opHeldButton(event: IfOverlayButton) {
+        val slot = event.comsub
+        val expectedId = event.obj?.id
+        val inventory = player.inv
+        if (slot !in inventory.indices || !inventory.matchesHeldItem(slot, expectedId)) {
+            return
+        }
         if (event.op == IfButtonOp.Op10) {
-            interactions.examine(player, player.inv, event.comsub)
+            interactions.examine(player, inventory, slot)
             return
         }
         val heldOp = event.op.toHeldOp() ?: throw IllegalStateException("Op not supported: $event")
-        player.opHeld(event.comsub, heldOp)
+        player.opHeld(slot, expectedId, heldOp)
     }
 
-    private fun Player.opHeld(invSlot: Int, op: HeldOp) {
+    private fun Player.opHeld(invSlot: Int, expectedId: Int?, op: HeldOp) {
         ifClose(eventBus)
         if (isAccessProtected) {
             resendSlot(inv, 0)
@@ -46,23 +53,51 @@ private constructor(
         }
         protectedAccess.launch(this) {
             clearPendingAction()
-            interactions.interact(this, inv, invSlot, op)
+            if (inv.matchesHeldItem(invSlot, expectedId)) {
+                interactions.interact(this, inv, invSlot, op)
+            }
         }
+    }
+
+    private fun Inventory.matchesHeldItem(slot: Int, expectedId: Int?): Boolean {
+        if (expectedId != null && this[slot]?.id == expectedId) {
+            return true
+        }
+        resendSlot(this, slot)
+        return false
     }
 
     private fun IfOverlayDrag.dragHeldButton() {
         val fromSlot = selectedSlot ?: return
         val intoSlot = targetSlot ?: return
-        player.dragHeld(fromSlot, intoSlot)
-    }
-
-    private fun Player.dragHeld(fromSlot: Int, intoSlot: Int) {
-        ifClose(eventBus)
-        if (isAccessProtected) {
-            resendSlot(inv, 0)
+        val inventory = player.inv
+        if (fromSlot !in inventory.indices || intoSlot !in inventory.indices ||
+            !matchesDrag(inventory, fromSlot, intoSlot)
+        ) {
             return
         }
-        protectedAccess.launch(this) { invMoveToSlot(inv, inv, fromSlot, intoSlot) }
+        player.ifClose(eventBus)
+        if (player.isAccessProtected) {
+            resendSlot(inventory, 0)
+            return
+        }
+        protectedAccess.launch(player) {
+            if (matchesDrag(inventory, fromSlot, intoSlot)) {
+                invMoveToSlot(inventory, inventory, fromSlot, intoSlot)
+            }
+        }
+    }
+
+    private fun IfOverlayDrag.matchesDrag(inventory: Inventory, fromSlot: Int, intoSlot: Int): Boolean {
+        // The inventory drag script swaps the displayed items before the client sends the packet.
+        if (targetObj != null && inventory[fromSlot]?.id == targetObj &&
+            inventory[intoSlot]?.id == selectedObj
+        ) {
+            return true
+        }
+        resendSlot(inventory, fromSlot)
+        resendSlot(inventory, intoSlot)
+        return false
     }
 
     private fun IfButtonOp.toHeldOp(): HeldOp? =

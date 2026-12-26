@@ -23,10 +23,14 @@ enum class DeathFeeSource {
  * is always acceptable. Also, a gravestone can take it directly from your bank, in case you didn't
  * have enough with you."
  */
-fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? {
+fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? =
+    payDeathFee(fee) { from -> from == null || player.invDel(from, COINS, fee).success }
+
+fun ProtectedAccess.payDeathFee(fee: Int, exchange: (Inventory?) -> Boolean): DeathFeeSource? {
     // UNVERIFIED: whether the coffer, carried coins and the bank are combined when none covers the
     // fee alone (the wiki's wording suggests one source).
     if (player.deathCoffer >= fee) {
+        if (!exchange(null)) return null
         player.deathCoffer -= fee
         // UNVERIFIED: that coffer payments count as coins lost, like bank ones.
         player.coinsLost += fee
@@ -38,9 +42,7 @@ fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? {
             bank.count(COINS) >= fee -> bank to DeathFeeSource.Bank
             else -> return null
         }
-    if (player.invDel(from, COINS, fee).failure) {
-        return null
-    }
+    if (!exchange(from)) return null
     player.coinsLost += fee
     return source
 }

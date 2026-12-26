@@ -73,3 +73,8 @@ public interface PlayerDeathHook {
 
     public fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling?
 }
+
+/** Supplies a public recovery tile for a private scene that closes on death. */
+public fun interface PlayerDeathPlacementHook {
+    public fun recoveryTile(context: PlayerDeathContext): CoordGrid?
+}

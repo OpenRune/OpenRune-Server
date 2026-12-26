@@ -908,7 +908,7 @@ constructor(
             return
         }
         soundSynth("synth.paper_turn")
-        for (tab in tabUpdates) {
+        for (tab in tabUpdates.sortedByDescending(BankTab::index)) {
             notifySlotUpdate(tab)
         }
     }
@@ -938,7 +938,7 @@ constructor(
             }
         }
         soundSynth("synth.paper_turn")
-        for (tab in tabUpdates) {
+        for (tab in tabUpdates.sortedByDescending(BankTab::index)) {
             notifySlotUpdate(tab)
         }
     }
@@ -1034,11 +1034,12 @@ constructor(
         }
 
         val shiftStartSlot = min(bank.size - 1, slotRange.last + 1)
+        val occupiedEnd = bank.lastOccupiedSlot()
+        if (occupiedEnd <= shiftStartSlot) {
+            return trailingNullCount
+        }
         val shiftToSlot = min(bank.size - 1, slotRange.last + 1 - trailingNullCount)
-
-        // Set a "max shift slot" to avoid unnecessary shifting of slots beyond the last occupied
-        // slot in bank inventory.
-        val maxShiftSlot = min(bank.size, bank.lastOccupiedSlot() + trailingNullCount)
+        val maxShiftSlot = min(bank.size, occupiedEnd + trailingNullCount)
 
         val shiftQuery =
             player.invTransaction(bank) {
@@ -1246,11 +1247,10 @@ constructor(
         }
 
         val targetTab = BankTab.Main
-        val startSlot = targetTab.slotRange(access).first
-        val emptySlots = (startSlot until bankCapacity).filter { bank[it] == null }
-
+        val tabSlots = targetTab.slotRange(access)
         var completed = 0
-        for (slot in emptySlots) {
+        var lastFilledSlot = -1
+        for (slot in tabSlots.first until bankCapacity) {
             if (completed >= count) {
                 break
             }
@@ -1258,6 +1258,7 @@ constructor(
                 // Give the filler vars to avoid any sort of merging through later transactions.
                 val filler = InvObj("obj.bank_filler", vars = 1)
                 bank[slot] = filler
+                lastFilledSlot = slot
                 completed++
             }
         }
@@ -1267,7 +1268,9 @@ constructor(
         } else {
             val formatCount = if (completed == 1) "bank filler" else "bank fillers"
             access.mes("You add $completed $formatCount to your bank.")
-            targetTab.increaseSize(access, completed)
+            if (lastFilledSlot > tabSlots.last) {
+                targetTab.increaseSize(access, lastFilledSlot - tabSlots.last)
+            }
         }
     }
 

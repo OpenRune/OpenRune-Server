@@ -34,6 +34,8 @@ trail_challenge_done = 63813
 trail_master_step = 63814
 trail_lightbox_seed = 63815
 trail_master_parts = 63816
+trail_challenge_done_elite = 64492
+trail_challenge_done_master = 64493
 
 [gamevals.varbit]
 trail_beginner_length = 63800

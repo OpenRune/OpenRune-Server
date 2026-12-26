@@ -1,20 +1,31 @@
 package org.rsmod.content.quest.mudfoot
 
+import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.npc.NpcAttackHook
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
+import org.rsmod.api.death.PlayerDeathContext
+import org.rsmod.api.death.PlayerDeathPlacementHook
 import org.rsmod.api.npc.owner.isSpawnOwnedByOther
 import org.rsmod.api.player.hook.PlayerPostTickHook
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.module.PluginModule
 
 class MudfootModule : PluginModule() {
     override fun bind() {
         addSetBinding<PlayerPostTickHook>(MudfootLeash::class.java)
+        addSetBinding<PlayerDeathPlacementHook>(MudfootDeathHook::class.java)
         addSetBinding<NpcAttackValidateHook>(MudfootOutlawAttackHook::class.java)
         addSetBinding<NpcAttackHook>(MudfootOutlawSpotanims::class.java)
     }
+}
+
+class MudfootDeathHook @Inject constructor(private val encounters: MudfootEncounters) :
+    PlayerDeathPlacementHook {
+    override fun recoveryTile(context: PlayerDeathContext): CoordGrid? =
+        encounters.deathDropTile(context.player, context.coords)
 }
 
 class MudfootOutlawAttackHook : NpcAttackValidateHook {

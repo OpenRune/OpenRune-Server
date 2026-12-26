@@ -134,6 +134,7 @@ contentGroup = "content.closed_left_door"
 [object.params]
 "param.next_loc_stage" = "loc.archeuus_door_double_left_blue_open"
 "param.double_door_in_place" = true
+"param.double_door_open_duration" = 100
 "param.opensound" = "synth.nicedoor_open"
 "param.double_door_open_sound_radius" = 1
 
@@ -155,6 +156,7 @@ contentGroup = "content.closed_right_door"
 [object.params]
 "param.next_loc_stage" = "loc.archeuus_door_double_right_blue_open"
 "param.double_door_in_place" = true
+"param.double_door_open_duration" = 100
 "param.opensound" = "synth.nicedoor_open"
 "param.double_door_open_sound_radius" = 1
 

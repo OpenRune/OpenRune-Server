@@ -11,10 +11,22 @@ public class PlayerDeathHandlingResolver
 @Inject
 constructor(
     hooks: Set<PlayerDeathHook>,
+    private val placementHooks: Set<PlayerDeathPlacementHook>,
 ) {
     private val ordered = hooks.sortedByDescending { it.priority }
 
     public fun resolve(context: PlayerDeathContext): PlayerDeathHandling {
+        val handling = resolveHandling(context)
+        val tile = placementHooks.firstNotNullOfOrNull { it.recoveryTile(context) } ?: return handling
+        return handling.copy(
+            // UNVERIFIED: Send food and potions with the other relocated losses (guess).
+            supplyPile = false,
+            grave = handling.grave?.copy(coords = tile),
+            dropCoords = tile,
+        )
+    }
+
+    private fun resolveHandling(context: PlayerDeathContext): PlayerDeathHandling {
         for (hook in ordered) {
             val handling = hook.handleDeath(context)
             if (handling != null) return handling

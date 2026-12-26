@@ -53,6 +53,9 @@ constructor(
     var active = false
         private set
 
+    var crashCount = 0
+        private set
+
     var currentLocation: ShootingStarLocationsRow? = null
         private set
 
@@ -285,6 +288,7 @@ constructor(
         discoveredBy = null
         stageIndex = ShootingStarStages.rollInitialStageIndex()
         layerProgressCycles = 0
+        crashCount++
         active = true
         currentLocation = location
         nextLocation = null
