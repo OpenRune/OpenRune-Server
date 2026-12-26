@@ -1,14 +1,21 @@
 package org.rsmod.content.other.sandstorm
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.rsmod.api.config.Constants
 import org.rsmod.api.enums.NamedEnums.drew_sandstone_amounts
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.entity.Player
+import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -159,19 +166,16 @@ internal fun ProtectedAccess.withdrawSand(count: Int): Int {
         return 0
     }
 
-    if (!inv.hasFreeSpace() && !inv.contains(ocCert("obj.bucket_sand"))) {
-        mes(Constants.dm_invspace)
-        return 0
-    }
-
-    val cost = amount * SAND_PRICE
-
-    if (invDel(inv, "obj.coins", cost).failure) {
-        return 0
-    }
-
-    if (invAdd(inv, "obj.bucket_sand", amount, cert = true).failure) {
-        invAdd(inv, "obj.coins", cost)
+    val purchase =
+        player.invTransaction(inv) {
+            val target = select(inv)
+            delete(target, "obj.coins".asRSCM(RSCMType.OBJ), amount * SAND_PRICE)
+            add(target, "obj.bucket_sand".asRSCM(RSCMType.OBJ), amount, cert = true)
+        }
+    if (purchase.failure) {
+        if (purchase.err == TransactionResult.NotEnoughSpace) {
+            mes(Constants.dm_invspace)
+        }
         return 0
     }
 
