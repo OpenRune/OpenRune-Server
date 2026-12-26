@@ -64,10 +64,8 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
             return
         }
 
-        // Client replaces empty obj ids with `6512`. To make life easier, we simply replace those
-        // with null obj types as that's what associated scripts should treat them as.
-        val selectedItemServerType = convertNullReplacement(message.selectedObj)
-        val targetItemServerType = convertNullReplacement(message.targetObj)
+        val selectedItemId = dragItemId(message.selectedObj)
+        val targetItemId = dragItemId(message.targetObj)
 
         val isSelectedOverlay = !isSelectedOpenedModal
         if (isSelectedOverlay) {
@@ -75,9 +73,9 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
                 IfOverlayDrag(
                     player = player,
                     selectedSlot = selectedSub,
-                    selectedObj = selectedItemServerType,
+                    selectedObj = selectedItemId,
                     targetSlot = targetSub,
-                    targetObj = targetItemServerType,
+                    targetObj = targetItemId,
                     selectedComponent = selectedComponent,
                     targetComponent = targetComponent,
                 )
@@ -89,9 +87,9 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
         val modalDrag =
             IfModalDrag(
                 selectedSlot = selectedSub,
-                selectedObj = selectedItemServerType,
+                selectedObj = selectedItemId,
                 targetSlot = targetSub,
-                targetObj = targetItemServerType,
+                targetObj = targetItemId,
                 selectedComponent = selectedComponent,
                 targetComponent = targetComponent,
             )
@@ -119,11 +117,6 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
         return dragToEnabled
     }
 
-    private fun convertNullReplacement(type: Int?): Int? {
-        return if (type == "obj.blankobject".asRSCM(RSCMType.OBJ)) {
-            null
-        } else {
-            type
-        }
-    }
+    private fun dragItemId(id: Int): Int? =
+        if (id == -1 || id == "obj.blankobject".asRSCM(RSCMType.OBJ)) null else id
 }
