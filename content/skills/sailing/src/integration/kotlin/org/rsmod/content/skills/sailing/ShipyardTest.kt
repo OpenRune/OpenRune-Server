@@ -5,7 +5,7 @@ package org.rsmod.content.skills.sailing
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.enums.enum
+import dev.openrune.types.enums.EnumTypeMap
 import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -117,7 +117,7 @@ class ShipyardTest {
     fun GameTestState.`a shipwright builds a facility for its fee below the Construction level`() =
         runShipyardTest(BoatType.Skiff) { boats ->
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
-            val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
+            val fee = checkNotNull(assistanceFees()[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee)
             val xp = player.statMap.getXP("stat.construction")
             openHotspot(spot, placeholder)
@@ -134,7 +134,7 @@ class ShipyardTest {
     fun GameTestState.`a shipwright's fee the player can't pay keeps their coins and materials`() =
         runShipyardTest(BoatType.Skiff) { boats ->
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats)
-            val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
+            val fee = checkNotNull(assistanceFees()[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee - 1)
             openHotspot(spot, placeholder)
             trigger(facility.row)
@@ -150,7 +150,7 @@ class ShipyardTest {
     fun GameTestState.`a build short of its last material keeps the full fee and the earlier materials`() =
         runShipyardTest(BoatType.Skiff) { boats ->
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats, minMaterials = 2)
-            val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
+            val fee = checkNotNull(assistanceFees()[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee)
             val (shortObj, shortCount) = facility.materials.last()
             val lastSlot = player.inv.indices.last { player.inv[it]?.id == shortObj }
@@ -177,6 +177,9 @@ class ShipyardTest {
             }
         }
     }
+
+    private fun assistanceFees(): EnumTypeMap<Int, Int> =
+        EnumTypeMap(checkNotNull(ServerCacheManager.getEnum("enum.sailing_shipyard_assistance_fees")))
 
     private fun GameTestScope.held(obj: Int): Int =
         player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == obj }?.count ?: 0 }
