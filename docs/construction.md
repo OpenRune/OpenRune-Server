@@ -1,0 +1,356 @@
+# Construction
+
+Player-owned houses live in `content/skills/construction/`, with cache data in its `pack/`
+sibling. Rooms, hotspots and furniture all come from Jagex dbtables (`poh_room`, `poh_hotspot`,
+`furniture`); only XP, house styles and the marker→built-loc mapping are ours, because the cache
+does not carry them.
+
+## Verified protocol
+
+Everything below was read off rsprox captures of the live game (revisions 226-243) and the
+decompiled clientscripts in [Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps). Where
+this contradicts the OSRS wiki, the captures win. Two corpora were used: the local recordings in
+`C:\Users\home\Desktop\rsprox-recordings-2026-12-21` (building mechanics) and the central archive
+mirrored to `C:\Users\home\Desktop\rsprox-net-archive` (everything else — the archive's
+`POST /api/search` indexes packet contents, so searching it by interface id finds the recordings
+that exercise a given screen).
+
+### Build menu — `interface.poh_furniture_creation` (458)
+
+Clicking a `category.poh_build_hotspot` loc with op5 opens the menu as a main modal
+(`toplevel_mainmodal_open(-1, -1)` then `IfOpenSub(toplevel:mainmodal, 458, Modal)`), then one
+`[clientscript,poh_furniture_creation_entry]` per row:
+
+```
+poh_furniture_creation_entry(slot, furnitureDbRow, levelRequirement, "Name|materials", buildable)
+```
+
+- `slot` is 1-based and maps to a component through `enum.poh_furniture_creation_slots`; 31 is the
+  ceiling `[clientscript,poh_furniture_creation_finalise]` enforces.
+- `materials` is up to four lines joined with `<br>`, padded to four: `Plank: 8<br>Nails: 8<br><br>`.
+- `buildable` **hides** the red cross, so 1 = can build.
+- A negative `levelRequirement` blanks the slot.
+
+`poh_furniture_creation_finalise(rowCount, 0)` closes the list out, then the server arms
+`IfSetEvents(poh_furniture_creation:contents, 1..rowCount, PauseButton)` and waits. Examine is
+handled entirely client-side.
+
+### Add-room menu — `interface.poh_add_room` (212)
+
+The server only calls `[clientscript,poh_add_room_init](list, scrollbar)` and arms
+`IfSetEvents(poh_add_room:list, 1..29, PauseButton)`. The client builds the list itself from
+`poh_room:button` and `poh_room:cost`, and **the resumed subcomponent is the room type**, not a
+list index. Room types in list order:
+
+| Type | Room | Lvl | Type | Room | Lvl |
+|---|---|---|---|---|---|
+| 1 | Parlour | 1 | 13 | Study | 40 |
+| 2 | Garden | 1 | 23 | Costume room | 42 |
+| 3 | Kitchen | 5 | 11 | Chapel | 45 |
+| 4 | Dining room | 10 | 14 | Portal chamber | 50 |
+| 12 | Workshop | 15 | 21 | Formal garden | 55 |
+| 5 | Bedroom | 20 | 15 | Throne room | 60 |
+| 7 | Hall - Skill trophies | 25 | 16 | Oubliette | 65 |
+| 29 | League Hall | 27 | 26 | Superior garden | 65 |
+| 6 | Games room | 30 | 17 | Dungeon - Corridor | 70 |
+| 22 | Combat room | 32 | 18 | Dungeon - Junction | 70 |
+| 9 | Hall - Quest trophies | 35 | 19 | Dungeon - Stairs | 70 |
+| 25 | Menagerie (outdoors) | 37 | 28 | Portal Nexus | 72 |
+| 24 | Menagerie (indoors) | 37 | 20 | Treasure room | 75 |
+| | | | 27 | Achievement gallery | 80 |
+
+After a room is picked the modal closes and the chatbox asks
+`Select an option / Rotate clockwise|Rotate anticlockwise|Build|Cancel`. There is no preview:
+rotating only turns the pending angle, and only **Build** charges the coins and places the room.
+Cancel leaves the house untouched. Building a room gives no Construction XP.
+
+### Where the house is stored
+
+Nothing about the layout lives in a varp or varbit. The 38 room slots, their grid positions and
+every built piece of furniture are pushed to the client as **clientscript arguments** when the
+house viewer opens, and nowhere else:
+
+```
+poh_viewer_setroom(slot, pohRoomDbRow, unused, int3, int4, int5)
+```
+
+`int3`/`int4`/`int5` carry one room each, bit-packed. `int3` bits 0-2 are gridX, 3-5 gridZ, 6-7
+level, 8-9 rotation and 10-14 the room type; the remaining bits of all three ints hold the nine
+hotspot slots, split 8/8/8/7/5/5/5/5/5 bits wide and distributed as:
+
+| Hotspot | from `int3` | from `int4` | from `int5` |
+|---|---|---|---|
+| 0-2 | 3 | 2 | 3 |
+| 3 | 2 | 3 | 2 |
+| 4-6 | 2 | 3 | — |
+| 7-8 | — | 5 | — |
+
+`int3` bit 31 cannot be transmitted, so it travels in `int4` bit 30 and the client moves it back.
+Each hotspot value is a **1-based index into that hotspot's `poh_hotspot:builddata` list**, 0
+meaning empty — not a dbrow id. `[proc,poh_viewer_roomtooltip]` proves it: it bails on 0, bails
+when the value exceeds `db_getfieldcount(builddata)`, and otherwise calls
+`~poh_get_furniture_dbrow(hotspot, value)`.
+
+The client then stores each room in its own varcs `%poh_roompos_01`…`%poh_roompos_38`, encoded as
+`level << 28 | gridX << 14 | gridZ`. Those are client-side only; the server never writes them.
+
+The only POH varbits the server writes during building are the seven viewer ones on
+`varp.poh_debug`, and they are transient UI state rather than storage. So the server must keep
+the layout and furniture itself — our attr map is the right shape, not a workaround.
+
+### Building furniture
+
+Taking the wooden larder (8 planks + 8 nails) as the reference, with `T` the tick the server
+processes the slot click:
+
+| Tick | What the server sends |
+|---|---|
+| T | non-nail materials deleted, `seq.human_poh_build`, `synth.poh_build_wood`, menu closed |
+| T+1 … | one nail per tick: the nail is deleted, `You use a nail.` or `You accidentally bend a nail.` (both `ChatType.Spam`), `seq.human_poh_build` replayed |
+| every 2nd tick, and the completion tick | `synth.poh_build_wood` |
+| completion tick | Construction XP |
+
+A bent nail is consumed without counting towards the requirement, so the nails a piece eats is
+open-ended — 15 and 21 nails for an 8-nail larder are both in the captures. The planks are gone
+before the first nail, so running dry part-way through loses them. There is **no** "You build a …"
+message, at any point.
+
+Furniture that needs no nails resolves entirely on the tick the slot is clicked, in this order:
+
+```
+-> ResumePauseButton(poh_furniture_creation:contents, sub)
+<- seq.human_poh_build                       (once, not repeated)
+<- UpdateInvPartial                          (materials leave the backpack)
+<- synth.poh_build_wood
+<- IfCloseSub(toplevel:mainmodal)
+<- UpdateStatV2(stat=22)
+   next tick: LocAddChange for the built loc
+```
+
+A staircase first asks `Build stairs in which direction?` with `Up|Down`.
+
+`obj.any_nails` is a menu placeholder (it renders as "Steel nails" but nothing hands it out), so
+it stands for whichever real nails the player is carrying.
+
+Nails bend at a fixed rate per type with no dependence on Construction level — iron nails bent
+570 times in 1,416 captured attempts (40.3%), flat across levels 15 to 32.
+
+Saplings (`obj.poh_sapling_*`) are a planting action rather than a build: `seq.farming_watering`,
+`spotanim.farming_wateringcan_water_spotanim` at height 92, `synth.farming_watering`, and the
+same amount of XP into Farming as into Construction. The wiki's own garden tables agree — 34
+buildables list a Farming figure, always equal to the Construction one.
+
+### Removing furniture
+
+Op5 on a `category.poh_built_furniture` loc asks `Really remove it? / Yes.|No.`; confirming swaps
+the built loc back to its marker on the same tick with `seq.human_throw_away`. No delay, no
+materials refunded, no message.
+
+### Arriving at the house
+
+Every house load — first entry, a guest arriving, or a rebuild after building a room — plays:
+
+1. `synth.poh_teleport`
+2. `interface.poh_loading` over `toplevel:overlay_atmosphere`
+3. `midi.silence`, then the house style's jingle (`jingle.poh_rimmington` and friends, from
+   `construction_house_style:jingle`)
+4. the region rebuild, then `midi.home_sweet_home`
+5. the overlay closes two ticks after it opened
+
+### `varp.poh_house_data` (738)
+
+| Bits | Varbit |
+|---|---|
+| 0-4 | `poh_house_location` |
+| 5-9 | `poh_house_style` |
+| 10-15 | `poh_house_logo` |
+| 16-19 | `poh_servant_type` |
+| 20-25 | `poh_servant_pay` |
+| 26-28 | `poh_house_size` |
+| 29-31 | `poh_servant_lasttasktype` |
+
+`poh_building_mode` is bit 0 of `varp.poh_debug` (780). `poh_tele_toggle` (bit 23) and
+`poh_doors_option` (bits 27-28) live on `cws_var_3` and are written **by the client**, not the
+server — `[clientscript,poh_options_tele_onop]` and `[clientscript,poh_options_doors_onop]` assign
+them directly, so the server only ever reads them.
+
+Both location and style are **1-based**, with 0 meaning "no house". Confirmed by relocating to
+Rimmington (location becomes 1) and by a Rellekka house reading 4.
+
+| Id | Location | Relocation cost | | Id | Style | Cost |
+|---|---|---|---|---|---|---|
+| 1 | Rimmington | 5,000 | | 1 | Basic wood | 5,000 |
+| 2 | Taverley | 5,000 | | 2 | Basic stone | 5,000 |
+| 3 | Pollnivneach | 7,500 | | 3 | Whitewashed stone | 7,500 |
+| 4 | Rellekka | 10,000 | | 4 | Fremennik-style wood | 10,000 |
+| 5 | Brimhaven | 15,000 | | 5 | Tropical wood | 15,000 |
+| 6 | Yanille | 25,000 | | 6 | Fancy stone | 25,000 |
+| 7 | Hosidius | 8,750 | | 7 | Deathly mansion | 35,000 |
+| 8 | Prifddinas | 50,000 | | 8 | Twisted theme | Twisted blueprints |
+| 9 | Aldarin | 12,500 | | 9 | Hosidius house | Hosidius blueprints |
+| | | | | 10 | Cosy cabin | 35,000 |
+| | | | | 11 | Canifis | 10,000 |
+| | | | | 12 | Civitas | 35,000 |
+
+The location **menu** is sorted by price, so its order is not the id order; the style menu is in
+id order. Both are a single `[clientscript,menu]` list — titles `Select a New Location` and
+`Choose a style:` — resumed on a zero-based index, not the paged chat menus.
+
+### Buying a house
+
+The estate agent sells the Rimmington starter house for 1000 coins, setting location and style to
+1, and hands over `obj.poh_guide_book`.
+
+### House options — `interface.poh_options` (370)
+
+Opened from `component.settings_side:houseoptions` into `toplevel:sidemodal`. The server's only
+output is `IfSetText(poh_options:roomcount, "Number of rooms: N")`; everything else is an
+`If3Button` op. `build_mode_on/off`, `tele_on/off`, `doors_closed/open/none` and
+`default_build_mode_on/off` are radio pairs the client redraws from the varbits itself.
+
+### House portal
+
+`Go to your house|Go to your house (building mode)|Go to a friend's house|Cancel`.
+
+### Portal nexus — `interface.telenexus` (19)
+
+Opened as a main modal. The server arms `IfSetEvents(telenexus:39, 1..31)` for the slotted
+destination list, `telenexus:22` over the same range, `telenexus:8` over `0..3` for the portals and
+`telenexus:29` over `0..29`, fills `inv.telenexus` (619) via `[clientscript,script149]`, and writes
+the unlocked-destination set into varp 1805 and the working state into 1806. Assigning a
+destination is an `IfButtonD` drag from `telenexus:39` onto `telenexus:3`, prompted with
+"Drag from the slotted list to the portal to set the left click destination."
+
+The 31 destinations, in list order: Varrock, Lumbridge, Falador, Camelot, Ardougne, Yanille,
+Kharyrll, Lunar Isle, Senntisten, Annakarl, Waterbirth Island, Fishing Guild, Marim,
+Kourend Castle, Troll Stronghold, Catherby, Ghorrock, Carrallanger, Weiss, Arceuus Library,
+Draynor Manor, Battlefront, Mind Altar, Salve Graveyard, Fenkenstrain's Castle, West Ardougne,
+Harmony Island, Cemetery, Barrows, Ape Atoll Dungeon, Civitas illa Fortis.
+
+### Other verified option lists
+
+- Spirit tree (superior garden): Tree Gnome Village, Gnome Stronghold, Battlefield of Khazard,
+  Grand Exchange, Feldip Hills, Prifddinas, Port Sarim, Etceteria, Brimhaven, Hosidius,
+  Farming Guild, `Your house (<location>)`, Poison Waste, Cancel.
+- Jewellery box: Warrior's Guild, Fishing Guild, Crafting Guild, Farming Guild, Otto's Grotto,
+  Hunter Areas, POH Portals.
+- Throne room cage: `Release|Drop into oubliette|Expel from house|Teleport to...`.
+- House portal teleports: Home, Rimmington, Taverley, Pollnivneach, Hosidius, Rellekka, Aldarin,
+  Brimhaven, Yanille, Prifddinas.
+
+### House viewer — `interface.poh_viewer` (422)
+
+```
+-> If3Button(poh_options:viewer)
+<- 7 × varp.poh_debug                        (one write per viewer varbit, see order below)
+<- toplevel_mainmodal_open(-1, -1)
+<- IfCloseSub(toplevel:sidemodal)
+<- IfOpenSub(toplevel:mainmodal, 422, Modal)
+<- poh_viewer_setroom(...)                   × one per room
+<- poh_viewer_finalise(roomCount, swCoord, neCoord, level)
+<- IfSetEvents(poh_viewer:map, 0..242, Op1 | Op6)
+```
+
+That single `IfSetEvents` is the server's **only** event arming: the 38 room slots, the six
+side-panel buttons and `portal` all carry `op1=*` in `poh_viewer.if3`.
+
+The map is 7×7 plus a one-cell border ring, three levels deep — `(7 + 2)² × 3 = 243` cells, indexed
+`level × 81 + z × 9 + x` counting from the bottom-left. `poh_viewer_destination` is a 1-based index
+into that, 0 meaning none.
+
+`swCoord`/`neCoord` are packed coords whose x/z are the 1-based bounds of the built area and whose
+**level carries the level range**: `[proc,poh_viewer_setlevel]` enables the Dungeon button when the
+low level is ≤ 0 (so it is always 0) and the Upstairs button when the high level is ≥ 2, so the top
+coord must be the highest level that actually holds a room. The three buttons are labelled
+"Dungeon", "Ground" and "Upstairs".
+
+Every viewer action rewrites all seven varbits on `varp.poh_debug`, unconditionally, in this order
+(solved from 146 captured transmit groups):
+
+1. `poh_viewer_rot`
+2. `poh_viewer_destination`
+3. `poh_viewer_selectedroom`
+4. `poh_viewer_type`
+5. `poh_viewer_enable_rot`
+6. `poh_viewer_adjacentdoors`
+7. `poh_viewer_selecteddoors`
+
+`poh_roompos_set` errors with "The menu could not draw room N" past 38, which is the hard ceiling
+on rooms and matches the 24→38 cap.
+
+## What comes from the cache
+
+Data precedence is cache → rsprox captures → wiki, and anything the cache holds is read from it
+rather than copied. Audited against the rev-243 dump:
+
+| Our pack table | Cache equivalent | Why it exists |
+|---|---|---|
+| `construction_furniture_xp` | none | `furniture` has no experience column, and the only param on a furniture obj is `param_23` (the level requirement, on 517 of 525) |
+| `construction_house_location` | `enum.poh_house_locations` supplies id → name | only the relocation price and the agent's list order are ours |
+| `construction_house_style` | none | no style enum, dbtable or struct exists |
+| `construction_hotspot_marker` | none | the hotspot-index ↔ marker-loc link is never sent to the client |
+| `construction_multi_tile`, `construction_loc_override` | none | the built loc is placed by the server, so the client never needs the mapping |
+| `construction_costume_unit` | reads the cache's `costume_*` enums | the loc ↔ inv wiring is ours |
+| `construction_prize_reward` | none | drop tables are not in the cache |
+
+`enum.poh_house_locations` (252) also settles the ids, which are 1-based **with gaps** and cannot be
+inferred from list position: Rimmington 1, Taverley 2, Pollnivneach 3, Rellekka 4, Brimhaven 5,
+Yanille 6, Hosidius 8, Prifddinas 9, Aldarin 13, default "nowhere".
+
+Cache data the module does not read yet:
+
+- `furniture:upgrade_source_relative` (51 rows) and `upgrade_source_absolute` (29 rows) describe
+  the upgrade chains — a mahogany trophy display upgrading from the teak one, and so on. The 50
+  rows flagged `hidden_in_build_menu` are their targets.
+- `furniture:build_animation_style`, `staircase_direction` and `flatpack` are declared on the table
+  but set on **no** row in this revision, so the planting and staircase checks have to stay
+  name-based.
+- `enum.poh_bookcase_book_titles` (5211) pairs with the book list in 5210.
+- `enum_1895` maps the Achievement gallery's altar upgrades, `enum_2858` and `enum_3049`-`3059` the
+  Mahogany Homes contract furniture by coord.
+- `dbtable.butlers_bell_actions` is RS3 butler gathering (logs→planks, ore→bars, …) and has no
+  OSRS behaviour behind it.
+
+## Experience
+
+`dbtable.construction_furniture_xp` covers all 525 `furniture` rows and is keyed by the furniture
+dbrow. Provenance per row: 446 from the wiki's `Infobox Construction`, 31 from the wiki room
+tables, 5 from rsprox captures, 35 computed from the per-material rate, and 10 cosmetic unlocks at
+0. Of the 84 pieces where a capture and the wiki could be compared directly, 79 agree exactly.
+
+The per-material rates (wiki, and consistent with 215 of the 232 cross-checkable rows) are: plank
+29, oak 60, teak 90, mahogany 140, soft clay 10, bolt of cloth 15, steel bar 20, limestone brick
+20, gold leaf 300, marble block 500, magic stone 1,000, condensed gold 894.4. They are only an
+approximation — a wooden larder and a shuttered window both cost 8 planks and 8 nails but give 226
+and 228 — so the table is per-item and the rates are the last-resort fallback.
+
+Two values where the captures overrule the wiki:
+
+| Furniture | Wiki | Captured | Samples |
+|---|---|---|---|
+| Wooden larder | 228 | **226** | 105 |
+| Crude wooden chair | 57 (infobox) | **58** | 5, and the wiki's own table says 58 |
+
+When harvesting XP from recordings, exclude worlds whose `activity` starts with `Leagues` or
+`Grid Master` — those carry XP multipliers and produce clean multiples of the real value (an oak
+larder reads 3,840 instead of 480).
+
+## Known gaps
+- House styles 8 (Twisted) and 9 (Hosidius) have no jingle; `jingle.poh_taverly` belongs to no
+  style we expose. Whether the jingle keys off style or location is still unproven — every captured
+  house entry was a Rimmington starter house, where both are 1.
+- The 8th argument of `poh_viewer_setroom` (`int2` in the rev-243 signature) is sent as a door mask
+  by the live server and never read by the client; we send 0.
+- Four guard-room pieces (skeleton guard, hobgoblin guard, huge spider, troll guard) show captured
+  values of 223/316/447/1000 against the wiki's 22/48/81/95, but each has a single observation and
+  they are bought with coins, so there is no material consumption to anchor the attribution. The
+  wiki values are what the table ships.
+- `construction_house_style:template_index` is the pre-existing 0-based row order, which is assumed
+  to match the map templates. Only `style_id` was verified against the live game; if Canifis and
+  Civitas render each other's walls, their template indices need swapping back.
+- Relocation now charges and sets the var, but nothing gates which town portal works, so a house
+  is reachable from every portal regardless of location.
+- Portal nexus is not built; the interface protocol above is the specification for it.
+- The costume room, menagerie, trophy hall, bookcase, jewellery box, scrying pool, hangman, ranging
+  games and house board all have recordings in the archive (see `poh-search.json`) but have not been
+  checked against our implementation yet.
