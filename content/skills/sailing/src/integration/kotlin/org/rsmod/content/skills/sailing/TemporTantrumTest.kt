@@ -30,6 +30,14 @@ class TemporTantrumTest {
     @Test
     fun GameTestState.`Ralph's and the rum boat's ships and the storm clouds come out on the course`() =
         runTrialTest { trials ->
+            // The water under Ralph's ship: tiles without collision loaded already count as blocked.
+            val spot = TemporTantrum.RALPH.placement
+            val moored = CoordGrid(spot.fineX / BoatMotion.FINE_PER_TILE, spot.fineZ / BoatMotion.FINE_PER_TILE, spot.level)
+            for (dx in -16..16 step 8) {
+                for (dz in -16..16 step 8) {
+                    allocZoneCollision(moored.translate(dx, dz))
+                }
+            }
             advance(1)
             val ships = trials.ships
             val ralph = checkNotNull(ships.ship(TemporTantrum.RALPH.key))
@@ -270,6 +278,8 @@ class TemporTantrumTest {
             try {
                 body(trial)
             } finally {
+                // The collision map outlives a test, so put the water the ships blocked back.
+                trial.ships.all.map { it.spec.key }.forEach(trial.ships::despawn)
                 Files.deleteIfExists(scoreboard)
             }
         }
