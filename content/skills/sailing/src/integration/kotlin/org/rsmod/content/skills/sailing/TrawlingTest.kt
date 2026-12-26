@@ -12,8 +12,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.account.character.inv.CharacterInventoryApplier
 import org.rsmod.api.account.character.inv.CharacterInventoryData
-import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.scripts.SailingScript
