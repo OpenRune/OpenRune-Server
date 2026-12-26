@@ -2,6 +2,7 @@ package org.rsmod.content.generic.locs.lockpick
 
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -61,6 +62,7 @@ class LockpickDoorScript : PluginScript() {
         }
         mes("You manage to pick the lock.")
         statAdvance(THIEVING, door.xpTenths / 10.0)
+        publish(PlayerActivityEvent(player, "lockpick:${door.loc.internalName}"))
         if (door.exit != WALK_THROUGH) {
             telejump(door.exit)
             return

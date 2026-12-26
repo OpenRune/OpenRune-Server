@@ -5277,6 +5277,92 @@ defaultMode = "Wander"
 "param.boss_hp_bar_mode"=1
 
 [[npc]]
+id = "npc.vetion"
+inherit = "npc.vetion"
+huntMode = 2
+huntRange = 30
+maxRange = 30
+attackRange = 10
+respawnRate = 15
+defaultMode = "Wander"
+[npc.params]
+"param.death_anim"="seq.npc_vetion_death_01"
+"param.killcount_varp"="varp.total_vetion_kills"
+"param.boss_hp_bar_mode"=1
+"param.dropped_remains"="obj.big_bones"
+
+[[npc]]
+id = "npc.vetion_2"
+inherit = "npc.vetion_2"
+huntMode = 2
+huntRange = 30
+maxRange = 30
+attackRange = 10
+respawnRate = 15
+defaultMode = "Wander"
+[npc.params]
+"param.death_anim"="seq.npc_vetion_death_02"
+"param.killcount_varp"="varp.total_vetion_kills"
+"param.boss_hp_bar_mode"=1
+"param.dropped_remains"="obj.big_bones"
+
+[[npc]]
+id = "npc.vetion_single"
+inherit = "npc.vetion_single"
+huntMode = 2
+huntRange = 30
+maxRange = 30
+attackRange = 10
+respawnRate = 14
+defaultMode = "Wander"
+[npc.params]
+"param.death_anim"="seq.npc_vetion_death_01"
+"param.killcount_varp"="varp.total_calvarion_kills"
+"param.boss_hp_bar_mode"=1
+"param.dropped_remains"="obj.big_bones"
+
+[[npc]]
+id = "npc.vetion_2_single"
+inherit = "npc.vetion_2_single"
+huntMode = 2
+huntRange = 30
+maxRange = 30
+attackRange = 10
+respawnRate = 14
+defaultMode = "Wander"
+[npc.params]
+"param.death_anim"="seq.npc_vetion_death_02"
+"param.killcount_varp"="varp.total_calvarion_kills"
+"param.boss_hp_bar_mode"=1
+"param.dropped_remains"="obj.big_bones"
+
+[[npc]]
+id = "npc.vetion_hellhound_snr"
+inherit = "npc.vetion_hellhound_snr"
+huntMode = 6
+huntRange = 20
+maxRange = 25
+defaultMode = "Wander"
+[npc.params]
+"param.attack_anim"="seq.wbr_vention_hellhound_attack"
+"param.defend_anim"="seq.wbr_vention_hellhound_defend"
+"param.death_anim"="seq.wbr_vention_hellhound_death"
+"param.npc_attack_type"="category.attacktype_crush"
+
+[[npc]]
+id = "npc.vetion_hellhound_snr_singles"
+inherit = "npc.vetion_hellhound_snr_singles"
+huntMode = 6
+huntRange = 20
+maxRange = 25
+defaultMode = "Wander"
+[npc.params]
+"param.attack_anim"="seq.wbr_vention_hellhound_attack"
+"param.defend_anim"="seq.wbr_vention_hellhound_defend"
+"param.death_anim"="seq.wbr_vention_hellhound_death"
+"param.npc_attack_type"="category.attacktype_crush"
+
+[[npc]]
 id = "npc.muspah"
 inherit = "npc.muspah"
 huntMode = 2
@@ -11725,7 +11811,15 @@ inherit = "npc.callisto"
 [[npc]]
 id = "npc.vetion_hellhound_jnr"
 inherit = "npc.vetion_hellhound_jnr"
+huntMode = 6
+huntRange = 20
+maxRange = 25
+defaultMode = "Wander"
 [npc.params]
+"param.attack_anim"="seq.wbr_vention_hellhound_attack"
+"param.defend_anim"="seq.wbr_vention_hellhound_defend"
+"param.death_anim"="seq.wbr_vention_hellhound_death"
+"param.npc_attack_type"="category.attacktype_crush"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 
@@ -14482,7 +14576,15 @@ inherit = "npc.arena_scorpion_cutscene"
 [[npc]]
 id = "npc.vetion_hellhound_jnr_singles"
 inherit = "npc.vetion_hellhound_jnr_singles"
+huntMode = 6
+huntRange = 20
+maxRange = 25
+defaultMode = "Wander"
 [npc.params]
+"param.attack_anim"="seq.wbr_vention_hellhound_attack"
+"param.defend_anim"="seq.wbr_vention_hellhound_defend"
+"param.death_anim"="seq.wbr_vention_hellhound_death"
+"param.npc_attack_type"="category.attacktype_crush"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 

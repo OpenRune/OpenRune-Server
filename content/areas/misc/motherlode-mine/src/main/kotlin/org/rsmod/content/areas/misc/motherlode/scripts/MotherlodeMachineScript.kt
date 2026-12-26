@@ -1,6 +1,7 @@
 package org.rsmod.content.areas.misc.motherlode.scripts
 
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.smithingLvl
@@ -136,6 +137,7 @@ constructor(private val circuit: MotherlodeWaterCircuit) : PluginScript() {
             }
             if (circuit.repairStrut(strut.coords)) {
                 statAdvance("stat.smithing", player.smithingLvl * STRUT_XP_MULTIPLIER)
+                publish(PlayerActivityEvent(player, "strut_repaired"))
             }
         }
         resetAnim()

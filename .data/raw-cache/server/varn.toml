@@ -324,6 +324,19 @@ id = "varn.protect_ranged"
 
 [[varn]]
 id = "varn.protect_magic"
+
+[[varn]]
+id = "varn.chompy_toad_rolls"
+
+[[varn]]
+id = "varn.vetion_hounds_called"
+
+[[varn]]
+id = "varn.vetion_hounds_guarding"
+
+[[varn]]
+id = "varn.vetion_reborn_until"
+
 [[varn]]
 id = "varn.nex_special_in"
 [[varn]]

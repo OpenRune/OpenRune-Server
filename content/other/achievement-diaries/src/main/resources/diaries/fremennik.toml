@@ -1,0 +1,386 @@
+id = 3
+name = "Fremennik"
+started = "varbit.started_fremennik_diary"
+taskmaster = "npc.viking_frem_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.fremennik_easy_count"
+complete = "varbit.fremennik_diary_easy_complete"
+claimed = "varbit.fremennik_easy_reward"
+reward = "obj.fremennik_boots_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Catch a Cerulean twitch."
+varp = "varp.fremennik_achievement_diary"
+bit = 1
+
+[[tier.task]]
+text = "Change your boots at Yrsa's Shoe Store."
+varp = "varp.fremennik_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "shoes_changed"
+box = [[2615, 3665, 2632, 3682]]
+
+[[tier.task]]
+text = "Kill 5 Rock crabs."
+varp = "varp.fremennik_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Rock Crab"
+counter = "varbit.diary_fremennik_easy_3"
+count = 5
+
+[[tier.task]]
+text = "Craft a tiara from scratch in Rellekka."
+varp = "varp.fremennik_achievement_diary"
+bit = 4
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.silver_ore"
+box = [[2590, 3600, 2760, 3728]]
+counter = "varbit.diary_fremennik_easy_4_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.silver_bar"
+box = [[2590, 3600, 2760, 3728]]
+counter = "varbit.diary_fremennik_easy_4_step2"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.tiara"
+box = [[2590, 3600, 2760, 3728]]
+counter = "varbit.diary_fremennik_easy_4_step3"
+
+[[tier.task]]
+text = "Browse the Stonemasons shop."
+varp = "varp.fremennik_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "shop:Keldagrim Stonemason"
+
+[[tier.task]]
+text = "Collect 5 Snape grass on Waterbirth Island."
+varp = "varp.fremennik_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.snape_grass"
+box = [[2499, 3713, 2557, 3770]]
+counter = "varbit.diary_fremennik_easy_6"
+count = 5
+
+[[tier.task]]
+text = "Steal from the Keldagrim crafting or baker's stall."
+varp = "varp.fremennik_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "steal"
+loc = ["loc.dwarf_market_bakery", "loc.dwarf_market_crafting"]
+
+[[tier.task]]
+text = "Fill a bucket with water at the Rellekka well."
+varp = "varp.fremennik_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.bucket_water"
+box = [[2664, 3656, 2674, 3666]]
+
+[[tier.task]]
+text = "Enter the Troll Stronghold."
+varp = "varp.fremennik_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2816, 10048, 2879, 10111]]
+
+[[tier.task]]
+text = "Chop and burn some oak logs in the Fremennik Province."
+varp = "varp.fremennik_achievement_diary"
+bit = 10
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.oak_logs"
+box = [[2590, 3600, 2760, 3750]]
+counter = "varbit.diary_fremennik_easy_10_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.oak_logs"
+box = [[2590, 3600, 2760, 3750]]
+counter = "varbit.diary_fremennik_easy_10_step2"
+
+[[tier]]
+name = "Medium"
+count = "varbit.fremennik_med_count"
+complete = "varbit.fremennik_diary_medium_complete"
+claimed = "varbit.fremennik_medium_reward"
+reward = "obj.fremennik_boots_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Slay a Brine rat."
+varp = "varp.fremennik_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Brine rat"
+
+[[tier.task]]
+text = "Travel to the Snowy Hunter Area via Eagle."
+varp = "varp.fremennik_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "eagle:Rellekka Hunter area"
+
+[[tier.task]]
+text = "Mine some coal in Rellekka."
+varp = "varp.fremennik_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.coal"
+box = [[2675, 3697, 2690, 3712]]
+
+[[tier.task]]
+text = "Steal from the Rellekka Fish stalls."
+varp = "varp.fremennik_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "steal"
+loc = "loc.viking_fish_market"
+
+[[tier.task]]
+text = "Travel to Miscellania by Fairy ring."
+varp = "varp.fremennik_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fairy_ring:C I P"
+
+[[tier.task]]
+text = "Catch a Snowy knight."
+varp = "varp.fremennik_achievement_diary"
+bit = 17
+
+[[tier.task]]
+text = "Pick up your Pet Rock from your POH Menagerie."
+varp = "varp.fremennik_achievement_diary"
+bit = 18
+
+[[tier.task]]
+text = "Visit the Lighthouse from Waterbirth island."
+varp = "varp.fremennik_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "lighthouse:Waterbirth"
+
+[[tier.task]]
+text = "Mine some gold at the Arzinian mine."
+varp = "varp.fremennik_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.gold_ore"
+box = [[2497, 4928, 2691, 4989]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.fremennik_hard_count"
+complete = "varbit.fremennik_diary_hard_complete"
+claimed = "varbit.fremennik_hard_reward"
+reward = "obj.fremennik_boots_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Teleport to Trollheim."
+varp = "varp.fremennik_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.61_trollheim_teleport"
+
+[[tier.task]]
+text = "Catch a Sabre-toothed Kyatt."
+varp = "varp.fremennik_achievement_diary"
+bit = 23
+
+[[tier.task]]
+text = "Mix a super defence potion in the Fremennik Province."
+varp = "varp.fremennik_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.3dose2defense"
+box = [[2590, 3600, 2760, 3728]]
+
+[[tier.task]]
+text = "Steal from the Keldagrim Gem Stall."
+varp = "varp.fremennik_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "steal"
+loc = "loc.dwarf_market_gems"
+
+[[tier.task]]
+text = "Craft a Neitiznot shield on Neitiznot."
+varp = "varp.fremennik_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "neitiznot_shield"
+
+[[tier.task]]
+text = "Mine 5 Adamantite ores on Jatizso."
+varp = "varp.fremennik_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.adamantite_ore"
+box = [[2373, 10179, 2429, 10234]]
+counter = "varbit.diary_fremennik_hard_6"
+count = 5
+
+[[tier.task]]
+text = "Obtain 100% support from your kingdom subjects."
+varp = "varp.fremennik_achievement_diary"
+bit = 28
+
+[[tier.task]]
+text = "Teleport to Waterbirth Island."
+varp = "varp.fremennik_achievement_diary"
+bit = 29
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.72_tele_waterbirth"
+
+[[tier.task]]
+text = "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."
+varp = "varp.fremennik_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "blast_furnace_permission"
+
+[[tier]]
+name = "Elite"
+count = "varbit.fremennik_elite_count"
+complete = "varbit.fremennik_diary_elite_complete"
+claimed = "varbit.fremennik_elite_reward"
+reward = "obj.fremennik_boots_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Kill each of the Dagannoth Kings."
+varp = "varp.fremennik_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Dagannoth Rex"
+counter = "varbit.diary_fremennik_elite_1_step1"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Dagannoth Prime"
+counter = "varbit.diary_fremennik_elite_1_step2"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Dagannoth Supreme"
+counter = "varbit.diary_fremennik_elite_1_step3"
+
+[[tier.task]]
+text = "Craft 56 astral runes simultaneously from Essence without the use of Extracts."
+varp = "varp.fremennik_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.astralrune"
+amount = 56
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Create a dragonstone amulet in the Neitiznot furnace."
+varp = "varp.fremennik_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.unstrung_dragonstone_amulet"
+box = [[2306, 3779, 2367, 3825]]
+
+[[tier.task]]
+text = "Complete a lap of the Rellekka agility course."
+varp = "varp.fremennik_achievement_diary2"
+bit = 2
+
+[[tier.task]]
+text = "Kill the generals of Armadyl, Bandos, Saradomin and Zamorak in the God Wars Dungeon."
+varp = "varp.fremennik_achievement_diary2"
+bit = 3
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Kree'arra"
+counter = "varbit.diary_fremennik_elite_5_step1"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "General Graardor"
+counter = "varbit.diary_fremennik_elite_5_step2"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Commander Zilyana"
+counter = "varbit.diary_fremennik_elite_5_step3"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "K'ril Tsutsaroth"
+counter = "varbit.diary_fremennik_elite_5_step4"
+
+[[tier.task]]
+text = "Slay a Spiritual mage within the Godwars Dungeon."
+varp = "varp.fremennik_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Spiritual mage"
+box = [[2819, 5252, 2943, 5375]]
