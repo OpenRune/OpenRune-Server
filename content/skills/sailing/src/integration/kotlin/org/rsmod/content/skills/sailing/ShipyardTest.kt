@@ -78,7 +78,7 @@ class ShipyardTest {
 
             player.inv[0] = InvObj("obj.poh_saw".asRSCM(RSCMType.OBJ), 1)
             player.inv[1] = InvObj("obj.hammer".asRSCM(RSCMType.OBJ), 1)
-            facility.materials.forEachIndexed { index, (obj, count) -> player.inv[2 + index] = InvObj(obj, count) }
+            give(facility.materials, from = 2)
             for (stat in listOf("stat.sailing", "stat.construction")) {
                 player.setBaseLevel(stat, 99)
                 player.setCurrentLevel(stat, 99)
@@ -138,9 +138,9 @@ class ShipyardTest {
             player.inv[2] = InvObj(COINS, fee - 1)
             openHotspot(spot, placeholder)
             trigger(facility.row)
-            advance(1)
 
             assertMessageSent("You need ${"%,d".format(fee)} coins to pay the shipwright to build that.")
+            advance(1)
             assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
             assertEquals(fee - 1, held(COINS))
             facility.materials.forEach { (obj, count) -> assertEquals(count, held(obj)) }
@@ -152,19 +152,31 @@ class ShipyardTest {
             val (spot, placeholder, hotspot, facility) = assistedSetup(boats, minMaterials = 2)
             val fee = checkNotNull(enum<Int, Int>(5901)[facility.constructionLevel])
             player.inv[2] = InvObj(COINS, fee)
-            val lastSlot = 3 + facility.materials.lastIndex
             val (shortObj, shortCount) = facility.materials.last()
-            player.inv[lastSlot] = if (shortCount > 1) InvObj(shortObj, shortCount - 1) else null
+            val lastSlot = player.inv.indices.last { player.inv[it]?.id == shortObj }
+            val left = checkNotNull(player.inv[lastSlot]).count - 1
+            player.inv[lastSlot] = if (left > 0) InvObj(shortObj, left) else null
             openHotspot(spot, placeholder)
             trigger(facility.row)
-            advance(1)
 
             assertMessageSent("You don't have the materials needed to build that.")
+            advance(1)
             assertNull(BoatFacilities.builtAt(player, 1, boat(boats).type, hotspot.id))
             assertEquals(fee, held(COINS))
             assertEquals(shortCount - 1, held(shortObj))
             facility.materials.dropLast(1).forEach { (obj, count) -> assertEquals(count, held(obj)) }
         }
+
+    private fun GameTestScope.give(materials: List<Pair<Int, Int>>, from: Int) {
+        var slot = from
+        for ((obj, count) in materials) {
+            if (ServerCacheManager.getItem(obj)!!.isStackable) {
+                player.inv[slot++] = InvObj(obj, count)
+            } else {
+                repeat(count) { player.inv[slot++] = InvObj(obj, 1) }
+            }
+        }
+    }
 
     private fun GameTestScope.held(obj: Int): Int =
         player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == obj }?.count ?: 0 }
@@ -195,7 +207,7 @@ class ShipyardTest {
         val placeholder = checkNotNull(ServerCacheManager.getObject(boat.type.placeholders[hotspot.id].asRSCM(RSCMType.LOC)))
         player.inv[0] = InvObj("obj.poh_saw".asRSCM(RSCMType.OBJ), 1)
         player.inv[1] = InvObj("obj.hammer".asRSCM(RSCMType.OBJ), 1)
-        facility.materials.forEachIndexed { index, (obj, count) -> player.inv[3 + index] = InvObj(obj, count) }
+        give(facility.materials, from = 3)
         player.setBaseLevel("stat.sailing", 99)
         player.setCurrentLevel("stat.sailing", 99)
         player.setBaseLevel("stat.construction", 1)
