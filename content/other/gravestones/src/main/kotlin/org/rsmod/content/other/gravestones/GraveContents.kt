@@ -55,3 +55,27 @@ private fun storeStacked(
     }
     return unheld
 }
+
+/**
+ * Adds to [office] only the [items] that fit beside what it already holds, deleting and displacing
+ * nothing. Returns the rest.
+ */
+internal fun addWithoutDiscarding(office: Inventory, items: List<InvObj>): List<InvObj> {
+    val unheld = mutableListOf<InvObj>()
+    for (obj in items) {
+        val stack = office.indices.firstOrNull { office[it]?.let { held -> held.id == obj.id && held.vars == obj.vars } == true }
+        val slot = stack ?: office.indices.firstOrNull { office[it] == null }
+        if (slot == null) {
+            unheld += obj
+            continue
+        }
+        val held = office[slot]?.count ?: 0
+        val total = held.toLong() + obj.count
+        val count = total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        office[slot] = obj.copy(count = count)
+        if (total > count) {
+            unheld += obj.copy(count = (total - count).toInt())
+        }
+    }
+    return unheld
+}

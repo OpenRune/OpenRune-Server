@@ -11,10 +11,10 @@ import org.rsmod.game.inv.Inventory
 
 public object UpdateInventory {
     /** @see [UpdateInvFull] */
-    public fun updateInvFull(player: Player, inv: Inventory) {
+    public fun updateInvFull(player: Player, inv: Inventory, clientInv: Int = inv.type.id) {
         val highestSlot = inv.lastOccupiedSlot()
         val provider = RspObjProvider(inv.objs)
-        val message = UpdateInvFull(-(1234 + inv.type.id), inv.type.id, highestSlot, provider)
+        val message = UpdateInvFull(-(1234 + clientInv), clientInv, highestSlot, provider)
         player.client.write(message)
     }
 
@@ -28,7 +28,11 @@ public object UpdateInventory {
 
     /** @see [UpdateInvStopTransmit] */
     public fun updateInvStopTransmit(player: Player, inv: Inventory) {
-        player.client.write(UpdateInvStopTransmit(inv.type.id))
+        updateInvStopTransmit(player, inv.type.id)
+    }
+
+    public fun updateInvStopTransmit(player: Player, clientInv: Int) {
+        player.client.write(UpdateInvStopTransmit(clientInv))
     }
 
     /**

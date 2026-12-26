@@ -10,6 +10,7 @@ gravestone_state = 64424
 gravestone_npc = 64425
 death_coffer = 64445
 gravestone_last_input = 64448
+gravestone_keeps_overflow = 64595
 
 [gamevals.varbit]
 gravestone_fee_paid = 64420

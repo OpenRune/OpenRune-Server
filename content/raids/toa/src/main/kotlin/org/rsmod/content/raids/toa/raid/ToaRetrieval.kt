@@ -22,6 +22,7 @@ internal object ToaRetrieval {
 
     var Player.retrievalLocked by intVarp("varp.toa_retrieval_locked")
     private var Player.legacyChestMigrated by boolVarp("varp.toa_retrieval_migrated")
+    private var Player.graveKeepsOverflow by boolVarp("varp.gravestone_keeps_overflow")
     var Player.protectItemAtDeath by boolVarBit("varbit.toa_protect_item_at_death")
     val Player.retrievalChest: Inventory
         get() = invMap.getOrPut(INV)
@@ -81,7 +82,8 @@ internal object ToaRetrieval {
     /**
      * The chest used to share the player's grave inv. Objs there belong to the chest when no grave
      * stands, or when the chest is locked, which only storing objs in it does. With a grave standing
-     * and no lock the two look the same, so the objs stay in the grave, where they can be looted.
+     * and no lock the two look the same, so the objs stay in the grave, where they can be looted,
+     * and that grave is told to keep whatever Death's Office can't hold when it expires.
      *
      * Runs once per save even with nothing to move: a grave that expired on the shared inv left the
      * lock set, which would otherwise claim the next grave's objs.
@@ -91,7 +93,10 @@ internal object ToaRetrieval {
         player.legacyChestMigrated = true
         val legacy = player.invMap[LEGACY_INV] ?: return
         if (legacy.isEmpty() || player.invMap[INV]?.isNotEmpty() == true) return
-        if (player.hasGrave() && player.retrievalLocked == 0) return
+        if (player.hasGrave() && player.retrievalLocked == 0) {
+            player.graveKeepsOverflow = true
+            return
+        }
         val chest = player.retrievalChest
         for (slot in legacy.indices) {
             chest[slot] = legacy[slot]
