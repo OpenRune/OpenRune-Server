@@ -16,6 +16,7 @@ import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.invtx.invClear
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.events.LootSource
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.output.CamShakeAxis
@@ -252,6 +253,7 @@ constructor(
             player.hfsStage = HFS_ICON_LOOTED
         }
         loot.give(player, LootSource.Loc(BARROWS_CHEST), drops.orEmpty(), destination = rewardInv)
+        publish(PlayerActivityEvent(player, "chest:$BARROWS_CHEST"))
         invTransmit(rewardInv)
         player.midiJingle(CHEST_JINGLE)
         ifOpenMain(REWARD_INTERFACE)

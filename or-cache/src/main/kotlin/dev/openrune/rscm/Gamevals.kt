@@ -20,7 +20,7 @@ public val InterfaceType.gameval: String
     get() = RSCM.getReverseMapping(RSCMType.INTERFACE, id)
 
 public val ComponentType.gameval: String
-    get() = RSCM.getReverseMapping(RSCMType.COMPONENT, id)
+    get() = RSCM.getReverseMapping(RSCMType.COMPONENT, packed)
 
 public fun DBRowType.isType(other: String): Boolean = id == other.asRSCM(RSCMType.DBROW)
 

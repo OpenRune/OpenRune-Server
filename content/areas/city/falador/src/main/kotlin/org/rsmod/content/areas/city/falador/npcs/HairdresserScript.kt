@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.util.Wearpos
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -139,6 +140,7 @@ class HairdresserScript : PluginScript() {
         val appearance = player.appearance
         vars[VAR_ORIGINAL_KIT] = appearance.identKitSnapshot()[type.kitSlot] + 1
         vars[VAR_ORIGINAL_COLOUR] = appearance.coloursSnapshot()[HAIR_COLOUR_SLOT].toInt()
+        publish(PlayerActivityEvent(player, "haircut"))
         if (close) {
             ifClose()
         }

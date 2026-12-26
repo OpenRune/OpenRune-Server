@@ -1,0 +1,426 @@
+id = 11
+name = "Kourend & Kebos"
+started = "varbit.started_kourend_diary"
+taskmaster = "npc.elise_kourend_kebos_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.kourend_easy_count"
+complete = "varbit.kourend_diary_easy_complete"
+claimed = "varbit.kourend_easy_reward"
+reward = "obj.zeah_blessing_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Mine some Iron at the Mount Karuulm mine."
+varp = "varp.kourend_achievement_diary"
+bit = 1
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.iron_ore"
+box = [[1260, 3805, 1290, 3830]]
+
+[[tier.task]]
+text = "Kill a Sandcrab."
+varp = "varp.kourend_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Sand Crab"
+
+[[tier.task]]
+text = "Hand in a book at the Arceuus Library."
+varp = "varp.kourend_achievement_diary"
+bit = 3
+
+[[tier.task]]
+text = "Steal from a Hosidius Food Stall."
+varp = "varp.kourend_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "steal"
+loc = ["loc.hos_fruit_stall", "loc.hos_fruit_stall_02"]
+
+[[tier.task]]
+text = "Browse the Warrens General Store."
+varp = "varp.kourend_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "shop:Warrens General Store"
+
+[[tier.task]]
+text = "Take a boat to Land's End."
+varp = "varp.kourend_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "ship:Land's End"
+
+[[tier.task]]
+text = "Pray at the Altar in Kourend Castle"
+varp = "varp.kourend_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.slug2_altar_saradomin"
+box = [[1600, 3655, 1635, 3690]]
+
+[[tier.task]]
+text = "Dig up some Saltpetre."
+varp = "varp.kourend_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.hosidius_saltpetre"
+box = [[1675, 3500, 1725, 3555]]
+
+[[tier.task]]
+text = "Enter your Player Owned House from Hosidius."
+varp = "varp.kourend_achievement_diary"
+bit = 9
+
+[[tier.task]]
+text = "Do a lap of either tier of the Shayzien Agility Course."
+varp = "varp.kourend_achievement_diary"
+bit = 10
+
+[[tier.task]]
+text = "Create a Strength potion in the Lovakengj Pub."
+varp = "varp.kourend_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.3dose1strength"
+box = [[1562, 3752, 1569, 3765]]
+
+[[tier.task]]
+text = "Fish a Trout from the River Molch."
+varp = "varp.kourend_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_trout"
+box = [[1255, 3690, 1290, 3720]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.kourend_med_count"
+complete = "varbit.kourend_diary_medium_complete"
+claimed = "varbit.kourend_medium_reward"
+reward = "obj.zeah_blessing_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Travel to the Fairy Ring south of Mount Karuulm."
+varp = "varp.kourend_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "fairy_ring:C I R"
+
+[[tier.task]]
+text = "Kill a Lizardman."
+varp = "varp.kourend_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Lizardman", "Lizardman brute"]
+
+[[tier.task]]
+text = "Use Kharedst's memoirs to teleport to all five cities in Great Kourend."
+varp = "varp.kourend_achievement_diary"
+bit = 14
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:Lunch by the Lancalliums"
+counter = "varbit.diary_kourend_med_3_step1"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:The Fisher's Flute"
+counter = "varbit.diary_kourend_med_3_step2"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:History and Hearsay"
+counter = "varbit.diary_kourend_med_3_step3"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:Jewellery of Jubilation"
+counter = "varbit.diary_kourend_med_3_step4"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:A Dark Disposition"
+counter = "varbit.diary_kourend_med_3_step5"
+
+[[tier.task]]
+text = "Mine some Volcanic Sulphur."
+varp = "varp.kourend_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.lovakengj_sulphur"
+
+[[tier.task]]
+text = "Enter the Farming Guild."
+varp = "varp.kourend_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[1225, 3726, 1274, 3764]]
+
+[[tier.task]]
+text = "Switch to the Necromancy Spellbook at Tyss."
+varp = "varp.kourend_achievement_diary"
+bit = 16
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "spellbook:Tyss"
+
+[[tier.task]]
+text = "Repair a Piscarilius crane."
+varp = "varp.kourend_achievement_diary"
+bit = 17
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "crane_repaired"
+
+[[tier.task]]
+text = "Deliver some intelligence to Captain Ginea."
+varp = "varp.kourend_achievement_diary"
+bit = 18
+
+[[tier.task]]
+text = "Catch a Bluegill on Molch Island."
+varp = "varp.kourend_achievement_diary"
+bit = 19
+
+[[tier.task]]
+text = "Use the boulder leap shortcut in the Arceuus essence mine."
+varp = "varp.kourend_achievement_diary"
+bit = 22
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.archeuus_runestone_shortcut_boulder"
+stat = "stat.agility"
+level = 49
+
+[[tier.task]]
+text = "Subdue the Wintertodt"
+varp = "varp.kourend_achievement_diary"
+bit = 20
+
+[[tier.task]]
+text = "Catch a Chinchompa in the Kourend Woodland."
+varp = "varp.kourend_achievement_diary"
+bit = 23
+
+[[tier.task]]
+text = "Chop some Mahogany logs north of the Farming Guild."
+varp = "varp.kourend_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mahogany_logs"
+box = [[1225, 3765, 1250, 3785]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.kourend_hard_count"
+complete = "varbit.kourend_diary_hard_complete"
+claimed = "varbit.kourend_hard_reward"
+reward = "obj.zeah_blessing_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Enter the Woodcutting Guild."
+varp = "varp.kourend_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[1608, 3487, 1655, 3517]]
+
+[[tier.task]]
+text = "Smelt an Adamantite bar in The Forsaken Tower."
+varp = "varp.kourend_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.adamantite_bar"
+box = [[1377, 3817, 1388, 3829]]
+
+[[tier.task]]
+text = "Kill a Lizardman Shaman in the Lizardman Temple."
+varp = "varp.kourend_achievement_diary"
+bit = 28
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Lizardman shaman"
+box = [[1289, 10067, 1333, 10100]]
+
+[[tier.task]]
+text = "Mine some Lovakite."
+varp = "varp.kourend_achievement_diary"
+bit = 29
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.lovakite_ore"
+
+[[tier.task]]
+text = "Plant some Logavano seeds at the Tithe Farm."
+varp = "varp.kourend_achievement_diary"
+bit = 31
+
+[[tier.task]]
+text = "Kill a Zombie in the Shayzien Crypts."
+varp = "varp.kourend_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Zombie"
+box = [[1473, 9928, 1516, 9974]]
+
+[[tier.task]]
+text = "Teleport to Xeric's Heart using Xeric's Talisman."
+varp = "varp.kourend_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:Xeric's Heart"
+
+[[tier.task]]
+text = "Deliver an artefact to Captain Khaled."
+varp = "varp.kourend_achievement_diary2"
+bit = 1
+
+[[tier.task]]
+text = "Kill a Wyrm in the Karuulm Slayer Dungeon."
+varp = "varp.kourend_achievement_diary2"
+bit = 2
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Wyrm"
+
+[[tier.task]]
+text = "Cast Monster Examine on a Troll south of Mount Quidamortem."
+varp = "varp.kourend_achievement_diary2"
+bit = 3
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "monster_examine:Mountain troll"
+box = [[1200, 3470, 1265, 3535]]
+
+[[tier]]
+name = "Elite"
+count = "varbit.kourend_elite_count"
+complete = "varbit.kourend_diary_elite_complete"
+claimed = "varbit.kourend_elite_reward"
+reward = "obj.zeah_blessing_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Craft one or more Blood runes from Dark essence."
+varp = "varp.kourend_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.bloodrune"
+box = [[1700, 3815, 1735, 3845]]
+
+[[tier.task]]
+text = "Chop some Redwood logs."
+varp = "varp.kourend_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.redwood_logs"
+
+[[tier.task]]
+text = "Defeat Skotizo in the Catacombs of Kourend."
+varp = "varp.kourend_achievement_diary2"
+bit = 6
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Skotizo"
+
+[[tier.task]]
+text = "Catch an Anglerfish and cook it whilst in Great Kourend."
+varp = "varp.kourend_achievement_diary2"
+bit = 7
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_anglerfish"
+counter = "varbit.diary_kourend_elite_4_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.anglerfish"
+box = [[1430, 3530, 1860, 3900]]
+counter = "varbit.diary_kourend_elite_4_step2"
+
+[[tier.task]]
+text = "Kill a Hydra in the Karuulm Slayer Dungeon."
+varp = "varp.kourend_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Hydra", "Alchemical Hydra"]
+box = [[1250, 10140, 1400, 10280]]
+
+[[tier.task]]
+text = "Create an Ape Atoll teleport tablet."
+varp = "varp.kourend_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "tablet_made:Ape Atoll"
+
+[[tier.task]]
+text = "Complete a Raid in the Chambers of Xeric."
+varp = "varp.kourend_achievement_diary2"
+bit = 10
+
+[[tier.task]]
+text = "Create your own Battlestaff from scratch within the Farming Guild."
+varp = "varp.kourend_achievement_diary2"
+bit = 11
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "celastrus_battlestaff"
