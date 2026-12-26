@@ -165,17 +165,39 @@ class FishingContainerConservationTest {
         }
 
     @Test
+    fun GameTestState.`empty returns old fish chunks when inventory space becomes available`() =
+        runGameTest(TackleBoxScript::class) {
+            openBox(freeSlots = 0)
+            val chunks = "obj.fish_chunks"
+            box[0] = InvObj(chunks, 5)
+
+            press(EMPTY)
+
+            assertEquals(5, box.count(chunks))
+            assertEquals(0, player.inv.count(chunks))
+
+            player.inv[1] = null
+            repeat(2) { press(EMPTY) }
+
+            assertEquals(0, box.count(chunks))
+            assertEquals(5, player.inv.count(chunks))
+        }
+
+    @Test
     fun GameTestState.`fill moves supported items into a box with room`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 27)
             player.inv[1] = InvObj(ROD, 1)
             player.inv[2] = InvObj(BAIT, 20)
+            val offcuts = "obj.brut_fish_cuts"
+            player.inv[3] = InvObj(offcuts, 3)
 
             press(FILL)
 
             assertEquals(1, box.count(ROD))
             assertEquals(20, box.count(BAIT))
-            assertEquals(0, player.inv.count(ROD) + player.inv.count(BAIT))
+            assertEquals(3, box.count(offcuts))
+            assertEquals(0, player.inv.count(ROD) + player.inv.count(BAIT) + player.inv.count(offcuts))
         }
 
     @Test
