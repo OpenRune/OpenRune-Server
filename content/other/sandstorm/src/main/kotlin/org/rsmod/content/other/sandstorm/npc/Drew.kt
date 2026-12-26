@@ -142,6 +142,15 @@ class Drew : PluginScript() {
             return
         }
 
+        if (access.inv.count("obj.coins") < SAND_PRICE) {
+            chatNpc(
+                neutral,
+                "Ya do not have enough money to withdraw even one bucket of sand; I charge " +
+                    "$SAND_PRICE coins per bucket. Come back to me when ya have more money.",
+            )
+            return
+        }
+
         val requested =
             access.countDialog("How many buckets of sand do ya want? ($SAND_PRICE coins each)")
         if (access.withdrawSand(requested) <= 0) {
