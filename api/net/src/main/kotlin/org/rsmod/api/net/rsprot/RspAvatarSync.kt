@@ -57,7 +57,10 @@ class RspAvatarSync(private val infos: Infos) {
     }
 
     fun updateCoords(player: Player) {
-        infos.updateRootCoord(player.level, player.x, player.z)
+        // Aboard, the client stands everyone on the deck's own level of the entity's map (the
+        // deck floor and its locs are drawn there); the server keeps the deck on level 0.
+        val level = player.deckEntity?.deckLevel ?: player.level
+        infos.updateRootCoord(level, player.x, player.z)
         knownCoords = player.coords
     }
 

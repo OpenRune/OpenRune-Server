@@ -14,7 +14,14 @@ import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.type.getInvObj
 
-class RspNpcInfo(val rspAvatar: NpcAvatar) : NpcInfoProtocol {
+/**
+ * @param clientLevel the level the client is told an npc stands on: an npc on a world entity's
+ *   deck is drawn on the deck's own level of the entity's map, though the server keeps it on 0.
+ */
+class RspNpcInfo(
+    val rspAvatar: NpcAvatar,
+    private val clientLevel: (level: Int, x: Int, z: Int) -> Int = { level, _, _ -> level },
+) : NpcInfoProtocol {
     override fun setSequence(seq: Int, delay: Int) {
         rspAvatar.extendedInfo.setSequence(seq, delay)
     }
@@ -186,7 +193,7 @@ class RspNpcInfo(val rspAvatar: NpcAvatar) : NpcInfoProtocol {
     }
 
     override fun teleport(x: Int, z: Int, level: Int, jump: Boolean) {
-        rspAvatar.teleport(level, x, z, jump)
+        rspAvatar.teleport(clientLevel(level, x, z), x, z, jump)
     }
 
     override fun disable() {
