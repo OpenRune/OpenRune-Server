@@ -14,12 +14,12 @@ import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
 import org.rsmod.api.npc.hit.NpcDamageContributor
 import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.death.DEATH_CAUSE_ATTR
-import org.rsmod.api.player.deathResetTimers
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hasProtectItemPrayer
 import org.rsmod.api.player.hook.PlayerTeleportValidateHook
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.resetPrayersAndTimersOnDeath
 import org.rsmod.api.player.stat.statRestoreAll
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Npc
@@ -61,7 +61,7 @@ constructor(private val raids: TobRaids, cleanupHooks: Set<PlayerDeathCleanupHoo
         val dest = raids.died(player, player.coords)
         player.disablePrayers()
         player.cureAllToxins()
-        player.deathResetTimers()
+        player.resetPrayersAndTimersOnDeath()
         player.statRestoreAll(ALL_STATS)
         player.specialAttackType = 0
         player.skullIcon = null
