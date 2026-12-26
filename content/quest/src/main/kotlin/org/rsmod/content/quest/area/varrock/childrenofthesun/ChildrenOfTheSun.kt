@@ -8,6 +8,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerLogin
@@ -38,11 +39,12 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
     constructor(
         npcRepo: NpcRepository,
         locRepo: LocRepository,
+        regionRepo: RegionRepository,
         collision: CollisionFlagMap,
         sight: RayCastValidator,
         music: MusicPlayer,
     ) : this(
-        WorldScenes(npcRepo, locRepo, collision, music),
+        WorldScenes(npcRepo, locRepo, regionRepo, collision, music),
         GuardTails(npcRepo, sight),
     )
 
@@ -544,7 +546,7 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
     }
 
     private suspend fun Dialogue.interrogate() {
-        scenes.interrogation(access)
+        if (!scenes.interrogation(access)) return
         access.setStage(CotsStage.Interrogated)
         afterInterrogation()
     }
