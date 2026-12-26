@@ -12,6 +12,8 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.QuestRow
 import org.rsmod.api.testing.GameTestState
@@ -49,7 +51,11 @@ class TemporTantrumTest {
             assertTrue(ralph.npcs.single().movementLocked)
             val at = TemporTantrum.RALPH.placement
             val hull = BoatMovement.hullTiles(TemporTantrum.RALPH.hull, at.fineX, at.fineZ, at.angle)
-            assertTrue(ralph.blockedTiles.isNotEmpty() && hull.containsAll(ralph.blockedTiles))
+            // Another test's ship may hold this water too: every tile is blocked, and Ralph's claim no others.
+            assertTrue(hull.containsAll(ralph.blockedTiles))
+            assertTrue(
+                hull.all { water[BoatMovement.unpackX(it), BoatMovement.unpackZ(it), at.level] and CollisionFlag.BLOCK_WALK != 0 }
+            )
             val start = TemporTantrum.START
             val startHull = BoatMovement.hullTiles(BoatType.Skiff.hull, start.fineX, start.fineZ, start.angle)
             assertTrue(startHull.none { it in ralph.blockedTiles })
@@ -269,7 +275,9 @@ class TemporTantrumTest {
     }
 
     private fun GameTestState.runTrialTest(body: GameTestScope.(TemporTrial) -> Unit) =
-        runInjectedGameTest(TemporTrial::class, null, SailingScript::class, TemporTantrumScript::class) { trial ->
+        runInjectedGameTest(TrialDeps::class, null, SailingScript::class, TemporTantrumScript::class) { deps ->
+            val trial = deps.trial
+            water = deps.collision
             VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
             player.setBaseLevel(SAILING, 99)
             val scoreboard = Files.createTempFile("barracuda-trials", ".properties")
@@ -283,6 +291,10 @@ class TemporTantrumTest {
                 Files.deleteIfExists(scoreboard)
             }
         }
+
+    private lateinit var water: CollisionFlagMap
+
+    private class TrialDeps @Inject constructor(val trial: TemporTrial, val collision: CollisionFlagMap)
 
     private companion object {
         const val GANGPLANK = "loc.sailing_gangplank_port_sarim"
