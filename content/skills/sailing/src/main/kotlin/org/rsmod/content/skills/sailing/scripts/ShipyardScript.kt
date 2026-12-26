@@ -6,7 +6,6 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.enums.EnumTypeMap
-import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.invtx.InvCost
@@ -91,8 +90,7 @@ constructor(
     private lateinit var assistanceFees: EnumTypeMap<Int, Int>
 
     override fun ScriptContext.startup() {
-        // By id: cache enums have no gameval name to look up.
-        assistanceFees = enum(5901)
+        assistanceFees = EnumTypeMap(checkNotNull(ServerCacheManager.getEnum(ASSISTANCE_FEES)))
         entrance.customise = { port -> chooseAndEnter(port) }
         for (port in SailingPorts.shipwrights) {
             val npc = port.shipwright ?: continue
@@ -641,6 +639,7 @@ constructor(
 
     private companion object {
         const val ACROSS_RANGE = 2
+        const val ASSISTANCE_FEES = "enum.sailing_shipyard_assistance_fees"
         const val FALLBACK_SHIPWRIGHT = "npc.sailing_shipwright_port_sarim"
 
         /** Where the player and their boat stand in the shipyard (map square 32, 42), as captured. */
