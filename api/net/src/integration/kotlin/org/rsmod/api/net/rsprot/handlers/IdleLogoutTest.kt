@@ -37,6 +37,25 @@ class IdleLogoutTest {
     }
 
     @Test
+    fun GameTestState.`a button press on the shutdown tick leaves the logout to the shutdown`() = runGameTest {
+        advanceUntil({ !player.isLogoutBlocked() })
+        player.pendingShutdown = true
+        player.manualLogout = true
+        advanceUntil({ player.loggingOut }, timeoutTicks = 5)
+        assertFalse(player.logoutByButton)
+    }
+
+    @Test
+    fun GameTestState.`a button press on a forced disconnect's tick leaves the logout to the disconnect`() =
+        runGameTest {
+            advanceUntil({ !player.isLogoutBlocked() })
+            player.forceDisconnect = true
+            player.manualLogout = true
+            advanceUntil({ player.loggingOut }, timeoutTicks = 5)
+            assertFalse(player.logoutByButton)
+        }
+
+    @Test
     fun GameTestState.`blocked idle logout does not turn a later logout into a kick`() =
         runInjectedGameTest(IdleHandler::class) { idle ->
             advanceUntil({ !player.isLogoutBlocked() })
