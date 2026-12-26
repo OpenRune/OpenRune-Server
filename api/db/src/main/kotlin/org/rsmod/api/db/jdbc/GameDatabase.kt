@@ -24,6 +24,10 @@ constructor(
 
     private lateinit var connection: Connection
 
+    private lateinit var connector: GameConnection
+
+    @Volatile private var closed = false
+
     private val transactionLock = Any()
 
     public fun connect(connector: GameConnection) {
@@ -42,12 +46,16 @@ constructor(
             }
             throw t
         }
+        this.connector = connector
         this.connection = connection
     }
 
     public fun close() {
-        assertValidConnection()
-        this.connection.close()
+        assertOpen()
+        synchronized(transactionLock) {
+            closed = true
+            connection.close()
+        }
     }
 
     /** Central owns `public` and `main`; only this world knows which other modes it serves. */
@@ -68,8 +76,9 @@ constructor(
         schema: String?,
         block: (DatabaseConnection) -> T,
     ): T =
-        withConnection { connection ->
+        withRetries {
             synchronized(transactionLock) {
+                val connection = liveConnection()
                 val wrapped = DatabaseConnection(connection)
                 try {
                     applySchemaSearchPath(connection, schema)
@@ -92,8 +101,8 @@ constructor(
         schema: String? = null,
         block: (DatabaseConnection) -> T,
     ): T {
-        assertValidConnection()
         synchronized(transactionLock) {
+            val connection = liveConnection()
             try {
                 val wrapped = DatabaseConnection(connection)
                 applySchemaSearchPath(connection, schema)
@@ -151,26 +160,42 @@ constructor(
         error("Could not scope transaction to schema '$schema': $reason")
     }
 
-    private suspend fun <T> withConnection(block: (Connection) -> T): T {
-        assertValidConnection()
+    private suspend fun <T> withRetries(block: () -> T): T {
         repeat(MAX_ATTEMPTS - 1) {
             try {
-                return block(connection)
+                return block()
             } catch (_: SQLException) {
                 delay(BACKOFF_MILLIS)
             }
         }
-        return block(connection)
+        return block()
     }
 
-    private fun assertValidConnection() {
+    /**
+     * Postgres, or anything between it and this server, can drop the connection while nobody is
+     * online. Checked before a transaction starts, so no statement ever runs twice because of it.
+     */
+    private fun liveConnection(): Connection {
+        assertOpen()
+        if (connection.isValid(VALIDATION_TIMEOUT_SECS)) {
+            return connection
+        }
+        logger.warn { "Lost the database connection, reconnecting." }
+        runCatching { connection.close() }
+        connection = connector.connect()
+        logger.info { "Database connection restored." }
+        return connection
+    }
+
+    private fun assertOpen() {
         check(::connection.isInitialized) { "Connection was not initialized." }
-        check(!connection.isClosed) { "Connection is closed." }
+        check(!closed) { "Connection is closed." }
     }
 
     private companion object {
         private const val MAX_ATTEMPTS = 3
         private const val BACKOFF_MILLIS = 10L
+        private const val VALIDATION_TIMEOUT_SECS = 5
 
         /** Interpolated as an identifier, so it must be constrained. */
         private val SCHEMA_NAME_PATTERN = Regex("^[a-z][a-z0-9_]{0,62}$")
