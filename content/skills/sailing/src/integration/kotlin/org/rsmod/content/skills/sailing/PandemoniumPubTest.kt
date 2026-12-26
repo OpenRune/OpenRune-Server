@@ -9,8 +9,8 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.table.QuestRow
 import org.rsmod.api.shops.ShopScript
+import org.rsmod.api.table.QuestRow
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.areas.city.karamja.npcs.PandemoniumShopkeepersScript
 import org.rsmod.content.skills.sailing.scripts.PandemoniumNpcsScript
