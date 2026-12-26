@@ -25,18 +25,20 @@ class DoubleDoorScriptTest {
             second.opLoc1(right)
             advanceUntil({ !locExists(left) && !locExists(right) }, timeoutTicks = 10)
 
-            assertEquals(LocAngle.South, at(LEFT_TILE, OPEN_LEFT).angle)
-            assertEquals(LocAngle.North, at(RIGHT_TILE, OPEN_RIGHT).angle)
-            assertFalse(locExists(left))
-            assertFalse(locExists(right))
+            val openLeft = at(LEFT_TILE, OPEN_LEFT)
+            val openRight = at(RIGHT_TILE, OPEN_RIGHT)
+            assertEquals(LocAngle.South, openLeft.angle)
+            assertEquals(LocAngle.North, openRight.angle)
             unregisterPlayer(second)
 
-            advance(500 - 2)
-            assertFalse(locExists(left))
-            assertFalse(locExists(right))
-            advance(1)
+            advance(98)
+            assertTrue(locExists(openLeft))
+            assertTrue(locExists(openRight))
+            advance()
             assertTrue(locExists(left))
             assertTrue(locExists(right))
+            assertFalse(locExists(openLeft))
+            assertFalse(locExists(openRight))
         }
 
     @Test
@@ -69,6 +71,8 @@ class DoubleDoorScriptTest {
 
             val opened = at(RIGHT_TILE, "loc.wallkit_shayzien_door01_r_open")
             assertEquals(LocAngle.West, opened.angle)
+            advance(100)
+            assertTrue(locExists(opened))
             player.opLoc1(opened)
             advanceUntil({ locExists(door) }, timeoutTicks = 10)
 
