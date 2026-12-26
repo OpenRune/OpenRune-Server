@@ -128,7 +128,10 @@ class Drew : PluginScript() {
             )
             return
         }
-        chatNpc(neutral, "I am holding onto ${stored.formatAmount} buckets for ya.")
+        val message =
+            if (stored == 1) "I am only holding onto one bucket for ya."
+            else "I am holding onto ${stored.formatAmount} buckets for ya."
+        chatNpc(neutral, message)
     }
 
     private suspend fun Dialogue.claimSand() {
