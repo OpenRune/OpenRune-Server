@@ -908,7 +908,7 @@ constructor(
             return
         }
         soundSynth("synth.paper_turn")
-        for (tab in tabUpdates) {
+        for (tab in tabUpdates.sortedByDescending(BankTab::index)) {
             notifySlotUpdate(tab)
         }
     }
@@ -938,7 +938,7 @@ constructor(
             }
         }
         soundSynth("synth.paper_turn")
-        for (tab in tabUpdates) {
+        for (tab in tabUpdates.sortedByDescending(BankTab::index)) {
             notifySlotUpdate(tab)
         }
     }
@@ -1034,11 +1034,12 @@ constructor(
         }
 
         val shiftStartSlot = min(bank.size - 1, slotRange.last + 1)
+        val occupiedEnd = bank.lastOccupiedSlot()
+        if (occupiedEnd <= shiftStartSlot) {
+            return trailingNullCount
+        }
         val shiftToSlot = min(bank.size - 1, slotRange.last + 1 - trailingNullCount)
-
-        // Set a "max shift slot" to avoid unnecessary shifting of slots beyond the last occupied
-        // slot in bank inventory.
-        val maxShiftSlot = min(bank.size, bank.lastOccupiedSlot() + trailingNullCount)
+        val maxShiftSlot = min(bank.size, occupiedEnd + trailingNullCount)
 
         val shiftQuery =
             player.invTransaction(bank) {

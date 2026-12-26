@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
@@ -258,6 +259,53 @@ class BankInvScriptTest {
             assertEquals(placeholder(lobster).id, bank[1]?.id)
             assertEquals(InvObj("obj.spade", 1), bank[2])
             assertEquals(3, player.bankTabSizeMain)
+        }
+
+    @ParameterizedTest
+    @CsvSource("false, true", "true, true", "false, false", "true, false")
+    fun `bulk clearing preserves bank tab boundaries`(
+        clearFillers: Boolean,
+        keepMainItem: Boolean,
+        state: GameTestState,
+    ) =
+        state.runBankTest {
+            fun marker(item: String): InvObj =
+                if (clearFillers) InvObj("obj.bank_filler", vars = 1)
+                else InvObj(placeholder(itemType(item)), 1)
+
+            val bank = openBank(player)
+            val tabItem = InvObj("obj.hammer", 2)
+            val mainItem = InvObj("obj.chisel", 3)
+            bank[0] = marker("obj.oak_logs")
+            bank[1] = tabItem
+            bank[2] = marker("obj.lobster")
+            bank[3] = if (keepMainItem) mainItem else marker("obj.willow_logs")
+            player.bankTabSize1 = 1
+            player.bankTabSize2 = 2
+            player.bankTabSizeMain = 1
+
+            if (clearFillers) {
+                player.ifButton(
+                    ServerCacheManager.fromComponent("component.bankmain:items"),
+                    comsub = 0,
+                    op = IfButtonOp.Op8,
+                )
+            } else {
+                player.ifButton(ServerCacheManager.fromComponent("component.bankmain:release_placeholders"))
+            }
+            advance()
+            player.resumeCountDialog(1)
+            advance()
+
+            assertEquals(1, player.bankTabSize1)
+            assertEquals(0, player.bankTabSize2)
+            assertEquals(tabItem, bank[0])
+
+            val mainStart = BankTab.tabs.sumOf { it.occupiedSpace(player) }
+            assertEquals(1, mainStart)
+            assertEquals(if (keepMainItem) 1 else 0, player.bankTabSizeMain)
+            assertEquals(if (keepMainItem) mainItem else null, bank[mainStart])
+            assertEquals(if (keepMainItem) 2 else 1, bank.occupiedSpace())
         }
 
     @Test
