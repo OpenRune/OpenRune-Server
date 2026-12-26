@@ -17,6 +17,7 @@ import net.rsprot.protocol.api.js5.Js5GroupProvider
 import net.rsprot.protocol.api.suppliers.NpcInfoSupplier
 import net.rsprot.protocol.api.suppliers.WorldEntityInfoSupplier
 import net.rsprot.protocol.common.client.OldSchoolClientType
+import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityAvatarFilter
 import net.rsprot.protocol.message.codec.incoming.provider.GameMessageConsumerRepositoryProvider
 import org.rsmod.api.net.rsprot.provider.ExceptionHandlersProvider
 import org.rsmod.api.net.rsprot.provider.Js5GroupResponseProvider
@@ -26,6 +27,9 @@ import org.rsmod.api.net.rsprot.provider.RsaProvider
 import org.rsmod.api.net.rsprot.provider.WorldEntityProvider
 import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.worldentity.WorldEntity
+import org.rsmod.game.worldentity.WorldEntityList
 
 @OptIn(ExperimentalUnsignedTypes::class)
 @Singleton
@@ -35,6 +39,8 @@ constructor(
     private val messageConsumerProvider: MessageConsumerProvider,
     private val connectionHandler: ConnectionHandler,
     private val config: ServerConfig,
+    private val worldEntities: WorldEntityList,
+    private val playerList: PlayerList,
 ) : AbstractNetworkServiceFactory<Player>() {
     private val js5Groups = Js5GroupResponseProvider()
     private val npcSupplier = NpcSupplier.provide()
@@ -44,6 +50,12 @@ constructor(
     override val supportedClientTypes: List<OldSchoolClientType> =
         listOf(OldSchoolClientType.DESKTOP)
 
+    /** A world entity kept to its owner, such as a boat in the shipyard, is sent to no one else. */
+    override fun getWorldEntityAvatarFilter(): WorldEntityAvatarFilter =
+        WorldEntityAvatarFilter { playerIndex, worldEntityIndex ->
+            canSeeWorldEntity(worldEntities[worldEntityIndex], playerIndex, playerList[playerIndex])
+        }
+
     override fun getExceptionHandlers(): ExceptionHandlers<Player> {
         return ExceptionHandlersProvider.provide()
     }
@@ -52,8 +64,7 @@ constructor(
         return connectionHandler
     }
 
-    override fun getGameMessageConsumerRepositoryProvider():
-        GameMessageConsumerRepositoryProvider<Player> {
+    override fun getGameMessageConsumerRepositoryProvider(): GameMessageConsumerRepositoryProvider<Player> {
         return messageConsumerProvider.get()
     }
 
@@ -83,3 +94,9 @@ constructor(
     override fun getBootstrapBuilder() = BootstrapBuilder().eventLoopGroupTypes(BootstrapBuilder.EventLoopGroupType.NIO)
     // end adv
 }
+
+internal fun canSeeWorldEntity(entity: WorldEntity?, playerIndex: Int, viewer: Player?): Boolean =
+    entity == null ||
+        !entity.ownerOnly ||
+        entity.ownerSlot == playerIndex ||
+        viewer?.deckEntity === entity

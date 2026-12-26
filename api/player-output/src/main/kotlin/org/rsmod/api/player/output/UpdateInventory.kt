@@ -26,6 +26,21 @@ public object UpdateInventory {
         player.client.write(message)
     }
 
+    /**
+     * Sends [inv] whole as another inventory: its id plus [OTHER_INV_OFFSET], which cache scripts
+     * read with `invother_getobj` (a boat's cargo hold, for one).
+     */
+    public fun updateInvFullOther(player: Player, inv: Inventory) {
+        val id = inv.type.id + OTHER_INV_OFFSET
+        val provider = RspObjProvider(inv.objs)
+        player.client.write(UpdateInvFull(-(1234 + inv.type.id), id, inv.lastOccupiedSlot(), provider))
+    }
+
+    /** Stops transmitting an inventory sent with [updateInvFullOther]. */
+    public fun updateInvStopTransmitOther(player: Player, inv: Inventory) {
+        player.client.write(UpdateInvStopTransmit(inv.type.id + OTHER_INV_OFFSET))
+    }
+
     /** @see [UpdateInvStopTransmit] */
     public fun updateInvStopTransmit(player: Player, inv: Inventory) {
         player.client.write(UpdateInvStopTransmit(inv.type.id))
@@ -37,6 +52,9 @@ public object UpdateInventory {
     public fun resendSlot(inv: Inventory, slot: Int) {
         inv.modifiedSlots.set(slot)
     }
+
+    /** What the client adds to an inventory's id to mark it as another's (`invother`). */
+    public const val OTHER_INV_OFFSET: Int = 32768
 }
 
 private fun BitSet.asSequence(): Sequence<Int> = sequence {
