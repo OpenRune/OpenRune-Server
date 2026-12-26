@@ -2,8 +2,9 @@ package org.rsmod.api.net.rsprot.handlers
 
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
+import org.rsmod.api.net.rsprot.player.deckAwareTelejump
 import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
-import org.rsmod.api.net.rsprot.player.protectedTelejump
+import org.rsmod.api.player.events.WorldEntityEvents
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.vars.autoEnableRunOnMove
@@ -13,6 +14,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.movement.RouteRequestCoord
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -22,6 +24,7 @@ constructor(
     private val realm: Realm,
     private val eventBus: EventBus,
     private val collision: CollisionFlagMap,
+    private val worldEntities: WorldEntityList,
 ) : MessageHandler<MoveGameClick> {
     override fun handle(player: Player, message: MoveGameClick) {
         if (player.vars["varbit.cutscene_status"] != 0) {
@@ -32,7 +35,6 @@ constructor(
             player.clearMapFlag()
             return
         }
-        player.autoEnableRunOnMove()
         val dest = CoordGrid(message.x, message.z, player.level)
         val speed =
             when (message.keyCombination) {
@@ -40,14 +42,23 @@ constructor(
                 2 -> player.modLevelTeleMoveSpeed(developmentMode = realm.config.devMode)
                 else -> null
             }
+        val worldEntity = player.deckEntity
+        if (speed == MoveSpeed.Stationary) {
+            player.clearPendingAction(eventBus)
+            player.resetFaceEntity()
+            player.deckAwareTelejump(collision, worldEntities, dest)
+            return
+        }
+        if (worldEntity != null && !worldEntity.containsDeck(dest)) {
+            player.clearMapFlag()
+            eventBus.publish(WorldEntityEvents.RootClick(player, dest))
+            return
+        }
+        player.autoEnableRunOnMove()
         player.clearPendingAction(eventBus)
         player.resetFaceEntity()
-        if (speed == MoveSpeed.Stationary) {
-            player.protectedTelejump(collision, dest)
-        } else {
-            val request = RouteRequestCoord(dest, clientRequest = true)
-            player.routeRequest = request
-            player.tempMoveSpeed = speed
-        }
+        val request = RouteRequestCoord(dest, clientRequest = true)
+        player.routeRequest = request
+        player.tempMoveSpeed = speed
     }
 }

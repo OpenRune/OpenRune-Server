@@ -68,7 +68,10 @@ constructor(
         var interacted = false
 
         val isUnderTarget =
-            interaction != null && !npc.interactsWhenUnderTarget && npc.isUnderTarget(interaction)
+            interaction != null &&
+                !npc.scriptedMovement &&
+                !npc.interactsWhenUnderTarget &&
+                npc.isUnderTarget(interaction)
         if (isUnderTarget) {
             // TODO(engine): Red-X has changed a bit over the past revisions. Exceptions have been
             //  added to the condition; will need to test and investigate further.
@@ -88,6 +91,12 @@ constructor(
         if (interaction != null && !npc.isBusy) {
             val cancel = npc.shouldCancelInteraction(interaction)
             if (cancel) {
+                if (npc.scriptedMovement) {
+                    npc.clearInteraction()
+                    npc.defaultMode()
+                    movement.process(npc)
+                    return
+                }
                 npc.clearInteractionRoute()
                 npc.defaultMode()
                 return
@@ -96,7 +105,7 @@ constructor(
             interacted = interaction.interacted
         }
 
-        if (interacted && chasesFromUnder) {
+        if (interacted && (chasesFromUnder || npc.scriptedMovement)) {
             movement.process(npc)
         } else if (!interacted) {
             // Note: Rerouting to target is handled via the npc's ai mode as it gets re-applied
@@ -141,7 +150,7 @@ constructor(
                     interacted = true
                 }
                 InteractionStep.TriggerScriptAp -> {
-                    if (!keepRoute) abortRoute()
+                    if (!keepRoute && !scriptedMovement) abortRoute()
                     triggerAp(interaction)
                     interacted = true
                 }
@@ -449,7 +458,7 @@ constructor(
     }
 
     private fun Npc.shouldCancelChase(): Boolean {
-        return hasMovedThisCycle && !visType.giveChase
+        return hasMovedThisCycle && !visType.giveChase && !scriptedMovement
     }
 
     /* Interaction event launch functions */

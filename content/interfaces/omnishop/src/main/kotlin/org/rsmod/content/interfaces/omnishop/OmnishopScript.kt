@@ -25,7 +25,8 @@ class OmnishopScript : PluginScript() {
             sendInfo(it.shop, it.index)
         }
         onIfScriptTrigger<BuyArgs>("component.omnishop_main:trigger_buy") {
-            buy(it.shop, it.index, it.option)
+            val handler = OmnishopStockHandlers[it.shop]
+            if (handler != null) buyHandled(handler, it.shop, it.index) else buy(it.shop, it.index, it.option)
         }
         onIfScriptTrigger<ExamineArgs>("component.omnishop_main:trigger_examine") {
             val obj = ServerCacheManager.getItem(it.obj) ?: return@onIfScriptTrigger
@@ -48,7 +49,25 @@ class OmnishopScript : PluginScript() {
         if (shop != player.omnishopLastShop) return
         val stock = OmnishopStock.find(shop, index) ?: return
         player.omnishopSelectedId = index
-        runClientScript(INFO_UPDATE.asRSCM(RSCMType.CLIENTSCRIPT), shop, -1, index, stock.description(), 1, 0, 1)
+        val text = OmnishopStockHandlers[shop]?.describe(this, stock.row) ?: stock.description()
+        runClientScript(INFO_UPDATE.asRSCM(RSCMType.CLIENTSCRIPT), shop, -1, index, text, 1, 0, 1)
+    }
+
+    /** A purchase from a shop whose [handler] delivers the stock: one at a time, paid, then handed over. */
+    private suspend fun ProtectedAccess.buyHandled(handler: OmnishopStockHandler, shop: Int, index: Int) {
+        if (shop != player.omnishopLastShop) return
+        val stock = OmnishopStock.find(shop, index) ?: return
+        if (!stock.buyable || !handler.canBuy(this, stock.row)) return
+        val costs = stock.buyCosts()
+        val payments = costs.map { (currency, price) -> OmnishopPayment(currency.objs, price) }
+        for ((costIndex, payment) in payments.withIndex()) {
+            if (payment.balance(player) < payment.price) {
+                mes(handler.cannotAfford(stock.row) ?: "You don't have enough ${costs[costIndex].first.pluralName}.")
+                return
+            }
+        }
+        if (!payOmnishopCosts(player, payments)) return
+        handler.deliver(this, stock.row)
     }
 
     internal fun ProtectedAccess.buy(shop: Int, index: Int, option: Int) {
