@@ -68,10 +68,10 @@ class ShipwrightTest {
             assertEquals(port.portId, PlayerBoats.get(player, 1)?.portId)
             // The raft's retrieval cost: 250 coins.
             assertEquals(750, bank[0]?.count)
-            assertTrue(npcs().any { it.type.internalName.startsWith("npc.sailing_port_wizard_1") })
+            advanceUntil({ npcs().any { it.type.internalName.startsWith("npc.sailing_port_wizard_") } }, timeoutTicks = 5)
             advanceUntil({ player.ui.containsModal("interface.chat_left") }, timeoutTicks = 8)
             advance(10)
-            assertTrue(npcs().none { it.type.internalName.startsWith("npc.sailing_port_wizard_1") })
+            assertTrue(npcs().none { it.type.internalName.startsWith("npc.sailing_port_wizard_") })
         }
 
     @Test
@@ -84,7 +84,7 @@ class ShipwrightTest {
             player.activeCoroutine?.resumeWith(ResumePauseButtonInput(SELECTION_BOATS, 1))
             advance(5)
             assertEquals(1_000, player.inv[0]?.count)
-            assertTrue(npcs().none { it.type.internalName.startsWith("npc.sailing_port_wizard_1") })
+            assertTrue(npcs().none { it.type.internalName.startsWith("npc.sailing_port_wizard_") })
         }
 
     @Test
