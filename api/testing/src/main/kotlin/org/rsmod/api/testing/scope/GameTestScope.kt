@@ -801,9 +801,12 @@ constructor(
             return injector.getInstance(GameTestScope::class.java)
         }
 
-        internal fun buildInjector(optionalChildModule: AbstractModule?): Injector {
+        internal fun buildInjector(
+            optionalChildModule: AbstractModule?,
+            optionalRootModule: AbstractModule? = null,
+        ): Injector {
             val module = TestModule(collisionMap)
-            val parentInjector = Guice.createInjector(module)
+            val parentInjector = Guice.createInjector(listOfNotNull(module, optionalRootModule))
             val injector =
                 if (optionalChildModule != null) {
                     parentInjector.createChildInjector(optionalChildModule)

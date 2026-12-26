@@ -25,6 +25,7 @@ light_source_oil_lantern= 55533
 light_source_bullseye_lantern= 55534
 light_source_mining_helmet= 55535
 firemaking_normal_logs        = 55536
+firemaking_raids_kindling     = 61917
 firemaking_achey_tree_logs    = 55537
 firemaking_oak_logs           = 55538
 firemaking_willow_logs        = 55539
