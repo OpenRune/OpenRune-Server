@@ -49,7 +49,7 @@ constructor(
         onEvent<PlayerHitpointsChangedEvent> { pjTimer.onHitpointsChanged(this) }
         onApPlayer2 { attemptCombatAp(it.target) }
         onOpPlayer2 { attemptCombatOp(it.target) }
-        for (spell in spells.combatSpells()) {
+        for (spell in spells.combatSpells().filter { it.spellbook?.isLunars != true }) {
             onApPlayerT(spell.component) { attemptCombatSpell(it.target, spell) }
         }
     }

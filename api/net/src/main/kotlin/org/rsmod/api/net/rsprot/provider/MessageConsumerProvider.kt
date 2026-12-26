@@ -9,10 +9,13 @@ import net.rsprot.protocol.game.incoming.buttons.IfButtonD
 import net.rsprot.protocol.game.incoming.buttons.IfButtonT
 import net.rsprot.protocol.game.incoming.buttons.IfScriptTrigger
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
+import net.rsprot.protocol.game.incoming.events.EventCameraPosition
 import net.rsprot.protocol.game.incoming.events.EventKeyboard
 import net.rsprot.protocol.game.incoming.events.EventMouseClick
+import net.rsprot.protocol.game.incoming.events.EventMouseMove
 import net.rsprot.protocol.game.incoming.events.EventMouseScroll
 import net.rsprot.protocol.game.incoming.events.EventNativeMouseClickV2
+import net.rsprot.protocol.game.incoming.events.EventNativeMouseMove
 import net.rsprot.protocol.game.incoming.locs.ExamineLoc
 import net.rsprot.protocol.game.incoming.locs.ExamineLocV2
 import net.rsprot.protocol.game.incoming.locs.OpLocTV2
@@ -50,6 +53,7 @@ import net.rsprot.protocol.game.incoming.social.IgnoreListAdd
 import net.rsprot.protocol.game.incoming.social.IgnoreListDel
 import net.rsprot.protocol.message.codec.incoming.GameMessageConsumerRepositoryBuilder
 import net.rsprot.protocol.message.codec.incoming.provider.DefaultGameMessageConsumerRepositoryProvider
+import org.rsmod.api.net.rsprot.handlers.ActivityHandler
 import org.rsmod.api.net.rsprot.handlers.ClickWorldMapHandler
 import org.rsmod.api.net.rsprot.handlers.ClientCheatHandler
 import org.rsmod.api.net.rsprot.handlers.CloseModalHandler
@@ -183,6 +187,9 @@ constructor(
         builder.addListener(EventNativeMouseClickV2::class.java, InputEventHandler(eventBus))
         builder.addListener(EventMouseScroll::class.java, InputEventHandler(eventBus))
         builder.addListener(EventKeyboard::class.java, InputEventHandler(eventBus))
+        builder.addListener(EventMouseMove::class.java, ActivityHandler())
+        builder.addListener(EventNativeMouseMove::class.java, ActivityHandler())
+        builder.addListener(EventCameraPosition::class.java, ActivityHandler())
         return DefaultGameMessageConsumerRepositoryProvider(builder.build())
     }
 }

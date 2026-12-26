@@ -253,6 +253,8 @@ public class Player(
 
     public var lastLogin: LocalDateTime = LocalDateTime.now()
 
+    public var lastActivityCycle: Int = 0
+
     /*
      * There are various ways a player can be removed from the game:
      * - Client disconnection: when the player x-logs out of their client. This results in the

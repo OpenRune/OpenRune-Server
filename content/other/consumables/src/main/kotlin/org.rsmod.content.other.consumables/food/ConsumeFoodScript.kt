@@ -20,6 +20,7 @@ import org.rsmod.content.other.consumables.ConsumableActivityAccess
 import org.rsmod.content.other.consumables.ConsumableDelayState
 import org.rsmod.content.other.consumables.ConsumableType
 import org.rsmod.content.other.consumables.restoreRunEnergy
+import org.rsmod.events.EventBus
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -31,6 +32,7 @@ constructor(
     private val effects: FoodEffectService,
     private val specialEffects: FoodSpecialEffectService,
     private val activityAccess: ConsumableActivityAccess,
+    private val eventBus: EventBus,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         val registrations =
@@ -298,6 +300,15 @@ constructor(
                 outcome.maximumHitpoints,
         )
 
+        eventBus.publish(
+            FoodConsumedEvent(
+                player = player,
+                item = type.internalName,
+                healAmount = prepare.heal,
+                healed = player.hitpoints - oldHitpoints,
+            )
+        )
+
         applyConsumptionDelays(
             food = food,
             stage = stage,
@@ -322,6 +333,7 @@ constructor(
 
         applySecondaryEffect(
             food = food,
+            type = type,
             outcome = outcome,
         )
 
@@ -430,6 +442,7 @@ constructor(
 
     private fun ProtectedAccess.applySecondaryEffect(
         food: FoodRow,
+        type: ItemServerType,
         outcome: FoodSpecialOutcome,
     ) {
         val effect =
@@ -443,6 +456,7 @@ constructor(
             specialEffects.applyAfterConsume(
                 access = this,
                 effect = effect,
+                item = type.internalName,
                 outcome = outcome,
             )
         } else {
