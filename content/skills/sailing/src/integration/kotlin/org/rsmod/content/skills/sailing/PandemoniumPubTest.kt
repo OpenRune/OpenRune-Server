@@ -8,6 +8,8 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.table.QuestRow
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.areas.city.karamja.npcs.PandemoniumShopkeepersScript
@@ -24,6 +26,10 @@ class PandemoniumPubTest {
             val steve = spawnNpc(STEVE_TILE, checkNotNull(ServerCacheManager.getNpc("npc.steve_beanie".asRSCM(RSCMType.NPC))))
             player.clearInv()
             player.inv[0] = InvObj("obj.coins", 10)
+
+            // Trade is only on Steve once Pandemonium is done.
+            val done = QuestRow.getRow("dbrow.quest_pandemonium").endstate
+            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", done)
 
             player.opNpc3(steve)
             advanceUntil({ player.ui.containsModal("interface.shopmain") }, timeoutTicks = 5)
