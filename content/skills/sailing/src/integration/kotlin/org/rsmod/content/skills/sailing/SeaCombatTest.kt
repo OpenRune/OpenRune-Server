@@ -2,6 +2,7 @@
 
 package org.rsmod.content.skills.sailing
 
+import com.google.inject.multibindings.Multibinder
 import com.google.inject.AbstractModule
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
@@ -11,6 +12,8 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.PvPPlayerHitHook
+import org.rsmod.api.combat.manager.CombatManagerModule
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.npc.isValidTarget
@@ -164,9 +167,12 @@ class SeaCombatTest {
     private val port: SailingPort
         get() = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))
 
-    /** Just the drop tables' resolver, so harvest can roll a creature's table. */
+    /** The combat managers, and the drop tables' resolver so harvest can roll a creature's table. */
     private class DropsOnly : AbstractModule() {
         override fun configure() {
+            // Cannons are fired through the combat managers, which need their set bindings.
+            install(CombatManagerModule())
+            Multibinder.newSetBinder(binder(), PvPPlayerHitHook::class.java)
             bind(DropTableTomlResolver::class.java).to(ContentDropTableTomlResolver::class.java)
         }
     }

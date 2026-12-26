@@ -66,7 +66,9 @@ class BoatPartsTest {
             assertTrue(player.ui.containsModal(CUSTOMISATION))
 
             player.setBaseLevel("stat.sailing", 99)
+            player.setCurrentLevel("stat.sailing", 99)
             player.setBaseLevel("stat.construction", 99)
+            player.setCurrentLevel("stat.construction", 99)
             val xp = player.statMap.getXP("stat.construction")
             trigger(teak.row)
             advanceUntil({ player.ui.containsModal("interface.messagebox") || player.activeCoroutine == null || boats.boatOf(player) !== boat }, timeoutTicks = 3)
@@ -103,7 +105,9 @@ class BoatPartsTest {
         runPartsTest(BoatType.Skiff) { boats ->
             enterShipyard(boats)
             player.setBaseLevel("stat.sailing", 99)
+            player.setCurrentLevel("stat.sailing", 99)
             player.setBaseLevel("stat.construction", 99)
+            player.setCurrentLevel("stat.construction", 99)
             val sails = BoatParts.options(BoatType.Skiff, BoatPart.Sails)[2]
             val helm = BoatParts.options(BoatType.Skiff, BoatPart.Helm)[1]
             val keel = BoatParts.options(BoatType.Skiff, BoatPart.Keel)[1]
@@ -136,7 +140,9 @@ class BoatPartsTest {
         runPartsTest(BoatType.Raft) { boats ->
             enterShipyard(boats)
             player.setBaseLevel("stat.sailing", 99)
+            player.setCurrentLevel("stat.sailing", 99)
             player.setBaseLevel("stat.construction", 99)
+            player.setCurrentLevel("stat.construction", 99)
             val brazier = BoatParts.options(BoatType.Raft, BoatPart.Brazier)[0]
             openSchematics()
             give(brazier)
@@ -156,7 +162,9 @@ class BoatPartsTest {
         runPartsTest(BoatType.Raft) { boats ->
             enterShipyard(boats)
             player.setBaseLevel("stat.sailing", 99)
+            player.setCurrentLevel("stat.sailing", 99)
             player.setBaseLevel("stat.construction", 99)
+            player.setCurrentLevel("stat.construction", 99)
             val rosewood = BoatParts.options(BoatType.Raft, BoatPart.Hull).first { LostSchematics.forRow(it.row) != null }
             val schematic = checkNotNull(LostSchematics.forRow(rosewood.row))
             assertEquals("obj.lost_schematic_rosewood_hull", schematic.obj)
