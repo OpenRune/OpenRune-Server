@@ -21,7 +21,7 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         onOpNpc1(BRASS_HAND_HARRY) { talkBrassHandHarry(it.npc) }
         onOpNpc1(STEVE_BEANIE) { talkSteveBeanie(it.npc) }
         onPlayerShopBuyPrepare {
-            if (shop.inv.type.id == PUB_INV_ID) {
+            if (shop.inv.type.id in PUB_INV_IDS) {
                 depletesStock = false
             }
         }
@@ -207,10 +207,10 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         }
     }
 
-    // TODO(content): the whirlpool surprise (300 coins) once the player has claimed it from
-    // Rum-dashed Ralph. The stock never runs out; Steve's shop parameters set the prices.
+    /** The same stock as Steve's Trade option: whirlpool surprise once it has been claimed from Ralph. */
     private fun ProtectedAccess.openPub(steve: Npc) {
-        shops.open(player, steve, PUB_NAME, PUB_INV)
+        val inventory = if (player.vars[WHIRLPOOL_UNLOCK] != 0) PUB_INV_UNLOCKED else PUB_INV
+        shops.open(player, steve, PUB_NAME, inventory)
     }
 
     private fun ProtectedAccess.count99s(): Int =
@@ -221,7 +221,9 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
         private const val STEVE_BEANIE = "npc.steve_beanie"
         private const val PUB_NAME = "The Pandemonium"
         private const val PUB_INV = "inv.pub_pandemonium"
-        private val PUB_INV_ID = PUB_INV.asRSCM(RSCMType.INV)
+        private const val PUB_INV_UNLOCKED = "inv.pub_pandemonium_2"
+        private val PUB_INV_IDS = setOf(PUB_INV.asRSCM(RSCMType.INV), PUB_INV_UNLOCKED.asRSCM(RSCMType.INV))
+        private const val WHIRLPOOL_UNLOCK = "varbit.sailing_bt_tempor_tantrum_collected_whirlpool_surprise"
         private const val SAILING = "stat.sailing"
         private const val COINS = "obj.coins"
         private const val MAX_LEVEL = 99
