@@ -58,6 +58,7 @@ valueType = "INT"
 "npc.dom_boss_shielded" = 1
 "npc.dom_boss_burrowed" = 1
 "npc.crazy_archaeologist" = 1
+"npc.chaos_fanatic" = 1
 "npc.fossil_crazy_archaeologist" = 1
 "npc.toa_path_apmeken_baboon_melee_1" = 1
 "npc.toa_path_apmeken_baboon_melee_2" = 1

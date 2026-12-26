@@ -2,9 +2,11 @@ package org.rsmod.content.interfaces.bank.scripts
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetEventsV2
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
+import net.rsprot.protocol.game.outgoing.misc.player.TriggerOnDialogAbort
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -152,6 +154,61 @@ class BankInvScriptTest {
 
             assertEquals(InvObj(stackable, Int.MAX_VALUE), player.inv[0])
             assertEquals(InvObj(stackable, 1000), bank[0])
+        }
+
+    @Test
+    fun GameTestState.`configure a rune pouch without moving items`() =
+        runBankTest {
+            val bank = openBank(player)
+            bank[0] = InvObj("obj.airrune", 10)
+            player.bankTabSizeMain = 1
+            val pouch = InvObj("obj.bh_rune_pouch")
+            player.inv[3] = pouch
+            val bankBefore = bank.toList()
+            val invBefore = player.inv.toList()
+            val component = ServerCacheManager.fromComponent("component.bankside:items")
+
+            player.ifButton(component, comsub = 3, op = IfButtonOp.Op1, obj = pouch.id)
+            advance()
+
+            assertModalOpen("interface.bankmain")
+            assertEquals(bankBefore, bank.toList())
+            assertEquals(invBefore, player.inv.toList())
+
+            player.ifClose()
+            advance()
+            player.ifButton(component, comsub = 3, op = IfButtonOp.Op1, obj = pouch.id)
+            advance()
+
+            assertModalNotOpen("interface.bankmain")
+            assertEquals(bankBefore, bank.toList())
+            assertEquals(invBefore, player.inv.toList())
+        }
+
+    @Test
+    fun GameTestState.`configure a rune pouch during a pending deposit`() =
+        runBankTest {
+            val bank = openBank(player)
+            val coins = InvObj("obj.coins", 10)
+            val pouch = InvObj("obj.bh_rune_pouch")
+            player.inv[0] = coins
+            player.inv[1] = pouch
+            val component = ServerCacheManager.fromComponent("component.bankside:items")
+
+            player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_X, obj = coins.id)
+            advance()
+
+            player.ifButton(component, comsub = 1, op = IfButtonOp.Op1, obj = pouch.id)
+            advance()
+            assertTrue(client.contains(TriggerOnDialogAbort))
+
+            player.resumeCountDialog(5)
+            advance()
+
+            assertModalOpen("interface.bankmain")
+            assertEquals(coins, player.inv[0])
+            assertEquals(pouch, player.inv[1])
+            assertTrue(bank.isEmpty())
         }
 
     @Test

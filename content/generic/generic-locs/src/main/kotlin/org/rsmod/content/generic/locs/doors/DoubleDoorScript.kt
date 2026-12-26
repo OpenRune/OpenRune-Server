@@ -1,12 +1,12 @@
 package org.rsmod.content.generic.locs.doors
 
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCMType
+import dev.openrune.ParamReferences.param
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpContentLoc1
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
@@ -14,7 +14,13 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class DoubleDoorScript @Inject constructor(private val locRepo: LocRepository) : PluginScript() {
+class DoubleDoorScript @Inject constructor(
+    private val locRepo: LocRepository,
+    private val worldRepo: WorldRepository,
+) : PluginScript() {
+    private val inPlace = param<Boolean>("double_door_in_place")
+    private val openSoundRadius = param<Int>("double_door_open_sound_radius")
+
     override fun ScriptContext.startup() {
         onOpContentLoc1("content.closed_left_door") { openLeftDoor(it.loc, it.type) }
         onOpContentLoc1("content.closed_right_door") { openRightDoor(it.loc, it.type) }
@@ -23,13 +29,13 @@ class DoubleDoorScript @Inject constructor(private val locRepo: LocRepository) :
     }
 
     private fun ProtectedAccess.openLeftDoor(left: BoundLocInfo, type: ObjectServerType) {
-        val sound = type.param(params.opensound)
-        soundSynth(sound)
+        playOpenSound(left, type)
+        val rotateInPlace = type.param(inPlace)
 
         left.let {
             val openedLoc = type.param(params.next_loc_stage)
             val openedAngle = it.turnAngle(rotations = 3)
-            val openedCoords = it.openCoords()
+            val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
@@ -43,20 +49,20 @@ class DoubleDoorScript @Inject constructor(private val locRepo: LocRepository) :
         right?.let {
             val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
             val openedAngle = it.turnAngle(rotations = 1)
-            val openedCoords = it.openCoords()
+            val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
     }
 
     private fun ProtectedAccess.openRightDoor(right: BoundLocInfo, type: ObjectServerType) {
-        val sound = type.param(params.opensound)
-        soundSynth(sound)
+        playOpenSound(right, type)
+        val rotateInPlace = type.param(inPlace)
 
         right.let {
             val openedLoc = type.param(params.next_loc_stage)
             val openedAngle = it.turnAngle(rotations = 1)
-            val openedCoords = it.openCoords()
+            val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
@@ -70,20 +76,21 @@ class DoubleDoorScript @Inject constructor(private val locRepo: LocRepository) :
         left?.let {
             val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
             val openedAngle = it.turnAngle(rotations = 3)
-            val openedCoords = it.openCoords()
+            val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
     }
 
     private fun ProtectedAccess.closeLeftDoor(left: BoundLocInfo, type: ObjectServerType) {
-        val sound = type.param(params.opensound)
+        val sound = type.param(params.closesound)
         soundSynth(sound)
+        val rotateInPlace = type.param(inPlace)
 
         left.let {
             val openedLoc = type.param(params.next_loc_stage)
             val openedAngle = it.turnAngle(rotations = 1)
-            val openedCoords = it.closeCoordsOpposite()
+            val openedCoords = if (rotateInPlace) it.coords else it.closeCoordsOpposite()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
@@ -97,20 +104,21 @@ class DoubleDoorScript @Inject constructor(private val locRepo: LocRepository) :
         right?.let {
             val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
             val openedAngle = it.turnAngle(rotations = 3)
-            val openedCoords = it.closeCoords()
+            val openedCoords = if (rotateInPlace) it.coords else it.closeCoords()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
     }
 
     private fun ProtectedAccess.closeRightDoor(right: BoundLocInfo, type: ObjectServerType) {
-        val sound = type.param(params.opensound)
+        val sound = type.param(params.closesound)
         soundSynth(sound)
+        val rotateInPlace = type.param(inPlace)
 
         right.let {
             val openedLoc = type.param(params.next_loc_stage)
             val openedAngle = it.turnAngle(rotations = 3)
-            val openedCoords = it.closeCoords()
+            val openedCoords = if (rotateInPlace) it.coords else it.closeCoords()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
         }
@@ -124,9 +132,19 @@ class DoubleDoorScript @Inject constructor(private val locRepo: LocRepository) :
         left?.let {
             val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
             val openedAngle = it.turnAngle(rotations = 1)
-            val openedCoords = it.closeCoordsOpposite()
+            val openedCoords = if (rotateInPlace) it.coords else it.closeCoordsOpposite()
             locRepo.del(it, DoorConstants.DURATION)
             locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
+        }
+    }
+
+    private fun ProtectedAccess.playOpenSound(loc: BoundLocInfo, type: ObjectServerType) {
+        val sound = type.param(params.opensound)
+        val radius = type.paramOrNull(openSoundRadius)
+        if (radius == null) {
+            soundSynth(sound)
+        } else {
+            worldRepo.soundArea(loc.coords, sound.gameval, radius = radius)
         }
     }
 

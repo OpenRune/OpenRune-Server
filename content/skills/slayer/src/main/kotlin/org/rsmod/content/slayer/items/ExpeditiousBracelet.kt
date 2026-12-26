@@ -37,7 +37,11 @@ object ExpeditiousBracelet {
                     " It then regenerates itself to full charge!"
                 }
                 else -> {
-                    player.invDel(player.worn, ITEM, slot = Wearpos.Hands.slot)
+                    if (player.invDel(player.worn, ITEM, slot = Wearpos.Hands.slot).failure) {
+                        return 0
+                    }
+                    // UNVERIFIED: Appearance packet on the last proc (wiki description).
+                    player.rebuildAppearance()
                     " It then crumbles to dust."
                 }
             }

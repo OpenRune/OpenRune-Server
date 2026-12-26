@@ -3,6 +3,7 @@ package org.rsmod.api.death
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 public val DEATH_KILLER_ATTR: AttributeKey<Player> = AttributeKey()
@@ -42,7 +43,18 @@ public data class PlayerDeathHandling(
     val deleteSupplies: Boolean = false,
     /** Where lost items drop, when not on the death tile. */
     val dropCoords: CoordGrid? = null,
+    /** Takes the lost items instead of a grave or the floor. */
+    val retrieval: DeathRetrieval? = null,
 )
+
+/** Keeps what a death lost for the player to buy back later. */
+public fun interface DeathRetrieval {
+    /**
+     * Takes [items] and returns those it could not hold, which drop. Called before the death clears
+     * the player's inventory and equipment.
+     */
+    public fun store(player: Player, items: List<InvObj>): List<InvObj>
+}
 
 public enum class UntradeableHandling {
     DROP,

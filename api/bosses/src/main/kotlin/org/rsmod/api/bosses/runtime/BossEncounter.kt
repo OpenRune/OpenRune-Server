@@ -344,6 +344,7 @@ class BossEncounter(
             is Condition.HitStyle -> requireHit().type == condition.type.toEngine()
             is Condition.HitDemonbane -> requireHit().demonbane
             is Condition.HitDamageAtLeast -> requireHit().damage >= condition.damage
+            is Condition.HitWithObj -> requireHit().secondary?.isType(condition.obj) == true
             is Condition.TargetPraying -> target != null && target.isProtectingFrom(condition.type)
         }
     }
@@ -359,6 +360,7 @@ class BossEncounter(
             HitType.Dragonfire,
             HitType.DragonfireMetal,
             HitType.DragonfireElvarg,
+            HitType.DragonfireVorkath,
             HitType.WyvernIce -> vars[PROTECT_FROM_MAGIC] > 0
             HitType.Typeless -> false
         }

@@ -383,14 +383,14 @@ public class Transaction<T>(
                     this[slot]
                         ?: return TransactionResult.Exception("Unexpected null obj at slot `$slot`")
                 val newCount = removeObj.count - 1
-                this[slot] = decrementCount(obj, newCount)
+                this[slot] = decrementCount(obj, newCount, removeObj.vars)
             }
             return TransactionResult.Ok(requested = count, completed = slots.size)
         }
 
-        private fun decrementCount(obj: Int, newCount: Int): TransactionObj? {
+        private fun decrementCount(obj: Int, newCount: Int, vars: Int = 0): TransactionObj? {
             return if (newCount > 0) {
-                TransactionObj(obj, newCount)
+                TransactionObj(obj, newCount, vars)
             } else if (placehold) {
                 val placeholderTemplate = this@Transaction.placeholderTemplate(obj)
                 if (placeholderTemplate != null && !placeholderTemplate.isPlaceholder) {
@@ -601,6 +601,9 @@ public class Transaction<T>(
                 return TransactionResult.NotEnoughObjCount
             }
             val intoSlot = intoSlot
+            if (from === into && fromSlot == intoSlot) {
+                return TransactionResult.Ok(requested = 0, completed = 0)
+            }
             if (intoSlot == null) {
                 // This type of transaction, where we do not care what slot the
                 // obj gets placed into, is better suited as a transfer query.

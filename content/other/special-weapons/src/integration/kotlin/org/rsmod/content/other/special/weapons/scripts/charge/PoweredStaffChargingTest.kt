@@ -1,5 +1,6 @@
 package org.rsmod.content.other.special.weapons.scripts.charge
 
+import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -263,6 +264,47 @@ class PoweredStaffChargingTest {
             assertEquals(0, total("obj.deathrune"))
             assertEquals(0, total("obj.chaosrune"))
             assertEquals(0, total("obj.firerune"))
+        }
+
+    @Test
+    fun GameTestState.`spending the last worn charge replaces the model without moving the staff`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            val slot = Wearpos.RightHand.slot
+            val uncharged = InvObj("obj.tots_uncharged")
+            player.worn[slot] = uncharged
+            deps.charges.addCharges(player.worn, slot, 2, CHARGE_VAROBJ, MAX_CHARGES)
+            val inventoryBefore = player.inv.toList()
+            player.appearance.clearRebuildFlag()
+
+            assertEquals(
+                ObjChargeManager.Uncharge.Success(1),
+                deps.charges.reduceWornCharges(player, Wearpos.RightHand, CHARGE_VAROBJ, 1),
+            )
+            assertTrue(player.worn[slot].isType("obj.tots_charged"))
+            assertEquals(false, player.appearance.rebuild)
+
+            assertEquals(
+                ObjChargeManager.Uncharge.Success(0),
+                deps.charges.reduceWornCharges(player, Wearpos.RightHand, CHARGE_VAROBJ, 1),
+            )
+            assertEquals(uncharged, player.worn[slot])
+            assertTrue(player.appearance.rebuild)
+            assertEquals(inventoryBefore, player.inv.toList())
+        }
+
+    @Test
+    fun GameTestState.`a worn charged variant with no charges still updates appearance`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            val slot = Wearpos.RightHand.slot
+            player.worn[slot] = InvObj("obj.tots_charged")
+            player.appearance.clearRebuildFlag()
+
+            assertEquals(
+                ObjChargeManager.Uncharge.Failure.NotEnoughCharges,
+                deps.charges.reduceWornCharges(player, Wearpos.RightHand, CHARGE_VAROBJ, 1),
+            )
+            assertEquals(InvObj("obj.tots_uncharged"), player.worn[slot])
+            assertTrue(player.appearance.rebuild)
         }
 
     private companion object {

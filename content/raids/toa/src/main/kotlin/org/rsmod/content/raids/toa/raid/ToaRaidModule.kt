@@ -9,6 +9,7 @@ import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.hook.PlayerTeleportValidateHook
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.content.other.consumables.ConsumableActivityGate
+import org.rsmod.content.other.gravestones.RetrievalService
 import org.rsmod.content.raids.toa.raid.encounter.apmeken.puzzle.ApmekenAttackHook
 import org.rsmod.content.raids.toa.raid.encounter.het.akkha.AkkhaHitpointsFloor
 import org.rsmod.content.raids.toa.raid.supplies.ToaConsumableGate
@@ -24,6 +25,7 @@ class ToaRaidModule : PluginModule() {
         addSetBinding<ConsumableActivityGate>(ToaConsumableGate::class.java)
         addSetBinding<PlayerDeathCleanupHook>(ToaRetrievalDeathHook::class.java)
         addSetBinding<PlayerDeathOverrideHook>(ToaDeathOverrideHook::class.java)
+        addSetBinding<RetrievalService>(ToaRetrievalService::class.java)
         addSetBinding<SpecialAttackMap>(ToaKerisSpecial::class.java)
     }
 }

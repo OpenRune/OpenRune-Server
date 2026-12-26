@@ -11,6 +11,7 @@ import org.rsmod.api.bosses.validation.ValidationError
 import org.rsmod.api.mechanics.toxins.impl.PlayerBleed
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.isAliveInWorld
 import org.rsmod.api.script.onAiApPlayer2
 import org.rsmod.api.script.onAiOpPlayer2
 import org.rsmod.api.script.onEvent
@@ -131,7 +132,7 @@ object BossCombat {
             }
             onEvent<NpcStateEvents.Delete> {
                 if (npc.type.id in bossIds) {
-                    deps.encounterRegistry.remove(npc)?.let(deps::disposeOwned)
+                    deps.encounterRegistry.remove(npc)?.let(deps::dispose)
                 }
             }
         }
@@ -156,7 +157,7 @@ object BossCombat {
      * lazily on the next combat tick.
      */
     private fun resetBoss(npc: Npc, deps: BossDeps) {
-        deps.encounterRegistry.remove(npc)?.let(deps::disposeOwned)
+        deps.encounterRegistry.remove(npc)?.let(deps::dispose)
         PlayerBleed.clearOwnedBy(npc, deps.playerList)
         npc.movementLocked = false
         npc.apRangeOverride = null
@@ -172,7 +173,7 @@ object BossCombat {
         deps: BossDeps,
         onCombatTick: (suspend StandardNpcAccess.(Player) -> Unit)?,
     ) {
-        if (deps.encounterRegistry.of(npc).spec.ambient) return
+        if (!npc.isAliveInWorld() || deps.encounterRegistry.of(npc).spec.ambient) return
         onCombatTick?.invoke(this, target)
         tickEncounter(npc, this, target, deps)
     }
@@ -196,6 +197,7 @@ object BossCombat {
     }
 
     private fun tickEncounter(npc: Npc, access: StandardNpcAccess?, target: Player?, deps: BossDeps) {
+        if (!npc.isAliveInWorld()) return
         val encounter = deps.encounterRegistry.of(npc)
         val spec = encounter.spec
         if (encounter.currentPhase == null) return

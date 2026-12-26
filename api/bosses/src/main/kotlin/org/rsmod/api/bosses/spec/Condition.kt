@@ -17,6 +17,9 @@ sealed interface Condition {
 
     data class HitDamageAtLeast(val damage: Int) : Condition
 
+    /** The hit's secondary obj (the spell or ammo) is [obj]. */
+    data class HitWithObj(val obj: String) : Condition
+
     data class PhaseTicksAtLeast(val ticks: Int) : Condition
     data class TargetPraying(val type: HitType) : Condition
     data class InPhase(val phase: String) : Condition

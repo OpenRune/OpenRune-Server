@@ -162,6 +162,8 @@ constructor(
         with(interaction) {
             when (step) {
                 InteractionStep.TriggerScriptOp -> {
+                    // An approach script may have set this earlier in the cycle.
+                    apRangeCalled = false
                     triggerOp(interaction)
                     interacted = true
                 }

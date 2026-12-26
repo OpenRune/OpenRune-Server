@@ -445,6 +445,39 @@ object TeleportRouteTable {
             Route("loc.conch_rowboat_east", 1, 3264, 2463, 0, "Northern Coast", 3197, 2531, 0),
             Route("loc.conch_rowboat_south", 1, 3191, 2370, 0, "Northern Coast", 3197, 2531, 0),
             Route("loc.conch_rowboat_south", 1, 3191, 2370, 0, "Eastern Coast", 3264, 2463, 0),
+            Route(
+                "npc.torfinn_travel_rellekka",
+                3, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
+            Route(
+                "npc.torfinn_collect_rellekka",
+                3, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
+            Route(
+                "npc.torfinn_travel_ungael",
+                3, 2277, 4034, 0,
+                "Rellekka",
+                2640, 3697, 0,
+            ),
+            Route(
+                "npc.torfinn_collect_ungael",
+                3, 2277, 4034, 0,
+                "Rellekka",
+                2640, 3697, 0,
+            ),
+            Route(
+                "loc.fremennik_boat_ungael_travel",
+                1, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
         )
 
     fun routes() =

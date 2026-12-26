@@ -119,7 +119,8 @@ object SpecValidator {
                             }
                         is IncomingAction.Cap,
                         is IncomingAction.ScalePercent,
-                        is IncomingAction.DivideMinOne -> {}
+                        is IncomingAction.DivideMinOne,
+                        is IncomingAction.Lethal -> {}
                     }
                 }
             }
@@ -189,6 +190,7 @@ object SpecValidator {
                     }
                 is Condition.HitStyle,
                 is Condition.HitDemonbane,
+                is Condition.HitWithObj,
                 is Condition.HitDamageAtLeast ->
                     if (!scope.hitAware) {
                         error(
@@ -489,6 +491,7 @@ object SpecValidator {
                 }
                 is Effect.Poison,
                 is Effect.Freeze,
+                is Effect.Unfreeze,
                 is Effect.DisablePrayers,
                 is Effect.StatDrain,
                 is Effect.FaceTarget,
@@ -530,6 +533,18 @@ object SpecValidator {
                         "resolveOnImpact = true."
                 )
             }
+            if (hit.spotanimOnAccuracy && hit.damage !is DamageExpr.Accuracy) {
+                error("${scope.prefix}spotanim(onAccuracy = true) needs damage(Accuracy(…)).")
+            }
+            if (hit.spotanimOnAccuracy && hit.spotanimUnlessPraying) {
+                error("${scope.prefix}spotanim(…) cannot combine onAccuracy with unlessPraying.")
+            }
+            if (hit.spotanimSound != null && (hit.spotanim == null || hit.spotanimUnlessPraying)) {
+                error(
+                    "${scope.prefix}spotanimSound(…) needs a spotanim(…) without unlessPraying, " +
+                        "otherwise it never plays."
+                )
+            }
             if (projectile != null && hit.hazard) {
                 error("${scope.prefix}hazard() has no effect on a projectile hit, which always resolves as combat.")
             }
@@ -539,6 +554,7 @@ object SpecValidator {
         private fun projectile(proj: Effect.Projectile, scope: Scope) {
             target(proj.target, scope, "Projectile")
             proj.from?.let { target(it, scope, "Projectile") }
+            proj.launchSound?.let { effect(it, scope) }
             proj.hit?.let { hit(it, scope, projectile = proj) }
             proj.onImpact?.let { effect(it, scope.copy(impactTileBound = true, deferred = true)) }
         }
