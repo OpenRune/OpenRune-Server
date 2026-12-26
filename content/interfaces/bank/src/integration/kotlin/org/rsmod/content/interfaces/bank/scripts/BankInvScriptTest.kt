@@ -309,6 +309,48 @@ class BankInvScriptTest {
         }
 
     @Test
+    fun GameTestState.`bank fillers extend main only after filling a gap`() =
+        runBankTest {
+            val bank = openBank(player)
+            val first = InvObj("obj.coins", 500)
+            val last = InvObj("obj.spade", 1)
+            val filler = InvObj("obj.bank_filler", vars = 1)
+            bank[0] = first
+            bank[1] = InvObj("obj.lobster", 1)
+            bank[2] = last
+            player.bankTabSizeMain = 3
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 1,
+                op = MAIN_INV_WITHDRAW_1,
+            )
+            advance()
+            assertNull(bank[1])
+
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:bank_filler_1"))
+            advance()
+            val confirm = ServerCacheManager.fromComponent("component.bankmain:bank_filler_confirm")
+            player.ifButton(confirm)
+            advance()
+
+            assertEquals(3, player.bankTabSizeMain)
+            assertEquals(first, bank[0])
+            assertEquals(filler, bank[1])
+            assertEquals(last, bank[2])
+            assertNull(bank[3])
+
+            player.ifButton(confirm)
+            advance()
+
+            assertEquals(4, player.bankTabSizeMain)
+            assertEquals(first, bank[0])
+            assertEquals(filler, bank[1])
+            assertEquals(last, bank[2])
+            assertEquals(filler, bank[3])
+        }
+
+    @Test
     fun GameTestState.`bank items enable configure charges, placeholder and examine ops`() =
         runBankTest {
             val items = ServerCacheManager.fromComponent("component.bankmain:items")

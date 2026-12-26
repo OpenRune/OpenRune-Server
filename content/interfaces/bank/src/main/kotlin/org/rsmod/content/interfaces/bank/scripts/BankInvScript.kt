@@ -1247,11 +1247,10 @@ constructor(
         }
 
         val targetTab = BankTab.Main
-        val startSlot = targetTab.slotRange(access).first
-        val emptySlots = (startSlot until bankCapacity).filter { bank[it] == null }
-
+        val tabSlots = targetTab.slotRange(access)
         var completed = 0
-        for (slot in emptySlots) {
+        var lastFilledSlot = -1
+        for (slot in tabSlots.first until bankCapacity) {
             if (completed >= count) {
                 break
             }
@@ -1259,6 +1258,7 @@ constructor(
                 // Give the filler vars to avoid any sort of merging through later transactions.
                 val filler = InvObj("obj.bank_filler", vars = 1)
                 bank[slot] = filler
+                lastFilledSlot = slot
                 completed++
             }
         }
@@ -1268,7 +1268,9 @@ constructor(
         } else {
             val formatCount = if (completed == 1) "bank filler" else "bank fillers"
             access.mes("You add $completed $formatCount to your bank.")
-            targetTab.increaseSize(access, completed)
+            if (lastFilledSlot > tabSlots.last) {
+                targetTab.increaseSize(access, lastFilledSlot - tabSlots.last)
+            }
         }
     }
 
