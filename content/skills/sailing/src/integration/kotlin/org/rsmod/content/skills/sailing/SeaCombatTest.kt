@@ -2,8 +2,8 @@
 
 package org.rsmod.content.skills.sailing
 
-import com.google.inject.multibindings.Multibinder
 import com.google.inject.AbstractModule
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -12,8 +12,8 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.death.PvPPlayerHitHook
 import org.rsmod.api.combat.manager.CombatManagerModule
+import org.rsmod.api.death.PvPPlayerHitHook
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.npc.isValidTarget

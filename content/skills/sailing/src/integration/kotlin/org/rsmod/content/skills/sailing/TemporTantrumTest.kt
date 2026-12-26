@@ -12,8 +12,6 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.routefinder.flag.CollisionFlag
-import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.QuestRow
 import org.rsmod.api.testing.GameTestState
@@ -26,6 +24,8 @@ import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.TemporTantrumScript
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 @Execution(ExecutionMode.SAME_THREAD)
 class TemporTantrumTest {
