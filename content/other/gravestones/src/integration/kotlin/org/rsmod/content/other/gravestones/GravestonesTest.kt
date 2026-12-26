@@ -30,10 +30,10 @@ import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.death.plugin.StandardPvmDeathHook
 import org.rsmod.api.player.SupplyItems
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.input.PlayerInput
 import org.rsmod.api.player.queueDeath
 import org.rsmod.api.player.ui.ifSetEvents
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -517,6 +517,8 @@ class GravestonesTest {
             assertEquals(before, player.deathOffice.filterNotNull { true }.toSet())
             assertNotNull(player.graveCoords)
             assertEquals(Gravestones.DURATION, player.graveDuration)
+            assertMessageSent(NOTHING_MOVED)
+            assertMessageNotSent(EXPIRED)
 
             player.deathOffice.fillNulls()
             deps.graves.expire(player)
@@ -526,6 +528,43 @@ class GravestonesTest {
             assertNull(player.graveCoords)
             assertEquals(0, player.vars["varp.gravestone_keeps_overflow"])
         }
+
+    @OptIn(InternalApi::class)
+    @Test
+    fun GameTestState.`a grave that keeps its overflow tops up a stack at its limit and keeps the rest`() =
+        runGraveTest { deps ->
+            val coins = InvObj("obj.coins", Int.MAX_VALUE - 5)
+            player.deathOffice[0] = coins
+            deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj("obj.coins", 10)))
+            VarPlayerIntMapSetter.set(player, "varp.gravestone_keeps_overflow", 1)
+            val total = Int.MAX_VALUE.toLong() + 5
+
+            deps.graves.expire(player)
+
+            assertEquals(Int.MAX_VALUE, player.deathOffice.count("obj.coins"))
+            assertEquals(5, player.grave.count("obj.coins"))
+            assertEquals(total, coinsHeld())
+            assertMessageSent(SOME_MOVED)
+            assertNotNull(player.graveCoords)
+
+            deps.graves.expire(player)
+
+            assertEquals(Int.MAX_VALUE, player.deathOffice.count("obj.coins"))
+            assertEquals(5, player.grave.count("obj.coins"))
+            assertEquals(total, coinsHeld())
+            assertMessageSent(NOTHING_MOVED)
+
+            player.deathOffice[0] = InvObj("obj.coins", Int.MAX_VALUE - 20)
+            deps.graves.expire(player)
+
+            assertEquals(Int.MAX_VALUE - 15, player.deathOffice.count("obj.coins"))
+            assertTrue(player.grave.isEmpty())
+            assertNull(player.graveCoords)
+            assertMessageSent(EXPIRED)
+        }
+
+    private fun GameTestScope.coinsHeld(): Long =
+        player.deathOffice.count("obj.coins").toLong() + player.grave.count("obj.coins")
 
     @Test
     fun GameTestState.`the grave expires when its timer runs out`() =
@@ -832,6 +871,13 @@ class GravestonesTest {
         val QUIET_DEATH = CoordGrid(0, 50, 50, 21, 40)
         const val COMPLETE = "You successfully retrieved everything from your gravestone."
         const val NO_SPACE = "You don't have enough inventory space."
+        const val EXPIRED =
+            "<col=ef1020>Your gravestone has expired.</col> Items held there can now be reclaimed " +
+                "at <col=ef1020>Death's Office</col>, accessed from near the respawn points."
+        const val SOME_MOVED =
+            "Some of your items have been moved to Death's Office. It is full, so your gravestone " +
+                "is holding on to the rest."
+        const val NOTHING_MOVED = "Death's Office is full, so your gravestone is still holding all of your items."
         const val GRAVE_SIZE = 120
         const val FREE_ITEMS = "component.gravestone_generic:freeitems"
         const val PAY_ITEMS = "component.gravestone_generic:payitems"

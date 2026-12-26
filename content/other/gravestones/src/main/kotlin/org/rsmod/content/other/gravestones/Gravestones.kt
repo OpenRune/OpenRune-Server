@@ -199,9 +199,12 @@ constructor(
         }
         storeInGrave(grave, emptyList(), ::value)
         if (toOffice.isNotEmpty()) {
-            storeInGrave(grave, sendToOffice(player, toOffice), ::value)
-            // Before "Oh dear, you are dead!".
-            player.mes(PRUNED_MESSAGE)
+            val unsent = sendToOffice(player, toOffice)
+            storeInGrave(grave, unsent, ::value)
+            if (total(unsent) < total(toOffice)) {
+                // Before "Oh dear, you are dead!".
+                player.mes(PRUNED_MESSAGE)
+            }
         }
     }
 
@@ -214,19 +217,21 @@ constructor(
             return
         }
         close(player)
-        player.mes(EXPIRED_MESSAGE)
         val items = player.grave.filterNotNull { true }
         player.grave.fillNulls()
         val unsent = sendToOffice(player, items)
         if (unsent.isEmpty()) {
+            player.mes(EXPIRED_MESSAGE)
             remove(player)
             return
         }
         storeInGrave(player.grave, unsent, ::value)
         player.graveDuration = DURATION
         spawn(player)
-        player.mes(OFFICE_FULL_MESSAGE)
+        player.mes(if (total(unsent) < total(items)) OFFICE_FULL_MESSAGE else OFFICE_FULL_NOTHING_MOVED_MESSAGE)
     }
+
+    private fun total(items: List<InvObj>): Long = items.sumOf { it.count.toLong() }
 
     /**
      * Death's Office holds 120 slots; "items from an expired gravestone [are] deleted when the
@@ -412,9 +417,13 @@ constructor(
             "Some of your dropped items are being held in a gravestone, near where you died."
         private const val MERGED_MESSAGE =
             "Some of your items have been added to your previous gravestone."
-        // UNVERIFIED: our own line; only an old save's grave can be held back.
+
+        // UNVERIFIED: our own lines; only an old save's grave can be held back.
         private const val OFFICE_FULL_MESSAGE =
-            "Death's Office is full, so your gravestone is holding on to the rest of your items."
+            "Some of your items have been moved to Death's Office. It is full, so your gravestone " +
+                "is holding on to the rest."
+        private const val OFFICE_FULL_NOTHING_MOVED_MESSAGE =
+            "Death's Office is full, so your gravestone is still holding all of your items."
 
         private const val PRUNED_MESSAGE =
             "Some items have been moved to Death's Office from your gravestone."
