@@ -25,8 +25,15 @@ private const val SHOW_DREW_DIALOGUE_ON_DEPOSIT = false
 internal const val MAX_STORED = 25_000
 internal const val SAND_PRICE = 50
 
-var Player.sandstormBucketsSand by intVarBit("varbit.drew_sandstone_bucket_sand")
+private var Player.sandstormSandCount by intVarBit("varbit.drew_sandstone_bucket_sand")
 var Player.sandstormBucketsEmpty by intVarBit("varbit.drew_sandstone_empty_buckets")
+
+var Player.sandstormBucketsSand: Int
+    // Purchases with the old overlapping bits could leave phantom sand above the cap.
+    get() = sandstormSandCount.takeIf { it <= MAX_STORED } ?: 0
+    set(value) {
+        sandstormSandCount = value
+    }
 
 class Sandstorm : PluginScript() {
 
