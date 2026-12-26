@@ -19,7 +19,9 @@ import org.rsmod.game.inv.isType
 
 /** Sherlock challenges that are completed by doing something rather than handing in an item. */
 object ClueChallengeTasks {
-    const val DONE = "varp.trail_challenge_done"
+    private const val LEGACY_DONE = "varp.trail_challenge_done"
+    private const val ELITE_DONE = "varp.trail_challenge_done_elite"
+    private const val MASTER_DONE = "varp.trail_challenge_done_master"
     const val COMPLETED_MESSAGE = "You have completed your elite/master level challenge!"
 
     internal const val BURN_YEW = "dbrow.cluehelper_skillchallenge_elite_18"
@@ -127,16 +129,20 @@ object ClueChallengeTasks {
 
     fun isAction(step: ClueStep): Boolean = step.rowId in actionSteps
 
-    fun isDone(player: Player, step: ClueStep): Boolean = player.vars[DONE] == step.rowId
+    fun isDone(player: Player, step: ClueStep): Boolean {
+        val varp = doneVarp(step.difficulty) ?: return false
+        return player.vars[varp] == step.rowId || player.vars[LEGACY_DONE] == step.rowId
+    }
 
     fun complete(player: Player, task: String) {
         val rowId = CluehelperClueSkillchallengeRow.getRow(task).rowId
-        val held =
-            TrailFlow.heldTrails(player).any { it.step.kind == ClueKind.SkillChallenge && it.step.rowId == rowId }
-        if (held && player.vars[DONE] != rowId) {
-            VarPlayerIntMapSetter.set(player, DONE, rowId)
-            player.mes(COMPLETED_MESSAGE)
-        }
+        val trail =
+            TrailFlow.heldTrails(player).firstOrNull {
+                it.step.kind == ClueKind.SkillChallenge && it.step.rowId == rowId
+            } ?: return
+        if (isDone(player, trail.step)) return
+        setDone(player, trail.tier.difficulty, rowId)
+        player.mes(COMPLETED_MESSAGE)
     }
 
     fun onSkilling(player: Player, context: SkillingActionContext) {
@@ -160,9 +166,25 @@ object ClueChallengeTasks {
         return tier != null && tier >= SHAYZIEN_MIN_TIER
     }
 
-    fun clear(player: Player) {
-        VarPlayerIntMapSetter.set(player, DONE, 0)
+    fun clear(player: Player, difficulty: Int) {
+        setDone(player, difficulty, 0)
     }
+
+    private fun setDone(player: Player, difficulty: Int, rowId: Int) {
+        val varp = doneVarp(difficulty) ?: return
+        val legacy = player.vars[LEGACY_DONE]
+        if (legacy != 0 && ClueSteps.difficulty(legacy) == difficulty) {
+            VarPlayerIntMapSetter.set(player, LEGACY_DONE, 0)
+        }
+        VarPlayerIntMapSetter.set(player, varp, rowId)
+    }
+
+    private fun doneVarp(difficulty: Int): String? =
+        when (difficulty) {
+            TrailTiers.ELITE -> ELITE_DONE
+            TrailTiers.MASTER -> MASTER_DONE
+            else -> null
+        }
 
     private const val NICKEL_ORE = "obj.nickel_ore"
     private const val COSMIC_RUNE = "obj.cosmicrune"
