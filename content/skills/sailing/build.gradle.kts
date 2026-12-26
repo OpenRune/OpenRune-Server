@@ -34,3 +34,8 @@ dependencies {
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.hitPlugin)
 }
+
+// The charting and course tests load far more than the default 1GB holds.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "3g"
+}
