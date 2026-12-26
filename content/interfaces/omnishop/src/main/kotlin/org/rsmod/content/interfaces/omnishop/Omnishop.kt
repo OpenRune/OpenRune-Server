@@ -86,7 +86,7 @@ internal class OmnishopCurrency(val row: Int) {
             ?.firstOrNull() as? String ?: "currency"
 }
 
-internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawDbRow) {
+internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawDbRow, val row: Int) {
     val obj: ItemServerType =
         ServerCacheManager.getItem(stock.int(STOCK_OBJ) ?: -1) ?: error("Omnishop stock has no obj")
 
@@ -135,12 +135,12 @@ internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawD
         fun find(shopRow: Int, index: Int): OmnishopStock? {
             val shop = runCatching { RawDbRow(shopRow) }.getOrNull() ?: return null
             val stockRow = shop.ints(SHOP_STOCK).getOrNull(index) ?: return null
-            return runCatching { OmnishopStock(shop, RawDbRow(stockRow)) }.getOrNull()
+            return runCatching { OmnishopStock(shop, RawDbRow(stockRow), stockRow) }.getOrNull()
         }
 
         fun all(shopRow: Int): List<OmnishopStock> {
             val shop = runCatching { RawDbRow(shopRow) }.getOrNull() ?: return emptyList()
-            return shop.ints(SHOP_STOCK).mapNotNull { runCatching { OmnishopStock(shop, RawDbRow(it)) }.getOrNull() }
+            return shop.ints(SHOP_STOCK).mapNotNull { runCatching { OmnishopStock(shop, RawDbRow(it), it) }.getOrNull() }
         }
     }
 }

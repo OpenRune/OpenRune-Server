@@ -55,6 +55,25 @@ public class RegionRepository @Inject constructor(private val registry: RegionRe
         return result.region
     }
 
+    /**
+     * Allocates a world entity region (such as a boat's deck) from [template]. Unlike small and
+     * large regions it is never swept for inactivity: the caller must [removeWorldEntity] it.
+     */
+    public fun addWorldEntity(template: RegionTemplate): Region? {
+        val result = registry.registerWorldEntity()
+        if (!result.isSuccess()) {
+            return null
+        }
+        val region = result.region
+        val copyZones = template.build(ZoneKey.from(region.southWest))
+        registry.build(region, copyZones)
+        return region
+    }
+
+    public fun removeWorldEntity(region: Region) {
+        registry.unregister(region)
+    }
+
     public fun protect(region: Region) {
         registry.protect(region.uid)
     }

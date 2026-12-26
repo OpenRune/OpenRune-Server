@@ -53,3 +53,26 @@ internal fun buyOmnishopStock(
     }
     return 0
 }
+
+/** Takes every payment for one entry, or nothing if any can't be met. */
+internal fun payOmnishopCosts(player: Player, payments: List<OmnishopPayment>): Boolean {
+    if (payments.any { it.price < 0 || it.price > Int.MAX_VALUE || it.price > 0 && it.objs.isEmpty() }) return false
+    val result = player.invTransaction(player.inv, autoCommit = false) {
+        val inventory = select(player.inv)
+        for (payment in payments) {
+            if (payment.price == 0L) continue
+            var remaining = payment.price
+            for (obj in payment.objs) {
+                val available = inventory.image.sumOf { if (it?.id == obj.id) it.count.toLong() else 0L }
+                val take = minOf(remaining, available).toInt()
+                if (take > 0) delete(inventory, obj.id, take)
+                remaining -= take
+                if (remaining == 0L) break
+            }
+            if (remaining != 0L) execute { TransactionResult.InvalidCountRequest }
+        }
+    }
+    if (result.failure) return false
+    result.commitAll()
+    return true
+}
