@@ -12,3 +12,7 @@ sailing_boat_at_sea_state = 65736
 sailing_gerardus_trinkets = 65737
 sailing_bt_paint_owed = 65738
 sailing_bt_coupon_owed = 65740
+
+[gamevals.enum]
+# The cache's shipwright assistance fees by facility build level, unnamed in the cache.
+sailing_shipyard_assistance_fees = 5901
