@@ -21,6 +21,15 @@ class DoomSpecTest {
     }
 
     @Test
+    fun `post-emerge rock throw and volatile earth preserve full rock throw attack delay`() {
+        for (delve in DoomDelve.LEVELS.filter { it.hasBurrow }) {
+            val delays = doomSpec(delve).abilityAttackDelays
+            val combined = delays.getValue("post_emerge_rock") + delays.getValue("volatile_earth")
+            assertEquals(delays.getValue("rock_throw"), combined)
+        }
+    }
+
+    @Test
     fun `only delve three and deeper have the shield phase`() {
         for (delve in DoomDelve.LEVELS) {
             assertEquals(delve.level >= 3, DoomShield.PHASE in doomSpec(delve).phases)

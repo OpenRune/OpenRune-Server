@@ -48,6 +48,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
             }
         val standard = ability("standard", sequence(DoomAttacks.standard(delve), countAttack, larvaRoll))
         val meleeCharge = ability("melee_charge", DoomCharge.meleeCharge(delve))
+        val rockThrowDelay = delve.attackSpeed * DoomRockThrow.attackSlots(delve)
         val rockThrow =
             ability(
                 "rock_throw",
@@ -63,20 +64,25 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                         ),
                     ),
                 ),
-                attackDelay = delve.attackSpeed * DoomRockThrow.attackSlots(delve),
+                attackDelay = rockThrowDelay,
             )
 
         val scriptedRockThrow =
             ability(
                 "rock_throw_scripted",
                 sequence(DoomRockThrow.rockThrow(delve), countAttack, larvaRoll),
-                attackDelay = delve.attackSpeed * DoomRockThrow.attackSlots(delve),
+                attackDelay = rockThrowDelay,
             )
         val volatileEarth =
             ability(
                 "volatile_earth",
                 DoomShockwave.volatileEarth(delve, scriptedRockThrow),
-                attackDelay = DoomShockwave.PRE_SHOCKWAVE_ROCK_THROW_DELAY,
+                attackDelay =
+                    if (delve.hasBurrow) {
+                        rockThrowDelay - POST_EMERGE_VOLATILE_EARTH_DELAY
+                    } else {
+                        DoomShockwave.PRE_SHOCKWAVE_ROCK_THROW_DELAY
+                    },
             )
 
         if (delve.hasBurrow) {
@@ -84,7 +90,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                 ability(
                     "post_emerge_rock",
                     sequence(DoomRockThrow.rockThrow(delve), countAttack, larvaRoll, forceNext(volatileEarth)),
-                    attackDelay = 1,
+                    attackDelay = POST_EMERGE_VOLATILE_EARTH_DELAY,
                 )
             ability(DoomCar.ENTER_ABILITY, DoomCar.enter(delve))
             if (delve.carSlams > 0) ability(DoomCar.SHOT_ABILITY, DoomAttacks.burrowShot(delve))
@@ -163,6 +169,7 @@ private const val STANDARD_WEIGHT = 60
 private const val ROCK_THROW_WEIGHT = 40
 private const val MELEE_CHARGE_DELAY = 2
 private const val MELEE_CHARGE_ONE_IN = 2
+private const val POST_EMERGE_VOLATILE_EARTH_DELAY = 1
 
 @Singleton
 internal class DoomSpecs @Inject constructor() {
