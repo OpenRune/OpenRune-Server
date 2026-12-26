@@ -156,7 +156,7 @@ class Drew : PluginScript() {
         if (access.withdrawSand(requested) <= 0) {
             return
         }
-        chatNpc(neutral, "If ya need any more sand, please come back and use Sandstorm again.")
+        chatNpc(happy, "If ya need any more sand, please come back and use Sandstorm again.")
     }
 
     private suspend fun Dialogue.checkStorage() {
