@@ -97,34 +97,32 @@ class LibationBowlEvents : PluginScript() {
         if (consumedCount > 0) {
             invDel(inv, "obj.blessed_bone_shard", consumedCount)
         }
-        libationWineCharges = (wineCharges - count).coerceAtLeast(0)
+        if (consumedCount < availableShards) {
+            libationWineCharges = wineCharges - count
+        }
         statSub("stat.prayer", constant = 2, percent = 0)
         val xp = count * wineXpPerShard
         statAdvance("stat.prayer", xp)
         val offered = PrayerSkillAction.Offered("obj.blessed_bone_shard", count, xp)
         publish(SkillingActionCompleteEvent(player, SkillingActionContext.Prayer(offered)))
 
-        if (libationWineCharges <= 0) {
-            if (!tryAutoRefillLibationBowl()) {
-                mes("The libation bowl runs dry.")
-                return
-            }
+        if (!canContinueLibationSacrifice(task)) {
+            return
         }
-
-        if (canLibationSacrifice(task)) {
-            weakQueue("queue.prayer_libation_sacrifice", player.skillCycles("stat.prayer", 4), task)
+        if (libationWineCharges == 0 && !tryAutoRefillLibationBowl()) {
+            mes("The libation bowl runs dry.")
+            return
         }
+        weakQueue("queue.prayer_libation_sacrifice", player.skillCycles("stat.prayer", 4), task)
     }
 
-    private fun ProtectedAccess.canLibationSacrifice(task: LibationTask): Boolean {
-        return when {
-            !isWithinDistance(task.loc, 1) -> false
-            libationWineCharges <= 0 -> false
-            inv.count("obj.blessed_bone_shard") <= 0 -> false
-            player.prayerLvl < 2 -> false
-            else -> true
-        }
-    }
+    private fun ProtectedAccess.canLibationSacrifice(task: LibationTask): Boolean =
+        libationWineCharges > 0 && canContinueLibationSacrifice(task)
+
+    private fun ProtectedAccess.canContinueLibationSacrifice(task: LibationTask): Boolean =
+        isWithinDistance(task.loc, 1) &&
+            player.prayerLvl >= 2 &&
+            inv.contains("obj.blessed_bone_shard")
 
     private fun ProtectedAccess.tryAutoRefillLibationBowl(): Boolean {
         val preferredSunfire = libationSunfire == 1
