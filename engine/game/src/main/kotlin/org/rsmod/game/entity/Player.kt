@@ -56,6 +56,7 @@ import org.rsmod.game.ui.UserInterfaceMap
 import org.rsmod.game.vars.VarPlayerIntMap
 import org.rsmod.game.vars.VarPlayerStrMap
 import org.rsmod.game.world.WorldType
+import org.rsmod.game.worldentity.WorldEntity
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.square.MapSquareKey
 import org.rsmod.map.zone.ZoneKey
@@ -238,6 +239,31 @@ public class Player(
 
     public var regionUid: Int? = null
 
+    /** The world entity (such as a boat) whose deck the player stands on, if any. */
+    public var worldEntity: WorldEntity? = null
+
+    /**
+     * The world entities dev jumps took the player off since content last looked, oldest first,
+     * kept apart from [worldEntity] so that content can clean up after each one (a boat left
+     * behind) while movement follows where the player landed. Content empties it once it has.
+     */
+    public val departedWorldEntities: MutableList<WorldEntity> = ArrayList(1)
+
+    /** Where the player is in the root world: the tile under them while aboard a world entity. */
+    public val rootCoords: CoordGrid
+        get() = deckEntity?.deckToRoot(coords) ?: coords
+
+    /**
+     * [worldEntity], while the player still stands on its deck. A teleport off the deck leaves
+     * [worldEntity] set until content sees it: the player is in the root world from that tick.
+     * Movement and interaction decisions go by this, never by a [worldEntity] left behind.
+     */
+    public val deckEntity: WorldEntity?
+        get() = worldEntity?.takeIf { it.containsDeck(coords) }
+
+    /** The root world zone the client's visible zones were last built around. */
+    public var lastVisibleRootZone: ZoneKey = ZoneKey.NULL
+
     // The last coordinates the player has occupied, outside the region working area.
     public var lastKnownNormalCoord: CoordGrid = CoordGrid(0, 50, 50, 0, 0)
 
@@ -271,6 +297,12 @@ public class Player(
     public var forceDisconnect: Boolean = false
     public var manualLogout: Boolean = false
     public var idleLogout: Boolean = false
+
+    /**
+     * The queued logout came from the logout button. It stays `false` for an idle kick, a lost
+     * connection, a forced disconnect and a server shutdown.
+     */
+    public var logoutByButton: Boolean = false
     public var pendingLogout: Boolean = false
     public var loggingOut: Boolean = false
     public var pendingCloseClient: Boolean = false

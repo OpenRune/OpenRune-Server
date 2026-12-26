@@ -348,23 +348,6 @@ constructor(
             "obj.64_ape_atoll_teleport",
             destinationLevel = 1,
         ),
-        TeleportBoatToMe(
-            "obj.56_teleport_boat_to_me",
-            requiredQuest = "quest_pandemonium",
-            lockedMessage = "You need to complete Pandemonium to cast this spell.",
-            missingDestinationMessage = "Boat teleports need boat-location support before they can be cast.",
-        ),
-        TeleportMeToBoat(
-            "obj.67_teleport_me_to_boat",
-            alternate =
-                TeleportOption(
-                    missingDestinationMessage =
-                        "Last boat teleports need boat-location support before they can be cast."
-                ),
-            requiredQuest = "quest_pandemonium",
-            lockedMessage = "You need to complete Pandemonium to cast this spell.",
-            missingDestinationMessage = "Boat teleports need boat-location support before they can be cast.",
-        ),
 
         // UNVERIFIED: Edgeville and Arceuus home teleports use the Lumbridge cast (wiki description)
         EdgevilleHome(

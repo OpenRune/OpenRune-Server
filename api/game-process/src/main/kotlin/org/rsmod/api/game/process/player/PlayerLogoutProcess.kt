@@ -96,12 +96,19 @@ constructor(
         }
         manualLogout = false
 
+        // A shutdown or forced disconnect already queued this logout: it keeps that cause.
+        if (pendingLogout || loggingOut) {
+            idleLogout = false
+            return
+        }
+
         if (isLogoutBlocked()) {
             idleLogout = false
             mes(logoutBlockedMessage(), ChatType.Engine)
             return
         }
 
+        logoutByButton = !idleLogout
         queueLogout()
         closeClient()
     }

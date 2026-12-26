@@ -283,14 +283,6 @@ npc = "npc.crab_1"
 coords = "0_47_49_5_5"
 
 [[spawn]]
-npc = "npc.sailing_charting_tutor_2op"
-coords = "0_47_49_29_10"
-
-[[spawn]]
-npc = "npc.sailing_shipyard_worker_10"
-coords = "0_47_49_29_17"
-
-[[spawn]]
 npc = "npc.shipyard_chief_mouser01"
 coords = "0_46_49_50_2"
 
