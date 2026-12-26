@@ -1,6 +1,7 @@
 package dev.openrune.map.tile
 
 import dev.openrune.map.util.InlineByteBuf
+import dev.openrune.map.water.WaterMap
 import io.netty.buffer.ByteBuf
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.square.MapSquareGrid
@@ -28,6 +29,9 @@ public object MapTileDecoder {
                                 val id = cursor.value.toShort().toInt()
                                 if (id != 0) {
                                     def[x, z, level] = MapTileSimpleDefinition.COLOURED
+                                }
+                                if (level == 0 && WaterMap.isWaterOverlay(id and 0xFFFF)) {
+                                    def[x, z, level] = MapTileSimpleDefinition.WATER
                                 }
                             }
                             opcode <= 81 -> {

@@ -1,0 +1,96 @@
+# A boat's cargo hold keeps its cargo between sessions, one inventory per boat slot.
+
+[[inventory]]
+isServerOnly = true
+id = "inv.sailing_boat_1_cargohold"
+inherit = "inv.sailing_boat_1_cargohold"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.sailing_boat_2_cargohold"
+inherit = "inv.sailing_boat_2_cargohold"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.sailing_boat_3_cargohold"
+inherit = "inv.sailing_boat_3_cargohold"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.sailing_boat_4_cargohold"
+inherit = "inv.sailing_boat_4_cargohold"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.sailing_boat_5_cargohold"
+inherit = "inv.sailing_boat_5_cargohold"
+scope = "Perm"
+protect = false
+
+
+# When a released current duck's time at sea runs out (epoch seconds), and the weather task whose
+# troll handed over the held weather station (its index among the tasks, plus one).
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_charting_current_duck_deadline"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_charting_weather_station"
+scope = "Perm"
+transmit = "Never"
+
+# Which of the player's boats were left at anchor: one bit a boat slot, slot 1 the lowest.
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_boat_anchored"
+scope = "Perm"
+transmit = "Never"
+
+# Each of the player's boats' wind catcher: five bits a boat slot, slot 1 the lowest; switched on,
+# then its wind motes (2 bits), then the motes owed full XP (2 bits).
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_boat_wind_catcher"
+scope = "Perm"
+transmit = "Never"
+
+# The boat its owner logged out aboard: its fine x and z, then its slot (3 bits), angle (11 bits),
+# level (2 bits) and whether it was moored at its port (1 bit). Read and cleared at login.
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_boat_at_sea_fine_x"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_boat_at_sea_fine_z"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_boat_at_sea_state"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.sailing_gerardus_trinkets"
+scope = "Perm"
+transmit = "Never"
