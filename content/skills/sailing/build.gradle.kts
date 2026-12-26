@@ -21,6 +21,7 @@ dependencies {
     implementation(projects.api.spells)
     implementation(projects.api.generated)
     implementation(libs.rsprot.api)
+    integrationImplementation(projects.api.account)
     integrationImplementation(projects.api.attr)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.registry)
