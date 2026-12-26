@@ -18,6 +18,7 @@ import dev.openrune.map.obj.MapObjListDefinition
 import dev.openrune.map.tile.MapTileDecoder
 import dev.openrune.map.tile.MapTileSimpleDefinition
 import dev.openrune.map.util.InlineByteBuf
+import dev.openrune.map.water.WaterMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -103,7 +104,12 @@ object GameMapDecoder {
 
     private suspend fun putMapCollision(maps: List<DecodedMap>): Unit = coroutineScope {
         maps
-            .map { decoded -> async { putMaps(MapSingletons.collision, decoded.key, decoded.map) } }
+            .map { decoded ->
+                async {
+                    putMaps(MapSingletons.collision, decoded.key, decoded.map)
+                    putWater(MapSingletons.water, decoded.key, decoded.map)
+                }
+            }
             .awaitAll()
     }
 
@@ -175,6 +181,22 @@ object GameMapDecoder {
                 }
             }
         }
+    }
+
+    public fun putWater(water: WaterMap, square: MapSquareKey, mapDef: MapTileSimpleDefinition) {
+        val zones = WaterMap.ZONES_PER_SQUARE
+        val masks = LongArray(zones * zones)
+        for (x in 0 until MapSquareGrid.LENGTH) {
+            for (z in 0 until MapSquareGrid.LENGTH) {
+                val flags = mapDef[x, z, 0].toInt()
+                if ((flags and MapTileSimpleDefinition.WATER) == 0) {
+                    continue
+                }
+                val index = (x shr 3) * zones + (z shr 3)
+                masks[index] = masks[index] or (1L shl WaterMap.bit(x, z))
+            }
+        }
+        water.addSquare(square.x, square.z, masks)
     }
 
     public fun putLocs(

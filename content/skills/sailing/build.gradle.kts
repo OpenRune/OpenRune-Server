@@ -1,0 +1,41 @@
+plugins {
+    id("base-conventions")
+    id("integration-test-suite")
+}
+
+dependencies {
+    implementation(projects.api.attr)
+    implementation(projects.api.registry)
+    implementation(projects.content.quest)
+    implementation(projects.content.interfaces.bank)
+    implementation(projects.content.interfaces.omnishop)
+    implementation(projects.content.interfaces.collectionLog)
+    implementation(projects.content.drops)
+    implementation(projects.content.other.consumables)
+    implementation(projects.api.mechanics.toxins)
+    implementation(projects.api.dropTable)
+    implementation(projects.api.dropTablePlugin)
+    implementation(projects.api.combat.combatFormulas)
+    implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.combat.combatManager)
+    implementation(projects.api.spells)
+    implementation(projects.api.generated)
+    implementation(libs.rsprot.api)
+    integrationImplementation(projects.api.attr)
+    integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.generated)
+    integrationImplementation(projects.content.quest)
+    integrationImplementation(projects.content.interfaces.bank)
+    integrationImplementation(projects.content.interfaces.omnishop)
+    integrationImplementation(projects.content.other.consumables)
+    integrationImplementation(projects.content.drops)
+    integrationImplementation(projects.content.areas.city.karamja)
+    integrationImplementation(projects.api.dropTablePlugin)
+    integrationImplementation(projects.api.hitPlugin)
+}
+
+// The charting and course tests load far more than the default 1GB holds.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "3g"
+}
