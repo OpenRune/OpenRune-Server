@@ -93,12 +93,19 @@ public object PortTaskBounties {
 
     /**
      * A harvest of [creature]: the drop table's own rolls of bounty parts go (they come only from
-     * here), and the slot to roll a part for, with the part, or null.
+     * here), and the slot to roll a part for, with the part, or null. The chance scales with the
+     * player's [damageShare] (Wiki).
      */
-    public fun roll(player: Player, creature: SeaCreature, random: GameRandom): Pair<Int, Int>? {
+    public fun roll(
+        player: Player,
+        creature: SeaCreature,
+        random: GameRandom,
+        damageShare: Double = 1.0,
+    ): Pair<Int, Int>? {
         val index = unfinished(player, creature) ?: replacement(player, creature) ?: return null
         val task = PortTasks.slot(player, index)?.task ?: return null
         if (random.of(task.bountyRarity.coerceAtLeast(1)) != 0) return null
+        if (damageShare < 1.0 && random.randomDouble() >= damageShare) return null
         return index to task.bountyPart
     }
 

@@ -10,6 +10,7 @@ import dev.openrune.types.util.UncheckedType
 import kotlin.random.Random
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
+import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -113,18 +114,32 @@ class PortTasksTest {
             PortTasks.setSlot(player, 0, PortTaskSlot(task.id, task.amount, task.amount - 1))
             PortTaskCargo.carry(player, task.crate, 0)
             player.opLoc1(ledger(destination))
-            advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 10)
-            // The last crate counts on its own tick; the next one clears the task and pays.
-            assertEquals(PortTaskSlot(task.id, task.amount, task.amount), PortTasks.slot(player, 0))
+            advanceUntil({ PortTasks.slot(player, 0)?.delivered == task.amount }, timeoutTicks = 10)
+            // The last crate counts on its own tick, still in hand.
+            assertEquals(task.crate, PortTasks.heldCrate(player))
+            assertEquals(1, player.vars["varbit.sailing_carrying_cargo"])
+            assertEquals(listOf(LAST_CRATE_SOUND_DELAY), soundDelays("synth.put_down"))
+            assertTrue(soundDelays("synth.sailing_coins_02").isEmpty())
+            assertTrue(client.filterIsInstance<RunClientScript>().none { it.id == SCRIPT_ADD_CUSTOM_LOOT })
+
+            // The next tick takes it, clears the task and pays.
             advance(1)
+            assertNull(PortTasks.heldCrate(player))
+            assertEquals(0, player.vars["varbit.sailing_carrying_cargo"])
+            assertEquals(1, soundDelays("synth.sailing_coins_02").size)
+            assertTrue(soundDelays("synth.put_down").isEmpty())
             val bags = (PortTaskData.coinBags + PortTaskData.rewardBags.values.flatten()).map { it.asRSCM(RSCMType.OBJ) }
             val bag = player.inv.indices.mapNotNull { slot -> player.inv[slot]?.id?.takeIf { it in bags } }.single()
             val bagName = ServerCacheManager.getItem(bag)!!.name
             assertMessageSent(
                 "You have finished the @sail_txt@${task.name}</col> port task and been given @sail_txt@1 x $bagName</col> as payment."
             )
-            val loot = client.filterIsInstance<RunClientScript>().single { it.id == SCRIPT_ADD_CUSTOM_LOOT }.values
-            assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, bag, 1), listOf(loot[0], loot[2], loot[3]))
+            val (source, loot) =
+                client.filterIsInstance<RunClientScript>().filter { it.id in LOOT_SCRIPTS }.also { scripts ->
+                    assertEquals(LOOT_SCRIPTS, scripts.map { it.id })
+                }.map { it.values }
+            assertEquals(LOOT_SOURCE_PORT_TASKS, source[0])
+            assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], bag, 1), loot)
             assertNull(PortTasks.slot(player, 0))
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
             assertEquals(1, player.vars["varp.port_tasks_completed"])
@@ -132,17 +147,27 @@ class PortTasksTest {
         }
 
     @Test
-    fun GameTestState.`a delivered task left unpaid is paid by a port master`() =
+    fun GameTestState.`a delivery cut short before its payment can't be cancelled and is paid once`() =
         runPortTest {
             val task = sarimCourier()
             PortTasks.setSlot(player, 0, PortTaskSlot(task.id, task.amount, task.amount))
+            PortTaskCargo.carry(player, task.crate, 0)
+            // Back online: the delivered crate is gone from the hands, and the task still owed.
+            PortTaskCargo.restore(player)
+            assertNull(PortTasks.heldCrate(player))
+            assertEquals(0, player.vars["varbit.sailing_carrying_cargo"])
+            assertNull(PortTaskCargo.cancel(player, 0, task.id))
+            assertNotNull(PortTasks.slot(player, 0))
             val xp = player.statMap.getFineXP("stat.sailing")
             val master = spawnNpc(port.landing.translate(1, 0), ServerCacheManager.getNpc("npc.port_task_master_port_sarim".asRSCM(RSCMType.NPC))!!)
             player.opNpc3(master)
             advanceUntil({ PortTasks.slot(player, 0) == null }, timeoutTicks = 10)
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
             advance(2)
+            player.opNpc3(master)
+            advance(3)
             assertEquals(1, player.vars["varp.port_tasks_completed"])
+            assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
         }
 
     @Test
@@ -322,6 +347,9 @@ class PortTasksTest {
             assertNull(PortTasks.slot(player, 0))
         }
 
+    private fun GameTestScope.soundDelays(synth: String): List<Int> =
+        client.filterIsInstance<SynthSound>().filter { it.id == synth.asRSCM(RSCMType.SYNTH) }.map { it.delay }
+
     private fun sarimCourier(): PortTask =
         PortTasks.all.first {
             it.type == PortTaskType.Courier && it.cargoPort == port && it.level <= 1 && !it.noReward && it.destination != port
@@ -363,6 +391,8 @@ class PortTasksTest {
     private companion object {
         const val COINS = 995
         const val SCRIPT_ADD_CUSTOM_LOOT = 7198
+        val LOOT_SCRIPTS = listOf(7197, SCRIPT_ADD_CUSTOM_LOOT)
+        const val LAST_CRATE_SOUND_DELAY = 15
         const val LOOT_SOURCE_PORT_TASKS = 134
     }
 }

@@ -113,7 +113,13 @@ constructor(
         var nextAttack: Int = 0
     }
 
-    public class Corpse(val owner: Player, val creature: SeaCreature, val body: Npc) {
+    /** [damageShare] is how much of the damage its [owner] dealt, from 0 to 1. */
+    public class Corpse(
+        val owner: Player,
+        val creature: SeaCreature,
+        val body: Npc,
+        val damageShare: Double = 1.0,
+    ) {
         var harvesting: Boolean = false
     }
 
@@ -677,8 +683,13 @@ constructor(
         corpse.ignoreCombatInteractions = true
         corpse.mode = NpcMode.None
         npcRepo.add(corpse, CORPSE_TICKS)
-        if (killer != null) corpses[corpse] = Corpse(killer, creature, npc)
+        if (killer != null) corpses[corpse] = Corpse(killer, creature, npc, damageShare(npc, killer))
         return corpse
+    }
+
+    private fun damageShare(npc: Npc, killer: Player): Double {
+        val total = npc.damageContributions.totalDamage()
+        return if (total <= 0) 1.0 else npc.damageContributions.damageBy(killer).toDouble() / total
     }
 
     public fun corpseOf(npc: Npc): Corpse? = corpses[npc]

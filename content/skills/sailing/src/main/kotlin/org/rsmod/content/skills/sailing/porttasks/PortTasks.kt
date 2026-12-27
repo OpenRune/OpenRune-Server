@@ -70,6 +70,10 @@ public class PortTask(
 public data class PortTaskSlot(val taskId: Int, val taken: Int, val delivered: Int) {
     val task: PortTask?
         get() = PortTasks.byId(taskId)
+
+    /** A courier task with every crate delivered whose payment, a tick later, is still to come. */
+    val unpaid: Boolean
+        get() = task?.let { it.type == PortTaskType.Courier && it.real && delivered >= it.amount } ?: false
 }
 
 /**

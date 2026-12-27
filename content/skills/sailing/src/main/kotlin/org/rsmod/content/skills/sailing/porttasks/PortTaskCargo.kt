@@ -72,7 +72,12 @@ public object PortTaskCargo {
 
     /** After login: the crate still in the player's hands walks with the carrying set again. */
     public fun restore(player: Player) {
-        if (PortTasks.heldCrate(player) == null) {
+        val held = PortTasks.heldCrate(player)
+        if (held != null && delivered(player, held)) {
+            putDown(player)
+            return
+        }
+        if (held == null) {
             if (player.vars["varbit.sailing_carrying_cargo"] != 0) {
                 released(player)
             }
@@ -81,6 +86,12 @@ public object PortTaskCargo {
         player.bas = CARRYING
         player.rebuildAppearance()
         player.setVarbit("varbit.sailing_carrying_cargo", 1)
+    }
+
+    /** [crate] was a task's last delivery, cut short before it left the hands: no task still wants it. */
+    private fun delivered(player: Player, crate: Int): Boolean {
+        val slots = PortTasks.slots(player).filterNotNull().filter { it.task?.crate == crate }
+        return slots.any { it.unpaid } && slots.none { it.taken > it.delivered }
     }
 
     /**
@@ -103,10 +114,10 @@ public object PortTaskCargo {
     /**
      * Drops held task [index] (when it still holds [taskId]) and the crates it had out: the one in
      * the player's hands and as many as are left in their boats' cargo holds. The cancelled task,
-     * or null.
+     * or null. A delivered task is kept until it is paid.
      */
     public fun cancel(player: Player, index: Int, taskId: Int): PortTask? {
-        val slot = PortTasks.slot(player, index)?.takeIf { it.taskId == taskId } ?: return null
+        val slot = PortTasks.slot(player, index)?.takeIf { it.taskId == taskId && !it.unpaid } ?: return null
         val task = slot.task ?: return null
         PortTasks.setSlot(player, index, null)
         if (task.crate <= 0) {

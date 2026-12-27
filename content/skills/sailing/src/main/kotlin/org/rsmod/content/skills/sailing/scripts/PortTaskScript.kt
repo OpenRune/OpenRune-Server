@@ -321,18 +321,19 @@ constructor(
         val slot = slots[index]!!
         val task = slot.task!!
         val delivered = slot.copy(delivered = slot.delivered + 1)
+        PortTasks.setSlot(player, index, delivered)
+        if (delivered.unpaid) {
+            anim(SEQ_PICKUP)
+            soundSynth(SOUND_PUT_DOWN, delay = LAST_CRATE_SOUND_DELAY)
+            delay(1)
+            complete(index, task)
+            return
+        }
         pickupFeedback()
         putDown(player)
         val name = PortTasks.crateName(crate)
         val obj = RSCM.getReverseMapping(RSCMType.OBJ, crate)
-        PortTasks.setSlot(player, index, delivered)
-        if (delivered.delivered < task.amount) {
-            objbox(obj, "You deliver the $name.${moreToGo(task.amount - delivered.delivered, "deliver")}")
-            return
-        }
-        soundSynth(SOUND_COMPLETE, delay = COMPLETE_SOUND_DELAY)
-        delay(1)
-        complete(index, task)
+        objbox(obj, "You deliver the $name.${moreToGo(task.amount - delivered.delivered, "deliver")}")
     }
 
     /** The carried crate's slot when [port] is where it was picked up and it is still owed, or -1. */
@@ -363,9 +364,11 @@ constructor(
         "Are you sure you wish to deposit the ${PortTasks.crateName(crate)} here? If you obtained this cargo " +
             "from a different port, you will have to return to that port to re-acquire it."
 
-    /** The tick after the last crate, the task is settled and the crate's box closes the delivery. */
+    /** The tick after the last crate it leaves the hands, and the task is paid. */
     private suspend fun ProtectedAccess.complete(index: Int, task: PortTask) {
+        putDown(player)
         settle(index, task)
+        soundSynth(SOUND_COMPLETE)
         val obj = RSCM.getReverseMapping(RSCMType.OBJ, task.crate)
         val name = PortTasks.crateName(task.crate)
         val done = if (task.questDelivery) "." else " and complete your courier task!"
@@ -396,7 +399,9 @@ constructor(
         }
         mes(paymentMessage(task, bag, bagInPack))
         if (bag != null && bagInPack) {
-            ClientScripts.lootTrackerAddCustomLoot(player, LOOT_SOURCE_PORT_TASKS, lootKey++, bag.asRSCM(RSCMType.OBJ), 1)
+            val key = lootKey++
+            ClientScripts.lootTrackerAddCustomSource(player, LOOT_SOURCE_PORT_TASKS, key, LOOT_SOURCE_TYPE)
+            ClientScripts.lootTrackerAddCustomLoot(player, LOOT_SOURCE_PORT_TASKS, key, bag.asRSCM(RSCMType.OBJ), 1)
         }
     }
 
@@ -545,7 +550,7 @@ constructor(
         val held =
             PortTasks.slots(player).withIndex().mapNotNull { (index, slot) ->
                 val task = slot?.task ?: return@mapNotNull null
-                if (!task.cancellable) null else index to task
+                if (!task.cancellable || slot.unpaid) null else index to task
             }
         if (held.isEmpty()) {
             startDialogue(npc) {
@@ -722,12 +727,15 @@ constructor(
         const val SEQ_PICKUP = "seq.human_pickuptable"
         const val SOUND_PUT_DOWN = "synth.put_down"
         const val SOUND_COMPLETE = "synth.sailing_coins_02"
-        const val COMPLETE_SOUND_DELAY = 15
+        const val LAST_CRATE_SOUND_DELAY = 15
         const val SAIL_TXT = "@sail_txt@"
         const val SOUND_DEPOSIT = "synth.sailing_deposit_cargo_ui"
 
         /** "Port Tasks" in the loot tracker's list of sources (enum 4976). */
         const val LOOT_SOURCE_PORT_TASKS = 134
+
+        /** UNVERIFIED for port tasks: the type Thieving's loot is registered with. */
+        const val LOOT_SOURCE_TYPE = 6
 
         const val SHARK_PAINT = "obj.sailing_paint_shark"
         const val SHARK_PAINT_CHANCE = 36

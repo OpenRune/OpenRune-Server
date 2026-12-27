@@ -268,6 +268,7 @@ constructor(
                 KillRollContext.npc with corpse.body,
                 KillRollContext.areaChecker with areaChecker,
                 KillRollContext.activeBounty with (PortTaskBounties.unfinished(player, corpse.creature) != null),
+                KillRollContext.damageShare with corpse.damageShare,
             )
         val rolled =
             runCatching { table.roll(player, args).flatten() }
@@ -287,7 +288,7 @@ constructor(
         for (drop in items) {
             any = grant(drop, corpse, deadId, key, parts) || any
         }
-        val bounty = PortTaskBounties.roll(player, corpse.creature, random)
+        val bounty = PortTaskBounties.roll(player, corpse.creature, random, corpse.damageShare)
         if (bounty != null) {
             val (index, part) = bounty
             val obj = RSCM.getReverseMapping(RSCMType.OBJ, part)

@@ -96,6 +96,21 @@ public object ClientScripts {
         )
 
     /** @param source The loot's source in the loot tracker's own list, `enum_4976`. */
+    public fun lootTrackerAddCustomSource(
+        player: Player,
+        source: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7197]".asRSCM(RSCMType.CLIENTSCRIPT),
+            source,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    /** @param source The loot's source in the loot tracker's own list, `enum_4976`. */
     public fun lootTrackerAddCustomLoot(
         player: Player,
         source: Int,
