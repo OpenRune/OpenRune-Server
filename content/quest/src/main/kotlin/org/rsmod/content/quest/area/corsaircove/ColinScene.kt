@@ -12,24 +12,29 @@ class ColinScene @Inject constructor(private val scenes: CurseScenes) {
     suspend fun play(dialogue: Dialogue) {
         with(dialogue) {
             with(scenes) {
-                access.hushMusic()
-                access.fadeOut()
-                chatNpcSpecificNp(COLIN, COLIN_TYPE, neutral, "I was using Ithoi's telescope...")
-                delay(2)
-                val exit = player.coords
-                if (access.perform(HUT, exit) { flashback(this, exit) }) {
-                    delay(1)
-                    player.curseColin = CurseColin.INTERVIEWED
-                    chatNpcSpecific(
+                access.restoringMusic {
+                    access.hushMusic()
+                    access.fadeOut()
+                    chatNpcSpecificNp(
                         COLIN,
                         COLIN_TYPE,
-                        sad,
-                        "Perhaps you can find the mermaid and tell her I'm very sorry I was rude " +
-                            "to her. Then maybe she'll lift the curse.",
+                        neutral,
+                        "I was using Ithoi's telescope...",
                     )
+                    delay(2)
+                    val exit = player.coords
+                    if (access.perform(HUT, exit) { flashback(this, exit) }) {
+                        delay(1)
+                        player.curseColin = CurseColin.INTERVIEWED
+                        chatNpcSpecific(
+                            COLIN,
+                            COLIN_TYPE,
+                            sad,
+                            "Perhaps you can find the mermaid and tell her I'm very sorry I was " +
+                                "rude to her. Then maybe she'll lift the curse.",
+                        )
+                    }
                 }
-                access.closeFadeOverlayNow()
-                access.resumeMusic()
             }
         }
     }
@@ -38,6 +43,7 @@ class ColinScene @Inject constructor(private val scenes: CurseScenes) {
         with(access) {
             with(set) {
                 hideHud()
+                vanish()
                 enter(PLAYER)
                 val colin = cast(COLIN_TYPE, DOORWAY, Direction.East)
                 delay(2)

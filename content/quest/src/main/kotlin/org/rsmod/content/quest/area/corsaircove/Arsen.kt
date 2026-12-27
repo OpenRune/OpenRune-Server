@@ -152,13 +152,13 @@ class Arsen : PluginScript() {
         )
 
         player.curseArsen = CurseArsen.REASSURED
+        player.ruleOutTheories()
 
         chatPlayer(
             laugh,
             "She didn't care - she's got lots of tooth-picks, and she just thought you were some " +
                 "kind of weirdo when you stole one. They never cursed you at all.",
         )
-        player.ruleOutTheories()
 
         chatNpc(
             confused,

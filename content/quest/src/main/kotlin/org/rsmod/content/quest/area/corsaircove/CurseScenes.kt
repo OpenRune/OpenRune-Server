@@ -2,6 +2,7 @@ package org.rsmod.content.quest.area.corsaircove
 
 import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
+import org.rsmod.api.player.cinematic.CameraMode
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.hook.TeleportType
@@ -10,12 +11,14 @@ import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.map.Direction
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -29,6 +32,8 @@ class CurseScenes
 constructor(
     private val regionRepo: RegionRepository,
     private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
+    private val worldQueues: WorldQueueList,
     private val collision: CollisionFlagMap,
     private val music: MusicPlayer,
 ) {
@@ -63,7 +68,19 @@ constructor(
     private fun release(player: Player) {
         val set = player.uuid?.let(sets::remove) ?: return
         set.strike()
-        regionRepo.unprotect(set.region)
+        clearObjs(set.region)
+        worldQueues.add(STRAY_AMMO_TICKS) {
+            clearObjs(set.region)
+            regionRepo.unprotect(set.region)
+        }
+    }
+
+    private fun clearObjs(region: Region) {
+        for (zone in region.toZoneList()) {
+            for (obj in objRepo.findAll(zone).toList()) {
+                objRepo.del(obj, Int.MAX_VALUE)
+            }
+        }
     }
 
     fun closeIfLeft(player: Player) {
@@ -84,6 +101,7 @@ constructor(
         }
         player.curseReturnTile = 0
         player.coords = CoordGrid(tile)
+        lockView(player, locked = false)
         Cinematic.setHideToplevel(player, hide = false)
         VarPlayerIntMapSetter.set(player, "varbit.minimap_state", MinimapState.Normal.varValue)
     }
@@ -135,8 +153,19 @@ constructor(
         close(player)
     }
 
-    fun ProtectedAccess.resumeMusic() {
-        music.resume(player)
+    /** Gives the music and screen back even if the player walks away from the last box. */
+    suspend fun ProtectedAccess.restoringMusic(scene: suspend () -> Unit) {
+        try {
+            scene()
+        } finally {
+            closeFadeOverlayNow()
+            music.resume(player)
+        }
+    }
+
+    private companion object {
+        /** Shots in the air when a copy is let go still drop their ammunition into it. */
+        const val STRAY_AMMO_TICKS = 10
     }
 }
 
@@ -237,7 +266,14 @@ class CurseCamera(
     val lookHeight: Int,
 )
 
+/** Every scene is framed for one zoom level; at the player's own, the ogre can be out of view. */
+private fun lockView(player: Player, locked: Boolean) {
+    Cinematic.setCameraMode(player, if (locked) CameraMode.Close else CameraMode.Normal)
+    Cinematic.setMaxDrawDistance(player, enabled = locked)
+}
+
 internal fun ProtectedAccess.hideHud() {
+    lockView(player, locked = true)
     hideTopLevel()
     hideEntityOps()
     minimapHideMap()
@@ -245,7 +281,14 @@ internal fun ProtectedAccess.hideHud() {
     closeTopLevelTabsLenient()
 }
 
+/** Scenes that show the player's own surroundings are watched by an invisible player. */
+internal fun ProtectedAccess.vanish() {
+    transmog("npc.desert_treasure_invisible_npc")
+}
+
 internal fun ProtectedAccess.showHud() {
+    resetTransmog()
+    lockView(player, locked = false)
     showTopLevel()
     showEntityOps()
     minimapReset()

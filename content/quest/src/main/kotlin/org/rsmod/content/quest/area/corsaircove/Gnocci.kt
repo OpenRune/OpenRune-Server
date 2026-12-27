@@ -31,7 +31,7 @@ class Gnocci @Inject constructor(private val scene: GnocciScene) : PluginScript(
             player.curseStage >= CurseStage.ITHOI_SLAIN -> gnocciIthoiKilled()
             player.curseStage >= CurseStage.ITHOI_EXPOSED -> gnocciIthoiExposed()
             player.curseStage >= CurseStage.ITHOI_CONFESSED -> gnocciIthoiConfessed()
-            player.curseStage >= CurseStage.BOTH_CREWMATES_REPORTED -> gnocciNamingQuestion()
+            player.gnocciReported -> gnocciNamingQuestion()
             player.curseStage >= CurseStage.HEARD_OF_DINNER -> gnocciDinnerQuestion()
             player.curseGnocci >= CurseGnocci.REASSURED -> gnocciAfterwards()
             player.curseGnocci == CurseGnocci.DOLL_DUG -> gnocciReassured()

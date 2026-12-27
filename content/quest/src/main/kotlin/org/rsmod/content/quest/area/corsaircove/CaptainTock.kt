@@ -163,16 +163,19 @@ constructor(private val quest: CorsairCurse, private val scenes: CurseScenes) : 
 
     private suspend fun Dialogue.setSail() {
         chatNpcSpecificNp("Captain Tock", CAPTAIN_TOCK, neutral, TOCK_SHIP_LINE)
-        access.showShip()
-        tockChat(neutral, TOCK_SHIP_LINE)
-        chatPlayer(
-            happy,
-            "West of Rimmington, you say?<br>Okay, I'll meet you on board your ship there.",
-        )
-        player.curseStage = CurseStage.TOCK_SAILED_AHEAD
-        access.soundSynth("synth.royal_footsteps")
-        mesbox("Captain Tock swaggers off towards Rimmington.")
-        access.closeFadeOverlayNow()
+        try {
+            access.showShip()
+            tockChat(neutral, TOCK_SHIP_LINE)
+            chatPlayer(
+                happy,
+                "West of Rimmington, you say?<br>Okay, I'll meet you on board your ship there.",
+            )
+            player.curseStage = CurseStage.TOCK_SAILED_AHEAD
+            access.soundSynth("synth.royal_footsteps")
+            mesbox("Captain Tock swaggers off towards Rimmington.")
+        } finally {
+            access.closeFadeOverlayNow()
+        }
     }
 
     private suspend fun ProtectedAccess.showShip() {
@@ -182,6 +185,7 @@ constructor(private val quest: CorsairCurse, private val scenes: CurseScenes) : 
         with(scenes) {
             visit(exit) {
                 hideHud()
+                vanish()
                 telejump(OVERLOOK)
                 delay(1)
                 camMoveToV3(CoordGrid(2943, 3224), HIGH, SNAP, SNAP_EASE)

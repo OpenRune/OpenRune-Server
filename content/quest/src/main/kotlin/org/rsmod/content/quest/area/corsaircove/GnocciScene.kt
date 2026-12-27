@@ -16,16 +16,16 @@ constructor(private val scenes: CurseScenes, private val worldQueues: WorldQueue
     suspend fun play(dialogue: Dialogue) {
         with(dialogue) {
             with(scenes) {
-                access.hushMusic()
-                access.fadeOut()
-                chatNpcSpecificNp(GNOCCI, GNOCCI_TYPE, neutral, "I was fishing...")
-                delay(2)
-                val exit = player.coords
-                if (access.perform(SHORE, exit) { flashback(this, exit) }) {
-                    chatNpcSpecific(GNOCCI, GNOCCI_TYPE, sad, BURIED_HER)
+                access.restoringMusic {
+                    access.hushMusic()
+                    access.fadeOut()
+                    chatNpcSpecificNp(GNOCCI, GNOCCI_TYPE, neutral, "I was fishing...")
+                    delay(2)
+                    val exit = player.coords
+                    if (access.perform(SHORE, exit) { flashback(this, exit) }) {
+                        chatNpcSpecific(GNOCCI, GNOCCI_TYPE, sad, BURIED_HER)
+                    }
                 }
-                access.closeFadeOverlayNow()
-                access.resumeMusic()
             }
         }
     }
@@ -34,6 +34,7 @@ constructor(private val scenes: CurseScenes, private val worldQueues: WorldQueue
         with(access) {
             with(set) {
                 hideHud()
+                vanish()
                 enter(PLAYER)
                 val gnocci = cast(FISHING, FISHING_SPOT, Direction.South)
                 delay(2)
@@ -48,7 +49,9 @@ constructor(private val scenes: CurseScenes, private val worldQueues: WorldQueue
                 gnocciSays(mesanim(CHANT), "Obby-lobby obby-lobby oi oi oi!")
                 fadeOut(QUICK_FADE)
                 delay(1)
+                resetTransmog()
                 chatPlayer(shifty, "'obby-lobby' - what?")
+                vanish()
                 gnocciSays(
                     angry,
                     "It's a traditional lobster-fishing chant handed down by my ancestors. " +

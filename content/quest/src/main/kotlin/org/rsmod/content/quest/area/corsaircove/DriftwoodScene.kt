@@ -44,25 +44,25 @@ constructor(private val scenes: CurseScenes, private val worldRepo: WorldReposit
         resetAnim()
         player.curseStage = CurseStage.DRIFTWOOD_BURNING
         soundSynth("synth.fire_lit")
-        var shown = false
         try {
             fadeOut(QUICK_FADE)
             delay(1)
-            with(scenes) { shown = perform(HUT, exit) { smokeOut(this) } }
+            val shown = with(scenes) { perform(HUT, exit) { smokeOut(this) } }
+            if (shown) {
+                startDialogue { chatPlayer(shocked, NOT_SICK) }
+            }
         } finally {
             if (player.curseStage == CurseStage.DRIFTWOOD_BURNING) {
                 player.curseStage = CurseStage.ITHOI_CHALLENGED
             }
+            closeFadeOverlayNow()
         }
-        if (shown) {
-            startDialogue { chatPlayer(shocked, NOT_SICK) }
-        }
-        closeFadeOverlayNow()
     }
 
     private suspend fun ProtectedAccess.smokeOut(set: CurseSet) =
         with(set) {
             hideHud()
+            vanish()
             enter(CoordGrid(2530, 2841, 1))
             val sick = cast("npc.corscurs_navigator_sick", IthoiFight.POST, Direction.South)
             delay(2)
@@ -76,6 +76,7 @@ constructor(private val scenes: CurseScenes, private val worldRepo: WorldReposit
             delay(2)
             fadeOut(QUICK_FADE)
             delay(1)
+            resetTransmog()
             enter(PLAYER, facing = FIRE)
             dismiss(sick)
             delay(1)

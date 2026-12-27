@@ -20,7 +20,7 @@ romeo_juliet_return_tile = 64720
 shield_of_arrav_state = 64630
 witchs_house_state = 64760
 bim_return_tile = 64770
-corsair_curse_return_tile = 65469
+corsair_curse_return_tile = 65466
 corsair_curse_first_report = 65467
 
 [gamevals.varbit]

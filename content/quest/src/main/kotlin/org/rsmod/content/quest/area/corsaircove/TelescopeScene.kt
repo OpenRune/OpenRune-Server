@@ -39,18 +39,18 @@ class TelescopeScene @Inject constructor(private val scenes: CurseScenes) {
         faceSquare(TELESCOPE)
         startDialogue { chatPlayer(confused, "Let's see if I can find that mermaid he saw...") }
         anim("seq.human_use_wom_telecope")
-        hushMusic()
-        emptyBox()
-        fadeOut()
-        delay(2)
         with(scenes) {
-            if (perform(SEA, exit) { spotOgre(this, exit) }) {
+            restoringMusic {
+                hushMusic()
+                emptyBox()
+                fadeOut()
                 delay(2)
-                player.curseColin = CurseColin.TELESCOPE_USED
-                startDialogue { chatPlayer(laugh, thatsNoMermaid()) }
+                if (perform(SEA, exit) { spotOgre(this, exit) }) {
+                    delay(2)
+                    player.curseColin = CurseColin.TELESCOPE_USED
+                    startDialogue { chatPlayer(laugh, thatsNoMermaid()) }
+                }
             }
-            closeFadeOverlayNow()
-            resumeMusic()
         }
     }
 

@@ -18,6 +18,7 @@ import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifClose
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -26,6 +27,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -103,6 +105,38 @@ class CorsairCurseTest {
     }
 
     @Test
+    fun GameTestState.`a copy of the hut is let go without anything left on its floor`() =
+        runQuest {
+            enterFight(player)
+            val region = checkNotNull(scenes[player]).region
+            val floor = player.coords
+            dropArrow(floor)
+            deps.worldQueues.add(3) { dropArrow(floor) }
+
+            player.placeAt(HutRamp.BOTTOM)
+            eventBus.publish(SessionStateEvent.Logout(player))
+            assertEquals(0, deps.objRepo.findAll(floor).count())
+            advance(15)
+            assertEquals(0, region.toZoneList().sumOf { deps.objRepo.findAll(it).count() })
+        }
+
+    @Test
+    fun GameTestState.`walking away from the last crewmate still rules out the theories`() =
+        runQuest {
+            player.curseStage = CurseStage.AT_THE_COVE
+            player.curseIthoi = 1
+            player.curseColin = CurseColin.REASSURED
+            player.curseGnocci = CurseGnocci.REASSURED
+            player.curseArsen = CurseArsen.RELIC_RETURNED
+            val arsen = Npc("npc.corscurs_thief_sick", player.coords)
+            player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(arsen))) }
+            playUntil(player) { player.curseArsen == CurseArsen.REASSURED }
+            player.ifClose(eventBus)
+            advance()
+            assertEquals(CurseStage.THEORIES_RULED_OUT, player.curseStage)
+        }
+
+    @Test
     fun GameTestState.`each cutscene ends on the real map with its progress saved`() = runQuest {
         val start = CoordGrid(2531, 2836)
         player.placeAt(start)
@@ -144,6 +178,7 @@ class CorsairCurseTest {
             CaptainTock::class,
             TockAtSea::class,
             Tess::class,
+            Arsen::class,
             Colin::class,
             Gnocci::class,
             NpcHitScript::class,
@@ -163,6 +198,10 @@ class CorsairCurseTest {
         advance(2)
         val set = checkNotNull(scenes[player])
         return deps.npcs.first { it in set }
+    }
+
+    private fun dropArrow(tile: CoordGrid) {
+        deps.objRepo.add("obj.bronze_arrow", tile, duration = 500, receiver = null)
     }
 
     private fun GameTestScope.talkThrough(player: Player, type: String) {
@@ -221,6 +260,8 @@ class CorsairCurseTest {
         val telescope: TelescopeScene,
         val music: MusicRepository,
         val npcs: NpcList,
+        val objRepo: ObjRepository,
+        val worldQueues: WorldQueueList,
     )
 
     private class QuestBindings : AbstractModule() {
