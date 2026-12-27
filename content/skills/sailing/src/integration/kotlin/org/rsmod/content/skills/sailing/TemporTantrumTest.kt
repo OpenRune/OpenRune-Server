@@ -8,6 +8,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
 import jakarta.inject.Inject
 import java.nio.file.Files
+import kotlin.random.Random
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -23,6 +24,7 @@ import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
 import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.TemporTantrumScript
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
@@ -139,6 +141,46 @@ class TemporTantrumTest {
             assertTrue(player.statMap.getXP(SAILING) - xp >= expected.toInt() - 1) {
                 "${player.statMap.getXP(SAILING) - xp} vs $expected"
             }
+        }
+
+    @Test
+    fun GameTestState.`a coupon found while sailing over a crate with a full pack is kept and claimed once`() =
+        runTrialTest { t ->
+            val boat = board(t.boats)
+            fitForTrials(boat)
+            boat.helmPlayer = player
+            val trials = t.trials
+            val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
+            val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
+            checkNotNull(trials.start(player, 0))
+            advance(3)
+            val run = checkNotNull(trials.runOf(player))
+            boat.motion.moveMode = BoatMoveMode.Half
+            advance(1)
+            boat.motion.moveMode = BoatMoveMode.Stopped
+            boat.motion.velocity = 0
+
+            val random = trials.random
+            trials.random = AlwaysFinds
+            try {
+                sailTo(boat, TemporTantrum.CRATES[run.remaining.first()])
+                advance(1)
+            } finally {
+                trials.random = random
+            }
+            // The boat's way to the crate may have crossed others: each one taken had a coupon.
+            val found = run.crates
+            assertTrue(found > 0)
+            assertEquals(0, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(found, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+            assertFalse(trials.takeOwedCoupon(player, TemporTantrum.COUPON))
+
+            for (slot in 0..found) player.inv[slot] = null
+            repeat(found) { assertTrue(trials.takeOwedCoupon(player, TemporTantrum.COUPON)) }
+            assertFalse(trials.takeOwedCoupon(player, TemporTantrum.COUPON))
+            assertEquals(found, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
         }
 
     @Test
@@ -291,6 +333,11 @@ class TemporTantrumTest {
                 Files.deleteIfExists(scoreboard)
             }
         }
+
+    /** Every chance comes up. */
+    private object AlwaysFinds : Random() {
+        override fun nextBits(bitCount: Int): Int = 0
+    }
 
     private lateinit var water: CollisionFlagMap
 

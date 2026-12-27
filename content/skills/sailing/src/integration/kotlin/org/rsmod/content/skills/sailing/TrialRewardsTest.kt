@@ -182,29 +182,39 @@ class TrialRewardsTest {
             TrialRewardsScript::class,
             TemporTantrumScript::class,
         ) { t ->
-            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
-            VarPlayerIntMapSetter.set(player, TemporTantrum.COURSE.masterStateVarbit, 1)
-            // The first tick puts the trial ships to sea.
-            advance(1)
-            val ship = checkNotNull(t.ships.ship(TemporTantrum.RALPH.key))
-            allocZoneCollision(ship.root)
-            player.placeAt(ship.root)
-            val type = checkNotNull(ServerCacheManager.getNpc(TemporTantrum.MASTER_READY.asRSCM(RSCMType.NPC)))
-            val ralph = spawnNpc(ship.root.translate(1, 0), type)
-            val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
-            val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
-            for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
-            VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_COUPON_OWED, 1)
+            try {
+                VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", QuestRow.getRow("dbrow.quest_pandemonium").endstate)
+                VarPlayerIntMapSetter.set(player, TemporTantrum.COURSE.masterStateVarbit, 1)
+                // The first tick puts the trial ships to sea.
+                advance(1)
+                val ship = checkNotNull(t.ships.ship(TemporTantrum.RALPH.key))
+                allocZoneCollision(ship.root)
+                player.placeAt(ship.root)
+                val type = checkNotNull(ServerCacheManager.getNpc(TemporTantrum.MASTER_READY.asRSCM(RSCMType.NPC)))
+                val ralph = spawnNpc(ship.root.translate(1, 0), type)
+                val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
+                val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
+                for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
+                VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_COUPON_OWED, 1)
 
-            askForRewards(ralph)
-            assertEquals(0, player.inv.count(TemporTantrum.COUPON))
-            assertEquals(1, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+                askForRewards(ralph)
+                assertEquals(0, player.inv.count(TemporTantrum.COUPON))
+                assertEquals(1, player.vars[BarracudaTrials.VARP_COUPON_OWED])
 
-            player.inv[0] = null
-            player.inv[1] = null
-            askForRewards(ralph)
-            assertEquals(1, player.inv.count(TemporTantrum.COUPON))
-            assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+                player.inv[0] = null
+                player.inv[1] = null
+                askForRewards(ralph)
+                assertEquals(1, player.inv.count(TemporTantrum.COUPON))
+                assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+
+                // Nothing is owed any more, so asking again with room to spare gives nothing.
+                askForRewards(ralph)
+                assertEquals(1, player.inv.count(TemporTantrum.COUPON))
+                assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+            } finally {
+                // The collision map outlives a test, so put the water the ships blocked back.
+                t.ships.all.map { it.spec.key }.forEach(t.ships::despawn)
+            }
         }
 
     /** Talks to the master, picks "Do I have any rewards to claim?" and reads it through. */
