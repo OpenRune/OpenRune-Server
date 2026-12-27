@@ -7,7 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -175,7 +175,7 @@ class OlmClawTransitionTest {
                     (-ZONE_REACH..ZONE_REACH).sumOf { dz ->
                         val coords = player.coords.translate(dx * ZONE_SIZE, dz * ZONE_SIZE)
                         val zone = ZoneKey.from(coords)
-                        zones[zone]?.count { it is MapProjAnimV2 && it.id == CRYSTAL } ?: 0
+                        zones[zone]?.count { it is MapProjAnimV5 && it.id == CRYSTAL } ?: 0
                     }
                 }
         }
