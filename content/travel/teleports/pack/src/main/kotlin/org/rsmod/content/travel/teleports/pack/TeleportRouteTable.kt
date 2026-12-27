@@ -371,8 +371,6 @@ object TeleportRouteTable {
                 "Hosidius, Crabclaw Isle",
                 1784, 3458, 0,
             ),
-            Route("npc.mm_lumdo_2ops", 3, 2892, 2724, 0, "Crash Island, Ape Atoll", 2803, 2706, 0),
-            Route("npc.mm_lumdo_2ops", 3, 2803, 2706, 0, "Crash Island, Ape Atoll", 2892, 2724, 0),
             Route(
                 "loc.tempoross_lobby_boat",
                 1, 3271, 3144, 0,
