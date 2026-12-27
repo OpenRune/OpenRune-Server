@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -38,7 +37,7 @@ public val mossGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 weight "obj.deathrune" count 3
         1 weight "obj.bloodrune" count 1
         19 weight "obj.coins" count 37
-        11 weight "obj.coins" count 2
+        8 weight "obj.coins" count 2
         10 weight "obj.coins" count 119
         2 weight "obj.coins" count 300
         6 weight "obj.steel_bar" count 1
@@ -47,7 +46,7 @@ public val mossGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
 
         5 weight SharedDropTables.herb
         4 weight SharedDropTables.gem
-        32 weight nothing()
+        35 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 3 weight "obj.looting_bag" count 1 condition {

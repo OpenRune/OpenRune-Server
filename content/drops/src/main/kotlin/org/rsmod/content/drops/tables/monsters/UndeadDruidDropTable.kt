@@ -9,6 +9,8 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
+import org.rsmod.content.drops.tables.shared.tripleRollHerbDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -39,7 +41,11 @@ public val undeadDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropTable
         5 weight "obj.amulet_of_strength" count 1
         1 outOf 1000 separate "obj.hosdun_temple_mask" count 1
 
-        22 weight SharedDropTables.herb
+        22 weight rsPlayerWeightedTable(total = 3) {
+            1 weight SharedDropTables.herb
+            1 weight doubleRollHerbDropTable
+            1 weight tripleRollHerbDropTable
+        }
         1 weight SharedDropTables.gem
         2 weight SharedDropTables.rareSeed
         12 weight SharedDropTables.uncommonSeed

@@ -6,6 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -22,7 +23,7 @@ public val brutalBlueDragonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
     guaranteed = rsPlayerGuaranteedTable {
         "obj.dragonhide_blue" count 2
     },
-    mainTable = rsPlayerWeightedTable(total = 140) {
+    mainTable = rsPlayerWeightedTable(total = 139) {
         name("Brutal blue dragon Drops")
         10 weight "obj.brut_adamant_spear" count 1 condition { player ->
             // Drops Need Manual: Players who have not completed Barbarian training will receive the spear instead of the hasta.
@@ -61,7 +62,11 @@ public val brutalBlueDragonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
             player -> !player.hasCompletedQuest("quest_monkeymadness2")
         }
 
-        5 weight SharedDropTables.rareDrop
+        3 weight rsPlayerWeightedTable(total = 2) {
+            1 weight SharedDropTables.rareDrop
+            1 weight nothing()
+        }
+        1 weight nothing()
         4 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {

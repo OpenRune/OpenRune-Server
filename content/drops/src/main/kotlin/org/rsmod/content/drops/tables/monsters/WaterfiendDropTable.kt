@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -60,7 +59,7 @@ public val waterfiendDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         9 weight SharedDropTables.herb
         3 weight SharedDropTables.gem
         4 weight SharedDropTables.rareSeed
-        3 weight nothing()
+        3 weight "obj.watermelon_seed" count 5..15
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 24 weight "obj.prif_crystal_shard" count (3..5) condition { player ->

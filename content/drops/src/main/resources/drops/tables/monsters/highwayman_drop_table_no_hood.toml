@@ -5,6 +5,8 @@ npcs = ["npc.highwayman"]
 obj = "obj.black_cape"
 count = 1
 
-[[guaranteed]]
+[[tertiary]]
+numerator = 1
+denominator = 20
 obj = "obj.xbows_crossbow_bolts_iron"
 count = "2..12"

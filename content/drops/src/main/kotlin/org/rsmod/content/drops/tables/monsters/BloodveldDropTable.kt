@@ -6,6 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -19,7 +20,7 @@ import org.rsmod.game.entity.Player
 public val bloodveldDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Bloodveld Drops",
     npcs = npcs("npc.godwars_bloodveld", "npc.slayer_bloodveld", "npc.slayer_bloodveld_baby", "npc.slayer_bloodveld_baby_strongholdcave", "npc.slayer_bloodveld_strongholdcave"),
-    mainTable = rsPlayerWeightedTable(total = 135) {
+    mainTable = rsPlayerWeightedTable(total = 128) {
         name("Bloodveld Drops")
         4 weight "obj.steel_axe" count 1
         4 weight "obj.steel_full_helm" count 1
@@ -37,14 +38,17 @@ public val bloodveldDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         30 weight "obj.coins" count 120
         10 weight "obj.coins" count 200
         1 weight "obj.coins" count 450
-        10 weight "obj.bones" count 1
-        7 weight "obj.big_bones" count 1
-        3 weight "obj.big_bones" count 3
+        7 weight dropRollable(
+            DropRollItem("obj.big_bones", 1, bonusDrops = listOf(DropRollItem("obj.bones", 1)))
+        )
+        3 weight dropRollable(
+            DropRollItem("obj.big_bones", 3, bonusDrops = listOf(DropRollItem("obj.bones", 1)))
+        )
         2 weight "obj.gold_ore" count 1
         3 weight "obj.meat_pizza" count 1
 
         1 weight SharedDropTables.herb
-        1 weight SharedDropTables.gem
+        4 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 3 weight "obj.looting_bag" count 1 condition {

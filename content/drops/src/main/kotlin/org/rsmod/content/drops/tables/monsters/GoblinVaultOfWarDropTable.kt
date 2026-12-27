@@ -30,8 +30,8 @@ public val goblinVaultOfWarDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         2 weight "obj.bronze_javelin" count 5
         1 weight "obj.chaosrune" count 1
         1 weight "obj.naturerune" count 1
-        34 weight "obj.coins" count 1
-        13 weight "obj.coins" count 3
+        34 weight "obj.coins" count 8
+        13 weight "obj.2dose1energy" count 1
         8 weight "obj.coins" count 5
         7 weight "obj.coins" count 16
         3 weight "obj.coins" count 24

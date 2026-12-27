@@ -99,7 +99,7 @@ count = "2..3"
 
 [[main.entries]]
 weight = 3
-nothing = true
+shared = "gem"
 
 [[tertiary]]
 numerator = 1

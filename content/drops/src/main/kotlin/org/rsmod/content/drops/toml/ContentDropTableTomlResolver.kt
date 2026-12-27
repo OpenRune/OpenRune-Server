@@ -97,6 +97,7 @@ constructor(
                 "seed" to SharedDropTables.seed,
                 "rareSeed" to SharedDropTables.rareSeed,
                 "uncommonSeed" to SharedDropTables.uncommonSeed,
+                "treeHerbSeed" to SharedDropTables.treeHerbSeed,
                 "allotmentSeed" to SharedDropTables.allotmentSeed,
                 "talisman" to SharedDropTables.talisman,
                 "megaRare" to SharedDropTables.megaRare,
