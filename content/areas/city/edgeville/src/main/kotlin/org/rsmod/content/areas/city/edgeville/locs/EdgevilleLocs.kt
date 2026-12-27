@@ -8,7 +8,6 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.api.script.onOpLoc2
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPerilTravel
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
@@ -20,9 +19,7 @@ class EdgevilleLocs
 constructor(private val locRepo: LocRepository, private val priestTravel: PriestInPerilTravel) :
     PluginScript() {
     override fun ScriptContext.startup() {
-        onOpLoc1("loc.trapdoor") { openTrapdoor(it.loc) }
         onOpLoc1("loc.trapdoor_open") { climbDownTrapdoor(it.loc) }
-        onOpLoc2("loc.trapdoor_open") { closeTrapdoor(it.loc) }
         onOpLoc1("loc.ladder_from_cellar") { climbUpCellarLadder(it.loc, it.type) }
 
         onOpLoc1("loc.coffin") { openCoffin(it.loc) }
@@ -34,28 +31,13 @@ constructor(private val locRepo: LocRepository, private val priestTravel: Priest
         onOpLoc1("loc.100_dave_celler_stairs") { leaveDavesCellar() }
     }
 
-    private suspend fun ProtectedAccess.openTrapdoor(trapdoor: BoundLocInfo) {
-        arriveDelay()
-        mes("The trapdoor opens...")
-        soundSynth("synth.door_open")
-        locRepo.change(trapdoor, "loc.trapdoor_open", LOC_DURATION)
-    }
-
-    private suspend fun ProtectedAccess.closeTrapdoor(trapdoor: BoundLocInfo) {
-        arriveDelay()
-        mes("You close the trapdoor.")
-        soundSynth("synth.door_close")
-        locRepo.change(trapdoor, "loc.trapdoor", LOC_DURATION)
-    }
-
     private suspend fun ProtectedAccess.climbDownTrapdoor(trapdoor: BoundLocInfo) {
         if (priestTravel.enterTrapdoor(this, trapdoor)) return
-        arriveDelay()
         if (trapdoor.coords != TRAPDOOR) {
             mes("Nothing interesting happens.")
             return
         }
-        mes("You climb down through the trapdoor...")
+        spam("You climb down through the trapdoor...")
         anim("seq.human_pickupfloor")
         delay(1)
         telejump(DUNGEON_LANDING)

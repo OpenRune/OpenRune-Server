@@ -20,6 +20,7 @@ fade_in_tick = "INT"
 fade_out_cycles = { type = "INT", default = 50 }
 fade_in_cycles = { type = "INT", default = 50 }
 start_delay = { type = "INT", default = 0 }
+on_arrival = { type = "BOOLEAN", default = false }
 
 [[dbrow.map_transport_style_climb_up]]
 locs = [
@@ -73,6 +74,7 @@ locs = [
     "loc.dt2_digsite_winch",
     "loc.fossil_dkl_trapdoor_open",
     "loc.fossil_mushroom_trapdoor",
+    "loc.pipeastsidetrapdoor_open",
     "loc.quest_lunar_galleon_stairs_top_level1",
 ]
 ticks = 1
@@ -410,6 +412,39 @@ message_type = 105
 locs = "loc.manholeopen"
 arrive_messages = "You climb down through the manhole."
 message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_brewery_trapdoor]]
+locs = "loc.phasmatys_brewery_trapdoor_open"
+arrive_messages = "You climb down through the trapdoor..."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_myreque_hideout_trapdoor]]
+locs = "loc.myq4_hideout_trapdoor_open"
+ticks = 2
+start_seq = "seq.human_pickupfloor"
+later_sound = "synth.down_stone_stairs"
+later_sound_delay = 45
+start_messages = "You climb down through the trapdoor."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_plague_manhole]]
+locs = "loc.plaguemanholeopen"
+ticks = 3
+start_seq = "seq.human_pickupfloor"
+start_messages = "You climb down through the manhole."
+message_type = 115
+fade_in_tick = 1
+on_arrival = true
+
+[[dbrow.map_transport_style_plague_mud_pile]]
+locs = "loc.plaguemudpile"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+arrive_messages = "You climb up the mud pile."
+message_type = 105
 
 [[dbrow.map_transport_style_eyeglo_brimstails_cave_entrance]]
 locs = "loc.eyeglo_brimstails_cave_entrance"
@@ -614,6 +649,7 @@ message_type = 105
 [[dbrow.map_transport_style_grim_manhole]]
 locs = "loc.grim_manhole"
 arrive_messages = "You climb down the manhole into the sewers below."
+on_arrival = true
 
 [[dbrow.map_transport_style_hosidiusquest_cave_entrance]]
 locs = "loc.hosidiusquest_cave_entrance"

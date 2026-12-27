@@ -77,3 +77,27 @@ origin = [1559, 3046, 0]
 destination = [1556, 3046, 2]
 menu = "Climb-up Rope"
 loc = "loc.hunterguild_rope_up01"
+
+[[dbrow.recorded_passage_phasmatys_brewery_down]]
+origin = [3681, 3497, 0]
+destination = [3682, 9961, 0]
+menu = "Climb-down Trapdoor"
+loc = "loc.phasmatys_brewery_trapdoor_open"
+
+[[dbrow.recorded_passage_phasmatys_brewery_up]]
+origin = [3682, 9961, 0]
+destination = [3681, 3497, 0]
+menu = "Climb-up Ladder"
+loc = "loc.phasmatys_brewery_ladder"
+
+[[dbrow.recorded_passage_plague_manhole_down]]
+origin = [2529, 3304, 0]
+destination = [2514, 9739, 0]
+menu = "Climb-down Manhole"
+loc = "loc.plaguemanholeopen"
+
+[[dbrow.recorded_passage_plague_mud_pile]]
+origin = [2518, 9759, 0]
+destination = [2566, 3331, 0]
+menu = "Climb Mud pile"
+loc = "loc.plaguemudpile"
