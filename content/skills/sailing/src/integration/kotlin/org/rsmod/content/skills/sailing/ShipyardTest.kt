@@ -178,8 +178,13 @@ class ShipyardTest {
         }
     }
 
-    private fun assistanceFees(): EnumTypeMap<Int, Int> =
-        EnumTypeMap(checkNotNull(ServerCacheManager.getEnum("enum.sailing_shipyard_assistance_fees")))
+    /** The cache's own fee enum by its id, so a wrong symbol in the script can't hide here. */
+    private fun assistanceFees(): EnumTypeMap<Int, Int> {
+        check("enum.sailing_shipyard_assistance_fees".asRSCM(RSCMType.ENUM) == CACHE_FEE_ENUM) {
+            "The shipyard fee symbol doesn't point at the cache's enum $CACHE_FEE_ENUM"
+        }
+        return EnumTypeMap(checkNotNull(ServerCacheManager.getEnum(CACHE_FEE_ENUM)))
+    }
 
     private fun GameTestScope.held(obj: Int): Int =
         player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == obj }?.count ?: 0 }
@@ -308,6 +313,7 @@ class ShipyardTest {
     }
 
     private companion object {
+        const val CACHE_FEE_ENUM = 5901
         const val SHIPWRIGHT = "npc.sailing_shipwright_port_sarim"
         val COINS = "obj.coins".asRSCM(RSCMType.OBJ)
         const val CUSTOMISATION = "interface.sailing_customisation"
