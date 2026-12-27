@@ -283,6 +283,7 @@ public object DropTableTomlParser {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlGuaranteedEntry.toHooks(): TomlDropHooks =
@@ -291,6 +292,7 @@ public object DropTableTomlParser {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlChanceEntry.toHooks(): TomlDropHooks =
@@ -300,5 +302,6 @@ public object DropTableTomlParser {
             wildernessClueBoost = wildernessClueBoost,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 }

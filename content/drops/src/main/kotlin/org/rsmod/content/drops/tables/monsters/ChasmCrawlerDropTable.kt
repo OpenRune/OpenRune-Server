@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -38,9 +39,6 @@ public val chasmCrawlerDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         26 weight SharedDropTables.allotmentSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 729 weight "obj.varlamore_key_half_1" count 1 condition { player ->
-            // Drops Need Manual: Only dropped by those found in the Ruins of Tapoyauik.
-             true
-        }
+        1 outOf 729 weight "obj.varlamore_key_half_1" count 1 killCondition standsIn("area.tapoyauik")
     },
 )

@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
 import org.rsmod.content.drops.tables.shared.tripleRollHerbDropTable
+import org.rsmod.content.drops.tatteredPageRoll
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -51,10 +52,7 @@ public val undeadDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropTable
         12 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        // Drops Need Manual (rate): The drop rate to receive any page is 1/20. When rolled, the player will receive the page they have the fewest of.
-        1 outOf 20 weight "obj.hosdun_moon_page" count 1
-        1 outOf 20 weight "obj.hosdun_sun_page" count 1
-        1 outOf 20 weight "obj.hosdun_temple_page" count 1
+        onBuilder { tatteredPageRoll(20) }
         1 outOf 75 weight "obj.hosdun_grubby_key" count 1
         1 outOf 5000 weight "obj.champions_challenge_zombie" count 1
         1 outOf 95 chance clue(ClueTier.Hard)

@@ -16,6 +16,7 @@ import org.rsmod.content.drops.fossilRoll
 import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.shouldDropLootingBag
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
 import org.rsmod.content.drops.tables.shared.doubleRollRareSeedDropTable
@@ -84,6 +85,7 @@ constructor(
             config.condition =
                 andCondition(config.condition) { player -> player.hasWildernessClueBoost(areaChecker) == boosted }
         }
+        hooks.area?.let { area -> config.killCondition = standsIn(area) }
         if (hooks.shouldDropBrimstoneKey) {
             config.killCondition = { player, npc, areaChecker ->
                 player.shouldDropBrimstoneKey(npc, areaChecker)

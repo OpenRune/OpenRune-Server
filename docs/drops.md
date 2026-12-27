@@ -75,6 +75,7 @@ clue = "easy"
 | `should_drop_looting_bag = true` | Wilderness check; neither an open nor a closed looting bag may be owned in inventory, bank or worn equipment |
 | `should_drop_brimstone_key = true` | Konar task brimstone key check |
 | `quest` / `quest_mode` | Quest gate (`during`, `completed`, `not_completed`) |
+| `area = "area.x"` | Only while the monster stands in that area |
 | `clue = "hard"` | Clue roll of a tier, in place of `obj` (`beginner` … `master`); see [Clue rolls](#clue-rolls) |
 
 | TOML omits empty defaults (`areas = []`, false booleans, etc.). String values use double quotes. Unresolved wiki drop rates and manual notes are appended as `#` comment lines at the bottom of the file.

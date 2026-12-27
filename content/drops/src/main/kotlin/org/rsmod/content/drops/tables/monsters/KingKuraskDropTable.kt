@@ -10,6 +10,7 @@ import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.shouldDropBrimstoneKey
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.drops.tables.shared.tripleRollHerbDropTable
 import org.rsmod.game.entity.Player
@@ -20,10 +21,7 @@ public val kingKuraskDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "King kurask Drops",
     npcs = npcs("npc.superior_kurask"),
     guaranteed = rsPlayerGuaranteedTable {
-        "obj.prif_crystal_shard" count (6..10) condition { player ->
-            // Drops Need Manual: Crystal shards are only dropped by those found within the Iorwerth Dungeon.
-             true
-        }
+        "obj.prif_crystal_shard" count (6..10) killCondition standsIn("area.iorwerth_dungeon")
         "obj.konar_key" count 1 killCondition {
             player, npc, areaChecker -> player.shouldDropBrimstoneKey(npc, areaChecker)
         }
