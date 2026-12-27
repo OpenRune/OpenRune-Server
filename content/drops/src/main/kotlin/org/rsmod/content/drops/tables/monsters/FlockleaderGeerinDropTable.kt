@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.isOnQuest
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -46,10 +47,7 @@ public val flockleaderGeerinDropTable: RSDropTable<Player, DropRollItem> = RSDro
         2 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.nex_frozen_key_armadyl" count 1 condition { player ->
-            // Drops Need Manual: Frozen key pieces are only dropped during The Frozen Door miniquest.
-             true
-        }
+        1 outOf 20 weight "obj.nex_frozen_key_armadyl" count 1 condition { player -> player.isOnQuest("miniquest_frozendoor") }
         onBuilder { brimstoneKeyRoll() }
         1 outOf 121 chance clue(ClueTier.Hard)
     },

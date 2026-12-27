@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.isOnQuest
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -44,10 +45,7 @@ public val sergeantGrimspikeDropTable: RSDropTable<Player, DropRollItem> = RSDro
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 6 weight "obj.eye_patch" count 1
-        1 outOf 20 weight "obj.nex_frozen_key_bandos" count 1 condition { player ->
-            // Drops Need Manual: Frozen key pieces are only dropped during The Frozen Door miniquest.
-             true
-        }
+        1 outOf 20 weight "obj.nex_frozen_key_bandos" count 1 condition { player -> player.isOnQuest("miniquest_frozendoor") }
         1 outOf 5000 weight "obj.champions_challenge_goblin" count 1
         1 outOf 121 chance clue(ClueTier.Hard)
     },
