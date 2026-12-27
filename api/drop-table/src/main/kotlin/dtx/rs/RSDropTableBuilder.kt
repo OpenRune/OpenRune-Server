@@ -16,7 +16,7 @@ public class RSDropTableBuilder<T, R> {
     public var locs: List<String> = emptyList()
     public var areas: List<String> = emptyList()
     public var guaranteed: RSTable<T, R> = RSGuaranteedTable.Empty()
-    public var preRoll: RSTable<T, R> = RSPreRollTable.Empty()
+    public var preRoll: RSPreRollTable<T, R> = RSPreRollTable.Empty()
     public var separateRolls: RSTable<T, R> = RSPreRollTable.Empty()
     public var mainTable: RSTable<T, R> = RSWeightedTable.Empty()
     public var tertiaries: RSTable<T, R> = RSPreRollTable.Empty()

@@ -13,7 +13,7 @@ public class RSDropTable<T, R>(
     public val locs: List<String> = emptyList(),
     public val areas: List<String> = emptyList(),
     private val guaranteed: RSTable<T, R> = RSGuaranteedTable.Empty(),
-    private val preRoll: RSTable<T, R> = RSPreRollTable.Empty(),
+    private val preRoll: RSPreRollTable<T, R> = RSPreRollTable.Empty(),
     separateRolls: RSTable<T, R> = RSPreRollTable.Empty(),
     private val mainTable: RSTable<T, R> = RSWeightedTable.Empty(),
     private val tertiaries: RSTable<T, R> = RSPreRollTable.Empty(),
@@ -30,14 +30,19 @@ public class RSDropTable<T, R>(
     override fun selectResult(target: T, otherArgs: ArgMap): RollResult<R> {
         val results = mutableListOf<RollResult<R>>()
         results.add(guaranteed.roll(target, otherArgs))
-        repeat(otherArgs[ITEM_ROLLS]) {
-            results.add(preRoll.roll(target, otherArgs))
-            results.add(separateRolls.roll(target, otherArgs))
-            repeat(mainRolls) { results.add(mainTable.roll(target, otherArgs)) }
-        }
+        repeat(otherArgs[ITEM_ROLLS]) { results.addAll(rollItem(target, otherArgs)) }
         results.add(tertiaries.roll(target, otherArgs))
 
         return results.flattenToList()
+    }
+
+    /** A pre-roll that gives something takes the place of one main roll. */
+    private fun rollItem(target: T, otherArgs: ArgMap): List<RollResult<R>> {
+        val early = preRoll.rollFirst(target, otherArgs)
+        val left = if (early is RollResult.Nothing) mainRolls else mainRolls - 1
+        if (left == 0) return listOf(early)
+        val main = List(left) { mainTable.roll(target, otherArgs) }
+        return listOf(early) + main + separateRolls.roll(target, otherArgs)
     }
 
     public companion object {

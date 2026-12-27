@@ -10,10 +10,10 @@ The wiki dumper writes simple tables to TOML by default and only emits Kotlin fo
 
 ## Quick mental model
 
-When an NPC dies, the server rolls several **independent** loot stages:
+When an NPC dies, the server rolls several loot stages:
 
 1. **Guaranteed** — always rolled first; every entry that passes its checks is given.
-2. **Pre-roll** — optional extra rolls before the main table (uncommon on monsters).
+2. **Pre-roll** — optional chances tried in order before the main table. The first one that gives something **replaces** the main drop.
 3. **Main table** — one weighted pick from the pool (plus optional **separate** rolls).
 4. **Tertiary** — rare independent rolls (clues, pets, brimstone keys, etc.).
 
@@ -115,7 +115,7 @@ public val goblinDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
 | Section | Builder | When it runs |
 |---------|---------|--------------|
 | Guaranteed | `rsPlayerGuaranteedTable { }` | Every kill, before anything else |
-| Pre-roll | `rsPlayerPrerollTable { }` | Extra rolls before main (boss uniques, etc.) |
+| Pre-roll | `rsPlayerPrerollTable { }` | Before main, in order; a hit replaces the main drop (boss uniques, etc.) |
 | Main | `rsPlayerWeightedTable { }` | Primary loot — one weighted outcome |
 | Tertiary | `rsPlayerTertiaryTable { }` | Rare extra rolls (clues, pets, keys) |
 

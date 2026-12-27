@@ -2,6 +2,7 @@ package dtx.impl.chance
 
 import dtx.core.ArgMap
 import dtx.core.RollResult
+import dtx.core.flatten
 import dtx.core.flattenToList
 import dtx.table.Table
 import dtx.table.TableHooks
@@ -13,6 +14,9 @@ public interface MultiChanceTable<T, R> : Table<T, R> {
     override val tableEntries: List<ChanceRollable<T, R>>
 
     public val maxRollChance: Double get() = 100.0 + Double.MIN_VALUE
+
+    /** Tries the entries in order and stops at the first one that gives something. */
+    public fun rollFirst(target: T, otherArgs: ArgMap): RollResult<R>
 }
 
 public open class MultiChanceTableImpl<T, R>(
@@ -33,21 +37,33 @@ public open class MultiChanceTableImpl<T, R>(
 
         val modifier = rollModifier(target, baseRollFor(target))
 
-        val filtered = entries.filter { entry ->
-
-            if (entry.chance >= 100.0) {
-                return@filter true
-            }
-
-            val roll = Random.nextDouble(0.0, maxRollChance)
-            val select = (roll * modifier) <= entry.chanceFor(target, otherArgs)
-
-            select
-        }
+        val filtered = entries.filter { entry -> isHit(entry, target, otherArgs, modifier) }
 
         val rolled = filtered.map { entry -> entry.roll(target, otherArgs) }
         val flattened = rolled.flattenToList()
 
         return flattened
+    }
+
+    public override fun rollFirst(target: T, otherArgs: ArgMap): RollResult<R> {
+        val modifier = rollModifier(target, baseRollFor(target))
+        for (entry in tableEntries) {
+            if (!entry.includeInRoll(target, otherArgs)) continue
+            if (!isHit(entry, target, otherArgs, modifier)) continue
+            val result = entry.roll(target, otherArgs).flatten()
+            if (result !is RollResult.Nothing) return result
+        }
+        return RollResult.Nothing()
+    }
+
+    private fun isHit(
+        entry: ChanceRollable<T, R>,
+        target: T,
+        otherArgs: ArgMap,
+        modifier: Double,
+    ): Boolean {
+        if (entry.chance >= 100.0) return true
+        val roll = Random.nextDouble(0.0, maxRollChance)
+        return (roll * modifier) <= entry.chanceFor(target, otherArgs)
     }
 }
