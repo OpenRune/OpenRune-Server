@@ -101,6 +101,7 @@ numerator = 1
 denominator = 1024
 obj = "obj.varlamore_key_half_1"
 count = 1
+area = "area.tapoyauik"
 
 
 # Unknown wiki drop rate: Frozen tear [tertiary/Tertiary/<ref name=tapoyauik group=d> Only dropped by those found in the [[Ruins of Tapoyauik]].</ref>]

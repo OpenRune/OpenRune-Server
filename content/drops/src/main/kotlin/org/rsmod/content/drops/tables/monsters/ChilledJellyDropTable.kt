@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -41,10 +42,7 @@ public val chilledJellyDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
-        1 outOf 504 weight "obj.varlamore_key_half_1" count 1 condition { player ->
-            // Drops Need Manual: Only dropped in Ruins of Tapoyauik.
-             true
-        }
+        1 outOf 504 weight "obj.varlamore_key_half_1" count 1 killCondition standsIn("area.tapoyauik")
         1 outOf 60 chance clue(ClueTier.Hard)
     },
 )

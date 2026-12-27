@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.content.drops.brimstoneKeyRoll
 import org.rsmod.content.drops.isOnQuest
+import org.rsmod.content.drops.standsIn
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -19,11 +20,8 @@ public val babyBlueDragonDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 200 weight "obj.scaly_bluehide" count 1
-        1 outOf 100 weight "obj.frozen_tear" count 6 condition { player ->
-            // Drops Need Manual: Only dropped in Ruins of Tapoyauik
-             true
-        }
+        1 outOf 100 weight "obj.frozen_tear" count 6 killCondition standsIn("area.tapoyauik")
         onBuilder { brimstoneKeyRoll() }
-        1 outOf 1066 weight "obj.varlamore_key_half_1" count 1
+        1 outOf 1066 weight "obj.varlamore_key_half_1" count 1 killCondition standsIn("area.tapoyauik")
     },
 )

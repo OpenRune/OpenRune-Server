@@ -8,6 +8,7 @@ import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.shouldDropLootingBag
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -39,7 +40,7 @@ public val iceWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 3 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }
-        1 outOf 994 weight "obj.varlamore_key_half_1" count 1
+        1 outOf 994 weight "obj.varlamore_key_half_1" count 1 killCondition standsIn("area.tapoyauik")
     },
 )
 

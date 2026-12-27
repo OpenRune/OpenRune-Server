@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -45,8 +46,12 @@ public val gryphonDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         12 weight SharedDropTables.allotmentSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        // Drops Need Manual (rate): The rarity changes to 1/1,000 while on a Gryphon Slayer task.
-        1 outOf 2500 weight "obj.horn_of_plenty_uncharged" count 1
+        1 outOf 1000 weight "obj.horn_of_plenty_uncharged" count 1 killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 2500 weight "obj.horn_of_plenty_uncharged" count 1 killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
         1 outOf 95 chance clue(ClueTier.Hard)
     },
 )

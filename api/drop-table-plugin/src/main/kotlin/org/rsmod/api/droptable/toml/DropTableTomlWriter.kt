@@ -182,6 +182,7 @@ public object DropTableTomlWriter {
                 sb.appendLine("quest_mode = ${quote(mode)}")
             }
         }
+        hooks.area?.let { sb.appendLine("area = ${quote(it)}") }
     }
 
     private fun quote(value: String): String =
@@ -196,6 +197,7 @@ public object DropTableTomlWriter {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlWeightedEntry.toHooks(): TomlDropHooks =
@@ -204,6 +206,7 @@ public object DropTableTomlWriter {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlChanceEntry.toHooks(): TomlDropHooks =
@@ -213,5 +216,6 @@ public object DropTableTomlWriter {
             wildernessClueBoost = wildernessClueBoost,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 }

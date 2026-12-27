@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
 import org.rsmod.content.drops.shouldDropLootingBag
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -61,7 +62,7 @@ public val iceGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
         1 outOf 5000 weight "obj.champions_challenge_giant" count 1
         1 outOf 5013 weight "obj.dorgesh_construction_bone_curved" count 1
-        1 outOf 1026 weight "obj.varlamore_key_half_1" count 1
+        1 outOf 1026 weight "obj.varlamore_key_half_1" count 1 killCondition standsIn("area.tapoyauik")
         1 outOf 40 chance clue(ClueTier.Beginner)
     },
 )

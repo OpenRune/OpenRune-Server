@@ -42,6 +42,7 @@ public data class TomlWeightedEntry(
     val clue: String? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
     val table: List<TomlWeightedEntry> = emptyList(),
     val rolls: Int = 1,
     val multiplier: Int = 1,
@@ -58,6 +59,7 @@ public data class TomlGuaranteedEntry(
     val clue: String? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
 )
 
 public data class TomlChanceEntry(
@@ -74,6 +76,7 @@ public data class TomlChanceEntry(
     val wildernessClueBoost: Boolean? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
 )
 
 public data class TomlDropHooks(
@@ -82,4 +85,5 @@ public data class TomlDropHooks(
     val wildernessClueBoost: Boolean? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
 )
