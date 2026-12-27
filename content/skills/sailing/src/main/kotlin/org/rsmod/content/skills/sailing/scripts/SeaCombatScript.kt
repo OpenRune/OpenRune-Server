@@ -263,7 +263,12 @@ constructor(
 
     private fun ProtectedAccess.loot(corpse: SeaCombat.Corpse) {
         val table = drops.forNpc(corpse.creature.npcName) ?: return
-        val args = ArgMap(KillRollContext.npc with corpse.body, KillRollContext.areaChecker with areaChecker)
+        val args =
+            ArgMap(
+                KillRollContext.npc with corpse.body,
+                KillRollContext.areaChecker with areaChecker,
+                KillRollContext.activeBounty with (PortTaskBounties.unfinished(player, corpse.creature) != null),
+            )
         val rolled =
             runCatching { table.roll(player, args).flatten() }
                 .onFailure { logger.error(it) { "Sea creature harvest roll failed for $player." } }

@@ -16,3 +16,5 @@ sailing_bt_coupon_owed = 65740
 [gamevals.enum]
 # The cache's shipwright assistance fees by facility build level, unnamed in the cache.
 sailing_shipyard_assistance_fees = 5901
+sailing_port_task_courier_xp = 65455
+sailing_port_task_guaranteed_bounties = 65456

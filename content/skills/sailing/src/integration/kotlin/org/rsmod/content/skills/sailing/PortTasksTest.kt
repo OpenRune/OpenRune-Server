@@ -9,6 +9,7 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
 import kotlin.random.Random
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -113,17 +114,61 @@ class PortTasksTest {
             PortTaskCargo.carry(player, task.crate, 0)
             player.opLoc1(ledger(destination))
             advanceUntil({ PortTasks.heldCrate(player) == null }, timeoutTicks = 10)
+            // The last crate counts on its own tick; the next one clears the task and pays.
+            assertEquals(PortTaskSlot(task.id, task.amount, task.amount), PortTasks.slot(player, 0))
+            advance(1)
             val bags = (PortTaskData.coinBags + PortTaskData.rewardBags.values.flatten()).map { it.asRSCM(RSCMType.OBJ) }
             val bag = player.inv.indices.mapNotNull { slot -> player.inv[slot]?.id?.takeIf { it in bags } }.single()
             val bagName = ServerCacheManager.getItem(bag)!!.name
             assertMessageSent(
                 "You have finished the @sail_txt@${task.name}</col> port task and been given @sail_txt@1 x $bagName</col> as payment."
             )
+            val loot = client.filterIsInstance<RunClientScript>().single { it.id == SCRIPT_ADD_CUSTOM_LOOT }.values
+            assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, bag, 1), listOf(loot[0], loot[2], loot[3]))
             assertNull(PortTasks.slot(player, 0))
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
             assertEquals(1, player.vars["varp.port_tasks_completed"])
             assertEquals(1, player.vars["varbit.port_tasks_completed_today"])
         }
+
+    @Test
+    fun GameTestState.`a delivered task left unpaid is paid by a port master`() =
+        runPortTest {
+            val task = sarimCourier()
+            PortTasks.setSlot(player, 0, PortTaskSlot(task.id, task.amount, task.amount))
+            val xp = player.statMap.getFineXP("stat.sailing")
+            val master = spawnNpc(port.landing.translate(1, 0), ServerCacheManager.getNpc("npc.port_task_master_port_sarim".asRSCM(RSCMType.NPC))!!)
+            player.opNpc3(master)
+            advanceUntil({ PortTasks.slot(player, 0) == null }, timeoutTicks = 10)
+            assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
+            advance(2)
+            assertEquals(1, player.vars["varp.port_tasks_completed"])
+        }
+
+    @Test
+    fun GameTestState.`every board always offers its guaranteed bounty`() = runGameTest {
+        for (board in PortTasks.boardKeys) {
+            val always = checkNotNull(PortTasks.guaranteed(board)) { "$board has no guaranteed bounty" }
+            assertEquals(PortTaskType.Bounty, always.type)
+            assertTrue(always in PortTasks.board(player, board)) { "$board's first board leaves out ${always.name}" }
+
+            PortTasks.replaceOnBoard(player, always)
+            val after = PortTasks.board(player, board)
+            assertTrue(always in after) { "$board loses ${always.name} once it's done" }
+            assertEquals(PortTasks.BOARD_SIZE, after.toSet().size)
+        }
+    }
+
+    @Test
+    fun GameTestState.`a board saved without its guaranteed bounty gets it`() = runGameTest {
+        val board = PortTasks.boardKeys.first()
+        val always = checkNotNull(PortTasks.guaranteed(board))
+        val others = PortTasks.pool(board).filter { it != always }.take(PortTasks.BOARD_SIZE)
+        player.attr[PortTasks.BOARDS_ATTR] = others.map { it.row }.toMutableList()
+        val offered = PortTasks.board(player, board)
+        assertTrue(always in offered)
+        assertEquals(PortTasks.BOARD_SIZE, offered.toSet().size)
+    }
 
     @Test
     fun GameTestState.`a crate isn't taken at a port it isn't for`() =
@@ -317,6 +362,8 @@ class PortTasksTest {
 
     private companion object {
         const val COINS = 995
+        const val SCRIPT_ADD_CUSTOM_LOOT = 7198
+        const val LOOT_SOURCE_PORT_TASKS = 134
     }
 }
 
