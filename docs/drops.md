@@ -67,6 +67,9 @@ clue = "easy"
 | `[[pre_roll_separate_rolls]]` | Pre-roll `N outOf M rolls rsPlayerWeightedTable { ... }` |
 | `shared = "gem"` | `SharedDropTables.gem` (and other known shared names) |
 | `nothing = true` | Empty main-table roll |
+| `[[main.entries.table]]` | Nested weighted table: the entry picks one of these |
+| `rolls = 2` / `multiplier = 2` | Rolls the entry's item or table twice / doubles the amounts it gives |
+| `[[main.entries.also]]` | Items that always come with the entry, such as fire runes with a herb |
 | `brimstone_key_roll = true` | Tertiary `{Brimstone rarity}` roll |
 | `fossil_roll_chance = 5` / `fossil_roll_numulites = 10` | Fossil Island roll (wiki `{{FossilDropLines}}`): a fossil in 5 of 175, 5 to 14 numulites in 45 of 175 |
 | `should_drop_looting_bag = true` | Wilderness check; neither an open nor a closed looting bag may be owned in inventory, bank or worn equipment |
