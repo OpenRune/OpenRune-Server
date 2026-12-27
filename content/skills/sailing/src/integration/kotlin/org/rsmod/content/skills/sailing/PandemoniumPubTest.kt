@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.common.game.outgoing.inv.InventoryObject
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import org.junit.jupiter.api.Test
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -79,13 +80,18 @@ class PandemoniumPubTest {
                 assertEquals(1, player.inv.count("obj.whirlpool_surprise"))
                 assertEquals(700, player.inv.count("obj.coins"))
                 assertEquals(stock, shop.inv[slot]?.count ?: 0)
-                assertTrue(shop.inv.type.id in client.mapOf<UpdateInvPartial, Int> { it.inventoryId }) {
-                    "The purchased slot wasn't sent again"
-                }
+                assertTrue(slot in sentSlots(shop.inv.type.id)) { "The purchased slot wasn't sent again" }
                 player.ifCloseModals(eventBus)
                 advance(1)
             }
         }
+
+    /** The slots of inventory [inv] sent to the client in the last tick. */
+    private fun GameTestScope.sentSlots(inv: Int): List<Int> =
+        client
+            .filterIsInstance<UpdateInvPartial>()
+            .filter { it.inventoryId == inv }
+            .flatMap { sent -> (0 until sent.count).map { InventoryObject.getSlot(sent.getObject(it)) } }
 
     /** Talk-to, then "Let's see what you have." through to the shop. */
     private fun GameTestScope.openThroughTalk(steve: Npc) {
