@@ -11,4 +11,7 @@ kotlin {
 
 dependencies {
     implementation(projects.api.combat.combatFormulas)
+    implementation(projects.content.skills.utils)
+
+    integrationImplementation(projects.api.generated)
 }

@@ -1,0 +1,27 @@
+[gamevals.dbtable]
+shade_pyre = 65449
+shade_remains = 65448
+
+[gamevals.dbrow]
+shade_pyre_logs = 62884
+shade_pyre_oak = 62883
+shade_pyre_willow = 62882
+shade_pyre_teak = 62881
+shade_pyre_arctic_pine = 62880
+shade_pyre_maple = 62879
+shade_pyre_mahogany = 62878
+shade_pyre_yew = 62877
+shade_pyre_camphor = 62876
+shade_pyre_magic = 62875
+shade_pyre_ironwood = 62874
+shade_pyre_redwood = 62873
+shade_pyre_rosewood = 62872
+shade_remains_loar = 62871
+shade_remains_phrin = 62870
+shade_remains_riyl = 62869
+shade_remains_asyn = 62868
+shade_remains_fiyr = 62867
+shade_remains_urium = 62866
+
+[gamevals.queue]
+shade_pyre_soak = 65504
