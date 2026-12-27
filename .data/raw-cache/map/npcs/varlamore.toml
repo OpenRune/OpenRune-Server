@@ -5603,5 +5603,13 @@ npc = "npc.vmq2_metzli_fortis"
 coords = "0_26_48_34_14"
 
 [[spawn]]
+npc = "npc.vmq2_quetzal_fortis"
+coords = "0_26_49_38_5"
+
+[[spawn]]
+npc = "npc.vmq2_quetzal_keeper_fortis"
+coords = "0_26_49_35_6"
+
+[[spawn]]
 npc = "npc.vmq4_captain_vibia_headquarters"
 coords = "2_25_49_53_12"
