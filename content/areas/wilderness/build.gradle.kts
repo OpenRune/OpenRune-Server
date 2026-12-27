@@ -25,6 +25,7 @@ dependencies {
     implementation(projects.api.dropTablePlugin)
     implementation(projects.api.utils.utilsVars)
     implementation(projects.content.drops)
+    implementation(projects.content.generic.genericLocs)
     implementation(projects.content.interfaces.collectionLog)
     // deps:keep The relog test restores saved varps through the Int2IntMap backing.
     integrationImplementation(libs.fastutil)

@@ -5,4 +5,8 @@ plugins {
 
 dependencies {
     implementation(projects.content.quest)
+    implementation(projects.content.skills.woodcutting)
+
+    integrationImplementation(projects.api.invStorage)
+    integrationImplementation(projects.api.invtx)
 }
