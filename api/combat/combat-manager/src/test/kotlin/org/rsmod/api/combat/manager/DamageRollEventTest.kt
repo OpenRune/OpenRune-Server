@@ -248,13 +248,17 @@ class DamageRollEventTest {
 
         assertTrue(seen.single().missed)
         assertEquals(4, hit.damage)
+        assertFalse(hit.isSplash)
     }
 
     @Test
     fun `a spell splash stays zero by default`() {
         val f = Fixture()
 
-        assertEquals(0, f.manager.queueSplashHit(f.player, f.npc, null, 30, 2).damage)
+        val hit = f.manager.queueSplashHit(f.player, f.npc, null, 30, 2)
+
+        assertEquals(0, hit.damage)
+        assertTrue(hit.isSplash)
     }
 
     @Test

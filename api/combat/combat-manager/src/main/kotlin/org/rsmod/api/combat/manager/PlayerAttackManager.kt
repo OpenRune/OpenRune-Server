@@ -1656,6 +1656,27 @@ constructor(
         hitDelay: Int,
         retaliationDelay: Int = hitDelay,
     ): Hit =
+        queueMagicHit(
+            source = source,
+            target = target,
+            spell = spell,
+            damage = damage,
+            clientDelay = clientDelay,
+            hitDelay = hitDelay,
+            retaliationDelay = retaliationDelay,
+            splash = false,
+        )
+
+    private fun queueMagicHit(
+        source: Player,
+        target: PathingEntity,
+        spell: ItemServerType?,
+        damage: Int,
+        clientDelay: Int,
+        hitDelay: Int,
+        retaliationDelay: Int,
+        splash: Boolean,
+    ): Hit =
         when (target) {
             is Npc ->
                 queueMagicHit(
@@ -1666,6 +1687,7 @@ constructor(
                     clientDelay = clientDelay,
                     hitDelay = hitDelay,
                     retaliationDelay = retaliationDelay,
+                    splash = splash,
                 )
             is Player ->
                 queueMagicHit(
@@ -1676,6 +1698,7 @@ constructor(
                     clientDelay = clientDelay,
                     hitDelay = hitDelay,
                     retaliationDelay = retaliationDelay,
+                    splash = splash,
                 )
         }.also { source.attackRecord?.addHit(target, it, hitDelay) }
 
@@ -1687,6 +1710,7 @@ constructor(
         clientDelay: Int,
         hitDelay: Int,
         retaliationDelay: Int,
+        splash: Boolean,
     ): Hit {
         // Note: Retaliation must be queued _before_ the hit. If queued after, every hit would
         // trigger the "speed-up" death mechanic, since the hit queues would no longer be the
@@ -1699,7 +1723,10 @@ constructor(
                 delay = hitDelay,
                 type = HitType.Magic,
                 damage = damage,
-                modifier = npcHitModifier,
+                modifier = { npc ->
+                    this.splash = splash
+                    with(npcHitModifier) { modify(npc) }
+                },
                 sourceSecondary = spell,
             )
         target.combatPlayDefendAnim(clientDelay)
@@ -1714,6 +1741,7 @@ constructor(
         clientDelay: Int,
         hitDelay: Int,
         retaliationDelay: Int,
+        splash: Boolean,
     ): Hit {
         // Note: Retaliation must be queued _before_ the hit. If queued after, every hit would
         // trigger the "speed-up" death mechanic, since the hit queues would no longer be the
@@ -1726,7 +1754,10 @@ constructor(
                 delay = hitDelay,
                 type = HitType.Magic,
                 damage = damage,
-                modifier = playerHitModifier,
+                modifier = { player ->
+                    this.splash = splash
+                    with(playerHitModifier) { modify(player) }
+                },
                 sourceSecondary = spell,
             )
         notifyPlayerHit(source, target, damage)
@@ -1738,7 +1769,7 @@ constructor(
      * Queues a magic **splash** hit on [target], triggering auto-retaliation after 1 server cycle -
      * a quirk of how splashing works.
      *
-     * This is equivalent to calling [queueMagicHit] with `damage = 0` and `retaliationDelay = 1`.
+     * A splash without damage shows no hitsplat or health bar on [target].
      *
      * **Note:** This function **does not** play splash sounds or visual effects on the [target].
      * These must be handled separately by calling [playMagicSplashFx].
@@ -1760,6 +1791,7 @@ constructor(
             clientDelay = clientDelay,
             hitDelay = hitDelay,
             retaliationDelay = 1,
+            splash = true,
         )
 
     /**

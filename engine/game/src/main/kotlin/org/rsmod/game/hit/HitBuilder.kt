@@ -32,6 +32,9 @@ public class HitBuilder(
 
     public var origin: HitOrigin? = null
 
+    /** Whether a hit without damage is a splash, which shows no hitsplat or health bar. */
+    public var splash: Boolean = false
+
     public fun isRighthandObj(type: ItemServerType): Boolean = type.id == righthandType
 
     public fun isSecondaryObj(type: ItemServerType): Boolean = type.id == secondaryType
@@ -51,6 +54,7 @@ public class HitBuilder(
             righthandObj = righthandType,
             secondaryObj = secondaryType,
             origin = origin,
+            isSplash = splash && damage == 0,
         )
     }
 

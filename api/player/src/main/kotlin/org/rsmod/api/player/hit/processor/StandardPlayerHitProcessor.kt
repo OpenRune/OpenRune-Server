@@ -49,7 +49,9 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
             publishPlayerHitpointsChangedEvent(oldHitpoints, hit)
         }
 
-        playDefendSound(hit, random)
+        if (!hit.isSplash) {
+            playDefendSound(hit, random)
+        }
 
         val queueDeath = player.hitpoints == 0 && "queue.death" !in player.queueList
         if (queueDeath) {
@@ -59,10 +61,12 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
             queueDeath()
         }
 
-        player.showHitmark(hit.hitmark)
+        if (!hit.isSplash) {
+            player.showHitmark(hit.hitmark)
 
-        val headbar = hit.createHeadbar(player.hitpoints, player.baseHitpointsLvl)
-        player.showHeadbar(headbar)
+            val headbar = hit.createHeadbar(player.hitpoints, player.baseHitpointsLvl)
+            player.showHeadbar(headbar)
+        }
 
         publish(PlayerHitEvents.Impact(player, hit))
         publishAttackImpact(hit)

@@ -16,6 +16,7 @@ public data class Hit(
     private val righthandObj: Int?,
     private val secondaryObj: Int?,
     public val origin: HitOrigin? = null,
+    public val isSplash: Boolean = false,
 ) {
     public val damage: Int
         get() = hitmark.damage

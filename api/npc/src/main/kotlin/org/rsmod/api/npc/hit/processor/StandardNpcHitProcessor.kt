@@ -98,7 +98,9 @@ constructor(
             }
         }
 
-        playDefendSound(hit)
+        if (!hit.isSplash) {
+            playDefendSound(hit)
+        }
 
         val queueDeath = !locked && npc.hitpoints == 0 && "queue.death" !in npc.queueList
         if (queueDeath) {
@@ -106,6 +108,15 @@ constructor(
             queueDeath()
         }
 
+        if (!hit.isSplash) {
+            showHit(hit)
+        }
+
+        npc.publishHitEvent(hit)
+        eventBus.publishAttackImpact(npc, hit, playerList)
+    }
+
+    private fun StandardNpcAccess.showHit(hit: Hit) {
         npc.showHitmark(hit.hitmark)
 
         if (npc.visType.paramOrNull(params.headbar_hidden) != true) {
@@ -114,9 +125,6 @@ constructor(
             val visHeadbar = npc.visHeadbar(params.headbar)
             npc.showHeadbar(hit.createHeadbar(currHp, npc.baseHitpointsLvl, visHeadbar))
         }
-
-        npc.publishHitEvent(hit)
-        eventBus.publishAttackImpact(npc, hit, playerList)
     }
 
     private val Npc.hitpointsLocked: Boolean

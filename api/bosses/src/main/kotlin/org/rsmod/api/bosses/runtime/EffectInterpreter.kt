@@ -425,20 +425,19 @@ class EffectInterpreter internal constructor(
                 continue
             }
             if (hit.reactOnLanding) {
-                val landed =
-                    t.finishNpcHitOnLanding(npc, delay, hit.type.toEngine(), damage, hit.prayerPenetration)
+                val landed = t.finishNpcHitOnLanding(hit, delay, damage)
                 scheduleLanding(access, hit, t, damage, landed, delay, clientDelay = 0)
                 continue
             }
             if (!hit.react) {
                 val type = hit.type.toEngine()
                 val queued =
-                    t.queueHit(npc, delay, type, damage, deps.playerHitModifier, penetration = hit.prayerPenetration)
+                    t.queueHit(npc, delay, type, damage, hitModifier(hit, damage), penetration = hit.prayerPenetration)
                 scheduleLanding(access, hit, t, damage, queued.damage, delay, clientDelay = 0)
                 continue
             }
             val landed =
-                t.finishNpcHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier, hit.prayerPenetration)
+                t.finishNpcHit(npc, delay, hit.type.toEngine(), damage, hitModifier(hit, damage), hit.prayerPenetration)
             scheduleLanding(access, hit, t, damage, landed.damage, delay, clientDelay = 0)
         }
     }
@@ -577,24 +576,26 @@ class EffectInterpreter internal constructor(
         }
         val hitType = hit.type.toEngine()
         if (hit.reactOnLanding) {
-            val landed = player.finishNpcHitOnLanding(npc, ticks, hitType, damage, hit.prayerPenetration)
+            val landed = player.finishNpcHitOnLanding(hit, ticks, damage)
             scheduleLanding(access, hit, player, damage, landed, ticks, projAnim.clientCycles)
             return
         }
         val landed =
-            player.finishNpcHit(npc, ticks, hitType, damage, deps.playerHitModifier, hit.prayerPenetration).damage
+            player.finishNpcHit(npc, ticks, hitType, damage, hitModifier(hit, damage), hit.prayerPenetration).damage
         scheduleLanding(access, hit, player, damage, landed, ticks, projAnim.clientCycles)
     }
 
-    private fun Player.finishNpcHitOnLanding(
-        source: Npc,
-        delay: Int,
-        type: HitType,
-        damage: Int,
-        penetration: Int,
-    ): Int {
-        queueCombatRetaliate(source, delay)
-        val hit = queueHit(source, delay, type, damage, deps.playerHitModifier, penetration = penetration)
+    private fun Player.finishNpcHitOnLanding(effect: Effect.Hit, delay: Int, damage: Int): Int {
+        queueCombatRetaliate(npc, delay)
+        val hit =
+            queueHit(
+                npc,
+                delay,
+                effect.type.toEngine(),
+                damage,
+                hitModifier(effect, damage),
+                penetration = effect.prayerPenetration,
+            )
         if (delay <= 2) {
             combatPlayDefendAnim()
         } else {
@@ -602,6 +603,17 @@ class EffectInterpreter internal constructor(
         }
         return hit.damage
     }
+
+    private fun hitModifier(hit: Effect.Hit, rolled: Int): PlayerHitModifier {
+        if (!isSplash(hit, rolled)) return deps.playerHitModifier
+        return PlayerHitModifier { t ->
+            splash = true
+            deps.playerHitModifier.modify(this, t)
+        }
+    }
+
+    private fun isSplash(hit: Effect.Hit, rolled: Int): Boolean =
+        rolled <= 0 && hit.missSpotanim == SPLASH_SPOTANIM
 
     /**
      * Resolves prayer, penetration, the defend anim and lifesteal/on-hit on the impact tick. A
@@ -615,6 +627,7 @@ class EffectInterpreter internal constructor(
     ): PlayerHitModifier {
         return PlayerHitModifier { t ->
             if (rollOnImpact) damage = rollDamage(hit, t)
+            splash = !rollOnImpact && isSplash(hit, rolled)
             val onHit = landingEffect(hit, if (rollOnImpact) damage else rolled)
             val whenever = hit.penetrationWhen
             if (whenever != null && encounter.evaluate(whenever, t, tileScope(t))) {
@@ -1139,6 +1152,7 @@ class EffectInterpreter internal constructor(
         // UNVERIFIED: the range (the client's view distance; live only shows the target leaving).
         private const val SOUND_TO_RANGE = 15
         private const val FULL_PENETRATION = 100
+        private const val SPLASH_SPOTANIM = "spotanim.failedspell_impact"
 
         private val KNOCKBACK_DIRECTIONS =
             listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0, 1 to 1, 1 to -1, -1 to -1, -1 to 1)
