@@ -12,6 +12,10 @@ object FoodTable {
     private const val COL_OVERHEAL = 4
     private const val COL_EAT_DELAY = 5
     private const val COL_COMBAT_DELAY = 6
+    private const val COL_MESSAGES = 7
+    private const val COL_HEAL_MESSAGE = 8
+    private const val COL_AFTER_MESSAGE = 9
+    private const val COL_LATE = 10
 
     fun table(): DBTable =
         dbTable(
@@ -53,6 +57,26 @@ object FoodTable {
                 COL_COMBAT_DELAY,
                 VarType.INT,
             )
+            column(
+                "messages",
+                COL_MESSAGES,
+                VarType.STRING,
+            )
+            column(
+                "heal_message",
+                COL_HEAL_MESSAGE,
+                VarType.STRING,
+            )
+            column(
+                "after_message",
+                COL_AFTER_MESSAGE,
+                VarType.STRING,
+            )
+            column(
+                "late",
+                COL_LATE,
+                VarType.BOOLEAN,
+            )
 
             FoodData.entries.forEach { food ->
                 row(food.row) {
@@ -90,6 +114,25 @@ object FoodTable {
                             *food.combatDelay.toTypedArray(),
                         )
                     }
+
+                    if (food.messages.isNotEmpty()) {
+                        column(
+                            COL_MESSAGES,
+                            *food.messages.toTypedArray(),
+                        )
+                    }
+                    column(
+                        COL_HEAL_MESSAGE,
+                        food.healMessage,
+                    )
+                    column(
+                        COL_AFTER_MESSAGE,
+                        food.afterMessage,
+                    )
+                    column(
+                        COL_LATE,
+                        food.late,
+                    )
                 }
             }
         }

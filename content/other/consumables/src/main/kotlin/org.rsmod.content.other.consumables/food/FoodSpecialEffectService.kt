@@ -209,6 +209,16 @@ constructor(
                             DelayedFoodEffect.CURE_POISON,
                     )
 
+                NETTLE_TEA ->
+                    normalHeal(defaultHeal).copy(
+                        runEnergyPercent =
+                            if (player.hitpoints < baseHitpoints) {
+                                NETTLE_RUN_ENERGY
+                            } else {
+                                0
+                            },
+                    )
+
                 KEBAB -> {
                     val kebabOutcome =
                         kebab.prepare(
@@ -280,6 +290,11 @@ constructor(
                             outcome.spicyStewState
                                 ?: SpicyStewState.EMPTY,
                     )
+
+                NETTLE_TEA ->
+                    if (outcome.runEnergyPercent > 0) {
+                        restoreRunEnergy(outcome.runEnergyPercent)
+                    }
 
                 ARAXYTE_VENOM_SAC ->
                     eatVenomSac()
@@ -496,12 +511,16 @@ constructor(
 
         private const val DELAYED_HEAL_DELAY: Int = 7
         private const val DASHING_RUN_ENERGY: Int = 10
+        private const val NETTLE_RUN_ENERGY: Int = 5
         private const val VENOM_SAC_POISON_IMMUNITY: Int = 1170
         private const val VENOM_SAC_VENOM_IMMUNITY: Int = 30
         private const val VENOM_SAC_DAMAGE: Int = 4
 
         private const val ARAXYTE_VENOM_SAC: String =
             "araxyte_venom_sac"
+
+        private const val NETTLE_TEA: String =
+            "nettle_tea"
 
         private const val HADDOCK: String =
             "haddock"
@@ -580,6 +599,7 @@ constructor(
 
         private val SPECIAL_EFFECTS: Set<String> =
             setOf(
+                NETTLE_TEA,
                 HADDOCK,
                 STRAWBERRY,
                 WATERMELON_SLICE,
@@ -621,4 +641,5 @@ internal data class FoodSpecialOutcome(
         DelayedFoodEffect.NONE,
     val spicyStewState: SpicyStewState? = null,
     val kebabOutcome: KebabOutcome? = null,
+    val runEnergyPercent: Int = 0,
 )

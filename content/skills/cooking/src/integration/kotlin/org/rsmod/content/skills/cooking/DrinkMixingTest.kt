@@ -40,6 +40,25 @@ class DrinkMixingTest {
         }
 
     @Test
+    fun GameTestState.`boiled damiana tea goes to the first free slot`() = mixing { uses ->
+        fill("obj.damiana_leaves", "obj.cup_empty", "obj.spade", "obj.bowl_water")
+        use(uses, 0, 3)
+        assertNull(player.inv[0])
+        assertEquals("obj.bowl_damiana_water", held(3))
+
+        val fire = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.fire_cook")
+        player.placeAt(fire.coords.translateX(-1))
+        boil(uses, fire, slot = 3)
+        assertEquals("obj.bowl_damiana_tea", held(0))
+        assertNull(player.inv[3])
+
+        use(uses, 0, 1)
+        assertEquals("obj.bowl_empty", held(0))
+        assertEquals("obj.cup_damiana_tea", held(1))
+        assertEquals(27, player.inv.occupiedSpace())
+    }
+
+    @Test
     fun GameTestState.`hangover cure uses up each ingredient exactly once`() = mixing { uses ->
         fill("obj.chocolate_dust", "obj.bucket_milk", "obj.snape_grass", "obj.snape_grass")
         use(uses, 0, 1)
@@ -58,7 +77,7 @@ class DrinkMixingTest {
         runInjectedGameTest(
             Uses::class,
             null,
-            NettleTeaEvents::class,
+            TeaEvents::class,
             HangoverCureEvents::class,
         ) { uses ->
             player.setBaseLevel("stat.cooking", 99)
