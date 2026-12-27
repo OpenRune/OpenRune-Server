@@ -42,6 +42,10 @@ public data class TomlWeightedEntry(
     val clue: String? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val table: List<TomlWeightedEntry> = emptyList(),
+    val rolls: Int = 1,
+    val multiplier: Int = 1,
+    val also: List<TomlGuaranteedEntry> = emptyList(),
 )
 
 public data class TomlGuaranteedEntry(

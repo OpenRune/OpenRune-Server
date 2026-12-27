@@ -67,6 +67,9 @@ clue = "easy"
 | `[[pre_roll_separate_rolls]]` | Pre-roll `N outOf M rolls rsPlayerWeightedTable { ... }` |
 | `shared = "gem"` | `SharedDropTables.gem` (and other known shared names) |
 | `nothing = true` | Empty main-table roll |
+| `[[main.entries.table]]` | Nested weighted table: the entry picks one of these |
+| `rolls = 2` / `multiplier = 2` | Rolls the entry's item or table twice / doubles the amounts it gives |
+| `[[main.entries.also]]` | Items that always come with the entry, such as fire runes with a herb |
 | `brimstone_key_roll = true` | Tertiary `{Brimstone rarity}` roll |
 | `should_drop_looting_bag = true` | Wilderness check; neither an open nor a closed looting bag may be owned in inventory, bank or worn equipment |
 | `should_drop_brimstone_key = true` | Konar task brimstone key check |
