@@ -152,7 +152,6 @@ object MapTransportStylesTable {
                 "dbrow.map_transport_style_climb_down",
                 locs =
                     listOf(
-                        "loc.cof_over_falloff2_rope",
                         "loc.ds2_ogre_corsair_vine_ladder_entrance",
                         "loc.thrt_tavern_trap_door",
                         "loc.darkm_outer_wall_3h_meyerditch_wall_shortcut_top",
@@ -198,7 +197,6 @@ object MapTransportStylesTable {
                         "loc.hauntedmine_back_entrance1_inside",
                         "loc.hauntedmine_crystalshortcut_entrance",
                         "loc.hauntedmine_crystalshortcut_exit",
-                        "loc.desert_trasure_back_door_skew",
                         "loc.hauntedmine_secondary_entrance_inside",
                     ),
                 ticks = 1,
@@ -216,6 +214,7 @@ object MapTransportStylesTable {
                         "loc.slayer_cave_kraken_maincave_exit",
                         "loc.slayer_cave_passage_dark",
                         "loc.ds2_ogre_cave_entrance_2",
+                        "loc.brimhaven_slayer_dragon_tunnel",
                     ),
                 ticks = 1,
                 startSeq = "seq.human_longcrawl",
@@ -266,11 +265,10 @@ object MapTransportStylesTable {
                 "dbrow.map_transport_style_slow_climb_up",
                 locs =
                     listOf(
-                        "loc.grim_witch_ladder_up",
-                        "loc.grim_witch_ladder_down",
                         "loc.frisb_watchtower_ladder_twofloors",
                         "loc.frisb_watchtower_ladder_top_twofloors",
                         "loc.atjun_mine_ladder",
+                        "loc.kr_ladder",
                     ),
                 ticks = 2,
                 startSeq = "seq.human_reachforladder",
@@ -331,6 +329,7 @@ object MapTransportStylesTable {
                 startSeq = "seq.human_pickupfloor",
                 startSound = "synth.m3_climb_down_shelves",
                 arriveMessages = listOf("You climb down the shelves."),
+                startDelay = 1,
             )
             style(
                 "dbrow.map_transport_style_pandemonium_cave_entrance",
@@ -355,7 +354,7 @@ object MapTransportStylesTable {
             )
             style(
                 "dbrow.map_transport_style_crawl_short",
-                locs = listOf("loc.mcannoncave", "loc.hazeelcultcave"),
+                locs = listOf("loc.hazeelcultcave"),
                 ticks = 1,
                 startSeq = "seq.human_longcrawl",
                 resetSeq = true,
@@ -365,7 +364,7 @@ object MapTransportStylesTable {
             )
             style(
                 "dbrow.map_transport_style_slow_fade",
-                locs = listOf("loc.colosseum_exit_lobby", "loc.colosseum_entrance_outside"),
+                locs = listOf("loc.colosseum_exit_lobby"),
                 ticks = 2,
                 fadeInTick = 2,
             )
@@ -443,18 +442,21 @@ object MapTransportStylesTable {
                 laterSound = "synth.squeaky_valve",
                 laterSoundDelay = 50,
                 fadeInTick = 2,
+                startDelay = 1,
             )
             style(
                 "dbrow.map_transport_style_wint_door",
                 locs = listOf("loc.wint_door"),
                 ticks = 2,
                 fadeInTick = 0,
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_volcano_entrance",
                 locs = listOf("loc.volcano_entrance"),
                 arriveMessages = listOf("You climb down through the pot hole."),
                 messageType = FILTERED,
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_wildy_hub_grotto_exit",
@@ -499,6 +501,7 @@ object MapTransportStylesTable {
                 "dbrow.map_transport_style_troll_stronghold_entrance",
                 locs = listOf("loc.troll_stronghold_entrance"),
                 arriveMessages = listOf("You open the secret door."),
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_dwarf_cavewall_tunnel",
@@ -666,6 +669,13 @@ object MapTransportStylesTable {
             style(
                 "dbrow.map_transport_style_digwinch1",
                 locs = listOf("loc.digwinch1"),
+                ticks = 3,
+                startSeq = "seq.human_pickuptable",
+                startMessages =
+                    listOf(
+                        "You try to climb down the rope.",
+                        "You lower yourself into the shaft.",
+                    ),
                 arriveMessages = listOf("You find yourself in a cavern..."),
             )
             style(
@@ -678,21 +688,25 @@ object MapTransportStylesTable {
                 "dbrow.map_transport_style_rehnisonstairs",
                 locs = listOf("loc.rehnisonstairs"),
                 arriveMessages = listOf("You walk up the stairs."),
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_rehnisonstairstop",
                 locs = listOf("loc.rehnisonstairstop"),
                 arriveMessages = listOf("You walk down the stairs."),
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_plaguehousestairsdown",
                 locs = listOf("loc.plaguehousestairsdown"),
                 arriveMessages = listOf("You walk down the stairs..."),
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_plaguehousestairsup",
                 locs = listOf("loc.plaguehousestairsup"),
                 arriveMessages = listOf("You walk up the stairs..."),
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_digwinch2",
@@ -712,6 +726,7 @@ object MapTransportStylesTable {
                 ticks = 2,
                 startMessages = listOf("You disembark the ship."),
                 messageType = FILTERED,
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_brimstone_dungeon_exit",
@@ -833,6 +848,7 @@ object MapTransportStylesTable {
                 ticks = 2,
                 startMessages = listOf("You board the ship."),
                 messageType = FILTERED,
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_wild_cave_exit_low",
@@ -872,6 +888,171 @@ object MapTransportStylesTable {
                 locs = listOf("loc.wild_slayer_cave_south_entrance"),
                 arriveMessages = listOf("You enter the cave."),
                 messageType = FILTERED,
+            )
+            style(
+                "dbrow.map_transport_style_on_arrival",
+                locs =
+                    listOf(
+                        "loc.roguesden_trapdoor_entrance",
+                        "loc.ship_from_entrana_off",
+                        "loc.ship_to_entrana_off",
+                        "loc.ship_to_entrana_on",
+                        "loc.ardougneshipplank_off",
+                        "loc.ds2_corsair_cove_shipplank",
+                        "loc.hauntedmine_dark_stairs_top",
+                        "loc.spiralstairs_wooden",
+                        "loc.spiralstairstop_wooden",
+                        "loc.tunnelstairstop",
+                        "loc.tunnelstairs2",
+                        "loc.yanillestairsdown",
+                        "loc.grim_witch_house_spookystairs",
+                        "loc.grim_witch_house_spookystairstop",
+                        "loc.frisd_izso_mine_entrance",
+                        "loc.frisd_izso_spiral_stairs",
+                        "loc.slayer_dungeon_entrance",
+                        "loc.tog_cave_up",
+                        "loc.trollromance_caveentrance",
+                        "loc.trollromance_snow_cavewall_crevis",
+                        "loc.troll_stronghold_top_exit_right",
+                        "loc.wildymirrorladder1",
+                        "loc.wildymirrorladder2",
+                        "loc.wildymirrorladdertop2",
+                    ),
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_climb_down_on_arrival",
+                locs = listOf("loc.cof_over_falloff2_rope"),
+                ticks = 1,
+                startSeq = "seq.human_pickupfloor",
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_climb_up_late",
+                locs =
+                    listOf(
+                        "loc.area_sanguine_ghetto_ladder_up",
+                        "loc.myq3_ladder_up",
+                        "loc.myq3_ladder_up_2",
+                    ),
+                ticks = 1,
+                startSeq = "seq.human_reachforladder",
+                startDelay = 1,
+            )
+            style(
+                "dbrow.map_transport_style_climb_down_late",
+                locs =
+                    listOf(
+                        "loc.area_sanguine_ghetto_ladder_down",
+                        "loc.myq3_ladder_down",
+                        "loc.myq3_ladder_down_2",
+                    ),
+                ticks = 1,
+                startSeq = "seq.human_pickupfloor",
+                startDelay = 1,
+            )
+            style(
+                "dbrow.map_transport_style_slow_climb_on_arrival",
+                locs =
+                    listOf(
+                        "loc.grim_witch_ladder_up",
+                        "loc.grim_witch_ladder_down",
+                    ),
+                ticks = 2,
+                startSeq = "seq.human_reachforladder",
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_crawl_on_arrival",
+                locs = listOf("loc.desert_trasure_back_door_skew"),
+                ticks = 1,
+                startSeq = "seq.human_crawling",
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_colosseum_entrance",
+                locs = listOf("loc.colosseum_entrance_outside"),
+                ticks = 2,
+                fadeInTick = 2,
+                startDelay = 1,
+            )
+            style(
+                "dbrow.map_transport_style_dwarf_cannon_cave",
+                locs = listOf("loc.mcannoncave"),
+                ticks = 1,
+                startSeq = "seq.human_longcrawl",
+                resetSeq = true,
+                startSound = "synth.climbing_loop",
+                soundLoops = 2,
+                soundDelay = 4,
+                startDelay = 2,
+            )
+            style(
+                "dbrow.map_transport_style_ham_hideout_ladder",
+                locs = listOf("loc.osf_ham_ladder"),
+                arriveMessages = listOf("You climb up the ladder."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_myreque_hideout_exit",
+                locs = listOf("loc.myq4_hideout_exit"),
+                ticks = 2,
+                startSeq = "seq.human_reachforladder",
+                laterSound = "synth.up_stone_stairs",
+                laterSoundDelay = 45,
+                startMessages = listOf("You climb up the ladder."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_sanguinesti_tunnel_doors",
+                locs =
+                    listOf(
+                        "loc.freedomfighterentrancel",
+                        "loc.freedomfighterentrancer",
+                        "loc.freedomfighterundergroundentrancel",
+                        "loc.freedomfighterundergroundentrancer",
+                    ),
+                ticks = 3,
+                startSeq = "seq.human_pickuptable",
+                startSound = "synth.locked",
+                laterSound = "synth.iron_door_open",
+                laterSoundDelay = 30,
+            )
+            style(
+                "dbrow.map_transport_style_yanille_rubble_up",
+                locs = listOf("loc.climbingcaverocks1"),
+                ticks = 1,
+                startSeq = "seq.human_reachforladder",
+                arriveMessages = listOf("You climb up the pile of rubble..."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_yanille_rubble_down",
+                locs = listOf("loc.climbingcaverocks2"),
+                arriveMessages = listOf("You climb down the pile of rubble..."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_asgarnian_ice_cave_exit",
+                locs = listOf("loc.wyvern_snow_cave_exit"),
+                arriveMessages = listOf("You leave the icy cavern."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_castle_drakan_stairs",
+                locs = listOf("loc.castle_drakan_stairs_down_invisible_1x3"),
+                ticks = 1,
+                resetSeq = true,
+                startSound = "synth.stone_stairs_quick",
+                soundDelay = 15,
+                fadeInTick = 1,
+                fadeOutCycles = 15,
+                fadeInCycles = 15,
             )
         }
 }
