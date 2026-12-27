@@ -98,6 +98,8 @@ class PortTaskBountyTest {
         PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 0, 0))
         assertEquals(0 to task.bountyPart, PortTaskBounties.roll(player, creature, FixedRandom(0)))
         if (task.bountyRarity > 1) assertNull(PortTaskBounties.roll(player, creature, FixedRandom(1)))
+        // Someone else's share of the damage takes the same share of the chance.
+        assertNull(PortTaskBounties.roll(player, creature, FixedRandom(0), damageShare = 0.0))
     }
 
     @Test

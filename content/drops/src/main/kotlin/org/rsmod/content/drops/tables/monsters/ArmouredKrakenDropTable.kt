@@ -11,7 +11,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
-import org.rsmod.content.drops.tables.shared.bountyUnique
+import org.rsmod.content.drops.tables.shared.seaCreaturePreRoll
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -20,11 +20,11 @@ public val armouredKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
     tableIdentifier = "Armoured kraken Drops",
     npcs = npcs("npc.sailing_armoured_kraken"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 1280 weight "obj.sailing_boat_large_keel_part_dragon" count 1
-        1 outOf 1280 weight "obj.sailing_boat_keel_part_dragon" count 1
-        1 outOf 90 weight "obj.dragon_sheet" count 1..2
-        bountyUnique(500, "obj.bottled_storm")
-        1 outOf 2000 weight "obj.sailing_paint_inky" count 1
+        seaCreaturePreRoll(1280, "obj.sailing_boat_large_keel_part_dragon")
+        seaCreaturePreRoll(1280, "obj.sailing_boat_keel_part_dragon")
+        seaCreaturePreRoll(90, "obj.dragon_sheet", 1..2, bountyDenominator = 45)
+        seaCreaturePreRoll(500, "obj.bottled_storm", bountyDenominator = 250)
+        seaCreaturePreRoll(2000, "obj.sailing_paint_inky")
     },
     mainTable = rsPlayerWeightedTable(total = 119) {
         name("Armoured kraken Drops")

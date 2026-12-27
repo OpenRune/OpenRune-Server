@@ -92,7 +92,7 @@ class SailingLogScript : PluginScript() {
         val index = selected[player] ?: return
         val slot = PortTasks.slot(player, index) ?: return
         val task = slot.task ?: return
-        if (!task.cancellable) {
+        if (!task.cancellable || slot.unpaid) {
             return
         }
         if (player.vars[WARNING_DISABLED] != 1) {
