@@ -446,20 +446,6 @@ origin = [1779, 3417, 0]
 name = "Hosidius, Crabclaw Isle"
 destination = [1784, 3458, 0]
 
-[[dbrow.teleport_route_56]]
-npc = "npc.mm_lumdo_2ops"
-op = 3
-origin = [2892, 2724, 0]
-name = "Crash Island, Ape Atoll"
-destination = [2803, 2706, 0]
-
-[[dbrow.teleport_route_57]]
-npc = "npc.mm_lumdo_2ops"
-op = 3
-origin = [2803, 2706, 0]
-name = "Crash Island, Ape Atoll"
-destination = [2892, 2724, 0]
-
 [[dbrow.teleport_route_58]]
 loc = "loc.tempoross_lobby_boat"
 op = 1
