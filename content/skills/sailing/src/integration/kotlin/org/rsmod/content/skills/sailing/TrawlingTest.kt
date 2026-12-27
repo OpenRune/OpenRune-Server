@@ -292,7 +292,8 @@ class TrawlingTest {
         val requests = mutableListOf<AccountSaveRequest>()
         val saver =
             mockk<AccountSavingService> { every { queue(any()) } answers { requests.add(firstArg()); Unit } }
-        val repository = mockk<CharacterAccountRepository> { every { capture(any()) } returns mockk() }
+        val repository = mockk<CharacterAccountRepository>()
+        every { repository.capture(any()) } returns mockk()
         val inventories = CharacterInventoryPipeline(CharacterInventoryApplier())
         val manager = AccountManager(mockk(), saver, repository, setOf(inventories))
         manager.save(player) {}
