@@ -63,7 +63,6 @@ start_seq = "seq.human_reachforladder"
 
 [[dbrow.map_transport_style_climb_down]]
 locs = [
-    "loc.cof_over_falloff2_rope",
     "loc.ds2_ogre_corsair_vine_ladder_entrance",
     "loc.thrt_tavern_trap_door",
     "loc.darkm_outer_wall_3h_meyerditch_wall_shortcut_top",
@@ -105,7 +104,6 @@ locs = [
     "loc.hauntedmine_back_entrance1_inside",
     "loc.hauntedmine_crystalshortcut_entrance",
     "loc.hauntedmine_crystalshortcut_exit",
-    "loc.desert_trasure_back_door_skew",
     "loc.hauntedmine_secondary_entrance_inside",
 ]
 ticks = 1
@@ -121,6 +119,7 @@ locs = [
     "loc.slayer_cave_kraken_maincave_exit",
     "loc.slayer_cave_passage_dark",
     "loc.ds2_ogre_cave_entrance_2",
+    "loc.brimhaven_slayer_dragon_tunnel",
 ]
 ticks = 1
 start_seq = "seq.human_longcrawl"
@@ -164,11 +163,10 @@ fade_in_tick = 1
 
 [[dbrow.map_transport_style_slow_climb_up]]
 locs = [
-    "loc.grim_witch_ladder_up",
-    "loc.grim_witch_ladder_down",
     "loc.frisb_watchtower_ladder_twofloors",
     "loc.frisb_watchtower_ladder_top_twofloors",
     "loc.atjun_mine_ladder",
+    "loc.kr_ladder",
 ]
 ticks = 2
 start_seq = "seq.human_reachforladder"
@@ -221,6 +219,7 @@ ticks = 1
 start_seq = "seq.human_pickupfloor"
 start_sound = "synth.m3_climb_down_shelves"
 arrive_messages = "You climb down the shelves."
+start_delay = 1
 
 [[dbrow.map_transport_style_pandemonium_cave_entrance]]
 locs = [
@@ -244,10 +243,7 @@ locs = [
 arrive_sound = "synth.teleport_all"
 
 [[dbrow.map_transport_style_crawl_short]]
-locs = [
-    "loc.mcannoncave",
-    "loc.hazeelcultcave",
-]
+locs = "loc.hazeelcultcave"
 ticks = 1
 start_seq = "seq.human_longcrawl"
 reset_seq = true
@@ -256,10 +252,7 @@ sound_loops = 2
 sound_delay = 4
 
 [[dbrow.map_transport_style_slow_fade]]
-locs = [
-    "loc.colosseum_exit_lobby",
-    "loc.colosseum_entrance_outside",
-]
+locs = "loc.colosseum_exit_lobby"
 ticks = 2
 fade_in_tick = 2
 
@@ -350,16 +343,19 @@ start_sound = "synth.lever"
 later_sound = "synth.squeaky_valve"
 later_sound_delay = 50
 fade_in_tick = 2
+start_delay = 1
 
 [[dbrow.map_transport_style_wint_door]]
 locs = "loc.wint_door"
 ticks = 2
 fade_in_tick = 0
+on_arrival = true
 
 [[dbrow.map_transport_style_volcano_entrance]]
 locs = "loc.volcano_entrance"
 arrive_messages = "You climb down through the pot hole."
 message_type = 105
+on_arrival = true
 
 [[dbrow.map_transport_style_wildy_hub_grotto_exit]]
 locs = "loc.wildy_hub_grotto_exit"
@@ -395,6 +391,7 @@ arrive_messages = "You climb down the well."
 [[dbrow.map_transport_style_troll_stronghold_entrance]]
 locs = "loc.troll_stronghold_entrance"
 arrive_messages = "You open the secret door."
+on_arrival = true
 
 [[dbrow.map_transport_style_dwarf_cavewall_tunnel]]
 locs = "loc.dwarf_cavewall_tunnel"
@@ -534,6 +531,12 @@ fade_in_tick = 0
 
 [[dbrow.map_transport_style_digwinch1]]
 locs = "loc.digwinch1"
+ticks = 3
+start_seq = "seq.human_pickuptable"
+start_messages = [
+    "You try to climb down the rope.",
+    "You lower yourself into the shaft.",
+]
 arrive_messages = "You find yourself in a cavern..."
 
 [[dbrow.map_transport_style_karuulm_wall_stairs]]
@@ -544,18 +547,22 @@ message_type = 105
 [[dbrow.map_transport_style_rehnisonstairs]]
 locs = "loc.rehnisonstairs"
 arrive_messages = "You walk up the stairs."
+on_arrival = true
 
 [[dbrow.map_transport_style_rehnisonstairstop]]
 locs = "loc.rehnisonstairstop"
 arrive_messages = "You walk down the stairs."
+on_arrival = true
 
 [[dbrow.map_transport_style_plaguehousestairsdown]]
 locs = "loc.plaguehousestairsdown"
 arrive_messages = "You walk down the stairs..."
+on_arrival = true
 
 [[dbrow.map_transport_style_plaguehousestairsup]]
 locs = "loc.plaguehousestairsup"
 arrive_messages = "You walk up the stairs..."
+on_arrival = true
 
 [[dbrow.map_transport_style_digwinch2]]
 locs = "loc.digwinch2"
@@ -572,6 +579,7 @@ locs = "loc.pest_ship_sarim_off"
 ticks = 2
 start_messages = "You disembark the ship."
 message_type = 105
+on_arrival = true
 
 [[dbrow.map_transport_style_brimstone_dungeon_exit]]
 locs = "loc.brimstone_dungeon_exit"
@@ -677,6 +685,7 @@ locs = "loc.pest_ship_sarim_on"
 ticks = 2
 start_messages = "You board the ship."
 message_type = 105
+on_arrival = true
 
 [[dbrow.map_transport_style_wild_cave_exit_low]]
 locs = "loc.wild_cave_exit_low"
@@ -708,3 +717,148 @@ fade_in_tick = 1
 locs = "loc.wild_slayer_cave_south_entrance"
 arrive_messages = "You enter the cave."
 message_type = 105
+
+[[dbrow.map_transport_style_on_arrival]]
+locs = [
+    "loc.roguesden_trapdoor_entrance",
+    "loc.ship_from_entrana_off",
+    "loc.ship_to_entrana_off",
+    "loc.ship_to_entrana_on",
+    "loc.ardougneshipplank_off",
+    "loc.ds2_corsair_cove_shipplank",
+    "loc.hauntedmine_dark_stairs_top",
+    "loc.spiralstairs_wooden",
+    "loc.spiralstairstop_wooden",
+    "loc.tunnelstairstop",
+    "loc.tunnelstairs2",
+    "loc.yanillestairsdown",
+    "loc.grim_witch_house_spookystairs",
+    "loc.grim_witch_house_spookystairstop",
+    "loc.frisd_izso_mine_entrance",
+    "loc.frisd_izso_spiral_stairs",
+    "loc.slayer_dungeon_entrance",
+    "loc.tog_cave_up",
+    "loc.trollromance_caveentrance",
+    "loc.trollromance_snow_cavewall_crevis",
+    "loc.troll_stronghold_top_exit_right",
+    "loc.wildymirrorladder1",
+    "loc.wildymirrorladder2",
+    "loc.wildymirrorladdertop2",
+]
+on_arrival = true
+
+[[dbrow.map_transport_style_climb_down_on_arrival]]
+locs = "loc.cof_over_falloff2_rope"
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+on_arrival = true
+
+[[dbrow.map_transport_style_climb_up_late]]
+locs = [
+    "loc.area_sanguine_ghetto_ladder_up",
+    "loc.myq3_ladder_up",
+    "loc.myq3_ladder_up_2",
+]
+ticks = 1
+start_seq = "seq.human_reachforladder"
+start_delay = 1
+
+[[dbrow.map_transport_style_climb_down_late]]
+locs = [
+    "loc.area_sanguine_ghetto_ladder_down",
+    "loc.myq3_ladder_down",
+    "loc.myq3_ladder_down_2",
+]
+ticks = 1
+start_seq = "seq.human_pickupfloor"
+start_delay = 1
+
+[[dbrow.map_transport_style_slow_climb_on_arrival]]
+locs = [
+    "loc.grim_witch_ladder_up",
+    "loc.grim_witch_ladder_down",
+]
+ticks = 2
+start_seq = "seq.human_reachforladder"
+on_arrival = true
+
+[[dbrow.map_transport_style_crawl_on_arrival]]
+locs = "loc.desert_trasure_back_door_skew"
+ticks = 1
+start_seq = "seq.human_crawling"
+on_arrival = true
+
+[[dbrow.map_transport_style_colosseum_entrance]]
+locs = "loc.colosseum_entrance_outside"
+ticks = 2
+fade_in_tick = 2
+start_delay = 1
+
+[[dbrow.map_transport_style_dwarf_cannon_cave]]
+locs = "loc.mcannoncave"
+ticks = 1
+start_seq = "seq.human_longcrawl"
+reset_seq = true
+start_sound = "synth.climbing_loop"
+sound_loops = 2
+sound_delay = 4
+start_delay = 2
+
+[[dbrow.map_transport_style_ham_hideout_ladder]]
+locs = "loc.osf_ham_ladder"
+arrive_messages = "You climb up the ladder."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_myreque_hideout_exit]]
+locs = "loc.myq4_hideout_exit"
+ticks = 2
+start_seq = "seq.human_reachforladder"
+later_sound = "synth.up_stone_stairs"
+later_sound_delay = 45
+start_messages = "You climb up the ladder."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_sanguinesti_tunnel_doors]]
+locs = [
+    "loc.freedomfighterentrancel",
+    "loc.freedomfighterentrancer",
+    "loc.freedomfighterundergroundentrancel",
+    "loc.freedomfighterundergroundentrancer",
+]
+ticks = 3
+start_seq = "seq.human_pickuptable"
+start_sound = "synth.locked"
+later_sound = "synth.iron_door_open"
+later_sound_delay = 30
+
+[[dbrow.map_transport_style_yanille_rubble_up]]
+locs = "loc.climbingcaverocks1"
+ticks = 1
+start_seq = "seq.human_reachforladder"
+arrive_messages = "You climb up the pile of rubble..."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_yanille_rubble_down]]
+locs = "loc.climbingcaverocks2"
+arrive_messages = "You climb down the pile of rubble..."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_asgarnian_ice_cave_exit]]
+locs = "loc.wyvern_snow_cave_exit"
+arrive_messages = "You leave the icy cavern."
+message_type = 105
+on_arrival = true
+
+[[dbrow.map_transport_style_castle_drakan_stairs]]
+locs = "loc.castle_drakan_stairs_down_invisible_1x3"
+ticks = 1
+reset_seq = true
+start_sound = "synth.stone_stairs_quick"
+sound_delay = 15
+fade_in_tick = 1
+fade_out_cycles = 15
+fade_in_cycles = 15
