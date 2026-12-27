@@ -34,6 +34,7 @@ dependencies {
     integrationImplementation(projects.content.other.consumables)
     integrationImplementation(projects.content.drops)
     integrationImplementation(projects.content.areas.city.karamja)
+    integrationImplementation(projects.server.services)
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.hitPlugin)
 }
