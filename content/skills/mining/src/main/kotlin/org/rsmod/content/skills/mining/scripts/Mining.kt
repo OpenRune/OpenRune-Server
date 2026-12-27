@@ -309,7 +309,7 @@ constructor(
         }
         val counts = player.attr.getOrPut(DEPLETE_GLOVE_COUNT_ATTR) { mutableMapOf() }
         val current = counts[rock.coords] ?: 0
-        return if (current != extras) {
+        return if (current < extras) {
             counts[rock.coords] = current + 1
             false
         } else {

@@ -73,6 +73,7 @@ import dev.openrune.tools.SeqDumper
 import dev.openrune.tools.ShortestPathTransports
 import dev.openrune.tools.SlayerBossKeys
 import dev.openrune.tools.SlayerTargetMonsterLoader
+import dev.openrune.tools.VarbitVarpRangeCheck
 import dev.openrune.types.SlayerNpcData
 import java.io.File
 import java.nio.channels.FileChannel
@@ -288,6 +289,8 @@ fun buildCache(type: TaskType, force: Boolean = false) {
     if (type == TaskType.BUILD) {
         assignPlaceholderGamevals(packs)
     }
+
+    VarbitVarpRangeCheck.validate(listOf(File("../.data/raw-cache")) + packs.configDirectories())
 
     val cs2Overrides = packs.cs2Overrides(
         DirectoryConstants.CS2_PATH.toFile(),

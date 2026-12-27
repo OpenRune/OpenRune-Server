@@ -36,10 +36,20 @@ class CyclopsRoomScript
 constructor(private val doors: GuildDoors, private val areas: AreaChecker) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.warguild_door_armour_l") {
-            armourDoor(it.loc, "loc.warguild_door_inactive_armour_l", "loc.warguild_door_armour_r")
+            armourDoor(
+                it.loc,
+                "loc.warguild_door_inactive_armour_l",
+                "loc.warguild_door_armour_r",
+                "loc.warguild_door_inactive_armour_r",
+            )
         }
         onOpLoc1("loc.warguild_door_armour_r") {
-            armourDoor(it.loc, "loc.warguild_door_inactive_armour_r", "loc.warguild_door_armour_l")
+            armourDoor(
+                it.loc,
+                "loc.warguild_door_inactive_armour_r",
+                "loc.warguild_door_armour_l",
+                "loc.warguild_door_inactive_armour_l",
+            )
         }
         onOpLoc1("loc.warguild_basement_door") { basementDoor(it.loc) }
         onOpLoc1("loc.warguild_ladder_down") { climb(LADDER_DOWN_DEST, "seq.human_pickupfloor") }
@@ -55,16 +65,21 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
         door: BoundLocInfo,
         openLoc: String,
         partner: String,
+        partnerOpenLoc: String,
     ) {
-        val entering = doors.destination(this, door).x >= door.coords.x
-        if (door.coords.level != TOP_LEVEL || !entering) {
+        if (door.coords.level != TOP_LEVEL) {
             doors.pass(this, door, openLoc, partner = partner)
+            return
+        }
+        val entering = doors.destination(this, door).x >= door.coords.x
+        if (!entering) {
+            doors.pass(this, door, openLoc, partner = partner, partnerOpenLoc = partnerOpenLoc)
             return
         }
         if (!canAfford(TOP)) return
         val owned = Defenders.bestOwned(player)
         startDialogue { kamfreenaWelcome(owned) }
-        doors.pass(this, door, openLoc, partner = partner) {
+        doors.pass(this, door, openLoc, partner = partner, partnerOpenLoc = partnerOpenLoc) {
             prepareAdmission(TOP, minOf(owned + 1, Defenders.RUNE), owned)
         }
     }

@@ -81,20 +81,15 @@ public val Player.overheadsLocked: Boolean
     get() = currentMapClock < overheadLockExpiration
 
 public fun Player.disablePrayers() {
-    enabledPrayers = 0
-    resetPrayerState()
+    restorePrayerRegenTimers()
+    clearPrayers()
 }
 
 public fun Player.disablePrayersIndividually(): Int {
     var active = enabledPrayers
     if (active == 0) return 0
 
-    if (vars["varbit.prayer_rapidheal"] != 0) {
-        softTimer("timer.health_regen", constants.health_regen_interval)
-    }
-    if (vars["varbit.prayer_preserve"] != 0) {
-        softTimer("timer.stat_boost_restore", constants.stat_boost_restore_interval)
-    }
+    restorePrayerRegenTimers()
 
     val count = active.countOneBits()
     while (active != 0) {
@@ -103,6 +98,21 @@ public fun Player.disablePrayersIndividually(): Int {
     }
     resetPrayerState()
     return count
+}
+
+private fun Player.restorePrayerRegenTimers() {
+    if (vars["varbit.prayer_rapidheal"] != 0) {
+        softTimer("timer.health_regen", constants.health_regen_interval)
+    }
+    if (vars["varbit.prayer_preserve"] != 0) {
+        // UNVERIFIED: First boost decay deadline after a forced Prayer clear (fork).
+        softTimer("timer.stat_boost_restore", constants.stat_boost_restore_interval)
+    }
+}
+
+private fun Player.clearPrayers() {
+    enabledPrayers = 0
+    resetPrayerState()
 }
 
 private fun Player.resetPrayerState() {
@@ -121,7 +131,8 @@ private fun Player.resetPrayerState() {
     clearSoftTimer("timer.rapidrestore_regen")
 }
 
-public fun Player.deathResetTimers() {
+public fun Player.resetPrayersAndTimersOnDeath() {
+    clearPrayers()
     softTimer("timer.stat_regen", constants.stat_regen_interval)
     softTimer("timer.stat_boost_restore", constants.stat_boost_restore_interval)
     softTimer("timer.health_regen", constants.health_regen_interval)

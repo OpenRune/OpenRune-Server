@@ -51,6 +51,8 @@ constructor(
         worldQueues.add(ROCK_LIFETIME) {
             if (armed[rock.coords] == token) {
                 armed.remove(rock.coords)
+                val decor = wet.remove(rock.coords)
+                if (decor != null && watering) locRepo.del(decor, Int.MAX_VALUE)
                 exhaust(rock.coords)
             }
         }
