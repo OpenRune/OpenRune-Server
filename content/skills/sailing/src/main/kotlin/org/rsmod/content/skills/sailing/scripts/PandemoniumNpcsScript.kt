@@ -6,9 +6,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerShopBought
 import org.rsmod.api.script.onPlayerShopBuyPrepare
 import org.rsmod.api.shops.Shops
 import org.rsmod.game.entity.Npc
@@ -24,6 +26,12 @@ public class PandemoniumNpcsScript @Inject constructor(private val shops: Shops)
             if (shop.inv.type.id in PUB_INV_IDS) {
                 depletesStock = false
             }
+        }
+        onPlayerShopBought {
+            if (shop.inv.type.id !in PUB_INV_IDS) return@onPlayerShopBought
+            // The stock never changes, so nothing marks the slot: live resends it after each purchase.
+            val slot = shop.inv.indexOfFirst { it?.id == item.id }
+            if (slot != -1) UpdateInventory.resendSlot(shop.inv, slot)
         }
     }
 

@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import org.junit.jupiter.api.Test
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.ui.ifCloseModals
@@ -76,8 +77,11 @@ class PandemoniumPubTest {
                 player.ifButton(ServerCacheManager.fromComponent("component.shopmain:items"), comsub = slot + 1, obj = drink, op = IfButtonOp.Op2)
                 advance(1)
                 assertEquals(1, player.inv.count("obj.whirlpool_surprise"))
-                assertTrue(player.inv.count("obj.coins") < 1_000)
+                assertEquals(700, player.inv.count("obj.coins"))
                 assertEquals(stock, shop.inv[slot]?.count ?: 0)
+                assertTrue(shop.inv.type.id in client.mapOf<UpdateInvPartial, Int> { it.inventoryId }) {
+                    "The purchased slot wasn't sent again"
+                }
                 player.ifCloseModals(eventBus)
                 advance(1)
             }
