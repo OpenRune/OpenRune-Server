@@ -15,6 +15,9 @@ internal class MapTransportStyles {
 
     suspend fun ProtectedAccess.move(transport: MapTransport) {
         val style = styles[transport.loc]
+        if (style?.onArrival != true) {
+            arriveDelay()
+        }
         if (style != null) {
             move(transport, style)
             return

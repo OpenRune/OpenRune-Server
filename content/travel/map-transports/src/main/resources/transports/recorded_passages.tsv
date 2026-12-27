@@ -17,3 +17,9 @@
 1749 9933 0	1788 3521 0	Climb-up Ladder loc.hosidius_basement_ladder_exit
 # Hunter Guild
 1559 3046 0	1556 3046 2	Climb-up Rope loc.hunterguild_rope_up01
+# Port Phasmatys brewery
+3681 3497 0	3682 9961 0	Climb-down Trapdoor loc.phasmatys_brewery_trapdoor_open
+3682 9961 0	3681 3497 0	Climb-up Ladder loc.phasmatys_brewery_ladder
+# West Ardougne sewers
+2529 3304 0	2514 9739 0	Climb-down Manhole loc.plaguemanholeopen
+2518 9759 0	2566 3331 0	Climb Mud pile loc.plaguemudpile

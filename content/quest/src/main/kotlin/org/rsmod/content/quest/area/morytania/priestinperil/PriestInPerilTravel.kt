@@ -86,8 +86,6 @@ constructor(
         onOpLoc1(COFFIN) { openCoffin() }
         onOpLocU(COFFIN) { useOnCoffin(it.objType.internalName) }
         onOpLoc1(BARRIER) { passBarrier() }
-        onOpLoc1(EAST_TRAPDOOR) { swapEastTrapdoor(it.loc, EAST_TRAPDOOR_OPEN, TRAPDOOR_SYNTH) }
-        onOpLoc2(EAST_TRAPDOOR_OPEN) { swapEastTrapdoor(it.loc, EAST_TRAPDOOR, CLOSE_SYNTH) }
         val monuments = PriestPerilMonumentsRow.all()
         for ((index, row) in monuments.withIndex()) {
             fun held(player: Player) = monuments[heldIndex(player.uuid, index, monuments.size)]
@@ -111,7 +109,6 @@ constructor(
     suspend fun enterTrapdoor(access: ProtectedAccess, loc: BoundLocInfo): Boolean {
         if (loc.coords != TRAPDOOR) return false
         with(access) {
-            arriveDelay()
             if (priest.stage(player) != DOG_REQUESTED) {
                 spam("You climb down through the trapdoor...")
                 anim(CLIMB_DOWN_SEQ)
@@ -499,16 +496,6 @@ constructor(
         objbox(BLESSED_WATER, ZOOM, "You pour the blessed water over the coffin...")
     }
 
-    private suspend fun ProtectedAccess.swapEastTrapdoor(
-        loc: BoundLocInfo,
-        next: String,
-        synth: String,
-    ) {
-        arriveDelay()
-        soundSynth(synth)
-        locs.change(loc, next, TRAPDOOR_TICKS)
-    }
-
     private suspend fun ProtectedAccess.passBarrier() {
         arriveDelay()
         val stage = priest.stage(player)
@@ -621,9 +608,6 @@ constructor(
         private const val WELL = "loc.priestperil_well"
         private const val COFFIN = "loc.priestperil_coffin_noanim"
         private const val BARRIER = "loc.pip_underground_wall_side_withportal"
-        private const val EAST_TRAPDOOR = "loc.pipeastsidetrapdoor"
-        private const val EAST_TRAPDOOR_OPEN = "loc.pipeastsidetrapdoor_open"
-        private const val TRAPDOOR_TICKS = 500
 
         private const val MONUMENT_INTERFACE = "interface.priestperil_gravemonument"
         private const val MONUMENT_TEXT = "component.priestperil_gravemonument:monumenttext"
@@ -651,8 +635,6 @@ constructor(
 
         private const val KNOCK_SYNTH = "synth.knock_knock"
         private const val DOOR_SYNTH = "synth.door_open"
-        private const val TRAPDOOR_SYNTH = "synth.trapdoor_open"
-        private const val CLOSE_SYNTH = "synth.trapdoor_close"
         private const val GATE_SYNTH = "synth.grate_open"
         private const val CELL_SYNTH = "synth.iron_door_open"
         private const val LOCKED_SYNTH = "synth.locked"

@@ -797,7 +797,6 @@ contentGroup = "content.auto_trapdoor_closed"
 [[object]]
 id = "loc.myq4_hideout_trapdoor_open"
 inherit = "loc.myq4_hideout_trapdoor_open"
-contentGroup = "content.auto_trapdoor_open"
 
 [object.params]
 "param.next_loc_stage" = "loc.myq4_hideout_trapdoor"

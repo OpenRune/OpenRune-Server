@@ -1,6 +1,7 @@
 [gamevals.dbtable]
 pickable_objects=65529
 lockpick_doors=65406
+trapdoors = 65450
 
 [gamevals.dbrow]
 lockpick_door_ardougne_coin_chest=62600
@@ -13,6 +14,16 @@ lockpick_door_magic_axe_hut=62606
 lockpick_door_pirates_hideout=62607
 lockpick_door_yanille_dungeon=62608
 lockpick_door_ross_house=62609
+trapdoor_cellar = 62987
+trapdoor_manhole = 62986
+trapdoor_piscarilius_manhole = 62985
+trapdoor_myreque_hideout = 62984
+trapdoor_werewolf_agility = 62983
+trapdoor_champions_guild = 62982
+trapdoor_paterdomus_east = 62981
+trapdoor_draynor_sewer = 62980
+trapdoor_ectofuntus = 62979
+trapdoor_port_phasmatys_brewery = 62978
 pickable_potato=65361
 pickable_flax=65360
 pickable_banana=65359

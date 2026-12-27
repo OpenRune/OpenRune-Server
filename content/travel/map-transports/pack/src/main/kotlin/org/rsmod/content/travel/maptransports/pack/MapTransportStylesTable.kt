@@ -5,7 +5,8 @@ import dev.openrune.definition.util.VarType
 
 /**
  * How recorded transports look and sound around the moment the player is moved, for the locs that
- * differ from the plain ladder climb and from the instant move of stairs and gangplanks.
+ * differ from the plain ladder climb and from the instant move of stairs and gangplanks. Those with
+ * `on_arrival` start on the tick the player reaches them, the others a tick later.
  */
 object MapTransportStylesTable {
     const val LOCS = 0
@@ -26,6 +27,7 @@ object MapTransportStylesTable {
     const val FADE_OUT_CYCLES = 15
     const val FADE_IN_CYCLES = 16
     const val START_DELAY = 17
+    const val ON_ARRIVAL = 18
 
     /** Client chat types; a [BOX] message fills the chatbox instead. */
     private const val GAME = 0
@@ -54,6 +56,7 @@ object MapTransportStylesTable {
             column("fade_out_cycles", FADE_OUT_CYCLES, VarType.INT)
             column("fade_in_cycles", FADE_IN_CYCLES, VarType.INT)
             column("start_delay", START_DELAY, VarType.INT)
+            column("on_arrival", ON_ARRIVAL, VarType.BOOLEAN)
 
             fun style(
                 row: String,
@@ -75,6 +78,7 @@ object MapTransportStylesTable {
                 fadeOutCycles: Int = DEFAULT_FADE_CYCLES,
                 fadeInCycles: Int = DEFAULT_FADE_CYCLES,
                 startDelay: Int = 0,
+                onArrival: Boolean = false,
             ) {
                 row(row) {
                     columnRSCM(LOCS, *locs.toTypedArray())
@@ -99,6 +103,7 @@ object MapTransportStylesTable {
                     column(FADE_OUT_CYCLES, fadeOutCycles)
                     column(FADE_IN_CYCLES, fadeInCycles)
                     column(START_DELAY, startDelay)
+                    column(ON_ARRIVAL, onArrival)
                 }
             }
 
@@ -158,6 +163,7 @@ object MapTransportStylesTable {
                         "loc.dt2_digsite_winch",
                         "loc.fossil_dkl_trapdoor_open",
                         "loc.fossil_mushroom_trapdoor",
+                        "loc.pipeastsidetrapdoor_open",
                         "loc.quest_lunar_galleon_stairs_top_level1",
                     ),
                 ticks = 1,
@@ -513,6 +519,43 @@ object MapTransportStylesTable {
                 locs = listOf("loc.manholeopen"),
                 arriveMessages = listOf("You climb down through the manhole."),
                 messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_brewery_trapdoor",
+                locs = listOf("loc.phasmatys_brewery_trapdoor_open"),
+                arriveMessages = listOf("You climb down through the trapdoor..."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_myreque_hideout_trapdoor",
+                locs = listOf("loc.myq4_hideout_trapdoor_open"),
+                ticks = 2,
+                startSeq = "seq.human_pickupfloor",
+                laterSound = "synth.down_stone_stairs",
+                laterSoundDelay = 45,
+                startMessages = listOf("You climb down through the trapdoor."),
+                messageType = FILTERED,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_plague_manhole",
+                locs = listOf("loc.plaguemanholeopen"),
+                ticks = 3,
+                startSeq = "seq.human_pickupfloor",
+                startMessages = listOf("You climb down through the manhole."),
+                messageType = BOX,
+                fadeInTick = 1,
+                onArrival = true,
+            )
+            style(
+                "dbrow.map_transport_style_plague_mud_pile",
+                locs = listOf("loc.plaguemudpile"),
+                ticks = 1,
+                startSeq = "seq.human_reachforladder",
+                arriveMessages = listOf("You climb up the mud pile."),
+                messageType = FILTERED,
             )
             style(
                 "dbrow.map_transport_style_eyeglo_brimstails_cave_entrance",
@@ -757,6 +800,7 @@ object MapTransportStylesTable {
                 "dbrow.map_transport_style_grim_manhole",
                 locs = listOf("loc.grim_manhole"),
                 arriveMessages = listOf("You climb down the manhole into the sewers below."),
+                onArrival = true,
             )
             style(
                 "dbrow.map_transport_style_hosidiusquest_cave_entrance",

@@ -15,6 +15,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class PortSarimLocScript @Inject constructor(private val locRepo: LocRepository) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.fai_trapdoor") { climbDownTrapdoor() }
+        onOpLoc1("loc.prison_trapdoor") { climbDownPrisonTrapdoor() }
         onOpLoc1("loc.vc_manhole_open") { climbDownManhole() }
         onOpLoc1("loc.vc_ladder") { climbUpFromSewer() }
         onOpLoc1("loc.jewellersdoor") { walkThroughDoor(it.loc) }
@@ -24,10 +25,15 @@ class PortSarimLocScript @Inject constructor(private val locRepo: LocRepository)
         onOpLoc1("loc.farming_style") { climbStile(it.loc) }
     }
 
-    private suspend fun ProtectedAccess.climbDownTrapdoor() {
-        arriveDelay()
+    private fun ProtectedAccess.climbDownTrapdoor() {
         spam("You climb down through the trapdoor.")
         telejump(player.coords.translateZ(UNDERGROUND_OFFSET))
+    }
+
+    private fun ProtectedAccess.climbDownPrisonTrapdoor() {
+        spam("You climb down through the trapdoor.")
+        anim("seq.human_reachforladder")
+        telejump(player.coords.translateLevel(-1))
     }
 
     private suspend fun ProtectedAccess.climbDownManhole() {

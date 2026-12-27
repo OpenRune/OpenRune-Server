@@ -69,7 +69,6 @@ class MapTransportTable @Inject constructor() {
                 return
             }
         }
-        arriveDelay()
         styles.run { move(transport) }
     }
 
