@@ -51,11 +51,7 @@ public class PendingGuaranteedItem internal constructor(
     }
 
     override fun onCommit(item: DropRollItem) {
-        if (item.requiresRollableWrapper()) {
-            builder.add(dropRollable(item))
-        } else {
-            builder.add(item)
-        }
+        builder.add(dropRollable(item))
     }
 }
 

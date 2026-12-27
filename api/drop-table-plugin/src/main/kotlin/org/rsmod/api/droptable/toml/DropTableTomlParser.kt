@@ -13,7 +13,6 @@ import org.rsmod.api.droptable.PendingDropItemConfig
 import org.rsmod.api.droptable.addRateFirstItem
 import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.requiresRollableWrapper
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
@@ -51,11 +50,7 @@ public object DropTableTomlParser {
         return rsPlayerGuaranteedTable {
             for (entry in entries) {
                 val item = buildItem(entry.obj, entry.clue, parseCount(entry), entry.toHooks(), resolver)
-                if (item.requiresRollableWrapper()) {
-                    add(dropRollable(item))
-                } else {
-                    add(item)
-                }
+                add(dropRollable(item))
             }
         }
     }
@@ -102,11 +97,7 @@ public object DropTableTomlParser {
             }
             entry.obj != null || entry.clue != null -> {
                 val item = buildItem(entry.obj, entry.clue, parseCount(entry), entry.toHooks(), resolver)
-                if (item.requiresRollableWrapper()) {
-                    entry.weight weight dropRollable(item)
-                } else {
-                    entry.weight weight item
-                }
+                entry.weight weight dropRollable(item)
             }
             else ->
                 error(

@@ -4,9 +4,6 @@ import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
-public fun DropRollItem.requiresRollableWrapper(): Boolean =
-    killCondition != null || bonusDrops.isNotEmpty()
-
 public class PendingDropItemConfig internal constructor(
     public val obj: String,
     public var count: IntRange,

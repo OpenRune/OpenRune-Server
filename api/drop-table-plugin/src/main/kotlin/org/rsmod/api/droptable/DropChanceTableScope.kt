@@ -1,7 +1,6 @@
 package org.rsmod.api.droptable
 
 import dtx.core.Rollable
-import dtx.core.Single
 import dtx.impl.chance.RateBoostChanceRollable
 import dtx.impl.chance.RateBoosts
 import dtx.rs.RSPreRollTable
@@ -76,7 +75,7 @@ public class PendingRateFirstAccess internal constructor(
     }
 
     public infix fun rolls(item: DropRollItem) {
-        builder.addRateFirstRollable(numerator, denominator, ChanceRollStyle.Rolls, Single(item))
+        builder.addRateFirstRollable(numerator, denominator, ChanceRollStyle.Rolls, dropRollable(item))
     }
 }
 
@@ -123,13 +122,13 @@ public fun RSPrerollTableBuilder<Player, DropRollItem>.addRateFirstItem(
     style: ChanceRollStyle,
     item: DropRollItem,
 ) {
-    val rollable =
-        if (item.requiresRollableWrapper()) {
-            dropRollable(item)
-        } else {
-            Single(item)
-        }
-    addRateFirstRollable(numerator, denominator, style, rollable, clueScroll = item.clue != null)
+    addRateFirstRollable(
+        numerator,
+        denominator,
+        style,
+        dropRollable(item),
+        clueScroll = item.clue != null,
+    )
 }
 
 public fun RSPrerollTableBuilder<Player, DropRollItem>.addRateFirstRollable(

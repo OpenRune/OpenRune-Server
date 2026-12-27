@@ -209,7 +209,9 @@ These attach **after** `count` on the item chain.
 
 ### `condition { player -> ... }`
 
-Player-only check. Return `true` to allow the drop.
+Player-only check. Return `true` to allow the drop. While it returns `false` the entry is left out of
+the roll, so on a weighted table the other entries share its weight: two entries with opposite
+conditions take one slot between them. Add a `nothing()` entry if the slot should stay empty instead.
 
 ```kotlin
 "obj.looting_bag" count 1 condition { player -> player.shouldDropLootingBag() }
@@ -227,7 +229,7 @@ Kill-context check (needs NPC + area). Used for **brimstone keys** and similar.
 }
 ```
 
-The DSL wraps `dropRollable(...)` for you when `killCondition` is set — you do not write that by hand.
+The DSL wraps `dropRollable(...)` for you — you do not write that by hand.
 
 ### `transformObj { player -> ... }`
 

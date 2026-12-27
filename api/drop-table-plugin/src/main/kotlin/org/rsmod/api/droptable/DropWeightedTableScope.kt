@@ -162,13 +162,7 @@ public class PendingWeightedItemCount internal constructor(
     }
 
     override fun onCommit(item: DropRollItem) {
-        builder.run {
-            if (item.requiresRollableWrapper()) {
-                weight weight dropRollable(item)
-            } else {
-                weight weight item
-            }
-        }
+        builder.run { weight weight dropRollable(item) }
     }
 
     internal fun dropIfNeeded() {
@@ -207,13 +201,7 @@ public class PendingSeparateItem internal constructor(
     }
 
     override fun onCommit(item: DropRollItem) {
-        builder.apply {
-            if (item.requiresRollableWrapper()) {
-                (numerator outOf denominator) separate dropRollable(item)
-            } else {
-                (numerator outOf denominator) separate item
-            }
-        }
+        builder.apply { (numerator outOf denominator) separate dropRollable(item) }
     }
 }
 
