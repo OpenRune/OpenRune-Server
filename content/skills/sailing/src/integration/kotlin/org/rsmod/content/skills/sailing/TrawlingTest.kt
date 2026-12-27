@@ -2,6 +2,8 @@
 
 package org.rsmod.content.skills.sailing
 
+import com.google.inject.AbstractModule
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -14,10 +16,8 @@ import java.sql.ResultSet
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.account.AccountManager
-import org.rsmod.api.account.character.inv.CharacterInventoryApplier
+import org.rsmod.api.account.character.CharacterDataStage
 import org.rsmod.api.account.character.inv.CharacterInventoryPipeline
-import org.rsmod.api.account.character.main.CharacterAccountRepository
 import org.rsmod.api.account.saver.AccountSavingService
 import org.rsmod.api.account.saver.request.AccountSaveRequest
 import org.rsmod.api.db.DatabaseConnection
@@ -249,8 +249,9 @@ class TrawlingTest {
         }
 
     @Test
-    fun GameTestState.`the logout button puts all of the net's fish in the hold`() =
-        runTrawlingTest { deps ->
+    fun GameTestState.`the logout button puts all of the net's fish in the hold and saves them`() {
+        val saves = CapturedSaves()
+        runTrawlingTest(saves) { deps ->
             val hold = netOfFishAtSea(deps.boats, deps.nets)
 
             player.withProtectedAccess { logOut() }
@@ -258,8 +259,11 @@ class TrawlingTest {
 
             assertNull(deps.boats.boatOf(player))
             assertEquals(20, hold.count(KRILL))
-            assertEquals(20, savedCount(hold.internalName, KRILL))
+            val logoutSave = saves.requests.single()
+            assertEquals(player.characterId, logoutSave.characterId)
+            assertEquals(20, logoutSave.savedCount(hold.internalName, KRILL))
         }
+    }
 
     @Test
     fun GameTestState.`an idle kick lets the net's fish go`() =
@@ -287,18 +291,22 @@ class TrawlingTest {
             assertFalse(hold.indices.any { hold[it] != null })
         }
 
-    /** How many of [obj] a save of the account's current state writes for inventory [inv]. */
-    private fun GameTestScope.savedCount(inv: String, obj: String): Int {
+    /** Stands in for the account saver and keeps every save the server asks it for. */
+    private class CapturedSaves : AbstractModule() {
         val requests = mutableListOf<AccountSaveRequest>()
-        val saver =
-            mockk<AccountSavingService> { every { queue(any()) } answers { requests.add(firstArg()); Unit } }
-        val repository = mockk<CharacterAccountRepository>()
-        every { repository.capture(any()) } returns mockk()
-        val inventories = CharacterInventoryPipeline(CharacterInventoryApplier())
-        val manager = AccountManager(mockk(), saver, repository, setOf(inventories))
-        manager.save(player) {}
-        manager.capturePendingSaves()
 
+        override fun configure() {
+            val saver =
+                mockk<AccountSavingService> { every { queue(any()) } answers { requests.add(firstArg()); Unit } }
+            bind(AccountSavingService::class.java).toInstance(saver)
+            Multibinder.newSetBinder(binder(), CharacterDataStage.Pipeline::class.java)
+                .addBinding()
+                .to(CharacterInventoryPipeline::class.java)
+        }
+    }
+
+    /** How many of [obj] this save writes for inventory [inv]. */
+    private fun AccountSaveRequest.savedCount(inv: String, obj: String): Int {
         val upsert = OpenRuneSql.text("game/inventory/upsert_inventory_obj.sql")
         val written = mutableListOf<Map<Int, Any?>>()
         val connection =
@@ -308,8 +316,7 @@ class TrawlingTest {
                         statement(written.takeIf { firstArg<String>() == upsert })
                     }
             }
-        val request = requests.single()
-        request.segments.forEach { it.save(connection, request.characterId) }
+        segments.forEach { it.save(connection, characterId) }
         return written.filter { it[2] == inv && it[4] == obj }.sumOf { it[5] as Int }
     }
 
@@ -386,8 +393,17 @@ class TrawlingTest {
 
     private fun name(loc: Int): String? = ServerCacheManager.getObject(loc)?.internalName
 
-    private fun GameTestState.runTrawlingTest(body: GameTestScope.(TrawlingDeps) -> Unit) =
-        runInjectedGameTest(TrawlingDeps::class, null, SailingScript::class, TrawlingScript::class) { deps ->
+    private fun GameTestState.runTrawlingTest(
+        rootModule: AbstractModule? = null,
+        body: GameTestScope.(TrawlingDeps) -> Unit,
+    ) =
+        runInjectedGameTest(
+            TrawlingDeps::class,
+            null,
+            SailingScript::class,
+            TrawlingScript::class,
+            rootModule = rootModule,
+        ) { deps ->
             deps.boats.sailable = SailableCheck { _, _, level -> level == 0 }
             deps.shoals.clear()
             deps.nets.clear()

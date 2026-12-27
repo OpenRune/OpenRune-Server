@@ -84,15 +84,20 @@ public class GameTestState {
      *   used.
      * @param scripts The [PluginScript] classes relevant to the test scope. If specified, only the
      *   events for these scripts will be loaded; otherwise, no plugin events are registered.
+     * @param rootModule An optional [AbstractModule] installed into the test injector itself rather
+     *   than a child of it. Use it for set bindings the test injector already declares, such as
+     *   hooks read by the standard hit processors, which a child injector cannot add to.
      * @see [GameTestScope]
      */
     public fun <T : Any> runInjectedGameTest(
         dependency: KClass<T>,
         childModule: AbstractModule? = null,
         vararg scripts: KClass<out PluginScript>,
+        rootModule: AbstractModule? = null,
         testBody: GameTestScope.(dependency: T) -> Unit,
     ) {
-        val injector = GameTestScope.Builder(this, scripts.toSet()).buildInjector(childModule)
+        val injector =
+            GameTestScope.Builder(this, scripts.toSet()).buildInjector(childModule, rootModule)
         val scope = injector.getInstance(GameTestScope::class.java)
         val injectedDependency = injector.getInstance(dependency.java)
         testBody(scope, injectedDependency)
