@@ -218,7 +218,6 @@ attackRange = 8
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.trail_hard2"
@@ -229,7 +228,6 @@ attackRange = 8
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.double_agent_1"
@@ -239,7 +237,6 @@ inherit = "npc.double_agent_1"
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.double_agent_2"
@@ -249,7 +246,6 @@ inherit = "npc.double_agent_2"
 "param.defend_anim"="seq.human_unarmed_def"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.double_agent_master"
@@ -259,7 +255,6 @@ inherit = "npc.double_agent_master"
 "param.defend_anim"="seq.human_unarmed_def"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.elite_npc_1"
@@ -272,7 +267,6 @@ attackRange = 7
 "param.deathanim_delay"=2
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_type"="projanim.arrow"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.elite_npc_2"
@@ -282,7 +276,6 @@ inherit = "npc.elite_npc_2"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
 "param.npc_attack_type"="category.attacktype_stab"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.trail_zaros_wizard"
@@ -293,7 +286,6 @@ attackRange = 8
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.trail_zaros_range"
@@ -305,7 +297,6 @@ attackRange = 7
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_type"="projanim.arrow"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.trail_zaros_melee"
@@ -315,7 +306,6 @@ inherit = "npc.trail_zaros_melee"
 "param.defend_anim"="seq.human_sword_block"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
-"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.trail_cabbage_mage"
@@ -326,7 +316,6 @@ attackRange = 8
 "param.defend_anim"="seq.human_unarmed_def"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.dropped_remains"=-1
 
 [[varp]]
 id = "varp.trail_puzzle_solved"
