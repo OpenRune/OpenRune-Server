@@ -13,6 +13,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.brimstoneRingPartRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -22,9 +23,7 @@ public val alchemicalHydraDropTable: RSDropTable<Player, DropRollItem> = RSDropT
     tableIdentifier = "Alchemical Hydra Drops",
     npcs = npcs("npc.hydraboss", "npc.hydraboss_2", "npc.hydraboss_3", "npc.hydraboss_4", "npc.hydraboss_finaldeath", "npc.hydraboss_p1_transition", "npc.hydraboss_p2_transition", "npc.hydraboss_p3_transition"),
     preRoll = rsPlayerPrerollTable {
-        10 outOf 1811 weight "obj.hydra_eye" count 1
-        10 outOf 1811 weight "obj.hydra_fang" count 1
-        10 outOf 1811 weight "obj.hydra_heart" count 1
+        onBuilder { brimstoneRingPartRoll(30, 1811) }
         1 outOf 513 weight "obj.hydra_tail" count 1
         1 outOf 514 weight "obj.hydra_leather" count 1
         1 outOf 1001 weight "obj.hydra_claw" count 1
