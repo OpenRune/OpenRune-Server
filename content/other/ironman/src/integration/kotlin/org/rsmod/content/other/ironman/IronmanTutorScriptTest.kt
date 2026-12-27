@@ -20,7 +20,7 @@ class IronmanTutorScriptTest {
     @Test
     fun GameTestState.`armour is refused with one space and granted on retry with three`() =
         runGameTest(IronmanTutorScript::class) {
-            val type = checkNotNull(ServerCacheManager.getNpc("npc.ironman_tutor_1".asRSCM(RSCMType.NPC)))
+            val type = checkNotNull(ServerCacheManager.getNpc("npc.ironman_tutor_1"))
             val tutor = spawnNpc(CoordGrid(0, 50, 50, 29, 28), type)
             player.teleport(tutor.coords.translateZ(-1))
             player.gamemode = PlayerGamemode.ULTIMATE_IRONMAN

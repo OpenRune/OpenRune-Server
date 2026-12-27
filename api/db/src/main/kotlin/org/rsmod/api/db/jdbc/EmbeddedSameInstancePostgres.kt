@@ -61,6 +61,9 @@ public object EmbeddedSameInstancePostgres {
                     embedded = instance
                 }
             }
+            // Also for a reused postmaster: it is serving this world now, so it should not outlive
+            // it either. Orderly shutdown still stops it first; this only covers being killed.
+            PostmasterJobObject.tieToJvmLifetime(dataDir)
         }
     }
 

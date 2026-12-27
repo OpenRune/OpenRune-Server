@@ -127,7 +127,7 @@ constructor(
     }
 
     private fun spawnTentacles(boss: Npc, target: Player, formation: List<Pair<Int, Int>> = X_FORMATION) {
-        val type = ServerCacheManager.getNpc(TENTACLE_NPC.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(TENTACLE_NPC)!!
         val anchor = target.coords
         val lines = mutableListOf<List<CoordGrid>>()
 
@@ -356,7 +356,7 @@ constructor(
                 chargeTimers.remove(boss)
                 return@add
             }
-            val bar = ServerCacheManager.getHealthBar(CHARGE_HEADBAR.asRSCM(RSCMType.HEADBAR))!!
+            val bar = ServerCacheManager.getHealthBar(CHARGE_HEADBAR)!!
             val fill = bar.segments * (timer.ticks - step) / timer.ticks
             boss.removeHeadbar(boss.visHeadbar(params.headbar).id)
             boss.showHeadbar(Headbar.fromNoSource(bar.id, bar.id, fill, fill, 0, 0))
@@ -460,8 +460,8 @@ constructor(
         val resolve = { coords: CoordGrid ->
             session?.let { instances.resolveCoord(it, coords) } ?: coords
         }
-        val realType = ServerCacheManager.getNpc(SOUL_NPC.asRSCM(RSCMType.NPC))!!
-        val shadowType = ServerCacheManager.getNpc(SOUL_SHADOW_NPC.asRSCM(RSCMType.NPC))!!
+        val realType = ServerCacheManager.getNpc(SOUL_NPC)!!
+        val shadowType = ServerCacheManager.getNpc(SOUL_SHADOW_NPC)!!
         val phrases = SoulPhrase.entries.flatMap { phrase -> List(phrase.count) { phrase } }.shuffled()
 
         val souls =
@@ -648,7 +648,7 @@ constructor(
     }
 
     private fun spawnPillarNpc(npc: String, coords: CoordGrid, model: Int): Npc {
-        val type = ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(npc)!!
         val pillar = Npc(type, coords)
         pillar.mode = NpcMode.None
         deps.npcRepo.add(pillar, SCREECH_PILLAR_DURATION)
@@ -666,7 +666,7 @@ constructor(
     }
 
     private fun showPillarHealth(pillar: ScreechPillar) {
-        val headbar = ServerCacheManager.getHealthBar(PILLAR_HEADBAR.asRSCM(RSCMType.HEADBAR))!!
+        val headbar = ServerCacheManager.getHealthBar(PILLAR_HEADBAR)!!
         val fill = (pillar.shownHp * headbar.segments + PILLAR_MAX_HP - 1) / PILLAR_MAX_HP
         pillar.shadow.showHeadbar(
             Headbar.fromNoSource(
@@ -772,7 +772,7 @@ constructor(
 
     @OptIn(InternalApi::class)
     private fun enterMeleeForm(boss: Npc) {
-        val type = ServerCacheManager.getNpc(MELEE_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(MELEE_NPC) ?: return
         boss.transmog(type, Int.MAX_VALUE)
         boss.assignUid()
         boss.apRangeOverride = MELEE_AP_RANGE
@@ -781,7 +781,7 @@ constructor(
     @OptIn(InternalApi::class)
     private fun leaveMeleeForm(boss: Npc) {
         if (!boss.isSlotAssigned || boss.visType.id != MELEE_NPC.asRSCM(RSCMType.NPC)) return
-        val type = ServerCacheManager.getNpc(FORM_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(FORM_NPC) ?: return
         boss.transmog(type, Int.MAX_VALUE)
         boss.assignUid()
         boss.apRangeOverride = null
@@ -926,7 +926,7 @@ constructor(
 
     private fun ScriptContext.registerEnrageGuard() {
         for (name in listOf(SPAWN_NPC, FORM_NPC, MELEE_NPC)) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc(name)!!
             onNpcHit(type) {
                 preventPreEnrageDeath(npc)
                 val attacker = hit.resolvePlayerSource(deps.playerList)
@@ -941,7 +941,7 @@ constructor(
 
     private fun ScriptContext.registerDeath() {
         for (name in listOf(FORM_NPC, MELEE_NPC)) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc(name)!!
             onNpcQueue(type, "queue.death") {
                 val dropCoords = releaseFromShadowRealm(npc)
                 npcDeath.deathWithDrops(this, dropCoords)

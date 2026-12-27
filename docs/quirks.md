@@ -261,6 +261,11 @@ finished Black Arm player at the doors and NPCs (rev 232) and a Leagues auto-com
   lamp topics. Baraek has no Ring of Charos(a) or Treasure Trail dialogue.
 - Chathead expressions are chosen by hand.
 
+## Warriors' Guild basement entry
+
+OSRS takes ten tokens on the final approach step. This server takes them on the
+crossing so an interrupted approach does not cost tokens.
+
 ## Shooting star tablet
 
 Unlike OSRS, this server offers a custom tablet to reach the active shooting star

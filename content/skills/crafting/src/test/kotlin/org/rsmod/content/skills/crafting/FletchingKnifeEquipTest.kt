@@ -130,15 +130,9 @@ class FletchingKnifeEquipTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
         val offhand: Int = item(KNIFE).wearpos1
 
@@ -216,7 +210,7 @@ class FletchingKnifeEquipTest {
         }
 
         private fun item(obj: String): ItemServerType =
-            checkNotNull(ServerCacheManager.getItem(obj.asRSCM())) { obj }
+            checkNotNull(ServerCacheManager.getItem(obj)) { obj }
 
         @OptIn(InternalApi::class)
         @JvmStatic

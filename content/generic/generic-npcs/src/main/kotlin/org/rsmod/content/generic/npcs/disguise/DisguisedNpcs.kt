@@ -59,7 +59,7 @@ constructor(
 
     @OptIn(InternalApi::class)
     internal fun wake(npc: Npc, disguise: Disguise) {
-        val awake = checkNotNull(ServerCacheManager.getNpc(disguise.awake.asRSCM(RSCMType.NPC)))
+        val awake = checkNotNull(ServerCacheManager.getNpc(disguise.awake))
         npc.transmog(awake, Int.MAX_VALUE)
         npc.assignUid()
         npc.vars[IDLE] = 0

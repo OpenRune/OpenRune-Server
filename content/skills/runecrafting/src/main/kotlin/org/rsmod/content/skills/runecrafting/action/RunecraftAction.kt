@@ -467,6 +467,7 @@ object RunecraftAction {
             }
 
         if (finalCount <= 0) {
+            // TODO: the message for a batch where every bind fails
             consumeSkillingInputs(inputs)
             return
         }
@@ -490,8 +491,16 @@ object RunecraftAction {
                 SkillingProductSource.CombinationRunecrafting(combo),
                 craftInputs,
             )
-        if (crafted && wearingBinding) {
+        if (!crafted) {
+            return
+        }
+        if (wearingBinding) {
             consumeChargeAfterCombo()
+        }
+        if (finalCount == craftCount) {
+            mes("You bind the temple's power into ${output.name}.")
+        } else {
+            mes("You partially succeed to bind the temple's power into ${output.name}.")
         }
     }
 
@@ -520,6 +529,7 @@ object RunecraftAction {
         val inputName = input.name
         val talismanName = talisman.name
 
+        // UNVERIFIED: the text of the four refusals below (guess)
         if (level < levelReq) {
             mesbox("You need Runecrafting level $levelReq to craft ${outputName}s.")
             return false
@@ -533,7 +543,8 @@ object RunecraftAction {
             return false
         }
         if (!player.isActive() && !inv.contains(talisman.internalName)) {
-            mes("You need a $talismanName to craft ${outputName}s.")
+            val article = if (talismanName.first() in "AE") "an" else "a"
+            mes("You need $article $talismanName to craft ${outputName}s.")
             return false
         }
         return true

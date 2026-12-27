@@ -6,6 +6,7 @@ import org.gradle.api.tasks.testing.Test
  * inputs it actually reads instead of each module re-declaring the same two lines.
  */
 tasks.withType<Test>().configureEach {
+    maxHeapSize = "2048m"
     workingDir(rootProject.projectDir)
     inputs.dir(rootProject.file(".data/cache/SERVER"))
     inputs.file(rootProject.file(".data/gamevals-binary/gamevals.dat"))

@@ -20,9 +20,8 @@ public class LocUOpScript @Inject private constructor(private val interactions: 
 
     private suspend fun ProtectedAccess.opLocU(op: LocTDefaultEvents.Op) {
         val objType =
-            op.objType?.let { id ->
-                ServerCacheManager.getItems().values.firstOrNull { it.id == id.id }
-            } ?: return resendSlot(inv, 0)
+            op.objType?.let { obj -> ServerCacheManager.getItem(obj.id) }
+                ?: return resendSlot(inv, 0)
 
         val baseType = checkNotNull(ServerCacheManager.getObject(op.loc.id))
         interactions.interactOp(this, op.loc, op.loc, baseType, objType, inv, op.comsub)

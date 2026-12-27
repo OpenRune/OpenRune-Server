@@ -40,8 +40,15 @@ data class ObjectServerType(
     val multiLoc: IntArray
         get() = transforms?.toIntArray() ?: intArrayOf()
 
-    val internalName: String
+    val gameval: String
         get() = RSCM.getReverseMapping(RSCMType.LOC, id)
+
+    public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.LOC)
+
+    public fun isType(other: ObjectServerType): Boolean = id == other.id
+
+    val internalName: String
+        get() = gameval
 
     public fun <T : Any> param(type: ParamType): T = paramMap.resolve(type)
 

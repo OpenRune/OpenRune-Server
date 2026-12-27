@@ -164,12 +164,12 @@ constructor(
         }
         active.ticks++
         val player = active.player
-        if (active.deathTile != null) {
-            launchFinish(active)
-            return
-        }
         if (player.loggingOut || !active.scene.contains(player.coords)) {
             abort(active)
+            return
+        }
+        if (active.deathTile != null) {
+            launchFinish(active)
             return
         }
         if (active.outlaw.hitpoints <= 0) {
@@ -223,7 +223,7 @@ constructor(
     /** Ends the fight once the player has left it: died, teleported out or walked off the copy. */
     fun checkPlayer(player: Player) {
         val active = fightsByPlayer[player] ?: return
-        if (active.deathTile != null || active.scene.contains(player.coords)) {
+        if (active.scene.contains(player.coords)) {
             return
         }
         abort(active)

@@ -71,7 +71,7 @@ public fun uncert(obj: InvObj): InvObj {
 }
 
 public fun cert(internal: String): ItemServerType {
-    val type = ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))?: error("Could not find type: $internal")
+    val type = ServerCacheManager.getItem(internal)?: error("Could not find type: $internal")
     if (!type.canCert) {
         return type
     }

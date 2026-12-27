@@ -166,6 +166,13 @@
 1609 10061 0	1613 10070 0	Jump-to Stone loc.zeah_cata_stepstone	28 stat.agility
 1324 3777 0	1324 3785 0	Climb Rocks loc.mount_karuulm_shortcut_rocks_low	29 stat.agility				8
 1324 3785 0	1324 3777 0	Climb Rocks loc.mount_karuulm_shortcut_rocks_low	29 stat.agility				8
+# Karuulm Slayer Dungeon: mysterious pipe from the entrance chamber to outside the Alchemical Hydra; leaving the chamber needs boots of stone, boots of brimstone, granite boots or the elite Kourend & Kebos diary
+1315 10214 0	1346 10232 0	Enter Mysterious pipe loc.karuulm_dungeon_shortcut_pipe_active	88 stat.agility	obj.boots_of_stone=1|obj.boots_of_brimstone=1|obj.granite_boots=1			5
+1315 10214 0	1346 10232 0	Enter Mysterious pipe loc.karuulm_dungeon_shortcut_pipe_active	88 stat.agility		varbit.kourend_diary_elite_complete=1		5
+1316 10213 0	1346 10232 0	Enter Mysterious pipe loc.karuulm_dungeon_shortcut_pipe_active	88 stat.agility	obj.boots_of_stone=1|obj.boots_of_brimstone=1|obj.granite_boots=1			5
+1316 10213 0	1346 10232 0	Enter Mysterious pipe loc.karuulm_dungeon_shortcut_pipe_active	88 stat.agility		varbit.kourend_diary_elite_complete=1		5
+1346 10232 0	1315 10214 0	Enter Mysterious pipe loc.karuulm_dungeon_shortcut_pipe_active	88 stat.agility				5
+1345 10231 0	1315 10214 0	Enter Mysterious pipe loc.karuulm_dungeon_shortcut_pipe_active	88 stat.agility				5
 # Agility Pyramid: ascent and exit
 # shortcut: uncaptured obstacle durations are estimates, replace after timed captures.
 3355 2830 0	3355 2833 1	Climb-up Stairs loc.agility_pyramid_steps1	30 stat.agility				2
@@ -338,14 +345,13 @@
 1586 3261 0	1591 3257 0	Climb Rock loc.proudspire_climbing_rocks_dark01_op	45 stat.agility				8
 2400 4402 0	2400 4404 0	Squeeze-past Jutting wall loc.fairy_sc_juttingwall	46 stat.agility				2
 2400 4404 0	2400 4402 0	Squeeze-past Jutting wall loc.fairy_sc_juttingwall	46 stat.agility				2
-3046 10326 0	3048 10336 0	Use Crevice loc.agility_shortcut_icon	46 stat.agility		varbit.lumbridge_med_count=1		6
+3046 10326 0	3048 10336 0	Use Crevice loc.agility_shortcut_icon	46 stat.agility		varbit.wilderness_diary_medium_complete=1		6
 2900 3680 0	2903 3680 0	Climb Rocks loc.asc_troll_mountain_climbrock_4	47 stat.agility
 2903 3680 0	2900 3680 0	Climb Rocks loc.asc_troll_mountain_climbrock_4	47 stat.agility
 2901 3679 0	2903 3680 0	Climb Rocks loc.asc_troll_mountain_climbrock_4	47 stat.agility
 2902 3681 0	2900 3680 0	Climb Rocks loc.asc_troll_mountain_climbrock_4	47 stat.agility
 1465 3128 0	1455 3128 0	Climb Rocks loc.ralos_rise_sc	47 stat.agility				8
 1455 3128 0	1465 3128 0	Climb Rocks loc.ralos_rise_sc	47 stat.agility				8
-2449 3155 0	2444 3165 0	Cross Stepping stone loc.snakeboss_crate	47 stat.agility			varp.regicide_quest=15	5
 2722 3592 0	2722 3596 0	Walk-across Log balance loc.slayer_river_sc_logbalance_3	48 stat.agility				4
 2722 3596 0	2722 3592 0	Walk-across Log balance loc.slayer_river_sc_logbalance_1	48 stat.agility				4
 3246 3179 0	3259 3179 0	Jump-to Broken Raft loc.xbows_raft_tr	48 stat.agility
@@ -736,5 +742,172 @@
 3562 3379 0	3565 3379 0	Jump-over Inconspicuous rocks (master) loc.hh_master005	86 stat.agility		varbit.myq5=138
 3500 9510 2	3506 9505 2	Squeeze-through Crevice loc.kalphite_wall_shortcut	86 stat.agility
 3506 9505 2	3500 9510 2	Squeeze-through Crevice loc.kalphite_wall_shortcut	86 stat.agility
+# Brimhaven Dungeon vine to baby green dragons
+2673 9583 0	2670 9582 2	Climb Vine loc.karam_cavewall_vine_climbable_bottom	87 stat.agility				5
+2670 9583 2	2673 9583 0	Climb Vine loc.karam_cavewall_vine_climbable_top	87 stat.agility				5
 2770 9340 0	2764 9339 0	Squeeze-through Crevice loc.legends_quest_cave_shortcut	96 stat.agility					Legends' Quest
 2764 9339 0	2770 9340 0	Squeeze-through Crevice loc.legends_quest_cave_shortcut	96 stat.agility					Legends' Quest
+
+# The Graveyard
+# shortcut: Endpoints and durations are estimates; verify in-game before upstream submission.
+2759 4005 0	2762 4007 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_13	65 stat.agility		varbit.graveyard>46		3
+2762 4007 0	2759 4005 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_13	65 stat.agility		varbit.graveyard>46		3
+2768 4021 0	2772 4021 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_1	65 stat.agility		varbit.graveyard>46		3
+2772 4021 0	2768 4021 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_2	65 stat.agility		varbit.graveyard>46		3
+2776 4022 0	2780 4025 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_3	65 stat.agility		varbit.graveyard>46		3
+2780 4025 0	2776 4022 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_4	65 stat.agility		varbit.graveyard>46		3
+2784 4022 0	2788 4020 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_5	65 stat.agility		varbit.graveyard>46		3
+2788 4020 0	2784 4022 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_6	65 stat.agility		varbit.graveyard>46		3
+2808 4004 0	2808 4001 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_8	65 stat.agility		varbit.graveyard>46		3
+2808 4001 0	2808 4004 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_9	65 stat.agility		varbit.graveyard>46		3
+2813 3979 0	2813 3976 0	Jump Gap loc.graveyard_overworld_quest_obstacle_1	65 stat.agility		varbit.graveyard>46		3
+2813 3976 0	2813 3979 0	Jump Gap loc.graveyard_overworld_quest_obstacle_1	65 stat.agility		varbit.graveyard>46		3
+2795 3982 0	2795 3986 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_10	65 stat.agility		varbit.graveyard>46		3
+2795 3986 0	2795 3982 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_10	65 stat.agility		varbit.graveyard>46		3
+2775 4001 0	2772 3997 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_11	65 stat.agility		varbit.graveyard>46		3
+2772 3997 0	2775 4001 0	Jump Gap loc.graveyard_overworld_quest_obstacle_jump_12	65 stat.agility		varbit.graveyard>46		3
+# Prison of Raeun: fixed platforms and whole sections, without lap-dependent debris tiles.
+2721 10490 0	2723 10490 0	Jump Gap loc.graveyard_por_course_start	65 stat.agility		varbit.graveyard>46		3
+2727 10493 0	2727 10508 0	Jump Gap loc.graveyard_por_obstacle_1	65 stat.agility		varbit.graveyard>46		2
+# First fixed pillar sequence.
+2730 10512 0	2733 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2733 10512 0	2735 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2735 10512 0	2737 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2737 10512 0	2739 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2739 10512 0	2741 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2741 10512 0	2743 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2743 10512 0	2745 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2745 10512 0	2747 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2747 10512 0	2749 10512 0	Jump Gap loc.graveyard_por_steppingstone_click_large	65 stat.agility		varbit.graveyard>46		3
+2749 10512 0	2752 10512 0	Jump Gap loc.graveyard_por_obstacle_2	65 stat.agility		varbit.graveyard>46		8
+# First floating-debris section: choose the safe boards for the current lap.
+# shortcut: Debris costs favour direct routes; measure ticks if accurate travel times are needed.
+2758 10512 0	2759 10543 0	Jump Gap loc.graveyard_por_obstacle_3	65 stat.agility		varbit.graveyard>46		35
+2755 10515 0	2755 10542 0	Jump Gap loc.xmas26_decoration_box_multi_4_1	65 stat.agility		varbit.graveyard>46		20
+2754 10547 0	2754 10551 0	Jump Gap loc.xmas26_decoration_box	65 stat.agility		varbit.graveyard>46		4
+2753 10551 0	2747 10551 0	Jump Gap loc.xmas26_decoration_box_multi_1	65 stat.agility		varbit.graveyard>46		4
+2747 10553 0	2747 10557 0	Jump Gap loc.xmas26_decoration_box_multi_2	65 stat.agility		varbit.graveyard>46		4
+# Northern wall route bypasses the charged pillar jumps.
+2747 10559 0	2720 10557 0	Jump Gap loc.graveyard_por_obstacle_7	65 stat.agility		varbit.graveyard>46		30
+2718 10557 0	2715 10556 0	Jump Gap loc.xmas26_decoration_box_multi_3	65 stat.agility		varbit.graveyard>46		4
+2714 10554 0	2713 10551 0	Jump Gap loc.xmas26_decoration_box_multi_3_1	65 stat.agility		varbit.graveyard>46		4
+2713 10549 0	2708 10548 0	Jump Gap loc.xmas26_decoration_box_multi_3_2	65 stat.agility		varbit.graveyard>46		4
+# Western wall route bypasses the charged pillar jumps.
+2707 10550 0	2682 10547 0	Jump Gap loc.graveyard_por_obstacle_11	65 stat.agility		varbit.graveyard>46		30
+# Second floating-debris section: choose the safe boards for the current lap.
+2682 10547 0	2684 10509 0	Jump Gap loc.graveyard_por_obstacle_12	65 stat.agility		varbit.graveyard>46		38
+2684 10547 0	2684 10509 0	Jump Gap loc.xmas26_decoration_box_multi_4_1	65 stat.agility		varbit.graveyard>46		20
+2687 10506 0	2716 10490 0	Jump Gap loc.graveyard_por_course_end	65 stat.agility		varbit.graveyard>46		30
+# Western quest echo detour.
+2680 10554 0	2678 10554 0	Jump Gap loc.graveyard_por_quest_obstacle_3_1	65 stat.agility		varbit.graveyard>46		3
+2678 10554 0	2680 10554 0	Jump Gap loc.graveyard_por_quest_obstacle_3_1	65 stat.agility		varbit.graveyard>46		3
+2675 10554 0	2672 10554 0	Jump Gap loc.graveyard_por_quest_obstacle_3_2	65 stat.agility		varbit.graveyard>46		3
+2672 10554 0	2675 10554 0	Jump Gap loc.graveyard_por_quest_obstacle_3_2	65 stat.agility		varbit.graveyard>46		3
+# Fixed charged pillars: only the floating-debris sections change each lap.
+2746 10559 0	2742 10558 0	Jump Gap loc.graveyard_por_obstacle_7a_fast	65 stat.agility		varbit.graveyard>46		4
+2742 10558 0	2734 10558 0	Jump Gap loc.graveyard_por_obstacle_7b_fast	65 stat.agility		varbit.graveyard>46		4
+2734 10558 0	2728 10558 0	Jump Gap loc.graveyard_por_obstacle_7c_fast	65 stat.agility		varbit.graveyard>46		4
+2728 10558 0	2724 10558 0	Jump Gap loc.graveyard_por_obstacle_7d_fast	65 stat.agility		varbit.graveyard>46		4
+2724 10558 0	2720 10557 0	Jump Gap loc.xmas26_decoration_box_multi_4	65 stat.agility		varbit.graveyard>46		4
+2706 10547 0	2706 10543 0	Jump Gap loc.graveyard_por_obstacle_11a_fast	65 stat.agility		varbit.graveyard>46		4
+2706 10543 0	2698 10543 0	Jump Gap loc.graveyard_por_obstacle_11b_fast	65 stat.agility		varbit.graveyard>46		4
+2698 10543 0	2694 10547 0	Jump Gap loc.graveyard_por_obstacle_11c_fast	65 stat.agility		varbit.graveyard>46		4
+2694 10547 0	2688 10547 0	Jump Gap loc.graveyard_por_obstacle_11_advanced	65 stat.agility		varbit.graveyard>46		4
+# Ghostly sail fabric detour: shadow-realm visibility must be active.
+2683 10501 0	2683 10498 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2683 10498 0	2683 10501 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2683 10498 0	2683 10490 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2683 10490 0	2683 10498 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2683 10490 0	2679 10490 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2679 10490 0	2683 10490 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2679 10490 0	2679 10484 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2679 10484 0	2679 10490 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2679 10484 0	2679 10480 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2679 10480 0	2679 10484 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2679 10480 0	2687 10480 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2687 10480 0	2679 10480 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2687 10480 0	2695 10480 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2695 10480 0	2687 10480 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2695 10480 0	2695 10486 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+2695 10486 0	2695 10480 0	Jump-to Ghostly markings loc.graveyard_por_secret_clickbox	65 stat.agility		varbit.graveyard>46;varbit.shadow_realm_visibility>0		4
+# Eastern echo detours: captured platform jumps.
+2761 10509 0	2762 10507 0	Jump Gap loc.graveyard_por_quest_obstacle_1	65 stat.agility		varbit.graveyard>46		4
+2762 10507 0	2761 10509 0	Jump Gap loc.graveyard_por_quest_obstacle_1	65 stat.agility		varbit.graveyard>46		4
+2760 10545 0	2760 10548 0	Jump Gap loc.graveyard_por_quest_obstacle_2_1	65 stat.agility		varbit.graveyard>46		4
+2760 10548 0	2760 10545 0	Jump Gap loc.graveyard_por_quest_obstacle_2_1	65 stat.agility		varbit.graveyard>46		4
+2760 10548 0	2760 10551 0	Jump Gap loc.graveyard_por_quest_obstacle_2_2	65 stat.agility		varbit.graveyard>46		4
+2760 10551 0	2760 10548 0	Jump Gap loc.graveyard_por_quest_obstacle_2_2	65 stat.agility		varbit.graveyard>46		4
+2763 10557 0	2763 10560 0	Jump Gap loc.graveyard_por_quest_obstacle_2_3	65 stat.agility		varbit.graveyard>46		4
+2763 10560 0	2763 10557 0	Jump Gap loc.graveyard_por_quest_obstacle_2_3	65 stat.agility		varbit.graveyard>46		4
+# Wyrmscraig
+# shortcut: landing tiles inferred from the cache layout and durations estimated; confirm in game.
+2550 2209 0	2554 2209 0	Climb Rocks loc.wyrmscraig_cliff_shortcut_top_vis	54 stat.agility		varbit.wyrmscraig_cliff_shortcut=1		5
+2554 2209 0	2550 2209 0	Climb Rocks loc.wyrmscraig_cliff_shortcut_bottom	54 stat.agility		varbit.wyrmscraig_cliff_shortcut=1		5
+2584 2279 0	2584 2286 0	Cross Basalt stepping stone loc.wyrmscraig_stepping_stone_1	58 stat.agility				3
+2584 2286 0	2584 2279 0	Cross Basalt stepping stone loc.wyrmscraig_stepping_stone_1	58 stat.agility				3
+2559 7819 0	2553 7823 0	Climb Rockslide loc.voros_rockslide02_shortcut_up_op	61 stat.agility		varbit.myq6=178		2
+2580 7767 0	2573 7767 0	Climb Rocks loc.voros_rockslide02_shortcut_up_big	61 stat.agility				2
+2565 2217 0	2565 2221 0	Cross Slippery basalt stepping stone loc.wyrmscraig_stepping_stone_3	62 stat.agility				2
+2565 2221 0	2565 2217 0	Cross Slippery basalt stepping stone loc.wyrmscraig_stepping_stone_3	62 stat.agility				2
+2656 7816 0	2658 7816 0	Crawl-through Bush loc.bush_shortcut	64 stat.agility				2
+2658 7816 0	2656 7816 0	Crawl-through Bush loc.bush_shortcut	64 stat.agility				2
+2666 7837 0	2668 7837 0	Crawl-through Bush loc.bush_shortcut	64 stat.agility				2
+2668 7837 0	2666 7837 0	Crawl-through Bush loc.bush_shortcut	64 stat.agility				2
+2614 2246 0	2614 2250 0	Cross Extra slippery basalt stepping stone loc.wyrmscraig_stepping_stone_2	72 stat.agility				2
+2614 2250 0	2614 2246 0	Cross Extra slippery basalt stepping stone loc.wyrmscraig_stepping_stone_2	72 stat.agility				2
+2571 7803 0	2571 7790 0	Jump-to Pillar loc.vampyrium_stepping_stone_shortcut_pillar_op	73 stat.agility		varbit.myq6=178;varbit.vampyrium_traversal_rock_mined=1		3
+2571 7790 0	2571 7803 0	Jump-to Pillar loc.vampyrium_stepping_stone_shortcut_pillar_op	73 stat.agility		varbit.myq6=178;varbit.vampyrium_traversal_rock_mined=1		3
+2553 7823 0	2559 7819 0	Descend Rockslide loc.voros_rockslide02_shortcut_down	78 stat.agility				2
+2573 7767 0	2580 7767 0	Descend Rocks loc.voros_rockslide02_shortcut_down_big	78 stat.agility				2
+# Brimhaven Agility Arena
+# The single-blade walkways use normal walking. The other walk-triggered traps have no menu action.
+# shortcut: plank routes use the middle of each platform edge until the active lane can be tracked.
+2763 9546 3	2770 9546 3	Walk-across Balancing ledge loc.agilityarena_ledgebalance	1 stat.agility				9
+2770 9546 3	2763 9546 3	Walk-across Balancing ledge loc.agilityarena_ledgebalance2	1 stat.agility				9
+2761 9548 3	2761 9555 3	Jump-on Pillar loc.agilityarena_pillar_top	1 stat.agility				9
+2761 9555 3	2761 9548 3	Jump-on Pillar loc.agilityarena_pillar_top	1 stat.agility				9
+2759 9559 3	2759 9566 3	Climb-across Hand holds loc.agilityarena_handholds	20 stat.agility				10
+2759 9566 3	2759 9559 3	Climb-across Hand holds loc.agilityarena_handholds	20 stat.agility				10
+2764 9568 3	2769 9568 3	Swing-on Rope swing loc.agilityarena_ropeswing	1 stat.agility				4
+2769 9568 3	2764 9568 3	Swing-on Rope swing loc.agilityarena_ropeswing	1 stat.agility				4
+2763 9579 3	2770 9579 3	Walk-on Log balance loc.agilityarena_logbalance1	1 stat.agility				9
+2770 9579 3	2763 9579 3	Walk-on Log balance loc.agilityarena_logbalance3	1 stat.agility				9
+2763 9590 3	2770 9590 3	Walk-across Balancing ledge loc.agilityarena_ledgebalance	1 stat.agility				9
+2770 9590 3	2763 9590 3	Walk-across Balancing ledge loc.agilityarena_ledgebalance2	1 stat.agility				9
+2773 9546 3	2782 9546 3	Swing-across Monkey bars loc.agilityarena_monkeybars_end	1 stat.agility				13
+2782 9546 3	2773 9546 3	Swing-across Monkey bars loc.agilityarena_monkeybars_end	1 stat.agility				13
+2772 9559 3	2772 9566 3	Walk-on Balancing rope loc.agilityarena_ropebalance	1 stat.agility				9
+2772 9566 3	2772 9559 3	Walk-on Balancing rope loc.agilityarena_ropebalance	1 stat.agility				9
+2772 9569 3	2772 9578 3	Swing-across Monkey bars loc.agilityarena_monkeybars_end	1 stat.agility				13
+2772 9578 3	2772 9569 3	Swing-across Monkey bars loc.agilityarena_monkeybars_end	1 stat.agility				13
+2776 9590 3	2779 9590 3	Climb-over Low wall loc.agilityarena_lowwall	1 stat.agility				5
+2779 9590 3	2776 9590 3	Climb-over Low wall loc.agilityarena_lowwall	1 stat.agility				5
+2785 9544 3	2792 9544 3	Climb-across Hand holds loc.agilityarena_handholds	20 stat.agility				10
+2792 9544 3	2785 9544 3	Climb-across Hand holds loc.agilityarena_handholds	20 stat.agility				10
+2783 9561 3	2783 9564 3	Climb-over Low wall loc.agilityarena_lowwall	1 stat.agility				5
+2783 9564 3	2783 9561 3	Climb-over Low wall loc.agilityarena_lowwall	1 stat.agility				5
+2785 9568 3	2792 9568 3	Jump-on Pillar loc.agilityarena_pillar_top	1 stat.agility				9
+2792 9568 3	2785 9568 3	Jump-on Pillar loc.agilityarena_pillar_top	1 stat.agility				9
+2783 9581 3	2783 9588 3	Walk-on Balancing rope loc.agilityarena_ropebalance	1 stat.agility				9
+2783 9588 3	2783 9581 3	Walk-on Balancing rope loc.agilityarena_ropebalance	1 stat.agility				9
+2785 9592 3	2792 9592 3	Climb-across Hand holds loc.agilityarena_handholds	20 stat.agility				10
+2792 9592 3	2785 9592 3	Climb-across Hand holds loc.agilityarena_handholds	20 stat.agility				10
+2796 9546 3	2803 9546 3	Walk-across Balancing ledge loc.agilityarena_ledgebalance	1 stat.agility				9
+2803 9546 3	2796 9546 3	Walk-across Balancing ledge loc.agilityarena_ledgebalance2	1 stat.agility				9
+2794 9548 3	2794 9555 3	Walk-on Balancing rope loc.agilityarena_ropebalance	1 stat.agility				9
+2794 9555 3	2794 9548 3	Walk-on Balancing rope loc.agilityarena_ropebalance	1 stat.agility				9
+2794 9558 3	2794 9567 3	Swing-across Monkey bars loc.agilityarena_monkeybars_end	1 stat.agility				13
+2794 9567 3	2794 9558 3	Swing-across Monkey bars loc.agilityarena_monkeybars_end	1 stat.agility				13
+2794 9581 3	2794 9588 3	Walk-on Log balance loc.agilityarena_logbalance3	1 stat.agility				9
+2794 9588 3	2794 9581 3	Walk-on Log balance loc.agilityarena_logbalance1	1 stat.agility				9
+2805 9548 3	2805 9555 3	Walk-on Log balance loc.agilityarena_logbalance3	1 stat.agility				9
+2805 9555 3	2805 9548 3	Walk-on Log balance loc.agilityarena_logbalance1	1 stat.agility				9
+2805 9561 3	2805 9564 3	Climb-over Low wall loc.agilityarena_lowwall	1 stat.agility				5
+2805 9564 3	2805 9561 3	Climb-over Low wall loc.agilityarena_lowwall	1 stat.agility				5
+2805 9570 3	2805 9577 3	Jump-on Pillar loc.agilityarena_pillar_top	1 stat.agility				9
+2805 9577 3	2805 9570 3	Jump-on Pillar loc.agilityarena_pillar_top	1 stat.agility				9
+2805 9582 3	2805 9587 3	Swing-on Rope swing loc.agilityarena_ropeswing	1 stat.agility				4
+2805 9587 3	2805 9582 3	Swing-on Rope swing loc.agilityarena_ropeswing	1 stat.agility				4
+# Grimstone Dungeon: uneven stone ledges to the frost dragons
+2902 10454 0	2902 10456 0	Climb Uneven stone ledges loc.grimstone_shortcut_south	83 stat.agility
+2902 10456 0	2902 10454 0	Climb Uneven stone ledges loc.grimstone_shortcut_south	83 stat.agility

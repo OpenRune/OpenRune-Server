@@ -90,11 +90,7 @@ class LibationBowlEvents : PluginScript() {
         val wineXpPerShard = if (libationSunfire == 1) 6.0 else 5.0
         val availableShards = inv.count("obj.blessed_bone_shard")
         val wineCharges = libationWineCharges
-        val prayerShardCapacity = player.prayerLvl / 2
-        val count = minOf(100, availableShards, wineCharges, prayerShardCapacity)
-        if (count <= 0) {
-            return
-        }
+        val count = minOf(100, availableShards, wineCharges)
         val consumedCount = player.countConsumed(count)
 
         player.anim("seq.human_pray_blessed_bone_shards_01")

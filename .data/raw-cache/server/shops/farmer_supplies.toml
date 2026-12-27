@@ -1,0 +1,54 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.farmer_supplies"
+name = "Farming Supplies"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 700
+delta = 10
+
+size = 7
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.dibber"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.rake"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.gardening_trowel"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.watering_can_0"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.plantpot_empty"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bucket_compost"
+count = 500
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.plant_cure"
+count = 500
+restockCycles = 100

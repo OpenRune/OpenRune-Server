@@ -10,7 +10,7 @@ sellMultiplier = 1200
 buyMultiplier = 700
 delta = 20
 
-size = 12
+size = 13
 
 protect = false
 runWeight = false
@@ -77,4 +77,3 @@ restockCycles = 10
 obj = "obj.pack_magic_imp_box"
 count = 3
 restockCycles = 10
-

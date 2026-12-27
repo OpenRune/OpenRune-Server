@@ -2,8 +2,6 @@ package org.rsmod.content.areas.misc.deathsoffice
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
@@ -160,7 +158,7 @@ class DeathsCofferScript @Inject constructor(private val marketPrices: MarketPri
         return (price * CREDIT_PERCENT / 100).coerceAtMost(MAX_CREDIT).toInt()
     }
 
-    private fun seq(name: String) = ServerCacheManager.getAnim(name.asRSCM(RSCMType.SEQ))
+    private fun seq(name: String) = ServerCacheManager.getAnim(name)
 
     private companion object {
         const val COFFER_LOC = "loc.death_coffer_access"

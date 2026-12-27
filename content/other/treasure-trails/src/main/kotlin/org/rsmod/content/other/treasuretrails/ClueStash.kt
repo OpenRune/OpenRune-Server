@@ -33,12 +33,8 @@ object ClueStash {
             }
     }
 
-    private val unitSteps: Map<Int, ClueStep> by lazy {
-        (TrailTiers.BEGINNER..MASTER)
-            .flatMap(ClueSteps::all)
-            .filter { it.hideyHole != null && it.outfits.isNotEmpty() }
-            .associateBy { checkNotNull(it.hideyHole).id }
-    }
+    private val unitSteps: Map<Int, Int>
+        get() = ClueSteps.hideyHoleSteps
 
     fun isUnit(loc: ObjectServerType): Boolean = loc.id in units && loc.id in unitSteps
 
@@ -119,7 +115,7 @@ object ClueStash {
     }
 
     private fun ProtectedAccess.deposit(loc: ObjectServerType) {
-        val outfits = unitSteps[loc.id]?.outfits ?: return
+        val outfits = unitSteps[loc.id]?.let { ClueSteps.step(it).outfits } ?: return
         val stash = player.invMap.getOrPut(INV)
         val pieces =
             outfits.firstNotNullOfOrNull { ClueOutfits.piecesIn(inv, it) }
@@ -212,7 +208,6 @@ object ClueStash {
         TrailTiers.varbit(checkNotNull(ServerCacheManager.getObject(loc.id)).multiVarBit)
 
     private const val TAKE_EQUIPPED = "varbit.option_hidey_holes_equipped"
-    private const val MASTER = 5
     private const val BEGINNER_CODE = 6
     private const val UNITS_PER_TIER = 32
     private const val SLOTS_PER_UNIT = 11

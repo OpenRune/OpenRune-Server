@@ -800,7 +800,7 @@ constructor(
     private fun npcIds(row: String): Set<Int> = McannonNpcsRow.getRow(row).npcs.map { it.id }.toSet()
 
     private fun objName(obj: String): String =
-        checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))).name
+        checkNotNull(ServerCacheManager.getItem(obj)).name
 
     private companion object {
         const val CANNONBALL = "obj.mcannonball"

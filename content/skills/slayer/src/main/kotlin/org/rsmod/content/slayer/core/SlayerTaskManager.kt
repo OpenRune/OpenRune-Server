@@ -250,7 +250,7 @@ object SlayerTaskManager {
     }
 
     fun isWildernessMaster(master: SlayerMastersRow): Boolean =
-        master.npcIds.any { it.id == "npc.slayer_master_7".asRSCM() }
+        master.npcIds.any { it.isType("npc.slayer_master_7") }
 
     fun isMortimerMaster(master: SlayerMastersRow): Boolean = MortimerAssignment.isMortimer(master)
 
@@ -295,7 +295,7 @@ object SlayerTaskManager {
     private fun moveLegacyStreak(player: Player, legacy: String, target: String) {
         val old = player.vars[legacy]
         if (old <= 0) return
-        val type = ServerCacheManager.getVarbit(target.asRSCM(RSCMType.VARBIT)) ?: return
+        val type = ServerCacheManager.getVarbit(target) ?: return
         val max = (1 shl (type.bits.last - type.bits.first + 1)) - 1
         val moved = maxOf(player.vars[target], old).coerceAtMost(max)
         VarPlayerIntMapSetter.set(player, target, moved)

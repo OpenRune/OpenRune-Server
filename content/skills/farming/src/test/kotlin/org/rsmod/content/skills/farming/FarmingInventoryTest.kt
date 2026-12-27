@@ -876,8 +876,8 @@ class FarmingInventoryTest {
             coords = patch.coords.first()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             statMap.setXP(STAT_FARMING, 13_034_431)
             statMap.setBaseLevel(STAT_FARMING, 99)
             statMap.setCurrentLevel(STAT_FARMING, 99)
@@ -906,7 +906,7 @@ class FarmingInventoryTest {
             planted(crop).copy(stage = crop.stages, produce = lives).also { state(it) }
         fun fill() { for (slot in 0 until 28) player.inv[slot] = InvObj(SPADE) }
         fun give(obj: String, count: Int = 1) {
-            val stackable = checkNotNull(ServerCacheManager.getItem(obj.asRSCM())).stackable
+            val stackable = checkNotNull(ServerCacheManager.getItem(obj)).stackable
             repeat(if (stackable) 1 else count) {
                 val slot = (0 until 28).first { player.inv[it] == null }
                 player.inv[slot] = InvObj(obj, if (stackable) count else 1)
@@ -915,7 +915,7 @@ class FarmingInventoryTest {
         fun op() { startOp(); finish() }
         private fun bound(): Pair<BoundLocInfo, ObjectServerType> {
             val name = patch.locs.first()
-            val type = checkNotNull(ServerCacheManager.getObject(name.asRSCM(RSCMType.LOC)))
+            val type = checkNotNull(ServerCacheManager.getObject(name))
             return BoundLocInfo(player.coords, LocEntity(type.id, 10, 0), 2, 1, 1, 0) to type
         }
         fun startOp() = start {

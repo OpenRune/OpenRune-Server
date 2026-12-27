@@ -192,3 +192,4 @@ inherit = "npc.elvarg"
 "param.defend_anim" = "seq.dragon_block"
 "param.death_anim" = "seq.dragon_death_elvarg"
 "param.death_sound" = "synth.dragon_death"
+"param.dropped_remains" = -1

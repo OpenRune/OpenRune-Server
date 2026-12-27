@@ -1,0 +1,61 @@
+[[npc]]
+id = "npc.vorkath_sleeping"
+inherit = "npc.vorkath_sleeping"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "South"
+defaultMode = "None"
+
+[npc.params]
+"param.boss_hp_bar_mode" = 0
+
+[[npc]]
+id = "npc.vorkath_sleeping_noop"
+inherit = "npc.vorkath_sleeping_noop"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "South"
+defaultMode = "None"
+
+[npc.params]
+"param.boss_hp_bar_mode" = 0
+
+[[npc]]
+id = "npc.vorkath"
+inherit = "npc.vorkath"
+moveRestrict = "NoMove"
+wanderRange = 0
+maxRange = 16
+respawnDir = "South"
+defaultMode = "None"
+
+[npc.params]
+"param.undead" = 1
+"param.killcount_varp" = "varp.total_vorkath_kills"
+"param.boss_hp_bar_mode" = 2
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 40
+"param.poison_immunity" = 1
+"param.venom_immunity" = 2
+"param.cannon_immunity" = 1
+"param.thrall_immunity" = 1
+
+[[npc]]
+id = "npc.vorkath_spawn"
+inherit = "npc.vorkath_spawn"
+wanderRange = 0
+maxRange = 16
+defaultMode = "None"
+
+[npc.params]
+"param.undead" = 1
+"param.death_anim" = "seq.ds2_spawn_death"
+"param.defend_anim" = "seq.ds2_spawn_defend"
+"param.defend_sound" = "synth.abyssal_leech_hit"
+"param.elemental_weakness_type" = 3
+"param.elemental_weakness_percent" = 50
+"param.freeze_resistance" = 100
+"param.poison_immunity" = 1
+"param.venom_immunity" = 2
+"param.cannon_immunity" = 1
+"param.thrall_immunity" = 1

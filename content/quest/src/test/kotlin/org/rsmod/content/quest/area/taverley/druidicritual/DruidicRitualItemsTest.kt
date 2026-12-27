@@ -135,13 +135,13 @@ class DruidicRitualItemsTest {
         assertEquals(1, player.inv.count(DruidicRitualItems.HOOD))
     }
 
-    private fun item(name: String) = checkNotNull(ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)))
+    private fun item(name: String) = checkNotNull(ServerCacheManager.getItem(name))
 
     @OptIn(InternalApi::class)
     private fun player() =
         Player().apply {
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(INV_SIZE))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", INV_SIZE)
+            worn = Inventory("inv.worn", 14)
         }
 
     companion object {

@@ -40,7 +40,7 @@ class Amoxliatl @Inject constructor(deps: BossDeps, private val locRepo: LocRepo
     override fun ScriptContext.startup() {
         BossCombat.register(this, spec, deps)
 
-        iceBlockType = ServerCacheManager.getNpc(ICE_BLOCK.asRSCM(RSCMType.NPC))!!
+        iceBlockType = ServerCacheManager.getNpc(ICE_BLOCK)!!
 
         val amoxliatlId = AMOXLIATL_NPC.asRSCM(RSCMType.NPC)
         onEvent<NpcStateEvents.Create> { if (npc.type.id == amoxliatlId) initAmoxliatl(npc) }

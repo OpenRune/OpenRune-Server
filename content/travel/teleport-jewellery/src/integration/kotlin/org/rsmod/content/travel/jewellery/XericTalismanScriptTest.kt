@@ -1,8 +1,6 @@
 package org.rsmod.content.travel.jewellery
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -140,10 +138,10 @@ class XericTalismanScriptTest {
         }
     }
 
-    private fun item(name: String) = checkNotNull(ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)))
+    private fun item(name: String) = checkNotNull(ServerCacheManager.getItem(name))
 
     private fun charged(count: Int): InvObj {
-        val bits = checkNotNull(ServerCacheManager.getVarObj("varobj.charges_16383".asRSCM(RSCMType.VAROBJ))).bits
+        val bits = checkNotNull(ServerCacheManager.getVarObj("varobj.charges_16383")).bits
         return InvObj(CHARGED, 1, 0.withBits(bits, count))
     }
 

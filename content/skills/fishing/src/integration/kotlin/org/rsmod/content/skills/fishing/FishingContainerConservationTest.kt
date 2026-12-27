@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.fishing
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -264,7 +262,7 @@ class FishingContainerConservationTest {
     }
 
     private fun GameTestScope.emptyIntoBank() {
-        val type = checkNotNull(ServerCacheManager.getItem(BARREL.asRSCM(RSCMType.OBJ)))
+        val type = checkNotNull(ServerCacheManager.getItem(BARREL))
         eventBus.publish(HeldBanksideEvents.Type(player, 0, type))
     }
 
@@ -281,7 +279,7 @@ class FishingContainerConservationTest {
     }
 
     private fun GameTestScope.press(component: String) {
-        player.ifButton(ServerCacheManager.fromComponent(component.asRSCM(RSCMType.COMPONENT)))
+        player.ifButton(ServerCacheManager.fromComponent(component))
         advance()
     }
 

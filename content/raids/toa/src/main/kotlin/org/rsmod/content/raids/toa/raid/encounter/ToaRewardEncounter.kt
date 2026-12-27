@@ -2,7 +2,6 @@ package org.rsmod.content.raids.toa.raid.encounter
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.droptable.DropRateModifiers
 import org.rsmod.api.instances.InstanceSession
@@ -152,7 +151,7 @@ class ToaRewardEncounter(
     private fun announceRare() {
         val winner = sarcophagusWinner ?: return
         val obj = sarcophagusObj ?: return
-        val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: return
+        val name = ServerCacheManager.getItem(obj)?.name ?: return
         for (player in players) {
             player.mes(
                 "<col=ef1020>${winner.displayName}</col> found something special: " +
@@ -167,7 +166,7 @@ class ToaRewardEncounter(
     }
 
     private fun locType(loc: String) =
-        checkNotNull(ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC)))
+        checkNotNull(ServerCacheManager.getObject(loc))
 
     private fun spawnOsmumten() {
         val tile = room.osmumtenTile ?: return

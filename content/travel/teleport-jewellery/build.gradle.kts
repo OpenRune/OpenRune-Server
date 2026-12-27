@@ -9,7 +9,6 @@ dependencies {
     implementation(projects.api.death)
     implementation(projects.api.generated)
     implementation(projects.api.player)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.repo)
     implementation(projects.content.quest)
     implementation(projects.content.skills.slayer)

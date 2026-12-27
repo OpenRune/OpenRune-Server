@@ -42,7 +42,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.grab(obj: Obj) {
-        val spellObj = ServerCacheManager.getItem(SPELL_OBJ.asRSCM(RSCMType.OBJ)) ?: return
+        val spellObj = ServerCacheManager.getItem(SPELL_OBJ) ?: return
         val spell = spells.getObjSpell(spellObj) ?: return
         val type = ServerCacheManager.getItem(obj.type) ?: return
         if (objInteractions.hasScriptedTake(obj, type)) {

@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -130,7 +129,7 @@ class FarmingWhiteTreeTest {
 
     private fun player(): Player = Player().apply {
         client = SilentClient()
-        inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+        inv = Inventory("inv.inv", 28)
         set(this, "varp.farming_growth_offset", 32)
     }
 

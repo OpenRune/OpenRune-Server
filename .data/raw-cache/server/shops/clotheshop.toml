@@ -10,7 +10,7 @@ sellMultiplier = 1000
 buyMultiplier = 550
 delta = 10
 
-size = 12
+size = 14
 
 protect = false
 runWeight = false
@@ -77,4 +77,3 @@ restockCycles = 100
 obj = "obj.priest_gown"
 count = 3
 restockCycles = 100
-

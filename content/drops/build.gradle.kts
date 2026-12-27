@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.areaChecker)
     implementation(projects.api.config)
     implementation(projects.api.death)
@@ -26,7 +25,6 @@ dependencies {
     implementation(projects.engine.objtx)
     implementation(projects.engine.plugin)
 
-    testImplementation(libs.mockk)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)
     testImplementation(projects.engine.annotations)

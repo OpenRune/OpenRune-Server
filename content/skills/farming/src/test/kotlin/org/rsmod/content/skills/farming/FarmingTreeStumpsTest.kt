@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -129,7 +128,7 @@ class FarmingTreeStumpsTest {
         @OptIn(InternalApi::class)
         val player = Player().apply {
             client = SilentClient()
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+            inv = Inventory("inv.inv", 28)
         }
 
         init {

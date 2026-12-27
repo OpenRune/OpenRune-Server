@@ -3,7 +3,10 @@ package org.rsmod.content.quest.area.lumbridge
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.InventoryServerType
+import dev.openrune.types.varp.VarpLifetime
 import dev.openrune.util.Wearpos
+import io.mockk.every
+import io.mockk.mockk
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -38,6 +41,7 @@ import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.interact.LocUInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -73,6 +77,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.entity.util.EntityFaceAngle
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.InvObj
@@ -208,11 +213,23 @@ class TheRestlessGhostInteractionTest {
         assertTrue(f.output().contains("Maybe I should open it first."))
     }
 
-    @Test fun `release overlaps scene transitions and defers rewards until the final fade ends`() {
+    @Test fun `skull commits on the next tick and rewards follow the final scene fade`() {
         val f = Fixture(TheRestlessGhostStage.SkullFound)
         f.useSkull("loc.openghostcoffin")
         f.untilPlacement()
+        assertEquals(1, f.player.inv.count("obj.ghostskull"))
+        assertEquals(TheRestlessGhostStage.SkullFound, f.quest.getQuestStage(f.player))
+        assertEquals(0, f.player.vars["varbit.restless_ghost_coffin_var"])
+        assertEquals(0, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
         f.tick()
+        assertEquals(0, f.player.inv.count("obj.ghostskull"))
+        assertEquals(TheRestlessGhostStage.Complete, f.player.vars["varp.prieststart"])
+        assertEquals(1, f.player.vars["varbit.restless_ghost_coffin_var"])
+        assertEquals(ReleaseScene.ReturnTile.packed, f.player.restlessGhostReturnTile)
+        assertEquals(1, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+        assertEquals(0, f.player.vars["varp.qp"])
+        assertEquals(0, f.player.statMap.getXP("stat.prayer"))
+        assertFalse(f.player.ui.containsModal("interface.questscroll"))
         assertEquals(1, f.player.vars["varbit.cutscene_status"])
         assertFalse(f.player.ui.containsModal("interface.chat_left"))
         repeat(2) { f.tick() }
@@ -232,7 +249,10 @@ class TheRestlessGhostInteractionTest {
         assertTrue(f.player.ui.containsModal("interface.chat_left"))
         repeat(2) { f.tick() }
         assertEquals(0, f.player.vars["varp.qp"])
+        assertEquals(1, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
         f.tick()
+        assertEquals(0, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+        assertTrue(f.player.ui.containsModal("interface.questscroll"))
         assertEquals(1, f.player.vars["varp.qp"])
         assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
         assertEquals(
@@ -241,7 +261,7 @@ class TheRestlessGhostInteractionTest {
         )
     }
 
-    @Test fun `cancelling an overlapping release restores world state at every transition boundary`() {
+    @Test fun `cancelling release restores world state and settles rewards once`() {
         for (ticks in 1..22) {
             val f = Fixture(TheRestlessGhostStage.SkullFound)
             f.useSkull("loc.openghostcoffin")
@@ -254,6 +274,13 @@ class TheRestlessGhostInteractionTest {
             assertEquals(0, f.player.vars["varbit.cutscene_status"], "tick $ticks")
             assertEquals(0, f.player.restlessGhostReturnTile, "tick $ticks")
             assertFalse(f.player.ui.containsOverlay("interface.fade_overlay"), "tick $ticks")
+            assertEquals(TheRestlessGhostStage.Complete, f.quest.getQuestStage(f.player))
+            assertEquals(0, f.player.inv.count("obj.ghostskull"))
+            assertEquals(0, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+            assertEquals(1, f.player.vars["varp.qp"])
+            assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
+            assertFalse(f.quest.completeDeferredQuest(f.access(), RESTLESS_GHOST_REWARDS_PENDING))
+            assertEquals(1, f.player.vars["varbit.quests_completed_count"])
         }
     }
 
@@ -300,25 +327,62 @@ class TheRestlessGhostInteractionTest {
         assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
     }
 
-    @Test fun `interrupting the skull hand-in completes the quest and rewards only once`() {
-        for (duringScene in listOf(false, true)) {
-            val f = Fixture(TheRestlessGhostStage.SkullFound)
-            f.useSkull("loc.openghostcoffin")
-            f.untilPlacement()
-            if (duringScene) f.tick()
-            assertEquals(0, f.player.inv.count("obj.ghostskull"))
-            assertEquals(if (duringScene) 1 else 0, f.player.vars["varbit.cutscene_status"])
-            assertFalse(f.quest.isQuestCompleted(f.player))
-            f.cancel()
-            assertTrue(f.quest.isQuestCompleted(f.player))
-            assertEquals(0, f.player.inv.count("obj.ghostskull"))
-            assertEquals(1, f.player.vars["varp.qp"])
-            assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
-            restoreRestlessGhostLogin(f.player)
-            f.quest.completeQuest(f.access())
-            assertEquals(1, f.player.vars["varp.qp"])
-            assertEquals(1125, f.player.statMap.getXP("stat.prayer"))
+    @Test fun `interruption before skull commit preserves the item and progress`() {
+        val f = Fixture(TheRestlessGhostStage.SkullFound)
+        f.useSkull("loc.openghostcoffin")
+        f.untilPlacement()
+        f.cancel()
+        assertEquals(1, f.player.inv.count("obj.ghostskull"))
+        assertEquals(TheRestlessGhostStage.SkullFound, f.quest.getQuestStage(f.player))
+        assertEquals(0, f.player.vars["varbit.restless_ghost_coffin_var"])
+        assertEquals(0, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+        assertEquals(0, f.player.vars["varp.qp"])
+        assertEquals(0, f.player.statMap.getXP("stat.prayer"))
+    }
+
+    @Test fun `a skull removed during placement cannot complete the quest`() {
+        val f = Fixture(TheRestlessGhostStage.SkullFound)
+        f.useSkull("loc.openghostcoffin")
+        f.untilPlacement()
+        f.player.inv[0] = null
+        f.tick()
+        assertEquals(TheRestlessGhostStage.SkullFound, f.quest.getQuestStage(f.player))
+        assertEquals(0, f.player.vars["varbit.restless_ghost_coffin_var"])
+        assertEquals(0, f.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+        assertEquals(0, f.player.vars["varp.qp"])
+        assertEquals(0, f.player.statMap.getXP("stat.prayer"))
+    }
+
+    @OptIn(InternalApi::class)
+    @Test fun `saved pending completion survives a new player and is claimed once`() {
+        val f = Fixture(TheRestlessGhostStage.SkullFound)
+        f.useSkull("loc.openghostcoffin")
+        f.untilPlacement()
+        f.tick()
+        val saved = f.player.vars.backing.filterKeys {
+            ServerCacheManager.getVarp(it)?.scope == VarpLifetime.Perm
         }
+        f.cancel()
+        val restored = Fixture()
+        restored.player.vars.backing.putAll(saved)
+        restored.player.coords = CoordGrid(2000, 8000)
+        assertEquals(TheRestlessGhostStage.Complete, restored.quest.getQuestStage(restored.player))
+        assertEquals(1, restored.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+        assertEquals(0, restored.player.vars["varp.qp"])
+        restored.login()
+        assertEquals(ReleaseScene.ReturnTile, restored.player.coords)
+        assertEquals(0, restored.player.restlessGhostReturnTile)
+        assertTrue(restored.player.ui.containsModal("interface.questscroll"))
+        assertFalse(restored.player.ui.containsOverlay("interface.fade_overlay"))
+        assertEquals(1, restored.player.vars["varp.qp"])
+        assertEquals(1125, restored.player.statMap.getXP("stat.prayer"))
+        assertEquals(0, restored.player.vars[RESTLESS_GHOST_REWARDS_PENDING])
+        restored.player.ifClose(restored.events)
+        restored.login()
+        assertFalse(restored.player.ui.containsModal("interface.questscroll"))
+        assertEquals(1, restored.player.vars["varp.qp"])
+        assertEquals(1125, restored.player.statMap.getXP("stat.prayer"))
+        assertEquals(1, restored.player.vars["varbit.quests_completed_count"])
     }
 
     @Test fun `closing a reward scroll preserves a fade owned by an active scene`() {
@@ -406,7 +470,7 @@ class TheRestlessGhostInteractionTest {
             val locs = LocRepository(clock, LocRegistry(storage, normal,
                 LocRegistryRegion(updates, collision, storage, regions)), regions)
             npcRepo = NpcRepository(clock, npcRegistry, npcs)
-            val scene = TheRestlessGhostCutscene(quest, RegionRepository(regions), npcRepo, locs, WorldRepository(updates))
+            val scene = TheRestlessGhostCutscene(RegionRepository(regions), npcRepo, locs, WorldRepository(updates))
             val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
             with(scene) { scripts.register() }
             with(TheRestlessGhostScenery(quest, locs, npcRepo, WorldRepository(updates), scene,
@@ -433,6 +497,21 @@ class TheRestlessGhostInteractionTest {
             dispatch(NpcEvents.Op1(npc))
         }
 
+        fun login() {
+            val loginEvents = EventBus()
+            val factory = mockk<ProtectedAccessContextFactory>()
+            every { factory.create() } returns context
+            val plugin = TheRestlessGhost(
+                RegionRepository(regions), npcRepo, mockk(), mockk(),
+                AiPlayerInteractions(loginEvents, PlayerList()), ProtectedAccessLauncher(factory),
+            )
+            with(plugin) {
+                ScriptContext(loginEvents, CheatCommandMap(), EngineQueueCache()).startup()
+            }
+            loginEvents.publish(SessionStateEvent.PrepareLogin(player))
+            loginEvents.publish(SessionStateEvent.Login(player))
+        }
+
         fun timer(symbol: String) {
             events.publish(PlayerTimerEvent.Soft(player, symbol.asRSCM()))
         }
@@ -451,7 +530,7 @@ class TheRestlessGhostInteractionTest {
         fun useSkull(symbol: String) {
             player.inv[0] = InvObj("obj.ghostskull", 1)
             val event = LocTInteractions(events).opTrigger(player, loc(symbol, CoordGrid(3248, 3190)),
-                checkNotNull(ServerCacheManager.getItem("obj.ghostskull".asRSCM())),
+                checkNotNull(ServerCacheManager.getItem("obj.ghostskull")),
                 ServerCacheManager.fromComponent("component.inventory:items"), 0)
             dispatch(checkNotNull(event))
         }
@@ -544,7 +623,7 @@ class TheRestlessGhostInteractionTest {
         fun output() = client.messages.joinToString("\n")
 
         private fun loc(symbol: String, coords: CoordGrid): BoundLocInfo {
-            val type = checkNotNull(ServerCacheManager.getObject(symbol.asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getObject(symbol))
             return BoundLocInfo(LocInfo(2, coords, LocEntity(type.id, 10, 2)), type)
         }
     }

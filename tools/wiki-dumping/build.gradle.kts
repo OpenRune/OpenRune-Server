@@ -13,8 +13,8 @@ dependencies {
     implementation(libs.jackson.module.kotlin)
     implementation(libs.or2.all.cache)
     implementation(libs.or2.wiki)
-    implementation("io.ktor:ktor-client-cio:3.3.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation(libs.ktor.client.cio)
+    implementation(libs.kotlin.coroutines.core)
 }
 
 tasks.register<JavaExec>("reformatDropTables") {

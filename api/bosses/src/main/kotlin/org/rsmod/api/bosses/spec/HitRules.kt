@@ -29,10 +29,12 @@ sealed interface IncomingAction {
     data class DivideMinOne(val divisor: Int, override val style: HitType? = null) : IncomingAction
 
     /**
-     * Raises a hit below [percent] of the attacker's max hit to a roll between that floor and the
-     * max. Only [HitType.Ranged] and [HitType.Melee] have a player max hit to measure against.
+     * Raises a hit below [percent] of the attacker's max hit to that floor. Only [HitType.Ranged] and [HitType.Melee] have a player max hit to measure against.
      */
     data class FloorPercentOfMaxHit(val percent: Int, override val style: HitType) : IncomingAction
+
+    /** Raises the hit to everything the boss has left. */
+    data class Lethal(override val style: HitType? = null) : IncomingAction
 
     /** Runs [effect] with the attacker as the target, before the hit's damage is settled. */
     data class Run(val effect: Effect) : IncomingAction {

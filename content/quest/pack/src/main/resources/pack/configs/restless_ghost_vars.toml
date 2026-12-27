@@ -22,3 +22,9 @@ isServerOnly = true
 id = "varp.quest_scroll_closes_fade"
 scope = "Temp"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.restless_ghost_rewards_pending"
+scope = "Perm"
+transmit = "Never"

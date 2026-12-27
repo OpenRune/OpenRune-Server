@@ -117,7 +117,7 @@ class ChargeChainTest {
     private fun id(name: String): Int = name.asRSCM(RSCMType.OBJ)
 
     private fun inventory(vararg objs: String): Inventory {
-        val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
+        val type = checkNotNull(ServerCacheManager.getInventory("inv.inv"))
         val inv = Inventory(type, arrayOfNulls(28))
         objs.forEachIndexed { slot, obj -> inv[slot] = InvObj(obj) }
         return inv

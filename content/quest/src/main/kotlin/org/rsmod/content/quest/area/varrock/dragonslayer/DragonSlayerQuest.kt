@@ -1,5 +1,6 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
+import dev.openrune.ServerCacheManager
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -14,6 +15,7 @@ import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.ScriptContext
 
 class DragonSlayerQuest :
@@ -30,6 +32,7 @@ class DragonSlayerQuest :
         ItemRewardDisplay(ELVARGS_HEAD, zoom = 400),
         questVarbit = "varbit.dragon_slayer_progress",
     ) {
+    private val beerGlass = checkNotNull(ServerCacheManager.getItem("obj.beer_glass"))
 
     override fun ScriptContext.init() {
         check(quest.maxSteps == STAGE_COMPLETE) {
@@ -654,12 +657,12 @@ class DragonSlayerQuest :
 
     suspend fun Dialogue.oracleRiddle() {
         chatPlayer(quiz, "I seek a piece of the map to the island of Crandor.")
+        player.secretTold = 1
         chatNpc(
             neutral,
             "The map's behind a door below, but entering is rather tough. This is what you need " +
                 "to know: You must use the following stuff.",
         )
-        player.secretTold = 1
         chatNpc(
             neutral,
             "First, a drink used by a mage. Next, some worm string, changed to sheet. Then, a " +
@@ -687,8 +690,9 @@ class DragonSlayerQuest :
      * Puts [obj] into Thalzar's door. Returns true once the fourth item is in, so the caller
      * opens the door straight away.
      */
-    fun ProtectedAccess.putInMagicDoor(obj: String): Boolean {
-        if (!isCollectingMap(player) || isComplete(player)) {
+    fun ProtectedAccess.putInMagicDoor(obj: String, slot: Int): Boolean {
+        if (!isCollectingMap(player) || isComplete(player) || player.secretTold != 1) {
+            // UNVERIFIED: Refusal text before the Oracle riddle (guess).
             mes("Nothing interesting happens.")
             return false
         }
@@ -706,7 +710,16 @@ class DragonSlayerQuest :
             mes("Nothing interesting happens.")
             return false
         }
-        if (invDel(inv, obj, 1).failure) {
+        val handIn =
+            if (obj == MIND_BOMB) {
+                if (!inv[slot].isType(MIND_BOMB)) {
+                    return false
+                }
+                invReplaceSlot(inv, slot, 1, beerGlass)
+            } else {
+                invDel(inv, obj, 1)
+            }
+        if (handIn.failure) {
             return false
         }
         when (obj) {

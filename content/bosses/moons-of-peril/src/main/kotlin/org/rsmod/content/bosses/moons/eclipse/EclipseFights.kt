@@ -215,7 +215,7 @@ constructor(
 
     private fun hideClone(clone: Npc) {
         if (!clone.isValidTarget()) return
-        val type = ServerCacheManager.getNpc(INVISIBLE_MOON.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(INVISIBLE_MOON) ?: return
         clone.transmog(type, Int.MAX_VALUE)
     }
 
@@ -297,7 +297,7 @@ constructor(
     }
 
     fun hideMoon(npc: Npc) {
-        val type = ServerCacheManager.getNpc(INVISIBLE_MOON.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(INVISIBLE_MOON) ?: return
         npc.transmog(type, Int.MAX_VALUE)
     }
 

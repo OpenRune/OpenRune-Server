@@ -68,7 +68,11 @@ constructor(private val charges: CombatChargeManager, private val objCharges: Ob
             if (varobj != null) {
                 if (full) {
                     val max = type.maxCharges
-                    objCharges.addCharges(player.worn, Wearpos.RightHand.slot, max, varobj, max)
+                    val result = objCharges.addCharges(player.worn, Wearpos.RightHand.slot, max, varobj, max)
+                    if (result is ObjChargeManager.Charge.Success.AddChangeObj) {
+                        // UNVERIFIED: Appearance packet when first cast changes a full staff (cache variants).
+                        rebuildAppearance()
+                    }
                 }
                 val chargeResult = charges.attemptDetractWeapon(player, varobj)
                 if (chargeResult.isFailure()) {

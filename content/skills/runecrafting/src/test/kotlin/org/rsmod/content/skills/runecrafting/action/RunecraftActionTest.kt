@@ -27,6 +27,12 @@ import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftAether
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombination
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
+import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
+import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
+import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.magicImbueActive
+import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -137,6 +143,24 @@ class RunecraftActionTest {
     }
 
     @Test
+    fun `combinations without a talisman take nothing unless Magic Imbue is active`() {
+        val f = Fixture(success = true)
+        repeat(2) { f.give(EssencePouch.PURE_ESSENCE) }
+        f.give("obj.waterrune", 3)
+        val before = f.snapshot()
+        f.combo()
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
+
+        f.player.magicImbueActive = 1
+        f.combo()
+        assertEquals(2, f.count("obj.mistrune"))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(160, f.fineXp())
+    }
+
+    @Test
     fun `aether extract is consumed for its incremental rune bonus`() {
         val baseline = Fixture()
         val boosted = Fixture()
@@ -153,6 +177,64 @@ class RunecraftActionTest {
         assertEquals(0, boosted.count("obj.scar_extract_scarred"))
     }
 
+    @Test
+    fun `banked pouch does not supply essence to the altar`() {
+        val f = Fixture()
+        val player = f.player
+        val mediumPouch = checkNotNull(Tier.Medium.degradedItem)
+        val essence = EssencePouch.PURE_ESSENCE
+        f.give(Tier.Small.intactItem)
+        f.run { bank[0] = InvObj(mediumPouch) }
+        EssencePouch.depositUpTo(player, Tier.Medium, 3)
+        EssencePouch.setStoredEssenceType(player, Tier.Medium, essence)
+
+        assertEquals(0, EssencePouch.storedAmountForType(player, essence))
+        assertEquals(0, EssencePouch.removeStoredForType(player, essence, 3))
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+        assertEquals(essence, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+
+        f.give(essence)
+        f.air()
+        assertEquals(10, f.count(AIR))
+        assertEquals(0, f.count(essence))
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+    }
+
+    @Test
+    fun `repair preserves essence in degraded and intact pouches`() {
+        val f = Fixture()
+        val player = f.player
+        player.mediumPouchDegradeThreshold = 400
+        player.largePouchDegradeThreshold = 400
+        player.giantPouchDegradeThreshold = 100
+        f.give(checkNotNull(Tier.Medium.degradedItem))
+        f.give(Tier.Giant.intactItem)
+        f.fill()
+
+        EssencePouch.depositUpTo(player, Tier.Medium, 3)
+        EssencePouch.setStoredEssenceType(player, Tier.Medium, EssencePouch.PURE_ESSENCE)
+        EssencePouch.depositUpTo(player, Tier.Giant, 5)
+        EssencePouch.setStoredEssenceType(player, Tier.Giant, EssencePouch.DAEYALT_ESSENCE)
+
+        f.run {
+            bank[0] = InvObj(checkNotNull(Tier.Large.degradedItem))
+            repeat(2) {
+                EssencePouch.repairPouches(this, includeColossal = false)
+
+                assertEquals(Tier.Medium.intactItem.asRSCM(), inv[0]?.id)
+                assertEquals(Tier.Giant.intactItem.asRSCM(), inv[1]?.id)
+                assertEquals(Tier.Large.intactItem.asRSCM(), bank[0]?.id)
+                assertEquals(0, player.mediumPouchDegradeThreshold)
+                assertEquals(0, player.largePouchDegradeThreshold)
+                assertEquals(0, player.giantPouchDegradeThreshold)
+                assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+                assertEquals(5, EssencePouch.storedAmount(player, Tier.Giant))
+                assertEquals(EssencePouch.PURE_ESSENCE, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+                assertEquals(EssencePouch.DAEYALT_ESSENCE, EssencePouch.storedEssenceTypeName(player, Tier.Giant))
+            }
+        }
+    }
+
     @OptIn(InternalApi::class)
     private class Fixture(success: Boolean = true) {
         val player = Player().apply {
@@ -162,8 +244,8 @@ class RunecraftActionTest {
             assignUid()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28).also { it.owner = this }
+            worn = Inventory("inv.worn", 14)
             statMap.setXP(STAT, 13_034_431)
             statMap.setBaseLevel(STAT, 99)
             statMap.setCurrentLevel(STAT, 99)
@@ -245,7 +327,7 @@ class RunecraftActionTest {
             }
             val oldStorage = InvVirtualStorageHolder.instance
             RESTORED += { InvVirtualStorageHolder.instance = oldStorage }
-            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
+            with(InvTransactionsScript(PlayerItemStorage(setOf(EssencePouchStorageHook())))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }
         }

@@ -1,5 +1,6 @@
 package org.rsmod.content.slayer
 
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
@@ -27,6 +28,18 @@ import org.rsmod.content.slayer.dialogue.masters.TuradelDialogue.start as turael
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+
+private val SLAYER_SHOP_ITEM_EVENTS =
+    arrayOf(
+        IfEvent.Op1,
+        IfEvent.Op2,
+        IfEvent.Op3,
+        IfEvent.Op4,
+        IfEvent.Op5,
+        IfEvent.Op6,
+        IfEvent.Op9,
+        IfEvent.Op10,
+    )
 
 class SlayerEvents @Inject constructor(
     private val shops: Shops,
@@ -89,6 +102,7 @@ class SlayerEvents @Inject constructor(
             buyPercentage = 60.0,
             sellPercentage = 100.0,
             changePercentage = 0.1,
+            itemEvents = SLAYER_SHOP_ITEM_EVENTS,
         )
     }
 

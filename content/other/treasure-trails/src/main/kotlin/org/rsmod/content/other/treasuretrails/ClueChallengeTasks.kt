@@ -1,8 +1,6 @@
 package org.rsmod.content.other.treasuretrails
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.death.NpcDeathKillContext
@@ -146,7 +144,7 @@ object ClueChallengeTasks {
             BURN_TASKS[context.log]?.let { complete(player, it) }
         }
         if (context !is SkillingActionContext.Product || context.isBonus) return
-        val name = ServerCacheManager.getItem(context.item.asRSCM(RSCMType.OBJ))?.name
+        val name = ServerCacheManager.getItem(context.item)?.name
         PRODUCT_TASKS[context.item]?.let { complete(player, it) }
         GEAR_TASKS[context.item]?.let { if (it.worn(player)) complete(player, it.row) }
         when {

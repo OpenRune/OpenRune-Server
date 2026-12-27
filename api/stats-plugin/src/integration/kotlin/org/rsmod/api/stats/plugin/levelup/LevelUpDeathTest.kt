@@ -2,6 +2,9 @@ package org.rsmod.api.stats.plugin.levelup
 
 import com.google.inject.AbstractModule
 import com.google.inject.multibindings.Multibinder
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import net.rsprot.protocol.game.outgoing.sound.MidiJingle
 import org.junit.jupiter.api.Test
 import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathHook
@@ -67,8 +70,29 @@ class LevelUpDeathTest {
             assertEquals(0, player.vars["varbit.busy"])
         }
 
+    @Test
+    fun GameTestState.`two lethal hits during a level-up play the death jingle once`() =
+        runInjectedGameTest(GameTestScope::class, DeathHooks(), *SCRIPTS) {
+            player.setCurrentLevel("stat.hitpoints", HITPOINTS)
+            player.statAdvance("stat.attack", XP_TO_LEVEL_2, rate = 1.0, globalRate = 1.0)
+            repeat(2) { player.queueHit(1, HitType.Typeless, HITPOINTS, NoopPlayerHitModifier) }
+            advance()
+            assertEquals(0, player.hitpoints)
+
+            val jingles = mutableListOf<MidiJingle>()
+            repeat(10) {
+                advance()
+                jingles += client.filterIsInstance<MidiJingle>()
+            }
+
+            assertEquals(1, player.vars["varp.tracking_deaths"])
+            val deathJingleId = "jingle.death2".asRSCM(RSCMType.JINGLE)
+            assertEquals(listOf(deathJingleId to 4_718), jingles.map { it.id to it.lengthInMillis })
+        }
+
     private class DeathHooks : AbstractModule() {
         override fun configure() {
+            install(EveryLevelPopups())
             Multibinder.newSetBinder(binder(), PlayerDeathHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathPreDropHook::class.java)

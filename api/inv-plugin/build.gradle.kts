@@ -8,7 +8,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.cache)
     implementation(projects.api.generated)
     implementation(projects.api.config)

@@ -1,8 +1,6 @@
 package org.rsmod.api.player.stat
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.StatType
 import kotlin.math.absoluteValue
 import kotlin.math.max
@@ -103,7 +101,7 @@ public fun Player.statAdd(stat: String, constant: Int, percent: Int) {
 
     statMap.setCurrentLevel(stat, cappedLevel.toByte())
 
-    val statType = ServerCacheManager.getStats(stat.asRSCM(RSCMType.STAT)) ?: error("No stat found for $stat")
+    val statType = ServerCacheManager.getStats(stat) ?: error("No stat found for $stat")
 
     updateStat(stat)
 
@@ -176,7 +174,7 @@ public fun Player.statSub(stat: String, constant: Int, percent: Int) {
 
     statMap.setCurrentLevel(stat, cappedLevel.toByte())
 
-    val statType = ServerCacheManager.getStats(stat.asRSCM(RSCMType.STAT)) ?: error("No stat found for $stat")
+    val statType = ServerCacheManager.getStats(stat) ?: error("No stat found for $stat")
 
     updateStat(stat)
 
@@ -253,7 +251,7 @@ public fun Player.statHeal(internal: String, constant: Int, percent: Int) {
 
     statMap.setCurrentLevel(internal, cappedLevel.toByte())
 
-    val stat = ServerCacheManager.getStats(internal.asRSCM(RSCMType.STAT))
+    val stat = ServerCacheManager.getStats(internal)
         ?: error("No stat found for $internal")
 
     updateStat(internal)
@@ -296,7 +294,7 @@ public fun Player.statRandom(
 
 /** The odds [statRandom] rolls against. For an action that settles one outcome from several rolls. */
 public fun Player.statRate(internal: String, low: Int, high: Int, invisibleBoost: Int): Double {
-    val stat = ServerCacheManager.getStats(internal.asRSCM(RSCMType.STAT))
+    val stat = ServerCacheManager.getStats(internal)
         ?: error("No stat found for $internal")
 
     val visibleLevel = stat(internal)

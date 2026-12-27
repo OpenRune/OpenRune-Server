@@ -2,8 +2,6 @@ package org.rsmod.content.minigames.gauntlet
 
 import com.google.inject.AbstractModule
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -150,7 +148,7 @@ class GauntletItemsTest {
 
     private fun GameTestScope.crush(shard: String) {
         val pestle = checkNotNull(ServerCacheManager.getItem(player.inv[0]!!.id))
-        val target = checkNotNull(ServerCacheManager.getItem(shard.asRSCM(RSCMType.OBJ)))
+        val target = checkNotNull(ServerCacheManager.getItem(shard))
         player.withProtectedAccess {
             HeldUInteractions(eventBus).interact(this, inv, pestle, 0, target, 1)
         }

@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.runecrafting.magic
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCMType
-import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
@@ -26,7 +24,7 @@ class MagicImbueEvents @Inject constructor(
         }
 
         val spellObj =
-            ServerCacheManager.getItem("obj.82_magic_imbue".asRSCM(RSCMType.OBJ))
+            ServerCacheManager.getItem("obj.82_magic_imbue")
                 ?: return
         val spell = spells.getObjSpell(spellObj) ?: return
 
@@ -37,7 +35,7 @@ class MagicImbueEvents @Inject constructor(
 
     private fun ProtectedAccess.castMagicImbue() {
         val spellObj =
-            ServerCacheManager.getItem("obj.82_magic_imbue".asRSCM(RSCMType.OBJ))
+            ServerCacheManager.getItem("obj.82_magic_imbue")
                 ?: return
         val spell = spells.getObjSpell(spellObj) ?: return
 

@@ -406,6 +406,13 @@ endBit = 0
 
 [[varbit]]
 isServerOnly = true
+id = "varbit.herblore_amulet_chemistry_charges"
+varp = "varp.herblore_amulet_chemistry"
+startBit = 1
+endBit = 3
+
+[[varbit]]
+isServerOnly = true
 id = "varbit.slayer_combat_check"
 varp = "varp.slayer_player_state"
 startBit = 0

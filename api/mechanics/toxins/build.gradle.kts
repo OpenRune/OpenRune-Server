@@ -9,7 +9,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.attr)
     implementation(projects.api.config)
     implementation(projects.api.npc)

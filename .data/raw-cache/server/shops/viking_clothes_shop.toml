@@ -1,0 +1,124 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.viking_clothes_shop"
+name = "Yrsa's Accoutrements"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1300
+buyMultiplier = 700
+delta = 30
+
+size = 21
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.viking_top_blue"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_top_red"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_top_darkbrown"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_top_green"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_top_beige"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.vikingrobetop"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.vikingrobebottom"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.vikinghat"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.vikinggloves"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.vikingboots"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_brown"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_lightbrown"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_darkbrown"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_green"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_red"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_grey"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_tangerine"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_ocean"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_purple"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_pink"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.viking_cloak_black"
+count = 5
+restockCycles = 100

@@ -1,8 +1,6 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InventoryServerType
 import io.mockk.mockk
 import java.nio.file.Files
@@ -76,7 +74,7 @@ class PenetrationXpTest {
                 statMap.setCurrentLevel(HITPOINTS, 99.toByte())
             }
         val npc =
-            Npc(ServerCacheManager.getNpc("npc.bob".asRSCM(RSCMType.NPC))!!, CoordGrid.ZERO).apply {
+            Npc("npc.bob", CoordGrid.ZERO).apply {
                 slotId = 1
                 assignUid()
                 baseHitpointsLvl = 50
@@ -97,6 +95,7 @@ class PenetrationXpTest {
                 playerInteractions = mockk(relaxed = true),
                 playerTInteractions = mockk(relaxed = true),
                 pvpPlayerHitHooks = emptySet(),
+                enchantedBolts = mockk(relaxed = true),
             )
 
         init {

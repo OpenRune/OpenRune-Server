@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.duel_rottenfruitshop"
-name = "Pelters' Veg Stall"
+name = "Shop of Distaste"
 
 scope = "Shared"
 stack = "Always"

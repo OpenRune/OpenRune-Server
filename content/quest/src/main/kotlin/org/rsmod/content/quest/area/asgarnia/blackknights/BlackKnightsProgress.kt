@@ -31,7 +31,7 @@ internal object BlackKnightsProgress {
         (listOf(p.inv, p.worn) + p.invMap.values)
             .distinct()
             .filter {
-                it.type.scope == InvScope.Perm && it.type.id != "inv.gravestone_layout".asRSCM()
+                it.type.scope == InvScope.Perm && it.type.gameval != "inv.gravestone_layout"
             }
             .any { item in it }
 

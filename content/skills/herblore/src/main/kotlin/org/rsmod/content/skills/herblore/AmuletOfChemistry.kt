@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.herblore
 
 import org.rsmod.api.player.front
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.random.GameRandom
@@ -11,7 +12,7 @@ import org.rsmod.game.inv.isType
 object AmuletOfChemistry {
     const val PROC_CHANCE_PERCENT = 5
     const val MAX_CHARGES = 5
-    const val CHARGES_VARBIT = "varbit.charges_alchemists_amulet_quantity"
+    const val CHARGES_VARBIT = "varbit.herblore_amulet_chemistry_charges"
     const val STOP_ON_CRUMBLE_VARBIT = "varbit.alchemy_anim_toggles"
 
     const val AMULET = "obj.amulet_of_chemistry"
@@ -54,7 +55,10 @@ object AmuletOfChemistry {
     fun applyBrewOutput(player: Player, result: BrewResult) {
         if (!result.extraDoseApplied) return
         player.chemistryCharges = player.chemistryChargeCount() - 1
-        if (result.crumbled) player.front = null
+        if (result.crumbled) {
+            player.front = null
+            ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
+        }
     }
 
     /** Parses dose count from `obj.Ndose…` or `obj.name+N` potion ids. */

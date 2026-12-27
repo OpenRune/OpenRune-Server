@@ -15,7 +15,7 @@ import org.rsmod.api.death.UntradeableHandling
 
 public class WildernessDeathHook @Inject constructor() : PlayerDeathHook {
     override fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling? {
-        if (!context.inWilderness) return null
+        if (!context.inWilderness || context.isUIM) return null
         if (context.inInstance) return wildernessInstance(context)
         if (context.isPvpDeath) return wildernessPvpDeath(context)
         if (context.inRevenantCaves) return revenantCaves(context)

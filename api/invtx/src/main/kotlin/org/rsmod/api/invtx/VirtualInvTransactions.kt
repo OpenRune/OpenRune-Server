@@ -29,51 +29,66 @@ internal fun Player.invDelWithVirtualStorage(
         autoCommit: Boolean,
     ) -> TransactionResultList<InvObj>,
 ): TransactionResultList<InvObj> {
-    val storage = cachedPlayerItemStorage
-    if (ignoreVirtualStorage || !storage.isManaged(this, inv, type)) {
+    if (slot != null || ignoreVirtualStorage) {
         return raw(inv, type, count, slot, strict, placehold, autoCommit)
+    }
+    val storage = cachedPlayerItemStorage
+    if (!storage.isManaged(this, inv, type)) {
+        return raw(inv, type, count, null, strict, placehold, autoCommit)
     }
 
     val physical = inv.physicalCount(type)
     val virtual = storage.additionalCount(this, inv, type)
-    val total = physical + virtual
-
-    if (strict && total < count) {
-        return raw(inv, type, count, slot, strict, placehold, autoCommit)
-    }
-
     val policy = storage.consumePolicy(this, inv, type)
     val (fromInv, fromStorage) =
         when (policy) {
             VirtualItemConsumePolicy.InventoryFirst -> {
-                minOf(count, physical) to (count - minOf(count, physical))
+                val fromSlots = minOf(count, physical)
+                fromSlots to minOf(count - fromSlots, virtual)
             }
             VirtualItemConsumePolicy.StorageFirst -> {
                 val fromStore = minOf(count, virtual)
-                (count - fromStore) to fromStore
+                minOf(count - fromStore, physical) to fromStore
             }
         }
 
-    if (fromInv > 0) {
-        val invResult = raw(inv, type, fromInv, slot, true, placehold, autoCommit)
-        if (invResult.failure) {
-            return invResult
-        }
-        if (fromStorage <= 0) {
-            return invResult.withCompletedCount(count)
-        }
-        val removed = storage.removeFromStorage(this, inv, type, fromStorage)
-        if (removed < fromStorage) {
-            return invResult
-        }
-        return invResult.withCompletedCount(count)
+    if (fromStorage <= 0 || (strict && fromInv + fromStorage < count)) {
+        return raw(inv, type, count, null, strict, placehold, autoCommit)
     }
 
-    val removed = storage.removeFromStorage(this, inv, type, fromStorage)
-    if (removed < fromStorage) {
-        return raw(inv, type, count, slot, strict, placehold, autoCommit)
+    val before = if (!autoCommit && fromInv > 0) inv.objs.copyOf() else null
+    val result =
+        if (fromInv > 0) {
+            val invResult = raw(inv, type, fromInv, null, true, placehold, false)
+            if (invResult.failure) {
+                return invResult
+            }
+            invResult.withCounts(count, fromInv + fromStorage)
+        } else {
+            invTransaction(inv, autoCommit = false) {
+                execute { TransactionResult.Ok(count, fromStorage) }
+            }
+        }
+    if (result.failure) {
+        return result
     }
-    return virtualOnlyTransactionResult(count, autoCommit)
+
+    result.wrapInventoryCommit { commit ->
+        if (!autoCommit) {
+            check(before == null || before.contentEquals(inv.objs)) {
+                "Inventory changed before the deferred delete of $type."
+            }
+            check(storage.additionalCount(this, inv, type) >= fromStorage) {
+                "Not enough $type in storage to commit the deferred delete."
+            }
+        }
+        commit()
+        debitVirtualStorage(inv, type, fromStorage)
+    }
+    if (autoCommit) {
+        result.commitAll()
+    }
+    return result
 }
 
 internal fun Player.invAddWithVirtualStorage(
@@ -104,39 +119,63 @@ internal fun Player.invAddWithVirtualStorage(
         return raw(inv, type, count, vars, slot, strict, cert, uncert, autoCommit)
     }
 
-    val redirected = storage.storeIncoming(this, inv, type, count)
-    val toInv = count - redirected
-    if (toInv <= 0) {
-        check(redirected == count) { "Partial virtual add redirect is not supported." }
-        return virtualOnlyTransactionResult(count, autoCommit)
+    val redirected = minOf(count, storage.incomingSpace(this, inv, type))
+    if (redirected <= 0) {
+        return raw(inv, type, count, vars, slot, strict, cert, uncert, autoCommit)
     }
-    return raw(inv, type, toInv, vars, slot, strict, cert, uncert, autoCommit)
-}
 
-private fun virtualOnlyTransactionResult(
-    count: Int,
-    autoCommit: Boolean,
-): TransactionResultList<InvObj> {
+    val toInv = count - redirected
     val result =
-        TransactionResultList<InvObj>(
-            output = { null },
-            inventories = emptyList(),
-            results = listOf(TransactionResult.Ok(requested = count, completed = count)),
-        )
+        if (toInv > 0) {
+            val invResult = raw(inv, type, toInv, vars, slot, strict, cert, uncert, false)
+            if (invResult.failure) {
+                return invResult
+            }
+            invResult.withCounts(count, redirected + invResult.completed())
+        } else {
+            TransactionResultList<InvObj>(
+                output = { null },
+                inventories = emptyList(),
+                results = listOf(TransactionResult.Ok(count, count)),
+            )
+        }
+    result.storeOnCommit {
+        val stored = storage.storeIncoming(this, inv, type, redirected)
+        check(stored == redirected) { "Storage took $stored of $type, $redirected were expected." }
+    }
     if (autoCommit) {
         result.commitAll()
     }
     return result
 }
 
-private fun TransactionResultList<InvObj>.withCompletedCount(
+private fun TransactionResultList<InvObj>.storeOnCommit(store: () -> Unit) {
+    val interceptor = commitInterceptor
+    commitInterceptor = { inventories, commit ->
+        if (interceptor == null) commit() else interceptor(inventories, commit)
+        store()
+    }
+}
+
+internal fun TransactionResultList<InvObj>.wrapInventoryCommit(action: (() -> Unit) -> Unit) {
+    val interceptor = commitInterceptor
+    commitInterceptor = { inventories, commit ->
+        if (interceptor == null) action(commit) else interceptor(inventories) { action(commit) }
+    }
+}
+
+internal fun Player.debitVirtualStorage(inv: Inventory, type: String, amount: Int) {
+    val removed = cachedPlayerItemStorage.removeFromStorage(this, inv, type, amount)
+    check(removed == amount) { "Storage gave $removed of $type, $amount were counted." }
+}
+
+private fun TransactionResultList<InvObj>.withCounts(
+    requested: Int,
     completed: Int,
-): TransactionResultList<InvObj> {
-    val requested = results.firstOrNull() as? TransactionResult.Ok ?: return this
-    return TransactionResultList(
+): TransactionResultList<InvObj> =
+    TransactionResultList(
         output = output,
         inventories = inventories,
-        results = listOf(TransactionResult.Ok(requested = requested.requested, completed = completed)),
+        results = listOf(TransactionResult.Ok(requested = requested, completed = completed)),
         err = err,
-    )
-}
+    ).also { it.commitInterceptor = commitInterceptor }

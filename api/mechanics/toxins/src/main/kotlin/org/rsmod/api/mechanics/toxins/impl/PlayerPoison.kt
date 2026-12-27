@@ -100,6 +100,9 @@ public object PlayerPoison {
     public fun tryPoison(player: Player, initialDamage: Int = 0, severity: Int = 0): Boolean =
         applyPoison(player, initialDamage, paramSeverity = severity)
 
+    public fun tryPoison(player: Player, severity: Int, notifyOnRefresh: Boolean): Boolean =
+        applyPoison(player, initialDamage = 0, paramSeverity = severity, notifyOnRefresh)
+
     /**
      * A single poison-type hitsplat using [initialDamage] as literal damage. Does not apply ongoing
      * poison (no severity varp, no timer, no game message). For scenery, traps, nettles, etc.
@@ -121,16 +124,12 @@ public object PlayerPoison {
         return false
     }
 
-    private fun applyPoison(player: Player, initialDamage: Int, paramSeverity: Int): Boolean {
-        if (PlayerVenom.isEnvenomed(player)) {
-            return false
-        }
-        if (ToxinImmunity.hasPoisonImmunity(player)) {
-            return false
-        }
-        if (hasWornPoisonEnvenomImmunity(player)) {
-            return false
-        }
+    private fun applyPoison(
+        player: Player,
+        initialDamage: Int,
+        paramSeverity: Int,
+        notifyOnRefresh: Boolean = true,
+    ): Boolean {
         val storedSeverity = when {
             paramSeverity > 0 -> paramSeverity
             initialDamage > 0 -> severityForInitialDamage(initialDamage)
@@ -138,21 +137,30 @@ public object PlayerPoison {
         }
         if (storedSeverity <= 0) return false
 
-        val incomingDamage = damageForSeverity(storedSeverity)
         val current = player.vars["varp.poison_severity"]
         if (current > 0) {
+            val incomingDamage = damageForSeverity(storedSeverity)
             val currentDamage = damageForSeverity(current)
             if (incomingDamage < currentDamage) return false
             if (incomingDamage == currentDamage && storedSeverity <= current) return false
         }
+        if (PlayerVenom.isEnvenomed(player)) return false
+        if (ToxinImmunity.hasPoisonImmunity(player)) return false
+        if (hasWornPoisonEnvenomImmunity(player)) return false
 
+        val starting = current <= 0
+        val notify = starting || notifyOnRefresh
         VarPlayerIntMapSetter.set(player, "varp.poison_severity", storedSeverity)
-        if (current <= 0) {
+        if (starting) {
             player.timer("timer.player_poison", TICK_INTERVAL)
         }
-        player.mes("You have been poisoned!", ChatType.Spam)
+        if (notify) {
+            player.mes("You have been poisoned!", ChatType.Spam)
+        }
         Toxin.syncStatusOrbs(player)
-        Toxin.restartPoisonBuff(player)
+        if (notify) {
+            Toxin.restartPoisonBuff(player)
+        }
         return true
     }
 

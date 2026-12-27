@@ -21,6 +21,7 @@ import org.rsmod.api.table.QuestRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.objtx.TransactionResultList
 
 const val QUEST_COMPLETE_JINGLE = "jingle.quest_complete_1"
 
@@ -177,17 +178,46 @@ data class Quest(
         return setQuestStage(access, attemptedStage.coerceIn(0, maxSteps))
     }
 
+    internal fun deferCompletion(access: ProtectedAccess, pendingVarp: String): Boolean {
+        if (isQuestCompleted(access.player)) return false
+        VarPlayerIntMapSetter.set(access.player, pendingVarp, 1)
+        storeQuestStage(access, maxSteps)
+        access.player.questState = maxSteps
+        return true
+    }
+
+    internal fun completeDeferredQuest(access: ProtectedAccess, pendingVarp: String): Boolean {
+        if (access.player.vars[pendingVarp] == 0) return false
+        check(isQuestCompleted(access.player))
+        if (!grantItemRewards(access, emptyList())) return false
+        VarPlayerIntMapSetter.set(access.player, pendingVarp, 0)
+        completedQuest(access, present = true)
+        return true
+    }
+
     fun completeQuest(
         access: ProtectedAccess,
         additionalRewards: List<InvObj> = emptyList(),
         onCompleted: ProtectedAccess.() -> Unit = {},
     ): Boolean = setQuestStage(access, maxSteps, additionalRewards, onCompleted)
 
+    internal fun commitCompletion(access: ProtectedAccess): Boolean =
+        !isQuestCompleted(access.player) &&
+            setQuestStage(access, maxSteps, emptyList(), present = false, onCompleted = {})
+
     fun setQuestStage(
         access: ProtectedAccess,
         newStage: Int,
         additionalRewards: List<InvObj> = emptyList(),
         onCompleted: ProtectedAccess.() -> Unit = {},
+    ): Boolean = setQuestStage(access, newStage, additionalRewards, present = true, onCompleted)
+
+    private fun setQuestStage(
+        access: ProtectedAccess,
+        newStage: Int,
+        additionalRewards: List<InvObj>,
+        present: Boolean,
+        onCompleted: ProtectedAccess.() -> Unit,
     ): Boolean {
         require(newStage in 0..maxSteps) { "Quest '$key' stage must be within 0..$maxSteps." }
         val oldStage = getQuestStage(access.player)
@@ -209,16 +239,31 @@ data class Quest(
 
         if (!wasCompleted && newStage >= maxSteps) {
             access.onCompleted()
-            completedQuest(access)
+            completedQuest(access, present)
         }
 
         return true
     }
 
+    fun canReceiveItemRewards(access: ProtectedAccess): Boolean =
+        itemRewards.isEmpty() ||
+            itemRewardTransaction(access, emptyList(), trackModifiedSlots = false).success
+
     private fun grantItemRewards(access: ProtectedAccess, additionalRewards: List<InvObj>): Boolean {
         if (itemRewards.isEmpty() && additionalRewards.isEmpty()) return true
-        val transaction = access.player.invTransaction(access.inv, autoCommit = false) {
-            val inventory = select(access.inv)
+        val transaction = itemRewardTransaction(access, additionalRewards, trackModifiedSlots = true)
+        if (transaction.failure) return false
+        transaction.commitAll()
+        return true
+    }
+
+    private fun itemRewardTransaction(
+        access: ProtectedAccess,
+        additionalRewards: List<InvObj>,
+        trackModifiedSlots: Boolean,
+    ): TransactionResultList<InvObj> =
+        access.player.invTransaction(access.inv, autoCommit = false) {
+            val inventory = select(access.inv, trackModifiedSlots)
             for (reward in additionalRewards) {
                 add(inventory, reward.id, reward.count, vars = reward.vars)
             }
@@ -226,10 +271,6 @@ data class Quest(
                 add(inventory, reward.id, reward.count, vars = reward.vars)
             }
         }
-        if (transaction.failure) return false
-        transaction.commitAll()
-        return true
-    }
 
     fun <T> attribute(
         name: String,
@@ -258,10 +299,26 @@ data class Quest(
         } as QuestAttribute<T>
     }
 
-    private fun completedQuest(access: ProtectedAccess) {
-
+    private fun completedQuest(access: ProtectedAccess, present: Boolean) {
         access.player.questPoints += questPoints
         access.player.questsCompleted++
+        if (present) {
+            presentCompletion(access, grantExperience = true)
+        } else {
+            grantCompletionExperience(access)
+        }
+    }
+
+    private fun grantCompletionExperience(access: ProtectedAccess) {
+        for ((skill, amount) in rewards.xp) {
+            access.statAdvance(skill, amount)
+        }
+    }
+
+    internal fun presentCompletion(access: ProtectedAccess) =
+        presentCompletion(access, grantExperience = false)
+
+    private fun presentCompletion(access: ProtectedAccess, grantExperience: Boolean) {
         access.mes("Congratulations, you've completed a quest: @q_mes@$displayName</col>")
 
         access.player.midiSong("midi.silence")
@@ -278,19 +335,19 @@ data class Quest(
         val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
         access.ifSetText(QUEST_REWARD_COMPONENTS[0], "$questPoints $questPointLabel")
 
-        val rewardLines = mutableListOf<String>()
+        if (grantExperience) grantCompletionExperience(access)
+        val rewardLines = rewards.leadingLines.toMutableList()
 
         rewards.xp.forEach { (skill, amount) ->
-            val stat = ServerCacheManager.getStats(skill.asRSCM(RSCMType.STAT))
+            val stat = ServerCacheManager.getStats(skill)
                 ?: error("No stat found for $skill")
 
-            access.statAdvance(skill, amount)
             val skillName = stat.displayName.replaceFirstChar { it.uppercase() }
             rewardLines.add("${"%,d".format(Locale.US, amount.toInt())} $skillName XP")
         }
 
         rewards.items.forEach { (item, amount) ->
-            val type = ServerCacheManager.getItem(item.asRSCM(RSCMType.OBJ)) ?: error("No item found for $item")
+            val type = ServerCacheManager.getItem(item) ?: error("No item found for $item")
             rewardLines.add(rewards.itemLabels[item] ?: "$amount x ${type.name}")
         }
 

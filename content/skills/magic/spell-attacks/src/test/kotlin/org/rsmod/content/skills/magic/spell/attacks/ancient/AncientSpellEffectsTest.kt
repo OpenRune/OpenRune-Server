@@ -248,6 +248,25 @@ internal class AncientSpellEffectsTest {
             assertEquals(16, target.freezeTimerInterval())
         }
 
+        @Test
+        fun `stun during a longer freeze keeps the freeze expiry`() {
+            val target = player(clock = 100)
+            CombatEffects.freeze(target, 32)
+            target.currentMapClock = 104
+            CombatEffects.stun(target, 8)
+            assertEquals(28, CombatEffects.frozenTicks(target))
+            assertEquals(112, target.actionDelay)
+        }
+
+        @Test
+        fun `stun outlasting a freeze extends it to the stun`() {
+            val target = player(clock = 100)
+            CombatEffects.freeze(target, 8)
+            target.currentMapClock = 104
+            CombatEffects.stun(target, 8)
+            assertEquals(8, CombatEffects.frozenTicks(target))
+        }
+
         @OptIn(InternalApi::class)
         private fun Player.freezeTimerInterval(): Int {
             val timer = "timer.combat_freeze".asRSCM(RSCMType.TIMER).toShort()

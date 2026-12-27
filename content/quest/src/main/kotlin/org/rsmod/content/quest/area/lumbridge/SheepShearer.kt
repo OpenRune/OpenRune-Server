@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.lumbridge
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.NpcUEvents
@@ -315,7 +313,7 @@ private fun ScriptContext.onNpcUseObj(
     obj: String,
     action: suspend ProtectedAccess.(NpcUEvents.Op) -> Unit,
 ) {
-    val npcType = checkNotNull(ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC))) { npc }
-    val objType = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))) { obj }
+    val npcType = checkNotNull(ServerCacheManager.getNpc(npc)) { npc }
+    val objType = checkNotNull(ServerCacheManager.getItem(obj)) { obj }
     onOpNpcU(npcType, objType, action)
 }

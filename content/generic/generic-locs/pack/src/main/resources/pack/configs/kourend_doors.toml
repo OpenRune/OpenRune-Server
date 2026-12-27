@@ -1,0 +1,273 @@
+[[object]]
+id = "loc.archeuus_door_double_left_turquoise"
+inherit = "loc.archeuus_door_double_left_turquoise"
+contentGroup = "content.closed_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_turquoise_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_left_turquoise_open"
+inherit = "loc.archeuus_door_double_left_turquoise_open"
+contentGroup = "content.opened_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_turquoise"
+"param.double_door_in_place" = true
+
+[[object]]
+id = "loc.archeuus_door_double_right_turquoise"
+inherit = "loc.archeuus_door_double_right_turquoise"
+contentGroup = "content.closed_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_turquoise_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_right_turquoise_open"
+inherit = "loc.archeuus_door_double_right_turquoise_open"
+contentGroup = "content.opened_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_turquoise"
+"param.double_door_in_place" = true
+
+[[object]]
+id = "loc.archeuus_door_double_left_green"
+inherit = "loc.archeuus_door_double_left_green"
+contentGroup = "content.closed_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_green_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_left_green_open"
+inherit = "loc.archeuus_door_double_left_green_open"
+contentGroup = "content.opened_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_green"
+"param.double_door_in_place" = true
+
+[[object]]
+id = "loc.archeuus_door_double_right_green"
+inherit = "loc.archeuus_door_double_right_green"
+contentGroup = "content.closed_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_green_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_right_green_open"
+inherit = "loc.archeuus_door_double_right_green_open"
+contentGroup = "content.opened_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_green"
+"param.double_door_in_place" = true
+
+# UNVERIFIED: red door swing and sound (matching cache models)
+[[object]]
+id = "loc.archeuus_door_double_left_red"
+inherit = "loc.archeuus_door_double_left_red"
+contentGroup = "content.closed_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_red_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: red door swing (matching cache models); manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_left_red_open"
+inherit = "loc.archeuus_door_double_left_red_open"
+contentGroup = "content.opened_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_red"
+"param.double_door_in_place" = true
+
+# UNVERIFIED: red door swing and sound (matching cache models)
+[[object]]
+id = "loc.archeuus_door_double_right_red"
+inherit = "loc.archeuus_door_double_right_red"
+contentGroup = "content.closed_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_red_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: red door swing (matching cache models); manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_right_red_open"
+inherit = "loc.archeuus_door_double_right_red_open"
+contentGroup = "content.opened_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_red"
+"param.double_door_in_place" = true
+
+[[object]]
+id = "loc.archeuus_door_double_left_blue"
+inherit = "loc.archeuus_door_double_left_blue"
+contentGroup = "content.closed_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_blue_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_left_blue_open"
+inherit = "loc.archeuus_door_double_left_blue_open"
+contentGroup = "content.opened_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_left_blue"
+"param.double_door_in_place" = true
+
+[[object]]
+id = "loc.archeuus_door_double_right_blue"
+inherit = "loc.archeuus_door_double_right_blue"
+contentGroup = "content.closed_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_blue_open"
+"param.double_door_in_place" = true
+"param.opensound" = "synth.nicedoor_open"
+"param.double_door_open_sound_radius" = 1
+
+# UNVERIFIED: manual close sound (shared door default)
+[[object]]
+id = "loc.archeuus_door_double_right_blue_open"
+inherit = "loc.archeuus_door_double_right_blue_open"
+contentGroup = "content.opened_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.archeuus_door_double_right_blue"
+"param.double_door_in_place" = true
+
+[[object]]
+id = "loc.wallkit_shayzien_door01_l"
+inherit = "loc.wallkit_shayzien_door01_l"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_l_open"
+
+[[object]]
+id = "loc.wallkit_shayzien_door01_l_open"
+inherit = "loc.wallkit_shayzien_door01_l_open"
+contentGroup = "content.opened_single_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_l"
+
+# UNVERIFIED: right single door swing (mirrored cache model)
+[[object]]
+id = "loc.wallkit_shayzien_door01_r"
+inherit = "loc.wallkit_shayzien_door01_r"
+contentGroup = "content.closed_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_r_open"
+
+# UNVERIFIED: right single door swing (mirrored cache model)
+[[object]]
+id = "loc.wallkit_shayzien_door01_r_open"
+inherit = "loc.wallkit_shayzien_door01_r_open"
+contentGroup = "content.opened_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_r"
+
+[[object]]
+id = "loc.wallkit_shayzien_door01_double_r"
+inherit = "loc.wallkit_shayzien_door01_double_r"
+contentGroup = "content.closed_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_double_r_open"
+
+[[object]]
+id = "loc.wallkit_shayzien_door01_double_r_open"
+inherit = "loc.wallkit_shayzien_door01_double_r_open"
+contentGroup = "content.opened_left_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_double_r"
+
+[[object]]
+id = "loc.wallkit_shayzien_door01_double_l"
+inherit = "loc.wallkit_shayzien_door01_double_l"
+contentGroup = "content.closed_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_double_l_open"
+
+[[object]]
+id = "loc.wallkit_shayzien_door01_double_l_open"
+inherit = "loc.wallkit_shayzien_door01_double_l_open"
+contentGroup = "content.opened_right_door"
+
+[object.params]
+"param.next_loc_stage" = "loc.wallkit_shayzien_door01_double_l"
+
+[[object]]
+id = "loc.fai_varrock_gate_l"
+inherit = "loc.fai_varrock_gate_l"
+contentGroup = "content.closed_left_picketgate"
+
+[object.params]
+"param.next_loc_stage" = "loc.fai_varrock_gate_lc"
+"param.opensound" = "synth.gate_open"
+
+# UNVERIFIED: manual close sound (shared gate sound)
+[[object]]
+id = "loc.fai_varrock_gate_lc"
+inherit = "loc.fai_varrock_gate_lc"
+contentGroup = "content.opened_left_picketgate"
+
+[object.params]
+"param.next_loc_stage" = "loc.fai_varrock_gate_l"
+"param.closesound" = "synth.gate_close"
+
+[[object]]
+id = "loc.fai_varrock_gate_r"
+inherit = "loc.fai_varrock_gate_r"
+contentGroup = "content.closed_right_picketgate"
+
+[object.params]
+"param.next_loc_stage" = "loc.fai_varrock_gate_rc"
+"param.opensound" = "synth.gate_open"
+
+# UNVERIFIED: manual close sound (shared gate sound)
+[[object]]
+id = "loc.fai_varrock_gate_rc"
+inherit = "loc.fai_varrock_gate_rc"
+contentGroup = "content.opened_right_picketgate"
+
+[object.params]
+"param.next_loc_stage" = "loc.fai_varrock_gate_r"
+"param.closesound" = "synth.gate_close"

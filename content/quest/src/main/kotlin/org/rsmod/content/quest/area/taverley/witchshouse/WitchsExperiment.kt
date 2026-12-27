@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.taverley.witchshouse
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
@@ -77,11 +75,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         for ((index, form) in FORMS.withIndex()) {
-            val type = checkNotNull(ServerCacheManager.getNpc(form.asRSCM(RSCMType.NPC)))
+            val type = checkNotNull(ServerCacheManager.getNpc(form))
             onNpcQueue(type, "queue.death") { shapeshift(index) }
             onAiTimer(form) { guard(npc) }
         }
-        val ball = checkNotNull(ServerCacheManager.getItem(BALL.asRSCM(RSCMType.OBJ)))
+        val ball = checkNotNull(ServerCacheManager.getItem(BALL))
         onOpObj3(ball) { grabBall(it.obj) }
         onPlayerQueue(DEAD_QUEUE) { finallyKilled() }
     }

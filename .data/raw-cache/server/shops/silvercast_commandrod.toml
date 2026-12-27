@@ -6,8 +6,8 @@ name = "Mysterious Stranger"
 scope = "Shared"
 stack = "Always"
 
-sellMultiplier = 750
-buyMultiplier = 100
+sellMultiplier = 1000
+buyMultiplier = 1000
 delta = 0
 
 size = 1

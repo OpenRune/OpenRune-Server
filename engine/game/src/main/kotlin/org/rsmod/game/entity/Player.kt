@@ -45,6 +45,7 @@ import org.rsmod.game.queue.EngineQueueList
 import org.rsmod.game.queue.EngineQueueType
 import org.rsmod.game.queue.PlayerQueueList
 import org.rsmod.game.queue.QueueCategory
+import org.rsmod.game.scene.SceneBuildArea
 import org.rsmod.game.seq.EntitySeq
 import org.rsmod.game.shop.Shop
 import org.rsmod.game.spot.EntitySpotanim
@@ -205,6 +206,7 @@ public class Player(
     public var createdAt: LocalDateTime? = null
     public var followCoord: CoordGrid = CoordGrid.NULL
     public var buildArea: CoordGrid = CoordGrid.NULL
+    public var sceneBuildArea: SceneBuildArea? = null
     public val visibleZoneKeys: IntList = IntArrayList()
     public var regionRebuildPending: Boolean = false
     public var lastMapBuildComplete: Int = Int.MIN_VALUE
@@ -242,6 +244,7 @@ public class Player(
     public val invMap: InventoryMap = InventoryMap()
     public val transmittedInvs: IntArraySet = IntArraySet()
     public val transmittedInvAddQueue: IntArraySet = IntArraySet()
+    private var afterInventoryOutput: (() -> Unit)? = null
     public var openedShop: Shop? = null
 
     // Cache for commonly accessed inventories
@@ -364,6 +367,9 @@ public class Player(
         get() = !isHaltMovementRequired()
 
     private fun isHaltMovementRequired(): Boolean {
+        if (forcedRoute) {
+            return false
+        }
         // It seems that only "old" interactions (active for > 1 cycle) will bypass this movement
         // restriction. This can be tested by starting an interaction and opening a modal on the
         // same cycle while having a pending queue. In that case, movement will be stopped until
@@ -513,6 +519,21 @@ public class Player(
     public fun engineQueueAreaExit(area: Short) {
         // We do not support "default" area engine queues - `args` not required.
         engineQueueList.add(EngineQueueType.AreaExit, args = null, label = area.toInt())
+    }
+
+    public fun afterInventoryUpdates(output: () -> Unit) {
+        val previous = afterInventoryOutput
+        afterInventoryOutput = if (previous == null) output else ({
+            previous()
+            output()
+        })
+    }
+
+    @InternalApi
+    public fun flushAfterInventoryUpdates() {
+        val output = afterInventoryOutput
+        afterInventoryOutput = null
+        output?.invoke()
     }
 
     @InternalApi

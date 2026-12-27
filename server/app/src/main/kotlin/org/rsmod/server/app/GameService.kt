@@ -23,6 +23,7 @@ constructor(
     private val logger = InlineLogger()
 
     private var excessCycleNanos = 0L
+    private var cyclesRun = 0L
     private val shutdownSignaled = AtomicBoolean(false)
 
     override suspend fun run() {
@@ -42,9 +43,16 @@ constructor(
             } else {
                 GAME_TICK_INTERVAL - elapsedMillis
             }
+        cyclesRun++
         if (overdue) {
-            logger.error {
-                "Cycle took too long (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms)"
+            if (cyclesRun <= STARTUP_GRACE_CYCLES) {
+                logger.debug {
+                    "Startup cycle took too long (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms)"
+                }
+            } else {
+                logger.error {
+                    "Cycle took too long (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms)"
+                }
             }
         } else {
             logger.trace { "Cycle took ${elapsedMillis}ms, sleep=${sleepTime}ms" }
@@ -89,5 +97,7 @@ constructor(
     private companion object {
         private const val GAME_TICK_INTERVAL = 600L
         private const val GAME_THREAD_NAME = "game"
+
+        private const val STARTUP_GRACE_CYCLES = 5L
     }
 }

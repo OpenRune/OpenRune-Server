@@ -31,13 +31,13 @@ internal class InstanceCreateScript @Inject constructor(
             row.enterLocObjects().forEach { loc ->
                 onOpLoc1(loc) {
                     val custom = objectHooks.getEnter(row.key)
-                    if (custom != null) custom() else instanceEntry(row.key)
+                    if (custom != null) custom(it.loc) else instanceEntry(row.key)
                 }
             }
             row.exitLocObjects().forEach { loc ->
                 onOpLoc1(loc) {
                     val custom = objectHooks.getExit(row.key)
-                    if (custom != null) custom() else leaveFlow()
+                    if (custom != null) custom(it.loc) else leaveFlow()
                 }
             }
         }

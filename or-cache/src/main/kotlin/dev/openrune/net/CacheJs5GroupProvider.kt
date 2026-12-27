@@ -120,8 +120,8 @@ object CacheJs5GroupProvider {
         var remaining = entry.payloadLength() - 1
 
         store.setByte(writeIndex++, entry.archive)
-        store.setShort(writeIndex, entry.group)
-        writeIndex += 2
+        store.setMedium(writeIndex, entry.group)
+        writeIndex += GROUP_SIZE
         store.setByte(writeIndex++, compression)
 
         var chunk = min(remaining, BYTES_BEFORE_BLOCK)
@@ -148,17 +148,18 @@ object CacheJs5GroupProvider {
     private const val OFFSET_SHIFT = 32
     private const val LENGTH_MASK = 0xFFFFFFFFL
     private const val BLOCK_SIZE = 512
-    private const val BLOCK_HEADER_SIZE = 1 + 2 + 1
+    private const val GROUP_SIZE = 3
+    private const val BLOCK_HEADER_SIZE = 1 + GROUP_SIZE + 1
     private const val BLOCK_DELIMITER_SIZE = 1
     private const val BYTES_BEFORE_BLOCK = BLOCK_SIZE - BLOCK_HEADER_SIZE
     private const val BYTES_AFTER_BLOCK = BLOCK_SIZE - BLOCK_DELIMITER_SIZE
 
     private val logger = InlineLogger()
 
-    private fun bitpack(archive: Int, group: Int): Int {
+    internal fun bitpack(archive: Int, group: Int): Int {
         require(archive and 0xFF.inv() == 0) { "invalid archive $archive:$group" }
-        require(group and 0xFFFF.inv() == 0) { "invalid group $archive:$group" }
+        require(group and 0xFFFFFF.inv() == 0) { "invalid group $archive:$group" }
 
-        return ((archive and 0xFF) shl 16) or (group and 0xFFFF)
+        return ((archive and 0xFF) shl 24) or (group and 0xFFFFFF)
     }
 }

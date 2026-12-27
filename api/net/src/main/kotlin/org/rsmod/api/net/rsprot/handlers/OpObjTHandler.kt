@@ -4,7 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
-import net.rsprot.protocol.game.incoming.objs.OpObjT
+import net.rsprot.protocol.game.incoming.objs.OpObjTV2
 import org.rsmod.api.net.rsprot.player.InterfaceEvents
 import org.rsmod.api.player.interact.ObjTInteractions
 import org.rsmod.api.player.output.clearMapFlag
@@ -25,13 +25,13 @@ constructor(
     private val eventBus: EventBus,
     private val objRegistry: ObjRegistry,
     private val objInteractions: ObjTInteractions,
-) : MessageHandler<OpObjT> {
+) : MessageHandler<OpObjTV2> {
     private val logger = InlineLogger()
 
-    private val OpObjT.asComponent: Component
+    private val OpObjTV2.asComponent: Component
         get() = Component(selectedInterfaceId, selectedComponentId)
 
-    override fun handle(player: Player, message: OpObjT) {
+    override fun handle(player: Player, message: OpObjTV2) {
         if (player.isDelayed) {
             player.clearMapFlag()
             return
@@ -50,7 +50,7 @@ constructor(
         val selectedObj =
             message.selectedObj
                 .takeIf { it != -1 }
-                ?.let { id -> ServerCacheManager.getItems().values.firstOrNull { it.id == id } }
+                ?.let { id -> ServerCacheManager.getItem(id) }
 
         val isValidInterface =
             player.ui.containsOverlay(interfaceType) || player.ui.containsModal(interfaceType)
@@ -85,7 +85,7 @@ constructor(
         player.interaction = interaction
         player.routeRequest = RouteRequestCoord(coords, clientRequest = true)
         player.tempMoveSpeed = speed
-        logger.debug { "OpObjT: obj=$obj, comsub=$comsub, component=$componentType" }
+        logger.debug { "OpObjTV2: obj=$obj, comsub=$comsub, component=$componentType" }
     }
 
     private fun findObj(player: Player, coords: CoordGrid, type: Int): Obj? =

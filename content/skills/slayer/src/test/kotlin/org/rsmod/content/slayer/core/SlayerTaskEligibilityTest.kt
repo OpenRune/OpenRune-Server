@@ -1,8 +1,6 @@
 package org.rsmod.content.slayer.core
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -77,7 +75,7 @@ class SlayerTaskEligibilityTest {
     }
 
     private fun stat(symbol: String) =
-        checkNotNull(ServerCacheManager.getStats(symbol.asRSCM(RSCMType.STAT)))
+        checkNotNull(ServerCacheManager.getStats(symbol))
 
     companion object {
         @JvmStatic

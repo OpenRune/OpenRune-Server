@@ -2,7 +2,6 @@ package org.rsmod.api.spells
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.rsmod.api.combat.commons.magic.MagicSpell
@@ -140,7 +139,7 @@ public class MagicSpellRegistry {
     // Since we use these objs for server-side validation, we replace it with the usable staff obj.
     private fun ItemServerType.toRequirementObj(): ItemServerType =
         if (isType("obj.pest_interface_staffs")) {
-            ServerCacheManager.getItem("obj.guthix_staff".asRSCM(RSCMType.OBJ))!!
+            ServerCacheManager.getItem("obj.guthix_staff")!!
         } else {
             this
         }

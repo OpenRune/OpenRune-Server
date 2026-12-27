@@ -83,6 +83,69 @@ weight = 8
 obj = "obj.nihil_shard"
 count = "85..95"
 
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.airrune"
+count = "123..10000"
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.firerune"
+count = "1..10000"
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.waterrune"
+count = "193..10000"
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.xbows_crossbow_bolts_runite_tipped_onyx_enchanted"
+count = "11..29"
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.cert_coal"
+count = "23..2354"
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.cert_runite_ore"
+count = "2..30"
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 32
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.coins"
+count = "8539..26748"
+
 [[tertiary]]
 numerator = 1
 denominator = 500
@@ -95,25 +158,4 @@ denominator = 45
 clue = "elite"
 
 
-# Unknown wiki drop rate: Air rune [main/Runes and ammunition/Uncommon]
-# Unknown wiki drop rate: Fire rune [main/Runes and ammunition/Uncommon]
-# Unknown wiki drop rate: Blood rune [main/Runes and ammunition/Common]
-# Unknown wiki drop rate: Death rune [main/Runes and ammunition/Common]
-# Unknown wiki drop rate: Water rune [main/Runes and ammunition/Uncommon]
-# Unknown wiki drop rate: Soul rune [main/Runes and ammunition/Common]
-# Unknown wiki drop rate: Dragon bolts (unf) [main/Runes and ammunition/Common]
-# Unknown wiki drop rate: Onyx bolts (e) [main/Runes and ammunition/Uncommon]
-# Unknown wiki drop rate: Steel cannonball [main/Runes and ammunition/Common]
-# Unknown wiki drop rate: Air orb [main/Resources/Common]
-# Unknown wiki drop rate: Coal [main/Resources/Uncommon]
-# Unknown wiki drop rate: Runite ore [main/Resources/Uncommon]
-# Unknown wiki drop rate: Uncut ruby [main/Resources/Common]
-# Unknown wiki drop rate: Uncut diamond [main/Resources/Common]
-# Unknown wiki drop rate: Wine of zamorak [main/Resources/Common]
-# Unknown wiki drop rate: Shark [main/Consumables/Common]
-# Unknown wiki drop rate: Prayer potion(4) [main/Consumables/Common]
-# Unknown wiki drop rate: Saradomin brew(4) [main/Consumables/Common]
-# Unknown wiki drop rate: Super restore(4) [main/Consumables/Common]
-# Unknown wiki drop rate: Coins [main/Other/Uncommon]
-# Unknown wiki drop rate: Ecumenical key shard [main/Other/Common]
 # Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (254 weight)

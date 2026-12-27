@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
@@ -14,8 +12,8 @@ import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Compa
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.MAZE_KEY
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.MELZAR_PIECE
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.ownsAny
+import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.loc.LocAngle
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -53,7 +51,7 @@ constructor(
         onOpLoc1(WARDROBE) { searchWardrobe() }
         onOpLoc1(BOOKSHELVES) { searchBookshelves() }
 
-        val melzar = ServerCacheManager.getNpc(MELZAR.asRSCM(RSCMType.NPC))!!
+        val melzar = ServerCacheManager.getNpc(MELZAR)!!
         onNpcHit(melzar) {
             if (gameRandom.of(MELZAR_SHOUT_CHANCE) == 0) {
                 npc.say(MELZAR_SHOUTS[gameRandom.of(MELZAR_SHOUTS.size)])
@@ -94,26 +92,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.passDoor(door: BoundLocInfo, openLeaf: String) {
-        swingThrough(locRepo, door, openLeaf, otherSide(door, coords), DOOR_SOUND)
-    }
-
-    private fun otherSide(door: BoundLocInfo, from: CoordGrid): CoordGrid {
-        val tile = door.coords
-        val (near, far) =
-            when (door.angle) {
-                LocAngle.West -> tile.translateX(-1) to tile
-                LocAngle.North -> tile to tile.translateZ(1)
-                LocAngle.East -> tile to tile.translateX(1)
-                LocAngle.South -> tile.translateZ(-1) to tile
-            }
-        val onNearSide =
-            when (door.angle) {
-                LocAngle.West,
-                LocAngle.East -> from.x <= near.x
-                LocAngle.North,
-                LocAngle.South -> from.z <= near.z
-            }
-        return if (onNearSide) far else near
+        swingThrough(locRepo, door, openLeaf, DOOR_SOUND)
     }
 
     private suspend fun ProtectedAccess.openChest(chest: BoundLocInfo) {

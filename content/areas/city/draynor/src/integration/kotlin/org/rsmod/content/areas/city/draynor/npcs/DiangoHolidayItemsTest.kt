@@ -19,9 +19,9 @@ class DiangoHolidayItemsTest {
     fun GameTestState.`cannot reclaim an unlocked holiday item while wearing it`() =
         runGameTest(DiangoHolidayItems::class) {
             player.clearAllInvs()
-            val ears = checkNotNull(ServerCacheManager.getItem("obj.bunnyears".asRSCM()))
+            val ears = checkNotNull(ServerCacheManager.getItem("obj.bunnyears"))
             val items = checkNotNull(
-                ServerCacheManager.getEnum("enum.holiday_items".asRSCM(RSCMType.ENUM)),
+                ServerCacheManager.getEnum("enum.holiday_items"),
             )
             val index = items.values.entries.single {
                 (it.value as Number).toInt() == ears.id

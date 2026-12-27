@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.taverley.witchshouse
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.npc.owner.assignSpawnOwner
 import org.rsmod.api.npc.owner.ownedBy
@@ -65,8 +63,8 @@ constructor(
         for (hole in MOUSE_HOLES) {
             onOpLocU(hole, CHEESE) { lureMouse() }
         }
-        val mouse = checkNotNull(ServerCacheManager.getNpc(MOUSE.asRSCM(RSCMType.NPC)))
-        val magnet = checkNotNull(ServerCacheManager.getItem(MAGNET.asRSCM(RSCMType.OBJ)))
+        val mouse = checkNotNull(ServerCacheManager.getNpc(MOUSE))
+        val magnet = checkNotNull(ServerCacheManager.getItem(MAGNET))
         onOpNpcU(mouse, magnet) { attachMagnet(it.npc) }
         onOpLoc1("loc.grim_piano_closed") { mes(PIANO_MESSAGE) }
         onOpLoc1("loc.grim_piano_open") { mes(PIANO_MESSAGE) }

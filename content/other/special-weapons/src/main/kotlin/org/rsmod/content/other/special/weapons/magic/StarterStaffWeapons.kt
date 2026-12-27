@@ -76,6 +76,8 @@ class StarterStaffWeapons @Inject constructor(private val objCharges: ObjChargeM
 
             if (used >= MAX_CASTS) {
                 player.worn[slot] = null
+                // UNVERIFIED: Appearance packet on the last cast (existing depletion path).
+                rebuildAppearance()
                 manager.stopCombat(this)
                 mes("Your starter staff has fallen apart!")
                 return

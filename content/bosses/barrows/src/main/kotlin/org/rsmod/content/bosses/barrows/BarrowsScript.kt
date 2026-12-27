@@ -211,7 +211,7 @@ constructor(
             invDel(inv, LOCKPICK, 1, slot = slot)
             mes("Your Strange old lockpick crumbles to dust.")
         } else {
-            val used = ServerCacheManager.getItem(LOCKPICK.asRSCM(RSCMType.OBJ)) ?: return true
+            val used = ServerCacheManager.getItem(LOCKPICK) ?: return true
             invReplaceSlot(inv, slot, 1, used, vars = remaining)
         }
         return true

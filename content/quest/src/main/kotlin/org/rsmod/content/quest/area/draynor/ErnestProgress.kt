@@ -12,6 +12,7 @@ internal class ErnestProgress(private val quest: Quest) {
     val foundErnest = quest.attribute(name = "FOUND_ERNEST", default = false)
 
     private var Player.partsReceived by boolVarBit("varbit.ernesthandin_complete")
+    private var Player.lampUsed by boolVarBit("varbit.ernest_chicken_lamp_used")
     private var Player.hauntedStage by intVarp("varp.haunted")
 
     fun hasReceivedParts(player: Player): Boolean = player.partsReceived
@@ -33,14 +34,19 @@ internal class ErnestProgress(private val quest: Quest) {
         return true
     }
 
-    fun canReceiveReward(access: ProtectedAccess): Boolean =
-        access.invAdd(
-            access.inv,
-            "obj.coins",
-            CoinReward,
-            autoCommit = false,
-            ignoreVirtualStorage = true,
-        ).success
+    fun canReceiveReward(access: ProtectedAccess): Boolean = quest.canReceiveItemRewards(access)
+
+    fun canReclaimLamp(player: Player): Boolean = !player.lampUsed && player.inv.count(LAMP) == 0
+
+    fun canUseLamp(player: Player): Boolean = quest.isQuestCompleted(player) && !player.lampUsed
+
+    fun spendLamp(access: ProtectedAccess, slot: Int): Boolean {
+        if (!canUseLamp(access.player) || access.invDel(access.inv, LAMP, slot = slot).failure) {
+            return false
+        }
+        access.player.lampUsed = true
+        return true
+    }
 
     suspend fun restoreErnest(access: ProtectedAccess, scene: suspend () -> Unit) {
         if (quest.isQuestCompleted(access.player)) {
@@ -58,7 +64,8 @@ internal class ErnestProgress(private val quest: Quest) {
     }
 
     companion object {
-        const val CoinReward = 300
+        const val COIN_REWARD = 500
+        const val LAMP = "obj.ernest_chicken_lamp"
         private val Parts = listOf("obj.rubber_tube", "obj.pressure_gauge", "obj.oil_can")
     }
 }

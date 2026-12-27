@@ -203,7 +203,7 @@ constructor(
     }
 
     private fun showBlockHeadbar(npc: Npc, attacker: Player, left: Int) {
-        val bar = ServerCacheManager.getHealthBar(BLOCK_HEADBAR.asRSCM(RSCMType.HEADBAR)) ?: return
+        val bar = ServerCacheManager.getHealthBar(BLOCK_HEADBAR) ?: return
         val fill = left * bar.segments / BLOCK_HITPOINTS
         npc.showHeadbar(Headbar.fromPlayerSource(bar.id, null, fill, fill, 0, 0, attacker.slotId))
     }
@@ -263,7 +263,7 @@ constructor(
     }
 
     fun hideMoon(npc: Npc) {
-        val type = ServerCacheManager.getNpc(INVISIBLE_MOON.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(INVISIBLE_MOON) ?: return
         npc.transmog(type, Int.MAX_VALUE)
     }
 

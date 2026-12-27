@@ -10,6 +10,7 @@ import org.rsmod.api.instances.events.InstanceTimeTickEvent
 import org.rsmod.api.instances.events.instanceEventId
 import org.rsmod.api.instances.hook.InstanceEnterAction
 import org.rsmod.api.instances.hook.InstanceEnterPrelude
+import org.rsmod.api.instances.hook.InstanceObjectAction
 import org.rsmod.api.instances.hook.InstanceObjectHookRegistry
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -75,7 +76,8 @@ public abstract class InstanceScript(
             else -> false
         }
 
-    private fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
+    /** Whether this entry plays the enter prelude or transition. Owner rejoins skip it by default. */
+    protected open fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
         when (result) {
             is InstanceManager.Result.Created -> true
             is InstanceManager.Result.Joined ->
@@ -95,11 +97,11 @@ public abstract class InstanceScript(
             .copy(recordsKillTime = ::recordsKillTime, bestTimeVarp = bestTimeVarp())
     }
 
-    protected fun onEnterObject(action: suspend ProtectedAccess.() -> Unit) {
+    protected fun onEnterObject(action: InstanceObjectAction) {
         objectHooks.registerEnter(key, action)
     }
 
-    protected fun onExitObject(action: suspend ProtectedAccess.() -> Unit) {
+    protected fun onExitObject(action: InstanceObjectAction) {
         objectHooks.registerExit(key, action)
     }
 

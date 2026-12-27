@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.mining.scripts
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,8 +23,8 @@ class MiningToolTest {
     @ValueSource(booleans = [false, true])
     fun `infernal tool needs gathering level but not creation level`(worn: Boolean) {
         val player = Player().apply {
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            this.worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            this.worn = Inventory("inv.worn", 14)
             statMap.setCurrentLevel("stat.smithing", 1)
             statMap.setCurrentLevel("stat.mining", 60)
         }

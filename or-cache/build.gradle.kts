@@ -2,9 +2,15 @@ plugins {
     id("base-conventions")
 }
 
+// Only dedicated `pack` submodules are on the cache-build classpath. A content plugin keeps its
+// cache data (db tables, configs, models, sprites) in a `<plugin>/pack` module so building the
+// cache never has to compile the plugin's game scripts or their api/content dependencies.
+// settings.gradle.kts collects the list while it walks the tree, so this never has to reach into
+// `project(":content").subprojects` and configure all 199 content projects.
+@Suppress("UNCHECKED_CAST")
+val contentPackProjects = gradle.extra["contentPackProjects"] as List<String>
+
 dependencies {
-    // Source: https://mvnrepository.com/artifact/com.google.code.gson/gson
-    implementation("com.google.code.gson:gson:2.13.2")
     implementation(libs.kotlin.coroutines.core)
 
     implementation(rootProject.libs.or2.all.cache)
@@ -14,26 +20,20 @@ dependencies {
     api(libs.or2.filestore)
     api(libs.or2.filesystem)
 
-    findContentPlugins().forEach { runtimeOnly(it) }
+    contentPackProjects.forEach { runtimeOnly(project(it)) }
     implementation(projects.engine.map)
     implementation(projects.engine.routefinder)
-    implementation("com.michael-bull.kotlin-inline-logger:kotlin-inline-logger:1.0.6")
-    implementation("com.squareup:kotlinpoet:2.2.0")
-    implementation("me.tongfei:progressbar:0.9.2")
-    implementation("io.netty:netty-buffer:4.1.107.Final")
+    implementation(libs.kotlin.inline.logger)
+    implementation(libs.kotlinpoet)
+    implementation(libs.progressbar)
+    implementation(libs.netty.buffer)
     implementation(libs.jackson.dataformat.toml)
     implementation(libs.jackson.databind)
-    implementation("dev.or2:toml-rsconfig:1.0")
-    compileOnly(libs.logback.classic)
+    implementation(libs.or2.toml.rsconfig)
+    implementation(libs.logback.classic)
     implementation(libs.fastutil)
     implementation(libs.classgraph)
 }
-
-// Only dedicated `pack` submodules are on the cache-build classpath. A content plugin keeps its
-// cache data (db tables, configs, models, sprites) in a `<plugin>/pack` module so building the
-// cache never has to compile the plugin's game scripts or their api/content dependencies.
-fun findContentPlugins(): List<Project> =
-    project(":content").subprojects.filter { it.name.endsWith("-pack") && it.buildFile.exists() }
 
 tasks {
     register("buildCache",JavaExec::class) {
@@ -112,6 +112,21 @@ tasks {
             providers.gradleProperty("baseGamevalsDir").orNull?.let {
                 add("--snapshot-dir=${rootProject.file(it).absolutePath}")
             }
+        }
+    }
+
+    register<JavaExec>("freeGamevals") {
+        group = "tools"
+        description =
+            "Prints -Pcount free ids for the gameval table in -Ptable (-Pconsecutive for one block), " +
+                "or how many ids every table has left"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = buildList {
+            add("FREE_GAMEVALS")
+            add(providers.gradleProperty("table").getOrElse(""))
+            add(providers.gradleProperty("count").getOrElse("1"))
+            if (project.hasProperty("consecutive")) add("--consecutive")
         }
     }
 

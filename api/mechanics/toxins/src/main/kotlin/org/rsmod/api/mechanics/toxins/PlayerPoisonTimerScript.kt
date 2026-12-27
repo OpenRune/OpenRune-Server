@@ -77,6 +77,7 @@ constructor(
         }
 
         onPlayerLogout {
+            PlayerDisease.snapshotImmunityOnLogout(player, worldClock.cycle)
             ToxinImmunity.onLogout(player)
         }
 

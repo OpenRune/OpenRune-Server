@@ -1,8 +1,6 @@
 package org.rsmod.content.slayer.core
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import dev.openrune.types.SlayerTaskKey
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -19,7 +17,7 @@ import org.rsmod.api.table.slayer.SlayerMastersRow
 @ResourceLock("ServerCacheManager")
 class SlayerTaskCreditTest {
     private fun npc(symbol: String): NpcServerType =
-        ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC))!!
+        ServerCacheManager.getNpc(symbol)!!
 
     private fun master(id: Int): SlayerMastersRow =
         SlayerTaskManager.tasks.keys.first { it.masterId == id }

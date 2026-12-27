@@ -1,8 +1,6 @@
 package org.rsmod.content.areas.city.rimmington.npcs
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -103,7 +101,7 @@ class PhialsScriptTest {
         advance()
         player.clearInv()
         player.fillInv(InvObj("obj.kebab", 1))
-        val item = checkNotNull(ServerCacheManager.getItem("obj.plank_oak".asRSCM(RSCMType.OBJ)))
+        val item = checkNotNull(ServerCacheManager.getItem("obj.plank_oak"))
         player.inv[0] = InvObj("obj.coins", coins)
         player.inv[1] = InvObj(checkNotNull(ServerCacheManager.getItem(item.certlink)), notes)
         for (slot in 28 - freeSlots until 28) player.inv[slot] = null
@@ -118,7 +116,7 @@ class PhialsScriptTest {
     }
 
     private fun GameTestScope.assertExchange(coins: Int, notes: Int, items: Int, fillers: Int = 26) {
-        val item = checkNotNull(ServerCacheManager.getItem("obj.plank_oak".asRSCM(RSCMType.OBJ)))
+        val item = checkNotNull(ServerCacheManager.getItem("obj.plank_oak"))
         assertEquals(coins, player.inv.count("obj.coins"))
         assertEquals(notes, player.inv.count(checkNotNull(ServerCacheManager.getItem(item.certlink)).internalName))
         assertEquals(items, player.inv.count("obj.plank_oak"))

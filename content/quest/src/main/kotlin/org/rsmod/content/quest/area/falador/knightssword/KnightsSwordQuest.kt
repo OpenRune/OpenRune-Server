@@ -261,8 +261,6 @@ class KnightsSwordQuest :
                 STAGE_STARTED,
                 STAGE_TOLD_BY_RELDO ->
                     add("Are you an Imcando dwarf? I need a special sword." to ThurgoTopic.Imcando)
-                // TODO(content): [verify:in_game] Thurgo's menu after the pie when the sword
-                // question was skipped (the transcript only shows the post-pie menu).
                 STAGE_GAVE_PIE -> add("Can you make a special sword for me?" to ThurgoTopic.Sword)
                 STAGE_THURGO_NEEDS_PICTURE,
                 STAGE_LOOKING_FOR_PORTRAIT -> add("About that sword..." to ThurgoTopic.Portrait)
@@ -319,7 +317,7 @@ class KnightsSwordQuest :
         mesbox("You see Thurgo's eyes light up.")
         chatNpc(
             happy,
-            "I'd never say no to a redberry pie! We Imcando dwarves love them - they're GREAT!",
+            "I'd never say no to a redberry pie!<br>We Imcando dwarves love them - they're GREAT!",
         )
         if (access.invDel(access.inv, REDBERRY_PIE, 1).failure) {
             return
@@ -339,6 +337,7 @@ class KnightsSwordQuest :
             happy,
             "By Guthix! THAT was good pie! Anyone who makes pie like THAT has got to be alright!",
         )
+        access.ifCloseChat()
         val sword =
             choice2(
                 "Can you make a special sword for me?",

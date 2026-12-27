@@ -22,6 +22,10 @@ class ComboEvents @Inject constructor(
             val registeredTalismans = hashSetOf<String>()
 
             altar.combo.forEach { combo ->
+                combo.input?.let { input ->
+                    onOpLocU(altarLoc, input) { craftCombination(combo, xpMods) }
+                }
+
                 val talisman = combo.talisman?.internalName ?: return@forEach
                 if (!registeredTalismans.add(talisman)) {
                     return@forEach

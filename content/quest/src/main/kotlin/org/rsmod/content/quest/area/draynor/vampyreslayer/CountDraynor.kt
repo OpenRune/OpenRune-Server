@@ -68,7 +68,7 @@ constructor(
 
         onOpLoc1(COFFIN) { openCoffin(it.loc) }
 
-        val count = ServerCacheManager.getNpc(COUNT_DRAYNOR.asRSCM(RSCMType.NPC))!!
+        val count = ServerCacheManager.getNpc(COUNT_DRAYNOR)!!
         onModifyNpcHit(count) { onCountHit(npc, hit) }
         onNpcHit(count) { onCountImpact(npc, hit) }
     }
