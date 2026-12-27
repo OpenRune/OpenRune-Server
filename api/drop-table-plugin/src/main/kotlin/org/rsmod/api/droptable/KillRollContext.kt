@@ -8,6 +8,9 @@ import org.rsmod.game.entity.Npc
 public object KillRollContext {
     public val npc: ArgKey<Npc?> = ArgKey("killRollNpc", null)
     public val areaChecker: ArgKey<AreaChecker?> = ArgKey("killRollAreaChecker", null)
+
+    /** The player is on a bounty for the npc that still wants parts. */
+    public val activeBounty: ArgKey<Boolean> = ArgKey("killRollActiveBounty", false)
 }
 
 public fun brimstoneKeyRollDenominator(combatLevel: Int, konarTaskBonus: Boolean): Int =

@@ -12,6 +12,7 @@ import dev.openrune.types.dbcol.columnOptional
 import dev.openrune.types.dbcol.dbRow
 import dev.openrune.types.dbcol.int
 import dev.openrune.types.dbcol.string
+import dev.openrune.types.enums.EnumTypeMap
 import dev.openrune.types.util.UncheckedType
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.righthand
@@ -94,6 +95,13 @@ public object PortTasks {
 
     public val all: List<PortTask> by lazy { DbHelper.table("dbtable.port_task").map(::load) }
 
+    private val courierXp: EnumTypeMap<Int, Int> by lazy { intEnum("enum.sailing_port_task_courier_xp") }
+
+    /** The rows of the bounties that never leave their board. */
+    private val guaranteedRows: Set<Int> by lazy {
+        intEnum("enum.sailing_port_task_guaranteed_bounties").values.filterNotNull().map { it and 0xFFFF }.toSet()
+    }
+
     private val byId: Map<Int, PortTask> by lazy { all.associateBy { it.id } }
 
     private val byRow: Map<Int, PortTask> by lazy { all.associateBy { it.row } }
@@ -114,6 +122,12 @@ public object PortTasks {
     /** A board's pool of tasks. */
     public fun pool(board: String): List<PortTask> =
         PortTaskData.boards[board].orEmpty().mapNotNull { byRow(it.asRSCM(RSCMType.DBROW) and 0xFFFF) }.filter { it.real }
+
+    /** The bounty [board] always offers. */
+    public fun guaranteed(board: String): PortTask? = pool(board).firstOrNull { it.row in guaranteedRows }
+
+    private fun intEnum(name: String): EnumTypeMap<Int, Int> =
+        EnumTypeMap(checkNotNull(ServerCacheManager.getEnum(name)) { "No $name" })
 
     private fun load(row: DbHelper): PortTask {
         val id = row.int("dbcol.port_task:task_id")
@@ -142,7 +156,7 @@ public object PortTasks {
             destination = destination,
             crate = cargo.getOrNull(0) ?: -1,
             amount = cargo.getOrNull(1) ?: 0,
-            xp = PortTaskData.xp[id] ?: 0,
+            xp = courierXp[id] ?: 0,
             cancellable = row.booleanOptional("dbcol.port_task:cancellable") ?: true,
             bountyCreature = if (courier) -1 else raw(row, "bounty_target_alive") ?: -1,
             bountyPart = if (courier) -1 else raw(row, "bounty_object") ?: -1,
@@ -215,7 +229,7 @@ public object PortTasks {
     /** "crate of jewellery", from the crate's name. */
     public fun crateName(objId: Int): String = (ServerCacheManager.getItem(objId)?.name ?: "crate").lowercase()
 
-    /** A board's eight tasks for the player, drawn from its pool the first time and kept. */
+    /** A board's guaranteed bounty and seven tasks drawn from its pool the first time and kept. */
     public fun board(player: Player, board: String): List<PortTask> {
         val index = boardKeys.indexOf(board)
         if (index < 0) {
@@ -225,6 +239,13 @@ public object PortTasks {
         val saved = boards(player)
         val start = index * BOARD_SIZE
         val rows = (0 until BOARD_SIZE).map { saved[start + it] }.filter { row -> pool.any { it.row == row } }.toMutableList()
+        val always = guaranteed(board)?.row
+        if (always != null && always !in rows) {
+            if (rows.size == BOARD_SIZE) {
+                rows.removeAt(rows.lastIndex)
+            }
+            rows.add(0, always)
+        }
         val left = pool.filter { it.row !in rows }.shuffled().map { it.row }.toMutableList()
         while (rows.size < BOARD_SIZE && left.isNotEmpty()) {
             rows += left.removeAt(0)
@@ -236,8 +257,11 @@ public object PortTasks {
         return rows.mapNotNull { byRow(it) }
     }
 
-    /** A finished task's entry on its board is drawn again. */
+    /** A finished task's entry on its board is drawn again, unless it is the board's guaranteed bounty. */
     public fun replaceOnBoard(player: Player, task: PortTask) {
+        if (task.row in guaranteedRows) {
+            return
+        }
         val saved = boards(player)
         for ((index, board) in boardKeys.withIndex()) {
             val start = index * BOARD_SIZE

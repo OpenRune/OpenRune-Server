@@ -10,6 +10,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.bountyUnique
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -20,7 +21,7 @@ public val greatWhiteSharkDropTable: RSDropTable<Player, DropRollItem> = RSDropT
     preRoll = rsPlayerPrerollTable {
         1 outOf 6138 weight "obj.sailing_boat_large_keel_part_dragon" count 1
         1 outOf 6138 weight "obj.sailing_boat_keel_part_dragon" count 1
-        1 outOf 500 weight "obj.broken_dragon_hook" count 1
+        bountyUnique(500, "obj.broken_dragon_hook")
         1 outOf 120 weight "obj.dragon_sheet" count 1..2
     },
     mainTable = rsPlayerWeightedTable(total = 100) {

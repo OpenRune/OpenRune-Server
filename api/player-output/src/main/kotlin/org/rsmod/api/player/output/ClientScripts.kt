@@ -95,6 +95,22 @@ public object ClientScripts {
             count,
         )
 
+    /** @param source The loot's source in the loot tracker's own list, `enum_4976`. */
+    public fun lootTrackerAddCustomLoot(
+        player: Player,
+        source: Int,
+        eventId: Int,
+        objId: Int,
+        count: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7198]".asRSCM(RSCMType.CLIENTSCRIPT),
+            source,
+            eventId,
+            objId,
+            count,
+        )
+
     public fun buffBarLayoutRedraw(player: Player) {
         player.runClientScript(5937)
     }

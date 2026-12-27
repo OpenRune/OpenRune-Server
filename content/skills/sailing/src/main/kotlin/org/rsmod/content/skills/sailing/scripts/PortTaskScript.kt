@@ -12,6 +12,7 @@ import java.time.ZoneOffset
 import kotlin.random.Random
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.input.ResumePCountDialogInput
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -251,6 +252,9 @@ constructor(
 
     private val lastTaken = HashMap<Player, Int>()
 
+    /** Each payment's own loot tracker event. */
+    private var lootKey = 1
+
     private suspend fun ProtectedAccess.take(pick: Pair<Int, PortTaskSlot>) {
         val (index, slot) = pick
         val task = slot.task ?: return
@@ -327,6 +331,7 @@ constructor(
             return
         }
         soundSynth(SOUND_COMPLETE, delay = COMPLETE_SOUND_DELAY)
+        delay(1)
         complete(index, task)
     }
 
@@ -358,12 +363,21 @@ constructor(
         "Are you sure you wish to deposit the ${PortTasks.crateName(crate)} here? If you obtained this cargo " +
             "from a different port, you will have to return to that port to re-acquire it."
 
-    /**
-     * The last crate finishes the task: Sailing XP, a coin or reward bag (or kept for a port
-     * master when the inventory is full), sometimes shark paint, the completion counts and a new
-     * task on the board in its place.
-     */
+    /** The tick after the last crate, the task is settled and the crate's box closes the delivery. */
     private suspend fun ProtectedAccess.complete(index: Int, task: PortTask) {
+        settle(index, task)
+        val obj = RSCM.getReverseMapping(RSCMType.OBJ, task.crate)
+        val name = PortTasks.crateName(task.crate)
+        val done = if (task.questDelivery) "." else " and complete your courier task!"
+        objbox(obj, "You deliver the $name$done")
+    }
+
+    /**
+     * Pays for a delivered task: Sailing XP, a coin or reward bag (or kept for a port master when
+     * the inventory is full), sometimes shark paint, the completion counts and a new task on the
+     * board in its place.
+     */
+    private fun ProtectedAccess.settle(index: Int, task: PortTask) {
         PortTasks.setSlot(player, index, null)
         statAdvance(SAILING, KegBonuses.sailingXp(player, task.xp.toDouble()))
         var bag: String? = null
@@ -377,14 +391,13 @@ constructor(
         }
         countCompletion()
         PortTasks.replaceOnBoard(player, task)
-        val obj = RSCM.getReverseMapping(RSCMType.OBJ, task.crate)
-        val name = PortTasks.crateName(task.crate)
         if (task.questDelivery) {
-            objbox(obj, "You deliver the $name.")
             return
         }
         mes(paymentMessage(task, bag, bagInPack))
-        objbox(obj, "You deliver the $name and complete your courier task!")
+        if (bag != null && bagInPack) {
+            ClientScripts.lootTrackerAddCustomLoot(player, LOOT_SOURCE_PORT_TASKS, lootKey++, bag.asRSCM(RSCMType.OBJ), 1)
+        }
     }
 
     private fun paymentMessage(task: PortTask, bag: String?, inPack: Boolean): String {
@@ -453,7 +466,8 @@ constructor(
     /* Port masters */
 
     private suspend fun ProtectedAccess.claimRewards(npc: Npc) {
-        val handedIn = handInBounties()
+        val settled = settleDelivered()
+        val handedIn = handInBounties() || settled
         val unclaimed = PortTasks.unclaimed(player)
         if (unclaimed.isEmpty() && handedIn) {
             startDialogue(npc) { chatNpc(neutral, "Thanks, sailor. Here's your payment.") }
@@ -473,6 +487,18 @@ constructor(
         }
         player.attr[PortTasks.UNCLAIMED_ATTR] = kept
         startDialogue(npc) { chatNpc(neutral, "Thanks, sailor. Here's your payment.") }
+    }
+
+    /** Pays for delivered courier tasks whose settling was cut short, by a logout for one. */
+    private fun ProtectedAccess.settleDelivered(): Boolean {
+        var any = false
+        for ((index, slot) in PortTasks.slots(player).withIndex()) {
+            val task = slot?.task ?: continue
+            if (task.type != PortTaskType.Courier || !task.real || slot.delivered < task.amount) continue
+            settle(index, task)
+            any = true
+        }
+        return any
     }
 
     /**
@@ -699,6 +725,9 @@ constructor(
         const val COMPLETE_SOUND_DELAY = 15
         const val SAIL_TXT = "@sail_txt@"
         const val SOUND_DEPOSIT = "synth.sailing_deposit_cargo_ui"
+
+        /** "Port Tasks" in the loot tracker's list of sources (enum 4976). */
+        const val LOOT_SOURCE_PORT_TASKS = 134
 
         const val SHARK_PAINT = "obj.sailing_paint_shark"
         const val SHARK_PAINT_CHANCE = 36
