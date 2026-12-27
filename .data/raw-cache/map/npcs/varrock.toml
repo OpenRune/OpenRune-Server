@@ -767,6 +767,10 @@ npc = "npc.ge_expert_herbs"
 coords = "0_49_54_20_25"
 
 [[spawn]]
+npc = "npc.clue_hunter_arthur"
+coords = "0_49_54_22_13"
+
+[[spawn]]
 npc = "npc.ge_expert_ores"
 coords = "0_49_54_37_42"
 

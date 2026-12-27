@@ -2100,6 +2100,12 @@ inherit = "npc.ge_expert_logs"
 wanderRange = 0
 
 [[npc]]
+id = "npc.clue_hunter_arthur"
+inherit = "npc.clue_hunter_arthur"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
 id = "npc.ge_expert_ores"
 inherit = "npc.ge_expert_ores"
 wanderRange = 0
