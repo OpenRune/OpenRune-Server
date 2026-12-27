@@ -14,6 +14,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.content.quest.manager.ItemRewardDisplay
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.rewards
@@ -75,6 +76,7 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
                 VarPlayerIntMapSetter.set(player, "varbit.vmq1", CotsStage.Tailing)
             }
             syncGuards(player)
+            sendRegulus(player)
         }
         onPlayerLogout { tails.stop(player) }
     }
@@ -606,6 +608,14 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
                 "I'd best get to it. All the best, adventurer. Thank you for your help.",
         )
         quest.completeQuest(access)
+        sendRegulus(player)
+    }
+
+    /** Regulus Cento and Primio stand outside the eastern gates once the quest is behind the player. */
+    private fun sendRegulus(player: Player) {
+        if (player.vars[REGULUS_STATE] == 0 && QuestRequirements.hasCompleted(player, quest.key)) {
+            VarPlayerIntMapSetter.set(player, REGULUS_STATE, REGULUS_WAITING)
+        }
     }
 
     private suspend fun Dialogue.afterQuest() {
@@ -628,6 +638,9 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
 
     private companion object {
         private const val RewardModel = "obj.cooked_chicken"
+
+        private const val REGULUS_STATE = "varbit.vmq2_first_travel"
+        private const val REGULUS_WAITING = 1
 
         private const val BanditCount = CotsNpc.BanditGuards
 
