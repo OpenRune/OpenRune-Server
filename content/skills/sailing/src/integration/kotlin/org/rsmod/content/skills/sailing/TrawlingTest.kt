@@ -5,13 +5,22 @@ package org.rsmod.content.skills.sailing
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.InvScope
+import dev.or2.sql.OpenRuneSql
+import io.mockk.every
+import io.mockk.mockk
 import jakarta.inject.Inject
+import java.sql.PreparedStatement
+import java.sql.ResultSet
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.account.AccountManager
 import org.rsmod.api.account.character.inv.CharacterInventoryApplier
-import org.rsmod.api.account.character.inv.CharacterInventoryData
+import org.rsmod.api.account.character.inv.CharacterInventoryPipeline
+import org.rsmod.api.account.character.main.CharacterAccountRepository
+import org.rsmod.api.account.saver.AccountSavingService
+import org.rsmod.api.account.saver.request.AccountSaveRequest
+import org.rsmod.api.db.DatabaseConnection
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.testing.GameTestState
@@ -249,8 +258,7 @@ class TrawlingTest {
 
             assertNull(deps.boats.boatOf(player))
             assertEquals(20, hold.count(KRILL))
-            reloadSavedInventories()
-            assertEquals(20, CargoHold.inventory(player, 1).count(KRILL))
+            assertEquals(20, savedCount(hold.internalName, KRILL))
         }
 
     @Test
@@ -279,27 +287,47 @@ class TrawlingTest {
             assertFalse(hold.indices.any { hold[it] != null })
         }
 
-    /**
-     * What the account save keeps (only permanent invs, by obj gameval) loaded back into fresh
-     * invs, so a catch the save would drop is caught here.
-     */
-    private fun GameTestScope.reloadSavedInventories() {
-        val saved =
-            player.invMap.values
-                .filter { it.type.scope == InvScope.Perm }
-                .map { inv ->
-                    val objs = mutableMapOf<Int, CharacterInventoryData.Obj>()
-                    for (slot in inv.indices) {
-                        val obj = inv[slot] ?: continue
-                        val key = checkNotNull(ServerCacheManager.getItem(obj.id)).gameval
-                        objs[slot] = CharacterInventoryData.Obj(key, obj.count, obj.vars)
+    /** How many of [obj] a save of the account's current state writes for inventory [inv]. */
+    private fun GameTestScope.savedCount(inv: String, obj: String): Int {
+        val requests = mutableListOf<AccountSaveRequest>()
+        val saver =
+            mockk<AccountSavingService> { every { queue(any()) } answers { requests.add(firstArg()); Unit } }
+        val repository = mockk<CharacterAccountRepository> { every { capture(any()) } returns mockk() }
+        val inventories = CharacterInventoryPipeline(CharacterInventoryApplier())
+        val manager = AccountManager(mockk(), saver, repository, setOf(inventories))
+        manager.save(player) {}
+        manager.capturePendingSaves()
+
+        val upsert = OpenRuneSql.text("game/inventory/upsert_inventory_obj.sql")
+        val written = mutableListOf<Map<Int, Any?>>()
+        val connection =
+            mockk<DatabaseConnection> {
+                every { prepareStatement(any()) } answers
+                    {
+                        statement(written.takeIf { firstArg<String>() == upsert })
                     }
-                    CharacterInventoryData.Inventory(0, inv.internalName, inv.internalName, objs)
+            }
+        val request = requests.single()
+        request.segments.forEach { it.save(connection, request.characterId) }
+        return written.filter { it[2] == inv && it[4] == obj }.sumOf { it[5] as Int }
+    }
+
+    /** A statement that adds each batched row's parameters to [rows], and finds any inventory asked for. */
+    private fun statement(rows: MutableList<Map<Int, Any?>>?): PreparedStatement {
+        val params = mutableMapOf<Int, Any?>()
+        return mockk(relaxed = true) {
+            every { setInt(any(), any()) } answers { params[firstArg()] = secondArg<Int>() }
+            every { setString(any(), any()) } answers { params[firstArg()] = secondArg<String?>() }
+            every { addBatch() } answers { rows?.add(params.toMap()); Unit }
+            every { executeQuery() } answers
+                {
+                    val inv = params[2] as String
+                    mockk<ResultSet>(relaxed = true) {
+                        every { next() } returns true
+                        every { getString("inv") } returns inv
+                    }
                 }
-        for (inv in saved) {
-            player.invMap.remove(inv.invKey)
         }
-        CharacterInventoryApplier().apply(player, CharacterInventoryData(saved))
     }
 
     /** Aboard at sea with 20 krill in the net and an empty hold, free to log out. */
