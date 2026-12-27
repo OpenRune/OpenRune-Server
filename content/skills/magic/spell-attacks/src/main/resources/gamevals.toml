@@ -6,3 +6,7 @@ dark_lure_cooldown = 65515
 
 [gamevals.timer]
 magical_charge = 65523
+
+[gamevals.projanim]
+weaken = 65508
+curse = 65507

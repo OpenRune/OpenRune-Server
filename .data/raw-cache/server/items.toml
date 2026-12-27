@@ -2899,7 +2899,7 @@ inherit = "obj.75_fire_wave"
 id = "obj.79_entangle"
 inherit = "obj.79_entangle"
 [item.params]
-"param.spell_castxp"=890
+"param.spell_castxp"=700
 
 
 [[item]]
@@ -2941,7 +2941,7 @@ inherit = "obj.85_water_surge"
 id = "obj.85_teleport_block"
 inherit = "obj.85_teleport_block"
 [item.params]
-"param.spell_castxp"=800
+"param.spell_castxp"=840
 
 
 [[item]]

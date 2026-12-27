@@ -12,7 +12,9 @@ import org.rsmod.api.player.hook.PlayerGroundItemDropHook
 import org.rsmod.api.player.hook.PlayerInvUpdateHook
 import org.rsmod.api.player.hook.PlayerObjTakeValidateHook
 import org.rsmod.api.player.hook.PlayerTeleportValidateHook
+import org.rsmod.api.spells.attack.SpellAttackMap
 import org.rsmod.content.areas.wilderness.teleblock.ElderChaosDruidTeleBlock
+import org.rsmod.content.areas.wilderness.teleblock.TeleBlockSpell
 import org.rsmod.plugin.module.PluginModule
 
 public class WildernessModule : PluginModule() {
@@ -20,6 +22,7 @@ public class WildernessModule : PluginModule() {
         addSetBinding<PlayerDeathHook>(WildernessDeathHook::class.java)
         addSetBinding<PlayerDeathCleanupHook>(WildernessDeathCleanupHook::class.java)
         addSetBinding<NpcAttackHook>(ElderChaosDruidTeleBlock::class.java)
+        addSetBinding<SpellAttackMap>(TeleBlockSpell::class.java)
         addSetBinding<PvPAttackValidateHook>(WildernessPvPHook::class.java)
         addSetBinding<PvPSkullHook>(WildernessPvPHook::class.java)
         addSetBinding<PvPPlayerHitHook>(WildernessPvPHook::class.java)
