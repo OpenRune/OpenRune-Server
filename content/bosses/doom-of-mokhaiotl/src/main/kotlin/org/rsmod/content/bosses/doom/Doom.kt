@@ -79,7 +79,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                 DoomShockwave.volatileEarth(delve, scriptedRockThrow),
                 attackDelay =
                     if (delve.hasBurrow) {
-                        rockThrowDelay - POST_EMERGE_VOLATILE_EARTH_DELAY
+                        rockThrowDelay - DoomShockwave.POST_EMERGE_VOLATILE_EARTH_DELAY
                     } else {
                         DoomShockwave.PRE_SHOCKWAVE_ROCK_THROW_DELAY
                     },
@@ -90,7 +90,7 @@ internal fun doomSpec(delve: DoomDelve): BossSpec =
                 ability(
                     "post_emerge_rock",
                     sequence(DoomRockThrow.rockThrow(delve), countAttack, larvaRoll, forceNext(volatileEarth)),
-                    attackDelay = POST_EMERGE_VOLATILE_EARTH_DELAY,
+                    attackDelay = DoomShockwave.POST_EMERGE_VOLATILE_EARTH_DELAY,
                 )
             ability(DoomCar.ENTER_ABILITY, DoomCar.enter(delve))
             if (delve.carSlams > 0) ability(DoomCar.SHOT_ABILITY, DoomAttacks.burrowShot(delve))
@@ -169,7 +169,6 @@ private const val STANDARD_WEIGHT = 60
 private const val ROCK_THROW_WEIGHT = 40
 private const val MELEE_CHARGE_DELAY = 2
 private const val MELEE_CHARGE_ONE_IN = 2
-private const val POST_EMERGE_VOLATILE_EARTH_DELAY = 1
 
 @Singleton
 internal class DoomSpecs @Inject constructor() {

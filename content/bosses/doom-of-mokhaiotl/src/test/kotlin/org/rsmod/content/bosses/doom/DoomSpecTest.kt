@@ -30,6 +30,39 @@ class DoomSpecTest {
     }
 
     @Test
+    fun `burrow delves keep the pre-shockwave attack count after post-emerge volatile earth`() {
+        val baseChargeDelay = DoomShockwave.chargeDelay(DoomDelve.of(1))
+        for (delve in DoomDelve.LEVELS.filter { it.hasBurrow }) {
+            val delays = doomSpec(delve).abilityAttackDelays
+            val emergeTick = delays.getValue("post_emerge_rock")
+            val firstAttack = emergeTick + delays.getValue("volatile_earth")
+            val chargeTick = emergeTick + DoomShockwave.chargeDelay(delve)
+            val attacks = attackTicks(firstAttack, delve.attackSpeed, chargeTick)
+            val baseFirst = emergeTick + DoomShockwave.PRE_SHOCKWAVE_ROCK_THROW_DELAY
+            val baseCharge = emergeTick + baseChargeDelay
+            assertEquals(attackTicks(baseFirst, delve.attackSpeed, baseCharge).size, attacks.size)
+            assertEquals(delays.getValue("rock_throw"), firstAttack)
+            assertEquals(firstAttack, attacks.first())
+            assertTrue(attacks.last() < chargeTick)
+        }
+    }
+
+    @Test
+    fun `delve eight post-emerge standards attack at twelve sixteen and twenty before charge`() {
+        val delve = DoomDelve.of(8)
+        val delays = doomSpec(delve).abilityAttackDelays
+        val emergeTick = delays.getValue("post_emerge_rock")
+        val firstAttack = emergeTick + delays.getValue("volatile_earth")
+        val chargeTick = emergeTick + DoomShockwave.chargeDelay(delve)
+        assertEquals(12, firstAttack)
+        assertEquals(22, chargeTick)
+        assertEquals(listOf(12, 16, 20), attackTicks(firstAttack, delve.attackSpeed, chargeTick))
+    }
+
+    private fun attackTicks(first: Int, speed: Int, chargeTick: Int): List<Int> =
+        generateSequence(first) { it + speed }.takeWhile { it < chargeTick }.toList()
+
+    @Test
     fun `only delve three and deeper have the shield phase`() {
         for (delve in DoomDelve.LEVELS) {
             assertEquals(delve.level >= 3, DoomShield.PHASE in doomSpec(delve).phases)
