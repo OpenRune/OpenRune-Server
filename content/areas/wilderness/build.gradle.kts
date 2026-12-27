@@ -12,11 +12,14 @@ kotlin {
 
 dependencies {
     implementation(projects.api.areaChecker)
+    implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.combat.combatManager)
     implementation(projects.api.death)
     implementation(projects.api.invtx)
     implementation(projects.api.mechanics.toxins)
     implementation(projects.api.player)
     implementation(projects.api.scriptAdvanced)
+    implementation(projects.api.spells)
     implementation(projects.api.attr)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
