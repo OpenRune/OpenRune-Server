@@ -444,8 +444,10 @@ object RunecraftAction {
 
         preCraft()
 
-        val craftCount =
-            minOf(countPureLikeEssence(), inv.count(input.internalName))
+        val daeyaltCount = inv.physicalCount(DAEYALT_ESSENCE)
+        val useDaeyalt = daeyaltCount > 0
+        val essenceCount = if (useDaeyalt) daeyaltCount else countPureLikeEssence()
+        val craftCount = minOf(essenceCount, inv.count(input.internalName))
         if (craftCount <= 0) {
             return
         }
@@ -454,7 +456,11 @@ object RunecraftAction {
             if (!player.isActive()) {
                 add(SkillingInput(talisman.internalName))
             }
-            addAll(pureLikeInputs(craftCount))
+            if (useDaeyalt) {
+                add(SkillingInput(DAEYALT_ESSENCE, craftCount))
+            } else {
+                addAll(pureLikeInputs(craftCount))
+            }
             add(SkillingInput(input.internalName, craftCount))
         }
 
@@ -482,11 +488,12 @@ object RunecraftAction {
                 inputs
             }
 
+        val xpMultiplier = if (useDaeyalt) DAEYALT_XP_MULTIPLIER else 1.0
         val crafted =
             awardRunecraftProduct(
                 output.internalName,
                 totalRunes,
-                finalCount * (xp.toDouble() / 10.0),
+                finalCount * (xp.toDouble() / 10.0) * xpMultiplier,
                 xpMods,
                 SkillingProductSource.CombinationRunecrafting(combo),
                 craftInputs,
@@ -508,6 +515,9 @@ object RunecraftAction {
         inv.count(PURE_ESSENCE) + inv.count(GUARDIAN_ESSENCE)
 
     private fun ProtectedAccess.hasPureLikeEssence(): Boolean = countPureLikeEssence() > 0
+
+    internal fun ProtectedAccess.hasCombinationEssence(): Boolean =
+        inv.physicalCount(DAEYALT_ESSENCE) > 0 || hasPureLikeEssence()
 
     private fun ProtectedAccess.pureLikeInputs(amount: Int): List<SkillingInput> {
         val pure = minOf(amount, inv.count(PURE_ESSENCE))
@@ -534,7 +544,7 @@ object RunecraftAction {
             mesbox("You need Runecrafting level $levelReq to craft ${outputName}s.")
             return false
         }
-        if (!hasPureLikeEssence()) {
+        if (!hasCombinationEssence()) {
             mes("You need pure essence to craft ${outputName}s.")
             return false
         }

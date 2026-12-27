@@ -155,6 +155,12 @@ constructor(
 
     fun inFight(player: Player): Boolean = player in fightsByPlayer
 
+    internal fun deathDropTile(player: Player, deathTile: CoordGrid): CoordGrid? {
+        val active = fightsByPlayer[player] ?: return null
+        // UNVERIFIED: Exact recovery tile outside the fight (wiki description).
+        return active.fight.playerTile.takeIf { active.scene.contains(deathTile) }
+    }
+
     /** Called from Mudfoot's combat npc ai timer, once per tick. */
     fun tick(mudfoot: Npc) {
         val active = fightsByMudfoot[mudfoot]

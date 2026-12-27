@@ -20,6 +20,7 @@ class DoubleDoorScript @Inject constructor(
 ) : PluginScript() {
     private val inPlace = param<Boolean>("double_door_in_place")
     private val openSoundRadius = param<Int>("double_door_open_sound_radius")
+    private val openDuration = param<Int>("double_door_open_duration")
 
     override fun ScriptContext.startup() {
         onOpContentLoc1("content.closed_left_door") { openLeftDoor(it.loc, it.type) }
@@ -31,13 +32,14 @@ class DoubleDoorScript @Inject constructor(
     private fun ProtectedAccess.openLeftDoor(left: BoundLocInfo, type: ObjectServerType) {
         playOpenSound(left, type)
         val rotateInPlace = type.param(inPlace)
+        val duration = type.paramOrNull(openDuration) ?: DoorConstants.DURATION
 
         left.let {
             val openedLoc = type.param(params.next_loc_stage)
             val openedAngle = it.turnAngle(rotations = 3)
             val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
-            locRepo.del(it, DoorConstants.DURATION)
-            locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
+            locRepo.del(it, duration)
+            locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, it.shape)
         }
 
         val right =
@@ -50,21 +52,22 @@ class DoubleDoorScript @Inject constructor(
             val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
             val openedAngle = it.turnAngle(rotations = 1)
             val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
-            locRepo.del(it, DoorConstants.DURATION)
-            locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
+            locRepo.del(it, duration)
+            locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, it.shape)
         }
     }
 
     private fun ProtectedAccess.openRightDoor(right: BoundLocInfo, type: ObjectServerType) {
         playOpenSound(right, type)
         val rotateInPlace = type.param(inPlace)
+        val duration = type.paramOrNull(openDuration) ?: DoorConstants.DURATION
 
         right.let {
             val openedLoc = type.param(params.next_loc_stage)
             val openedAngle = it.turnAngle(rotations = 1)
             val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
-            locRepo.del(it, DoorConstants.DURATION)
-            locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
+            locRepo.del(it, duration)
+            locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, it.shape)
         }
 
         val left =
@@ -77,8 +80,8 @@ class DoubleDoorScript @Inject constructor(
             val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
             val openedAngle = it.turnAngle(rotations = 3)
             val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
-            locRepo.del(it, DoorConstants.DURATION)
-            locRepo.add(openedCoords, openedLoc.internalName, DoorConstants.DURATION, openedAngle, it.shape)
+            locRepo.del(it, duration)
+            locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, it.shape)
         }
     }
 
