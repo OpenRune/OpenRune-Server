@@ -9920,35 +9920,77 @@ inherit = "npc.rag_vulture_flying"
 [[npc]]
 id = "npc.shade_level1"
 inherit = "npc.shade_level1"
+timer = 1
+wanderRange = 30
+maxRange = 30
 [npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_anim"="seq.shade_attack"
+"param.attack_sound"="synth.shade_attack"
+"param.defend_anim"="seq.shade_block"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.shade_level2"
 inherit = "npc.shade_level2"
+timer = 1
 [npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_anim"="seq.shade_attack"
+"param.attack_sound"="synth.shade_attack"
+"param.defend_anim"="seq.shade_block"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.shade_level3"
 inherit = "npc.shade_level3"
+timer = 1
 [npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_anim"="seq.shade_attack"
+"param.attack_sound"="synth.shade_attack"
+"param.defend_anim"="seq.shade_block"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.shade_level4"
 inherit = "npc.shade_level4"
+timer = 1
 [npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_anim"="seq.shade_attack"
+"param.attack_sound"="synth.shade_attack"
+"param.defend_anim"="seq.shade_block"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.shade_level5"
 inherit = "npc.shade_level5"
+timer = 1
 [npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_anim"="seq.shade_attack"
+"param.attack_sound"="synth.shade_attack"
+"param.defend_anim"="seq.shade_block"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
@@ -17243,7 +17285,15 @@ inherit = "npc.sw_tower_ghost2"
 [[npc]]
 id = "npc.shade_level6"
 inherit = "npc.shade_level6"
+timer = 1
 [npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_anim"="seq.shade_attack"
+"param.attack_sound"="synth.shade_attack"
+"param.defend_anim"="seq.shade_block"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
@@ -21508,6 +21558,88 @@ respawnRate = 8
 id = "npc.shadeshadow_level1"
 inherit = "npc.shadeshadow_level1"
 respawnRate = 35
+timer = 1
+wanderRange = 30
+maxRange = 30
+huntRange = 10
+huntMode = "hunt.cowardly_extra"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level2"
+inherit = "npc.shadeshadow_level2"
+respawnRate = 50
+timer = 1
+huntMode = "hunt.cowardly"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level3"
+inherit = "npc.shadeshadow_level3"
+respawnRate = 50
+timer = 1
+huntMode = "hunt.cowardly"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level4"
+inherit = "npc.shadeshadow_level4"
+respawnRate = 50
+timer = 1
+huntMode = "hunt.cowardly"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level5"
+inherit = "npc.shadeshadow_level5"
+respawnRate = 50
+timer = 1
+huntMode = "hunt.cowardly"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level6"
+inherit = "npc.shadeshadow_level6"
+respawnRate = 50
+timer = 1
+huntMode = "hunt.cowardly"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_crush"
+"param.defend_sound"="synth.shade_hit"
+"param.death_anim"="seq.shade_sink"
+"param.death_sound"="synth.shade_death"
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.mort_afflicted_man"

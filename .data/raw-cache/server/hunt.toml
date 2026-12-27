@@ -37,6 +37,14 @@ checkNotCombatSelf = 1
 findNewMode = "OpPlayer2"
 
 [[hunt]]
+id = "hunt.cowardly_extra"
+type = "Player"
+checkNotTooStrong = "OutsideWilderness"
+checkNotCombat = 65522
+checkNotCombatSelf = 1
+findNewMode = "OpPlayer2"
+
+[[hunt]]
 id = "hunt.notbusy_melee"
 type = "Player"
 checkVis = "LineOfSight"
