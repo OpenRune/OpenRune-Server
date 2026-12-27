@@ -101,44 +101,35 @@ weight = 20
 shared = "rareDrop"
 
 [[main.entries]]
-weight = 60
-nothing = true
+weight = 45
 
-[[main.separate_rolls]]
-numerator = 25
-denominator = 889
-
-[[main.separate_rolls.entries]]
-weight = 1
+[[main.entries.table]]
+weight = 5
 obj = "obj.unidentified_kwuarm"
 count = "2..3"
 
-[[main.separate_rolls]]
-numerator = 25
-denominator = 1111
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_cadantine"
-count = "2..3"
-
-[[main.separate_rolls]]
-numerator = 25
-denominator = 1111
-
-[[main.separate_rolls.entries]]
-weight = 1
+[[main.entries.table]]
+weight = 4
 obj = "obj.unidentified_dwarf_weed"
 count = "2..3"
 
-[[main.separate_rolls]]
-numerator = 50
-denominator = 2963
+[[main.entries.table]]
+weight = 4
+obj = "obj.unidentified_cadantine"
+count = "2..3"
 
-[[main.separate_rolls.entries]]
-weight = 1
+[[main.entries.table]]
+weight = 3
 obj = "obj.unidentified_lantadyme"
 count = "2..3"
+
+[[main.entries]]
+weight = 10
+shared = "treeHerbSeed"
+
+[[main.entries]]
+weight = 5
+nothing = true
 
 [[tertiary]]
 numerator = 1
@@ -161,6 +152,3 @@ clue = "hard"
 numerator = 1
 denominator = 1140
 clue = "elite"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (60 weight)

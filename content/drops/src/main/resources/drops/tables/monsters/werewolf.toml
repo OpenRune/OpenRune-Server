@@ -100,7 +100,7 @@ shared = "herb"
 
 [[main.entries]]
 weight = 2
-nothing = true
+shared = "gem"
 
 [[tertiary]]
 numerator = 1

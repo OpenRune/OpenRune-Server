@@ -95,6 +95,24 @@ obj = "obj.ranarr_seed"
 count = "2..3"
 
 [[main.entries]]
+weight = 4
+
+[[main.entries.table]]
+weight = 1
+obj = "obj.magic_tree_seed"
+count = 1
+
+[[main.entries.table]]
+weight = 3
+obj = "obj.yew_seed"
+count = 1
+
+[[main.entries.table]]
+weight = 2
+obj = "obj.mahogany_seed"
+count = 1
+
+[[main.entries]]
 weight = 6
 obj = "obj.cert_adamantite_bar"
 count = 3
@@ -164,12 +182,31 @@ weight = 2
 shared = "rareDrop"
 
 [[main.entries]]
-weight = 2
-shared = "combatHerb"
+weight = 8
+
+[[main.entries.table]]
+weight = 5
+obj = "obj.cert_unidentified_kwuarm"
+count = 3
+
+[[main.entries.table]]
+weight = 4
+obj = "obj.cert_unidentified_dwarf_weed"
+count = 3
+
+[[main.entries.table]]
+weight = 4
+obj = "obj.cert_unidentified_cadantine"
+count = 3
+
+[[main.entries.table]]
+weight = 3
+obj = "obj.cert_unidentified_lantadyme"
+count = 3
 
 [[main.entries]]
-weight = 12
-nothing = true
+weight = 2
+shared = "treeHerbSeed"
 
 [[main.separate_rolls]]
 numerator = 2
@@ -183,33 +220,6 @@ count = 1
 [[main.separate_rolls.entries]]
 weight = 1
 obj = "obj.granite_boots"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 198
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.magic_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 3
-denominator = 198
-
-[[main.separate_rolls.entries]]
-weight = 3
-obj = "obj.yew_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 99
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.mahogany_seed"
 count = 1
 
 [[tertiary]]

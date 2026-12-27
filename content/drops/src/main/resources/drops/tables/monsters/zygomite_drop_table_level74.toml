@@ -93,27 +93,18 @@ shared = "gem"
 
 [[main.entries]]
 weight = 8
-nothing = true
 
-[[main.separate_rolls]]
-numerator = 8
-denominator = 429
-
-[[main.separate_rolls.entries]]
-weight = 8
+[[main.entries.table]]
+weight = 1
 obj = "obj.mushroom_seed"
 count = 1
 
-[[main.separate_rolls]]
-numerator = 16
-denominator = 429
-
-[[main.separate_rolls.entries]]
-weight = 8
+[[main.entries.table]]
+weight = 1
 obj = "obj.mortmyremushroom"
 count = 1
 
-[[main.separate_rolls.entries]]
-weight = 8
+[[main.entries.table]]
+weight = 1
 obj = "obj.slayer_fungicide"
 count = 1

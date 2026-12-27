@@ -92,7 +92,7 @@ public val skeletonDropTableArmed: RSDropTable<Player, DropRollItem> = RSDropTab
         4 weight "obj.iron_sword" count 1
         2 weight "obj.iron_axe" count 1
         1 weight "obj.iron_scimitar" count 1
-        3 weight "obj.airrune" count 1
+        3 weight DropRollItem("obj.airrune", 12..15, countChoices = listOf(12, 15))
         3 weight "obj.waterrune" count 9
         3 weight "obj.chaosrune" count 5
         2 weight "obj.iron_arrow" count 12

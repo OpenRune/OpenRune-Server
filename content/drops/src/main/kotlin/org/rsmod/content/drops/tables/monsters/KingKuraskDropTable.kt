@@ -6,12 +6,12 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.tripleRollHerbDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -48,10 +48,10 @@ public val kingKuraskDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 outOf 512 separate "obj.mystic_robe_top_light" count 1
         1 outOf 1026 separate "obj.leafbladed_battleaxe" count 1
 
-        18 weight SharedDropTables.herb
+        18 weight tripleRollHerbDropTable
         6 weight SharedDropTables.gem
         15 weight SharedDropTables.rareSeed
-        6 weight nothing()
+        6 weight "obj.limpwurt_seed" count 1
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 3000 weight "obj.poh_trophydrop_kurask" count 1

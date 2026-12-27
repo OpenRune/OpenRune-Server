@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -17,7 +18,12 @@ public val aquaniteDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Aquanite Drops",
     npcs = npcs("npc.slayer_aquanite", "npc.slayer_aquanite_nolure"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 3500 weight "obj.aquanite_tendon" count 1
+        1 outOf 750 weight "obj.aquanite_tendon" count 1 killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 3500 weight "obj.aquanite_tendon" count 1 killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
     },
     mainTable = rsPlayerWeightedTable(total = 128) {
         name("Aquanite Drops")

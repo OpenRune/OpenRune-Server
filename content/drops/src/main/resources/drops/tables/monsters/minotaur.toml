@@ -101,3 +101,8 @@ count = 1
 numerator = 1
 denominator = 60
 clue = "beginner"
+
+[[tertiary]]
+numerator = 1
+denominator = 95
+clue = "easy"

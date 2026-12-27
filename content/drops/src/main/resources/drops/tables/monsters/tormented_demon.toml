@@ -66,6 +66,19 @@ obj = "obj.cert_fire_orb"
 count = "5..7"
 
 [[main.entries]]
+weight = 6
+
+[[main.entries.table]]
+weight = 29
+obj = "obj.cert_unstrung_magic_shortbow"
+count = 1
+
+[[main.entries.table]]
+weight = 1
+obj = "obj.unstrung_magic_longbow"
+count = 1
+
+[[main.entries]]
 weight = 1
 obj = "obj.dragon_arrowheads"
 count = "30..40"
@@ -79,7 +92,11 @@ weight = 4
 shared = "combatHerb"
 
 [[main.entries]]
-weight = 12
+weight = 1
+shared = "treeHerbSeed"
+
+[[main.entries]]
+weight = 5
 nothing = true
 
 [[main.separate_rolls]]
@@ -131,24 +148,6 @@ denominator = 12
 weight = 1
 obj = "obj.teleportscroll_guthixian_temple"
 count = 2
-
-[[main.separate_rolls]]
-numerator = 29
-denominator = 255
-
-[[main.separate_rolls.entries]]
-weight = 29
-obj = "obj.cert_unstrung_magic_shortbow"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 255
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unstrung_magic_longbow"
-count = 1
 
 [[tertiary]]
 numerator = 1

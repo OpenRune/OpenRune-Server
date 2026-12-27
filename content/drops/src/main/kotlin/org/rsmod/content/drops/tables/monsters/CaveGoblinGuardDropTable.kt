@@ -12,19 +12,24 @@ import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
 @JvmField
-public val caveGoblinGuardDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
-    tableIdentifier = "Cave goblin guard Drops",
-    npcs = npcs("npc.cave_goblin_guard1", "npc.cave_goblin_guard2"),
-    mainTable = rsPlayerWeightedTable(total = 148) {
-        name("Cave goblin guard Drops")
-        20 weight "obj.cave_goblin_bone_club" count 1 condition { player ->
-            // Drops Need Manual: Bone clubs only drop from the level 24 bone spear-wielding guards.
-             true
-        }
-        20 weight "obj.cave_goblin_bone_spear" count 1 condition { player ->
-            // Drops Need Manual: Bone spears only drop from the level 26 bone club-wielding guards.
-             true
-        }
+public val caveGoblinGuardLevel26DropTable: RSDropTable<Player, DropRollItem> =
+    caveGoblinGuardTable("Cave goblin guard (level 26) Drops", npcs("npc.cave_goblin_guard1"), "obj.cave_goblin_bone_spear")
+
+@field:RegisterDropTable
+@JvmField
+public val caveGoblinGuardLevel24DropTable: RSDropTable<Player, DropRollItem> =
+    caveGoblinGuardTable("Cave goblin guard (level 24) Drops", npcs("npc.cave_goblin_guard2"), "obj.cave_goblin_bone_club")
+
+private fun caveGoblinGuardTable(
+    name: String,
+    npcs: List<String>,
+    weapon: String,
+): RSDropTable<Player, DropRollItem> = RSDropTable(
+    tableIdentifier = name,
+    npcs = npcs,
+    mainTable = rsPlayerWeightedTable(total = 128) {
+        name(name)
+        20 weight weapon count 1
         20 weight "obj.iron_chainbody" count 1
         28 weight nothing()
         20 weight "obj.coins" count 12

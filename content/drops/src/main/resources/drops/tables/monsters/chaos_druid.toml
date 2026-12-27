@@ -93,8 +93,12 @@ quest = "quest_observatory"
 quest_mode = "completed"
 
 [[main.entries]]
-weight = 46
+weight = 35
 shared = "herb"
+
+[[main.entries]]
+weight = 11
+shared = "doubleHerb"
 
 [[main.entries]]
 weight = 1

@@ -35,7 +35,7 @@ public val ancientZygomiteFossilIslandDropTable: RSDropTable<Player, DropRollIte
             4 weight "obj.cert_bucket_supercompost" count 2
             1 weight "obj.fossil_volcanic_ash" count 2
         }
-        13 weight nothing()
+        12 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { fossilRoll(chance = 7, numulites = 15) }
@@ -58,7 +58,7 @@ public val ancientZygomiteDropTable: RSDropTable<Player, DropRollItem> = RSDropT
             4 weight "obj.cert_bucket_supercompost" count 2
             1 weight nothing()
         }
-        19 weight nothing()
+        18 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
@@ -77,6 +77,5 @@ private fun DropWeightedTableScope.ancientZygomiteDrops() {
     10 weight "obj.cert_mortmyremushroom" count 5
 
     6 weight SharedDropTables.gem
+    1 weight SharedDropTables.treeHerbSeed
 }
-
-// Unresolved from the wiki: the tree-herb seed drop table, 1/118 in both places.

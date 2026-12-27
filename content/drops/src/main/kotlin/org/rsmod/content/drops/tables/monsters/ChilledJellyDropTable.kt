@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -38,8 +37,7 @@ public val chilledJellyDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         2 weight "obj.gold_bar" count 1
         1 weight "obj.thread" count 10
 
-        1 weight SharedDropTables.gem
-        3 weight nothing()
+        4 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
