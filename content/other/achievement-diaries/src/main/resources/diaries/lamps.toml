@@ -1,0 +1,34 @@
+[[lamp]]
+obj = "obj.diary_easy_lamp"
+xp = 2500
+level = 30
+
+[[lamp]]
+obj = "obj.diary_med_lamp"
+xp = 7500
+level = 40
+
+[[lamp]]
+obj = "obj.diary_hard_lamp"
+xp = 15000
+level = 50
+
+[[lamp]]
+obj = "obj.diary_elite_lamp"
+xp = 50000
+level = 70
+
+[[lamp]]
+obj = "obj.atjun_easy_lamp"
+xp = 1000
+level = 1
+
+[[lamp]]
+obj = "obj.atjun_med_lamp"
+xp = 5000
+level = 30
+
+[[lamp]]
+obj = "obj.atjun_hard_lamp"
+xp = 10000
+level = 40

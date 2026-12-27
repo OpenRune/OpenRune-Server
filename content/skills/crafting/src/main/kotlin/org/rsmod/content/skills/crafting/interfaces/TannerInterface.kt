@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import java.awt.Color
 import org.rsmod.api.enums.NamedEnums.kourend_diary_tiers
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.setColour
 import org.rsmod.api.player.vars.intVarBit
@@ -144,6 +145,7 @@ private suspend fun ProtectedAccess.performTan(
         }
     val tanned = if (requested > 0) tanHides(row, requested, tannerPriceOf(slot, row)) else 0
     if (tanned > 0) {
+        publish(PlayerActivityEvent(player, "hides_tanned", tanned))
         ifClose()
     } else if (player.ui.containsModal(INTERFACE_TANNER)) {
         renderTannerSlots()
