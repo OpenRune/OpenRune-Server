@@ -1,7 +1,7 @@
 [[area]]
 name = "Dungeons Wilderness"
 area_id = "area.wilderness_dungeons"
-levels = [0]
+levels = [0, 1, 2]
 
 [[area.polygons]]
 vertices = [

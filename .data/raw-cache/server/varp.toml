@@ -854,6 +854,12 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+isServerOnly = true
+id = "varp.wilderness_lair_teleport_delay"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
 id = "varp.barrows_state"
 scope = "Perm"
 transmit = "Never"

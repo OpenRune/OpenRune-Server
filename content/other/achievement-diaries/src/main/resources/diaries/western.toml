@@ -1,0 +1,447 @@
+id = 10
+name = "Western Provinces"
+started = "varbit.started_western_diary"
+taskmaster = "npc.western_gnome_child_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.western_easy_count"
+complete = "varbit.western_diary_easy_complete"
+claimed = "varbit.western_easy_reward"
+reward = "obj.western_banner_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Catch a Copper Longtail."
+varp = "varp.western_achievement_diary"
+bit = 1
+
+[[tier.task]]
+text = "Complete a novice game of Pest Control."
+varp = "varp.western_achievement_diary"
+bit = 2
+
+[[tier.task]]
+text = "Mine some Iron Ore near Piscatoris."
+varp = "varp.western_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.iron_ore"
+box = [[2325, 3630, 2350, 3655]]
+
+[[tier.task]]
+text = "Complete a lap of the Gnome agility course."
+varp = "varp.western_achievement_diary"
+bit = 4
+
+[[tier.task]]
+text = "Score a goal in a Gnomeball match."
+varp = "varp.western_achievement_diary"
+bit = 5
+
+[[tier.task]]
+text = "Claim any Chompy bird hat from Rantz."
+varp = "varp.western_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "chompy_hat"
+
+[[tier.task]]
+text = "Teleport to Pest Control using the Minigame Teleport."
+varp = "varp.western_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "minigame_teleport:Pest Control"
+
+[[tier.task]]
+text = "Collect a swamp toad at the Gnome Stronghold."
+varp = "varp.western_achievement_diary"
+bit = 8
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.swamp_toad"
+box = [[2376, 3391, 2498, 3523]]
+
+[[tier.task]]
+text = "Have Brimstail teleport you to the Essence Mine."
+varp = "varp.western_achievement_diary"
+bit = 9
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "essence_teleport:Brimstail"
+
+[[tier.task]]
+text = "Fletch an Oak Shortbow in the Gnome Stronghold."
+varp = "varp.western_achievement_diary"
+bit = 10
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.oak_shortbow"
+box = [[2376, 3391, 2498, 3523]]
+
+[[tier.task]]
+text = "Kill a Terrorbird in the Terrorbird enclosure."
+varp = "varp.western_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Terrorbird"
+box = [[2368, 3420, 2390, 3440]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.western_med_count"
+complete = "varbit.western_diary_medium_complete"
+claimed = "varbit.western_medium_reward"
+reward = "obj.western_banner_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Take the agility shortcut from the Grand Tree to Otto's Grotto."
+varp = "varp.western_achievement_diary"
+bit = 12
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.gnome_stronghold_sc_rock_top"
+stat = "stat.agility"
+level = 37
+
+[[tier.task]]
+text = "Travel to the Gnome Stronghold by Spirit Tree."
+varp = "varp.western_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "spirit_tree:Gnome Stronghold"
+
+[[tier.task]]
+text = "Trap a Spined Larupia."
+varp = "varp.western_achievement_diary"
+bit = 14
+
+[[tier.task]]
+text = "Fish some Bass on Ape Atoll."
+varp = "varp.western_achievement_diary"
+bit = 15
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_bass"
+box = [[2687, 2686, 2817, 2814]]
+
+[[tier.task]]
+text = "Chop and burn some teak logs on Ape Atoll."
+varp = "varp.western_achievement_diary"
+bit = 16
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.teak_logs"
+box = [[2687, 2686, 2817, 2814]]
+counter = "varbit.diary_western_med_5_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.teak_logs"
+box = [[2687, 2686, 2817, 2814]]
+counter = "varbit.diary_western_med_5_step2"
+
+[[tier.task]]
+text = "Complete an intermediate game of Pest Control."
+varp = "varp.western_achievement_diary"
+bit = 17
+
+[[tier.task]]
+text = "Travel to the Feldip Hills by Gnome Glider."
+varp = "varp.western_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "glider:Lemantolly Undri"
+
+[[tier.task]]
+text = "Claim a Chompy bird hat from Rantz after registering at least 125 kills."
+varp = "varp.western_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "chompy_hat:125"
+
+[[tier.task]]
+text = "Travel from Eagles' Peak to the Feldip Hills by Eagle."
+varp = "varp.western_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "eagle:Feldip Hunter area"
+
+[[tier.task]]
+text = "Make a Chocolate Bomb at the Grand Tree."
+varp = "varp.western_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "chocolate_bomb"
+box = [[2440, 3470, 2490, 3520]]
+
+[[tier.task]]
+text = "Complete a delivery for the Gnome Restaurant."
+varp = "varp.western_achievement_diary"
+bit = 22
+
+[[tier.task]]
+text = "Turn your small crystal seed into a Crystal saw."
+varp = "varp.western_achievement_diary"
+bit = 23
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "crystal_saw"
+
+[[tier.task]]
+text = "Mine some Gold ore underneath the Grand Tree."
+varp = "varp.western_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.gold_ore"
+box = [[2431, 9855, 2499, 9919]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.western_hard_count"
+complete = "varbit.western_diary_hard_complete"
+claimed = "varbit.western_hard_reward"
+reward = "obj.western_banner_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Kill an Elf with a Crystal bow."
+varp = "varp.western_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Elf warrior", "Elf archer"]
+wearing = [["obj.crystal_bow", "obj.crystal_bow_2500"]]
+
+[[tier.task]]
+text = "Catch and cook a Monkfish in Piscatoris."
+varp = "varp.western_achievement_diary"
+bit = 26
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.raw_monkfish"
+box = [[2306, 3661, 2364, 3707]]
+counter = "varbit.diary_western_hard_2_step1"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.monkfish"
+box = [[2306, 3661, 2364, 3707]]
+counter = "varbit.diary_western_hard_2_step2"
+
+[[tier.task]]
+text = "Complete a Veteran game of Pest Control."
+varp = "varp.western_achievement_diary"
+bit = 27
+
+[[tier.task]]
+text = "Catch a Dashing Kebbit."
+varp = "varp.western_achievement_diary"
+bit = 28
+
+[[tier.task]]
+text = "Complete a lap of the Ape Atoll agility course."
+varp = "varp.western_achievement_diary"
+bit = 29
+
+[[tier.task]]
+text = "Chop and burn some Mahogany logs on Ape Atoll."
+varp = "varp.western_achievement_diary"
+bit = 30
+ordered = true
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mahogany_logs"
+box = [[2687, 2686, 2817, 2814]]
+counter = "varbit.diary_western_hard_6_step1"
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.mahogany_logs"
+box = [[2687, 2686, 2817, 2814]]
+counter = "varbit.diary_western_hard_6_step2"
+
+[[tier.task]]
+text = "Mine some Adamantite ore in Tirannwn."
+varp = "varp.western_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.adamantite_ore"
+box = [[2142, 3032, 2317, 3272]]
+
+[[tier.task]]
+text = "Check the health of your Palm tree in Lletya."
+varp = "varp.western_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "check_health"
+obj = "obj.palm_tree_seed"
+box = [[2340, 3155, 2352, 3167]]
+
+[[tier.task]]
+text = "Claim a Chompy bird hat from Rantz after registering at least 300 kills."
+varp = "varp.western_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "chompy_hat:300"
+
+[[tier.task]]
+text = "Build an Isafdar painting in your POH Quest hall."
+varp = "varp.western_achievement_diary2"
+bit = 2
+
+[[tier.task]]
+text = "Kill Zulrah."
+varp = "varp.western_achievement_diary2"
+bit = 3
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Zulrah"
+
+[[tier.task]]
+text = "Teleport to Ape Atoll."
+varp = "varp.western_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.64_ape_atoll_teleport"
+
+[[tier.task]]
+text = "Pickpocket a Gnome."
+varp = "varp.western_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "pickpocket"
+npc_name = ["Gnome", "Gnome woman", "Gnome child"]
+
+[[tier]]
+name = "Elite"
+count = "varbit.western_elite_count"
+complete = "varbit.western_diary_elite_complete"
+claimed = "varbit.western_elite_reward"
+reward = "obj.western_banner_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Fletch a Magic Longbow in Tirannwn."
+varp = "varp.western_achievement_diary2"
+bit = 6
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.magic_longbow"
+box = [[2142, 3032, 2317, 3272]]
+
+[[tier.task]]
+text = "Kill the Thermonuclear Smoke Devil."
+varp = "varp.western_achievement_diary2"
+bit = 7
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Thermonuclear smoke devil"
+
+[[tier.task]]
+text = "Have Prissy Scilla protect your Magic tree."
+varp = "varp.western_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "crop_protected:Prissy Scilla:magic tree"
+
+[[tier.task]]
+text = "Use the Elven overpass advanced cliffside shortcut."
+varp = "varp.western_achievement_diary2"
+bit = 9
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.elves_overpass_sc_rocks_bottom"
+stat = "stat.agility"
+level = 85
+
+[[tier.task]]
+text = "Equip any complete void set."
+varp = "varp.western_achievement_diary2"
+bit = 12
+
+[[tier.task.step]]
+trigger = "equip"
+wearing = [
+    [
+        "obj.game_pest_mage_helm",
+        "obj.game_pest_archer_helm",
+        "obj.game_pest_melee_helm",
+    ],
+    [
+        "obj.pest_void_knight_top",
+        "obj.elite_void_knight_top",
+    ],
+    [
+        "obj.pest_void_knight_robes",
+        "obj.elite_void_knight_robes",
+    ],
+    [
+        "obj.pest_void_knight_gloves",
+    ],
+]
+
+[[tier.task]]
+text = "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills."
+varp = "varp.western_achievement_diary2"
+bit = 13
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "chompy_hat:1000"
+
+[[tier.task]]
+text = "Pickpocket an Elf."
+varp = "varp.western_achievement_diary2"
+bit = 14
+
+[[tier.task.step]]
+trigger = "pickpocket"
+category = "category.elf"

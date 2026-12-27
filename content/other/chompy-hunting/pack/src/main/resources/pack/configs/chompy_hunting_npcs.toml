@@ -1,0 +1,77 @@
+[[npc]]
+id = "npc.chompybird"
+inherit = "npc.chompybird"
+option2 = "Attack"
+option5 = "Hidden"
+giveChase = false
+[npc.params]
+"param.death_anim" = "seq.chompy_update_death"
+"param.defend_anim" = "seq.chompy_update_defend"
+"param.defend_sound" = 1451
+"param.death_sound" = 1450
+"param.dropped_remains" = -1
+"param.poison_immunity" = 1
+"param.venom_immunity" = 1
+"param.burn_immunity" = 1
+"param.cannon_immunity" = 1
+"param.thrall_immunity" = 1
+
+[[npc]]
+id = "npc.bloated_toad"
+inherit = "npc.bloated_toad"
+defaultMode = "None"
+moveRestrict = "NoMove"
+wanderRange = 0
+
+[[npc]]
+id = "npc.chompybird_dead"
+inherit = "npc.chompybird_dead"
+defaultMode = "None"
+moveRestrict = "NoMove"
+wanderRange = 0
+
+[[npc]]
+id = "npc.100_jubbly_bird"
+inherit = "npc.100_jubbly_bird"
+option2 = "Attack"
+option5 = "Hidden"
+giveChase = false
+[npc.params]
+"param.death_anim" = "seq.jubbly_update_death"
+"param.defend_anim" = "seq.jubbly_update_defend"
+"param.defend_sound" = 1451
+"param.death_sound" = 1450
+"param.dropped_remains" = -1
+"param.poison_immunity" = 1
+"param.venom_immunity" = 1
+"param.burn_immunity" = 1
+"param.cannon_immunity" = 1
+"param.thrall_immunity" = 1
+
+[[npc]]
+id = "npc.100_jubbly_bird_dead"
+inherit = "npc.100_jubbly_bird_dead"
+defaultMode = "None"
+moveRestrict = "NoMove"
+wanderRange = 0
+
+[[npc]]
+id = "npc.100_jubbly_balloon_toad_brown"
+inherit = "npc.100_jubbly_balloon_toad_brown"
+defaultMode = "None"
+moveRestrict = "NoMove"
+wanderRange = 0
+
+[[npc]]
+id = "npc.100_jubbly_balloon_toad_white"
+inherit = "npc.100_jubbly_balloon_toad_white"
+defaultMode = "None"
+moveRestrict = "NoMove"
+wanderRange = 0
+
+[[npc]]
+id = "npc.100_jubbly_balloon_toad_deflate"
+inherit = "npc.100_jubbly_balloon_toad_deflate"
+defaultMode = "None"
+moveRestrict = "NoMove"
+wanderRange = 0

@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onApNpc3
@@ -176,9 +177,13 @@ constructor(private val shops: Shops, private val hooks: SawmillHooks) : PluginS
                 }
             }
         }
-        if (purchase.success && sackPlank != null && sackAmount > 0) {
+        if (!purchase.success) {
+            return
+        }
+        if (sackPlank != null && sackAmount > 0) {
             PlankSack.add(player, sackPlank, sackAmount)
         }
+        access.publish(PlayerActivityEvent(player, "sawmill:${plank.plank.internalName}", amount))
     }
 
     private fun openSupplies(player: Player) {

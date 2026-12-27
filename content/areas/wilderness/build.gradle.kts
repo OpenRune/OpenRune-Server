@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.api.utils.utilsVars)
     implementation(projects.content.drops)
     implementation(projects.content.interfaces.collectionLog)
+    implementation(projects.content.quest)
     // deps:keep The relog test restores saved varps through the Int2IntMap backing.
     integrationImplementation(libs.fastutil)
     integrationImplementation(projects.api.account)

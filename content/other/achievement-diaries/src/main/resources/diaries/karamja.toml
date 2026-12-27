@@ -1,0 +1,416 @@
+id = 0
+name = "Karamja"
+started = "varbit.atjun_started"
+taskmaster = "npc.agilityarena_tickettrader"
+
+[[tier]]
+name = "Easy"
+count = "varbit.karamja_easy_count"
+complete = "varbit.atjun_easy_done"
+complete_value = 2
+claimed = "varbit.atjun_easy_reward"
+reward = "obj.atjun_gloves_easy"
+lamp = "obj.atjun_easy_lamp"
+
+[[tier.task]]
+text = "Pick 5 bananas from the plantation located east of the volcano."
+varbit = "varbit.atjun_easy_banana"
+goal = 5
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.banana"
+box = [[2900, 3154, 2932, 3180]]
+count = 5
+
+[[tier.task]]
+text = "Use the rope swing to travel to the Moss Giant Island north-west of Karamja."
+varbit = "varbit.atjun_easy_swing"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.tree_ropeswing1"
+stat = "stat.agility"
+level = 10
+
+[[tier.task]]
+text = "Mine some gold from the rocks on the north-west peninsula of Karamja."
+varbit = "varbit.atjun_easy_gold"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.gold_ore"
+box = [[2725, 3215, 2745, 3235]]
+
+[[tier.task]]
+text = "Travel to Port Sarim via the dock, east of Musa Point."
+varbit = "varbit.atjun_easy_boat_sarim"
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Customs officer"
+box = [[3015, 3180, 3065, 3265]]
+
+[[tier.task]]
+text = "Travel to Ardougne via the port near Brimhaven."
+varbit = "varbit.atjun_easy_boat_ardy"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "sailed_with:npc.captain_barnaby_karamja:Ardougne"
+
+[[tier.task]]
+text = "Explore Cairn Island to the west of Karamja."
+varbit = "varbit.atjun_easy_cairn"
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[2750, 2960, 2775, 2990]]
+
+[[tier.task]]
+text = "Use the Fishing spots north of the banana plantation."
+varbit = "varbit.atjun_easy_fishing"
+
+[[tier.task.step]]
+trigger = "product"
+box = [[2915, 3170, 2932, 3185]]
+skill = "stat.fishing"
+
+[[tier.task]]
+text = "Collect 5 seaweed from anywhere on Karamja."
+varbit = "varbit.atjun_easy_seaweed"
+goal = 5
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.seaweed"
+box = [[2690, 2880, 3010, 3240]]
+count = 5
+
+[[tier.task]]
+text = "Attempt the TzHaar Fight Pits or Fight Cave."
+varbit = "varbit.atjun_easy_tzhaar"
+
+[[tier.task]]
+text = "Kill a jogre in the Pothole dungeon."
+varbit = "varbit.atjun_easy_jogre"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Jogre"
+box = [[2824, 9462, 2883, 9533]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.karamja_med_count"
+complete = "varbit.atjun_med_done"
+complete_value = 2
+claimed = "varbit.atjun_med_reward"
+reward = "obj.atjun_gloves_med"
+lamp = "obj.atjun_med_lamp"
+
+[[tier.task]]
+text = "Claim a ticket from the Agility Arena in Brimhaven."
+varbit = "varbit.atjun_med_agility"
+
+[[tier.task]]
+text = "Discover hidden wall in the dungeon below the volcano."
+varbit = "varbit.atjun_med_volcano"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.dragonsecretdoor"
+box = [[2821, 9545, 2879, 9663]]
+
+[[tier.task]]
+text = "Visit the Isle of Crandor via the dungeon below the volcano."
+varbit = "varbit.atjun_med_crandor"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.dragon_slayer_qip_climbing_rope"
+box = [[2825, 9645, 2842, 9668]]
+leaves = true
+
+[[tier.task]]
+text = "Use Vigroy and Hajedy's cart service."
+varbit = "varbit.atjun_med_cart"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.brimhavencart"
+
+[[tier.task]]
+text = "Earn 100% favour in the village of Tai Bwo Wannai."
+varbit = "varbit.atjun_med_cleanup"
+
+[[tier.task]]
+text = "Cook a spider on a stick."
+varbit = "varbit.atjun_med_spider"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.tbw_spider_on_stick_cooked"
+
+[[tier.task]]
+text = "Charter the Lady of the Waves from Cairn Isle to Port Khazard."
+varbit = "varbit.atjun_med_khazard"
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Captain Shanks"
+box = [[2665, 3135, 2695, 3180]]
+
+[[tier.task]]
+text = "Cut a log from a teak tree."
+varbit = "varbit.atjun_med_teak"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.teak_logs"
+box = [[2690, 2880, 3010, 3240]]
+
+[[tier.task]]
+text = "Cut a log from a mahogany tree."
+varbit = "varbit.atjun_med_mahogany"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mahogany_logs"
+box = [[2690, 2880, 3010, 3240]]
+
+[[tier.task]]
+text = "Catch a karambwan."
+varbit = "varbit.atjun_med_karambwan"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.tbwt_raw_karambwan"
+
+[[tier.task]]
+text = "Exchange gems for a machete."
+varbit = "varbit.atjun_med_machette"
+
+[[tier.task]]
+text = "Use the gnome glider to travel to Karamja."
+varbit = "varbit.atjun_med_glider"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "glider:Gandius"
+
+[[tier.task]]
+text = "Grow a healthy fruit tree in the patch near Brimhaven."
+varbit = "varbit.atjun_med_farming"
+
+[[tier.task.step]]
+trigger = "check_health"
+box = [[2759, 3207, 2771, 3219]]
+
+[[tier.task]]
+text = "Trap a horned graahk."
+varbit = "varbit.atjun_med_graahk"
+
+[[tier.task]]
+text = "Chop the vines to gain deeper access to Brimhaven Dungeon."
+varbit = "varbit.atjun_med_shilo_vines"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.karam_dungeon_vineblocking1"
+stat = "stat.woodcutting"
+level = 10
+
+[[tier.task]]
+text = "Cross the lava using the stepping stones within Brimhaven Dungeon."
+varbit = "varbit.atjun_med_shilo_lava"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.karam_dungeon_stone1"
+stat = "stat.agility"
+level = 12
+
+[[tier.task]]
+text = "Climb the stairs within Brimhaven Dungeon."
+varbit = "varbit.atjun_med_shilo_stairs"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.karam_dungeon_cavestairs2"
+
+[[tier.task]]
+text = "Charter a ship from the shipyard in the far east of Karamja."
+varbit = "varbit.atjun_med_charter"
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "charter_from:Karamja Shipyard"
+
+[[tier.task]]
+text = "Mine a red topaz from a gem rock."
+varbit = "varbit.atjun_med_topaz"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.uncut_red_topaz"
+
+[[tier]]
+name = "Hard"
+count = "varbit.karamja_hard_count"
+complete = "varbit.atjun_hard_done"
+complete_value = 2
+claimed = "varbit.atjun_hard_reward"
+reward = "obj.atjun_gloves_hard"
+lamp = "obj.atjun_hard_lamp"
+
+[[tier.task]]
+text = "Become the Champion of the Fight Pits."
+varbit = "varbit.atjun_hard_fightpits"
+
+[[tier.task]]
+text = "Kill a Ket-Zek in the Fight Caves."
+varbit = "varbit.atjun_hard_fightcave"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Ket-Zek"
+
+[[tier.task]]
+text = "Eat an oomlie wrap."
+varbit = "varbit.atjun_hard_oomlie"
+
+[[tier.task.step]]
+trigger = "consume"
+obj = "obj.cooked_oomlie"
+
+[[tier.task]]
+text = "Craft some nature runes from Essence."
+varbit = "varbit.atjun_hard_nature"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.naturerune"
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Cook a karambwan thoroughly."
+varbit = "varbit.atjun_hard_karambwan"
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.tbwt_cooked_karambwan"
+
+[[tier.task]]
+text = "Kill a deathwing in the dungeon under the Kharazi Jungle."
+varbit = "varbit.atjun_hard_deathwing"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Death wing"
+
+[[tier.task]]
+text = "Use the crossbow shortcut south of the volcano."
+varbit = "varbit.atjun_hard_xbow"
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.xbows_jungletree_karamja_basic"
+stat = "stat.agility"
+level = 53
+
+[[tier.task]]
+text = "Collect 5 palm leaves."
+varbit = "varbit.atjun_hard_palm"
+goal = 5
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.palm_leaf"
+box = [[2690, 2880, 3010, 3240]]
+count = 5
+
+[[tier.task]]
+text = "Be assigned a Slayer task by the Slayer Master in Shilo Village."
+varbit = "varbit.atjun_hard_duradel"
+
+[[tier.task.step]]
+trigger = "interact"
+npc_name = "Duradel"
+var = "varbit.slayer_master"
+exactly = 5
+
+[[tier.task]]
+text = "Kill a metal dragon in Brimhaven Dungeon."
+varbit = "varbit.atjun_hard_dragon"
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Bronze dragon", "Iron dragon", "Steel dragon"]
+box = [[2560, 9411, 2752, 9599]]
+
+[[tier]]
+name = "Elite"
+count = "varbit.karamja_elite_count"
+complete = "varbit.karamja_diary_elite_complete"
+claimed = "varbit.karamja_elite_reward"
+reward = "obj.atjun_gloves_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Craft 56 Nature runes simultaneously from Essence without the use of Extracts."
+varp = "varp.atjun_tasks_4"
+bit = 1
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.naturerune"
+amount = 56
+skill = "stat.runecrafting"
+
+[[tier.task]]
+text = "Equip a Fire Cape or Infernal Cape in Mor Ul Rek."
+varp = "varp.atjun_tasks_4"
+bit = 2
+
+[[tier.task.step]]
+trigger = "equip"
+box = [[2368, 5056, 2560, 5185]]
+wearing = [
+    [
+        "obj.tzhaar_cape_fire",
+        "obj.skillcape_max_firecape",
+        "obj.infernal_cape",
+        "obj.skillcape_max_infernalcape",
+    ],
+]
+
+[[tier.task]]
+text = "Check the health of a palm tree in Brimhaven."
+varp = "varp.atjun_tasks_4"
+bit = 3
+
+[[tier.task.step]]
+trigger = "check_health"
+obj = "obj.palm_tree_seed"
+box = [[2759, 3207, 2771, 3219]]
+
+[[tier.task]]
+text = "Create an antivenom potion whilst standing in the horse shoe mine."
+varp = "varp.atjun_tasks_4"
+bit = 4
+
+[[tier.task.step]]
+trigger = "product"
+obj = ["obj.antivenom3", "obj.antivenom4"]
+box = [[2731, 3222, 2736, 3227]]
+
+[[tier.task]]
+text = "Check the health of your Calquat tree patch."
+varp = "varp.atjun_tasks_4"
+bit = 5
+
+[[tier.task.step]]
+trigger = "check_health"
+obj = "obj.calquat_tree_seed"
+box = [[2790, 3095, 2802, 3107]]

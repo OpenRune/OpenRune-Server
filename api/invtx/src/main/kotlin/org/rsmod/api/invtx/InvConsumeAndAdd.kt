@@ -1,5 +1,7 @@
 package org.rsmod.api.invtx
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.rsmod.api.inv.storage.VirtualItemConsumePolicy
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -40,6 +42,19 @@ public fun Player.invConsumeAndAdd(
             add(output, byproduct.obj, byproduct.count)
         }
     }
+
+/**
+ * Swaps [take] (symbols and how many of each) for [count] of [give] as one action. Returns false,
+ * having changed nothing, if any part is missing or there is no room.
+ */
+public fun Player.invExchange(take: Map<String, Int>, give: String, count: Int = 1): Boolean =
+    invConsumeAndAdd(
+            inv = inv,
+            consume = take.map { (obj, amount) -> InvCost(obj.asRSCM(RSCMType.OBJ), amount) },
+            obj = give.asRSCM(RSCMType.OBJ),
+            count = count,
+        )
+        .success
 
 public fun Player.invConsume(
     inv: Inventory,
