@@ -24,4 +24,13 @@ shade_remains_fiyr = 62867
 shade_remains_urium = 62866
 
 [gamevals.queue]
+temple_sanctify = 65503
 shade_pyre_soak = 65504
+
+[gamevals.timer]
+flamtaer_temple = 65515
+
+[gamevals.varp]
+temple_beats = 65414
+temple_exact_sanctity = 65413
+temple_repair_start = 65412

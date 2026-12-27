@@ -33,6 +33,7 @@ constructor(
     override fun ScriptContext.startup() {
         for ((shadow, shade) in forms.forms) {
             onNpcQueue(shadow, "queue.com_retaliate_player") { provoke(npc) }
+            onAiTimer(shadow) { stir(npc) }
             onAiTimer(shade) { settle(npc) }
         }
         onEvent<PlayerHitEvents.Impact> {
@@ -63,12 +64,33 @@ constructor(
         }
     }
 
+    /** Shades rise on their own to tear at the temple. */
     @OptIn(InternalApi::class)
-    private fun settle(npc: Npc) {
-        if (npc.hitpoints > 0 && !npc.hasInteraction()) {
-            forms.sink(npc)
+    private fun stir(npc: Npc) {
+        val idle = npc.hitpoints > 0 && !npc.hasInteraction()
+        if (idle && isAtTemple(npc) && random.of(maxExclusive = STIR_CHANCE) == 0) {
+            forms.rise(npc)
         }
     }
+
+    @OptIn(InternalApi::class)
+    private fun settle(npc: Npc) {
+        if (npc.hitpoints <= 0 || npc.hasInteraction()) {
+            return
+        }
+        if (!isAtTemple(npc)) {
+            forms.sink(npc)
+            return
+        }
+        val reachesWall = FlamtaerTemple.distanceTo(npc.coords) <= WALL_REACH
+        if (reachesWall && npc.currentMapClock >= npc.actionDelay) {
+            npc.anim("seq.shade_attack_wall")
+            npc.actionDelay = npc.currentMapClock + random.of(WALL_ATTACK_TICKS)
+        }
+    }
+
+    private fun isAtTemple(npc: Npc): Boolean =
+        FlamtaerTemple.distanceTo(npc.coords) <= TEMPLE_DISTANCE
 
     private fun chill(player: Player) {
         player.anim("seq.human_shade_defence")
@@ -81,5 +103,9 @@ constructor(
     private companion object {
         const val STRENGTH_DRAIN_CHANCE = 20
         const val FIRST_ATTACK_AFTER_CHASE_TICKS = 4
+        const val STIR_CHANCE = 5
+        const val TEMPLE_DISTANCE = 4
+        const val WALL_REACH = 3
+        val WALL_ATTACK_TICKS = 4..6
     }
 }

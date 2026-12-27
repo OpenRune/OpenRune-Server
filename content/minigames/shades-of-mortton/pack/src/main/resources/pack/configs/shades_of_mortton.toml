@@ -1,0 +1,32 @@
+[[varp]]
+isServerOnly = true
+id = "varp.temple_repaired_p"
+scope = "Temp"
+
+[[varp]]
+isServerOnly = true
+id = "varp.temple_resources_p"
+scope = "Temp"
+
+[[varp]]
+isServerOnly = true
+id = "varp.temple_sanctity_p"
+scope = "Temp"
+
+[[varp]]
+isServerOnly = true
+id = "varp.temple_exact_sanctity"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.temple_beats"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.temple_repair_start"
+scope = "Temp"
+transmit = "Never"

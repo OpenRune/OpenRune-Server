@@ -7,6 +7,7 @@ import org.rsmod.plugin.module.PluginModule
 class ShadesOfMorttonModule : PluginModule() {
     override fun bind() {
         bindInstance<ShadeForms>()
+        bindInstance<FlamtaerTemple>()
         addSetBinding<NpcAttackHook>(ShadeAttacks::class.java)
         addSetBinding<NpcAttackOverrideHook>(ShadeAttacks::class.java)
     }
