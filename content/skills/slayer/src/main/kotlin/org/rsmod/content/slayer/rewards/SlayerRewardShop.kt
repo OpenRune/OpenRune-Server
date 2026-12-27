@@ -81,7 +81,13 @@ internal object SlayerRewardShop {
                     access.mes("You need a Herblore level of at least 58 to buy a herb sack.")
                     return false
                 }
-                if (access.playerContainsObj("obj.slayer_herb_sack")) {
+                if (access.playerContainsAnyObj(
+                        "obj.slayer_herb_sack",
+                        "obj.slayer_herb_sack_open",
+                        "obj.slayer_herb_sack_silk",
+                        "obj.slayer_herb_sack_silk_open",
+                    )
+                ) {
                     access.mes("You can only own one herb sack at a time!")
                     return false
                 }

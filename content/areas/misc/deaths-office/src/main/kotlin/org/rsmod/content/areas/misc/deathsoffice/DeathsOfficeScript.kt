@@ -6,7 +6,10 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.ironman.isAnyIronman
@@ -45,6 +48,7 @@ import org.rsmod.content.other.gravestones.payDeathFee
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -611,14 +615,7 @@ constructor(
             return
         }
         val fee = plan.sumOf { (slot, count) -> feeEach(slot).toLong() * count }
-        if (charge(fee)) {
-            for ((slot, count) in plan) {
-                invMoveFromSlot(from = office, into = inv, fromSlot = slot, count = count)
-            }
-            if (fee > 0) {
-                soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
-            }
-        }
+        reclaim(plan, fee)
         openOffice()
     }
 
@@ -659,14 +656,8 @@ constructor(
             mes("You don't have enough inventory space.")
             return
         }
-        if (!charge(feeEach.toLong() * taking)) {
-            return
-        }
-        invMoveFromSlot(from = player.deathOffice, into = inv, fromSlot = slot, count = taking)
-        if (feeEach > 0) {
-            soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
-        }
-        if (player.deathOffice[slot] == null) {
+        val moved = reclaim(listOf(slot to taking), feeEach.toLong() * taking)
+        if (moved && player.deathOffice[slot] == null) {
             clearSelection()
         }
     }
@@ -681,19 +672,40 @@ constructor(
         return inv.freeSpace().coerceAtMost(count)
     }
 
-    // UNVERIFIED: the message when nothing covers the fee.
-    private fun ProtectedAccess.charge(fee: Long): Boolean {
-        if (fee <= 0) {
-            return true
+    private fun ProtectedAccess.reclaim(plan: List<Pair<Int, Int>>, fee: Long): Boolean {
+        var attempted = false
+        fun exchange(payment: Inventory?): Boolean {
+            attempted = true
+            val office = player.deathOffice
+            return player.invTransaction(office, inv) {
+                val from = select(office)
+                val into = select(inv)
+                if (payment != null) {
+                    val cash = if (payment === inv) into else select(payment)
+                    delete(cash, COINS.asRSCM(RSCMType.OBJ), fee.toInt())
+                }
+                for ((slot, count) in plan) {
+                    transferFromSlot(from, into, slot, count)
+                }
+            }.success
         }
-        val amount = fee.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        val source = if (fee > Int.MAX_VALUE) null else payDeathFee(amount)
+
+        if (fee == 0L && exchange(null)) return true
+        val source =
+            if (fee in 1L..Int.MAX_VALUE.toLong()) payDeathFee(fee.toInt(), ::exchange) else null
         if (source == null) {
-            mes("You don't have enough coins with you or in your bank to pay the fee.")
+            if (attempted) {
+                // UNVERIFIED: the message when a planned transfer fails.
+                mes("You don't have enough inventory space.")
+            } else {
+                // UNVERIFIED: the message when nothing covers the fee.
+                mes("You don't have enough coins with you or in your bank to pay the fee.")
+            }
             return false
         }
-        mes(officeFeeMessage(source, amount))
+        mes(officeFeeMessage(source, fee.toInt()))
         player.cofferShown = player.deathCoffer
+        soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
         return true
     }
 

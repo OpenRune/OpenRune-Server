@@ -127,8 +127,81 @@ class RunecraftActionTest {
     }
 
     @Test
-    fun `failed combinations do not consume extracts or award runes`() {
+    fun `combination crafts use Daeyalt before pure essence in separate batches`() {
+        val f = Fixture()
+        repeat(2) { f.give(EssencePouch.DAEYALT_ESSENCE) }
+        f.give(EssencePouch.PURE_ESSENCE)
+        f.give("obj.waterrune")
+        repeat(3) { f.give("obj.water_talisman") }
+        f.fill()
+
+        f.combo()
+        assertEquals(1, f.count(EssencePouch.DAEYALT_ESSENCE))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(0, f.count("obj.waterrune"))
+        assertEquals(2, f.count("obj.water_talisman"))
+        assertEquals(1, f.count("obj.mistrune"))
+        assertEquals(120, f.fineXp())
+
+        f.give("obj.waterrune", 2)
+        f.combo()
+        assertEquals(0, f.count(EssencePouch.DAEYALT_ESSENCE))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(1, f.count("obj.water_talisman"))
+        assertEquals(2, f.count("obj.mistrune"))
+        assertEquals(240, f.fineXp())
+
+        repeat(2) { f.combo() }
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(0, f.count("obj.waterrune"))
+        assertEquals(0, f.count("obj.water_talisman"))
+        assertEquals(3, f.count("obj.mistrune"))
+        assertEquals(320, f.fineXp())
+        assertEquals(21, f.count("obj.spade"))
+    }
+
+    @Test
+    fun `Daeyalt in a carried pouch does not replace loose essence for combinations`() {
+        val f = Fixture()
+        f.give(Tier.Small.intactItem)
+        EssencePouch.depositUpTo(f.player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(f.player, Tier.Small, EssencePouch.DAEYALT_ESSENCE)
+        f.give(EssencePouch.PURE_ESSENCE)
+        f.give("obj.waterrune", 2)
+        repeat(2) { f.give("obj.water_talisman") }
+
+        repeat(2) { f.combo() }
+
+        assertEquals(3, EssencePouch.storedAmount(f.player, Tier.Small))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(1, f.count("obj.water_talisman"))
+        assertEquals(1, f.count("obj.mistrune"))
+        assertEquals(80, f.fineXp())
+    }
+
+    @Test
+    fun `combination overflow preserves Daeyalt and all other inputs without XP`() {
+        val f = Fixture()
+        f.give(EssencePouch.DAEYALT_ESSENCE)
+        f.give("obj.waterrune")
+        f.give("obj.water_talisman")
+        f.give(TWISTED)
+        f.give("obj.mistrune", Int.MAX_VALUE)
+        f.fill()
+        val before = f.snapshot()
+
+        f.combo()
+
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
+    }
+
+    @Test
+    fun `failed Daeyalt combinations consume attempted pairs without extracts or XP`() {
         val f = Fixture(success = false)
+        f.give(EssencePouch.DAEYALT_ESSENCE)
         f.give(EssencePouch.PURE_ESSENCE)
         f.give("obj.waterrune")
         f.give("obj.water_talisman")
@@ -136,7 +209,8 @@ class RunecraftActionTest {
         f.combo()
         assertEquals(1, f.count(TWISTED))
         assertEquals(0, f.count("obj.mistrune"))
-        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(0, f.count(EssencePouch.DAEYALT_ESSENCE))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
         assertEquals(0, f.count("obj.waterrune"))
         assertEquals(0, f.count("obj.water_talisman"))
         assertEquals(0, f.fineXp())

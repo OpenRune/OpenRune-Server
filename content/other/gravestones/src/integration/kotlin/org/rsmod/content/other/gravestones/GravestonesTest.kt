@@ -21,6 +21,7 @@ import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.PlayerDeathOverrideHook
+import org.rsmod.api.death.PlayerDeathPlacementHook
 import org.rsmod.api.death.PlayerDeathPreDropHook
 import org.rsmod.api.death.PlayerDeathStorageHook
 import org.rsmod.api.death.PlayerGraveHook
@@ -715,6 +716,7 @@ class GravestonesTest {
             Multibinder.newSetBinder(binder(), PlayerDeathHook::class.java)
                 .addBinding()
                 .to(StandardPvmDeathHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathPlacementHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathCleanupHook::class.java)
                 .addBinding()
                 .to(ToaRetrievalDeathHook::class.java)
