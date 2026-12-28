@@ -14,7 +14,7 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
@@ -283,7 +283,7 @@ constructor(
                 }
                 if (age == FIRST_BEAT_TICKS) return
                 val creature = chase.creature
-                val level = statBase(HUNTER)
+                val level = stat(HUNTER)
                 val spear = if (SPEAR in worn) SPEAR_BONUS else 0
                 val chance = GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) + spear
                 val caught =

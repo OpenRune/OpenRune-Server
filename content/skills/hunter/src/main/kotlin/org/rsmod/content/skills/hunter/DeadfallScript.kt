@@ -7,7 +7,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -238,7 +238,7 @@ constructor(
 
     private fun Player.resolve(trap: Deadfall, npc: Npc, lure: Lure) {
         val creature = lure.creature
-        val level = statBase(HUNTER)
+        val level = stat(HUNTER)
         val chance =
             GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
                 (if (trap.baited) HunterTrapScript.BAIT_BONUS else 0) +
