@@ -36,10 +36,14 @@ constructor(
         context: PlayerDeathContext,
         handling: PlayerDeathHandling,
     ): DeathDropResult =
-        selectDrops(
-            carried = sortedCarriedObjs(player),
-            rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath),
-            handling = handling,
+        expandLostUntradeables(
+            player,
+            selectDrops(
+                carried = sortedCarriedObjs(player),
+                rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath),
+                handling = handling,
+            ),
+            handling,
         )
 
     public fun selectDrops(
@@ -153,12 +157,13 @@ constructor(
         handling: PlayerDeathHandling,
         coords: CoordGrid,
     ) {
+        val unpacked = expandLostUntradeables(player, result, handling)
         val lost =
             expandLost(
                 player,
                 when (handling.untradeableHandling) {
-                    UntradeableHandling.DROP -> result.lostTradeable + result.lostUntradeable
-                    else -> result.lostTradeable
+                    UntradeableHandling.DROP -> unpacked.lostTradeable + unpacked.lostUntradeable
+                    else -> unpacked.lostTradeable
                 },
             )
         if (result.supplyPile.isNotEmpty()) {
@@ -189,10 +194,38 @@ constructor(
             dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
-        if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
-            val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        if (
+            handling.untradeableHandling == UntradeableHandling.COINS && unpacked.coinsForKiller > 0
+        ) {
+            val count = unpacked.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
+    }
+
+    private fun expandLostUntradeables(
+        player: Player,
+        result: DeathDropResult,
+        handling: PlayerDeathHandling,
+    ): DeathDropResult {
+        if (result.lostUntradeable.isEmpty()) {
+            return result
+        }
+        val expanded = expandLost(player, result.lostUntradeable)
+        if (expanded == result.lostUntradeable) {
+            return result
+        }
+        val (lostUntradeable, unpackedTradeable) = expanded.partition { isUntradeable(it) }
+        val coinsForKiller =
+            if (handling.untradeableHandling == UntradeableHandling.COINS) {
+                lostUntradeable.sumOf { untradeableConversionValue(it) }
+            } else {
+                result.coinsForKiller
+            }
+        return result.copy(
+            lostTradeable = result.lostTradeable + unpackedTradeable,
+            lostUntradeable = lostUntradeable,
+            coinsForKiller = coinsForKiller,
+        )
     }
 
     private fun storeInGrave(

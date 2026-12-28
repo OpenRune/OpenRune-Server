@@ -2,7 +2,6 @@ package org.rsmod.content.other.special.weapons.ranged
 
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.ItemServerType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
@@ -70,14 +69,13 @@ class ToxicBlowpipeWeapons @Inject constructor(private val random: GameRandom) :
             }
 
             manager.playWeaponFx(this, attack)
-            val projectileType = projectileDart(dart)
-            val travel = projectileType.paramOrNull(params.proj_travel)
+            val travel = dart.paramOrNull(params.proj_travel)
             if (travel == null) {
                 manager.stopCombat(this)
                 mes("You are unable to fire your ammunition.")
                 return
             }
-            val launch = projectileType.paramOrNull(params.proj_launch)?.id ?: NULL_SPOTANIM
+            val launch = dart.paramOrNull(params.proj_launch)?.id ?: NULL_SPOTANIM
             val launchName =
                 launch.takeUnless { it == NULL_SPOTANIM }?.let {
                     RSCM.getReverseMapping(RSCMType.SPOTANIM, it)
@@ -128,15 +126,6 @@ class ToxicBlowpipeWeapons @Inject constructor(private val random: GameRandom) :
                 is Npc -> NpcVenom.tryVenom(target)
                 is Player -> PlayerVenom.tryVenom(target)
             }
-        }
-
-        private fun projectileDart(dart: ItemServerType): ItemServerType {
-            if (dart.paramOrNull(params.proj_travel) != null) {
-                return dart
-            }
-            return ToxicBlowpipe.dartItem(
-                ToxicBlowpipe.withCharges(InvObj(ToxicBlowpipe.LOADED), 6, 1, 1)
-            ) ?: dart
         }
     }
 

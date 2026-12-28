@@ -154,7 +154,9 @@ public class WornBonuses {
             slayerMeleeOnly = type.param(params.bonus_slayer_meleeonly)
         }
 
-        rangedStr += ToxicBlowpipe.dartStrength(player.righthand)
+        if (EquipmentChecks.isToxicBlowpipe(player.righthand)) {
+            rangedStr += ToxicBlowpipe.dartStrength(player.righthand)
+        }
 
         if (EquipmentChecks.isTumekensShadow(player.righthand)) {
             // TODO: 4.0 while in tombs of amascut. This is purely for the visual bonus, the actual

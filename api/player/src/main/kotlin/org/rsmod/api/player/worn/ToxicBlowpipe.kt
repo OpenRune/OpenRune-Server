@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.enums.NamedEnums.toxic_blowpipe_darts
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isAnyType
 import org.rsmod.utils.bits.getBits
@@ -28,18 +29,11 @@ public object ToxicBlowpipe {
     public val LOADED_PIPES: List<String> = listOf(LOADED, LOADED_ORNAMENT)
     public val EMPTY_PIPES: List<String> = listOf(EMPTY, EMPTY_ORNAMENT)
 
-    public val DARTS: List<Dart> =
-        listOf(
-            Dart("obj.bronze_dart", 1),
-            Dart("obj.iron_dart", 2),
-            Dart("obj.steel_dart", 3),
-            Dart("obj.mithril_dart", 4),
-            Dart("obj.adamant_dart", 5),
-            Dart("obj.rune_dart", 6),
-            Dart("obj.dragon_dart", 7),
-            Dart("obj.black_dart", 8),
-            Dart("obj.amethyst_dart", 9),
-        )
+    public val DARTS: List<Dart>
+        get() =
+            toxic_blowpipe_darts.backing.entries
+                .sortedBy { it.key }
+                .mapNotNull { (type, item) -> item?.let { Dart(it.gameval, type) } }
 
     public val POISONED_DARTS: List<String> =
         listOf(
@@ -97,7 +91,7 @@ public object ToxicBlowpipe {
     }
 
     public fun dartStrength(obj: InvObj?): Int {
-        if (dartCount(obj) <= 0) {
+        if (!isPipe(obj) || dartCount(obj) <= 0) {
             return 0
         }
         return dartItem(obj)?.param(params.ranged_strength) ?: 0

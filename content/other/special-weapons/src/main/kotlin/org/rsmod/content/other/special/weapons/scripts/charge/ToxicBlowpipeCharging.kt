@@ -1,5 +1,7 @@
 package org.rsmod.content.other.special.weapons.scripts.charge
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -49,15 +51,15 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
         val darts = ToxicBlowpipe.dartCount(obj)
         val scales = ToxicBlowpipe.scales(obj)
         val dart = ToxicBlowpipe.dart(ToxicBlowpipe.dartType(obj))
-        if (darts > 0 && dart != null) {
-            val name = getInvObj(InvObj(dart.obj)).name
-            mes("Darts: $name x ${darts.formatAmount}")
-            val percent = scales * 1000 / ToxicBlowpipe.MAX_CHARGES / 10.0
-            mes("Scales: ${scales.formatAmount} ($percent%)")
-        } else {
-            mes("Darts: none")
-            mes("Scales: ${scales.formatAmount}")
-        }
+        val percent = scales * 1000 / ToxicBlowpipe.MAX_CHARGES / 10.0
+        val dartLine =
+            if (darts > 0 && dart != null) {
+                val name = getInvObj(InvObj(dart.obj)).name
+                "Darts: <col=$CHARGE_COLOUR>$name x ${darts.formatAmount}</col>"
+            } else {
+                "Darts: <col=$CHARGE_COLOUR>none</col>"
+            }
+        mes("$dartLine<br>Scales: <col=$CHARGE_COLOUR>${scales.formatAmount} ($percent%)</col>")
     }
 
     private suspend fun ProtectedAccess.addScales(inventory: Inventory, slot: Int) {
@@ -76,7 +78,15 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
             return
         }
         val max = min(room, available)
-        val requested = min(countDialog("How many scales do you want to add? (Up to $max)"), max)
+        val requested =
+            if (scaleUsersInInv() <= 1) {
+                max
+            } else {
+                min(
+                    countDialog("How many scales would you like to use? (0 - ${max.formatAmount})"),
+                    max,
+                )
+            }
         if (requested <= 0) {
             return
         }
@@ -107,10 +117,10 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
                 ToxicBlowpipe.dartCount(pipe),
                 current + add,
             )
-        mes("You add ${add.formatAmount} scales to the blowpipe.")
+        check(inventory[slot])
     }
 
-    private suspend fun ProtectedAccess.addDarts(
+    private fun ProtectedAccess.addDarts(
         inventory: Inventory,
         slot: Int,
         dart: ToxicBlowpipe.Dart,
@@ -136,12 +146,7 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
         if (available <= 0) {
             return
         }
-        val max = min(room, available)
-        val requested = min(countDialog("How many darts do you want to add? (Up to $max)"), max)
-        if (requested <= 0) {
-            return
-        }
-        applyDarts(inventory, slot, dart, requested)
+        applyDarts(inventory, slot, dart, min(room, available))
     }
 
     fun ProtectedAccess.applyDarts(
@@ -172,7 +177,7 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
         }
         inventory[slot] =
             ToxicBlowpipe.withCharges(pipe, dart.type, currentCount + add, ToxicBlowpipe.scales(pipe))
-        mes("You add ${add.formatAmount} darts to the blowpipe.")
+        check(inventory[slot])
     }
 
     private fun ProtectedAccess.unload(inventory: Inventory, slot: Int) {
@@ -261,5 +266,36 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
         }
         invAddOrDrop(objRepo, ToxicBlowpipe.SCALES, ToxicBlowpipe.DISMANTLE_SCALES)
         mes("You dismantle the blowpipe and receive 20,000 Zulrah scales.")
+    }
+
+    private fun ProtectedAccess.scaleUsersInInv(): Int =
+        inv.count { it != null && it.id in SCALE_USER_IDS }
+
+    private companion object {
+        const val CHARGE_COLOUR = "007f00"
+        val SCALE_USERS =
+            arrayOf(
+                "obj.toxic_blowpipe",
+                "obj.toxic_blowpipe_loaded",
+                "obj.toxic_blowpipe_ornament",
+                "obj.toxic_blowpipe_loaded_ornament",
+                "obj.serpentine_helm",
+                "obj.serpentine_helm_charged",
+                "obj.serpentine_helm_cyan",
+                "obj.serpentine_helm_charged_cyan",
+                "obj.serpentine_helm_red",
+                "obj.serpentine_helm_charged_red",
+                "obj.toxic_tots_charged",
+                "obj.toxic_tots_uncharged",
+                "obj.toxic_tots_charged_orn",
+                "obj.toxic_tots_uncharged_orn",
+                "obj.toxic_tots_i_charged",
+                "obj.toxic_tots_i_uncharged",
+                "obj.toxic_tots_i_charged_orn",
+                "obj.toxic_tots_i_uncharged_orn",
+                "obj.toxic_sotd",
+                "obj.toxic_sotd_charged",
+            )
+        val SCALE_USER_IDS = SCALE_USERS.map { it.asRSCM(RSCMType.OBJ) }.toSet()
     }
 }

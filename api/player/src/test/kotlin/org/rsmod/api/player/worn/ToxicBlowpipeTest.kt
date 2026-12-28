@@ -1,6 +1,8 @@
 package org.rsmod.api.player.worn
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.config.refs.params
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 
@@ -78,6 +81,23 @@ class ToxicBlowpipeTest {
     @Test
     fun `empty pipe is not expanded on death`() {
         assertNull(ToxicBlowpipe.lostDrops(InvObj(ToxicBlowpipe.EMPTY)))
+    }
+
+    @Test
+    fun `dart strength ignores vars on weapons that are not blowpipes`() {
+        val bow = InvObj("obj.venator_bow", vars = 23)
+        assertEquals(0, ToxicBlowpipe.dartStrength(bow))
+        val charged = ToxicBlowpipe.withCharges(InvObj(ToxicBlowpipe.EMPTY), 7, 1, 1)
+        assertEquals(7, ToxicBlowpipe.dartType(charged))
+        assertEquals("obj.dragon_dart", ToxicBlowpipe.dart(7)?.obj)
+        assertEquals("obj.amethyst_dart", ToxicBlowpipe.dart(9)?.obj)
+    }
+
+    @Test
+    fun `amethyst darts have their own blowpipe projectile`() {
+        val dart = ServerCacheManager.getItem("obj.amethyst_dart".asRSCM(RSCMType.OBJ))!!
+        assertEquals("spotanim.amethyst_dart_travel", dart.paramOrNull(params.proj_travel)?.gameval)
+        assertEquals("spotanim.amethyst_dart_launch", dart.paramOrNull(params.proj_launch)?.gameval)
     }
 
     private companion object {

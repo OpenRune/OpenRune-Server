@@ -63,15 +63,7 @@ class ToxicBlowpipeSpecialAttack @Inject constructor(private val random: GameRan
                 mes("Your blowpipe contains no darts.")
                 return false
             }
-            val projectileType =
-                if (dart.paramOrNull(params.proj_travel) != null) {
-                    dart
-                } else {
-                    ToxicBlowpipe.dartItem(
-                        ToxicBlowpipe.withCharges(InvObj(ToxicBlowpipe.LOADED), 6, 1, 1)
-                    ) ?: dart
-                }
-            val travel = projectileType.paramOrNull(params.proj_travel)
+            val travel = dart.paramOrNull(params.proj_travel)
             if (travel == null) {
                 manager.stopCombat(this)
                 mes("You are unable to fire your ammunition.")
