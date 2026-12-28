@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.farming
 
-import dev.openrune.ServerCacheManager
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -119,7 +118,7 @@ class FarmingTreeStumpsTest {
             override fun of(minInclusive: Int, maxInclusive: Int): Int = maxInclusive
             override fun randomDouble(): Double = 0.999
         }
-        private val farming = FarmingService(XpModifiers(emptySet()), random, events, mockk<FarmingSiteAccess>())
+        private val farming = FarmingService(XpModifiers(emptySet()), random, events, mockk<FarmingSiteAccess>(), FarmingEquipment(random))
         val stumps = FarmingTreeStumps(farming)
         val patch = FarmingPatches.all.first { it.kind == PatchKind.TREE }
         val crop = checkNotNull(FarmingCrops.bySeed("obj.plantpot_maple_sapling"))

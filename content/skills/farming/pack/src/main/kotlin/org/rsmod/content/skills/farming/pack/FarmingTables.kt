@@ -63,6 +63,7 @@ data class CropSpec(
     val diseaseMax: Int? = null,
     val diseaseLegacy: Boolean = false,
     val deathMinutes: Int? = null,
+    val magicSecateurs: Boolean = false,
 )
 
 data class PatchSpec(val loc: String, val varp: String, val site: String, val coord: CoordGrid)
@@ -110,6 +111,7 @@ object FarmingTables {
     const val COL_ART_STUMP = 27
     const val COL_ROOTS = 28
     const val COL_WOOD_LOC = 29
+    const val COL_MAGIC_SECATEURS = 30
 
     const val COMPOST_KIND = 0
     const val COMPOST_OBJ = 1
@@ -205,6 +207,7 @@ object FarmingTables {
                 column("art_stump", COL_ART_STUMP, VarType.INT)
                 column("roots", COL_ROOTS, VarType.OBJ)
                 column("wood_loc", COL_WOOD_LOC, VarType.LOC)
+                column("magic_secateurs", COL_MAGIC_SECATEURS, VarType.BOOLEAN)
             },
         ) {
             if (!includeRows) return@productionTable
@@ -273,6 +276,7 @@ object FarmingTables {
                     spec.diseaseMax?.let { column(COL_DISEASE_MAX, it) }
                     column(COL_DISEASE_LEGACY, spec.diseaseLegacy)
                     spec.deathMinutes?.let { column(COL_DEATH_MINUTES, it) }
+                    column(COL_MAGIC_SECATEURS, spec.magicSecateurs)
                 }
             }
         }

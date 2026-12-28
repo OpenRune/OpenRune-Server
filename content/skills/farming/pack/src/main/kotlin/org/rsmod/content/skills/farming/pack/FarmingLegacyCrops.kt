@@ -62,6 +62,7 @@ private fun allotment(
     protection = protection,
     diseaseLegacy = true,
     deathMinutes = INHERITED_ALLOTMENT_DEATH,
+    magicSecateurs = true,
 )
 
 private fun flower(
@@ -76,6 +77,7 @@ private fun flower(
     prefix: String,
     harvestAmount: Int = 1,
     harvestLevelDivisor: Int = 0,
+    magicSecateurs: Boolean = false,
 ) = CropSpec(
     key = key,
     index = index,
@@ -99,6 +101,7 @@ private fun flower(
     harvest = "BATCH",
     diseaseLegacy = true,
     deathMinutes = INHERITED_FLOWER_DEATH,
+    magicSecateurs = magicSecateurs,
 )
 
 private fun herb(
@@ -132,6 +135,7 @@ private fun herb(
     saveHigh = HERB_SAVE_HIGH,
     diseaseMax = HERB_DISEASE_MAX,
     deathMinutes = HERB_DEATH_MINUTES,
+    magicSecateurs = true,
 )
 
 private val SNAPE_GRASS_STAGES = listOf("seedling", "1", "2", "3", "4", "5", "6", "fullygrown")
@@ -150,7 +154,7 @@ internal val LEGACY_CROPS: List<CropSpec> =
         flower("rosemary", 9, "rosemary", "obj.rosemary_seed", "obj.rosemary", 11, 12.0, 66.5, "rosemary"),
         flower("nasturtium", 10, "nasturtium", "obj.nasturtium_seed", "obj.nasturtium", 24, 19.5, 111.0, "nasturtium"),
         flower("woad", 11, "woad", "obj.woad_seed", "obj.woadleaf", 25, 20.5, 115.5, "woad", harvestAmount = 3),
-        flower("limpwurt", 12, "limpwurt", "obj.limpwurt_seed", "obj.limpwurt_root", 26, 21.5, 120.0, "limpwurt", harvestAmount = 3, harvestLevelDivisor = 10),
+        flower("limpwurt", 12, "limpwurt", "obj.limpwurt_seed", "obj.limpwurt_root", 26, 21.5, 120.0, "limpwurt", harvestAmount = 3, harvestLevelDivisor = 10, magicSecateurs = true),
         herb("guam", 13, "guam", "obj.unidentified_guam", 9, 11.0, 12.5, "herb_guam_leaf", 25),
         herb("marrentill", 14, "marrentill", "obj.unidentified_marentill", 14, 13.5, 15.0, "herb_marrentill", 28, diseasedPrefix = "herb_marentill_diseased"),
         herb("tarromin", 15, "tarromin", "obj.unidentified_tarromin", 19, 16.0, 18.0, "herb_tarromin", 31),
@@ -188,6 +192,7 @@ internal val LEGACY_CROPS: List<CropSpec> =
             saveHigh = 195,
             diseaseLegacy = true,
             deathMinutes = INHERITED_ALLOTMENT_DEATH,
+            magicSecateurs = true,
         ),
         // UNVERIFIED: Huasca save threshold 58; another estimate gives 59 (guess)
         herb("huasca", 28, "huasca", "obj.unidentified_huasca", 65, 86.5, 110.0, "herb_huasca", 58),

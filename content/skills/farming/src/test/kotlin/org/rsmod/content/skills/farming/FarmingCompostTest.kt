@@ -352,7 +352,7 @@ class FarmingCompostTest {
             override fun randomDouble(): Double = 0.999
         }
         private val modifiers = XpModifiers(emptySet())
-        private val farming = FarmingService(modifiers, random, events, farmingSiteAccess())
+        private val farming = FarmingService(modifiers, random, events, farmingSiteAccess(), FarmingEquipment(random))
         val compost = FarmingCompostService(farming, modifiers)
         val patch = FarmingPatches.all.first { it.kind == PatchKind.HERB && it.site == "north_catherby" }
         private val coroutine = GameCoroutine("farming-compost-test")

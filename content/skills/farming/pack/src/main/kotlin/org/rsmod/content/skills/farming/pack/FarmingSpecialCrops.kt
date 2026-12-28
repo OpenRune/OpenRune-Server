@@ -33,5 +33,6 @@ internal val SPECIAL_CROPS: List<CropSpec> =
             saveHigh = 80,
             diseaseMax = 26,
             deathMinutes = HERB_DEATH_MINUTES,
+            magicSecateurs = true,
         ),
     )
