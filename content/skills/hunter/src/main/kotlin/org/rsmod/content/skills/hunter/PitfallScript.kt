@@ -207,10 +207,10 @@ constructor(
         // UNVERIFIED: a pit sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, loot)
         statAdvance(HUNTER, creature.xp.toDouble())
-        // UNVERIFIED: the sound (Leagues captures only)
-        soundSynth(DISMANTLE_SYNTH)
         // UNVERIFIED: the line (Leagues captures only; a guess for the larupia and the moonlight antelope)
         mes("You've caught ${creature.article} ${creature.name}!", ChatType.Spam)
+        // UNVERIFIED: the sound (Leagues captures only)
+        soundSynth(DISMANTLE_SYNTH)
         rumours.onCatch(player, creature.npc)
     }
 

@@ -184,10 +184,10 @@ constructor(
         // UNVERIFIED: a deadfall sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, creature.loot.map { it to 1 })
         statAdvance(HUNTER, creature.xp)
-        // UNVERIFIED: the sound (Leagues captures only; normal worlds have it for a snare)
-        soundSynth(CHECK_SYNTH)
         // UNVERIFIED: the two lines (Leagues captures only, normal worlds have the first for a snare; a guess for the wild, barb-tailed and prickly kebbits)
         mes("You dismantle the trap.", ChatType.Spam)
+        // UNVERIFIED: the sound (Leagues captures only; normal worlds have it for a snare)
+        soundSynth(CHECK_SYNTH)
         rumours.onCatch(player, creature.npc)
         mes("You've caught ${creature.article} ${creature.name}.", ChatType.Spam)
     }
