@@ -20,6 +20,7 @@ application {
             "-XX:MaxHeapFreeRatio=20",
             "-XX:+G1PeriodicGCInvokesConcurrent",
             "-XX:G1PeriodicGCInterval=15000",
+            "-XX:+UseStringDeduplication",
         )
 }
 

@@ -19,5 +19,6 @@ dependencies {
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.music)
+    integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.registry)
 }

@@ -88,7 +88,12 @@ class XericTalismanScript @Inject constructor(private val caster: ItemTeleportCa
         }
         with(caster) {
             cast(TeleportType.Standard, row.coords, TeleportStyle.Xeric) {
-                charges.spend(container, slot) != null
+                val left = charges.spend(container, slot) ?: return@cast false
+                if (left == 0 && container === worn) {
+                    // UNVERIFIED: Appearance packet on the last worn charge (cache variants).
+                    rebuildAppearance()
+                }
+                true
             }
         }
     }

@@ -29,13 +29,17 @@ public class NecklaceOfFaithScript : PluginScript() {
                 return@onPlayerHitpointsChanged
             }
 
+            if (player.invDel(player.worn, "obj.necklace_of_faith", slot = necklaceSlot).failure) {
+                return@onPlayerHitpointsChanged
+            }
+
             val restore = player.basePrayerLvl / 4
             if (restore > 0) {
                 player.statHeal("stat.prayer", constant = restore, percent = 0)
             }
 
-            player.invDel(player.worn, "obj.necklace_of_faith", count = 1, slot = necklaceSlot)
-            player.mes("Your necklace of faith shatters and restores your prayer points.")
+            player.rebuildAppearance()
+            player.mes("Your necklace of faith restores some prayer, but is destroyed in the process.")
         }
     }
 }

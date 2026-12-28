@@ -33,6 +33,9 @@ sealed interface IncomingAction {
      */
     data class FloorPercentOfMaxHit(val percent: Int, override val style: HitType) : IncomingAction
 
+    /** Raises the hit to everything the boss has left. */
+    data class Lethal(override val style: HitType? = null) : IncomingAction
+
     /** Runs [effect] with the attacker as the target, before the hit's damage is settled. */
     data class Run(val effect: Effect) : IncomingAction {
         override val style: HitType?

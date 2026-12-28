@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -53,6 +54,52 @@ class CoalBagStorageHookTest {
         player.inv[1] = InvObj(COAL)
         assertEquals(TransactionResult.Ok(2, 2), player.invDel(player.inv, COAL, 2).single())
         assertEquals(0, player.inv.physicalCount(COAL))
+        assertEquals(3, CoalBag.storedAmount(player))
+    }
+
+    @Test
+    fun `discarding a deferred delete leaves loose and bagged coal untouched`() {
+        val player = playerWithBag("obj.coal_bag")
+        player.inv[1] = InvObj(COAL)
+
+        val result = player.invDel(player.inv, COAL, 2, autoCommit = false)
+
+        assertEquals(TransactionResult.Ok(2, 2), result.single())
+        assertEquals(1, player.inv.physicalCount(COAL))
+        assertEquals(3, CoalBag.storedAmount(player))
+    }
+
+    @Test
+    fun `only the first of two prepared deletes can spend the same loose coal`() {
+        val player = playerWithBag("obj.coal_bag")
+        player.inv[1] = InvObj(COAL)
+
+        val first = player.invDel(player.inv, COAL, 2, autoCommit = false)
+        val second = player.invDel(player.inv, COAL, 2, autoCommit = false)
+        first.commitAll()
+
+        assertThrows(IllegalStateException::class.java) { second.commitAll() }
+        assertEquals(0, player.inv.physicalCount(COAL))
+        assertEquals(2, CoalBag.storedAmount(player))
+    }
+
+    @Test
+    fun `a deferred bag only delete cannot spend a partial amount if the bag changed`() {
+        val player = playerWithBag("obj.coal_bag")
+        val deferred = player.invDel(player.inv, COAL, 2, autoCommit = false)
+        assertTrue(player.invDel(player.inv, COAL, 2).success)
+
+        assertThrows(IllegalStateException::class.java) { deferred.commitAll() }
+        assertEquals(1, CoalBag.storedAmount(player))
+    }
+
+    @Test
+    fun `a slot delete cannot cover a shortfall with bagged coal`() {
+        val player = playerWithBag("obj.coal_bag")
+        player.inv[1] = InvObj(COAL)
+
+        assertTrue(player.invDel(player.inv, COAL, 2, slot = 1).failure)
+        assertEquals(1, player.inv.physicalCount(COAL))
         assertEquals(3, CoalBag.storedAmount(player))
     }
 
