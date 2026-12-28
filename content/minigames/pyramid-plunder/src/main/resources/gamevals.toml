@@ -1,0 +1,27 @@
+[gamevals.area]
+pyramid_plunder = 32741
+
+[gamevals.timer]
+pyramid_plunder = 65525
+
+[gamevals.queue]
+pyramid_plunder_time_up = 65512
+
+[gamevals.varp]
+pyramid_plunder_state = 65467
+
+[gamevals.varbit]
+pyramid_plunder_sarcophagus_looted = 65398
+
+[gamevals.dbtable]
+pyramid_plunder_room = 65483
+
+[gamevals.dbrow]
+pyramid_plunder_room_1 = 63616
+pyramid_plunder_room_2 = 63615
+pyramid_plunder_room_3 = 63614
+pyramid_plunder_room_4 = 63613
+pyramid_plunder_room_5 = 63611
+pyramid_plunder_room_6 = 63610
+pyramid_plunder_room_7 = 63609
+pyramid_plunder_room_8 = 63608

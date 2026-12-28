@@ -1,0 +1,10 @@
+[[varp]]
+id = "varp.pyramid_plunder_state"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.pyramid_plunder_sarcophagus_looted"
+varp = "varp.pyramid_plunder_state"
+startBit = 0
+endBit = 0
