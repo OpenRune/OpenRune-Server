@@ -31,9 +31,9 @@ object TrialTables {
     const val BACK_DEFAULT = 6
     const val BACK_EXITS = 7
 
-    private const val FIRST_COURSE_ROW = 57500
-    private const val FIRST_PORTAL_ROW = 57510
-    private const val FIRST_POOL_ROW = 57520
+    private const val FIRST_COURSE_ROW = 57300
+    private const val FIRST_PORTAL_ROW = 57310
+    private const val FIRST_POOL_ROW = 57320
 
     /** The lost supplies in their objectives' order, and the scenery by its south-west tile. */
     fun courses(): DBTable =
