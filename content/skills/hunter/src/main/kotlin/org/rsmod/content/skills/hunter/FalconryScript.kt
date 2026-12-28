@@ -13,7 +13,7 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.subjectPronoun
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
@@ -216,7 +216,7 @@ constructor(
     }
 
     private suspend fun Dialogue.haveAGo() {
-        if (player.statBase(HUNTER) < MIN_LEVEL) {
+        if (player.stat(HUNTER) < MIN_LEVEL) {
             chatNpc(neutral, "I'm sorry, but training falcons is a lot of work and I doubt you're up to the task.")
             chatNpc(
                 neutral,
@@ -403,7 +403,7 @@ constructor(
         anim(SEND_SEQ)
         player.swapGlove(EMPTY_GLOVE)
         val d = distance(player.coords, npc.coords).coerceAtLeast(1)
-        val level = statBase(HUNTER)
+        val level = stat(HUNTER)
         val rate = SkillingSuccessRate.successRate(kebbit.low, kebbit.high, level.coerceIn(1, 99), 99)
         val chance = (rate * 256).toInt()
         val hit =
