@@ -18,7 +18,14 @@ constructor(
     private val hazards: MazeHazards,
     private val exit: MazeExit,
 ) {
-    suspend fun spring(access: ProtectedAccess, message: String): Unit =
+    /** Catches the player and takes them back to the lobby. */
+    suspend fun spring(access: ProtectedAccess, message: String) {
+        show(access, message)
+        access.delay(MazeTrap.TRIGGER_TICKS)
+        exit.returnToLobby(access)
+    }
+
+    fun show(access: ProtectedAccess, message: String): Unit =
         with(access) {
             val trap = MazeTrap.FloorSpikes
             val spikes =
@@ -35,11 +42,10 @@ constructor(
             anim(trap.playerSeq)
             worldRepo.locAnim(spikes, trap.locSeq)
             trap.synths.forEach { soundSynth(it) }
-            delay(MazeTrap.TRIGGER_TICKS)
-            exit.returnToLobby(this)
         }
 
-    private companion object {
-        const val SPIKES_TICKS = 73
+    internal companion object {
+        const val SAFE_MESSAGE = "You slip and trigger a trap!"
+        private const val SPIKES_TICKS = 73
     }
 }

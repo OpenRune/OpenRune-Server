@@ -1,7 +1,5 @@
 package org.rsmod.content.minigames.roguesden
 
-import com.google.inject.AbstractModule
-import com.google.inject.multibindings.Multibinder
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
@@ -11,14 +9,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.death.NpcDeathDropHook
-import org.rsmod.api.death.NpcDropReceiveHook
-import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -108,14 +102,6 @@ class LobbyTest {
         }
 
     class Deps @Inject constructor(val locRepo: LocRepository)
-
-    private object LootModule : AbstractModule() {
-        override fun configure() {
-            bind(DropTableTomlResolver::class.java).to(ContentDropTableTomlResolver::class.java)
-            Multibinder.newSetBinder(binder(), NpcDeathDropHook::class.java)
-            Multibinder.newSetBinder(binder(), NpcDropReceiveHook::class.java)
-        }
-    }
 
     private companion object {
         const val HITPOINTS = "stat.hitpoints"

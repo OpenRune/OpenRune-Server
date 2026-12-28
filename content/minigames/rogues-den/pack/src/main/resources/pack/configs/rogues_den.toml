@@ -71,3 +71,15 @@ respawnRate = 4
 id = "obj.roguesden_puzzle_mosaic_tile4"
 inherit = "obj.roguesden_puzzle_mosaic_tile4"
 respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_crate"
+inherit = "obj.roguesden_crate"
+tradeable = false
+[item.params]
+"param.destroy_note_desc"="You can find another in the Rogue's maze."
+
+[[item]]
+id = "obj.roguesden_kit"
+inherit = "obj.roguesden_kit"
+tradeable = false
