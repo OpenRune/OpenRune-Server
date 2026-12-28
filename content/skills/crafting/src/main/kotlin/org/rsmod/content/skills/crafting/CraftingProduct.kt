@@ -58,6 +58,8 @@ data class CraftingProduct(
 
     fun maxCraftable(counts: (String) -> Int): Int = inputs.minOfOrNull { counts(it.internal) / it.count } ?: 0
 
+    fun missingInputText(counts: (String) -> Int): String? = deficientInput(counts)?.let { missingInputs[it.internal] }
+
     fun deficientInput(counts: (String) -> Int): Material? = inputs.firstOrNull { counts(it.internal) < it.count }
 }
 

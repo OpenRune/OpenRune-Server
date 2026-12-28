@@ -804,6 +804,80 @@ object Crafting {
                     category("MixedHide")
                 }
             }
+        }
+
+        section("HunterPouches") {
+            row("dbrow.crafting_hg_furpouch_small") {
+                production {
+                    input("obj.hunting_fur_jaguar_perfect", 4)
+                    statReq("stat.crafting", 35)
+                    xp(200)
+                    output("obj.hg_furpouch_small")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fur_jaguar_perfect"),
+                    "You need at least four larupia furs to make a small fur pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_furpouch_med") {
+                production {
+                    input("obj.hg_furpouch_small")
+                    input("obj.hunting_fur_leopard_perfect", 3)
+                    statReq("stat.crafting", 50)
+                    xp(400)
+                    output("obj.hg_furpouch_med")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fur_leopard_perfect"),
+                    "You need at least three graahk furs to upgrade your small fur pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_furpouch_large") {
+                production {
+                    input("obj.hg_furpouch_med")
+                    input("obj.hunting_fur_tiger_perfect", 3)
+                    statReq("stat.crafting", 65)
+                    xp(600)
+                    output("obj.hg_furpouch_large")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fur_tiger_perfect"),
+                    "You need at least three kyatt furs to upgrade your medium fur pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_meatpouch_small") {
+                production {
+                    input("obj.hunting_fennecfox_fur", 4)
+                    statReq("stat.crafting", 35)
+                    xp(300)
+                    output("obj.hg_meatpouch_small")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fennecfox_fur"),
+                    "You need at least four fox furs to make a small meat pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_meatpouch_large") {
+                production {
+                    input("obj.hg_meatpouch_small")
+                    input("obj.hunting_antelopesun_fur", 3)
+                    statReq("stat.crafting", 65)
+                    xp(600)
+                    output("obj.hg_meatpouch_large")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_antelopesun_fur"),
+                    "You need at least three sunlight antelope furs to upgrade your small meat pouch.",
+                )
+            }
+        }
+
+        section("Needlework") {
             row("dbrow.crafting_gem_pouch") {
                 production {
                     input("obj.bolt_of_linen")
@@ -1880,77 +1954,6 @@ object Crafting {
                     output("obj.softclay")
                     output("obj.cup_empty")
                 }
-            }
-        }
-
-        section("HunterPouches") {
-            row("dbrow.crafting_hg_furpouch_small") {
-                production {
-                    input("obj.hunting_fur_jaguar_perfect", 4)
-                    statReq("stat.crafting", 35)
-                    xp(200)
-                    output("obj.hg_furpouch_small")
-                }
-                column(
-                    COL_MISSING_INPUT,
-                    ConstantProvider.getMapping("obj.hunting_fur_jaguar_perfect"),
-                    "You need at least four larupia furs to make a small fur pouch.",
-                )
-            }
-            row("dbrow.crafting_hg_furpouch_med") {
-                production {
-                    input("obj.hg_furpouch_small")
-                    input("obj.hunting_fur_leopard_perfect", 3)
-                    statReq("stat.crafting", 50)
-                    xp(400)
-                    output("obj.hg_furpouch_med")
-                }
-                column(
-                    COL_MISSING_INPUT,
-                    ConstantProvider.getMapping("obj.hunting_fur_leopard_perfect"),
-                    "You need at least three graahk furs to upgrade your small fur pouch.",
-                )
-            }
-            row("dbrow.crafting_hg_furpouch_large") {
-                production {
-                    input("obj.hg_furpouch_med")
-                    input("obj.hunting_fur_tiger_perfect", 3)
-                    statReq("stat.crafting", 65)
-                    xp(600)
-                    output("obj.hg_furpouch_large")
-                }
-                column(
-                    COL_MISSING_INPUT,
-                    ConstantProvider.getMapping("obj.hunting_fur_tiger_perfect"),
-                    "You need at least three kyatt furs to upgrade your medium fur pouch.",
-                )
-            }
-            row("dbrow.crafting_hg_meatpouch_small") {
-                production {
-                    input("obj.hunting_fennecfox_fur", 4)
-                    statReq("stat.crafting", 35)
-                    xp(300)
-                    output("obj.hg_meatpouch_small")
-                }
-                column(
-                    COL_MISSING_INPUT,
-                    ConstantProvider.getMapping("obj.hunting_fennecfox_fur"),
-                    "You need at least four fox furs to make a small meat pouch.",
-                )
-            }
-            row("dbrow.crafting_hg_meatpouch_large") {
-                production {
-                    input("obj.hg_meatpouch_small")
-                    input("obj.hunting_antelopesun_fur", 3)
-                    statReq("stat.crafting", 65)
-                    xp(600)
-                    output("obj.hg_meatpouch_large")
-                }
-                column(
-                    COL_MISSING_INPUT,
-                    ConstantProvider.getMapping("obj.hunting_antelopesun_fur"),
-                    "You need at least three sunlight antelope furs to upgrade your small meat pouch.",
-                )
             }
         }
 

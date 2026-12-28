@@ -116,6 +116,7 @@ private suspend fun ProtectedAccess.craftFromClick(
 
     val product = unlocked.singleOrNull()
         ?: unlocked.firstOrNull { hasCraftingMaterials(it) }
+        ?: unlocked.firstOrNull { it.missingInputText { obj -> inv.count(obj) } != null }
         ?: unlocked.first()
 
     val mode = product.section.mode
