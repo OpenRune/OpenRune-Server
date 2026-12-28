@@ -10,6 +10,7 @@ import dev.openrune.pack.PluginPack
 class SailingPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
         listOf(
+            CrewRecruitTable.recruits(),
             ChartingSpotsTable.spots(),
             ShipwreckTables.wrecks(),
             ShipwreckTables.sites(),
