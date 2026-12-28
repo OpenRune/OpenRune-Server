@@ -8,7 +8,17 @@
     "Guthan the Infested": "barrows",
     "Karil the Tainted": "barrows",
     "Torag the Corrupted": "barrows",
-    "Verac the Defiled": "barrows"
+    "Verac the Defiled": "barrows",
+    "Blood Moon": "moons-of-peril",
+    "Blue Moon": "moons-of-peril",
+    "Eclipse Moon": "moons-of-peril",
+    "Tombs of Amascut": "toa",
+    "Akkha": "toa",
+    "Ba-Ba": "toa",
+    "Kephri": "toa",
+    "Zebak": "toa",
+    "Tumeken's Warden": "toa",
+    "Elidinis' Warden": "toa"
   },
   "categories": [
     {

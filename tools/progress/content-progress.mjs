@@ -234,13 +234,14 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 /**
  * Match a wiki-titled feature to a module directory. "General Graardor" finds
  * content/bosses/graardor because the module name is a substring of the
- * normalised title. Anything that fails gets an entry in features.json aliases.
+ * normalised title. Anything that fails gets an entry in features.json aliases,
+ * which may point outside moduleRoot: the raid bosses live in content/raids.
  */
 function findModule(title, moduleRoot, modules, aliases) {
   const wanted = aliases[title] ? norm(aliases[title]) : null
   const candidates = modules.filter((m) => m.path.startsWith(moduleRoot + '/'))
   const leaf = (m) => norm(m.path.split('/').pop())
-  if (wanted) return candidates.find((m) => leaf(m) === wanted) ?? null
+  if (wanted) return [...candidates, ...modules].find((m) => leaf(m) === wanted) ?? null
   const t = norm(title)
   return candidates.find((m) => leaf(m) === t)
     ?? candidates.find((m) => t.includes(leaf(m)) && leaf(m).length >= 4)
