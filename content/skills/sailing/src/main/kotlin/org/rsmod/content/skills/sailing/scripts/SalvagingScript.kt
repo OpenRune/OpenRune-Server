@@ -258,8 +258,10 @@ constructor(
     private fun ProtectedAccess.trackSalvage(type: WreckType) {
         val wreck = type.active.asRSCM(RSCMType.LOC)
         val eventId = lootEventId++
-        ClientScripts.lootTrackerAddLocSource(player, wreck, eventId, LOOT_SOURCE_TYPE)
-        ClientScripts.lootTrackerAddLocLoot(player, wreck, eventId, type.salvage.asRSCM(RSCMType.OBJ), 1)
+        player.afterInventoryUpdates {
+            ClientScripts.lootTrackerAddLocSource(player, wreck, eventId, LOOT_SOURCE_TYPE)
+            ClientScripts.lootTrackerAddLocLoot(player, wreck, eventId, type.salvage.asRSCM(RSCMType.OBJ), 1)
+        }
     }
 
     /** A raised wreck's Inspect, from the boat as far off as it's drawn. */
