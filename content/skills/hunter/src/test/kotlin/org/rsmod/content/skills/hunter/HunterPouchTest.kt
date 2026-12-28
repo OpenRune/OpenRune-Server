@@ -111,7 +111,7 @@ class HunterPouchTest {
 
     private fun destroy(f: HunterFixture, slot: Int = 0) {
         val type = checkNotNull(ServerCacheManager.getItem(POUCH.asRSCM()))
-        f.call(script, "destroy", HunterPouch.Meat, HeldObjEvents.Op5(slot, InvObj(POUCH, 1), type, f.player.inv))
+        f.call(script, "destroy", HunterPouch.Meat, POUCH, HeldObjEvents.Op5(slot, InvObj(POUCH, 1), type, f.player.inv))
     }
 
     private fun confirm(f: HunterFixture) {
