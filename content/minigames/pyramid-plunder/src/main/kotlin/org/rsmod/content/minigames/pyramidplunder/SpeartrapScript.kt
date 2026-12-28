@@ -5,6 +5,7 @@ import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerCoordsChanged
@@ -42,7 +43,8 @@ constructor(private val random: GameRandom, private val invisibleLevels: Invisib
             player.speartrapArmed = false
             statAdvance(THIEVING, TRAP_XP)
         }
-        playerWalk(room.speartrap().across(coords))
+        val across = room.speartrap().across(coords)
+        forcedWalk(across, coords.chebyshevDistance(across))
     }
 
     /** Walking onto an armed trap hurts more the deeper the room. */

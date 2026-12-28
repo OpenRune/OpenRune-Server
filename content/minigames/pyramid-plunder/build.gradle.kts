@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.content.quest)
     implementation(projects.engine.utilsBits)
     integrationImplementation(projects.api.generated)
+    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.engine.coroutine)
     integrationImplementation(projects.engine.utilsBits)

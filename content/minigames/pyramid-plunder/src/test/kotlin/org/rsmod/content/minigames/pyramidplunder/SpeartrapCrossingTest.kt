@@ -31,6 +31,12 @@ class SpeartrapCrossingTest {
     }
 
     @Test
+    fun `keeps to the lanes between the walls`() {
+        assertEquals(CoordGrid(1927, 4471), fromNorth.across(CoordGrid(1926, 4476)))
+        assertEquals(CoordGrid(1932, 4453), fromWest.across(CoordGrid(1928, 4454)))
+    }
+
+    @Test
     fun `covers its own tiles only`() {
         assertTrue(CoordGrid(1926, 4472) in fromNorth)
         assertTrue(CoordGrid(1929, 4473) in fromNorth)
