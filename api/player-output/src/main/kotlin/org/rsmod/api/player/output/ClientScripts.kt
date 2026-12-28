@@ -253,12 +253,12 @@ public object ClientScripts {
             6003,
             obj,
             count,
+            desc,
             if (market) 1 else 0,
+            marketPrice.toLong(),
             if (alchable) 1 else 0,
             highAlch,
             lowAlch,
-            marketPrice.toLong(),
-            desc,
         )
     }
 
