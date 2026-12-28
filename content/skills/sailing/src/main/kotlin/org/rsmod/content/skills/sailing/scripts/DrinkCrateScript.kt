@@ -233,7 +233,7 @@ constructor(
                 PlayerDisease.clear(player)
                 potion("dbrow.effect_superantipoison")
             }
-            "roberts_port" -> queue(QUEUE, 1, DrinkStep(spot.key, 0))
+            "roberts_port" -> queue(QUEUE, ROBERTS_TICKS, DrinkStep(spot.key, 0))
             "kharazi_cooler" -> player.runEnergy = 0
             "point_punch" -> queue(QUEUE, 1, DrinkStep(spot.key, 0))
             "ooglug" -> potion("dbrow.effect_stamina")
