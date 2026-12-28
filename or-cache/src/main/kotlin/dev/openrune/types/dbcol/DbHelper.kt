@@ -176,7 +176,9 @@ public class DbHelper(private val row: DBRowType) {
                         )
                 val expected = codec.types[i]
                 val actualLit = cacheLiteralForOpenRuneVarType(colType)
-                if (actualLit != expected) {
+                // The generated rows read a named obj with the obj codec: both hold an item's id.
+                val namedObj = expected == CacheVarLiteral.OBJ && actualLit == CacheVarLiteral.NAMEDOBJ
+                if (actualLit != expected && !namedObj) {
                     throw DbException.TypeLiteralMismatch(
                         tableId,
                         rowId,
