@@ -42,7 +42,7 @@ dependencies {
     integrationImplementation(projects.api.hitPlugin)
 }
 
-// The charting and course tests load far more than the default 1GB holds.
+// The stubbed ServerCacheManager keeps every call the tests make, about 3.2GB by the end of the run.
 tasks.withType<Test>().configureEach {
-    maxHeapSize = "3g"
+    maxHeapSize = "4g"
 }
