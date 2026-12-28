@@ -1,0 +1,90 @@
+package org.rsmod.content.skills.hunter
+
+import dev.openrune.util.Wearpos
+import io.mockk.mockk
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.inv.InvObj
+
+@Execution(ExecutionMode.SAME_THREAD)
+@ResourceLock("ServerCacheManager")
+class KebbitTrackingTest {
+    private val registry = ObjRegistry(ZoneUpdateMap())
+    private val f = HunterFixture()
+    private val script =
+        KebbitTrackingScript(
+            mockk(relaxed = true),
+            ObjRepository(MapClock(100), registry),
+            f.random,
+            HunterBones(emptySet(), mockk()),
+        )
+    private val area by lazy { f.field<List<KebbitTrackingScript.Area>>(script, "areas").first() }
+    private val trails: HashMap<PlayerUid, KebbitTrackingScript.Trail> by lazy { f.field(script, "trails") }
+
+    private fun attackTwice() {
+        f.player.statMap.setBaseLevel(KebbitTrackingScript.HUNTER, 99)
+        f.player.statMap.setCurrentLevel(KebbitTrackingScript.HUNTER, 99)
+        f.player.worn[Wearpos.RightHand.slot] = InvObj(KebbitTrackingScript.NOOSE_WAND, 1)
+        val segment = area.segments.first { it.a in area.spotCoords }
+        val step = KebbitTrackingScript.Step(segment, segment.b, segment.a)
+        trails[f.player.uid] = KebbitTrackingScript.Trail(area, listOf(step)).also { it.revealed = 1 }
+        repeat(2) { f.call(script, "attack", area, area.spotCoords.getValue(segment.a)) }
+    }
+
+    private fun count(obj: String): Long {
+        val ground = registry.findAll(f.player.coords).filter { it.type == InvObj(obj, 1).id }
+        return f.total(obj) + ground.sumOf { it.count.toLong() }
+    }
+
+    @Test
+    fun `a kebbit noosed twice gives its loot once`() {
+        attackTwice()
+        for (obj in area.loot) assertEquals(1L, count(obj))
+    }
+
+    @Test
+    fun `a full inventory drops the loot and keeps what it held`() {
+        f.fill()
+        attackTwice()
+        for (obj in area.loot) assertEquals(1L, count(obj))
+        assertEquals(28L, count("obj.bronze_dagger"))
+    }
+
+    @Test
+    fun `a ring of pursuit is used up once after ten charges`() {
+        f.player.worn[Wearpos.Ring.slot] = InvObj(RING, 1)
+        f.player.inv[0] = InvObj(RING, 1)
+        repeat(KebbitTrackingScript.PURSUIT_CHARGES - 1) { f.call(script, "useRingCharge") }
+        assertEquals(2L, f.total(RING))
+        f.call(script, "useRingCharge")
+        f.call(script, "useRingCharge")
+        assertEquals(1L, f.total(RING))
+        assertEquals(0, f.player.vars[KebbitTrackingScript.PURSUIT_USES])
+    }
+
+    @Test
+    fun `a ring broken twice destroys one ring`() {
+        f.player.inv[0] = InvObj(RING, 1)
+        f.player.inv[1] = InvObj(RING, 1)
+        f.call(script, "shatterRing", 0)
+        f.call(script, "shatterRing", 0)
+        assertEquals(1L, f.total(RING))
+    }
+
+    companion object {
+        private const val RING = KebbitTrackingScript.RING_OF_PURSUIT
+
+        @JvmStatic
+        @BeforeAll
+        fun cache() = HunterFixture.cache()
+    }
+}

@@ -2,6 +2,7 @@ package org.rsmod.content.skills.hunter
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
+import io.mockk.mockk
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
@@ -14,8 +15,10 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.interact.WornInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.random.DefaultGameRandom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.coroutine.GameCoroutine
@@ -54,7 +57,13 @@ class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: Ga
         ProtectedAccess(
             player,
             coroutine,
-            ProtectedAccessContextFactory.empty().copy(getEventBus = { EventBus() }, getAlignment = { TextAlignment() }, getRandom = { random }),
+            ProtectedAccessContextFactory.empty()
+                .copy(
+                    getEventBus = { EventBus() },
+                    getAlignment = { TextAlignment() },
+                    getRandom = { random },
+                    getWornInteractions = { WornInteractions(EventBus(), WornUnequipOp(EventBus()), mockk()) },
+                ),
         )
 
     val bank: Inventory
