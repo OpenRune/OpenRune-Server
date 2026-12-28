@@ -109,12 +109,12 @@ constructor(
             // UNVERIFIED: the words, and that a catch into a jar shows and sounds as the swing alone (guess)
             mes("You manage to catch the ${row.name}.", ChatType.Spam)
         } else {
-            release(row)
+            letGo(row)
         }
         rumours.onCatch(player, row.creature.gameval)
     }
 
-    private fun ProtectedAccess.release(row: HunterButterfliesRow) {
+    private fun ProtectedAccess.letGo(row: HunterButterfliesRow) {
         player.applyEffect(row)
         restoreRunEnergy(row.runPercent)
         spotanim(row.caughtSpotanim, RELEASE_DELAY, RELEASE_HEIGHT)
