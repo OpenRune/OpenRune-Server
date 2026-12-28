@@ -203,7 +203,6 @@ class CargoHoldTest {
         advance(1)
     }
 
-    /** Whether the side panel lets the player deposit the first inventory slot. */
     private fun GameTestScope.offersFirst(): Boolean = (player.vars["varp.sailing_boat_cargohold_side_whitelist"] and 1) != 0
 
     private fun GameTestScope.openHold(boat: Boat) {
