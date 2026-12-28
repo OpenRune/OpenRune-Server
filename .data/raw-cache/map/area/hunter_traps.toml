@@ -1,0 +1,212 @@
+[[area]]
+name = "Blast Furnace"
+area_id = "area.hunter_trap_blast_furnace"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[1920, 4928], [1983, 4928], [1983, 4991], [1920, 4991]]
+
+[[area]]
+name = "Dwarven Mine and Mining Guild"
+area_id = "area.hunter_trap_dwarves"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2944, 9804], [3071, 9804], [3071, 9855], [2944, 9855]]
+
+[[area.polygons]]
+vertices = [[2999, 9792], [3071, 9792], [3071, 9804], [2999, 9804]]
+
+[[area.polygons]]
+vertices = [[3008, 9728], [3071, 9728], [3071, 9855], [3008, 9855]]
+
+[[area]]
+name = "Taverley"
+area_id = "area.hunter_trap_dwarves"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2875, 3410], [2935, 3410], [2935, 3480], [2875, 3480]]
+
+[[area]]
+name = "Wintertodt"
+area_id = "area.hunter_trap_wintertodt"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[1600, 3968], [1663, 3968], [1663, 4031], [1600, 4031]]
+
+[[area]]
+name = "Ungael"
+area_id = "area.hunter_trap_ungael"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2240, 4032], [2303, 4032], [2303, 4095], [2240, 4095]]
+
+[[area]]
+name = "Tempoross Cove"
+area_id = "area.hunter_trap_tempoross_cove"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3008, 2944], [3071, 2944], [3071, 3007], [3008, 3007]]
+
+[[area]]
+name = "Hallowed Sepulchre"
+area_id = "area.hunter_trap_strange_force"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2176, 5952], [2239, 5952], [2239, 6015], [2176, 6015]]
+
+[[area.polygons]]
+vertices = [[2240, 5824], [2303, 5824], [2303, 5887], [2240, 5887]]
+
+[[area.polygons]]
+vertices = [[2240, 5888], [2303, 5888], [2303, 5951], [2240, 5951]]
+
+[[area.polygons]]
+vertices = [[2240, 5952], [2303, 5952], [2303, 6015], [2240, 6015]]
+
+[[area.polygons]]
+vertices = [[2240, 6016], [2303, 6016], [2303, 6079], [2240, 6079]]
+
+[[area.polygons]]
+vertices = [[2304, 5952], [2367, 5952], [2367, 6015], [2304, 6015]]
+
+[[area.polygons]]
+vertices = [[2368, 5824], [2431, 5824], [2431, 5887], [2368, 5887]]
+
+[[area.polygons]]
+vertices = [[2368, 5952], [2431, 5952], [2431, 6015], [2368, 6015]]
+
+[[area.polygons]]
+vertices = [[2432, 5952], [2495, 5952], [2495, 6015], [2432, 6015]]
+
+[[area.polygons]]
+vertices = [[2496, 5760], [2559, 5760], [2559, 5823], [2496, 5823]]
+
+[[area.polygons]]
+vertices = [[2496, 5824], [2559, 5824], [2559, 5887], [2496, 5887]]
+
+[[area.polygons]]
+vertices = [[2496, 5952], [2559, 5952], [2559, 6015], [2496, 6015]]
+
+[[area]]
+name = "The Nightmare"
+area_id = "area.hunter_trap_strange_force"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3840, 9920], [3903, 9920], [3903, 9983], [3840, 9983]]
+
+[[area]]
+name = "Hespori"
+area_id = "area.hunter_trap_damp"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[1235, 10076], [1259, 10076], [1259, 10099], [1235, 10099]]
+
+[[area]]
+name = "Zulrah's Shrine"
+area_id = "area.hunter_trap_damp"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2256, 3064], [2301, 3064], [2301, 3100], [2256, 3100]]
+
+[[area]]
+name = "Catacombs of Kourend"
+area_id = "area.hunter_trap_ancient_power"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[1600, 9984], [1729, 9984], [1729, 10111], [1639, 10111], [1639, 10069], [1628, 10069], [1628, 10066], [1600, 10066]]
+
+[[area]]
+name = "Mogre Camp"
+area_id = "area.hunter_trap_underwater"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2944, 9472], [3007, 9472], [3007, 9535], [2944, 9535]]
+
+[[area]]
+name = "Fossil Island underwater"
+area_id = "area.hunter_trap_underwater"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3712, 10240], [3775, 10240], [3775, 10303], [3712, 10303]]
+
+[[area.polygons]]
+vertices = [[3776, 10240], [3839, 10240], [3839, 10303], [3776, 10303]]
+
+[[area]]
+name = "Sisterhood Sanctuary lobby"
+area_id = "area.hunter_trap_shura"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3776, 9728], [3839, 9728], [3839, 9791], [3776, 9791]]
+
+[[area]]
+name = "Soul Wars lobby"
+area_id = "area.hunter_trap_nomad"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2200, 2840], [2225, 2840], [2225, 2870], [2200, 2870]]
+
+[[area]]
+name = "Jiggig"
+area_id = "area.hunter_trap_ogres"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2456, 3032], [2495, 3032], [2495, 3055], [2456, 3055]]
+
+[[area]]
+name = "Jiggig Dungeon"
+area_id = "area.hunter_trap_soft_ground"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2432, 9344], [2495, 9344], [2495, 9407], [2432, 9407]]
+
+[[area.polygons]]
+vertices = [[2432, 9408], [2495, 9408], [2495, 9471], [2432, 9471]]
+
+[[area]]
+name = "Theatre of Blood"
+area_id = "area.hunter_trap_vampyres"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3136, 4288], [3199, 4288], [3199, 4351], [3136, 4351]]
+
+[[area.polygons]]
+vertices = [[3136, 4352], [3199, 4352], [3199, 4415], [3136, 4415]]
+
+[[area.polygons]]
+vertices = [[3136, 4416], [3199, 4416], [3199, 4479], [3136, 4479]]
+
+[[area.polygons]]
+vertices = [[3200, 4288], [3263, 4288], [3263, 4351], [3200, 4351]]
+
+[[area.polygons]]
+vertices = [[3200, 4416], [3263, 4416], [3263, 4479], [3200, 4479]]
+
+[[area.polygons]]
+vertices = [[3264, 4224], [3327, 4224], [3327, 4287], [3264, 4287]]
+
+[[area.polygons]]
+vertices = [[3264, 4288], [3327, 4288], [3327, 4351], [3264, 4351]]
+
+[[area.polygons]]
+vertices = [[3264, 4416], [3327, 4416], [3327, 4479], [3264, 4479]]
+
+[[area.polygons]]
+vertices = [[3328, 4288], [3391, 4288], [3391, 4351], [3328, 4351]]
