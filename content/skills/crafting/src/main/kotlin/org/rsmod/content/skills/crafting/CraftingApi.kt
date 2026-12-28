@@ -123,6 +123,7 @@ private suspend fun ProtectedAccess.craftFromClick(
     when {
         mode == CraftingMode.COMBINE -> combine(product)
         mode == CraftingMode.INSTANT -> craftInstantly(product)
+        mode == CraftingMode.SINGLE -> beginCraft(product, amount = 1)
         product.ticksAt(0) <= 0 -> craftInstantly(product)
         else -> selectCraftingProduct(product.section, sameSection)
     }

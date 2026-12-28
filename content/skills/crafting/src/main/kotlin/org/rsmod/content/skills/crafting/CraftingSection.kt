@@ -8,6 +8,7 @@ data class CraftingNames(val input: String, val output: String)
 enum class CraftingMode {
     MENU,
     INSTANT,
+    SINGLE,
     COMBINE,
     SERVICE,
 }
@@ -119,6 +120,19 @@ enum class CraftingSection(
         consumesThread = true,
         actionName = { "make ${it.output}" },
         successMessage = { "You make ${it.output}." },
+    ),
+
+    HUNTER_POUCHES(
+        id = "HunterPouches",
+        verb = "make",
+        actionType = SkillingActionType.MAKE,
+        ticks = 3,
+        mode = CraftingMode.SINGLE,
+        anim = CraftingConstants.ANIM_LEATHER_CRAFT,
+        tools = listOf(CraftingConstants.NEEDLE),
+        consumesThread = true,
+        actionName = { "make a ${it.output}" },
+        successMessage = { "You make a ${it.output}." },
     ),
 
     PHEASANT_COSTUME(

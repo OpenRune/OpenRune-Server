@@ -4,6 +4,13 @@ hunter_trap_rules = 65455
 hunter_outfit = 65459
 hunter_traps = 56004
 hunter_trap_creatures = 56005
+hunter_net_trap = 65457
+hunter_deadfall_rules = 65450
+hunter_pitfall_rules = 65449
+hunter_net_traps = 65439
+hunter_deadfalls = 65438
+hunter_pitfalls = 65444
+hunter_pouches = 65474
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 63520
@@ -24,13 +31,40 @@ hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
 hunter_trap_creature_letvek = 63338
 hunter_trap_creature_white_rabbit = 63614
+hunter_net_trap = 63374
+hunter_deadfall_rules = 63508
+hunter_pitfall_rules = 63507
+hunter_pouch_fur_small = 63456
+hunter_pouch_fur_medium = 63373
+hunter_pouch_fur_large = 63372
+hunter_pouch_meat_small = 63371
+hunter_pouch_meat_large = 63370
+hunter_net_trap_swamp = 63613
+hunter_deadfall_wild = 63612
+hunter_pitfall_larupia = 63417
+hunter_pitfall_graahk = 63610
+hunter_pitfall_kyatt = 63609
+hunter_pitfall_sunlight_antelope = 63608
+hunter_pitfall_moonlight_antelope = 63607
+hunter_deadfall_barbed = 63415
+hunter_deadfall_prickly = 63414
+hunter_deadfall_sabre = 63413
+hunter_deadfall_pyre_fox = 63409
+hunter_net_trap_orange = 63408
+hunter_net_trap_red = 63407
+hunter_net_trap_black = 63399
+hunter_net_trap_mountain = 63398
 
 [gamevals.timer]
 hunter_traps = 436
+hunter_net_traps = 65526
+hunter_deadfalls = 65534
+hunter_pitfalls = 65532
 
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
+hunter_pouch_contents = 65440
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
@@ -50,3 +84,8 @@ hunter_trap_soft_ground = 32745
 hunter_trap_bank = 32697
 hunter_trap_wall_safes = 32695
 hunter_trap_no_trap = 32696
+hunter_guild_top_floor = 32754
+
+[gamevals.inv]
+hunter_fur_pouch = 65534
+hunter_meat_pouch = 65533

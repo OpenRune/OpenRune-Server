@@ -57,4 +57,109 @@ object HunterActivityTables {
                 column(6, 100)
             }
         }
+
+    fun netTrap() =
+        dbTable("dbtable.hunter_net_trap", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("full_ticks", 1, VarType.INT)
+            column("obj_duration", 2, VarType.INT)
+
+            row("dbrow.hunter_net_trap") {
+                column(0, 29)
+                column(1, 100)
+                column(2, 100)
+            }
+        }
+
+    fun deadfallRules() =
+        dbTable("dbtable.hunter_deadfall_rules", serverOnly = true) {
+            column("limit", 0, VarType.INT)
+            column("log_keep_rate", 1, VarType.INT)
+            column("collapse_ticks", 2, VarType.INT)
+
+            row("dbrow.hunter_deadfall_rules") {
+                column(0, 2)
+                column(1, 4)
+                column(2, 100)
+            }
+        }
+
+    fun pitfallRules() =
+        dbTable("dbtable.hunter_pitfall_rules", serverOnly = true) {
+            column("spear_bonus", 0, VarType.INT)
+            column("fur_low", 1, VarType.INT)
+            column("fur_high", 2, VarType.INT)
+            column("spiked_collapse_ticks", 3, VarType.INT)
+            column("full_collapse_ticks", 4, VarType.INT)
+            column("pit_locs", 5, VarType.LOC)
+            column("pit_varbits", 6, VarType.STRING)
+
+            row("dbrow.hunter_pitfall_rules") {
+                column(0, 13)
+                column(1, 96)
+                column(2, 320)
+                column(3, 300)
+                column(4, 142)
+                column(5, PIT_LOCS.map { ConstantProvider.getMapping(it) })
+                column(6, PIT_VARBITS)
+            }
+        }
+
+    private val PIT_LOCS =
+        listOf(
+            "loc.hunting_pitfall_1",
+            "loc.hunting_pitfall_2",
+            "loc.hunting_pitfall_3",
+            "loc.hunting_pitfall_4",
+            "loc.hunting_pitfall_5",
+            "loc.hunting_pitfall_6",
+            "loc.hunting_pitfall_7",
+            "loc.hunting_pitfall_8",
+            "loc.hunting_pitfall_9",
+            "loc.hunting_pitfall_10",
+            "loc.hunting_pitfall_11",
+            "loc.hunting_pitfall_12",
+            "loc.hunting_pitfall_13",
+            "loc.hunting_pitfall_14",
+            "loc.hunting_pitfall_15",
+            "loc.hunting_pitfall_16",
+            "loc.hunting_pitfall_17",
+            "loc.hunting_pitfall_18",
+            "loc.hunting_pitfall_19",
+            "loc.hunting_pitfall_20",
+            "loc.hunting_pitfall_21",
+            "loc.hunting_pitfall_22",
+            "loc.hunting_pitfall_23",
+            "loc.hunting_pitfall_24",
+            "loc.hunting_pitfall_25",
+        )
+
+    private val PIT_VARBITS =
+        listOf(
+            "varbit.hunt_pitfall_state1",
+            "varbit.hunt_pitfall_state2",
+            "varbit.hunt_pitfall_state3",
+            "varbit.hunt_pitfall_state4",
+            "varbit.hunt_pitfall_state5",
+            "varbit.hunt_pitfall_state6",
+            "varbit.hunt_pitfall_state7",
+            "varbit.hunt_pitfall_state8",
+            "varbit.hunt_pitfall_state9",
+            "varbit.hunt_pitfall_state10",
+            "varbit.hunt_pitfall_state11",
+            "varbit.hunt_pitfall_state12",
+            "varbit.hunt_pitfall_state13",
+            "varbit.hunt_pitfall_state14",
+            "varbit.hunt_pitfall_state15",
+            "varbit.hunt_pitfall_state16",
+            "varbit.hunt_pitfall_state17",
+            "varbit.hunt_pitfall_state18",
+            "varbit.hunt_pitfall_state19",
+            "varbit.hunt_pitfall_state20",
+            "varbit.hunt_pitfall_state21",
+            "varbit.hunt_pitfall_state22",
+            "varbit.hunt_pitfall_state23",
+            "varbit.hunt_pitfall_state24",
+            "varbit.hunt_pitfall_state25",
+        )
 }

@@ -44,6 +44,7 @@ data class CraftingProduct(
     val questReqs: List<CraftingQuestReq> = emptyList(),
     val varbitReqs: List<CraftingVarbitReq> = emptyList(),
     val lockedMessage: String? = null,
+    val missingInputs: Map<String, String> = emptyMap(),
     val missingInputMessage: String? = null,
     val alreadyProcessedMessage: String? = null,
     val requiresMaterialsToShow: Boolean = false,
@@ -105,6 +106,7 @@ fun craftingProduct(
     questReqs: List<CraftingQuestReq> = emptyList(),
     varbitReqs: List<CraftingVarbitReq> = emptyList(),
     lockedMessage: String? = null,
+    missingInputs: Map<String, String> = emptyMap(),
 ): CraftingProduct {
     val names = CraftingNames(
         input = input.firstOrNull()?.name?.lowercase().orEmpty(),
@@ -151,6 +153,7 @@ fun craftingProduct(
                 message.isBlank() -> null
                 else -> message.render(names)
             },
+        missingInputs = missingInputs,
         missingInputMessage = section.missingInputMessage(names),
         alreadyProcessedMessage = section.alreadyProcessedMessage(names),
         requiresMaterialsToShow = requiresMaterialsToShow,
@@ -200,6 +203,11 @@ private fun varbitReqs(value: Tuple3<String?, Int?, Int?>?): List<CraftingVarbit
 private fun varbitReqs(value: List<Tuple3<String, Int, Int>>): List<CraftingVarbitReq> =
     value.mapNotNull { craftingVarbitReq(it.t0, it.t1, it.t2) }
 
+private fun missingInputs(value: Tuple2<ItemServerType?, String?>?): Map<String, String> {
+    val input = value?.t0 ?: return emptyMap()
+    return mapOf(input.internalName to (value.t1 ?: return emptyMap()))
+}
+
 private fun statXp(value: Tuple2<StatType?, Int?>?): List<CraftingStatXp> {
     val stat = value?.t0 ?: return emptyList()
     return listOf(CraftingStatXp(stat.internalName, (value.t1 ?: 0).toDouble()))
@@ -237,6 +245,7 @@ fun CraftingHandRow.toCraftingProduct(): CraftingProduct {
         questReqs = questReqs(questReq),
         varbitReqs = varbitReqs(unlockVarbit),
         lockedMessage = lockedMessage,
+        missingInputs = missingInputs(missingInput),
         byproducts = extraOutputs,
     )
 }

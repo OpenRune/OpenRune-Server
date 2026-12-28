@@ -86,6 +86,7 @@ object Crafting {
     const val COL_QUEST_REQ = 24
     const val COL_UNLOCK_VARBIT = 25
     const val COL_LOCKED_MESSAGE = 26
+    const val COL_MISSING_INPUT = 29
 
     const val COL_INTERFACE_COMPONENT = 27
     const val COL_INTERFACE_SLOT = 28
@@ -1882,6 +1883,77 @@ object Crafting {
             }
         }
 
+        section("HunterPouches") {
+            row("dbrow.crafting_hg_furpouch_small") {
+                production {
+                    input("obj.hunting_fur_jaguar_perfect", 4)
+                    statReq("stat.crafting", 35)
+                    xp(200)
+                    output("obj.hg_furpouch_small")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fur_jaguar_perfect"),
+                    "You need at least four larupia furs to make a small fur pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_furpouch_med") {
+                production {
+                    input("obj.hg_furpouch_small")
+                    input("obj.hunting_fur_leopard_perfect", 3)
+                    statReq("stat.crafting", 50)
+                    xp(400)
+                    output("obj.hg_furpouch_med")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fur_leopard_perfect"),
+                    "You need at least three graahk furs to upgrade your small fur pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_furpouch_large") {
+                production {
+                    input("obj.hg_furpouch_med")
+                    input("obj.hunting_fur_tiger_perfect", 3)
+                    statReq("stat.crafting", 65)
+                    xp(600)
+                    output("obj.hg_furpouch_large")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fur_tiger_perfect"),
+                    "You need at least three kyatt furs to upgrade your medium fur pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_meatpouch_small") {
+                production {
+                    input("obj.hunting_fennecfox_fur", 4)
+                    statReq("stat.crafting", 35)
+                    xp(300)
+                    output("obj.hg_meatpouch_small")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_fennecfox_fur"),
+                    "You need at least four fox furs to make a small meat pouch.",
+                )
+            }
+            row("dbrow.crafting_hg_meatpouch_large") {
+                production {
+                    input("obj.hg_meatpouch_small")
+                    input("obj.hunting_antelopesun_fur", 3)
+                    statReq("stat.crafting", 65)
+                    xp(600)
+                    output("obj.hg_meatpouch_large")
+                }
+                column(
+                    COL_MISSING_INPUT,
+                    ConstantProvider.getMapping("obj.hunting_antelopesun_fur"),
+                    "You need at least three sunlight antelope furs to upgrade your small meat pouch.",
+                )
+            }
+        }
+
         section("PheasantCostume") {
             row("dbrow.crafting_pheasant_boots") {
                 production {
@@ -2702,6 +2774,7 @@ private fun DBTableBuilder.craftingColumns() {
     column("quest_req", Crafting.COL_QUEST_REQ, VarType.STRING, VarType.INT)
     column("unlock_varbit", Crafting.COL_UNLOCK_VARBIT, VarType.STRING, VarType.INT, VarType.INT)
     column("locked_message", Crafting.COL_LOCKED_MESSAGE, VarType.STRING)
+    column("missing_input", Crafting.COL_MISSING_INPUT, VarType.OBJ, VarType.STRING)
 }
 
 private fun DBTableBuilder.craftingInterfaceColumns() {

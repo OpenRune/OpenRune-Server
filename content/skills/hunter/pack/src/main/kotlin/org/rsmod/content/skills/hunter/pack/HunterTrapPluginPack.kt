@@ -11,5 +11,12 @@ class HunterTrapPluginPack : PluginPack() {
             HunterActivityTables.outfit(),
             HunterActivityTables.rabbitSnare(),
             HunterActivityTables.trapRules(),
+            HunterNetTrapTable.netTraps(),
+            HunterDeadfallTable.deadfalls(),
+            HunterPitfallTable.pitfalls(),
+            HunterPouchTable.pouches(),
+            HunterActivityTables.netTrap(),
+            HunterActivityTables.deadfallRules(),
+            HunterActivityTables.pitfallRules(),
         )
 }
