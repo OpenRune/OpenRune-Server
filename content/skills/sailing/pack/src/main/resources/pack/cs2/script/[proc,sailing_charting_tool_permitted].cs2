@@ -1,0 +1,29 @@
+[proc,sailing_charting_tool_permitted](dbrow $dbrow)(boolean)
+switch_dbrow ($dbrow) {
+    case sailing_charting_tool_recovery_spyglass :
+        if (%sailing_intro < 50 & ~quest_is_complete(quest_pandemonium) = false) {
+            return(false);
+        }
+    case sailing_charting_tool_recovery_current_duck :
+        if (%sailing_intro < 50 & ~quest_is_complete(quest_pandemonium) = false) {
+            return(false);
+        }
+        if (%current_affairs < 40 & ~quest_is_complete(quest_currentaffairs) = false) {
+            return(false);
+        }
+    case sailing_charting_tool_recovery_crowbar :
+        if (%sailing_intro < 50 & ~quest_is_complete(quest_pandemonium) = false) {
+            return(false);
+        }
+        if (%quest_pry < 20 & ~quest_is_complete(quest_pryingtimes) = false) {
+            return(false);
+        }
+    case sailing_charting_tool_recovery_diving_gear :
+        if (%sailing_intro < 50 & ~quest_is_complete(quest_pandemonium) = false) {
+            return(false);
+        }
+        if (%100_pirate_quest_var < 40 & ~quest_is_complete(subquest_rfd_pirate) = false) {
+            return(false);
+        }
+}
+return(true);
