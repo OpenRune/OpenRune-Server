@@ -32,6 +32,7 @@ constructor(
         anim("seq.human_openchest")
         soundSynth("synth.ntk_chest_open")
         player.chestLooted = true
+        player.recordChestOpened(room.number)
         val safe = opensSafely()
         if (safe) {
             statAdvance(THIEVING, room.chestXp.toDouble())

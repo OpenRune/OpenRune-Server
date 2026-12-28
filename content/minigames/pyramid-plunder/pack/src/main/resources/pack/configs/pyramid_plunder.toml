@@ -3,6 +3,46 @@ id = "varp.pyramid_plunder_state"
 scope = "Temp"
 transmit = "Never"
 
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_1"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_2"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_3"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_4"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_5"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_6"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_7"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.pyramid_plunder_chests_room_8"
+scope = "Perm"
+transmit = "Never"
+
 [[varbit]]
 id = "varbit.pyramid_plunder_sarcophagus_looted"
 varp = "varp.pyramid_plunder_state"

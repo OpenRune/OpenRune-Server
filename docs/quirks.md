@@ -299,6 +299,8 @@ saved completion; `virtual-completions` also accepts the configured virtual comp
   says that players can uncharge it themselves.
 - For a recharge, the guardian mummy takes the cheapest artefacts of the chosen material first and
   unnoted ones before notes.
+- The mural in the antechambers says "1 chest opened." for a single chest. The wiki only shows the
+  plural and does not say where on the mural its message for no chests at all appears.
 - Messages with no source: the quest and level refusals at the pyramid's doors, the guardian and
   the tomb doors, "This door leads to a dead end.", "You have already looted this urn." (and
   sarcophagus) and the one for charming a snake without a snake charm.

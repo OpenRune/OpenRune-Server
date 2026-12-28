@@ -8,6 +8,14 @@ pyramid_plunder = 65525
 pyramid_plunder_time_up = 65512
 
 [gamevals.varp]
+pyramid_plunder_chests_room_1 = 65466
+pyramid_plunder_chests_room_2 = 65464
+pyramid_plunder_chests_room_3 = 65438
+pyramid_plunder_chests_room_4 = 65437
+pyramid_plunder_chests_room_5 = 65436
+pyramid_plunder_chests_room_6 = 65435
+pyramid_plunder_chests_room_7 = 65434
+pyramid_plunder_chests_room_8 = 65433
 pyramid_plunder_state = 65467
 
 [gamevals.varbit]
