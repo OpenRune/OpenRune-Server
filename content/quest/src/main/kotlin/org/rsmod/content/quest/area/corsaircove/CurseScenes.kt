@@ -279,6 +279,7 @@ internal fun ProtectedAccess.hideHud() {
     minimapHideMap()
     camShakeResetAll()
     closeTopLevelTabsLenient()
+    syncDrawDistance()
 }
 
 /** Scenes that show the player's own surroundings are watched by an invisible player. */
@@ -295,6 +296,7 @@ internal fun ProtectedAccess.showHud() {
     camShakeResetAll()
     camReset()
     openTopLevelTabs()
+    syncDrawDistance()
 }
 
 internal fun ProtectedAccess.fadeOut(clientDuration: Int = SLOW_FADE) {

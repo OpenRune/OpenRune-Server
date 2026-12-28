@@ -3,6 +3,7 @@ package org.rsmod.content.quest.area.corsaircove
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -164,6 +165,34 @@ class CorsairCurseTest {
         assertEquals(0, player.curseReturnTile)
     }
 
+    @Test
+    fun GameTestState.`the spade in the sand goes to one player with room for it`() = runQuest {
+        val sand = placeMapLoc(SAND, "loc.sand_withspade")
+        val other = registerPlayer(SAND.translateX(3), uuid = 77L)
+        player.placeAt(SAND.translateX(-1))
+
+        player.fillInv()
+        player.opLoc1(sand)
+        advance(2)
+        assertEquals(0, player.inv.count(SPADE))
+        assertTrue(locExists(sand))
+
+        player.clearInv()
+        player.placeAt(other.coords)
+        player.opLoc1(sand)
+        other.opLoc1(sand)
+        advance(5)
+        assertEquals(1, player.inv.count(SPADE) + other.inv.count(SPADE))
+        assertFalse(locExists(sand))
+
+        val late = if (player.inv.count(SPADE) == 0) player else other
+        advanceUntil({ locExists(sand) }, timeoutTicks = 20)
+        assertEquals(0, late.inv.count(SPADE))
+        late.opLoc1(sand)
+        advance(2)
+        assertEquals(1, late.inv.count(SPADE))
+    }
+
     private lateinit var deps: Deps
 
     private val scenes: CurseScenes
@@ -275,6 +304,9 @@ class CorsairCurseTest {
     private companion object {
         const val TOCK = "npc.corsair_captain_2ops"
         const val TESS = "npc.ogress_tess"
+        const val SPADE = "obj.spade"
+
+        val SAND = CoordGrid(0, 50, 50, 20, 20)
 
         val CONTINUE_BUTTONS =
             mapOf(
