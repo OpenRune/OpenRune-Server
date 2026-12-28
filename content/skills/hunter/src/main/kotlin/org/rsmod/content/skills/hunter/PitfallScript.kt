@@ -309,6 +309,7 @@ constructor(
             CrossStage.Leaping -> {
                 if (age < LEAP_TICKS) return
                 npc.telejump(collision, crossing.landing)
+                chase.nextAttack = now + ATTACK_TICKS
                 chase.crossing = null
             }
         }
