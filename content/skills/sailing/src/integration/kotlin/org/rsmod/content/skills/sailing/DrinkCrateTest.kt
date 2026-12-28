@@ -7,6 +7,7 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -141,7 +142,13 @@ class DrinkCrateTest {
     }
 
     private fun GameTestState.runPortTest(body: GameTestScope.() -> Unit) =
-        runInjectedGameTest(SailingBoats::class, ConsumablesModule(), SailingScript::class, DrinkCrateScript::class) { boats ->
+        runInjectedGameTest(
+            SailingBoats::class,
+            ConsumablesModule(),
+            SailingScript::class,
+            DrinkCrateScript::class,
+            PlayerHitScript::class,
+        ) { boats ->
             board(boats)
             player.clearInv()
             player.setBaseLevel("stat.hitpoints", 99)
