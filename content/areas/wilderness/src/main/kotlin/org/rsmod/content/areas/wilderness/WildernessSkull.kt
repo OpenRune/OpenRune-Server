@@ -7,27 +7,30 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.enumVarpOrNull
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.utils.vars.VarEnumDelegate
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 
-enum class SkullSource(val timerTicks: Int) {
-    COMBAT(3000),
-    ABYSS(1000),
-    VOLUNTARY(3000),
-    POST_EQUIP(2000),
-    CAPE(2000),
-    FORINTHRY_SURGE(3000),
-    EQUIPMENT(Int.MAX_VALUE),
+enum class SkullSource(override val varValue: Int, val timerTicks: Int) : VarEnumDelegate {
+    COMBAT(1, 3000),
+    ABYSS(2, 1000),
+    VOLUNTARY(3, 3000),
+    POST_EQUIP(4, 2000),
+    CAPE(5, 2000),
+    FORINTHRY_SURGE(6, 3000),
+    EQUIPMENT(7, Int.MAX_VALUE),
 }
 
 internal const val EMBLEM_EXTEND_TICKS = 2000
 
 internal val IS_SKULLED = AttributeKey<Boolean>(persistenceKey = "is_skulled")
 internal val SKULL_ICON_TYPE = AttributeKey<Int>(persistenceKey = "skull_icon_type")
-internal val SKULL_SOURCE = AttributeKey<SkullSource>()
 internal val SKULL_EQUIP_LOCKED = AttributeKey<Boolean>(persistenceKey = "skull_equip_locked")
 internal val WILDY_LOOT_KEY_COUNT = AttributeKey<Int>()
+
+internal var Player.skullSource by enumVarpOrNull<SkullSource>("varp.wilderness_skull_source")
 
 private var Player.forinthrySurgeExpiration by intVarp("varp.forinthry_surge_expiration")
 private var Player.skullPreventionEnabled by boolVarBit("varbit.skull_prevent_enabled")
@@ -44,7 +47,7 @@ internal fun Player.applySkull(
 ) {
     attr[IS_SKULLED] = true
     attr[SKULL_ICON_TYPE] = skullType
-    attr[SKULL_SOURCE] = source
+    skullSource = source
     attr[SKULL_EQUIP_LOCKED] = false
     if (source != SkullSource.FORINTHRY_SURGE) {
         forinthrySurgeExpiration = 0
@@ -60,7 +63,7 @@ internal fun Player.applySkull(
 internal fun Player.applyEquipmentSkull() {
     attr[IS_SKULLED] = true
     attr[SKULL_ICON_TYPE] = constants.skullicon_default
-    attr[SKULL_SOURCE] = SkullSource.EQUIPMENT
+    skullSource = SkullSource.EQUIPMENT
     attr[SKULL_EQUIP_LOCKED] = true
     forinthrySurgeExpiration = 0
     clearSoftTimer("timer.skull_timer")
@@ -86,7 +89,7 @@ internal fun Player.extendEmblemTraderSkull(): Boolean {
     if (skullTimerRemaining() >= EMBLEM_EXTEND_TICKS) {
         return false
     }
-    attr[SKULL_SOURCE] = SkullSource.VOLUNTARY
+    skullSource = SkullSource.VOLUNTARY
     softTimer("timer.skull_timer", EMBLEM_EXTEND_TICKS)
     return true
 }
@@ -97,7 +100,7 @@ internal fun Player.applyForinthrySurge() {
     }
     attr[IS_SKULLED] = true
     attr[SKULL_ICON_TYPE] = constants.skullicon_forinthry_surge
-    attr[SKULL_SOURCE] = SkullSource.FORINTHRY_SURGE
+    skullSource = SkullSource.FORINTHRY_SURGE
     forinthrySurgeExpiration = currentMapClock + SkullSource.FORINTHRY_SURGE.timerTicks
     softTimer("timer.skull_timer", SkullSource.FORINTHRY_SURGE.timerTicks)
     refreshSkullIcon()
@@ -122,7 +125,7 @@ internal fun Player.clearSkull(force: Boolean = false) {
         return
     }
     attr[IS_SKULLED] = false
-    attr.remove(SKULL_SOURCE)
+    skullSource = null
     attr.remove(SKULL_EQUIP_LOCKED)
     forinthrySurgeExpiration = 0
     clearSoftTimer("timer.skull_timer")
@@ -165,7 +168,6 @@ internal fun Player.refreshSkullIcon() {
         cappedKeyCount > 0 -> constants.skullicon_loot_key_1 + (cappedKeyCount - 1)
         else -> baseIcon
     }
-
 }
 
 internal fun Player.refreshSkullIconIfLootKeysChanged() {

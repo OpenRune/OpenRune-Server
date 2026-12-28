@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.magic.spell.teleports
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -23,7 +21,7 @@ class TabletTeleportScriptTest {
     @Test
     fun `break is every bound tablet's first inventory op`() {
         for (tablet in TabletTeleportScript.TABLETS) {
-            val type = checkNotNull(ServerCacheManager.getItem(tablet.asRSCM(RSCMType.OBJ)))
+            val type = checkNotNull(ServerCacheManager.getItem(tablet))
             assertEquals(0, type.interfaceOptions.indexOf("Break"), tablet)
         }
     }
@@ -36,7 +34,7 @@ class TabletTeleportScriptTest {
             val centre = CoordGrid(3213, 3424, 0)
             allocZoneCollision(start)
             for (dx in -1..1) for (dz in -1..1) allocZoneCollision(centre.translate(dx, dz))
-            val tablet = ServerCacheManager.getItem(VARROCK.asRSCM(RSCMType.OBJ))!!
+            val tablet = ServerCacheManager.getItem(VARROCK)!!
             player.teleport(start)
             player.clearInv()
             player.inv[3] = InvObj(tablet.id, 5)
@@ -66,7 +64,7 @@ class TabletTeleportScriptTest {
             try {
                 val start = CoordGrid(0, 50, 50, 10, 10)
                 allocZoneCollision(start)
-                val tablet = ServerCacheManager.getItem(ARDOUGNE.asRSCM(RSCMType.OBJ))!!
+                val tablet = ServerCacheManager.getItem(ARDOUGNE)!!
                 player.teleport(start)
                 player.clearInv()
                 player.inv[0] = InvObj(tablet.id, 1)

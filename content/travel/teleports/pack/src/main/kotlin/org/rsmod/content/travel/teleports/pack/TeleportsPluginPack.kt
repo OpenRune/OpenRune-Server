@@ -9,5 +9,6 @@ class TeleportsPluginPack : PluginPack() {
             TeleportTables.destinations(),
             TeleportTables.items(),
             TeleportRouteTable.routes(),
+            CharterFaresTable.fares(),
         )
 }

@@ -1,7 +1,6 @@
 package org.rsmod.content.interfaces.equipment.prices
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.mockk
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
@@ -151,8 +150,7 @@ class GuidePriceCloseFixtureTest {
         val events = EventBus()
         val player =
             Player().apply {
-                val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
-                inv = Inventory(type, arrayOfNulls(28))
+                                inv = Inventory("inv.inv", 28)
             }
 
         private val launcher = mockk<ProtectedAccessLauncher>()

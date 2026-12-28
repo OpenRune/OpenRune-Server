@@ -30,6 +30,8 @@ internal class SceneRegion(private val region: Region?) {
                 eyeHeight = camera.eyeHeight,
                 lookAt = this[camera.lookAt],
                 lookAtHeight = camera.lookAtHeight,
+                rate = camera.rate,
+                rate2 = camera.rate2,
             )
         }
 }

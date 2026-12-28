@@ -3,16 +3,20 @@ package org.rsmod.content.quest.area.lumbridge
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.content.quest.manager.ItemRewardDisplay
-import org.rsmod.content.quest.manager.QuestProgressState
 import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Singleton
 class RuneMysteriesQuest : QuestScript(
-    "quest_runemysteries", "varp.runemysteries", rewards {
-    extra("Access to the Rune Essence Mine") },
-    ItemRewardDisplay(AIR_TALISMAN)
+    "quest_runemysteries",
+    "varp.runemysteries",
+    rewards {
+        // UNVERIFIED: Exact XP reward scroll wording and position (wiki description).
+        xp("stat.runecrafting", 500.0)
+        extra("Access to the Rune Essence Mine")
+    },
+    ItemRewardDisplay(AIR_TALISMAN),
 ) {
 
     val doubtedIdentity = quest.attribute(name = "DOUBTED_IDENTITY", default = false)
@@ -28,9 +32,16 @@ class RuneMysteriesQuest : QuestScript(
             objective(
                 "I spoke to Duke Horacio in Lumbridge Castle. He told me that he'd found a " +
                     "<red>Strange Talisman</red> in the Castle which might be of use to the Order of " +
-                    "the Wizards at the Wizards' Tower. He asked me to take it there and give it to " +
+                    "Wizards at the Wizards' Tower. He asked me to take it there and give it to " +
                     "a wizard called <red>Sedridor</red>.",
             ) {
+                stageAtLeast(
+                    STAGE_AWAITING_NOTES,
+                    "I delivered the Strange Talisman to Sedridor in the Wizards' Tower. He believed " +
+                        "it might be key to discovering a Teleportation Incantation to the lost Rune " +
+                        "Essence Mine. He asked me to help confirm this by delivering a Package to " +
+                        "Aubury, an expert on Runecrafting.",
+                ).preserveObjective().strike().finalise()
                 stageAtLeast(
                     STAGE_PACKAGE,
                     "I delivered the Strange Talisman to Sedridor in the basement of the " +
@@ -48,27 +59,27 @@ class RuneMysteriesQuest : QuestScript(
                 }
             }
 
-            objective("I delivered the Package to Aubury at his Rune Shop in south east Varrock. " + "I should see what he can tell me about the Teleportation Incantation.") {
+            objective(
+                "I delivered the Package to Aubury at his Rune Shop in south east Varrock. " +
+                    "I should see what he can tell me about the Teleportation Incantation.",
+            ) {
                 visibleWhen { quest.getQuestStage(access.player) >= STAGE_AWAITING_NOTES }
                 stageAtLeast(
                     STAGE_NOTES,
-                    "I delivered the Package to Aubury at his Rune Shop in south east Varrock. " +
-                        "He confirmed Sedridor's suspicions and asked me to take some " +
-                        "<red>Research Notes</red> back to him. I can find Sedridor in the basement " +
-                        "of the Wizards' Tower.",
+                    if (access.player.rmNotesGiven) {
+                        "I delivered the Package to Aubury in Varrock. He confirmed Sedridor's " +
+                            "suspicions and asked me to take some Research Notes back to him, " +
+                            "which I did. I should see what Sedridor has learnt from them."
+                    } else {
+                        val lostNotesHint =
+                            if (access.inv.contains(RESEARCH_NOTES)) ""
+                            else " If I lose the Research Notes, I'll need to ask Aubury for some more."
+                        "I delivered the Package to Aubury at his Rune Shop in south east Varrock. " +
+                            "He confirmed Sedridor's suspicions and asked me to take some " +
+                            "<red>Research Notes</red> back to him. I can find Sedridor in the basement " +
+                            "of the Wizards' Tower.$lostNotesHint"
+                    },
                 ).finalise()
-            }
-
-            objective(
-                "I delivered the Package to Aubury at his Rune Shop in south east Varrock. " +
-                    "He confirmed Sedridor's suspicions and asked me to take some Research Notes " +
-                    "back to him, which I did. I should see what Sedridor has learnt from them.",
-            ) {
-                visibleWhen {
-                    quest.getQuestStage(access.player) >= STAGE_NOTES &&
-                        !access.inv.contains(RESEARCH_NOTES) &&
-                        quest.questState(access.player) != QuestProgressState.FINISHED
-                }
             }
         }
 

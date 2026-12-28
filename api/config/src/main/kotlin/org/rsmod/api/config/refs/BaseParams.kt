@@ -234,6 +234,7 @@ object BaseParams {
     val opensound: ParamSynth = param("opensound")
     val next_loc_stage: ParamLoc = param("next_loc_stage")
     val translate_level: ParamInt = param("translate_level")
+    val climb_step_off: ParamInt = param("climb_step_off")
     val killcount_varp: ParamVarp = param("killcount_varp")
     val killcount_notify: ParamBool = param("killcount_notify")
     val killcount_varp_awakened: ParamVarp = param("killcount_varp_awakened")

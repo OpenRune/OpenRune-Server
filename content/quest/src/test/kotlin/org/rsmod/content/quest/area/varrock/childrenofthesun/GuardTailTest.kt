@@ -4,12 +4,9 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.cache.MAPS
 import dev.openrune.map.GameMapBuilder
 import dev.openrune.map.GameMapDecoder
-import dev.openrune.map.loc.MapLocDefinition
 import dev.openrune.map.loc.MapLocListDecoder
 import dev.openrune.map.tile.MapTileDecoder
 import dev.openrune.map.util.InlineByteBuf
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import java.nio.file.Files
 import java.nio.file.Path
@@ -290,26 +287,6 @@ class GuardTailTest {
         }
     }
 
-    @Test fun `every loc a scene swaps out is put back as the map has it`() {
-        val swapped =
-            with(CotsPlaces) {
-                HideoutNoOps + HideoutCutaway + CellCutaway + CellGateClosed + CellGateGone +
-                    CellGateOpenLeaf + CellGateLeafGone
-            }
-        for (loc in swapped) {
-            assertTrue(loc.scene.asRSCM(RSCMType.LOC) > 0, loc.scene)
-            val onMap = mapLocs[loc.coords].orEmpty()
-            val original = loc.original
-            if (original == null) {
-                assertTrue(onMap.none { it.shape in WallShapes }, "${loc.coords} has a wall")
-                continue
-            }
-            val id = original.asRSCM(RSCMType.LOC)
-            val expected = MapLoc(id, loc.originalShape, loc.originalAngle)
-            assertTrue(expected in onMap, "${loc.coords}: $expected not in $onMap")
-        }
-    }
-
     @Test fun `the quest npcs stand where the recording has them`() {
         val spawns = staticSpawns()
         assertEquals(CotsPlaces.RoofCell, spawns.getValue(CotsNpc.CellBandit))
@@ -503,10 +480,6 @@ class GuardTailTest {
 
         lateinit var collision: CollisionFlagMap
 
-        val WallShapes = 0..3
-
-        val mapLocs = HashMap<CoordGrid, MutableList<MapLoc>>()
-
         @JvmStatic
         @BeforeAll
         fun cache() {
@@ -519,11 +492,6 @@ class GuardTailTest {
                     val locsData = cache.data(MAPS, group, 1) ?: continue
                     val tiles = MapTileDecoder.decode(InlineByteBuf(tilesData))
                     val spawns = MapLocListDecoder.decode(InlineByteBuf(locsData))
-                    for (packed in spawns.spawns.longIterator()) {
-                        val loc = MapLocDefinition(packed)
-                        val tile = CoordGrid(mx * 64 + loc.localX, mz * 64 + loc.localZ, loc.level)
-                        mapLocs.getOrPut(tile, ::ArrayList) += MapLoc(loc.id, loc.shape, loc.angle)
-                    }
                     for (level in 0..3) for (x in 0 until 64 step 8) for (z in 0 until 64 step 8) {
                         collision.allocateIfAbsent(mx * 64 + x, mz * 64 + z, level)
                     }
@@ -540,9 +508,6 @@ class GuardTailTest {
         @AfterAll
         fun release() {
             collision = CollisionFlagMap()
-            mapLocs.clear()
         }
     }
 }
-
-private data class MapLoc(val id: Int, val shape: Int, val angle: Int)

@@ -23,15 +23,16 @@ object PluginModuleLoader {
             timings += info.name to duration
             modules += instance
         }
-        logger.info {
-            val constructTotal = timings.fold(Duration.ZERO) { acc, (_, dur) -> acc + dur }
+        val constructTotal = timings.fold(Duration.ZERO) { acc, (_, dur) -> acc + dur }
+        logger.debug { "Loaded ${modules.size} plugin module(s) in $constructTotal." }
+        logger.debug {
             val slowest =
                 timings.sortedByDescending { it.second }.take(10).joinToString { (name, dur) ->
                     "$name=$dur"
                 }
-            "Loaded ${modules.size} plugin module(s); construction: $constructTotal " +
-                "(classpath scan is shared via PluginClasspathScan); slowest to construct: $slowest"
+            "Slowest plugin modules to construct: $slowest"
         }
+        reportSlowPlugins(logger, timings, "module construction")
         return modules
     }
 }

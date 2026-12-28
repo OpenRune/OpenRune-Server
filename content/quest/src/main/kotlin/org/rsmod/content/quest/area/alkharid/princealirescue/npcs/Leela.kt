@@ -121,6 +121,7 @@ class Leela @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
     }
 
     private suspend fun Dialogue.handOverKey(): Boolean {
+        // Saved orders have already consumed the player's imprint and bronze bar.
         if (!princeAli.keyOrdered(player)) {
             return true
         }
@@ -133,7 +134,7 @@ class Leela @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
             chatNpc(neutral, "You'll need to make some room in your pack before I can give it to you.")
             return false
         }
-        princeAli.orderKey(player, false)
+        princeAli.clearKeyOrder(player)
         princeAli.setKeyObtained(player)
         objbox(KEY, "Leela gives you a key.")
         return true
@@ -179,14 +180,15 @@ class Leela @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
         )
         if (KEY_PRINT in player.inv) {
             chatPlayer(happy, "I already have the imprint!")
+            // TODO(content): Correct mesanims. The dialogue is from the wiki transcript.
             chatNpc(
                 neutral,
-                "Then you should take it to my father along with a bronze bar. He'll then be able " +
-                    "to make us a copy.",
+                "Then you should take it to my father along with a bronze bar. " +
+                    "He'll then be able to make us a copy.",
             )
             return
         }
-        chatPlayer(worried, "That doesn't sound easy.")
+        chatPlayer(quiz, "That doesn't sound easy.")
         chatNpc(
             neutral,
             "My suggestion is that you pretend to be interested in joining her bandits. From there, " +
@@ -194,8 +196,8 @@ class Leela @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
         )
         chatNpc(
             neutral,
-            "Once you have the imprint, take it to my father along with a bronze bar. He'll then " +
-                "be able to make us a copy.",
+            "Once you have the imprint, take it to my father along with a bronze bar. " +
+                "He'll then be able to make us a copy.",
         )
     }
 

@@ -1,9 +1,18 @@
 package org.rsmod.game.obj
 
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+
 @JvmInline
 public value class ObjEntity(public val packed: Long) {
     public val id: Int
         get() = ((packed shr ID_BIT_OFFSET) and ID_BIT_MASK).toInt()
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.OBJ, id)
+
+    public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.OBJ)
 
     public val count: Int
         get() = ((packed shr COUNT_BIT_OFFSET) and COUNT_BIT_MASK).toInt()

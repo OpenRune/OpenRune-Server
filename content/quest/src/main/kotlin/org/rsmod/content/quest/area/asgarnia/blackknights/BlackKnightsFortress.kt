@@ -1,9 +1,13 @@
 package org.rsmod.content.quest.area.asgarnia.blackknights
 
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.MesAnimType
+import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
@@ -11,7 +15,6 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
-import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.plugin.scripts.ScriptContext
@@ -38,8 +41,7 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
                     1 -> amikInProgress()
                     2 -> amikReport()
                     3 -> amikReward()
-                    // TODO(content): [verify:in_game] Sir Amik's lines straight after the quest.
-                    else -> access.mes(constants.dm_default)
+                    else -> amikPostQuest()
                 }
             }
         }
@@ -104,13 +106,14 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
             declineMission()
             return
         }
-        chatPlayer(happy, "Ok, I'll do my best.")
+        chatPlayer(neutral, "Ok, I'll do my best.")
+        val handedOver = p.dossier(access)
         chatNpc(
-            happy,
+            neutral,
             "Good luck! Let me know how you get on. Here's the dossier for the case, I've " +
                 "already given you the details.",
         )
-        if (!p.dossier(access)) {
+        if (!handedOver) {
             chatNpc(
                 neutral,
                 "Oh. You don't appear to have any room for the dossier in your inventory. Come " +
@@ -136,7 +139,7 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
                 "of the Temple Knights.",
         )
         chatPlayer(quiz, "Temple Knights? Who are they?")
-        chatNpc(neutral, "That information is classified. I am forbidden to share it with outsiders.")
+        chatNpc(neutral, "That information is classified. I am forbidden to share it with outsiders. ")
         chatPlayer(quiz, "So... what do you need doing?")
         chatNpc(
             angry,
@@ -213,15 +216,27 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
             mesbox("You don't have enough inventory space.")
             return
         }
-        mesbox("Sir Amik hands you 2500 coins.")
         p.finish(access)
     }
 
+    private suspend fun Dialogue.amikPostQuest() {
+        chatPlayer(happy, "Hello Sir Amik.")
+        chatNpc(happy, "Hello, friend!")
+        chatPlayer(quiz, "Do you have any other quests for me to do?")
+        chatNpc(neutral, "Nothing I can think of at the moment...")
+    }
+
     private suspend fun ProtectedAccess.readDossier() {
-        startDialogue {
-            for (count in listOf(3, 2, 1)) mesbox(selfDestruct(count))
+        anim("seq.reading_dossier")
+        for (count in listOf(3, 3, 2, 1)) {
+            mesboxNp(selfDestruct(count))
+            delay(2)
         }
-        p.destroyDossier(this)
+        if (!p.destroyDossier(this)) return
+        spotanim("spotanim.dossier_explosion_spotanim")
+        anim("seq.exploding_dossier")
+        soundSynth("synth.bk_explosion", delay = 22)
+        ifCloseChat()
     }
 
     private suspend fun ProtectedAccess.listen() {
@@ -251,15 +266,15 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
         witch(
             neutral,
             "The soil there is slightly magical and it gives the cabbages slight magical " +
-                "properties....",
+                "properties.... ",
         )
-        witch(shocked, "...not to merntion the trees!")
+        witch(shocked, "...not to mention the trees!")
         witch(
             neutral,
             "Now remember Greldo, only a Draynor Manor cabbage will do! Don't get lazy and bring " +
                 "any old cabbage, THAT would ENTIRELY wreck the potion!",
         )
-        chatNpcSpecific("Greldo", "npc.greldo", neutral, "Yeth, Mithreth.")
+        chatNpcSpecific("Greldo", "npc.greldo", neutral, "Yeth, Mithtreth.")
     }
 
     private suspend fun Dialogue.potionRuined() {
@@ -302,10 +317,44 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
     }
 
     private suspend fun ProtectedAccess.rubLamp() {
-        val stat = chooseLampSkill(LAMP_TITLE, stats = LAMP_STATS) ?: return
-        if (invDel(inv, LAMP).failure) return
-        statAdvance(stat, LAMP_XP)
-        mes("Your wish has been granted!")
+        val (stat, name) = chooseLampSkill() ?: return
+        if (stat == "stat.prayer" && !confirmLamp(name)) return
+        if (!p.spendLamp(player, stat)) return
+        soundSynth("synth.found_gem")
+        mesbox(
+            "<col=0000ff>Your wish has been granted!</col> You have been awarded 1,000 $name " +
+                "experience!"
+        )
+    }
+
+    private suspend fun ProtectedAccess.chooseLampSkill(): Pair<String, String>? {
+        while (true) {
+            val first =
+                choice5(
+                    "Attack.", 0, "Strength.", 1, "Defence.", 2, "Ranged.", 3,
+                    "More options...", -1, title = LAMP_TITLE,
+                )
+            if (first >= 0) return LAMP_STATS[first]
+            val second =
+                choice5(
+                    "Magic.", 4, "Hitpoints.", 5, "Prayer.", 6, "Cancel.", -2,
+                    "Previous options...", -1, title = LAMP_TITLE,
+                )
+            if (second == -2) return null
+            if (second >= 0) return LAMP_STATS[second]
+        }
+    }
+
+    private suspend fun ProtectedAccess.confirmLamp(name: String): Boolean {
+        val text = "Are you sure you wish to gain <col=7f0000>$name XP</col>?"
+        mes(text, ChatType.Mesbox)
+        ClientScripts.topLevelChatboxResetBackground(player)
+        ifOpenSub("interface.objectbox", "component.chatbox:chatmodal", IfSubType.Modal)
+        ClientScripts.objboxSetButtons(player, "Cancel|Proceed")
+        ifSetEvents("component.objectbox:universe", 0..1, IfEvent.PauseButton)
+        ifSetObj("component.objectbox:item", LAMP, 400)
+        ifSetText("component.objectbox:text", text)
+        return pauseButton().subcomponent == 1
     }
 
     private fun selfDestruct(count: Int) =
@@ -318,13 +367,12 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
     override fun questLog(player: ProtectedAccess) =
         questJournal(player) {
             when (p.stage(player.player)) {
-                1 -> {
+                1 ->
                     line(
-                        "Sir Amik Varze asked me to infiltrate the Black Knights' Fortress and " +
-                            "destroy their secret weapon."
+                        "<red>Sir Amik Varze</red> has asked me to investigate the <red>Black " +
+                            "Knights' Fortress</red>, which is located on the <red>northern " +
+                            "side</red> of <red>Ice Mountain</red>. I should go and investigate it."
                     )
-                    line("I need to discover what the Black Knights are planning.")
-                }
                 2 ->
                     listOf(
                             "<str>Sir Amik Varze asked me to investigate the Black Knights'",
@@ -362,18 +410,17 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
 
     private companion object {
         const val COINS = "obj.coins"
-        const val LAMP = "obj.bkf_lamp"
-        const val LAMP_XP = 1_000.0
-        const val LAMP_TITLE = "Choose the stat you wish to be advanced!"
+        const val LAMP = BlackKnightsProgress.LAMP
+        const val LAMP_TITLE = "Choose the skill you wish to gain XP in."
         val LAMP_STATS =
             listOf(
-                "stat.attack",
-                "stat.strength",
-                "stat.defence",
-                "stat.ranged",
-                "stat.magic",
-                "stat.hitpoints",
-                "stat.prayer",
+                "stat.attack" to "Attack",
+                "stat.strength" to "Strength",
+                "stat.defence" to "Defence",
+                "stat.ranged" to "Ranged",
+                "stat.magic" to "Magic",
+                "stat.hitpoints" to "Hitpoints",
+                "stat.prayer" to "Prayer",
             )
     }
 }

@@ -34,6 +34,11 @@ count = 0
 restockCycles = 500
 
 [[inventory.stock]]
+obj = "obj.rune_platelegs"
+count = 0
+restockCycles = 500
+
+[[inventory.stock]]
 obj = "obj.rune_plateskirt"
 count = 0
 restockCycles = 500
@@ -54,11 +59,6 @@ count = 0
 restockCycles = 500
 
 [[inventory.stock]]
-obj = "obj.rune_platelegs"
-count = 0
-restockCycles = 500
-
-[[inventory.stock]]
 obj = "obj.adamant_med_helm"
 count = 0
 restockCycles = 500
@@ -70,6 +70,11 @@ restockCycles = 500
 
 [[inventory.stock]]
 obj = "obj.adamant_platebody"
+count = 0
+restockCycles = 500
+
+[[inventory.stock]]
+obj = "obj.adamant_platelegs"
 count = 0
 restockCycles = 500
 
@@ -94,11 +99,6 @@ count = 0
 restockCycles = 500
 
 [[inventory.stock]]
-obj = "obj.adamant_platelegs"
-count = 0
-restockCycles = 500
-
-[[inventory.stock]]
 obj = "obj.mithril_med_helm"
 count = 0
 restockCycles = 500
@@ -110,6 +110,11 @@ restockCycles = 500
 
 [[inventory.stock]]
 obj = "obj.mithril_platebody"
+count = 0
+restockCycles = 500
+
+[[inventory.stock]]
+obj = "obj.mithril_platelegs"
 count = 0
 restockCycles = 500
 
@@ -132,9 +137,3 @@ restockCycles = 500
 obj = "obj.mithril_chainbody"
 count = 0
 restockCycles = 500
-
-[[inventory.stock]]
-obj = "obj.mithril_platelegs"
-count = 0
-restockCycles = 500
-

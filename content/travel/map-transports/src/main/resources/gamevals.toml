@@ -1,0 +1,13 @@
+[gamevals.dbtable]
+teleport_lever = 62610
+
+[gamevals.dbrow]
+teleport_lever_ardougne = 62610
+teleport_lever_edgeville = 62611
+teleport_lever_deserted_keep = 62612
+teleport_lever_dragon_lair_in = 62613
+teleport_lever_dragon_lair_out = 62614
+teleport_lever_mage_cave_in = 62615
+teleport_lever_mage_cave_out = 62616
+teleport_lever_mage_arena_in = 62617
+teleport_lever_mage_arena_out = 62618

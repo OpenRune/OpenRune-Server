@@ -6,6 +6,10 @@ name = "Honest Jimmy's House of Stuff"
 scope = "Shared"
 stack = "Always"
 
+sellMultiplier = 1000
+buyMultiplier = 1000
+delta = 0
+
 size = 30
 
 protect = false

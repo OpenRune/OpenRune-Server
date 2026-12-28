@@ -7,7 +7,7 @@ kotlin {
 }
 
 dependencies {
-    api(libs.jackson.dataformat.toml)
-    implementation(libs.guice)
+    api(libs.guice)
+    implementation(libs.jackson.dataformat.toml)
     implementation(libs.jackson.module.kotlin)
 }

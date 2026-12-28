@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.asgarnia.blackknights
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.*
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -97,7 +96,7 @@ class BlackKnightsFortressTest {
         val after = f.snapshot()
         assertFalse(p.throwCabbage(f.access, "obj.cabbage"))
         assertEquals(after, f.snapshot())
-        val draynor = checkNotNull(ServerCacheManager.getItem("obj.magic_cabbage".asRSCM()))
+        val draynor = checkNotNull(ServerCacheManager.getItem("obj.magic_cabbage"))
         f.give(draynor.internalName)
         f.player.coords = org.rsmod.map.CoordGrid(3031, 3508, 1)
         val wrong = f.snapshot()
@@ -170,6 +169,25 @@ class BlackKnightsFortressTest {
         assertEquals(completed, f.snapshot())
     }
 
+    @Test
+    fun `each lamp pays its xp once and a missing lamp pays nothing`() {
+        val f = Fixture(4)
+        val prayer = { f.player.statMap.getXP("stat.prayer") }
+        val start = prayer()
+        assertFalse(p.spendLamp(f.player, "stat.prayer"))
+        assertEquals(start, prayer())
+        f.give(p.LAMP, 2)
+        assertTrue(p.spendLamp(f.player, "stat.prayer"))
+        val gained = prayer() - start
+        assertTrue(gained > 0)
+        assertEquals(1, f.player.inv.count(p.LAMP))
+        assertTrue(p.spendLamp(f.player, "stat.prayer"))
+        assertEquals(start + gained * 2, prayer())
+        assertEquals(0, f.player.inv.count(p.LAMP))
+        assertFalse(p.spendLamp(f.player, "stat.prayer"))
+        assertEquals(start + gained * 2, prayer())
+    }
+
     private class Fixture(stage: Int) {
         val script = BlackKnightsFortress(io.mockk.mockk(relaxed = true))
 
@@ -183,15 +201,9 @@ class BlackKnightsFortressTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
         val access =
             ProtectedAccess(
@@ -212,7 +224,7 @@ class BlackKnightsFortressTest {
             VarPlayerIntMapSetter.set(player, "varbit.black_knights_progress", stage)
 
         fun give(item: String, count: Int = 1) {
-            val t = checkNotNull(ServerCacheManager.getItem(item.asRSCM()))
+            val t = checkNotNull(ServerCacheManager.getItem(item))
             if (t.stackable) {
                 val at =
                     player.inv.objs.indexOfFirst { it?.id == t.id }.takeIf { it >= 0 }

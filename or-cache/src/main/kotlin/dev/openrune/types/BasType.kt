@@ -1,6 +1,9 @@
 package dev.openrune.types
 
 import dev.openrune.definition.Definition
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.toml.rsconfig.RsTableHeaders
 
 @RsTableHeaders("bas")
@@ -15,4 +18,9 @@ data class BasType(
     public var running: Int = -1,
 ) : Definition {
     fun isType(type: BasType) = type.id == id
+
+    fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.BAS)
+
+    val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.BAS, id)
 }

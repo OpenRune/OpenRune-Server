@@ -8,7 +8,6 @@ kotlin {
 
 dependencies {
     implementation(libs.fastutil)
-    implementation(libs.guice)
     implementation(projects.api.config)
     implementation(projects.api.random)
     implementation(projects.api.generated)

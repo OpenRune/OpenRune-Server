@@ -21,9 +21,9 @@ internal object InstanceKillTimer {
 
     fun formatDuration(ticks: Int, precise: Boolean): String {
         val centis = ticks * TICK_CENTIS
-        val minutes = centis / 6000
-        val seconds = centis / 100 % 60
-        // UNVERIFIED: whole seconds without precise timing, rounded down (wiki: Settings).
+        val wholeSeconds = (centis + if (precise) 0 else 50) / 100
+        val minutes = wholeSeconds / 60
+        val seconds = wholeSeconds % 60
         return if (precise) {
             "%d:%02d.%02d".format(minutes, seconds, centis % 100)
         } else {

@@ -20,6 +20,7 @@ internal const val ANIM_HARVEST: String = "seq.picking_low"
 internal const val ANIM_CURE: String = "seq.farming_plant_cure"
 internal const val ANIM_COMPOST: String = "seq.farming_trowel_digging"
 internal const val ANIM_POUR_COMPOST: String = "seq.farming_pour_water"
+internal const val ANIM_POUR_BOTTOMLESS: String = "seq.farming_pour_water_bottomlessbucket"
 internal const val SOUND_COMPOST: String = "synth.farming_compost"
 internal const val SOUND_PLANT: String = "synth.farming_dibbing"
 internal const val SOUND_CURE: String = "synth.farming_plantcure"
@@ -29,7 +30,8 @@ internal const val SOUND_PICK: String = "synth.pick"
 enum class PatchKind {
     ALLOTMENT,
     FLOWER,
-    HERB;
+    HERB,
+    TREE;
 
     val label: String
         get() = if (this == ALLOTMENT) "allotment" else "${name.lowercase().replace('_', ' ')} patch"
@@ -37,6 +39,14 @@ enum class PatchKind {
     /** Only allotment and flower patches can be watered. */
     val waterable: Boolean
         get() = this == ALLOTMENT || this == FLOWER
+
+    /** Planted as a potted sapling with a spade rather than a seed with a dibber. */
+    val sapling: Boolean
+        get() = this == TREE
+
+    /** Crops cured by pruning with secateurs rather than plant cure. */
+    val prunes: Boolean
+        get() = this == TREE
 
     companion object {
         fun of(name: String): PatchKind = valueOf(name.uppercase())
@@ -46,6 +56,7 @@ enum class PatchKind {
 enum class HarvestModel {
     LIVES,
     BATCH,
+    CHOP,
 }
 
 /** Transmit values, each an index into the patch kind's multiloc transform table. */
@@ -54,6 +65,8 @@ data class CropArt(
     val watered: List<Int> = emptyList(),
     val diseased: List<Int> = emptyList(),
     val dead: List<Int> = emptyList(),
+    val produce: Int? = null,
+    val stump: Int? = null,
 )
 
 data class Crop(
@@ -69,6 +82,8 @@ data class Crop(
     val cycleMinutes: Int,
     val art: CropArt,
     val harvest: HarvestModel = HarvestModel.LIVES,
+    val checkXp: Double = 0.0,
+    val firstStageMinutes: Int = 0,
     val seedsPerPlant: Int = 1,
     val saveLow: Int? = null,
     val saveHigh: Int? = null,
@@ -78,14 +93,23 @@ data class Crop(
     val diseaseMax: Int? = null,
     val diseaseLegacy: Boolean = false,
     val deathMinutes: Int? = null,
+    val roots: String? = null,
+    val woodLoc: String? = null,
     val magicSecateurs: Boolean = false,
 ) {
-    /** Whether this crop's harvest is source-backed: unsourced yields (null save constants) stay unshipped. */
+    val checksHealth: Boolean
+        get() = checkXp > 0.0
+
+    /**
+     * Whether this crop's harvest is source-backed: unsourced yields (null save constants) stay
+     * unshipped; chopped trees yield through the Woodcutting skill.
+     */
     val harvestShipped: Boolean
         get() =
             when (harvest) {
                 HarvestModel.LIVES -> saveLow != null && saveHigh != null && produce != null
                 HarvestModel.BATCH -> produce != null
+                HarvestModel.CHOP -> true
             }
 
     /** Content availability, not an OSRS planting requirement. */
@@ -105,8 +129,18 @@ private fun FarmingCropRow.toCrop(indices: Map<Int, Int>): Crop =
         harvestXp = xp / 10.0,
         stages = stages,
         cycleMinutes = cycleMinutes,
-        art = CropArt(healthy = artHealthy, watered = artWatered, diseased = artDiseased, dead = artDead),
+        art =
+            CropArt(
+                healthy = artHealthy,
+                watered = artWatered,
+                diseased = artDiseased,
+                dead = artDead,
+                produce = artProduce,
+                stump = artStump,
+            ),
         harvest = HarvestModel.valueOf(harvest),
+        checkXp = checkXp / 10.0,
+        firstStageMinutes = firstStageMinutes,
         seedsPerPlant = inputAmount,
         saveLow = save.getOrNull(0),
         saveHigh = save.getOrNull(1),
@@ -116,6 +150,8 @@ private fun FarmingCropRow.toCrop(indices: Map<Int, Int>): Crop =
         diseaseMax = diseaseMax,
         diseaseLegacy = diseaseLegacy,
         deathMinutes = deathMinutes,
+        roots = roots?.internalName,
+        woodLoc = woodLoc?.internalName,
         magicSecateurs = magicSecateurs,
     )
 

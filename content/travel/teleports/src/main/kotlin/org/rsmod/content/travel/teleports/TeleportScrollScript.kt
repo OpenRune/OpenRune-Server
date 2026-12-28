@@ -11,6 +11,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld3
+import org.rsmod.game.inv.isType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -87,7 +88,7 @@ object TeleportScrolls {
     /** Takes one [scroll] from inventory [slot]; `false`, taking nothing, if it is not there. */
     fun takeOne(access: ProtectedAccess, scroll: String, slot: Int): Boolean {
         val obj = access.inv[slot] ?: return false
-        if (RSCM.getReverseMapping(RSCMType.OBJ, obj.id) != scroll) {
+        if (!obj.isType(scroll)) {
             return false
         }
         return access.invDel(access.inv, scroll, count = 1, slot = slot).success

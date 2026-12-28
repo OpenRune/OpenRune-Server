@@ -117,6 +117,9 @@ fun projectile(
     onImpact: Effect? = null,
     from: TargetExpr.Single? = null,
     impactRounding: ImpactRounding = ImpactRounding.Down,
+    landing: LandingFx? = null,
+    onImpactWithHit: Boolean = false,
+    launchSound: Effect.Sound? = null,
 ): Effect =
     Effect.Projectile(
         spotanim,
@@ -130,7 +133,13 @@ fun projectile(
         onImpact,
         from,
         impactRounding,
+        landing,
+        onImpactWithHit,
+        launchSound,
     )
+
+fun landingFx(spotanim: String, height: Int = 0, synth: String? = null): LandingFx =
+    LandingFx(spotanim, height, synth)
 
 fun tileAoE(
     tiles: (Npc, Player) -> Collection<CoordGrid>,
@@ -297,6 +306,8 @@ fun hitDemonbane(): Condition = Condition.HitDemonbane
 
 fun hitDamageAtLeast(damage: Int): Condition = Condition.HitDamageAtLeast(damage)
 
+fun hitWithObj(obj: String): Condition = Condition.HitWithObj(obj)
+
 fun after(ticks: Int, effect: Effect, requireAlive: Boolean = true): Effect =
     Effect.After(ticks, effect, requireAlive)
 
@@ -368,6 +379,11 @@ fun venom(odds: Odds): Effect = Effect.Venom(odds.chance, odds.outOf)
 fun freeze(ticks: Int, chance: Int = 1, outOf: Int = 1): Effect = Effect.Freeze(ticks, chance, outOf)
 
 fun freeze(ticks: Int, odds: Odds): Effect = Effect.Freeze(ticks, odds.chance, odds.outOf)
+
+fun freeze(ticks: Int, force: Boolean, notify: Boolean = true): Effect =
+    Effect.Freeze(ticks, force = force, notify = notify)
+
+fun unfreeze(): Effect = Effect.Unfreeze
 
 fun disablePrayers(overheadsOnly: Boolean = false): Effect = Effect.DisablePrayers(overheadsOnly)
 fun statDrain(block: StatDrainBuilder.() -> Unit): Effect = StatDrainBuilder().apply(block).build()
@@ -452,6 +468,8 @@ fun rotation(block: RotationBuilder.() -> Unit): Selector.Rotation = RotationBui
 class RotationBuilder internal constructor() {
     private val sequence = mutableListOf<String>()
 
+    var randomStart: Boolean = false
+
     @BossDsl
     inner class ThenPending(private val abilityName: String) {
         operator fun unaryPlus() {
@@ -463,7 +481,7 @@ class RotationBuilder internal constructor() {
 
     fun then(ability: String): ThenPending = ThenPending(ability)
 
-    internal fun build(): Selector.Rotation = Selector.Rotation(sequence)
+    internal fun build(): Selector.Rotation = Selector.Rotation(sequence, randomStart)
 }
 
 // Re-exports for clean spec authoring
@@ -497,6 +515,8 @@ val Ranged: HitType = HitType.Ranged
 val Magic: HitType = HitType.Magic
 val Dragonfire: HitType = HitType.Dragonfire
 val DragonfireMetal: HitType = HitType.DragonfireMetal
+val DragonfireElvarg: HitType = HitType.DragonfireElvarg
+val DragonfireVorkath: HitType = HitType.DragonfireVorkath
 val WyvernIce: HitType = HitType.WyvernIce
 val Typeless: HitType = HitType.Typeless
 val MagicalRanged: AccuracyKind = AccuracyKind.MagicalRanged

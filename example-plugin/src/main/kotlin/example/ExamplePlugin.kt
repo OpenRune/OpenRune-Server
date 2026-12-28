@@ -23,7 +23,6 @@ class ExamplePlugin @Inject constructor() : PluginScript() {
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
-        logger.info { "Example plugin started (revision $REVISION)." }
         onCommand("example") {
             desc = "Example plugin test command."
             cheat { player.mes("Example v$REVISION! (from the external example plugin)") }

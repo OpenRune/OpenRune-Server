@@ -1,0 +1,116 @@
+[[npc]]
+id = "npc.nex"
+inherit = "npc.nex"
+maxRange = 40
+attackRange = 10
+defaultMode = "None"
+[npc.params]
+"param.death_anim" = "seq.nex_death"
+"param.defend_anim" = "seq.nex_defend"
+"param.killcount_varp" = "varp.total_nex_kills"
+"param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
+
+[[npc]]
+id = "npc.nex_spawning"
+inherit = "npc.nex_spawning"
+maxRange = 40
+attackRange = 10
+defaultMode = "None"
+[npc.params]
+"param.death_anim" = "seq.nex_death"
+"param.defend_anim" = "seq.nex_defend"
+"param.killcount_varp" = "varp.total_nex_kills"
+"param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
+
+[[npc]]
+id = "npc.nex_soulsplit"
+inherit = "npc.nex_soulsplit"
+maxRange = 40
+attackRange = 10
+defaultMode = "None"
+[npc.params]
+"param.death_anim" = "seq.nex_death"
+"param.defend_anim" = "seq.nex_defend"
+"param.killcount_varp" = "varp.total_nex_kills"
+"param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
+
+[[npc]]
+id = "npc.nex_deflect"
+inherit = "npc.nex_deflect"
+maxRange = 40
+attackRange = 10
+defaultMode = "None"
+[npc.params]
+"param.death_anim" = "seq.nex_death"
+"param.defend_anim" = "seq.nex_defend"
+"param.killcount_varp" = "varp.total_nex_kills"
+"param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
+
+[[npc]]
+id = "npc.nex_dying"
+inherit = "npc.nex_dying"
+maxRange = 40
+attackRange = 10
+defaultMode = "None"
+[npc.params]
+"param.death_anim" = "seq.nex_death"
+"param.defend_anim" = "seq.nex_defend"
+"param.killcount_varp" = "varp.total_nex_kills"
+"param.boss_hp_bar_mode" = 2
+"param.boss_hp_bar_colour_back" = 13107200
+"param.boss_hp_bar_colour_sliding" = 36864
+"param.boss_hp_bar_colour_remaining" = 51200
+
+[[npc]]
+id = "npc.nex_smokemage"
+inherit = "npc.nex_smokemage"
+maxRange = 30
+attackRange = 10
+defaultMode = "None"
+
+[[npc]]
+id = "npc.nex_shadowmage"
+inherit = "npc.nex_shadowmage"
+maxRange = 30
+attackRange = 10
+defaultMode = "None"
+
+[[npc]]
+id = "npc.nex_bloodmage"
+inherit = "npc.nex_bloodmage"
+maxRange = 30
+attackRange = 10
+defaultMode = "None"
+
+[[npc]]
+id = "npc.nex_icemage"
+inherit = "npc.nex_icemage"
+maxRange = 30
+attackRange = 10
+defaultMode = "None"
+
+[[npc]]
+id = "npc.nex_prison_blood_reaver_boss"
+inherit = "npc.nex_prison_blood_reaver_boss"
+attackRange = 1
+maxRange = 30
+defaultMode = "None"
+[npc.params]
+"param.demon" = 1
+"param.death_anim" = "seq.blood_reaver_death"
+"param.defend_anim" = "seq.blood_reaver_defend"
+"param.attack_sound" = "synth.nex2021_blood_reaver_attack"
+"param.defend_sound" = "synth.nex2021_blood_reaver_defend"
+"param.death_sound" = "synth.nex2021_blood_reaver_death"

@@ -102,3 +102,11 @@ coords = "0_47_46_6_40"
 npc = "npc.tortugan_kebba"
 coords = "0_47_46_22_40"
 
+[[spawn]]
+npc = "npc.steve_beanie"
+coords = "0_47_46_42_22"
+
+[[spawn]]
+npc = "npc.seaman_morris"
+coords = "0_47_46_56_59"
+

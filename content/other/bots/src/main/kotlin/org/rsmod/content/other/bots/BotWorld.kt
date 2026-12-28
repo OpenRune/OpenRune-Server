@@ -2,7 +2,6 @@ package org.rsmod.content.other.bots
 
 import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -318,7 +317,7 @@ constructor(
         private val logger = InlineLogger()
 
         private val wornType by lazy {
-            checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM()))
+            checkNotNull(ServerCacheManager.getInventory("inv.worn"))
         }
 
         private val AXES =

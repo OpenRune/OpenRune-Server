@@ -1,6 +1,6 @@
 package org.rsmod.content.other.treasuretrails
 
-import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.enums.TrailEnums
@@ -233,7 +233,7 @@ constructor(
         }
         val task = TrailCharlieTaskRow.all().firstOrNull { it.step.rowId == step.rowId } ?: return
         val item = task.obj.symbol()
-        val worn = RSCM.getReverseMapping(RSCMType.DBROW, step.rowId) == WORN_TASK_STEP
+        val worn = step.rowId == WORN_TASK_STEP.asRSCM(RSCMType.DBROW)
         val held = if (worn) player.worn.count(item) else inv.count(item)
         if (held == 0) {
             startDialogue(npc) { mesbox(step.text.orEmpty()) }

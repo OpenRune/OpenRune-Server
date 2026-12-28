@@ -239,7 +239,7 @@ internal class BabaBaboons(private val room: BabaEncounter) {
     private fun swap(tile: CoordGrid, from: String, into: String) {
         val fromId = from.asRSCM(RSCMType.LOC)
         val loc = deps.locRepo.findAll(tile).firstOrNull { it.id == fromId } ?: return
-        val type = ServerCacheManager.getObject(into.asRSCM(RSCMType.LOC)) ?: return
+        val type = ServerCacheManager.getObject(into) ?: return
         deps.locRepo.change(loc, type, Int.MAX_VALUE)
     }
 

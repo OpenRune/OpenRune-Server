@@ -1,8 +1,6 @@
 package org.rsmod.content.other.pets.cats
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.bottomless.milk.MilkSources
@@ -36,7 +34,7 @@ constructor(
 ) : PluginScript(), PlayerPostTickHook {
     override fun ScriptContext.startup() {
         for (cat in Cats.all) {
-            val type = ServerCacheManager.getNpc(cat.npc.asRSCM(RSCMType.NPC)) ?: error("Missing npc: ${cat.npc}")
+            val type = ServerCacheManager.getNpc(cat.npc) ?: error("Missing npc: ${cat.npc}")
             onNpcQueue(type, "queue.death") { catDeath() }
             onOpHeld5(cat.obj) { drop(it.slot, cat) }
             onPetOp(cat.npc, PICK_UP_OP) { pickUp(it, cat) }

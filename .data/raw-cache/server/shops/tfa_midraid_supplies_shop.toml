@@ -1,0 +1,69 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.tfa_midraid_supplies_shop"
+name = "Alliance Supplies"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 1000
+delta = 0
+
+size = 11
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.tfa_midraid_supplies_leftovers"
+count = 1
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.4dosepotionofsaradomin"
+count = 6
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.4dose2restore"
+count = 4
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.4doseprayerrestore"
+count = 4
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.mantaray"
+count = 10
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.halibut"
+count = 5
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.giant_krill"
+count = 10
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.2doseprayerrestore"
+count = 1
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.2doserangerspotion"
+count = 1
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.2dose2combat"
+count = 1
+restockCycles = 100

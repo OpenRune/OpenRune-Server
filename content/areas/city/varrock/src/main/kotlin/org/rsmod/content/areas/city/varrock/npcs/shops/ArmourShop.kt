@@ -19,7 +19,7 @@ class ArmourShop @Inject constructor(private val shops: Shops) : PluginScript() 
     }
 
     private fun Player.openSwordShop(npc: Npc) {
-        shops.open(this, npc, "Horvik's Armour Shop", "inv.armourshop")
+        shops.open(this, npc, "Horvik's Armour Shop.", "inv.armourshop")
     }
 
     private suspend fun ProtectedAccess.shopDialogue(npc: Npc) =
@@ -41,5 +41,4 @@ class ArmourShop @Inject constructor(private val shops: Shops) : PluginScript() 
             2 -> player.openSwordShop(npc)
         }
     }
-
 }

@@ -1,9 +1,8 @@
 package org.rsmod.content.raids.toa.raid
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfSubType
+import org.rsmod.api.droptable.DropRateModifiers
 import org.rsmod.api.instances.DEFAULT_EMPTY_INSTANCE_RECLAIM_TICKS
 import org.rsmod.api.instances.DEFAULT_INSTANCE_GRACE_TICKS
 import org.rsmod.api.instances.InstanceAccess
@@ -144,7 +143,7 @@ class ToaRaid(
 
     internal fun makeGhost(player: Player) {
         if (!ghosts.add(player)) return
-        player.transmog = ServerCacheManager.getNpc(GHOST_NPC.asRSCM(RSCMType.NPC))
+        player.transmog = ServerCacheManager.getNpc(GHOST_NPC)
         player.rebuildAppearance()
         for ((interf, _) in GHOST_TABS) player.ifCloseOverlay(interf, deps.eventBus)
     }
@@ -244,7 +243,7 @@ class ToaRaid(
 
     internal fun removePlayer(player: Player): Boolean {
         if (!players.remove(player)) return false
-        points.remove(player)
+        points.remove(player, DropRateModifiers.multiplierFor(player))
         if (player === leader && players.isNotEmpty()) {
             leader = players.firstOrNull(::isInside) ?: players.first()
             leader.mes("You have been promoted to the raid party leader.")

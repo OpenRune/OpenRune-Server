@@ -6,13 +6,35 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
+
+private const val GUARANTEED_HEAD_KILL = 50
+
+private val boltTips = rsPlayerWeightedTable(total = 91) {
+    name("Vorkath bolt tips")
+    25 weight "obj.xbows_bolt_tips_diamond" count 25..30
+    20 weight "obj.xbows_bolt_tips_emerald" count 25..30
+    20 weight "obj.xbows_bolt_tips_ruby" count 25..30
+    14 weight "obj.xbows_bolt_tips_dragonstone" count 25..30
+    7 weight "obj.xbows_bolt_tips_onyx" count 25..30
+    5 weight "obj.xbows_bolt_tips_sapphire" count 25..30
+}
+
+private val sharks = rsPlayerWeightedTable(total = 8) {
+    name("Vorkath sharks")
+    3 weight "obj.cert_raw_shark" count 35..55
+    3 weight DropRollItem("obj.shark_lure", 70..110, countChoices = (70..110 step 2).toList())
+    2 weight "obj.cert_mantaray" count 35..55
+}
+
+/** The kill being looted is already counted: the kill count hook runs before the drop table's. */
+private fun Player.isOnGuaranteedHeadKill(): Boolean =
+    vars["varp.total_vorkath_kills"] == GUARANTEED_HEAD_KILL
 
 @field:RegisterDropTable
 @JvmField
@@ -21,7 +43,10 @@ public val vorkathDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     npcs = npcs("npc.vorkath", "npc.vorkath_quest", "npc.vorkath_sleeping", "npc.vorkath_sleeping_noop"),
     guaranteed = rsPlayerGuaranteedTable {
         "obj.dragonhide_blue" count 2
+        // His dropped_remains param drops the other one.
+        "obj.dragon_bones_superior" count 1
     },
+    mainRolls = 2,
     mainTable = rsPlayerWeightedTable(total = 150) {
         name("Vorkath Drops")
         5 weight "obj.rune_longsword" count 2..3
@@ -52,29 +77,17 @@ public val vorkathDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         4 weight "obj.cert_diamond" count 10..20
         3 weight "obj.cert_dragonstone" count 2..3
         3 weight "obj.wrath_talisman" count 1
-        25 outOf 2730 separate "obj.xbows_bolt_tips_diamond" count 25..30
-        20 outOf 2730 separate rsPlayerWeightedTable {
-            20 weight "obj.xbows_bolt_tips_emerald" count 25..30
-            20 weight "obj.xbows_bolt_tips_ruby" count 25..30
-        }
-        14 outOf 2730 separate "obj.xbows_bolt_tips_dragonstone" count 25..30
-        7 outOf 2730 separate "obj.xbows_bolt_tips_onyx" count 25..30
-        5 outOf 2730 separate "obj.xbows_bolt_tips_sapphire" count 25..30
-        3 outOf 300 separate rsPlayerWeightedTable {
-            3 weight "obj.cert_raw_shark" count 35..55
-            3 weight "obj.shark_lure" count 70..110
-        }
-        2 outOf 300 separate "obj.cert_mantaray" count 35..55
-
+        1 weight "obj.snapdragon_seed" count 1
+        1 weight "obj.torstol_seed" count 1
+        5 weight boltTips
+        4 weight sharks
+        3 weight SharedDropTables.treeHerbSeed
         5 weight SharedDropTables.rareDrop
-        14 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 10 weight "obj.scaly_bluehide" count 1
-        1 outOf 50 weight "obj.vorkath_head" count 1 condition { player ->
-            // Drops Need Manual: }}}}
-             true
-        }
+        1 outOf 50 weight "obj.vorkath_head" count 1 condition { !it.isOnGuaranteedHeadKill() }
+        1 outOf 1 weight "obj.vorkath_head" count 1 condition { it.isOnGuaranteedHeadKill() }
         onBuilder { brimstoneKeyRoll() }
         1 outOf 1000 weight "obj.dragonbone_necklace" count 1
         1 outOf 3000 weight "obj.jar_of_decay" count 1

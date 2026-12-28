@@ -25,6 +25,8 @@ hunllef_protect = 62
 hunllef_off_prayer = 63
 
 [gamevals.varp]
+gauntlet_best_time = 64436
+gauntlet_best_time_hm = 64437
 gauntlet_reward_tier = 65300
 gauntlet_points = 65301
 gauntlet_flags = 65302

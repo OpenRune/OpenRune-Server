@@ -5,10 +5,10 @@ import dev.openrune.rscm.RSCM
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.ui.ifCloseModals
 import org.rsmod.api.player.ui.ifCloseOverlay
-import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.content.interfaces.worldmap.openWorldMapOverlay
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -38,7 +38,7 @@ class QuestJournalScript : PluginScript() {
         onIfModalButton("component.questjournal_overview:content_inner") {
             val quest = QuestJournalRegistry.activeQuest(player) ?: return@onIfModalButton
 
-            player.ifOpenOverlay("interface.worldmap", eventBus)
+            player.openWorldMapOverlay(eventBus)
             player.ifSetEvents(
                 "component.worldmap:close",
                 0..1,

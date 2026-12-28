@@ -40,6 +40,8 @@ Located at `.data/raw-cache/server/loc.toml`, each door object gets:
 - A `contentGroup` that places it in one of the categories above
 - A `param.next_loc_stage` that points to the other state of the door (open ↔ closed)
 - Optional `param.opensound` / `param.closesound` params
+- Optional `param.double_door_open_duration` on each closed leaf to override the
+  double door's opening duration in map cycles
 
 Example — a simple single door:
 
@@ -95,10 +97,12 @@ When one panel is clicked, the script searches for its partner at the expected a
 2. Read `param.next_loc_stage` to get the open variant of the door.
 3. Calculate the new coordinates using `DoorTranslations` (based on the door's `LocShape` and `LocAngle`).
 4. If the player is standing on the tile the open door would occupy (only relevant for diagonal doors), teleport them one step away.
-5. Delete the closed door for `500` game cycles.
+5. Hide the closed door for the configured duration (500 map cycles by default).
 6. Spawn the open door at the new coordinates, rotated by one step, for the same duration.
 
-After 500 cycles (~5 minutes) the temporary changes expire and the door returns to its original state automatically.
+Both leaves of a double door use the clicked leaf's duration. The timer counts
+the opening cycle, so a duration of 100 returns both leaves 99 ticks after
+they opened.
 
 Closing a door is the exact reverse: read `param.closesound`, look up `next_loc_stage`, translate coordinates back, and swap the spawns.
 

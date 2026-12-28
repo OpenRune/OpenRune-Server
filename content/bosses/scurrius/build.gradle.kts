@@ -5,7 +5,6 @@ plugins {
 
 dependencies {
     implementation(projects.api.bosses)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.instances)
     implementation(projects.api.route)
     implementation(projects.api.npc)

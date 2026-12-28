@@ -41,7 +41,7 @@ public fun ScriptContext.onOpHeld1(
 public fun ScriptContext.onOpHeld1(
     type: ItemServerType,
     action: suspend ProtectedAccess.(HeldObjEvents.Op1) -> Unit,
-): Unit = onOpHeld1(RSCM.getReverseMapping(RSCMType.OBJ, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 /** **Important Note:** This replaces the default wield/wear op handling for obj [type]. */
 public fun ScriptContext.onOpHeld2(
@@ -53,7 +53,7 @@ public fun ScriptContext.onOpHeld2(
 public fun ScriptContext.onOpHeld2(
     type: ItemServerType,
     action: suspend ProtectedAccess.(HeldObjEvents.Op2) -> Unit,
-): Unit = onOpHeld2(RSCM.getReverseMapping(RSCMType.OBJ, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpHeld3(
     type: String,
@@ -63,7 +63,7 @@ public fun ScriptContext.onOpHeld3(
 public fun ScriptContext.onOpHeld3(
     type: ItemServerType,
     action: suspend ProtectedAccess.(HeldObjEvents.Op3) -> Unit,
-): Unit = onOpHeld3(RSCM.getReverseMapping(RSCMType.OBJ, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpHeld4(
     type: String,
@@ -73,7 +73,7 @@ public fun ScriptContext.onOpHeld4(
 public fun ScriptContext.onOpHeld4(
     type: ItemServerType,
     action: suspend ProtectedAccess.(HeldObjEvents.Op4) -> Unit,
-): Unit = onOpHeld4(RSCM.getReverseMapping(RSCMType.OBJ, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 /** **Important Note:** This replaces the default drop op handling for obj [type]. */
 public fun ScriptContext.onOpHeld5(
@@ -85,7 +85,7 @@ public fun ScriptContext.onOpHeld5(
 public fun ScriptContext.onOpHeld5(
     type: ItemServerType,
     action: suspend ProtectedAccess.(HeldObjEvents.Op5) -> Unit,
-): Unit = onOpHeld5(RSCM.getReverseMapping(RSCMType.OBJ, type.id), action)
+): Unit = onProtectedEvent(type.id, action)
 
 public fun ScriptContext.onOpHeldSubOp(
     type: String,
@@ -243,7 +243,7 @@ public fun ScriptContext.onOpHeldU(
 public fun ScriptContext.onOpHeldU(
     first: ItemServerType,
     action: suspend ProtectedAccess.(HeldUDefaultEvents.Type) -> Unit,
-): Unit = onOpHeldU(RSCM.getReverseMapping(RSCMType.OBJ, first.id), action)
+): Unit = onProtectedEvent(first.id.toLong(), action)
 
 /**
  * Registers a script that triggers when an inventory obj ([first]) is used on _any other_ inventory

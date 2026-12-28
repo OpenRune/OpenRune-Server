@@ -322,7 +322,7 @@ class FarmingSaplingsTest {
     }
 
     private fun player(): Player = Player().apply {
-        inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+        inv = Inventory("inv.inv", 28)
         set(this, "varp.farming_growth_offset", 32)
     }
 

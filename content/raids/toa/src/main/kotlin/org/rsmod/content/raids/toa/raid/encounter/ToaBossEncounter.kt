@@ -177,7 +177,7 @@ open class ToaBossEncounter(
     }
 
     private fun owns(player: Player, book: ToaBook): Boolean {
-        val varbit = ServerCacheManager.getVarbit(book.ownedVarbit.asRSCM(RSCMType.VARBIT))
+        val varbit = ServerCacheManager.getVarbit(book.ownedVarbit)
         if (varbit != null && player.vars[varbit] == 1) return true
         return book.obj in player.inv || player.invMap[BANK]?.contains(book.obj) == true
     }

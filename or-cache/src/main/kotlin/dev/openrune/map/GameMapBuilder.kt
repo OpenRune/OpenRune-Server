@@ -1,5 +1,7 @@
 package dev.openrune.map
 
+import it.unimi.dsi.fastutil.bytes.Byte2IntArrayMap
+import it.unimi.dsi.fastutil.bytes.Byte2IntMap
 import it.unimi.dsi.fastutil.bytes.Byte2IntOpenHashMap
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.game.loc.LocEntity
@@ -36,5 +38,26 @@ public class ZoneBuilder {
         linkBelowLocs[key.packed] = entity.packed
     }
 
-    public fun build(): Byte2IntOpenHashMap = locs
+    /**
+     * Compacts the decoded zone into exactly-sized parallel arrays.
+     *
+     * A zone holds ~28 locs, which leaves an open-hash map sitting at capacity 64 - two 65-element
+     * arrays each, ~421 bytes per zone, and the world has ~177k of them. The array-backed map is
+     * ~208 bytes for the same content, and since the static map is never mutated after boot its
+     * linear `findKey` scan over 28 contiguous bytes also beats hashing into two sparse arrays.
+     */
+    public fun build(): Byte2IntMap {
+        val size = locs.size
+        val keys = ByteArray(size)
+        val values = IntArray(size)
+        var index = 0
+        val iterator = locs.byte2IntEntrySet().fastIterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            keys[index] = entry.byteKey
+            values[index] = entry.intValue
+            index++
+        }
+        return Byte2IntArrayMap(keys, values)
+    }
 }

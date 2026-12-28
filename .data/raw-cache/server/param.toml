@@ -877,6 +877,13 @@ defaultInt = 0
 isMembers = true
 
 [[params]]
+id = "param.climb_step_off"
+isServerOnly = true
+type = "INT"
+defaultInt = 0
+isMembers = true
+
+[[params]]
 id = "param.skill_action_delay"
 isServerOnly = true
 type = "INT"

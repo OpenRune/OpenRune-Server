@@ -195,3 +195,45 @@ id = "varp.farming_patch_35"
 isServerOnly = true
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_46"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_47"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_48"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_49"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_50"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_51"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.farming_patch_52"
+isServerOnly = true
+scope = "Perm"
+transmit = "Never"

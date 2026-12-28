@@ -22,7 +22,12 @@ dependencyResolutionManagement {
         mavenCentral()
         mavenLocal()
         maven("https://jitpack.io")
-        maven("https://repo.openrs2.org/repository/openrs2-snapshots")
+        maven("https://repo.openrs2.org/repository/openrs2") {
+            content { includeGroup("org.openrs2") }
+        }
+        maven("https://repo.openrs2.org/repository/openrs2-snapshots") {
+            content { includeGroup("org.openrs2") }
+        }
         maven("https://raw.githubusercontent.com/OpenRune/hosting/master")
     }
 }
@@ -38,19 +43,24 @@ include(
     "tools:wiki-dumping",
 )
 
+// Collected here so :or-cache can depend on every content pack without reaching into
+// `project(":content").subprojects`, which configures all 199 content projects eagerly.
+val contentPackProjects = mutableListOf<String>()
+
 includeProjects(project(":api"))
 includeProjects(project(":content"))
 includeProjects(project(":engine"))
 includeProjects(project(":server"))
 
+gradle.extra["contentPackProjects"] = contentPackProjects.toList()
+
 fun includeProjects(pluginProject: ProjectDescriptor) {
     val projectPath = pluginProject.projectDir.toPath()
-    Files.walk(projectPath).forEach {
-        if (!Files.isDirectory(it)) {
-            return@forEach
-        }
-        searchProject(pluginProject.name, projectPath, it)
-    }
+    pluginProject.projectDir
+        .walk()
+        .onEnter { it.name != "build" && it.name != "src" }
+        .filter(File::isDirectory)
+        .forEach { searchProject(pluginProject.name, projectPath, it.toPath()) }
 }
 
 fun searchProject(parentName: String, root: Path, currentPath: Path) {
@@ -72,5 +82,6 @@ fun searchProject(parentName: String, root: Path, currentPath: Path) {
     val project = project(":$projectPath")
     if (project.name == "pack") {
         project.name = "${project.parent?.name}-pack"
+        contentPackProjects += project.path
     }
 }

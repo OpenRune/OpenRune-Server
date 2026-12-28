@@ -10,7 +10,7 @@ sellMultiplier = 1500
 buyMultiplier = 500
 delta = 20
 
-size = 31
+size = 34
 
 protect = false
 runWeight = false
@@ -172,4 +172,3 @@ restockCycles = 160
 obj = "obj.oculus"
 count = 100
 restockCycles = 1
-

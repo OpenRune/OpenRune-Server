@@ -2,210 +2,210 @@ id = "H.A.M. Guard Drops"
 npcs = ["npc.favour_guard_male_no_beard", "npc.favour_guard_male_bearded", "npc.favour_guard_long_beard"]
 
 [main]
-total = 110
+total = 11000
 name = "H.A.M. Guard Drops"
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.bronze_axe"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.bronze_dagger"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.bronze_pickaxe"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.iron_axe"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.iron_pickaxe"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.iron_dagger"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.leather_armour"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.ham_gloves"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.steel_dagger"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.steel_axe"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.steel_pickaxe"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.ham_boots"
 count = 1
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.ham_shirt"
 count = 1
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.ham_robe"
 count = 1
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.ham_badge"
 count = 1
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.ham_hood"
 count = 1
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.ham_cloak"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.bronze_arrow"
 count = "1..12"
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.steel_arrow"
 count = "1..10"
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.unidentified_guam"
 count = 1
 
 [[main.entries]]
-weight = 1
+weight = 100
 obj = "obj.unidentified_marentill"
 count = 1
 
 [[main.entries]]
-weight = 0
+weight = 33
 obj = "obj.unidentified_tarromin"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.cow_hide"
 count = "1..3"
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.logs"
 count = "1..3"
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.uncut_opal"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.uncut_jade"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.iron_ore"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.coal"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.raw_anchovies"
 count = "1..3"
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.raw_chicken"
 count = "1..3"
 
 [[main.entries]]
-weight = 14
+weight = 1400
 obj = "obj.coins"
 count = "1..20"
 
 [[main.entries]]
-weight = 4
+weight = 400
 obj = "obj.digsitebuttons"
 count = 1
 
 [[main.entries]]
-weight = 4
+weight = 400
 obj = "obj.digsitearmour1"
 count = 1
 
 [[main.entries]]
-weight = 4
+weight = 400
 obj = "obj.digsitesword"
 count = 1
 
 [[main.entries]]
-weight = 3
+weight = 300
 obj = "obj.feather"
 count = "1..6"
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.thread"
 count = "1..10"
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.knife"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.needle"
 count = 1
 
 [[main.entries]]
-weight = 2
+weight = 200
 obj = "obj.tinderbox"
 count = 1
 
 [[main.entries]]
-weight = 5
+weight = 500
 shared = "seed"
 
 [[main.entries]]
-weight = 6
+weight = 567
 nothing = true
 
 [[tertiary]]
@@ -214,4 +214,4 @@ denominator = 52
 clue = "easy"
 
 
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (6 weight)
+# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (567 weight)

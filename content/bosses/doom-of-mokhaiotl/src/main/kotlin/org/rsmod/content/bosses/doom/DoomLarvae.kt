@@ -82,7 +82,7 @@ constructor(
     fun register(script: ScriptContext) {
         deps.extensionRegistry.register(SPAWN_EXT) { ext -> spawn(ext.npc, ext.target, ext.params as DoomDelve) }
         for (name in LarvaKind.entries.map { it.npc }.distinct()) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc(name)!!
             script.onNpcQueue(type, "queue.death") { onDeath(this) }
             script.onModifyNpcHit(type) { modifyHit(npc, hit) }
         }

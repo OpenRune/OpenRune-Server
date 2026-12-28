@@ -1,6 +1,9 @@
 package dev.openrune.types
 
 import dev.openrune.definition.Definition
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.toml.rsconfig.RsTableHeaders
 
 @RsTableHeaders("inventory")
@@ -20,7 +23,16 @@ data class InventoryServerType(
             uimBlocked = false,
         ),
     var stock: List<InvStock> = emptyList(),
+    var overstockThreshold: Int = 0,
+    var overstockPercent: Int = 0,
 ) : Definition {
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.INV, id)
+
+    public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.INV)
+
+    public fun isType(other: InventoryServerType): Boolean = id == other.id
 
     public val restock: Boolean
         get() = flags and RESTOCK_FLAG != 0

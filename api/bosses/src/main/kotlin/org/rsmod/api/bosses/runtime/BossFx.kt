@@ -60,11 +60,12 @@ fun BossDeps.forceNext(npc: Npc, ability: String) {
 fun BossDeps.encounter(npc: Npc): BossEncounter = encounterRegistry.of(npc)
 
 /**
- * Starts [npc]'s encounter on [spec], replacing any previous one (its owned locs and npcs are
- * removed, as on respawn). [spec] must be one of the specs registered for the npc's type.
+ * Starts [npc]'s encounter on [spec], replacing any previous one (its abilities stop and its owned
+ * locs and npcs are removed, as on respawn). [spec] must be one of the specs registered for the
+ * npc's type.
  */
 fun BossDeps.startEncounter(npc: Npc, spec: BossSpec): BossEncounter {
-    encounterRegistry.remove(npc)?.let(::disposeOwned)
+    encounterRegistry.remove(npc)?.let(::dispose)
     return encounterRegistry.start(npc, spec)
 }
 
@@ -204,18 +205,22 @@ fun BossDeps.spawnOwnedNpc(
     tile: CoordGrid,
     duration: Int = Int.MAX_VALUE,
 ): Npc? {
-    val npcType = ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC)) ?: return null
+    val npcType = ServerCacheManager.getNpc(type) ?: return null
     val spawned = Npc(npcType, tile)
     npcRepo.add(spawned, duration)
     encounterRegistry.of(owner).addOwnedNpc(spawned)
     return spawned
 }
 
+fun BossDeps.ownerOf(npc: Npc): Npc? = encounterRegistry.ownerOf(npc)
+
 fun BossDeps.clearOwnedNpcs(owner: Npc) {
     removeNpcs(encounterRegistry.of(owner).releaseOwnedNpcs())
 }
 
-internal fun BossDeps.disposeOwned(encounter: BossEncounter) {
+/** Ends an encounter taken out of the registry: running abilities stop and what it owned is removed. */
+internal fun BossDeps.dispose(encounter: BossEncounter) {
+    encounter.interrupt(mapClock.cycle)
     removeLocs(encounter.releaseOwnedLocs())
     removeNpcs(encounter.releaseOwnedNpcs())
 }

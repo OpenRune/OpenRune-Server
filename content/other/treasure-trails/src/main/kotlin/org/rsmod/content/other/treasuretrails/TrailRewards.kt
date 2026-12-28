@@ -2,8 +2,6 @@ package org.rsmod.content.other.treasuretrails
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dtx.core.ArgMap
 import dtx.core.RollResult
@@ -139,7 +137,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
     }
 
     private fun CasketReward.value(): Long {
-        val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return 0
+        val type = ServerCacheManager.getItem(obj) ?: return 0
         return (marketPrices[type] ?: 0).toLong() * count
     }
 

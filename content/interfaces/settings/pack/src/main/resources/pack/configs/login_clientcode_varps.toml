@@ -1,0 +1,18 @@
+[[enum]]
+isServerOnly = true
+id = "enum.login_clientcode_varp_defaults"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+"varp.qp" = 0
+"varp.option_mouse" = 0
+"varp.option_chat" = 0
+"varp.option_run" = 0
+"varp.option_pm" = 0
+"varp.follower_npc" = -1
+"varp.option_chatfilter_disabled" = 0
+"varp.playertarget" = -1
+"varp.option_attackpriority" = 0
+"varp.option_attackpriority_npc" = 0
+"varp.follower_npc_secondary" = -1

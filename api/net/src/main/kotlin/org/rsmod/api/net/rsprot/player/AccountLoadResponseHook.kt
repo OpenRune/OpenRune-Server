@@ -3,7 +3,9 @@ package org.rsmod.api.net.rsprot.player
 import com.github.michaelbull.logging.InlineLogger
 import dev.or2.central.account.AccountData
 import dev.or2.central.account.Rights
+import java.sql.SQLException
 import java.time.LocalDateTime
+import net.rsprot.protocol.api.Session
 import net.rsprot.protocol.api.login.GameLoginResponseHandler
 import net.rsprot.protocol.loginprot.incoming.util.AuthenticationType
 import net.rsprot.protocol.loginprot.incoming.util.LoginBlock
@@ -19,6 +21,7 @@ import org.rsmod.api.db.jdbc.GameDatabase
 import org.rsmod.api.net.central.CentralAuthResult
 import org.rsmod.api.net.central.InflightCentralAuth
 import org.rsmod.api.net.central.OpenRuneCentralWorldLink
+import org.rsmod.api.net.rsprot.writeRefusedLogin
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.realm.RealmConfig
 import org.rsmod.api.registry.account.AccountRegistry
@@ -32,6 +35,8 @@ import org.rsmod.game.GameUpdate.Companion.isUpdating
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.game.ui.ClientOs
+import org.rsmod.game.ui.ClientPlatform
 import org.rsmod.map.CoordGrid
 
 class AccountLoadResponseHook(
@@ -60,6 +65,8 @@ class AccountLoadResponseHook(
 
     private var inflightCentralAuth: InflightCentralAuth? = null
 
+    private var refused = false
+
     internal fun kickoffInflightCentralAuth(
         accountName: String,
         loginCharacterId: Int?,
@@ -84,12 +91,15 @@ class AccountLoadResponseHook(
     )
 
     override fun invoke(response: AccountLoadResponse) {
+        var setupFailed = false
         try {
             handleLoadResponse(response)
+        } catch (e: Exception) {
+            setupFailed = true
+            writeErrorResponse(LoginResponse.LoginServerLoadError)
+            throw e
         } finally {
-            // Ok responses continue on the game thread; secrets and pending state are cleared there
-            // or via writeErrorResponse on early failures.
-            if (response !is AccountLoadResponse.Ok) {
+            if (response !is AccountLoadResponse.Ok || setupFailed) {
                 clearLoginSecrets()
                 pendingCentralSessionToken?.fill(0)
                 pendingCentralSessionToken = null
@@ -128,6 +138,13 @@ class AccountLoadResponseHook(
                 writeErrorResponse(LoginResponse.UpdateInProgress)
             }
             is AccountLoadResponse.Err.Exception -> {
+                val reason = response.reason
+                val type = reason.javaClass.name
+                val sqlState = (reason as? SQLException)?.sqlState
+                val summary = if (sqlState == null) type else "$type (SQLSTATE $sqlState)"
+                // Database error messages can contain credential data from the rejected row.
+                val diagnostic = RuntimeException(summary).apply { stackTrace = reason.stackTrace }
+                logger.error(diagnostic) { "Account load failed for login: ${loginBlock.username}" }
                 writeErrorResponse(LoginResponse.UnknownReplyFromLoginServer)
             }
         }
@@ -141,7 +158,7 @@ class AccountLoadResponseHook(
             val storedSecret = twoFactor.twoFactorSecret
             if (storedSecret == null) {
                 writeErrorResponse(LoginResponse.InvalidAuthenticatorCode)
-                logger.error { "Two-factor enabled without a stored secret: ${response.account}" }
+                logger.error { "Two-factor enabled without a stored secret: accountId=${response.account.accountId}" }
                 return
             }
 
@@ -174,7 +191,7 @@ class AccountLoadResponseHook(
         if (inconsistentSessionTimestamps) {
             logger.error {
                 "Character last_login set but last_logout null (invalid row) — login aborted: " +
-                    response.account
+                    "accountId=${response.account.accountId}"
             }
             writeErrorResponse(LoginResponse.InvalidSave)
             return
@@ -264,7 +281,7 @@ class AccountLoadResponseHook(
             accountRegistry.queueLogin(player, response, ::safeHandleGameLogin)
         } catch (e: Exception) {
             writeErrorResponse(LoginResponse.ConnectFail)
-            logger.error(e) { "Could not queue login for account: ${response.account}" }
+            logger.error(e) { "Could not queue login: accountId=${response.account.accountId}" }
         }
     }
 
@@ -283,6 +300,8 @@ class AccountLoadResponseHook(
             height = loginBlock.height,
             resizable = loginBlock.resizable,
         )
+        player.ui.clientPlatform = loginBlock.toClientPlatform()
+        player.ui.clientOs = loginBlock.toClientOs()
         player.newAccount = fromResponse.isNewAccount()
         player.worldType = fromResponse.worldType
         return player
@@ -338,15 +357,20 @@ class AccountLoadResponseHook(
         }
     }
 
-    // Since logins are processed on the game thread, we isolate player-specific failures to prevent
-    // them from affecting the server. Exceptions are caught, logged, and a generic failure response
-    // is sent to the player's channel.
     private fun safeHandleGameLogin(player: Player, loadResponse: AccountLoadResponse.Ok) {
         val startedAt = System.nanoTime()
+        var acceptedSession: Session<Player>? = null
         try {
-            handleGameLogin(player, loadResponse)
+            handleGameLogin(player, loadResponse) { acceptedSession = it }
         } catch (e: Exception) {
-            writeErrorResponse(LoginResponse.ConnectFail)
+            val session = acceptedSession
+            if (session == null) {
+                writeErrorResponse(LoginResponse.ConnectFail)
+            } else {
+                // requestClose clears the hook without marking the player for logout.
+                player.clientDisconnected.set(true)
+                session.requestClose()
+            }
             logger.error(e) { "Error handling login for player: $player" }
         } finally {
             val elapsedMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
@@ -366,7 +390,12 @@ class AccountLoadResponseHook(
         }
     }
 
-    private fun handleGameLogin(player: Player, loadResponse: AccountLoadResponse.Ok) {
+    private inline fun handleGameLogin(
+        player: Player,
+        loadResponse: AccountLoadResponse.Ok,
+        onAccepted: (Session<Player>) -> Unit,
+    ) {
+
         if (playerRegistry.isOnline(player.userId)) {
             writeErrorResponse(LoginResponse.Duplicate)
             return
@@ -421,9 +450,13 @@ class AccountLoadResponseHook(
         val response = player.createLoginResponse(slotId, loadResponse.auth)
         val responseStart = System.nanoTime()
         val session = channelResponses.writeSuccessfulResponse(response, loginBlock)
+        onAccepted(session)
         val responseMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - responseStart)
 
-        val disconnectionHook = Runnable { player.clientDisconnected.set(true) }
+        val disconnectionHook =
+            Runnable {
+                player.clientDisconnected.set(true)
+            }
         session.setDisconnectionHook(disconnectionHook)
 
         // `setDisconnectionHook` will invoke the disconnection hook instantly if the session
@@ -496,9 +529,13 @@ class AccountLoadResponseHook(
         }
     }
 
-    private fun writeErrorResponse(response: LoginResponse) {
+    internal fun writeErrorResponse(response: LoginResponse) {
+        if (refused) {
+            return
+        }
+        refused = true
         clearLoginSecrets()
-        channelResponses.writeFailedResponse(response)
+        channelResponses.writeRefusedLogin(logger, loginBlock.username, response)
     }
 
     private fun clearLoginSecrets() {
@@ -569,6 +606,12 @@ class AccountLoadResponseHook(
 
         @Suppress("konsist.avoid usage of stdlib Random in functions")
         private fun randomInt(): Int = java.util.concurrent.ThreadLocalRandom.current().nextInt()
+
+        private fun LoginBlock<*>.toClientPlatform(): ClientPlatform =
+            ClientPlatform.fromDeviceName(hostPlatformStats.deviceName)
+
+        private fun LoginBlock<*>.toClientOs(): ClientOs =
+            ClientOs.fromLoginBlock(hostPlatformStats.deviceName, hostPlatformStats.osType)
     }
 }
 

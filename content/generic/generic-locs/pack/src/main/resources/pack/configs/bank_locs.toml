@@ -88,6 +88,11 @@ inherit = "loc.giants_foundry_chest"
 contentGroup = "content.bank_chest"
 
 [[object]]
+id = "loc.giants_foundry_chest_quest"
+inherit = "loc.giants_foundry_chest_quest"
+contentGroup = "content.bank_chest"
+
+[[object]]
 id = "loc.toa_bank_camel"
 inherit = "loc.toa_bank_camel"
 contentGroup = "content.bank_chest"

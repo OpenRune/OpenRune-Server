@@ -177,7 +177,7 @@ internal constructor(
         }
 
     override fun ScriptContext.startup() {
-        val type = ServerCacheManager.getNpc(LeviathanFights.BOSS_NPC.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(LeviathanFights.BOSS_NPC)!!
 
         fights.registerExtensions()
         BossCombat.register(
@@ -282,7 +282,7 @@ constructor(
         val arena = Arena.forBoss(coords)
         if (!arena.inSearchBox(player.coords) || arenaLocs.isOnIsland(arena, player.coords)) return
 
-        val type = ServerCacheManager.getNpc(BOSS_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(BOSS_NPC) ?: return
         val npc = Npc(type, coords)
         npc.movementLocked = true
         npc.apRequiresLineOfSight = false

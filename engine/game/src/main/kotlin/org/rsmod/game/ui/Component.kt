@@ -1,5 +1,9 @@
 package org.rsmod.game.ui
 
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+
 @JvmInline
 public value class Component(public val packed: Int) {
     public val parent: Int
@@ -9,6 +13,13 @@ public value class Component(public val packed: Int) {
         get() = (packed shr CHILD_BIT_OFFSET) and CHILD_BIT_MASK
 
     public constructor(parent: Int, child: Int) : this(pack(parent, child))
+
+    public constructor(gameval: String) : this(gameval.asRSCM(RSCMType.COMPONENT))
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.COMPONENT, packed)
+
+    public fun isType(other: String): Boolean = packed == other.asRSCM(RSCMType.COMPONENT)
 
     public override fun toString(): String {
         return "Component(parent=$parent, child=$child)"

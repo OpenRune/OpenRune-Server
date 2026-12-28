@@ -7,7 +7,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.config)
     implementation(projects.api.player)
     implementation(projects.api.script)

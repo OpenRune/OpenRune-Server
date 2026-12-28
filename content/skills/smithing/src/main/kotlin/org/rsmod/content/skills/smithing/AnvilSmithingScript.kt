@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
 import org.rsmod.api.player.events.skilling.SkillingProductSource
+import org.rsmod.api.player.hook.AnvilOpHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
@@ -33,7 +34,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class AnvilSmithingScript
 @Inject
-constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : PluginScript() {
+constructor(
+    private val xpMods: XpModifiers,
+    private val dorics: DoricsQuest,
+    private val anvilHooks: Set<@JvmSuppressWildcards AnvilOpHook>,
+) : PluginScript() {
 
     private val hammers = setOf(
         "obj.hammer",
@@ -61,6 +66,11 @@ constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : 
         }
 
         onOpLocCategory1(SmithingData.ANVIL_CATEGORY) {
+            val hook = anvilHooks.firstOrNull { hook -> hook.claims(player, it.loc) }
+            if (hook != null) {
+                with(hook) { use(it.loc) }
+                return@onOpLocCategory1
+            }
             if (!with(dorics) { mayUseAnvil(it.type) }) return@onOpLocCategory1
             val bar = selectedBar()
             if (bar == null) {
@@ -178,10 +188,10 @@ constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : 
         }
 
         anim("seq.human_smithing")
-        soundSynth("synth.anvil02")
+        // The first queue countdown includes the current tick.
         strongQueue(
             "queue.smithing_anvil",
-            ANVIL_FIRST_DELAY,
+            ANVIL_FIRST_DELAY + 1,
             AnvilSmithTask(meta, craftAmount, completed = 0),
         )
     }
@@ -204,11 +214,11 @@ constructor(private val xpMods: XpModifiers, private val dorics: DoricsQuest) : 
             return
         }
 
-        anim("seq.human_smithing")
-        soundSynth("synth.anvil02")
+        anim("seq.human_smithing", delay = 15)
+        // Continuations also count down on the tick they are queued.
         weakQueue(
             "queue.smithing_anvil",
-            player.skillCycles("stat.smithing", SmithingUtils.anvilActionDelay(player)),
+            player.skillCycles("stat.smithing", SmithingUtils.anvilActionDelay(player)) + 1,
             task.copy(completed = completed),
         )
     }

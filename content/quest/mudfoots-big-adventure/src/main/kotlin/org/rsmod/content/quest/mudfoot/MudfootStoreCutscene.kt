@@ -45,7 +45,7 @@ constructor(
         val spawned = ArrayList<Npc>()
         var finished = false
 
-        player.mudfootReturnTile = STORE_RETURN.packed
+        player.mudfootReturnTile = STORE_RECOVERY.packed
         try {
             player.mudfootVis = MudfootVis.GOBLIN_HOUSE
             follower.stop(player)
@@ -131,12 +131,12 @@ constructor(
             } else {
                 player.mudfootReturnTile = 0
                 restoreScene()
-                telejump(STORE_RETURN)
+                telejump(if (finished) STORE_EXIT else STORE_RECOVERY)
                 follower.start(player, spear = false)
             }
         }
         if (finished) {
-            faceSquare(HARLAN_TILE)
+            faceSquare(STORE_EXIT.translate(0, -1))
             delay(2)
             fadeFromBlack()
         }
@@ -234,8 +234,8 @@ constructor(
         val CAMERA_EYE = CoordGrid(3221, 3239, 0)
         val CAMERA_LOOK_AT = CoordGrid(3215, 3253, 0)
 
-        val STORE_RETURN = CoordGrid(3218, 3238, 0)
-        val HARLAN_TILE = CoordGrid(3217, 3239, 0)
+        val STORE_EXIT = CoordGrid(3218, 3239, 0)
+        val STORE_RECOVERY = CoordGrid(3218, 3238, 0)
 
         const val EYE_HEIGHT = 480
         const val LOOK_AT_HEIGHT = 230

@@ -8,6 +8,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvStackType
 import dev.openrune.types.InventoryServerType
 import dev.openrune.types.util.UncheckedType
+import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.rs.RSDropTable
 import io.mockk.every
@@ -34,15 +35,27 @@ import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.NpcKillExtraDrops
+import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.droptable.toml.DropTableTomlParser
+import org.rsmod.api.droptable.toml.TomlDropTableDef
+import org.rsmod.api.droptable.toml.TomlGuaranteedEntry
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.events.LootItem
 import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.events.PlayerLootEvents
 import org.rsmod.api.player.output.ClientScripts
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.server.config.ServerConfig
+import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.other.pets.PetRewards
+import org.rsmod.content.quest.area.rimmington.WitchsPotion
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirementResolver
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Npc
@@ -170,6 +183,18 @@ class LootDeliveryTest {
     }
 
     @Test
+    fun `a drop with its own duration stays private while the rest follow the defaults`() {
+        val f = Fixture()
+
+        f.kill(
+            DropRollItem(BONES, 1),
+            DropRollItem(COINS, 1..1, duration = 400, keepPrivate = true),
+        )
+
+        assertEquals(listOf(200 to 100, 400 to Int.MAX_VALUE), f.timers)
+    }
+
+    @Test
     fun `a whole roll arrives in one prepare and one received event`() {
         val seen = mutableListOf<List<String>>()
         val f = Fixture { seen += items.map { it.item } }
@@ -283,6 +308,53 @@ class LootDeliveryTest {
         assertEquals(5, f.count(f.player.inv, COINS_ID))
     }
 
+    @Test
+    @ResourceLock("QuestRequirements")
+    fun `TOML quest drops use real progress only in during mode`() {
+        val previous = QuestRequirements.activePolicy()
+        try {
+            val quest = WitchsPotion().quest
+            val resolver = ContentDropTableTomlResolver(
+                mockk<AreaChecker>(),
+                QuestRequirementResolver(ServerConfig("test", 0, 243, "test", 1)),
+            )
+            for (mode in listOf("during", null, "completed", "not_completed")) {
+                val table = DropTableTomlParser.parse(
+                    TomlDropTableDef(
+                        id = "quest-drop-test",
+                        npcs = listOf("npc.rat_indoors"),
+                        guaranteed = listOf(
+                            TomlGuaranteedEntry(obj = BONES, quest = quest.key, questMode = mode)
+                        ),
+                    ),
+                    resolver,
+                )
+                val f = Fixture()
+                f.fillInv()
+                for (policyMode in QuestRequirementMode.entries) {
+                    val virtual = setOf(quest.key)
+                    QuestRequirements.install(QuestRequirementPolicy(policyMode, virtual))
+                    for (stage in listOf(0, 1, quest.maxSteps)) {
+                        VarPlayerIntMapSetter.set(f.player, checkNotNull(quest.questVarbit), stage)
+                        f.kill(*table.roll(f.player, ArgMap()).toDropList().toTypedArray())
+                        val expected = when (mode) {
+                            "completed" ->
+                                policyMode != QuestRequirementMode.RespectProgress || stage == quest.maxSteps
+                            "not_completed" ->
+                                policyMode == QuestRequirementMode.RespectProgress && stage < quest.maxSteps
+                            else -> stage == 1
+                        }
+                        val drops = if (expected) listOf(BONES to 1) else emptyList()
+                        assertEquals(drops, f.ground, "$mode / $policyMode / stage $stage")
+                        f.ground.clear()
+                    }
+                }
+            }
+        } finally {
+            QuestRequirements.install(previous)
+        }
+    }
+
     private class Fixture(
         receiveHook: NpcDropReceiveHook? = null,
         extraDrop: String? = null,
@@ -293,6 +365,7 @@ class LootDeliveryTest {
         val player = Player()
         val npc = mockk<Npc>(relaxed = true)
         val ground = mutableListOf<Pair<String, Int>>()
+        val timers = mutableListOf<Pair<Int, Int>>()
         val logged = mutableListOf<Pair<String, Int>>()
         val receivedEvents = mutableListOf<PlayerLootEvents.Received>()
         val received
@@ -321,6 +394,7 @@ class LootDeliveryTest {
             every { objRepo.add(any<String>(), any(), any(), any(), any(), any()) } answers
                 {
                     ground += firstArg<String>() to arg<Int>(4)
+                    timers += arg<Int>(2) to arg<Int>(5)
                     mockk(relaxed = true)
                 }
             every { CollectionLog.grant(any(), any<String>(), any()) } answers

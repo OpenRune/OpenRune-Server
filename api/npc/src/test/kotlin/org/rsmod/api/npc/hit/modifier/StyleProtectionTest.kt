@@ -1,8 +1,6 @@
 package org.rsmod.api.npc.hit.modifier
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InventoryServerType
 import java.nio.file.Files
 import java.nio.file.Path
@@ -148,7 +146,7 @@ class StyleProtectionTest {
 
     @OptIn(InternalApi::class)
     private fun npc(): Npc =
-        Npc(ServerCacheManager.getNpc("npc.bob".asRSCM(RSCMType.NPC))!!, CoordGrid.ZERO).apply {
+        Npc("npc.bob", CoordGrid.ZERO).apply {
             slotId = 1
             assignUid()
         }

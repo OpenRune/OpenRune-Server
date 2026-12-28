@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.doom
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.bosses.dsl.*
@@ -214,7 +212,7 @@ internal constructor(
         cars.register()
 
         for (name in listOf(DoomNpcs.BOSS, DoomNpcs.SHIELDED, DoomNpcs.BURROWED)) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc(name)!!
             onNpcQueue(type, "queue.death") {
                 if (shields.absorbsDeath(npc)) return@onNpcQueue
                 val unique = loot.roll(this)

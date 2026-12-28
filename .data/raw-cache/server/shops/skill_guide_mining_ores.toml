@@ -1,0 +1,60 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.skill_guide_mining_ores"
+name = "Prospector Percy's Nugget Shop"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 800
+delta = 0
+
+size = 8
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+
+[[inventory.stock]]
+obj = "obj.motherlode_reward_hat"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.motherlode_reward_top"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.motherlode_reward_legs"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.motherlode_reward_boots"
+count = 100
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.cert_arravshield1"
+count = 1
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.cert_arravshield2"
+count = 1
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.star_pack_softclay"
+count = 1000
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.star_reward_gem_bag"
+count = 100
+restockCycles = 100

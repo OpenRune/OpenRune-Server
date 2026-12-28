@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.owns
@@ -82,6 +83,7 @@ constructor(
         onOpLoc1("loc.pmoon_campbox") { with(ruins) { buildCamp() } }
 
         onEvent<SessionStateEvent.PrepareLogin> { ruins.restoreLogin(player) }
+        onPlayerCoordsChanged { ruins.leaveOnSharedMap(player) }
         onPlayerLogout { ruins.leave(player) }
     }
 

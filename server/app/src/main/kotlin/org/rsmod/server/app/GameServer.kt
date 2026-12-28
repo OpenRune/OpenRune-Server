@@ -14,6 +14,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.filesystem.Cache
 import dev.openrune.map.GameMapDecoder
 import dev.openrune.map.GameMapSpawnSink
+import dev.openrune.map.MapSingletons
 import dev.openrune.map.npc.MapNpcDefinition
 import dev.openrune.map.obj.MapObjDefinition
 import java.nio.file.Path
@@ -22,6 +23,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
+import kotlin.system.exitProcess
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 import kotlin.time.measureTimedValue
@@ -29,6 +31,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.rsmod.api.game.process.PluginScriptBootGate
+import org.rsmod.api.net.rsprot.NetworkFactory
+import org.rsmod.api.realm.Realm
 import org.rsmod.api.repo.EntityDelayedProcess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -51,8 +55,22 @@ import org.rsmod.server.install.GameNetworkRsaGenerator
 import org.rsmod.server.install.GameServerLogbackCopy
 import org.rsmod.server.shared.loader.PluginModuleLoader
 import org.rsmod.server.shared.loader.PluginScriptLoader
+import org.rsmod.server.shared.loader.reportSlowPlugins
 
-fun main(args: Array<String>): Unit = GameServer().main(args)
+fun main(args: Array<String>) {
+    tuneRsprotMemory()
+    GameServer().main(args)
+}
+
+private fun tuneRsprotMemory() {
+    setPropertyIfAbsent("net.rsprot.protocol.internal.spotanimListCapacity", "16")
+}
+
+private fun setPropertyIfAbsent(key: String, value: String) {
+    if (System.getProperty(key) == null) {
+        System.setProperty(key, value)
+    }
+}
 
 class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
     CliktCommand(name = "server") {
@@ -89,6 +107,7 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
         val bootMark = TimeSource.Monotonic.markNow()
         ensureProperInstallation()
         startApplication(bootMark)
+        exitProcess(0)
     }
 
     private fun startApplication(bootMark: TimeSource.Monotonic.ValueTimeMark) {
@@ -164,17 +183,24 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
 
         GameMapDecoder.decodeAll(sink, or2cache)
 
+        val sharedZones = MapSingletons.collision.shareEmptyZones()
+
         val locZoneStorage = injector.getInstance(LocZoneStorage::class.java)
         logger.info {
             "Loaded ${DecimalFormat().format(locZoneStorage.mapZoneCount())} static zones and " +
                 "${DecimalFormat().format(locZoneStorage.mapLocCount())} locs."
         }
+        logger.debug {
+            "Collapsed ${DecimalFormat().format(sharedZones)} all-zero collision zones."
+        }
     }
 
     private fun loadConfig(injector: Injector): ServerConfig {
-        logger.info { "Loading server config..." }
         val config = injector.getInstance(ServerConfig::class.java)
-        logger.info { "Loaded server config: $config" }
+        logger.info {
+            "Loaded server config: ${config.name} (world ${config.world}, ${config.environment})"
+        }
+        logger.debug { "Server config: $config" }
         return config
     }
 
@@ -210,21 +236,32 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
         if (skipped > 0) {
             logger.info { "Skipped $skipped plugin script(s) scoped to other world types." }
         }
-        logger.info {
+        logger.debug {
             val slowest =
                 timings.sortedByDescending { it.second }.take(10).joinToString { (name, dur) ->
                     "$name=$dur"
                 }
             "Slowest script startup() calls: $slowest"
         }
+        reportSlowPlugins(logger, timings, "script startup()")
+        logger.debug {
+            val total = timings.sumOf { it.second.inWholeMilliseconds }
+            "Script startup() total: ${total}ms across ${timings.size} script(s)"
+        }
         // Queued here rather than in loadMap so these spawns go through the same delayed flush as
         // the cache's map spawns, and so onNpcSpawn handlers already exist.
+        val spawnMark = TimeSource.Monotonic.markNow()
         injector.getInstance(WorldTypeNpcSpawns::class.java).spawnAll(served.map { it.key })
+        val worldTypeSpawns = spawnMark.elapsedNow()
 
         // Map spawns are queued via addDelayed during loadMap so onNpcSpawn handlers exist
         // first. Flush them here before opening login so players never see entities pop in.
-        logger.info { "Spawning map entities..." }
+        logger.debug { "Spawning map entities..." }
+        val flushMark = TimeSource.Monotonic.markNow()
         injector.getInstance(EntityDelayedProcess::class.java).flush()
+        logger.debug {
+            "Entity spawning: world-type-spawns=$worldTypeSpawns, map-flush=${flushMark.elapsedNow()}"
+        }
         injector.getInstance(PluginScriptBootGate::class.java).markReady()
         val started = scripts.size - skipped
         logger.info { "Loaded $started script${if (started == 1) "" else "s"}." }
@@ -254,14 +291,35 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
         }
 
         val total = bootMark.elapsedNow()
-        val breakdown = phases.entries.joinToString { (name, duration) -> "$name=$duration" }
-        logger.info { "Server ready in $total ($breakdown)" }
+        logger.info { readySummary(injector, total) }
+        logger.debug {
+            val breakdown = phases.entries.joinToString { (name, duration) -> "$name=$duration" }
+            "Boot phases: $breakdown"
+        }
 
         if (PluginClasspathScan.release()) {
-            logger.info { "Released boot classpath scan." }
+            logger.debug { "Released boot classpath scan." }
         }
 
         bootstrap.awaitShutdown(shutdownHook)
+    }
+
+    /**
+     * The single line replacing rsprot's bind/revision/client-type trio and the realm config line.
+     * [Realm.config] is populated by a startup service, so a world that somehow reaches here without
+     * one still reports everything else.
+     */
+    private fun readySummary(injector: Injector, bootDuration: Duration): String {
+        val network = injector.getInstance(NetworkFactory::class.java)
+        val realm = injector.getInstance(Realm::class.java)
+        val clients =
+            network.supportedClientTypes.joinToString {
+                it.name.lowercase().replaceFirstChar(Char::uppercase)
+            }
+        val devMode = runCatching { realm.config.devMode }.getOrNull()
+        return "Server ready in $bootDuration | world ${serverConfig.world} | " +
+            "revision ${serverConfig.revision} | port ${network.ports.joinToString()} | " +
+            "clients: $clients | dev mode: ${devMode ?: "unknown"}"
     }
 
     /** The context [script] registers through, or `null` if this world serves none of its modes. */
