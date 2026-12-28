@@ -17,7 +17,7 @@ constructor(private val areas: AreaChecker, private val collision: CollisionFlag
             ?.value ?: INDOORS.takeIf { collision[coords.x, coords.z, coords.level] and CollisionFlag.ROOF != 0 }
 
     private companion object {
-        val PROHIBITED by lazy { enum<AreaType, String>("hunter_trap_prohibited_areas") }
+        val PROHIBITED = enum<AreaType, String>("hunter_trap_prohibited_areas")
         const val INDOORS = "You can't lay a trap here."
     }
 }

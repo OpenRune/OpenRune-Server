@@ -87,9 +87,11 @@ constructor(
     private val places: HunterTrapPlaces,
     private val playerRepo: PlayerRepository,
     private val npcList: NpcList,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, Trap>()
-    private val kinds: List<TrapKind> by lazy { loadKinds() }
+    private val outfit = GuildHunterOutfit
+    private val kinds: List<TrapKind> = loadKinds()
 
     override fun ScriptContext.startup() {
         limits.register { player -> trapsOf(player).size }
@@ -150,13 +152,13 @@ constructor(
                     if (invDel(inv, kind.item).failure) return
                     objRepo.add(kind.item, tile, LAID_OBJ_DURATION, receiver = player, reveal = LAID_OBJ_REVEAL)
                 }
-        val salted = invDel(inv, ANTI_ODOUR_SALT).success
         anim(LAY_SEQ)
         soundSynth(SynthType(kind.laySynth))
         delay(LAY_TICKS)
         if (traps.containsKey(tile) || !objRepo.del(laid, Int.MAX_VALUE)) return
         anim(LAY_SEQ)
         val loc = placeLoc(tile, kind.setLoc)
+        val salted = invDel(inv, ANTI_ODOUR_SALT).success
         val trap = Trap(player.uid, kind, tile, loc, TrapState.Set, null, clock.cycle, smoked = salted)
         traps[tile] = trap
         player.overlay(trap, SET_COLOUR)
@@ -217,7 +219,8 @@ constructor(
         val trap = ownTrap(coords) ?: return false
         val creature = trap.creature
         if (trap.state != TrapState.Full || creature == null) return false
-        val items = listOf(trap.kind.item to 1) + creature.loot.map { it.obj to random.of(it.min, it.max) }
+        val loot = creature.loot.map { it.obj to random.of(it.min, it.max) }
+        val items = listOf(trap.kind.item to 1) + loot
         if (!canAdd(items)) {
             mes("You don't have enough inventory space.")
             return false
@@ -228,10 +231,10 @@ constructor(
         removeTrap(trap)
         for ((obj, count) in items) invAdd(inv, obj, count)
         statAdvance(HUNTER, creature.xp)
-        worldRepo.soundArea(coords, DISMANTLE_SYNTH)
         mes("You dismantle the trap.", ChatType.Spam)
-        val caught = "You've caught ${creature.article} ${creature.name}"
-        mes(if (creature.npcs.first() == JERBOA) "$caught... or maybe not." else "$caught.", ChatType.Spam)
+        mes(creature.caughtText, ChatType.Spam)
+        lootTracker.track(player, trap.kind.lootSource, loot)
+        if (trap.kind.snare) soundSynth(DISMANTLE_SYNTH) else worldRepo.soundArea(coords, DISMANTLE_SYNTH)
         val pet = creature.pet
         if (pet != null) pets.rollSkillingPet(player, pet, HUNTER, creature.petBase)
         return true
@@ -290,7 +293,7 @@ constructor(
                     }
                 }
                 TrapState.Trapping -> if (age >= SETTLE_TICKS) settle(trap)
-                TrapState.Failing -> if (age >= trap.kind.failTicks) setState(trap, TrapState.Broken)
+                TrapState.Failing -> if (age >= trap.kind.failTicks) breakTrap(trap)
                 TrapState.Full,
                 TrapState.Broken -> if (age >= COLLAPSE_TICKS) collapse(trap)
             }
@@ -302,9 +305,8 @@ constructor(
         val creature = trap.kind.creatureFor(npc.id) ?: return
         val approach = Approach(npc.uid, creature, clock.cycle)
         if (trap.kind.snare) {
+            npc.noneMode()
             npc.teleport(collision, trap.coords)
-            npc.anim(creature.approachSeq)
-            approach.ready = clock.cycle
         } else {
             val side = sideTile(trap.coords, npc.coords) ?: return
             npc.walkTo(routes, side)
@@ -318,53 +320,97 @@ constructor(
             trap.approach = null
             return
         }
+        if (trap.kind.snare) landTick(trap, approach, npc) else enterTick(trap, approach, npc)
+    }
+
+    private fun Player.landTick(trap: Trap, approach: Approach, npc: Npc) {
+        when (clock.cycle - approach.started) {
+            FACE_TICKS -> npc.faceSquare(trap.coords.translate(0, 1))
+            LAND_TICKS -> npc.anim(approach.creature.approachSeq)
+            LAND_TICKS + 1 ->
+                if (rollCatch(trap, approach.creature)) {
+                    trapCreature(trap, npc, approach.creature)
+                } else {
+                    npc.anim(BIRD_LEAVE_SEQ)
+                    failTrap(trap)
+                }
+        }
+    }
+
+    private fun Player.enterTick(trap: Trap, approach: Approach, npc: Npc) {
         val now = clock.cycle
+        if (approach.caught) {
+            trapCreature(trap, npc, approach.creature)
+            return
+        }
         if (approach.ready == 0) {
             if (npc.coords in cardinal(trap.coords)) {
-                npc.faceSquare(trap.coords)
-                npc.anim(approach.creature.approachSeq)
+                npc.noneMode()
                 approach.ready = now
             } else if (now - approach.started > APPROACH_TIMEOUT) {
                 trap.approach = null
             }
             return
         }
-        if (now - approach.ready < 1) return
-        trap.approach = null
-        resolve(trap, npc, approach.creature)
+        if (now - approach.ready < PAUSE_TICKS) return
+        npc.faceSquare(trap.coords)
+        if (rollCatch(trap, approach.creature)) {
+            npc.anim(approach.creature.approachSeq)
+            approach.caught = true
+        } else {
+            approach.creature.backoffSeq?.let { npc.anim(it) }
+            failTrap(trap)
+        }
     }
 
-    private fun Player.resolve(trap: Trap, npc: Npc, creature: Creature) {
+    private fun Player.rollCatch(trap: Trap, creature: Creature): Boolean {
         val level = stat(HUNTER)
         val chance =
-            GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
+            outfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
                 (if (trap.baited) BAIT_BONUS else 0) +
                 (if (trap.smoked) SMOKE_BONUS else 0)
-        val success =
-            playerRepo.findAll(trap.coords).none() && level >= creature.level &&
-                (creature.quest.isEmpty() || QuestRequirements.hasCompleted(this, creature.quest)) &&
-                random.of(256) < chance
-        val synth = if (trap.kind.snare) SNARE_TRAPPING_SYNTH else BOX_TRAPPING_SYNTH
-        if (success) {
-            val from = npc.coords
-            npcRepo.despawn(npc, creature.respawnTicks)
-            trap.creature = creature
-            trap.trappingLoc = creature.trappingLocFor(trap.coords, from)
-            setState(trap, TrapState.Trapping)
-            worldRepo.soundArea(trap.coords, synth)
-            return
-        }
-        if (trap.kind.snare) {
-            npc.anim(BIRD_LEAVE_SEQ)
-            stepOffTile(trap.coords)?.let { npc.walkTo(routes, it) }
-        }
+        return playerRepo.findAll(trap.coords).none() && level >= creature.level &&
+            (creature.quest.isEmpty() || QuestRequirements.hasCompleted(this, creature.quest)) &&
+            random.of(256) < chance
+    }
+
+    private fun Player.trapCreature(trap: Trap, npc: Npc, creature: Creature) {
+        val from = npc.coords
+        trap.approach = null
+        npcRepo.despawn(npc, creature.respawnTicks)
+        trap.creature = creature
+        trap.trappingLoc = creature.trappingLocFor(trap.coords, from)
+        setState(trap, TrapState.Trapping)
+        worldRepo.soundArea(trap.coords, trap.kind.trappingSynth)
+    }
+
+    private fun Player.failTrap(trap: Trap) {
         setState(trap, if (trap.kind.failingLoc != null) TrapState.Failing else TrapState.Broken)
-        worldRepo.soundArea(trap.coords, synth)
+        worldRepo.soundArea(trap.coords, trap.kind.trappingSynth)
+        if (trap.state == TrapState.Broken) release(trap)
+    }
+
+    private fun Player.breakTrap(trap: Trap) {
+        setState(trap, TrapState.Broken)
+        release(trap)
+    }
+
+    private fun release(trap: Trap) {
+        val npc = trap.approach?.npc?.resolve(npcList)
+        trap.approach = null
+        if (npc == null || !npc.isSlotAssigned || !npc.isVisible) return
+        npc.defaultMode()
+        if (trap.kind.snare) npc.teleport(collision, scatterTile(trap.coords))
+    }
+
+    private fun scatterTile(from: CoordGrid): CoordGrid {
+        val tile = random.of(from, SCATTER_RANGE)
+        return if (collision.isWalkBlocked(tile) || traps.containsKey(tile)) from else tile
     }
 
     internal fun catchWithoutLure(trap: Trap, creature: Creature, loc: String): Boolean {
         if (traps[trap.coords] !== trap || trap.state != TrapState.Set) return false
-        trap.approach = null
+        release(trap)
         trap.creature = creature
         locRepo.del(trap.loc, Int.MAX_VALUE)
         trap.loc = placeLoc(trap.coords, loc)
@@ -432,7 +478,7 @@ constructor(
 
     private fun removeTrap(trap: Trap) {
         traps.remove(trap.coords)
-        trap.approach = null
+        release(trap)
         locRepo.del(trap.loc, Int.MAX_VALUE)
     }
 
@@ -444,8 +490,8 @@ constructor(
             .firstOrNull { !collision.isWalkBlocked(it) && !traps.containsKey(it) }
 
     private fun loadKinds(): List<TrapKind> {
-        val creatures = HunterTrapCreaturesRow.all().groupBy { it.trap }
-        return HunterTrapsRow.all().mapIndexed { index, row ->
+        val creatures = HunterTrapCreaturesRow.all().groupBy { it.trap.rowId }
+        return HunterTrapsRow.all().map { row ->
             TrapKind(
                 name = row.name,
                 itemType = row.item,
@@ -459,9 +505,10 @@ constructor(
                 quest = row.quest,
                 questStage = row.questStage,
                 overlay = row.overlayTimer,
-                snare = index == BIRD_SNARE_INDEX,
+                snare = row.snare,
+                lootSource = row.lootSource,
                 creatures =
-                    creatures[index].orEmpty().map { c ->
+                    creatures[row.rowId].orEmpty().map { c ->
                         Creature(
                             name = c.name,
                             npcs = npcsOf(c),
@@ -474,6 +521,8 @@ constructor(
                             high = c.high,
                             respawnTicks = c.respawnTicks,
                             approachSeq = c.approachSeqGameval,
+                            backoffSeq = c.backoffSeqGameval,
+                            caughtText = c.caughtText,
                             baits = baitsOf(c),
                             baitLeftover = c.baitLeftover?.internalName,
                             pet = c.pet?.internalName,
@@ -505,6 +554,7 @@ constructor(
 
     internal class Approach(val npc: NpcUid, val creature: Creature, val started: Int) {
         var ready: Int = 0
+        var caught: Boolean = false
     }
 
     internal class Trap(
@@ -535,19 +585,18 @@ constructor(
         val high: Int,
         val respawnTicks: Int,
         val approachSeq: String,
+        val backoffSeq: String?,
+        val caughtText: String,
         val baits: List<String>,
         val baitLeftover: String?,
         val pet: String?,
         val petBase: Int,
         val quest: String,
     ) {
-        val npcIds: Set<Int> by lazy { npcs.map { it.asRSCM(RSCMType.NPC) }.toSet() }
+        val npcIds: Set<Int> = npcs.map { it.asRSCM(RSCMType.NPC) }.toSet()
 
         val checkLocs: List<String>
             get() = if (fullLoc in trappingLocs) trappingLocs else listOf(fullLoc)
-
-        val article: String
-            get() = if (name.first() in "aeiou") "an" else "a"
 
         fun trappingLocFor(trap: CoordGrid, from: CoordGrid): String {
             if (trappingLocs.size < 4) return trappingLocs.first()
@@ -576,10 +625,12 @@ constructor(
         val questStage: Int,
         val overlay: Boolean,
         val snare: Boolean,
+        val lootSource: Int,
         val creatures: List<Creature>,
     ) {
         val item: String = itemType.internalName
         val failTicks: Int = if (snare) 1 else SETTLE_TICKS
+        val trappingSynth: String = if (snare) SNARE_TRAPPING_SYNTH else BOX_TRAPPING_SYNTH
 
         fun creatureFor(npc: Int): Creature? = creatures.firstOrNull { npc in it.npcIds }
     }
@@ -588,7 +639,6 @@ constructor(
         const val HUNTER = "stat.hunter"
         const val TIMER = "timer.hunter_traps"
         const val EAGLES_PEAK_PROGRESS = "varbit.eaglepeak_quest"
-        const val JERBOA = "npc.varlamore_hunterjerboa01"
         const val LAY_SEQ = "seq.human_laytrap"
         const val BAIT_SEQ = "seq.hunting_baiting_small_traps"
         const val BIRD_LEAVE_SEQ = "seq.bird_leavetrap"
@@ -605,16 +655,19 @@ constructor(
         const val ATTEMPT_TICKS = 3
         const val APPROACH_TIMEOUT = 6
         const val SETTLE_TICKS = 2
+        const val FACE_TICKS = 1
+        const val LAND_TICKS = 3
+        const val PAUSE_TICKS = 2
+        const val SCATTER_RANGE = 2
         const val RANGE = 2
         val COLLAPSE_TICKS: Int get() = RULES.collapseTicks
         val OBJ_DURATION: Int get() = RULES.objDuration
         val LAID_OBJ_DURATION: Int get() = RULES.laidObjDuration
         val LAID_OBJ_REVEAL: Int get() = RULES.laidObjReveal
-        private val RULES by lazy { HunterTrapRulesRow.getRow("dbrow.hunter_trap_rules") }
+        private val RULES = HunterTrapRulesRow.getRow("dbrow.hunter_trap_rules")
         val SMOKE_LEVEL: Int get() = RULES.smokeLevel
         val BAIT_BONUS: Int get() = RULES.baitBonus
         val SMOKE_BONUS: Int get() = RULES.smokeBonus
-        const val BIRD_SNARE_INDEX = 0
         const val OVERLAY_TIMER = 4
         const val OVERLAY_TICKS = 101
         const val SET_COLOUR = 0xffd100
@@ -645,7 +698,7 @@ constructor(
 
         fun distance(a: CoordGrid, b: CoordGrid): Int = max(abs(a.x - b.x), abs(a.z - b.z))
 
-        private val TRAP_LIMITS by lazy { enum<Int, Int>("hunter_trap_limits") }
+        private val TRAP_LIMITS = enum<Int, Int>("hunter_trap_limits")
 
         fun maxTraps(level: Int): Int = byLevel(TRAP_LIMITS, level)
 

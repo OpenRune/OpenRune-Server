@@ -30,8 +30,8 @@ constructor(
     private val random: GameRandom,
     private val traps: HunterTrapScript,
 ) : PluginScript() {
-    private val holeId: Int by lazy { HOLE.asRSCM(RSCMType.LOC) }
-    private val emptyHoleId: Int by lazy { EMPTY_HOLE.asRSCM(RSCMType.LOC) }
+    private val holeId: Int = HOLE.asRSCM(RSCMType.LOC)
+    private val emptyHoleId: Int = EMPTY_HOLE.asRSCM(RSCMType.LOC)
 
     override fun ScriptContext.startup() {
         onOpLoc1(HOLE) { flush(it.loc) }
@@ -119,7 +119,7 @@ constructor(
                 "seq.hunting_snare_capture_rabbit1",
                 "seq.hunting_snare_capture_rabbit2",
             )
-        private val RULES by lazy { HunterRabbitSnareRow.getRow("dbrow.hunter_rabbit_snare") }
+        private val RULES = HunterRabbitSnareRow.getRow("dbrow.hunter_rabbit_snare")
         val LEVEL: Int get() = RULES.level
         const val FLUSH_TICKS = 1
         val EMPTY_TICKS: Int get() = RULES.emptyTicks

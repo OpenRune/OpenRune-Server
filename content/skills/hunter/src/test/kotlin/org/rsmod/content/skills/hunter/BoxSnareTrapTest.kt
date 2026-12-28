@@ -43,6 +43,7 @@ class BoxSnareTrapTest {
             places,
             mockk(relaxed = true),
             mockk(relaxed = true),
+            HunterLootTracker(),
         )
     private val traps: HashMap<CoordGrid, HunterTrapScript.Trap> by lazy { f.field(script, "traps") }
     private val kind by lazy {

@@ -17,6 +17,8 @@ object HunterTrapsTable {
     const val QUEST = 9
     const val QUEST_STAGE = 10
     const val OVERLAY_TIMER = 11
+    const val SNARE = 12
+    const val LOOT_SOURCE = 13
 
     fun hunterTraps() =
         dbTable("dbtable.hunter_traps", serverOnly = true) {
@@ -32,6 +34,8 @@ object HunterTrapsTable {
             column("quest", QUEST, VarType.STRING)
             column("quest_stage", QUEST_STAGE, VarType.INT)
             column("overlay_timer", OVERLAY_TIMER, VarType.BOOLEAN)
+            column("snare", SNARE, VarType.BOOLEAN)
+            column("loot_source", LOOT_SOURCE, VarType.INT)
 
             row("dbrow.hunter_trap_bird_snare") {
                 columnRSCM(ITEM, "obj.hunting_ojibway_bird_snare")
@@ -46,6 +50,8 @@ object HunterTrapsTable {
                 column(QUEST, "")
                 column(QUEST_STAGE, 0)
                 column(OVERLAY_TIMER, true)
+                column(SNARE, true)
+                column(LOOT_SOURCE, 46)
             }
             row("dbrow.hunter_trap_box_trap") {
                 columnRSCM(ITEM, "obj.hunting_box_trap")
@@ -60,6 +66,8 @@ object HunterTrapsTable {
                 column(QUEST, "quest_eaglespeak")
                 column(QUEST_STAGE, 35)
                 column(OVERLAY_TIMER, true)
+                column(SNARE, false)
+                column(LOOT_SOURCE, 47)
             }
             row("dbrow.hunter_trap_rabbit_snare") {
                 columnRSCM(ITEM, "obj.hunting_snare")
@@ -74,6 +82,8 @@ object HunterTrapsTable {
                 column(QUEST, "quest_eaglespeak")
                 column(QUEST_STAGE, 40)
                 column(OVERLAY_TIMER, false)
+                column(SNARE, false)
+                column(LOOT_SOURCE, 54)
             }
         }
 }
@@ -96,16 +106,18 @@ object HunterTrapCreaturesTable {
     const val PET_BASE = 14
     const val BAIT_LEFTOVER = 15
     const val QUEST = 16
+    const val CAUGHT_TEXT = 17
+    const val BACKOFF_SEQ = 18
 
-    private const val SNARE = 0
-    private const val BOX = 1
-    private const val RABBIT_SNARE = 2
+    private const val SNARE = "dbrow.hunter_trap_bird_snare"
+    private const val BOX = "dbrow.hunter_trap_box_trap"
+    private const val RABBIT_SNARE = "dbrow.hunter_trap_rabbit_snare"
 
-    private const val NEXT_TICK = 1
+    private const val RESPAWN = 6
 
     private class Row(
         val row: String,
-        val trap: Int,
+        val trap: String,
         val name: String,
         val npcs: List<String>,
         val level: Int,
@@ -122,6 +134,8 @@ object HunterTrapCreaturesTable {
         val petBase: Int = 0,
         val baitLeftover: String = "",
         val quest: String = "",
+        val caughtText: String = "You've caught a $name.",
+        val backoffSeq: String = "",
     )
 
     private fun bird(
@@ -148,12 +162,12 @@ object HunterTrapCreaturesTable {
             loot =
                 listOf(
                     Triple("obj.bones", 1, 1),
-                    Triple("obj.spit_raw_bird_meat", 1, 1),
                     Triple(feather, 5, 10),
+                    Triple("obj.spit_raw_bird_meat", 1, 1),
                 ),
             low = low,
             high = high,
-            respawnTicks = NEXT_TICK,
+            respawnTicks = RESPAWN,
             approachSeq = "seq.bird_landontrap",
         )
 
@@ -170,10 +184,12 @@ object HunterTrapCreaturesTable {
         high: Int,
         respawnTicks: Int,
         approachSeq: String,
+        backoffSeq: String,
         bait: String = "",
         pet: String = "",
         petBase: Int = 0,
         quest: String = "",
+        caughtText: String = "You've caught a $name.",
     ) =
         Row(
             row = row,
@@ -194,9 +210,12 @@ object HunterTrapCreaturesTable {
             petBase = petBase,
             baitLeftover = if (bait.isEmpty()) "" else EMPTY_BOWL,
             quest = quest,
+            caughtText = caughtText,
+            backoffSeq = backoffSeq,
         )
 
     private const val CHINCHOMPA_APPROACH = "seq.hunting_chinchompa_approaching"
+    private const val CHINCHOMPA_BACKOFF = "seq.hunting_chinchompa_backoff"
     private const val SPICY_TOMATO = "obj.bowl_spicytomato"
     private const val SPICY_MEAT = "obj.bowl_spicymeat"
     private const val EMPTY_BOWL = "obj.bowl_empty"
@@ -237,7 +256,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_ferret_w",
                 ),
                 "loc.hunting_boxtrap_full_ferret",
-                "obj.hunting_ferret", 15, 335, NEXT_TICK, "seq.hunting_ferret_approaching",
+                "obj.hunting_ferret", 15, 335, RESPAWN, "seq.hunting_ferret_approaching", "seq.hunting_ferret_backoff",
             ),
             boxed(
                 "dbrow.hunter_trap_creature_jerboa", "embertailed jerboa", "npc.varlamore_hunterjerboa01", 39, 1370,
@@ -248,7 +267,8 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_jerboa_w",
                 ),
                 "loc.hunting_boxtrap_full_jerboa",
-                "obj.hunting_jerboa_tail", 120, 290, 49, "seq.jerboa_approach",
+                "obj.hunting_jerboa_tail", 120, 290, 49, "seq.jerboa_approach", "seq.jerboa_backoff",
+                caughtText = "You've caught an embertailed jerboa... or maybe not.",
             ),
             boxed(
                 "dbrow.hunter_trap_creature_chinchompa", "chinchompa", "npc.hunting_chinchompa", 53, 1984,
@@ -259,7 +279,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa",
-                "obj.chinchompa_captured", 6, 268, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_TOMATO, "obj.skillpethunter_grey", 131_395,
+                "obj.chinchompa_captured", 6, 268, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_TOMATO, "obj.skillpethunter_grey", 131_395,
             ),
             boxed(
                 "dbrow.hunter_trap_creature_chinchompa_big", "carnivorous chinchompa", "npc.hunting_chinchompa_big", 63, 2650,
@@ -270,7 +290,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_big_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa_big",
-                "obj.chinchompa_big_captured", -78, 228, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_MEAT, "obj.skillpethunter_red", 98_373,
+                "obj.chinchompa_big_captured", -78, 228, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_MEAT, "obj.skillpethunter_red", 98_373,
             ),
             boxed(
                 "dbrow.hunter_trap_creature_chinchompa_black", "black chinchompa", "npc.hunting_chinchompa_black", 73, 3150,
@@ -281,7 +301,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_black_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa_black",
-                "obj.chinchompa_black", -78, 228, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_MEAT, "obj.skillpethunter_black", 82_758,
+                "obj.chinchompa_black", -78, 228, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_MEAT, "obj.skillpethunter_black", 82_758,
             ),
             boxed(
                 "dbrow.hunter_trap_creature_letvek", "letvek", "npc.hunting_letvek", 76, 2085,
@@ -292,7 +312,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_letvek_w",
                 ),
                 "loc.hunting_boxtrap_full_letvek",
-                "obj.letvek", -78, 228, NEXT_TICK, "seq.npc_letvek_approach", quest = "quest_bloodmoonrises",
+                "obj.letvek", -78, 228, RESPAWN, "seq.npc_letvek_approach", "seq.npc_letvek_backoff", quest = "quest_bloodmoonrises",
             ),
             Row(
                 row = "dbrow.hunter_trap_creature_white_rabbit",
@@ -313,7 +333,7 @@ object HunterTrapCreaturesTable {
 
     fun hunterTrapCreatures() =
         dbTable("dbtable.hunter_trap_creatures", serverOnly = true) {
-            column("trap", TRAP, VarType.INT)
+            column("trap", TRAP, VarType.DBROW)
             column("name", NAME, VarType.STRING)
             column("npc", NPC, VarType.NPC)
             column("level", LEVEL, VarType.INT)
@@ -330,10 +350,12 @@ object HunterTrapCreaturesTable {
             column("pet_base", PET_BASE, VarType.INT)
             column("bait_leftover", BAIT_LEFTOVER, VarType.OBJ)
             column("quest", QUEST, VarType.STRING)
+            column("caught_text", CAUGHT_TEXT, VarType.STRING)
+            column("backoff_seq", BACKOFF_SEQ, VarType.SEQ)
 
             for (r in ROWS) {
                 row(r.row) {
-                    column(TRAP, r.trap)
+                    columnRSCM(TRAP, r.trap)
                     column(NAME, r.name)
                     column(NPC, r.npcs.map { ConstantProvider.getMapping(it) })
                     column(LEVEL, r.level)
@@ -353,6 +375,8 @@ object HunterTrapCreaturesTable {
                     column(PET_BASE, r.petBase)
                     if (r.baitLeftover.isNotEmpty()) columnRSCM(BAIT_LEFTOVER, r.baitLeftover)
                     column(QUEST, r.quest)
+                    column(CAUGHT_TEXT, r.caughtText)
+                    if (r.backoffSeq.isNotEmpty()) columnRSCM(BACKOFF_SEQ, r.backoffSeq)
                 }
             }
         }
