@@ -4,6 +4,7 @@ package org.rsmod.content.skills.sailing
 
 import dev.openrune.types.util.UncheckedType
 import jakarta.inject.Inject
+import kotlin.random.Random
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -31,19 +32,23 @@ class StormySeasTest {
             val (zoneX, zoneZ) = HazardWaters.zonesOf(Hazard.Stormy).sortedWith(compareBy({ it.first }, { it.second })).first()
             boat.motion.fineX = (zoneX * 8 + 4) * BoatMotion.FINE_PER_TILE
             boat.motion.fineZ = (zoneZ * 8 + 4) * BoatMotion.FINE_PER_TILE
-            fun strikes() = seas.npcRepo.findAll(boat.deck(boat.type.boardingTile)).count { it.type.internalName == LIGHTNING }
+            seas.hazards.random = LastTile
+            fun strikes() =
+                boat.type.walkable.map { tile ->
+                    seas.npcRepo.findAll(boat.deck(tile)).count { it.type.internalName == LIGHTNING }
+                }
 
             advance(SeaHazards.STORM_TICKS)
             assertEquals(hp, seas.hitpoints.current(boat))
-            assertEquals(0, strikes())
+            assertEquals(listOf(0, 0, 0), strikes())
 
             advance(1)
             assertEquals(hp - 10, seas.hitpoints.current(boat))
             assertTrue(SeaHazards.STORMY in client.mapOf(MessageGame::message))
-            assertEquals(1, strikes())
+            assertEquals(listOf(0, 0, 1), strikes())
 
             advance(SeaHazards.LIGHTNING_TICKS)
-            assertEquals(0, strikes())
+            assertEquals(listOf(0, 0, 0), strikes())
         }
 
     private fun GameTestScope.board(boats: SailingBoats): Boat {
@@ -65,6 +70,13 @@ class StormySeasTest {
         return checkNotNull(boats.boatOf(player))
     }
 
+    /** Picks the last of whatever it's asked to pick from. */
+    private object LastTile : Random() {
+        override fun nextBits(bitCount: Int): Int = 0
+
+        override fun nextInt(until: Int): Int = until - 1
+    }
+
     private companion object {
         const val LIGHTNING = "npc.sailing_sea_stormy_lightning_strike_boat"
     }
@@ -76,4 +88,5 @@ constructor(
     val boats: SailingBoats,
     val hitpoints: BoatHitpoints,
     val npcRepo: NpcRepository,
+    val hazards: SeaHazards,
 )
