@@ -29,6 +29,7 @@ constructor(
     private val groundItemDrops: GroundItemDropResolver,
     private val graveHooks: Set<PlayerGraveHook>,
     private val config: ServerConfig,
+    private val lostItemHooks: Set<PlayerDeathLostItemHook> = emptySet(),
 ) {
     public fun selectDrops(
         player: Player,
@@ -153,10 +154,13 @@ constructor(
         coords: CoordGrid,
     ) {
         val lost =
-            when (handling.untradeableHandling) {
-                UntradeableHandling.DROP -> result.lostTradeable + result.lostUntradeable
-                else -> result.lostTradeable
-            }
+            expandLost(
+                player,
+                when (handling.untradeableHandling) {
+                    UntradeableHandling.DROP -> result.lostTradeable + result.lostUntradeable
+                    else -> result.lostTradeable
+                },
+            )
         if (result.supplyPile.isNotEmpty()) {
             player.mes("Some supplies have been dropped where you died.")
         }
@@ -177,7 +181,7 @@ constructor(
             player.inv[slot] = kept[slot]
         }
 
-        for (item in result.supplyPile) {
+        for (item in expandLost(player, result.supplyPile)) {
             dropItem(player, item, dropAt, handling, receiver = null)
         }
 
@@ -205,6 +209,11 @@ constructor(
         // Called with nothing lost too: a death still prunes an existing grave.
         return hook.store(player, coords, grave, lost)
     }
+
+    private fun expandLost(player: Player, items: List<InvObj>): List<InvObj> =
+        items.flatMap { item ->
+            lostItemHooks.firstNotNullOfOrNull { it.expandLost(player, item) } ?: listOf(item)
+        }
 
     private fun dropItem(
         player: Player,

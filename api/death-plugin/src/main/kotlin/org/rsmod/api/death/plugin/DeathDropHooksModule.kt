@@ -5,6 +5,7 @@ import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathHook
+import org.rsmod.api.death.PlayerDeathLostItemHook
 import org.rsmod.api.death.PlayerDeathOverrideHook
 import org.rsmod.api.death.PlayerDeathPlacementHook
 import org.rsmod.api.death.PlayerDeathPreDropHook
@@ -26,6 +27,7 @@ public class DeathDropHooksModule : PluginModule() {
         newSetBinding<PlayerDeathOverrideHook>()
         newSetBinding<PlayerDeathHook>()
         newSetBinding<PlayerDeathPlacementHook>()
+        newSetBinding<PlayerDeathLostItemHook>()
         newSetBinding<PlayerDeathPreDropHook>()
         newSetBinding<PlayerDeathStorageHook>()
         newSetBinding<PlayerGraveHook>()
