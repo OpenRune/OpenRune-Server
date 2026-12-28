@@ -118,7 +118,9 @@ class DrinkCrateTest {
         player.inv[2] = InvObj(shark, 1)
         player.inv[3] = InvObj(shark, 1)
         player.withProtectedAccess { opHeld1(0) }
-        val messages = collect(20)
+        val first = collect(10)
+        assertEquals(1, first.count { it == "You eat a fish." })
+        val messages = first + collect(80)
 
         assertEquals(2, messages.count { it == "You eat a fish." })
         assertEquals(3, messages.count { it == STOMACH_REBELS })
@@ -132,7 +134,7 @@ class DrinkCrateTest {
         player.inv[1] = InvObj("obj.shark".asRSCM(RSCMType.OBJ), 1)
         player.inv[2] = InvObj("obj.kebab".asRSCM(RSCMType.OBJ), 1)
         player.withProtectedAccess { opHeld1(0) }
-        val messages = collect(20)
+        val messages = collect(30)
 
         assertEquals(1, messages.count { it == "You eat a kebab." })
         assertEquals(0, messages.count { it == STOMACH_REBELS })
