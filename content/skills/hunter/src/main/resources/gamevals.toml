@@ -135,7 +135,7 @@ hunter_crab_trap_crown_jewel = 63334
 
 [gamevals.queue]
 herbiboar_burrowed = 33747
-hunter_crab_trap_rebait = -1
+hunter_crab_trap_rebait = 65508
 
 [gamevals.timer]
 hunter_traps = 436
@@ -144,7 +144,7 @@ hunter_deadfalls = 65534
 hunter_pitfalls = 65532
 hunter_crab_traps = 65529
 hunter_monkey_traps = 65528
-hunter_stymphikes = -1
+hunter_stymphikes = 65521
 
 [gamevals.enum]
 herbiboar_spot_messages = 24618
@@ -179,7 +179,7 @@ hunter_trap_wall_safes = 32695
 hunter_trap_no_trap = 32696
 hunter_guild_top_floor = 8938
 vampyrium_stymphikes = 32756
-kruks_dungeon_laboratory = -1
+kruks_dungeon_laboratory = 32693
 
 [gamevals.inv]
 hunter_fur_pouch = 65534
