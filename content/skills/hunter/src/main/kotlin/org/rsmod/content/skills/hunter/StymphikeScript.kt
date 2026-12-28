@@ -33,6 +33,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionNpcOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.proj.ProjAnim
@@ -132,7 +133,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, HIDING, 1)
         val hunt = hunt(player)
         hunt.bush = bush
-        hunt.settled = false
+        hunt.pose(IDLE_START_SEQ, clock.cycle + HIDE_TICKS)
         hunt.started = clock.cycle
         hunt.nextPeek = clock.cycle + PEEK_TICKS
         player.timer(TIMER, 1)
@@ -172,14 +173,22 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.watch(hunt: Hunt, bush: BoundLocInfo) {
-        if (!hunt.settled) {
-            hunt.settled = true
-            anim(IDLE_START_SEQ)
+        val seen = hunt.bird.resolve(npcList)
+        if (seen != null && (player.interaction as? InteractionNpcOp)?.uid == hunt.bird) {
+            player.clearInteraction()
+            player.abortRoute()
+            throwSpear(hunt, seen)
+            return
+        }
+        hunt.nextSeq?.takeIf { clock.cycle >= hunt.nextSeqCycle }?.let { seq ->
+            anim(seq)
+            if (seq == IDLE_START_SEQ) hunt.pose(IDLE_SEQ, clock.cycle + IDLE_START_TICKS) else hunt.nextSeq = null
         }
         if (hunt.bird == NpcUid.NULL && clock.cycle - hunt.started >= SPAWN_TICKS) land(hunt)
         if (clock.cycle < hunt.nextPeek) return
         hunt.nextPeek = clock.cycle + PEEK_TICKS
         anim(RUSTLE_SEQ)
+        hunt.pose(IDLE_SEQ, clock.cycle + RUSTLE_TICKS)
         worldRepo.locAnim(bush, BUSH_SHAKE_SEQ)
         val bird = hunt.bird.resolve(npcList)
         if (bird != null) throwSpear(hunt, bird) else if (hunt.trees.isNotEmpty()) statAdvance(HUNTER, PEEK_XP)
@@ -256,13 +265,19 @@ constructor(
     internal class Hunt {
         val trees = LinkedHashMap<Tree, CoordGrid>()
         var bush: BoundLocInfo? = null
-        var settled: Boolean = false
+        var nextSeq: String? = null
+        var nextSeqCycle: Int = 0
         var started: Int = 0
         var nextPeek: Int = 0
         var bird: NpcUid = NpcUid.NULL
         var alerted: Boolean = false
         var tree: Tree? = null
         var loot: Loot? = null
+
+        fun pose(seq: String, cycle: Int) {
+            nextSeq = seq
+            nextSeqCycle = cycle
+        }
     }
 
     internal companion object {
@@ -283,6 +298,7 @@ constructor(
         const val HIDING = "varbit.hunting_stymphike_hiding"
         const val HIDE_SEQ = "seq.stymphike_hunting_hide"
         const val IDLE_START_SEQ = "seq.human_stymphike_idle_start"
+        const val IDLE_SEQ = "seq.human_stymphike_idle"
         const val RUSTLE_SEQ = "seq.human_stymphike_rustle"
         const val BUSH_SHAKE_SEQ = "seq.bush_stymphike_shake"
         const val LANDING_SEQ = "seq.stymphike_landing"
@@ -300,6 +316,9 @@ constructor(
         val ALERTED_XP: Double get() = ROW.alertedXpTenths / 10.0
         val ALERTED_DAMAGE: Int get() = ROW.alertedDamage
         val LOOT_DURATION: Int get() = ROW.lootDuration
+        const val HIDE_TICKS = 2
+        const val IDLE_START_TICKS = 1
+        const val RUSTLE_TICKS = 4
         const val DEATH_TICKS = 3
         const val TAKEOFF_TICKS = 2
         const val THROW_TICKS = 2

@@ -225,10 +225,11 @@ constructor(
 
     private fun lure(trap: MonkeyTrap) {
         val center = trap.boulder.coords
+        val monkey = MONKEY.asRSCM(RSCMType.NPC)
         val npc =
             npcRepo
                 .findAll(ZoneKey.from(center), zoneRadius = 1)
-                .filter { it.type.internalName == MONKEY_NAME && it.transmog == null && it.isSlotAssigned && it.isVisible }
+                .filter { it.id == monkey && it.transmog == null && it.isSlotAssigned && it.isVisible }
                 .filter { distance(it.coords, center) <= LURE_RANGE && traps.values.none { t -> t.lure?.npc == it.uid } }
                 .minByOrNull { distance(it.coords, center) } ?: return
         val side = sideTiles(trap).filter { !collision.isWalkBlocked(it) }.minByOrNull { distance(it, npc.coords) } ?: return
@@ -338,7 +339,7 @@ constructor(
         const val DISMOUNT = "loc.mm2_lab_dismount"
         const val GREEGREE = "obj.mm2_kruk_greegree"
         const val BANANA = "obj.banana"
-        const val MONKEY_NAME = "hunting_monkey"
+        const val MONKEY = "npc.hunting_monkey"
         val SANS_TAIL = listOf("npc.hunting_monkey_sans_tail_1", "npc.hunting_monkey_sans_tail_2", "npc.hunting_monkey_sans_tail_3")
         const val UNSET = "loc.hunting_monkeytrap_unset"
         const val SETTING = "loc.hunting_monkeytrap_setting"
