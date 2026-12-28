@@ -28,8 +28,13 @@ roguesden_guard_blinded = 65390
 [gamevals.bas]
 roguesden_balance = 20
 
+[gamevals.enum]
+roguesden_gallery_ladders = 65390
+
 [gamevals.dbtable]
 roguesden_section = 65390
+roguesden_trap = 65389
+roguesden_sweeper = 65388
 
 [gamevals.dbrow]
 roguesden_section_0 = 63499
@@ -45,3 +50,14 @@ roguesden_section_9 = 63457
 roguesden_section_10 = 63456
 roguesden_section_11 = 63455
 roguesden_section_12 = 63454
+roguesden_trap_floor_spikes = 63453
+roguesden_trap_spring_tile = 63452
+roguesden_trap_explosion = 63451
+roguesden_trap_wall_spikes = 63450
+roguesden_trap_poison_gas = 63449
+roguesden_trap_crusher = 63448
+roguesden_trap_spinning_blades = 63447
+roguesden_sweeper_pendulum = 63446
+roguesden_sweeper_timed_blade = 63445
+roguesden_sweeper_wall_scythe = 63439
+roguesden_sweeper_wall_saw = 63438

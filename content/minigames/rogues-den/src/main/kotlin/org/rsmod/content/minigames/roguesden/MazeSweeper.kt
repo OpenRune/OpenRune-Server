@@ -1,40 +1,23 @@
 package org.rsmod.content.minigames.roguesden
 
+import org.rsmod.api.table.RoguesdenSweeperRow
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.map.CoordGrid
 
 /** An obstacle that players dive past on their own as soon as they step up to it. */
-enum class MazeSweeper(
-    val loc: String,
-    val agility: Int,
-    val synth: String,
-    internal val swing: String? = null,
-    internal val inWall: Boolean = false,
-) {
-    Pendulum("loc.roguesden_trap_floor_pendulum", agility = 3, synth = "synth.player_dive"),
-    TimedBlade(
-        "loc.roguesden_trap_floor_timedblade",
-        agility = 3,
-        synth = "synth.rogue_timedblades_avoid",
-        swing = "seq.agilityarena_timedblades_spin2",
-    ),
+enum class MazeSweeper(rowName: String, private val inWall: Boolean = false) {
+    Pendulum("dbrow.roguesden_sweeper_pendulum"),
+    TimedBlade("dbrow.roguesden_sweeper_timed_blade"),
+    WallScythe("dbrow.roguesden_sweeper_wall_scythe", inWall = true),
+    WallSaw("dbrow.roguesden_sweeper_wall_saw", inWall = true);
 
-    // UNVERIFIED: the wiki only covers what the scythe costs. The rest follows the timed blade.
-    WallScythe(
-        "loc.roguesden_trap_wall_scytheblade",
-        agility = 10,
-        synth = "synth.rogue_scythe_avoid",
-        swing = "seq.rogue_wall_scythe",
-        inWall = true,
-    ),
-    WallSaw(
-        "loc.roguesden_trap_wall_saw",
-        agility = 3,
-        synth = "synth.rogue_timedblades_avoid",
-        swing = "seq.rogue_wall_saw",
-        inWall = true,
-    );
+    private val row = RoguesdenSweeperRow.getRow(rowName)
+
+    val loc: String = row.locGameval
+    internal val agility: Int = row.agility
+    internal val synth: String = row.synth
+    internal val swing: String? = row.swingSeqGameval
 
     /**
      * How a player on [from] gets past [sweeper], or `null` if it is not in their way. It blocks

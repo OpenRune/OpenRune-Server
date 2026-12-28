@@ -92,3 +92,20 @@ tradeable = false
 id = "obj.roguesden_kit"
 inherit = "obj.roguesden_kit"
 tradeable = false
+
+# The map links the tiles of these ladders to the level below, which puts them out of reach for
+# everyone in the gallery. They get a second ladder on the level that players are on, with the angle
+# given here. UNVERIFIED: how players get down there otherwise.
+[[enum]]
+isServerOnly = true
+id = "enum.roguesden_gallery_ladders"
+keyType = "COORDGRID"
+valueType = "INT"
+
+[enum.values]
+585503633 = 3 # 2968, 5009
+585814955 = 0 # 2987, 5035
+586273709 = 1 # 3015, 5037
+586503088 = 1 # 3029, 5040
+586584975 = 3 # 3034, 5007
+586961805 = 3 # 3057, 5005

@@ -1,10 +1,13 @@
 package org.rsmod.content.minigames.roguesden
 
+import dev.openrune.ServerCacheManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.content.minigames.roguesden.MazeSweeper.Dive
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -14,6 +17,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
 /** All obstacles stand where the maze has them. */
+@ResourceLock("ServerCacheManager")
 class MazeHazardShapeTest {
     @Test
     fun `players dive under a pendulum and step clear of it`() {
@@ -88,4 +92,12 @@ class MazeHazardShapeTest {
         )
 
     private fun tile(x: Int, z: Int) = CoordGrid(x, z, level = 1)
+
+    private companion object {
+        @JvmStatic
+        @BeforeAll
+        fun loadCache() {
+            ServerCacheManager.init(243).close()
+        }
+    }
 }

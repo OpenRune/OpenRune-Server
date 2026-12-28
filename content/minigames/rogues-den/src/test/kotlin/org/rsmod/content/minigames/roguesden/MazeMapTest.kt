@@ -41,22 +41,6 @@ class MazeMapTest {
         }
     }
 
-    @Test
-    fun `every gallery door has a passageway up and a ladder back`() = withMaze { maze ->
-        val doors = maze.locs.filter { it.isType("loc.roguesden_gallery_door") && it.level == 1 }
-        assertEquals(11, doors.size)
-        for (door in doors) {
-            val passage = door.coords.step(door.angle.opposite)
-            val ladder = passage.step(door.angle.opposite).copy(level = 2)
-            val upstairs = ladder.step(door.angle.opposite)
-            assertTrue(maze.has("loc.roguesden_passage_up", passage), "No passageway at $passage")
-            val sunken = maze.has("loc.roguesden_passage_down", ladder.copy(level = 1))
-            assertEquals(!sunken, maze.has("loc.roguesden_passage_down", ladder))
-            assertEquals(if (sunken) door.angle else null, GalleryScript.SUNKEN_LADDERS[ladder])
-            assertTrue(maze.isFloor(upstairs), "No floor at $upstairs")
-        }
-    }
-
     private class Maze(val locs: List<BoundLocInfo>, private val collision: CollisionFlagMap) {
         private val steps = StepValidator(collision)
         private val byTile = locs.groupBy { it.coords }

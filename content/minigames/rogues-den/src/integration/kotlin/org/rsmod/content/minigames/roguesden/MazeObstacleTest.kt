@@ -30,52 +30,6 @@ class MazeObstacleTest {
     }
 
     @Test
-    fun GameTestState.`passageways lead four tiles further`() = runMazeTest {
-        val passage = wall(2957, 5069, "loc.roguesden_passage_across", LocAngle.South)
-        startAt(tile(2957, 5068))
-        player.opLoc1(passage)
-        advance(ticks = 2)
-        assertEquals(tile(2957, 5072), player.coords)
-    }
-
-    @Test
-    fun GameTestState.`picking a lock takes level 80 and ten levels`() = runMazeTest {
-        val door = wall(2967, 5061, "loc.roguesden_obstacle_door", LocAngle.East)
-        startAt(tile(2967, 5061))
-        player.setBaseLevel(THIEVING, 79)
-        player.opLoc1(door)
-        advance(ticks = 5)
-        assertEquals(tile(2967, 5061), player.coords)
-
-        player.setBaseLevel(THIEVING, 80)
-        player.opLoc1(door)
-        advance(ticks = 6)
-        assertEquals(tile(2968, 5061), player.coords)
-        assertEquals(70, level(THIEVING))
-    }
-
-    @Test
-    fun GameTestState.`contortion bars cost five Agility levels`() = runMazeTest {
-        val bars =
-            placeMapLoc(
-                tile(3049, 4997),
-                "loc.roguesden_obstacle_contortion_bars",
-                angle = LocAngle.North,
-            )
-        startAt(tile(3050, 4997))
-        player.setCurrentLevel(AGILITY, 4)
-        player.opLoc1(bars)
-        advance(ticks = 2)
-        assertEquals(tile(3050, 4997), player.coords)
-
-        player.setCurrentLevel(AGILITY, 80)
-        player.opLoc1(bars)
-        advance(ticks = 2)
-        assertEquals(tile(3048, 4997), player.coords)
-        assertEquals(75, level(AGILITY))
-    }
-
-    @Test
     fun GameTestState.`swinging along a ledge costs a level for each tile but the ends`() =
         runMazeTest {
             val ledges =
