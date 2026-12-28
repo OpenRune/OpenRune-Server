@@ -21026,7 +21026,7 @@ wanderRange = 10
 "param.attack_anim"="seq.bear_rework_attack"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
-"param.deathanim_delay"=5
+"param.deathanim_delay"=4
 
 [[npc]]
 id = "npc.crystal_bear_hm"
@@ -21038,7 +21038,7 @@ wanderRange = 10
 "param.attack_anim"="seq.bear_rework_attack"
 "param.death_anim"="seq.bear_rework_death"
 "param.npc_attack_type"="category.attacktype_slash"
-"param.deathanim_delay"=5
+"param.deathanim_delay"=4
 
 [[npc]]
 id = "npc.crystal_dragon"

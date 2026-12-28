@@ -159,8 +159,8 @@ constructor(
         if (curse == null || target.stat(drained) < target.statBase(drained)) {
             return null
         }
-        // UNVERIFIED: roughly three in four of the recorded casts on an undrained stat were curses.
-        return curse.takeIf { random.of(maxExclusive = 4) != 0 }
+        // UNVERIFIED: 10 of the 28 recorded casts on an undrained stat were curses.
+        return curse.takeIf { random.of(maxExclusive = 3) == 0 }
     }
 
     private fun StandardNpcAccess.castCurse(

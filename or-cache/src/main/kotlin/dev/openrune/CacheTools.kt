@@ -40,9 +40,9 @@ import dev.openrune.pack.PluginPacks
 import dev.openrune.tables.CollectionLogCategoriesTable
 import dev.openrune.tables.DidYouKnow
 import dev.openrune.tables.EnchantedBoltsTable
-import dev.openrune.tables.NpcCursesTable
 import dev.openrune.tables.GauntletRoomSlotsTable
 import dev.openrune.tables.InstanceSettingsTable
+import dev.openrune.tables.NpcCursesTable
 import dev.openrune.tables.PickableObjects
 import dev.openrune.tables.SettingConfigs
 import dev.openrune.tables.ShopCurrencyTable
