@@ -273,12 +273,29 @@ class PortTasksTest {
     @Test
     fun GameTestState.`a port reward bag opens into its table's loot`() =
         runPortTest {
-            val bag = "obj.port_task_lootsack_t0_ardougne".asRSCM(RSCMType.OBJ)
-            player.inv[0] = InvObj(bag, 1)
+            player.inv[0] = InvObj(REWARD_BAG.asRSCM(RSCMType.OBJ), 1)
             player.withProtectedAccess { opHeld1(0) }
             advance(1)
-            assertTrue(player.inv.indices.none { player.inv[it]?.id == bag })
-            assertEquals(1, player.inv.indices.count { player.inv[it] != null })
+            val loot = player.inv.indices.mapNotNull { player.inv[it] }.single()
+            assertEquals("obj.cert_uncut_sapphire".asRSCM(RSCMType.OBJ), loot.id)
+            assertEquals(10, loot.count)
+        }
+
+    @Test
+    fun GameTestState.`a port reward bag stays shut without room for its loot`() =
+        runPortTest {
+            // Opening one of two bags frees no slot.
+            player.inv[0] = InvObj(REWARD_BAG.asRSCM(RSCMType.OBJ), 2)
+            for (slot in 1 until player.inv.size) {
+                player.inv[slot] = InvObj("obj.bones".asRSCM(RSCMType.OBJ), 1)
+            }
+            val before = player.inv.indices.map { player.inv[it] }
+            player.withProtectedAccess { opHeld1(0) }
+            val sent = client.mapOf(MessageGame::message).toMutableList()
+            advance(1)
+            sent += client.mapOf(MessageGame::message)
+            assertTrue("You don't have enough inventory space." in sent) { sent.toString() }
+            assertEquals(before, player.inv.indices.map { player.inv[it] })
         }
 
     @Test
@@ -406,6 +423,8 @@ class PortTasksTest {
         }
 
     private companion object {
+        /** Cairn Isle's tiny bag always holds the same ten noted sapphires. */
+        const val REWARD_BAG = "obj.port_task_lootsack_t0_cairn_isle"
         const val COINS = 995
         const val SCRIPT_ADD_CUSTOM_LOOT = 7198
         val LOOT_SCRIPTS = listOf(7197, SCRIPT_ADD_CUSTOM_LOOT)
