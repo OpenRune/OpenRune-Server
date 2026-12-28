@@ -2674,7 +2674,6 @@ internal fun ChartingSpotRows.spots11() {
             "This puzzle just has the one answer.",
         ),
         answers = listOf(
-            
             listOf("obj.woodplank", "obj.plank_oak", "obj.plank_teak", "obj.plank_mahogany", "obj.plank_camphor", "obj.plank_ironwood", "obj.plank_rosewood"),
         ),
     )
