@@ -17,6 +17,8 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.content.skills.sailing.BoatSelection.selectBoat
+import org.rsmod.content.skills.sailing.BoatSelectionMode
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.CrewManagementClosed
 import org.rsmod.content.skills.sailing.PlayerBoats
@@ -141,19 +143,27 @@ constructor(
         }
     }
 
-    // TODO(content): the Move Cargo to Bank window. Its question and the lines are Jobless Jim's
-    // from the wiki's transcript; other crewmates say his lines until theirs are known.
+    // TODO(content): the lines are Jobless Jim's from the wiki's transcript; other crewmates say
+    // them until theirs are known.
     private suspend fun Dialogue.bankCargo(dock: Npc) {
         val port = SailingPorts.all.firstOrNull { it.landing.chebyshevDistance(dock.coords) <= DOCK_RANGE }
-        val owned = PlayerBoats.get(player, player.vars[LAST_BOAT])?.takeIf { port != null && it.portId == port.portId }
-        val hold = owned?.let { CargoHold.inventory(player, it.slot) }?.takeIf(CargoHold::hasBankable)
-        if (port == null || owned == null || hold == null) {
+        if (port == null || PlayerBoats.at(player, port).none { hasBankable(it.slot) }) {
             chatNpc(neutral, "Yer hold's already empty, Cap'n.")
             return
         }
         if (!hasDepositBox(port)) {
             // UNVERIFIED: no capture at a dock without a deposit box.
             access.mes("There's no bank deposit box at this dock for your crew to use.")
+            return
+        }
+        val slot = access.selectBoat(BoatSelectionMode.BankCargo, port) ?: return
+        val owned = PlayerBoats.at(player, port).firstOrNull { it.slot == slot }
+        if (owned == null) {
+            access.mes("You can't choose that boat at the moment.")
+            return
+        }
+        if (!hasBankable(slot)) {
+            chatNpc(neutral, "Yer hold's already empty, Cap'n.")
             return
         }
         val crew = Crew.sailing(player, Crew.capacity(owned.type)).map { it.second }
@@ -167,12 +177,14 @@ constructor(
         }
         chatNpc(happy, "Time to earn me shorts...")
         mesbox("Your crew start moving the contents of the cargo hold...")
-        if (CargoHold.bank(player, hold)) {
+        if (CargoHold.bank(player, CargoHold.inventory(player, slot))) {
             chatNpc(happy, "Yep, yer cargo hold's barren now. All's in yer' bank.")
         } else {
             chatNpc(neutral, "Bank be a dead fiddle 'n all that. They didn't take anything from your cargo hold.")
         }
     }
+
+    private fun Dialogue.hasBankable(slot: Int): Boolean = CargoHold.hasBankable(CargoHold.inventory(player, slot))
 
     /** Whether a bank deposit box stands near the port's landing, as the crew need one to bank. */
     private fun hasDepositBox(port: SailingPort): Boolean {
@@ -1085,7 +1097,6 @@ constructor(
         }
 
         const val INTERFACE = "interface.sailing_crew"
-        const val LAST_BOAT = "varbit.sailing_last_personal_boat_boarded"
         const val BANK_CARGO_DECKHANDINESS = 2
         const val DOCK_RANGE = 16
         const val ZONE_SIZE = 8
