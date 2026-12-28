@@ -33,7 +33,7 @@ dependencies {
     integrationImplementation(projects.content.interfaces.bank)
     integrationImplementation(projects.content.interfaces.omnishop)
     integrationImplementation(projects.content.other.consumables)
-    integrationImplementation(projects.content.other.treasureTrails)
+    integrationRuntimeOnly(projects.content.other.treasureTrails)
     integrationImplementation(projects.content.drops)
     integrationImplementation(projects.content.areas.city.karamja)
     integrationImplementation(projects.server.services)

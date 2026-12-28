@@ -26,7 +26,6 @@ import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
-import org.rsmod.content.other.treasuretrails.TreasureTrailsScript
 import org.rsmod.content.quest.manager.QuestRequirementMode
 import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -79,7 +78,7 @@ class SalvagingTest {
 
     @Test
     fun GameTestState.`a clue roll at the clue limit still gives the salvage's normal loot`() =
-        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), TreasureTrailsScript::class) { drops ->
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
             val policy = QuestRequirements.activePolicy()
             try {
                 // With X Marks the Spot done, clues come in scroll boxes.
