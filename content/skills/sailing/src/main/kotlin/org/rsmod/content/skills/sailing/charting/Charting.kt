@@ -163,13 +163,9 @@ public object Charting {
     public fun blue(text: String): String = "<col=0090bc>$text</col>"
 
     /** The bonus for fully charting a sea or group, by its XP level (the Wiki's table). */
-    public fun seaBonusXp(sea: ChartingSea): Int {
-        val level = if (sea.xpLevel > 0) sea.xpLevel else sea.level
-        val table = ChartingData.seaBonusXp
-        return (table.lastOrNull { it.first <= level } ?: table.first()).second
-    }
+    public fun seaBonusXp(sea: ChartingSea): Int = ChartingData.seaBonusXp(if (sea.xpLevel > 0) sea.xpLevel else sea.level)
 
-    public fun xpFor(spot: ChartingSpot): Int = ChartingData.xp[spot.type.key] ?: 0
+    public fun xpFor(spot: ChartingSpot): Int = ChartingData.xp(spot.type)
 
     /**
      * Charts a task as every kind does on success: its own [lines], its bit, the
@@ -281,7 +277,7 @@ public object Charting {
 
     public class Claim(public val owed: Boolean, public val oceans: List<ChartingSea>, public val full: Boolean) {
         public val xp: Int =
-            oceans.sumOf { ChartingData.oceanBonusXp[it.key] ?: 0 } + if (full) ChartingData.FULL_BONUS_XP else 0
+            oceans.sumOf { ChartingData.oceanBonusXp(it) } + if (full) ChartingData.FULL_BONUS_XP else 0
     }
 
     /**
@@ -370,7 +366,7 @@ public object Charting {
                     hint = string(row, "dbcol.sailing_charting_core:hint"),
                     sea = seas[col("sailing_sea") ?: -1],
                     repeatXp = col("give_repeat_xp") == 1,
-                    data = ChartingData.spots[key] ?: ChartingSpotData(location = null),
+                    data = ChartingData.spots[row] ?: ChartingSpotData(location = null),
                 )
             out[spot.uid] = spot
             spot.sea?.spots?.add(spot)
