@@ -14,7 +14,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.QuestRow
-import org.rsmod.api.table.sailing.SailingCrewRow
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.crew.Crew
@@ -40,7 +39,7 @@ class CargoBankingTest {
     }
 
     @Test
-    fun GameTestState.`saying yes banks the chosen boat's hold and keeps what can't be banked`() = runBankingTest { holds ->
+    fun GameTestState.`saying yes banks the last sailed boat's hold and keeps what can't be banked`() = runBankingTest { holds ->
         val jim = Crew.byKey("generic_1")
         waitWith(jim)
         bankCargo(jim, option = 1)
@@ -54,10 +53,38 @@ class CargoBankingTest {
     }
 
     @Test
-    fun GameTestState.`the boat chosen in the window is the one that gets banked`() = runBankingTest { holds ->
+    fun GameTestState.`bank cargo follows the last sailed boat, not the first`() = runBankingTest { holds ->
         val jim = Crew.byKey("generic_1")
         waitWith(jim)
-        bankCargo(jim, option = 1, boat = 2)
+        lastSailed(2)
+        bankCargo(jim, option = 1)
+
+        assertEquals(50, holds.first.count("obj.mcannonball"))
+        assertEquals(0, holds.second.count("obj.bronze_cannonball"))
+        assertEquals(30, bank().count("obj.bronze_cannonball"))
+    }
+
+    @Test
+    fun GameTestState.`bank cargo leaves the other boats alone when the last sailed one is elsewhere`() = runBankingTest { holds ->
+        val jim = Crew.byKey("generic_1")
+        waitWith(jim)
+        PlayerBoats.markLost(player, 1)
+        player.opNpc3(dockNpc(jim))
+        advance(5)
+
+        assertFalse(player.ui.containsModal("interface.chatmenu"))
+        assertFalse(player.ui.containsModal(BoatSelection.INTERFACE))
+        assertEquals(50, holds.first.count("obj.mcannonball"))
+        assertEquals(30, holds.second.count("obj.bronze_cannonball"))
+    }
+
+    @Test
+    fun GameTestState.`asking in conversation banks the boat chosen in the window`() = runBankingTest { holds ->
+        val jim = Crew.byKey("generic_1")
+        waitWith(jim)
+        askAboutCargo(jim)
+        chooseBoat(2)
+        answer(option = 1)
 
         assertEquals(50, holds.first.count("obj.mcannonball"))
         assertEquals(0, holds.second.count("obj.bronze_cannonball"))
@@ -68,13 +95,14 @@ class CargoBankingTest {
     fun GameTestState.`closing the window without choosing a boat banks nothing`() = runBankingTest { holds ->
         val jim = Crew.byKey("generic_1")
         waitWith(jim)
-        player.opNpc3(dockNpc(jim))
+        askAboutCargo(jim)
         awaitWindow()
         player.ifClose()
         advance(2)
 
         assertFalse(player.ui.containsModal("interface.chatmenu"))
         assertEquals(50, holds.first.count("obj.mcannonball"))
+        assertEquals(30, holds.second.count("obj.bronze_cannonball"))
         assertEquals(0, bank().count("obj.mcannonball"))
     }
 
@@ -91,13 +119,12 @@ class CargoBankingTest {
 
     @Test
     fun GameTestState.`a crew with nobody handy enough on deck banks nothing`() = runBankingTest { holds ->
-        val weak = Crew.ALL.filter { crew -> deckhandiness(crew) < 2 }
+        val weak = Crew.ALL.filter { crew -> crew.deckhandiness < 2 }
         assumeTrue(weak.isNotEmpty()) { "Every crewmate has Deckhandiness 2 or more" }
         VarPlayerIntMapSetter.set(player, WHIRLPOOL_SURPRISE, 0)
         clearCrew()
         waitWith(weak.first())
         player.opNpc3(dockNpc(weak.first()))
-        chooseBoat(1)
         advanceUntilMessage("Your crew needs a Deckhandiness of at least 2 to bank your cargo.")
 
         assertMessageNotSent("There's no bank deposit box at this dock for your crew to use.")
@@ -107,8 +134,8 @@ class CargoBankingTest {
 
     @Test
     fun GameTestState.`one handy crewmate aboard is enough even when the one on the dock isn't`() = runBankingTest { holds ->
-        val weak = Crew.ALL.firstOrNull { deckhandiness(it) < 2 }
-        val handy = Crew.ALL.firstOrNull { deckhandiness(it) >= 2 }
+        val weak = Crew.ALL.firstOrNull { it.deckhandiness < 2 }
+        val handy = Crew.ALL.firstOrNull { it.deckhandiness >= 2 }
         assumeTrue(weak != null && handy != null) { "No crewmate pair for this case" }
         VarPlayerIntMapSetter.set(player, WHIRLPOOL_SURPRISE, 0)
         clearCrew()
@@ -126,8 +153,9 @@ class CargoBankingTest {
             "Message not sent: $text"
         }
 
-    private fun deckhandiness(crew: Crewmate): Int =
-        SailingCrewRow.all().firstOrNull { it.uniqueId == crew.id }?.statDeckhandiness ?: 1
+    private fun GameTestScope.lastSailed(boat: Int) {
+        VarPlayerIntMapSetter.set(player, "varbit.sailing_last_personal_boat_boarded", boat)
+    }
 
     private fun GameTestScope.clearCrew() {
         for (slot in 0 until Crew.MAX_SLOTS) {
@@ -145,11 +173,27 @@ class CargoBankingTest {
         player.activeCoroutine?.resumeWith(ResumePauseButtonInput("component.sailing_boat_selection:boats_click_layer", slot))
     }
 
-    private fun GameTestScope.bankCargo(crew: Crewmate, option: Int, boat: Int = 1) {
+    private fun GameTestScope.bankCargo(crew: Crewmate, option: Int) {
         player.opNpc3(dockNpc(crew))
-        chooseBoat(boat)
+        answer(option)
+    }
+
+    /** Talks to [crew] on the dock up to the boat selection window. */
+    private fun GameTestScope.askAboutCargo(crew: Crewmate) {
+        player.opNpc1(dockNpc(crew))
+        advanceUntil({ player.ui.containsModal("interface.chat_left") }, timeoutTicks = 5)
+        player.activeCoroutine?.resumeWith(ResumePauseButtonInput("component.chat_left:continue", -1))
+        chooseOption(1)
+    }
+
+    private fun GameTestScope.chooseOption(option: Int) {
         advanceUntil({ player.ui.containsModal("interface.chatmenu") }, timeoutTicks = 5)
         player.activeCoroutine?.resumeWith(ResumePauseButtonInput("component.chatmenu:options", option))
+    }
+
+    /** Answers the crew's yes or no, then reads what they say. */
+    private fun GameTestScope.answer(option: Int) {
+        chooseOption(option)
         repeat(10) {
             advance(1)
             val coroutine = player.activeCoroutine ?: return
@@ -197,6 +241,7 @@ class CargoBankingTest {
             second[0] = InvObj("obj.bronze_cannonball", 30)
             bank().indices.forEach { bank()[it] = null }
             VarPlayerIntMapSetter.set(player, "varbit.bank_capacity", 800)
+            lastSailed(1)
             body(first to second)
         }
 

@@ -1,0 +1,79 @@
+[[spawn]]
+npc = "npc.sailing_crew_captain_siad_recruited"
+coords = "0_47_46_44_35"
+
+[[spawn]]
+npc = "npc.sailing_crew_fremennik_recruited"
+coords = "0_47_46_57_35"
+
+[[spawn]]
+npc = "npc.sailing_crew_fremennik_unrecruited"
+coords = "0_40_60_57_3"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_1_recruited"
+coords = "0_47_46_54_30"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_1_unrecruited"
+coords = "0_47_50_43_56"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_2"
+coords = "0_47_46_39_26"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_3_recruited"
+coords = "0_47_46_36_32"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_3_unrecruited"
+coords = "0_41_49_29_29"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_4_recruited"
+coords = "0_47_46_40_30"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_4_unrecruited"
+coords = "0_43_49_44_27"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_5_recruited"
+coords = "0_47_46_47_27"
+
+[[spawn]]
+npc = "npc.sailing_crew_generic_5_unrecruited"
+coords = "0_43_53_51_20"
+
+[[spawn]]
+npc = "npc.sailing_crew_ghost_jenkins_recruited"
+coords = "0_47_46_40_50"
+
+[[spawn]]
+npc = "npc.sailing_crew_ghost_jenkins_unrecruited"
+coords = "0_44_50_36_35"
+
+[[spawn]]
+npc = "npc.sailing_crew_manager"
+coords = "0_29_51_26_37"
+
+[[spawn]]
+npc = "npc.sailing_crew_manager"
+coords = "0_47_46_50_31"
+
+[[spawn]]
+npc = "npc.sailing_crew_spirit_angler_recruited"
+coords = "0_47_46_32_54"
+
+[[spawn]]
+npc = "npc.sailing_crew_spirit_angler_unrecruited"
+coords = "0_49_44_47_32"
+
+[[spawn]]
+npc = "npc.sailing_crew_werewolf_recruited"
+coords = "0_47_46_35_40"
+
+[[spawn]]
+npc = "npc.sailing_crew_werewolf_unrecruited"
+coords = "0_54_49_35_53"
