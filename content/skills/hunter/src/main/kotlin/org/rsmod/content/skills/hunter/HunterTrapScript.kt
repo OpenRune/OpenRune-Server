@@ -400,12 +400,13 @@ constructor(
         trap.approach = null
         if (npc == null || !npc.isSlotAssigned || !npc.isVisible) return
         npc.defaultMode()
-        if (trap.kind.snare) npc.teleport(collision, scatterTile(trap.coords))
+        if (trap.kind.snare) scatter(npc)
     }
 
-    private fun scatterTile(from: CoordGrid): CoordGrid {
-        val tile = random.of(from, SCATTER_RANGE)
-        return if (collision.isWalkBlocked(tile) || traps.containsKey(tile)) from else tile
+    private fun scatter(npc: Npc) {
+        val tile = random.of(npc.coords, SCATTER_RANGE)
+        if (tile == npc.coords || collision.isWalkBlocked(tile) || traps.containsKey(tile)) return
+        npc.teleport(collision, tile)
     }
 
     internal fun catchWithoutLure(trap: Trap, creature: Creature, loc: String): Boolean {
