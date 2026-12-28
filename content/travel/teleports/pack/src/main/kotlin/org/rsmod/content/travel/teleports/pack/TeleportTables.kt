@@ -272,6 +272,13 @@ object TeleportTables {
                         quests = listOf("quest_icthlarinslittlehelper"),
                     ),
                 ),
+            "eagle" to
+                listOf(
+                    Destination("Eagles' Peak", 2026, 4958, level = 3),
+                    Destination("Rellekka Hunter area", 2725, 10204),
+                    Destination("Uzer Hunter area", 3425, 9567),
+                    Destination("Feldip Hunter area", 2520, 9319),
+                ),
             "lovakengj_minecart" to
                 listOf(
                     Destination("Arceuus", 1670, 3833),

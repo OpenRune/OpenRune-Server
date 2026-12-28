@@ -1,5 +1,6 @@
 package org.rsmod.content.travel.teleports
 
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onIfModalButton
@@ -85,6 +86,7 @@ class GliderScript : PluginScript() {
         telejump(stops[destination].coords)
         delay(LANDED_TICKS)
         player.previousDestination = destination
+        publish(PlayerActivityEvent(player, "glider:${stops[destination].name}"))
         fadeOverlay(FADE_COLOUR, 0, FADE_COLOUR, 255, FADE_CYCLES)
         delay(1)
         vars[JOURNEY] = NO_JOURNEY

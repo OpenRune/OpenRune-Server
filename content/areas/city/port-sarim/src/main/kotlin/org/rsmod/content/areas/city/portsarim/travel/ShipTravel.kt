@@ -1,5 +1,6 @@
 package org.rsmod.content.areas.city.portsarim.travel
 
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.map.CoordGrid
 
@@ -23,6 +24,7 @@ internal suspend fun ProtectedAccess.sailFerry(dest: CoordGrid, destName: String
     fadeIn()
     minimapReset()
     closeFadeOverlay(cycles = 2)
+    publish(PlayerActivityEvent(player, "ship:$destName"))
 }
 
 /** Veos's longer voyages to Kourend, which land the player on the ship's deck. */
@@ -36,6 +38,7 @@ internal suspend fun ProtectedAccess.sailVoyage(dest: CoordGrid, destName: Strin
     delay(1)
     fadeIn()
     closeFadeOverlay(cycles = 3)
+    publish(PlayerActivityEvent(player, "ship:$destName"))
 }
 
 internal fun ProtectedAccess.payFare(fare: Int): Boolean =

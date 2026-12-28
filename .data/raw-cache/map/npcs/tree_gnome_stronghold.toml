@@ -1487,10 +1487,6 @@ npc = "npc.zep_assist_gno_replacement"
 coords = "0_38_54_48_1"
 
 [[spawn]]
-npc = "npc.zep_assist_gno_replacement_vis"
-coords = "0_38_54_47_3"
-
-[[spawn]]
 npc = "npc.zep_multi_assistant_gno"
 coords = "0_38_54_48_2"
 

@@ -6,10 +6,14 @@ import dev.openrune.types.BasType
 import dev.openrune.types.aconverted.interf.IfSubType
 import kotlin.math.atan2
 import kotlin.math.roundToInt
+import org.rsmod.api.invtx.InvCost
+import org.rsmod.api.invtx.invConsume
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.content.travel.teleports.RouteTravel.travelFromHub
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -48,8 +52,24 @@ class MagicCarpetScript : PluginScript() {
             networks,
             MENU_TITLE,
             depart = { "You climb onto the magic carpet and fly to $it." },
-            travel = { stop, message -> fly(stop.coords, message) },
+            travel = { stop, message ->
+                if (actionDelay > mapClock || !payFare()) {
+                    return@travelFromHub
+                }
+                fly(stop.coords, message)
+                if (coords == stop.coords) {
+                    publish(PlayerActivityEvent(player, "carpet:${stop.name}"))
+                }
+            },
         )
+
+    private fun ProtectedAccess.payFare(): Boolean {
+        if (!chargeFare(player)) {
+            mes("You need ${fare(player)} coins to travel by magic carpet.")
+            return false
+        }
+        return true
+    }
 
     /**
      * Rises on the carpet, glides in a straight line one hop per tick (over cliffs and water, as
@@ -115,10 +135,26 @@ class MagicCarpetScript : PluginScript() {
         return (angle.roundToInt() + FULL_TURN) % FULL_TURN
     }
 
-    private companion object {
+    internal companion object {
         private val NETWORKS = listOf("carpet_shantay", "carpet_pollnivneach")
         private const val MENU_TITLE = "Where would you like to travel to?"
         private val MERCHANTS = (1..8).map { "npc.magic_carpet_seller$it" }
+
+        const val FARE = 200
+        const val CHARMED_FARE = 100
+
+        fun fare(player: Player): Int =
+            when {
+                player.vars["varbit.desert_hard_reward"] != 0 -> 0
+                "obj.ring_of_charos_unlocked" in player.worn -> CHARMED_FARE
+                else -> FARE
+            }
+
+        fun chargeFare(player: Player): Boolean {
+            val fare = fare(player)
+            val coins = InvCost("obj.coins".asRSCM(RSCMType.OBJ), fare)
+            return fare == 0 || player.invConsume(player.inv, listOf(coins)).success
+        }
 
         private const val RAISE = "seq.carpet_raise"
         private const val FLYING = "seq.carpet_flying"

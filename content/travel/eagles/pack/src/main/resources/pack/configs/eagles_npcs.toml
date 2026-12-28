@@ -1,0 +1,6 @@
+[[npc]]
+id = "npc.eaglepeak_desert_boulder"
+inherit = "npc.eaglepeak_desert_boulder"
+moveRestrict = "NoMove"
+blockWalk = "All"
+wanderRange = 0

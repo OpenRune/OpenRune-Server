@@ -1,0 +1,62 @@
+[gamevals.dbtable]
+balloon_stop = 57400
+balloon_journey = 57401
+balloon_log = 57402
+
+[gamevals.dbrow]
+balloon_stop_entrana = 57410
+balloon_stop_taverley = 57411
+balloon_stop_crafting = 57412
+balloon_stop_varrock = 57413
+balloon_stop_castlewars = 57414
+balloon_stop_grandtree = 57415
+balloon_log_logs = 57416
+balloon_log_oak = 57417
+balloon_log_willow = 57418
+balloon_log_yew = 57419
+balloon_log_magic = 57420
+balloon_journey_entrana_taverley = 57430
+balloon_journey_taverley_entrana = 57431
+balloon_journey_entrana_crafting = 57432
+balloon_journey_crafting_entrana = 57433
+balloon_journey_entrana_varrock = 57434
+balloon_journey_varrock_entrana = 57435
+balloon_journey_entrana_grandtree = 57436
+balloon_journey_grandtree_entrana = 57437
+balloon_journey_entrana_castlewars = 57438
+balloon_journey_castlewars_entrana = 57439
+balloon_journey_varrock_crafting = 57440
+balloon_journey_crafting_varrock = 57441
+balloon_journey_varrock_taverley = 57442
+balloon_journey_taverley_varrock = 57443
+balloon_journey_taverley_crafting = 57444
+balloon_journey_crafting_taverley = 57445
+balloon_journey_taverley_castlewars = 57446
+balloon_journey_castlewars_taverley = 57447
+balloon_journey_crafting_castlewars = 57448
+balloon_journey_castlewars_crafting = 57449
+balloon_journey_varrock_castlewars = 57450
+balloon_journey_castlewars_varrock = 57451
+balloon_journey_grandtree_castlewars = 57452
+balloon_journey_castlewars_grandtree = 57453
+balloon_journey_grandtree_crafting = 57454
+balloon_journey_crafting_grandtree = 57455
+balloon_journey_taverley_grandtree = 57456
+balloon_journey_grandtree_taverley = 57457
+balloon_journey_varrock_grandtree = 57458
+balloon_journey_grandtree_varrock = 57459
+
+[gamevals.varp]
+balloon_log_storage = 57400
+balloon_log_storage_2 = 57401
+
+[gamevals.varbit]
+balloon_stored_logs = 57400
+balloon_stored_oak_logs = 57401
+balloon_stored_willow_logs = 57402
+balloon_stored_yew_logs = 57403
+balloon_stored_magic_logs = 57404
+balloon_storage_first = 57405
+
+[gamevals.models]
+zep_interface_balloon = 19485

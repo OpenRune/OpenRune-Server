@@ -1484,3 +1484,7 @@ coords = "0_50_50_11_25"
 
 ## Zeke End
 
+
+[[spawn]]
+npc = "npc.mikasi_lumbridge_diary"
+coords = "0_50_50_33_14"

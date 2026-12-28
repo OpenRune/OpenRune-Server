@@ -699,10 +699,6 @@ npc = "npc.zandar_horfyre"
 coords = "2_45_52_25_6"
 
 [[spawn]]
-npc = "npc.zep_assist_tav"
-coords = "0_45_53_57_30"
-
-[[spawn]]
 npc = "npc.zep_multi_piccard"
 coords = "0_45_53_58_30"
 

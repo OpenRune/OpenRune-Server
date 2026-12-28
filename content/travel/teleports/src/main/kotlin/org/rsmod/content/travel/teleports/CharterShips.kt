@@ -5,6 +5,7 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import java.util.Locale
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpNpc1
@@ -151,6 +152,9 @@ object CharterShips {
         minimapHideMap()
         delay(LAND_TICKS)
         telejump(dock)
+        origin?.let {
+            publish(PlayerActivityEvent(player, "charter_from:${it.charteringDestinationName}"))
+        }
         delay(1)
         minimapReset()
         fadeOverlay(0, 0, 0, 255, FADE_CYCLES)

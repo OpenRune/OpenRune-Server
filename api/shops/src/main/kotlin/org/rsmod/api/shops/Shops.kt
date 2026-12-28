@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvScope
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.output.ClientScripts.interfaceInvInit
 import org.rsmod.api.player.output.ClientScripts.shopMainInit
 import org.rsmod.api.player.output.runClientScript
@@ -132,6 +133,7 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
             eventBus = eventBus,
         )
         shopMainInit(player, shopInv.type, title)
+        eventBus.publish(PlayerActivityEvent(player, "shop:$title"))
         player.ifSetEvents(
             "component.shopmain:items",
             1..shopInv.size,

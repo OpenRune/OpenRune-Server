@@ -1,0 +1,414 @@
+id = 5
+name = "Desert"
+started = "varbit.started_desert_diary"
+taskmaster = "npc.jarr_desert_diary"
+
+[[tier]]
+name = "Easy"
+count = "varbit.desert_easy_count"
+complete = "varbit.desert_diary_easy_complete"
+claimed = "varbit.desert_easy_reward"
+reward = "obj.desert_amulet_easy"
+lamp = "obj.diary_easy_lamp"
+
+[[tier.task]]
+text = "Catch a Golden Warbler."
+varp = "varp.desert_achievement_diary"
+bit = 1
+
+[[tier.task]]
+text = "Mine 5 clay in the north-eastern desert."
+varp = "varp.desert_achievement_diary"
+bit = 2
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.clay"
+box = [[3405, 3150, 3435, 3175]]
+counter = "varbit.diary_desert_easy_2"
+count = 5
+
+[[tier.task]]
+text = "Enter the Kalphite Hive."
+varp = "varp.desert_achievement_diary"
+bit = 3
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3454, 9473, 3520, 9531]]
+
+[[tier.task]]
+text = "Enter the Desert with a set of Desert robes equipped."
+varp = "varp.desert_achievement_diary"
+bit = 4
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3127, 2749, 3519, 3115]]
+wearing = [["obj.desert_shirt"], ["obj.desert_robe"], ["obj.desert_boots"]]
+
+[[tier.task]]
+text = "Kill a Vulture"
+varp = "varp.desert_achievement_diary"
+bit = 5
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Vulture"
+
+[[tier.task]]
+text = "Have the Nardah Herbalist clean a Herb for you."
+varp = "varp.desert_achievement_diary"
+bit = 6
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "herbs_cleaned:Zahur"
+
+[[tier.task]]
+text = "Collect 5 Potato Cactus from the Kalphite Hive."
+varp = "varp.desert_achievement_diary"
+bit = 7
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.cactus_potato"
+box = [[3454, 9473, 3520, 9531]]
+counter = "varbit.diary_desert_easy_7"
+count = 5
+
+[[tier.task]]
+text = "Sell some artefacts to Simon Templeton."
+varp = "varp.desert_achievement_diary"
+bit = 8
+
+[[tier.task]]
+text = "Open the Sarcophagus in the first room of Pyramid Plunder"
+varp = "varp.desert_achievement_diary"
+bit = 9
+
+[[tier.task]]
+text = "Cut a desert cactus open to fill a waterskin."
+varp = "varp.desert_achievement_diary"
+bit = 10
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "cactus_water"
+
+[[tier.task]]
+text = "Travel from the Shantay Pass to Pollnivneach by Magic Carpet."
+varp = "varp.desert_achievement_diary"
+bit = 11
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "carpet:Pollnivneach"
+box = [[3340, 2990, 3360, 3010]]
+
+[[tier]]
+name = "Medium"
+count = "varbit.desert_med_count"
+complete = "varbit.desert_diary_medium_complete"
+claimed = "varbit.desert_medium_reward"
+reward = "obj.desert_amulet_medium"
+lamp = "obj.diary_med_lamp"
+
+[[tier.task]]
+text = "Climb to the summit of the Agility Pyramid."
+varp = "varp.desert_achievement_diary"
+bit = 12
+
+[[tier.task]]
+text = "Slay a desert lizard."
+varp = "varp.desert_achievement_diary"
+bit = 13
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = ["Desert Lizard", "Small Lizard", "Lizard"]
+box = [[3127, 2749, 3519, 3115]]
+
+[[tier.task]]
+text = "Catch an Orange Salamander."
+varp = "varp.desert_achievement_diary"
+bit = 14
+
+[[tier.task]]
+text = "Steal a feather from the Desert Phoenix."
+varp = "varp.desert_achievement_diary"
+bit = 15
+
+[[tier.task]]
+text = "Travel to Uzer via Magic Carpet."
+varp = "varp.desert_achievement_diary"
+bit = 16
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "carpet:Uzer"
+
+[[tier.task]]
+text = "Travel to the Desert via Eagle."
+varp = "varp.desert_achievement_diary"
+bit = 17
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "eagle:Uzer Hunter area"
+
+[[tier.task]]
+text = "Pray at the Elidinis statuette in Nardah"
+varp = "varp.desert_achievement_diary"
+bit = 18
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "elidinis_statuette"
+
+[[tier.task]]
+text = "Create a combat potion in the desert."
+varp = "varp.desert_achievement_diary"
+bit = 19
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.3dosecombat"
+box = [[3127, 2749, 3519, 3115]]
+
+[[tier.task]]
+text = "Teleport to Enakhra's Temple with the Camulet."
+varp = "varp.desert_achievement_diary"
+bit = 20
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "item_teleport:Enakhra's Temple"
+
+[[tier.task]]
+text = "Visit the Genie."
+varp = "varp.desert_achievement_diary"
+bit = 21
+
+[[tier.task.step]]
+trigger = "enter"
+box = [[3367, 9298, 3378, 9324]]
+
+[[tier.task]]
+text = "Teleport to Pollnivneach with a redirected teleport to house tablet."
+varp = "varp.desert_achievement_diary"
+bit = 22
+
+[[tier.task]]
+text = "Chop some Teak Logs near Uzer."
+varp = "varp.desert_achievement_diary"
+bit = 23
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.teak_logs"
+box = [[3495, 3060, 3525, 3090]]
+
+[[tier]]
+name = "Hard"
+count = "varbit.desert_hard_count"
+complete = "varbit.desert_diary_hard_complete"
+claimed = "varbit.desert_hard_reward"
+reward = "obj.desert_amulet_hard"
+lamp = "obj.diary_hard_lamp"
+
+[[tier.task]]
+text = "Knock out and pickpocket a Menaphite Thug."
+varp = "varp.desert_achievement_diary"
+bit = 24
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "unconscious_pickpocket:Menaphite Thug"
+
+[[tier.task]]
+text = "Mine some Granite."
+varp = "varp.desert_achievement_diary"
+bit = 25
+
+[[tier.task.step]]
+trigger = "product"
+obj = ["obj.enakh_granite_tiny", "obj.enakh_granite_small", "obj.enakh_granite_medium"]
+box = [[3127, 2749, 3519, 3115]]
+
+[[tier.task]]
+text = "Refill your waterskins in the Desert using Lunar magic."
+varp = "varp.desert_achievement_diary"
+bit = 26
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.68_humidify"
+box = [[3127, 2749, 3519, 3115]]
+
+[[tier.task]]
+text = "Kill the Kalphite Queen."
+varp = "varp.desert_achievement_diary"
+bit = 27
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Kalphite Queen"
+
+[[tier.task]]
+text = "Complete a lap of the Pollnivneach agility course."
+varp = "varp.desert_achievement_diary"
+bit = 28
+
+[[tier.task]]
+text = "Slay a Dust Devil in the desert cave with a Slayer helmet equipped."
+varp = "varp.desert_achievement_diary"
+bit = 29
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Dust devil"
+box = [[3166, 9344, 3332, 9408]]
+wearing = [
+    [
+        "obj.slayer_helm",
+        "obj.slayer_helm_araxyte",
+        "obj.slayer_helm_black",
+        "obj.slayer_helm_green",
+        "obj.slayer_helm_hooded",
+        "obj.slayer_helm_hydra",
+        "obj.slayer_helm_i",
+        "obj.slayer_helm_i_araxyte",
+        "obj.slayer_helm_i_black",
+        "obj.slayer_helm_i_green",
+        "obj.slayer_helm_i_hooded",
+        "obj.slayer_helm_i_hydra",
+        "obj.slayer_helm_i_jad",
+        "obj.slayer_helm_i_purple",
+        "obj.slayer_helm_i_red",
+        "obj.slayer_helm_i_turquoise",
+        "obj.slayer_helm_i_twisted",
+        "obj.slayer_helm_i_verzik",
+        "obj.slayer_helm_i_zuk",
+        "obj.slayer_helm_jad",
+        "obj.slayer_helm_purple",
+        "obj.slayer_helm_red",
+        "obj.slayer_helm_turquoise",
+        "obj.slayer_helm_twisted",
+        "obj.slayer_helm_verzik",
+        "obj.slayer_helm_zuk",
+    ],
+]
+
+[[tier.task]]
+text = "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."
+varp = "varp.desert_achievement_diary"
+bit = 30
+
+[[tier.task.step]]
+trigger = "interact"
+loc = "loc.dt_zaros_altar"
+box = [[3199, 9282, 3265, 9340]]
+stat = "stat.magic"
+level = 50
+
+[[tier.task]]
+text = "Defeat a Locust Rider with Keris."
+varp = "varp.desert_achievement_diary"
+bit = 31
+
+[[tier.task.step]]
+trigger = "kill"
+npc_name = "Locust rider"
+wearing = [
+    [
+        "obj.contact_keris",
+        "obj.contact_keris_p",
+        "obj.contact_keris_p+",
+        "obj.contact_keris_p++",
+        "obj.keris_partisan",
+        "obj.keris_partisan_breach",
+        "obj.keris_partisan_corruption",
+        "obj.keris_partisan_sun",
+        "obj.keris_partisan_amascut",
+    ],
+]
+
+[[tier.task]]
+text = "Burn some yew logs on the Nardah Mayor's balcony."
+varp = "varp.desert_achievement_diary2"
+bit = 0
+
+[[tier.task.step]]
+trigger = "burn"
+obj = "obj.yew_logs"
+box = [[3436, 2907, 3452, 2924, 1]]
+
+[[tier.task]]
+text = "Create a Mithril Platebody in Nardah."
+varp = "varp.desert_achievement_diary2"
+bit = 1
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.mithril_platebody"
+box = [[3400, 2880, 3450, 2945]]
+
+[[tier]]
+name = "Elite"
+count = "varbit.desert_elite_count"
+complete = "varbit.desert_diary_elite_complete"
+claimed = "varbit.desert_elite_reward"
+reward = "obj.desert_amulet_elite"
+lamp = "obj.diary_elite_lamp"
+
+[[tier.task]]
+text = "Bake a wild pie at the Nardah Clay Oven."
+varp = "varp.desert_achievement_diary2"
+bit = 2
+
+[[tier.task.step]]
+trigger = "product"
+obj = "obj.wild_pie"
+box = [[3425, 2875, 3445, 2895]]
+
+[[tier.task]]
+text = "Cast Ice Barrage against a foe in the Desert"
+varp = "varp.desert_achievement_diary2"
+bit = 4
+
+[[tier.task.step]]
+trigger = "spell"
+obj = "obj.94_ice_barrage"
+box = [[3127, 2749, 3519, 3115]]
+
+[[tier.task]]
+text = "Fletch some Dragon darts at the Bedabin Camp."
+varp = "varp.desert_achievement_diary2"
+bit = 5
+
+[[tier.task.step]]
+trigger = "obtain"
+obj = "obj.dragon_dart"
+box = [[3163, 3024, 3181, 3049]]
+
+[[tier.task]]
+text = "Speak to the KQ head in your POH."
+varp = "varp.desert_achievement_diary2"
+bit = 6
+
+[[tier.task]]
+text = "Steal from the Grand Gold Chest in the final room of Pyramid Plunder."
+varp = "varp.desert_achievement_diary2"
+bit = 7
+
+[[tier.task]]
+text = "Restore at least 85 Prayer points when praying at the Altar in Sophanem."
+varp = "varp.desert_achievement_diary2"
+bit = 8
+
+[[tier.task.step]]
+trigger = "activity"
+activity = "altar"
+box = [[3270, 2760, 3290, 2785]]
+amount = 85

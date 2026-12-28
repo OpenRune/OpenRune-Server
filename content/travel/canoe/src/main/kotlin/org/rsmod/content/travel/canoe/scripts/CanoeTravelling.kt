@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.output.ClientScripts.highlightingOff
 import org.rsmod.api.player.output.ClientScripts.highlightingOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -131,7 +132,11 @@ class CanoeTravelling @Inject private constructor(private val cutscene: CanoeCut
         val wilderness = destinationInWilderness || startingInWilderness
 
         val cutsceneType = if (wilderness) CutsceneType.Wilderness else CutsceneType.Grass
+        val departure = coords
         cutscene.start(this, destination, cutsceneType)
+        if (coords != departure) {
+            publish(PlayerActivityEvent(player, "canoe:$canoe:$station:$destination"))
+        }
     }
 
     private fun resolveValidDestinations(station: Station, canoe: Canoe): List<CanoeDestination> {

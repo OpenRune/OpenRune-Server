@@ -10,9 +10,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
-import org.rsmod.api.config.refs.params
-import org.rsmod.api.invtx.invTransaction
-import org.rsmod.api.invtx.select
 import org.rsmod.api.player.events.skilling.AlchemyPrepareEvent
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
@@ -27,6 +24,8 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.spells.runes.MagicRunes
+import org.rsmod.content.skills.magic.alchemy.AlchemyItems.isAlchable
+import org.rsmod.content.skills.magic.alchemy.AlchemyItems.replaceWithCoins
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
@@ -178,34 +177,6 @@ constructor(
         castAlchemy(task.targetSlot, targetObj, spell, task.alchemy)
     }
 
-    private fun ItemServerType.isAlchable(): Boolean = param(params.no_alchemy) == 0
-
-    private fun ProtectedAccess.replaceWithCoins(
-        targetSlot: Int,
-        targetObj: ItemServerType,
-        coins: Int,
-        autoCommit: Boolean,
-    ): Boolean {
-        val transaction =
-            player.invTransaction(inv, autoCommit = autoCommit) {
-                val targetInv = select(inv)
-                delete {
-                    from = targetInv
-                    obj = targetObj.id
-                    strictCount = 1
-                    strictSlot = targetSlot
-                }
-                if (coins > 0) {
-                    insert {
-                        into = targetInv
-                        obj = Coins
-                        strictCount = coins
-                    }
-                }
-            }
-        return transaction.success
-    }
-
     private fun ProtectedAccess.targetSurvivesRuneConsumption(
         targetSlot: Int,
         targetObj: ItemServerType,
@@ -260,7 +231,6 @@ constructor(
 
     private companion object {
         val logger = InlineLogger()
-        val Coins = "obj.coins".asRSCM(RSCMType.OBJ)
         val InventoryItemsComponent = "component.inventory:items".asRSCM(RSCMType.COMPONENT)
         const val AlchemyQueue = "queue.alchemy"
         const val ToplevelSidebuttonSwitch = 915

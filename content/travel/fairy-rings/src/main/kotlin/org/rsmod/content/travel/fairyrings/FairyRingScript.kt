@@ -7,6 +7,7 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.enums.NamedEnums.fairyring_visited_varbits
+import org.rsmod.api.player.events.PlayerActivityEvent
 import org.rsmod.api.player.output.ClientScripts.mesLayerClose
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onIfClose
@@ -226,6 +227,7 @@ class FairyRingScript @Inject constructor() : PluginScript() {
         telejump(ring.destCoord)
         anim(APPEAR_ANIM)
         visitedVarbit(ring)?.let { vars[it] = 1 }
+        publish(PlayerActivityEvent(player, "fairy_ring:${ring.code}"))
     }
 
     private fun ProtectedAccess.lockedMessage(ring: FairyringRow): String? {

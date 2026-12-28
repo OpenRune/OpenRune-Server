@@ -3863,10 +3863,6 @@ npc = "npc.zamorakghost"
 coords = "0_38_50_44_23"
 
 [[spawn]]
-npc = "npc.zep_assist_cast"
-coords = "0_38_48_27_36"
-
-[[spawn]]
 npc = "npc.zep_multi_assistant_cast"
 coords = "0_38_48_28_36"
 
