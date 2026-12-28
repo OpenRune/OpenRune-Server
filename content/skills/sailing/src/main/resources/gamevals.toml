@@ -14,3 +14,6 @@ sailing_gerardus_trinkets = 65737
 [gamevals.enum]
 # The cache's shipwright assistance fees by facility build level, unnamed in the cache.
 sailing_shipyard_assistance_fees = 5901
+
+[gamevals.dbtable]
+sailing_crew_recruit = 65409
