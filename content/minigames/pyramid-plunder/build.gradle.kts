@@ -8,7 +8,10 @@ dependencies {
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
+    implementation(projects.engine.utilsBits)
     integrationImplementation(projects.api.generated)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.engine.coroutine)
+    integrationImplementation(projects.engine.utilsBits)
     integrationImplementation(libs.rsprot.api)
 }

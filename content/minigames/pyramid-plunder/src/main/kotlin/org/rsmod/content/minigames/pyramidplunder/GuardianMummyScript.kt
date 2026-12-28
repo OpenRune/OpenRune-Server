@@ -1,20 +1,29 @@
 package org.rsmod.content.minigames.pyramidplunder
 
+import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class GuardianMummyScript @Inject constructor(private val runs: PlunderRuns) : PluginScript() {
+class GuardianMummyScript
+@Inject
+constructor(
+    private val runs: PlunderRuns,
+    private val sceptres: SceptreCharges,
+    private val recharge: SceptreRecharge,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(GUARDIAN) { talk(it.npc) }
         onOpNpc3(GUARDIAN) { if (player.plunderedBefore) start() else talk(it.npc) }
+        onOpNpcU(GUARDIAN) { startDialogue(it.npc) { show(it.objType) } }
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) {
@@ -65,13 +74,15 @@ class GuardianMummyScript @Inject constructor(private val runs: PlunderRuns) : P
             if (player.plunderedBefore) "What should I do?"
             else "That sounds like fun, what do I do?"
         val choice =
-            choice3(
+            choice4(
                 explain,
                 MenuChoice.Explain,
                 "Not right now.",
                 MenuChoice.Decline,
                 "I know what I'm doing - let's get on with it.",
                 MenuChoice.Start,
+                "I want to charge my sceptre.",
+                MenuChoice.Recharge,
                 title = "Play Pyramid Plunder?",
             )
         return when (choice) {
@@ -89,7 +100,34 @@ class GuardianMummyScript @Inject constructor(private val runs: PlunderRuns) : P
                 chatNpc(neutral, "Fine, I'll take you to the first room now...")
                 true
             }
+            MenuChoice.Recharge -> with(recharge) { rechargeSceptre(alternative = PLUNDER) }
         }
+    }
+
+    private suspend fun Dialogue.show(obj: ItemServerType) {
+        if ((PlunderArtefacts.objs + SceptreCharges.SCEPTRES).none(obj::isType)) {
+            access.mes("Nothing interesting happens.")
+            return
+        }
+        if (sceptres.find(player) != null) {
+            val changedMind = with(recharge) { rechargeSceptre(alternative = "Nothing.") }
+            if (changedMind) {
+                chatPlayer(neutral, "Actually, I've changed my mind.")
+                chatNpc(angry, "Then clear off!")
+            }
+            return
+        }
+        chatPlayer(quiz, "Can you remind me what I am supposed to do with these?")
+        chatNpc(
+            neutral,
+            "That Simon Simpleton, I mean Templeton, will probably give you some money for them.",
+        )
+        chatNpc(
+            neutral,
+            "He couldn't spot a real artefact if it came up to him and bit him in the face.",
+        )
+        chatNpc(neutral, "I expect he'll give you more gold for some than others.")
+        chatPlayer(happy, "Thank you!")
     }
 
     private suspend fun Dialogue.explainRules(): Boolean {
@@ -245,6 +283,7 @@ class GuardianMummyScript @Inject constructor(private val runs: PlunderRuns) : P
         Explain,
         Decline,
         Start,
+        Recharge,
     }
 
     private enum class Topic(val question: String, val spoken: String = question) {
@@ -268,6 +307,7 @@ class GuardianMummyScript @Inject constructor(private val runs: PlunderRuns) : P
 
     private companion object {
         const val GUARDIAN = "npc.ntk_mummy_guardian"
+        const val PLUNDER = "Actually, I'm more interested in plundering the tombs."
     }
 }
 

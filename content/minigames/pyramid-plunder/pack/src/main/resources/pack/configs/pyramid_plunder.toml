@@ -8,3 +8,29 @@ id = "varbit.pyramid_plunder_sarcophagus_looted"
 varp = "varp.pyramid_plunder_state"
 startBit = 0
 endBit = 0
+
+# Jalsavrah, Jaleustrophos, Jaldraocht and Jaltevas, in the order of the sceptre's menu.
+[[enum]]
+isServerOnly = true
+id = "enum.pharaohs_sceptre_destinations"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+0 = 836997452
+1 = 54741771
+2 = 52955985
+3 = 54282910
+
+# How many charges the sceptre holds once a tier of the Desert Diary is complete.
+[[enum]]
+isServerOnly = true
+id = "enum.pharaohs_sceptre_diary_charges"
+keyType = "INT"
+valueType = "VARBIT"
+
+[enum.values]
+10 = "varbit.desert_diary_easy_complete"
+25 = "varbit.desert_diary_medium_complete"
+50 = "varbit.desert_diary_hard_complete"
+100 = "varbit.desert_diary_elite_complete"

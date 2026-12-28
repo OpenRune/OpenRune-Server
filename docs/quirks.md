@@ -295,4 +295,11 @@ saved completion; `virtual-completions` also accepts the configured virtual comp
   not documented.
 - An artefact that does not fit into the inventory lands on the floor.
 - Logging out ends the run. The player logs back in outside the pyramid.
+- Uncharging the pharaoh's sceptre asks for confirmation and returns no artefacts. The wiki only
+  says that players can uncharge it themselves.
+- For a recharge, the guardian mummy takes the cheapest artefacts of the chosen material first and
+  unnoted ones before notes.
+- Messages with no source: the quest and level refusals at the pyramid's doors, the guardian and
+  the tomb doors, "This door leads to a dead end.", "You have already looted this urn." (and
+  sarcophagus) and the one for charming a snake without a snake charm.
 - Animations, sounds and their timing are chosen from the cache by name, not from a capture.
