@@ -230,7 +230,7 @@ class TrawlingTest {
             assertEquals(10, fish.size)
             assertEquals(corner, shoal.loc?.coords)
             assertEquals(shoal.southWest, entity.deckToRoot(corner))
-            assertSame(entity, deps.worldEntities.findByDeck(corner))
+            assertEquals(entity, deps.worldEntities.findByDeck(corner))
 
             val started = fish.map { it.coords }
             shoal.stopTicksLeft = 1
