@@ -128,29 +128,29 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
 
     internal companion object {
         const val HUNTER = "stat.hunter"
-        const val HERBLORE = "stat.herblore"
-        const val SAILING = "stat.sailing"
+        private const val HERBLORE = "stat.herblore"
+        private const val SAILING = "stat.sailing"
         const val CURRENT = "varp.hunter_rumour_current"
         const val PITY = "varp.hunter_rumour_pity"
         const val COMPLETED = "varp.hunter_rumours_completed"
         const val UNLOCKED = "varp.hunter_rumour_unlocked"
         const val BACK_TO_BACK = "varp.hunter_rumour_back_to_back"
         const val BACK_TO_BACK_ON = 1
-        const val LAST = "varp.hunter_rumour_last"
-        const val RESHUFFLED = "varp.hunter_rumour_reshuffled"
-        const val PART_SOURCE = "varp.hunter_rumour_part_source"
-        const val FOUND_SYNTH = "synth.found_gem"
-        const val PERMILLE = 1000
-        const val GROUND_DURATION = 200
-        const val FOUND_MESSAGE =
+        private const val LAST = "varp.hunter_rumour_last"
+        private const val RESHUFFLED = "varp.hunter_rumour_reshuffled"
+        private const val PART_SOURCE = "varp.hunter_rumour_part_source"
+        private const val FOUND_SYNTH = "synth.found_gem"
+        private const val PERMILLE = 1000
+        private const val GROUND_DURATION = 200
+        private const val FOUND_MESSAGE =
             "<col=229628>You find a rare piece of the creature! You should take it back to the Hunter Guild."
-        const val DROPPED_MESSAGE =
+        private const val DROPPED_MESSAGE =
             "<col=229628>You find a rare piece of the creature! Though without space in your inventory, it drops to " +
                 "the ground."
-        const val DISCARDED_MESSAGE =
+        private const val DISCARDED_MESSAGE =
             "<col=229628>You find a rare piece of the creature! You then discard it as you had no inventory space to " +
                 "pick it up."
-        const val NO_RUMOUR_MESSAGE = "You do not have an active rumour right now."
+        private const val NO_RUMOUR_MESSAGE = "You do not have an active rumour right now."
 
         fun turnInXp(level: Int, modifier: Int): Int = (level + 5) * modifier
     }
