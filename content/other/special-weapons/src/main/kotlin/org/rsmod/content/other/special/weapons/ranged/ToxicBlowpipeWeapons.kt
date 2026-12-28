@@ -82,7 +82,7 @@ class ToxicBlowpipeWeapons @Inject constructor(private val random: GameRandom) :
                 }
             spotanim(launchName, height = 96, slot = constants.spotanim_slot_combat)
             val travelName = RSCM.getReverseMapping(RSCMType.SPOTANIM, travel.id)
-            val proj = manager.spawnProjectile(this, target, travelName, "projanim.thrown")
+            val proj = manager.spawnProjectile(this, target, travelName, "projanim.toxic_blowpipe")
             val (serverDelay, clientDelay) = proj.durations
 
             val damage = manager.rollRangedDamage(this, target, attack)

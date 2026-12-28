@@ -98,6 +98,11 @@ class ToxicBlowpipeTest {
         val dart = ServerCacheManager.getItem("obj.amethyst_dart".asRSCM(RSCMType.OBJ))!!
         assertEquals("spotanim.amethyst_dart_travel", dart.paramOrNull(params.proj_travel)?.gameval)
         assertEquals("spotanim.amethyst_dart_launch", dart.paramOrNull(params.proj_launch)?.gameval)
+        assertEquals("Thrown", dart.weaponCategory.name)
+        val proj =
+            ServerCacheManager.getProjectile("projanim.toxic_blowpipe".asRSCM(RSCMType.PROJANIM))!!
+        assertEquals(142, proj.startHeight)
+        assertEquals(105, proj.progress)
     }
 
     private companion object {

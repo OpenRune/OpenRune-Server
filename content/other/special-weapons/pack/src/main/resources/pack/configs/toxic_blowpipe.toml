@@ -18,6 +18,7 @@ valueType = "OBJ"
 [[item]]
 id = "obj.amethyst_dart"
 inherit = "obj.amethyst_dart"
+weaponCategory = "Thrown"
 
 [item.params]
 "param.proj_type" = "projanim.thrown"
@@ -26,3 +27,14 @@ inherit = "obj.amethyst_dart"
 "param.equipment_sound" = 2244
 "param.attack_range" = 3
 "param.attackrate" = 3
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.toxic_blowpipe"
+startHeight = 142
+endHeight = 146
+delay = 32
+angle = 15
+lengthAdjustment = 0
+progress = 105
+stepMultiplier = 5

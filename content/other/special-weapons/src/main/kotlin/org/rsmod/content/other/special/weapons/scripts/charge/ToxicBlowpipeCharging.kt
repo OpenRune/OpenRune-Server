@@ -55,11 +55,11 @@ class ToxicBlowpipeCharging @Inject constructor(private val objRepo: ObjReposito
         val dartLine =
             if (darts > 0 && dart != null) {
                 val name = getInvObj(InvObj(dart.obj)).name
-                "Darts: <col=$CHARGE_COLOUR>$name x ${darts.formatAmount}</col>"
+                "Darts: <col=$CHARGE_COLOUR>$name x ${darts.formatAmount}</col>."
             } else {
-                "Darts: <col=$CHARGE_COLOUR>none</col>"
+                "Darts: <col=$CHARGE_COLOUR>None</col>."
             }
-        mes("$dartLine<br>Scales: <col=$CHARGE_COLOUR>${scales.formatAmount} ($percent%)</col>")
+        mes("$dartLine Scales: <col=$CHARGE_COLOUR>${scales.formatAmount} ($percent%)</col>.")
     }
 
     private suspend fun ProtectedAccess.addScales(inventory: Inventory, slot: Int) {
