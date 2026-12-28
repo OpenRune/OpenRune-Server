@@ -24,6 +24,7 @@ dependencies {
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.api.generated)
+    integrationImplementation(projects.content.quest)
     integrationImplementation(projects.content.interfaces.omnishop)
     integrationImplementation(projects.content.other.consumables)
     integrationImplementation(projects.content.drops)
