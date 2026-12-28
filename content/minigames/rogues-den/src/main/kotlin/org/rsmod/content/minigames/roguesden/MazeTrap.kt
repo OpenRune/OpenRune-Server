@@ -96,6 +96,11 @@ enum class MazeTrap(
         return if (fromWall) inFront else trap.coords
     }
 
+    internal companion object {
+        /** How long players lie on the ground before they are taken back to the lobby. */
+        const val TRIGGER_TICKS = 2
+    }
+
     private enum class Place {
         Floor,
         InWall,

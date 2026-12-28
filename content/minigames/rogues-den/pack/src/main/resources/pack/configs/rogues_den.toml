@@ -30,3 +30,44 @@ walkForward = "seq.human_walk_logbalance"
 walkBack = "seq.human_walk_logbalance"
 walkLeft = "seq.human_walk_logbalance"
 walkRight = "seq.human_walk_logbalance"
+
+[[varn]]
+id = "varn.roguesden_guard_blinded"
+
+[[npc]]
+id = "npc.roguesden_trap_floor_spinningblades_0"
+inherit = "npc.roguesden_trap_floor_spinningblades_0"
+defaultMode = "None"
+timer = 1
+
+[[npc]]
+id = "npc.roguesden_trap_floor_spinningblades_1"
+inherit = "npc.roguesden_trap_floor_spinningblades_1"
+defaultMode = "None"
+timer = 1
+
+# Whatever is taken in the maze is back after four ticks.
+[[item]]
+id = "obj.roguesden_flash_powder"
+inherit = "obj.roguesden_flash_powder"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile1"
+inherit = "obj.roguesden_puzzle_mosaic_tile1"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile2"
+inherit = "obj.roguesden_puzzle_mosaic_tile2"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile3"
+inherit = "obj.roguesden_puzzle_mosaic_tile3"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile4"
+inherit = "obj.roguesden_puzzle_mosaic_tile4"
+respawnRate = 4

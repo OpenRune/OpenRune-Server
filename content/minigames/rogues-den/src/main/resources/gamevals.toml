@@ -18,6 +18,12 @@ roguesden_gallery_xp_tenths = 65388
 [gamevals.queue]
 roguesden_sweeper = 65390
 roguesden_trap = 65389
+roguesden_spin_blades = 65388
+roguesden_guard = 65387
+roguesden_guard_dazed = 65386
+
+[gamevals.varn]
+roguesden_guard_blinded = 65390
 
 [gamevals.bas]
 roguesden_balance = 20
