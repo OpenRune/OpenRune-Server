@@ -2,16 +2,11 @@ package org.rsmod.content.skills.sailing.scripts
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpNpc1
@@ -21,6 +16,7 @@ import org.rsmod.content.skills.sailing.BoatSelection.selectBoat
 import org.rsmod.content.skills.sailing.BoatSelectionMode
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.CrewManagementClosed
+import org.rsmod.content.skills.sailing.OwnedBoat
 import org.rsmod.content.skills.sailing.PlayerBoats
 import org.rsmod.content.skills.sailing.SailingPort
 import org.rsmod.content.skills.sailing.SailingPorts
@@ -31,7 +27,6 @@ import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -40,8 +35,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Recruiting crewmates and the Crew Registrar. The crewmates' lines are the OSRS Wiki's
  * transcripts; when each one plays, what recruiting does and how it looks (the met and unlocked
  * varbits, the green message, a crew slot, and the message box over a fade while the crewmate
- * `Recruit.Crew.js` and `Registrar.Crew.js`, from
- * rsprox recordings.
+ * leaves) are from live captures.
  *
  * Each crewmate's recruit spot and Pandemonium spot hold one NPC whose form the client picks by
  * their visibility varbit, so "Talk-to" always reaches their world form; whether they've been
@@ -50,24 +44,21 @@ import org.rsmod.plugin.scripts.ScriptContext
 class CrewScript
 @Inject
 constructor(
-    private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
     private val deck: CrewDeck,
     private val eventBus: EventBus,
 ) :
     PluginScript() {
-    private var spawned = false
-
     override fun ScriptContext.startup() {
         for (crew in Crew.ALL) {
             // TODO(content): the deck form's Command op has no transcript or capture yet.
             onOpNpc1(crew.dockNpc) { talk(it.npc) { atPort(crew) } }
-            onOpNpc3(crew.dockNpc) { talk(it.npc) { bankCargo(it.npc) } }
+            onOpNpc3(crew.dockNpc) { talk(it.npc) { bankActiveBoat(it.npc) } }
             if (crew.key == "captain_siad") {
                 onOpNpc1(SIAD_RECRUITED) { talk(it.npc) { siadPandemonium() } }
                 continue
             }
-            onOpNpc1(worldNpc(crew)) { talk(it.npc) { crewmate(crew) } }
+            onOpNpc1(crew.worldNpc) { talk(it.npc) { crewmate(crew) } }
         }
         onOpNpc1(CAPTAIN_SIAD) { talk(it.npc) { captainSiad() } }
         for (registrar in REGISTRARS) {
@@ -86,15 +77,7 @@ constructor(
         }
 
         onPlayerLogin { Crew.refreshVisibility(player, deck.aboardIds(player)) }
-        onEvent<GameLifecycle.StartCycle> {
-            if (!spawned) {
-                spawned = true
-                spawn()
-            }
-        }
     }
-
-    private fun worldNpc(crew: Crewmate): String = NPC_CREW_WORLD.getValue("${crew.key}")
 
     private suspend fun ProtectedAccess.talk(npc: Npc, conversation: suspend Dialogue.() -> Unit) {
         startDialogue(npc) { conversation() }
@@ -134,7 +117,7 @@ constructor(
                 3,
             )
         ) {
-            1 -> bankCargo(checkNotNull(npc))
+            1 -> bankChosenBoat(checkNotNull(npc))
             2 -> {
                 chatPlayer(quiz, "How are you getting on?")
                 chatNpc(neutral, "Could do with more dough, but can't complain 'bout conditions.")
@@ -143,20 +126,37 @@ constructor(
         }
     }
 
-    // TODO(content): the lines are Jobless Jim's from the wiki's transcript; other crewmates say
-    // them until theirs are known.
-    private suspend fun Dialogue.bankCargo(dock: Npc) {
+    /** Bank-cargo: the hold of the boat the player last sailed, if it's moored here. */
+    private suspend fun Dialogue.bankActiveBoat(dock: Npc) {
+        val port = portWithCargo(dock) { it.slot == player.vars[LAST_BOARDED] } ?: return
+        bankCargo(player.vars[LAST_BOARDED], port)
+    }
+
+    /** Asked about the hold in conversation: any boat moored here. */
+    private suspend fun Dialogue.bankChosenBoat(dock: Npc) {
+        val port = portWithCargo(dock) { true } ?: return
+        val slot = access.selectBoat(BoatSelectionMode.BankCargo, port) ?: return
+        bankCargo(slot, port)
+    }
+
+    /** The port [dock] stands at, once a boat there that [choice] accepts has cargo and the crew can bank it. */
+    private suspend fun Dialogue.portWithCargo(dock: Npc, choice: (OwnedBoat) -> Boolean): SailingPort? {
         val port = SailingPorts.all.firstOrNull { it.landing.chebyshevDistance(dock.coords) <= DOCK_RANGE }
-        if (port == null || PlayerBoats.at(player, port).none { hasBankable(it.slot) }) {
+        if (port == null || PlayerBoats.at(player, port).filter(choice).none { hasBankable(it.slot) }) {
             chatNpc(neutral, "Yer hold's already empty, Cap'n.")
-            return
+            return null
         }
         if (!hasDepositBox(port)) {
             // UNVERIFIED: no capture at a dock without a deposit box.
             access.mes("There's no bank deposit box at this dock for your crew to use.")
-            return
+            return null
         }
-        val slot = access.selectBoat(BoatSelectionMode.BankCargo, port) ?: return
+        return port
+    }
+
+    // TODO(content): the lines are Jobless Jim's from the wiki's transcript; other crewmates say
+    // them until theirs are known.
+    private suspend fun Dialogue.bankCargo(slot: Int, port: SailingPort) {
         val owned = PlayerBoats.at(player, port).firstOrNull { it.slot == slot }
         if (owned == null) {
             access.mes("You can't choose that boat at the moment.")
@@ -1060,30 +1060,6 @@ constructor(
         }
     }
 
-    /* Spawns */
-
-    private fun spawn() {
-        val spawns = ArrayList<Pair<String, CoordGrid>>()
-        for (crew in Crew.ALL) {
-            if (crew.recruitNpc != null && crew.recruitAt != null) {
-                spawns += crew.recruitNpc to crew.recruitAt
-            }
-            spawns += crew.pandemoniumNpc to crew.pandemoniumAt
-        }
-        for (at in REGISTRAR_SPAWNS) {
-            spawns += REGISTRAR to at
-        }
-        for ((npc, coords) in spawns) {
-            val type = npc.asRSCM(RSCMType.NPC)
-            val nearby = npcRepo.findAll(ZoneKey.from(coords)).toList()
-            if (nearby.any { it.type.id == type }) {
-                continue
-            }
-            // A zone the map never loaded (a test world) has nowhere to put one.
-            runCatching { npcRepo.add(Npc(npc, coords), Int.MAX_VALUE) }
-        }
-    }
-
     companion object {
         /** The crew management interface draws everything from the crew varbits and table 173. */
         fun openCrewManagement(access: ProtectedAccess, deck: CrewDeck) {
@@ -1102,11 +1078,10 @@ constructor(
         const val ZONE_SIZE = 8
         const val DEPOSIT_BOX = "Bank deposit box"
         const val VARBIT_BUSY = "varbit.busy"
+        const val LAST_BOARDED = "varbit.sailing_last_personal_boat_boarded"
 
-        const val REGISTRAR = "npc.sailing_crew_manager"
         val REGISTRARS = listOf("npc.sailing_crew_manager_1op", "npc.sailing_crew_manager_2op")
         const val REGISTRAR_MANAGE = "npc.sailing_crew_manager_2op"
-        val REGISTRAR_SPAWNS = listOf(CoordGrid(3058, 2975, 0), CoordGrid(1882, 3301, 0))
 
         const val CAPTAIN_SIAD = "npc.capt_siad_vis"
         const val SIAD_RECRUITED = "npc.sailing_crew_captain_siad_world"
@@ -1129,17 +1104,3 @@ constructor(
         }
     }
 }
-
-private val NPC_CREW_WORLD: Map<String, String> =
-    mapOf(
-        "werewolf" to "npc.sailing_crew_werewolf_world",
-        "fremennik" to "npc.sailing_crew_fremennik_world",
-        "generic_1" to "npc.sailing_crew_generic_1_world",
-        "generic_2" to "npc.sailing_crew_generic_2_world",
-        "generic_3" to "npc.sailing_crew_generic_3_world",
-        "generic_4" to "npc.sailing_crew_generic_4_world",
-        "generic_5" to "npc.sailing_crew_generic_5_world",
-        "captain_siad" to "npc.sailing_crew_captain_siad_world",
-        "ghost_jenkins" to "npc.sailing_crew_ghost_jenkins_world",
-        "spirit_angler" to "npc.sailing_crew_spirit_angler_world",
-    )
