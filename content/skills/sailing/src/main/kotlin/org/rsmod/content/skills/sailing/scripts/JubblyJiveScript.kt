@@ -60,7 +60,7 @@ constructor(
             if (with(controls) { reach(JubblyJive.TOAD_BOAT.key) }) jubbly.collect(player)
         }
         for ((n, pillar) in JubblyJive.PILLARS.withIndex()) {
-            onOpLoc1(pillar.loc.removeSuffix("_parent")) {
+            onOpLoc1(pillar.loc) {
                 if (with(controls) { reachTile(pillar.click, JubblyMechanic.THROW_REACH) }) jubbly.throwToad(player, n)
             }
         }

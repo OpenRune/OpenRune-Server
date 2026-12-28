@@ -73,7 +73,7 @@ constructor(
             return
         }
         val type = ServerCacheManager.getNpc(CRYSTAL.asRSCM(RSCMType.NPC)) ?: return
-        for (tile in GwenithGlide.RESONANCE_CRYSTALS) {
+        for (tile in GwenithGlide.COURSE.crystals) {
             val npc = Npc(type, tile)
             npc.mode = NpcMode.None
             if (runCatching { npcRepo.add(npc, Int.MAX_VALUE) }.isSuccess) {

@@ -4,12 +4,14 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.random.Random
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.midiSong
@@ -126,7 +128,7 @@ constructor(
 
     /** The Tempor Tantrum's ranks. */
     public val ranks: List<TrialRank>
-        get() = TemporTantrum.RANKS
+        get() = TemporTantrum.COURSE.ranks
 
     /** A trial's own mechanic registers itself here (the Tempor Tantrum's rum is built in). */
     public fun register(key: String, mechanic: TrialMechanic) {
@@ -537,7 +539,7 @@ constructor(
                 player.invAdd(player.inv, rank.reward, 1)
             }
         }
-        if (achieved && rank.rank == MARLIN && course.paintChance > 0 && random.nextInt(course.paintChance) == 0) {
+        if (achieved && rank.rank == MARLIN && course.paint.roll(player, ArgMap()).toDropList().any { it.obj == PAINT }) {
             givePaint(player)
         }
         clear(run)

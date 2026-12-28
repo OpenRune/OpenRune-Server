@@ -98,7 +98,7 @@ class TemporTantrumTest {
 
             // Sailing over each lost crate takes it.
             for (k in 0 until rank.supplies) {
-                sailTo(boat, TemporTantrum.CRATES[k])
+                sailTo(boat, TemporTantrum.COURSE.crates[k])
                 advance(1)
             }
             assertEquals(rank.supplies, run.crates)
@@ -164,7 +164,7 @@ class TemporTantrumTest {
             val random = trials.random
             trials.random = AlwaysFinds
             try {
-                sailTo(boat, TemporTantrum.CRATES[run.remaining.first()])
+                sailTo(boat, TemporTantrum.COURSE.crates[run.remaining.first()])
                 advance(1)
             } finally {
                 trials.random = random
@@ -221,7 +221,7 @@ class TemporTantrumTest {
         runTrialTest { t ->
             val boat = board(t.boats)
             val hazards = t.hazards
-            val rapid = TemporTantrum.RAPIDS[0]
+            val rapid = TemporTantrum.COURSE.rapids[0].southWest
             val before = CoordGrid(rapid.x - 8, rapid.z + 2, 0)
             val onto = CoordGrid(rapid.x + 2, rapid.z + 2, 0)
 

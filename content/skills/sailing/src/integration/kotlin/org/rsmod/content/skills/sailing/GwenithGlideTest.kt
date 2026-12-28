@@ -20,7 +20,6 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.barracuda.BarracudaShips
 import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
-import org.rsmod.content.skills.sailing.barracuda.CourseLocs
 import org.rsmod.content.skills.sailing.barracuda.GwenithGlide
 import org.rsmod.content.skills.sailing.barracuda.GwenithMechanic
 import org.rsmod.content.skills.sailing.barracuda.ResonanceCrystals
@@ -41,10 +40,11 @@ class GwenithGlideTest {
             assertEquals(listOf(GwenithGlide.MASTER_PARENT.asRSCM(RSCMType.NPC)), gwyna.npcs.map { it.id })
             assertEquals(GwenithGlide.COURSE, TrialCourses.at(2258, 3495))
             assertEquals(96, GwenithGlide.COURSE.crates.size)
-            assertEquals(26, CourseLocs.locs(GwenithGlide.KEY, "portal").size)
-            assertEquals(20, CourseLocs.locs(GwenithGlide.KEY, "mote").size)
-            val pairTiles = GwenithGlide.PORTAL_PAIRS.flatMap { it.portals } + GwenithGlide.RETURN_PORTALS.map { it.at }
-            assertEquals(pairTiles.toSet(), CourseLocs.locs(GwenithGlide.KEY, "portal").map { it.southWest }.toSet())
+            val portals = GwenithGlide.PORTAL_PAIRS.flatMap { it.portals } + GwenithGlide.RETURN_PORTALS.map { it.at }
+            assertEquals(26, portals.toSet().size)
+            assertTrue(portals.all { it.size == 5 })
+            assertEquals(20, GwenithGlide.COURSE.motes.size)
+            assertEquals(35, GwenithGlide.COURSE.crystals.size)
         }
 
     @Test
@@ -77,7 +77,7 @@ class GwenithGlideTest {
             val messages = ArrayList<String>()
             for ((n, clan) in GwenithGlide.CLANS.take(3).withIndex()) {
                 val pair = GwenithGlide.PORTAL_PAIRS.first { it.clan == clan }
-                sailTo(boat, pair.portals[1])
+                sailTo(boat, pair.portals[1].southWest)
                 advance(1)
                 advance(1)
                 messages += client.mapOf(MessageGame::message)
@@ -85,7 +85,7 @@ class GwenithGlideTest {
                 assertTrue(boat.motion.bursts.containsKey("gwenith:portal"))
                 advance(GwenithMechanic.PORTAL_WAIT)
                 val back = GwenithGlide.RETURN_PORTALS.first { it.clan == clan }
-                sailTo(boat, back.at)
+                sailTo(boat, back.at.southWest)
                 advance(1)
                 messages += client.mapOf(MessageGame::message)
                 val name = clan.replaceFirstChar { it.uppercase() }
@@ -145,7 +145,7 @@ class GwenithGlideTest {
         runGwenithTest { t ->
             val boat = board(t.boats, withCatcher = true)
             assertTrue(WindCatcher.setEnabled(player, boat, on = true))
-            val mote = CourseLocs.locs(GwenithGlide.KEY, "mote").first().southWest
+            val mote = GwenithGlide.COURSE.motes.first().southWest
             sailTo(boat, mote.translate(20, 0))
             advance(1)
             sailTo(boat, mote)
@@ -161,7 +161,7 @@ class GwenithGlideTest {
     fun GameTestState.`a crystal mote gives nothing without a catcher to hold it`() =
         runGwenithTest { t ->
             val boat = board(t.boats)
-            val mote = CourseLocs.locs(GwenithGlide.KEY, "mote").first().southWest
+            val mote = GwenithGlide.COURSE.motes.first().southWest
             sailTo(boat, mote.translate(20, 0))
             advance(1)
             sailTo(boat, mote)

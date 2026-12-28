@@ -6,12 +6,14 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import java.nio.file.Files
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -23,6 +25,7 @@ import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
 import org.rsmod.content.skills.sailing.barracuda.GwenithGlide
 import org.rsmod.content.skills.sailing.barracuda.JubblyJive
 import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
+import org.rsmod.content.skills.sailing.barracuda.TrialCourses
 import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 import org.rsmod.content.skills.sailing.barracuda.TrialScoreboards
 import org.rsmod.content.skills.sailing.scripts.SailingScript
@@ -273,6 +276,21 @@ class TrialRewardsTest {
             advance(1)
         }
         error("The master's menu never came back")
+    }
+
+    @Test
+    fun GameTestState.`every course's data loads, with rewards for its ranks and a paint table`() = runGameTest {
+        TrialCourses.load()
+        for (course in TrialCourses.all) {
+            assertEquals(4, course.ranks.size)
+            assertEquals(-1, course.ranks[0].reward)
+            for (rank in course.ranks.drop(1)) {
+                assertTrue(ServerCacheManager.getItem(rank.reward) != null) { "$course ${rank.name}" }
+            }
+            val paint = List(20_000) { course.paint.roll(player, ArgMap()).toDropList() }.flatten()
+            assertTrue(paint.isNotEmpty()) { "$course" }
+            assertTrue(paint.all { it.obj == BarracudaTrials.PAINT && it.count == 1..1 }) { "$course" }
+        }
     }
 
     @Test

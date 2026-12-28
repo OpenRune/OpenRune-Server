@@ -18,7 +18,6 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.barracuda.BarracudaShips
 import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
-import org.rsmod.content.skills.sailing.barracuda.CourseLocs
 import org.rsmod.content.skills.sailing.barracuda.JubblyJive
 import org.rsmod.content.skills.sailing.barracuda.JubblyMechanic
 import org.rsmod.content.skills.sailing.barracuda.TemporHazards
@@ -135,7 +134,7 @@ class JubblyJiveTest {
         runJubblyTest { t ->
             val boat = board(t.boats)
             fitForTrials(boat)
-            val pool = CourseLocs.pools(JubblyJive.KEY).first().southWest
+            val pool = JubblyJive.COURSE.poolTiles.first()
             val clear = clearOfPools(pool)
             sailTo(boat, clear)
             advance(1)
@@ -190,7 +189,7 @@ class JubblyJiveTest {
                 val x = near.x + dx
                 val z = near.z + dz
                 val path = (0..r).map { i -> CoordGrid(near.x + dx * i / r, near.z + dz * i / r, 0) }
-                if (path.drop(2).none { CourseLocs.pack(it.x, it.z) in tiles } && JubblyJive.COURSE.inBounds(x, z)) {
+                if (path.drop(2).none { it in tiles } && JubblyJive.COURSE.inBounds(x, z)) {
                     return CoordGrid(x, z, 0)
                 }
             }

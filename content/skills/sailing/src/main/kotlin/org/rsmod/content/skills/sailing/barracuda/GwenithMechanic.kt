@@ -73,18 +73,13 @@ constructor(
     private val waters = HashMap<Boat, Waters>()
 
     private val portals: List<Portal> by lazy {
-        val found = ArrayList<Portal>()
-        for (loc in CourseLocs.locs(GwenithGlide.KEY, "portal")) {
-            for (pair in GwenithGlide.PORTAL_PAIRS) {
-                val member = pair.portals.indexOf(loc.southWest)
-                if (member >= 0) found += Portal(loc, pair, member, null)
-            }
-            GwenithGlide.RETURN_PORTALS.firstOrNull { it.at == loc.southWest }?.let { found += Portal(loc, null, 0, it) }
-        }
-        found
+        GwenithGlide.PORTAL_PAIRS.flatMap { pair ->
+            pair.portals.mapIndexed { member, loc -> Portal(loc, pair, member, null) }
+        } + GwenithGlide.RETURN_PORTALS.map { Portal(it.at, null, 0, it) }
     }
 
-    private val motes: List<CourseLoc> by lazy { CourseLocs.locs(GwenithGlide.KEY, "mote") }
+    private val motes: List<CourseLoc>
+        get() = GwenithGlide.COURSE.motes
 
     init {
         trials.register(GwenithGlide.KEY, this)

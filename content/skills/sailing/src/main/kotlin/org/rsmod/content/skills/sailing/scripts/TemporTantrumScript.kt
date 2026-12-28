@@ -24,6 +24,7 @@ import org.rsmod.content.skills.sailing.barracuda.BarracudaShips
 import org.rsmod.content.skills.sailing.barracuda.BarracudaTrials
 import org.rsmod.content.skills.sailing.barracuda.TemporHazards
 import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
+import org.rsmod.content.skills.sailing.barracuda.TrialCourses
 import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 import org.rsmod.content.skills.sailing.crew.Crew
 import org.rsmod.content.skills.sailing.setVarbit
@@ -61,6 +62,7 @@ constructor(
     private val course = TemporTantrum.COURSE
 
     override fun ScriptContext.startup() {
+        TrialCourses.load()
         onEvent<GameLifecycle.StartCycle> {
             if (!started) {
                 started = true

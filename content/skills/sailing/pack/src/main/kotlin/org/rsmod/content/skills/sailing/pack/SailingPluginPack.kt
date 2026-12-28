@@ -3,7 +3,7 @@ package org.rsmod.content.skills.sailing.pack
 import dev.openrune.definition.dbtables.DBTable
 import dev.openrune.pack.PluginPack
 
-/** Packs Sailing's server configs and its crew, charting, shipwreck and trawling data. */
+/** Packs Sailing's server configs and its crew, charting, shipwreck, trawling and Barracuda Trials data. */
 class SailingPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
         listOf(
@@ -14,5 +14,8 @@ class SailingPluginPack : PluginPack() {
             TrawlingTables.fish(),
             TrawlingTables.shoals(),
             TrawlingTables.routes(),
+            TrialTables.courses(),
+            TrialTables.portals(),
+            TrialTables.pools(),
         )
 }

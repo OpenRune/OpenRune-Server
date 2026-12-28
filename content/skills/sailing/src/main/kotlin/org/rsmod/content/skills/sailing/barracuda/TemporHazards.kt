@@ -79,7 +79,7 @@ constructor(
         }
         spawned = true
         val type = ServerCacheManager.getNpc(CLOUD.asRSCM(RSCMType.NPC)) ?: return
-        for (home in TemporTantrum.STORM_CLOUDS) {
+        for (home in TemporTantrum.COURSE.stormClouds) {
             val npc = Npc(type, home)
             npc.mode = NpcMode.None
             // The clouds drift over open sea, which nothing walks on.
@@ -182,7 +182,7 @@ constructor(
             player.mes(POOL_PROTECTED)
         }
         state.boosted = boosted
-        val inPool = course.poolTiles.isNotEmpty() && tiles.any { CourseLocs.pack(it.x, it.z) in course.poolTiles }
+        val inPool = course.poolTiles.isNotEmpty() && tiles.any { CoordGrid(it.x, it.z, 0) in course.poolTiles }
         if (!inPool) {
             state.inPool = false
             return

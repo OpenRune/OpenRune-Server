@@ -4,7 +4,10 @@ import org.rsmod.content.skills.sailing.BoatPlacement
 import org.rsmod.content.skills.sailing.DeckTile
 import org.rsmod.map.CoordGrid
 
-/** One of the Jubbly Jive's eight outcrops: its loc, where a toad lands, the bird's tile, the throw's heights. */
+/**
+ * One of the Jubbly Jive's eight outcrops: its loc while a toad can be thrown at it, where the toad
+ * lands, the bird's tile and the throw's heights.
+ */
 public data class JubblyPillar(
     val loc: String,
     val click: CoordGrid,
@@ -23,7 +26,6 @@ public data class JubblyPillar(
 public object JubblyJive {
     public const val KEY: String = "jubbly_jive"
     public const val NAME: String = "Jubbly Jive"
-    public const val DBROW: Int = 7244
     public const val LEVEL: Int = 55
     public const val RAPID_RESISTANCE: Int = 2
     public const val CRATE_XP: Double = 25.0
@@ -72,14 +74,14 @@ public object JubblyJive {
 
     public val PILLARS: List<JubblyPillar> =
         listOf(
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_0_parent", tile(2264, 3003), tile(2265, 3003), tile(2266, 3003), 100, 250),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_1_parent", tile(2294, 2989), tile(2294, 2989), tile(2295, 2990), 100, 30, progress = 10),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_2_parent", tile(2309, 3011), tile(2310, 3011), tile(2310, 3012), 100, 30),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_3_parent", tile(2349, 3000), tile(2352, 3001), tile(2351, 3001), 100, 620),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_4_parent", tile(2375, 2955), tile(2377, 2955), tile(2377, 2955), 100, 128),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_5_parent", tile(2422, 2950), tile(2425, 2951), tile(2424, 2951), 100, 620),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_6_parent", tile(2422, 2998), tile(2424, 2998), tile(2424, 2998), 20, 150),
-            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_7_parent", tile(2442, 3018), tile(2443, 3018), tile(2443, 3019), 20, 0),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_0", tile(2264, 3003), tile(2265, 3003), tile(2266, 3003), 100, 250),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_1", tile(2294, 2989), tile(2294, 2989), tile(2295, 2990), 100, 30, progress = 10),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_2", tile(2309, 3011), tile(2310, 3011), tile(2310, 3012), 100, 30),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_3", tile(2349, 3000), tile(2352, 3001), tile(2351, 3001), 100, 620),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_4", tile(2375, 2955), tile(2377, 2955), tile(2377, 2955), 100, 128),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_5", tile(2422, 2950), tile(2425, 2951), tile(2424, 2951), 100, 620),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_6", tile(2422, 2998), tile(2424, 2998), tile(2424, 2998), 20, 150),
+            JubblyPillar("loc.sailing_bt_jubbly_jive_pillar_clickbox_7", tile(2442, 3018), tile(2443, 3018), tile(2443, 3019), 20, 0),
         )
 
     public fun pillarVarbit(n: Int): String = VARBIT_BT_JUBBLY_JIVE_PILLAR_STATE_PLAYER.getValue("$n")
@@ -88,7 +90,7 @@ public object JubblyJive {
         TrialCourse(
             key = KEY,
             name = NAME,
-            dbrow = DBROW,
+            row = "dbrow.sailing_bt_jubbly_jive",
             level = LEVEL,
             crateXp = CRATE_XP,
             masterName = "Gurtob",
@@ -103,8 +105,7 @@ public object JubblyJive {
             minZ = 2910,
             maxZ = 3055,
             requires = TrialRequirements(rapidResistance = RAPID_RESISTANCE),
-            paintChance = 220,
-            crateList = { CourseLocs.crates(KEY) },
+            paint = jubblyJivePaintDropTable,
         )
 
     private fun tile(x: Int, z: Int): CoordGrid = CoordGrid(x, z, 0)
