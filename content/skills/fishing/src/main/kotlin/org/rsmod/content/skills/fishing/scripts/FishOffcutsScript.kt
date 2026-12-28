@@ -5,6 +5,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.table.cooking.CookingFoodsRow
 import org.rsmod.api.table.fishing.FishingSpotRow
+import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -20,19 +21,22 @@ class FishOffcutsScript @Inject constructor() : PluginScript() {
     }
 
     private fun ProtectedAccess.cutFish(fish: String, offcut: String) {
-        if (inv.isFull() && invTotal(inv, offcut) == 0) {
-            mes("You don't have enough inventory space to do that.")
+        val result = invReplace(inv, fish, 1, offcut)
+        if (result.failure) {
+            if (result.err == TransactionResult.NotEnoughSpace) {
+                // UNVERIFIED: Inventory-space refusal wording for a failed cut (guess).
+                mes("You don't have enough inventory space to do that.")
+            }
             return
         }
-        invDel(inv, fish, 1)
-        invAdd(inv, offcut, 1)
         statAdvance("stat.cooking", CUT_XP)
+        // UNVERIFIED: Successful cut message wording (guess).
         spam("You cut the fish into offcuts.")
     }
 
     private companion object {
         private const val KNIFE = "obj.knife"
-        private const val FISH_OFFCUTS = "obj.fish_chunks"
+        private const val FISH_OFFCUTS = "obj.brut_fish_cuts"
         private const val FINE_FISH_OFFCUTS = "obj.sailing_fine_fish_offcuts"
         private const val CUT_XP = 2.0
 

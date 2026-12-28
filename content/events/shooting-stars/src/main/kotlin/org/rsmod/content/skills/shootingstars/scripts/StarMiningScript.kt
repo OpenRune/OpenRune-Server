@@ -58,7 +58,7 @@ constructor(
             )
             return
         }
-        if (inv.isFull() && player.skillNeedsSpace("stat.mining")) {
+        if (inventoryCannotHoldStardust()) {
             mes("Your inventory is too full to hold any more stardust.")
             soundSynth("synth.pillory_wrong")
             return
@@ -106,7 +106,7 @@ constructor(
             return
         }
 
-        if (inv.isFull() && player.skillNeedsSpace("stat.mining")) {
+        if (inventoryCannotHoldStardust()) {
             soundSynth("synth.pillory_wrong")
             stopMining("Your inventory is too full to hold any more stardust.")
             return
@@ -150,6 +150,11 @@ constructor(
 
         opLoc3(live)
     }
+
+    private fun ProtectedAccess.inventoryCannotHoldStardust(): Boolean =
+        inv.isFull() &&
+            inv.physicalCount("obj.star_dust") == 0 &&
+            player.skillNeedsSpace("stat.mining")
 
     private fun ProtectedAccess.awardStardust(amount: Int): Boolean {
         val added = invAdd(inv, "obj.star_dust", amount)

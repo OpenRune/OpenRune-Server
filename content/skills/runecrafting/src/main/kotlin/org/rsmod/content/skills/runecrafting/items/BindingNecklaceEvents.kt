@@ -1,24 +1,26 @@
 package org.rsmod.content.skills.runecrafting.items
 
 import dev.openrune.util.Wearpos
-import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.content.skills.runecrafting.bindingNecklaceCharges
+import org.rsmod.api.script.advanced.onDestroyHeld
 import org.rsmod.api.script.advanced.onWearposChange
-import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpWorn2
+import org.rsmod.content.skills.runecrafting.bindingNecklaceCharges
+import org.rsmod.content.skills.runecrafting.items.BindingNecklace.prepareChargesForUse
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class BindingNecklaceEvents : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpHeld2(BindingNecklace.ITEM) {
-            checkCharges()
-        }
+        onOpHeld3(BindingNecklace.ITEM) { checkCharges() }
+        onOpWorn2(BindingNecklace.ITEM) { checkCharges() }
 
-        onOpHeld3(BindingNecklace.ITEM) {
-            destroyForReset(it.slot)
+        onDestroyHeld {
+            if (obj.isType(BindingNecklace.ITEM)) {
+                player.bindingNecklaceCharges = BindingNecklace.MAX_CHARGES
+            }
         }
 
         onWearposChange {
@@ -38,17 +40,11 @@ class BindingNecklaceEvents : PluginScript() {
     }
 
     private fun ProtectedAccess.checkCharges() {
-        val charges = player.bindingNecklaceCharges.coerceAtLeast(0)
-        mes("You have $charges uses left before your necklace disintegrates.")
-    }
-
-    private fun ProtectedAccess.destroyForReset(slot: Int) {
-        if (inv[slot]?.isType(BindingNecklace.ITEM) != true) {
-            return
-        }
-
-        if (invDel(inv, BindingNecklace.ITEM, 1, slot = slot).success) {
-            player.bindingNecklaceCharges = BindingNecklace.MAX_CHARGES
-        }
+        player.prepareChargesForUse()
+        val charges = player.bindingNecklaceCharges
+        val left = if (charges == 1) "one charge" else "$charges charges"
+        // UNVERIFIED: the check message (plugin measurement)
+        // UNVERIFIED: a count of 0 reads as 16, a full next necklace (wiki description)
+        mes("You have $left left before your Binding necklace disintegrates.")
     }
 }

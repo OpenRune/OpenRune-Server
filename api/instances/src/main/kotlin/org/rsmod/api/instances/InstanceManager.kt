@@ -326,7 +326,7 @@ constructor(
             ownerIndex.remove(playerId)
             return
         }
-        if (playerId in session.occupants) {
+        if (session.hasCompletedEntry) {
             return
         }
         destroy(session)

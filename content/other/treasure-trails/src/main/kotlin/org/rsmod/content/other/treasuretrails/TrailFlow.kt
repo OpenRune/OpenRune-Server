@@ -94,8 +94,7 @@ object TrailFlow {
             MasterParts.clear(player)
             MasterVars.clear(player)
         }
-        VarPlayerIntMapSetter.set(player, CHALLENGE_STEP, 0)
-        ClueChallengeTasks.clear(player)
+        clearChallenge(player, tier)
         VarPlayerIntMapSetter.set(player, INFOBOX, NO_INFOBOX)
         VarPlayerIntMapSetter.set(player, "varp.trail_hotcold_last_check_coord", 0)
         VarPlayerIntMapSetter.set(player, EMOTE_FIRST, 0)
@@ -211,6 +210,7 @@ object TrailFlow {
         val clue = tier.clueObj
         if (clue != null) {
             state.progress = progress
+            clearChallenge(player, tier)
             if (tier.difficulty == TrailTiers.MASTER) MasterVars.setReady(player, false)
             VarPlayerIntMapSetter.set(player, ENCOUNTER_DEFEATED, 0)
             setStep(player, tier, rollStep(player, tier, random, exclude = state.step), random)
@@ -221,12 +221,19 @@ object TrailFlow {
             return null
         }
         state.progress = progress
-        VarPlayerIntMapSetter.set(player, CHALLENGE_STEP, 0)
-        ClueChallengeTasks.clear(player)
+        clearChallenge(player, tier)
         VarPlayerIntMapSetter.set(player, EMOTE_FIRST, 0)
         VarPlayerIntMapSetter.set(player, ENCOUNTER_DEFEATED, 0)
         VarPlayerIntMapSetter.set(player, INFOBOX, checkNotNull(TrailTiers.objStep(next)))
         return next
+    }
+
+    private fun clearChallenge(player: Player, tier: TrailTierRow) {
+        val assigned = player.vars[CHALLENGE_STEP]
+        if (assigned != 0 && ClueSteps.difficulty(assigned) == tier.difficulty) {
+            VarPlayerIntMapSetter.set(player, CHALLENGE_STEP, 0)
+        }
+        ClueChallengeTasks.clear(player, tier.difficulty)
     }
 
     fun skillChallengeFor(

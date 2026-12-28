@@ -1,16 +1,38 @@
 package org.rsmod.content.areas.city.falador.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invAddOrDrop
-import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invTakeFee
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
+import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+
+private const val BEER_GLASS = "obj.beer_glass"
+private const val GLASS_PRICE = 2
+
+internal fun Player.sellBeerGlasses(glasses: Int): TransactionResult.Err? =
+    invTransaction(inv) {
+        val inventory = select(inv)
+        delete {
+            from = inventory
+            obj = BEER_GLASS.asRSCM(RSCMType.OBJ)
+            strictCount = glasses
+        }
+        insert {
+            into = inventory
+            obj = "obj.coins".asRSCM(RSCMType.OBJ)
+            strictCount = glasses * GLASS_PRICE
+        }
+    }.err
 
 /** The Rising Sun Inn barmaids and the Party Room's bar staff. */
 class FaladorBarsScript @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
@@ -46,8 +68,14 @@ class FaladorBarsScript @Inject constructor(private val objRepo: ObjRepository) 
             return
         }
         chatPlayer(happy, "Okay, sure.")
-        if (player.invDel(player.inv, BEER_GLASS, count = glasses).success) {
-            player.invAdd(player.inv, "obj.coins", count = glasses * GLASS_PRICE)
+        when (player.sellBeerGlasses(glasses)) {
+            null -> Unit
+            TransactionResult.NotEnoughSpace -> {
+                // UNVERIFIED: Refusal presentation when the coins do not fit (guess).
+                access.mes("You don't have enough inventory space.")
+                return
+            }
+            else -> return
         }
         chatNpc(happy, "There you go.")
         chatPlayer(happy, "Thanks!")
@@ -146,8 +174,6 @@ class FaladorBarsScript @Inject constructor(private val objRepo: ObjRepository) 
     }
 
     private companion object {
-        const val BEER_GLASS = "obj.beer_glass"
-        const val GLASS_PRICE = 2
         const val ALE_PRICE = 3
         const val BEER_PRICE = 2
 

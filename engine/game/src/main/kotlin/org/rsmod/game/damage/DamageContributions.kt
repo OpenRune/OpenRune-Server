@@ -7,8 +7,20 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 
+/**
+ * The map is allocated on the first [record] rather than in the constructor: every npc in the world
+ * owns a `DamageContributions`, but only the ones something actually hits ever hold an entry.
+ */
 public class DamageContributions {
-    private val entries: LinkedHashMap<DamageContributorKey, DamageContributor> = linkedMapOf()
+    private var contributors: LinkedHashMap<DamageContributorKey, DamageContributor>? = null
+
+    private val entries: Map<DamageContributorKey, DamageContributor>
+        get() = contributors ?: emptyMap()
+
+    private fun contributorsOrCreate(): LinkedHashMap<DamageContributorKey, DamageContributor> =
+        contributors ?: linkedMapOf<DamageContributorKey, DamageContributor>().also {
+            contributors = it
+        }
 
     public val isEmpty: Boolean
         get() = entries.isEmpty()
@@ -17,7 +29,7 @@ public class DamageContributions {
         get() = entries.size
 
     public fun clear() {
-        entries.clear()
+        contributors?.clear()
     }
 
     public fun record(source: Player, damage: Int) {
@@ -87,21 +99,23 @@ public class DamageContributions {
 
     private fun recordPlayer(uuid: Long, damage: Int) {
         val key = DamageContributorKey.Player(uuid)
-        val existing = entries[key] as? DamageContributor.ByPlayer
+        val contributors = contributorsOrCreate()
+        val existing = contributors[key] as? DamageContributor.ByPlayer
         if (existing != null) {
             existing.damage = min(Int.MAX_VALUE.toLong(), existing.damage + damage.toLong()).toInt()
             return
         }
-        entries[key] = DamageContributor.ByPlayer(uuid, damage)
+        contributors[key] = DamageContributor.ByPlayer(uuid, damage)
     }
 
     private fun recordNpc(uid: NpcUid, damage: Int) {
         val key = DamageContributorKey.Npc(uid)
-        val existing = entries[key] as? DamageContributor.ByNpc
+        val contributors = contributorsOrCreate()
+        val existing = contributors[key] as? DamageContributor.ByNpc
         if (existing != null) {
             existing.damage = min(Int.MAX_VALUE.toLong(), existing.damage + damage.toLong()).toInt()
             return
         }
-        entries[key] = DamageContributor.ByNpc(uid, damage)
+        contributors[key] = DamageContributor.ByNpc(uid, damage)
     }
 }

@@ -12,7 +12,7 @@ import org.rsmod.utils.bits.getBits
 import org.rsmod.utils.bits.withBits
 
 @JvmInline
-public value class VarNpcIntMap(public val backing: Int2IntMap = Int2IntOpenHashMap()) {
+public value class VarNpcIntMap(public val backing: Int2IntMap = Int2IntOpenHashMap(0)) {
     public fun remove(key: VarnType) {
         backing.remove(key.id)
     }

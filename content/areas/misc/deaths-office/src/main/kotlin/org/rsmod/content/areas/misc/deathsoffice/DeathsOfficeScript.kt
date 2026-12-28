@@ -6,7 +6,10 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.ironman.isAnyIronman
@@ -554,7 +557,7 @@ constructor(
      */
     private fun ProtectedAccess.selectOrExamine(button: IfModalButton) {
         val slot = button.comsub
-        val obj = player.deathOffice.objOrNull(slot) ?: return
+        val obj = player.deathOffice[slot] ?: return
         if (button.op == IfButtonOp.Op10) {
             mes(getInvObj(obj).examine)
             return
@@ -574,8 +577,8 @@ constructor(
     /** 1, 5, X and All take that many of the selected obj and charge for them, without asking. */
     private fun ProtectedAccess.takeSelected(count: Int) {
         val slot = player.selectedSlot
-        val obj = player.deathOffice.objOrNull(slot) ?: return
-        take(slot, count.coerceIn(0, obj.count), feeEach(slot))
+        val selected = player.deathOffice[slot] ?: return
+        take(slot, count.coerceIn(0, selected.count), player.selectedFee)
     }
 
     /**
@@ -592,10 +595,16 @@ constructor(
         val quoted = office.indices.sumOf { slot -> feeEach(slot).toLong() * (office[slot]?.count ?: 0) }
         // UNVERIFIED: that free objs alone are taken without asking (every capture had paid objs).
         if (quoted > 0) {
+            val quotedStock = office.objs.copyOf()
             ifCloseSub(INTERFACE)
             val amount = "%,d".format(quoted)
             val pay = choice2("Pay Death's fee.", true, "Cancel", false, "Death will charge $amount coins.")
             if (!pay) {
+                return
+            }
+            if (!quotedStock.contentEquals(office.objs)) {
+                // UNVERIFIED: reopening without payment after a stale quote (wiki description).
+                openOffice()
                 return
             }
         }
@@ -606,15 +615,7 @@ constructor(
             return
         }
         val fee = plan.sumOf { (slot, count) -> feeEach(slot).toLong() * count }
-        if (charge(fee)) {
-            for ((slot, count) in plan) {
-                invMoveFromSlot(from = office, into = inv, fromSlot = slot, count = count)
-            }
-            if (fee > 0) {
-                soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
-            }
-        }
-        clearSelection()
+        reclaim(plan, fee)
         openOffice()
     }
 
@@ -655,14 +656,8 @@ constructor(
             mes("You don't have enough inventory space.")
             return
         }
-        if (!charge(feeEach.toLong() * taking)) {
-            return
-        }
-        invMoveFromSlot(from = player.deathOffice, into = inv, fromSlot = slot, count = taking)
-        if (feeEach > 0) {
-            soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
-        }
-        if (player.deathOffice[slot] == null) {
+        val moved = reclaim(listOf(slot to taking), feeEach.toLong() * taking)
+        if (moved && player.deathOffice[slot] == null) {
             clearSelection()
         }
     }
@@ -677,19 +672,40 @@ constructor(
         return inv.freeSpace().coerceAtMost(count)
     }
 
-    // UNVERIFIED: the message when nothing covers the fee.
-    private fun ProtectedAccess.charge(fee: Long): Boolean {
-        if (fee <= 0) {
-            return true
+    private fun ProtectedAccess.reclaim(plan: List<Pair<Int, Int>>, fee: Long): Boolean {
+        var attempted = false
+        fun exchange(payment: Inventory?): Boolean {
+            attempted = true
+            val office = player.deathOffice
+            return player.invTransaction(office, inv) {
+                val from = select(office)
+                val into = select(inv)
+                if (payment != null) {
+                    val cash = if (payment === inv) into else select(payment)
+                    delete(cash, COINS.asRSCM(RSCMType.OBJ), fee.toInt())
+                }
+                for ((slot, count) in plan) {
+                    transferFromSlot(from, into, slot, count)
+                }
+            }.success
         }
-        val amount = fee.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        val source = if (fee > Int.MAX_VALUE) null else payDeathFee(amount)
+
+        if (fee == 0L && exchange(null)) return true
+        val source =
+            if (fee in 1L..Int.MAX_VALUE.toLong()) payDeathFee(fee.toInt(), ::exchange) else null
         if (source == null) {
-            mes("You don't have enough coins with you or in your bank to pay the fee.")
+            if (attempted) {
+                // UNVERIFIED: the message when a planned transfer fails.
+                mes("You don't have enough inventory space.")
+            } else {
+                // UNVERIFIED: the message when nothing covers the fee.
+                mes("You don't have enough coins with you or in your bank to pay the fee.")
+            }
             return false
         }
-        mes(officeFeeMessage(source, amount))
+        mes(officeFeeMessage(source, fee.toInt()))
         player.cofferShown = player.deathCoffer
+        soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
         return true
     }
 
@@ -703,9 +719,6 @@ constructor(
             DeathFeeSource.Coffer -> "Payment has been taken from Death's Coffer: $amount coins"
         }
     }
-
-    private fun Inventory.objOrNull(slot: Int): InvObj? =
-        if (slot in indices) this[slot] else null
 
     private fun ProtectedAccess.clearSelection() {
         player.selectedFee = 0

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.BossStats
+import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.HitReaction
 import org.rsmod.api.bosses.spec.IncomingAction
@@ -109,6 +110,47 @@ class SpecValidatorTest {
             emptyList<String>(),
             errorsFor(projectile("spotanim.orb", resolveOnImpact = true, hit = praying)),
         )
+    }
+
+    @Test
+    fun `accuracy-aware spotanim needs accuracy damage`() {
+        fun orb(damage: DamageExpr) =
+            projectile(
+                "spotanim.orb",
+                hit =
+                    hit {
+                        damage(damage)
+                        type(Magic)
+                        spotanim("spotanim.impact", onAccuracy = true)
+                    },
+            )
+        assertHasError(errorsFor(orb(Roll(0..10))), "onAccuracy")
+        assertEquals(emptyList<String>(), errorsFor(orb(Accuracy(Roll(0..10)))))
+    }
+
+    @Test
+    fun `accuracy-aware and prayer-aware spotanim cannot be combined`() {
+        val both =
+            hit {
+                damage(Accuracy(Roll(0..10)))
+                type(Magic)
+                spotanim("spotanim.impact", unlessPraying = true, onAccuracy = true)
+            }
+        assertHasError(
+            errorsFor(projectile("spotanim.orb", resolveOnImpact = true, hit = both)),
+            "cannot combine onAccuracy with unlessPraying",
+        )
+    }
+
+    @Test
+    fun `spotanim sound without a spotanim is reported`() {
+        val silent =
+            hit {
+                damage(0..10).roll()
+                type(Magic)
+                spotanimSound("synth.impact")
+            }
+        assertHasError(errorsFor(projectile("spotanim.orb", hit = silent)), "spotanimSound")
     }
 
     @Test

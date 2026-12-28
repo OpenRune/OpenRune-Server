@@ -111,6 +111,9 @@ constructor(
             target: Npc,
             attack: CombatAttack.Melee,
         ): Boolean {
+            if (!checkArmour()) {
+                return false
+            }
             val frozenFor = CombatEffects.frozenTicks(target)
             if (frozenFor > 0) {
                 CombatEffects.unfreeze(target)
@@ -122,6 +125,9 @@ constructor(
             target: Player,
             attack: CombatAttack.Melee,
         ): Boolean {
+            if (!checkArmour()) {
+                return false
+            }
             val frozenFor = CombatEffects.frozenTicks(target)
             if (target.isFrozen) {
                 CombatEffects.unfreeze(target)
@@ -129,17 +135,20 @@ constructor(
             return shatter(target, attack, frozenFor)
         }
 
+        private fun ProtectedAccess.checkArmour(): Boolean {
+            if (MoonSet.Blue.wearsFunctionalSet(player)) {
+                return true
+            }
+            manager.stopCombat(this)
+            mes("You need to be wearing the full Blue Moon armour set to use this attack.")
+            return false
+        }
+
         private fun ProtectedAccess.shatter(
             target: PathingEntity,
             attack: CombatAttack.Melee,
             bindTicks: Int,
         ): Boolean {
-            if (!MoonSet.Blue.wearsFunctionalSet(player)) {
-                manager.stopCombat(this)
-                mes("You need to be wearing the full Blue Moon armour set to use this attack.")
-                return false
-            }
-
             anim("seq.ice_shatter_special_attack")
             spotanim(
                 "spotanim.special_spell_spear_spotanim",
