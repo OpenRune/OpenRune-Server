@@ -14,14 +14,16 @@ import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
-import org.rsmod.api.droptable.resolveObj
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.treasuretrails.TreasureTrailsScript
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.salvage.Salvages
 import org.rsmod.content.skills.sailing.salvage.Shipwrecks
 import org.rsmod.content.skills.sailing.scripts.SailingScript
@@ -71,39 +73,28 @@ class SalvagingTest {
 
     @Test
     fun GameTestState.`a clue roll at the clue limit still gives the salvage's normal loot`() =
-        runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
-            val resolve = ClueScrollDrops.resolve
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), TreasureTrailsScript::class) { drops ->
+            val policy = QuestRequirements.activePolicy()
             try {
-                for (salvage in listOf("obj.sailing_fisherman_shipwreck_salvage", "obj.sailing_mercenary_shipwreck_salvage")) {
+                // With X Marks the Spot done, clues come in scroll boxes.
+                QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.AssumeCompleted))
+                for ((salvage, box) in SALVAGE_CLUES) {
                     val table = checkNotNull(drops.forObj(salvage))
-                    var clueRolls = 0
+                    val chain = table.tableEntries.filterIsInstance<ChainedTable<Player, DropRollItem>>().single()
+                    val clue = chain.tableEntries.filterIsInstance<ChainRollableImpl<Player, DropRollItem>>().first()
+                    fun roll() = clue.rollable.roll(player, ArgMap()).toDropList().filter { !it.isNothing }
 
-                    /** Rolls until the clue comes up, and gives what that roll found. */
-                    fun rollClue(): List<DropRollItem> {
-                        val before = clueRolls
-                        while (true) {
-                            val found = table.roll(player, ArgMap()).toDropList().filter { !it.isNothing }
-                            if (clueRolls > before) return found
-                        }
-                    }
-
-                    ClueScrollDrops.resolve = { _, _ ->
-                        clueRolls++
-                        null
-                    }
-                    repeat(5) {
-                        val found = rollClue().single()
+                    player.clearAllInvs()
+                    assertEquals(listOf(box), roll().map { it.obj })
+                    player.inv[0] = InvObj(box.asRSCM(RSCMType.OBJ), MORE_THAN_THE_LIMIT)
+                    repeat(20) {
+                        val found = roll().single()
                         assertNull(found.clue)
-                        assertTrue(found.obj != CLUE)
+                        assertTrue(found.obj != box)
                     }
-                    ClueScrollDrops.resolve = { _, _ ->
-                        clueRolls++
-                        CLUE
-                    }
-                    assertEquals(CLUE, rollClue().single().resolveObj(player))
                 }
             } finally {
-                ClueScrollDrops.resolve = resolve
+                QuestRequirements.install(policy)
             }
         }
 
@@ -266,7 +257,13 @@ class SalvagingTest {
         const val HOOK = "loc.salvaging_hook_raft_bronze"
         const val SMALL_SALVAGE = "obj.sailing_small_shipwreck_salvage"
         const val AMULET = "obj.sailors_amulet_empty"
-        const val CLUE = "obj.league_clue_box_easy"
+        const val MORE_THAN_THE_LIMIT = 100
+
+        val SALVAGE_CLUES =
+            mapOf(
+                "obj.sailing_fisherman_shipwreck_salvage" to "obj.league_clue_box_easy",
+                "obj.sailing_mercenary_shipwreck_salvage" to "obj.league_clue_box_hard",
+            )
 
         /** The loot tracker's scripts for a loc: its source, then what it gave. */
         val LOOT_SCRIPTS = listOf(7193, 7194)
