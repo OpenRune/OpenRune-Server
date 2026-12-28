@@ -9,8 +9,12 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.scripts.CargoHoldScript
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.game.inv.InvObj
@@ -108,6 +112,58 @@ class CargoHoldTest {
             assertEquals(null, hold[capacity])
         }
 
+    @Test
+    fun GameTestState.`tools can be taken on a world that counts the quests as done`() =
+        runHoldTest { boats ->
+            openHold(board(boats))
+            withPolicy(QuestRequirementMode.AssumeCompleted) {
+                assertEquals(0, player.vars["varbit.sailing_intro"])
+                for (tool in Tool.entries) {
+                    takeTool(tool)
+                    assertTrue(tool.give.all { it in player.inv }) { "Not taken: $tool" }
+                }
+            }
+        }
+
+    @Test
+    fun GameTestState.`tools stay locked until their quest stage where progress counts`() =
+        runHoldTest { boats ->
+            openHold(board(boats))
+            withPolicy(QuestRequirementMode.RespectProgress) {
+                VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 49)
+                takeTool(Tool.Spyglass)
+                assertFalse(SPYGLASS in player.inv)
+
+                VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 50)
+                takeTool(Tool.Spyglass)
+                assertTrue(SPYGLASS in player.inv)
+
+                takeTool(Tool.CurrentDuck)
+                assertFalse(Tool.CurrentDuck.give.any { it in player.inv })
+            }
+        }
+
+    private fun withPolicy(mode: QuestRequirementMode, body: () -> Unit) {
+        val previous = QuestRequirements.activePolicy()
+        try {
+            QuestRequirements.install(QuestRequirementPolicy(mode))
+            body()
+        } finally {
+            QuestRequirements.install(previous)
+        }
+    }
+
+    private fun GameTestScope.takeTool(tool: Tool) {
+        val tools = ServerCacheManager.fromComponent("component.sailing_boat_cargohold:tools")
+        player.ifButton(tools, comsub = tool.slot, op = IfButtonOp.Op1)
+        advance(1)
+    }
+
+    private fun GameTestScope.openHold(boat: Boat) {
+        player.opLoc1(holdLoc(boat))
+        advanceUntil({ player.ui.containsModal("interface.sailing_boat_cargohold") }, timeoutTicks = 10)
+    }
+
     private fun GameTestScope.holdHotspot(type: BoatType) =
         BoatFacilities.built(player, 1, type).entries.first { it.value.isCargoHold }.let { (hotspot, facility) ->
             hotspot to checkNotNull(ServerCacheManager.getObject(facility.loc))
@@ -150,6 +206,7 @@ class CargoHoldTest {
         }
 
     private companion object {
+        const val SPYGLASS = "obj.sailing_charting_spyglass"
         const val RAW_SHRIMPS = 317
         const val COINS = 995
         const val STEEL_CANNONBALL = 2
