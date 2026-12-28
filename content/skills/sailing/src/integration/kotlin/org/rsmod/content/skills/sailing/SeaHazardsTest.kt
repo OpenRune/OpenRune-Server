@@ -182,7 +182,7 @@ class SeaHazardsTest {
 
     private companion object {
         const val GANGPLANK = "loc.sailing_gangplank_port_sarim"
-        const val CHARTING_RAPIDS = "sailing_charting_rapids_"
+        const val CHARTING_RAPIDS = "loc.sailing_charting_rapids_"
     }
 
     private val port: SailingPort

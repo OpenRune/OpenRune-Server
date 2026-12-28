@@ -27,6 +27,7 @@ import org.rsmod.content.skills.sailing.barracuda.TemporTantrum
 import org.rsmod.content.skills.sailing.barracuda.TrialCourses
 import org.rsmod.content.skills.sailing.barracuda.TrialIntroTours
 import org.rsmod.content.skills.sailing.crew.Crew
+import org.rsmod.content.skills.sailing.hazards.SeaRapids
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.content.skills.sailing.varbit
 import org.rsmod.game.entity.Npc
@@ -63,6 +64,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         TrialCourses.load()
+        SeaRapids.load()
         onEvent<GameLifecycle.StartCycle> {
             if (!started) {
                 started = true

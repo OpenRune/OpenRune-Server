@@ -74,9 +74,9 @@ public class TrialCourse(
     /** What an on-time Marlin finish rolls on top of the rank's reward. */
     public val paint: RSDropTable<Player, DropRollItem>,
 ) {
-    private val core: SailingBtTrialCoreRow by lazy { SailingBtTrialCoreRow.getRow(row) }
+    private val core: SailingBtTrialCoreRow = SailingBtTrialCoreRow.getRow(row)
 
-    private val data: SailingTrialCourseRow by lazy { SailingTrialCourseRow.all().single { it.trial.rowId == dbrow } }
+    private val data: SailingTrialCourseRow = SailingTrialCourseRow.all().single { it.trial.rowId == dbrow }
 
     public val dbrow: Int
         get() = core.rowId
@@ -85,26 +85,25 @@ public class TrialCourse(
     public val crates: List<CoordGrid>
         get() = data.crates
 
-    public val ranks: List<TrialRank> by lazy { loadRanks() }
+    public val ranks: List<TrialRank> = loadRanks()
 
     /** The course's rapids (any tier). */
-    public val rapids: List<CourseRapid> by lazy {
+    public val rapids: List<CourseRapid> =
         data.rapids.map { CourseRapid(it, CourseRapid.SIZE, checkNotNull(data.rapidTier) { "No rapid tier for the $name." }) }
-    }
 
     /** Where the Tempor Tantrum's lightning clouds keep to. */
     public val stormClouds: List<CoordGrid>
         get() = data.stormClouds
 
     /** The Gwenith Glide's crystal motes. */
-    public val motes: List<CourseLoc> by lazy { data.motes.map { CourseLoc(it, 1) } }
+    public val motes: List<CourseLoc> = data.motes.map { CourseLoc(it, 1) }
 
     /** The Gwenith Glide's resonance crystals. */
     public val crystals: List<CoordGrid>
         get() = data.crystals
 
     /** Every tile a fetid pool covers (the Jubbly Jive's). */
-    public val poolTiles: Set<CoordGrid> by lazy { loadPoolTiles() }
+    public val poolTiles: Set<CoordGrid> = loadPoolTiles()
 
     public fun inBounds(x: Int, z: Int): Boolean = x in minX..maxX && z in minZ..maxZ
 
@@ -141,12 +140,9 @@ public class TrialCourse(
             }
             .toSet()
 
-    /** Reads the course's data now, so a gap in it stops the server from starting. */
-    internal fun load() {
+    internal fun verify() {
         val supplies = ranks.maxOf { it.supplies }
         check(crates.size >= supplies) { "The $name has ${crates.size} lost supplies of $supplies." }
-        rapids
-        poolTiles
     }
 
     override fun toString(): String = "TrialCourse($key)"
@@ -161,12 +157,12 @@ public class TrialCourse(
 
 /** Every Barracuda Trial, in the order the Wiki lists them. */
 public object TrialCourses {
-    public val all: List<TrialCourse> by lazy { listOf(TemporTantrum.COURSE, JubblyJive.COURSE, GwenithGlide.COURSE) }
+    public val all: List<TrialCourse> = listOf(TemporTantrum.COURSE, JubblyJive.COURSE, GwenithGlide.COURSE)
 
-    /** Reads every course's data, at startup. */
+    /** Reads every course's data at startup, so a gap in it stops the server from starting. */
     public fun load() {
-        all.forEach(TrialCourse::load)
-        check(GwenithGlide.RETURN_PORTALS.map { it.clan }.containsAll(GwenithGlide.CLANS)) { "A clan has no return portal." }
+        all.forEach(TrialCourse::verify)
+        GwenithGlide.checkPortals()
     }
 
     public fun byKey(key: String): TrialCourse? = all.firstOrNull { it.key == key }

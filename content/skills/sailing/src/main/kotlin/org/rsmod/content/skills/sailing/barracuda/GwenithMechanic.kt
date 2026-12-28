@@ -72,11 +72,10 @@ constructor(
 
     private val waters = HashMap<Boat, Waters>()
 
-    private val portals: List<Portal> by lazy {
+    private val portals: List<Portal> =
         GwenithGlide.PORTAL_PAIRS.flatMap { pair ->
             pair.portals.mapIndexed { member, loc -> Portal(loc, pair, member, null) }
         } + GwenithGlide.RETURN_PORTALS.map { Portal(it.at, null, 0, it) }
-    }
 
     private val motes: List<CourseLoc>
         get() = GwenithGlide.COURSE.motes

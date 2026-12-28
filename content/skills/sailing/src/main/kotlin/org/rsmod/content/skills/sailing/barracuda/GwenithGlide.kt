@@ -71,19 +71,29 @@ public object GwenithGlide {
     public const val DEFAULT_COLOUR: Int = 16316664
 
     /** Each clan's pair of portals by its crystal, both out to the same place (the last pair, no clan's, goes either way). */
-    public val PORTAL_PAIRS: List<PortalPair> by lazy {
+    public val PORTAL_PAIRS: List<PortalPair> =
         SailingTrialPortalRow.all().map { row ->
             PortalPair(row.clan, row.pairAt.map { CourseLoc(it, row.pair.width) }, placements(row.pairExits))
         }
-    }
 
     /** Each clan's return portal far out: its way back, beside the portal of the pair last left through. */
-    public val RETURN_PORTALS: List<ReturnPortal> by lazy {
+    public val RETURN_PORTALS: List<ReturnPortal> =
         SailingTrialPortalRow.all().mapNotNull { row ->
             val clan = row.clan ?: return@mapNotNull null
             val at = checkNotNull(row.backAt) { "$clan has no return portal." }
             val size = checkNotNull(row.back) { "$clan has no return portal." }.width
             ReturnPortal(clan, CourseLoc(at, size), row.backDefault ?: 0, placements(row.backExits))
+        }
+
+    /** Every portal needs its own way out, and a return portal one beside each portal of its clan's pair. */
+    internal fun checkPortals() {
+        for (pair in PORTAL_PAIRS) {
+            check(pair.portals.size == 2 && pair.exits.size == 2) { "${pair.clan ?: "The clanless pair"} has a portal with no exit." }
+        }
+        for (clan in CLANS) {
+            check(PORTAL_PAIRS.count { it.clan == clan } == 1) { "$clan has no pair of portals." }
+            val back = RETURN_PORTALS.single { it.clan == clan }
+            check(back.exits.size == 2 && back.default in back.exits.indices) { "$clan's return portal is missing an exit." }
         }
     }
 
