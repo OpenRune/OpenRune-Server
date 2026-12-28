@@ -32,7 +32,7 @@ object PlunderArtefacts {
             .map { (material, rows) -> SceptreOffering(material, rows.first().rechargeCount, rows) }
             .sortedBy { it.count }
 
-    /** Cheapest first, unnoted before noted. */
+    /** UNVERIFIED: a recharge takes the cheapest artefacts first, and unnoted ones before notes. */
     fun carried(
         inv: Inventory,
         noted: Boolean,

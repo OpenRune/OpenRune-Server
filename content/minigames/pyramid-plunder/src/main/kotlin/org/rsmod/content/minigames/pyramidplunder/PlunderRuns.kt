@@ -20,11 +20,11 @@ constructor(
 ) {
     fun ProtectedAccess.start() {
         doors.shuffleTombDoors()
-        player.clearPlunder()
+        player.plunderTicks = 0
         player.plunderedBefore = true
         enterRoom(PlunderRooms.first)
         player.ifOpenOverlay(OVERLAY, OVERLAY_TARGET, eventBus)
-        player.softTimer(TIMER, 1)
+        player.softTimer(TIMER, FIRST_COUNT_TICKS)
     }
 
     fun ProtectedAccess.enterRoom(room: PyramidPlunderRoomRow) {
@@ -56,6 +56,7 @@ constructor(
             player.clearSoftTimer(TIMER)
             return
         }
+        if (player.plunderTicks == 0) player.softTimer(TIMER, 1)
         player.plunderTicks++
         if (player.plunderTicks >= RUN_TICKS) {
             player.clearSoftTimer(TIMER)
@@ -67,6 +68,7 @@ constructor(
         const val TIMER = "timer.pyramid_plunder"
         const val TIME_UP_QUEUE = "queue.pyramid_plunder_time_up"
         const val RUN_TICKS = 500
+        private const val FIRST_COUNT_TICKS = 2
         private const val OVERLAY = "interface.ntk_overlay"
         private const val OVERLAY_TARGET = "component.toplevel_osrs_stretch:overlay_hud"
     }

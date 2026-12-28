@@ -29,6 +29,14 @@ internal class SpeartrapCrossing(
             CoordGrid(x, from.z.coerceIn(southWest.z + 1, northEast.z - 1), from.level)
         }
 
+    /** The lane of the trap next to [across], on the far side of the invisible wall. */
+    fun lastLane(across: CoordGrid): CoordGrid =
+        CoordGrid(
+            across.x.coerceIn(southWest.x, northEast.x),
+            across.z.coerceIn(southWest.z, northEast.z),
+            across.level,
+        )
+
     private fun crossed(from: Int, low: Int, high: Int, entry: Int): Int {
         val start = if (from in low..high) entry else from
         return if (start > high) low - 1 else high + 1

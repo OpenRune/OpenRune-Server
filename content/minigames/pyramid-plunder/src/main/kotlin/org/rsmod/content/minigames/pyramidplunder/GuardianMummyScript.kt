@@ -36,6 +36,7 @@ constructor(
     }
 
     private fun ProtectedAccess.start() {
+        // UNVERIFIED: the wiki gives both requirements but no messages.
         if (!player.startedIcthlarinsLittleHelper()) {
             mes("You need to have started Icthlarin's Little Helper to plunder the pyramid.")
             return
@@ -49,16 +50,16 @@ constructor(
     }
 
     private suspend fun Dialogue.introduction() {
-        chatNpc(sad, "*sigh* Not another one.")
+        chatNpc(bored, "*sigh* Not another one.")
         chatPlayer(quiz, "Another what?")
-        chatNpc(neutral, "Another 'archaeologist'.")
-        chatNpc(neutral, "I'm not going to let you plunder my Master's tomb you know.")
+        chatNpc(bored, "Another 'archaeologist'. ")
+        chatNpc(angry, "I'm not going to let you plunder my master's tomb you know.")
         chatPlayer(
-            neutral,
+            quiz,
             "That's a shame, have you got anything else I could do while I'm here?",
         )
         chatNpc(
-            neutral,
+            bored,
             "If it will keep you out of mischief I suppose I could set something up for you...",
         )
         chatNpc(
@@ -70,12 +71,9 @@ constructor(
 
     /** Whether the player wants to be taken to the first room. */
     private suspend fun Dialogue.mainMenu(): Boolean {
-        val explain =
-            if (player.plunderedBefore) "What should I do?"
-            else "That sounds like fun, what do I do?"
         val choice =
             choice4(
-                explain,
+                "What should I do?",
                 MenuChoice.Explain,
                 "Not right now.",
                 MenuChoice.Decline,
@@ -87,7 +85,7 @@ constructor(
             )
         return when (choice) {
             MenuChoice.Explain -> {
-                chatPlayer(quiz, explain)
+                chatPlayer(quiz, "What should I do?")
                 explainRules()
             }
             MenuChoice.Decline -> {
@@ -96,8 +94,8 @@ constructor(
                 false
             }
             MenuChoice.Start -> {
-                chatPlayer(neutral, "I know what I'm doing - let's get on with it.")
-                chatNpc(neutral, "Fine, I'll take you to the first room now...")
+                chatPlayer(happy, "I know what I'm doing - let's get on with it.")
+                chatNpc(bored, "Fine, I'll take you to the first room now...")
                 true
             }
             MenuChoice.Recharge -> with(recharge) { rechargeSceptre(alternative = PLUNDER) }

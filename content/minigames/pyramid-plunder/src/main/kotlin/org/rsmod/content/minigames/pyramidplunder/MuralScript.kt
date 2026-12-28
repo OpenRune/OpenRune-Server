@@ -24,6 +24,7 @@ class MuralScript : PluginScript() {
         val opened = (1..PlunderRooms.count).associateWith(player::chestsOpened)
         if (opened.values.all { it == 0 }) return listOf(NOTHING_OPENED)
         return opened.map { (room, count) ->
+            // UNVERIFIED: the wiki only shows the plural.
             "Room $room : $count ${if (count == 1) "chest" else "chests"} opened."
         }
     }

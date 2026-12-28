@@ -51,7 +51,7 @@ class SimonTempletonScript @Inject constructor(private val sceptres: SceptreChar
         when {
             obj.internalName == PYRAMID_TOP -> sellPyramidTops()
             SceptreCharges.SCEPTRES.any(obj::isType) -> {
-                chatPlayer(neutral, "I have some interesting artefacts I'd like you to look at.")
+                chatPlayer(quiz, "I have some interesting artefacts I'd like you to look at.")
                 laughAtSceptre()
                 chatNpc(neutral, "Suit yerself..")
             }
@@ -161,10 +161,18 @@ class SimonTempletonScript @Inject constructor(private val sceptres: SceptreChar
     }
 
     private suspend fun Dialogue.offerArtefacts() {
-        chatPlayer(neutral, "I have some interesting artefacts I'd like you to look at.")
+        chatPlayer(quiz, "I have some interesting artefacts I'd like you to look at.")
         chatNpc(happy, "Bonzer! Let's have a Butcher's mate.")
-        chatNpc(quiz, "Do you want to flog the lot of 'em?")
-        if (!choice2("Yes, show me the money.", true, "No, let me think about it.", false)) {
+        chatNpc(happy, "Do you want to flog the lot of 'em?")
+        val selling =
+            choice2(
+                "Yes, show me the money.",
+                true,
+                "No, let me think about it.",
+                false,
+                title = "Do you want to sell all your artefacts?",
+            )
+        if (!selling) {
             chatPlayer(neutral, "No, let me think about it.")
             chatNpc(
                 neutral,

@@ -3,9 +3,9 @@ package org.rsmod.content.minigames.pyramidplunder
 import jakarta.inject.Inject
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerCoordsChanged
@@ -32,25 +32,41 @@ constructor(private val random: GameRandom, private val invisibleLevels: Invisib
         arriveDelay()
         if (player.speartrapArmed) {
             faceLoc(trap)
-            // UNVERIFIED: the wiki covers the odds and damage, not the animations and timing.
+            spam("You carefully try to temporarily deactivate the trap mechanism.")
+            soundSynth("synth.ntk_stone_door_locked")
+            anim(DISARM_ANIM)
+            delay(DISARM_TICKS)
             anim(DISARM_ANIM)
             delay(DISARM_TICKS)
             if (!statRandom(THIEVING, SUCCESS_LOW, SUCCESS_HIGH, invisibleLevels)) {
+                // UNVERIFIED: the wiki covers the odds and damage, not when a failure strikes.
                 soundSynth(TRAP_SYNTH)
                 queueHit(delay = 1, type = HitType.Typeless, damage = random.of(FAIL_DAMAGE))
                 return
             }
+            spam("You deactivate the trap!")
+            soundSynth("synth.disarm_trap")
+            cross(room.speartrap())
             player.speartrapArmed = false
             statAdvance(THIEVING, TRAP_XP)
+            return
         }
-        val across = room.speartrap().across(coords)
-        forcedWalk(across, coords.chebyshevDistance(across))
+        cross(room.speartrap())
+    }
+
+    /** Steps over the invisible wall first, then off the trap. */
+    private suspend fun ProtectedAccess.cross(trap: SpeartrapCrossing) {
+        val across = trap.across(coords)
+        teleport(trap.lastLane(across), TeleportType.Exempt)
+        delay(1)
+        teleport(across, TeleportType.Exempt)
+        delay(1)
     }
 
     /** Walking onto an armed trap hurts more the deeper the room. */
     private fun springTrap(player: Player, from: CoordGrid) {
         val room = player.plunderRoom ?: return
-        if (!player.speartrapArmed) return
+        if (!player.speartrapArmed || player.pendingTeleport) return
         val trap = room.speartrap()
         if (player.coords !in trap || from in trap) return
         player.soundSynth(TRAP_SYNTH)
@@ -68,7 +84,7 @@ constructor(private val random: GameRandom, private val invisibleLevels: Invisib
         SpeartrapCrossing(trapSouthWest, trapNorthEast, entry)
 
     private companion object {
-        const val DISARM_ANIM = "seq.human_speartrap"
+        const val DISARM_ANIM = "seq.human_pickuptable"
         const val DISARM_TICKS = 2
         const val TRAP_SYNTH = "synth.speartrap"
         const val TRAP_XP = 10.0

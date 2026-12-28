@@ -1,13 +1,14 @@
 package org.rsmod.content.minigames.pyramidplunder
 
-import dev.openrune.types.ItemServerType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.table.PyramidPlunderRoomRow
-import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.content.drops.LootDelivery
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -17,27 +18,39 @@ class PlunderLoot
 @Inject
 constructor(
     private val runs: PlunderRuns,
-    private val random: GameRandom,
-    private val objRepo: ObjRepository,
+    private val delivery: LootDelivery,
     private val npcRepo: NpcRepository,
     private val playerList: PlayerList,
+    private val dropTables: DropTableRegistry,
 ) {
-    /** UNVERIFIED: an artefact that does not fit into the inventory lands on the floor. */
-    fun ProtectedAccess.takeArtefact(artefacts: List<ItemServerType>) {
-        invAddOrDrop(objRepo, random.pick(artefacts).internalName)
+    private val tables = PlunderContainer.entries.associateWith { container ->
+        PlunderRooms.numbers.associateWith { room -> dropTable(container.lootKey(room)) }
     }
 
+    private fun dropTable(key: String): PlunderDropTable =
+        checkNotNull(dropTables.forLoc(key)) { "Missing drop table: $key" }
+
     /**
-     * Chests and sarcophagi may hold the sceptre instead of an artefact. Finding it ends the run,
-     * so callers must stop when this returns true.
+     * Hands over what is in the container. Finding the sceptre ends the run, so callers must stop
+     * when this returns false.
      */
-    suspend fun ProtectedAccess.findSceptre(room: PyramidPlunderRoomRow): Boolean {
-        if (random.of(room.sceptreChance) != 0) return false
+    suspend fun ProtectedAccess.loot(
+        container: PlunderContainer,
+        loc: String,
+        room: PyramidPlunderRoomRow,
+    ): Boolean {
+        val table = tables.getValue(container).getValue(room.number)
+        val drops = table.roll(player, ArgMap()).toDropList()
+        // UNVERIFIED: an artefact that does not fit into the inventory lands on the floor.
+        if (drops.none { it.obj == SCEPTRE }) {
+            delivery.give(player, LootSource.Loc(loc), drops)
+            return true
+        }
         if (plunderersIn(room).any { it != player }) annoyGuardian(coords)
         with(runs) { leave() }
-        val carried = invAddOrDrop(objRepo, SCEPTRE, coords = PlunderRooms.OUTSIDE)
-        CollectionLog.grant(player, SCEPTRE)
-        if (carried) {
+        val received =
+            delivery.give(player, LootSource.Loc(loc), drops, coords = PlunderRooms.OUTSIDE)
+        if (received.all { it.inventory != null }) {
             objbox(SCEPTRE, "You have found the Pharaoh's Sceptre.")
         } else {
             objbox(
@@ -49,7 +62,7 @@ constructor(
         guardianSays(
             "You have found my Master's Sceptre - You have been here long enough. Begone.",
         )
-        return true
+        return false
     }
 
     /** The guardian storms into the room and complains, then refills its urns for the others. */
@@ -68,11 +81,10 @@ constructor(
     }
 
     private fun plunderersIn(room: PyramidPlunderRoomRow): List<Player> =
-        playerList.filter { it.plunderRoomNumber == room.number }
+        playerList.filter { it.plunderRoom == room }
 
     companion object {
         const val ANNOYED_GUARDIAN = "npc.ntk_mummy_guardian_dummy"
-        private const val SCEPTRE = "obj.pharaohs_sceptre"
         private const val GUARDIAN_REFILL_TICKS = 4
         private const val GUARDIAN_LIFETIME = 7
     }

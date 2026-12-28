@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
@@ -25,8 +26,38 @@ class PyramidPlunderTest {
 
             assertEquals(PlunderRooms.first.entry, player.coords)
             assertEquals(1, player.plunderRoomNumber)
+            assertEquals(2, player.vars["varbit.ntk_current_room_level"])
+            assertEquals(21, player.vars["varbit.ntk_thieving_required"])
             assertEquals(3, deps.doors.tombDoor(room = 1))
             assertTrue(player.speartrapArmed)
+        }
+
+    @Test
+    fun GameTestState.`the timer starts counting two ticks into the run`() =
+        runPlunderTest { deps ->
+            startRun(deps)
+            assertEquals(0, player.plunderTicks)
+
+            advance(ticks = 3)
+            assertEquals(3, player.plunderTicks)
+        }
+
+    @Test
+    fun GameTestState.`leaving resets the room but not which one it was`() =
+        runPlunderTest { deps ->
+            startRun(deps)
+            player.setPyramidDoor(0, PYRAMID_DOOR_OPEN)
+            player.speartrapArmed = false
+            player.sarcophagusState = SARCOPHAGUS_OPEN
+
+            player.withProtectedAccess { with(deps.runs) { leave() } }
+
+            assertFalse(player.isPlundering)
+            assertNull(player.plunderRoom)
+            assertEquals(1, player.plunderRoomNumber)
+            assertTrue(player.speartrapArmed)
+            assertEquals(SARCOPHAGUS_CLOSED, player.sarcophagusState)
+            assertEquals(PYRAMID_DOOR_CLOSED, player.vars["varbit.ntk_outside_door1_state"])
         }
 
     @Test
@@ -110,11 +141,10 @@ class PyramidPlunderTest {
             val urn = place("loc.ntk_urn_type1_multi_1")
 
             random.next = SUCCESS
-            random.then = 1
             player.opLoc1(urn)
             advance(ticks = 6)
             assertEquals(URN_OPEN, player.urnState(0))
-            assertEquals(1, player.inv.count("obj.ntk_seal_stone"))
+            assertEquals(1, artefacts())
 
             player.opLoc1(urn)
             advanceUntilMessage("You have already looted this urn.")
@@ -140,7 +170,6 @@ class PyramidPlunderTest {
             assertEquals(URN_SNAKE_CHARMED, player.urnState(0))
 
             random.next = SUCCESS
-            random.then = 0
             player.opLoc1(urn)
             advance(ticks = 6)
             val totalXp = player.statMap.getFineXP(THIEVING) - before
@@ -158,8 +187,6 @@ class PyramidPlunderTest {
 
             random.next = SUCCESS
             random.then = NO_ROLL
-            random.then = NO_ROLL
-            random.then = 0
             player.opLoc1(chest)
             advance(ticks = 4)
 
@@ -177,13 +204,11 @@ class PyramidPlunderTest {
 
             random.next = FAILURE
             random.then = NO_ROLL
-            random.then = NO_ROLL
-            random.then = 0
             player.opLoc1(chest)
             advance(ticks = 2)
 
             assertEquals(xp, player.statMap.getFineXP(THIEVING))
-            assertEquals(1, player.inv.count("obj.ntk_seal_stone"))
+            assertEquals(1, artefacts())
             assertTrue(deps.npcs.any { it.type.isType(PlunderMonsters.SCARAB_SWARM) })
 
             player.withProtectedAccess { with(deps.runs) { leave() } }
@@ -196,9 +221,9 @@ class PyramidPlunderTest {
             startRun(deps)
             val chest = place("loc.ntk_golden_chest_multi")
 
+            player.rollSceptre(found = true)
             random.next = SUCCESS
             random.then = NO_ROLL
-            random.then = 0
             player.opLoc1(chest)
             advance(ticks = 4)
 
@@ -215,9 +240,9 @@ class PyramidPlunderTest {
             fillPack()
             val chest = place("loc.ntk_golden_chest_multi")
 
+            player.rollSceptre(found = true)
             random.next = SUCCESS
             random.then = NO_ROLL
-            random.then = 0
             player.opLoc1(chest)
             advance(ticks = 4)
 
@@ -226,33 +251,40 @@ class PyramidPlunderTest {
         }
 
     @Test
-    fun GameTestState.`a sarcophagus is pushed until it opens and holds one artefact`() =
+    fun GameTestState.`one click pushes a sarcophagus open and hands over its artefact`() =
         runPlunderTest { deps ->
             startRun(deps)
-            player.setBaseLevel("stat.strength", 60)
-            player.setCurrentLevel("stat.strength", 60)
-            val sarcophagus = place("loc.ntk_sarcophagus_multi")
+            player.setBaseLevel(STRENGTH, 60)
+            player.setCurrentLevel(STRENGTH, 60)
+            val xp = player.statMap.getXP(STRENGTH)
 
             random.next = FAILURE
             random.then = SUCCESS
-            random.then = 8
-            player.opLoc1(sarcophagus)
-            advanceUntil({ player.sarcophagusState == SARCOPHAGUS_OPEN }, timeoutTicks = 30)
-            assertFalse(deps.npcs.any { npc -> PlunderMonsters.MUMMIES.any(npc.type::isType) })
+            random.then = NO_MUMMY
+            player.opLoc1(place("loc.ntk_sarcophagus_multi"))
+            advance()
+            assertFalse(player.sarcophagusPushed)
+            advance(ticks = 8)
+            assertTrue(player.sarcophagusPushed)
+            assertEquals(SARCOPHAGUS_CLOSED, player.sarcophagusState)
 
-            random.next = NO_ROLL
-            random.then = 0
-            player.opLoc1(sarcophagus)
-            advance(ticks = 5)
-            player.opLoc1(sarcophagus)
-            advanceUntilMessage("You have already looted this sarcophagus.")
-            assertEquals(1, player.inv.count("obj.ntk_scarab_pottery"))
+            advance()
+            assertEquals(SARCOPHAGUS_OPENING, player.sarcophagusState)
+            assertEquals(xp + 20, player.statMap.getXP(STRENGTH))
+            advance(ticks = 4)
+            assertEquals(0, artefacts())
+
+            advance()
+            assertEquals(SARCOPHAGUS_OPEN, player.sarcophagusState)
+            assertFalse(player.sarcophagusPushed)
+            assertEquals(1, artefacts())
+            assertFalse(deps.npcs.any { npc -> PlunderMonsters.MUMMIES.any(npc.type::isType) })
         }
 
     private fun GameTestState.runPlunderTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(
             Deps::class,
-            null,
+            LootModule,
             PlunderRunScript::class,
             TombDoorScript::class,
             UrnScript::class,
@@ -261,6 +293,7 @@ class PyramidPlunderTest {
         ) { deps ->
             player.clearAllInvs()
             player.observerUUID = 1
+            player.rollSceptre(found = false)
             player.setBaseLevel(THIEVING, 99)
             player.setCurrentLevel(THIEVING, 99)
             for (room in listOf(1, 2)) allocZoneCollision(PlunderRooms.byNumber(room)!!.entry)
@@ -296,6 +329,9 @@ class PyramidPlunderTest {
     private fun GameTestScope.place(loc: String): BoundLocInfo =
         placeMapLoc(PlunderRooms.first.entry.translate(-1, 0), loc)
 
+    private fun GameTestScope.artefacts(): Int =
+        PlunderArtefacts.objs.sumOf { player.inv.count(it) }
+
     private fun GameTestScope.fillPack() {
         for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bones", 1)
     }
@@ -310,9 +346,11 @@ class PyramidPlunderTest {
     )
 
     private companion object {
+        const val STRENGTH = "stat.strength"
         const val SUCCESS = 0
         const val FAILURE = 100
         const val NO_ROLL = 1
+        const val NO_MUMMY = 8
         const val MESSAGE_TICKS = 8
 
         val DOORS =

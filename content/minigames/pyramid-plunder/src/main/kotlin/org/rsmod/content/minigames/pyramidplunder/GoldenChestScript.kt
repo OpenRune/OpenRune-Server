@@ -20,7 +20,7 @@ constructor(
     private val invisibleLevels: InvisibleLevels,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpLoc1("loc.ntk_golden_chest_multi") { search(it.loc) }
+        onOpLoc1(CHEST) { search(it.loc) }
         onAiTimer(PlunderLoot.ANNOYED_GUARDIAN) { loot.refillUrns(npc) }
     }
 
@@ -40,8 +40,7 @@ constructor(
             takeInstantHit(HitType.Typeless, SCARAB_DAMAGE)
         }
         pets.rollSkillingPet(player, ROCKY, THIEVING, room.rockyChance)
-        if (with(loot) { findSceptre(room) }) return
-        with(loot) { takeArtefact(room.chestLoot) }
+        if (!with(loot) { loot(PlunderContainer.Chest, CHEST, room) }) return
         if (!safe) {
             soundSynth("synth.scarabs_appear")
             monsters.spawn(player, PlunderMonsters.SCARAB_SWARM)
@@ -52,8 +51,11 @@ constructor(
         statRandom(THIEVING, SUCCESS_LOW, SUCCESS_HIGH, invisibleLevels)
 
     private companion object {
+        const val CHEST = "loc.ntk_golden_chest_multi"
         const val SUCCESS_LOW = 130
         const val SUCCESS_HIGH = 220
+
+        // UNVERIFIED: the wiki's pages disagree, a fixed 3 on one and 1-4 on the other.
         const val SCARAB_DAMAGE = 3
         const val ROCKY = "obj.skillpetthieving"
     }

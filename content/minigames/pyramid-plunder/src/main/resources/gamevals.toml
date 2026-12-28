@@ -19,7 +19,7 @@ pyramid_plunder_chests_room_8 = 65433
 pyramid_plunder_state = 65467
 
 [gamevals.varbit]
-pyramid_plunder_sarcophagus_looted = 65398
+pyramid_plunder_active = 65398
 
 [gamevals.dbtable]
 pyramid_plunder_artefact = 65482

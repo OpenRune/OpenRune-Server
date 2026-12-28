@@ -19,23 +19,8 @@ object PyramidPlunderRoomTable {
     const val COL_CHEST_XP = 9
     const val COL_DOOR_XP = 10
     const val COL_SARCOPHAGUS_XP = 11
-    const val COL_SCEPTRE_CHANCE = 12
-    const val COL_ROCKY_CHANCE = 13
-    const val COL_URN_LOOT = 14
-    const val COL_CHEST_LOOT = 15
-    const val COL_SARCOPHAGUS_LOOT = 16
+    const val COL_ROCKY_CHANCE = 12
 
-    private const val IVORY_COMB = "obj.ntk_ivory_comb"
-    private const val POTTERY_SCARAB = "obj.ntk_scarab_pottery"
-    private const val POTTERY_STATUETTE = "obj.ntk_statuette_pottery"
-    private const val STONE_SEAL = "obj.ntk_seal_stone"
-    private const val STONE_SCARAB = "obj.ntk_scarab_stone"
-    private const val STONE_STATUETTE = "obj.ntk_statuette_stone"
-    private const val GOLD_SEAL = "obj.ntk_seal_gold"
-    private const val GOLD_SCARAB = "obj.ntk_scarab_gold"
-    private const val GOLD_STATUETTE = "obj.ntk_statuette_gold"
-
-    /** Every loot entry is equally likely, so an artefact listed twice is twice as common. */
     fun rooms(): DBTable =
         dbTable("dbtable.pyramid_plunder_room", serverOnly = true) {
             column("number", COL_NUMBER, VarType.INT)
@@ -50,11 +35,7 @@ object PyramidPlunderRoomTable {
             column("chest_xp", COL_CHEST_XP, VarType.INT)
             column("door_xp", COL_DOOR_XP, VarType.INT)
             column("sarcophagus_xp", COL_SARCOPHAGUS_XP, VarType.INT)
-            column("sceptre_chance", COL_SCEPTRE_CHANCE, VarType.INT)
             column("rocky_chance", COL_ROCKY_CHANCE, VarType.INT)
-            column("urn_loot", COL_URN_LOOT, VarType.OBJ)
-            column("chest_loot", COL_CHEST_LOOT, VarType.OBJ)
-            column("sarcophagus_loot", COL_SARCOPHAGUS_LOOT, VarType.OBJ)
 
             fun room(
                 row: String,
@@ -68,11 +49,7 @@ object PyramidPlunderRoomTable {
                 chestXp: Int,
                 doorXp: Int,
                 sarcophagusXp: Int,
-                sceptreChance: Int,
                 rockyChance: Int,
-                urnLoot: List<String>,
-                chestLoot: List<String>,
-                sarcophagusLoot: List<String>,
             ) =
                 row(row) {
                     column(COL_NUMBER, number)
@@ -87,15 +64,9 @@ object PyramidPlunderRoomTable {
                     column(COL_CHEST_XP, chestXp)
                     column(COL_DOOR_XP, doorXp)
                     column(COL_SARCOPHAGUS_XP, sarcophagusXp)
-                    column(COL_SCEPTRE_CHANCE, sceptreChance)
                     column(COL_ROCKY_CHANCE, rockyChance)
-                    columnRSCM(COL_URN_LOOT, *urnLoot.toTypedArray())
-                    columnRSCM(COL_CHEST_LOOT, *chestLoot.toTypedArray())
-                    columnRSCM(COL_SARCOPHAGUS_LOOT, *sarcophagusLoot.toTypedArray())
                 }
 
-            // UNVERIFIED: the wiki lists which artefacts urns hold and from which rooms each one
-            // comes, but no rates. The urn loot below gives every artefact of a room equal odds.
             room(
                 row = "dbrow.pyramid_plunder_room_1",
                 number = 1,
@@ -108,12 +79,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 40,
                 doorXp = 40,
                 sarcophagusXp = 20,
-                sceptreChance = 4200,
                 rockyChance = 41355,
-                urnLoot = listOf(IVORY_COMB, STONE_SEAL, STONE_SCARAB, STONE_STATUETTE),
-                chestLoot = listOf(STONE_SEAL, STONE_SCARAB, STONE_SCARAB, STONE_STATUETTE),
-                sarcophagusLoot =
-                    listOf(POTTERY_SCARAB, POTTERY_STATUETTE, POTTERY_STATUETTE, STONE_SEAL),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_2",
@@ -127,11 +93,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 60,
                 doorXp = 60,
                 sarcophagusXp = 30,
-                sceptreChance = 2800,
                 rockyChance = 29540,
-                urnLoot = listOf(IVORY_COMB, STONE_SEAL, STONE_SCARAB, STONE_STATUETTE),
-                chestLoot = listOf(STONE_SCARAB, STONE_STATUETTE),
-                sarcophagusLoot = listOf(POTTERY_STATUETTE, STONE_SEAL),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_3",
@@ -145,11 +107,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 100,
                 doorXp = 100,
                 sarcophagusXp = 50,
-                sceptreChance = 1600,
                 rockyChance = 25847,
-                urnLoot = listOf(STONE_SEAL, STONE_SCARAB, STONE_STATUETTE, GOLD_SEAL),
-                chestLoot = listOf(STONE_SCARAB, STONE_STATUETTE, STONE_STATUETTE, GOLD_SEAL),
-                sarcophagusLoot = listOf(POTTERY_STATUETTE, STONE_SEAL, STONE_SEAL, STONE_SCARAB),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_4",
@@ -163,11 +121,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 140,
                 doorXp = 140,
                 sarcophagusXp = 70,
-                sceptreChance = 950,
                 rockyChance = 20678,
-                urnLoot = listOf(STONE_SEAL, STONE_SCARAB, STONE_STATUETTE, GOLD_SEAL),
-                chestLoot = listOf(STONE_STATUETTE, GOLD_SEAL),
-                sarcophagusLoot = listOf(STONE_SEAL, STONE_SCARAB),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_5",
@@ -181,12 +135,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 200,
                 doorXp = 200,
                 sarcophagusXp = 100,
-                sceptreChance = 800,
                 rockyChance = 20678,
-                urnLoot =
-                    listOf(STONE_SEAL, STONE_SCARAB, STONE_STATUETTE, GOLD_SEAL, GOLD_SCARAB),
-                chestLoot = listOf(STONE_STATUETTE, GOLD_SEAL, GOLD_SEAL, GOLD_SCARAB),
-                sarcophagusLoot = listOf(STONE_SEAL, STONE_SCARAB, STONE_SCARAB, STONE_STATUETTE),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_6",
@@ -200,11 +149,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 300,
                 doorXp = 300,
                 sarcophagusXp = 150,
-                sceptreChance = 750,
                 rockyChance = 20678,
-                urnLoot = listOf(STONE_SCARAB, STONE_STATUETTE, GOLD_SEAL, GOLD_SCARAB),
-                chestLoot = listOf(GOLD_SEAL, GOLD_SCARAB),
-                sarcophagusLoot = listOf(STONE_SCARAB, STONE_STATUETTE),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_7",
@@ -218,13 +163,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 450,
                 doorXp = 450,
                 sarcophagusXp = 225,
-                sceptreChance = 650,
                 rockyChance = 10339,
-                urnLoot =
-                    listOf(STONE_SCARAB, STONE_STATUETTE, GOLD_SEAL, GOLD_SCARAB, GOLD_STATUETTE),
-                chestLoot = listOf(GOLD_SEAL, GOLD_SCARAB, GOLD_SCARAB, GOLD_STATUETTE),
-                sarcophagusLoot =
-                    listOf(STONE_SCARAB, STONE_STATUETTE, STONE_STATUETTE, GOLD_SEAL),
             )
             room(
                 row = "dbrow.pyramid_plunder_room_8",
@@ -238,11 +177,7 @@ object PyramidPlunderRoomTable {
                 chestXp = 550,
                 doorXp = 0,
                 sarcophagusXp = 275,
-                sceptreChance = 650,
                 rockyChance = 6893,
-                urnLoot = listOf(STONE_STATUETTE, GOLD_SEAL, GOLD_SCARAB, GOLD_STATUETTE),
-                chestLoot = listOf(GOLD_SCARAB, GOLD_STATUETTE),
-                sarcophagusLoot = listOf(STONE_STATUETTE, GOLD_SEAL),
             )
         }
 }

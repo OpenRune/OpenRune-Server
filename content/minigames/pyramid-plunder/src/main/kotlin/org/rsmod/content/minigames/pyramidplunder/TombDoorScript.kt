@@ -35,6 +35,7 @@ constructor(
         faceLoc(loc)
         if (!player.isDoorOpened(door) && !pickLock(door, room)) return
         if (!leadsOnwards(player, door, room)) {
+            // UNVERIFIED: the wiki gives no message for this, nor for a level that is too low.
             mes("This door leads to a dead end.")
             return
         }

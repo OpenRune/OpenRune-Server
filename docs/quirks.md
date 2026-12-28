@@ -279,29 +279,3 @@ policy. `assume-completed` therefore grants the discount without saved quest com
 whereas OSRS requires the quest to be completed. This deliberately keeps discounts
 consistent with the same policy used for destination access. `respect-progress` checks
 saved completion; `virtual-completions` also accepts the configured virtual completion.
-
-## Pyramid Plunder
-
-- The wiki lists which artefacts each container can hold but not how often. Every artefact of a
-  container is equally likely here.
-- The wiki only says that charming an urn's snake improves the odds. A charmed urn uses the odds
-  of a check, 160/250, against 130/220 for an uncharmed snake and 100/180 for an unchecked urn.
-- Failing to check an urn for snakes bites like failing to search it.
-- Walking through an armed speartrap deals 1-4 damage plus one for every room after the first.
-  The wiki only says that this damage grows with each room.
-- The wiki gives two values for a failed golden chest. This server uses the chest page's fixed
-  3 damage, not the 1-4 of the minigame page.
-- A scarab swarm poisons with one attack in four, through protection prayers as well. The odds are
-  not documented.
-- An artefact that does not fit into the inventory lands on the floor.
-- Logging out ends the run. The player logs back in outside the pyramid.
-- Uncharging the pharaoh's sceptre asks for confirmation and returns no artefacts. The wiki only
-  says that players can uncharge it themselves.
-- For a recharge, the guardian mummy takes the cheapest artefacts of the chosen material first and
-  unnoted ones before notes.
-- The mural in the antechambers says "1 chest opened." for a single chest. The wiki only shows the
-  plural and does not say where on the mural its message for no chests at all appears.
-- Messages with no source: the quest and level refusals at the pyramid's doors, the guardian and
-  the tomb doors, "This door leads to a dead end.", "You have already looted this urn." (and
-  sarcophagus) and the one for charming a snake without a snake charm.
-- Animations, sounds and their timing are chosen from the cache by name, not from a capture.

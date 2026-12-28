@@ -36,6 +36,7 @@ constructor(
         arriveDelay()
         val state = player.urnState(urn)
         if (state == URN_OPEN) {
+            // UNVERIFIED: the wiki gives no message for this, nor for charming without a charm.
             mes("You have already looted this urn.")
             return
         }
@@ -55,7 +56,7 @@ constructor(
         player.setUrnState(urn, URN_OPEN)
         val checked = state != URN_CLOSED
         statAdvance(THIEVING, (room.urnXp - if (checked) room.snakeCheckXp else 0).toDouble())
-        with(loot) { takeArtefact(room.urnLoot) }
+        with(loot) { loot(PlunderContainer.Urn, URNS[urn], room) }
     }
 
     private suspend fun ProtectedAccess.checkForSnakes(urn: Int, loc: BoundLocInfo) {

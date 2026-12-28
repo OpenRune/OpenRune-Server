@@ -29,14 +29,15 @@ class PharaohsSceptreScript
 @Inject
 constructor(private val sceptres: SceptreCharges, private val caster: ItemTeleportCaster) :
     PluginScript() {
-    private var Player.lastDestination by intVarBit("varbit.pharaohs_sceptre_last_teleport")
+    /** 0 until the sceptre is first used, then one more than the destination. */
+    private var Player.lastTeleport by intVarBit("varbit.pharaohs_sceptre_last_teleport")
     private var Player.jaltevasUnlocked by boolVarBit("varbit.pharaohs_sceptre_necropolis")
 
     override fun ScriptContext.startup() {
         onOpHeld4(SceptreCharges.UNCHARGED) { check(inv[it.slot]) }
         for (sceptre in SceptreCharges.CHARGED_SCEPTRES) {
             onOpHeldSubOp(sceptre) { if (it.op == HeldOp.Op2) teleport(inv, it.slot, it.subop) }
-            onOpHeld3(sceptre) { teleport(inv, it.slot, player.lastDestination) }
+            onOpHeld3(sceptre) { teleport(inv, it.slot, lastDestination()) }
             onOpHeld4(sceptre) { check(inv[it.slot]) }
             onOpHeld5(sceptre) { uncharge(it.slot) }
             onOpWorn2(sceptre) { teleport(player.worn, it.slot, JALSAVRAH) }
@@ -47,6 +48,9 @@ constructor(private val sceptres: SceptreCharges, private val caster: ItemTelepo
         }
         onOpLoc1("loc.necropolis_obelisk") { commune() }
     }
+
+    private fun ProtectedAccess.lastDestination(): Int =
+        if (player.lastTeleport == 0) JALSAVRAH else player.lastTeleport - 1
 
     private suspend fun ProtectedAccess.check(sceptre: InvObj?) {
         val charges = sceptres.charges(sceptre)
@@ -74,7 +78,7 @@ constructor(private val sceptres: SceptreCharges, private val caster: ItemTelepo
         with(caster) {
             cast(TeleportType.MemberLevel30, coords, STYLE) {
                 if (!sceptres.spend(from, slot)) return@cast false
-                player.lastDestination = destination
+                player.lastTeleport = destination + 1
                 if (from === worn) rebuildAppearance()
                 true
             }
@@ -112,7 +116,6 @@ constructor(private val sceptres: SceptreCharges, private val caster: ItemTelepo
         const val JALDRAOCHT = 2
         const val JALTEVAS = 3
 
-        // UNVERIFIED: chosen from the cache by name. The pyramid has no teleport sound of its own.
         val STYLE =
             TeleportStyle(
                 startAnim = "seq.ntk_human_tele",

@@ -48,10 +48,10 @@ constructor(
         guardianSays("You've had your five minutes of plundering. Now be off with you!")
     }
 
-    /** Logging out ends the run, so nobody may log back in between the rooms. */
+    /** UNVERIFIED: logging out ends the run, so nobody may log back in between the rooms. */
     private fun returnOutside(player: Player) {
-        runs.end(player)
         if (areas.inArea(TOMB, player.coords)) {
+            player.clearPlunder()
             PathingEntityCommon.telejump(player, collision, PlunderRooms.OUTSIDE)
         }
     }

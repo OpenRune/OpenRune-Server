@@ -25,6 +25,14 @@ class SpeartrapCrossingTest {
     }
 
     @Test
+    fun `clears the invisible wall before leaving the trap`() {
+        assertEquals(CoordGrid(1928, 4472), fromNorth.lastLane(CoordGrid(1928, 4471)))
+        assertEquals(CoordGrid(1928, 4473), fromNorth.lastLane(CoordGrid(1928, 4474)))
+        assertEquals(CoordGrid(1931, 4453), fromWest.lastLane(CoordGrid(1932, 4453)))
+        assertEquals(CoordGrid(1930, 4453), fromWest.lastLane(CoordGrid(1929, 4453)))
+    }
+
+    @Test
     fun `leads away from the entry when standing on the trap`() {
         assertEquals(CoordGrid(1927, 4471), fromNorth.across(CoordGrid(1927, 4473)))
         assertEquals(CoordGrid(1932, 4452), fromWest.across(CoordGrid(1930, 4452)))

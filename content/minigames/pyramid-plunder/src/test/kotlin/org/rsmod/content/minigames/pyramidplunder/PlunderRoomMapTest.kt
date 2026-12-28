@@ -115,10 +115,28 @@ class PlunderRoomMapTest {
         const val SPEARTRAP = "loc.ntk_speartrap_inmotion"
 
         val CONTAINERS =
-            listOf("loc.ntk_golden_chest_multi", "loc.ntk_sarcophagus_multi") +
-                (1..5).map { "loc.ntk_urn_type1_multi_$it" } +
-                (6..10).map { "loc.ntk_urn_type2_multi_$it" } +
-                (11..15).map { "loc.ntk_urn_type3_multi_$it" } +
-                (1..4).map { "loc.ntk_tomb_door$it" }
+            listOf(
+                "loc.ntk_golden_chest_multi",
+                "loc.ntk_sarcophagus_multi",
+                "loc.ntk_urn_type1_multi_1",
+                "loc.ntk_urn_type1_multi_2",
+                "loc.ntk_urn_type1_multi_3",
+                "loc.ntk_urn_type1_multi_4",
+                "loc.ntk_urn_type1_multi_5",
+                "loc.ntk_urn_type2_multi_6",
+                "loc.ntk_urn_type2_multi_7",
+                "loc.ntk_urn_type2_multi_8",
+                "loc.ntk_urn_type2_multi_9",
+                "loc.ntk_urn_type2_multi_10",
+                "loc.ntk_urn_type3_multi_11",
+                "loc.ntk_urn_type3_multi_12",
+                "loc.ntk_urn_type3_multi_13",
+                "loc.ntk_urn_type3_multi_14",
+                "loc.ntk_urn_type3_multi_15",
+                "loc.ntk_tomb_door1",
+                "loc.ntk_tomb_door2",
+                "loc.ntk_tomb_door3",
+                "loc.ntk_tomb_door4",
+            )
     }
 }

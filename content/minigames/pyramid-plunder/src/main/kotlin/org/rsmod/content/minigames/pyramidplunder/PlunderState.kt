@@ -15,13 +15,19 @@ var Player.plunderedBefore by boolVarBit("varbit.ntk_played_before")
 var Player.speartrapArmed by boolVarBit("varbit.ntk_trap_active")
 var Player.chestLooted by boolVarBit("varbit.ntk_golden_chest_state")
 var Player.sarcophagusState by intVarBit("varbit.ntk_sarcophagus_state")
-var Player.sarcophagusLooted by boolVarBit("varbit.pyramid_plunder_sarcophagus_looted")
+var Player.sarcophagusPushed by boolVarBit("varbit.ntk_sarcophagus_push")
+private var Player.plundering by boolVarBit("varbit.pyramid_plunder_active")
+private var Player.currentRoomLevel by intVarBit("varbit.ntk_current_room_level")
 private var Player.requiredThieving by intVarBit("varbit.ntk_thieving_required")
 private var Player.urnStates by intVarp("varp.ntk_urn")
 
 const val SARCOPHAGUS_CLOSED = 0
 const val SARCOPHAGUS_OPEN = 1
 const val SARCOPHAGUS_OPENING = 2
+
+const val PYRAMID_DOOR_CLOSED = 0
+const val PYRAMID_DOOR_PUNCHING = 1
+const val PYRAMID_DOOR_OPEN = 2
 
 const val URN_CLOSED = 0
 const val URN_OPEN = 1
@@ -55,11 +61,20 @@ private val DOOR_VARBITS =
         "varbit.ntk_door4_state",
     )
 
-val Player.isPlundering: Boolean
-    get() = plunderRoomNumber != 0
+private val PYRAMID_DOOR_VARBITS =
+    listOf(
+        "varbit.ntk_outside_door1_state",
+        "varbit.ntk_outside_door2_state",
+        "varbit.ntk_outside_door3_state",
+        "varbit.ntk_outside_door4_state",
+    )
 
+val Player.isPlundering: Boolean
+    get() = plundering
+
+/** The room the player is plundering. The room's varbits keep their values after a run. */
 val Player.plunderRoom: PyramidPlunderRoomRow?
-    get() = PlunderRooms.byNumber(plunderRoomNumber)
+    get() = if (isPlundering) PlunderRooms.byNumber(plunderRoomNumber) else null
 
 fun Player.urnState(urn: Int): Int = vars[URN_VARBITS[urn]]
 
@@ -73,19 +88,27 @@ fun Player.setDoorOpened(door: Int, opened: Boolean) {
     VarPlayerIntMapSetter.set(this, DOOR_VARBITS[door], if (opened) 1 else 0)
 }
 
-/** Every room starts with untouched containers, locked doors and an armed speartrap. */
+fun Player.setPyramidDoor(door: Int, state: Int) {
+    VarPlayerIntMapSetter.set(this, PYRAMID_DOOR_VARBITS[door], state)
+}
+
+fun Player.closePyramidDoors() {
+    PYRAMID_DOOR_VARBITS.indices.forEach { setPyramidDoor(it, PYRAMID_DOOR_CLOSED) }
+}
+
 fun Player.prepareRoom(room: PyramidPlunderRoomRow) {
     resetRoom()
+    plundering = true
     plunderRoomNumber = room.number
+    // UNVERIFIED: only known to be 2 in the first room.
+    currentRoomLevel = room.number + 1
     requiredThieving = room.level
-    speartrapArmed = true
 }
 
 fun Player.clearPlunder() {
     resetRoom()
-    plunderRoomNumber = 0
-    requiredThieving = 0
-    speartrapArmed = false
+    closePyramidDoors()
+    plundering = false
     plunderTicks = 0
 }
 
@@ -93,10 +116,12 @@ fun Player.refillUrns() {
     urnStates = 0
 }
 
+/** Every room starts with untouched containers, locked doors and an armed speartrap. */
 private fun Player.resetRoom() {
     refillUrns()
     chestLooted = false
     sarcophagusState = SARCOPHAGUS_CLOSED
-    sarcophagusLooted = false
+    sarcophagusPushed = false
+    speartrapArmed = true
     DOOR_VARBITS.indices.forEach { setDoorOpened(it, false) }
 }

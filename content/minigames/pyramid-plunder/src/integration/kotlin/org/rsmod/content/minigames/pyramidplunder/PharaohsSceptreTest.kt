@@ -93,6 +93,7 @@ class PharaohsSceptreTest {
             teleport(JALDRAOCHT)
             assertEquals(CoordGrid(3232, 2897), player.coords)
             assertEquals(charged(1), player.inv[0])
+            assertEquals(3, player.vars["varbit.pharaohs_sceptre_last_teleport"])
 
             teleport(JALEUSTROPHOS)
             assertEquals(CoordGrid(3341, 2827), player.coords)

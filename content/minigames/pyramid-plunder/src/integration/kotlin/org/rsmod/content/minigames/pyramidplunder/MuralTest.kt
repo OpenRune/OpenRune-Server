@@ -44,8 +44,6 @@ class MuralTest {
         advance()
         random.next = SUCCESS
         random.then = NO_ROLL
-        random.then = NO_ROLL
-        random.then = 0
         player.opLoc1(placeMapLoc(PlunderRooms.first.entry.translate(-1, 0), CHEST))
         advance(ticks = 4)
         assertTrue(player.chestLooted)
@@ -64,13 +62,14 @@ class MuralTest {
     private fun GameTestState.runMuralTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(
             Deps::class,
-            null,
+            LootModule,
             PlunderRunScript::class,
             GoldenChestScript::class,
             MuralScript::class,
         ) { deps ->
             player.clearAllInvs()
             player.observerUUID = 1
+            player.rollSceptre(found = false)
             player.setBaseLevel(THIEVING, 99)
             player.setCurrentLevel(THIEVING, 99)
             allocZoneCollision(PlunderRooms.first.entry)
