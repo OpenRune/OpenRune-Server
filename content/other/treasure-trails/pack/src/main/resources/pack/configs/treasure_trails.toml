@@ -54,6 +54,16 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+id = "varp.trail_challenge_done_elite"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.trail_challenge_done_master"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
 id = "varp.trail_emote_first"
 scope = "Temp"
 transmit = "Never"

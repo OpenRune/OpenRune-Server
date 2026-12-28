@@ -28,8 +28,10 @@ import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombina
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
+import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
 import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
+import org.rsmod.content.skills.runecrafting.magicImbueActive
 import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
@@ -125,8 +127,81 @@ class RunecraftActionTest {
     }
 
     @Test
-    fun `failed combinations do not consume extracts or award runes`() {
+    fun `combination crafts use Daeyalt before pure essence in separate batches`() {
+        val f = Fixture()
+        repeat(2) { f.give(EssencePouch.DAEYALT_ESSENCE) }
+        f.give(EssencePouch.PURE_ESSENCE)
+        f.give("obj.waterrune")
+        repeat(3) { f.give("obj.water_talisman") }
+        f.fill()
+
+        f.combo()
+        assertEquals(1, f.count(EssencePouch.DAEYALT_ESSENCE))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(0, f.count("obj.waterrune"))
+        assertEquals(2, f.count("obj.water_talisman"))
+        assertEquals(1, f.count("obj.mistrune"))
+        assertEquals(120, f.fineXp())
+
+        f.give("obj.waterrune", 2)
+        f.combo()
+        assertEquals(0, f.count(EssencePouch.DAEYALT_ESSENCE))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(1, f.count("obj.water_talisman"))
+        assertEquals(2, f.count("obj.mistrune"))
+        assertEquals(240, f.fineXp())
+
+        repeat(2) { f.combo() }
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(0, f.count("obj.waterrune"))
+        assertEquals(0, f.count("obj.water_talisman"))
+        assertEquals(3, f.count("obj.mistrune"))
+        assertEquals(320, f.fineXp())
+        assertEquals(21, f.count("obj.spade"))
+    }
+
+    @Test
+    fun `Daeyalt in a carried pouch does not replace loose essence for combinations`() {
+        val f = Fixture()
+        f.give(Tier.Small.intactItem)
+        EssencePouch.depositUpTo(f.player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(f.player, Tier.Small, EssencePouch.DAEYALT_ESSENCE)
+        f.give(EssencePouch.PURE_ESSENCE)
+        f.give("obj.waterrune", 2)
+        repeat(2) { f.give("obj.water_talisman") }
+
+        repeat(2) { f.combo() }
+
+        assertEquals(3, EssencePouch.storedAmount(f.player, Tier.Small))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(1, f.count("obj.water_talisman"))
+        assertEquals(1, f.count("obj.mistrune"))
+        assertEquals(80, f.fineXp())
+    }
+
+    @Test
+    fun `combination overflow preserves Daeyalt and all other inputs without XP`() {
+        val f = Fixture()
+        f.give(EssencePouch.DAEYALT_ESSENCE)
+        f.give("obj.waterrune")
+        f.give("obj.water_talisman")
+        f.give(TWISTED)
+        f.give("obj.mistrune", Int.MAX_VALUE)
+        f.fill()
+        val before = f.snapshot()
+
+        f.combo()
+
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
+    }
+
+    @Test
+    fun `failed Daeyalt combinations consume attempted pairs without extracts or XP`() {
         val f = Fixture(success = false)
+        f.give(EssencePouch.DAEYALT_ESSENCE)
         f.give(EssencePouch.PURE_ESSENCE)
         f.give("obj.waterrune")
         f.give("obj.water_talisman")
@@ -134,10 +209,29 @@ class RunecraftActionTest {
         f.combo()
         assertEquals(1, f.count(TWISTED))
         assertEquals(0, f.count("obj.mistrune"))
-        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(0, f.count(EssencePouch.DAEYALT_ESSENCE))
+        assertEquals(1, f.count(EssencePouch.PURE_ESSENCE))
         assertEquals(0, f.count("obj.waterrune"))
         assertEquals(0, f.count("obj.water_talisman"))
         assertEquals(0, f.fineXp())
+    }
+
+    @Test
+    fun `combinations without a talisman take nothing unless Magic Imbue is active`() {
+        val f = Fixture(success = true)
+        repeat(2) { f.give(EssencePouch.PURE_ESSENCE) }
+        f.give("obj.waterrune", 3)
+        val before = f.snapshot()
+        f.combo()
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
+
+        f.player.magicImbueActive = 1
+        f.combo()
+        assertEquals(2, f.count("obj.mistrune"))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(1, f.count("obj.waterrune"))
+        assertEquals(160, f.fineXp())
     }
 
     @Test
@@ -155,6 +249,29 @@ class RunecraftActionTest {
         }
         assertEquals(60, boosted.count("obj.aetherrune") - baseline.count("obj.aetherrune"))
         assertEquals(0, boosted.count("obj.scar_extract_scarred"))
+    }
+
+    @Test
+    fun `banked pouch does not supply essence to the altar`() {
+        val f = Fixture()
+        val player = f.player
+        val mediumPouch = checkNotNull(Tier.Medium.degradedItem)
+        val essence = EssencePouch.PURE_ESSENCE
+        f.give(Tier.Small.intactItem)
+        f.run { bank[0] = InvObj(mediumPouch) }
+        EssencePouch.depositUpTo(player, Tier.Medium, 3)
+        EssencePouch.setStoredEssenceType(player, Tier.Medium, essence)
+
+        assertEquals(0, EssencePouch.storedAmountForType(player, essence))
+        assertEquals(0, EssencePouch.removeStoredForType(player, essence, 3))
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+        assertEquals(essence, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+
+        f.give(essence)
+        f.air()
+        assertEquals(10, f.count(AIR))
+        assertEquals(0, f.count(essence))
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
     }
 
     @Test
@@ -201,7 +318,7 @@ class RunecraftActionTest {
             assignUid()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory("inv.inv", 28)
+            inv = Inventory("inv.inv", 28).also { it.owner = this }
             worn = Inventory("inv.worn", 14)
             statMap.setXP(STAT, 13_034_431)
             statMap.setBaseLevel(STAT, 99)
@@ -284,7 +401,7 @@ class RunecraftActionTest {
             }
             val oldStorage = InvVirtualStorageHolder.instance
             RESTORED += { InvVirtualStorageHolder.instance = oldStorage }
-            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
+            with(InvTransactionsScript(PlayerItemStorage(setOf(EssencePouchStorageHook())))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }
         }

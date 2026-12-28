@@ -80,6 +80,10 @@ constructor(private val npcRepo: NpcRepository, private val random: GameRandom) 
             0 -> cassiusStart()
             in STAGE_STARTED..STAGE_RESEARCH -> {
                 chatPlayer(quiz, "What was it you needed me to do again?")
+                if (stage < STAGE_RESEARCH) {
+                    // UNVERIFIED: Stage change timing during an interrupted introduction (wiki description).
+                    quest.setQuestStage(access, STAGE_RESEARCH)
+                }
                 chatNpc(
                     neutral,
                     "I need you to speak to Gillie and Seth Groats. We need to learn everything " +

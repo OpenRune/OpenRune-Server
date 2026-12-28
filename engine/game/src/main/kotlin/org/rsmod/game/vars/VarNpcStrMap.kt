@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 
 @JvmInline
 public value class VarNpcStrMap(
-    public val backing: Int2ObjectMap<String> = Int2ObjectOpenHashMap()
+    public val backing: Int2ObjectMap<String> = Int2ObjectOpenHashMap(0)
 ) {
     public fun remove(key: VarnType) {
         backing.remove(key.id)

@@ -242,8 +242,9 @@ class UimDeathDropsTest {
                         StandardPvmDeathHook(),
                         WildernessDeathHook(),
                     )
-            val handling = PlayerDeathHandlingResolver(hooks.toSet()).resolve(context)
-            val reversed = PlayerDeathHandlingResolver(hooks.reversed().toSet()).resolve(context)
+            val handling = PlayerDeathHandlingResolver(hooks.toSet(), emptySet()).resolve(context)
+            val reversed =
+                PlayerDeathHandlingResolver(hooks.reversed().toSet(), emptySet()).resolve(context)
             assertEquals(handling, reversed)
             val areas = mockk<AreaChecker>()
             every { areas.inArea("area.wilderness", any()) } returns context.inWilderness
