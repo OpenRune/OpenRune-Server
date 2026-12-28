@@ -2,23 +2,11 @@ package org.rsmod.api.game.process.player
 
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.EntityFaceAngle
-import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
-import org.rsmod.map.util.Bounds
 
 public class PlayerFaceSquareProcessor {
     public fun process(player: Player) {
         player.processFaceSquare()
-        player.updateFacingDir()
-    }
-
-    private fun Player.updateFacingDir() {
-        val from = lastProcessedCoord
-        if (pendingStepCount > 0 && from != CoordGrid.NULL && from != coords) {
-            facingDir = Direction.between(Bounds(from), Bounds(coords))
-        } else if (pendingFaceAngle != EntityFaceAngle.NULL) {
-            facingDir = Direction.closestTo(pendingFaceAngle.intValue)
-        }
     }
 
     private fun Player.processFaceSquare() {
