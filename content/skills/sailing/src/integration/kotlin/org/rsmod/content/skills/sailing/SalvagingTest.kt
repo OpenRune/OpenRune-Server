@@ -2,8 +2,6 @@
 
 package org.rsmod.content.skills.sailing
 
-import com.google.inject.AbstractModule
-import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -13,14 +11,10 @@ import net.rsprot.protocol.game.outgoing.misc.client.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.death.NpcDeathDropHook
-import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.toDropList
-import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.content.skills.sailing.salvage.Salvages
 import org.rsmod.content.skills.sailing.salvage.Shipwrecks
 import org.rsmod.content.skills.sailing.scripts.SailingScript
@@ -211,14 +205,6 @@ class SalvagingTest {
             for (dz in -40..40 step 8) {
                 allocZoneCollision(CoordGrid(x + dx, z + dz, 0))
             }
-        }
-    }
-
-    private class LootDependencies : AbstractModule() {
-        override fun configure() {
-            bind(DropTableTomlResolver::class.java).to(ContentDropTableTomlResolver::class.java)
-            Multibinder.newSetBinder(binder(), NpcDeathDropHook::class.java)
-            Multibinder.newSetBinder(binder(), NpcDropReceiveHook::class.java)
         }
     }
 

@@ -9,6 +9,7 @@ import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.random.FixedRandom
 import org.rsmod.api.testing.scope.GameTestScope
@@ -46,7 +47,7 @@ class PortTaskBountyTest {
 
     @Test
     fun GameTestState.`a bounty counts its parts down, and a port master pays for them`() =
-        runGameTest(PortTaskScript::class) {
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), PortTaskScript::class) {
             preparePort()
             val task = tern()
             val part = task.bountyPart
@@ -104,7 +105,7 @@ class PortTaskBountyTest {
 
     @Test
     fun GameTestState.`a port master keeps the bounty and its parts when the coins fit nowhere`() =
-        runGameTest(PortTaskScript::class) {
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), PortTaskScript::class) {
             preparePort()
             val task = tern()
             PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 0, 0))

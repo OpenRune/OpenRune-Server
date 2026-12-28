@@ -6,10 +6,13 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfSubType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.random.Random
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.api.player.output.ClientScripts
@@ -73,6 +76,7 @@ constructor(
     private val boats: SailingBoats,
     private val npcRepo: NpcRepository,
     private val players: PlayerList,
+    private val dropRegistry: DropTableRegistry,
 ) : PluginScript() {
     /** The board each player last opened, by its port key. */
     private val openBoards = HashMap<Player, String>()
@@ -323,6 +327,7 @@ constructor(
         val delivered = slot.copy(delivered = slot.delivered + 1)
         PortTasks.setSlot(player, index, delivered)
         if (delivered.unpaid) {
+            PortTaskCargo.clearSlot(player)
             anim(SEQ_PICKUP)
             soundSynth(SOUND_PUT_DOWN, delay = LAST_CRATE_SOUND_DELAY)
             delay(1)
@@ -386,7 +391,7 @@ constructor(
         var bag: String? = null
         var bagInPack = false
         if (!task.noReward) {
-            bag = PortTaskRewards.bagFor(task, Random)
+            bag = PortTaskRewards.bagFor(task, Random) { dropRegistry.forObj(it) != null }
             bagInPack = give(bag)
             if (Random.nextInt(SHARK_PAINT_CHANCE) == 0) {
                 give(SHARK_PAINT)
@@ -608,13 +613,14 @@ constructor(
         if (inv[slot]?.id != bag.asRSCM(RSCMType.OBJ)) {
             return
         }
-        val reward = PortTaskRewards.roll(bag, Random)
-        if (reward == null) {
+        val drop = dropRegistry.forObj(bag)?.roll(player, ArgMap())?.toDropList()?.firstOrNull()
+        if (drop == null) {
             // The cache has size and port pairs no task awards.
             mes("This reward bag has no supported loot table.")
             return
         }
-        val (obj, count) = reward
+        val obj = drop.obj
+        val count = drop.count.random()
         inv[slot] = inv[slot]!!.let { if (it.count > 1) it.copy(count = it.count - 1) else null }
         if (!invAdd(inv, obj, count).success) {
             invAdd(inv, bag, 1, slot = slot)
@@ -734,8 +740,8 @@ constructor(
         /** "Port Tasks" in the loot tracker's list of sources (enum 4976). */
         const val LOOT_SOURCE_PORT_TASKS = 134
 
-        /** UNVERIFIED for port tasks: the type Thieving's loot is registered with. */
-        const val LOOT_SOURCE_TYPE = 6
+        /** The type a courier task's payment is registered with in live captures (rev 242). */
+        const val LOOT_SOURCE_TYPE = 15
 
         const val SHARK_PAINT = "obj.sailing_paint_shark"
         const val SHARK_PAINT_CHANCE = 36

@@ -25,6 +25,7 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.interfaces.logout.tab.LogoutTabScript
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.TrawlingScript
 import org.rsmod.content.skills.sailing.trawling.BoatNets
@@ -280,7 +281,8 @@ class TrawlingTest {
         runTrawlingTest(saves) { deps ->
             val hold = netOfFishAtSea(deps.boats, deps.nets)
 
-            player.withProtectedAccess { logOut() }
+            player.ifOpenOverlay("interface.logout", "component.toplevel_osrs_stretch:side10")
+            player.ifButton(ServerCacheManager.fromComponent("component.logout:logout"))
             advanceUntil({ player.loggingOut }, timeoutTicks = 5)
 
             assertNull(deps.boats.boatOf(player))
@@ -428,6 +430,7 @@ class TrawlingTest {
             null,
             SailingScript::class,
             TrawlingScript::class,
+            LogoutTabScript::class,
             rootModule = rootModule,
         ) { deps ->
             deps.boats.sailable = SailableCheck { _, _, level -> level == 0 }

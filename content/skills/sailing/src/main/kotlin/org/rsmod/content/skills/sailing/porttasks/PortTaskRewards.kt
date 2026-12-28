@@ -5,6 +5,7 @@ import kotlin.random.Random
 /**
  * What a finished courier task pays (OSRS Wiki, Courier tasks; Port coin bag; Port reward bag):
  * a bag sized by the task's XP, a coin bag 4 times in 5 and otherwise the destination's reward
+ * bag, whose loot is in the drop tables.
  */
 public object PortTaskRewards {
     /** The XP from which a task's bag is small, medium, large and huge. */
@@ -18,50 +19,10 @@ public object PortTaskRewards {
 
     public fun bagSize(xp: Int): Int = BAG_XP.count { xp >= it }
 
-    public fun bagFor(task: PortTask, random: Random): String {
+    /** A finished [task]'s bag; a size and port pair that [hasLoot] knows no loot for pays a coin bag instead. */
+    public fun bagFor(task: PortTask, random: Random, hasLoot: (String) -> Boolean): String {
         val size = bagSize(task.xp)
-        // A size and port pair without a Wiki loot table pays a coin bag instead.
-        val reward = task.destination?.let { PortTaskData.rewardBags[it.id] }?.getOrNull(size)?.takeIf(::hasLoot)
+        val reward = task.destination?.let { PortTaskData.rewardBags[it.id] }?.getOrNull(size)?.takeIf(hasLoot)
         return if (reward != null && random.nextDouble() < REWARD_BAG_CHANCE) reward else PortTaskData.coinBags[size]
-    }
-
-    public fun hasLoot(bag: String): Boolean {
-        for ((port, bags) in PortTaskData.rewardBags) {
-            val size = bags.indexOf(bag)
-            if (size >= 0) {
-                return PortTaskData.rewardTiers.getOrNull(size)?.local?.get(port) != null
-            }
-        }
-        return false
-    }
-
-    /** A reward bag's loot: one roll over its size's shared table, the rest its port's own. */
-    public fun roll(bag: String, random: Random): Pair<String, Int>? {
-        for ((port, bags) in PortTaskData.rewardBags) {
-            val size = bags.indexOf(bag)
-            if (size < 0) {
-                continue
-            }
-            val tier = PortTaskData.rewardTiers.getOrNull(size) ?: return null
-            val local = tier.local[port] ?: return null
-            val drop =
-                pick(tier.shared, tier.totalWeight, random) ?: pick(local, local.sumOf { it.weight }, random) ?: return null
-            return drop.obj to random.nextInt(drop.min, drop.max + 1)
-        }
-        return null
-    }
-
-    private fun pick(drops: List<RewardDrop>, total: Int, random: Random): RewardDrop? {
-        if (total <= 0) {
-            return null
-        }
-        var roll = random.nextInt(total)
-        for (drop in drops) {
-            roll -= drop.weight
-            if (roll < 0) {
-                return drop
-            }
-        }
-        return null
     }
 }
