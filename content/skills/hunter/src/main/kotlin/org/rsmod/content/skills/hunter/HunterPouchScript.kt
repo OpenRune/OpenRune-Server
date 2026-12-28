@@ -186,7 +186,7 @@ constructor(
 
     private fun nearBank(coords: CoordGrid): Boolean {
         val zone = ZoneKey.from(coords)
-        if (npcRepo.findAll(zone, BANK_ZONE_RADIUS).any { it.type.isContentType(BANKER) }) return true
+        if (npcRepo.findAll(zone, BANK_ZONE_RADIUS).any { it.type.isContentType(BANKER) && it.type.gameval !in REFUSING_BANKERS }) return true
         for (dx in -BANK_ZONE_RADIUS..BANK_ZONE_RADIUS) {
             for (dz in -BANK_ZONE_RADIUS..BANK_ZONE_RADIUS) {
                 val locs = locRepo.findAll(zone.translate(dx, dz))
@@ -201,7 +201,8 @@ constructor(
     private companion object {
         const val BANK_ZONE_RADIUS = 1
         const val BANKER = "content.banker"
-        val BANK_LOCS = listOf("content.bank_booth", "content.bank_deposit_box")
+        val REFUSING_BANKERS = setOf("npc.roguesden_banker", "npc.lotr_banker")
+        val BANK_LOCS = listOf("content.bank_booth", "content.bank_chest", "content.bank_deposit_box")
         const val GUILD_TOP_FLOOR = "area.hunter_guild_top_floor"
     }
 }
