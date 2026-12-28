@@ -304,7 +304,7 @@ constructor(
         if (fish != null) {
             invDel(inv, getInvObj(checkNotNull(inv[fish])).internalName, 1, slot = fish)
             anim(SEQ_EAT)
-            soundSynth(SOUND_EAT)
+            player.afterInventoryUpdates { soundSynth(SOUND_EAT) }
             mes("You eat a fish.")
             mes("It reduces your desperate hunger a bit.")
             return ROBERTS_HITS
