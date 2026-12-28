@@ -303,6 +303,8 @@ constructor(
         val fish = inv.indices.firstOrNull { slot -> inv[slot]?.let { getInvObj(it).isCategoryType(COOKED_FISH) } == true }
         if (fish != null) {
             invDel(inv, getInvObj(checkNotNull(inv[fish])).internalName, 1, slot = fish)
+            anim(SEQ_EAT)
+            soundSynth(SOUND_EAT)
             mes("You eat a fish.")
             mes("It reduces your desperate hunger a bit.")
             return ROBERTS_HITS
@@ -364,7 +366,8 @@ constructor(
                 else -> 0
             }
         if (step.index + 1 < next) {
-            queue(QUEUE, STEP_TICKS, DrinkStep(step.key, step.index + 1))
+            val ticks = if (step.key == ROBERTS_PORT) ROBERTS_TICKS else STEP_TICKS
+            queue(QUEUE, ticks, DrinkStep(step.key, step.index + 1))
         }
     }
 
@@ -379,10 +382,12 @@ constructor(
         const val CANT_REACH = "I can't reach that!"
 
         const val SEQ_DRINK = "seq.wgs_thaersk_drinks_potion"
+        const val SEQ_EAT = "seq.human_eat"
         const val SPOTANIM_DRINK = "spotanim.wgs_truth_potion_spot"
         const val SPOTANIM_HEIGHT = 92
         const val SOUND_PRY = "synth.gate_open"
         const val SOUND_DRINK = "synth.liquid"
+        const val SOUND_EAT = "synth.eat"
         const val FIREWORKS = "spotanim.levelup_99_anim"
 
         const val SEE_STEVE = "Steve Beanie on the Pandemonium might be able to help you with prying open crates."
@@ -483,7 +488,9 @@ constructor(
             )
 
         const val GOLDLESS_COINS = 100
+        const val ROBERTS_PORT = "drink_crate_roberts_port"
         const val ROBERTS_HITS = 5
+        const val ROBERTS_TICKS = 20
         const val POINT_PUNCH_COUGHS = 5
         const val POINT_PUNCH_TIPS = 5
         const val FISHTONGUE_SAYS = 6

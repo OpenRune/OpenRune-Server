@@ -236,9 +236,10 @@ constructor(
         }
     }
 
+    /** UNVERIFIED: captures strike different deck tiles; which ones it picks from isn't known. */
     private fun strike(boat: Boat) {
         val type = checkNotNull(ServerCacheManager.getNpc(LIGHTNING.asRSCM(RSCMType.NPC)))
-        val npc = Npc(type, boat.deck(boat.type.boardingTile))
+        val npc = Npc(type, boat.deck(boat.type.walkable.random(random)))
         npc.mode = NpcMode.None
         npcRepo.add(npc, LIGHTNING_TICKS)
     }
@@ -298,7 +299,7 @@ constructor(
         private const val AEHECATL_EAST = 2000
 
         public const val STORMY: String =
-            "<col=ef1020>The sails are not strong enough to withstand the lightning in these stormy seas!"
+            "@mes_hl_red@The sails are not strong enough to withstand the lightning in these stormy seas!"
         public const val JAGGED: String = "The jagged reefs here shred the underside of the boat! No hull nor keel can withstand them!"
         public const val FETID_WARNING: String = "Without an inoculation station, the acrid environment will soon start to infect you!"
         public const val FETID_INFECTS: String = "Without an inoculation station, the acrid environment infects you with disease!"
