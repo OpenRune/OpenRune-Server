@@ -6,7 +6,10 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dtx.core.ArgMap
+import dtx.impl.chain.ChainRollableImpl
+import dtx.impl.chain.ChainedTable
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -16,12 +19,14 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.resolveObj
 import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.salvage.Salvages
 import org.rsmod.content.skills.sailing.salvage.Shipwrecks
 import org.rsmod.content.skills.sailing.scripts.SailingScript
 import org.rsmod.content.skills.sailing.scripts.SalvagingScript
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
@@ -53,12 +58,15 @@ class SalvagingTest {
     fun GameTestState.`a sailors' amulet isn't found by a player who has one`() =
         runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
             val table = checkNotNull(drops.forObj("obj.sailing_merchant_shipwreck_salvage"))
-            fun amulets(): Int =
-                (1..5000).count { table.roll(player, ArgMap()).toDropList().any { it.obj == AMULET } }
+            val finds = table.tableEntries.filterIsInstance<ChainedTable<Player, DropRollItem>>().single()
+            val amulet =
+                finds.tableEntries.filterIsInstance<ChainRollableImpl<Player, DropRollItem>>().single { link ->
+                    link.rollable.roll(player, ArgMap()).toDropList().any { it.obj == AMULET }
+                }
             player.clearAllInvs()
-            assertTrue(amulets() > 0)
+            assertFalse(amulet.hooks.skipLink(player))
             player.inv[0] = InvObj("obj.sailors_amulet".asRSCM(RSCMType.OBJ), 1)
-            assertEquals(0, amulets())
+            assertTrue(amulet.hooks.skipLink(player))
         }
 
     @Test
@@ -115,9 +123,14 @@ class SalvagingTest {
             val wreck = wrecks.spawn("small", boat.entity.deckToRoot(hook.coords).translate(3, 0))
             val xp = player.statMap.getFineXP("stat.sailing")
 
+            player.startInvTransmit(player.inv)
             player.opLoc1(hook)
             advanceUntil({ player.inv.count(SMALL_SALVAGE) > 0 }, timeoutTicks = 60)
             assertTrue(player.statMap.getFineXP("stat.sailing") > xp)
+            // As live: the backpack first, then the loot tracker.
+            val sent = client.outgoingMessages
+            val backpack = sent.indexOfLast { it is UpdateInvPartial && it.inventoryId == player.inv.type.id }
+            assertTrue(backpack in 0 until sent.indexOfFirst { it is RunClientScript && it.id in LOOT_SCRIPTS })
             val (source, loot) =
                 client.filterIsInstance<RunClientScript>().filter { it.id in LOOT_SCRIPTS }.also { scripts ->
                     assertEquals(LOOT_SCRIPTS, scripts.map { it.id })

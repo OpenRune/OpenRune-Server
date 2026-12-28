@@ -13,18 +13,25 @@ import kotlin.math.sign
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.region.RegionRepository
+import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.region.Region
+import org.rsmod.game.worldentity.DeckLoc
+import org.rsmod.game.worldentity.WorldEntity
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * One shoal out at sea: the ripples npc that shows it and the clickbox loc its Rod-fish is on,
- * both [SIZE] tiles across, and the fish that wander inside them, swimming its [route] round and
- * round.
+ * One shoal out at sea, swimming its [route] round and round: a world entity that carries the
+ * ripples npc that shows it and the clickbox loc its Rod-fish is on, both [SIZE] tiles across, and
+ * the fish that wander inside them.
  */
 public class Shoal(public val route: ShoalRoute, public val path: List<CoordGrid>, public val stopsAt: IntArray) {
     /** The kind it is now: its route's, or a mixed shoal for a couple of stops. */
@@ -32,6 +39,8 @@ public class Shoal(public val route: ShoalRoute, public val path: List<CoordGrid
     public var npc: Npc? = null
     public val fish: MutableList<Npc> = ArrayList()
     public var loc: LocInfo? = null
+    public var region: Region? = null
+    public var entity: WorldEntity? = null
 
     /** Its place on [path]: the tile its centre is on. */
     public var index: Int = 0
@@ -48,9 +57,6 @@ public class Shoal(public val route: ShoalRoute, public val path: List<CoordGrid
     /** How far along its next step it is, in steps: it swims at the pace its lap takes. */
     public var progress: Double = 0.0
     public var nextDepthAnim: Int = 0
-
-    /** Ticks it has stayed off its path's tile (something in the water it won't cross). */
-    public var stuckTicks: Int = 0
 
     public val centre: CoordGrid
         get() = path[index]
@@ -99,6 +105,8 @@ public class Shoals
 constructor(
     private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
+    private val regionRepo: RegionRepository,
+    private val worldEntities: WorldEntityList,
     private val collision: CollisionFlagMap,
     private val boats: SailingBoats,
     private val random: GameRandom,
@@ -120,26 +128,54 @@ constructor(
         val shoal = Shoal(route, path, stops)
         shoal.index = stops.first()
         settleDepth(shoal)
-        val npc = Npc(RIPPLES, shoal.southWest)
-        npc.moveRestrict = MoveRestrict.BlockedNormal
-        npc.mode = NpcMode.None
-        npcRepo.add(npc, Int.MAX_VALUE)
-        shoal.npc = npc
-        repeat(FISH_COUNT) { shoal.fish += spawnFish(shoal) }
+        val entity = addEntity(shoal)
+        shoal.entity = entity
+        shoal.npc = addNpc(RIPPLES, entity.deckSouthWest.translate(EDGE, EDGE))
+        repeat(FISH_COUNT) { shoal.fish += addNpc(WANDERING_FISH, randomSpot(entity)) }
         placeLoc(shoal)
         return shoal
     }
 
-    private fun spawnFish(shoal: Shoal): Npc {
-        val fish = Npc(WANDERING_FISH, randomSpot(shoal))
-        fish.moveRestrict = MoveRestrict.BlockedNormal
-        fish.mode = NpcMode.None
-        npcRepo.add(fish, Int.MAX_VALUE)
-        return fish
+    private fun addEntity(shoal: Shoal): WorldEntity {
+        val template = RegionTemplate.create { this[0, 0, 0] = ZoneKey.from(shoal.centre) }
+        val region = checkNotNull(regionRepo.addWorldEntity(template)) { "No region left for a shoal" }
+        for (x in 0 until ZONE_LENGTH) {
+            for (z in 0 until ZONE_LENGTH) {
+                collision[region.southWest.x + x, region.southWest.z + z, 0] = 0
+            }
+        }
+        val entity =
+            WorldEntity(
+                type = ENTITY_TYPE,
+                ownerSlot = NO_OWNER,
+                deckSouthWest = region.southWest,
+                zoneWidth = 1,
+                zoneLength = 1,
+                deckCentreX = DECK_CENTRE,
+                deckCentreZ = DECK_CENTRE,
+                // UNVERIFIED: nothing of its own under the shoal, so the sea it swims in shows.
+                templateZones = emptyMap(),
+                fineX = shoal.centre.x * WorldEntity.FINE_PER_TILE,
+                fineZ = shoal.centre.z * WorldEntity.FINE_PER_TILE,
+                level = 0,
+                angle = 0,
+            )
+        check(worldEntities.add(entity)) { "No world entity left for a shoal" }
+        shoal.region = region
+        return entity
     }
 
-    /** Somewhere for a fish inside the shoal's tiles. */
-    private fun randomSpot(shoal: Shoal): CoordGrid = shoal.southWest.translate(random.of(0, FISH_ROOM), random.of(0, FISH_ROOM))
+    private fun addNpc(type: String, coords: CoordGrid): Npc {
+        val npc = Npc(type, coords)
+        npc.moveRestrict = MoveRestrict.NoClip
+        npc.mode = NpcMode.None
+        npcRepo.add(npc, Int.MAX_VALUE)
+        return npc
+    }
+
+    /** Somewhere for a fish inside the shoal, on its deck. */
+    private fun randomSpot(entity: WorldEntity): CoordGrid =
+        entity.deckSouthWest.translate(EDGE + random.of(0, FISH_ROOM), EDGE + random.of(0, FISH_ROOM))
 
     /** The shoal within [range] tiles of [coords] (on level 0), the nearest first. */
     public fun near(coords: CoordGrid, range: Int): Shoal? =
@@ -155,8 +191,7 @@ constructor(
     }
 
     private fun tick(shoal: Shoal) {
-        val npc = shoal.npc ?: return
-        npc.mode = NpcMode.None
+        shoal.npc?.mode = NpcMode.None
         if (shoal.stopped) {
             if (--shoal.stopTicksLeft <= 0) {
                 leaveStop(shoal)
@@ -164,7 +199,7 @@ constructor(
                 setDepth(shoal, Depth.Moderate)
             }
         } else {
-            swim(shoal, npc)
+            swim(shoal)
         }
         wander(shoal)
         if (shoal.nextDepthAnim-- <= 0) {
@@ -172,38 +207,34 @@ constructor(
         }
     }
 
-    private fun swim(shoal: Shoal, npc: Npc) {
+    private fun swim(shoal: Shoal) {
         shoal.progress += shoal.pace
         if (shoal.progress >= 1.0) {
             shoal.progress -= 1.0
             shoal.index = (shoal.index + 1) % shoal.path.size
-            move(npc, shoal.southWest, reach = 2)
-            placeLoc(shoal)
             val stop = shoal.stopsAt.indexOf(shoal.index)
             if (stop >= 0) {
                 arrive(shoal, stop)
             }
         }
+        shoal.entity?.moveTo(fine(shoal, CoordGrid::x), fine(shoal, CoordGrid::z))
     }
 
-    /** Each fish swims to a new spot in the shoal now and then, and whenever the shoal leaves it behind. */
+    /** Where the shoal is between its tile and the next, in fine units. */
+    private inline fun fine(shoal: Shoal, axis: (CoordGrid) -> Int): Int {
+        val from = axis(shoal.centre)
+        val to = axis(shoal.path[(shoal.index + 1) % shoal.path.size])
+        return ((from + (to - from) * shoal.progress) * WorldEntity.FINE_PER_TILE).toInt()
+    }
+
+    /** Each fish swims to a new spot in the shoal now and then. */
     private fun wander(shoal: Shoal) {
-        val sw = shoal.southWest
+        val entity = shoal.entity ?: return
         for (fish in shoal.fish) {
             fish.mode = NpcMode.None
-            val inside = fish.coords.x - sw.x in 0..FISH_ROOM && fish.coords.z - sw.z in 0..FISH_ROOM
-            if (!inside || random.of(FISH_WANDER_TICKS) == 0) {
-                move(fish, randomSpot(shoal), reach = Shoal.SIZE)
+            if (random.of(FISH_WANDER_TICKS) == 0) {
+                fish.walk(randomSpot(entity))
             }
-        }
-    }
-
-    private fun move(npc: Npc, to: CoordGrid, reach: Int) {
-        if (abs(npc.coords.x - to.x) > reach || abs(npc.coords.z - to.z) > reach) {
-            // Something it won't swim over: on to its path's tile.
-            npc.telejump(collision, to)
-        } else {
-            npc.walk(to)
         }
     }
 
@@ -261,9 +292,14 @@ constructor(
         shoal.nextDepthAnim = if (ticks > 0) ticks else DEPTH_REPLAY_TICKS
     }
 
+    /** Puts the kind's clickbox on the deck: for the client, and the copy a click is checked against. */
     private fun placeLoc(shoal: Shoal) {
+        val entity = shoal.entity ?: return
+        val shape = LocShape.CentrepieceStraight
+        val angle = LocAngle.West
         shoal.loc?.let { locRepo.del(it, Int.MAX_VALUE) }
-        shoal.loc = locRepo.add(shoal.southWest, shoal.kind.loc, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
+        shoal.loc = locRepo.add(entity.deckSouthWest.translate(EDGE, EDGE), shoal.kind.loc, Int.MAX_VALUE, angle, shape)
+        entity.setDeckLoc(DeckLoc(shoal.kind.loc.asRSCM(RSCMType.LOC), EDGE, EDGE, 0, shape.id, angle.id))
     }
 
     /** Removes every shoal (tests). */
@@ -272,6 +308,8 @@ constructor(
             shoal.loc?.let { locRepo.del(it, Int.MAX_VALUE) }
             shoal.npc?.let { npcRepo.del(it, Int.MAX_VALUE) }
             shoal.fish.forEach { npcRepo.del(it, Int.MAX_VALUE) }
+            shoal.entity?.let(worldEntities::remove)
+            shoal.region?.let(regionRepo::removeWorldEntity)
         }
         all.clear()
     }
@@ -387,6 +425,15 @@ constructor(
 
         /** The fish in a shoal, as counted in a live capture of a krill shoal. */
         public const val FISH_COUNT: Int = 10
+
+        /** UNVERIFIED: the cache's one entity type that isn't a boat and takes clicks on what it carries. */
+        private const val ENTITY_TYPE = 4
+        private const val NO_OWNER = 0
+        private const val ZONE_LENGTH = 8
+
+        /** The shoal's tiles stand this far in from the edge of its zone, so its middle is the zone's. */
+        private const val EDGE = (ZONE_LENGTH - Shoal.SIZE) / 2
+        private const val DECK_CENTRE = ZONE_LENGTH * WorldEntity.FINE_PER_TILE / 2
 
         /** A fish is 2 tiles across, so this far from the shoal's corner it is still inside. */
         private const val FISH_ROOM = Shoal.SIZE - 2

@@ -246,7 +246,7 @@ constructor(
             mes("There are no shoals of that type within range of the $facility.")
             return
         }
-        val target = nearest.npc?.coords ?: nearest.loc?.coords ?: nearest.route.stops.first()
+        val target = nearest.centre
         val direction = compassDirection(here, target)
         val distance = nearest.distanceTo(here)
         if (pearl) {
