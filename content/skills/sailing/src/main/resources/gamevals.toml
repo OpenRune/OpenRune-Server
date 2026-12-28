@@ -23,9 +23,6 @@ sailing_charting_sea_bonus_xp = 65453
 sailing_charting_ocean_bonus_xp = 65454
 
 [gamevals.dbtable]
-sailing_trial_course = 65406
-sailing_trial_portal = 65407
-sailing_trial_pool = 65408
 sailing_crew_recruit = 65409
 sailing_charting_spot = 65410
 sailing_shipwreck = 65411
@@ -33,3 +30,6 @@ sailing_shipwreck_site = 65412
 sailing_trawling_fish = 65413
 sailing_shoal = 65414
 sailing_shoal_route = 65415
+sailing_trial_course = 65416
+sailing_trial_portal = 65417
+sailing_trial_pool = 65418
