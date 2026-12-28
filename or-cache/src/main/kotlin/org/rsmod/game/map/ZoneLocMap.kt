@@ -1,5 +1,6 @@
 package org.rsmod.game.map
 
+import it.unimi.dsi.fastutil.bytes.Byte2IntMap
 import it.unimi.dsi.fastutil.bytes.Byte2IntOpenHashMap
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
@@ -36,7 +37,7 @@ import org.rsmod.map.zone.ZoneKey
  * decision.
  */
 @JvmInline
-public value class ZoneLocMap(private val entries: Int2ObjectMap<Byte2IntOpenHashMap>) {
+public value class ZoneLocMap(private val entries: Int2ObjectMap<Byte2IntMap>) {
     public val zoneCount: Int
         get() = entries.size
 
@@ -60,15 +61,22 @@ public value class ZoneLocMap(private val entries: Int2ObjectMap<Byte2IntOpenHas
         check(zone.isNotEmpty()) { "Zone is empty: $key (${key.toCoords()})" }
     }
 
-    public fun getOrPut(key: ZoneKey): Byte2IntOpenHashMap =
+    public fun getOrPut(key: ZoneKey): Byte2IntMap =
         entries.computeIfAbsent(key.packed) { Byte2IntOpenHashMap() }
 
-    public operator fun get(key: ZoneKey): Byte2IntOpenHashMap? =
-        entries.getOrDefault(key.packed, null)
+    public operator fun get(key: ZoneKey): Byte2IntMap? = entries.getOrDefault(key.packed, null)
 
     public operator fun get(zone: ZoneKey, locZoneKey: LocZoneKey): Int? {
         val map = entries.getOrDefault(zone.packed, null) ?: return null
-        return map.getOrDefault(locZoneKey.packed, null)
+        val packed = locZoneKey.packed
+        // Primitive `get` first and only fall back to `containsKey` when it returns the sentinel:
+        // `Byte2IntMap.getOrDefault(Object, Integer)` would box both the key and a loc entity too
+        // large for the `Integer` cache on every lookup.
+        val entity = map.get(packed)
+        if (entity != map.defaultReturnValue()) {
+            return entity
+        }
+        return if (map.containsKey(packed)) entity else null
     }
 
     public operator fun set(zone: ZoneKey, locZoneKey: LocZoneKey, locEntity: LocEntity) {
@@ -80,7 +88,7 @@ public value class ZoneLocMap(private val entries: Int2ObjectMap<Byte2IntOpenHas
      * Should only be used when building large portions of a zone at a time, such as when the game
      * map is first being initialised.
      */
-    public operator fun set(key: Int, zoneLocs: Byte2IntOpenHashMap) {
+    public operator fun set(key: Int, zoneLocs: Byte2IntMap) {
         check(!entries.containsKey(key)) { "Zone `$key` already set." }
         entries[key] = zoneLocs
     }
@@ -95,7 +103,7 @@ public value class ZoneLocMap(private val entries: Int2ObjectMap<Byte2IntOpenHas
         entries.remove(key.packed)
     }
 
-    public class ZoneBuilder(private val zone: Byte2IntOpenHashMap) {
+    public class ZoneBuilder(private val zone: Byte2IntMap) {
         public operator fun set(key: LocZoneKey, entity: LocEntity) {
             zone[key.packed] = entity.packed
         }

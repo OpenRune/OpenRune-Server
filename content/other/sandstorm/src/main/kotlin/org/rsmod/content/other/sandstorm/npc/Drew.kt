@@ -128,7 +128,10 @@ class Drew : PluginScript() {
             )
             return
         }
-        chatNpc(neutral, "I am holding onto ${stored.formatAmount} buckets for ya.")
+        val message =
+            if (stored == 1) "I am only holding onto one bucket for ya."
+            else "I am holding onto ${stored.formatAmount} buckets for ya."
+        chatNpc(neutral, message)
     }
 
     private suspend fun Dialogue.claimSand() {
@@ -142,12 +145,21 @@ class Drew : PluginScript() {
             return
         }
 
+        if (access.inv.count("obj.coins") < SAND_PRICE) {
+            chatNpc(
+                neutral,
+                "Ya do not have enough money to withdraw even one bucket of sand; I charge " +
+                    "$SAND_PRICE coins per bucket. Come back to me when ya have more money.",
+            )
+            return
+        }
+
         val requested =
             access.countDialog("How many buckets of sand do ya want? ($SAND_PRICE coins each)")
         if (access.withdrawSand(requested) <= 0) {
             return
         }
-        chatNpc(neutral, "If ya need any more sand, please come back and use Sandstorm again.")
+        chatNpc(happy, "If ya need any more sand, please come back and use Sandstorm again.")
     }
 
     private suspend fun Dialogue.checkStorage() {
