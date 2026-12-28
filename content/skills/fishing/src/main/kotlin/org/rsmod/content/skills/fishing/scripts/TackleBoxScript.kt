@@ -259,7 +259,6 @@ class TackleBoxScript @Inject constructor() : PluginScript() {
         val box = player.tackleBox
         for (slot in box.indices) {
             val obj = box[slot] ?: continue
-            if (getInvObj(obj).internalName !in storable) continue
             val moved =
                 invMoveFromSlot(from = box, into = inv, fromSlot = slot, count = obj.count, strict = false).completed()
             emptied = emptied || moved > 0

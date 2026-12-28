@@ -69,7 +69,7 @@ count = 3
 restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.priest_robe"
+obj = "obj.priest_gown"
 count = 3
 restockCycles = 100
 

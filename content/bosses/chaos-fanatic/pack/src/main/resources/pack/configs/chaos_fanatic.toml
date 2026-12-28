@@ -1,0 +1,12 @@
+[[npc]]
+id = "npc.chaos_fanatic"
+inherit = "npc.chaos_fanatic"
+huntMode = 8
+huntRange = 7
+respawnRate = 15
+attackRange = 10
+[npc.params]
+"param.killcount_varp" = "varp.total_chaosfanatic_kills"
+"param.defence_light" = 80
+"param.defence_standard" = 50
+"param.defence_heavy" = 80

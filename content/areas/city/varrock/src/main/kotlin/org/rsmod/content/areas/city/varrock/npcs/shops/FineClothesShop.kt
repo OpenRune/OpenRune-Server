@@ -20,7 +20,7 @@ class FineClothesShop @Inject constructor(private val shops: Shops) : PluginScri
     }
 
     private fun Player.openFineClothesShop(npc: Npc) {
-        shops.open(this, npc, "Thessalia's Fine Clothes", "inv.clotheshop")
+        shops.open(this, npc, "Thessalia's Fine Clothes.", "inv.clotheshop")
     }
 
     private suspend fun ProtectedAccess.shopDialogue(npc: Npc) =
@@ -28,7 +28,6 @@ class FineClothesShop @Inject constructor(private val shops: Shops) : PluginScri
 
     private suspend fun Dialogue.shopKeeper(npc: Npc) {
         chatNpc(happy, "Do you want to buy any fine clothes?")
-
 
         val choice = choice3(
             "What have you got?", 1,

@@ -521,7 +521,7 @@ constructor(
         private const val SHARK_LURE = "obj.shark_lure"
         private const val DIABOLIC_WORMS = "obj.diabolic_worms"
         private const val DIABOLIC_WORMS_XP_MULTIPLIER = 0.66
-        private const val FISH_OFFCUTS = "obj.fish_chunks"
+        private const val FISH_OFFCUTS = "obj.brut_fish_cuts"
         private const val FINE_FISH_OFFCUTS = "obj.sailing_fine_fish_offcuts"
         private const val RADAS_BLESSING_1 = "obj.zeah_blessing_easy"
         private const val RADAS_BLESSING_2 = "obj.zeah_blessing_medium"
