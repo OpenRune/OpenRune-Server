@@ -18,6 +18,7 @@ dependencies {
     runtimeOnly(libs.logback.classic)
     implementation(libs.netty.buffer)
     implementation(libs.netty.codec)
+    implementation(libs.netty.codec.haproxy)
     implementation(libs.netty.codec.http)
     implementation(libs.netty.handler)
     implementation(libs.netty.transport)
