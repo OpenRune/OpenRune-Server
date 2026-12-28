@@ -99,7 +99,6 @@ sealed interface Effect {
         /** Height of [missSpotanim]; null plays it at [spotanimHeight]. */
         val missSpotanimHeight: Int? = null,
         val missSound: String? = null,
-        /** Heard when a hit above 0 lands. */
         val hitSound: String? = null,
         val onHit: Effect? = null,
         val onHitEvenOnMiss: Boolean = false,

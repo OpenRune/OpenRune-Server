@@ -251,7 +251,6 @@ class HitBuilder internal constructor() {
         missSoundSynth = synth
     }
 
-    /** Plays [synth] to the target when the hit rolls above 0, in time with its impact. */
     fun hitSound(synth: String) {
         hitSoundSynth = synth
     }

@@ -34,6 +34,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statDrain
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.table.NpcCursesRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.proj.ProjAnim
@@ -152,9 +153,10 @@ constructor(
     }
 
     /** Recorded wizards stop cursing until the stat they drain has recovered. */
-    private fun StandardNpcAccess.selectCurse(target: Player): NpcCurse? {
-        val curse = npc.visType.paramOrNull(params.spell_drain_stat)?.let(NpcCurse::forStat)
-        if (curse == null || target.stat(curse.stat) < target.statBase(curse.stat)) {
+    private fun StandardNpcAccess.selectCurse(target: Player): NpcCursesRow? {
+        val drained = npc.visType.paramOrNull(params.spell_drain_stat)?.gameval ?: return null
+        val curse = NpcCursesRow.all().firstOrNull { it.statGameval == drained }
+        if (curse == null || target.stat(drained) < target.statBase(drained)) {
             return null
         }
         // UNVERIFIED: roughly three in four of the recorded casts on an undrained stat were curses.
@@ -163,12 +165,12 @@ constructor(
 
     private fun StandardNpcAccess.castCurse(
         target: Player,
-        curse: NpcCurse,
+        curse: NpcCursesRow,
         attack: CombatAttack.NpcMagic,
     ) {
-        anim(curse.castAnim)
+        anim(curse.castSeqGameval)
         spotanim(curse.launch, height = npc.visType.param(params.proj_launch_height))
-        target.soundSynth(curse.castSound)
+        target.soundSynth(curse.castSynth)
         val travel = curse.travel.asRSCM(RSCMType.SPOTANIM)
         val projType = checkNotNull(ServerCacheManager.getProjectile(curse.projectile))
         val projectile = ProjAnim.fromNpcToPlayer(npc, target, travel, projType)
@@ -183,11 +185,11 @@ constructor(
         setAttackVars(target)
         target.queueCombatRetaliate(npc)
         target.spotanim(curse.impact, clientDelay, SPLASH_HEIGHT)
-        target.soundSynth(curse.hitSound, delay = clientDelay)
+        target.soundSynth(curse.hitSynth, delay = clientDelay)
         target.combatPlayDefendAnim(clientDelay)
         worldQueues.add(hitDelay - 1) {
             if (target.isValidTarget()) {
-                target.statDrain(curse.stat, constant = 0, percent = CURSE_DRAIN_PERCENT)
+                target.statDrain(curse.statGameval, constant = 0, percent = CURSE_DRAIN_PERCENT)
             }
         }
     }

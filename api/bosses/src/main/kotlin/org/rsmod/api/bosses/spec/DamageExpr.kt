@@ -24,7 +24,6 @@ sealed interface DamageExpr {
         val meleeAttackType: MeleeAttackType? = null,
         val scale: Double = 1.0,
         val minHit: Int = 0,
-        /** Whose stats set the max hit when they are not the hit's own type. */
         val stats: HitType? = null,
     ) : DamageExpr
 }

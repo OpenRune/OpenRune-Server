@@ -40,6 +40,7 @@ import dev.openrune.pack.PluginPacks
 import dev.openrune.tables.CollectionLogCategoriesTable
 import dev.openrune.tables.DidYouKnow
 import dev.openrune.tables.EnchantedBoltsTable
+import dev.openrune.tables.NpcCursesTable
 import dev.openrune.tables.GauntletRoomSlotsTable
 import dev.openrune.tables.InstanceSettingsTable
 import dev.openrune.tables.PickableObjects
@@ -427,6 +428,7 @@ private fun tablesToPack(
     DidYouKnow.didYouknow(),
     InstanceSettingsTable.instanceSettings(),
     EnchantedBoltsTable.enchantedBolts(),
+    NpcCursesTable.npcCurses(),
     GauntletRoomSlotsTable.table(),
     CollectionLogCategoriesTable.collectionLogCategories(),
     ShopCurrencyTable.shopCurrencies(),

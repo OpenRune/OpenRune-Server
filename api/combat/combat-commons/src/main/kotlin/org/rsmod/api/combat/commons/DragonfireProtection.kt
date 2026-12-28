@@ -81,7 +81,6 @@ public object DragonfireProtection {
         "obj.wyvern_shield_uncharged",
     )
 
-    /** Rolls a breath's damage and tells [player] what protected them. */
     public fun rollDamage(
         player: Player,
         type: DragonfireType,
@@ -97,7 +96,9 @@ public object DragonfireProtection {
                     Breath(vorkathMaxHit(protections(player), wearingWyvernShield(player), baseMax))
                 else -> resolve(type, protections(player), baseMax, accurate)
             }
-        breath.messages.forEach { player.mes(it, ChatType.Spam) }
+        breath.messages.forEach {
+            player.mes(it, if (it in UNFILTERED_MESSAGES) ChatType.GameMessage else ChatType.Spam)
+        }
         return breath.roll(random)
     }
 
@@ -239,6 +240,7 @@ public object DragonfireProtection {
     private const val PRAYER = "Your prayers resist some of the dragon fire!"
     private const val RESISTED = "You manage to resist some of the dragon fire!"
     private const val BURNT = "You're horribly burnt by the dragon fire!"
+    private val UNFILTERED_MESSAGES = setOf(RESISTED, BURNT)
     private const val ANTIFIRE =
         "Your antifire potion helps to protect you from the dragon's breath!"
     private const val SUPER_ANTIFIRE =
