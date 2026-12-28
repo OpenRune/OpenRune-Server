@@ -119,6 +119,7 @@ import org.rsmod.api.player.ui.ifLevelUpDisplay
 import org.rsmod.api.player.ui.ifMenu
 import org.rsmod.api.player.ui.ifMesbox
 import org.rsmod.api.player.ui.ifObjbox
+import org.rsmod.api.player.ui.ifObjboxAfterInventory
 import org.rsmod.api.player.ui.ifOpenFullOverlay
 import org.rsmod.api.player.ui.ifOpenMain
 import org.rsmod.api.player.ui.ifOpenMainModal
@@ -2234,6 +2235,33 @@ public class ProtectedAccess(
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.objectbox:universe")
+    }
+
+    /**
+     * Similar to [objbox], but the box opens after this cycle's inventory updates, behind whatever
+     * was already queued through [Player.afterInventoryUpdates]. The text is logged right away.
+     *
+     * @throws ProtectedAccessLostException if the player could not retain protected access after
+     *   the coroutine suspension.
+     * @see [resumePauseButtonWithProtectedAccess]
+     */
+    public suspend fun objboxAfterInventory(obj: String, text: String) {
+        val pages = context.alignment.generateChatPageList(text)
+        var modal: Component? = null
+        player.ifObjboxAfterInventory(
+            text = pages.first().text,
+            obj = obj.asRSCM(RSCMType.OBJ),
+            zoom = 400,
+            pauseText = constants.cm_pausebutton,
+            eventBus = context.eventBus,
+            canOpen = { player.activeCoroutine === coroutine && coroutine.isAwaiting(ResumePauseButtonInput::class) },
+            opened = { modal = player.ui.getModalOrNull("component.chatbox:chatmodal") },
+        )
+        val input = coroutine.pause(ResumePauseButtonInput::class)
+        resumePauseButtonWithProtectedAccess(input, modal, "component.objectbox:universe")
+        for (page in pages.drop(1)) {
+            objbox(obj, page.text)
+        }
     }
 
     /**

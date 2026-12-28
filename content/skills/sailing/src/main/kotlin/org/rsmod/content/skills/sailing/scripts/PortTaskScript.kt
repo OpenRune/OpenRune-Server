@@ -379,7 +379,7 @@ constructor(
         val obj = RSCM.getReverseMapping(RSCMType.OBJ, task.crate)
         val name = PortTasks.crateName(task.crate)
         val done = if (task.questDelivery) "." else " and complete your courier task!"
-        objbox(obj, "You deliver the $name$done")
+        objboxAfterInventory(obj, "You deliver the $name$done")
     }
 
     /**
