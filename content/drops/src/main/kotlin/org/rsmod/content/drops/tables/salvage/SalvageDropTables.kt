@@ -12,6 +12,7 @@ import dtx.rs.RSChainedTableBuilder
 import dtx.rs.RSDropTable
 import dtx.rs.objs
 import dtx.rs.rsChainedTable
+import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
@@ -67,13 +68,8 @@ public val smallSalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
     },
 )
 
-@field:RegisterDropTable
-@JvmField
-public val fishySalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
-    tableIdentifier = "Fishy salvage",
-    objs = objs("obj.sailing_fisherman_shipwreck_salvage"),
-    mainTable = rsChainedTable<Player, DropRollItem> {
-        1 outOf 285 rolls clue(ClueTier.Easy)
+private val fishySalvageFinds =
+    rsChainedTable<Player, DropRollItem> {
         1 outOf 750 rolls DropRollItem("obj.sailing_boat_bottle_empty", 1)
         sailorsAmulet(1500)
         1 outOf 3000 rolls DropRollItem("obj.salvaging_rare_mouldy_block", 1)
@@ -100,6 +96,16 @@ public val fishySalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
             40 weight "obj.bronze_cannonball" count 2..7
             20 weight "obj.iron_cannonball" count 1..5
         }
+    }
+
+@field:RegisterDropTable
+@JvmField
+public val fishySalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
+    tableIdentifier = "Fishy salvage",
+    objs = objs("obj.sailing_fisherman_shipwreck_salvage"),
+    mainTable = rsChainedTable<Player, DropRollItem> {
+        1 outOf 285 rolls ClueOrFinds(ClueTier.Easy, fishySalvageFinds)
+        1 outOf 1 rolls fishySalvageFinds
     },
 )
 
@@ -205,13 +211,8 @@ public val plunderedSalvageDropTable: RSDropTable<Player, DropRollItem> = RSDrop
     },
 )
 
-@field:RegisterDropTable
-@JvmField
-public val martialSalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
-    tableIdentifier = "Martial salvage",
-    objs = objs("obj.sailing_mercenary_shipwreck_salvage"),
-    mainTable = rsChainedTable<Player, DropRollItem> {
-        1 outOf 475 rolls clue(ClueTier.Hard)
+private val martialSalvageFinds =
+    rsChainedTable<Player, DropRollItem> {
         sailorsAmulet(400)
         1 outOf 700 rolls DropRollItem("obj.sailing_facility_bottle_empty", 1)
         1 outOf 3000 rolls DropRollItem("obj.salvaging_rare_broken_sextant", 1)
@@ -241,6 +242,16 @@ public val martialSalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
             200 weight "obj.amulet_of_power" count 1
             50 weight "obj.nails_adamant" count 1..3
         }
+    }
+
+@field:RegisterDropTable
+@JvmField
+public val martialSalvageDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
+    tableIdentifier = "Martial salvage",
+    objs = objs("obj.sailing_mercenary_shipwreck_salvage"),
+    mainTable = rsChainedTable<Player, DropRollItem> {
+        1 outOf 475 rolls ClueOrFinds(ClueTier.Hard, martialSalvageFinds)
+        1 outOf 1 rolls martialSalvageFinds
     },
 )
 
@@ -326,6 +337,15 @@ private fun RSChainedTableBuilder<Player, DropRollItem>.sailorsAmulet(oneIn: Int
             SAILORS_AMULETS.any { it in player.worn || player.hasObjInInventoryOrBank(it) }
         }
     addEntry(ChainRollableImpl(1, oneIn, ChainEnd(), Single(DropRollItem(SAILORS_AMULETS.first(), 1)), hooks.build()))
+}
+
+/** A clue in place of the salvage's [finds], which are rolled after all if the player can't be given one. */
+private class ClueOrFinds(private val tier: ClueTier, private val finds: Rollable<Player, DropRollItem>) :
+    Rollable<Player, DropRollItem>, RollableHooks<Player, DropRollItem> by RollableHooks.Default() {
+    override fun selectResult(target: Player, otherArgs: ArgMap): RollResult<DropRollItem> {
+        val clue = ClueScrollDrops.resolve(target, tier) ?: return finds.roll(target, otherArgs)
+        return RollResult.Single(DropRollItem(clue, 1))
+    }
 }
 
 /** The gem table, with a coin for its blank. */
