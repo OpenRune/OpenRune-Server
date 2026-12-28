@@ -60,6 +60,105 @@ object HunterActivityTables {
             }
         }
 
+    fun monkeyTrap() =
+        dbTable("dbtable.hunter_monkey_trap", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("xp_tenths", 1, VarType.INT)
+            column("low", 2, VarType.INT)
+            column("high", 3, VarType.INT)
+            column("perfect_tail_rate", 4, VarType.INT)
+            column("collapse_ticks", 5, VarType.INT)
+            column("regrow_ticks", 6, VarType.INT)
+
+            row("dbrow.hunter_monkey_trap") {
+                column(0, 60)
+                column(1, 10000)
+                column(2, -79)
+                column(3, 227)
+                column(4, 5000)
+                column(5, 100)
+                column(6, 50)
+            }
+        }
+
+    fun stymphike() =
+        dbTable("dbtable.hunter_stymphike", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("peek_xp_tenths", 1, VarType.INT)
+            column("kill_xp_tenths", 2, VarType.INT)
+            column("alerted_xp_tenths", 3, VarType.INT)
+            column("pile_take", 4, VarType.INT)
+            column("bait_extra_rate", 5, VarType.INT)
+            column("spawn_ticks", 6, VarType.INT)
+            column("peek_ticks", 7, VarType.INT)
+            column("bird_ticks", 8, VarType.INT)
+            column("alerted_damage", 9, VarType.INT)
+            column("loot_duration", 10, VarType.INT)
+
+            row("dbrow.hunter_stymphike") {
+                column(0, 82)
+                column(1, 1250)
+                column(2, 13500)
+                column(3, 8910)
+                column(4, 10)
+                column(5, 3)
+                column(6, 65)
+                column(7, 20)
+                column(8, 100)
+                column(9, 6)
+                column(10, 200)
+            }
+        }
+
+    fun crabTrapBuild() =
+        dbTable("dbtable.hunter_crab_trap_build", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("xp_tenths", 1, VarType.INT)
+            column("nails", 2, VarType.OBJ)
+            column("nails_needed", 3, VarType.INT)
+
+            row("dbrow.hunter_crab_trap_build") {
+                column(0, 10)
+                column(1, 300)
+                column(
+                    2,
+                    listOf(
+                            "obj.nails_dragon",
+                            "obj.nails_rune",
+                            "obj.nails_adamant",
+                            "obj.nails_mithril",
+                            "obj.nails_black",
+                            "obj.nails",
+                            "obj.nails_iron",
+                            "obj.nails_bronze",
+                        )
+                        .map { ConstantProvider.getMapping(it) },
+                )
+                column(3, 2)
+            }
+        }
+
+    fun goatPit() =
+        dbTable("dbtable.hunter_goat_pit", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("pet_rate", 1, VarType.INT)
+            column("prod_xp_tenths", 2, VarType.INT)
+            column("lure_xp_tenths", 3, VarType.INT)
+            column("push_tiles", 4, VarType.INT)
+            column("goat_respawn_ticks", 5, VarType.INT)
+            column("dark_lure_cooldown_ticks", 6, VarType.INT)
+
+            row("dbrow.hunter_goat_pit") {
+                column(0, 60)
+                column(1, 40000)
+                column(2, 200)
+                column(3, 100)
+                column(4, 5)
+                column(5, 10)
+                column(6, 17)
+            }
+        }
+
     fun netTrap() =
         dbTable("dbtable.hunter_net_trap", serverOnly = true) {
             column("level", 0, VarType.INT)
