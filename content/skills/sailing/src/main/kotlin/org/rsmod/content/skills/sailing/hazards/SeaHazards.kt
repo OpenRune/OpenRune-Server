@@ -1,5 +1,9 @@
 package org.rsmod.content.skills.sailing.hazards
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.random.Random
@@ -9,12 +13,14 @@ import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatHitpoints
 import org.rsmod.content.skills.sailing.BoatParts
 import org.rsmod.content.skills.sailing.BoatStats
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 
@@ -87,7 +93,8 @@ public object HazardWaters {
  * the messages are its quotes). Every one slows the boat right down (half a tile a tick at most,
  * ours, as the fetid pools). How often each one bites is ours where the Wiki says "every few
  * ticks" (3) or "every few seconds" (5), and so is the wait after a warning (8 ticks):
- * - Stormy seas (sails below oak and linen): 10 damage to the boat.
+ * - Stormy seas (sails below oak and linen): every 12 ticks, lightning on the deck and 10 damage
+ *   to the boat.
  * - Jagged reefs (nothing keeps them off): 5 damage to the boat around Crandor, 20 at Aehecatl.
  * - Fetid waters (no inoculation station): a warning, then 5 damage to the player and disease.
  * - Crystal-flecked waters (keel below adamant): 20 damage to the boat.
@@ -109,6 +116,7 @@ constructor(
     private val boats: SailingBoats,
     private val hitpoints: BoatHitpoints,
     private val clock: MapClock,
+    private val npcRepo: NpcRepository,
 ) {
     public var random: Random = Random
 
@@ -176,6 +184,7 @@ constructor(
             Hazard.Stormy ->
                 every(ticks, STORM_TICKS) {
                     player.mes(STORMY)
+                    strike(boat)
                     hitpoints.damage(boat, 10)
                 }
             Hazard.JaggedReefs ->
@@ -227,6 +236,13 @@ constructor(
         }
     }
 
+    private fun strike(boat: Boat) {
+        val type = checkNotNull(ServerCacheManager.getNpc(LIGHTNING.asRSCM(RSCMType.NPC)))
+        val npc = Npc(type, boat.deck(boat.type.boardingTile))
+        npc.mode = NpcMode.None
+        npcRepo.add(npc, LIGHTNING_TICKS)
+    }
+
     /** Frozen after the warning, then damage growing by [step] every few seconds. */
     private fun freezing(boat: Boat, exposure: Exposure, ticks: Int, message: String, step: Int, boatStep: Int) {
         val player = boat.owner
@@ -275,11 +291,14 @@ constructor(
         private const val ETERNAL_STEP = 5
         private const val FETID_DISEASE = 3
         private const val PRAYER = "stat.prayer"
+        private const val LIGHTNING = "npc.sailing_sea_stormy_lightning_strike_boat"
+        public const val LIGHTNING_TICKS: Int = 2
 
         /** The jagged reefs west of here are Aehecatl's; east, Crandor's. */
         private const val AEHECATL_EAST = 2000
 
-        public const val STORMY: String = "The sails are not strong enough to withstand the lightning in these stormy seas!"
+        public const val STORMY: String =
+            "<col=ef1020>The sails are not strong enough to withstand the lightning in these stormy seas!"
         public const val JAGGED: String = "The jagged reefs here shred the underside of the boat! No hull nor keel can withstand them!"
         public const val FETID_WARNING: String = "Without an inoculation station, the acrid environment will soon start to infect you!"
         public const val FETID_INFECTS: String = "Without an inoculation station, the acrid environment infects you with disease!"

@@ -18,6 +18,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.charting.Charting
 import org.rsmod.content.skills.sailing.charting.ChartingSea
 import org.rsmod.content.skills.sailing.charting.ChartingType
+import org.rsmod.content.skills.sailing.charting.DrinkCrates
 import org.rsmod.content.skills.sailing.scripts.CargoHoldScript
 import org.rsmod.content.skills.sailing.scripts.CharlesScript
 import org.rsmod.content.skills.sailing.scripts.ChartingScript
@@ -130,6 +131,9 @@ class ChartingTest {
     fun GameTestState.`Charles's first talk hands over a spyglass, and his drinks need the charting and the coins`() =
         runChartingTest {
             val charles = spawnNpc(player.coords.translate(1, 0), ServerCacheManager.getNpc("npc.sailing_charting_tutor_1op".asRSCM(RSCMType.NPC))!!)
+            // A quest's own chart, marked at login, isn't meeting him.
+            Charting.mark(player, checkNotNull(Charting.spot(DrinkCrates.PRYING_TIMES)))
+            assertEquals(0, player.vars[Charting.TUTOR_MET])
             player.opNpc1(charles)
             // The first-time menu: I'd better get going.
             talkThrough(5)
