@@ -1,0 +1,10 @@
+[[varp]]
+id = "varp.roguesden_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.roguesden_maze_access"
+varp = "varp.roguesden_progress"
+startBit = 0
+endBit = 0

@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.roguesden
 
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 
@@ -25,7 +26,10 @@ internal fun GameTestScope.talkTo(name: String) {
 internal fun GameTestScope.finishDialogue(vararg choices: Int) {
     val picks = choices.iterator()
     repeat(MAX_PAGES) {
-        if (player.activeCoroutine == null) return
+        if (player.activeCoroutine == null) {
+            player.ifClose(eventBus)
+            return
+        }
         val page = CONTINUE_BUTTONS.keys.first(player.ui::containsModal)
         val pick = if (page == CHOICE) picks.nextInt() else -1
         player.resumeActiveCoroutine(ResumePauseButtonInput(CONTINUE_BUTTONS.getValue(page), pick))

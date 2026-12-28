@@ -1,0 +1,32 @@
+[gamevals.area]
+roguesden_maze = 32756
+
+[gamevals.timer]
+roguesden_maze = 65390
+
+[gamevals.droptrigger]
+roguesden_maze = 64410
+
+[gamevals.varp]
+roguesden_progress = 65390
+
+[gamevals.varbit]
+roguesden_maze_access = 65390
+
+[gamevals.dbtable]
+roguesden_section = 65390
+
+[gamevals.dbrow]
+roguesden_section_0 = 63499
+roguesden_section_1 = 63498
+roguesden_section_2 = 63497
+roguesden_section_3 = 63496
+roguesden_section_4 = 63495
+roguesden_section_5 = 63494
+roguesden_section_6 = 63493
+roguesden_section_7 = 63459
+roguesden_section_8 = 63458
+roguesden_section_9 = 63457
+roguesden_section_10 = 63456
+roguesden_section_11 = 63455
+roguesden_section_12 = 63454
