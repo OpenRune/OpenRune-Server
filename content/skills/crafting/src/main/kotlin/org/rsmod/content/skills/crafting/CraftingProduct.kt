@@ -205,11 +205,6 @@ private fun varbitReqs(value: Tuple3<String?, Int?, Int?>?): List<CraftingVarbit
 private fun varbitReqs(value: List<Tuple3<String, Int, Int>>): List<CraftingVarbitReq> =
     value.mapNotNull { craftingVarbitReq(it.t0, it.t1, it.t2) }
 
-private fun missingInputs(value: Tuple2<ItemServerType?, String?>?): Map<String, String> {
-    val input = value?.t0 ?: return emptyMap()
-    return mapOf(input.internalName to (value.t1 ?: return emptyMap()))
-}
-
 private fun statXp(value: Tuple2<StatType?, Int?>?): List<CraftingStatXp> {
     val stat = value?.t0 ?: return emptyList()
     return listOf(CraftingStatXp(stat.internalName, (value.t1 ?: 0).toDouble()))
@@ -247,7 +242,7 @@ fun CraftingHandRow.toCraftingProduct(): CraftingProduct {
         questReqs = questReqs(questReq),
         varbitReqs = varbitReqs(unlockVarbit),
         lockedMessage = lockedMessage,
-        missingInputs = missingInputs(missingInput),
+        missingInputs = missingInput.associate { (input, message) -> input.internalName to message },
         byproducts = extraOutputs,
     )
 }
