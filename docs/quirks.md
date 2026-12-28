@@ -279,3 +279,20 @@ policy. `assume-completed` therefore grants the discount without saved quest com
 whereas OSRS requires the quest to be completed. This deliberately keeps discounts
 consistent with the same policy used for destination access. `respect-progress` checks
 saved completion; `virtual-completions` also accepts the configured virtual completion.
+
+## Pyramid Plunder
+
+- The wiki lists which artefacts each container can hold but not how often. Every artefact of a
+  container is equally likely here.
+- The wiki only says that charming an urn's snake improves the odds. A charmed urn uses the odds
+  of a check, 160/250, against 130/220 for an uncharmed snake and 100/180 for an unchecked urn.
+- Failing to check an urn for snakes bites like failing to search it.
+- Walking through an armed speartrap deals 1-4 damage plus one for every room after the first.
+  The wiki only says that this damage grows with each room.
+- The wiki gives two values for a failed golden chest. This server uses the chest page's fixed
+  3 damage, not the 1-4 of the minigame page.
+- A scarab swarm poisons with one attack in four, through protection prayers as well. The odds are
+  not documented.
+- An artefact that does not fit into the inventory lands on the floor.
+- Logging out ends the run. The player logs back in outside the pyramid.
+- Animations, sounds and their timing are chosen from the cache by name, not from a capture.
