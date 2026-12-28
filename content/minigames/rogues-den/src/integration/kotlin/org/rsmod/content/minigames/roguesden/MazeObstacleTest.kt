@@ -1,5 +1,6 @@
 package org.rsmod.content.minigames.roguesden
 
+import dev.openrune.ServerCacheManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
@@ -145,12 +146,8 @@ class MazeObstacleTest {
             allocZoneCollision(nearSafes)
             player.teleport(nearSafes)
             advance()
-            val ladder =
-                placeMapLoc(
-                    CoordGrid(3029, 5040, 2),
-                    "loc.roguesden_passage_down",
-                    angle = LocAngle.North,
-                )
+            val type = ServerCacheManager.getObject("loc.roguesden_passage_down")!!
+            val ladder = BoundLocInfo(findLoc(CoordGrid(3029, 5040, 2), type)!!, type)
             player.setCurrentLevel(AGILITY, 70)
             val agility = player.statMap.getXP(AGILITY)
             player.opLoc1(ladder)

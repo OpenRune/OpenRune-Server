@@ -3,9 +3,13 @@ package org.rsmod.content.minigames.roguesden
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -21,8 +25,12 @@ constructor(
     private val doors: MazeDoors,
     private val sections: MazeSections,
     private val exit: MazeExit,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        for ((coords, angle) in SUNKEN_LADDERS) {
+            locRepo.add(coords, LADDER, Int.MAX_VALUE, angle, LocShape.CentrepieceStraight)
+        }
         onOpLoc1("loc.roguesden_gallery_door") { open(it.loc) }
         onOpLoc1("loc.roguesden_passage_up") { goUp(it.loc) }
         onOpLoc1(LADDER) { exit.returnToLobby(this) }
@@ -68,9 +76,24 @@ constructor(
         telejump(behindDoor.copy(level = MAZE_LEVEL), TeleportType.Exempt)
     }
 
-    private companion object {
-        const val LADDER = "loc.roguesden_passage_down"
-        const val MAZE_LEVEL = 1
-        const val GALLERY_LEVEL = 2
+    internal companion object {
+        private const val LADDER = "loc.roguesden_passage_down"
+        private const val MAZE_LEVEL = 1
+        private const val GALLERY_LEVEL = 2
+
+        /**
+         * The map links the tiles of these ladders to the level below, which puts them out of reach
+         * for everyone in the gallery. They get a second ladder on the level that players are on.
+         */
+        // UNVERIFIED: how players get down there otherwise.
+        val SUNKEN_LADDERS =
+            mapOf(
+                CoordGrid(2968, 5009, GALLERY_LEVEL) to LocAngle.South,
+                CoordGrid(2987, 5035, GALLERY_LEVEL) to LocAngle.West,
+                CoordGrid(3015, 5037, GALLERY_LEVEL) to LocAngle.North,
+                CoordGrid(3029, 5040, GALLERY_LEVEL) to LocAngle.North,
+                CoordGrid(3034, 5007, GALLERY_LEVEL) to LocAngle.South,
+                CoordGrid(3057, 5005, GALLERY_LEVEL) to LocAngle.South,
+            )
     }
 }

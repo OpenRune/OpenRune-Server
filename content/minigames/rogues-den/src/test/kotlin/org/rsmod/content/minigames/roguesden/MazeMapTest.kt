@@ -47,13 +47,12 @@ class MazeMapTest {
         assertEquals(11, doors.size)
         for (door in doors) {
             val passage = door.coords.step(door.angle.opposite)
-            val ladder = passage.step(door.angle.opposite)
-            val upstairs = ladder.step(door.angle.opposite).copy(level = 2)
+            val ladder = passage.step(door.angle.opposite).copy(level = 2)
+            val upstairs = ladder.step(door.angle.opposite)
             assertTrue(maze.has("loc.roguesden_passage_up", passage), "No passageway at $passage")
-            // The map links some of the ladders to the level below them.
-            val hasLadder =
-                (1..2).any { maze.has("loc.roguesden_passage_down", ladder.copy(level = it)) }
-            assertTrue(hasLadder, "No ladder at $ladder")
+            val sunken = maze.has("loc.roguesden_passage_down", ladder.copy(level = 1))
+            assertEquals(!sunken, maze.has("loc.roguesden_passage_down", ladder))
+            assertEquals(if (sunken) door.angle else null, GalleryScript.SUNKEN_LADDERS[ladder])
             assertTrue(maze.isFloor(upstairs), "No floor at $upstairs")
         }
     }
