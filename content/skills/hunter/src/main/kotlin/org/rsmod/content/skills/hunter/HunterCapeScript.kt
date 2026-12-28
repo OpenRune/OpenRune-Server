@@ -71,6 +71,8 @@ class HunterCapeScript : PluginScript() {
                 "A hunter's work is dangerous. We tend to go through members faster than other guilds. That said, " +
                     "I'm usually too busy with politics and paperwork to go out hunting these days.",
             )
+        } else {
+            chatPlayer(neutral, "I'd better be off.")
         }
     }
 
