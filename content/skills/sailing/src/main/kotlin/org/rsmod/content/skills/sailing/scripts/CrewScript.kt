@@ -98,15 +98,12 @@ constructor(
         }
     }
 
-    /** The first slot's crewmate waiting on the pier. */
+    /** The first slot's crewmate waiting on the pier: every one of them can bank a chosen boat's cargo. */
     private suspend fun Dialogue.atPort(crew: Crewmate) {
-        if (crew.key != "generic_1") {
-            // TODO(content): only Jobless Jim's pier conversation is transcribed; the others say
-            // their Pandemonium lines until theirs are.
-            if (crew.key == "captain_siad") siadPandemonium() else crewmate(crew)
-            return
+        val jim = crew.key == "generic_1"
+        if (jim) {
+            chatNpc(happy, "'Ello, Cap'n! Anyfin' I can help yer with?")
         }
-        chatNpc(happy, "'Ello, Cap'n! Anyfin' I can help yer with?")
         when (
             choice3(
                 "Can you help bank my cargo hold contents?",
@@ -118,10 +115,15 @@ constructor(
             )
         ) {
             1 -> bankChosenBoat(checkNotNull(npc))
-            2 -> {
-                chatPlayer(quiz, "How are you getting on?")
-                chatNpc(neutral, "Could do with more dough, but can't complain 'bout conditions.")
-            }
+            2 ->
+                if (jim) {
+                    chatPlayer(quiz, "How are you getting on?")
+                    chatNpc(neutral, "Could do with more dough, but can't complain 'bout conditions.")
+                } else {
+                    // TODO(content): only Jobless Jim's pier conversation is transcribed; the others
+                    // say their Pandemonium lines until theirs are.
+                    if (crew.key == "captain_siad") siadPandemonium() else crewmate(crew)
+                }
             else -> chatPlayer(neutral, "I'd best be off.")
         }
     }
