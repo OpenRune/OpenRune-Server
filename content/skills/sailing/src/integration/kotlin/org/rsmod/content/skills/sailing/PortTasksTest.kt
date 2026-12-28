@@ -2,12 +2,17 @@
 
 package org.rsmod.content.skills.sailing
 
+import com.google.inject.AbstractModule
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
 import dtx.core.ArgMap
+import dtx.rs.RSDropTable
+import dtx.rs.objs
+import io.mockk.every
+import io.mockk.mockk
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
@@ -15,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.righthand
@@ -272,7 +278,7 @@ class PortTasksTest {
 
     @Test
     fun GameTestState.`a port reward bag opens into its table's loot`() =
-        runPortTest {
+        runPortTest(TenSapphiresBag()) {
             player.inv[0] = InvObj(REWARD_BAG.asRSCM(RSCMType.OBJ), 1)
             player.withProtectedAccess { opHeld1(0) }
             advance(1)
@@ -283,7 +289,7 @@ class PortTasksTest {
 
     @Test
     fun GameTestState.`a port reward bag stays shut without room for its loot`() =
-        runPortTest {
+        runPortTest(TenSapphiresBag()) {
             // Opening one of two bags frees no slot.
             player.inv[0] = InvObj(REWARD_BAG.asRSCM(RSCMType.OBJ), 2)
             for (slot in 1 until player.inv.size) {
@@ -416,14 +422,34 @@ class PortTasksTest {
         player.clearInv()
     }
 
-    private fun GameTestState.runPortTest(body: GameTestScope.() -> Unit) =
-        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), PortTaskScript::class) {
+    private fun GameTestState.runPortTest(
+        loot: AbstractModule = LootDependencies(),
+        body: GameTestScope.() -> Unit,
+    ) =
+        runInjectedGameTest(DropTableRegistry::class, loot, PortTaskScript::class) {
             preparePort()
             body()
         }
 
+    /** The drop tables, with nothing but ten noted sapphires in [REWARD_BAG]. */
+    private class TenSapphiresBag : AbstractModule() {
+        override fun configure() {
+            val table =
+                RSDropTable(
+                    tableIdentifier = "Ten sapphires",
+                    objs = objs(REWARD_BAG),
+                    mainTable = rsPlayerWeightedTable { 1 weight "obj.cert_uncut_sapphire" count 10 },
+                )
+            val drops =
+                mockk<DropTableRegistry> {
+                    every { forObj(any()) } returns null
+                    every { forObj(REWARD_BAG) } returns table
+                }
+            bind(DropTableRegistry::class.java).toInstance(drops)
+        }
+    }
+
     private companion object {
-        /** Cairn Isle's tiny bag always holds the same ten noted sapphires. */
         const val REWARD_BAG = "obj.port_task_lootsack_t0_cairn_isle"
         const val COINS = 995
         const val SCRIPT_ADD_CUSTOM_LOOT = 7198
