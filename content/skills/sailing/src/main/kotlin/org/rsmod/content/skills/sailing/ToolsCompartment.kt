@@ -10,7 +10,8 @@ import org.rsmod.game.entity.Player
  * from the cargo hold ... as long as the tools are not already kept in the inventory or the bank",
  * so lost ones can always be taken again; nothing is kept per player. The locks follow the world's
  * quest policy; the client's `[proc,sailing_charting_tool_permitted]` reads quest stages only, so on
- * a world that assumes quests complete it hides tools the server allows.
+ * a world that assumes quests complete it hides tools the server allows. Those aren't accepted, as
+ * the player couldn't take them back.
  */
 public enum class Tool(
     public val slot: Int,
@@ -51,6 +52,10 @@ public enum class Tool(
 
     public fun isUnlocked(player: Player): Boolean =
         unlock.all { QuestRequirements.hasReached(player, it.quest, it.progress, it.stage) }
+
+    /** Whether the hold takes this tool: only when the player's client then shows it to take back. */
+    public fun isDepositable(player: Player): Boolean =
+        isUnlocked(player) && unlock.all { player.vars[it.progress] >= it.stage }
 
     public enum class QuestStage(
         public val quest: String,
