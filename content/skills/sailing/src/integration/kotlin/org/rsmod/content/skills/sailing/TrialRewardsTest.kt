@@ -175,6 +175,57 @@ class TrialRewardsTest {
 
     @Test
     fun GameTestState.`Ralph hands over an owed coupon once the pack has room`() =
+        withRalph { ralph ->
+            val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
+            fillPack(coupon)
+            VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_COUPON_OWED, 1)
+
+            askForRewards(ralph)
+            assertEquals(0, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(1, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+
+            player.inv[0] = null
+            player.inv[1] = null
+            askForRewards(ralph)
+            assertEquals(1, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+
+            // Nothing is owed any more, so asking again with room to spare gives nothing.
+            askForRewards(ralph)
+            assertEquals(1, player.inv.count(TemporTantrum.COUPON))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+        }
+
+    @Test
+    fun GameTestState.`barracuda paint kept for a full pack is claimed from the master once there's room`() =
+        withRalph { ralph ->
+            val paint = BarracudaTrials.PAINT.asRSCM(RSCMType.OBJ)
+            fillPack(paint)
+            VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_PAINT_OWED, 1)
+
+            askForRewards(ralph)
+            assertEquals(0, player.inv.count(BarracudaTrials.PAINT))
+            assertEquals(1, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+
+            player.inv[0] = null
+            askForRewards(ralph)
+            assertEquals(1, player.inv.count(BarracudaTrials.PAINT))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+
+            player.inv[1] = null
+            askForRewards(ralph)
+            assertEquals(1, player.inv.count(BarracudaTrials.PAINT))
+            assertEquals(0, player.vars[BarracudaTrials.VARP_PAINT_OWED])
+        }
+
+    /** Fills the pack with one each of different items, none of them [except]. */
+    private fun GameTestScope.fillPack(except: Int) {
+        val filler = (1..30_000).filter { it != except && ServerCacheManager.getItem(it) != null }.iterator()
+        for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
+    }
+
+    /** Puts the player beside Ralph on his ship, with the Tempor Tantrum open to them. */
+    private fun GameTestState.withRalph(body: GameTestScope.(Npc) -> Unit) =
         runInjectedGameTest(
             RewardsHolder::class,
             null,
@@ -192,25 +243,7 @@ class TrialRewardsTest {
                 player.placeAt(ship.root)
                 val type = checkNotNull(ServerCacheManager.getNpc(TemporTantrum.MASTER_READY.asRSCM(RSCMType.NPC)))
                 val ralph = spawnNpc(ship.root.translate(1, 0), type)
-                val coupon = TemporTantrum.COUPON.asRSCM(RSCMType.OBJ)
-                val filler = (1..30_000).filter { it != coupon && ServerCacheManager.getItem(it) != null }.iterator()
-                for (slot in player.inv.indices) player.inv[slot] = InvObj(filler.next(), 1)
-                VarPlayerIntMapSetter.set(player, BarracudaTrials.VARP_COUPON_OWED, 1)
-
-                askForRewards(ralph)
-                assertEquals(0, player.inv.count(TemporTantrum.COUPON))
-                assertEquals(1, player.vars[BarracudaTrials.VARP_COUPON_OWED])
-
-                player.inv[0] = null
-                player.inv[1] = null
-                askForRewards(ralph)
-                assertEquals(1, player.inv.count(TemporTantrum.COUPON))
-                assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
-
-                // Nothing is owed any more, so asking again with room to spare gives nothing.
-                askForRewards(ralph)
-                assertEquals(1, player.inv.count(TemporTantrum.COUPON))
-                assertEquals(0, player.vars[BarracudaTrials.VARP_COUPON_OWED])
+                body(ralph)
             } finally {
                 // The collision map outlives a test, so put the water the ships blocked back.
                 t.ships.all.map { it.spec.key }.forEach(t.ships::despawn)

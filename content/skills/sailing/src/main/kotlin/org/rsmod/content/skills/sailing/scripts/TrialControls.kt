@@ -335,6 +335,7 @@ constructor(
                 mesbox("You need room in your inventory to take the rest of your ${name.lowercase()}.")
                 return
             }
+            // UNVERIFIED: no live capture of a paint claim; worded as the ranks' rewards are.
             mesbox("${course.masterName} hands you a trial reward: $name.")
         }
     }

@@ -580,6 +580,7 @@ constructor(
             }
             player.bankAdd(checkNotNull(ServerCacheManager.getItem(paint)), 1) == 1 -> {
                 CollectionLog.grant(player, paint)
+                // UNVERIFIED: no live capture of a paint reward sent to the bank.
                 player.mes("You receive a reward: ${blue(name)}! It has been sent to your bank.")
             }
             else -> {
