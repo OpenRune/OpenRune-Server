@@ -99,6 +99,7 @@ sealed interface Effect {
         /** Height of [missSpotanim]; null plays it at [spotanimHeight]. */
         val missSpotanimHeight: Int? = null,
         val missSound: String? = null,
+        val hitSound: String? = null,
         val onHit: Effect? = null,
         val onHitEvenOnMiss: Boolean = false,
         val lifesteal: Int = 0,
@@ -394,6 +395,8 @@ enum class HitType {
     DragonfireMetal,
     DragonfireElvarg,
     DragonfireVorkath,
+    DragonfireKing,
+    DragonfireKingSpecial,
     WyvernIce,
     Typeless,
 }
