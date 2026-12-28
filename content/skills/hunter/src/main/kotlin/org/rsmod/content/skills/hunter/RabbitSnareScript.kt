@@ -15,6 +15,7 @@ import org.rsmod.api.table.hunter.HunterRabbitSnareRow
 import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -30,6 +31,7 @@ constructor(
     private val traps: HunterTrapScript,
 ) : PluginScript() {
     private val holeId: Int by lazy { HOLE.asRSCM(RSCMType.LOC) }
+    private val emptyHoleId: Int by lazy { EMPTY_HOLE.asRSCM(RSCMType.LOC) }
 
     override fun ScriptContext.startup() {
         onOpLoc1(HOLE) { flush(it.loc) }
@@ -51,10 +53,11 @@ constructor(
         faceSquare(hole.coords)
         anim(FLUSH_SEQ)
         delay(FLUSH_TICKS)
-        val holes = otherHoles(hole.coords) + hole.coords
-        val start = holes.randomOrNull() ?: return
-        val destination = (holes - start).randomOrNull() ?: return
-        locRepo.change(hole, EMPTY_HOLE, EMPTY_TICKS)
+        val holes = holesNear(hole.coords)
+        val exit = holes.filter { it.id == holeId }.randomOrNull() ?: return
+        val start = exit.coords
+        val destination = holes.map { it.coords }.filter { it != start }.randomOrNull() ?: return
+        locRepo.add(start, EMPTY_HOLE, EMPTY_TICKS, exit.angle, exit.shape)
         val path = line(start, destination)
         val kind = traps.kinds().firstOrNull { it.item == SNARE }
         val snare =
@@ -76,16 +79,12 @@ constructor(
         worldRepo.locAnim(snare.loc, CAPTURE_SEQS[random.of(CAPTURE_SEQS.size)])
     }
 
-    private fun otherHoles(from: CoordGrid): List<CoordGrid> {
+    private fun holesNear(from: CoordGrid): List<LocInfo> {
         val zone = ZoneKey.from(from)
-        return locRepo
-            .findAll(zone)
-            .plus((-1..1).flatMap { dx -> (-1..1).map { dz -> ZoneKey(zone.x + dx, zone.z + dz, zone.level) } }
-                .filter { it != zone }
-                .flatMap { locRepo.findAll(it) })
-            .filter { it.id == holeId && it.coords != from && distance(it.coords, from) <= HOLE_RANGE }
-            .map { it.coords }
-            .toList()
+        return (-HOLE_ZONES..HOLE_ZONES)
+            .flatMap { dx -> (-HOLE_ZONES..HOLE_ZONES).map { dz -> ZoneKey(zone.x + dx, zone.z + dz, zone.level) } }
+            .flatMap { locRepo.findAll(it) }
+            .filter { (it.id == holeId || it.id == emptyHoleId) && distance(it.coords, from) <= HOLE_RANGE }
     }
 
     private fun line(from: CoordGrid, to: CoordGrid): List<CoordGrid> {
@@ -125,6 +124,7 @@ constructor(
         const val FLUSH_TICKS = 1
         val EMPTY_TICKS: Int get() = RULES.emptyTicks
         const val HOLE_RANGE = 12
+        const val HOLE_ZONES = 2
         const val TRAVEL_STEP = 15
         val FERRET_LOW: Int get() = RULES.ferretLow
         val FERRET_HIGH: Int get() = RULES.ferretHigh
