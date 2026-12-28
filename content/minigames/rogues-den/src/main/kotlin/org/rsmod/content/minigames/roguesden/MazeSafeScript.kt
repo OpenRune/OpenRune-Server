@@ -62,15 +62,17 @@ constructor(
         locRepo.openSafe(safe)
         val drops = table.roll(player, ArgMap()).toDropList()
         val received = loot.give(player, LootSource.Loc(SAFE), drops)
+        for (found in received) {
+            spam(
+                if (found.item == KIT) "You find a handy Rogue kit."
+                else "You find a crate of equipment."
+            )
+        }
         val event = mapClock
         ClientScripts.lootTrackerAddCustomSource(player, TRACKER_SAFE, event, TRACKER_THIEVING)
         for (found in received) {
             val obj = found.item.asRSCM(RSCMType.OBJ)
             ClientScripts.lootTrackerAddCustomLoot(player, TRACKER_SAFE, event, obj, found.count)
-            spam(
-                if (found.item == KIT) "You find a handy Rogue kit."
-                else "You find a crate of equipment."
-            )
         }
     }
 

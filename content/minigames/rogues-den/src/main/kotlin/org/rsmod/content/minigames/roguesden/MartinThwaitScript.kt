@@ -44,7 +44,7 @@ constructor(private val shops: Shops, private val objRepo: ObjRepository) : Plug
         when (topic) {
             Topic.Trade -> trade(martin)
             Topic.Cape -> aboutCape(martin)
-            Topic.Goodbye -> chatPlayer(neutral, GOODBYE)
+            Topic.Goodbye -> chatPlayer(shocked, GOODBYE)
         }
     }
 
