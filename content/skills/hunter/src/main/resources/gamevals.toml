@@ -4,6 +4,14 @@ hunter_trap_rules = 65455
 hunter_outfit = 65459
 hunter_traps = 56004
 hunter_trap_creatures = 56005
+hunter_butterfly_rules = 65447
+hunter_impling_rules = 65446
+hunter_crystal_impling = 65436
+impling_types = 56002
+impling_loot = 65442
+impling_spawn_tables = 65482
+impling_spawn_points = 65481
+hunter_butterflies = 56012
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 63520
@@ -24,6 +32,49 @@ hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
 hunter_trap_creature_letvek = 63338
 hunter_trap_creature_white_rabbit = 63614
+hunter_butterfly_rules = 63505
+hunter_impling_rules = 63504
+hunter_crystal_impling = 63502
+impling_spawn_low = 63446
+impling_spawn_mid = 63445
+impling_spawn_high = 63439
+impling_spawn_high_puro_puro = 63438
+impling_points_gielinor = 63437
+impling_points_gielinor_low = 63346
+impling_points_puro_puro_high = 63345
+impling_points_puro_puro_mid = 63344
+impling_points_puro_puro_low = 63343
+impling_type_baby = 60152
+impling_type_young = 60153
+impling_type_gourmet = 60154
+impling_type_earth = 60155
+impling_type_essence = 60156
+impling_type_eclectic = 60157
+impling_type_nature = 60158
+impling_type_magpie = 60159
+impling_type_ninja = 60160
+impling_type_dragon = 60161
+impling_type_lucky = 60162
+hunter_trap_magic_box = 63342
+hunter_trap_creature_imp = 63429
+hunter_butterfly_ruby_harvest = 60281
+hunter_butterfly_sapphire_glacialis = 60282
+hunter_butterfly_snowy_knight = 60283
+hunter_butterfly_black_warlock = 60284
+hunter_butterfly_sunlight_moth = 60285
+hunter_butterfly_moonlight_moth = 60286
+hunter_butterfly_moonlight_moth_low_wander = 60287
+impling_loot_baby = 63396
+impling_loot_young = 63395
+impling_loot_gourmet = 63394
+impling_loot_earth = 63393
+impling_loot_essence = 63392
+impling_loot_eclectic = 63391
+impling_loot_nature = 63390
+impling_loot_magpie = 63389
+impling_loot_ninja = 63388
+impling_loot_dragon = 63387
+impling_loot_crystal = 63386
 
 [gamevals.timer]
 hunter_traps = 436
@@ -31,6 +82,9 @@ hunter_traps = 436
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
+butterfly_restored_stats = 65443
+crystal_impling_npcs = 65454
+crystal_impling_spots = 65453
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751

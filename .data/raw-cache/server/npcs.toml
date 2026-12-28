@@ -24390,3 +24390,68 @@ inherit = "npc.wildy_agility_skeleton_5"
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
+
+[[npc]]
+id = "npc.ii_common_impling_precursor"
+inherit = "npc.ii_common_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+
+[[npc]]
+id = "npc.ii_uncommon_impling_precursor"
+inherit = "npc.ii_uncommon_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+
+[[npc]]
+id = "npc.ii_rare_impling_precursor"
+inherit = "npc.ii_rare_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+
+[[npc]]
+id = "npc.ii_rare_impling_precursor_maze"
+inherit = "npc.ii_rare_impling_precursor_maze"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+
+[[npc]]
+id = "npc.ii_impling_type_12_precursor"
+inherit = "npc.ii_impling_type_12_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+
+[[npc]]
+id = "npc.ii_impling_type_1_maze"
+inherit = "npc.ii_impling_type_1_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_2_maze"
+inherit = "npc.ii_impling_type_2_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_3_maze"
+inherit = "npc.ii_impling_type_3_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_4_maze"
+inherit = "npc.ii_impling_type_4_maze"
+wanderRange = 10
+
+[[npc]]
+id = "npc.ii_impling_type_5_maze"
+inherit = "npc.ii_impling_type_5_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_6_maze"
+inherit = "npc.ii_impling_type_6_maze"
+wanderRange = 10
+timer = 80

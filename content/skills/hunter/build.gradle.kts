@@ -4,8 +4,10 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.utils.utilsSkills)
     implementation(projects.content.other.pets)
+    implementation(projects.content.other.treasureTrails)
     implementation(projects.content.quest)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.invStorage)

@@ -15,10 +15,12 @@ object HunterTrapsTable {
     const val LAY_SYNTH = 7
     const val COLLAPSE_TEXT = 8
     const val QUEST = 9
-    const val QUEST_STAGE = 10
-    const val OVERLAY_TIMER = 11
-    const val SNARE = 12
-    const val LOOT_SOURCE = 13
+    const val CONSUMED = 10
+    const val SMOKE_REFUSAL = 11
+    const val OVERLAY_TIMER = 12
+    const val QUEST_STAGE = 13
+    const val SNARE = 14
+    const val LOOT_SOURCE = 15
 
     fun hunterTraps() =
         dbTable("dbtable.hunter_traps", serverOnly = true) {
@@ -32,8 +34,10 @@ object HunterTrapsTable {
             column("lay_synth", LAY_SYNTH, VarType.SYNTH)
             column("collapse_text", COLLAPSE_TEXT, VarType.STRING)
             column("quest", QUEST, VarType.STRING)
-            column("quest_stage", QUEST_STAGE, VarType.INT)
+            column("consumed", CONSUMED, VarType.BOOLEAN)
+            column("smoke_refusal", SMOKE_REFUSAL, VarType.STRING)
             column("overlay_timer", OVERLAY_TIMER, VarType.BOOLEAN)
+            column("quest_stage", QUEST_STAGE, VarType.INT)
             column("snare", SNARE, VarType.BOOLEAN)
             column("loot_source", LOOT_SOURCE, VarType.INT)
 
@@ -48,8 +52,10 @@ object HunterTrapsTable {
                 columnRSCM(LAY_SYNTH, "synth.hunting_setnoose")
                 column(COLLAPSE_TEXT, "The bird snare that you laid has fallen over.")
                 column(QUEST, "")
-                column(QUEST_STAGE, 0)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
                 column(OVERLAY_TIMER, true)
+                column(QUEST_STAGE, 0)
                 column(SNARE, true)
                 column(LOOT_SOURCE, 46)
             }
@@ -64,10 +70,30 @@ object HunterTrapsTable {
                 columnRSCM(LAY_SYNTH, "synth.hunting_layboxtrap")
                 column(COLLAPSE_TEXT, "The box trap that you laid has collapsed.")
                 column(QUEST, "quest_eaglespeak")
-                column(QUEST_STAGE, 35)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
                 column(OVERLAY_TIMER, true)
+                column(QUEST_STAGE, 35)
                 column(SNARE, false)
                 column(LOOT_SOURCE, 47)
+            }
+            row("dbrow.hunter_trap_magic_box") {
+                columnRSCM(ITEM, "obj.magic_imp_box")
+                column(NAME, "magic box")
+                column(LEVEL, 71)
+                columnRSCM(SET_LOC, "loc.hunting_imptrap_empty")
+                columnRSCM(FAILING_LOC, "loc.hunting_imptrap_failed")
+                columnRSCM(BROKEN_LOC, "loc.hunting_imptrap_failed")
+                columnRSCM(CHECK_SEQ, "seq.hunting_setting_trap_small")
+                columnRSCM(LAY_SYNTH, "synth.hunting_layboxtrap")
+                column(COLLAPSE_TEXT, "The magic box that you laid has collapsed.")
+                column(QUEST, "")
+                column(CONSUMED, true)
+                column(SMOKE_REFUSAL, "Imps steal so many human items, they're unlikely to be worried by human smells.")
+                column(OVERLAY_TIMER, false)
+                column(QUEST_STAGE, 0)
+                column(SNARE, false)
+                column(LOOT_SOURCE, 52)
             }
             row("dbrow.hunter_trap_rabbit_snare") {
                 columnRSCM(ITEM, "obj.hunting_snare")
@@ -80,8 +106,10 @@ object HunterTrapsTable {
                 columnRSCM(LAY_SYNTH, "synth.hunting_setnoose")
                 column(COLLAPSE_TEXT, "The rabbit snare that you laid has fallen over.")
                 column(QUEST, "quest_eaglespeak")
-                column(QUEST_STAGE, 40)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
                 column(OVERLAY_TIMER, false)
+                column(QUEST_STAGE, 40)
                 column(SNARE, false)
                 column(LOOT_SOURCE, 54)
             }
@@ -111,6 +139,7 @@ object HunterTrapCreaturesTable {
 
     private const val SNARE = "dbrow.hunter_trap_bird_snare"
     private const val BOX = "dbrow.hunter_trap_box_trap"
+    private const val MAGIC_BOX = "dbrow.hunter_trap_magic_box"
     private const val RABBIT_SNARE = "dbrow.hunter_trap_rabbit_snare"
 
     private const val RESPAWN = 6
@@ -313,6 +342,23 @@ object HunterTrapCreaturesTable {
                 ),
                 "loc.hunting_boxtrap_full_letvek",
                 "obj.letvek", -78, 228, RESPAWN, "seq.npc_letvek_approach", "seq.npc_letvek_backoff", quest = "quest_bloodmoonrises",
+            ),
+            Row(
+                row = "dbrow.hunter_trap_creature_imp",
+                trap = MAGIC_BOX,
+                name = "imp",
+                npcs = listOf("npc.imp", "npc.godwars_ancient_imp"),
+                level = 71,
+                xpTenths = 4500,
+                trappingLocs = listOf("loc.hunting_imptrap_trapping"),
+                fullLoc = "loc.hunting_imptrap_full",
+                loot = listOf(Triple("obj.magic_imp_box_full", 1, 1)),
+                low = 0,
+                high = 197,
+                respawnTicks = 50,
+                approachSeq = "seq.hunting_imp_caught",
+                caughtText = "You've caught an imp.",
+                bait = listOf("obj.red_bead", "obj.yellow_bead", "obj.black_bead", "obj.white_bead"),
             ),
             Row(
                 row = "dbrow.hunter_trap_creature_white_rabbit",

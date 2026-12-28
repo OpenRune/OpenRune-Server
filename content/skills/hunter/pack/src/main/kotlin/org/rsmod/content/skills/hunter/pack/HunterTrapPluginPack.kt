@@ -11,5 +11,8 @@ class HunterTrapPluginPack : PluginPack() {
             HunterActivityTables.outfit(),
             HunterActivityTables.rabbitSnare(),
             HunterActivityTables.trapRules(),
+            HunterActivityTables.crystalImpling(),
+            HunterActivityTables.butterflyRules(),
+            HunterActivityTables.implingRules(),
         )
 }
