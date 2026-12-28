@@ -12,6 +12,15 @@ roguesden_progress = 65390
 
 [gamevals.varbit]
 roguesden_maze_access = 65390
+roguesden_gallery = 65389
+roguesden_gallery_xp_tenths = 65388
+
+[gamevals.queue]
+roguesden_sweeper = 65390
+roguesden_trap = 65389
+
+[gamevals.bas]
+roguesden_balance = 20
 
 [gamevals.dbtable]
 roguesden_section = 65390

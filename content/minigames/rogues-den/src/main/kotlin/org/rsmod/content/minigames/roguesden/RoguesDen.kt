@@ -12,7 +12,6 @@ object RoguesDen {
     /** The Thieving and Agility level that Brian and Martin ask for. Boosts don't count. */
     const val LEVEL = 50
 
-    // UNVERIFIED: the wiki only says that players return to the lobby.
     val LOBBY = CoordGrid(3056, 4988, level = 1)
 
     val TILES =

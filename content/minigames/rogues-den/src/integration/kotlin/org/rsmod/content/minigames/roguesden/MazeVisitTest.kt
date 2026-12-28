@@ -65,8 +65,8 @@ class MazeVisitTest {
         advance()
 
         assertEquals(RoguesDen.LOBBY, player.coords)
-        assertEquals(thieving + 5 * 8, player.statMap.getXP(THIEVING))
-        assertEquals(agility + 10 * 8, player.statMap.getXP(AGILITY))
+        assertEquals(thieving + 29, player.statMap.getXP(THIEVING))
+        assertEquals(agility + 58, player.statMap.getXP(AGILITY))
         assertEquals(80, player.statMap.getCurrentLevel(AGILITY).toInt())
         assertEquals(80, player.statMap.getCurrentLevel(PRAYER).toInt())
         assertTrue(player.inv.isEmpty())
@@ -74,10 +74,13 @@ class MazeVisitTest {
 
     @Test
     fun `the start of the maze pays nothing and the safes pay the most`() {
-        val exit = MazeExit()
-        assertEquals(0, exit.experienceAt(CoordGrid(3056, 4992, 1)))
-        assertEquals(1, exit.experienceAt(CoordGrid(3039, 4998, 1)))
-        assertEquals(12, exit.experienceAt(CoordGrid(3019, 5047, 1)))
+        val sections = MazeSections()
+        assertEquals(0, sections.xpTenthsAt(CoordGrid(3056, 4992, 1)))
+        assertEquals(3, sections.xpTenthsAt(CoordGrid(3010, 5005, 1)))
+        assertEquals(18, sections.xpTenthsAt(CoordGrid(2969, 5100, 1)))
+        assertEquals(72, sections.xpTenthsAt(CoordGrid(3027, 5034, 1)))
+        assertEquals(100, sections.xpTenthsAt(CoordGrid(2991, 5053, 1)))
+        assertEquals(120, sections.xpTenthsAt(CoordGrid(3019, 5047, 1)))
     }
 
     @Test

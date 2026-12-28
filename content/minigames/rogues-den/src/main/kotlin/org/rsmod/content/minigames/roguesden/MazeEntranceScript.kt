@@ -3,10 +3,8 @@ package org.rsmod.content.minigames.roguesden
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.boolVarBit
-import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.other.pets.PetFollowers
@@ -19,7 +17,7 @@ internal const val BRIAN = "npc.roguesden_mazemaster"
 
 class MazeEntranceScript
 @Inject
-constructor(private val locRepo: LocRepository, private val pets: PetFollowers) : PluginScript() {
+constructor(private val doors: MazeDoors, private val pets: PetFollowers) : PluginScript() {
     private var Player.mazeAccess by boolVarBit("varbit.roguesden_maze_access")
 
     override fun ScriptContext.startup() {
@@ -30,7 +28,7 @@ constructor(private val locRepo: LocRepository, private val pets: PetFollowers) 
     }
 
     private suspend fun Dialogue.introduction() {
-        chatNpc(quiz, "Hi there, looking for a challenge are you?")
+        chatNpc(happy, "Hi there, looking for a challenge are you?")
         when (choice3(CHALLENGE, 1, WHAT_IS_THIS, 2, "No thanks.", 3)) {
             1 -> {
                 chatPlayer(quiz, CHALLENGE)
@@ -96,7 +94,7 @@ constructor(private val locRepo: LocRepository, private val pets: PetFollowers) 
                 "you, no cheating!",
         )
         chatNpc(
-            neutral,
+            shifty,
             "Oh one last thing, if you happen to see my harmonica I'd really like to have it back.",
         )
     }
@@ -131,6 +129,10 @@ constructor(private val locRepo: LocRepository, private val pets: PetFollowers) 
 
     private suspend fun ProtectedAccess.enter(door: BoundLocInfo) {
         arriveDelay()
+        if (door.isBefore(coords)) {
+            mes(MazeDoorScript.WONT_OPEN)
+            return
+        }
         val refusal =
             when {
                 !player.mazeAccess ->
@@ -151,11 +153,9 @@ constructor(private val locRepo: LocRepository, private val pets: PetFollowers) 
         player.prepareForMaze()
         if (RoguesDen.JEWEL !in inv) {
             invAdd(inv, RoguesDen.JEWEL)
-            mes("Brian O'Richard gives you a jewel as you enter the maze.")
+            spam("Brian O'Richard gives you a jewel as you enter the maze.")
         }
-        locRepo.change(door, OPEN_GRILL, OPEN_TICKS)
-        soundSynth("synth.iron_door_open")
-        forcedWalk(door.coords.translateZ(1), crossTiles = 1)
+        doors.passGrill(this, door)
     }
 
     private fun ProtectedAccess.carriesAnything(): Boolean =
@@ -167,9 +167,5 @@ constructor(private val locRepo: LocRepository, private val pets: PetFollowers) 
         const val ACCEPT = "Ok that sounds good!"
         const val DECLINE = "Actually I think I'll pass thanks."
         const val TRY_AGAIN = "I want to try the maze again!"
-        // UNVERIFIED: the wiki covers the conversations and the rules, not how the door looks or
-        // sounds.
-        const val OPEN_GRILL = "loc.roguesden_obstacle_blocking_door_noentry"
-        const val OPEN_TICKS = 2
     }
 }

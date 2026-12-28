@@ -30,6 +30,10 @@ internal fun GameTestScope.finishDialogue(vararg choices: Int) {
             player.ifClose(eventBus)
             return
         }
+        if (player.isDelayed) {
+            advance()
+            return@repeat
+        }
         val page = CONTINUE_BUTTONS.keys.first(player.ui::containsModal)
         val pick = if (page == CHOICE) picks.nextInt() else -1
         player.resumeActiveCoroutine(ResumePauseButtonInput(CONTINUE_BUTTONS.getValue(page), pick))
