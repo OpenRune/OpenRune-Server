@@ -173,6 +173,7 @@ class HitBuilder internal constructor() {
     private var resolveOnImpactFlag: Boolean = false
     private var reactOnLandingFlag: Boolean = false
     private var reactFlag: Boolean = true
+    private var retaliateFlag: Boolean = false
     private var missSpot: String? = null
     private var missSpotHeight: Int? = null
     private var missSoundSynth: String? = null
@@ -265,8 +266,10 @@ class HitBuilder internal constructor() {
         lifestealSplat = showHitsplat
     }
 
-    fun noReaction() {
+    /** No defend anim and, unless [retaliate], no auto-retaliation either. */
+    fun noReaction(retaliate: Boolean = false) {
         reactFlag = false
+        retaliateFlag = retaliate
     }
 
     internal fun commitDamage(expr: DamageExpr) {
@@ -303,6 +306,7 @@ class HitBuilder internal constructor() {
             resolveOnImpact = resolveOnImpactFlag,
             reactOnLanding = reactOnLandingFlag,
             react = reactFlag,
+            retaliate = retaliateFlag,
         )
 }
 

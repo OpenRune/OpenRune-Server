@@ -127,6 +127,8 @@ sealed interface Effect {
         val resolveOnImpact: Boolean = false,
         val reactOnLanding: Boolean = false,
         val react: Boolean = true,
+        /** With [react] off, still lets the target auto-retaliate. */
+        val retaliate: Boolean = false,
     ) : Effect
 
     data class HitNpcs(
@@ -379,6 +381,35 @@ sealed interface Effect {
 
     /** Shoves the target one tile to a random free neighbour inside [within], playing [anim]. */
     data class Knockback(val anim: String, val within: Area) : Effect
+
+    /**
+     * Slides the target up to [tiles] tiles straight away from the caster's centre, stopping at the
+     * first blocked step, and holds them for [stunTicks]. [anim] plays even when they cannot move.
+     * The slide runs between client cycles [startCycle] and [endCycle].
+     */
+    data class PushBack(
+        val anim: String,
+        val tiles: Int,
+        val stunTicks: Int,
+        val startCycle: Int = 0,
+        val endCycle: Int = 30,
+    ) : Effect {
+        init {
+            require(tiles > 0) { "PushBack tiles must be greater than 0." }
+            require(stunTicks > 0) { "PushBack stunTicks must be greater than 0." }
+            require(startCycle < endCycle) { "PushBack startCycle must be before endCycle." }
+        }
+    }
+
+    /** Plays [seq] on the resolved players. */
+    data class PlayerAnim(val seq: String, val delay: Int, val target: TargetExpr) : Effect
+
+    /** Makes the caster walk up to its target for the next [ticks] ticks instead of holding range. */
+    data class Approach(val ticks: Int) : Effect {
+        init {
+            require(ticks > 0) { "Approach ticks must be greater than 0." }
+        }
+    }
 }
 
 /**

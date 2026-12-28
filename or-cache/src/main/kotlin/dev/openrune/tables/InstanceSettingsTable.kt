@@ -42,6 +42,28 @@ object InstanceSettingsTable {
         column("exit_object", EXIT_OBJECT, VarType.LOC)
         column("fee_from_bank", FEE_FROM_BANK, VarType.BOOLEAN)
 
+        row("dbrow.instance_obor") {
+            column(KEY, "obor")
+            columnCoord(EXIT_COORD, CoordGrid(3095, 9833))
+            columnCoord(ENTER_COORD, CoordGrid(3091, 9815))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 5)
+            columnRSCM(BOSS_NPC, "npc.hillgiant_boss")
+            column(BOSS_NAME, "Obor")
+            column(RECOMMENDED_COMBAT, 40, 70)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "The Hill Titan in his lair beneath Edgeville.")
+            columnRSCM(
+                ENTER_OBJECT,
+                "loc.hillgiant_boss_entrance_r",
+                "loc.hillgiant_boss_entrance_l",
+            )
+            columnRSCM(EXIT_OBJECT, "loc.hillgiant_boss_exit_r", "loc.hillgiant_boss_exit_l")
+        }
+
         row("dbrow.instance_scurrius") {
             column(KEY, "scurrius")
             columnCoord(EXIT_COORD, CoordGrid(3281, 9870))
