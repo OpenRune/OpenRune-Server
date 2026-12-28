@@ -2,57 +2,47 @@ package org.rsmod.content.skills.sailing.crew
 
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
-import org.rsmod.api.table.sailing.SailingCrewRow
+import org.rsmod.api.table.sailing.SailingCrewRecruitRow
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.SailingQuests
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.game.entity.Player
-import org.rsmod.map.CoordGrid
 
 /**
- * `Common.Crew.js`, which follow the OSRS Wiki's
- * Crew Management page and the skill guide: their Sailing level (boostable) and other
- * requirements, where they wait to be recruited and where they spend their time at the
- * Pandemonium once they have been, and the requirements message the game gives for them.
+ * A crewmate from the cache's `sailing_crew` row and the sailing pack's `sailing_crew_recruit` row
+ * for it. What they ask for, and where they wait before and after they're recruited, follow the
+ * OSRS Wiki's Crew Management page and the skill guide.
  */
 public data class Crewmate(
-    /** Their `unique_id` in cache table 173 (sailing_crew), as the crew slot varbits hold it. */
+    /** Their `unique_id`, as the crew slot varbits hold it. */
     val id: Int,
     val key: String,
     val name: String,
+    /** The Sailing level they ask for; a boost counts. */
     val level: Int,
     val pronoun: String,
-    val quests: List<String> = emptyList(),
+    val quests: List<String>,
     /** Diary varbits that must be set. */
-    val diaries: List<String> = emptyList(),
-    val tempoross: Int = 0,
-    /** The NPC they're recruited from and where it stands, if they're spawned for it. */
-    val recruitNpc: String?,
-    val recruitAt: CoordGrid?,
-    /** The NPC at the Pandemonium, where they wait once recruited. */
-    val pandemoniumNpc: String,
-    val pandemoniumAt: CoordGrid,
+    val diaries: List<String>,
+    val tempoross: Int,
     /** What the game lists after "You require the following to recruit this crew member: ". */
     val requirements: String,
-) {
-    val varbitMet: String?
-        get() = if (key == "captain_siad") null else VARBIT_CREW_MET.getValue("$key")
-
-    val varbitUnlocked: String
-        get() = VARBIT_CREW_UNLOCKED.getValue("$key")
-
-    val varbitVisibility: String
-        get() = if (key == "ghost_jenkins") "varbit.sailing_crew_ghost_jenkins_visibility_control" else VARBIT_CREW_VISIBILITY.getValue("$key")
-
+    /** The NPC they're recruited from, if it's their own. */
+    val recruitNpc: String?,
+    /** The NPC at the Pandemonium, where they wait once recruited. */
+    val pandemoniumNpc: String,
+    /** The form those two show, by their visibility varbit. */
+    val worldNpc: String,
     /** The NPC that stands on the boat: Command for the captain, nothing for anyone else. */
-    val shipNpc: String
-        get() = NPC_CREW_SHIP.getValue("$key")
-
+    val shipNpc: String,
     /** The form that waits on the docks, shown by `sailing_crew_on_dock`. */
-    val dockNpc: String
-        get() = NPC_CREW_DOCK.getValue("$key")
-}
+    val dockNpc: String,
+    val varbitMet: String?,
+    val varbitUnlocked: String,
+    val varbitVisibility: String,
+    val deckhandiness: Int,
+)
 
 public object Crew {
     /** Crew slots unlock at these (unboosted) Sailing levels, one each. */
@@ -109,85 +99,29 @@ public object Crew {
     public const val NEED_40: String = "You need a Sailing level of 40 to manage a crew."
     public const val REQUIRE: String = "You require the following to recruit this crew member: "
 
-    private fun at(x: Int, z: Int): CoordGrid = CoordGrid(x, z, 0)
+    /** Everyone who can be recruited, in the order crew management lists them. */
+    public val ALL: List<Crewmate> by lazy { SailingCrewRecruitRow.all().map { it.toCrewmate() }.sortedBy(Crewmate::id) }
 
-    public val ALL: List<Crewmate> =
-        listOf(
-            Crewmate(
-                1, "generic_1", "Jobless Jim", 40, "He",
-                recruitNpc = "npc.sailing_crew_generic_1_unrecruited", recruitAt = at(3051, 3256),
-                pandemoniumNpc = "npc.sailing_crew_generic_1_recruited", pandemoniumAt = at(3062, 2974),
-                requirements = "Level 40 Sailing.",
-            ),
-            Crewmate(
-                2, "generic_2", "Adventurer Ada", 55, "She",
-                // Ada waits at the Pandemonium before and after she's recruited.
-                recruitNpc = null, recruitAt = null,
-                pandemoniumNpc = "npc.sailing_crew_generic_2", pandemoniumAt = at(3047, 2970),
-                requirements = "Level 55 Sailing.",
-            ),
-            Crewmate(
-                3, "generic_3", "Jittery Jim", 70, "He",
-                recruitNpc = "npc.sailing_crew_generic_3_unrecruited", recruitAt = at(2653, 3165),
-                pandemoniumNpc = "npc.sailing_crew_generic_3_recruited", pandemoniumAt = at(3044, 2976),
-                requirements = "Level 70 Sailing.",
-            ),
-            Crewmate(
-                4, "generic_4", "Jolly Jim", 85, "He",
-                recruitNpc = "npc.sailing_crew_generic_4_unrecruited", recruitAt = at(2796, 3163),
-                pandemoniumNpc = "npc.sailing_crew_generic_4_recruited", pandemoniumAt = at(3048, 2974),
-                requirements = "Level 85 Sailing.",
-            ),
-            Crewmate(
-                5, "generic_5", "Sailor Jakob", 95, "He",
-                recruitNpc = "npc.sailing_crew_generic_5_unrecruited", recruitAt = at(2803, 3412),
-                pandemoniumNpc = "npc.sailing_crew_generic_5_recruited", pandemoniumAt = at(3055, 2971),
-                requirements = "Level 95 Sailing.",
-            ),
-            Crewmate(
-                6, "werewolf", "Oarswoman Olga", 65, "She",
-                quests = listOf("quest_inaidofthemyreque"),
-                recruitNpc = "npc.sailing_crew_werewolf_unrecruited", recruitAt = at(3491, 3189),
-                pandemoniumNpc = "npc.sailing_crew_werewolf_recruited", pandemoniumAt = at(3043, 2984),
-                requirements = "Level 65 Sailing. Gained access to Burgh de Rott.",
-            ),
-            Crewmate(
-                7, "fremennik", "Bosun Zarah", 80, "She",
-                quests = listOf("quest_royaltrouble"),
-                diaries =
-                    listOf(
-                        "varbit.fremennik_diary_easy_complete",
-                        "varbit.fremennik_diary_medium_complete",
-                        "varbit.fremennik_diary_hard_complete",
-                    ),
-                recruitNpc = "npc.sailing_crew_fremennik_unrecruited", recruitAt = at(2617, 3843),
-                pandemoniumNpc = "npc.sailing_crew_fremennik_recruited", pandemoniumAt = at(3065, 2979),
-                requirements =
-                    "Level 80 Sailing. Completion of Royal Trouble. Completion of the Easy, Medium and Hard " +
-                        "Fremennik Achievement Diaries.",
-            ),
-            Crewmate(
-                8, "spirit_angler", "Spotter Virginia", 90, "She",
-                tempoross = 100,
-                recruitNpc = "npc.sailing_crew_spirit_angler_unrecruited", recruitAt = at(3183, 2848),
-                pandemoniumNpc = "npc.sailing_crew_spirit_angler_recruited", pandemoniumAt = at(3040, 2998),
-                requirements = "Level 90 Sailing. Have subdued the Tempoross 100 times.",
-            ),
-            Crewmate(
-                9, "captain_siad", "Ex-Captain Siad", 50, "He",
-                quests = listOf("quest_touristtrap"),
-                // Recruited from Captain Siad at the Desert Mining Camp, spawned by the map.
-                recruitNpc = null, recruitAt = null,
-                pandemoniumNpc = "npc.sailing_crew_captain_siad_recruited", pandemoniumAt = at(3052, 2979),
-                requirements = "Level 50 Sailing. Completion of The Tourist Trap.",
-            ),
-            Crewmate(
-                10, "ghost_jenkins", "Cabin Boy Jenkins", 60, "He",
-                quests = listOf("quest_dragonslayer1", "quest_restlessghost"),
-                recruitNpc = "npc.sailing_crew_ghost_jenkins_unrecruited", recruitAt = at(2852, 3235),
-                pandemoniumNpc = "npc.sailing_crew_ghost_jenkins_recruited", pandemoniumAt = at(3048, 2994),
-                requirements = "Level 60 Sailing. Completion of Dragon Slayer I. Completion of The Restless Ghost.",
-            ),
+    private fun SailingCrewRecruitRow.toCrewmate(): Crewmate =
+        Crewmate(
+            id = crew.uniqueId,
+            key = key,
+            name = name,
+            level = level,
+            pronoun = pronoun,
+            quests = quests,
+            diaries = diaries,
+            tempoross = tempoross ?: 0,
+            requirements = requirements,
+            recruitNpc = recruitNpc?.internalName,
+            pandemoniumNpc = pandemoniumNpc.internalName,
+            worldNpc = worldNpc.internalName,
+            shipNpc = crew.boatNpc.internalName,
+            dockNpc = dockNpc.internalName,
+            varbitMet = met,
+            varbitUnlocked = unlocked,
+            varbitVisibility = visibility,
+            deckhandiness = crew.statDeckhandiness,
         )
 
     public fun byId(id: Int): Crewmate? = ALL.firstOrNull { it.id == id }
@@ -281,8 +215,7 @@ public object Crew {
      * least 2 while a whirlpool surprise is active.
      */
     public fun deckhandiness(player: Player, crew: Crewmate): Int {
-        val stat = SailingCrewRow.all().firstOrNull { it.uniqueId == crew.id }?.statDeckhandiness ?: 1
-        val boosted = if (player.vars[VARBIT_WHIRLPOOL_SURPRISE] == 1) maxOf(stat, 2) else stat
+        val boosted = if (player.vars[VARBIT_WHIRLPOOL_SURPRISE] == 1) maxOf(crew.deckhandiness, 2) else crew.deckhandiness
         return boosted.coerceIn(1, 5)
     }
 
@@ -317,74 +250,6 @@ public object Crew {
 
     private const val SAILING = "stat.sailing"
 }
-
-private val VARBIT_CREW_MET: Map<String, String> =
-    mapOf(
-        "werewolf" to "varbit.sailing_crew_werewolf_met",
-        "fremennik" to "varbit.sailing_crew_fremennik_met",
-        "generic_1" to "varbit.sailing_crew_generic_1_met",
-        "generic_2" to "varbit.sailing_crew_generic_2_met",
-        "generic_3" to "varbit.sailing_crew_generic_3_met",
-        "generic_4" to "varbit.sailing_crew_generic_4_met",
-        "generic_5" to "varbit.sailing_crew_generic_5_met",
-        "ghost_jenkins" to "varbit.sailing_crew_ghost_jenkins_met",
-        "spirit_angler" to "varbit.sailing_crew_spirit_angler_met",
-    )
-
-private val VARBIT_CREW_UNLOCKED: Map<String, String> =
-    mapOf(
-        "werewolf" to "varbit.sailing_crew_werewolf_unlocked",
-        "fremennik" to "varbit.sailing_crew_fremennik_unlocked",
-        "generic_1" to "varbit.sailing_crew_generic_1_unlocked",
-        "generic_2" to "varbit.sailing_crew_generic_2_unlocked",
-        "generic_3" to "varbit.sailing_crew_generic_3_unlocked",
-        "generic_4" to "varbit.sailing_crew_generic_4_unlocked",
-        "generic_5" to "varbit.sailing_crew_generic_5_unlocked",
-        "captain_siad" to "varbit.sailing_crew_captain_siad_unlocked",
-        "ghost_jenkins" to "varbit.sailing_crew_ghost_jenkins_unlocked",
-        "spirit_angler" to "varbit.sailing_crew_spirit_angler_unlocked",
-    )
-
-private val VARBIT_CREW_VISIBILITY: Map<String, String> =
-    mapOf(
-        "werewolf" to "varbit.sailing_crew_werewolf_visibility",
-        "fremennik" to "varbit.sailing_crew_fremennik_visibility",
-        "generic_1" to "varbit.sailing_crew_generic_1_visibility",
-        "generic_2" to "varbit.sailing_crew_generic_2_visibility",
-        "generic_3" to "varbit.sailing_crew_generic_3_visibility",
-        "generic_4" to "varbit.sailing_crew_generic_4_visibility",
-        "generic_5" to "varbit.sailing_crew_generic_5_visibility",
-        "captain_siad" to "varbit.sailing_crew_captain_siad_visibility",
-        "spirit_angler" to "varbit.sailing_crew_spirit_angler_visibility",
-    )
-
-private val NPC_CREW_SHIP: Map<String, String> =
-    mapOf(
-        "werewolf" to "npc.sailing_crew_werewolf_ship",
-        "fremennik" to "npc.sailing_crew_fremennik_ship",
-        "generic_1" to "npc.sailing_crew_generic_1_ship",
-        "generic_2" to "npc.sailing_crew_generic_2_ship",
-        "generic_3" to "npc.sailing_crew_generic_3_ship",
-        "generic_4" to "npc.sailing_crew_generic_4_ship",
-        "generic_5" to "npc.sailing_crew_generic_5_ship",
-        "captain_siad" to "npc.sailing_crew_captain_siad_ship",
-        "ghost_jenkins" to "npc.sailing_crew_ghost_jenkins_ship",
-        "spirit_angler" to "npc.sailing_crew_spirit_angler_ship",
-    )
-
-private val NPC_CREW_DOCK: Map<String, String> =
-    mapOf(
-        "werewolf" to "npc.sailing_crew_werewolf_dock",
-        "fremennik" to "npc.sailing_crew_fremennik_dock",
-        "generic_1" to "npc.sailing_crew_generic_1_dock",
-        "generic_2" to "npc.sailing_crew_generic_2_dock",
-        "generic_3" to "npc.sailing_crew_generic_3_dock",
-        "generic_4" to "npc.sailing_crew_generic_4_dock",
-        "generic_5" to "npc.sailing_crew_generic_5_dock",
-        "captain_siad" to "npc.sailing_crew_captain_siad_dock",
-        "ghost_jenkins" to "npc.sailing_crew_ghost_jenkins_dock",
-        "spirit_angler" to "npc.sailing_crew_spirit_angler_dock",
-    )
 
 private val VARBIT_CREW_SLOT: Map<String, String> =
     mapOf(

@@ -19,4 +19,5 @@ sailing_charting_sea_bonus_xp = 65453
 sailing_charting_ocean_bonus_xp = 65454
 
 [gamevals.dbtable]
+sailing_crew_recruit = 65409
 sailing_charting_spot = 65410
