@@ -92,6 +92,20 @@ class CargoBankingTest {
     }
 
     @Test
+    fun GameTestState.`any crewmate on the dock can bank the boat chosen in the window`() = runBankingTest { holds ->
+        val ada = Crew.byKey("generic_2")
+        waitWith(ada)
+        player.opNpc1(dockNpc(ada))
+        chooseOption(1)
+        chooseBoat(2)
+        answer(option = 1)
+
+        assertEquals(50, holds.first.count("obj.mcannonball"))
+        assertEquals(0, holds.second.count("obj.bronze_cannonball"))
+        assertEquals(30, bank().count("obj.bronze_cannonball"))
+    }
+
+    @Test
     fun GameTestState.`closing the window without choosing a boat banks nothing`() = runBankingTest { holds ->
         val jim = Crew.byKey("generic_1")
         waitWith(jim)

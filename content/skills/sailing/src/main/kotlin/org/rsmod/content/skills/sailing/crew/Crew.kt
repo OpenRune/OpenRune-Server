@@ -100,7 +100,7 @@ public object Crew {
     public const val REQUIRE: String = "You require the following to recruit this crew member: "
 
     /** Everyone who can be recruited, in the order crew management lists them. */
-    public val ALL: List<Crewmate> by lazy { SailingCrewRecruitRow.all().map { it.toCrewmate() }.sortedBy(Crewmate::id) }
+    public val ALL: List<Crewmate> = SailingCrewRecruitRow.all().map { it.toCrewmate() }.sortedBy(Crewmate::id)
 
     private fun SailingCrewRecruitRow.toCrewmate(): Crewmate =
         Crewmate(
