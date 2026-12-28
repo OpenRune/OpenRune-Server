@@ -1,8 +1,6 @@
 package org.rsmod.game.proj
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ProjAnimType
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
@@ -83,7 +81,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -108,7 +106,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim  {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -133,7 +131,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim  {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -218,7 +216,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim  {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -243,7 +241,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -268,7 +266,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim  {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(

@@ -33,16 +33,16 @@ tasks.register<JavaExec>("runMcp") {
 }
 
 dependencies {
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
-    implementation("io.modelcontextprotocol:kotlin-sdk:0.12.0")
-    implementation("io.ktor:ktor-client-cio:3.3.3")
-    runtimeOnly("ch.qos.logback:logback-classic:1.5.6")
-    implementation("org.jsoup:jsoup:1.18.1")
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.module.kotlin)
+    implementation(libs.mcp.kotlin.sdk)
+    implementation(libs.ktor.client.cio)
+    runtimeOnly(libs.logback.classic)
+    implementation(libs.jsoup)
     implementation(rootProject.libs.or2.all.cache)
 
     testImplementation(kotlin("test"))
-    testImplementation("io.ktor:ktor-client-mock:3.3.3")
+    testImplementation(libs.ktor.client.mock)
 }
 
 private fun osrsMcpClasspathArg(repoRoot: java.io.File): String =

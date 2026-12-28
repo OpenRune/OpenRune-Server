@@ -35,10 +35,8 @@ class SwampTarEvents : PluginScript() {
             return
         }
 
-        val hasFinishedTar = inv.contains(recipe.finishedTar.internalName)
-        val neededSlots = if (hasFinishedTar) 0 else SWAMP_TAR_PER_BATCH
-        if (inv.freeSpace() < neededSlots) {
-            mes("You don't have enough inventory space to make this tar.")
+        if (!inv.contains(PESTLE_AND_MORTAR)) {
+            objbox(PESTLE_AND_MORTAR, "You need a pestle & mortar to mix the herb into the<br>swamp tar.")
             return
         }
 
@@ -54,9 +52,9 @@ class SwampTarEvents : PluginScript() {
         }
 
         if (
+            !inv.contains(PESTLE_AND_MORTAR) ||
             !inv.contains(recipe.herb.internalName) ||
-            inv.count(SWAMP_TAR) < SWAMP_TAR_PER_BATCH ||
-            (inv.freeSpace() < SWAMP_TAR_PER_BATCH && !inv.contains(recipe.finishedTar.internalName))
+            inv.count(SWAMP_TAR) < SWAMP_TAR_PER_BATCH
         ) {
             resetAnim()
             return
@@ -106,6 +104,7 @@ class SwampTarEvents : PluginScript() {
     private data class SwampTarTask(val recipe: HerbloreSwampTarRow)
 
     companion object {
+        private const val PESTLE_AND_MORTAR = "obj.pestle_and_mortar"
         private const val SWAMP_TAR = "obj.swamp_tar"
         private const val SWAMP_TAR_PER_BATCH = 15
     }

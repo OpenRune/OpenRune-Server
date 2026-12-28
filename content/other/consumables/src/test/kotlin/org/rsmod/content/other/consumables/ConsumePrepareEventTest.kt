@@ -1,7 +1,6 @@
 package org.rsmod.content.other.consumables
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.every
 import io.mockk.mockk
 import java.nio.file.Files
@@ -237,15 +236,9 @@ class ConsumePrepareEventTest {
                 statMap.setBaseLevel(HITPOINTS, BASE_HP.toByte())
                 statMap.setCurrentLevel(HITPOINTS, START_HP.toByte())
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         private val events = EventBus()

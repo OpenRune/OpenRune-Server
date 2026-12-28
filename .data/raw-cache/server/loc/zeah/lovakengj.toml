@@ -1,0 +1,16 @@
+[[object]]
+id = "loc.blast_mining_ladder_up"
+inherit = "loc.blast_mining_ladder_up"
+contentGroup = "content.ladder_up"
+
+[object.params]
+"param.climb_step_off" = 1
+
+[[object]]
+id = "loc.blast_mining_ladder_down"
+inherit = "loc.blast_mining_ladder_down"
+contentGroup = "content.ladder_down"
+
+[object.params]
+"param.climb_anim" = "seq.human_pickupfloor"
+"param.climb_step_off" = 1

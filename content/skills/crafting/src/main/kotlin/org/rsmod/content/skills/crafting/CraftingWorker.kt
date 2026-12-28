@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.crafting
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.SkillingByproduct
 import org.rsmod.api.player.events.skilling.SkillingInput
@@ -134,7 +132,7 @@ private fun ProtectedAccess.beginCycle(
 private data class CraftAnimResult(val state: CraftAnimState, val restarted: Boolean)
 
 private fun seqTicks(seq: String): Int =
-    ServerCacheManager.getAnim(seq.asRSCM(RSCMType.SEQ))?.tickDuration ?: 0
+    ServerCacheManager.getAnim(seq)?.tickDuration ?: 0
 
 private fun ProtectedAccess.startCraftAnim(
     product: CraftingProduct,
@@ -330,7 +328,7 @@ private fun ProtectedAccess.advanceCraftingXp(stat: String, fineXp: Double) {
 }
 
 private fun itemName(internal: String): String =
-    ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: internal
+    ServerCacheManager.getItem(internal)?.name?.lowercase() ?: internal
 
 fun ProtectedAccess.hasCraftingMaterials(product: CraftingProduct): Boolean {
     val hasTools = product.tools.all { hasCraftingTool(it) }

@@ -2,8 +2,6 @@ package org.rsmod.content.skills.crafting.interfaces
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import java.awt.Color
 import org.rsmod.api.enums.NamedEnums.kourend_diary_tiers
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -221,7 +219,7 @@ internal fun ProtectedAccess.heldTannableHides(): Int = tannableHideObjs.sumOf {
 private fun coins(amount: Int): String = if (amount == 1) "1 coin" else "$amount coins"
 
 internal fun itemName(internal: String): String =
-    ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: internal
+    ServerCacheManager.getItem(internal)?.name?.lowercase() ?: internal
 
 private fun tannerSlotModel(letter: Char): String = "component.tanner:tanning_${letter}_model"
 

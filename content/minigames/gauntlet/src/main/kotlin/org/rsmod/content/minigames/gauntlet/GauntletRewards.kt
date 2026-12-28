@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.instances.timer.formatInstanceKillTime
 import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -21,6 +22,8 @@ internal var Player.gauntletRewardTier by intVarp("varp.gauntlet_reward_tier")
 internal var Player.gauntletPoints by intVarp("varp.gauntlet_points")
 private var Player.gauntletCompletions by intVarp("varp.total_completed_gauntlet")
 private var Player.gauntletCorruptedCompletions by intVarp("varp.total_completed_gauntlet_hm")
+private var Player.gauntletBestTime by intVarp("varp.gauntlet_best_time")
+private var Player.gauntletCorruptedBestTime by intVarp("varp.gauntlet_best_time_hm")
 
 internal object GauntletPoints {
     const val WEAK_KILL = 2
@@ -50,15 +53,41 @@ constructor(
     private val registry: DropTableRegistry,
     private val loot: LootDelivery,
 ) {
-    fun complete(player: Player, run: GauntletRun) {
+    fun complete(player: Player, run: GauntletRun, completionTick: Int) {
         if (run.completed) return
         run.completed = true
+        reportTime(player, run, completionTick)
         val corrupted = run.mode.corrupted
-        val count =
-            if (corrupted) ++player.gauntletCorruptedCompletions else ++player.gauntletCompletions
+        val previousCount =
+            if (corrupted) player.gauntletCorruptedCompletions else player.gauntletCompletions
+        val count = previousCount + 1
         val name = if (corrupted) "Corrupted Gauntlet" else "Gauntlet"
         player.mes("Your $name completion count is: <col=ff0000>$count</col>.")
+        if (corrupted) player.gauntletCorruptedCompletions = count else player.gauntletCompletions = count
         store(player, if (corrupted) RewardTier.CORRUPTED else RewardTier.NORMAL)
+    }
+
+    private fun reportTime(player: Player, run: GauntletRun, completionTick: Int) {
+        val total = completionTick - run.startedAt
+        val prep = run.bossStartedAt - run.startedAt
+        val fight = completionTick - run.bossStartedAt
+        val corrupted = run.mode.corrupted
+        val previousBest = if (corrupted) player.gauntletCorruptedBestTime else player.gauntletBestTime
+        val improved = previousBest == 0 || total < previousBest
+        if (improved) {
+            if (corrupted) player.gauntletCorruptedBestTime = total else player.gauntletBestTime = total
+        }
+
+        val precise = player.vars["varbit.option_precise_timing"] != 0
+        fun format(ticks: Int) = formatInstanceKillTime(ticks, precise)
+        // UNVERIFIED: Corrupted prefix and repeat personal best text (video frames).
+        val prefix = if (corrupted) "Corrupted challenge duration" else "Challenge duration"
+        val best = if (improved) " (new personal best)" else ". Personal best: ${format(previousBest)}"
+        player.mes("$prefix: <col=ff0000>${format(total)}</col>$best.")
+        player.mes(
+            "Preparation time: <col=ff0000>${format(prep)}</col>. " +
+                "Hunllef kill time: <col=ff0000>${format(fight)}</col>."
+        )
     }
 
     fun isFirstNormalCompletion(player: Player, run: GauntletRun): Boolean =

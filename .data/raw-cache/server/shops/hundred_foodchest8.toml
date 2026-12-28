@@ -40,12 +40,12 @@ restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.grapes"
-count = 7
+count = 3
 restockCycles = 600
 
 [[inventory.stock]]
 obj = "obj.pot_flour"
-count = 7
+count = 5
 restockCycles = 400
 
 [[inventory.stock]]
@@ -122,4 +122,3 @@ restockCycles = 100
 obj = "obj.pack_bucket"
 count = 15
 restockCycles = 100
-

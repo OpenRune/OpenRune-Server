@@ -9,9 +9,11 @@ object CoalBag {
 
     fun isCoal(itemInternal: String): Boolean = itemInternal == "obj.coal"
 
-    fun isOpenInInventory(player: Player): Boolean = "obj.coal_bag_open" in player.inv
+    fun isInInventory(player: Player): Boolean =
+        player.inv.physicalCount("obj.coal_bag") > 0 || shouldInterceptIncoming(player)
 
-    fun shouldInterceptIncoming(player: Player): Boolean = isOpenInInventory(player)
+    fun shouldInterceptIncoming(player: Player): Boolean =
+        player.inv.physicalCount("obj.coal_bag_open") > 0
 
     fun capacity(player: Player): Int =
         if ("obj.skillcape_smithing" in player.worn || "obj.skillcape_smithing_trimmed" in player.worn || "obj.skillcape_max" in player.worn) {

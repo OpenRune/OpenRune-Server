@@ -120,13 +120,13 @@ class XericTalismanChargesTest {
             inv.filterNotNull { it.id == id(CHARGED) }.sumOf { talisman().charges(it) }
 
     private fun bits(): IntRange =
-        checkNotNull(ServerCacheManager.getVarObj("varobj.charges_16383".asRSCM(RSCMType.VAROBJ)))
+        checkNotNull(ServerCacheManager.getVarObj("varobj.charges_16383"))
             .bits
 
     private fun id(name: String): Int = name.asRSCM(RSCMType.OBJ)
 
     private fun inventory(vararg objs: InvObj?): Inventory {
-        val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
+        val type = checkNotNull(ServerCacheManager.getInventory("inv.inv"))
         val inv = Inventory(type, arrayOfNulls(28))
         objs.forEachIndexed { slot, obj -> inv[slot] = obj }
         return inv

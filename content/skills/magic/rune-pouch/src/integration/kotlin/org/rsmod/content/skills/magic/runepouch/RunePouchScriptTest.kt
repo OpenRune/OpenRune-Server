@@ -18,7 +18,7 @@ class RunePouchScriptTest {
     @Test
     fun `open and empty are the pouches' first and fourth inventory ops`() {
         for (pouch in RunePouch.pouches) {
-            val type = checkNotNull(ServerCacheManager.getItem(pouch.asRSCM(RSCMType.OBJ)))
+            val type = checkNotNull(ServerCacheManager.getItem(pouch))
             assertEquals(0, type.interfaceOptions.indexOf("Open"), pouch)
             assertEquals(3, type.interfaceOptions.indexOf("Empty"), pouch)
         }

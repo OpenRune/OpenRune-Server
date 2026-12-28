@@ -1,0 +1,24 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.dt2_vault_shop"
+name = "Mysterious Bandit"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 600
+delta = 10
+
+size = 1
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.ring_of_shadows_uncharged"
+count = 1
+restockCycles = 100

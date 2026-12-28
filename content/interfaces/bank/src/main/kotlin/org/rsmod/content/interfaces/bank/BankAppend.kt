@@ -1,5 +1,6 @@
 package org.rsmod.content.interfaces.bank
 
+import dev.openrune.types.ItemServerType
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.vars.intVarBit
@@ -19,21 +20,9 @@ fun Player.bankAppend(from: Inventory, fromSlot: Int): Boolean {
     val obj = from[fromSlot] ?: return false
     val bank = invMap.getOrPut("inv.bank")
     val capacity = bankCapacity
-    val placeholder = placeholder(getInvObj(obj))
-
-    val existing = bank.indexOfFirst { it?.id == obj.id || it?.id == placeholder.id }
-    val appendsToMain = existing == -1
-    val slot =
-        if (!appendsToMain) {
-            existing
-        } else {
-            val mainFirst = BankTab.tabs.sumOf { vars[it.sizeVarBit] }
-            val end = mainFirst + bankMainTabSize
-            if (end >= capacity || bank[end] != null) {
-                return false
-            }
-            end
-        }
+    val slot = bankAppendSlot(bank, getInvObj(obj))
+    if (slot == -1) return false
+    val appendsToMain = bank[slot] == null
 
     val result =
         invTransaction(from, bank) {
@@ -57,4 +46,36 @@ fun Player.bankAppend(from: Inventory, fromSlot: Int): Boolean {
         bankMainTabSize += 1
     }
     return true
+}
+
+fun Player.bankAdd(type: ItemServerType, count: Int): Int {
+    require(!type.isCert)
+    val bank = invMap.getOrPut("inv.bank")
+    val slot = bankAppendSlot(bank, type)
+    if (slot == -1) return 0
+    val appendsToMain = bank[slot] == null
+    val added =
+        invTransaction(bank) {
+            val bankInv = select(bank)
+            insert {
+                into = bankInv
+                obj = type.id
+                this.count = count
+                this.slot = slot
+                capacity = bankCapacity
+            }
+        }.completed()
+    if (added > 0 && appendsToMain) {
+        bankMainTabSize += 1
+    }
+    return added
+}
+
+private fun Player.bankAppendSlot(bank: Inventory, type: ItemServerType): Int {
+    val placeholder = placeholder(type)
+    val existing = bank.indexOfFirst { it?.id == type.id || it?.id == placeholder.id }
+    if (existing != -1) return existing
+    val mainFirst = BankTab.tabs.sumOf { vars[it.sizeVarBit] }
+    val end = mainFirst + bankMainTabSize
+    return if (end < bankCapacity && bank[end] == null) end else -1
 }

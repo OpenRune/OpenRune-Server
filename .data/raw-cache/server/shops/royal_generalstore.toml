@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.royal_generalstore"
-name = "Karamja General Store"
+name = "Miscellanian General Store"
 
 scope = "Shared"
 stack = "Always"
@@ -30,8 +30,8 @@ restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.pack_jug_empty"
-count = 5
-restockCycles = 20
+count = 6
+restockCycles = 15
 
 [[inventory.stock]]
 obj = "obj.shears"

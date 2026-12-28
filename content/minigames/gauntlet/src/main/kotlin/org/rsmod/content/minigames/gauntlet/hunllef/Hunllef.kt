@@ -1,8 +1,6 @@
 package org.rsmod.content.minigames.gauntlet.hunllef
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -12,10 +10,14 @@ import org.rsmod.api.bosses.runtime.runAbility
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.hit.FULL_STYLE_PROTECTION
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.content.minigames.gauntlet.GauntletRewards
+import org.rsmod.content.minigames.gauntlet.GauntletRun
 import org.rsmod.content.minigames.gauntlet.GauntletRuns
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitType
 import org.rsmod.plugin.scripts.ScriptContext
@@ -42,7 +44,7 @@ internal constructor(
             onModifyHit = { countOffPrayerAttack() },
         )
         for (name in HunllefSpecs.TYPES) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)) ?: continue
+            val type = ServerCacheManager.getNpc(name) ?: continue
             onNpcQueue(type, "queue.death") { death() }
         }
     }
@@ -58,6 +60,7 @@ internal constructor(
         }
         val attacker = hit.sourceUid?.let { PlayerUid(it).resolve(deps.playerList) } ?: return
         deps.runAbility(npc, attacker, PROTECT_ABILITIES.getValue(style))
+        hit.penetration = FULL_STYLE_PROTECTION
     }
 
     private fun protectValue(type: HitType): Int? =
@@ -72,7 +75,6 @@ internal constructor(
         val run = runs.runFor(npc)
         val player = run?.fighter
         floor.stop(npc)
-        if (run != null && player != null) rewards.complete(player, run)
         deps.clearOwnedNpcs(npc)
         noneMode()
         hideAllOps()
@@ -82,12 +84,25 @@ internal constructor(
         anim(DEATH_PART_B)
         val corrupted = run?.mode?.corrupted == true
         val deathType = if (corrupted) DEATH_NPC_HM else DEATH_NPC
-        ServerCacheManager.getNpc(deathType.asRSCM(RSCMType.NPC))?.let { changeType(it, Int.MAX_VALUE) }
-        delay(EXIT_DELAY)
-        deps.npcRepo.del(npc, Int.MAX_VALUE)
-        if (player != null) {
-            protectedAccess.launch(player) { with(runs) { leave() } }
+        ServerCacheManager.getNpc(deathType)?.let { changeType(it, Int.MAX_VALUE) }
+        delay()
+        if (run != null && player != null && player.hitpoints > 0 && runs.runFor(player) === run) {
+            rewards.complete(player, run, completionTick = mapClock)
         }
+        delay(DEATH_DESPAWN_DELAY)
+        deps.npcRepo.del(npc, Int.MAX_VALUE)
+        if (run?.completed == true && player != null) {
+            deps.worldQueues.add(1) { leave(player, run) }
+        }
+    }
+
+    private fun leave(player: Player, run: GauntletRun) {
+        if (runs.runFor(player) !== run || player.hitpoints <= 0) return
+        val started = protectedAccess.launch(player) {
+            mes("Your reward awaits you in the nearby chest.")
+            with(runs) { leave() }
+        }
+        if (!started) deps.worldQueues.add(1) { leave(player, run) }
     }
 
     private companion object {
@@ -96,7 +111,7 @@ internal constructor(
         const val DEATH_NPC = "npc.crystal_hunllef_death"
         const val DEATH_NPC_HM = "npc.crystal_hunllef_death_hm"
         const val DEATH_PART_B_DELAY = 3
-        const val EXIT_DELAY = 3
+        const val DEATH_DESPAWN_DELAY = 2
 
         val PROTECT_ABILITIES =
             mapOf(

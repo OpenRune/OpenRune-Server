@@ -8,11 +8,9 @@ kotlin {
 }
 
 dependencies {
-    testImplementation(libs.mockk)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
     implementation(libs.fastutil)
-    implementation(libs.guice)
     implementation(libs.rsprot.api)
     implementation(projects.api.account)
     implementation(projects.api.attr)

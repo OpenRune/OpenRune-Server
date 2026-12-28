@@ -352,5 +352,70 @@ object InstanceSettingsTable {
             columnRSCM(ENTER_OBJECT, "loc.araxxor_boss_tunnel_multi")
             columnRSCM(EXIT_OBJECT, "loc.araxxor_cave_outer_tunnel_op_4")
         }
+
+        row("dbrow.instance_mad_angel") {
+            column(KEY, "mad_angel")
+            columnCoord(EXIT_COORD, CoordGrid(2539, 2215, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2537, 2215, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.mad_angel", "npc.mad_angel_initial")
+            column(BOSS_NAME, "Mad Angel")
+            column(RECOMMENDED_COMBAT, 90, 99)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(
+                DESCRIPTION,
+                "A shattered angel bound to the Wyrmscraig cathedral, roused from its pew.",
+            )
+            columnRSCM(ENTER_OBJECT, "loc.wyrmscraig_cathedral_pew_broken_climb")
+            columnRSCM(EXIT_OBJECT, "loc.wyrmscraig_cathedral_pew_broken_exit")
+        }
+
+        row("dbrow.instance_nex") {
+            column(KEY, "nex")
+            columnCoord(EXIT_COORD, CoordGrid(2909, 5203, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2910, 5203, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 60)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.nex_spawning", "npc.nex")
+            column(BOSS_NAME, "Nex")
+            column(RECOMMENDED_COMBAT, 90, 126)
+            column(TEAM_SIZE, 60)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "The fifth general of Zaros, imprisoned beneath the God Wars Dungeon.")
+            columnRSCM(ENTER_OBJECT, "loc.nex_fight_barrier")
+        }
+
+        row("dbrow.instance_vorkath") {
+            column(KEY, "vorkath")
+            columnCoord(EXIT_COORD, CoordGrid(2272, 4052, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2272, 4052, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.vorkath")
+            column(BOSS_NAME, "Vorkath")
+            column(RECOMMENDED_COMBAT, 110, 126)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(
+                DESCRIPTION,
+                "A reanimated dragon guarding Ungael. Bring antifire and a way to cure poison.",
+            )
+            columnRSCM(ENTER_OBJECT, "loc.ungael_crater_entrance")
+            columnRSCM(
+                EXIT_OBJECT,
+                "loc.ungael_crater_entrance_instance",
+                "loc.ungael_crater_entrance_instance_leave",
+                "loc.ungael_crater_exit_op_instance",
+                "loc.ungael_crater_exit_op",
+            )
+        }
     }
 }

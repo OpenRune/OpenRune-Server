@@ -17,6 +17,10 @@ public data class DropRollItem(
     public val bonusDrops: List<DropRollItem> = emptyList(),
     public val isNothing: Boolean = false,
     public val clue: ClueTier? = null,
+    /** Ticks on the ground, when the item does not follow the usual drop duration. */
+    public val duration: Int? = null,
+    /** Only ever visible to the receiver, instead of turning public after a minute. */
+    public val keepPrivate: Boolean = false,
 ) {
     public constructor(
         obj: String,

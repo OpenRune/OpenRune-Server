@@ -566,10 +566,10 @@ constructor(
 
     private fun ScriptContext.registerBroodDeaths() {
         for (name in listOf(EGG_ACIDIC, EGG_MIRRORBACK, EGG_RUPTURA, MINION_MIRRORBACK, MINION_RUPTURA)) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)) ?: continue
+            val type = ServerCacheManager.getNpc(name) ?: continue
             onNpcQueue(type, "queue.death") { death.deathNoDrops(this) }
         }
-        val acidic = ServerCacheManager.getNpc(MINION_ACIDIC.asRSCM(RSCMType.NPC)) ?: return
+        val acidic = ServerCacheManager.getNpc(MINION_ACIDIC) ?: return
         onNpcQueue(acidic, "queue.death") {
             findBoss(npc)?.let { acid.acidicDeath(it, npc) }
             death.deathNoDrops(this)

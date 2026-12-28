@@ -3,8 +3,7 @@ package org.rsmod.content.generic.locs.staircase
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.loc.LocAngle
-import org.rsmod.map.CoordGrid
+import org.rsmod.game.loc.rotatePoint
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -36,13 +35,5 @@ class StraightStaircaseScript : PluginScript() {
 
 suspend fun ProtectedAccess.climbStraightStairs(loc: BoundLocInfo, dx: Int, dz: Int, dLevel: Int) {
     arriveDelay()
-    telejump(loc.rotate(dx, dz).translateLevel(dLevel))
+    telejump(loc.rotatePoint(dx, dz).translateLevel(dLevel))
 }
-
-private fun BoundLocInfo.rotate(dx: Int, dz: Int): CoordGrid =
-    when (angle) {
-        LocAngle.West -> coords.translate(dx, dz)
-        LocAngle.North -> coords.translate(dz, width - 1 - dx)
-        LocAngle.East -> coords.translate(width - 1 - dx, length - 1 - dz)
-        LocAngle.South -> coords.translate(length - 1 - dz, dx)
-    }

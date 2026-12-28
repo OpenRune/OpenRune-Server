@@ -72,7 +72,7 @@ class Kraken @Inject constructor(
             onCombatTick = { whirlpools.touchCombat(npc) },
         )
 
-        val bossType = ServerCacheManager.getNpc(BOSS.asRSCM(RSCMType.NPC))!!
+        val bossType = ServerCacheManager.getNpc(BOSS)!!
         onNpcQueue(bossType, "queue.death") {
             val dropCoords = findHero(deps.playerList)?.coords ?: coords
             killTentacles(npc)
@@ -80,8 +80,8 @@ class Kraken @Inject constructor(
             jitterRespawn(npc)
         }
 
-        val poolType = ServerCacheManager.getNpc(WHIRLPOOL.asRSCM(RSCMType.NPC))!!
-        val explosiveType = ServerCacheManager.getItem(EXPLOSIVE.asRSCM(RSCMType.OBJ))!!
+        val poolType = ServerCacheManager.getNpc(WHIRLPOOL)!!
+        val explosiveType = ServerCacheManager.getItem(EXPLOSIVE)!!
         onApNpcT(poolType, "component.inventory:items") {
             if (it.objType?.id != explosiveType.id) {
                 apRange(-1)

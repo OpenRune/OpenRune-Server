@@ -28,7 +28,7 @@ object SmithingSmeltXp {
 
         var xp = baseXp / 10.0 * xpMods.get(player, "stat.smithing")
 
-        if (hasCoalSmeltBoost(player, inventory, bar, regularFurnace)) {
+        if (hasCoalSmeltBoost(inventory, bar, regularFurnace)) {
             xp *= 2
         }
 

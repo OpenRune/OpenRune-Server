@@ -45,11 +45,10 @@ restockCycles = 800
 
 [[inventory.stock]]
 obj = "obj.runite_ore"
-count = 0
+count = 9
 restockCycles = 200
 
 [[inventory.stock]]
 obj = "obj.coal"
-count = 0
+count = 23
 restockCycles = 5000
-

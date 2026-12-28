@@ -19,19 +19,19 @@ allStock = false
 placeholders = false
 
 [[inventory.stock]]
-obj = "obj.roguetrader_bj_assault_oak"
+obj = "obj.roguetrader_bj_defend_oak"
 count = 25
-restockCycles = 50
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.roguetrader_bj_assault_willow"
+obj = "obj.roguetrader_bj_defend_willow"
 count = 25
-restockCycles = 50
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.roguetrader_bj_assault_maple"
+obj = "obj.roguetrader_bj_defend_maple"
 count = 25
-restockCycles = 50
+restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.roguetrader_bj_maple"
@@ -42,4 +42,3 @@ restockCycles = 50
 obj = "obj.blackjack_willow"
 count = 25
 restockCycles = 50
-

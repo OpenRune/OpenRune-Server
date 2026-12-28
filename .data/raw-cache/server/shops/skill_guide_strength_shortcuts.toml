@@ -1,0 +1,338 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.skill_guide_strength_shortcuts"
+name = "Justine's stuff for the Last Shopper Standing"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 1000
+buyMultiplier = 1000
+delta = 0
+
+size = 63
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+# unresolved: Rune pouch
+# unresolved: Animation overrides#Godswords
+
+[[inventory.stock]]
+obj = "obj.br_deadman_body"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_deadman_legs"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_deadman_cape"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.swift_blade"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.icon_of_guthix"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.trouver_parchment"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_wildycrabs"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_sack_entangle"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_sack_teleblock"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_sack_vengeance"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_sack_icebarrage"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.adamant_arrow"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.barrows_karil_ammo"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.rune_arrow"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_karambwan"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_mantaray"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_anglerfish"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.blighted_4dose2restore"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.death_climbingboots"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.looting_bag"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.promissory_note_lootingbag"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_imbue_ringofwealth"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_imbue_magicshortbow"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_clue_box"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.crystal_seed_old"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.granite_clamp"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.granite_maul_upgrade"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.steam_staff_upgrade_kit"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.lava_staff_upgrade_kit"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.dragon_pickaxe_upgrade_kit"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.ward_upgrade_kit"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_green_paint"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_yellow_paint"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_white_paint"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_blue_paint"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_lava_paint"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_ice_paint"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.promissory_note_runepouch"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_decorative_emblem_10"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tear_of_saradomin"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bounty_teleport_scroll"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bh_vestas_longsword_inactive"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_cape_1"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_cape_10"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_cape_50"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_cape_100"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_cape_500"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.br_cape_1000"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.armadyl_halo"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.bandos_halo"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.seren_halo"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.zaros_halo"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.brassica_halo"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_paddewa"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_senntisten"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_annakarl"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_carrallangar"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_dareeyak"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_ghorrock"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_kharyll"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_lassar"
+count = 0
+restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.tablet_target"
+count = 0
+restockCycles = 100
+

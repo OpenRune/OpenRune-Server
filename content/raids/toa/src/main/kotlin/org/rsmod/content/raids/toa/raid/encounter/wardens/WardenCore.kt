@@ -251,7 +251,7 @@ internal class WardenCore(private val room: WardensEncounter) {
         }
 
     private fun showHealthBar(warden: Npc) {
-        val bar = ServerCacheManager.getHealthBar(WardenCoreRefs.HEALTH_BAR.asRSCM(RSCMType.HEADBAR))
+        val bar = ServerCacheManager.getHealthBar(WardenCoreRefs.HEALTH_BAR)
         if (bar == null) return
         val fill = bar.segments * warden.hitpoints / warden.baseHitpointsLvl
         warden.showHeadbar(

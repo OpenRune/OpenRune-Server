@@ -1,8 +1,6 @@
 package org.rsmod.api.instances
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -221,6 +219,9 @@ constructor(
 
     public fun sessionForId(id: InstanceId): InstanceSession? = sessions[id]
 
+    public fun exitFor(player: Player): CoordGrid? =
+        sessionForPlayer(player)?.placement?.exitCoord?.takeUnless { it == CoordGrid.ZERO }
+
     public fun sessionForRegion(regionId: Int): InstanceSession? =
         regionToInstance[regionId]?.let(sessions::get)
 
@@ -264,6 +265,12 @@ constructor(
         attachNpc(instanceId, npc)
         sessionForId(instanceId)?.let { startBossKillTimer(it, npc, worldClock.cycle) }
         return true
+    }
+
+    /** Restarts the kill timer for a boss already attached to its instance, e.g. on waking it. */
+    public fun startBossFight(npc: Npc) {
+        val session = instanceForNpc(npc)?.let(::sessionForId) ?: return
+        startBossKillTimer(session, npc, worldClock.cycle)
     }
 
     public fun canSpawnBosses(player: Player): Boolean {
@@ -319,7 +326,7 @@ constructor(
             ownerIndex.remove(playerId)
             return
         }
-        if (playerId in session.occupants) {
+        if (session.hasCompletedEntry) {
             return
         }
         destroy(session)
@@ -361,7 +368,7 @@ constructor(
         }
         val placement = session.placement
         for (entry in placement.npcSpawns) {
-            val type = ServerCacheManager.getNpc(entry.npcType.asRSCM(RSCMType.NPC)) ?: continue
+            val type = ServerCacheManager.getNpc(entry.npcType) ?: continue
             val npc = Npc(type, session.localCoord(region, entry.coord))
             npc.mode = type.defaultMode
             npcRepo.add(npc, Int.MAX_VALUE)
@@ -393,7 +400,9 @@ constructor(
         if (session != null) {
             val exit = session.placement.exitCoord
             removeOccupant(player, session, currentTick)
-            player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = exit.packed
+            if (exit != CoordGrid.ZERO) {
+                player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = exit.packed
+            }
             return
         }
         cancelPendingEntry(player, currentTick)

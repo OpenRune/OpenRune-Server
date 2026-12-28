@@ -1,0 +1,17 @@
+[[npc]]
+id = "npc.hosidius_farmingstore"
+inherit = "npc.hosidius_farmingstore"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 700
+"param.shop_change_percentage" = 10
+
+[[npc]]
+id = "npc.fortis_shop_farming"
+inherit = "npc.fortis_shop_farming"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 700
+"param.shop_change_percentage" = 10

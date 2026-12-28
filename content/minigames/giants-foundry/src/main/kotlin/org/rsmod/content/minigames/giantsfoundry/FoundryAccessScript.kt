@@ -1,7 +1,6 @@
 package org.rsmod.content.minigames.giantsfoundry
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.player.output.mes
@@ -81,7 +80,7 @@ constructor(private val room: SleepingGiantsRoom, private val eventBus: EventBus
                 player.stashCarriedPreform(eventBus)
             }
         }
-        val preform = checkNotNull(ServerCacheManager.getItem(PREFORM.asRSCM()))
+        val preform = checkNotNull(ServerCacheManager.getItem(PREFORM))
         onEvent<HeldEquipEvents.Unequip>(preform.contentGroup) {
             if (type.id == preform.id) {
                 player.stashCarriedPreform(eventBus)

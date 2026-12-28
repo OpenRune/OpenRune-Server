@@ -2,7 +2,6 @@ package dev.openrune.util
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.FontType
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.math.ceil
 
 object TextAlignment {
@@ -17,7 +16,7 @@ object TextAlignment {
 
     public fun generatePageList(text: String, lineWidth: Int, fontName: String): List<Page> {
 
-        val font = ServerCacheManager.getFont(fontName.asRSCM())!!
+        val font = ServerCacheManager.getFont(fontName)!!
 
         val lineBuffers = Array(MAX_TOTAL_LINE_COUNT) { "" }
         val lineCount = font.splitText(text, lineWidth, lineBuffers)

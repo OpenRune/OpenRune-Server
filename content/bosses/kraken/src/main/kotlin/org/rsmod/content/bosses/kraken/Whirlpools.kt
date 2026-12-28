@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.kraken
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import kotlin.math.max
 import org.rsmod.annotations.InternalApi
@@ -43,7 +41,7 @@ internal class Whirlpools(
         ariseSynth: String? = null,
         attackDelay: Int = WAKE_ATTACK_DELAY,
     ) {
-        val surfaced = ServerCacheManager.getNpc(into.asRSCM(RSCMType.NPC)) ?: return
+        val surfaced = ServerCacheManager.getNpc(into) ?: return
         val damageTaken = pool.type.hitpoints - pool.hitpoints
         pool.transmog(surfaced, Int.MAX_VALUE)
         pool.copyStats(surfaced)

@@ -1133,7 +1133,7 @@ internal class MisthalinBossFight(
     }
 
     private fun npcType(type: String): NpcServerType =
-        ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC)) ?: error("Missing npc type: $type")
+        ServerCacheManager.getNpc(type) ?: error("Missing npc type: $type")
 
     private val abigaleUnmaskedType: NpcServerType by lazy { npcType(AbigaleUnmasked) }
 

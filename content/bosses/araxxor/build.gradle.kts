@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.areaChecker)
     implementation(projects.api.bosses)
     implementation(projects.api.combat.combatCommons)
@@ -15,7 +14,6 @@ dependencies {
     implementation(projects.api.instances)
     implementation(projects.api.npc)
     implementation(projects.api.player)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.random)
     implementation(projects.api.repo)
     implementation(projects.api.script)

@@ -42,15 +42,17 @@ class PluginScriptLoader @Inject constructor() {
             }
         }
 
-        logger.info {
-            val constructTotal = timings.fold(Duration.ZERO) { acc, (_, dur) -> acc + dur }
+        val constructTotal = timings.fold(Duration.ZERO) { acc, (_, dur) -> acc + dur }
+        logger.info { "Loaded ${plugins.size} plugin script(s) in $constructTotal." }
+        logger.debug {
             val slowest =
                 timings.sortedByDescending { it.second }.take(10).joinToString { (name, dur) ->
                     "$name=$dur"
                 }
-            "Loaded ${plugins.size} plugin script(s); subclass lookup (shared scan): " +
-                "$lookupDuration, construction: $constructTotal; slowest to construct: $slowest"
+            "Subclass lookup (shared scan): $lookupDuration; " +
+                "slowest plugin scripts to construct: $slowest"
         }
+        reportSlowPlugins(logger, timings, "script construction")
 
         return plugins
     }

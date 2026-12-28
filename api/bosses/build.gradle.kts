@@ -1,9 +1,10 @@
 plugins {
     id("base-conventions")
+    id("game-cache-test-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.pluginCommons)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
@@ -16,4 +17,7 @@ dependencies {
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
     implementation(projects.engine.coroutine)
+    testImplementation(projects.api.testing.testRandom)
+    integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.hitPlugin)
 }

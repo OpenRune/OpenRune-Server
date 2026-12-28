@@ -1,0 +1,5 @@
+[[varp]]
+isServerOnly = true
+id = "varp.firemaking_relight_until"
+scope = "Temp"
+transmit = "Never"

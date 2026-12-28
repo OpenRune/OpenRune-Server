@@ -175,6 +175,11 @@ public fun ScriptContext.onApContentNpc5(
 ): Unit = onProtectedEvent(content.asRSCM(RSCMType.CONTENT), action)
 
 public fun ScriptContext.onApNpcT(
+    component: String,
+    action: suspend ProtectedAccess.(NpcTDefaultEvents.Ap) -> Unit,
+): Unit = onProtectedEvent(component.asRSCM(RSCMType.COMPONENT), action)
+
+public fun ScriptContext.onApNpcT(
     component: ComponentType,
     action: suspend ProtectedAccess.(NpcTDefaultEvents.Ap) -> Unit,
 ): Unit = onProtectedEvent(component.packed, action)

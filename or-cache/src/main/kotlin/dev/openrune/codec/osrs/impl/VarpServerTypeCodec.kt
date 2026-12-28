@@ -26,8 +26,7 @@ class VarpServerTypeCodec(
     override fun VarpServerType.createData() {
         if (types == null) return
 
-        val varpType = types[id] ?: return
-        configType = varpType.configType
+        types[id]?.let { configType = it.configType }
         val customData = custom?.get(id)
 
         if (customData != null) {

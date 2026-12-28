@@ -1,5 +1,6 @@
 package org.rsmod.game.queue
 
+import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 
@@ -91,6 +92,18 @@ public class NpcQueueList {
         return false
     }
 
+    public fun sumOf(type: String, value: (Any?) -> Int): Int {
+        var current = first
+        if (current == null) return 0
+        val id = type.asRSCM(RSCMType.QUEUE)
+        var sum = 0
+        while (current != null) {
+            if (current.queue.id == id) sum += value(current.queue.args)
+            current = current.next
+        }
+        return sum
+    }
+
     public fun clear() {
         iterator?.cleanUp()
         first = null
@@ -107,7 +120,12 @@ public class NpcQueueList {
         public var remainingCycles: Int,
         public val args: Any?,
         public var processedCycle: Int = -1,
-    )
+    ) {
+        public val gameval: String
+            get() = RSCM.getReverseMapping(RSCMType.QUEUE, id)
+
+        public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.QUEUE)
+    }
 
     public fun iterator(): QueueIterator? {
         if (isEmpty) {

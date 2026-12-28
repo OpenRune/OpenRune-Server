@@ -220,7 +220,7 @@ constructor(
     }
 
     private fun ProtectedAccess.toggleSharedVarbitFlag(varp: String, bit: Int) {
-        val varbit = ServerCacheManager.getVarbit(varp.asRSCM(RSCMType.VARBIT)) ?: return
+        val varbit = ServerCacheManager.getVarbit(varp) ?: return
         VarPlayerIntMapSetter.toggleBit(player, varbit, bit)
     }
 

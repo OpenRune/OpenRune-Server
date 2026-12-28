@@ -1,15 +1,17 @@
 package org.rsmod.content.skills.cooking
 
+import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.content.skills.Material
 import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
-import org.rsmod.content.skills.Material
 import org.rsmod.content.skills.openSkillMulti
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PizzaAssemblyEvents : PluginScript() {
+class PizzaAssemblyEvents @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
 
     override fun ScriptContext.startup() {
         onOpHeldU("obj.knife", "obj.pineapple") { slicePineapple() }
@@ -29,13 +31,14 @@ class PizzaAssemblyEvents : PluginScript() {
             verb = "cut",
             entries = listOf(
                 SkillMultiEntry("obj.pineapple_chunks", listOf(Material("obj.pineapple"))),
-                SkillMultiEntry("obj.pineapple_ring", listOf(Material("obj.pineapple"))),
+                SkillMultiEntry(PINEAPPLE_RING, listOf(Material("obj.pineapple"))),
             ),
         )) { selection ->
+            val output = selection.entry.internal
+            val count = if (output == PINEAPPLE_RING) 4 else 1
             repeat(selection.amount) {
-                if (!inv.contains("obj.pineapple")) return@repeat
-                invDel(inv, "obj.pineapple", 1)
-                invAdd(inv, selection.entry.internal, 1)
+                if (!invDel(inv, "obj.pineapple").success) return@openSkillMulti
+                repeat(count) { invAddOrDrop(objRepo, output) }
             }
         }
     }
@@ -59,5 +62,9 @@ class PizzaAssemblyEvents : PluginScript() {
         invDel(inv, topping, 1)
         invAdd(inv, result, 1)
         mes("You add the topping to the pizza.")
+    }
+
+    private companion object {
+        const val PINEAPPLE_RING = "obj.pineapple_ring"
     }
 }

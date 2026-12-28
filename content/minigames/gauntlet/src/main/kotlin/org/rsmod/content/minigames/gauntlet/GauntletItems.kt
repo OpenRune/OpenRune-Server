@@ -1,7 +1,11 @@
 package org.rsmod.content.minigames.gauntlet
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.instances.InstanceManager
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
@@ -57,14 +61,34 @@ constructor(private val manager: InstanceManager, private val runs: GauntletRuns
             mes("You need at least $CRUSH_COUNT crystal shards to do that.")
             return
         }
-        invDel(inv, shard, CRUSH_COUNT)
-        invAdd(inv, dust, CRUSH_COUNT)
+        if (!invReplace(inv, shard, CRUSH_COUNT, dust).success) {
+            // UNVERIFIED: Full-inventory refusal wording (guess).
+            mes("You don't have enough inventory space.")
+            return
+        }
         spam("You crush some of your shards down to a powdery form.")
+        // UNVERIFIED: Current-revision and corrupted effects (historical normal-world capture).
+        anim("seq.human_herbing_grind")
+        soundSynth("synth.grind")
     }
 
     private fun ProtectedAccess.grindComponent(component: String, shard: String) {
-        invDel(inv, component, 1)
-        invAdd(inv, shard, COMPONENT_SHARDS)
+        val result = player.invTransaction(inv) {
+            val inventory = select(inv)
+            delete {
+                from = inventory
+                obj = component.asRSCM(RSCMType.OBJ)
+                strictCount = 1
+            }
+            insert {
+                into = inventory
+                obj = shard.asRSCM(RSCMType.OBJ)
+                strictCount = COMPONENT_SHARDS
+            }
+        }
+        if (!result.success) {
+            return
+        }
         spam("You grind the component down into crystal shards.")
     }
 

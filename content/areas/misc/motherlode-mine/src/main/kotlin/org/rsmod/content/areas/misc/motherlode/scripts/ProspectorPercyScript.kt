@@ -1,8 +1,6 @@
 package org.rsmod.content.areas.misc.motherlode.scripts
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvScope
 import dev.openrune.types.InvStackType
 import dev.openrune.types.InventoryServerType
@@ -36,13 +34,13 @@ constructor(private val shops: Shops, private val shopOps: ShopOperationMap) : P
     private fun createRewardsInventory(): Inventory {
         val stock =
             checkNotNull(
-                ServerCacheManager.getInventory(SHOP_STOCK.asRSCM(RSCMType.INV))
+                ServerCacheManager.getInventory(SHOP_STOCK)
             ) {
                 "Missing Motherlode shop stock: $SHOP_STOCK"
             }
         val template =
             checkNotNull(
-                ServerCacheManager.getInventory(SHOP_TEMPLATE.asRSCM(RSCMType.INV))
+                ServerCacheManager.getInventory(SHOP_TEMPLATE)
             ) {
                 "Missing shop display template: $SHOP_TEMPLATE"
             }

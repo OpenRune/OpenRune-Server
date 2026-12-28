@@ -73,3 +73,7 @@ obj = "obj.steel_claws"
 count = 1
 restockCycles = 100
 
+[[inventory.stock]]
+obj = "obj.tbwt_raw_karambwan"
+count = 34342
+restockCycles = 100

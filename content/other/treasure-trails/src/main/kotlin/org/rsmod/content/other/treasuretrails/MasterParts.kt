@@ -45,39 +45,51 @@ object MasterParts {
             "varbit.trail_master_part3_found",
         )
 
-    val combineRow: Int =
+    val combineRow: Int by lazy {
         CluehelperClueSkillchallengeRow.getRow("dbrow.cluehelper_skillchallenge_master_25").rowId
+    }
 
-    val faloIntroRow: Int =
+    val faloIntroRow: Int by lazy {
         CluehelperClueCrypticRow.getRow("dbrow.cluehelper_cryptic_master_falo_the_bard").rowId
+    }
 
-    private val notParts: Set<Int> =
+    private val notParts: Set<Int> by lazy {
         setOf(
             faloIntroRow,
             CluehelperClueCrypticRow.getRow("dbrow.cluehelper_cryptic_master_jorral").rowId,
             CluehelperClueCrypticRow.getRow("dbrow.cluehelper_cryptic_master_watson").rowId,
         )
+    }
 
-    private val viggora: Int =
+    private val viggora: Int by lazy {
         CluehelperClueCrypticRow.getRow("dbrow.cluehelper_cryptic_master_viggora").rowId
+    }
 
-    private val godItemSteps: Set<Int> =
+    private val godItemSteps: Set<Int> by lazy {
         setOf(
             CluehelperClueCrypticRow.getRow("dbrow.cluehelper_cryptic_master_mage_of_zamorak").rowId,
             CluehelperClueCrypticRow.getRow("dbrow.cluehelper_cryptic_master_juna").rowId,
         )
+    }
 
-    /** Every master cryptic that can be a part; the order is fixed so stored indices stay valid. */
-    val candidates: List<ClueStep> =
+    /**
+     * Every master cryptic that can be a part; the order is fixed so stored indices stay valid.
+     *
+     * Lazy because resolving it loads every clue step in the game, which must not happen while
+     * plugin scripts are still registering their handlers at boot.
+     */
+    val candidates: List<ClueStep> by lazy {
         ClueSteps.all(TrailTiers.MASTER)
             .filter { it.kind == ClueKind.Cryptic && it.rowId !in notParts }
             .sortedBy { it.rowId }
+    }
 
     /** Viggora needs the Curse of the Empty Lord, which has no content here yet. */
-    private val rollable: List<ClueStep> =
+    private val rollable: List<ClueStep> by lazy {
         candidates.filter { !it.restricted && it.rowId != viggora }
+    }
 
-    val standaloneExcluded: Set<Int> = candidates.map { it.rowId }.toSet() + faloIntroRow
+    val standaloneExcluded: Set<Int> by lazy { candidates.map { it.rowId }.toSet() + faloIntroRow }
 
     fun isCombine(step: ClueStep): Boolean = step.rowId == combineRow
 

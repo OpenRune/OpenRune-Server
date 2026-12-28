@@ -86,15 +86,7 @@ class PackServerConfig(
 
     init {
 
-        var examinesObject: Map<Int, String> =
-            File("../.data/raw-cache/examines/locs.csv")
-                .readText()
-                .lineSequence()
-                .filter { it.isNotBlank() }
-                .associate { line ->
-                    val (idStr, text) = line.split(",", limit = 2)
-                    idStr.trim().toInt() to text.trim().removeSurrounding("\"")
-                }
+        val examinesObject = File("../.data/raw-cache/examines/locs.csv").useLines(block = ::parseExamines)
 
         registerMergedBaseAndTomlPackType<ObjectServerType, ObjectType>(
             table = "object",
@@ -104,15 +96,7 @@ class PackServerConfig(
             create = { ObjectServerType(it) },
         )
 
-        var examinesNpc: Map<Int, String> =
-            File("../.data/raw-cache/examines/npcs.csv")
-                .readText()
-                .lineSequence()
-                .filter { it.isNotBlank() }
-                .associate { line ->
-                    val (idStr, text) = line.split(",", limit = 2)
-                    idStr.trim().toInt() to text.trim().removeSurrounding("\"")
-                }
+        val examinesNpc = File("../.data/raw-cache/examines/npcs.csv").useLines(block = ::parseExamines)
 
         val slayerDir = File(directory, "slayer")
         val slayerDataByNpcId = SlayerTargetMonsterLoader.loadNpcSlayerData(slayerDir, mapper)
@@ -348,7 +332,12 @@ class PackServerConfig(
                     ),
                 ),
                 extraDeps = sharedInputs,
-                extraFingerprints = mapOf("base-archive" to "${baseArchive?.crc}:${baseArchive?.revision}"),
+                extraFingerprints = buildMap {
+                    put("base-archive", "${baseArchive?.crc}:${baseArchive?.revision}")
+                    if (packType.table == "npc" || packType.table == "object") {
+                        put("examine-packing-version", "2")
+                    }
+                },
             ) { packCache, _ ->
                 ensureManagers()
                 packType.pack(this, packCache, parsed, packType.table)
@@ -437,3 +426,12 @@ class PackServerConfig(
         }
     }
 }
+
+internal fun parseExamines(lines: Sequence<String>): Map<Int, String> =
+    lines.filter { it.isNotBlank() }.associate { line ->
+        val (id, text) = line.split(",", limit = 2)
+        val field = text.trim()
+        val unquoted = field.removeSurrounding("\"")
+        id.trim().toInt() to
+            if (unquoted.length == field.length) field else unquoted.replace("\"\"", "\"")
+    }

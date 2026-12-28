@@ -1,7 +1,7 @@
 package dev.openrune.types
 
 import dev.openrune.definition.Definition
-import dev.openrune.definition.constants.ConstantProvider
+import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.toml.rsconfig.RsTableHeaders
@@ -14,8 +14,11 @@ data class SequenceServerType(
     var maxLoops: Int = 99,
     var totalDelay: Int = 0,
 ) : Definition {
+    val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.SEQ, id)
+
     val internalName: String
-        get() = ConstantProvider.getReverseMapping("seq", id)
+        get() = gameval
 
     public fun isType(seq: String): Boolean {
         return this.id == seq.asRSCM(RSCMType.SEQ)

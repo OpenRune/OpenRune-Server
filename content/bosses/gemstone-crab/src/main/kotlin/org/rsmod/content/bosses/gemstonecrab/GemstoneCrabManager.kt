@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.gemstonecrab
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Collections
@@ -276,7 +274,7 @@ constructor(
         }
 
     private fun resolveNpc(name: String) =
-        ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)) ?: error("Unknown npc: $name")
+        ServerCacheManager.getNpc(name) ?: error("Unknown npc: $name")
 
     private companion object {
         private val SPOTS =

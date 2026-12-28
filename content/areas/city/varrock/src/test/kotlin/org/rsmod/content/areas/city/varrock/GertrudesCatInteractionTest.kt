@@ -382,15 +382,9 @@ class GertrudesCatInteractionTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         val quest = GertrudesCatQuest()
@@ -468,8 +462,8 @@ class GertrudesCatInteractionTest {
 
         fun useOnFluffs(obj: String) {
             val slot = slotOf(obj)
-            val type = checkNotNull(ServerCacheManager.getItem(obj.asRSCM()))
-            val npcType = checkNotNull(ServerCacheManager.getNpc("npc.gertrudescat".asRSCM()))
+            val type = checkNotNull(ServerCacheManager.getItem(obj))
+            val npcType = checkNotNull(ServerCacheManager.getNpc("npc.gertrudescat"))
             start {
                 assertTrue(events.publish(this, NpcUDefaultEvents.OpType(fluffs, slot, type, npcType)))
             }
@@ -479,8 +473,8 @@ class GertrudesCatInteractionTest {
         fun useItemOnItem(first: String, second: String) {
             val firstSlot = slotOf(first)
             val secondSlot = slotOf(second)
-            val firstType = checkNotNull(ServerCacheManager.getItem(first.asRSCM()))
-            val secondType = checkNotNull(ServerCacheManager.getItem(second.asRSCM()))
+            val firstType = checkNotNull(ServerCacheManager.getItem(first))
+            val secondType = checkNotNull(ServerCacheManager.getItem(second))
             start {
                 val event = HeldUEvents.Type(firstType, firstSlot, secondType, secondSlot)
                 assertTrue(events.publish(this, event))

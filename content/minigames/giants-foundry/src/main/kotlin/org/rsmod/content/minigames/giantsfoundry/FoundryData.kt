@@ -85,7 +85,7 @@ internal object FoundryData {
 
     private fun loadMoulds(part: MouldPart): List<Mould> {
         val enum =
-            ServerCacheManager.getEnum(part.enum.asRSCM(RSCMType.ENUM))
+            ServerCacheManager.getEnum(part.enum)
                 ?: error("Missing mould enum ${part.enum}")
         return enum.values.map { (key, value) ->
             val structId = (value as Number).toInt()

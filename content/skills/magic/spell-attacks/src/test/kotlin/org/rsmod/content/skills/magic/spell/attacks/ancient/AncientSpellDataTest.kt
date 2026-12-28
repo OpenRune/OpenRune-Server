@@ -66,7 +66,7 @@ internal class AncientSpellDataTest {
     @EnumSource(AncientSpell::class)
     fun `cache params mark spell as an ancient combat spell`(spell: AncientSpell) {
         val expected = wiki.getValue(spell)
-        val obj = checkNotNull(ServerCacheManager.getItem(spell.obj.asRSCM(RSCMType.OBJ)))
+        val obj = checkNotNull(ServerCacheManager.getItem(spell.obj))
         assertEquals(Spellbook.Ancients, Spellbook[obj.param(params.spell_spellbook)])
         assertEquals(MagicSpellType.Combat, MagicSpellType[obj.param(params.spell_type)])
         assertEquals(expected.level, obj.param(params.spell_levelreq), "level")

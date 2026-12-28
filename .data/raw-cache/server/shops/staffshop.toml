@@ -19,11 +19,6 @@ allStock = false
 placeholders = false
 
 [[inventory.stock]]
-obj = "obj.battlestaff"
-count = 5
-restockCycles = 100
-
-[[inventory.stock]]
 obj = "obj.plainstaff"
 count = 5
 restockCycles = 100
@@ -52,4 +47,3 @@ restockCycles = 1000
 obj = "obj.staff_of_fire"
 count = 2
 restockCycles = 1000
-

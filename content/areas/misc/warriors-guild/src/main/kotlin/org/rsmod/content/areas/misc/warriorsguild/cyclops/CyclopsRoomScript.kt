@@ -36,10 +36,20 @@ class CyclopsRoomScript
 constructor(private val doors: GuildDoors, private val areas: AreaChecker) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.warguild_door_armour_l") {
-            armourDoor(it.loc, "loc.warguild_door_inactive_armour_l", "loc.warguild_door_armour_r")
+            armourDoor(
+                it.loc,
+                "loc.warguild_door_inactive_armour_l",
+                "loc.warguild_door_armour_r",
+                "loc.warguild_door_inactive_armour_r",
+            )
         }
         onOpLoc1("loc.warguild_door_armour_r") {
-            armourDoor(it.loc, "loc.warguild_door_inactive_armour_r", "loc.warguild_door_armour_l")
+            armourDoor(
+                it.loc,
+                "loc.warguild_door_inactive_armour_r",
+                "loc.warguild_door_armour_l",
+                "loc.warguild_door_inactive_armour_l",
+            )
         }
         onOpLoc1("loc.warguild_basement_door") { basementDoor(it.loc) }
         onOpLoc1("loc.warguild_ladder_down") { climb(LADDER_DOWN_DEST, "seq.human_pickupfloor") }
@@ -55,25 +65,29 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
         door: BoundLocInfo,
         openLoc: String,
         partner: String,
+        partnerOpenLoc: String,
     ) {
-        val entering = doors.destination(this, door).x >= door.coords.x
-        if (door.coords.level != TOP_LEVEL || !entering) {
+        if (door.coords.level != TOP_LEVEL) {
             doors.pass(this, door, openLoc, partner = partner)
+            return
+        }
+        val entering = doors.destination(this, door).x >= door.coords.x
+        if (!entering) {
+            doors.pass(this, door, openLoc, partner = partner, partnerOpenLoc = partnerOpenLoc)
             return
         }
         if (!canAfford(TOP)) return
         val owned = Defenders.bestOwned(player)
         startDialogue { kamfreenaWelcome(owned) }
-        if (!charge()) return
-        Defenders.remember(player, owned)
-        startRoom(TOP, minOf(owned + 1, Defenders.RUNE))
-        doors.pass(this, door, openLoc, partner = partner)
+        doors.pass(this, door, openLoc, partner = partner, partnerOpenLoc = partnerOpenLoc) {
+            prepareAdmission(TOP, minOf(owned + 1, Defenders.RUNE), owned)
+        }
     }
 
     private suspend fun ProtectedAccess.basementDoor(door: BoundLocInfo) {
         val entering = doors.destination(this, door).x > door.coords.x
         if (!entering) {
-            doors.pass(this, door, BASEMENT_OPEN_DOOR)
+            doors.pass(this, door, BASEMENT_OPEN_DOOR, sound = BASEMENT_DOOR_SOUND)
             return
         }
         if (!player.basementUnlocked) {
@@ -101,9 +115,9 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
             }
         }
         if (!canAfford(BASEMENT)) return
-        if (!charge()) return
-        startRoom(BASEMENT, Defenders.DRAGON)
-        doors.pass(this, door, BASEMENT_OPEN_DOOR)
+        doors.pass(this, door, BASEMENT_OPEN_DOOR, sound = BASEMENT_DOOR_SOUND) {
+            prepareAdmission(BASEMENT, Defenders.DRAGON)
+        }
     }
 
     private suspend fun ProtectedAccess.canAfford(room: Int): Boolean {
@@ -120,10 +134,26 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
         return false
     }
 
-    private fun ProtectedAccess.charge(): Boolean {
-        if (player.wearsAttackCape()) return true
-        if (inv.count(TokenLedger.TOKEN) < ENTRY_TOKENS) return false
-        return invDel(inv, TokenLedger.TOKEN, TOKENS_PER_MINUTE).success
+    private fun ProtectedAccess.prepareAdmission(
+        room: Int,
+        tier: Int,
+        defender: Int? = null,
+    ): (() -> Unit)? {
+        val debit = if (player.wearsAttackCape()) {
+            null
+        } else {
+            if (inv.count(TokenLedger.TOKEN) < ENTRY_TOKENS) return null
+            invDel(inv, TokenLedger.TOKEN, TOKENS_PER_MINUTE, autoCommit = false)
+                .takeIf { it.success } ?: return null
+        }
+        return {
+            if (debit != null) {
+                debit.commitAll()
+                spam("$TOKENS_PER_MINUTE of your tokens crumble away.")
+            }
+            if (defender != null) Defenders.remember(player, defender)
+            startRoom(room, tier)
+        }
     }
 
     private fun ProtectedAccess.startRoom(room: Int, tier: Int) {
@@ -295,6 +325,7 @@ constructor(private val doors: GuildDoors, private val areas: AreaChecker) : Plu
     private companion object {
         const val TOP_LEVEL = 2
         const val BASEMENT_OPEN_DOOR = "loc.warguild_basement_door_inactive"
+        const val BASEMENT_DOOR_SOUND = "synth.new_door_open"
         val LADDER_DOWN_DEST = CoordGrid(2907, 9968, 0)
         val LADDER_UP_DEST = CoordGrid(2834, 3542, 0)
     }

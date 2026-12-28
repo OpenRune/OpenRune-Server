@@ -15,6 +15,7 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.copyTo
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.exists
+import kotlin.io.path.getLastModifiedTime
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
 
@@ -41,11 +42,6 @@ class GameServerLogbackCopy : CliktCommand(name = "logback-copy") {
     private fun copyLogbackConfig() {
         val dest = resourceDir.resolve("logback.xml")
 
-        if (dest.isRegularFile()) {
-            logger.info { "Skipping logback copy: `${dest.name}` already exists." }
-            return
-        }
-
         val copyName = if (advancedLogback) "logback.advanced.xml" else "logback.novice.xml"
         val copy = resourceDir.resolve(copyName)
 
@@ -54,7 +50,14 @@ class GameServerLogbackCopy : CliktCommand(name = "logback-copy") {
             throw FileNotFoundException(error)
         }
 
+        // The copy keeps the template's timestamp, so a dest that is no older than the template is
+        // either current or hand-edited by the developer; only a newer template replaces it.
+        if (dest.isRegularFile() && dest.getLastModifiedTime() >= copy.getLastModifiedTime()) {
+            logger.info { "Skipping logback copy: `${dest.name}` is up to date." }
+            return
+        }
+
         dest.createParentDirectories()
-        copy.copyTo(dest, StandardCopyOption.COPY_ATTRIBUTES)
+        copy.copyTo(dest, StandardCopyOption.COPY_ATTRIBUTES, StandardCopyOption.REPLACE_EXISTING)
     }
 }

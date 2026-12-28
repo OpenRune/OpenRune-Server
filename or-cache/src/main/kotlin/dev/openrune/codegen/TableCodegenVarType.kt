@@ -225,5 +225,23 @@ internal fun kotlinTypeForVarType(vt: VarType, nullable: Boolean): TypeName {
 /** Exposed for row wrappers that special-case scalar coord (no codec in init). */
 internal val tableCodegenCoordGridType: TypeName = typeCoordGrid
 
+/**
+ * Var types whose generated property is a cache type exposing a `gameval` member, so the row
+ * wrapper can emit a sibling `<prop>Gameval`/`<prop>Gamevals` accessor next to it.
+ */
+internal fun hasGameval(vt: VarType): Boolean =
+    when (vt) {
+        VarType.OBJ,
+        VarType.NAMEDOBJ,
+        VarType.NPC,
+        VarType.LOC,
+        VarType.SEQ,
+        VarType.STAT,
+        VarType.SPOTANIM,
+        VarType.AREA,
+        VarType.MIDI -> true
+        else -> false
+    }
+
 internal fun scalarDbHelperReaders(vt: VarType): Pair<String?, String?> =
     varTypeCodegen(vt).let { it.scalarReader to it.scalarOptionalReader }

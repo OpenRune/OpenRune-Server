@@ -192,7 +192,7 @@ constructor(
     private fun transform(npc: Npc, target: Player) {
         awakening.remove(npc)
         if (!npc.isSlotAssigned) return
-        val type = ServerCacheManager.getNpc(BOSS_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(BOSS_NPC) ?: return
         npc.resetAnim()
         npc.infoProtocol.setFaceAngle(NORTH, instant = true)
         npc.transmog(type, Int.MAX_VALUE)

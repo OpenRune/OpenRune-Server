@@ -9,8 +9,6 @@ import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.VarBitType
 import dev.openrune.definition.type.widget.ComponentType
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.NpcServerType
 import dev.openrune.types.ObjectServerType
@@ -784,12 +782,12 @@ constructor(
     }
 
     private fun testItem(rscm: String): ItemServerType =
-        requireNotNull(ServerCacheManager.getItem(rscm.asRSCM(RSCMType.OBJ))) {
+        requireNotNull(ServerCacheManager.getItem(rscm)) {
             "Unknown item: $rscm"
         }
 
     private fun testLoc(rscm: String): ObjectServerType =
-        requireNotNull(ServerCacheManager.getObject(rscm.asRSCM(RSCMType.LOC))) {
+        requireNotNull(ServerCacheManager.getObject(rscm)) {
             "Unknown loc: $rscm"
         }
 

@@ -1,0 +1,25 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.skill_guide_farming_belladonna"
+name = "King Narnode's Royal Seed Pods"
+
+scope = "Shared"
+stack = "Always"
+
+sellMultiplier = 100
+buyMultiplier = 0
+delta = 0
+
+size = 1
+
+protect = false
+runWeight = false
+restock = true
+allStock = false
+placeholders = false
+
+[[inventory.stock]]
+obj = "obj.mm2_royal_seed_pod"
+count = 30
+restockCycles = 1
+

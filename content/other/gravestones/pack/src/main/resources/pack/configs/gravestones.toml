@@ -2,6 +2,7 @@
 isServerOnly = true
 id = "inv.gravestone"
 inherit = "inv.gravestone"
+size = 120
 
 scope = "Perm"
 stack = "Always"

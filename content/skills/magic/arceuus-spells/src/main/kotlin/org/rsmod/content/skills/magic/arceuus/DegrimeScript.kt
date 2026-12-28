@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.magic.arceuus
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
@@ -33,7 +31,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
             return
         }
 
-        val spellObj = ServerCacheManager.getItem(DEGRIME_OBJ.asRSCM(RSCMType.OBJ)) ?: return
+        val spellObj = ServerCacheManager.getItem(DEGRIME_OBJ) ?: return
         val spell = spells.getObjSpell(spellObj) ?: return
 
         if (runes.attemptCast(player, spell).isFailure()) {

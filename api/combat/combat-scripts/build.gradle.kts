@@ -1,6 +1,6 @@
 plugins {
     id("base-conventions")
-
+    id("game-cache-test-conventions")
 }
 
 kotlin {
@@ -8,7 +8,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.areaChecker)
     implementation(projects.api.attr)
     implementation(projects.api.combat.combatCommons)
@@ -35,4 +34,8 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
+
+    testImplementation(projects.engine.annotations)
+    testImplementation(projects.engine.coroutine)
+    testImplementation(projects.engine.routefinder)
 }

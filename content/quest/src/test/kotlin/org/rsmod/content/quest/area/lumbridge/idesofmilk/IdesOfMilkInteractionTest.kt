@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.lumbridge.idesofmilk
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -38,10 +37,13 @@ import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Compani
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.MILK_SAMPLE_2
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_BOOK_GIVEN
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_COMPLETE
+import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_EMPIRE
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_FIRST_SAMPLE
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_FIRST_SAMPLE_DRUNK
+import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_RESEARCH
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_RESEARCHED
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_SECOND_SAMPLE
+import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest.Companion.STAGE_STARTED
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
@@ -63,6 +65,19 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class IdesOfMilkInteractionTest {
+    @Test fun `Cassius unblocks Groats research after an interrupted introduction`() {
+        for (stage in listOf(STAGE_STARTED, STAGE_EMPIRE)) {
+            val f = Fixture(stage)
+            f.talk(CASSIUS)
+            assertEquals(STAGE_RESEARCH, f.stage(), "Cassius reminder from stage $stage")
+
+            f.talk(GILLIE)
+            assertEquals(STAGE_RESEARCH, f.stage())
+            f.talk(SETH)
+            assertEquals(STAGE_RESEARCHED, f.stage())
+        }
+    }
+
     @Test fun `the shelf respects capacity and does not duplicate or replace a surrendered book`() {
         val f = Fixture(STAGE_RESEARCHED, sethInformation = true)
         f.fill(28)
@@ -175,9 +190,15 @@ class IdesOfMilkInteractionTest {
         override fun ScriptContext.startup() {
             onOpNpc1(GILLIE) {
                 startDialogue(it.npc) {
-                    if (!with(quest) { gillieDialogue() }) mesbox("gillie")
+                    if (with(quest) { gillieDialogue() }) return@startDialogue
+                    if (quest.canAskGillieAboutCows(player)) {
+                        with(quest) { gillieAboutCows() }
+                    } else {
+                        mesbox("gillie")
+                    }
                 }
             }
+            onOpNpc1(SETH) { startDialogue(it.npc) { with(quest) { sethDialogue() } } }
         }
     }
 
@@ -202,8 +223,8 @@ class IdesOfMilkInteractionTest {
             coords = CoordGrid(3256, 3283, 0)
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
 
         val script: IdesOfMilkQuest
@@ -307,6 +328,7 @@ class IdesOfMilkInteractionTest {
     }
 
     companion object {
+        private const val SETH = "npc.favour_seth_groats"
         private const val ATTACK_OPTION = 1
         private const val CONFIRM_OPTION = 1
         private const val DECLINE_OPTION = 2

@@ -68,7 +68,7 @@ clue = "easy"
 | `shared = "gem"` | `SharedDropTables.gem` (and other known shared names) |
 | `nothing = true` | Empty main-table roll |
 | `brimstone_key_roll = true` | Tertiary `{Brimstone rarity}` roll |
-| `should_drop_looting_bag = true` | Wilderness looting bag check |
+| `should_drop_looting_bag = true` | Wilderness check; neither an open nor a closed looting bag may be owned in inventory, bank or worn equipment |
 | `should_drop_brimstone_key = true` | Konar task brimstone key check |
 | `quest` / `quest_mode` | Quest gate (`during`, `completed`, `not_completed`) |
 | `clue = "hard"` | Clue roll of a tier, in place of `obj` (`beginner` … `master`); see [Clue rolls](#clue-rolls) |
@@ -339,6 +339,10 @@ Reference them by weight in a main table:
 ```
 
 Herb rolls with multiple sizes (1× / 2× / 3× herb) are inlined by the wiki dumper as nested `rsWeightedTable` blocks.
+
+The gem table's mega-rare slot requires Legends' Quest completion under the configured quest-requirements policy. Otherwise it gives the same location-dependent talisman as the table's ordinary talisman slot. Both slots use the player's position: chaos inside x 1920–3903, z 9474–11263 (inclusive), nature everywhere else, including underground areas outside that region. Direct rare-table access to the mega-rare table is not quest-gated.
+
+The talisman region is packed into the server cache. Rebuild it with `./gradlew buildCache` after changing map-area data or its encoding. Map-area zone counts use a short to support all 256 zones across four planes.
 
 ---
 

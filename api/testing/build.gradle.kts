@@ -31,9 +31,10 @@ dependencies {
     api(projects.engine.plugin)
     api(projects.engine.routefinder)
     implementation(libs.bundles.logging)
+    // deps:keep GameServer's supertype is CliktCommand, which Kotlin needs on the compile
+    // classpath to resolve calls on GameServer, even though nothing here imports clikt.
     implementation(libs.clikt)
-    implementation(libs.guice)
-    implementation(libs.jupiter.api)
+    api(libs.jupiter.api)
     implementation(projects.api.account)
     implementation(projects.api.cache)
     implementation(projects.api.db)

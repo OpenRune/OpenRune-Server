@@ -19,32 +19,31 @@ allStock = false
 placeholders = false
 
 [[inventory.stock]]
-obj = "obj.dwarf_skirt1"
+obj = "obj.dwarf_skirt2"
 count = 3
-restockCycles = 40
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.dwarf_trousers1"
+obj = "obj.dwarf_trousers2"
 count = 3
-restockCycles = 30
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.dwarf_shorts1"
+obj = "obj.dwarf_shorts2"
 count = 3
-restockCycles = 25
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.dwarf_jumper1"
+obj = "obj.dwarf_jumper2"
 count = 3
-restockCycles = 45
+restockCycles = 100
 
 [[inventory.stock]]
-obj = "obj.dwarf_shirt1"
+obj = "obj.dwarf_shirt2"
 count = 3
-restockCycles = 40
+restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.silk"
 count = 5
 restockCycles = 100
-
