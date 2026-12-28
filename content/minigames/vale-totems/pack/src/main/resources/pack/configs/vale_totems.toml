@@ -1,0 +1,4 @@
+# The ents walk on while a player is offline, so what a trail did to them does not outlive a login.
+[[varp]]
+id = "varp.ent_totems_transmit_1"
+scope = "Temp"
