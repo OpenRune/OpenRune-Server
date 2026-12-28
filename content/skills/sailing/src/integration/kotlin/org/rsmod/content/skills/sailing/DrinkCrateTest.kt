@@ -3,12 +3,15 @@ package org.rsmod.content.skills.sailing
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -141,6 +144,22 @@ class DrinkCrateTest {
         assertEquals(0, player.inv.count("obj.kebab"))
         assertEquals(1, player.inv.count("obj.shark"))
         assertEquals(99, player.hitpoints)
+    }
+
+    @Test
+    fun GameTestState.`the sound of eating a fish follows the backpack update`() = runPortTest {
+        player.inv[1] = InvObj("obj.shark".asRSCM(RSCMType.OBJ), 1)
+        player.startInvTransmit(player.inv)
+        player.withProtectedAccess { opHeld1(0) }
+        advanceUntil({ player.inv.count("obj.shark") == 0 }, timeoutTicks = 40)
+
+        val sent = client.outgoingMessages
+        val eat = "synth.eat".asRSCM(RSCMType.SYNTH)
+        val backpack = sent.indexOfLast { it is UpdateInvPartial && it.inventoryId == player.inv.type.id }
+        val message = sent.indexOfFirst { it is MessageGame && it.message == "You eat a fish." }
+        val sound = sent.indexOfFirst { it is SynthSound && it.id == eat }
+        assertTrue(message in 0 until backpack) { "message $message, backpack $backpack" }
+        assertTrue(backpack < sound) { "backpack $backpack, sound $sound" }
     }
 
     private fun GameTestState.runPortTest(body: GameTestScope.() -> Unit) =
