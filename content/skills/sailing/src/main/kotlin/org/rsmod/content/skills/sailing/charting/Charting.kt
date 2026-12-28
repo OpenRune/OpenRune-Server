@@ -147,7 +147,6 @@ public object Charting {
     private fun markBits(player: Player, spot: ChartingSpot) {
         setBit(player, spotVarp(spot.uid), spot.uid and 31)
         setVar(player, TOTAL_ENTRIES, spots.values.count { isCharted(player, it) })
-        setVar(player, TUTOR_MET, 1)
     }
 
     /** Marks a task charted without its messages or XP (charted by a quest's own step). */
@@ -192,6 +191,7 @@ public object Charting {
         }
         lines.forEach { mes(it) }
         markBits(player, spot)
+        setVar(player, TUTOR_MET, 1)
         mes("Charting complete: ${blue(spot.hint)}")
         val sea = spot.sea
         val ocean = sea?.ocean
