@@ -21,7 +21,7 @@ constructor(
                     setProperty("user", config.user)
                     setProperty("password", config.password)
                     setProperty("tcpKeepAlive", "true")
-                    setProperty("connectTimeout", CONNECT_TIMEOUT_SECS)
+                    setProperty("loginTimeout", LOGIN_TIMEOUT_SECS)
                 },
             )
         connection.autoCommit = false
@@ -29,6 +29,6 @@ constructor(
     }
 
     private companion object {
-        private const val CONNECT_TIMEOUT_SECS = "5"
+        private const val LOGIN_TIMEOUT_SECS = "5"
     }
 }

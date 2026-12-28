@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Provider
 import java.sql.Connection
 import java.sql.SQLException
+import kotlin.concurrent.thread
 import kotlinx.coroutines.delay
 import org.rsmod.api.db.Database
 import org.rsmod.api.db.DatabaseConfig
@@ -29,6 +30,10 @@ constructor(
     @Volatile private var closed = false
 
     private val transactionLock = Any()
+
+    private val reconnectLock = Any()
+
+    private var nextReconnectNanos = System.nanoTime()
 
     public fun connect(connector: GameConnection) {
         check(!::connection.isInitialized) { "Connection already initialized." }
@@ -77,8 +82,8 @@ constructor(
         block: (DatabaseConnection) -> T,
     ): T =
         withRetries {
+            reconnectIfLost()
             synchronized(transactionLock) {
-                val connection = liveConnection()
                 val wrapped = DatabaseConnection(connection)
                 try {
                     applySchemaSearchPath(connection, schema)
@@ -96,13 +101,19 @@ constructor(
             }
         }
 
-    /** Blocking variant for the game thread (avoids [runBlocking] coroutine overhead). */
+    /**
+     * Blocking variant for the game thread (avoids [runBlocking] coroutine overhead). Fails at once
+     * when the connection is lost, and leaves reconnecting to a background thread.
+     */
     public fun <T> withTransactionBlocking(
         schema: String? = null,
         block: (DatabaseConnection) -> T,
     ): T {
         synchronized(transactionLock) {
-            val connection = liveConnection()
+            if (!isConnectionAlive()) {
+                reconnectInBackground()
+                throw SQLException("The database connection was lost.")
+            }
             try {
                 val wrapped = DatabaseConnection(connection)
                 applySchemaSearchPath(connection, schema)
@@ -174,17 +185,55 @@ constructor(
     /**
      * Postgres, or anything between it and this server, can drop the connection while nobody is
      * online. Checked before a transaction starts, so no statement ever runs twice because of it.
+     * Connects outside [transactionLock], so the game thread never waits for an unreachable host.
      */
-    private fun liveConnection(): Connection {
-        assertOpen()
-        if (connection.isValid(VALIDATION_TIMEOUT_SECS)) {
-            return connection
+    private fun reconnectIfLost() {
+        synchronized(reconnectLock) {
+            if (synchronized(transactionLock) { isConnectionAlive() }) {
+                return
+            }
+            if (System.nanoTime() - nextReconnectNanos < 0) {
+                throw SQLException("The database is unreachable, waiting before the next attempt.")
+            }
+            val fresh =
+                try {
+                    connector.connect()
+                } catch (e: SQLException) {
+                    nextReconnectNanos = System.nanoTime() + RECONNECT_INTERVAL_NANOS
+                    throw e
+                }
+            synchronized(transactionLock) {
+                if (closed) {
+                    fresh.close()
+                }
+                assertOpen()
+                connection = fresh
+            }
+            logger.info { "Database connection restored." }
         }
-        logger.warn { "Lost the database connection, reconnecting." }
+    }
+
+    private fun reconnectInBackground() {
+        thread(isDaemon = true, name = "database-reconnect") {
+            try {
+                reconnectIfLost()
+            } catch (e: Exception) {
+                logger.warn { "Could not restore the database connection: ${e.message}" }
+            }
+        }
+    }
+
+    private fun isConnectionAlive(): Boolean {
+        assertOpen()
+        if (connection.isClosed) {
+            return false
+        }
+        if (connection.isValid(VALIDATION_TIMEOUT_SECS)) {
+            return true
+        }
+        logger.warn { "Lost the database connection." }
         runCatching { connection.close() }
-        connection = connector.connect()
-        logger.info { "Database connection restored." }
-        return connection
+        return false
     }
 
     private fun assertOpen() {
@@ -195,7 +244,8 @@ constructor(
     private companion object {
         private const val MAX_ATTEMPTS = 3
         private const val BACKOFF_MILLIS = 10L
-        private const val VALIDATION_TIMEOUT_SECS = 5
+        private const val VALIDATION_TIMEOUT_SECS = 1
+        private const val RECONNECT_INTERVAL_NANOS = 5_000_000_000L
 
         /** Interpolated as an identifier, so it must be constrained. */
         private val SCHEMA_NAME_PATTERN = Regex("^[a-z][a-z0-9_]{0,62}$")
