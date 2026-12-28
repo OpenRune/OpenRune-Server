@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.player.PlayerUid
@@ -88,6 +90,14 @@ class MonkeyTrapTest {
         f.run(script, "set", bound)
         assertEquals(1, traps.size)
         assertEquals(1L, f.total(MonkeyTrapScript.BANANA))
+    }
+
+    @ParameterizedTest
+    @CsvSource("57, 63, 116", "63, 60, 106", "99, 99, 228", "99, 105, 228")
+    fun `the catch chance follows the visible level up to 99`(base: Int, visible: Int, chance: Int) {
+        f.player.statMap.setBaseLevel("stat.hunter", base.toByte())
+        f.player.statMap.setCurrentLevel("stat.hunter", visible.toByte())
+        assertEquals(chance, MonkeyTrapScript.catchChance(f.player))
     }
 
     companion object {

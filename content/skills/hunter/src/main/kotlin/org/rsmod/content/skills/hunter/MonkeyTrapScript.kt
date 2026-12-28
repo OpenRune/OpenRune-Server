@@ -8,7 +8,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -101,7 +101,7 @@ constructor(
             mes("You need to have completed Monkey Madness II to set a trap for the monkeys.")
             return
         }
-        if (statBase(HUNTER) < LEVEL) {
+        if (stat(HUNTER) < LEVEL) {
             mes("You need a Hunter level of $LEVEL to set a trap for the monkeys.")
             return
         }
@@ -255,9 +255,8 @@ constructor(
         }
         if (now - lure.ready < 1) return
         trap.lure = null
-        val chance = GuildHunterOutfit.applyTo(catchChance256(LOW, HIGH, statBase(HUNTER)), this)
         trap.stateCycle = now
-        if (random.of(256) < chance) {
+        if (random.of(256) < catchChance(this)) {
             trap.mirrored = if (trap.width >= trap.length) lure.side.z < trap.boulder.coords.z else lure.side.x < trap.boulder.coords.x
             replace(trap, if (trap.mirrored) TRAPPING[1] else TRAPPING[0])
             trap.state = State.Trapping
@@ -369,5 +368,8 @@ constructor(
         const val LURE_RANGE = 6
         val COLLAPSE_TICKS: Int get() = ROW.collapseTicks
         val REGROW_TICKS: Int get() = ROW.regrowTicks
+
+        fun catchChance(player: Player): Int =
+            GuildHunterOutfit.applyTo(catchChance256(LOW, HIGH, player.stat(HUNTER)), player)
     }
 }
