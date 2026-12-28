@@ -74,6 +74,25 @@ class CargoHoldTest {
         }
 
     @Test
+    fun GameTestState.`a withdrawal stops at the stack limit and leaves the rest in the hold`() =
+        runHoldTest { boats ->
+            val boat = board(boats)
+            val hold = CargoHold.inventory(player, 1)
+            hold[0] = InvObj(STEEL_CANNONBALL, 20)
+            player.inv[0] = InvObj(STEEL_CANNONBALL, Int.MAX_VALUE - 5)
+
+            player.opLoc1(holdLoc(boat))
+            advanceUntil({ player.ui.containsModal("interface.sailing_boat_cargohold") }, timeoutTicks = 10)
+            val main = ServerCacheManager.fromComponent("component.sailing_boat_cargohold:items")
+            player.ifButton(main, comsub = 0, op = IfButtonOp.Op6)
+            advance(1)
+
+            assertEquals(Int.MAX_VALUE, player.inv[0]?.count)
+            assertEquals(1, player.inv.indices.count { player.inv[it] != null })
+            assertEquals(15, hold[0]?.count)
+        }
+
+    @Test
     fun GameTestState.`a full hold turns away more`() =
         runHoldTest { boats ->
             val boat = board(boats)

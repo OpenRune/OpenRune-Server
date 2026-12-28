@@ -75,6 +75,25 @@ class ShipwrightTest {
         }
 
     @Test
+    fun GameTestState.`recovering a skiff with a teak hull costs more than its wooden fee`() =
+        runShipwrightTest {
+            PlayerBoats.add(player, 1, BoatType.Skiff, port)
+            BoatParts.build(player, 1, BoatParts.options(BoatType.Skiff, BoatPart.Hull)[2])
+            PlayerBoats.markLost(player, 1)
+            VarPlayerIntMapSetter.set(player, "varbit.boat_retrieve_cost_warning_dismissed", 1)
+            val bank = player.invMap.getOrPut("inv.bank")
+            bank[0] = InvObj(COINS.asRSCM(RSCMType.OBJ), 5_000)
+
+            player.opNpc5(shipwright())
+            advanceUntil({ player.ui.containsModal("interface.sailing_boat_selection") }, timeoutTicks = 10)
+            player.activeCoroutine?.resumeWith(ResumePauseButtonInput(SELECTION_BOATS, 1))
+            advanceUntil({ PlayerBoats.get(player, 1)?.isLost == false }, timeoutTicks = 5)
+
+            // A wooden skiff's 3,750 coins, and 5% more for each of teak's two tiers above it.
+            assertEquals(5_000 - 4_125, bank[0]?.count)
+        }
+
+    @Test
     fun GameTestState.`a boat already at the port isn't recovered`() =
         runShipwrightTest {
             PlayerBoats.add(player, 1, BoatType.Raft, port)
