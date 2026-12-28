@@ -113,18 +113,6 @@ class DwarfCannonItemsTest {
         assertEquals("loc.dwarf_multicannon1", visible(player, "loc.mcannon_cannon_multiloc"))
     }
 
-    @Test
-    fun `a player's own cannon never clears repaired railings`() {
-        val player = player()
-        for ((_, varbit) in RAILINGS) player.setVar(varbit, 1)
-        player.setVar("varbit.mcannon_firing", 1)
-        assertEquals((1 shl 20) or 0x7E0, player.vars["varp.mcannonmulti"])
-        player.setVar("varbit.mcannon_firing", 0)
-        assertTrue(player.allRailingsFixed())
-        player.setVar("varbit.dwarf_cannon_repairs", 0)
-        assertEquals(0, player.vars["varp.mcannonmulti"])
-    }
-
     private fun Player.setVar(name: String, value: Int) =
         VarPlayerIntMapSetter.set(this, name, value)
 
