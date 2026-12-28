@@ -141,6 +141,7 @@ inherit = "npc.dragonslayer_ghost_5"
 [[npc]]
 id = "npc.dragonslayer_zombie_1_key"
 inherit = "npc.dragonslayer_zombie_1_key"
+respawnRate = 35
 [npc.params]
 "param.attack_anim" = "seq.zombie_update_attack_weapon"
 "param.defend_anim" = "seq.zombie_update_defend_weapon"
@@ -167,6 +168,7 @@ inherit = "npc.dragonslayer_zombie_2"
 [[npc]]
 id = "npc.dragonslayer_demon"
 inherit = "npc.dragonslayer_demon"
+respawnRate = 30
 [npc.params]
 "param.attack_anim" = "seq.demon_attack"
 "param.defend_anim" = "seq.demon_block"

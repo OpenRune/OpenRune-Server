@@ -15,10 +15,6 @@ npc = "npc.dwarf_city_boatman_mines"
 coords = "0_44_158_26_17"
 
 [[spawn]]
-npc = "npc.dwarf_city_drunken_dwarf"
-coords = "0_45_159_32_46"
-
-[[spawn]]
 npc = "npc.dwarf_city_drunken_dwarf_multi"
 coords = "0_45_159_32_46"
 
@@ -40,7 +36,7 @@ coords = "0_45_159_20_51"
 
 [[spawn]]
 npc = "npc.dwarf_city_dwarf_sack_in_cart_full2"
-coords = "0_45_159_63_6"
+coords = "0_45_159_55_11"
 
 [[spawn]]
 npc = "npc.dwarf_city_factory_guard"
@@ -52,7 +48,7 @@ coords = "0_45_159_43_27"
 
 [[spawn]]
 npc = "npc.dwarf_city_rowdy_dwarf"
-coords = "0_45_159_26_22"
+coords = "0_45_159_31_14"
 
 [[spawn]]
 npc = "npc.dwarf_city_train_conductor1"
@@ -121,10 +117,6 @@ coords = "0_44_158_23_16"
 [[spawn]]
 npc = "npc.dwarfrock_ferryman2"
 coords = "0_44_158_39_32"
-
-[[spawn]]
-npc = "npc.dwarfrock_gold_boatman"
-coords = "0_44_158_57_54"
 
 [[spawn]]
 npc = "npc.dwarfrock_multi_dondakan"
@@ -307,10 +299,6 @@ coords = "1_45_159_9_35"
 [[spawn]]
 npc = "npc.dwarf_city_secretary_purple_pewter"
 coords = "1_44_159_52_18"
-
-[[spawn]]
-npc = "npc.dwarf_city_secretary_red_axe"
-coords = "1_44_159_53_13"
 
 [[spawn]]
 npc = "npc.dwarf_city_secretary_red_axe_multi"
@@ -663,4 +651,3 @@ npc = "npc.dwarf_city_shop_pickaxe"
 coords = "0_45_159_45_34"
 
 ## Pickaxe-Is-Mine End
-

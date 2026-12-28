@@ -2768,7 +2768,7 @@ public class ProtectedAccess(
         player.facePathingEntitySquare(npc)
         player.ifChatNpcSpecific(
             title,
-            RSCM.getReverseMapping(RSCMType.NPC, npc.type.id),
+            RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id),
             text,
             chatanim,
             pauseText,
@@ -2821,7 +2821,7 @@ public class ProtectedAccess(
         player.facePathingEntitySquare(npc)
         player.ifChatNpcSpecific(
             title,
-            RSCM.getReverseMapping(RSCMType.NPC, npc.type.id),
+            RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id),
             text,
             chatanim,
             pauseText,
@@ -3797,11 +3797,10 @@ public class ProtectedAccess(
     }
 
     private fun Npc.resolveVisName(): String {
-        if (!type.isMultiNpc) {
-            return type.name
+        if (!visType.isMultiNpc) {
+            return visType.name
         }
-        val visType = npcVisType(this)
-        return visType.name
+        return npcVisType(this).name
     }
 
     // The player should not be able to trigger a manual logout (e.g., by clicking the logout

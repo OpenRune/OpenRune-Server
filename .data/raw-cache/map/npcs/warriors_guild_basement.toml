@@ -1,8 +1,4 @@
 [[spawn]]
-npc = "npc.deadman_guard_warguild"
-coords = "0_45_155_29_48"
-
-[[spawn]]
 npc = "npc.warguild_cyclops1_high"
 coords = "0_45_155_26_40"
 
@@ -101,4 +97,3 @@ coords = "0_45_155_28_52"
 [[spawn]]
 npc = "npc.warguild_lorelai"
 coords = "0_45_155_29_52"
-

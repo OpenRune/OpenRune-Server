@@ -30,11 +30,11 @@ coords = "2_37_72_12_19"
 
 [[spawn]]
 npc = "npc.sang_myq3_mine_guard_juvinate_female"
-coords = "2_37_72_18_24"
+coords = "2_37_72_19_21"
 
 [[spawn]]
 npc = "npc.sang_myq3_mine_guard_juvinate_male"
-coords = "2_37_72_23_11"
+coords = "2_37_72_21_15"
 
 [[spawn]]
 npc = "npc.sang_myq3_mine_guard_juvinate_male"
@@ -92,7 +92,7 @@ coords = "0_56_150_43_46"
 
 [[spawn]]
 npc = "npc.rat"
-coords = "0_56_150_35_21"
+coords = "0_56_150_41_28"
 
 [[spawn]]
 npc = "npc.rat"

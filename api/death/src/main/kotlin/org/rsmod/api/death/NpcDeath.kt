@@ -188,7 +188,8 @@ private suspend fun StandardNpcAccess.death(
     delay(duration)
 
     if (npc.respawns) {
-        npcRepo.despawn(npc, npc.type.respawnRate)
+        // The respawn tick itself counts towards the rate: a rate of 25 leaves the npc gone for 24.
+        npcRepo.despawn(npc, (npc.type.respawnRate - 1).coerceAtLeast(0))
         return
     }
 

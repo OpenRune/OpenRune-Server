@@ -370,7 +370,7 @@ coords = "1_41_62_51_16"
 
 [[spawn]]
 npc = "npc.peng_larry_ice"
-coords = "1_41_62_37_22"
+coords = "1_41_62_43_21"
 
 [[spawn]]
 npc = "npc.peng_multi_kgp"
@@ -744,7 +744,7 @@ coords = "0_42_59_53_7"
 
 [[spawn]]
 npc = "npc.butterfly_snowy"
-coords = "0_42_59_13_28"
+coords = "0_42_59_13_24"
 
 [[spawn]]
 npc = "npc.butterfly_snowy"
@@ -817,10 +817,6 @@ coords = "0_42_58_32_52"
 [[spawn]]
 npc = "npc.huntingbeast_sabreteeth"
 coords = "0_42_59_29_0"
-
-[[spawn]]
-npc = "npc.olaf"
-coords = "0_42_58_36_17"
 
 ## Trollweiss Mountain
 
@@ -1135,10 +1131,6 @@ npc = "npc.my2arm_mushroom_outside"
 coords = "0_44_61_63_42"
 
 [[spawn]]
-npc = "npc.my2arm_sentry_boulder"
-coords = "0_44_61_28_31"
-
-[[spawn]]
 npc = "npc.my2arm_sentry_boulder_background"
 coords = "0_44_61_30_30"
 
@@ -1236,3 +1228,18 @@ coords = "0_45_61_6_41"
 
 ## Weiss Region End
 
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_42_58_13_50"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_42_58_16_34"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_42_58_33_32"
+
+[[spawn]]
+npc = "npc.olaf_camp"
+coords = "0_42_58_36_17"
