@@ -226,7 +226,7 @@ constructor(
     /** The level the client draws [x], [z] on: a world entity's deck level on its deck. */
     private fun deckLevel(level: Int, x: Int, z: Int): Int {
         val tile = CoordGrid(x, z, level)
-        return worldEntities.firstOrNull { it.containsDeck(tile) }?.deckLevel ?: level
+        return worldEntities.findByDeck(tile)?.deckLevel ?: level
     }
 
     private fun deleteNpcAvatar(npc: Npc) {
