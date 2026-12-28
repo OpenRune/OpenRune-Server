@@ -2466,18 +2466,6 @@ object FletchingTables {
                 message = "You carve the fang into a blowpipe.",
                 sound = "synth.chisel",
             ),
-            // Chiselling the antler with a Hunters' crossbow held upgrades the crossbow, so this
-            // shares its trigger - and its make-X menu - with the antler's bolt-tip row above.
-            Recipe(
-                "dbrow.fletching_hunting_crossbow_sunlight_from_hunting_antelopesun_horn",
-                listOf("obj.hunting_antelopesun_horn" to 1, "obj.hunting_crossbow" to 1),
-                "obj.hunting_crossbow_sunlight",
-                1,
-                level = 74,
-                xp = 0.0,
-                ticks = 0,
-                message = "You attach the antler to the crossbow.",
-            ),
             Recipe(
                 "dbrow.fletching_ascension_bolts_from_ascension_shards",
                 listOf("obj.ascension_shards" to 1),
@@ -2764,6 +2752,17 @@ object FletchingTables {
                 xp = 600.0,
                 ticks = 0,
                 message = "You string the ballista with the monkey tail.",
+            ),
+            Recipe(
+                "dbrow.fletching_hunting_crossbow_sunlight_from_hunting_antelopesun_horn",
+                listOf("obj.hunting_antelopesun_horn" to 1, "obj.hunting_crossbow" to 1),
+                "obj.hunting_crossbow_sunlight",
+                1,
+                level = 74,
+                xp = 0.0,
+                ticks = 0,
+                message = "You create a Sunlight Hunters' Crossbow.",
+                tool = "obj.chisel",
             ),
         )
 }

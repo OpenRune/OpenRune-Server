@@ -4,6 +4,7 @@ hunter_trap_rules = 65455
 hunter_outfit = 65459
 hunter_traps = 56004
 hunter_trap_creatures = 56005
+hunter_leon_bolts = 65468
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 63520
@@ -24,6 +25,8 @@ hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
 hunter_trap_creature_letvek = 63338
 hunter_trap_creature_white_rabbit = 63614
+hunter_leon_bolts_kebbit = 63455
+hunter_leon_bolts_long = 63454
 
 [gamevals.timer]
 hunter_traps = 436
@@ -31,6 +34,15 @@ hunter_traps = 436
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
+hunter_kit_contents = 65466
+hunter_custom_furs = 1559
+
+[gamevals.param]
+hunter_custom_fur = 733
+hunter_custom_fur_perfect = 734
+hunter_custom_fur_count = 735
+hunter_custom_fur_fee = 736
+hunter_custom_fur_garment = 737
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
@@ -50,3 +62,4 @@ hunter_trap_soft_ground = 32745
 hunter_trap_bank = 32697
 hunter_trap_wall_safes = 32695
 hunter_trap_no_trap = 32696
+entrana = -1
