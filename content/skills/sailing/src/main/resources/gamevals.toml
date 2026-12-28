@@ -18,3 +18,9 @@ sailing_bt_coupon_owed = 65740
 sailing_shipyard_assistance_fees = 5901
 sailing_port_task_courier_xp = 65455
 sailing_port_task_guaranteed_bounties = 65456
+sailing_charting_xp = 65452
+sailing_charting_sea_bonus_xp = 65453
+sailing_charting_ocean_bonus_xp = 65454
+
+[gamevals.dbtable]
+sailing_charting_spot = 65410
