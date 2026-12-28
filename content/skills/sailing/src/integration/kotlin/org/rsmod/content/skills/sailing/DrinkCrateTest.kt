@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -109,6 +110,48 @@ class DrinkCrateTest {
             assertTrue(player.runEnergy < 100) { "run energy ${player.runEnergy}" }
         }
 
+    @Test
+    fun GameTestState.`Robert's port eats a cooked fish for each pang and hurts for the rest`() = runPortTest {
+        val shark = "obj.shark".asRSCM(RSCMType.OBJ)
+        player.inv[1] = InvObj("obj.raw_shark".asRSCM(RSCMType.OBJ), 1)
+        player.inv[2] = InvObj(shark, 1)
+        player.inv[3] = InvObj(shark, 1)
+        player.withProtectedAccess { opHeld1(0) }
+        val messages = collect(20)
+
+        assertEquals(2, messages.count { it == "You eat a fish." })
+        assertEquals(3, messages.count { it == STOMACH_REBELS })
+        assertEquals(0, player.inv.count("obj.shark"))
+        assertEquals(1, player.inv.count("obj.raw_shark"))
+        assertTrue(player.hitpoints in 72..73) { "hitpoints ${player.hitpoints}" }
+    }
+
+    @Test
+    fun GameTestState.`Robert's port is over at once with a kebab, and the fish is kept`() = runPortTest {
+        player.inv[1] = InvObj("obj.shark".asRSCM(RSCMType.OBJ), 1)
+        player.inv[2] = InvObj("obj.kebab".asRSCM(RSCMType.OBJ), 1)
+        player.withProtectedAccess { opHeld1(0) }
+        val messages = collect(20)
+
+        assertEquals(1, messages.count { it == "You eat a kebab." })
+        assertEquals(0, messages.count { it == STOMACH_REBELS })
+        assertEquals(0, player.inv.count("obj.kebab"))
+        assertEquals(1, player.inv.count("obj.shark"))
+        assertEquals(99, player.hitpoints)
+    }
+
+    private fun GameTestState.runPortTest(body: GameTestScope.() -> Unit) =
+        runInjectedGameTest(SailingBoats::class, ConsumablesModule(), SailingScript::class, DrinkCrateScript::class) { boats ->
+            board(boats)
+            player.clearInv()
+            player.setBaseLevel("stat.hitpoints", 99)
+            player.setCurrentLevel("stat.hitpoints", 99)
+            VarPlayerIntMapSetter.set(player, "varbit.sailing_charting_drink_crate_warning", 1)
+            val port = checkNotNull(Charting.spot("drink_crate_roberts_port"))
+            player.inv[0] = InvObj(DrinkCrates.obj(port).asRSCM(RSCMType.OBJ), 1)
+            body()
+        }
+
     private fun GameTestScope.board(boats: SailingBoats) {
         boats.sailable = SailableCheck { _, _, level -> level == 0 }
         val port = checkNotNull(SailingPorts.byShipwright("npc.sailing_shipwright_port_sarim"))
@@ -167,5 +210,6 @@ class DrinkCrateTest {
     private companion object {
         const val PRY_COMPLETE = 35
         const val NOT_ABOARD = "You need to be aboard a boat to drink this."
+        const val STOMACH_REBELS = "Your stomach rebels at the lack of food. A nice fish would be welcome."
     }
 }
