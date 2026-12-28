@@ -54,6 +54,27 @@ class PandemoniumPubTest {
         }
 
     @Test
+    fun GameTestState.`before the claim, neither talking to Steve nor Trade sells whirlpool surprise`() =
+        runGameTest(PandemoniumNpcsScript::class, PandemoniumShopkeepersScript::class, ShopScript::class) {
+            allocZoneCollision(STEVE_TILE)
+            player.placeAt(STEVE_TILE.translate(0, -1))
+            val steve = spawnNpc(STEVE_TILE, checkNotNull(ServerCacheManager.getNpc("npc.steve_beanie".asRSCM(RSCMType.NPC))))
+            val done = QuestRow.getRow("dbrow.quest_pandemonium").endstate
+            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", done)
+            val drink = "obj.whirlpool_surprise".asRSCM(RSCMType.OBJ)
+
+            for (open in listOf<GameTestScope.(Npc) -> Unit>({ openThroughTalk(it) }, { player.opNpc3(it) })) {
+                open(steve)
+                advanceUntil({ player.ui.containsModal("interface.shopmain") }, timeoutTicks = 10)
+                val shop = checkNotNull(player.openedShop)
+                assertEquals("inv.pub_pandemonium".asRSCM(RSCMType.INV), shop.inv.type.id)
+                assertTrue(shop.inv.none { it?.id == drink }) { "Whirlpool surprise before its claim: ${shop.inv}" }
+                player.ifCloseModals(eventBus)
+                advance(1)
+            }
+        }
+
+    @Test
     fun GameTestState.`after the claim, talking to Steve and Trade both sell whirlpool surprise without running out`() =
         runGameTest(PandemoniumNpcsScript::class, PandemoniumShopkeepersScript::class, ShopScript::class) {
             allocZoneCollision(STEVE_TILE)
@@ -80,18 +101,20 @@ class PandemoniumPubTest {
                 assertEquals(1, player.inv.count("obj.whirlpool_surprise"))
                 assertEquals(700, player.inv.count("obj.coins"))
                 assertEquals(stock, shop.inv[slot]?.count ?: 0)
-                assertTrue(slot in sentSlots(shop.inv.type.id)) { "The purchased slot wasn't sent again" }
+                val sent = sentObjs(shop.inv.type.id)
+                assertTrue(Triple(slot, drink, 100) in sent) { "The drink wasn't sent again with its stock of 100: $sent" }
                 player.ifCloseModals(eventBus)
                 advance(1)
             }
         }
 
-    /** The slots of inventory [inv] sent to the client in the last tick. */
-    private fun GameTestScope.sentSlots(inv: Int): List<Int> =
+    /** The slot, item and count of each entry of inventory [inv] sent to the client in the last tick. */
+    private fun GameTestScope.sentObjs(inv: Int): List<Triple<Int, Int, Int>> =
         client
             .filterIsInstance<UpdateInvPartial>()
             .filter { it.inventoryId == inv }
-            .flatMap { sent -> (0 until sent.count).map { InventoryObject.getSlot(sent.getObject(it)) } }
+            .flatMap { sent -> (0 until sent.count).map(sent::getObject) }
+            .map { Triple(InventoryObject.getSlot(it), InventoryObject.getId(it), InventoryObject.getCount(it)) }
 
     /** Talk-to, then "Let's see what you have." through to the shop. */
     private fun GameTestScope.openThroughTalk(steve: Npc) {

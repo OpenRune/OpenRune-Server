@@ -10,6 +10,7 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.scripts.SailingScript
@@ -88,6 +89,29 @@ class WindCatcherTest {
             BoatFacilities.build(player, 1, type, hotspot.id, null)
             assertEquals(0, WindCatcher.motes(player, 1))
         }
+
+    @Test
+    fun GameTestState.`a boat bought into a destroyed boat's slot starts with an empty catcher switched off`() = runGameTest {
+        val type = BoatType.Skiff
+        val port = SailingPorts.all.first()
+        val hotspot = checkNotNull(catcherHotspot(type))
+        val catcher = hotspot.allowed.first(::isCatcher)
+        PlayerBoats.add(player, 1, type, port)
+        BoatFacilities.build(player, 1, type, hotspot.id, catcher)
+        // Slot 1's bits: switched on, holding two motes, one of them owed full XP.
+        VarPlayerIntMapSetter.set(player, WindCatcher.VARP, 0b01_10_1)
+        assertTrue(WindCatcher.isOn(player, 1))
+        assertEquals(2, WindCatcher.motes(player, 1))
+        assertEquals(1, WindCatcher.owed(player, 1))
+
+        PlayerBoats.remove(player, 1)
+        PlayerBoats.add(player, 1, type, port)
+        BoatFacilities.build(player, 1, type, hotspot.id, catcher)
+
+        assertFalse(WindCatcher.isOn(player, 1))
+        assertEquals(0, WindCatcher.motes(player, 1))
+        assertEquals(0, WindCatcher.owed(player, 1))
+    }
 
     private fun setSail(boat: Boat) {
         boat.dockedAt = null
