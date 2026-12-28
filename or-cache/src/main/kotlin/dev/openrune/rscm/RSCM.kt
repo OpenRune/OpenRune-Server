@@ -2,6 +2,7 @@ package dev.openrune.rscm
 
 import dev.openrune.definition.constants.ConstantProvider
 import dev.openrune.rscm.RSCMType.Companion.RSCM_PREFIXES
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 enum class RSCMType(val prefix: String) {
@@ -67,6 +68,11 @@ object RSCM {
     // memoised on the packed (table, id) pair the same way the symbol -> id direction is.
     private val reverseCache = ConcurrentHashMap<Long, String>(1024)
 
+    // One scan per table rather than one per id: the first reverse lookup against a table inverts
+    // it into an id -> symbol index. Ids inserted into `mappings` after that are missing from the
+    // index and fall through to the scan, so it can never answer where the scan would not.
+    private val reverseTables = ConcurrentHashMap<RSCMType, Int2ObjectOpenHashMap<String>>()
+
     fun getRSCM(entity: Array<String>): List<Int> = entity.map { getRSCM(it) }
 
     fun String.asRSCM(): Int = getRSCM(this)
@@ -92,8 +98,28 @@ object RSCM {
 
     fun getReverseMapping(table: RSCMType, value: Int): String {
         if (value == -1) return "-1"
+        reverseIndex(table)?.get(value)?.let { return it }
         val key = (table.ordinal.toLong() shl 32) or (value.toLong() and 0xFFFFFFFFL)
         return reverseCache.getOrPut(key) { ConstantProvider.getReverseMapping(table.prefix, value) }
+    }
+
+    /**
+     * Inverts [table] on first use, or `null` while it has no mappings to invert. Duplicate ids
+     * keep the symbol that comes first in iteration order, which is the one the scan in
+     * `ConstantProvider.getReverseMapping` stops on.
+     */
+    private fun reverseIndex(table: RSCMType): Int2ObjectOpenHashMap<String>? {
+        reverseTables[table]?.let { return it }
+        val entries = ConstantProvider.mappings[table.prefix]
+        if (entries.isNullOrEmpty()) return null
+        val index = Int2ObjectOpenHashMap<String>(entries.size)
+        for ((symbol, id) in entries) {
+            if (id != -1 && !index.containsKey(id)) {
+                index.put(id, symbol)
+            }
+        }
+        reverseTables[table] = index
+        return index
     }
 
     fun getRSCM(entity: String): Int {

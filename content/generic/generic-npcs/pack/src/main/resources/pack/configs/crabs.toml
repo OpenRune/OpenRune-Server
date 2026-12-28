@@ -177,7 +177,7 @@ huntRange = 5
 respawnRate = 50
 timer = 1
 [npc.params]
-"param.attack_anim" = "seq.horror_crab_attack"
+"param.attack_anim" = "seq.horror_crab_pincer_attack"
 "param.defend_anim" = "seq.horror_crab_defend"
 "param.death_anim" = "seq.horror_crab_hide"
 "param.npc_attack_type" = "category.attacktype_crush"

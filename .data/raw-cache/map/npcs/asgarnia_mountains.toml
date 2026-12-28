@@ -14,7 +14,7 @@ coords = "0_44_53_56_53"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_44_53_47_40"
+coords = "0_44_53_40_43"
 
 ## Ice Mountain
 
@@ -67,10 +67,6 @@ coords = "0_46_54_62_12"
 [[spawn]]
 npc = "npc.grim_grimgnash"
 coords = "0_44_54_45_54"
-
-[[spawn]]
-npc = "npc.grim_grimgnash_awake"
-coords = "0_44_54_49_54"
 
 [[spawn]]
 npc = "npc.icegiant"
@@ -173,4 +169,3 @@ npc = "npc.wolfpack_leader_whiter"
 coords = "0_44_54_24_41"
 
 ## White Wolf Mountain Environment End
-

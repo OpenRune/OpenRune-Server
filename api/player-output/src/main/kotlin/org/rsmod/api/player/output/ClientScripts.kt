@@ -255,7 +255,7 @@ public object ClientScripts {
             count,
             desc,
             if (market) 1 else 0,
-            marketPrice,
+            marketPrice.toLong(),
             if (alchable) 1 else 0,
             highAlch,
             lowAlch,

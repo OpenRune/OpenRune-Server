@@ -28,17 +28,48 @@ world-types: ["main"]
   #port: 8091
   #host: "0.0.0.0"
   #
+  # The bridge tells the game port which address each browser player came from, instead of them all
+  # arriving as 127.0.0.1 and sharing one address's connection limit (10) between them. On by
+  # default; only turn it off if something in front of the game port cannot carry a PROXY header.
+  #proxy-protocol: true
+  #
+  # Only when a reverse proxy terminates the WebSocket instead of the bridge: the addresses or CIDR
+  # ranges whose X-Forwarded-For header may be believed. Anything not listed here is taken at its
+  # own address, so leaving this empty behind a proxy puts every player on the proxy's address.
+  #trusted-proxies: ["127.0.0.1", "10.0.0.0/8"]
+  #
+  # Browsers apply no same-origin policy to WebSockets, so without this any page a player visits can
+  # open a connection to this bridge from their browser. List the pages your client is served from
+  # and every other origin is turned away during the handshake. Empty means no check.
+  #allowed-origins: ["https://play.yourserver.com"]
+  #
+  # Ceilings on what a flood costs before the game port gets to refuse it. max-connections: 0 is no
+  # overall limit; the per-address default matches what RSProt already allows one address across the
+  # game and js5 services, so it never refuses a connection the game port would have taken.
+  #max-connections: 0
+  #max-connections-per-address: 20
+  #
+  # Skip the loopback hop and run the game pipeline straight on the WebSocket: one connection per
+  # player instead of two, and no PROXY header to forward since the address is the browser's own.
+  # The relay is the path in service, so this stays off until you have tested it on your world.
+  #direct-pipeline: false
+  #
   # A *production* ClientLabs host requires wss:// (browsers block an https:// page from opening
   # a plain ws:// connection). Uncomment one of the two tls: blocks below - never both.
   #
   # Option A: automatic, via Let's Encrypt. Needs a real domain pointed at this server and port 80
-  # briefly reachable from the public internet (only while a certificate check runs).
+  # briefly reachable from the public internet (only while a certificate check runs). If a web
+  # server already holds port 80, move the challenge to a free port with challenge-port and have
+  # that server pass /.well-known/acme-challenge/ through to it - otherwise renewal can never bind
+  # and the certificate expires with only a log line to say so.
   #tls:
     #enabled: true
     #domain: "play.yourserver.com"
     #email: "admin@yourserver.com"
+    #challenge-port: 80
   #
-  # Option B: your own certificate (PEM chain + unencrypted PKCS#8 private key).
+  # Option B: your own certificate (PEM chain + unencrypted PKCS#8 private key). Both files are
+  # re-read when they change on disk, so certbot renewals take effect without restarting the server.
   #tls:
     #enabled: true
     #cert-path: "/path/to/fullchain.pem"
