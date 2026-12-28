@@ -14,12 +14,13 @@ public enum class BoatSelectionMode(public val value: Int) {
     Board(3),
     Recover(5),
     Destroy(9),
+    BankCargo(11),
 }
 
 /**
  * The boat selection interface (934): choosing which boat to board at a gangplank, customise at a
- * shipwright or recover. As OSRS does, it sets the
- * mode and the dock's row, sends each boat's cargo hold, opens as the main modal with script 8621,
+ * shipwright, recover, or have the crew bank the cargo of. As OSRS does, it sets the mode and the
+ * dock's row, sends each boat's cargo hold, opens as the main modal with script 8621,
  * and the client answers with a pause button on 934:5 whose subcomponent is the boat's slot.
  */
 public object BoatSelection {
