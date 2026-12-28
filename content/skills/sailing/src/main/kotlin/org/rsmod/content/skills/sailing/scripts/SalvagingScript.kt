@@ -5,24 +5,20 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dtx.core.ArgMap
-import dtx.core.RollResult
-import dtx.core.flatten
 import jakarta.inject.Inject
-import kotlin.random.Random
-import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.events.LootSource
+import org.rsmod.api.player.events.ReceivedLoot
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.stats.levelmod.InvisibleLevels
-import org.rsmod.content.drops.clueScrollTransformObj
-import org.rsmod.content.drops.easyClueDropDenominator
-import org.rsmod.content.drops.hardClueDropDenominator
-import org.rsmod.content.drops.mediumClueDropDenominator
-import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.LootDelivery
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatDeck
@@ -31,14 +27,10 @@ import org.rsmod.content.skills.sailing.DeckTile
 import org.rsmod.content.skills.sailing.KegBonuses
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.content.skills.sailing.charting.Charting
-import org.rsmod.content.skills.sailing.salvage.ClueTier
-import org.rsmod.content.skills.sailing.salvage.SalvageClue
-import org.rsmod.content.skills.sailing.salvage.SalvageRoll
-import org.rsmod.content.skills.sailing.salvage.SalvageType
 import org.rsmod.content.skills.sailing.salvage.Salvages
-import org.rsmod.content.skills.sailing.salvage.SharedTable
 import org.rsmod.content.skills.sailing.salvage.Shipwreck
 import org.rsmod.content.skills.sailing.salvage.Shipwrecks
+import org.rsmod.content.skills.sailing.salvage.WreckType
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
@@ -61,12 +53,14 @@ class SalvagingScript
 constructor(
     private val boats: SailingBoats,
     private val shipwrecks: Shipwrecks,
-    private val objRepo: ObjRepository,
+    private val loot: LootDelivery,
+    private val dropRegistry: DropTableRegistry,
     private val invisibleLevels: InvisibleLevels,
     private val clock: MapClock,
 ) : PluginScript() {
     private val sessions = HashMap<Player, Session>()
     private val windIns = ArrayList<Pair<Int, () -> Unit>>()
+    private var lootEventId = 1
 
     override fun ScriptContext.startup() {
         shipwrecks.start()
@@ -252,12 +246,20 @@ constructor(
                     return
                 }
                 invAdd(inv, type.salvage)
+                trackSalvage(type)
                 spam(REELED)
                 statAdvance(SAILING, KegBonuses.sailingXp(player, type.xp))
                 session.full = inv.isFull()
             }
         }
         opLoc1(session.loc)
+    }
+
+    private fun ProtectedAccess.trackSalvage(type: WreckType) {
+        val wreck = type.active.asRSCM(RSCMType.LOC)
+        val eventId = lootEventId++
+        ClientScripts.lootTrackerAddLocSource(player, wreck, eventId, LOOT_SOURCE_TYPE)
+        ClientScripts.lootTrackerAddLocLoot(player, wreck, eventId, type.salvage.asRSCM(RSCMType.OBJ), 1)
     }
 
     /** A raised wreck's Inspect, from the boat as far off as it's drawn. */
@@ -279,7 +281,7 @@ constructor(
     /* Sorting */
 
     private sealed interface Next {
-        data class Sortable(val type: SalvageType) : Next
+        data class Sortable(val type: WreckType) : Next
 
         data object TooLow : Next
     }
@@ -287,8 +289,8 @@ constructor(
     /** The first salvage in the inventory the player can sort; [Next.TooLow] if all is too high. */
     private fun ProtectedAccess.nextSalvage(): Next? {
         var tooLow = false
-        for (type in Salvages.salvage) {
-            if (inv.count(type.obj) <= 0) {
+        for (type in Salvages.wrecks.values) {
+            if (inv.count(type.salvage) <= 0) {
                 continue
             }
             if (stat(SAILING) >= type.level) {
@@ -340,21 +342,11 @@ constructor(
                 }
                 is Next.Sortable -> next.type
             }
-        invDel(inv, type.obj, 1)
-        val clue = type.clue
-        val preRollClue = if (clue?.preRoll == true && !ownsClue(clue.tier)) clueOneIn(clue) else 0
-        val find = rollFind(type, preRollClue)
-        val salvageName = type.name.lowercase()
-        if (find != null) {
-            invAddOrDrop(objRepo, find.obj, find.count)
-            CollectionLog.grant(player, find.obj, find.count)
-        }
-        val line = findLine(salvageName, find)
-        if (find?.collectionLog == true) mes(line) else spam(line)
-        statAdvance(SAILING, KegBonuses.sailingXp(player, type.xp))
-        if (clue != null && !clue.preRoll) {
-            rollClue(clue)
-        }
+        invDel(inv, type.salvage, 1)
+        val find = rollFinds(type).firstOrNull()
+        val line = findLine(type.salvageName.lowercase(), find)
+        if (find != null && CollectionLog.logs(find.item)) mes(line) else spam(line)
+        statAdvance(SAILING, KegBonuses.sailingXp(player, type.sortXp))
         player.soundSynth(SOUND_SORTED)
         when (nextSalvage()) {
             null -> {
@@ -374,72 +366,10 @@ constructor(
         opLoc1(session.loc)
     }
 
-    private class Find(val obj: String, val count: Int, val collectionLog: Boolean)
-
-    private fun ProtectedAccess.rollFind(type: SalvageType, clueOneIn: Int): Find? =
-        when (val roll = Salvages.roll(type, Random.Default, { ownsAny(it) }, clueOneIn)) {
-            is SalvageRoll.Found -> Find(roll.obj, roll.count, roll.collectionLog)
-            is SalvageRoll.Clue -> Find(clueItem(checkNotNull(type.clue).tier), 1, collectionLog = false)
-            is SalvageRoll.Shared -> rollShared(roll.table) ?: roll.empty?.let { Find(it.obj, it.min, false) }
-            SalvageRoll.Nothing -> null
-        }
-
-    /** One roll of a shared table; its blank gives nothing (the salvage line names what instead). */
-    private fun ProtectedAccess.rollShared(table: SharedTable): Find? {
-        val rollable =
-            when (table) {
-                SharedTable.RareSeed -> SharedDropTables.rareSeed
-                SharedTable.UsefulHerb -> SharedDropTables.usefulHerb
-                SharedTable.CombatHerb -> SharedDropTables.combatHerb
-                SharedTable.Gem -> SharedDropTables.gem
-            }
-        val drops: List<DropRollItem> =
-            when (val result = rollable.roll(player, ArgMap()).flatten()) {
-                is RollResult.Nothing -> emptyList()
-                is RollResult.Single -> listOf(result.result)
-                is RollResult.ListOf -> result.results
-            }
-        val drop = drops.firstOrNull { !it.isNothing && it.obj.isNotEmpty() } ?: return null
-        val count = drop.countChoices?.random() ?: drop.count.random()
-        return Find(drop.transformObj(player) ?: drop.obj, count, collectionLog = false)
-    }
-
-    private fun ProtectedAccess.ownsAny(objs: List<String>): Boolean =
-        objs.any { inv.count(it) > 0 || worn.count(it) > 0 || bank.count(it) > 0 }
-
-    /** One clue of a tier at a time: a scroll (or scroll box) already carried or banked blocks it. */
-    private fun ProtectedAccess.ownsClue(tier: ClueTier): Boolean {
-        val box = "league_clue_box_${tier.name.lowercase()}"
-        return listOf(inv, bank).any { held ->
-            held.objs.any { obj ->
-                val name = obj?.let { RSCM.getReverseMapping(RSCMType.OBJ, it.id) }?.removePrefix("obj.")
-                name != null && (name.startsWith(tier.prefix) || name == box)
-            }
-        }
-    }
-
-    /** A salvage clue's chance, one in this: 5% better with the tier's combat achievements. */
-    private fun ProtectedAccess.clueOneIn(clue: SalvageClue): Int =
-        when (clue.tier) {
-            ClueTier.Beginner -> clue.oneIn
-            ClueTier.Easy -> player.easyClueDropDenominator(clue.oneIn)
-            ClueTier.Medium -> player.mediumClueDropDenominator(clue.oneIn)
-            ClueTier.Hard -> player.hardClueDropDenominator(clue.oneIn)
-        }
-
-    private fun ProtectedAccess.clueItem(tier: ClueTier): String =
-        player.clueScrollTransformObj(tier.scroll) ?: tier.scroll
-
-    /** A salvage's tertiary clue: into the inventory, or at the player's feet when it's full. */
-    private fun ProtectedAccess.rollClue(clue: SalvageClue) {
-        if (ownsClue(clue.tier)) {
-            return
-        }
-        val oneIn = clueOneIn(clue)
-        if (oneIn <= 0 || Random.nextInt(oneIn) != 0) {
-            return
-        }
-        invAddOrDrop(objRepo, clueItem(clue.tier), 1)
+    /** What sorting one of [type]'s salvages gives: its finds go into the inventory, or on the ground. */
+    private fun ProtectedAccess.rollFinds(type: WreckType): List<ReceivedLoot> {
+        val table = checkNotNull(dropRegistry.forLoc(type.active)) { "No drop table for ${type.salvage}" }
+        return loot.give(player, LootSource.Obj(type.salvage), table.roll(player, ArgMap()).toDropList())
     }
 
     private fun ProtectedAccess.playSortSound() {
@@ -457,11 +387,11 @@ constructor(
     }
 
     /** "You sort through the opulent salvage and find: 3,504 x Coins." (live captures). */
-    private fun findLine(salvageName: String, find: Find?): String {
+    private fun findLine(salvageName: String, find: ReceivedLoot?): String {
         if (find == null) {
             return "You sort through the $salvageName and find nothing."
         }
-        val name = ServerCacheManager.getItem(find.obj.asRSCM(RSCMType.OBJ))?.name ?: "something"
+        val name = ServerCacheManager.getItem(find.item.asRSCM(RSCMType.OBJ))?.name ?: "something"
         return "You sort through the $salvageName and find: ${"%,d".format(find.count)} x $name."
     }
 
@@ -469,6 +399,9 @@ constructor(
         const val PORT_SARIM_STATION = "generic_salvage_station_port_sarim"
 
         const val SAILING = "stat.sailing"
+
+        /** UNVERIFIED for salvage: the type a courier task's payment is registered with in live captures. */
+        const val LOOT_SOURCE_TYPE = 15
 
         /** How far (tiles) from the hook a wreck can be: about 8, as played. */
         const val HOOK_RANGE = 8
