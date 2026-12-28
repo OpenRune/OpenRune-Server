@@ -57,4 +57,25 @@ object HunterActivityTables {
                 column(6, 100)
             }
         }
+
+    fun birdHouse() =
+        dbTable("dbtable.hunter_bird_house", serverOnly = true) {
+            column("seeds_needed", 0, VarType.INT)
+            column("full_minutes", 1, VarType.INT)
+            column("birds", 2, VarType.INT)
+            column("nest_rolls", 3, VarType.INT)
+            column("seed_nest_low", 4, VarType.INT)
+            column("seed_nest_high", 5, VarType.INT)
+            column("rabbit_foot_empty_nests", 6, VarType.INT)
+
+            row("dbrow.hunter_bird_house") {
+                column(0, 10)
+                column(1, 50)
+                column(2, 10)
+                column(3, 5)
+                column(4, 0)
+                column(5, 200)
+                column(6, 60)
+            }
+        }
 }
