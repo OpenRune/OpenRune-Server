@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(projects.api.utils.utilsSkills)
+    implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
     testImplementation(projects.api.invPlugin)

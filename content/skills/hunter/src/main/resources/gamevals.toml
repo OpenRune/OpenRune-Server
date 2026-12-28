@@ -4,6 +4,7 @@ hunter_trap_rules = 65455
 hunter_outfit = 65459
 hunter_traps = 56004
 hunter_trap_creatures = 56005
+hunter_aerial_fish = 65432
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 63520
@@ -24,13 +25,30 @@ hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
 hunter_trap_creature_letvek = 63338
 hunter_trap_creature_white_rabbit = 63614
+hunter_aerial_fish_greater_siren = 63427
+hunter_aerial_fish_mottled_eel = 63419
+hunter_aerial_fish_common_tench = 63341
+hunter_aerial_fish_bluegill = 63340
+shop_currency_molch_pearl = 63339
 
 [gamevals.timer]
 hunter_traps = 436
+hunter_aerial_spot_move = 65530
+
+[gamevals.queue]
+hunter_aerial_return = -1
+hunter_aerial_cut = -1
+
+[gamevals.currency]
+molch_pearl = 65532
+
+[gamevals.inv]
+aerial_fishing_pearl_shop = 65532
 
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
+hunter_pearl_shop_prices = 65465
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
