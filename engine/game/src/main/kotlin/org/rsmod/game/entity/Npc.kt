@@ -582,7 +582,6 @@ public class Npc(
         infoProtocol.resetTransmog(originalType = id)
     }
 
-    /** Follows a [transmog] into a type that takes up more or fewer tiles. */
     public fun resize(collision: CollisionFlagMap, size: Int) {
         if (size == avatar.size) {
             return

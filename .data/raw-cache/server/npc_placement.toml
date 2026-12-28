@@ -1,5 +1,3 @@
-# Wander range and facing measured in recordings.
-
 [[npc]]
 id = "npc.100_pirate_mogre_guard"
 inherit = "npc.100_pirate_mogre_guard"
