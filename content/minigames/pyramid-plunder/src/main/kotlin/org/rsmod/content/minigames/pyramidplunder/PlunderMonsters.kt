@@ -47,8 +47,10 @@ constructor(
 
     private fun tileBeside(coords: CoordGrid): CoordGrid =
         NEIGHBOURS.map { (x, z) -> coords.translate(x, z) }
-            .firstOrNull { lineValidator.hasLineOfWalk(coords.level, coords.x, coords.z, it.x, it.z) }
-            ?: coords
+            .firstOrNull { isReachable(coords, it) } ?: coords
+
+    private fun isReachable(from: CoordGrid, to: CoordGrid): Boolean =
+        lineValidator.hasLineOfWalk(from.level, from.x, from.z, to.x, to.z)
 
     companion object {
         const val SCARAB_SWARM = "npc.ntk_scarab_swarm"

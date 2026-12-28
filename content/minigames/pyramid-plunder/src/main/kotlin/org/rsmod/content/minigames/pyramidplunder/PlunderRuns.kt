@@ -48,8 +48,8 @@ constructor(
     }
 
     /**
-     * The overlay's bar runs by itself but restarts from the varbit whenever its varp is sent, which
-     * every door, chest and sarcophagus does, so the count has to be right on every tick.
+     * The overlay's bar runs by itself but restarts from the varbit whenever its varp is sent,
+     * which every door, chest and sarcophagus does, so the count has to be right on every tick.
      */
     fun tick(player: Player) {
         if (!player.isPlundering) {

@@ -28,8 +28,8 @@ constructor(
     }
 
     /**
-     * Chests and sarcophagi may hold the sceptre instead of an artefact. Finding it ends the run, so
-     * callers must stop when this returns true.
+     * Chests and sarcophagi may hold the sceptre instead of an artefact. Finding it ends the run,
+     * so callers must stop when this returns true.
      */
     suspend fun ProtectedAccess.findSceptre(room: PyramidPlunderRoomRow): Boolean {
         if (random.of(room.sceptreChance) != 0) return false

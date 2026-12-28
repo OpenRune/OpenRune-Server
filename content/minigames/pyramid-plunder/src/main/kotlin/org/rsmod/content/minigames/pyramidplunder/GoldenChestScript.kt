@@ -32,7 +32,7 @@ constructor(
         anim("seq.human_openchest")
         soundSynth("synth.ntk_chest_open")
         player.chestLooted = true
-        val safe = statRandom(THIEVING, SUCCESS_LOW, SUCCESS_HIGH, invisibleLevels)
+        val safe = opensSafely()
         if (safe) {
             statAdvance(THIEVING, room.chestXp.toDouble())
         } else {
@@ -46,6 +46,9 @@ constructor(
             monsters.spawn(player, PlunderMonsters.SCARAB_SWARM)
         }
     }
+
+    private fun ProtectedAccess.opensSafely(): Boolean =
+        statRandom(THIEVING, SUCCESS_LOW, SUCCESS_HIGH, invisibleLevels)
 
     private companion object {
         const val SUCCESS_LOW = 130
