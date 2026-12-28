@@ -130,7 +130,7 @@ public sealed class PathingEntity {
     public var pendingFaceLength: Int = 1
 
     public var pendingSequence: EntitySeq = EntitySeq.NULL
-    public val pendingSpotanims: LongArrayList = LongArrayList()
+    public val pendingSpotanims: LongArrayList = LongArrayList(0)
 
     public var interaction: Interaction? = null
 

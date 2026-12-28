@@ -49,7 +49,7 @@ count = 5
 restockCycles = 5
 
 [[inventory.stock]]
-obj = "obj.beachparty_boxinggloves_yellow"
+obj = "obj.beachparty_boxinggloves_purple"
 count = 5
 restockCycles = 5
 

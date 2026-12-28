@@ -16,7 +16,18 @@ public object DragonfireProtection {
         questGate = gate
     }
 
-    public enum class DragonfireType { Chromatic, Metal, WyvernIce, Elvarg }
+    public enum class DragonfireType { Chromatic, Metal, WyvernIce, Elvarg, Vorkath }
+
+    /** What [player][protections] has up against dragonfire; a super antifire hides the regular one. */
+    public data class Protections(
+        val prayer: Boolean,
+        val shield: Boolean,
+        val antifire: Boolean,
+        val superAntifire: Boolean,
+    ) {
+        public val none: Boolean
+            get() = !prayer && !shield && !antifire && !superAntifire
+    }
 
     private val antifireShields = setOf(
         "obj.antidragonbreathshield",
@@ -46,6 +57,10 @@ public object DragonfireProtection {
                 isProtectingFromMagic(player) -> 20
                 else -> baseMax
             }
+        }
+
+        if (type == DragonfireType.Vorkath) {
+            return vorkathMaxHit(protections(player), wearingWyvernShield(player), baseMax)
         }
 
         val started = questGate.hasStartedDragonSlayer(player)
@@ -87,6 +102,49 @@ public object DragonfireProtection {
             hasAntifire(player) ||
             hasSuperAntifire(player) ||
             isProtectingFromMagic(player)
+
+    public fun protections(player: Player): Protections {
+        val started = questGate.hasStartedDragonSlayer(player)
+        val superAntifire = started && hasSuperAntifire(player)
+        return Protections(
+            prayer = isProtectingFromMagic(player),
+            shield = started && hasAntifireShield(player),
+            antifire = started && !superAntifire && hasAntifire(player),
+            superAntifire = superAntifire,
+        )
+    }
+
+    /**
+     * Vorkath's breath: the best of the shield and prayer sets a cap, which a potion then lowers by
+     * a flat amount. No potion blocks it outright, not even a super antifire.
+     */
+    internal fun vorkathMaxHit(
+        protections: Protections,
+        wyvernShield: Boolean,
+        baseMax: Int,
+    ): Int {
+        var cap = baseMax
+        if (protections.prayer) cap = minOf(cap, VORKATH_PRAYER_CAP)
+        if (protections.shield) {
+            cap = minOf(cap, if (wyvernShield) VORKATH_WYVERN_SHIELD_CAP else VORKATH_SHIELD_CAP)
+        }
+        val potion =
+            when {
+                protections.superAntifire -> VORKATH_SUPER_ANTIFIRE_REDUCTION
+                protections.antifire -> VORKATH_ANTIFIRE_REDUCTION
+                else -> 0
+            }
+        return (cap - potion).coerceAtLeast(0)
+    }
+
+    private const val VORKATH_PRAYER_CAP = 30
+    private const val VORKATH_WYVERN_SHIELD_CAP = 25
+    private const val VORKATH_SHIELD_CAP = 20
+    private const val VORKATH_ANTIFIRE_REDUCTION = 10
+    private const val VORKATH_SUPER_ANTIFIRE_REDUCTION = 20
+
+    private fun wearingWyvernShield(player: Player): Boolean =
+        "obj.wyvern_shield" in player.worn || "obj.wyvern_shield_uncharged" in player.worn
 
     private fun hasAntifireShield(player: Player): Boolean =
         antifireShields.any { it in player.worn }

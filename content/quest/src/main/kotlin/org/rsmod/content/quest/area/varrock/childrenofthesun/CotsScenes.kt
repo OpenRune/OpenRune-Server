@@ -3,21 +3,28 @@ package org.rsmod.content.quest.area.varrock.childrenofthesun
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
+import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.PrivateLocs
 import org.rsmod.api.player.output.locAddChangePrivate
 import org.rsmod.api.player.output.locDelPrivate
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.region.RegionRepository
+import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.table.MusicRow
 import org.rsmod.content.quest.area.misthalin.SceneCamera
 import org.rsmod.content.quest.area.misthalin.SceneFadeDuration
 import org.rsmod.content.quest.area.misthalin.SceneFadeTicks
+import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.misthalin.lockedScene
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -30,7 +37,7 @@ internal interface CotsScenes {
 
     suspend fun toRoof(access: ProtectedAccess)
 
-    suspend fun interrogation(access: ProtectedAccess)
+    suspend fun interrogation(access: ProtectedAccess): Boolean
 }
 
 internal object CotsPlaces {
@@ -218,9 +225,12 @@ internal class WorldScenes
 constructor(
     private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
+    private val regionRepo: RegionRepository,
     private val collision: CollisionFlagMap,
     private val music: MusicPlayer,
 ) : CotsScenes {
+    private val cellGateType = checkNotNull(ServerCacheManager.getObject("loc.vmq1_prisondoor"))
+
     override suspend fun delegation(access: ProtectedAccess) {
         access.ifCloseChat()
         music.unlockAndPlay(access.player, MusicRow.getRow("dbrow.music_children_of_the_sun"))
@@ -363,58 +373,80 @@ constructor(
         }
     }
 
-    override suspend fun interrogation(access: ProtectedAccess) {
+    override suspend fun interrogation(access: ProtectedAccess): Boolean {
         access.ifCloseChat()
-        music.unlockAndPlay(access.player, MusicRow.getRow("dbrow.music_the_burning_sun"))
+        val region = regionRepo.add(CELL_TEMPLATE) ?: return false
+        regionRepo.protect(region)
+
+        val scene = SceneRegion(region)
         val player = access.player
-        val cast = RoofCast(npcRepo, collision)
+        val cast = ArrayList<Npc>(3)
+        fun actor(type: String, tile: CoordGrid, faceAt: CoordGrid): Npc =
+            spawn(type, scene[tile], scene[faceAt], lifespan = Int.MAX_VALUE).also {
+                it.respawns = false
+                cast += it
+            }
+
         val steps = CotsPlaces.CellItzlaSteps
-        access.lockedScene(
-            vantage = CotsPlaces.CellPlayerStart,
-            faceAt = CotsPlaces.CellPlayerStart.translateZ(-1),
-            camera = CotsPlaces.CellCamera,
-            returnTo = CotsPlaces.RoofArrival,
-            underFade = {
-                cast.bandit?.faceSquare(CotsPlaces.CellBanditFacing)
-                cast.tobyn?.let { cast.place(it, CotsPlaces.CellTobyn, CotsPlaces.CellTobynFacing) }
-                cast.itzla?.let { cast.place(it, steps[0], steps[0].translateZ(-2)) }
-                player.showSceneLocs(CotsPlaces.CellCutaway + CotsPlaces.CellGateClosed)
-            },
-            teardown = {
-                player.restoreSceneLocs(
-                    CotsPlaces.CellCutaway + CotsPlaces.CellGateClosed + CotsPlaces.CellGateOpenLeaf,
-                    locRepo,
-                )
-                cast.restore()
-            },
-        ) {
-            cast.itzla?.let { cast.place(it, steps[1]) }
-            openCellGate()
-            player.showSceneLocs(listOf(CotsPlaces.CellGateGone, CotsPlaces.CellGateOpenLeaf))
-            soundSynth(GateSound)
-            delay(1)
-            walk(CotsPlaces.CellPlayerSteps[0])
-            cast.itzla?.let { cast.place(it, steps[2]) }
-            delay(1)
-            walk(CotsPlaces.CellPlayerSteps[1])
-            cast.itzla?.faceSquare(CotsPlaces.CellItzlaFacing)
-            delay(1)
-            walk(CotsPlaces.CellPlayerSteps[2])
-            delay(1)
-            faceSquare(CotsPlaces.RoofCell)
-            player.showSceneLocs(listOf(CotsPlaces.CellGateClosed, CotsPlaces.CellGateLeafGone))
-            startDialogue {
-                interrogationInCell(
-                    wrapUp = { cast.itzla?.faceSquare(CotsPlaces.CellPlayerSteps[2]) }
-                )
+        val playerSteps = CotsPlaces.CellPlayerSteps
+        lateinit var itzla: Npc
+        try {
+            music.unlockAndPlay(player, MusicRow.getRow("dbrow.music_the_burning_sun"))
+            access.lockedScene(
+                vantage = scene[CotsPlaces.CellPlayerStart],
+                faceAt = scene[CotsPlaces.CellPlayerStart.translateZ(-4)],
+                camera = scene.map(CotsPlaces.CellCamera),
+                returnTo = CotsPlaces.RoofArrival,
+                underFade = {
+                    player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = CotsPlaces.RoofArrival.packed
+                    actor("npc.vmq1_guard_sergeant_cutscene", CotsPlaces.CellTobyn, CotsPlaces.CellTobynFacing)
+                    itzla = actor(CotsNpc.ItzlaCutscene, steps[0], steps[0].translateZ(-2))
+                    actor("npc.vmq1_bandit_4_cutscene", CotsPlaces.RoofCell, CotsPlaces.CellBanditFacing)
+
+                    val gate = scene[CotsPlaces.CellGate]
+                    locRepo.findExact(gate, cellGateType)?.let {
+                        locRepo.del(it, Int.MAX_VALUE)
+                    }
+                    changeLoc(scene, CotsPlaces.CellGateClosed)
+                    for (wall in CotsPlaces.CellCutaway) changeLoc(scene, wall)
+                },
+            ) {
+                itzla.telejump(collision, scene[steps[1]])
+                changeLoc(scene, CotsPlaces.CellGateOpenLeaf)
+                changeLoc(scene, CotsPlaces.CellGateGone)
+                soundSynth("synth.iron_door_open")
+                delay(1)
+                walk(scene[playerSteps[0]])
+                itzla.telejump(collision, scene[steps[2]])
+                delay(1)
+                walk(scene[playerSteps[1]])
+                itzla.faceSquare(scene[CotsPlaces.CellItzlaFacing])
+                delay(1)
+                walk(scene[playerSteps[2]])
+                delay(1)
+                faceSquare(scene[CotsPlaces.RoofCell])
+                changeLoc(scene, CotsPlaces.CellGateLeafGone)
+                changeLoc(scene, CotsPlaces.CellGateClosed)
+                soundSynth("synth.iron_door_close")
+                startDialogue {
+                    interrogationInCell(wrapUp = { itzla.faceSquare(scene[playerSteps[2]]) })
+                }
+            }
+        } finally {
+            try {
+                for (npc in cast) despawn(npc)
+            } finally {
+                if (!RegionRegistry.inWorkingArea(player.coords)) {
+                    player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
+                }
+                regionRepo.unprotect(region)
             }
         }
+        return true
     }
 
-    private fun openCellGate() {
-        val type = ServerCacheManager.getObject(CellGateType) ?: return
-        val gate = locRepo.findExact(CotsPlaces.CellGate, type) ?: return
-        locRepo.del(gate, CellGateOpenTicks)
+    private fun changeLoc(scene: SceneRegion, loc: SceneLoc) {
+        locRepo.add(scene[loc.coords], loc.scene, Int.MAX_VALUE, LocAngle[loc.angle], LocShape[loc.shape])
     }
 
     private suspend fun ProtectedAccess.awaitArrival(dest: CoordGrid) {
@@ -431,9 +463,14 @@ constructor(
         camLookAtV3(camera.lookAt, camera.lookAtHeight, camera.rate, camera.rate2)
     }
 
-    private fun spawn(type: String, coords: CoordGrid, facing: CoordGrid? = null): Npc {
+    private fun spawn(
+        type: String,
+        coords: CoordGrid,
+        facing: CoordGrid? = null,
+        lifespan: Int = SceneLifespan,
+    ): Npc {
         val npc = Npc(type, coords)
-        npcRepo.add(npc, SceneLifespan)
+        npcRepo.add(npc, lifespan)
         npc.noneMode()
         npc.moveRestrict = MoveRestrict.PassThru
         facing?.let(npc::faceSquare)
@@ -449,33 +486,17 @@ constructor(
     private companion object {
         const val SceneLifespan = 400
         const val ArrivalTicks = 8
-        const val CellGateOpenTicks = 4
-        const val CellGateType = "loc.vmq1_prisondoor"
-        const val GateSound = "synth.iron_door_open"
-    }
-}
 
-internal class RoofCast(npcRepo: NpcRepository, private val collision: CollisionFlagMap) {
-    private val nearby =
-        npcRepo.findAll(ZoneKey.from(CotsPlaces.RoofCell), zoneRadius = 1).toList()
-
-    val bandit: Npc? = nearby.firstOrNull { it.isType(CotsNpc.CellBandit) }
-    val tobyn: Npc? = nearby.firstOrNull { it.isType(CotsNpc.TobynRoofBase) }
-    val itzla: Npc? = nearby.firstOrNull { it.isType(CotsNpc.ItzlaBase) }
-
-    fun place(npc: Npc, coords: CoordGrid, facing: CoordGrid? = null) {
-        if (!npc.isSlotAssigned) {
-            return
+        val CELL_TEMPLATE = RegionTemplate.create {
+            for (level in 0..3) {
+                for (x in 0..12) {
+                    for (z in 0..12) {
+                        if (level > 0 && (z == 11 && x >= 6 || z == 10 && x == 12)) continue
+                        this[x, z, level] = ZoneKey(394 + x, 428 + z, level)
+                    }
+                }
+            }
         }
-        npc.resetFaceEntity()
-        npc.telejump(collision, coords)
-        facing?.let(npc::faceSquare)
-    }
-
-    fun restore() {
-        bandit?.let { place(it, CotsPlaces.RoofCell, CotsPlaces.RoofCell.translateX(-1)) }
-        tobyn?.let { place(it, CotsPlaces.RoofTobyn, CotsPlaces.RoofTobyn.translateX(1)) }
-        itzla?.let { place(it, CotsPlaces.RoofItzla, CotsPlaces.RoofItzla.translateX(-1)) }
     }
 }
 
