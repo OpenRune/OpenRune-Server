@@ -137,7 +137,7 @@ constructor(
     }
 
     private fun addEntity(shoal: Shoal): WorldEntity {
-        val template = RegionTemplate.create { this[0, 0, 0] = ZoneKey.from(shoal.centre) }
+        val template = RegionTemplate.create { this[0, 0, 0] = TEMPLATE_ZONE }
         val region = checkNotNull(regionRepo.addWorldEntity(template)) { "No region left for a shoal" }
         for (x in 0 until ZONE_LENGTH) {
             for (z in 0 until ZONE_LENGTH) {
@@ -153,8 +153,7 @@ constructor(
                 zoneLength = 1,
                 deckCentreX = DECK_CENTRE,
                 deckCentreZ = DECK_CENTRE,
-                // UNVERIFIED: nothing of its own under the shoal, so the sea it swims in shows.
-                templateZones = emptyMap(),
+                templateZones = mapOf(ZoneKey(0, 0, 0) to TEMPLATE_ZONE),
                 fineX = shoal.centre.x * WorldEntity.FINE_PER_TILE,
                 fineZ = shoal.centre.z * WorldEntity.FINE_PER_TILE,
                 level = 0,
@@ -426,8 +425,9 @@ constructor(
         /** The fish in a shoal, as counted in a live capture of a krill shoal. */
         public const val FISH_COUNT: Int = 10
 
-        /** UNVERIFIED: the cache's one entity type that isn't a boat and takes clicks on what it carries. */
+        /** The entity type and the zone it's built from, as in a live capture of a krill shoal. */
         private const val ENTITY_TYPE = 4
+        private val TEMPLATE_ZONE: ZoneKey = ZoneKey(483, 777, 0)
         private const val NO_OWNER = 0
         private const val ZONE_LENGTH = 8
 
