@@ -24,7 +24,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -335,7 +335,7 @@ constructor(
     }
 
     private fun Player.resolve(trap: Trap, npc: Npc, creature: Creature) {
-        val level = statBase(HUNTER)
+        val level = stat(HUNTER)
         val chance =
             GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
                 (if (trap.baited) BAIT_BONUS else 0) +
@@ -362,14 +362,15 @@ constructor(
         worldRepo.soundArea(trap.coords, synth)
     }
 
-    internal fun catchWithoutLure(trap: Trap, creature: Creature, loc: String) {
-        if (trap.state != TrapState.Set) return
+    internal fun catchWithoutLure(trap: Trap, creature: Creature, loc: String): Boolean {
+        if (traps[trap.coords] !== trap || trap.state != TrapState.Set) return false
         trap.approach = null
         trap.creature = creature
         locRepo.del(trap.loc, Int.MAX_VALUE)
         trap.loc = placeLoc(trap.coords, loc)
         trap.state = TrapState.Full
         trap.stateCycle = clock.cycle
+        return true
     }
 
     private fun Player.settle(trap: Trap) {

@@ -2,6 +2,7 @@ package org.rsmod.content.skills.hunter
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -10,8 +11,10 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
@@ -22,10 +25,11 @@ import org.rsmod.map.CoordGrid
 class BoxSnareTrapTest {
     private val f = HunterFixture()
     private val objRepo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
+    private val locRepo = mockk<LocRepository>(relaxed = true)
     private val places = mockk<HunterTrapPlaces> { every { refusal(any()) } returns null }
     private val script =
         HunterTrapScript(
-            mockk(relaxed = true),
+            locRepo,
             mockk(relaxed = true),
             objRepo,
             mockk(relaxed = true),
@@ -162,6 +166,20 @@ class BoxSnareTrapTest {
         assertEquals(1L, f.total(snare.item))
         assertEquals(0L, groundTotal())
         assertEquals(0, traps.size)
+    }
+
+    @Test
+    fun `a rabbit snare that collapses before the rabbit comes catches nothing and drops once`() {
+        val rabbitSnare = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").first { it.item == "obj.hunting_snare" }
+        val rabbit = rabbitSnare.creatures.first()
+        val trap = HunterTrapScript.Trap(f.player.uid, rabbitSnare, tile, LocInfo(0, tile, LocEntity(0)), HunterTrapScript.TrapState.Set, null, -1)
+        traps[tile] = trap
+        script.javaClass.getDeclaredMethod("trapTick", Player::class.java).apply { isAccessible = true }.invoke(script, f.player)
+        assertEquals(0, traps.size)
+        assertEquals(false, script.catchWithoutLure(trap, rabbit, rabbit.trappingLocs.first()))
+        verify(exactly = 0) { locRepo.add(any<CoordGrid>(), any<String>(), any(), any(), any(), any()) }
+        val dropped = objRepo.findAll(tile).filter { it.type == rabbitSnare.itemType.id }.sumOf { it.count }
+        assertEquals(1, dropped)
     }
 
     companion object {

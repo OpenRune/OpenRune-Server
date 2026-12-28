@@ -72,7 +72,7 @@ constructor(
         delay((travelCycles + 29) / 30)
         val creature = kind.creatures.firstOrNull() ?: return
         val mirrored = end.x < start.x || end.z < start.z
-        traps.catchWithoutLure(snare, creature, creature.trappingLocs[if (mirrored) 1 else 0])
+        if (!traps.catchWithoutLure(snare, creature, creature.trappingLocs[if (mirrored) 1 else 0])) return
         worldRepo.locAnim(snare.loc, CAPTURE_SEQS[random.of(CAPTURE_SEQS.size)])
     }
 

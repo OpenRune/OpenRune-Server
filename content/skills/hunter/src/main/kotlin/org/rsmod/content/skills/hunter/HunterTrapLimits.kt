@@ -25,8 +25,7 @@ class HunterTrapLimits {
     internal fun canLay(player: Player, areas: AreaChecker): Boolean {
         val limit = limit(player, areas)
         if (count(player) < limit) return true
-        val amount = if (limit == 1) "one trap" else "$limit traps"
-        player.mes("You may set up only $amount at a time at your Hunter level.")
+        player.mes("You may set up only $limit traps at a time at your Hunter level.")
         return false
     }
 }
