@@ -85,6 +85,7 @@ constructor(
     private val areas: AreaChecker,
     private val random: GameRandom,
     private val clock: MapClock,
+    private val rumours: HunterRumours,
     private val pets: PetRewards,
     private val limits: HunterTrapLimits,
     private val places: HunterTrapPlaces,
@@ -272,6 +273,7 @@ constructor(
         removeTrap(trap)
         for ((obj, count) in items) invAdd(inv, obj, count)
         statAdvance(HUNTER, creature.xp)
+        rumours.onCatch(player, creature.npcs.first())
         mes("You dismantle the trap.", ChatType.Spam)
         mes(creature.caughtText, ChatType.Spam)
         lootTracker.track(player, trap.kind.lootSource, loot)

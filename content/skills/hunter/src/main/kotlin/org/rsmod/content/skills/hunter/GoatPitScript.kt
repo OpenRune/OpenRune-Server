@@ -63,6 +63,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val lootTracker: HunterLootTracker,
     private val collision: CollisionFlagMap,
+    private val rumours: HunterRumours,
     private val pets: PetRewards,
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
@@ -285,6 +286,7 @@ constructor(
             }
             lootTracker.track(player, RULES.lootSource, listOf(loot to 1))
             statAdvance(HUNTER, harvestXp(statBase(HUNTER)).toDouble())
+            rumours.onCatch(player, GOAT)
             // UNVERIFIED: the pet is rolled for each goat cleared (guess; the wiki has the rate alone)
             pets.rollSkillingPet(player, PET, HUNTER, PET_BASE)
             player.setInPit(vars[IN_PIT] - 1)

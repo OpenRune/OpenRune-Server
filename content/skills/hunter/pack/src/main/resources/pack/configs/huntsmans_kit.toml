@@ -1,0 +1,7 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.huntsmans_kit"
+inherit = "inv.huntsmans_kit"
+scope = "Perm"
+protect = false
+runWeight = false

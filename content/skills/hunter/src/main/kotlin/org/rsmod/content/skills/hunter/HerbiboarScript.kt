@@ -39,6 +39,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
+    private val rumours: HunterRumours,
     private val pets: PetRewards,
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
@@ -200,6 +201,7 @@ constructor(
         resetAnim()
         giveHerbs()
         soundSynth(ESCAPE_SYNTH)
+        rumours.onCatch(player, HERBIBOAR)
         // UNVERIFIED: the loot tracker is not sent the pet (guess).
         if (random.of(HERBI_RATE) == 0) pets.give(player, HERBI)
         longQueueAccelerate(BURROWED_QUEUE, ESCAPE_TICKS)

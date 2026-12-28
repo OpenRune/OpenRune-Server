@@ -51,6 +51,7 @@ constructor(
     private val playerRepo: PlayerRepository,
     private val worldQueues: WorldQueueList,
     private val areas: AreaChecker,
+    private val rumours: HunterRumours,
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -107,8 +108,13 @@ constructor(
         if (BUTTERFLY_JAR in inv && invReplace(inv, BUTTERFLY_JAR, 1, row.jar.internalName).success) {
             // UNVERIFIED: the words, and that a catch into a jar shows and sounds as the swing alone (guess)
             mes("You manage to catch the ${row.name}.", ChatType.Spam)
-            return
+        } else {
+            release(row)
         }
+        rumours.onCatch(player, row.creature.gameval)
+    }
+
+    private fun ProtectedAccess.release(row: HunterButterfliesRow) {
         player.applyEffect(row)
         restoreRunEnergy(row.runPercent)
         spotanim(row.caughtSpotanim, RELEASE_DELAY, RELEASE_HEIGHT)

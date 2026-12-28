@@ -35,6 +35,7 @@ class NetTrapTest {
             HunterTrapLimits(),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val traps: HashMap<CoordGrid, NetTrapScript.NetTrap> = f.field(script, "traps")
     private val tree = f.field<List<NetTrapScript.Tree>>(script, "trees").first { it.name == "tecu salamander" }

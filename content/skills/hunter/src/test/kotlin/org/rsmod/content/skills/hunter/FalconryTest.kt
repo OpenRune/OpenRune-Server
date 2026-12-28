@@ -41,6 +41,7 @@ class FalconryTest {
             HunterBones(emptySet(), mockk()),
             ObjRepository(MapClock(100), registry),
             HunterLootTracker(),
+            mockk(relaxed = true),
         )
     private val flights: HashMap<PlayerUid, MutableList<FalconryScript.Flight>> = f.field(script, "flights")
     private val kebbits: List<FalconryScript.Kebbit> = f.field(script, "kebbits")

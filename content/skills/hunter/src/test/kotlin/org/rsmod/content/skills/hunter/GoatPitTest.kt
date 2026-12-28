@@ -25,6 +25,7 @@ class GoatPitTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
 
     private fun goats(count: Int) {

@@ -36,6 +36,7 @@ class HerbiboarTest {
             mockk(relaxed = true),
             fixed,
             mockk(relaxed = true),
+            mockk(relaxed = true),
             HunterLootTracker(),
         )
     private val npc = mockk<Npc>(relaxed = true)

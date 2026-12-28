@@ -57,6 +57,7 @@ constructor(
     private val random: GameRandom,
     private val clock: MapClock,
     private val npcList: NpcList,
+    private val rumours: HunterRumours,
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, Deadfall>()
@@ -187,6 +188,7 @@ constructor(
         soundSynth(CHECK_SYNTH)
         // UNVERIFIED: the two lines (Leagues captures only, normal worlds have the first for a snare; a guess for the wild, barb-tailed and prickly kebbits)
         mes("You dismantle the trap.", ChatType.Spam)
+        rumours.onCatch(player, creature.npc)
         mes("You've caught ${creature.article} ${creature.name}.", ChatType.Spam)
     }
 
@@ -377,6 +379,7 @@ constructor(
 
     internal class Creature(row: HunterDeadfallsRow) {
         val name: String = row.name
+        val npc: String = row.npcGameval
         val npcId: Int = row.npc.id
         val level: Int = row.level
         val xp: Double = row.xpTenths / 10.0
