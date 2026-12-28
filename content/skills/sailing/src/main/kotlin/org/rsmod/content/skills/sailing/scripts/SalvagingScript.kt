@@ -368,7 +368,7 @@ constructor(
 
     /** What sorting one of [type]'s salvages gives: its finds go into the inventory, or on the ground. */
     private fun ProtectedAccess.rollFinds(type: WreckType): List<ReceivedLoot> {
-        val table = checkNotNull(dropRegistry.forLoc(type.active)) { "No drop table for ${type.salvage}" }
+        val table = checkNotNull(dropRegistry.forObj(type.salvage)) { "No drop table for ${type.salvage}" }
         return loot.give(player, LootSource.Obj(type.salvage), table.roll(player, ArgMap()).toDropList())
     }
 

@@ -373,7 +373,8 @@ Example (bonus drops — from Ancient Zygomite):
 
 1. Create `content/drops/.../tables/monsters/MyNpcDropTable.kt`.
 2. Define a public `val` with `@field:RegisterDropTable` and `@JvmField`.
-3. Set `tableIdentifier`, `npcs(...)`, and at least `mainTable`.
+3. Set `tableIdentifier`, `npcs(...)` (or `objs(...)` for what an item gives, read with
+   `DropTableRegistry.forObj`), and at least `mainTable`.
 4. Build `:content:drops` to verify it compiles.
 
 TOML and Kotlin tables are discovered automatically — no manual registry entry. Do not register the same NPC in both.

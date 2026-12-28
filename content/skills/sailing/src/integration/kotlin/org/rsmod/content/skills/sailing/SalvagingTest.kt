@@ -42,7 +42,7 @@ class SalvagingTest {
             for (type in Salvages.wrecks.values) {
                 assertEquals(7, type.success.size) { type.key }
                 assertTrue(Salvages.sites.any { it.type == type }) { type.key }
-                val table = checkNotNull(drops.forLoc(type.active)) { "No table for ${type.key}" }
+                val table = checkNotNull(drops.forObj(type.salvage)) { "No table for ${type.key}" }
                 assertEquals(type.salvageName, table.tableIdentifier)
                 repeat(500) {
                     for (drop in table.roll(player, ArgMap()).toDropList().filter { !it.isNothing }) {
@@ -55,7 +55,7 @@ class SalvagingTest {
     @Test
     fun GameTestState.`a sailors' amulet isn't found by a player who has one`() =
         runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
-            val table = checkNotNull(drops.forLoc("loc.sailing_merchant_shipwreck"))
+            val table = checkNotNull(drops.forObj("obj.sailing_merchant_shipwreck_salvage"))
             fun amulets(): Int =
                 (1..5000).count { table.roll(player, ArgMap()).toDropList().any { it.obj == AMULET } }
             player.clearAllInvs()
