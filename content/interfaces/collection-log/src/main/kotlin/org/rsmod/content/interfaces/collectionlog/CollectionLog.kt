@@ -33,6 +33,9 @@ public object CollectionLog {
         grant(player, obj.asRSCM(RSCMType.OBJ), count)
     }
 
+    /** Whether [obj] has a place in the collection log. */
+    public fun logs(obj: String): Boolean = CollectionLogItems.contains(obj.asRSCM(RSCMType.OBJ))
+
     public fun grant(player: Player, objId: Int, count: Int = 1) {
         if (count <= 0) {
             return

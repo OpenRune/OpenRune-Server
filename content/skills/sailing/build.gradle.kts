@@ -24,6 +24,7 @@ dependencies {
     integrationImplementation(libs.mockk)
     integrationImplementation(projects.api.account)
     integrationImplementation(projects.api.attr)
+    integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.db)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.registry)

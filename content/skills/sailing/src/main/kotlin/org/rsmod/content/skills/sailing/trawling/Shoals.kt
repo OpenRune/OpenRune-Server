@@ -23,12 +23,14 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * One shoal out at sea: the ripples npc that shows it and the clickbox loc its Rod-fish is on,
- * both [SIZE] tiles across, swimming its [route] round and round.
+ * both [SIZE] tiles across, and the fish that wander inside them, swimming its [route] round and
+ * round.
  */
 public class Shoal(public val route: ShoalRoute, public val path: List<CoordGrid>, public val stopsAt: IntArray) {
     /** The kind it is now: its route's, or a mixed shoal for a couple of stops. */
     public var kind: ShoalKind = route.kind
     public var npc: Npc? = null
+    public val fish: MutableList<Npc> = ArrayList()
     public var loc: LocInfo? = null
 
     /** Its place on [path]: the tile its centre is on. */
@@ -123,9 +125,21 @@ constructor(
         npc.mode = NpcMode.None
         npcRepo.add(npc, Int.MAX_VALUE)
         shoal.npc = npc
+        repeat(FISH_COUNT) { shoal.fish += spawnFish(shoal) }
         placeLoc(shoal)
         return shoal
     }
+
+    private fun spawnFish(shoal: Shoal): Npc {
+        val fish = Npc(WANDERING_FISH, randomSpot(shoal))
+        fish.moveRestrict = MoveRestrict.BlockedNormal
+        fish.mode = NpcMode.None
+        npcRepo.add(fish, Int.MAX_VALUE)
+        return fish
+    }
+
+    /** Somewhere for a fish inside the shoal's tiles. */
+    private fun randomSpot(shoal: Shoal): CoordGrid = shoal.southWest.translate(random.of(0, FISH_ROOM), random.of(0, FISH_ROOM))
 
     /** The shoal within [range] tiles of [coords] (on level 0), the nearest first. */
     public fun near(coords: CoordGrid, range: Int): Shoal? =
@@ -152,6 +166,7 @@ constructor(
         } else {
             swim(shoal, npc)
         }
+        wander(shoal)
         if (shoal.nextDepthAnim-- <= 0) {
             playDepth(shoal)
         }
@@ -162,18 +177,33 @@ constructor(
         if (shoal.progress >= 1.0) {
             shoal.progress -= 1.0
             shoal.index = (shoal.index + 1) % shoal.path.size
-            val to = shoal.southWest
-            if (abs(npc.coords.x - to.x) > 2 || abs(npc.coords.z - to.z) > 2) {
-                // Something it won't swim over: on to its path's tile.
-                npc.telejump(collision, to)
-            } else {
-                npc.walk(to)
-            }
+            move(npc, shoal.southWest, reach = 2)
             placeLoc(shoal)
             val stop = shoal.stopsAt.indexOf(shoal.index)
             if (stop >= 0) {
                 arrive(shoal, stop)
             }
+        }
+    }
+
+    /** Each fish swims to a new spot in the shoal now and then, and whenever the shoal leaves it behind. */
+    private fun wander(shoal: Shoal) {
+        val sw = shoal.southWest
+        for (fish in shoal.fish) {
+            fish.mode = NpcMode.None
+            val inside = fish.coords.x - sw.x in 0..FISH_ROOM && fish.coords.z - sw.z in 0..FISH_ROOM
+            if (!inside || random.of(FISH_WANDER_TICKS) == 0) {
+                move(fish, randomSpot(shoal), reach = Shoal.SIZE)
+            }
+        }
+    }
+
+    private fun move(npc: Npc, to: CoordGrid, reach: Int) {
+        if (abs(npc.coords.x - to.x) > reach || abs(npc.coords.z - to.z) > reach) {
+            // Something it won't swim over: on to its path's tile.
+            npc.telejump(collision, to)
+        } else {
+            npc.walk(to)
         }
     }
 
@@ -226,6 +256,7 @@ constructor(
     private fun playDepth(shoal: Shoal) {
         val seq = DEPTH_SEQS.getValue(shoal.depth)
         shoal.npc?.anim(seq)
+        shoal.fish.forEach { it.anim(seq) }
         val ticks = ServerCacheManager.getAnim(seq.asRSCM(RSCMType.SEQ))?.tickDuration ?: 0
         shoal.nextDepthAnim = if (ticks > 0) ticks else DEPTH_REPLAY_TICKS
     }
@@ -240,6 +271,7 @@ constructor(
         for (shoal in all) {
             shoal.loc?.let { locRepo.del(it, Int.MAX_VALUE) }
             shoal.npc?.let { npcRepo.del(it, Int.MAX_VALUE) }
+            shoal.fish.forEach { npcRepo.del(it, Int.MAX_VALUE) }
         }
         all.clear()
     }
@@ -351,6 +383,16 @@ constructor(
 
     public companion object {
         public const val RIPPLES: String = "npc.sailing_shoal_ripples"
+        public const val WANDERING_FISH: String = "npc.sailing_shoal_wandering_fish"
+
+        /** The fish in a shoal, as counted in a live capture of a krill shoal. */
+        public const val FISH_COUNT: Int = 10
+
+        /** A fish is 2 tiles across, so this far from the shoal's corner it is still inside. */
+        private const val FISH_ROOM = Shoal.SIZE - 2
+
+        /** UNVERIFIED: a fish swims on once in this many ticks. */
+        private const val FISH_WANDER_TICKS = 5
         private const val SNAP_RANGE = 12
         private const val SEARCH_MARGIN = 48
         private const val DEPTH_REPLAY_TICKS = 8

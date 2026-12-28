@@ -69,7 +69,7 @@ constructor(
         for (loc in CHUM_STATION_LOCS) {
             val advanced = "advanced" in loc || "spreader" in loc
             onOpLoc1(loc) { toggleChum(loc, advanced) }
-            for (fish in Trawling.KINDS.flatMap { it.fish }.map { it.first }.distinctBy { it.obj }) {
+            for (fish in Trawling.FISH) {
                 onOpLocU(loc, fish.obj) { cutFishToOffcuts(fish.obj, advanced) }
             }
         }
