@@ -31,6 +31,7 @@ dependencies {
     integrationImplementation(projects.api.generated)
     integrationImplementation(projects.content.quest)
     integrationImplementation(projects.content.interfaces.bank)
+    integrationImplementation(projects.content.interfaces.logoutTab)
     integrationImplementation(projects.content.interfaces.omnishop)
     integrationImplementation(projects.content.other.consumables)
     integrationImplementation(projects.content.drops)

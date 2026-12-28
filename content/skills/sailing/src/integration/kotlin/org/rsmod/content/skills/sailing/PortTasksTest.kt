@@ -7,13 +7,15 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
-import kotlin.random.Random
+import dtx.core.ArgMap
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
@@ -21,7 +23,6 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.porttasks.PortTask
 import org.rsmod.content.skills.sailing.porttasks.PortTaskCargo
 import org.rsmod.content.skills.sailing.porttasks.PortTaskData
-import org.rsmod.content.skills.sailing.porttasks.PortTaskRewards
 import org.rsmod.content.skills.sailing.porttasks.PortTaskSlot
 import org.rsmod.content.skills.sailing.porttasks.PortTaskType
 import org.rsmod.content.skills.sailing.porttasks.PortTasks
@@ -36,32 +37,34 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class PortTasksTest {
     @Test
-    fun GameTestState.`the cache's port tasks and their rewards resolve`() = runGameTest {
-        val courier = PortTasks.all.filter { it.type == PortTaskType.Courier && it.real }
-        assertTrue(courier.size > 50)
-        for (task in courier) {
-            assertTrue(task.crate > 0) { "${task.name} has no crate" }
-            assertTrue(task.amount > 0) { "${task.name} has no amount" }
-            assertNotNull(task.cargoPort)
-            assertNotNull(task.destination)
-            assertTrue(task.xp > 0) { "${task.name} has no XP" }
+    fun GameTestState.`the cache's port tasks and their rewards resolve`() =
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
+            val courier = PortTasks.all.filter { it.type == PortTaskType.Courier && it.real }
+            assertTrue(courier.size > 50)
+            for (task in courier) {
+                assertTrue(task.crate > 0) { "${task.name} has no crate" }
+                assertTrue(task.amount > 0) { "${task.name} has no amount" }
+                assertNotNull(task.cargoPort)
+                assertNotNull(task.destination)
+                assertTrue(task.xp > 0) { "${task.name} has no XP" }
+            }
+            for (board in PortTaskData.boards.keys) {
+                assertTrue(PortTasks.pool(board).size >= PortTasks.BOARD_SIZE) { "$board's pool is short" }
+            }
+            for (bag in PortTaskData.coinBags) {
+                assertNotNull(ServerCacheManager.getItem(bag.asRSCM(RSCMType.OBJ)))
+            }
+            // The other size and port pairs have no loot on the Wiki.
+            val awarded = PortTaskData.rewardBags.values.flatten().mapNotNull(drops::forObj)
+            assertEquals(95, awarded.size)
+            for (table in awarded) {
+                repeat(100) {
+                    val drop = table.roll(player, ArgMap()).toDropList().single()
+                    assertNotNull(ServerCacheManager.getItem(drop.obj.asRSCM(RSCMType.OBJ)))
+                    assertTrue(drop.count.first > 0)
+                }
+            }
         }
-        for (board in PortTaskData.boards.keys) {
-            assertTrue(PortTasks.pool(board).size >= PortTasks.BOARD_SIZE) { "$board's pool is short" }
-        }
-        val objs =
-            PortTaskData.coinBags +
-                PortTaskData.rewardBags.values.flatten() +
-                PortTaskData.rewardTiers.flatMap { tier -> tier.shared + tier.local.values.flatten() }.map { it.obj }
-        for (obj in objs.toSet()) {
-            assertNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
-        }
-        val awarded = PortTaskData.rewardBags.values.flatten().filter(PortTaskRewards::hasLoot)
-        assertTrue(awarded.size > 50)
-        for (bag in awarded) {
-            assertNotNull(PortTaskRewards.roll(bag, Random(1)))
-        }
-    }
 
     @Test
     fun GameTestState.`a notice board's task is accepted into a free slot`() =
@@ -113,10 +116,12 @@ class PortTasksTest {
             val xp = player.statMap.getFineXP("stat.sailing")
             PortTasks.setSlot(player, 0, PortTaskSlot(task.id, task.amount, task.amount - 1))
             PortTaskCargo.carry(player, task.crate, 0)
+            assertEquals(1, player.vars["varbit.port_task_last_cargo_taken"])
             player.opLoc1(ledger(destination))
             advanceUntil({ PortTasks.slot(player, 0)?.delivered == task.amount }, timeoutTicks = 10)
-            // The last crate counts on its own tick, still in hand.
+            // The last crate counts on its own tick, no slot's any more but still in hand.
             assertEquals(task.crate, PortTasks.heldCrate(player))
+            assertEquals(0, player.vars["varbit.port_task_last_cargo_taken"])
             assertEquals(1, player.vars["varbit.sailing_carrying_cargo"])
             assertEquals(listOf(LAST_CRATE_SOUND_DELAY), soundDelays("synth.put_down"))
             assertTrue(soundDelays("synth.sailing_coins_02").isEmpty())
@@ -125,6 +130,7 @@ class PortTasksTest {
             // The next tick takes it, clears the task and pays.
             advance(1)
             assertNull(PortTasks.heldCrate(player))
+            assertEquals(0, player.vars["varbit.port_task_last_cargo_taken"])
             assertEquals(0, player.vars["varbit.sailing_carrying_cargo"])
             assertEquals(1, soundDelays("synth.sailing_coins_02").size)
             assertTrue(soundDelays("synth.put_down").isEmpty())
@@ -138,7 +144,7 @@ class PortTasksTest {
                 client.filterIsInstance<RunClientScript>().filter { it.id in LOOT_SCRIPTS }.also { scripts ->
                     assertEquals(LOOT_SCRIPTS, scripts.map { it.id })
                 }.map { it.values }
-            assertEquals(LOOT_SOURCE_PORT_TASKS, source[0])
+            assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], LOOT_SOURCE_TYPE, -1), source)
             assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], bag, 1), loot)
             assertNull(PortTasks.slot(player, 0))
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
@@ -265,8 +271,19 @@ class PortTasksTest {
         }
 
     @Test
+    fun GameTestState.`a port reward bag opens into its table's loot`() =
+        runPortTest {
+            val bag = "obj.port_task_lootsack_t0_ardougne".asRSCM(RSCMType.OBJ)
+            player.inv[0] = InvObj(bag, 1)
+            player.withProtectedAccess { opHeld1(0) }
+            advance(1)
+            assertTrue(player.inv.indices.none { player.inv[it]?.id == bag })
+            assertEquals(1, player.inv.indices.count { player.inv[it] != null })
+        }
+
+    @Test
     fun GameTestState.`a crate taken from the hold stays in the hands down the gangplank`() =
-        runInjectedGameTest(SailingBoats::class, null, SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
+        runInjectedGameTest(SailingBoats::class, LootDependencies(), SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
             boats ->
             boats.sailable = SailableCheck { _, _, level -> level == 0 }
             preparePort()
@@ -291,7 +308,7 @@ class PortTasksTest {
 
     @Test
     fun GameTestState.`a crate goes into a boat's cargo hold and back into the hands`() =
-        runInjectedGameTest(SailingBoats::class, null, SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
+        runInjectedGameTest(SailingBoats::class, LootDependencies(), SailingScript::class, CargoHoldScript::class, PortTaskScript::class) {
             boats ->
             boats.sailable = SailableCheck { _, _, level -> level == 0 }
             preparePort()
@@ -325,7 +342,7 @@ class PortTasksTest {
 
     @Test
     fun GameTestState.`the captain's log shows held tasks and cancels one`() =
-        runGameTest(PortTaskScript::class, SailingLogScript::class) {
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), PortTaskScript::class, SailingLogScript::class) {
             preparePort()
             val task = sarimCourier()
             PortTasks.setSlot(player, 0, PortTaskSlot(task.id, 0, 0))
@@ -383,7 +400,7 @@ class PortTasksTest {
     }
 
     private fun GameTestState.runPortTest(body: GameTestScope.() -> Unit) =
-        runGameTest(PortTaskScript::class) {
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies(), PortTaskScript::class) {
             preparePort()
             body()
         }
@@ -394,6 +411,7 @@ class PortTasksTest {
         val LOOT_SCRIPTS = listOf(7197, SCRIPT_ADD_CUSTOM_LOOT)
         const val LAST_CRATE_SOUND_DELAY = 15
         const val LOOT_SOURCE_PORT_TASKS = 134
+        const val LOOT_SOURCE_TYPE = 15
     }
 }
 

@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.dragonMaterials
 import org.rsmod.content.drops.tables.shared.seaCreaturePreRoll
 import org.rsmod.game.entity.Player
 
@@ -21,7 +22,7 @@ public val orcaDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     npcs = npcs("npc.sailing_orca"),
     preRoll = rsPlayerPrerollTable {
         seaCreaturePreRoll(70, "obj.echo_pearl", bountyDenominator = 35)
-        seaCreaturePreRoll(100, "obj.dragon_sheet", 1..2, bountyDenominator = 50)
+        dragonMaterials(100, sheetWeight = 2)
         seaCreaturePreRoll(75, "obj.nails_dragon", 4..8, bountyCount = 7..11)
     },
     mainTable = rsPlayerWeightedTable(total = 92) {

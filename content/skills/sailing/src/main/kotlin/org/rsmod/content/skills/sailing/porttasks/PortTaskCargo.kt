@@ -52,6 +52,11 @@ public object PortTaskCargo {
         player.setVarbit("varbit.sailing_carrying_cargo", 1)
     }
 
+    /** The crate in the player's hands is delivered, so it's no slot's; it leaves them a tick later. */
+    public fun clearSlot(player: Player) {
+        player.setVarbit("varbit.port_task_last_cargo_taken", 0)
+    }
+
     /** Takes the crate out of the player's hands. */
     public fun putDown(player: Player) {
         if (player.righthand?.id?.let(PortTasks::isCrate) == true) {
@@ -66,7 +71,7 @@ public object PortTaskCargo {
             player.bas = null
         }
         player.rebuildAppearance()
-        player.setVarbit("varbit.port_task_last_cargo_taken", 0)
+        clearSlot(player)
         player.setVarbit("varbit.sailing_carrying_cargo", 0)
     }
 

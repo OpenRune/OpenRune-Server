@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.dragonMaterials
 import org.rsmod.content.drops.tables.shared.seaCreaturePreRoll
 import org.rsmod.game.entity.Player
 
@@ -20,11 +21,9 @@ public val veiledKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
     tableIdentifier = "Veiled kraken Drops",
     npcs = npcs("npc.sailing_veiled_kraken"),
     preRoll = rsPlayerPrerollTable {
-        seaCreaturePreRoll(90, "obj.dragon_sheet", 1..2, bountyDenominator = 45)
+        dragonMaterials(90, sheetWeight = 2)
         seaCreaturePreRoll(500, "obj.dragon_cannon_barrel", bountyDenominator = 250)
-        seaCreaturePreRoll(1850, "obj.sailing_boat_keel_part_dragon")
         seaCreaturePreRoll(1900, "obj.sailing_paint_inky")
-        seaCreaturePreRoll(2100, "obj.sailing_boat_large_keel_part_dragon")
     },
     mainTable = rsPlayerWeightedTable(total = 272) {
         name("Veiled kraken Drops")
