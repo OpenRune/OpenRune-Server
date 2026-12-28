@@ -143,6 +143,41 @@ class CargoHoldTest {
             }
         }
 
+    @Test
+    fun GameTestState.`a tool the client wouldn't show stays in the inventory`() =
+        runHoldTest { boats ->
+            val boat = board(boats)
+            openHold(boat)
+            withPolicy(QuestRequirementMode.AssumeCompleted) {
+                VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 0)
+                player.inv[0] = InvObj(SPYGLASS, 1)
+                depositFirst()
+                assertTrue(SPYGLASS in player.inv)
+
+                val all = ServerCacheManager.fromComponent("component.sailing_boat_cargohold:depositall_inventory")
+                player.ifButton(all, comsub = -1, op = IfButtonOp.Op1)
+                advance(1)
+                assertTrue(SPYGLASS in player.inv)
+            }
+        }
+
+    @Test
+    fun GameTestState.`a deposited tool can be taken back in every quest mode`() =
+        runHoldTest { boats ->
+            openHold(board(boats))
+            for (mode in listOf(QuestRequirementMode.AssumeCompleted, QuestRequirementMode.RespectProgress)) {
+                withPolicy(mode) {
+                    VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 50)
+                    player.inv[0] = InvObj(SPYGLASS, 1)
+                    depositFirst()
+                    assertFalse(SPYGLASS in player.inv)
+
+                    takeTool(Tool.Spyglass)
+                    assertTrue(SPYGLASS in player.inv)
+                }
+            }
+        }
+
     private fun withPolicy(mode: QuestRequirementMode, body: () -> Unit) {
         val previous = QuestRequirements.activePolicy()
         try {
@@ -156,6 +191,12 @@ class CargoHoldTest {
     private fun GameTestScope.takeTool(tool: Tool) {
         val tools = ServerCacheManager.fromComponent("component.sailing_boat_cargohold:tools")
         player.ifButton(tools, comsub = tool.slot, op = IfButtonOp.Op1)
+        advance(1)
+    }
+
+    private fun GameTestScope.depositFirst() {
+        val side = ServerCacheManager.fromComponent("component.sailing_boat_cargohold_side:items")
+        player.ifButton(side, comsub = 0, op = IfButtonOp.Op2)
         advance(1)
     }
 
