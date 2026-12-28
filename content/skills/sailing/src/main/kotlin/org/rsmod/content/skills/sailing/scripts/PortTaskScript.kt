@@ -135,6 +135,7 @@ constructor(
         onPlayerLogout {
             openBoards.remove(player)
             carriers.remove(player)
+            lastTaken.remove(player.userId)
         }
         onEvent<GameLifecycle.StartCycle> { cycle() }
         onEvent<BoatLeft> {
@@ -234,7 +235,7 @@ constructor(
         }
         val chosen =
             when (mode) {
-                TakeMode.Last -> options.firstOrNull { it.first == lastTaken[player] }
+                TakeMode.Last -> options.firstOrNull { it.first == lastTaken[player.userId] }
                 TakeMode.Any -> options.random()
                 TakeMode.Choose -> null
             }
@@ -254,7 +255,8 @@ constructor(
         take(index to slot)
     }
 
-    private val lastTaken = HashMap<Player, Int>()
+    /** The slot of the task each online player last took a crate for, by user id. */
+    private val lastTaken = HashMap<Long, Int>()
 
     /** Each payment's own loot tracker event. */
     private var lootKey = 1
@@ -264,7 +266,7 @@ constructor(
         val task = slot.task ?: return
         val taken = slot.copy(taken = slot.taken + 1)
         PortTasks.setSlot(player, index, taken)
-        lastTaken[player] = index
+        lastTaken[player.userId] = index
         pickupFeedback()
         carry(task.crate, index)
         val name = PortTasks.crateName(task.crate)
@@ -373,7 +375,7 @@ constructor(
     private suspend fun ProtectedAccess.complete(index: Int, task: PortTask) {
         putDown(player)
         settle(index, task)
-        soundSynth(SOUND_COMPLETE)
+        player.afterInventoryUpdates { soundSynth(SOUND_COMPLETE) }
         val obj = RSCM.getReverseMapping(RSCMType.OBJ, task.crate)
         val name = PortTasks.crateName(task.crate)
         val done = if (task.questDelivery) "." else " and complete your courier task!"
@@ -405,8 +407,11 @@ constructor(
         mes(paymentMessage(task, bag, bagInPack))
         if (bag != null && bagInPack) {
             val key = lootKey++
-            ClientScripts.lootTrackerAddCustomSource(player, LOOT_SOURCE_PORT_TASKS, key, LOOT_SOURCE_TYPE)
-            ClientScripts.lootTrackerAddCustomLoot(player, LOOT_SOURCE_PORT_TASKS, key, bag.asRSCM(RSCMType.OBJ), 1)
+            val loot = bag.asRSCM(RSCMType.OBJ)
+            player.afterInventoryUpdates {
+                ClientScripts.lootTrackerAddCustomSource(player, LOOT_SOURCE_PORT_TASKS, key, LOOT_SOURCE_TYPE)
+                ClientScripts.lootTrackerAddCustomLoot(player, LOOT_SOURCE_PORT_TASKS, key, loot, 1)
+            }
         }
     }
 

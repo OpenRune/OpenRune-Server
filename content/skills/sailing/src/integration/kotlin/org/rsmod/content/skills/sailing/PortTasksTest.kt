@@ -13,6 +13,7 @@ import dtx.rs.RSDropTable
 import dtx.rs.objs
 import io.mockk.every
 import io.mockk.mockk
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.game.outgoing.sound.SynthSound
@@ -24,6 +25,7 @@ import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.sailing.porttasks.PortTask
@@ -134,6 +136,8 @@ class PortTasksTest {
             assertTrue(client.filterIsInstance<RunClientScript>().none { it.id == SCRIPT_ADD_CUSTOM_LOOT })
 
             // The next tick takes it, clears the task and pays.
+            player.startInvTransmit(player.inv)
+            player.startInvTransmit(player.worn)
             advance(1)
             assertNull(PortTasks.heldCrate(player))
             assertEquals(0, player.vars["varbit.port_task_last_cargo_taken"])
@@ -152,6 +156,14 @@ class PortTasksTest {
                 }.map { it.values }
             assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], LOOT_SOURCE_TYPE, -1), source)
             assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], bag, 1), loot)
+            // As live: the backpack and equipment, then the loot tracker, then the coins.
+            val sent = client.outgoingMessages
+            val firstScript = sent.indexOfFirst { it is RunClientScript && it.id in LOOT_SCRIPTS }
+            val lastScript = sent.indexOfLast { it is RunClientScript && it.id in LOOT_SCRIPTS }
+            for (inv in listOf(player.inv, player.worn)) {
+                assertTrue(sent.indexOfLast { it is UpdateInvFull && it.inventoryId == inv.type.id } in 0 until firstScript)
+            }
+            assertTrue(sent.indexOfFirst { it is SynthSound && it.id == "synth.sailing_coins_02".asRSCM(RSCMType.SYNTH) } > lastScript)
             assertNull(PortTasks.slot(player, 0))
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
             assertEquals(1, player.vars["varp.port_tasks_completed"])
