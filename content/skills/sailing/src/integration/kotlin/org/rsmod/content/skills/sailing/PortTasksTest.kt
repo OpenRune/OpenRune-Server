@@ -13,6 +13,7 @@ import dtx.rs.RSDropTable
 import dtx.rs.objs
 import io.mockk.every
 import io.mockk.mockk
+import net.rsprot.protocol.game.outgoing.interfaces.IfOpenSub
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
@@ -156,14 +157,20 @@ class PortTasksTest {
                 }.map { it.values }
             assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], LOOT_SOURCE_TYPE, -1), source)
             assertEquals(listOf(LOOT_SOURCE_PORT_TASKS, source[1], bag, 1), loot)
-            // As live: the backpack and equipment, then the loot tracker, then the coins.
+            // As live: the box's text, the backpack and equipment, the loot tracker, the coins, then the box.
             val sent = client.outgoingMessages
             val firstScript = sent.indexOfFirst { it is RunClientScript && it.id in LOOT_SCRIPTS }
             val lastScript = sent.indexOfLast { it is RunClientScript && it.id in LOOT_SCRIPTS }
             for (inv in listOf(player.inv, player.worn)) {
                 assertTrue(sent.indexOfLast { it is UpdateInvFull && it.inventoryId == inv.type.id } in 0 until firstScript)
             }
-            assertTrue(sent.indexOfFirst { it is SynthSound && it.id == "synth.sailing_coins_02".asRSCM(RSCMType.SYNTH) } > lastScript)
+            val coins = sent.indexOfFirst { it is SynthSound && it.id == "synth.sailing_coins_02".asRSCM(RSCMType.SYNTH) }
+            assertTrue(coins > lastScript)
+            val logged = sent.indexOfFirst { it is MessageGame && "complete your courier task!" in it.message }
+            assertTrue(logged in 0 until sent.indexOfFirst { it is UpdateInvFull })
+            val box = sent.indexOfFirst { it is IfOpenSub && it.interfaceId == "interface.objectbox".asRSCM(RSCMType.INTERFACE) }
+            assertTrue(box > coins)
+            assertTrue(player.ui.containsModal("interface.objectbox"))
             assertNull(PortTasks.slot(player, 0))
             assertEquals(xp + task.xp * 10, player.statMap.getFineXP("stat.sailing"))
             assertEquals(1, player.vars["varp.port_tasks_completed"])

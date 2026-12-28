@@ -576,6 +576,38 @@ internal fun Player.ifObjbox(
     eventBus: EventBus,
 ) {
     mes(chatLogText(text), ChatType.Mesbox)
+    ifOpenObjbox(text, obj, zoom, pauseText, eventBus)
+}
+
+/**
+ * Similar to [ifObjbox], but only logs [text] now: the box opens through
+ * [Player.afterInventoryUpdates], if [canOpen] still holds by then, followed by [opened].
+ */
+internal fun Player.ifObjboxAfterInventory(
+    text: String,
+    obj: Int,
+    zoom: Int,
+    pauseText: String,
+    eventBus: EventBus,
+    canOpen: () -> Boolean,
+    opened: () -> Unit,
+) {
+    mes(chatLogText(text), ChatType.Mesbox)
+    afterInventoryUpdates {
+        if (canOpen()) {
+            ifOpenObjbox(text, obj, zoom, pauseText, eventBus)
+            opened()
+        }
+    }
+}
+
+private fun Player.ifOpenObjbox(
+    text: String,
+    obj: Int,
+    zoom: Int,
+    pauseText: String,
+    eventBus: EventBus,
+) {
     ifOpenChat("interface.objectbox", constants.modal_fixedwidthandheight, eventBus)
     objboxSetButtons(this, pauseText)
     if (pauseText.isNotBlank()) {
