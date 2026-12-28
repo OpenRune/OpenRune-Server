@@ -1,5 +1,8 @@
 package org.rsmod.content.skills.sailing.trawling
 
+import org.rsmod.api.table.sailing.SailingShoalRouteRow
+import org.rsmod.api.table.sailing.SailingShoalRow
+import org.rsmod.api.table.sailing.SailingTrawlingFishRow
 import org.rsmod.map.CoordGrid
 
 /** How deep a shoal swims, or a net hangs (0 is a raised net). */
@@ -21,13 +24,15 @@ public enum class Bait {
 }
 
 /**
- * A kind of shoal, from the OSRS Wiki's shoal and raw fish pages: its clickbox loc, the Fishing
- * level, the depths it swims at, how long it stops, its bait, the catch chance (Jagex's charts,
- * out of 256, from the level each step starts at) and what it yields. A mixed shoal's [fish] lists
- * each fish with its weight; a plain shoal's is its own fish.
+ * A kind of shoal: its clickbox loc, the Fishing level, the depths it swims at, how long it stops,
+ * its bait, the catch chance (Jagex's charts, out of 256, from the level each step starts at) and
+ * what it yields. A mixed shoal's [fish] lists each fish with its weight; a plain shoal's is its own
+ * fish.
  */
 public class ShoalKind(
     public val key: String,
+    /** The shoal's clickbox loc. */
+    public val loc: String,
     public val level: Int,
     public val depths: List<Depth>,
     public val stopTicks: Int,
@@ -38,9 +43,9 @@ public class ShoalKind(
     public val rareChance: Int,
     /** One in this many successful net catches is angler's paint. */
     public val paintChance: Int,
+    /** The clickbox loc of the mixed shoal that can stand in for it. */
+    internal val mixedLoc: String?,
 ) {
-    /** The shoal's clickbox loc. */
-    public val loc: String = checkNotNull(CLICKBOXES[key]) { key }
     public val mixed: Boolean = fish.size > 1
 
     /** The net's chance (out of 256) at [level]; a fishing rod's is [ROD_PENALTY] less. */
@@ -54,33 +59,20 @@ public class ShoalKind(
     public companion object {
         /** A fishing rod's chart is 5/256 under the net's for every shoal (Jagex's charts). */
         public const val ROD_PENALTY: Int = 5
-
-        private val CLICKBOXES: Map<String, String> =
-            mapOf(
-                "giant_krill" to "loc.sailing_shoal_clickbox_giant_krill",
-                "haddock" to "loc.sailing_shoal_clickbox_haddock",
-                "yellowfin" to "loc.sailing_shoal_clickbox_yellowfin",
-                "halibut" to "loc.sailing_shoal_clickbox_halibut",
-                "bluefin" to "loc.sailing_shoal_clickbox_bluefin",
-                "marlin" to "loc.sailing_shoal_clickbox_marlin",
-                "shimmering" to "loc.sailing_shoal_clickbox_shimmering",
-                "glistening" to "loc.sailing_shoal_clickbox_glistening",
-                "vibrant" to "loc.sailing_shoal_clickbox_vibrant",
-            )
     }
 }
 
-/** A deep sea fish: its raw item, its Fishing XP for a net's catch, and its rare form. */
+/** A deep sea fish: its raw item, its Fishing XP for a net's catch, its rare form and its crate. */
 public class Fish(
-    public val key: String,
     public val obj: String,
     public val xp: Double,
     public val rare: String,
+    public val crate: String,
 ) {
     /** A rod's catch gives a fifth of the net's XP. */
     public val rodXp: Double = xp / 5
 
-    override fun toString(): String = key
+    override fun toString(): String = obj
 }
 
 /** A trawling net's tier (the Wiki's net table): how deep it reaches and what it catches. */
@@ -200,69 +192,41 @@ public enum class NetSize(
 /** One shoal's route: where it stops, in order, round a loop that takes [lapTicks]. */
 public class ShoalRoute(public val name: String, public val kind: ShoalKind, public val lapTicks: Int, public val stops: List<CoordGrid>)
 
+/** The fish, shoals and routes from the sailing pack, and trawling's rules. */
 public object Trawling {
-    public val KRILL: Fish = Fish("giant_krill", "obj.raw_giant_krill", 112.5, "obj.poh_trophydrop_giant_krill")
-    public val HADDOCK: Fish = Fish("haddock", "obj.raw_haddock", 128.5, "obj.poh_trophydrop_haddock")
-    public val YELLOWFIN: Fish = Fish("yellowfin", "obj.raw_yellowfin", 155.5, "obj.poh_trophydrop_yellowfin")
-    public val HALIBUT: Fish = Fish("halibut", "obj.raw_halibut", 195.5, "obj.poh_trophydrop_halibut")
-    public val BLUEFIN: Fish = Fish("bluefin", "obj.raw_bluefin", 220.5, "obj.poh_trophydrop_bluefin")
-    public val MARLIN: Fish = Fish("marlin", "obj.raw_marlin", 265.5, "obj.poh_trophydrop_marlin")
-    public val FISH: List<Fish> = listOf(KRILL, HADDOCK, YELLOWFIN, HALIBUT, BLUEFIN, MARLIN)
+    public val FISH: List<Fish> by lazy {
+        SailingTrawlingFishRow.all().map { Fish(it.raw.internalName, it.xp / XP_SCALE, it.rare.internalName, it.crate.internalName) }
+    }
 
-    private val SHALLOW = listOf(Depth.Shallow)
-    private val TWO = listOf(Depth.Shallow, Depth.Moderate)
-    private val ALL = listOf(Depth.Shallow, Depth.Moderate, Depth.Deep)
+    public val KINDS: List<ShoalKind> by lazy { SailingShoalRow.all().map { it.toKind() } }
 
-    /** The plain shoals' paint chance; a mixed shoal's is better. */
-    private const val PAINT = 18_000
-    private const val MIXED_PAINT = 16_200
+    public val ROUTES: List<ShoalRoute> by lazy {
+        SailingShoalRouteRow.all().map { ShoalRoute(it.name, kindOfLoc(it.shoal.internalName), it.lapTicks, it.stops) }
+    }
 
-    public val GIANT_KRILL: ShoalKind =
-        ShoalKind("giant_krill", 69, SHALLOW, 150, Bait.Plain, listOf(69 to 26, 70 to 27, 77 to 28, 83 to 29, 90 to 30, 96 to 31), listOf(KRILL to 1), 2_000, PAINT)
-    public val HADDOCK_SHOAL: ShoalKind =
-        ShoalKind("haddock", 73, SHALLOW, 120, Bait.Plain, listOf(73 to 25, 78 to 26, 84 to 27, 90 to 28, 96 to 29), listOf(HADDOCK to 1), 2_000, PAINT)
-    public val YELLOWFIN_SHOAL: ShoalKind =
-        ShoalKind("yellowfin", 79, TWO, 100, Bait.Either, listOf(79 to 24, 81 to 25, 87 to 26, 92 to 27, 97 to 28), listOf(YELLOWFIN to 1), 4_000, PAINT)
-    public val HALIBUT_SHOAL: ShoalKind =
-        ShoalKind("halibut", 83, TWO, 80, Bait.Fine, listOf(83 to 23, 87 to 24, 92 to 25, 97 to 26), listOf(HALIBUT to 1), 4_000, PAINT)
-    public val BLUEFIN_SHOAL: ShoalKind =
-        ShoalKind("bluefin", 87, ALL, 70, Bait.Fine, listOf(87 to 22, 91 to 23, 97 to 24), listOf(BLUEFIN to 1), 6_000, PAINT)
-    public val MARLIN_SHOAL: ShoalKind =
-        ShoalKind("marlin", 91, ALL, 50, Bait.Fine, listOf(91 to 20, 96 to 21), listOf(MARLIN to 1), 6_000, PAINT)
+    public fun kind(key: String): ShoalKind = KINDS.first { it.key == key }
 
-    /*
-     * Mixed shoals take the place of the shoal they replace for two stops: its route, stop timer
-     * and bait (the Wiki), with their own depths, chart and catch.
-     */
-    public val SHIMMERING: ShoalKind =
-        ShoalKind(
-            "shimmering", 69, SHALLOW, 0, Bait.Plain,
-            listOf(69 to 30, 73 to 31, 77 to 32, 82 to 33, 87 to 34, 92 to 35, 97 to 36),
-            listOf(KRILL to 45, HADDOCK to 40, YELLOWFIN to 10, HALIBUT to 5), 1_000, MIXED_PAINT,
-        )
-    public val GLISTENING: ShoalKind =
-        ShoalKind(
-            "glistening", 76, TWO, 0, Bait.Fine,
-            listOf(76 to 27, 77 to 28, 81 to 29, 85 to 30, 89 to 31, 93 to 32, 97 to 33),
-            listOf(YELLOWFIN to 45, HALIBUT to 40, BLUEFIN to 10, MARLIN to 5), 2_000, MIXED_PAINT,
-        )
-    public val VIBRANT: ShoalKind =
-        ShoalKind(
-            "vibrant", 86, ALL, 0, Bait.Fine,
-            listOf(86 to 26, 89 to 27, 93 to 28, 97 to 29),
-            listOf(BLUEFIN to 50, MARLIN to 50), 3_000, MIXED_PAINT,
-        )
-
-    public val KINDS: List<ShoalKind> =
-        listOf(GIANT_KRILL, HADDOCK_SHOAL, YELLOWFIN_SHOAL, HALIBUT_SHOAL, BLUEFIN_SHOAL, MARLIN_SHOAL, SHIMMERING, GLISTENING, VIBRANT)
+    private fun kindOfLoc(loc: String): ShoalKind = KINDS.first { it.loc == loc }
 
     /** The mixed shoal that can stand in for [kind]. */
-    public fun mixedFor(kind: ShoalKind): ShoalKind =
-        when (kind) {
-            GIANT_KRILL, HADDOCK_SHOAL -> SHIMMERING
-            YELLOWFIN_SHOAL, HALIBUT_SHOAL -> GLISTENING
-            else -> VIBRANT
-        }
+    public fun mixedFor(kind: ShoalKind): ShoalKind = kindOfLoc(checkNotNull(kind.mixedLoc) { "$kind has no mixed shoal" })
+
+    private fun SailingShoalRow.toKind(): ShoalKind =
+        ShoalKind(
+            key = key,
+            loc = clickbox.internalName,
+            level = level,
+            depths = depths.map { checkNotNull(Depth.of(it)) },
+            stopTicks = stopTicks,
+            bait = Bait.entries[bait],
+            chart = chart.chunked(2) { (from, chance) -> from to chance },
+            fish = fish.map { obj -> FISH.first { it.obj == obj.internalName } }.zip(fishWeights),
+            rareChance = rareChance,
+            paintChance = paintChance,
+            mixedLoc = mixed?.internalName,
+        )
+
+    private const val XP_SCALE = 10.0
 
     /** A tenth of the stops a shoal leaves turn it into a mixed shoal, for two stops. */
     public const val MIXED_CHANCE: Int = 10
@@ -285,45 +249,7 @@ public object Trawling {
     public const val CRATE_FISH: Int = 10
     public const val EMPTY_CRATE: String = "obj.fish_crate_empty"
 
-    private val CRATES: Map<String, String> =
-        mapOf(
-            "giant_krill" to "obj.fish_crate_giant_krill",
-            "haddock" to "obj.fish_crate_haddock",
-            "yellowfin" to "obj.fish_crate_yellowfin",
-            "halibut" to "obj.fish_crate_halibut",
-            "bluefin" to "obj.fish_crate_bluefin",
-            "marlin" to "obj.fish_crate_marlin",
-        )
-
-    public fun crateOf(fish: Fish): String = checkNotNull(CRATES[fish.key]) { fish.key }
-
     public fun fishOf(obj: String): Fish? = FISH.firstOrNull { it.obj == obj }
-
-    private fun c(x: Int, z: Int) = CoordGrid(x, z, 0)
-
-    /**
-     * Every shoal's route, from the Wiki's route maps (each map's numbered stops, converted from
-     * its region and tile to world tiles). Rainbow Reef's map numbers no stops, so its stops run in
-     * the shortest loop through them; Buccaneers' Haven's has none to go by and isn't here.
-     */
-    public val ROUTES: List<ShoalRoute> =
-        listOf(
-            ShoalRoute("Great Sound", GIANT_KRILL, 1234, listOf(c(1616, 3379), c(1580, 3387), c(1561, 3364), c(1574, 3338), c(1580, 3379), c(1560, 3370), c(1580, 3365))),
-            ShoalRoute("The Simian Sea", GIANT_KRILL, 1196, listOf(c(2764, 2608), c(2782, 2629), c(2806, 2608), c(2839, 2591), c(2829, 2572), c(2795, 2559), c(2787, 2588))),
-            ShoalRoute("Sunset Bay", GIANT_KRILL, 1250, listOf(c(1503, 2949), c(1569, 2936), c(1576, 2904), c(1590, 2872), c(1522, 2896), c(1494, 2888), c(1497, 2921))),
-            ShoalRoute("Turtle Belt", GIANT_KRILL, 1410, listOf(c(2963, 2525), c(2944, 2545), c(2971, 2566), c(2993, 2531), c(3017, 2512), c(2985, 2502), c(2968, 2477), c(2941, 2506))),
-            ShoalRoute("Anglerfish's Light", HADDOCK_SHOAL, 1303, listOf(c(2817, 2377), c(2772, 2411), c(2741, 2378), c(2775, 2340), c(2770, 2314), c(2702, 2324), c(2713, 2419), c(2783, 2431))),
-            ShoalRoute("Misty Sea", HADDOCK_SHOAL, 1687, listOf(c(1521, 2758), c(1599, 2723), c(1483, 2704), c(1594, 2686), c(1587, 2629), c(1519, 2619), c(1443, 2662), c(1387, 2674), c(1409, 2720), c(1429, 2768))),
-            ShoalRoute("Sea of Shells", HADDOCK_SHOAL, 1674, listOf(c(3021, 2306), c(2951, 2313), c(2974, 2365), c(3041, 2351), c(3097, 2304), c(3086, 2256), c(3096, 2214), c(3059, 2198), c(3004, 2204), c(2975, 2221))),
-            ShoalRoute("The Crown Jewel", YELLOWFIN_SHOAL, 1201, listOf(c(1750, 2721), c(1668, 2654), c(1662, 2591), c(1764, 2543), c(1746, 2589), c(1704, 2660), c(1760, 2619), c(1781, 2677))),
-            ShoalRoute("Deepfin Point", YELLOWFIN_SHOAL, 1611, listOf(c(1870, 2782), c(1892, 2841), c(1821, 2867), c(1796, 2804), c(1823, 2734), c(1865, 2782), c(1934, 2842), c(2014, 2787), c(1997, 2733), c(1977, 2675), c(1900, 2721))),
-            ShoalRoute("Sea of Souls", YELLOWFIN_SHOAL, 1765, listOf(c(2190, 2706), c(2270, 2674), c(2303, 2690), c(2354, 2651), c(2287, 2595), c(2223, 2610), c(2191, 2641), c(2269, 2674), c(2303, 2658), c(2354, 2697), c(2224, 2738))),
-            ShoalRoute("Port Roberts", HALIBUT_SHOAL, 1198, listOf(c(1908, 3376), c(1963, 3408), c(2022, 3296), c(2003, 3234), c(1988, 3160), c(1911, 3139), c(1910, 3220), c(1843, 3213), c(1845, 3290))),
-            ShoalRoute("Southern Expanse", HALIBUT_SHOAL, 1315, listOf(c(1960, 2405), c(1984, 2470), c(1922, 2463), c(1912, 2438), c(1905, 2357), c(1932, 2328), c(2001, 2292), c(2037, 2374), c(2063, 2436), c(1987, 2414))),
-            ShoalRoute("Rainbow Reef", BLUEFIN_SHOAL, 1337, listOf(c(2109, 2248), c(2136, 2321), c(2153, 2337), c(2146, 2383), c(2338, 2303), c(2376, 2267), c(2271, 2257), c(2257, 2272), c(2199, 2275), c(2185, 2245))),
-            ShoalRoute("Brittle Isle", MARLIN_SHOAL, 854, listOf(c(1932, 4037), c(2031, 4018), c(1928, 3983), c(1866, 4084), c(2026, 4087), c(2068, 3991), c(1884, 4008), c(1923, 4109), c(2016, 3985))),
-            ShoalRoute("Weissmere", MARLIN_SHOAL, 735, listOf(c(2718, 3961), c(2612, 3968), c(2600, 4069), c(2708, 4010), c(2754, 3978), c(2812, 4011), c(2853, 4011), c(2746, 4135))),
-        )
 
     /*
      * Messages. The Wiki quotes none of trawling's, so these are ours, worded as OSRS words its

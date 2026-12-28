@@ -2,17 +2,25 @@
 
 package org.rsmod.content.skills.sailing
 
+import com.google.inject.AbstractModule
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
-import kotlin.random.Random
+import net.rsprot.protocol.game.outgoing.misc.client.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.NpcDeathDropHook
+import org.rsmod.api.death.NpcDropReceiveHook
+import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.skills.sailing.salvage.SalvageRoll
+import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.content.skills.sailing.salvage.Salvages
 import org.rsmod.content.skills.sailing.salvage.Shipwrecks
 import org.rsmod.content.skills.sailing.scripts.SailingScript
@@ -26,22 +34,38 @@ class SalvagingDeps @Inject constructor(val boats: SailingBoats, val wrecks: Shi
 @Execution(ExecutionMode.SAME_THREAD)
 class SalvagingTest {
     @Test
-    fun GameTestState.`every salvage rolls only its own table`() = runGameTest {
-        val random = Random(242)
-        for (type in Salvages.salvage) {
-            val objs = type.preRolls.map { it.find.obj } + type.table.mapNotNull { it.find?.obj }
-            repeat(500) {
-                when (val roll = Salvages.roll(type, random)) {
-                    is SalvageRoll.Found -> assertTrue(roll.obj in objs)
-                    is SalvageRoll.Shared -> assertTrue(type.table.any { it.shared == roll.table })
-                    SalvageRoll.Clue -> error("No clue without a clue chance")
-                    SalvageRoll.Nothing -> error("${type.name}'s table has no blank")
+    fun GameTestState.`every wreck, site and salvage table comes from the cache and the drop tables`() =
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
+            assertEquals(8, Salvages.wrecks.size)
+            assertEquals(35, Salvages.sites.size)
+            assertEquals(185, Salvages.sites.sumOf { it.spots.size })
+            for (type in Salvages.wrecks.values) {
+                assertEquals(7, type.success.size) { type.key }
+                assertTrue(Salvages.sites.any { it.type == type }) { type.key }
+                val table = checkNotNull(drops.forLoc(type.active)) { "No table for ${type.key}" }
+                assertEquals(type.salvageName, table.tableIdentifier)
+                repeat(500) {
+                    for (drop in table.roll(player, ArgMap()).toDropList().filter { !it.isNothing }) {
+                        assertTrue(drop.obj.asRSCM(RSCMType.OBJ) > 0)
+                    }
                 }
             }
-            for (obj in objs) {
-                assertTrue(obj.asRSCM(RSCMType.OBJ) > 0)
-            }
         }
+
+    @Test
+    fun GameTestState.`a sailors' amulet isn't found by a player who has one`() =
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
+            val table = checkNotNull(drops.forLoc("loc.sailing_merchant_shipwreck"))
+            fun amulets(): Int =
+                (1..5000).count { table.roll(player, ArgMap()).toDropList().any { it.obj == AMULET } }
+            player.clearAllInvs()
+            assertTrue(amulets() > 0)
+            player.inv[0] = InvObj("obj.sailors_amulet".asRSCM(RSCMType.OBJ), 1)
+            assertEquals(0, amulets())
+        }
+
+    @Test
+    fun GameTestState.`a hook loc's name gives its tier`() = runGameTest {
         assertEquals(0, Salvages.hookTier("loc.salvaging_hook_raft_bronze"))
         assertEquals(6, Salvages.hookTier("loc.salvaging_hook_large_dragon_b"))
         assertEquals(3, Salvages.hookTier("loc.salvaging_hook_mithril"))
@@ -59,6 +83,13 @@ class SalvagingTest {
             player.opLoc1(hook)
             advanceUntil({ player.inv.count(SMALL_SALVAGE) > 0 }, timeoutTicks = 60)
             assertTrue(player.statMap.getFineXP("stat.sailing") > xp)
+            val (source, loot) =
+                client.filterIsInstance<RunClientScript>().filter { it.id in LOOT_SCRIPTS }.also { scripts ->
+                    assertEquals(LOOT_SCRIPTS, scripts.map { it.id })
+                }.map { it.values }
+            val wreckLoc = "loc.sailing_small_shipwreck".asRSCM(RSCMType.LOC)
+            assertEquals(wreckLoc, source[0])
+            assertEquals(listOf(wreckLoc, source[1], SMALL_SALVAGE.asRSCM(RSCMType.OBJ), 1), loot)
 
             // Its first salvage started the wreck's timer; when it sinks, the salvage ends.
             wrecks.sink(wreck)
@@ -157,7 +188,7 @@ class SalvagingTest {
     }
 
     private fun GameTestState.runSalvagingTest(body: GameTestScope.(SailingBoats, Shipwrecks) -> Unit) =
-        runInjectedGameTest(SalvagingDeps::class, null, SailingScript::class, SalvagingScript::class) { deps ->
+        runInjectedGameTest(SalvagingDeps::class, LootDependencies(), SailingScript::class, SalvagingScript::class) { deps ->
             val boats = deps.boats
             val wrecks = deps.wrecks
             boats.sailable = SailableCheck { _, _, level -> level == 0 }
@@ -183,8 +214,20 @@ class SalvagingTest {
         }
     }
 
+    private class LootDependencies : AbstractModule() {
+        override fun configure() {
+            bind(DropTableTomlResolver::class.java).to(ContentDropTableTomlResolver::class.java)
+            Multibinder.newSetBinder(binder(), NpcDeathDropHook::class.java)
+            Multibinder.newSetBinder(binder(), NpcDropReceiveHook::class.java)
+        }
+    }
+
     private companion object {
         const val HOOK = "loc.salvaging_hook_raft_bronze"
         const val SMALL_SALVAGE = "obj.sailing_small_shipwreck_salvage"
+        const val AMULET = "obj.sailors_amulet_empty"
+
+        /** The loot tracker's scripts for a loc: its source, then what it gave. */
+        val LOOT_SCRIPTS = listOf(7193, 7194)
     }
 }

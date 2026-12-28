@@ -81,13 +81,12 @@ constructor(
         }
         started = true
         wrecks =
-            SalvageData.sites.flatMapIndexed { index, site ->
-                val type = Salvages.wrecks.getValue(site.type)
-                site.spots.map { Shipwreck(index, type, CoordGrid(it.x, it.z, it.level), it.rotation) }
+            Salvages.sites.flatMapIndexed { index, site ->
+                site.spots.map { Shipwreck(index, site.type, it.coords, it.rotation) }
             }
-        for ((index, site) in SalvageData.sites.withIndex()) {
+        for ((index, site) in Salvages.sites.withIndex()) {
             val spots = wrecks.filter { it.site == index }.shuffled(random)
-            spots.take(site.active).forEach { it.raised = true }
+            spots.take(site.raised).forEach { it.raised = true }
         }
         placeLoaded()
     }

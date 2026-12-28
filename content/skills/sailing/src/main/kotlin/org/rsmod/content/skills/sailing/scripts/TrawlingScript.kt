@@ -520,7 +520,7 @@ constructor(
                 val fish = Trawling.fishOf(obj)
                 var left = count
                 if (fish != null) {
-                    val crateId = Trawling.crateOf(fish).asRSCM(RSCMType.OBJ)
+                    val crateId = fish.crate.asRSCM(RSCMType.OBJ)
                     while (left >= Trawling.CRATE_FISH) {
                         val empties = (0 until hold.size).firstOrNull { hold[it]?.id == emptyId } ?: break
                         val crates = hold[empties]!!.count
