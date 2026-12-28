@@ -111,7 +111,7 @@ constructor(
     }
 
     private fun roll(product: SkillingProduct) {
-        if (product.cancelled || product.isBonus) return
+        if (product.cancelled || product.isBonus || product.player.vesselsDisabled) return
         val source = sources[product.skill] ?: return
         val base = source.chances[product.item] ?: return
         val player = product.player

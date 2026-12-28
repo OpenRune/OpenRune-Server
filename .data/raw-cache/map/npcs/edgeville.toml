@@ -134,10 +134,6 @@ coords = "0_48_54_24_36"
 npc = "npc.banker1"
 coords = "0_48_54_26_36"
 
-[[spawn]]
-npc = "npc.lost_property_merchant_combatty"
-coords = "0_48_54_18_38"
-
 ## Edgeville Doris House
 
 [[spawn]]
@@ -244,10 +240,6 @@ coords = "1_47_54_50_32"
 npc = "npc.secret_ghost6"
 coords = "1_47_54_44_40"
 
-[[spawn]]
-npc = "npc.secret_ghost_mage"
-coords = "1_47_54_44_42"
-
 ## Edgeville Path Overlay
 
 [[spawn]]
@@ -263,4 +255,3 @@ npc = "npc.man3"
 coords = "0_48_54_29_53"
 
 ## Edgeville Path Overlay End
-
