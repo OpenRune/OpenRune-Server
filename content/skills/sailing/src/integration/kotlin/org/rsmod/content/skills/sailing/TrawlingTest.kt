@@ -41,11 +41,18 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 
 class TrawlingDeps
 @Inject
-constructor(val boats: SailingBoats, val shoals: Shoals, val nets: TrawlingNets, val eventBus: EventBus)
+constructor(
+    val boats: SailingBoats,
+    val shoals: Shoals,
+    val nets: TrawlingNets,
+    val eventBus: EventBus,
+    val worldEntities: WorldEntityList,
+)
 
 @Execution(ExecutionMode.SAME_THREAD)
 class TrawlingTest {
@@ -211,29 +218,37 @@ class TrawlingTest {
         }
 
     @Test
-    fun GameTestState.`a shoal's ten fish stay inside it as they wander and go when it does`() =
+    fun GameTestState.`a shoal's ripples, clickbox and fish swim with it as one and go when it does`() =
         runInjectedGameTest(TrawlingDeps::class) { deps ->
             deps.boats.sailable = SailableCheck { _, _, level -> level == 0 }
             val centre = CoordGrid(3056, 3190, 0)
-            for (dx in -8..8 step 8) {
-                for (dz in -8..8 step 8) {
-                    allocZoneCollision(centre.translate(dx, dz))
-                }
-            }
             val shoal = shoalAt(deps, Trawling.kind("giant_krill"), centre)
+            val entity = checkNotNull(shoal.entity)
+            val ripples = checkNotNull(shoal.npc)
+            val corner = entity.deckSouthWest.translate(1, 1)
             val fish = shoal.fish.toList()
             assertEquals(10, fish.size)
+            assertEquals(corner, shoal.loc?.coords)
+            assertEquals(shoal.southWest, entity.deckToRoot(corner))
+            assertSame(entity, deps.worldEntities.findByDeck(corner))
+
             val started = fish.map { it.coords }
+            shoal.stopTicksLeft = 1
             repeat(30) {
                 deps.shoals.tick()
                 advance(1)
-                val sw = shoal.southWest
-                assertTrue(fish.all { it.coords.x - sw.x in 0..4 && it.coords.z - sw.z in 0..4 })
+                assertEquals(corner, ripples.coords)
+                assertTrue(fish.all { it.coords.x - corner.x in 0..4 && it.coords.z - corner.z in 0..4 })
             }
             assertTrue(fish.map { it.coords } != started)
+            assertTrue(shoal.centre.x > centre.x)
+            // Between its tile and the next one along.
+            val at = entity.deckToRoot(corner)
+            assertTrue(at.x - shoal.southWest.x in 0..1 && at.z == shoal.southWest.z) { "$at" }
 
             deps.shoals.clear()
-            assertTrue(fish.none { it.isSlotAssigned })
+            assertTrue((fish + ripples).none { it.isSlotAssigned })
+            assertNull(deps.worldEntities.findByDeck(corner))
         }
 
     /* Helpers */
