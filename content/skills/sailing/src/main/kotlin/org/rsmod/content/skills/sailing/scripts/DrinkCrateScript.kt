@@ -31,6 +31,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -232,7 +233,7 @@ constructor(
                 PlayerDisease.clear(player)
                 potion("dbrow.effect_superantipoison")
             }
-            "roberts_port" -> robertsPort(maxHp)
+            "roberts_port" -> queue(QUEUE, 1, DrinkStep(spot.key, 0))
             "kharazi_cooler" -> player.runEnergy = 0
             "point_punch" -> queue(QUEUE, 1, DrinkStep(spot.key, 0))
             "ooglug" -> potion("dbrow.effect_stamina")
@@ -284,13 +285,31 @@ constructor(
         }
     }
 
-    /** Robert's Port: five hits of a tenth of the player's hitpoints, all taken by a kebab. */
-    private fun ProtectedAccess.robertsPort(maxHp: Int) {
+    /**
+     * One of Robert's Port's five pangs of hunger: a kebab ends them, a cooked fish takes one and
+     * otherwise it costs a tenth of the player's hitpoints. Going ashore ends them too. Returns how
+     * many pangs there are in all.
+     */
+    private fun ProtectedAccess.hungerPang(): Int {
+        if (player.worldEntity == null) {
+            return 0
+        }
         if (inv.count(KEBAB) > 0) {
             invDel(inv, KEBAB, 1)
-            return
+            mes("You eat a kebab.")
+            mes("The kebab entirely sates your desperate hunger.")
+            return 0
         }
-        repeat(ROBERTS_HITS) { player.queueHit(1 + it, HitType.Typeless, max(1, maxHp / 10), NoopPlayerHitModifier) }
+        val fish = inv.indices.firstOrNull { slot -> inv[slot]?.let { getInvObj(it).isCategoryType(COOKED_FISH) } == true }
+        if (fish != null) {
+            invDel(inv, getInvObj(checkNotNull(inv[fish])).internalName, 1, slot = fish)
+            mes("You eat a fish.")
+            mes("It reduces your desperate hunger a bit.")
+            return ROBERTS_HITS
+        }
+        hit(max(1, statBase(HITPOINTS) / 10))
+        mes("Your stomach rebels at the lack of food. A nice fish would be welcome.")
+        return ROBERTS_HITS
     }
 
     /** The soul pair: the second of the two drunk hits for nine tenths of the player's hitpoints. */
@@ -341,6 +360,7 @@ constructor(
                     objRepo.add(SWAMP_TOAD, player.coords, TOAD_DURATION, player)
                     TOAD_RIBBITS
                 }
+                "roberts_port" -> hungerPang()
                 else -> 0
             }
         if (step.index + 1 < next) {
@@ -425,6 +445,7 @@ constructor(
         const val SOUL_CAPE_BLUE = "obj.soul_cape_blue"
         const val SOUL_CAPE_RED = "obj.soul_cape_red"
         const val KEBAB = "obj.kebab"
+        const val COOKED_FISH = "category.fish"
         const val COINS = "obj.coins"
         const val BLACK_LOBSTER = "obj.sailing_charting_black_lobster"
         const val SWAMP_TOAD = "obj.swamp_toad"
