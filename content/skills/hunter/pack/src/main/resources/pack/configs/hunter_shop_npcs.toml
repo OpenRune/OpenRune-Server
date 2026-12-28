@@ -17,8 +17,8 @@ inherit = "npc.hunting_shop_owner_nardah"
 "param.shop_change_percentage" = 20
 
 [[npc]]
-id = "npc.tortugan_strom_2ops"
-inherit = "npc.tortugan_strom_2ops"
+id = "npc.tortugan_strom"
+inherit = "npc.tortugan_strom"
 
 [npc.params]
 "param.shop_sell_percentage" = 1200
