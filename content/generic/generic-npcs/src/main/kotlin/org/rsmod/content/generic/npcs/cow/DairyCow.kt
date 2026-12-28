@@ -1,5 +1,6 @@
 package org.rsmod.content.generic.npcs.cow
 
+import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.bottomless.milk.MilkSources
 import org.rsmod.api.obj.charges.ObjChargeManager
@@ -10,10 +11,12 @@ import org.rsmod.api.script.onOpContentLoc1
 import org.rsmod.api.script.onOpContentLoc2
 import org.rsmod.api.script.onOpContentLocU
 import org.rsmod.api.script.onOpContentMixedLocU
+import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueue
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
@@ -21,7 +24,10 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class DairyCow @Inject constructor(private val charges: ObjChargeManager) : PluginScript() {
+    private val emptyBucket = checkNotNull(ServerCacheManager.getItem("obj.bucket_empty"))
+
     override fun ScriptContext.startup() {
+        onOpHeld4("obj.bucket_milk") { emptyMilkBucket(it.inventory, it.slot) }
         onOpContentLoc1("content.dairy_cow") { attemptMilkingCow(it.loc) }
         onOpContentLoc2("content.dairy_cow") { stealCowbell(it.loc) }
         onOpContentLocU("content.dairy_cow") { mes("The cow doesn't want that.") }
@@ -34,6 +40,14 @@ class DairyCow @Inject constructor(private val charges: ObjChargeManager) : Plug
         onOpLocU(ZANARIS_COW, "obj.bucket_empty") { attemptMilkingCow(it.loc) }
 
         onPlayerQueue("queue.milk_cow") { milkCow() }
+    }
+
+    private fun ProtectedAccess.emptyMilkBucket(inventory: Inventory, slot: Int) {
+        if (!inventory[slot].isType("obj.bucket_milk") || invReplaceSlot(inventory, slot, 1, emptyBucket).failure) {
+            return
+        }
+        spam("You empty the contents of the bucket on the floor.")
+        player.afterInventoryUpdates { soundSynth("synth.liquid") }
     }
 
     private suspend fun ProtectedAccess.attemptMilkingCow(loc: BoundLocInfo) {

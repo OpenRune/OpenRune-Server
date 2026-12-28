@@ -6164,6 +6164,8 @@ inherit = "npc.hellhound"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.dog_update_small_dog_attack"
+"param.attack_sound"="synth.dog_attack"
 
 [[npc]]
 id = "npc.hellhound_strongholdcave"
@@ -6172,6 +6174,8 @@ inherit = "npc.hellhound_strongholdcave"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.dog_update_small_dog_attack"
+"param.attack_sound"="synth.dog_attack"
 
 [[npc]]
 id = "npc.wolf"
@@ -8363,6 +8367,8 @@ inherit = "npc.mossgiant"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.mossgiant2"
@@ -8370,6 +8376,8 @@ inherit = "npc.mossgiant2"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.mossgiant3"
@@ -8377,6 +8385,8 @@ inherit = "npc.mossgiant3"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.mossgiant4"
@@ -8384,6 +8394,8 @@ inherit = "npc.mossgiant4"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.jogre"
@@ -11969,6 +11981,8 @@ inherit = "npc.kourend_hellhound"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.dog_update_small_dog_attack"
+"param.attack_sound"="synth.dog_attack"
 
 [[npc]]
 id = "npc.kourend_ankou"
@@ -12011,6 +12025,8 @@ inherit = "npc.kourend_mossgiant"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+"param.attack_anim"="seq.giant_update_moss_attack"
+"param.attack_sound"="synth.moss_giant_attack"
 
 [[npc]]
 id = "npc.kourend_ghost1"

@@ -110,6 +110,45 @@ class StarTeleportScriptTest {
             assertEquals(SHALLOW_WILDERNESS, player.coords)
         }
 
+    @Test
+    fun GameTestState.`a star depleted during the warning preserves the tablet`() =
+        rejectChangedTarget { every { active } returns false }
+
+    @Test
+    fun GameTestState.`a new crash at the approved tile still requires a new warning`() =
+        rejectChangedTarget { every { crashCount } returns 2 }
+
+    @Test
+    fun GameTestState.`a different landing tile is not covered by the warning`() =
+        rejectChangedTarget { every { teleportDestination() } returns DEST }
+
+    @Test
+    fun GameTestState.`confirming an unchanged wilderness target spends one tablet and lands`() =
+        runStarTest(dest = WILD_DEST) {
+            start(SAFE)
+            open()
+            resume("component.messagebox:continue")
+            assertEquals(2, tablets())
+            resume("component.chatmenu:options", 1)
+            assertEquals(1, tablets())
+            assertEquals(SAFE, player.coords)
+            advance(6)
+            assertEquals(1, tablets())
+            assertEquals(WILD_DEST, player.coords)
+        }
+
+    private fun GameTestState.rejectChangedTarget(change: ShootingStarManager.() -> Unit) =
+        runStarTest(dest = WILD_DEST) { stars ->
+            start(SAFE)
+            open()
+            resume("component.messagebox:continue")
+            stars.change()
+            resume("component.chatmenu:options", 1)
+            advance(6)
+            assertEquals(2, tablets())
+            assertEquals(SAFE, player.coords)
+        }
+
     private fun GameTestScope.start(at: CoordGrid) {
         player.clearInv()
         player.inv[0] = InvObj(TABLET, 2)
@@ -136,10 +175,11 @@ class StarTeleportScriptTest {
 
     private fun GameTestState.runStarTest(
         dest: CoordGrid = DEST,
-        body: GameTestScope.() -> Unit,
+        body: GameTestScope.(ShootingStarManager) -> Unit,
     ) {
         val stars = mockk<ShootingStarManager>()
         every { stars.active } returns true
+        every { stars.crashCount } returns 1
         every { stars.teleportDestination() } returns dest
         runInjectedGameTest(Areas::class, StarModule(stars), StarTeleportScript::class) { areas ->
             val wilderness = "area.wilderness".asRSCM(RSCMType.AREA).toShort()
@@ -148,7 +188,7 @@ class StarTeleportScriptTest {
             }
             assertEquals(23, DEEP_WILDERNESS.wildernessLevel(areas.checker))
             assertEquals(1, SHALLOW_WILDERNESS.wildernessLevel(areas.checker))
-            body()
+            body(stars)
         }
     }
 
