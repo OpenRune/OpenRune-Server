@@ -7,7 +7,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dtx.core.ArgMap
 import jakarta.inject.Inject
-import net.rsprot.protocol.game.outgoing.misc.client.RunClientScript
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -34,7 +34,7 @@ class SalvagingTest {
             assertEquals(35, Salvages.sites.size)
             assertEquals(185, Salvages.sites.sumOf { it.spots.size })
             for (type in Salvages.wrecks.values) {
-                assertEquals(7, type.success.size) { type.key }
+                assertEquals(7, type.success.size)
                 assertTrue(Salvages.sites.any { it.type == type }) { type.key }
                 val table = checkNotNull(drops.forObj(type.salvage)) { "No table for ${type.key}" }
                 assertEquals(type.salvageName, table.tableIdentifier)
