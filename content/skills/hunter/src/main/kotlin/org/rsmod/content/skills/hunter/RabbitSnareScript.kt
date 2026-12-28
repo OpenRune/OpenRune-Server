@@ -59,7 +59,7 @@ constructor(
         val kind = traps.kinds().firstOrNull { it.item == SNARE }
         val snare =
             path.firstNotNullOfOrNull { tile ->
-                traps.trapAt(tile)?.takeIf { it.owner == player && it.kind === kind && it.state == HunterTrapScript.TrapState.Set }
+                traps.trapAt(tile)?.takeIf { it.owner == player.uid && it.kind === kind && it.state == HunterTrapScript.TrapState.Set }
             }
         val end = snare?.coords ?: destination
         val travelCycles = TRAVEL_STEP * distance(start, end)

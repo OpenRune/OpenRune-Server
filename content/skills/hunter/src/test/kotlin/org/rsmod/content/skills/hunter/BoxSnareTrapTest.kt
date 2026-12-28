@@ -38,6 +38,7 @@ class BoxSnareTrapTest {
             HunterTrapLimits(),
             places,
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val traps: HashMap<CoordGrid, HunterTrapScript.Trap> by lazy { f.field(script, "traps") }
     private val kind by lazy {
@@ -48,7 +49,7 @@ class BoxSnareTrapTest {
     private val tile = CoordGrid(3223, 3222, 0)
 
     private fun place(state: HunterTrapScript.TrapState) =
-        HunterTrapScript.Trap(f.player, kind, tile, LocInfo(0, tile, LocEntity(0)), state, chosen, 100).also {
+        HunterTrapScript.Trap(f.player.uid, kind, tile, LocInfo(0, tile, LocEntity(0)), state, chosen, 100).also {
             traps[tile] = it
         }
 

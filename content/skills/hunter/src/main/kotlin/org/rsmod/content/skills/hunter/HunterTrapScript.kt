@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.hunter
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -45,7 +44,10 @@ import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
@@ -80,6 +82,7 @@ constructor(
     private val limits: HunterTrapLimits,
     private val places: HunterTrapPlaces,
     private val playerRepo: PlayerRepository,
+    private val npcList: NpcList,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, Trap>()
     private val kinds: List<TrapKind> by lazy { loadKinds() }
@@ -106,7 +109,7 @@ constructor(
         onPlayerLogout { player.returnTraps() }
     }
 
-    internal fun trapsOf(player: Player): List<Trap> = traps.values.filter { it.owner == player }
+    internal fun trapsOf(player: Player): List<Trap> = traps.values.filter { it.owner == player.uid }
 
     internal fun trapAt(coords: CoordGrid): Trap? = traps[coords]
 
@@ -150,9 +153,9 @@ constructor(
         if (traps.containsKey(tile) || !objRepo.del(laid, Int.MAX_VALUE)) return
         anim(LAY_SEQ)
         val loc = placeLoc(tile, kind.setLoc)
-        val trap = Trap(player, kind, tile, loc, TrapState.Set, null, clock.cycle, smoked = salted)
+        val trap = Trap(player.uid, kind, tile, loc, TrapState.Set, null, clock.cycle, smoked = salted)
         traps[tile] = trap
-        overlay(trap, SET_COLOUR)
+        player.overlay(trap, SET_COLOUR)
         player.softTimer(TIMER, 1)
     }
 
@@ -254,7 +257,7 @@ constructor(
 
     private fun ProtectedAccess.ownTrap(coords: CoordGrid): Trap? {
         val trap = traps[coords] ?: return null
-        if (trap.owner != player) {
+        if (trap.owner != player.uid) {
             mes("This isn't your trap.")
             return null
         }
@@ -293,7 +296,7 @@ constructor(
     private fun attempt(trap: Trap) {
         val npc = nearbyCreature(trap) ?: return
         val creature = trap.kind.creatureFor(npc.id) ?: return
-        val approach = Approach(npc, creature, clock.cycle)
+        val approach = Approach(npc.uid, creature, clock.cycle)
         if (trap.kind.snare) {
             npc.teleport(collision, trap.coords)
             npc.anim(creature.approachSeq)
@@ -306,8 +309,8 @@ constructor(
     }
 
     private fun Player.approachTick(trap: Trap, approach: Approach) {
-        val npc = approach.npc
-        if (!npc.isSlotAssigned || !npc.isVisible) {
+        val npc = approach.npc.resolve(npcList)
+        if (npc == null || !npc.isSlotAssigned || !npc.isVisible) {
             trap.approach = null
             return
         }
@@ -365,7 +368,7 @@ constructor(
         trap.stateCycle = clock.cycle
     }
 
-    private fun settle(trap: Trap) {
+    private fun Player.settle(trap: Trap) {
         setState(trap, TrapState.Full)
         worldRepo.soundArea(trap.coords, if (trap.kind.snare) SNARE_FULL_SYNTH else BOX_FULL_SYNTH)
     }
@@ -375,7 +378,7 @@ constructor(
         val busy = traps.values.mapNotNull { it.approach?.npc }.toSet()
         return npcRepo
             .findAll(ZoneKey.from(center), zoneRadius = 1)
-            .filter { trap.kind.creatureFor(it.id) != null && it.isSlotAssigned && it.isVisible && it !in busy }
+            .filter { trap.kind.creatureFor(it.id) != null && it.isSlotAssigned && it.isVisible && it.uid !in busy }
             .filter { it.coords.level == center.level && distance(it.coords, center) <= RANGE }
             .minByOrNull { distance(it.coords, center) }
     }
@@ -385,7 +388,7 @@ constructor(
             .filter { !collision.isWalkBlocked(it) && !traps.containsKey(it) }
             .minByOrNull { distance(it, from) }
 
-    private fun setState(trap: Trap, state: TrapState) {
+    private fun Player.setState(trap: Trap, state: TrapState) {
         val internal =
             when (state) {
                 TrapState.Set -> trap.kind.setLoc
@@ -405,8 +408,8 @@ constructor(
         }
     }
 
-    private fun overlay(trap: Trap, colour: Int) {
-        if (trap.kind.overlay) overlayTimer(trap.owner, trap.loc, colour)
+    private fun Player.overlay(trap: Trap, colour: Int) {
+        if (trap.kind.overlay) overlayTimer(this, trap.loc, colour)
     }
 
     private fun Player.collapse(trap: Trap) {
@@ -442,10 +445,10 @@ constructor(
                 name = row.name,
                 itemType = row.item,
                 level = row.level,
-                setLoc = locName(row.setLoc.id),
-                failingLoc = row.failingLoc.id.takeIf { it != row.brokenLoc.id }?.let { locName(it) },
-                brokenLoc = locName(row.brokenLoc.id),
-                checkSeq = RSCM.getReverseMapping(RSCMType.SEQ, row.checkSeq.id),
+                setLoc = row.setLocGameval,
+                failingLoc = row.failingLocGameval.takeIf { it != row.brokenLocGameval },
+                brokenLoc = row.brokenLocGameval,
+                checkSeq = row.checkSeqGameval,
                 laySynth = row.laySynth,
                 collapseText = row.collapseText,
                 quest = row.quest,
@@ -456,16 +459,16 @@ constructor(
                     creatures[index].orEmpty().map { c ->
                         Creature(
                             name = c.name,
-                            npcs = c.npc.map { RSCM.getReverseMapping(RSCMType.NPC, it.id) },
+                            npcs = c.npcGamevals,
                             level = c.level,
                             xp = c.xpTenths / 10.0,
-                            trappingLocs = c.trappingLocs.map { locName(it.id) },
-                            fullLoc = locName(c.fullLoc.id),
+                            trappingLocs = c.trappingLocsGamevals,
+                            fullLoc = c.fullLocGameval,
                             loot = c.loot.map { Drop(it.t0.internalName, it.t1, it.t2) },
                             low = c.low,
                             high = c.high,
                             respawnTicks = c.respawnTicks,
-                            approachSeq = RSCM.getReverseMapping(RSCMType.SEQ, c.approachSeq.id),
+                            approachSeq = c.approachSeqGameval,
                             baits = c.bait.map { it.internalName },
                             baitLeftover = c.baitLeftover?.internalName,
                             pet = c.pet?.internalName,
@@ -477,8 +480,6 @@ constructor(
         }
     }
 
-    private fun locName(id: Int): String = RSCM.getReverseMapping(RSCMType.LOC, id)
-
     internal enum class TrapState {
         Set,
         Trapping,
@@ -487,12 +488,12 @@ constructor(
         Broken,
     }
 
-    internal class Approach(val npc: Npc, val creature: Creature, val started: Int) {
+    internal class Approach(val npc: NpcUid, val creature: Creature, val started: Int) {
         var ready: Int = 0
     }
 
     internal class Trap(
-        val owner: Player,
+        val owner: PlayerUid,
         val kind: TrapKind,
         val coords: CoordGrid,
         var loc: LocInfo,

@@ -45,7 +45,7 @@ object HunterTrapsTable {
                 column(COLLAPSE_TEXT, "The bird snare that you laid has fallen over.")
                 column(QUEST, "")
                 column(QUEST_STAGE, 0)
-                column(OVERLAY_TIMER, false)
+                column(OVERLAY_TIMER, true)
             }
             row("dbrow.hunter_trap_box_trap") {
                 columnRSCM(ITEM, "obj.hunting_box_trap")
@@ -94,9 +94,8 @@ object HunterTrapCreaturesTable {
     const val BAIT = 12
     const val PET = 13
     const val PET_BASE = 14
-    const val WILDERNESS_TRAP = 15
-    const val BAIT_LEFTOVER = 16
-    const val QUEST = 17
+    const val BAIT_LEFTOVER = 15
+    const val QUEST = 16
 
     private const val SNARE = 0
     private const val BOX = 1
@@ -105,7 +104,7 @@ object HunterTrapCreaturesTable {
     private const val NEXT_TICK = 1
 
     private class Row(
-        val key: String,
+        val row: String,
         val trap: Int,
         val name: String,
         val npcs: List<String>,
@@ -121,31 +120,31 @@ object HunterTrapCreaturesTable {
         val bait: List<String> = emptyList(),
         val pet: String = "",
         val petBase: Int = 0,
-        val wilderness: Boolean = false,
         val baitLeftover: String = "",
         val quest: String = "",
     )
 
     private fun bird(
-        key: String,
+        row: String,
         name: String,
         npc: String,
         level: Int,
         xpTenths: Int,
-        loc: String,
+        trappingLoc: String,
+        fullLoc: String,
         feather: String,
         low: Int,
         high: Int,
     ) =
         Row(
-            key = key,
+            row = row,
             trap = SNARE,
             name = name,
             npcs = listOf(npc),
             level = level,
             xpTenths = xpTenths,
-            trappingLocs = listOf("loc.hunting_ojibway_trap_trapping_$loc"),
-            fullLoc = "loc.hunting_ojibway_trap_full_$loc",
+            trappingLocs = listOf(trappingLoc),
+            fullLoc = fullLoc,
             loot =
                 listOf(
                     Triple("obj.bones", 1, 1),
@@ -159,11 +158,13 @@ object HunterTrapCreaturesTable {
         )
 
     private fun boxed(
-        key: String,
+        row: String,
         name: String,
         npc: String,
         level: Int,
         xpTenths: Int,
+        trappingLocs: List<String>,
+        fullLoc: String,
         obj: String,
         low: Int,
         high: Int,
@@ -172,18 +173,17 @@ object HunterTrapCreaturesTable {
         bait: String = "",
         pet: String = "",
         petBase: Int = 0,
-        wilderness: Boolean = false,
         quest: String = "",
     ) =
         Row(
-            key = key,
+            row = row,
             trap = BOX,
             name = name,
             npcs = listOf(npc),
             level = level,
             xpTenths = xpTenths,
-            trappingLocs = listOf("n", "e", "s", "w").map { "loc.hunting_boxtrap_trapping_${key}_$it" },
-            fullLoc = "loc.hunting_boxtrap_full_$key",
+            trappingLocs = trappingLocs,
+            fullLoc = fullLoc,
             loot = listOf(Triple(obj, 1, 1)),
             low = low,
             high = high,
@@ -192,7 +192,6 @@ object HunterTrapCreaturesTable {
             bait = if (bait.isEmpty()) emptyList() else listOf(bait),
             pet = pet,
             petBase = petBase,
-            wilderness = wilderness,
             baitLeftover = if (bait.isEmpty()) "" else EMPTY_BOWL,
             quest = quest,
         )
@@ -204,19 +203,99 @@ object HunterTrapCreaturesTable {
 
     private val ROWS =
         listOf(
-            bird("crimson_swift", "crimson swift", "npc.hunting_bird_jungle", 1, 340, "jungle", "obj.hunting_jungle_feather", 100, 420),
-            bird("golden_warbler", "golden warbler", "npc.hunting_bird_desert", 5, 470, "desert", "obj.hunting_desert_feather", 92, 400),
-            bird("copper_longtail", "copper longtail", "npc.hunting_bird_woodland", 9, 612, "woodland", "obj.hunting_woodland_feather", 85, 390),
-            bird("cerulean_twitch", "cerulean twitch", "npc.hunting_bird_polar", 11, 645, "polar", "obj.hunting_polar_feather", 82, 380),
-            bird("tropical_wagtail", "tropical wagtail", "npc.multicoloured_bird", 19, 952, "coloured", "obj.hunting_stripy_bird_feather", 75, 370),
-            boxed("ferret", "ferret", "npc.hunting_ferret", 27, 1152, "obj.hunting_ferret", 15, 335, NEXT_TICK, "seq.hunting_ferret_approaching"),
-            boxed("jerboa", "embertailed jerboa", "npc.varlamore_hunterjerboa01", 39, 1370, "obj.hunting_jerboa_tail", 120, 290, 49, "seq.jerboa_approach"),
-            boxed("chinchompa", "chinchompa", "npc.hunting_chinchompa", 53, 1984, "obj.chinchompa_captured", 6, 268, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_TOMATO, "obj.skillpethunter_grey", 131_395),
-            boxed("chinchompa_big", "carnivorous chinchompa", "npc.hunting_chinchompa_big", 63, 2650, "obj.chinchompa_big_captured", -78, 228, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_MEAT, "obj.skillpethunter_red", 98_373),
-            boxed("chinchompa_black", "black chinchompa", "npc.hunting_chinchompa_black", 73, 3150, "obj.chinchompa_black", -78, 228, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_MEAT, "obj.skillpethunter_black", 82_758, wilderness = true),
-            boxed("letvek", "letvek", "npc.hunting_letvek", 76, 2085, "obj.letvek", -78, 228, NEXT_TICK, "seq.npc_letvek_approach", quest = "quest_bloodmoonrises"),
+            bird(
+                "dbrow.hunter_trap_creature_crimson_swift", "crimson swift", "npc.hunting_bird_jungle", 1, 340,
+                "loc.hunting_ojibway_trap_trapping_jungle", "loc.hunting_ojibway_trap_full_jungle",
+                "obj.hunting_jungle_feather", 100, 420,
+            ),
+            bird(
+                "dbrow.hunter_trap_creature_golden_warbler", "golden warbler", "npc.hunting_bird_desert", 5, 470,
+                "loc.hunting_ojibway_trap_trapping_desert", "loc.hunting_ojibway_trap_full_desert",
+                "obj.hunting_desert_feather", 92, 400,
+            ),
+            bird(
+                "dbrow.hunter_trap_creature_copper_longtail", "copper longtail", "npc.hunting_bird_woodland", 9, 612,
+                "loc.hunting_ojibway_trap_trapping_woodland", "loc.hunting_ojibway_trap_full_woodland",
+                "obj.hunting_woodland_feather", 85, 390,
+            ),
+            bird(
+                "dbrow.hunter_trap_creature_cerulean_twitch", "cerulean twitch", "npc.hunting_bird_polar", 11, 645,
+                "loc.hunting_ojibway_trap_trapping_polar", "loc.hunting_ojibway_trap_full_polar",
+                "obj.hunting_polar_feather", 82, 380,
+            ),
+            bird(
+                "dbrow.hunter_trap_creature_tropical_wagtail", "tropical wagtail", "npc.multicoloured_bird", 19, 952,
+                "loc.hunting_ojibway_trap_trapping_coloured", "loc.hunting_ojibway_trap_full_coloured",
+                "obj.hunting_stripy_bird_feather", 75, 370,
+            ),
+            boxed(
+                "dbrow.hunter_trap_creature_ferret", "ferret", "npc.hunting_ferret", 27, 1152,
+                listOf(
+                    "loc.hunting_boxtrap_trapping_ferret_n",
+                    "loc.hunting_boxtrap_trapping_ferret_e",
+                    "loc.hunting_boxtrap_trapping_ferret_s",
+                    "loc.hunting_boxtrap_trapping_ferret_w",
+                ),
+                "loc.hunting_boxtrap_full_ferret",
+                "obj.hunting_ferret", 15, 335, NEXT_TICK, "seq.hunting_ferret_approaching",
+            ),
+            boxed(
+                "dbrow.hunter_trap_creature_jerboa", "embertailed jerboa", "npc.varlamore_hunterjerboa01", 39, 1370,
+                listOf(
+                    "loc.hunting_boxtrap_trapping_jerboa_n",
+                    "loc.hunting_boxtrap_trapping_jerboa_e",
+                    "loc.hunting_boxtrap_trapping_jerboa_s",
+                    "loc.hunting_boxtrap_trapping_jerboa_w",
+                ),
+                "loc.hunting_boxtrap_full_jerboa",
+                "obj.hunting_jerboa_tail", 120, 290, 49, "seq.jerboa_approach",
+            ),
+            boxed(
+                "dbrow.hunter_trap_creature_chinchompa", "chinchompa", "npc.hunting_chinchompa", 53, 1984,
+                listOf(
+                    "loc.hunting_boxtrap_trapping_chinchompa_n",
+                    "loc.hunting_boxtrap_trapping_chinchompa_e",
+                    "loc.hunting_boxtrap_trapping_chinchompa_s",
+                    "loc.hunting_boxtrap_trapping_chinchompa_w",
+                ),
+                "loc.hunting_boxtrap_full_chinchompa",
+                "obj.chinchompa_captured", 6, 268, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_TOMATO, "obj.skillpethunter_grey", 131_395,
+            ),
+            boxed(
+                "dbrow.hunter_trap_creature_chinchompa_big", "carnivorous chinchompa", "npc.hunting_chinchompa_big", 63, 2650,
+                listOf(
+                    "loc.hunting_boxtrap_trapping_chinchompa_big_n",
+                    "loc.hunting_boxtrap_trapping_chinchompa_big_e",
+                    "loc.hunting_boxtrap_trapping_chinchompa_big_s",
+                    "loc.hunting_boxtrap_trapping_chinchompa_big_w",
+                ),
+                "loc.hunting_boxtrap_full_chinchompa_big",
+                "obj.chinchompa_big_captured", -78, 228, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_MEAT, "obj.skillpethunter_red", 98_373,
+            ),
+            boxed(
+                "dbrow.hunter_trap_creature_chinchompa_black", "black chinchompa", "npc.hunting_chinchompa_black", 73, 3150,
+                listOf(
+                    "loc.hunting_boxtrap_trapping_chinchompa_black_n",
+                    "loc.hunting_boxtrap_trapping_chinchompa_black_e",
+                    "loc.hunting_boxtrap_trapping_chinchompa_black_s",
+                    "loc.hunting_boxtrap_trapping_chinchompa_black_w",
+                ),
+                "loc.hunting_boxtrap_full_chinchompa_black",
+                "obj.chinchompa_black", -78, 228, NEXT_TICK, CHINCHOMPA_APPROACH, SPICY_MEAT, "obj.skillpethunter_black", 82_758,
+            ),
+            boxed(
+                "dbrow.hunter_trap_creature_letvek", "letvek", "npc.hunting_letvek", 76, 2085,
+                listOf(
+                    "loc.hunting_boxtrap_trapping_letvek_n",
+                    "loc.hunting_boxtrap_trapping_letvek_e",
+                    "loc.hunting_boxtrap_trapping_letvek_s",
+                    "loc.hunting_boxtrap_trapping_letvek_w",
+                ),
+                "loc.hunting_boxtrap_full_letvek",
+                "obj.letvek", -78, 228, NEXT_TICK, "seq.npc_letvek_approach", quest = "quest_bloodmoonrises",
+            ),
             Row(
-                key = "white_rabbit",
+                row = "dbrow.hunter_trap_creature_white_rabbit",
                 trap = RABBIT_SNARE,
                 name = "white rabbit",
                 npcs = listOf("npc.hunting_snare_trap_npc"),
@@ -249,12 +328,11 @@ object HunterTrapCreaturesTable {
             column("bait", BAIT, VarType.OBJ)
             column("pet", PET, VarType.OBJ)
             column("pet_base", PET_BASE, VarType.INT)
-            column("wilderness_trap", WILDERNESS_TRAP, VarType.BOOLEAN)
             column("bait_leftover", BAIT_LEFTOVER, VarType.OBJ)
             column("quest", QUEST, VarType.STRING)
 
             for (r in ROWS) {
-                row("dbrow.hunter_trap_creature_${r.key}") {
+                row(r.row) {
                     column(TRAP, r.trap)
                     column(NAME, r.name)
                     column(NPC, r.npcs.map { ConstantProvider.getMapping(it) })
@@ -273,7 +351,6 @@ object HunterTrapCreaturesTable {
                     if (r.bait.isNotEmpty()) column(BAIT, r.bait.map { ConstantProvider.getMapping(it) })
                     if (r.pet.isNotEmpty()) columnRSCM(PET, r.pet)
                     column(PET_BASE, r.petBase)
-                    column(WILDERNESS_TRAP, r.wilderness)
                     if (r.baitLeftover.isNotEmpty()) columnRSCM(BAIT_LEFTOVER, r.baitLeftover)
                     column(QUEST, r.quest)
                 }

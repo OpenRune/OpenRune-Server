@@ -49,8 +49,8 @@ object HunterActivityTables {
 
             row("dbrow.hunter_trap_rules") {
                 column(0, 39)
-                column(1, 3)
-                column(2, 2)
+                column(1, 8)
+                column(2, 5)
                 column(3, 100)
                 column(4, 100)
                 column(5, 300)
