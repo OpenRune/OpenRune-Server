@@ -56,6 +56,7 @@ constructor(private val objRepo: ObjRepository, private val random: GameRandom) 
             "<col=000080> of the <col=800000>Coal Trucks<col=000080>, <col=800000>north-west" +
             "<col=000080> of the <col=800000>Fishing Guild<col=000080>."
 
+    // UNVERIFIED: all journal wording, here and in completedLog (guess).
     override fun questLog(player: ProtectedAccess) =
         questJournal(player) {
             strike("Captain Lawgof asked me to help the Black Guard defend")
@@ -167,6 +168,7 @@ constructor(private val objRepo: ObjRepository, private val random: GameRandom) 
             STAGE_REMAINS -> watchtowerNews()
             STAGE_FIND_LOLLK,
             STAGE_IN_CAVE -> {
+                // UNVERIFIED: his talk while Lollk is missing; repeats his previous line (guess).
                 chatPlayer(neutral, "Hello.")
                 chatNpc(angry, FIND_LOLLK)
                 chatPlayer(neutral, "Okay, I'll see if I can find their hideout.")
@@ -242,6 +244,7 @@ constructor(private val objRepo: ObjRepository, private val random: GameRandom) 
                 "rails with these new ones?",
         )
         chatPlayer(neutral, "Sure, sounds easy enough...")
+        // UNVERIFIED: railings and hammer drop to the ground when the inventory is full (guess).
         access.invAddOrDrop(objRepo, RAILING, RAILING_COUNT)
         objbox(RAILING, ITEM_ZOOM, "The Dwarf Captain gives you six railings.")
         if (!DwarfCannonItems.hasHammer(player)) {
