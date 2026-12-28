@@ -106,7 +106,7 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
         var whitelist = 0
         for (slot in inv.indices) {
             val obj = inv[slot] ?: continue
-            if (CargoHold.isStorable(obj.id) || Tool.of(obj.id) != null) {
+            if (CargoHold.isStorable(obj.id) || Tool.of(obj.id)?.isDepositable(player) == true) {
                 whitelist = whitelist or (1 shl slot)
             }
         }
@@ -137,7 +137,7 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
             return
         }
         val tool = Tool.of(obj.id)
-        if (tool != null && tool.isUnlocked(player)) {
+        if (tool != null && tool.isDepositable(player)) {
             invDel(inv, objName(obj.id), 1, slot = event.comsub)
             refresh(boat)
             return
@@ -162,7 +162,7 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
                 .mapNotNull { inv[it]?.id }
                 .distinct()
                 .filter {
-                    (CargoHold.isStorable(it) || category == Category.Everything && Tool.of(it)?.isUnlocked(player) == true) &&
+                    (CargoHold.isStorable(it) || category == Category.Everything && Tool.of(it)?.isDepositable(player) == true) &&
                         category.matches(it)
                 }
         if (ids.isEmpty()) {
@@ -172,7 +172,7 @@ class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : Plu
         }
         for (id in ids) {
             val held = held(id)
-            if (Tool.of(id)?.isUnlocked(player) == true) {
+            if (Tool.of(id)?.isDepositable(player) == true) {
                 invDel(inv, objName(id), held)
                 continue
             }
