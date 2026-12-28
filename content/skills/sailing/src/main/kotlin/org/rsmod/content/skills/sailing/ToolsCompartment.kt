@@ -8,8 +8,9 @@ import org.rsmod.game.entity.Player
 /**
  * The tools compartment in every cargo hold. The Wiki (Cargo hold): its tools "can be withdrawn
  * from the cargo hold ... as long as the tools are not already kept in the inventory or the bank",
- * so lost ones can always be taken again; nothing is kept per player. The locks match the client's
- * `[proc,sailing_charting_tool_permitted]`, which the pack overrides to follow the quest policy.
+ * so lost ones can always be taken again; nothing is kept per player. The locks follow the world's
+ * quest policy; the client's `[proc,sailing_charting_tool_permitted]` reads quest stages only, so on
+ * a world that assumes quests complete it hides tools the server allows.
  */
 public enum class Tool(
     public val slot: Int,
