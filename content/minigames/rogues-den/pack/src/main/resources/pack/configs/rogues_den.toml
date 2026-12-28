@@ -35,6 +35,15 @@ walkRight = "seq.human_walk_logbalance"
 id = "varn.roguesden_guard_blinded"
 
 [[npc]]
+id = "npc.roguesden_trader"
+inherit = "npc.roguesden_trader"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 600
+"param.shop_change_percentage" = 20
+
+[[npc]]
 id = "npc.roguesden_trap_floor_spinningblades_0"
 inherit = "npc.roguesden_trap_floor_spinningblades_0"
 defaultMode = "None"

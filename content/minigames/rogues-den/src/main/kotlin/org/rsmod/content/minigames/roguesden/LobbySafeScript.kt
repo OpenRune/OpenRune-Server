@@ -1,7 +1,9 @@
 package org.rsmod.content.minigames.roguesden
 
 import dtx.core.ArgMap
+import dtx.rs.RSDropTable
 import jakarta.inject.Inject
+import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.events.LootSource
@@ -12,6 +14,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.content.drops.LootDelivery
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
@@ -28,11 +31,15 @@ constructor(
     private val traps: HiddenTraps,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpLoc1(SAFE) { crack(it.loc) }
+        val table = dropRegistry.forLoc(SAFE) ?: error("No drop table registered for '$SAFE'.")
+        onOpLoc1(SAFE) { crack(it.loc, table) }
     }
 
     /** Keeps trying until the safe opens or its trap goes off. */
-    private suspend fun ProtectedAccess.crack(safe: BoundLocInfo) {
+    private suspend fun ProtectedAccess.crack(
+        safe: BoundLocInfo,
+        table: RSDropTable<Player, DropRollItem>,
+    ) {
         arriveDelay()
         if (stat(THIEVING) < LEVEL) {
             mes("You need a Thieving level of $LEVEL to crack this safe.")
@@ -44,7 +51,7 @@ constructor(
         delay(FIRST_ATTEMPT_TICKS)
         while (locRepo.findLoc(safe.coords, SAFE)) {
             if (opens()) {
-                open(safe)
+                open(safe, table)
                 return
             }
             if (random.of(TRAP_CHANCE) == 0) {
@@ -64,8 +71,10 @@ constructor(
             statRandom(THIEVING, SUCCESS_LOW, SUCCESS_HIGH, invisibleLevels)
         }
 
-    private suspend fun ProtectedAccess.open(safe: BoundLocInfo) {
-        val table = dropRegistry.forLoc(SAFE) ?: return
+    private suspend fun ProtectedAccess.open(
+        safe: BoundLocInfo,
+        table: RSDropTable<Player, DropRollItem>,
+    ) {
         workOnSafe()
         locRepo.openSafe(safe)
         mes("You get some loot.", ChatType.Spam)

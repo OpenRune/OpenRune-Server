@@ -33,8 +33,11 @@ class HazardTest {
         assertEquals(TRAP, player.coords)
         advance()
         assertEquals(RoguesDen.LOBBY, player.coords)
-        assertFalse(player.ui.containsModal(DIALOGUE))
         advance(ticks = 2)
+        assertFalse(player.ui.containsModal(DIALOGUE))
+        // The client is done loading the lobby.
+        player.lastMapBuildComplete = Int.MAX_VALUE
+        advance()
         assertTrue(player.ui.containsModal(DIALOGUE))
         assertEquals(agility + 3, player.statMap.getXP(AGILITY))
         finishDialogue()

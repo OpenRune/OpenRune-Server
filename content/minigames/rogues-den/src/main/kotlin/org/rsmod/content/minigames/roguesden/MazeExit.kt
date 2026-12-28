@@ -25,7 +25,7 @@ class MazeExit @Inject constructor(private val sections: MazeSections) {
             delay(FADE_TICKS)
             telejump(RoguesDen.LOBBY, TeleportType.Exempt)
             resetAnim()
-            delay(FADE_TICKS)
+            loadDelay()
             closeFadeOverlayNow()
 
             player.leaveMaze()
@@ -63,7 +63,7 @@ class MazeExit @Inject constructor(private val sections: MazeSections) {
         /** The rate at the safes, which only pay with a full run. */
         const val SAFE_XP_TENTHS = 120
 
-        /** With this many items in the inventory, Brian takes it that one of them is the prize. */
+        /** UNVERIFIED: with this many items, Brian takes it that one of them is the prize. */
         const val PRIZE_ITEMS = 4
     }
 }
