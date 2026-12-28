@@ -29,16 +29,21 @@ constructor(
     private val groundItemDrops: GroundItemDropResolver,
     private val graveHooks: Set<PlayerGraveHook>,
     private val config: ServerConfig,
+    private val lostItemHooks: Set<PlayerDeathLostItemHook> = emptySet(),
 ) {
     public fun selectDrops(
         player: Player,
         context: PlayerDeathContext,
         handling: PlayerDeathHandling,
     ): DeathDropResult =
-        selectDrops(
-            carried = sortedCarriedObjs(player),
-            rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath),
-            handling = handling,
+        expandLostUntradeables(
+            player,
+            selectDrops(
+                carried = sortedCarriedObjs(player),
+                rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath),
+                handling = handling,
+            ),
+            handling,
         )
 
     public fun selectDrops(
@@ -152,11 +157,15 @@ constructor(
         handling: PlayerDeathHandling,
         coords: CoordGrid,
     ) {
+        val unpacked = expandLostUntradeables(player, result, handling)
         val lost =
-            when (handling.untradeableHandling) {
-                UntradeableHandling.DROP -> result.lostTradeable + result.lostUntradeable
-                else -> result.lostTradeable
-            }
+            expandLost(
+                player,
+                when (handling.untradeableHandling) {
+                    UntradeableHandling.DROP -> unpacked.lostTradeable + unpacked.lostUntradeable
+                    else -> unpacked.lostTradeable
+                },
+            )
         if (result.supplyPile.isNotEmpty()) {
             player.mes("Some supplies have been dropped where you died.")
         }
@@ -177,7 +186,7 @@ constructor(
             player.inv[slot] = kept[slot]
         }
 
-        for (item in result.supplyPile) {
+        for (item in expandLost(player, result.supplyPile)) {
             dropItem(player, item, dropAt, handling, receiver = null)
         }
 
@@ -185,10 +194,38 @@ constructor(
             dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
-        if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
-            val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        if (
+            handling.untradeableHandling == UntradeableHandling.COINS && unpacked.coinsForKiller > 0
+        ) {
+            val count = unpacked.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
+    }
+
+    private fun expandLostUntradeables(
+        player: Player,
+        result: DeathDropResult,
+        handling: PlayerDeathHandling,
+    ): DeathDropResult {
+        if (result.lostUntradeable.isEmpty()) {
+            return result
+        }
+        val expanded = expandLost(player, result.lostUntradeable)
+        if (expanded == result.lostUntradeable) {
+            return result
+        }
+        val (lostUntradeable, unpackedTradeable) = expanded.partition { isUntradeable(it) }
+        val coinsForKiller =
+            if (handling.untradeableHandling == UntradeableHandling.COINS) {
+                lostUntradeable.sumOf { untradeableConversionValue(it) }
+            } else {
+                result.coinsForKiller
+            }
+        return result.copy(
+            lostTradeable = result.lostTradeable + unpackedTradeable,
+            lostUntradeable = lostUntradeable,
+            coinsForKiller = coinsForKiller,
+        )
     }
 
     private fun storeInGrave(
@@ -205,6 +242,11 @@ constructor(
         // Called with nothing lost too: a death still prunes an existing grave.
         return hook.store(player, coords, grave, lost)
     }
+
+    private fun expandLost(player: Player, items: List<InvObj>): List<InvObj> =
+        items.flatMap { item ->
+            lostItemHooks.firstNotNullOfOrNull { it.expandLost(player, item) } ?: listOf(item)
+        }
 
     private fun dropItem(
         player: Player,

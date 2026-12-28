@@ -14,4 +14,11 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.repo)
     integrationImplementation(projects.engine.game)
+
+    testImplementation(projects.api.death)
+    testImplementation(projects.api.market)
+    testImplementation(projects.api.player)
+    testImplementation(projects.api.repo)
+    testImplementation(projects.api.serverConfig)
+    testImplementation(projects.engine.game)
 }

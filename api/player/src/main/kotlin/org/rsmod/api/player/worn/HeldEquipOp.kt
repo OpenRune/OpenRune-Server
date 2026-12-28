@@ -19,6 +19,7 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.utils.format.addArticle
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.stat.StatRequirement
 import org.rsmod.game.type.getInvObj
@@ -35,7 +36,7 @@ constructor(
         val obj = inventory[invSlot] ?: return HeldEquipResult.Fail.InvalidObj
         val objType = getInvObj(obj)
 
-        val result = equip(player, objType)
+        val result = equip(player, obj, objType)
 
         if (result is HeldEquipResult.Success) {
             val (unequipWearpos, primaryWearpos) = result
@@ -124,9 +125,9 @@ constructor(
         return result
     }
 
-    private fun equip(player: Player, type: ItemServerType): HeldEquipResult {
+    private fun equip(player: Player, obj: InvObj, type: ItemServerType): HeldEquipResult {
         for (hook in hooks) {
-            val refusal = hook.validate(player, type) ?: continue
+            val refusal = hook.validate(player, obj, type) ?: continue
             return HeldEquipResult.Fail.Prevented(refusal)
         }
         val statRequirements =

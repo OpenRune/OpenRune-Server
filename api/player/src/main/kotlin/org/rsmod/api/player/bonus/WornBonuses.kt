@@ -10,6 +10,7 @@ import org.rsmod.api.player.legs
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.torso
 import org.rsmod.api.player.worn.EquipmentChecks
+import org.rsmod.api.player.worn.ToxicBlowpipe
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.getOrNull
@@ -153,7 +154,9 @@ public class WornBonuses {
             slayerMeleeOnly = type.param(params.bonus_slayer_meleeonly)
         }
 
-        // TODO: Apply toxic blowpipe dart bonuses.
+        if (EquipmentChecks.isToxicBlowpipe(player.righthand)) {
+            rangedStr += ToxicBlowpipe.dartStrength(player.righthand)
+        }
 
         if (EquipmentChecks.isTumekensShadow(player.righthand)) {
             // TODO: 4.0 while in tombs of amascut. This is purely for the visual bonus, the actual

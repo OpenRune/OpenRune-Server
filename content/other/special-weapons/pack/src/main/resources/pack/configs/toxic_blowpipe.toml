@@ -1,0 +1,40 @@
+[[enum]]
+isServerOnly = true
+id = "enum.toxic_blowpipe_darts"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.bronze_dart"
+2 = "obj.iron_dart"
+3 = "obj.steel_dart"
+4 = "obj.mithril_dart"
+5 = "obj.adamant_dart"
+6 = "obj.rune_dart"
+7 = "obj.dragon_dart"
+8 = "obj.black_dart"
+9 = "obj.amethyst_dart"
+
+[[item]]
+id = "obj.amethyst_dart"
+inherit = "obj.amethyst_dart"
+weaponCategory = "Thrown"
+
+[item.params]
+"param.proj_type" = "projanim.thrown"
+"param.proj_travel" = "spotanim.amethyst_dart_travel"
+"param.proj_launch" = "spotanim.amethyst_dart_launch"
+"param.equipment_sound" = 2244
+"param.attack_range" = 3
+"param.attackrate" = 3
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.toxic_blowpipe"
+startHeight = 142
+endHeight = 146
+delay = 32
+angle = 15
+lengthAdjustment = 0
+progress = 105
+stepMultiplier = 5

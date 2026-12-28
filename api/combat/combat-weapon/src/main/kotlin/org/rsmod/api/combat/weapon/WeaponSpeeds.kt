@@ -32,8 +32,9 @@ public class WeaponSpeeds @Inject constructor(private val styles: AttackStyles) 
     public fun actualVsPlayer(player: Player): Int {
         val speed = actual(player)
         val slowed =
-            EquipmentChecks.isEclipseAtlatl(player.righthand) &&
-                !MoonSet.Eclipse.wearsSetEffect(player)
+            (EquipmentChecks.isEclipseAtlatl(player.righthand) &&
+                !MoonSet.Eclipse.wearsSetEffect(player)) ||
+                EquipmentChecks.isToxicBlowpipe(player.righthand)
         return if (slowed) speed + 1 else speed
     }
 
