@@ -50,7 +50,6 @@ import dev.openrune.tables.skills.VarbitCompare
  * - `confirm_title`: shows a yes/no prompt titled with it before the craft runs. Its presence is
  *   what turns the confirmation flow on.
  * - `confirm_warning`: an optional message box shown ahead of the first `confirm_title` prompt.
- * - `missing_input`: an input and the message box shown when too few of it are held.
  * - `result_dialogue`: an item box shown on a successful craft in place of the section's success
  *   line. Works with or without a confirmation.
  * - `sound`/`message`/`action_name`: Recipe overrides of the section's craft sound, success message,
