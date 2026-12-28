@@ -15,7 +15,10 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.NpcDeathDropHook
 import org.rsmod.api.death.NpcDropReceiveHook
+import org.rsmod.api.droptable.ClueScrollDrops
+import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
+import org.rsmod.api.droptable.resolveObj
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.testing.GameTestState
@@ -62,6 +65,44 @@ class SalvagingTest {
             assertTrue(amulets() > 0)
             player.inv[0] = InvObj("obj.sailors_amulet".asRSCM(RSCMType.OBJ), 1)
             assertEquals(0, amulets())
+        }
+
+    @Test
+    fun GameTestState.`a clue roll at the clue limit still gives the salvage's normal loot`() =
+        runInjectedGameTest(DropTableRegistry::class, LootDependencies()) { drops ->
+            val resolve = ClueScrollDrops.resolve
+            try {
+                for (salvage in listOf("obj.sailing_fisherman_shipwreck_salvage", "obj.sailing_mercenary_shipwreck_salvage")) {
+                    val table = checkNotNull(drops.forObj(salvage))
+                    var clueRolls = 0
+
+                    /** Rolls until the clue comes up, and gives what that roll found. */
+                    fun rollClue(): List<DropRollItem> {
+                        val before = clueRolls
+                        while (true) {
+                            val found = table.roll(player, ArgMap()).toDropList().filter { !it.isNothing }
+                            if (clueRolls > before) return found
+                        }
+                    }
+
+                    ClueScrollDrops.resolve = { _, _ ->
+                        clueRolls++
+                        null
+                    }
+                    repeat(5) {
+                        val found = rollClue().single()
+                        assertNull(found.clue)
+                        assertTrue(found.obj != CLUE)
+                    }
+                    ClueScrollDrops.resolve = { _, _ ->
+                        clueRolls++
+                        CLUE
+                    }
+                    assertEquals(CLUE, rollClue().single().resolveObj(player))
+                }
+            } finally {
+                ClueScrollDrops.resolve = resolve
+            }
         }
 
     @Test
@@ -226,6 +267,7 @@ class SalvagingTest {
         const val HOOK = "loc.salvaging_hook_raft_bronze"
         const val SMALL_SALVAGE = "obj.sailing_small_shipwreck_salvage"
         const val AMULET = "obj.sailors_amulet_empty"
+        const val CLUE = "obj.league_clue_box_easy"
 
         /** The loot tracker's scripts for a loc: its source, then what it gave. */
         val LOOT_SCRIPTS = listOf(7193, 7194)
