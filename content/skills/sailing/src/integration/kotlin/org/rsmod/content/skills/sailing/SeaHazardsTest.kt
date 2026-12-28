@@ -6,6 +6,8 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
+import dev.openrune.types.varp.baseVar
+import dev.openrune.types.varp.bits
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
@@ -34,16 +36,15 @@ class SeaHazardsTest {
     fun GameTestState.`every sea's charting rapids belong to a sea with rapids, and every hazard has waters`() = runGameTest {
         val rapids = SeaRapids.all
         assertTrue(rapids.size > 380) { "${rapids.size}" }
-        val charting = rapids.filter { it.loc.startsWith(CHARTING_RAPIDS) }
+        val (alwaysFlowing, charting) = rapids.partition { it.varbit < 0 }
         assertTrue(charting.all { it.rapid.tier in 1..3 && it.rapid.size == 5 })
-        val seas = Charting.seas.values.associateBy { it.key }
+        val seas = Charting.seas.values.map { SEA_COMPLETION_VARPS[it.uid shr 5].asRSCM(RSCMType.VARP) to (it.uid and 31) }
         for (sea in charting) {
-            val key = sea.loc.removePrefix(CHARTING_RAPIDS)
-            // The cache marks most of these seas has_charting_rapids, though not every one (Dusk's Maw).
-            assertTrue(seas[key] != null) { "$key has no charting sea" }
+            val varbit = checkNotNull(ServerCacheManager.getVarbit(sea.varbit))
+            assertTrue((varbit.baseVar.id to varbit.bits.first) in seas) { "${sea.loc} has no charting sea" }
         }
         // The two strong rapids by the Jubbly Jive always flow.
-        assertEquals(2, rapids.count { !it.loc.startsWith(CHARTING_RAPIDS) && it.rapid.tier == 2 })
+        assertEquals(listOf("loc.sailing_rapids_strong", "loc.sailing_rapids_strong"), alwaysFlowing.filter { it.rapid.tier == 2 }.map { it.loc })
         for (hazard in Hazard.entries) {
             assertTrue(HazardWaters.zonesOf(hazard).isNotEmpty()) { "$hazard" }
         }
@@ -55,7 +56,7 @@ class SeaHazardsTest {
 
     @Test
     fun GameTestState.`a sea's rapids flow once it's fully charted, and speed the boat`() = runWatersTest { w ->
-        val sea = SeaRapids.all.first { it.loc == "${CHARTING_RAPIDS}bay_of_sarim" }
+        val sea = SeaRapids.all.first { it.loc == "loc.sailing_charting_rapids_bay_of_sarim" }
         val rapid = sea.rapid
         assertFalse(SeaRapids.flows(player, sea))
 
@@ -182,7 +183,12 @@ class SeaHazardsTest {
 
     private companion object {
         const val GANGPLANK = "loc.sailing_gangplank_port_sarim"
-        const val CHARTING_RAPIDS = "loc.sailing_charting_rapids_"
+        val SEA_COMPLETION_VARPS =
+            listOf(
+                "varp.sailing_charting_sea_completion_0",
+                "varp.sailing_charting_sea_completion_1",
+                "varp.sailing_charting_sea_completion_2",
+            )
     }
 
     private val port: SailingPort

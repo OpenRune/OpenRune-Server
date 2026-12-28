@@ -8,7 +8,7 @@ import org.rsmod.content.skills.sailing.barracuda.CourseRapid
 import org.rsmod.game.entity.Player
 
 /** A rapid on the open sea, and the varbit that shows it (-1: one that always flows). */
-public class SeaRapid(public val loc: String, public val rapid: CourseRapid, internal val type: Int, internal val varbit: Int)
+public class SeaRapid(public val loc: String, public val rapid: CourseRapid, internal val type: Int, public val varbit: Int)
 
 /**
  * The open sea's rapids, from the sailing pack. Each sea's charting rapids
