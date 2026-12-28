@@ -5,6 +5,10 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.SynthType
+import dev.openrune.types.dbcol.DbColumnCodec
+import dev.openrune.types.dbcol.DbHelper
+import dev.openrune.types.dbcol.list
+import dev.openrune.types.dbcol.slotsOptional
 import dev.openrune.types.enums.EnumTypeMap
 import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
@@ -459,7 +463,7 @@ constructor(
                     creatures[index].orEmpty().map { c ->
                         Creature(
                             name = c.name,
-                            npcs = c.npcGamevals,
+                            npcs = npcsOf(c),
                             level = c.level,
                             xp = c.xpTenths / 10.0,
                             trappingLocs = c.trappingLocsGamevals,
@@ -469,7 +473,7 @@ constructor(
                             high = c.high,
                             respawnTicks = c.respawnTicks,
                             approachSeq = c.approachSeqGameval,
-                            baits = c.bait.map { it.internalName },
+                            baits = baitsOf(c),
                             baitLeftover = c.baitLeftover?.internalName,
                             pet = c.pet?.internalName,
                             petBase = c.petBase,
@@ -479,6 +483,16 @@ constructor(
             )
         }
     }
+
+    private fun npcsOf(creature: HunterTrapCreaturesRow): List<String> =
+        DbHelper.row(creature.rowId)
+            .list("dbcol.hunter_trap_creatures:npc", DbColumnCodec.NpcTypeCodec)
+            .map { it.gameval }
+
+    private fun baitsOf(creature: HunterTrapCreaturesRow): List<String> =
+        DbHelper.row(creature.rowId)
+            .slotsOptional("dbcol.hunter_trap_creatures:bait", DbColumnCodec.ItemServerTypeCodec)
+            .map { it.internalName }
 
     internal enum class TrapState {
         Set,
