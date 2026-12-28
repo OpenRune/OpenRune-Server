@@ -147,10 +147,11 @@ class CargoHoldTest {
     fun GameTestState.`a tool the client wouldn't show stays in the inventory`() =
         runHoldTest { boats ->
             val boat = board(boats)
-            openHold(boat)
             withPolicy(QuestRequirementMode.AssumeCompleted) {
                 VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 0)
                 player.inv[0] = InvObj(SPYGLASS, 1)
+                openHold(boat)
+                assertFalse(offersFirst())
                 depositFirst()
                 assertTrue(SPYGLASS in player.inv)
 
@@ -164,11 +165,13 @@ class CargoHoldTest {
     @Test
     fun GameTestState.`a deposited tool can be taken back in every quest mode`() =
         runHoldTest { boats ->
-            openHold(board(boats))
+            val boat = board(boats)
+            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 50)
+            player.inv[0] = InvObj(SPYGLASS, 1)
+            openHold(boat)
+            assertTrue(offersFirst())
             for (mode in listOf(QuestRequirementMode.AssumeCompleted, QuestRequirementMode.RespectProgress)) {
                 withPolicy(mode) {
-                    VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 50)
-                    player.inv[0] = InvObj(SPYGLASS, 1)
                     depositFirst()
                     assertFalse(SPYGLASS in player.inv)
 
@@ -199,6 +202,9 @@ class CargoHoldTest {
         player.ifButton(side, comsub = 0, op = IfButtonOp.Op2)
         advance(1)
     }
+
+    /** Whether the side panel lets the player deposit the first inventory slot. */
+    private fun GameTestScope.offersFirst(): Boolean = (player.vars["varp.sailing_boat_cargohold_side_whitelist"] and 1) != 0
 
     private fun GameTestScope.openHold(boat: Boat) {
         player.opLoc1(holdLoc(boat))
