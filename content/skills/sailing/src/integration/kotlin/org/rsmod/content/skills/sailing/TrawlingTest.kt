@@ -43,6 +43,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 class TrawlingDeps
 @Inject
@@ -231,6 +232,8 @@ class TrawlingTest {
             assertEquals(corner, shoal.loc?.coords)
             assertEquals(shoal.southWest, entity.deckToRoot(corner))
             assertEquals(entity, deps.worldEntities.findByDeck(corner))
+            // The one zone the client is told to build it from, as live.
+            assertEquals(mapOf(ZoneKey(0, 0, 0) to ZoneKey.from(CoordGrid(3864, 6216, 0))), entity.templateZones)
 
             val started = fish.map { it.coords }
             shoal.stopTicksLeft = 1
