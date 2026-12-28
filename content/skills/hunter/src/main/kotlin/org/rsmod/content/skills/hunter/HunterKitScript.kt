@@ -26,6 +26,8 @@ constructor(
     private val runes: MagicRuneManager,
     private val areas: AreaChecker,
 ) : PluginScript() {
+    private val contents = hunter_kit_contents.values.filterNotNull().map { it.internalName }
+
     override fun ScriptContext.startup() {
         onIfOverlayButton(SPELL) { cast() }
         onOpHeld1(KIT) { open(it.slot) }
@@ -33,7 +35,7 @@ constructor(
 
     private suspend fun ProtectedAccess.cast() {
         val spell = ServerCacheManager.getItem(SPELL_OBJ)?.let(spells::getObjSpell) ?: return
-        if (KIT in inv || CONTENTS.all { it in inv }) {
+        if (KIT in inv || contents.all { it in inv }) {
             mes("Why do you want to create a kit? You already have all the Hunter equipment it contains.")
             return
         }
@@ -55,15 +57,15 @@ constructor(
             mes("Some forms of Hunter gear are not appreciated by the monks.")
             return
         }
-        if (inv.freeSpace() < CONTENTS.size - 1) {
-            mes("You need ${CONTENTS.size - 1} free inventory spaces to open the kit.")
+        if (inv.freeSpace() < contents.size - 1) {
+            mes("You need ${contents.size - 1} free inventory spaces to open the kit.")
             return
         }
         val opened =
             player.invTransaction(inv) {
                 val target = select(inv)
                 delete(target, KIT.asRSCM(RSCMType.OBJ), 1, slot)
-                for (item in CONTENTS) add(target, item.asRSCM(RSCMType.OBJ), 1)
+                for (item in contents) add(target, item.asRSCM(RSCMType.OBJ), 1)
             }
         if (opened.failure) return
         soundSynth(OPEN_SYNTH)
@@ -81,6 +83,5 @@ constructor(
         const val CAST_SYNTH = "synth.lunar_hunter_kit"
         const val OPEN_SYNTH = "synth.lunar_hunter_kit_inv"
         const val CAST_TICKS = 3
-        val CONTENTS by lazy { hunter_kit_contents.values.filterNotNull().map { it.internalName } }
     }
 }

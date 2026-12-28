@@ -22,7 +22,7 @@ internal class FurGarment(
 )
 
 class HunterFurClothingScript : PluginScript() {
-    internal val garments: Map<Int, FurGarment> by lazy { loadGarments() }
+    internal val garments: Map<Int, FurGarment> = loadGarments()
 
     override fun ScriptContext.startup() {
         onIfModalButton(CHOICES) {
