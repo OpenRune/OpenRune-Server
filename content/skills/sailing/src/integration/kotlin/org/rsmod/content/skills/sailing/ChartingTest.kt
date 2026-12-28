@@ -15,6 +15,9 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.sailing.charting.Charting
 import org.rsmod.content.skills.sailing.charting.ChartingSea
 import org.rsmod.content.skills.sailing.charting.ChartingType
@@ -220,15 +223,21 @@ class ChartingTest {
             assertTrue("You already have your captain's log in your inventory." in advanceCollecting({ false }, 1))
             assertEquals(1, player.inv.indices.count { player.inv[it]?.id == log })
 
-            // The spyglass shows only after Pandemonium's step that hands one over.
-            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 0)
-            player.ifButton(tools, comsub = 1, op = IfButtonOp.Op1)
-            advance(1)
-            assertTrue(player.inv.indices.none { player.inv[it]?.id == SPYGLASS })
-            VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 50)
-            player.ifButton(tools, comsub = 1, op = IfButtonOp.Op1)
-            advance(1)
-            assertTrue(player.inv.indices.any { player.inv[it]?.id == SPYGLASS })
+            // Where progress counts, the spyglass shows only after Pandemonium's step that hands one over.
+            val previous = QuestRequirements.activePolicy()
+            try {
+                QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.RespectProgress))
+                VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 0)
+                player.ifButton(tools, comsub = 1, op = IfButtonOp.Op1)
+                advance(1)
+                assertTrue(player.inv.indices.none { player.inv[it]?.id == SPYGLASS })
+                VarPlayerIntMapSetter.set(player, "varbit.sailing_intro", 50)
+                player.ifButton(tools, comsub = 1, op = IfButtonOp.Op1)
+                advance(1)
+                assertTrue(player.inv.indices.any { player.inv[it]?.id == SPYGLASS })
+            } finally {
+                QuestRequirements.install(previous)
+            }
 
             // Depositing a tool puts it back in the compartment.
             val side = ServerCacheManager.fromComponent("component.sailing_boat_cargohold_side:items")
