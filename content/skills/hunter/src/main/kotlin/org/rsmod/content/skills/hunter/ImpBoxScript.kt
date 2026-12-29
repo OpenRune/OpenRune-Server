@@ -18,6 +18,7 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.table.LightSourcesRow
 import org.rsmod.content.interfaces.bank.bankAppend
 import org.rsmod.game.type.getInvObj
 import org.rsmod.plugin.scripts.PluginScript
@@ -92,15 +93,17 @@ class ImpBoxScript @Inject constructor(private val areas: AreaChecker) : PluginS
 
     private fun ProtectedAccess.isStuck(): Boolean {
         val coords = player.coords
-        // UNVERIFIED: that the Wilderness is refused with the line of the other areas
+        // UNVERIFIED: that the Wilderness, the Theatre of Blood and Vampyrium have this line (the wiki has none)
         return player.vars["varbit.teleblock_cycles"] > 0 ||
             coords.wildernessLevel(areas) > MAX_WILDERNESS_LEVEL ||
             coords.isInWilderness(areas) && isInCombat() ||
-            areas.inArea(REFUSED_AREA, coords)
+            areas.inArea(REFUSED_AREA, coords) ||
+            areas.inArea(THEATRE_OF_BLOOD, coords)
     }
 
     private fun refusal(type: ItemServerType): String? =
         REFUSALS.firstOrNull { (obj, _) -> obj.id == type.id }?.value
+            ?: HOT.takeIf { LIGHT_SOURCES.any { it.lit.id == type.id } }
             ?: UNEASY.takeIf { type.param(params.no_bank) != 0 }
 
     private suspend fun Dialogue.talkToNewCaptive() {
@@ -210,15 +213,18 @@ class ImpBoxScript @Inject constructor(private val areas: AreaChecker) : PluginS
         const val FORM = "interface.bank_deposit_imp"
         const val FORM_ITEMS = "component.bank_deposit_imp:inventory"
         const val REFUSED_AREA = "area.imp_box_stuck"
+        const val THEATRE_OF_BLOOD = "area.hunter_trap_vampyres"
         const val IMP = "npc.imp"
         const val MAX_WILDERNESS_LEVEL = 30
         const val UNEASY = "The imp seems uneasy about teleporting that."
+        const val HOT = "Ow! That's hot! Put it in yer bank yerself!"
         const val STUCK = "Sorry, guv'nor, I seem to 'ave caught meself; I can't do nuffink right now."
         const val KEEP = "No, I'm going to keep you in there."
         const val WISHES = "Don't I get three wishes?"
         const val FAIR = "Okay, that sounds fair."
         const val NOTHING_NOW = "I've got nothing I need banking right now."
         const val WAIT_LONGER = "No, I'm afraid you're going to have to wait a bit longer."
+        private val LIGHT_SOURCES = LightSourcesRow.all()
         private val REFUSALS = enum<ItemServerType, String>("imp_box_refusals")
     }
 }

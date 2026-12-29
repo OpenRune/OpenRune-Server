@@ -199,7 +199,7 @@ internal object ImplingDropTables {
                     10 weight "obj.mithril_pickaxe" count 1
                     10 weight "obj.curry_leaf" count 1
                     10 weight "obj.snape_grass" count 1
-                    10 weight "obj.airrune" count 30..60
+                    10 weight "obj.airrune" count 30..58
                     10 weight "obj.cert_plank_oak" count 4
                     10 weight "obj.candle_lantern_empty" count 1
                     10 weight "obj.gold_ore" count 1

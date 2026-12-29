@@ -10,7 +10,6 @@ import jakarta.inject.Singleton
 import java.time.LocalTime
 import java.time.ZoneOffset
 import org.rsmod.api.game.process.GameLifecycle
-import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onAiTimer
@@ -43,7 +42,7 @@ constructor(
         for (name in NAMES) {
             onOpNpc1(name) {
                 with(implings) {
-                    catch(it.npc, LEVEL, JAR, XP, roll = { net -> rollCatch(net) }) { npcRepo.del(it.npc, Int.MAX_VALUE) }
+                    catch(it.npc, LEVEL, JAR, XP, NET_CHANCE, BONUS_CHANCE) { npcRepo.del(it.npc, Int.MAX_VALUE) }
                 }
             }
         }
@@ -62,13 +61,6 @@ constructor(
         current = npc.uid
     }
 
-    private fun ProtectedAccess.rollCatch(net: String?): Boolean {
-        val bonus = net != ImplingScript.NET
-        val low = if (bonus) BONUS_LOW else NET_LOW
-        val high = if (bonus) BONUS_HIGH else NET_HIGH
-        return statRandom(ImplingScript.HUNTER, low, high, invisibleBoost = 0)
-    }
-
     internal companion object {
         private val ROW = HunterCrystalImplingRow.getRow("dbrow.hunter_crystal_impling")
         val LEVEL: Int get() = ROW.level
@@ -79,10 +71,8 @@ constructor(
         const val TICKS_PER_MINUTE = 100
         val VISIBLE_AFTER_MINUTES: Int get() = ROW.visibleAfterMinutes
 
-        val NET_LOW: Int get() = ROW.netLow
-        val NET_HIGH: Int get() = ROW.netHigh
-        val BONUS_LOW: Int get() = ROW.bonusLow
-        val BONUS_HIGH: Int get() = ROW.bonusHigh
+        val NET_CHANCE: Pair<Int, Int> get() = ROW.netLow to ROW.netHigh
+        val BONUS_CHANCE: Pair<Int, Int> get() = ROW.bonusLow to ROW.bonusHigh
 
         val NAMES: List<String> =
             enum<Int, NpcServerType>("crystal_impling_npcs").backing.values.map { checkNotNull(it).internalName }

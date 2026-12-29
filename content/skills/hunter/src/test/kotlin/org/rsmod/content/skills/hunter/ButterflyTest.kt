@@ -99,12 +99,17 @@ class ButterflyTest {
     }
 
     @Test
-    fun `a two-dose mix drunk three times gives one vial`() {
+    fun `a two-dose mix drunk too soon keeps its dose and gives one vial`() {
         levels()
         f.player.inv[0] = InvObj(mix, 1)
-        repeat(3) { f.call(script, "drink", row, row.mixTwoDose.internalName, row.mixOneDose.internalName) }
+        f.call(script, "drink", row, mix, row.mixOneDose.internalName)
+        f.player.currentMapClock += ButterflyScript.DRINK_TICKS - 1
         f.call(script, "drink", row, row.mixOneDose.internalName, null)
-        f.call(script, "drink", row, row.mixOneDose.internalName, null)
+        assertEquals(1L, f.total(row.mixOneDose.internalName))
+        repeat(2) {
+            f.player.currentMapClock += ButterflyScript.DRINK_TICKS
+            f.call(script, "drink", row, row.mixOneDose.internalName, null)
+        }
         assertEquals(0L, f.total(mix) + f.total(row.mixOneDose.internalName))
         assertEquals(1L, f.total(ButterflyScript.EMPTY_VIAL))
     }

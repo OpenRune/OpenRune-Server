@@ -27,12 +27,14 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpPlayerU
 import org.rsmod.api.table.hunter.HunterButterfliesRow
 import org.rsmod.api.table.hunter.HunterButterflyRulesRow
-import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.catchChance256
+import org.rsmod.content.other.consumables.ConsumableDelayState
+import org.rsmod.content.other.consumables.ConsumableType
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.MAGIC_NET
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.NET
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.SWING_TICKS
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.catchSeq
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.rollChance
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.wieldedNet
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -119,7 +121,7 @@ constructor(
                 MAGIC_NET -> row.magicLow to row.magicHigh
                 else -> row.bareLow to row.bareHigh
             }
-        return random.of(256) < GuildHunterOutfit.applyTo(catchChance256(low, high, stat(HUNTER)), player)
+        return rollChance(low, high)
     }
 
     internal fun ProtectedAccess.release(row: HunterButterfliesRow) {
@@ -132,6 +134,7 @@ constructor(
 
     private fun ProtectedAccess.share(target: Player, row: HunterButterfliesRow) {
         if (!player.mapMultiway(areas) || !target.acceptsAid()) {
+            // UNVERIFIED: the words (the wiki only says where and with whom a jar is shared)
             mes("Nothing interesting happens.")
             return
         }
@@ -159,8 +162,8 @@ constructor(
             mes("You need a pestle and mortar to make a hunter's mix.")
             return
         }
+        // UNVERIFIED: the animation, and that mixing takes 3 ticks (guess; no recording of a mix)
         anim(MIX_SEQ)
-        // UNVERIFIED: that mixing takes 3 ticks (guess)
         delay(MIX_TICKS)
         if (row.jar.internalName !in inv || meat !in inv) return
         val mixed =
@@ -175,12 +178,16 @@ constructor(
     }
 
     private fun ProtectedAccess.drink(row: HunterButterfliesRow, dose: String, next: String?) {
+        if (!ConsumableDelayState.canConsume(this, ConsumableType.POTION)) return
         if (next != null) {
             if (invReplace(inv, dose, 1, next).failure) return
         } else if (invReplace(inv, dose, 1, EMPTY_VIAL).failure) {
             return
         }
+        ConsumableDelayState.recordConsumption(this, ConsumableType.POTION, consumeDelay = DRINK_TICKS, combatDelay = 0)
+        // UNVERIFIED: the animation and sound (guess: a potion's; no recording of a mix)
         anim(DRINK_SEQ)
+        soundSynth(DRINK_SYNTH)
         player.applyEffect(row, row.mixEffectConstant)
         if (player.mapMultiway(areas)) {
             playerRepo
@@ -226,6 +233,7 @@ constructor(
         const val DRINK_SEQ = "seq.human_eat"
         const val SWING_SYNTH = "synth.hunting_butterflynet"
         const val MISS_SYNTH = "synth.flapping_1"
+        const val DRINK_SYNTH = "synth.liquid"
         const val RELEASE_SYNTH = "synth.moth_catch_bare_handed_01"
         const val LOOT_SOURCE = 48
         const val RELEASE_DELAY = 45
@@ -234,6 +242,7 @@ constructor(
         val BAREHANDED_EXTRA_LEVELS: Int get() = RULES.barehandedExtraLevels
         const val REMOVE_TICKS = 1
         const val MIX_TICKS = 3
+        const val DRINK_TICKS = 3
         val MAX_SHARED: Int get() = RULES.maxShared
         const val JAR_SHARE_RANGE = 2
         const val MIX_SHARE_RANGE = 2

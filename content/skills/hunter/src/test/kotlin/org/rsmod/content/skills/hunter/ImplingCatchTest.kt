@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
-import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
@@ -24,7 +23,7 @@ class ImplingCatchTest {
     private val registry = ObjRegistry(ZoneUpdateMap())
     private val f = HunterFixture()
     private val script =
-        ImplingScript(mockk(relaxed = true), ImplingLootScript(ObjRepository(MapClock(100), registry), HunterLootTracker()), WorldQueueList())
+        ImplingScript(mockk(relaxed = true), ImplingLootScript(ObjRepository(MapClock(100), registry), HunterLootTracker()), WorldQueueList(), mockk())
     private var caught = false
     private val npc =
         mockk<Npc>(relaxed = true) {
@@ -33,9 +32,9 @@ class ImplingCatchTest {
             every { isNotDelayed } answers { !caught }
             every { delay(any()) } answers { caught = true }
         }
-    private val always: ProtectedAccess.(String?) -> Boolean = { true }
+    private val always = 256 to 256
 
-    private fun catch() = f.call(script, "catch", npc, 1, JAR, 20, false, always, {})
+    private fun catch() = f.call(script, "catch", npc, 1, JAR, 20, always, always, false, {})
 
     private fun hunter() {
         f.player.statMap.setBaseLevel("stat.hunter", 99)

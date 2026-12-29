@@ -18,38 +18,6 @@ levels = [0, 1, 2, 3]
 vertices = [[3200, 5120], [3391, 5120], [3391, 5759], [3200, 5759]]
 
 [[area]]
-name = "Theatre of Blood"
-area_id = "area.imp_box_stuck"
-levels = [0, 1, 2, 3]
-
-[[area.polygons]]
-vertices = [[3136, 4288], [3199, 4288], [3199, 4351], [3136, 4351]]
-
-[[area.polygons]]
-vertices = [[3136, 4352], [3199, 4352], [3199, 4415], [3136, 4415]]
-
-[[area.polygons]]
-vertices = [[3136, 4416], [3199, 4416], [3199, 4479], [3136, 4479]]
-
-[[area.polygons]]
-vertices = [[3200, 4288], [3263, 4288], [3263, 4351], [3200, 4351]]
-
-[[area.polygons]]
-vertices = [[3200, 4416], [3263, 4416], [3263, 4479], [3200, 4479]]
-
-[[area.polygons]]
-vertices = [[3264, 4224], [3327, 4224], [3327, 4287], [3264, 4287]]
-
-[[area.polygons]]
-vertices = [[3264, 4288], [3327, 4288], [3327, 4351], [3264, 4351]]
-
-[[area.polygons]]
-vertices = [[3264, 4416], [3327, 4416], [3327, 4479], [3264, 4479]]
-
-[[area.polygons]]
-vertices = [[3328, 4288], [3391, 4288], [3391, 4351], [3328, 4351]]
-
-[[area]]
 name = "Trouble Brewing"
 area_id = "area.imp_box_stuck"
 levels = [0, 1, 2, 3]

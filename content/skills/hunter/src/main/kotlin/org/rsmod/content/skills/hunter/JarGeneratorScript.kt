@@ -47,6 +47,7 @@ class JarGeneratorScript : PluginScript() {
         player.jarGeneratorUsed = if (used == MAX_CHARGES) 0 else used
         anim("seq.ii_player_use_jar_maker")
         spotanim("spotanim.ii_jar_maker_spotanim")
+        // UNVERIFIED: the sound (guess by name; the recordings are of other players)
         soundSynth("synth.ii_jar_generator")
         // UNVERIFIED: the words (no source has them)
         if (used == MAX_CHARGES) mes("Your jar generator runs out of charges and disappears.")

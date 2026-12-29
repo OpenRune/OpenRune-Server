@@ -11,6 +11,10 @@ object ImplingTypesTable {
     const val XP_PURO_PURO = 4
     const val XP_GIELINOR = 5
     const val RESPAWN_TICKS = 6
+    const val NET_LOW = 7
+    const val NET_HIGH = 8
+    const val BONUS_LOW = 9
+    const val BONUS_HIGH = 10
 
     fun implingTypes() =
         dbTable("dbtable.impling_types", serverOnly = true) {
@@ -21,6 +25,10 @@ object ImplingTypesTable {
             column("xp_puro_puro", XP_PURO_PURO, VarType.INT)
             column("xp_gielinor", XP_GIELINOR, VarType.INT)
             column("respawn_ticks", RESPAWN_TICKS, VarType.INT)
+            column("net_low", NET_LOW, VarType.INT)
+            column("net_high", NET_HIGH, VarType.INT)
+            column("bonus_low", BONUS_LOW, VarType.INT)
+            column("bonus_high", BONUS_HIGH, VarType.INT)
 
             row("dbrow.impling_type_baby") {
                 columnRSCM(NPC, "npc.ii_impling_type_1")
@@ -30,6 +38,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 18)
                 column(XP_GIELINOR, 20)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 79)
+                column(NET_HIGH, 402)
+                column(BONUS_LOW, 99)
+                column(BONUS_HIGH, 422)
             }
 
             row("dbrow.impling_type_young") {
@@ -40,6 +52,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 20)
                 column(XP_GIELINOR, 22)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 69)
+                column(NET_HIGH, 351)
+                column(BONUS_LOW, 89)
+                column(BONUS_HIGH, 371)
             }
 
             row("dbrow.impling_type_gourmet") {
@@ -50,6 +66,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 22)
                 column(XP_GIELINOR, 24)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 61)
+                column(NET_HIGH, 325)
+                column(BONUS_LOW, 81)
+                column(BONUS_HIGH, 345)
             }
 
             row("dbrow.impling_type_earth") {
@@ -60,6 +80,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 25)
                 column(XP_GIELINOR, 27)
                 column(RESPAWN_TICKS, 50)
+                column(NET_LOW, 51)
+                column(NET_HIGH, 302)
+                column(BONUS_LOW, 71)
+                column(BONUS_HIGH, 322)
             }
 
             row("dbrow.impling_type_essence") {
@@ -70,6 +94,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 27)
                 column(XP_GIELINOR, 29)
                 column(RESPAWN_TICKS, 50)
+                column(NET_LOW, 40)
+                column(NET_HIGH, 275)
+                column(BONUS_LOW, 60)
+                column(BONUS_HIGH, 295)
             }
 
             row("dbrow.impling_type_eclectic") {
@@ -80,6 +108,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 30)
                 column(XP_GIELINOR, 32)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 30)
+                column(NET_HIGH, 250)
+                column(BONUS_LOW, 50)
+                column(BONUS_HIGH, 270)
             }
 
             row("dbrow.impling_type_nature") {
@@ -90,6 +122,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 34)
                 column(XP_GIELINOR, 36)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 20)
+                column(NET_HIGH, 200)
+                column(BONUS_LOW, 40)
+                column(BONUS_HIGH, 220)
             }
 
             row("dbrow.impling_type_magpie") {
@@ -100,6 +136,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 44)
                 column(XP_GIELINOR, 216)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 15)
+                column(NET_HIGH, 177)
+                column(BONUS_LOW, 35)
+                column(BONUS_HIGH, 197)
             }
 
             row("dbrow.impling_type_ninja") {
@@ -110,6 +150,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 50)
                 column(XP_GIELINOR, 240)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 10)
+                column(NET_HIGH, 151)
+                column(BONUS_LOW, 30)
+                column(BONUS_HIGH, 171)
             }
 
             row("dbrow.impling_type_dragon") {
@@ -120,6 +164,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 65)
                 column(XP_GIELINOR, 300)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 5)
+                column(NET_HIGH, 125)
+                column(BONUS_LOW, 25)
+                column(BONUS_HIGH, 145)
             }
 
             row("dbrow.impling_type_lucky") {
@@ -130,6 +178,10 @@ object ImplingTypesTable {
                 column(XP_PURO_PURO, 80)
                 column(XP_GIELINOR, 380)
                 column(RESPAWN_TICKS, 7)
+                column(NET_LOW, 3)
+                column(NET_HIGH, 100)
+                column(BONUS_LOW, 23)
+                column(BONUS_HIGH, 120)
             }
         }
 }

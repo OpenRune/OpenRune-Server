@@ -84,8 +84,10 @@ object HunterTrapsTable {
                 columnRSCM(SET_LOC, "loc.hunting_imptrap_empty")
                 columnRSCM(FAILING_LOC, "loc.hunting_imptrap_failed")
                 columnRSCM(BROKEN_LOC, "loc.hunting_imptrap_failed")
+                // UNVERIFIED: the laying and checking animations and the sound (guess: the box trap's)
                 columnRSCM(CHECK_SEQ, "seq.hunting_setting_trap_small")
                 columnRSCM(LAY_SYNTH, "synth.hunting_layboxtrap")
+                // UNVERIFIED: the words (guess: the box trap's)
                 column(COLLAPSE_TEXT, "The magic box that you laid has collapsed.")
                 column(QUEST, "")
                 column(CONSUMED, true)
@@ -215,6 +217,7 @@ object HunterTrapCreaturesTable {
             low = 0,
             high = 197,
             respawnTicks = respawnTicks,
+            // UNVERIFIED: the animation (guess by name) and the words (guess: the box trap's)
             approachSeq = "seq.hunting_imp_caught",
             caughtText = "You've caught an imp.",
             bait = listOf("obj.red_bead", "obj.yellow_bead", "obj.black_bead", "obj.white_bead"),

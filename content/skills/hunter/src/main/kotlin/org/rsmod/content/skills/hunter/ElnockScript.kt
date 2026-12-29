@@ -337,6 +337,7 @@ class ElnockScript : PluginScript() {
         } else if (access.giveSpareEquipment()) {
             chatNpc(neutral, "There you go. You have everything you need now.")
         } else {
+            // UNVERIFIED: the words on a normal world (Leagues capture only; not in the wiki's transcript)
             chatNpc(
                 neutral,
                 "You'd better clear some space in your inventory for a butterfly net and 7 jars and a collector's " +
@@ -422,6 +423,7 @@ class ElnockScript : PluginScript() {
             return
         }
         if (!access.sellJars(count)) {
+            // UNVERIFIED: the words on a normal world (Leagues capture only; not in the wiki's transcript)
             access.mes(NO_SPACE)
             return
         }
@@ -439,6 +441,7 @@ class ElnockScript : PluginScript() {
     private suspend fun Dialogue.jarCount(): Int {
         while (true) {
             val left = player.jarsLeft()
+            // UNVERIFIED: the spaces round the dash on a normal world (Leagues capture only; the wiki has none)
             val count = access.countDialog("How many jars would you like to purchase? (1 - $left)")
             if (count <= left) return count
             chatNpc(
@@ -456,6 +459,7 @@ class ElnockScript : PluginScript() {
                 "correct?",
         )
         val offer = if (count == 1) "1 impling jar" else "$count impling jars"
+        // UNVERIFIED: the title on a normal world (Leagues capture only; not in the wiki's transcript)
         return choice2("Yes", true, "No", false, title = "Purchase $offer for ${coins(count)} coins?")
     }
 
