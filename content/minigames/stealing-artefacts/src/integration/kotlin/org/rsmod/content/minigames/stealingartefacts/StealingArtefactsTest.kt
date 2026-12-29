@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -81,7 +82,7 @@ class StealingArtefactsTest {
     }
 
     private lateinit var khaled: Npc
-    private val house by lazy { StealingArtefactsHousesRow.all().first() }
+    private lateinit var house: StealingArtefactsHousesRow
 
     private fun GameTestScope.pickLock() {
         player.opLoc1(placeMapLoc(DRAWERS, house.drawers.gameval))
@@ -118,7 +119,13 @@ class StealingArtefactsTest {
     private fun GameTestScope.thievingXp(): Double = player.statMap.getFineXP(THIEVING) / 10.0
 
     private fun GameTestState.runArtefactTest(body: GameTestScope.() -> Unit) =
-        runGameTest(ArtefactScript::class, CaptainKhaledScript::class) {
+        runInjectedGameTest(
+            DropTableRegistry::class,
+            LootModule,
+            ArtefactScript::class,
+            CaptainKhaledScript::class,
+        ) {
+            house = StealingArtefactsHousesRow.all().first()
             allocZoneCollision(DRAWERS)
             player.placeAt(DRAWERS.translateX(1))
             player.clearAllInvs()

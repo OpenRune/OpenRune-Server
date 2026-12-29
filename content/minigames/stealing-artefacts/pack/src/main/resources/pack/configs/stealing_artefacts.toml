@@ -139,6 +139,17 @@ defaultMode = "None"
 timer = 1
 maxRange = 40
 
+# Where the two guards above stand, and the tile they look at in live recordings.
+[[enum]]
+isServerOnly = true
+id = "enum.stealing_artefacts_bridge_guards"
+keyType = "COORDGRID"
+valueType = "COORDGRID"
+
+[enum.values]
+29118114 = 29101730 # 1777, 3746 looks at 1776, 3746
+29167251 = 29183634 # 1780, 3731 looks at 1781, 3730
+
 [[object]]
 id = "loc.piscarilius_ladder_bottom"
 inherit = "loc.piscarilius_ladder_bottom"

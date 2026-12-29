@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.stealingartefacts
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import kotlin.math.abs
+import org.rsmod.api.enums.NamedEnums.stealing_artefacts_bridge_guards
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.player.PlayerRepository
@@ -14,7 +15,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcStateEvents
-import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -55,7 +55,8 @@ constructor(
     }
 
     // UNVERIFIED: range and field of view are worked out from the spots the wiki's guides wait on.
-    // Several of those are doorways that are only safe if the line is drawn from the player.
+    // Several of those are doorways that are only safe if the line is drawn from the player. The
+    // tick between noticing and catching is what the wiki's lures need to work.
     private fun Npc.canSee(player: Player): Boolean =
         isWithinDistance(player, SIGHT_RANGE) && rayCast.hasLineOfSight(player.coords, coords)
 
@@ -74,7 +75,7 @@ constructor(
         get() = isSmuggling && !isDelayed
 
     private fun Npc.watchBridge() {
-        if (isType(BRIDGE_GUARD)) faceDirection(BRIDGE_DIRECTIONS[coords] ?: return)
+        if (isType(BRIDGE_GUARD)) faceSquare(stealing_artefacts_bridge_guards[coords] ?: return)
     }
 
     private fun ProtectedAccess.getCaught() {
@@ -99,11 +100,6 @@ constructor(
                 "npc.piscarilius_patrolman_nw_2",
                 "npc.piscarilius_patrolman_s_1",
                 "npc.piscarilius_patrolman_sw_1",
-            )
-        val BRIDGE_DIRECTIONS =
-            mapOf(
-                CoordGrid(1777, 3746) to Direction.West,
-                CoordGrid(1780, 3731) to Direction.SouthEast,
             )
         val GENERAL_STORE = CoordGrid(1808, 3732)
     }

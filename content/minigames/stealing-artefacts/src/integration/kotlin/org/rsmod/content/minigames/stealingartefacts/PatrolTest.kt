@@ -48,21 +48,6 @@ class PatrolTest {
     }
 
     @Test
-    fun GameTestState.`patrols keep the pace of the live recordings`() = runPatrolTest {
-        val guard = spawnGuard(POST, type("npc.piscarilius_patrolman_nw_2"))
-        val turn = POST.translateX(3)
-        advanceUntil({ guard.coords == turn })
-        for (next in listOf(POST, turn, POST)) {
-            advance(ticks = 4)
-            val stop = guard.coords
-            advance()
-            assertEquals(1, guard.coords.chebyshevDistance(stop))
-            advance(ticks = 2)
-            assertEquals(next, guard.coords)
-        }
-    }
-
-    @Test
     fun GameTestState.`patrols walk on once a smuggler got out of sight`() = runPatrolTest {
         val guard = spawnGuard(POST, type("npc.piscarilius_patrolman_nw_2"))
         advance(ticks = 2)

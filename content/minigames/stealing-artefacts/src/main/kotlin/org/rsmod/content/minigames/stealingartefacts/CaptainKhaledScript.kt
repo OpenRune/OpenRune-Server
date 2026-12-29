@@ -13,6 +13,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class CaptainKhaledScript @Inject constructor(private val objRepo: ObjRepository) :
     PluginScript() {
+    private val houses = StealingArtefactsHousesRow.all()
+
     override fun ScriptContext.startup() {
         onOpNpc1(KHALED) { startDialogue(it.npc) { talk() } }
         onOpNpc3(KHALED) { startDialogue(it.npc) { discussTask() } }
@@ -89,7 +91,6 @@ class CaptainKhaledScript @Inject constructor(private val objRepo: ObjRepository
         }
         chatPlayer(happy, "I have what it takes.")
         chatNpc(neutral, "We'll see about that.")
-        val houses = StealingArtefactsHousesRow.all()
         val house = houses[access.random.of(houses.size)]
         player.removeArtefacts()
         player.artefactTask = house.task
@@ -119,7 +120,7 @@ class CaptainKhaledScript @Inject constructor(private val objRepo: ObjRepository
             )
         if (!asks) return chatPlayer(neutral, "I'll get to it right away, boss.")
         chatPlayer(quiz, "What am I supposed to be doing?")
-        explain(StealingArtefactsHousesRow.all().first { it.task == player.artefactTask })
+        explain(houses.first { it.task == player.artefactTask })
     }
 
     private suspend fun Dialogue.admitLoss() {
@@ -142,6 +143,7 @@ class CaptainKhaledScript @Inject constructor(private val objRepo: ObjRepository
         player.removeArtefacts()
         player.artefactTask = ArtefactTask.NONE
         player.hasDelivered = true
+        // TODO(content): [diary:kourend] Deliver an artefact to Captain Khaled.
         player.invAddOrDrop(objRepo, "obj.coins", access.random.of(COINS))
         access.statAdvance(THIEVING, DELIVERY_XP * player.statBase(THIEVING))
     }
