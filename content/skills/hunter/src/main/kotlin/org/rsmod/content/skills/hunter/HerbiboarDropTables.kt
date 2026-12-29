@@ -42,6 +42,7 @@ object HerbiboarDropTables {
             rollable = Single(DropRollItem(row.cleaning.inputGameval, 1)),
             hooks =
                 ChainRollableHooksBuilder<Player, DropRollItem>()
+                    // UNVERIFIED: the boosted level (the wiki on skilling, not on the herbiboar)
                     .adjustChance { player, _, roll ->
                         herbChance(row, player.stat("stat.herblore")) to roll
                     }

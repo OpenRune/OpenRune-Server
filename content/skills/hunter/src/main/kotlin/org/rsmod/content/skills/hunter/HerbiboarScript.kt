@@ -48,6 +48,7 @@ constructor(
     override fun ScriptContext.startup() {
         for (start in ROW.startLocsGamevals) {
             onOpLoc1(start) { inspectStart(it.loc.id) }
+            // UNVERIFIED: the mushroom and the driftwood say what the rocks do (guess).
             onOpLoc2(start) { checkCount() }
             onOpLoc3(start) { toggleWarning() }
         }
@@ -68,7 +69,7 @@ constructor(
             mes("You need a Hunter level of $LEVEL to track a herbiboar.")
             return
         }
-        // UNVERIFIED: the track still starts after the ring's line (the transcript ends there).
+        // UNVERIFIED: the expression, and that the track still starts (not in the transcript).
         if (RING_OF_PURSUIT in player.worn) {
             startDialogue {
                 chatPlayer(
@@ -85,6 +86,7 @@ constructor(
         }
         search()
         reset(player)
+        // UNVERIFIED: each of an object's tracks is as likely as the others (guess).
         val first = legs.filter { it.from == loc }.randomOrNull() ?: return
         VarPlayerIntMapSetter.set(player, ROUTE_LENGTH, random.of(MIN_LEGS, MAX_LEGS))
         reveal(player, first)
@@ -105,6 +107,7 @@ constructor(
         reveal(player, leg)
         VarPlayerIntMapSetter.set(player, STARTED, 1)
         mes(spotMessages.getValue(loc)!!, ChatType.Spam)
+        // UNVERIFIED: the last object gives no XP (recorded in Leagues V only).
         if (isLast(player, leg)) {
             VarPlayerIntMapSetter.set(player, ENDS, leg.endTunnel)
             return
@@ -153,6 +156,7 @@ constructor(
 
     internal suspend fun ProtectedAccess.harvest(npc: Npc) {
         arriveDelay()
+        // UNVERIFIED: a boosted Herblore level counts (guess).
         if (stat(HERBLORE) < HERBLORE_LEVEL) {
             // UNVERIFIED: the refusal below 31 Herblore (reconstructed text).
             mes("You need a Herblore level of $HERBLORE_LEVEL to harvest from the herbiboar.")
@@ -191,11 +195,12 @@ constructor(
             if (hornDoubles()) multiplier *= 2
             val herb = HerbiboarDropTables.herbs.roll(player, ArgMap()).toDropList().single().obj
             repeat(multiplier) {
+                // UNVERIFIED: a herb that does not fit drops (guess).
                 invAddOrDrop(objRepo, herb)
                 herbs += herb to 1
             }
         }
-        // UNVERIFIED: a harvest registers, each herb on its own (as a bird snare's catch).
+        // UNVERIFIED: a harvest registers, each herb on its own, with a bird snare's type (guess).
         lootTracker.track(player, ROW.lootSource, herbs)
         if (count > 1) statAdvance(HERBLORE, HERB_XP * (count - 1))
     }
@@ -203,6 +208,7 @@ constructor(
     private fun ProtectedAccess.hornDoubles(): Boolean {
         val charges = vars[HORN_CHARGES]
         if (HORN_OF_PLENTY !in player.worn || charges == 0) return false
+        // UNVERIFIED: the doubling is always on (no variable found for the horn's toggle).
         if (random.of(HORN_CHANCE) == 0) {
             VarPlayerIntMapSetter.set(player, HORN_CHARGES, charges - 1)
             return true
@@ -243,11 +249,12 @@ constructor(
     }
 
     private fun ProtectedAccess.giveFossil(drop: DropRollItem) {
-        // UNVERIFIED: the loot tracker is not sent a fossil (guess).
+        // UNVERIFIED: a fossil that does not fit drops; the loot tracker is not sent any (guess).
         invAddOrDrop(objRepo, drop.obj, drop.rollCount(random))
     }
 
     private fun continueFrom(player: Player, leg: Leg): Boolean {
+        // UNVERIFIED: each object and each of its tracks is as likely as the others (guess).
         val spot = leg.to.randomOrNull() ?: return true
         val unused = legs.filter { it.from == spot && player.vars[it.trail] == 0 }
         val ending = revealedCount(player) + 1 >= player.vars[ROUTE_LENGTH]
