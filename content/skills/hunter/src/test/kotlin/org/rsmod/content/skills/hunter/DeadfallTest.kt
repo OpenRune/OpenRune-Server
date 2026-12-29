@@ -31,8 +31,8 @@ class DeadfallTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
         )
-    private val traps: HashMap<CoordGrid, DeadfallScript.Deadfall> by lazy { f.field(script, "traps") }
-    private val creature by lazy { f.field<List<DeadfallScript.Creature>>(script, "creatures").first { it.name == "wild kebbit" } }
+    private val traps: HashMap<CoordGrid, DeadfallScript.Deadfall> = f.field(script, "traps")
+    private val creature = f.field<List<DeadfallScript.Creature>>(script, "creatures").first { it.name == "wild kebbit" }
     private val boulder = LocInfo(0, CoordGrid(3223, 3222, 0), LocEntity(0))
 
     private fun place() =
