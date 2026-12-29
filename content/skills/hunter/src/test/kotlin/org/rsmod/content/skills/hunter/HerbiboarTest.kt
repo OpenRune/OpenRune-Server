@@ -36,6 +36,7 @@ class HerbiboarTest {
             mockk(relaxed = true),
             fixed,
             mockk(relaxed = true),
+            HunterLootTracker(),
         )
     private val npc = mockk<Npc>(relaxed = true)
     private val herbs by lazy { HerbiboarHerbsRow.all().map { InvObj(it.herbGameval, 1).id }.toSet() }

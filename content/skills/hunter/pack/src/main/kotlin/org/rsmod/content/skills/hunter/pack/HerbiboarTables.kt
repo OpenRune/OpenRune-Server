@@ -388,24 +388,31 @@ object HerbiboarHerbsTable {
     const val HERB = 0
     const val LOW = 1
     const val HIGH = 2
+    const val ORDER = 3
 
-    private data class Herb(val row: String, val obj: String, val low: Int, val high: Int)
+    private data class Herb(
+        val row: String,
+        val order: Int,
+        val obj: String,
+        val low: Int,
+        val high: Int,
+    )
 
     private val HERBS =
         listOf(
-            Herb("dbrow.herbiboar_herb_ranarr", "obj.unidentified_ranarr", -10, 20),
-            Herb("dbrow.herbiboar_herb_torstol", "obj.unidentified_torstol", -70, 20),
-            Herb("dbrow.herbiboar_herb_snapdragon", "obj.unidentified_snapdragon", -60, 20),
-            Herb("dbrow.herbiboar_herb_dwarf_weed", "obj.unidentified_dwarf_weed", -50, 30),
-            Herb("dbrow.herbiboar_herb_lantadyme", "obj.unidentified_lantadyme", -30, 40),
-            Herb("dbrow.herbiboar_herb_cadantine", "obj.unidentified_cadantine", -10, 50),
-            Herb("dbrow.herbiboar_herb_kwuarm", "obj.unidentified_kwuarm", 10, 60),
-            Herb("dbrow.herbiboar_herb_avantoe", "obj.unidentified_avantoe", 20, 60),
-            Herb("dbrow.herbiboar_herb_irit", "obj.unidentified_irit", 30, 70),
-            Herb("dbrow.herbiboar_herb_tarromin", "obj.unidentified_tarromin", 70, -20),
-            Herb("dbrow.herbiboar_herb_harralander", "obj.unidentified_harralander", 100, -30),
-            Herb("dbrow.herbiboar_herb_marentill", "obj.unidentified_marentill", 170, -40),
-            Herb("dbrow.herbiboar_herb_guam", "obj.unidentified_guam", 256, 256),
+            Herb("dbrow.herbiboar_herb_ranarr", 1, "obj.unidentified_ranarr", -10, 20),
+            Herb("dbrow.herbiboar_herb_torstol", 2, "obj.unidentified_torstol", -70, 20),
+            Herb("dbrow.herbiboar_herb_snapdragon", 3, "obj.unidentified_snapdragon", -60, 20),
+            Herb("dbrow.herbiboar_herb_dwarf_weed", 4, "obj.unidentified_dwarf_weed", -50, 30),
+            Herb("dbrow.herbiboar_herb_lantadyme", 5, "obj.unidentified_lantadyme", -30, 40),
+            Herb("dbrow.herbiboar_herb_cadantine", 6, "obj.unidentified_cadantine", -10, 50),
+            Herb("dbrow.herbiboar_herb_kwuarm", 7, "obj.unidentified_kwuarm", 10, 60),
+            Herb("dbrow.herbiboar_herb_avantoe", 8, "obj.unidentified_avantoe", 20, 60),
+            Herb("dbrow.herbiboar_herb_irit", 9, "obj.unidentified_irit", 30, 70),
+            Herb("dbrow.herbiboar_herb_tarromin", 10, "obj.unidentified_tarromin", 70, -20),
+            Herb("dbrow.herbiboar_herb_harralander", 11, "obj.unidentified_harralander", 100, -30),
+            Herb("dbrow.herbiboar_herb_marentill", 12, "obj.unidentified_marentill", 170, -40),
+            Herb("dbrow.herbiboar_herb_guam", 13, "obj.unidentified_guam", 256, 256),
         )
 
     fun herbiboarHerbs() =
@@ -413,12 +420,14 @@ object HerbiboarHerbsTable {
             column("herb", HERB, VarType.OBJ)
             column("low", LOW, VarType.INT)
             column("high", HIGH, VarType.INT)
+            column("order", ORDER, VarType.INT)
 
-            for ((row, obj, low, high) in HERBS) {
+            for ((row, order, obj, low, high) in HERBS) {
                 row(row) {
                     columnRSCM(HERB, obj)
                     column(LOW, low)
                     column(HIGH, high)
+                    column(ORDER, order)
                 }
             }
         }

@@ -70,6 +70,7 @@ object HunterActivityTables {
             column("fossil_rate", 7, VarType.INT)
             column("min_legs", 8, VarType.INT)
             column("max_legs", 9, VarType.INT)
+            column("loot_source", 10, VarType.INT)
 
             row("dbrow.hunter_herbiboar") {
                 column(0, 80)
@@ -82,6 +83,7 @@ object HunterActivityTables {
                 column(7, 3500)
                 column(8, 3)
                 column(9, 7)
+                column(10, 57)
             }
         }
 }

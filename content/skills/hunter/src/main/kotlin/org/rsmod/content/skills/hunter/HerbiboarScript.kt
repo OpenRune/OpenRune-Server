@@ -34,13 +34,14 @@ constructor(
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
     private val pets: PetRewards,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
-    private val legs: List<Leg> by lazy { loadLegs() }
-    private val trails: List<String> by lazy { legs.map { it.trail }.distinct() }
-    private val spots by lazy { enum<ObjectServerType, String>("herbiboar_spot_messages") }
-    private val spotMessages by lazy { spots.backing.mapKeys { it.key.id } }
-    private val tunnels by lazy { enum<Int, CoordGrid>("fossil_herbiboar_tunnels") }
-    private val burrowing by lazy { enum<Int, NpcServerType>("herbiboar_burrowing") }
+    private val legs: List<Leg> = loadLegs()
+    private val trails: List<String> = legs.map { it.trail }.distinct()
+    private val spots = enum<ObjectServerType, String>("herbiboar_spot_messages")
+    private val spotMessages = spots.backing.mapKeys { it.key.id }
+    private val tunnels = enum<Int, CoordGrid>("fossil_herbiboar_tunnels")
+    private val burrowing = enum<Int, NpcServerType>("herbiboar_burrowing")
 
     override fun ScriptContext.startup() {
         for (start in START_LOCS) {
@@ -169,11 +170,16 @@ constructor(
         val secateurs = SECATEURS in inv || SECATEURS in player.worn
         val count = random.of(1, 3) + if (secateurs) 1 else 0
         var multiplier = 1
+        val herbs = mutableListOf<Pair<String, Int>>()
         repeat(count) {
             if (hornDoubles()) multiplier *= 2
             val herb = rollHerb(stat(HERBLORE)) { random.of(it) }
-            repeat(multiplier) { invAddOrDrop(objRepo, herb) }
+            repeat(multiplier) {
+                invAddOrDrop(objRepo, herb)
+                herbs += herb to 1
+            }
         }
+        lootTracker.track(player, ROW.lootSource, herbs)
         if (count > 1) statAdvance(HERBLORE, HERB_XP * (count - 1))
     }
 
@@ -269,7 +275,7 @@ constructor(
         }
 
     internal companion object {
-        private val ROW by lazy { HunterHerbiboarRow.getRow("dbrow.hunter_herbiboar") }
+        private val ROW = HunterHerbiboarRow.getRow("dbrow.hunter_herbiboar")
         const val HUNTER = "stat.hunter"
         const val HERBLORE = "stat.herblore"
         val LEVEL: Int
@@ -341,7 +347,11 @@ constructor(
         private val FOSSIL_ROLL: Int
             get() = ROW.fossilRate
 
-        private val TUNNEL_XP by lazy { enum<Int, Int>("herbiboar_tunnel_xp") }
+        private val TUNNEL_XP = enum<Int, Int>("herbiboar_tunnel_xp")
+
+        private val HERBS = HerbiboarHerbsRow.all().sortedBy { it.order }
+
+        private val FALLBACK_HERB = HerbiboarHerbsRow.getRow("dbrow.herbiboar_herb_guam")
 
         fun tunnelXp(level: Int): Int =
             checkNotNull(TUNNEL_XP[level.coerceIn(TUNNEL_XP.keys.min(), TUNNEL_XP.keys.max())])
@@ -350,11 +360,10 @@ constructor(
             (low * (99 - level) / 98 + high * (level - 1) / 98 + 1).coerceIn(0, 256)
 
         fun rollHerb(level: Int, nextInt: (Int) -> Int): String {
-            val rows = HerbiboarHerbsRow.all()
-            for (row in rows) {
+            for (row in HERBS) {
                 if (nextInt(256) < herbChance(level, row.low, row.high)) return row.herbGameval
             }
-            return rows.last().herbGameval
+            return FALLBACK_HERB.herbGameval
         }
     }
 }
