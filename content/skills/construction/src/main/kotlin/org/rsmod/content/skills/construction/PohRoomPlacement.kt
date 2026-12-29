@@ -550,7 +550,7 @@ constructor(
 
             PohRoomMoves.move(player, room, gridX, gridZ, level, newRotation)
         } else {
-            setRoomGrid(player, room.cellX, room.cellZ, room.level, room.roomType, newRotation)
+            PohRoomMoves.rotate(player, room, newRotation)
         }
 
         rebuildHouse()

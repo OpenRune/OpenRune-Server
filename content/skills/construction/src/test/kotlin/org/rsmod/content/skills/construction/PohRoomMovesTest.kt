@@ -69,6 +69,18 @@ class PohRoomMovesTest {
     }
 
     @Test
+    fun `both halves of a staircase turn together from either floor`() {
+        for (level in listOf(GROUND, UPSTAIRS)) {
+            val player = houseWithStairs()
+
+            PohRoomMoves.rotate(player, player.roomAt(x = 3, level = level), rotation = 1)
+
+            assertEquals(1, player.roomAt(x = 3, level = GROUND).rotation)
+            assertEquals(1, player.roomAt(x = 3, level = UPSTAIRS).rotation)
+        }
+    }
+
+    @Test
     fun `a lone upstairs room still needs a room below`() {
         val player = Player()
         player.place(PARLOUR, x = 3, level = GROUND)

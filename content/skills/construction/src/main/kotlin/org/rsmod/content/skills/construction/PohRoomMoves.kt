@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.relocateRoom
+import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohRoomPlacement.Companion.floorRestrictionError
 import org.rsmod.game.entity.Player
 
@@ -71,6 +72,12 @@ internal object PohRoomMoves {
                 rotation,
             )
             moveContents(player, part, destX, destZ, level)
+        }
+    }
+
+    fun rotate(player: Player, room: RoomRef, rotation: Int) {
+        for (part in column(player, room)) {
+            setRoomGrid(player, part.cellX, part.cellZ, part.level, part.roomType, rotation)
         }
     }
 
