@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.PlayerDeathCleanupHook
 import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.PlayerDeathOverrideHook
+import org.rsmod.api.death.PlayerDeathPlacementHook
 import org.rsmod.api.death.PlayerDeathPreDropHook
 import org.rsmod.api.death.PlayerDeathStorageHook
 import org.rsmod.api.death.PlayerGraveHook
@@ -157,6 +158,7 @@ class TobRetrievalTest {
             bind(SafeDeath::class.java).`in`(Scopes.SINGLETON)
             Multibinder.newSetBinder(binder(), PlayerGraveHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerDeathPlacementHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathPreDropHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerDeathStorageHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)
