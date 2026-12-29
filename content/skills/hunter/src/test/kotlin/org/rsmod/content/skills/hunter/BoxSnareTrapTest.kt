@@ -170,6 +170,21 @@ class BoxSnareTrapTest {
     }
 
     @Test
+    fun `a full trap reset is checked once and laid once, 3 ticks after the check`() {
+        layer()
+        f.player.inv[0] = null
+        f.player.inv[1] = null
+        f.player.coords = tile
+        place(HunterTrapScript.TrapState.Full)
+        f.run(script, "reset", tile)
+        assertEquals(108, f.player.currentMapClock)
+        assertEquals(0L, f.total(kind.item))
+        assertEquals(chosen.loot.sumOf { it.min.toLong() }, lootTotal())
+        assertEquals(HunterTrapScript.TrapState.Set, traps.getValue(tile).state)
+        assertEquals(0, objRepo.findAll(tile).filter { it.type == kind.itemType.id }.sumOf { it.count })
+    }
+
+    @Test
     fun `a rabbit snare that collapses before the rabbit comes catches nothing and drops once`() {
         val rabbitSnare = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").first { it.item == "obj.hunting_snare" }
         val rabbit = rabbitSnare.creatures.first()
