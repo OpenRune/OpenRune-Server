@@ -13,7 +13,7 @@ count = 1
 [[main.entries]]
 weight = 6
 obj = "obj.naturerune"
-count = "3..4"
+count = 3
 
 [[main.entries]]
 weight = 5
@@ -26,7 +26,7 @@ obj = "obj.earthrune"
 count = 9
 
 [[main.entries]]
-weight = 13
+weight = 3
 obj = "obj.vial_water"
 count = 1
 
@@ -61,14 +61,14 @@ obj = "obj.snape_grass"
 count = 1
 
 [[main.entries]]
-weight = 5
-obj = "obj.coins"
-count = 3
+weight = 13
+obj = "obj.3dose1energy"
+count = 1
 
 [[main.entries]]
-weight = 3
-obj = "obj.coins"
-count = 8
+weight = 5
+obj = "obj.4dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 3
@@ -81,11 +81,11 @@ obj = "obj.coins"
 count = 10
 
 [[main.entries]]
-weight = 29
+weight = 28
 nothing = true
 
 [[main.entries]]
-weight = 22
+weight = 23
 shared = "herb"
 
 [[main.entries]]
@@ -94,13 +94,14 @@ shared = "gem"
 
 [[main.entries]]
 weight = 26
-nothing = true
+shared = "allotmentSeed"
 
 [[tertiary]]
 numerator = 1
 denominator = 1024
 obj = "obj.varlamore_key_half_1"
 count = 1
+area = "area.tapoyauik"
 
 
 # Unknown wiki drop rate: Frozen tear [tertiary/Tertiary/<ref name=tapoyauik group=d> Only dropped by those found in the [[Ruins of Tapoyauik]].</ref>]

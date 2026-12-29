@@ -4,7 +4,7 @@ import dtx.rs.RSDropTable
 import dtx.rs.npcs
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.game.entity.Player
 
@@ -13,7 +13,7 @@ import org.rsmod.game.entity.Player
 public val wizardDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Wizard Drops",
     npcs = npcs("npc.wizard"),
-    mainTable = rsPlayerWeightedTable(total = 129) {
+    mainTable = rsPlayerWeightedTable(total = 128) {
         name("Wizard Drops")
         8 weight "obj.plainstaff" count 1
         7 weight "obj.wizards_robe" count 1
@@ -35,11 +35,11 @@ public val wizardDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 weight "obj.bloodrune" count 2
         1 weight "obj.lawrune" count 2
         3 weight "obj.water_talisman" count 1
-        4 weight "obj.mind_talisman" count 1
+        3 weight "obj.mind_talisman" count 1
         23 weight "obj.coins" count 1
         9 weight "obj.coins" count 2
         7 weight "obj.coins" count 18
         1 weight "obj.coins" count 30
-        16 weight ringNothing()
+        16 weight nothing()
     },
 )

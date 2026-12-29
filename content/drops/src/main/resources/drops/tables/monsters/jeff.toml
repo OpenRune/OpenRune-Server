@@ -52,8 +52,8 @@ count = 3
 
 [[main.entries]]
 weight = 9
-obj = "obj.coins"
-count = 5
+obj = "obj.3dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 4

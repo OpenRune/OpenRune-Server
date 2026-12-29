@@ -19,7 +19,7 @@ obj = "obj.drake_claw"
 count = 1
 
 [[pre_roll_separate_rolls]]
-numerator = 1
+numerator = 2
 denominator = 2000
 
 [[pre_roll_separate_rolls.entries]]
@@ -87,17 +87,20 @@ obj = "obj.rune_arrow"
 count = "35..65"
 
 [[main.entries]]
-weight = 2
+weight = 4
+
+[[main.entries.table]]
+weight = 3
 obj = "obj.cert_raw_shark"
 count = "4..6"
 
-[[main.entries]]
-weight = 2
+[[main.entries.table]]
+weight = 3
 obj = "obj.shark_lure"
 count = "8;10;12"
 
-[[main.entries]]
-weight = 1
+[[main.entries.table]]
+weight = 2
 obj = "obj.cert_raw_anglerfish"
 count = "4..6"
 
@@ -126,6 +129,49 @@ weight = 10
 shared = "herb"
 
 [[main.entries]]
+weight = 6
+
+[[main.entries.table]]
+weight = 5
+obj = "obj.unidentified_avantoe"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 5
+obj = "obj.unidentified_kwuarm"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 4
+obj = "obj.unidentified_ranarr"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 4
+obj = "obj.unidentified_snapdragon"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 4
+obj = "obj.unidentified_cadantine"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 4
+obj = "obj.unidentified_dwarf_weed"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 3
+obj = "obj.unidentified_lantadyme"
+count = "1..3"
+
+[[main.entries.table]]
+weight = 3
+obj = "obj.unidentified_torstol"
+count = "1..3"
+
+[[main.entries]]
 weight = 1
 shared = "gem"
 
@@ -133,86 +179,7 @@ shared = "gem"
 weight = 1
 shared = "rareSeed"
 
-[[main.entries]]
-weight = 5
-nothing = true
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 496
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_avantoe"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 496
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_kwuarm"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 124
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_ranarr"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 124
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_snapdragon"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 124
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_cadantine"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 124
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_dwarf_weed"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 1653
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_lantadyme"
-count = "1..3"
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 1653
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_torstol"
-count = "1..3"
-
 [[tertiary]]
 numerator = 10
 denominator = 121
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (5 weight)
