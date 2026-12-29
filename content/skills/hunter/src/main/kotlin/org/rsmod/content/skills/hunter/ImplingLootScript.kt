@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.table.ImplingLootRow
 import org.rsmod.api.table.hunter.HunterImplingRulesRow
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.other.treasuretrails.CasketRoll.rollCasket
 import org.rsmod.content.other.treasuretrails.TrailTiers
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -111,7 +112,7 @@ constructor(private val objRepo: ObjRepository, private val lootTracker: HunterL
         val mm2 = QuestRequirements.hasCompleted(player, MONKEY_MADNESS_II)
         return roll(table, mm2Complete = mm2) { bound -> random.of(bound) }.flatMap { drop ->
             if (drop.casket == null) listOf(drop)
-            else rollCasket(drop.casket).map { ImplingDrop(it.obj, it.count, it.count, false, 1, 1) }
+            else rollCasket(drop.casket).map { ImplingDrop(it.obj, it.count, it.count, false, 1, 1, casket = drop.casket) }
         }
     }
 
@@ -123,6 +124,7 @@ constructor(private val objRepo: ObjRepository, private val lootTracker: HunterL
             val count = if (drop.max > drop.min) random.of(drop.min, drop.max) else drop.min
             val type = if (drop.noted) ocCert(name) else checkNotNull(ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)))
             invAddOrDropType(objRepo, type, count)
+            if (drop.casket != null) CollectionLog.grant(player, type.id, count)
             given += type.id to count
         }
         lootTracker.trackNpc(player, from.id, LOOT_SOURCE, given)

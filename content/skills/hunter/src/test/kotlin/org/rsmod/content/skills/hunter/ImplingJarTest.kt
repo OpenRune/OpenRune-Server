@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.content.interfaces.collectionlog.collectionTransmit
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.InvObj
 
@@ -53,6 +54,21 @@ class ImplingJarTest {
         f.run(script, "loot", 0, LUCKY_JAR)
         assertEquals(after, f.player.inv.objs.toList())
         assertEquals(0, registry.findAll(f.player.coords).count())
+    }
+
+    @Test
+    fun `lucky jars log each casket reward they give once`() {
+        val f = HunterFixture()
+        val given = mutableMapOf<Int, Int>()
+        repeat(500) {
+            f.player.inv.indices.forEach { slot -> f.player.inv[slot] = null }
+            f.player.inv[0] = InvObj(LUCKY_JAR, 1)
+            f.run(script, "loot", 0, LUCKY_JAR)
+            f.player.inv.objs.filterNotNull().forEach { given.merge(it.id, it.count, Int::plus) }
+        }
+        val logged = f.player.collectionTransmit.objs.filterNotNull()
+        assertTrue(logged.isNotEmpty())
+        logged.forEach { assertEquals(given[it.id], it.count) }
     }
 
     @Test
