@@ -71,9 +71,14 @@ constructor(
         sessionByOccupant.remove(player.slotId)
         session.occupants.remove(player.slotId)
         if (session.occupants.isEmpty()) {
-            regionRegistry.unregister(session.region)
+            release(session.region)
             sessionsByOwner.remove(session.ownerSlot)
         }
+    }
+
+    private fun release(region: Region) {
+        regionRepo.unprotect(region)
+        regionRegistry.unregister(region)
     }
 
     fun isInHouse(player: Player): Boolean {
@@ -229,12 +234,13 @@ constructor(
             mes("Could not create house instance. Try again in a few seconds.")
             return
         }
+        regionRepo.protect(region)
 
         val oldSession = sessionsByOwner.remove(player.slotId)
         val oldRegion = oldSession?.region
         if (oldSession != null) {
             oldSession.occupants.forEach { sessionByOccupant.remove(it) }
-            regionRegistry.unregister(oldSession.region)
+            release(oldSession.region)
         }
         val session = HouseSession(player.slotId, player.displayName, region, mutableSetOf())
         sessionsByOwner[player.slotId] = session
