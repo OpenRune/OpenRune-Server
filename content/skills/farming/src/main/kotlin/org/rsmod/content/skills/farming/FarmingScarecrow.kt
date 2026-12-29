@@ -33,8 +33,8 @@ class FarmingScarecrow @Inject constructor(private val farming: FarmingService) 
 
     companion object {
         const val SCARECROW = "obj.scarecrow_complete"
-        private val SCARECROW_ART by lazy {
-            val parent = checkNotNull(ServerCacheManager.getObject("loc.farming_flower_patch_1".asRSCM(RSCMType.LOC)))
+        private val SCARECROW_ART: List<Int> = run {
+            val parent = checkNotNull(ServerCacheManager.getObject("loc.farming_flower_patch_1"))
             val transforms = checkNotNull(parent.multiLoc)
             listOf(
                 "loc.farming_scarecrow_weeds_3", "loc.farming_scarecrow_weeds_2",

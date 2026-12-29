@@ -34,6 +34,14 @@ class FarmingScarecrowScript @Inject constructor(private val xpMods: XpModifiers
         onOpHeldU(HAY_SACK, "obj.bronze_spear") {
             assemble(HAY_SACK, it.firstSlot, "obj.bronze_spear", it.secondSlot, TORSO, false)
         }
+        for (spear in NON_BRONZE_SPEARS) {
+            onOpHeldU(HAY_SACK, spear) {
+                mes(
+                    "Waste this spear on a scarecrow? I think not - maybe I should find a bronze " +
+                        "spear instead."
+                )
+            }
+        }
         onOpHeldU(TORSO, "obj.watermelon") {
             assemble(TORSO, it.firstSlot, "obj.watermelon", it.secondSlot, FarmingScarecrow.SCARECROW, true)
         }
@@ -62,5 +70,22 @@ class FarmingScarecrowScript @Inject constructor(private val xpMods: XpModifiers
         const val EMPTY_SACK = "obj.sack_empty"
         const val HAY_SACK = "obj.scarecrow_torso"
         const val TORSO = "obj.scarecrow_torso_spear"
+        val NON_BRONZE_SPEARS = listOf(
+            "obj.iron_spear", "obj.iron_spear_p", "obj.iron_spear_p+", "obj.iron_spear_p++",
+            "obj.tbwt_iron_spear_kp",
+            "obj.steel_spear", "obj.steel_spear_p", "obj.steel_spear_p+", "obj.steel_spear_p++",
+            "obj.tbwt_steel_spear_kp",
+            "obj.black_spear", "obj.black_spear_p", "obj.black_spear_p+", "obj.black_spear_p++",
+            "obj.tbwt_black_spear_kp",
+            "obj.mithril_spear", "obj.mithril_spear_p", "obj.mithril_spear_p+",
+            "obj.mithril_spear_p++", "obj.tbwt_mithril_spear_kp",
+            "obj.adamant_spear", "obj.adamant_spear_p", "obj.adamant_spear_p+",
+            "obj.adamant_spear_p++", "obj.tbwt_adamant_spear_kp",
+            "obj.rune_spear", "obj.rune_spear_p", "obj.rune_spear_p+", "obj.rune_spear_p++",
+            "obj.tbwt_rune_spear_kp", "obj.rune_spear_gold",
+            "obj.dragon_spear", "obj.dragon_spear_p", "obj.dragon_spear_p+",
+            "obj.dragon_spear_p++", "obj.tbwt_dragon_spear_kp",
+            "obj.slayer_leafbladed_spear", "obj.cave_goblin_bone_spear", "obj.zamorak_spear",
+        )
     }
 }
