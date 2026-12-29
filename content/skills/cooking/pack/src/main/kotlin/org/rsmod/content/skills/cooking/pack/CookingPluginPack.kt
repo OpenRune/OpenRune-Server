@@ -8,6 +8,7 @@ class CookingPluginPack : PluginPack() {
         listOf(
             GnomeCookingTables.bases(),
             GnomeCookingTables.dishes(),
+            GnomeCookingTables.ranges(),
             GnomeCocktailTables.cocktails(),
             GnomeCocktailTables.fruit(),
         )

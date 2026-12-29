@@ -33,7 +33,7 @@ object GnomeOrderTable {
 
             order(
                 id = 1,
-                row = "fruit_blast",
+                row = "dbrow.gnome_order_fruit_blast",
                 dish = "obj.fruit_blast",
                 premade = "obj.premade_fruit_blast",
                 delivered = "obj.aluft_fruit_blast",
@@ -42,7 +42,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 2,
-                row = "pineapple_punch",
+                row = "dbrow.gnome_order_pineapple_punch",
                 dish = "obj.pineapple_punch",
                 premade = "obj.premade_pineapple_punch",
                 delivered = "obj.aluft_pineapple_punch",
@@ -51,7 +51,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 3,
-                row = "toad_crunchies",
+                row = "dbrow.gnome_order_toad_crunchies",
                 dish = "obj.toad_crunchies",
                 premade = "obj.premade_toad_crunchies",
                 delivered = "obj.aluft_toad_crunchies",
@@ -60,7 +60,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 4,
-                row = "spicy_crunchies",
+                row = "dbrow.gnome_order_spicy_crunchies",
                 dish = "obj.spicy_crunchies",
                 premade = "obj.premade_spicy_crunchies",
                 delivered = "obj.aluft_spicy_crunchies",
@@ -69,7 +69,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 5,
-                row = "worm_crunchies",
+                row = "dbrow.gnome_order_worm_crunchies",
                 dish = "obj.worm_crunchies",
                 premade = "obj.premade_worm_crunchies",
                 delivered = "obj.aluft_worm_crunchies",
@@ -78,7 +78,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 6,
-                row = "chocchip_crunchies",
+                row = "dbrow.gnome_order_chocchip_crunchies",
                 dish = "obj.chocchip_crunchies",
                 premade = "obj.premade_chocchip_crunchies",
                 delivered = "obj.aluft_chocchip_crunchies",
@@ -87,7 +87,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 7,
-                row = "wizard_blizzard",
+                row = "dbrow.gnome_order_wizard_blizzard",
                 dish = "obj.wizard_blizzard",
                 premade = "obj.premade_wizard_blizzard",
                 delivered = "obj.aluft_wizard_blizzard",
@@ -96,7 +96,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 8,
-                row = "sgg",
+                row = "dbrow.gnome_order_sgg",
                 dish = "obj.sgg",
                 premade = "obj.premade_sgg",
                 delivered = "obj.aluft_sgg",
@@ -105,7 +105,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 9,
-                row = "fruit_batta",
+                row = "dbrow.gnome_order_fruit_batta",
                 dish = "obj.fruit_batta",
                 premade = "obj.premade_fruit_batta",
                 delivered = "obj.aluft_fruit_batta",
@@ -114,7 +114,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 10,
-                row = "toad_batta",
+                row = "dbrow.gnome_order_toad_batta",
                 dish = "obj.toad_batta",
                 premade = "obj.premade_toad_batta",
                 delivered = "obj.aluft_toad_batta",
@@ -123,7 +123,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 11,
-                row = "worm_batta",
+                row = "dbrow.gnome_order_worm_batta",
                 dish = "obj.worm_batta",
                 premade = "obj.premade_worm_batta",
                 delivered = "obj.aluft_worm_batta",
@@ -132,7 +132,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 12,
-                row = "vegetable_batta",
+                row = "dbrow.gnome_order_vegetable_batta",
                 dish = "obj.vegetable_batta",
                 premade = "obj.premade_vegetable_batta",
                 delivered = "obj.aluft_vegetable_batta",
@@ -141,7 +141,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 13,
-                row = "cheese_tom_batta",
+                row = "dbrow.gnome_order_cheese_tom_batta",
                 dish = "obj.cheese+tom_batta",
                 premade = "obj.premade_cheese+tom_batta",
                 delivered = "obj.aluft_cheese+tom_batta",
@@ -150,7 +150,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 14,
-                row = "worm_hole",
+                row = "dbrow.gnome_order_worm_hole",
                 dish = "obj.worm_hole",
                 premade = "obj.premade_worm_hole",
                 delivered = "obj.aluft_worm_hole",
@@ -159,7 +159,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 15,
-                row = "drunk_dragon",
+                row = "dbrow.gnome_order_drunk_dragon",
                 dish = "obj.drunk_dragon",
                 premade = "obj.premade_drunk_dragon",
                 delivered = "obj.aluft_drunk_dragon",
@@ -168,7 +168,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 16,
-                row = "choc_saturday",
+                row = "dbrow.gnome_order_choc_saturday",
                 dish = "obj.chocolate_saturday",
                 premade = "obj.premade_choc_saturday",
                 delivered = "obj.aluft_choc_saturday",
@@ -177,7 +177,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 17,
-                row = "veg_ball",
+                row = "dbrow.gnome_order_veg_ball",
                 dish = "obj.veg_ball",
                 premade = "obj.premade_veg_ball",
                 delivered = "obj.aluft_veg_ball",
@@ -186,7 +186,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 18,
-                row = "blurberry_special",
+                row = "dbrow.gnome_order_blurberry_special",
                 dish = "obj.blurberry_special",
                 premade = "obj.premade_blurberry_special",
                 delivered = "obj.aluft_blurberry_special",
@@ -195,7 +195,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 19,
-                row = "tangled_toads_legs",
+                row = "dbrow.gnome_order_tangled_toads_legs",
                 dish = "obj.tangled_toads_legs",
                 premade = "obj.premade_tangled_toads_legs",
                 delivered = "obj.aluft_tangled_toads_legs",
@@ -204,7 +204,7 @@ object GnomeOrderTable {
             )
             order(
                 id = 20,
-                row = "chocolate_bomb",
+                row = "dbrow.gnome_order_chocolate_bomb",
                 dish = "obj.chocolate_bomb",
                 premade = "obj.premade_chocolate_bomb",
                 delivered = "obj.aluft_chocolate_bomb",
@@ -222,7 +222,7 @@ object GnomeOrderTable {
         text: String,
         xp: Int,
     ) {
-        row("dbrow.gnome_order_$row") {
+        row(row) {
             column(ID, id)
             columnRSCM(DISH, dish)
             columnRSCM(PREMADE, premade)

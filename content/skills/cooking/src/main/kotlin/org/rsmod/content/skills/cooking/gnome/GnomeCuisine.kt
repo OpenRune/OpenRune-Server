@@ -2,6 +2,8 @@ package org.rsmod.content.skills.cooking.gnome
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.StructType
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.rsmod.api.enums.GnomeEnums
 import org.rsmod.api.invtx.invTransaction
@@ -23,14 +25,17 @@ class GnomeRecipe(
 )
 
 object GnomeCuisine {
-    private const val PARAM_CUISINE = 1056
-    private const val PARAM_FINISHED = 1057
-    private const val PARAM_LEVEL = 1060
-    private const val PARAM_FIRST_INGREDIENT = 1063
-    private const val MAX_INGREDIENTS = 5
+    private val INGREDIENTS =
+        listOf(
+            "param.gnome_cuisine_ingredient_1" to "param.gnome_cuisine_ingredient_1_count",
+            "param.gnome_cuisine_ingredient_2" to "param.gnome_cuisine_ingredient_2_count",
+            "param.gnome_cuisine_ingredient_3" to "param.gnome_cuisine_ingredient_3_count",
+            "param.gnome_cuisine_ingredient_4" to "param.gnome_cuisine_ingredient_4_count",
+            "param.gnome_cuisine_ingredient_5" to "param.gnome_cuisine_ingredient_5_count",
+        )
 
     /** The recipes of each menu, in the order the interface lists them. */
-    private val menus: Map<Int, List<GnomeRecipe>> by lazy {
+    private val menus: Map<Int, List<GnomeRecipe>> =
         mapOf(
                 COCKTAIL_MENU to GnomeEnums.gnome_cocktails,
                 1 to GnomeEnums.gnome_battas,
@@ -40,11 +45,9 @@ object GnomeCuisine {
             .mapValues { (_, recipes) ->
                 recipes.sortedBy { it.key }.mapNotNull { it.value }.map(::recipeOf)
             }
-    }
 
-    private val byCuisine: Map<Int, GnomeRecipe> by lazy {
+    private val byCuisine: Map<Int, GnomeRecipe> =
         menus.values.flatten().associateBy(GnomeRecipe::cuisine)
-    }
 
     fun menu(menu: Int): List<GnomeRecipe> = menus[menu].orEmpty()
 
@@ -53,20 +56,20 @@ object GnomeCuisine {
     private fun recipeOf(structId: Int): GnomeRecipe {
         val struct = checkNotNull(ServerCacheManager.getStruct(structId))
         val ingredients =
-            (0 until MAX_INGREDIENTS).mapNotNull { index ->
-                val param = PARAM_FIRST_INGREDIENT + index * 2
-                val obj = struct.int(param) ?: return@mapNotNull null
-                Material(obj(obj).internalName, struct.int(param + 1) ?: 1)
+            INGREDIENTS.mapNotNull { (ingredient, count) ->
+                val obj = struct.int(ingredient) ?: return@mapNotNull null
+                Material(obj(obj).internalName, struct.int(count) ?: 1)
             }
         return GnomeRecipe(
-            cuisine = struct.int(PARAM_CUISINE) ?: 0,
-            finished = obj(checkNotNull(struct.int(PARAM_FINISHED))),
-            level = checkNotNull(struct.int(PARAM_LEVEL)),
+            cuisine = struct.int("param.gnome_cuisine") ?: 0,
+            finished = obj(checkNotNull(struct.int("param.gnome_cuisine_finished"))),
+            level = checkNotNull(struct.int("param.gnome_cuisine_level")),
             ingredients = ingredients,
         )
     }
 
-    private fun StructType.int(param: Int): Int? = params?.get(param) as? Int
+    private fun StructType.int(param: String): Int? =
+        params?.get(param.asRSCM(RSCMType.PARAM)) as? Int
 
     private fun obj(id: Int): ItemServerType = checkNotNull(ServerCacheManager.getItem(id))
 }

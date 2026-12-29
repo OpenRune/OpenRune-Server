@@ -20,6 +20,9 @@ class GnomeMenuEvents @Inject constructor(private val xpMods: XpModifiers) : Plu
     private val dishes = GnomeCookingDishesRow.all().associateBy { it.cuisine }
     private val cocktails = GnomeCookingCocktailsRow.all().associateBy { it.cuisine }
 
+    // Held here so that the recipes are read at startup.
+    private val cuisine = GnomeCuisine
+
     override fun ScriptContext.startup() {
         onOpHeld1(COCKTAIL_SHAKER) { openMenu(COCKTAIL_MENU) }
         for (base in bases.values) {
@@ -30,7 +33,7 @@ class GnomeMenuEvents @Inject constructor(private val xpMods: XpModifiers) : Plu
     }
 
     private fun ProtectedAccess.openMenu(menu: Int) {
-        val recipes = GnomeCuisine.menu(menu)
+        val recipes = cuisine.menu(menu)
         vars[MENU] = menu
         vars[CHOSEN] = recipes.first().cuisine
         ifOpenMainModal("interface.aluft_cooking")
@@ -38,14 +41,14 @@ class GnomeMenuEvents @Inject constructor(private val xpMods: XpModifiers) : Plu
     }
 
     private fun ProtectedAccess.choose(index: Int) {
-        val recipe = GnomeCuisine.menu(vars[MENU]).getOrNull(index) ?: return
+        val recipe = cuisine.menu(vars[MENU]).getOrNull(index) ?: return
         vars[CHOSEN] = recipe.cuisine
     }
 
     // The button is greyed out on the client while the level or an ingredient is missing.
     private suspend fun ProtectedAccess.create() {
         val menu = vars[MENU]
-        val recipe = GnomeCuisine.menu(menu).firstOrNull { it.cuisine == vars[CHOSEN] } ?: return
+        val recipe = cuisine.menu(menu).firstOrNull { it.cuisine == vars[CHOSEN] } ?: return
         if (player.cookingLvl < recipe.level || !hasAll(recipe.ingredients)) return
 
         val cocktail = cocktails[recipe.cuisine]

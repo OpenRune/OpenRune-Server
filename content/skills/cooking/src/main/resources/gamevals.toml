@@ -20,6 +20,7 @@ gnome_cooking_bases = 55500
 gnome_cooking_dishes = 55501
 gnome_cooking_cocktails = 55502
 cooking_cut_fruit = 55503
+gnome_cooking_ranges = 55507
 
 [gamevals.timer]
 cooking_wine_ferment =15
@@ -114,3 +115,20 @@ cooking_cut_fruit_lemon = 55599
 cooking_cut_fruit_lime = 55600
 cooking_cut_fruit_orange = 55601
 cooking_cut_fruit_pineapple = 55602
+gnome_cooking_range_standard = 55674
+gnome_cooking_range_hosidius = 55675
+
+[gamevals.param]
+gnome_cuisine = 1056
+gnome_cuisine_finished = 1057
+gnome_cuisine_level = 1060
+gnome_cuisine_ingredient_1 = 1063
+gnome_cuisine_ingredient_1_count = 1064
+gnome_cuisine_ingredient_2 = 1065
+gnome_cuisine_ingredient_2_count = 1066
+gnome_cuisine_ingredient_3 = 1067
+gnome_cuisine_ingredient_3_count = 1068
+gnome_cuisine_ingredient_4 = 1069
+gnome_cuisine_ingredient_4_count = 1070
+gnome_cuisine_ingredient_5 = 1071
+gnome_cuisine_ingredient_5_count = 1072

@@ -18,7 +18,7 @@ enum class TrainingTask(row: String, position: Int) {
     WIZARD_BLIZZARD("dbrow.gnome_training_wizard_blizzard", 2),
     SHORT_GREEN_GUY("dbrow.gnome_training_short_green_guy", 3);
 
-    private val row by lazy { GnomeRestaurantTrainingRow.getRow(row) }
+    private val row = GnomeRestaurantTrainingRow.getRow(row)
 
     val toAsk: Int = 1 + 2 * position
     val making: Int = toAsk + 1

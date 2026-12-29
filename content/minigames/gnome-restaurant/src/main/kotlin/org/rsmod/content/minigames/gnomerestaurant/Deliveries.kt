@@ -27,8 +27,8 @@ constructor(
     private val objRepo: ObjRepository,
     private val random: GameRandom,
 ) {
-    private val orders by lazy { GnomeRestaurantOrdersRow.all() }
-    private val customers by lazy { GnomeRestaurantCustomersRow.all() }
+    private val orders = GnomeRestaurantOrdersRow.all()
+    private val customers = GnomeRestaurantCustomersRow.all()
 
     fun order(player: Player): GnomeRestaurantOrdersRow = orders.first { it.id == player.deliveryOrder }
 

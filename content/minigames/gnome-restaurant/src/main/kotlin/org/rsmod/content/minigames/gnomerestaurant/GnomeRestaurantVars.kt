@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.gnomerestaurant
 
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
@@ -8,6 +9,9 @@ import org.rsmod.game.entity.Player
 /** How far the player is with each teacher, see [TrainingTask]. */
 var Player.cookingTraining by intVarp("varp.gnome_restaurant_cooking_training")
 var Player.cocktailTraining by intVarp("varp.gnome_restaurant_cocktail_training")
+
+/** Whether the open book is one of the two recipe books. */
+var Player.isReadingRecipes by boolVarp("varp.gnome_recipe_book_open")
 
 var Player.receivedTrainingDough by boolVarBit("varbit.aluft_training_reward")
 

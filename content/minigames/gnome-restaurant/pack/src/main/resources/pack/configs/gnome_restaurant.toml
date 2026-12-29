@@ -23,3 +23,8 @@ scope = "Perm"
 [[varp]]
 id = "varp.gnome_cuisine_var"
 scope = "Perm"
+
+[[varp]]
+id = "varp.gnome_recipe_book_open"
+scope = "Temp"
+transmit = "Never"

@@ -50,51 +50,56 @@ object GnomeCocktailTables {
             column("top_xp", TOP_XP, VarType.INT)
 
             cocktail(
+                "dbrow.gnome_cooking_cocktail_0",
                 cuisine = 0,
-                name = "fruit_blast",
-                poured = "fruit_blast",
+                mixed = "obj.aluft_shaker_fruit_blast",
+                poured = "obj.fruit_blast",
                 finishWith = "sliced lemon",
                 xp = 20,
-                "lemon_slices",
+                "obj.lemon_slices",
             )
             cocktail(
+                "dbrow.gnome_cooking_cocktail_1",
                 cuisine = 1,
-                name = "pineapple_punch",
-                poured = "pineapple_punch",
+                mixed = "obj.aluft_shaker_pineapple_punch",
+                poured = "obj.pineapple_punch",
                 finishWith = "lime chunks, pineapple chunks and a slice of orange",
                 xp = 40,
-                "lime_chunks",
-                "pineapple_chunks",
-                "orange_slices",
+                "obj.lime_chunks",
+                "obj.pineapple_chunks",
+                "obj.orange_slices",
             )
             cocktail(
+                "dbrow.gnome_cooking_cocktail_2",
                 cuisine = 2,
-                name = "wizzard_blizzard",
-                poured = "wizard_blizzard",
+                mixed = "obj.aluft_shaker_wizzard_blizzard",
+                poured = "obj.wizard_blizzard",
                 finishWith = "diced pineapple and a sliced lime",
                 xp = 80,
-                "pineapple_chunks",
-                "lime_slices",
+                "obj.pineapple_chunks",
+                "obj.lime_slices",
             )
             cocktail(
+                "dbrow.gnome_cooking_cocktail_3",
                 cuisine = 3,
-                name = "sgg",
-                poured = "sgg",
+                mixed = "obj.aluft_shaker_sgg",
+                poured = "obj.sgg",
                 finishWith = "a sliced lime and Equa leaves",
                 xp = 90,
-                "lime_slices",
-                "equa_leaves",
+                "obj.lime_slices",
+                "obj.equa_leaves",
             )
             cocktail(
+                "dbrow.gnome_cooking_cocktail_6",
                 cuisine = 6,
-                name = "blurberry_special",
-                poured = "blurberry_special",
+                mixed = "obj.aluft_shaker_blurberry_special",
+                poured = "obj.blurberry_special",
                 finishWith = "lemon chunks, orange chunks, a sliced lime and Equa leaves",
                 xp = 150,
-                "lemon_chunks",
-                "orange_chunks",
-                "lime_slices",
-                "equa_leaves",
+                "obj.lemon_chunks",
+                "obj.orange_chunks",
+                "obj.lime_slices",
+                "obj.equa_leaves",
             )
             row("dbrow.gnome_cooking_cocktail_4") {
                 column(CUISINE, 4)
@@ -135,24 +140,25 @@ object GnomeCocktailTables {
         }
 
     private fun DBTableBuilder.cocktail(
+        row: String,
         cuisine: Int,
-        name: String,
+        mixed: String,
         poured: String,
         finishWith: String,
         xp: Int,
         vararg garnish: String,
     ) {
-        row("dbrow.gnome_cooking_cocktail_$cuisine") {
+        row(row) {
             column(CUISINE, cuisine)
-            columnRSCM(MIXED, "obj.aluft_shaker_$name")
-            columnRSCM(POURED, "obj.$poured")
+            columnRSCM(MIXED, mixed)
+            columnRSCM(POURED, poured)
             column(
                 MIXED_TEXT,
                 "You just need to pour this into an empty cocktail glass and garnish with " +
                     "$finishWith before serving.",
             )
             column(POUR_XP, xp)
-            columnRSCM(GARNISH, *garnish.map { "obj.$it" }.toTypedArray())
+            columnRSCM(GARNISH, *garnish)
         }
     }
 
@@ -166,16 +172,24 @@ object GnomeCocktailTables {
             column("slice_label", FRUIT_SLICE_LABEL, VarType.STRING)
             column("slice_name", FRUIT_SLICE_NAME, VarType.STRING)
 
-            for (name in listOf("lemon", "lime", "orange")) {
-                row("dbrow.cooking_cut_fruit_$name") {
-                    columnRSCM(FRUIT_WHOLE, "obj.$name")
-                    columnRSCM(FRUIT_SLICES, "obj.${name}_slices")
-                    columnRSCM(FRUIT_CHUNKS, "obj.${name}_chunks")
-                    column(FRUIT_SLICE_COUNT, 1)
-                    column(FRUIT_SLICE_LABEL, "Slice it")
-                    column(FRUIT_SLICE_NAME, "slices")
-                }
-            }
+            citrus(
+                "dbrow.cooking_cut_fruit_lemon",
+                whole = "obj.lemon",
+                slices = "obj.lemon_slices",
+                chunks = "obj.lemon_chunks",
+            )
+            citrus(
+                "dbrow.cooking_cut_fruit_lime",
+                whole = "obj.lime",
+                slices = "obj.lime_slices",
+                chunks = "obj.lime_chunks",
+            )
+            citrus(
+                "dbrow.cooking_cut_fruit_orange",
+                whole = "obj.orange",
+                slices = "obj.orange_slices",
+                chunks = "obj.orange_chunks",
+            )
             row("dbrow.cooking_cut_fruit_pineapple") {
                 columnRSCM(FRUIT_WHOLE, "obj.pineapple")
                 columnRSCM(FRUIT_SLICES, "obj.pineapple_ring")
@@ -185,4 +199,15 @@ object GnomeCocktailTables {
                 column(FRUIT_SLICE_NAME, "rings")
             }
         }
+
+    private fun DBTableBuilder.citrus(row: String, whole: String, slices: String, chunks: String) {
+        row(row) {
+            columnRSCM(FRUIT_WHOLE, whole)
+            columnRSCM(FRUIT_SLICES, slices)
+            columnRSCM(FRUIT_CHUNKS, chunks)
+            column(FRUIT_SLICE_COUNT, 1)
+            column(FRUIT_SLICE_LABEL, "Slice it")
+            column(FRUIT_SLICE_NAME, "slices")
+        }
+    }
 }

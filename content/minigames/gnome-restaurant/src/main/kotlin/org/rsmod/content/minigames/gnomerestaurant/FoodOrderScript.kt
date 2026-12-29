@@ -19,7 +19,10 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.table.GnomeRestaurantOrdersRow
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -41,8 +44,10 @@ constructor(
     private val collision: CollisionFlagMap,
     private val lines: RayCastValidator,
     private val random: GameRandom,
+    private val npcList: NpcList,
 ) : PluginScript() {
-    private val riders = HashMap<Player, Rider>()
+    private val food = GnomeRestaurantOrdersRow.all().map { it.deliveredGameval }
+    private val riders = HashMap<PlayerUid, Rider>()
 
     override fun ScriptContext.startup() {
         onOpHeld1(REWARD_TOKEN) { check() }
@@ -60,22 +65,22 @@ constructor(
     }
 
     private fun ProtectedAccess.activate() {
-        if (player.earnedFood == 0 || player in riders) {
+        if (player.earnedFood == 0 || player.uid in riders) {
             return
         }
-        riders[player] = Rider()
+        riders[player.uid] = Rider()
         player.softTimer(TIMER, 1)
         mes("You have made your order, please be patient while the gnome finds you.")
     }
 
     private fun ride(player: Player) {
-        val rider = riders[player]
+        val rider = riders[player.uid]
         if (rider == null) {
             player.clearSoftTimer(TIMER)
             return
         }
         rider.ticks++
-        val npc = rider.npc
+        val npc = rider.npc?.resolve(npcList)
         val leavesAt = rider.leavesAt
         when {
             leavesAt != null -> if (rider.ticks >= leavesAt) dismiss(player)
@@ -85,8 +90,7 @@ constructor(
                     "Your food order has timed out. Make sure you're somewhere it can be delivered!"
                 )
             }
-            npc == null || !npc.isSlotAssigned ->
-                if (rider.ticks >= ARRIVAL_TICKS) arrive(player, rider)
+            npc == null -> if (rider.ticks >= ARRIVAL_TICKS) arrive(player, rider)
             canHandOver(player, npc) -> handOver(player, rider, npc)
             rider.ticks % CALL_TICKS == 0 -> call(player, npc)
         }
@@ -100,7 +104,7 @@ constructor(
         npc.facePlayer(player)
         npc.mode = NpcMode.PlayerFollow
         npc.say("Delivery for ${player.displayName}!!!")
-        rider.npc = npc
+        rider.npc = npc.uid
     }
 
     private fun arrivalTile(near: CoordGrid): CoordGrid? {
@@ -138,7 +142,7 @@ constructor(
             REWARD_TOKEN in player.inv
 
     private fun handOver(player: Player, rider: Rider, npc: Npc) {
-        val food = player.earnedFood
+        val items = player.earnedFood
         if (player.invDel(player.inv, REWARD_TOKEN).failure) {
             return
         }
@@ -147,17 +151,17 @@ constructor(
         npc.anim(HAND_OVER)
         npc.spotanim(HAND_OVER_SPOT)
         player.midiJingle(JINGLE)
-        repeat(food) {
+        repeat(items) {
             // UNVERIFIED: what happens to food that does not fit.
-            player.invAddOrDrop(objRepo, random.pick(ORDERS).deliveredGameval)
+            player.invAddOrDrop(objRepo, random.pick(food))
         }
         rider.leavesAt = rider.ticks + LEAVE_TICKS
     }
 
     private fun dismiss(player: Player) {
-        val npc = riders.remove(player)?.npc
+        val npc = riders.remove(player.uid)?.npc?.resolve(npcList)
         player.clearSoftTimer(TIMER)
-        if (npc != null && npc.isSlotAssigned) {
+        if (npc != null) {
             npcRepo.del(npc, Int.MAX_VALUE)
         }
     }
@@ -174,7 +178,7 @@ constructor(
         }
     }
 
-    private class Rider(var npc: Npc? = null, var ticks: Int = 0, var leavesAt: Int? = null)
+    private class Rider(var npc: NpcUid? = null, var ticks: Int = 0, var leavesAt: Int? = null)
 
     companion object {
         const val RIDER = "npc.aluft_delivery_mounted_terrorchic"
@@ -189,6 +193,5 @@ constructor(
         private const val HAND_OVER_SPOT = "spotanim.terrorchick_food_delivery"
         private const val JINGLE = "jingle.gnome_restaurant_jingle"
         private const val BLOCKED_FLAGS = CollisionFlag.BLOCK_WALK or CollisionFlag.BLOCK_PLAYERS
-        private val ORDERS by lazy { GnomeRestaurantOrdersRow.all() }
     }
 }

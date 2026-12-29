@@ -17,6 +17,7 @@ const val COOK_BOOK = "obj.giannes_cook_book"
 class CookingTrainingScript @Inject constructor(private val objRepo: ObjRepository) :
     PluginScript() {
     override fun ScriptContext.startup() {
+        check(TrainingTask.entries.all { it.supplies.isNotEmpty() })
         onOpNpc1("npc.aluft_gianne") { startDialogue(it.npc) { talk() } }
     }
 

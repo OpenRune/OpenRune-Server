@@ -28,6 +28,9 @@ object GnomeCookingTables {
     private const val DISH_GARNISH_COUNT = 7
     private const val DISH_GARNISH_TEXT = 8
 
+    private const val RANGE_LOW = 0
+    private const val RANGE_HIGH = 1
+
     fun bases(): DBTable =
         dbTable("dbtable.gnome_cooking_bases", serverOnly = true) {
             column("name", BASE_NAME, VarType.STRING)
@@ -81,54 +84,159 @@ object GnomeCookingTables {
             column("garnish_count", DISH_GARNISH_COUNT, VarType.INT)
             column("garnish_text", DISH_GARNISH_TEXT, VarType.STRING)
 
-            batta(7, "fruit", "aluft_baked_fruit_batta", "gnome spices", 80, "gnome_spice", SPICE)
-            batta(8, "toad", "toad_batta", null, 82)
-            batta(9, "worm", "aluft_baked_worm_batta", "equa leaves", 84, "equa_leaves", EQUA_ON_TOP)
-            batta(10, "veg", "aluft_baked_veg_batta", "equa leaves", 86, "equa_leaves", EQUA_ON_TOP)
             batta(
+                "dbrow.gnome_cooking_dish_7",
+                cuisine = 7,
+                prepared = "obj.aluft_half_made_fruit_batta",
+                baked = "obj.aluft_baked_fruit_batta",
+                finishWith = "gnome spices",
+                xp = 80,
+                garnish = "obj.gnome_spice",
+                garnishText = SPICE,
+            )
+            batta(
+                "dbrow.gnome_cooking_dish_8",
+                cuisine = 8,
+                prepared = "obj.aluft_half_made_toad_batta",
+                baked = "obj.toad_batta",
+                xp = 82,
+            )
+            batta(
+                "dbrow.gnome_cooking_dish_9",
+                cuisine = 9,
+                prepared = "obj.aluft_half_made_worm_batta",
+                baked = "obj.aluft_baked_worm_batta",
+                finishWith = "equa leaves",
+                xp = 84,
+                garnish = "obj.equa_leaves",
+                garnishText = EQUA_ON_TOP,
+            )
+            batta(
+                "dbrow.gnome_cooking_dish_10",
+                cuisine = 10,
+                prepared = "obj.aluft_half_made_veg_batta",
+                baked = "obj.aluft_baked_veg_batta",
+                finishWith = "equa leaves",
+                xp = 86,
+                garnish = "obj.equa_leaves",
+                garnishText = EQUA_ON_TOP,
+            )
+            batta(
+                "dbrow.gnome_cooking_dish_11",
                 cuisine = 11,
-                name = "cheese_tom",
-                baked = "aluft_baked_cheese_tom_batta",
+                prepared = "obj.aluft_half_made_cheese_tom_batta",
+                baked = "obj.aluft_baked_cheese_tom_batta",
                 finishWith = "equa leaves",
                 xp = 88,
-                garnish = "equa_leaves",
+                garnish = "obj.equa_leaves",
                 garnishText = EQUA_ON_TOP,
             )
 
-            bowl(12, "worm_hole", "aluft_baked_worm_hole", "equa leaves", 90, listOf("equa_leaves"), EQUA)
-            bowl(13, "veg_ball", "aluft_baked_veg_ball", "equa leaves", 95, listOf("equa_leaves"), EQUA)
-            bowl(14, "tangled_toads_legs", "tangled_toads_legs", null, 105)
             bowl(
+                "dbrow.gnome_cooking_dish_12",
+                cuisine = 12,
+                prepared = "obj.aluft_half_baked_worm_hole",
+                baked = "obj.aluft_baked_worm_hole",
+                finishWith = "equa leaves",
+                xp = 90,
+                garnish = listOf("obj.equa_leaves"),
+                garnishText = EQUA,
+            )
+            bowl(
+                "dbrow.gnome_cooking_dish_13",
+                cuisine = 13,
+                prepared = "obj.aluft_half_baked_veg_ball",
+                baked = "obj.aluft_baked_veg_ball",
+                finishWith = "equa leaves",
+                xp = 95,
+                garnish = listOf("obj.equa_leaves"),
+                garnishText = EQUA,
+            )
+            bowl(
+                "dbrow.gnome_cooking_dish_14",
+                cuisine = 14,
+                prepared = "obj.aluft_half_baked_tangled_toads_legs",
+                baked = "obj.tangled_toads_legs",
+                xp = 105,
+            )
+            bowl(
+                "dbrow.gnome_cooking_dish_15",
                 cuisine = 15,
-                name = "choc_bomb",
-                baked = "aluft_baked_choc_bomb",
+                prepared = "obj.aluft_half_baked_choc_bomb",
+                baked = "obj.aluft_baked_choc_bomb",
                 finishWith = "two pots of cream and chocolate dust",
                 xp = 110,
-                garnish = listOf("chocolate_dust", "pot_of_cream"),
+                garnish = listOf("obj.chocolate_dust", "obj.pot_of_cream"),
                 garnishText =
                     "You pour over an obscene amount of cream and dust with chocolate dust. Mmmm.",
                 garnishCount = listOf(1, 2),
             )
 
-            crunchies(16, "toad", "equa leaves", 40, "equa_leaves", EQUA)
-            crunchies(17, "spicy", "gnome spices", 42, "gnome_spice", SPICE)
-            crunchies(18, "worm", "gnome spices", 44, "gnome_spice", SPICE)
             crunchies(
+                "dbrow.gnome_cooking_dish_16",
+                cuisine = 16,
+                prepared = "obj.aluft_half_baked_toad_crunchy",
+                baked = "obj.aluft_baked_toad_crunchy",
+                finishWith = "equa leaves",
+                xp = 40,
+                garnish = "obj.equa_leaves",
+                garnishText = EQUA,
+            )
+            crunchies(
+                "dbrow.gnome_cooking_dish_17",
+                cuisine = 17,
+                prepared = "obj.aluft_half_baked_spicy_crunchy",
+                baked = "obj.aluft_baked_spicy_crunchy",
+                finishWith = "gnome spices",
+                xp = 42,
+                garnish = "obj.gnome_spice",
+                garnishText = SPICE,
+            )
+            crunchies(
+                "dbrow.gnome_cooking_dish_18",
+                cuisine = 18,
+                prepared = "obj.aluft_half_baked_worm_crunchy",
+                baked = "obj.aluft_baked_worm_crunchy",
+                finishWith = "gnome spices",
+                xp = 44,
+                garnish = "obj.gnome_spice",
+                garnishText = SPICE,
+            )
+            crunchies(
+                "dbrow.gnome_cooking_dish_19",
                 cuisine = 19,
-                name = "choc_chip",
+                prepared = "obj.aluft_half_baked_choc_chip_crunchy",
+                baked = "obj.aluft_baked_choc_chip_crunchy",
                 finishWith = "chocolate dust",
                 xp = 46,
-                garnish = "chocolate_dust",
+                garnish = "obj.chocolate_dust",
                 garnishText = "You add some dusted chocolate for that final touch.",
             )
         }
 
+    /** The odds of baking a base without burning it, at Cooking level 1 and 99. */
+    fun ranges(): DBTable =
+        dbTable("dbtable.gnome_cooking_ranges", serverOnly = true) {
+            column("low", RANGE_LOW, VarType.INT)
+            column("high", RANGE_HIGH, VarType.INT)
+
+            row("dbrow.gnome_cooking_range_standard") {
+                column(RANGE_LOW, 118)
+                column(RANGE_HIGH, 492)
+            }
+            row("dbrow.gnome_cooking_range_hosidius") {
+                column(RANGE_LOW, 130)
+                column(RANGE_HIGH, 504)
+            }
+        }
+
     private fun DBTableBuilder.batta(
+        row: String,
         cuisine: Int,
-        name: String,
+        prepared: String,
         baked: String,
-        finishWith: String?,
         xp: Int,
+        finishWith: String? = null,
         garnish: String? = null,
         garnishText: String? = null,
     ) {
@@ -138,16 +246,17 @@ object GnomeCookingTables {
             } else {
                 "You just need to bake this then garnish this batta with $finishWith to complete."
             }
-        val prepared = "aluft_half_made_${name}_batta"
-        dish(cuisine, "batta_tin", prepared, baked, text, xp, listOfNotNull(garnish), garnishText)
+        val mould = "obj.batta_tin"
+        dish(row, cuisine, mould, prepared, baked, text, xp, listOfNotNull(garnish), garnishText)
     }
 
     private fun DBTableBuilder.bowl(
+        row: String,
         cuisine: Int,
-        name: String,
+        prepared: String,
         baked: String,
-        finishWith: String?,
         xp: Int,
+        finishWith: String? = null,
         garnish: List<String> = emptyList(),
         garnishText: String? = null,
         garnishCount: List<Int> = garnish.map { 1 },
@@ -158,41 +267,27 @@ object GnomeCookingTables {
             } else {
                 "You just need to bake this and garnish with $finishWith to complete."
             }
-        val prepared = "aluft_half_baked_$name"
-        dish(
-            cuisine,
-            "gnomebowl_mould",
-            prepared,
-            baked,
-            text,
-            xp,
-            garnish,
-            garnishText,
-            garnishCount,
-        )
+        val mould = "obj.gnomebowl_mould"
+        dish(row, cuisine, mould, prepared, baked, text, xp, garnish, garnishText, garnishCount)
     }
 
     private fun DBTableBuilder.crunchies(
+        row: String,
         cuisine: Int,
-        name: String,
+        prepared: String,
+        baked: String,
         finishWith: String,
         xp: Int,
         garnish: String,
         garnishText: String,
     ) {
-        dish(
-            cuisine,
-            "crunchy_tray",
-            "aluft_half_baked_${name}_crunchy",
-            "aluft_baked_${name}_crunchy",
-            "You just need to bake these crunchies and garnish with $finishWith to complete.",
-            xp,
-            listOf(garnish),
-            garnishText,
-        )
+        val text = "You just need to bake these crunchies and garnish with $finishWith to complete."
+        val mould = "obj.crunchy_tray"
+        dish(row, cuisine, mould, prepared, baked, text, xp, listOf(garnish), garnishText)
     }
 
     private fun DBTableBuilder.dish(
+        row: String,
         cuisine: Int,
         mould: String,
         prepared: String,
@@ -203,15 +298,15 @@ object GnomeCookingTables {
         garnishText: String?,
         garnishCount: List<Int> = garnish.map { 1 },
     ) {
-        row("dbrow.gnome_cooking_dish_$cuisine") {
+        row(row) {
             column(DISH_CUISINE, cuisine)
-            columnRSCM(DISH_MOULD, "obj.$mould")
-            columnRSCM(DISH_PREPARED, "obj.$prepared")
-            columnRSCM(DISH_BAKED, "obj.$baked")
+            columnRSCM(DISH_MOULD, mould)
+            columnRSCM(DISH_PREPARED, prepared)
+            columnRSCM(DISH_BAKED, baked)
             column(DISH_PREPARED_TEXT, preparedText)
             column(DISH_FINISH_XP, xp)
             if (garnishText != null) {
-                columnRSCM(DISH_GARNISH, *garnish.map { "obj.$it" }.toTypedArray())
+                columnRSCM(DISH_GARNISH, *garnish.toTypedArray())
                 column(DISH_GARNISH_COUNT, *garnishCount.toTypedArray())
                 column(DISH_GARNISH_TEXT, garnishText)
             }

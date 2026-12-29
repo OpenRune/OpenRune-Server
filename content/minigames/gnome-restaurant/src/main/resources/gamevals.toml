@@ -77,6 +77,7 @@ gnome_customer_wingstone = 55673
 [gamevals.varp]
 gnome_restaurant_cooking_training = 55500
 gnome_restaurant_cocktail_training = 55501
+gnome_recipe_book_open = 55502
 
 [gamevals.timer]
 gnome_restaurant_delivery = 55500

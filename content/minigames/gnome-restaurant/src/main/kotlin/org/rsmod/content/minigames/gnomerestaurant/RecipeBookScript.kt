@@ -7,6 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.table.BooksRow
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -18,7 +19,15 @@ class RecipeBookScript : PluginScript() {
     override fun ScriptContext.startup() {
         onOpHeld1(COOK_BOOK) { read("dbrow.giannes_cook_book") }
         onOpHeld1(COCKTAIL_GUIDE) { read("dbrow.blurberry_cocktail_guide") }
-        onIfClose("interface.indexed_book") { player.resetAnim() }
+        onIfClose("interface.indexed_book") { putDown(player) }
+    }
+
+    /** Other books share the interface. */
+    private fun putDown(player: Player) {
+        if (player.isReadingRecipes) {
+            player.isReadingRecipes = false
+            player.resetAnim()
+        }
     }
 
     private suspend fun ProtectedAccess.read(row: String) {
@@ -43,16 +52,16 @@ class RecipeBookScript : PluginScript() {
             open(book.title, spreads, spread, links, pictures)
             if (spread != previous) {
                 // UNVERIFIED: that this kind of book turns its pages like the others.
-                val direction = if (spread > previous) "right" else "left"
-                anim("seq.human_readbook_turn$direction")
-                spotanim("spotanim.readbook_spotanim_turn$direction", height = TURN_HEIGHT)
+                val forward = spread > previous
+                anim(if (forward) TURN_RIGHT else TURN_LEFT)
+                spotanim(if (forward) RIGHT_PAGE else LEFT_PAGE, height = TURN_HEIGHT)
             }
         }
     }
 
     private fun links(contents: List<List<String>>): List<String> =
         contents.flatMapIndexed { side, lines ->
-            lines.withIndex().filter { isLink(it.value) }.map { index(side, it.index + 1) }
+            lines.withIndex().filter { isLink(it.value) }.map { SIDES[side].links[it.index] }
         }
 
     private fun isLink(line: String): Boolean = line.isNotEmpty() && !line.startsWith(HEADING)
@@ -65,20 +74,20 @@ class RecipeBookScript : PluginScript() {
         pictures: List<String>,
     ) {
         ifOpenMainModal("interface.indexed_book")
+        player.isReadingRecipes = true
         runClientScript(
             "clientscript.[clientscript,book_indexed_init]".asRSCM(RSCMType.CLIENTSCRIPT),
             *BUTTONS.map { it.asRSCM(RSCMType.COMPONENT) }.toTypedArray(),
         )
         ifSetText("component.indexed_book:title", title)
-        for ((side, name) in SIDES.withIndex()) {
-            val page = spreads[spread].getOrElse(side) { emptyList() }
-            for (line in 1..LINES_PER_PAGE) {
-                val text = page.getOrElse(line - 1) { "" }
-                val link = index(side, line)
+        for ((index, side) in SIDES.withIndex()) {
+            val page = spreads[spread].getOrElse(index) { emptyList() }
+            for ((line, link) in side.links.withIndex()) {
+                val text = page.getOrElse(line) { "" }
                 val linked = spread == 0 && link in links
                 ifSetHide(link, !linked)
                 ifSetText(link, if (linked) text else "")
-                ifSetText("component.indexed_book:page_${name}_text_$line", if (linked) "" else text)
+                ifSetText(side.lines[line], if (linked) "" else text)
                 if (linked) {
                     ifSetEvents(link, -1..-1, IfEvent.PauseButton)
                     runClientScript(
@@ -88,7 +97,7 @@ class RecipeBookScript : PluginScript() {
                     )
                 }
             }
-            ifSetText("component.indexed_book:page_${name}_number", "${spread * 2 + side + 1}")
+            ifSetText(side.number, "${spread * 2 + index + 1}")
         }
         val picture = pictures.getOrNull(spread - 1)
         ifSetHide(PICTURE, picture == null)
@@ -103,20 +112,103 @@ class RecipeBookScript : PluginScript() {
         ifSetHide(FIRST_PAGE, spread == 0)
     }
 
-    private fun index(side: Int, line: Int) =
-        "component.indexed_book:page_${SIDES[side]}_index_$line"
+    /** The components of a page: its lines, the links in their place and the page number. */
+    private class Side(val lines: List<String>, val links: List<String>, val number: String)
 
     private companion object {
         const val LINE_BREAK = "<br>"
         const val HEADING = "<col="
-        const val LINES_PER_PAGE = 15
+        const val TURN_LEFT = "seq.human_readbook_turnleft"
+        const val TURN_RIGHT = "seq.human_readbook_turnright"
+        const val LEFT_PAGE = "spotanim.readbook_spotanim_turnleft"
+        const val RIGHT_PAGE = "spotanim.readbook_spotanim_turnright"
         const val TURN_HEIGHT = 92
         const val PICTURE = "component.indexed_book:page_left_model_5"
         const val PICTURE_ZOOM = 200
         const val PAGE_LEFT = "component.indexed_book:page_left_button"
         const val PAGE_RIGHT = "component.indexed_book:page_right_button"
         const val FIRST_PAGE = "component.indexed_book:index_jump_button"
-        val SIDES = listOf("left", "right")
+        val SIDES =
+            listOf(
+                Side(
+                    lines =
+                        listOf(
+                            "component.indexed_book:page_left_text_1",
+                            "component.indexed_book:page_left_text_2",
+                            "component.indexed_book:page_left_text_3",
+                            "component.indexed_book:page_left_text_4",
+                            "component.indexed_book:page_left_text_5",
+                            "component.indexed_book:page_left_text_6",
+                            "component.indexed_book:page_left_text_7",
+                            "component.indexed_book:page_left_text_8",
+                            "component.indexed_book:page_left_text_9",
+                            "component.indexed_book:page_left_text_10",
+                            "component.indexed_book:page_left_text_11",
+                            "component.indexed_book:page_left_text_12",
+                            "component.indexed_book:page_left_text_13",
+                            "component.indexed_book:page_left_text_14",
+                            "component.indexed_book:page_left_text_15",
+                        ),
+                    links =
+                        listOf(
+                            "component.indexed_book:page_left_index_1",
+                            "component.indexed_book:page_left_index_2",
+                            "component.indexed_book:page_left_index_3",
+                            "component.indexed_book:page_left_index_4",
+                            "component.indexed_book:page_left_index_5",
+                            "component.indexed_book:page_left_index_6",
+                            "component.indexed_book:page_left_index_7",
+                            "component.indexed_book:page_left_index_8",
+                            "component.indexed_book:page_left_index_9",
+                            "component.indexed_book:page_left_index_10",
+                            "component.indexed_book:page_left_index_11",
+                            "component.indexed_book:page_left_index_12",
+                            "component.indexed_book:page_left_index_13",
+                            "component.indexed_book:page_left_index_14",
+                            "component.indexed_book:page_left_index_15",
+                        ),
+                    number = "component.indexed_book:page_left_number",
+                ),
+                Side(
+                    lines =
+                        listOf(
+                            "component.indexed_book:page_right_text_1",
+                            "component.indexed_book:page_right_text_2",
+                            "component.indexed_book:page_right_text_3",
+                            "component.indexed_book:page_right_text_4",
+                            "component.indexed_book:page_right_text_5",
+                            "component.indexed_book:page_right_text_6",
+                            "component.indexed_book:page_right_text_7",
+                            "component.indexed_book:page_right_text_8",
+                            "component.indexed_book:page_right_text_9",
+                            "component.indexed_book:page_right_text_10",
+                            "component.indexed_book:page_right_text_11",
+                            "component.indexed_book:page_right_text_12",
+                            "component.indexed_book:page_right_text_13",
+                            "component.indexed_book:page_right_text_14",
+                            "component.indexed_book:page_right_text_15",
+                        ),
+                    links =
+                        listOf(
+                            "component.indexed_book:page_right_index_1",
+                            "component.indexed_book:page_right_index_2",
+                            "component.indexed_book:page_right_index_3",
+                            "component.indexed_book:page_right_index_4",
+                            "component.indexed_book:page_right_index_5",
+                            "component.indexed_book:page_right_index_6",
+                            "component.indexed_book:page_right_index_7",
+                            "component.indexed_book:page_right_index_8",
+                            "component.indexed_book:page_right_index_9",
+                            "component.indexed_book:page_right_index_10",
+                            "component.indexed_book:page_right_index_11",
+                            "component.indexed_book:page_right_index_12",
+                            "component.indexed_book:page_right_index_13",
+                            "component.indexed_book:page_right_index_14",
+                            "component.indexed_book:page_right_index_15",
+                        ),
+                    number = "component.indexed_book:page_right_number",
+                ),
+            )
         val BUTTONS =
             listOf(
                 "component.indexed_book:close_button",

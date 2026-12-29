@@ -12,6 +12,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.cooking.GnomeCookingBasesRow
 import org.rsmod.api.table.cooking.GnomeCookingCocktailsRow
 import org.rsmod.api.table.cooking.GnomeCookingDishesRow
+import org.rsmod.api.table.cooking.GnomeCookingRangesRow
 import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
 import org.rsmod.content.skills.SkillingActionType
@@ -29,7 +30,8 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
 
     override fun ScriptContext.startup() {
         for (step in steps()) {
-            for ((range, odds) in RANGES) {
+            for ((range, row) in RANGES) {
+                val odds = GnomeCookingRangesRow.getRow(row)
                 onOpContentMixedLocU(range, step.from.internalName) {
                     if (range != LUMBRIDGE_RANGE || canUseLumbridgeRange()) {
                         useOnRange(step, odds, it.invSlot)
@@ -77,7 +79,11 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
         return raw + prepared + drinks
     }
 
-    private suspend fun ProtectedAccess.useOnRange(step: OvenStep, odds: BurnOdds, slot: Int) {
+    private suspend fun ProtectedAccess.useOnRange(
+        step: OvenStep,
+        odds: GnomeCookingRangesRow,
+        slot: Int,
+    ) {
         if (inv.count(step.from.internalName) == 1) {
             anim(BAKE_SEQ)
             bake(step, odds, slot)
@@ -113,7 +119,11 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
         }
     }
 
-    private fun ProtectedAccess.bake(step: OvenStep, odds: BurnOdds, slot: Int): Boolean {
+    private fun ProtectedAccess.bake(
+        step: OvenStep,
+        odds: GnomeCookingRangesRow,
+        slot: Int,
+    ): Boolean {
         // A drink cannot be spoiled, but heating one badly teaches nothing.
         val succeeds = !step.canFail || succeeds(step, odds)
         val result = if (succeeds) step.into else step.burnt ?: step.into
@@ -129,7 +139,7 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
         return true
     }
 
-    private fun ProtectedAccess.succeeds(step: OvenStep, odds: BurnOdds): Boolean =
+    private fun ProtectedAccess.succeeds(step: OvenStep, odds: GnomeCookingRangesRow): Boolean =
         hasCookingCape() ||
             player.skillSuccess(
                 "stat.cooking",
@@ -152,9 +162,12 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
             get() = burnt != null || (mould == null && xp > 0)
     }
 
-    private class BurnOdds(val low: Int, val high: Int)
-
-    private class Batch(val step: OvenStep, val odds: BurnOdds, val amount: Int, val baked: Int)
+    private class Batch(
+        val step: OvenStep,
+        val odds: GnomeCookingRangesRow,
+        val amount: Int,
+        val baked: Int,
+    )
 
     private companion object {
         const val HALF_BAKE_XP = 30
@@ -164,9 +177,9 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
 
         val RANGES =
             mapOf(
-                "content.cooking_range_standard" to BurnOdds(low = 118, high = 492),
-                LUMBRIDGE_RANGE to BurnOdds(low = 118, high = 492),
-                "content.cooking_range_hosidius" to BurnOdds(low = 130, high = 504),
+                "content.cooking_range_standard" to "dbrow.gnome_cooking_range_standard",
+                LUMBRIDGE_RANGE to "dbrow.gnome_cooking_range_standard",
+                "content.cooking_range_hosidius" to "dbrow.gnome_cooking_range_hosidius",
             )
     }
 }

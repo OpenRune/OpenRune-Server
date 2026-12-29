@@ -31,7 +31,7 @@ object GnomeCustomerTable {
 
             customer(
                 id = 1,
-                row = "burkor",
+                row = "dbrow.gnome_customer_burkor",
                 name = "Burkor",
                 hint = "Burkor keeps guard in the tower just south east of the Gnomeball field.",
                 thanks = "Thank you. Can't talk now I'm on duty.",
@@ -39,7 +39,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 2,
-                row = "brimstail",
+                row = "dbrow.gnome_customer_brimstail",
                 name = "Brimstail",
                 hint = "Brimstail has a cave in the Western side of the Stronghold.",
                 thanks = "You have my gratitude, young delivery person!",
@@ -47,7 +47,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 3,
-                row = "errdo",
+                row = "dbrow.gnome_customer_errdo",
                 name = "Captain Errdo",
                 hint = "Captain Errdo is the gnome pilot stationed upstairs.",
                 thanks = "An excellent delivery. Thank you.",
@@ -55,7 +55,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 4,
-                row = "coach",
+                row = "dbrow.gnome_customer_coach",
                 name = "Coach",
                 hint = "You'll find Coach by the Gnomeball pitch, unsurprisingly.",
                 thanks = "Ah, sustenance! Thanks.",
@@ -63,7 +63,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 5,
-                row = "gulluck",
+                row = "dbrow.gnome_customer_gulluck",
                 name = "Gulluck",
                 hint = "Gulluck is the local armourer, he's upstairs in the Grand Tree.",
                 thanks = "Thanks. Hmph.",
@@ -71,7 +71,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 6,
-                row = "rometti",
+                row = "dbrow.gnome_customer_rometti",
                 name = "Rometti",
                 hint =
                     "Rometti is the gnome Master Tailor. His shop of beautiful pastel robes can " +
@@ -81,7 +81,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 7,
-                row = "damwin",
+                row = "dbrow.gnome_customer_damwin",
                 name = "Damwin",
                 hint = "Damwin likes to have a drink with the Gnomeball fans after the match.",
                 thanks = "Ooh, thanks a lot dearie.",
@@ -89,7 +89,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 8,
-                row = "eebel",
+                row = "dbrow.gnome_customer_eebel",
                 name = "Eebel",
                 hint =
                     "Eebel lives in a hut in the southern end of the stronghold, near to " +
@@ -99,7 +99,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 9,
-                row = "ermin",
+                row = "dbrow.gnome_customer_ermin",
                 name = "Ermin",
                 hint = "Ermin is one of the flax spinners in the South East of the Stronghold.",
                 thanks = "Ahhh. Thank you, I'll take few minutes from spinning to enjoy this.",
@@ -107,7 +107,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 10,
-                row = "femi",
+                row = "dbrow.gnome_customer_femi",
                 name = "Femi",
                 hint =
                     "Femi delivers goods to the Stronghold, she can usually be found just " +
@@ -117,7 +117,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 11,
-                row = "vemmeldo",
+                row = "dbrow.gnome_customer_vemmeldo",
                 name = "Guard Vemmeldo",
                 hint =
                     "Guard Vemmeldo is in charge of bank security at the bank in the main part " +
@@ -127,7 +127,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 12,
-                row = "heckel",
+                row = "dbrow.gnome_customer_heckel",
                 name = "Heckel Funch",
                 hint =
                     "Heckel Funch runs the cocktail ingredient shop on the other side of the " +
@@ -137,7 +137,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 13,
-                row = "meegle",
+                row = "dbrow.gnome_customer_meegle",
                 name = "Meegle",
                 hint =
                     "Meegle breeds Terrorbirds, in the big Terrorbird pen to the West of the " +
@@ -147,7 +147,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 14,
-                row = "narnode",
+                row = "dbrow.gnome_customer_narnode",
                 name = "King Narnode",
                 orderName = "His Royal Highness King Narnode",
                 hint = "The King has a throne in the base of the Grand tree.",
@@ -156,7 +156,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 15,
-                row = "perrdur",
+                row = "dbrow.gnome_customer_perrdur",
                 name = "Perrdur",
                 hint =
                     "Perrdur is sitting in the gnome restaurant with his domineering wife Dalila.",
@@ -165,7 +165,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 16,
-                row = "froono",
+                row = "dbrow.gnome_customer_froono",
                 name = "Froono",
                 hint =
                     "Froono likes to look down on the Magic trees in the South of the Stronghold.",
@@ -174,7 +174,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 17,
-                row = "sarble",
+                row = "dbrow.gnome_customer_sarble",
                 name = "Sarble",
                 hint = "Sarble keeps an eye on the toads and the worms near the pond.",
                 thanks =
@@ -184,7 +184,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 18,
-                row = "nacklepen",
+                row = "dbrow.gnome_customer_nacklepen",
                 name = "Trainer Nacklepen",
                 hint =
                     "Nacklepen is the giant tortoise trainer, he hangs around the tortoise " +
@@ -194,7 +194,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 19,
-                row = "wurbel",
+                row = "dbrow.gnome_customer_wurbel",
                 name = "Wurbel",
                 hint = "Wurbel likes to watch the Gnomeball. He always tries to get a good view.",
                 thanks =
@@ -204,7 +204,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 20,
-                row = "dalila",
+                row = "dbrow.gnome_customer_dalila",
                 name = "Dalila",
                 hint =
                     "Dalila is sitting in the gnome restaurant with her long- suffering husband.",
@@ -213,7 +213,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 21,
-                row = "ferrnook",
+                row = "dbrow.gnome_customer_ferrnook",
                 name = "Ambassador Ferrnook",
                 hint =
                     "Ambassador Ferrnook is attempting to get an audience with the King in " +
@@ -224,7 +224,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 22,
-                row = "gimblewap",
+                row = "dbrow.gnome_customer_gimblewap",
                 name = "Ambassador Gimblewap",
                 hint = "Ambassador Gimblewap is conducting negotiations in Ardougne Castle.",
                 thanks =
@@ -235,7 +235,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 23,
-                row = "spanfipple",
+                row = "dbrow.gnome_customer_spanfipple",
                 name = "Ambassador Spanfipple",
                 hint =
                     "Ambassador Spanfipple is conducting negotiations in the White Knight Castle " +
@@ -246,7 +246,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 24,
-                row = "brambickle",
+                row = "dbrow.gnome_customer_brambickle",
                 name = "Brambickle",
                 hint =
                     "Brave Brambickle is off exploring the Northern peaks of Trollweiss Mountain.",
@@ -256,7 +256,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 25,
-                row = "bleemadge",
+                row = "dbrow.gnome_customer_bleemadge",
                 name = "Captain Bleemadge",
                 hint =
                     "Captain Bleemadge has the misfortune to be stationed on the top of White " +
@@ -267,7 +267,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 26,
-                row = "daerkin",
+                row = "dbrow.gnome_customer_daerkin",
                 name = "Captain Daerkin",
                 hint =
                     "Captain Daerkin is a gnome pilot, though currently off duty. You should " +
@@ -278,7 +278,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 27,
-                row = "dalbur",
+                row = "dbrow.gnome_customer_dalbur",
                 name = "Captain Dalbur",
                 hint = "Captain Dalbur is stationed in Al Kharid.",
                 thanks = "Good show old chap, nothing like a reminder of home.",
@@ -287,7 +287,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 28,
-                row = "klemfoodle",
+                row = "dbrow.gnome_customer_klemfoodle",
                 name = "Captain Klemfoodle",
                 hint = "Captain Klemfoodle is stationed on the eastern coast of Karamja.",
                 thanks = "Very good, very good. Its good to taste real gnomish flavours.",
@@ -296,7 +296,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 29,
-                row = "ninto",
+                row = "dbrow.gnome_customer_ninto",
                 name = "Captain Ninto",
                 hint =
                     "Captain Ninto is an off duty gnome pilot usually stationed on White Wolf " +
@@ -310,7 +310,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 30,
-                row = "caranock",
+                row = "dbrow.gnome_customer_caranock",
                 name = "G.L.O. Caranock",
                 orderName = "G.L.O Caranock",
                 hint = "G.L.O Caranock? I'm not sure where he is I'm afraid.",
@@ -320,7 +320,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 31,
-                row = "garkor",
+                row = "dbrow.gnome_customer_garkor",
                 name = "Garkor",
                 hint =
                     "Garkor. How interesting. I thought he was missing after a gnome glider " +
@@ -331,7 +331,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 32,
-                row = "garkor_guardian",
+                row = "dbrow.gnome_customer_garkor_guardian",
                 name = "Garkor",
                 hint =
                     "Garkor's the Grand Tree Guardian now. He'll be in the official guardian's " +
@@ -345,7 +345,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 33,
-                row = "gnormadium",
+                row = "dbrow.gnome_customer_gnormadium",
                 name = "Gnormadium Avlafrim",
                 hint = "Gnormadium is all the way south in the Feldips.",
                 thanks =
@@ -356,7 +356,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 34,
-                row = "hazelmere",
+                row = "dbrow.gnome_customer_hazelmere",
                 name = "Hazelmere",
                 hint = "I believe Hazelmere has a hut on an Island East of Yanille.",
                 thanks = "*Hazelmere nods his thanks*",
@@ -365,7 +365,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 35,
-                row = "bolren",
+                row = "dbrow.gnome_customer_bolren",
                 name = "King Bolren",
                 hint = "King Bolren rules the Gnome Tree Village, inside the maze.",
                 thanks =
@@ -376,7 +376,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 36,
-                row = "schepbur",
+                row = "dbrow.gnome_customer_schepbur",
                 name = "Lieutenant Schepbur",
                 hint =
                     "Lieutenant Schepbur commands the Battle Tortoises on the Khazard " +
@@ -387,7 +387,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 37,
-                row = "penwie",
+                row = "dbrow.gnome_customer_penwie",
                 name = "Penwie",
                 hint = "Penwie the explorer is investigating the Island of Karamja.",
                 thanks = "At last a taste of home!",
@@ -396,7 +396,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 38,
-                row = "imblewyn",
+                row = "dbrow.gnome_customer_imblewyn",
                 name = "Professor Imblewyn",
                 hint = "Professor Imblewyn is studying human magic in the Mages Guild in Yanille.",
                 thanks =
@@ -407,7 +407,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 39,
-                row = "manglethorp",
+                row = "dbrow.gnome_customer_manglethorp",
                 name = "Professor Manglethorp",
                 hint = "Professor Manglethorp is visiting some engineers in Keldagrim.",
                 thanks = "Just what I need. Dwarven cuisine is a bit ... solid for my tastes.",
@@ -416,7 +416,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 40,
-                row = "onglewip",
+                row = "dbrow.gnome_customer_onglewip",
                 name = "Professor Onglewip",
                 hint = "Professor Onglewip is visiting the Wizards in the Wizards Tower.",
                 thanks = "Ah, now that's a familiar smell. Thank you.",
@@ -425,7 +425,7 @@ object GnomeCustomerTable {
             )
             customer(
                 id = 41,
-                row = "wingstone",
+                row = "dbrow.gnome_customer_wingstone",
                 name = "Wingstone",
                 hint =
                     "Wingstone the explorer is surveying the Southern half of the Kharidian " +
@@ -449,7 +449,7 @@ object GnomeCustomerTable {
                 "extra as a tip.",
         hard: Boolean = false,
     ) {
-        row("dbrow.gnome_customer_$row") {
+        row(row) {
             column(ID, id)
             columnRSCM(NPC, *npcs.toTypedArray())
             column(NAME, name)
