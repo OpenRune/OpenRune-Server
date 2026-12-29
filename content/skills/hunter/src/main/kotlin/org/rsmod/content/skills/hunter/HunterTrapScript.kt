@@ -16,6 +16,7 @@ import jakarta.inject.Singleton
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invTransaction
@@ -338,7 +339,10 @@ constructor(
 
     private fun Player.landTick(trap: Trap, approach: Approach, npc: Npc) {
         when (clock.cycle - approach.started) {
-            0 -> npc.teleport(collision, trap.coords)
+            0 -> {
+                approach.landedFrom = npc.coords
+                npc.teleport(collision, trap.coords)
+            }
             FACE_TICKS -> npc.faceSquare(trap.coords.translate(0, 1))
             LAND_TICKS -> npc.anim(approach.creature.approachSeq)
             LAND_TICKS + 1 ->
@@ -363,9 +367,9 @@ constructor(
                 return
             }
             npc.noneMode()
-            approach.ready = if (npc.hasMovedThisCycle || npc.hasMovedPreviousCycle) now else now - PAUSE_TICKS
+            approach.ready = if (npc.hasMovedThisCycle) now + PAUSE_TICKS else max(now, npc.lastMovement + STILL_TICKS)
         }
-        if (now - approach.ready < PAUSE_TICKS) return
+        if (now < approach.ready) return
         npc.faceSquare(trap.coords)
         if (rollCatch(trap, approach.creature)) {
             npc.anim(approach.creature.approachSeq)
@@ -409,16 +413,20 @@ constructor(
     }
 
     private fun release(trap: Trap) {
-        val npc = trap.approach?.npc?.resolve(npcList)
+        val approach = trap.approach ?: return
         trap.approach = null
+        val npc = approach.npc.resolve(npcList)
         if (npc == null || !npc.isSlotAssigned || !npc.isVisible) return
         npc.defaultMode()
-        if (trap.kind.snare && npc.coords == trap.coords) leaveSnare(npc)
+        val from = approach.landedFrom
+        if (from != null && npc.coords == trap.coords) leaveSnare(npc, from)
     }
 
-    private fun leaveSnare(npc: Npc) {
-        val side = if (random.of(0, 1) == 0) -1 else 1
-        val tile = listOf(npc.coords.translate(0, side), npc.coords.translate(0, -side)).firstOrNull { !collision.isWalkBlocked(it) }
+    private fun leaveSnare(npc: Npc, from: CoordGrid) {
+        val dx = from.x - npc.coords.x
+        val dz = from.z - npc.coords.z
+        val (x, z) = if (abs(dx) > abs(dz)) dx.sign to 0 else 0 to if (dz < 0) -1 else 1
+        val tile = listOf(npc.coords.translate(x, z), npc.coords.translate(-x, -z)).firstOrNull { !collision.isWalkBlocked(it) }
         if (tile != null) npc.teleport(collision, tile)
     }
 
@@ -567,6 +575,7 @@ constructor(
     }
 
     internal class Approach(val npc: NpcUid, val creature: Creature, val started: Int) {
+        var landedFrom: CoordGrid? = null
         var ready: Int = 0
         var caught: Boolean = false
     }
@@ -674,6 +683,7 @@ constructor(
         const val FACE_TICKS = 1
         const val LAND_TICKS = 3
         const val PAUSE_TICKS = 2
+        const val STILL_TICKS = 3
         const val RANGE = 2
         val COLLAPSE_TICKS: Int get() = RULES.collapseTicks
         val OBJ_DURATION: Int get() = RULES.objDuration
