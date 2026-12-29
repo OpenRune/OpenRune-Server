@@ -47,8 +47,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (start in ROW.startLocsGamevals) {
-            onOpLoc1(start) { inspectStart(it.loc.id) }
             // UNVERIFIED: the mushroom and the driftwood say what the rocks do (guess).
+            onOpLoc1(start) { inspectStart(it.loc.id) }
             onOpLoc2(start) { checkCount() }
             onOpLoc3(start) { toggleWarning() }
         }
