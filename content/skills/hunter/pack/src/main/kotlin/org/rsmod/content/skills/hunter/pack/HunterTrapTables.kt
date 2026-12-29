@@ -15,12 +15,12 @@ object HunterTrapsTable {
     const val LAY_SYNTH = 7
     const val COLLAPSE_TEXT = 8
     const val QUEST = 9
-    const val CONSUMED = 10
-    const val SMOKE_REFUSAL = 11
-    const val OVERLAY_TIMER = 12
-    const val QUEST_STAGE = 13
-    const val SNARE = 14
-    const val LOOT_SOURCE = 15
+    const val QUEST_STAGE = 10
+    const val OVERLAY_TIMER = 11
+    const val SNARE = 12
+    const val LOOT_SOURCE = 13
+    const val CONSUMED = 14
+    const val SMOKE_REFUSAL = 15
 
     fun hunterTraps() =
         dbTable("dbtable.hunter_traps", serverOnly = true) {
@@ -34,12 +34,12 @@ object HunterTrapsTable {
             column("lay_synth", LAY_SYNTH, VarType.SYNTH)
             column("collapse_text", COLLAPSE_TEXT, VarType.STRING)
             column("quest", QUEST, VarType.STRING)
-            column("consumed", CONSUMED, VarType.BOOLEAN)
-            column("smoke_refusal", SMOKE_REFUSAL, VarType.STRING)
-            column("overlay_timer", OVERLAY_TIMER, VarType.BOOLEAN)
             column("quest_stage", QUEST_STAGE, VarType.INT)
+            column("overlay_timer", OVERLAY_TIMER, VarType.BOOLEAN)
             column("snare", SNARE, VarType.BOOLEAN)
             column("loot_source", LOOT_SOURCE, VarType.INT)
+            column("consumed", CONSUMED, VarType.BOOLEAN)
+            column("smoke_refusal", SMOKE_REFUSAL, VarType.STRING)
 
             row("dbrow.hunter_trap_bird_snare") {
                 columnRSCM(ITEM, "obj.hunting_ojibway_bird_snare")
@@ -52,12 +52,12 @@ object HunterTrapsTable {
                 columnRSCM(LAY_SYNTH, "synth.hunting_setnoose")
                 column(COLLAPSE_TEXT, "The bird snare that you laid has fallen over.")
                 column(QUEST, "")
-                column(CONSUMED, false)
-                column(SMOKE_REFUSAL, "")
-                column(OVERLAY_TIMER, true)
                 column(QUEST_STAGE, 0)
+                column(OVERLAY_TIMER, true)
                 column(SNARE, true)
                 column(LOOT_SOURCE, 46)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
             }
             row("dbrow.hunter_trap_box_trap") {
                 columnRSCM(ITEM, "obj.hunting_box_trap")
@@ -72,13 +72,13 @@ object HunterTrapsTable {
                 column(COLLAPSE_TEXT, "The box trap that you laid has collapsed.")
                 // UNVERIFIED: stage 35 unlocks them (a capture reaches it at the ferret's check)
                 column(QUEST, "quest_eaglespeak")
-                column(CONSUMED, false)
-                column(SMOKE_REFUSAL, "")
-                column(OVERLAY_TIMER, true)
                 column(QUEST_STAGE, 35)
+                column(OVERLAY_TIMER, true)
                 column(SNARE, false)
                 // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 47)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
             }
             row("dbrow.hunter_trap_magic_box") {
                 columnRSCM(ITEM, "obj.magic_imp_box")
@@ -94,14 +94,14 @@ object HunterTrapsTable {
                 // UNVERIFIED: the words (guess: the box trap's)
                 column(COLLAPSE_TEXT, "The magic box that you laid has collapsed.")
                 column(QUEST, "")
-                column(CONSUMED, true)
-                column(SMOKE_REFUSAL, "Imps steal so many human items, they're unlikely to be worried by human smells.")
+                column(QUEST_STAGE, 0)
                 // UNVERIFIED: no overlay timer (guess)
                 column(OVERLAY_TIMER, false)
-                column(QUEST_STAGE, 0)
                 column(SNARE, false)
                 // UNVERIFIED: the source (the name in enum 4976; no capture)
                 column(LOOT_SOURCE, 52)
+                column(CONSUMED, true)
+                column(SMOKE_REFUSAL, "Imps steal so many human items, they're unlikely to be worried by human smells.")
             }
             row("dbrow.hunter_trap_rabbit_snare") {
                 columnRSCM(ITEM, "obj.hunting_snare")
@@ -110,20 +110,20 @@ object HunterTrapsTable {
                 columnRSCM(SET_LOC, "loc.hunting_snare")
                 columnRSCM(FAILING_LOC, "loc.hunting_snare_failed")
                 columnRSCM(BROKEN_LOC, "loc.hunting_snare_failed")
-                // UNVERIFIED: its messages, animations, sounds, ticks, step off and item on the ground (guess: the other traps')
+                // UNVERIFIED: its messages, animations, sounds, ticks, step off and item on the ground (guess: those of the bird snare)
                 columnRSCM(CHECK_SEQ, "seq.human_hunting_dismantle_net")
                 columnRSCM(LAY_SYNTH, "synth.hunting_setnoose")
                 // UNVERIFIED: the line (guess: that of the bird snare)
                 column(COLLAPSE_TEXT, "The rabbit snare that you laid has fallen over.")
                 column(QUEST, "quest_eaglespeak")
-                column(CONSUMED, false)
-                column(SMOKE_REFUSAL, "")
+                column(QUEST_STAGE, 40)
                 // UNVERIFIED: no overlay timer (guess)
                 column(OVERLAY_TIMER, false)
-                column(QUEST_STAGE, 40)
-                column(SNARE, false)
+                column(SNARE, true)
                 // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 54)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
             }
         }
 }
@@ -355,7 +355,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_big_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa_big",
-                // UNVERIFIED: its 3 ticks beside the trap after a step from before the lure (Leagues captures only)
+                // UNVERIFIED: its 3 ticks beside the trap after a step from before the lure, and that a miss frees it at once (Leagues captures only)
                 "obj.chinchompa_big_captured", -78, 228, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_MEAT, "obj.skillpethunter_red", 98_373,
             ),
             boxed(
