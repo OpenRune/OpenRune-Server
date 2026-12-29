@@ -39,10 +39,10 @@ class HerbiboarTest {
             HunterLootTracker(),
         )
     private val npc = mockk<Npc>(relaxed = true)
-    private val herbs by lazy { HerbiboarHerbsRow.all().map { InvObj(it.cleaning.inputGameval, 1).id }.toSet() }
-    private val fossils by lazy { FOSSILS.map { InvObj(it, 1).id }.toSet() }
-    private val legs by lazy { f.field<List<HerbiboarScript.Leg>>(script, "legs") }
-    private val leg by lazy { legs.first { it.to.isNotEmpty() } }
+    private val herbs = HerbiboarHerbsRow.all().map { InvObj(it.cleaning.inputGameval, 1).id }.toSet()
+    private val fossils = FOSSILS.map { InvObj(it, 1).id }.toSet()
+    private val legs = f.field<List<HerbiboarScript.Leg>>(script, "legs")
+    private val leg = legs.first { it.to.isNotEmpty() }
 
     private fun caught() {
         for (stat in listOf("stat.hunter", "stat.herblore")) {
