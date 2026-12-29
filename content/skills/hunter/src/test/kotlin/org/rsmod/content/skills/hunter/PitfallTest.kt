@@ -36,8 +36,8 @@ class PitfallTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
         )
-    private val pit by lazy { f.field<List<PitfallScript.Pit>>(script, "pits").first { it.kinds.isNotEmpty() } }
-    private val creature by lazy { pit.kinds.first() }
+    private val pit = f.field<List<PitfallScript.Pit>>(script, "pits").first { it.loc == "loc.hunting_pitfall_1" }
+    private val creature = pit.kinds.first { it.name == "sabretoothed kyatt" }
 
     private fun place(caught: PitfallScript.Creature = creature) {
         VarPlayerIntMapSetter.set(f.player, pit.varbit, PitfallScript.STATE_FULL)

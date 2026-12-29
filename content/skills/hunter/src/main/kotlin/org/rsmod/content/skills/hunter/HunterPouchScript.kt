@@ -12,7 +12,6 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invTransaction
-import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
@@ -28,6 +27,7 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.table.hunter.HunterPouchesRow
+import org.rsmod.content.interfaces.bank.bankAppend
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
@@ -172,10 +172,11 @@ constructor(
             player.mes("Your ${pouch.noun} pouch is empty.")
             return
         }
-        val bank = player.invMap.getOrPut("inv.bank")
-        for (slot in store.indices) {
-            val obj = store[slot] ?: continue
-            player.invTransfer(store, slot, obj.count, bank)
+        for (slot in store.indices) player.bankAppend(store, slot)
+        if (!store.isEmpty()) {
+            // UNVERIFIED: the line when the bank does not take all of it (guess: that of the bank)
+            player.mes("You don't have enough space in your bank account.")
+            return
         }
         // UNVERIFIED: the line for meat is from Leagues captures only, for furs it follows it (guess)
         player.mes("You deposit some ${pouch.noun} into your bank.", ChatType.Spam)
@@ -214,6 +215,8 @@ constructor(
         const val BANK_ZONE_RADIUS = 1
         const val BANKER = "content.banker"
         val BANK_LOCS = listOf("content.bank_booth", "content.bank_chest", "content.bank_deposit_box")
+
+        // UNVERIFIED: the outline (guess: a square around the guild)
         const val GUILD_TOP_FLOOR = "area.hunter_guild_top_floor"
     }
 }
