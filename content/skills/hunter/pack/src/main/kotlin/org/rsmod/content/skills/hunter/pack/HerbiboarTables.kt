@@ -258,14 +258,7 @@ object HerbiboarLegsTable {
             Leg("dbrow.herbiboar_leg_31", I_PATCH, "varbit.hunting_trail_state10_4", 2, AREA_E, 0),
             Leg("dbrow.herbiboar_leg_32", J_PATCH, "varbit.hunting_trail_state10_8", 2, AREA_H, 0),
             Leg("dbrow.herbiboar_leg_33", J_PATCH, "varbit.hunting_trail_state11_3", 1, AREA_D, 4),
-            Leg(
-                "dbrow.herbiboar_leg_34",
-                K_PATCH,
-                "varbit.hunting_trail_state10_5",
-                2,
-                listOf(I_PATCH),
-                0,
-            ),
+            Leg("dbrow.herbiboar_leg_34", K_PATCH, "varbit.hunting_trail_state10_5", 2, AREA_I, 0),
             Leg(
                 "dbrow.herbiboar_leg_35",
                 K_PATCH,
