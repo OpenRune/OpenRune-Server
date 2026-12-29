@@ -1,8 +1,4 @@
 [[spawn]]
-npc = "npc.ana"
-coords = "0_51_147_38_58"
-
-[[spawn]]
 npc = "npc.mining_slave_male"
 coords = "0_51_147_2_51"
 
@@ -273,4 +269,3 @@ coords = "0_51_147_7_42"
 [[spawn]]
 npc = "npc.tourtrap_qip_slave_male_1"
 coords = "0_51_147_8_21"
-

@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.shootingstars
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -85,6 +86,40 @@ class ShootingStarProgressTest {
             assertEquals(4, stars.percentageToNextLevel())
             assertEquals(0, player.inv.count("obj.star_dust"))
             assertEquals(0, second.inv.count("obj.star_dust"))
+        }
+
+    @Test
+    fun GameTestState.`a full inventory accepts stardust only into an existing stack`() =
+        runInjectedGameTest(ShootingStarManager::class, null, ShootingStarScript::class) { stars ->
+            val loc = landDiscoveredStar(stars)
+            player.placeAt(loc.coords.translateX(-1))
+            player.fillInv()
+            equipMiner(player)
+            val fullMessage = "Your inventory is too full to hold any more stardust."
+            val startingXp = player.statMap.getFineXP("stat.mining")
+
+            player.opLoc1(loc)
+            advance()
+            assertMessageSent(fullMessage)
+            assertEquals(0, player.inv.count("obj.star_dust"))
+            assertEquals(startingXp, player.statMap.getFineXP("stat.mining"))
+
+            player.inv[1] = InvObj("obj.star_dust", 10)
+            player.opLoc1(loc)
+            advanceUntil({ player.inv.count("obj.star_dust") > 10 }, timeoutTicks = 50)
+            assertEquals(InvObj("obj.star_dust", 12), player.inv[1])
+            assertEquals(26, player.inv.count("obj.beer"))
+            assertEquals(1, player.inv.count("obj.bronze_pickaxe"))
+
+            val earnedXp = player.statMap.getFineXP("stat.mining")
+            assertTrue(earnedXp > startingXp)
+            player.inv[1] = InvObj("obj.star_dust", Int.MAX_VALUE - 1)
+            advanceUntil(
+                { fullMessage in client.mapOf(MessageGame::message) },
+                timeoutTicks = 50,
+            )
+            assertEquals(Int.MAX_VALUE - 1, player.inv.count("obj.star_dust"))
+            assertEquals(earnedXp, player.statMap.getFineXP("stat.mining"))
         }
 
     private fun GameTestScope.equipMiner(miner: Player) {

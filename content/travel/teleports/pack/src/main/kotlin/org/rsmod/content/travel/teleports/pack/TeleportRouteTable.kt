@@ -105,20 +105,6 @@ object TeleportRouteTable {
             Route("npc.captain_barnaby_rimmington", 3, 2915, 3225, 0, "Ardougne", 2683, 3271, 0),
             Route("npc.captain_barnaby_rimmington", 4, 2915, 3225, 0, "Brimhaven", 2772, 3234, 0),
             Route(
-                "npc.corscurs_cabinboy_2ops",
-                3, 2909, 3226, 0,
-                "Rimmington, Corsair Cove",
-                2578, 2840, 0,
-                quests = listOf("quest_corsaircurse"),
-            ),
-            Route(
-                "npc.corscurs_cabinboy_2ops",
-                3, 2578, 2840, 0,
-                "Rimmington, Corsair Cove",
-                2909, 3226, 0,
-                quests = listOf("quest_corsaircurse"),
-            ),
-            Route(
                 "npc.fossilquest_barge_guard_port_postquest",
                 4, 3362, 3445, 0,
                 "Digsite, Fossil Island",
@@ -445,6 +431,39 @@ object TeleportRouteTable {
             Route("loc.conch_rowboat_east", 1, 3264, 2463, 0, "Northern Coast", 3197, 2531, 0),
             Route("loc.conch_rowboat_south", 1, 3191, 2370, 0, "Northern Coast", 3197, 2531, 0),
             Route("loc.conch_rowboat_south", 1, 3191, 2370, 0, "Eastern Coast", 3264, 2463, 0),
+            Route(
+                "npc.torfinn_travel_rellekka",
+                3, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
+            Route(
+                "npc.torfinn_collect_rellekka",
+                3, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
+            Route(
+                "npc.torfinn_travel_ungael",
+                3, 2277, 4034, 0,
+                "Rellekka",
+                2640, 3697, 0,
+            ),
+            Route(
+                "npc.torfinn_collect_ungael",
+                3, 2277, 4034, 0,
+                "Rellekka",
+                2640, 3697, 0,
+            ),
+            Route(
+                "loc.fremennik_boat_ungael_travel",
+                1, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
         )
 
     fun routes() =

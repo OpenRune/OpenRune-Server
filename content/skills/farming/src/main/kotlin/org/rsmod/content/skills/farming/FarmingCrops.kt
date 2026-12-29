@@ -18,7 +18,9 @@ internal const val ANIM_PLANT: String = "seq.farming_seed_dibbing"
 internal const val ANIM_WATER: String = "seq.farming_watering"
 internal const val ANIM_HARVEST: String = "seq.picking_low"
 internal const val ANIM_CURE: String = "seq.farming_plant_cure"
+internal const val ANIM_COMPOST: String = "seq.farming_trowel_digging"
 internal const val ANIM_POUR_COMPOST: String = "seq.farming_pour_water"
+internal const val ANIM_POUR_BOTTOMLESS: String = "seq.farming_pour_water_bottomlessbucket"
 internal const val SOUND_COMPOST: String = "synth.farming_compost"
 internal const val SOUND_PLANT: String = "synth.farming_dibbing"
 internal const val SOUND_CURE: String = "synth.farming_plantcure"
@@ -93,6 +95,7 @@ data class Crop(
     val deathMinutes: Int? = null,
     val roots: String? = null,
     val woodLoc: String? = null,
+    val magicSecateurs: Boolean = false,
 ) {
     val checksHealth: Boolean
         get() = checkXp > 0.0
@@ -149,6 +152,7 @@ private fun FarmingCropRow.toCrop(indices: Map<Int, Int>): Crop =
         deathMinutes = deathMinutes,
         roots = roots?.internalName,
         woodLoc = woodLoc?.internalName,
+        magicSecateurs = magicSecateurs,
     )
 
 object FarmingCrops {

@@ -1,6 +1,7 @@
 package org.rsmod.api.script.advanced
 
 import org.rsmod.api.npc.access.StandardNpcAccess
+import org.rsmod.api.npc.events.interact.AiNpcDefaultEvents
 import org.rsmod.api.npc.events.interact.AiPlayerDefaultEvents
 import org.rsmod.api.npc.events.interact.ApDefaultEvent
 import org.rsmod.api.npc.events.interact.OpDefaultEvent
@@ -47,4 +48,13 @@ public fun ScriptContext.onDefaultAiApPlayer4(
 
 public fun ScriptContext.onDefaultAiApPlayer5(
     action: suspend StandardNpcAccess.(AiPlayerDefaultEvents.Ap5) -> Unit
+): Unit = onNpcAccessEvent(ApDefaultEvent.ID, action)
+
+/* Npc op and ap functions */
+public fun ScriptContext.onDefaultAiOpNpc2(
+    action: suspend StandardNpcAccess.(AiNpcDefaultEvents.Op2) -> Unit
+): Unit = onNpcAccessEvent(OpDefaultEvent.ID, action)
+
+public fun ScriptContext.onDefaultAiApNpc2(
+    action: suspend StandardNpcAccess.(AiNpcDefaultEvents.Ap2) -> Unit
 ): Unit = onNpcAccessEvent(ApDefaultEvent.ID, action)

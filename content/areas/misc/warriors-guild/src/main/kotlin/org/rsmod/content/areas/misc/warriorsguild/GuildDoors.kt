@@ -1,5 +1,7 @@
 package org.rsmod.content.areas.misc.warriorsguild
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.game.process.player.PlayerMovementProcessor
@@ -8,6 +10,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
@@ -41,6 +44,7 @@ class GuildDoors @Inject constructor(
         openLoc: String,
         sound: String = DOOR_SOUND,
         partner: String? = null,
+        partnerOpenLoc: String? = null,
         admit: (() -> (() -> Unit)?)? = null,
     ) {
         val dest = destination(access, door)
@@ -52,7 +56,7 @@ class GuildDoors @Inject constructor(
             access.delay()
         }
         if (access.coords != start) return
-        if (admit == null) {
+        if (admit == null && partnerOpenLoc == null) {
             open(access, door, openLoc, sound, partner)
             access.playerWalk(dest)
             return
@@ -60,15 +64,52 @@ class GuildDoors @Inject constructor(
 
         check(door.shape == LocShape.WallStraight)
         movement.queueDoorCrossing(access.player, dest) {
-            if (locRepo.findExact(door.coords, door.shape)?.entity != door.entity) {
-                return@queueDoorCrossing null
-            }
-            val commit = admit() ?: return@queueDoorCrossing null
+            val closed = locRepo.findExact(door.coords, door.shape) ?: return@queueDoorCrossing null
+            if (closed.entity != door.entity) return@queueDoorCrossing null
+            val mate =
+                if (partnerOpenLoc != null) {
+                    findPartner(closed, checkNotNull(partner)) ?: return@queueDoorCrossing null
+                } else {
+                    null
+                }
+            val commit = admit?.invoke()
+            if (admit != null && commit == null) return@queueDoorCrossing null
             return@queueDoorCrossing {
-                commit()
-                open(access, door, openLoc, sound, partner)
+                commit?.invoke()
+                if (mate != null && partnerOpenLoc != null) {
+                    val clockwise = mate.coords != clockwiseNeighbour(closed)
+                    swing(closed, openLoc, if (clockwise) 1 else 3)
+                    swing(mate, partnerOpenLoc, if (clockwise) 3 else 1)
+                    access.soundSynth(sound)
+                } else {
+                    open(access, door, openLoc, sound, partner)
+                }
             }
         }
+    }
+
+    private fun findPartner(door: LocInfo, partner: String): LocInfo? {
+        val id = partner.asRSCM(RSCMType.LOC)
+        val clockwise = clockwiseNeighbour(door)
+        val opposite = DoorTranslations.translateCloseOpposite(door.coords, door.shape, door.angle)
+        val loc = locRepo.findExact(clockwise, door.shape)
+        if (loc?.id == id && loc.angle == door.angle) return loc
+        return locRepo.findExact(opposite, door.shape)?.takeIf { it.id == id && it.angle == door.angle }
+    }
+
+    private fun clockwiseNeighbour(door: LocInfo): CoordGrid =
+        DoorTranslations.translateClose(door.coords, door.shape, door.angle)
+
+    private fun swing(door: LocInfo, openLoc: String, rotations: Int) {
+        val openCoords = DoorTranslations.translateOpen(door.coords, door.shape, door.angle)
+        locRepo.add(door.coords, "loc.inviswall", PAIR_OPEN_DURATION, door.angle, door.shape)
+        locRepo.add(
+            openCoords,
+            openLoc,
+            PAIR_OPEN_DURATION,
+            LocAngle[(door.angle.id + rotations) and 3],
+            door.shape,
+        )
     }
 
     private fun open(
@@ -109,6 +150,9 @@ class GuildDoors @Inject constructor(
         const val DOOR_SOUND = "synth.big_wooden_door_open"
         const val FRONT_DOOR_SOUND = "synth.new_door_open"
         private const val OPEN_CYCLES = 2
+
+        // The loc clock advances before the opening packets are sent.
+        private const val PAIR_OPEN_DURATION = 3
 
         /** Scripts resume before movement, so a one-tile step is only visible a tick later. */
         private const val APPROACH_TICKS = 2

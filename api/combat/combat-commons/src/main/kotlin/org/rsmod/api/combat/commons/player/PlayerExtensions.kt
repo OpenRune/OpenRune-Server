@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import kotlin.math.min
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.npc.isAliveInWorld
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.lefthand
@@ -22,6 +23,9 @@ import org.rsmod.game.type.getOrNull
 private val ProtectedAccess.autoRetaliateDisabled by boolVarp("varp.option_nodef")
 
 public fun Player.queueCombatRetaliate(source: Npc, delay: Int = 1) {
+    if (!source.isAliveInWorld()) {
+        return
+    }
     strongQueue("queue.com_retaliate_npc", delay, source.uid)
 }
 
@@ -63,10 +67,11 @@ public fun Player.finishNpcHit(
     damage: Int,
     modifier: PlayerHitModifier,
     penetration: Int = 0,
+    defendAnimDelay: Int? = 0,
 ): Hit {
     queueCombatRetaliate(source)
     val hit = queueHit(source, delay, type, damage, modifier, penetration = penetration)
-    combatPlayDefendAnim()
+    defendAnimDelay?.let(::combatPlayDefendAnim)
     return hit
 }
 

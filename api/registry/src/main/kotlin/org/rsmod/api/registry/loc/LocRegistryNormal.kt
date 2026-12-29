@@ -1,7 +1,7 @@
 package org.rsmod.api.registry.loc
 
 import dev.openrune.ServerCacheManager
-import it.unimi.dsi.fastutil.bytes.Byte2IntOpenHashMap
+import it.unimi.dsi.fastutil.bytes.Byte2IntMap
 import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet
 import jakarta.inject.Inject
 import org.rsmod.api.registry.region.RegionRegistry
@@ -157,7 +157,7 @@ constructor(
      *
      * _Note that this operation does not trigger an update within [updates]._
      */
-    private fun removeSpawnedLoc(zone: Byte2IntOpenHashMap, key: LocZoneKey, coords: CoordGrid) {
+    private fun removeSpawnedLoc(zone: Byte2IntMap, key: LocZoneKey, coords: CoordGrid) {
         val removed = zone.remove(key.packed)
         if (removed != zone.defaultReturnValue()) {
             val entity = LocEntity(removed)

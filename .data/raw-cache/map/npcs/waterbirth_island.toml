@@ -24,7 +24,7 @@ coords = "0_39_58_38_7"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_inactive"
-coords = "0_39_58_41_53"
+coords = "0_39_58_40_48"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_inactive"
@@ -72,11 +72,11 @@ coords = "0_39_58_45_45"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
-coords = "0_39_58_47_42"
+coords = "0_39_58_55_36"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
-coords = "0_39_58_52_22"
+coords = "0_39_58_56_30"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"

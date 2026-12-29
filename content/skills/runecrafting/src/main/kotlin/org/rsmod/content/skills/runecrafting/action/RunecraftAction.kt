@@ -444,8 +444,10 @@ object RunecraftAction {
 
         preCraft()
 
-        val craftCount =
-            minOf(countPureLikeEssence(), inv.count(input.internalName))
+        val daeyaltCount = inv.physicalCount(DAEYALT_ESSENCE)
+        val useDaeyalt = daeyaltCount > 0
+        val essenceCount = if (useDaeyalt) daeyaltCount else countPureLikeEssence()
+        val craftCount = minOf(essenceCount, inv.count(input.internalName))
         if (craftCount <= 0) {
             return
         }
@@ -454,7 +456,11 @@ object RunecraftAction {
             if (!player.isActive()) {
                 add(SkillingInput(talisman.internalName))
             }
-            addAll(pureLikeInputs(craftCount))
+            if (useDaeyalt) {
+                add(SkillingInput(DAEYALT_ESSENCE, craftCount))
+            } else {
+                addAll(pureLikeInputs(craftCount))
+            }
             add(SkillingInput(input.internalName, craftCount))
         }
 
@@ -467,6 +473,7 @@ object RunecraftAction {
             }
 
         if (finalCount <= 0) {
+            // TODO: the message for a batch where every bind fails
             consumeSkillingInputs(inputs)
             return
         }
@@ -481,17 +488,26 @@ object RunecraftAction {
                 inputs
             }
 
+        val xpMultiplier = if (useDaeyalt) DAEYALT_XP_MULTIPLIER else 1.0
         val crafted =
             awardRunecraftProduct(
                 output.internalName,
                 totalRunes,
-                finalCount * (xp.toDouble() / 10.0),
+                finalCount * (xp.toDouble() / 10.0) * xpMultiplier,
                 xpMods,
                 SkillingProductSource.CombinationRunecrafting(combo),
                 craftInputs,
             )
-        if (crafted && wearingBinding) {
+        if (!crafted) {
+            return
+        }
+        if (wearingBinding) {
             consumeChargeAfterCombo()
+        }
+        if (finalCount == craftCount) {
+            mes("You bind the temple's power into ${output.name}.")
+        } else {
+            mes("You partially succeed to bind the temple's power into ${output.name}.")
         }
     }
 
@@ -499,6 +515,9 @@ object RunecraftAction {
         inv.count(PURE_ESSENCE) + inv.count(GUARDIAN_ESSENCE)
 
     private fun ProtectedAccess.hasPureLikeEssence(): Boolean = countPureLikeEssence() > 0
+
+    internal fun ProtectedAccess.hasCombinationEssence(): Boolean =
+        inv.physicalCount(DAEYALT_ESSENCE) > 0 || hasPureLikeEssence()
 
     private fun ProtectedAccess.pureLikeInputs(amount: Int): List<SkillingInput> {
         val pure = minOf(amount, inv.count(PURE_ESSENCE))
@@ -520,11 +539,12 @@ object RunecraftAction {
         val inputName = input.name
         val talismanName = talisman.name
 
+        // UNVERIFIED: the text of the four refusals below (guess)
         if (level < levelReq) {
             mesbox("You need Runecrafting level $levelReq to craft ${outputName}s.")
             return false
         }
-        if (!hasPureLikeEssence()) {
+        if (!hasCombinationEssence()) {
             mes("You need pure essence to craft ${outputName}s.")
             return false
         }
@@ -533,7 +553,8 @@ object RunecraftAction {
             return false
         }
         if (!player.isActive() && !inv.contains(talisman.internalName)) {
-            mes("You need a $talismanName to craft ${outputName}s.")
+            val article = if (talismanName.first() in "AE") "an" else "a"
+            mes("You need $article $talismanName to craft ${outputName}s.")
             return false
         }
         return true

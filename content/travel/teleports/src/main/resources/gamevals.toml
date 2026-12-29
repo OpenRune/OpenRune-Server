@@ -235,6 +235,11 @@ teleport_route_87 = 56487
 teleport_route_88 = 56488
 teleport_route_89 = 56489
 teleport_route_90 = 56490
+teleport_route_91 = 56491
+teleport_route_92 = 56492
+teleport_route_93 = 56493
+teleport_route_94 = 56494
+teleport_route_95 = 56495
 
 [gamevals.enum]
 minigames_list_rows = 5923

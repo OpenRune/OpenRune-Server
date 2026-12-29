@@ -1,0 +1,29 @@
+[[npc]]
+isServerOnly = true
+id = "npc.slayer_mutated_zygomite_adolescent_cap"
+inherit = "npc.slayer_mutated_zygomite_adolescent_cap"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 5
+respawnRate = 30
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.slayer_mutated_zygomite_adult_cap"
+inherit = "npc.slayer_mutated_zygomite_adult_cap"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 5
+respawnRate = 30
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.fossil_zygomite_cap"
+inherit = "npc.fossil_zygomite_cap"
+defaultMode = "None"
+wanderRange = 0
+attackRange = 5
+respawnRate = 30
+timer = 1

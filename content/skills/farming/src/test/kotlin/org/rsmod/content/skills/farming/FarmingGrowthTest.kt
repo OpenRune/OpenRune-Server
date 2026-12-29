@@ -22,6 +22,14 @@ class FarmingGrowthTest {
     }
 
     @Test
+    fun `goutweed is a shipped herb crop beyond the legacy indices`() {
+        val goutweed = crop("obj.village_rare_tuber")
+        assertEquals(30, goutweed.index)
+        assertEquals(PatchKind.HERB, goutweed.kind)
+        assertTrue(goutweed.shipped)
+    }
+
+    @Test
     fun `a 20 minute crop advances exactly on its offset boundaries`() {
         val crop = crop("obj.guam_seed")
         val patch = patchFor(crop)

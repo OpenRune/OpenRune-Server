@@ -286,16 +286,16 @@ constructor(
         val gloveExtras = player.miningGloveExtras(data)
         if (data.hasDepleteRange) {
             val range = data.depleteRange
+            // Only the rolled part is stored; the glove bonus is re-read on every ore, so taking
+            // the gloves off mid-rock drops it and putting them on adds it.
             val threshold =
                 player.attr
                     .getOrPut(DEPLETION_THRESHOLD_ATTR) { mutableMapOf() }
-                    .getOrPut(rock.coords) {
-                        random.of(range.first, range.last) + gloveExtras
-                    }
+                    .getOrPut(rock.coords) { random.of(range.first, range.last) }
             val counts = player.attr.getOrPut(MINED_ORE_COUNT_ATTR) { mutableMapOf() }
             val newCount = (counts[rock.coords] ?: 0) + 1
             counts[rock.coords] = newCount
-            return newCount >= threshold
+            return newCount >= threshold + gloveExtras
         }
         return handleGloveDeplete(rock, gloveExtras)
     }
@@ -309,7 +309,7 @@ constructor(
         }
         val counts = player.attr.getOrPut(DEPLETE_GLOVE_COUNT_ATTR) { mutableMapOf() }
         val current = counts[rock.coords] ?: 0
-        return if (current != extras) {
+        return if (current < extras) {
             counts[rock.coords] = current + 1
             false
         } else {
