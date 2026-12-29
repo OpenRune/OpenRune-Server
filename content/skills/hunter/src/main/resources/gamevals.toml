@@ -35,8 +35,8 @@ shop_currency_molch_pearl = 63339
 hunter_traps = 436
 
 [gamevals.queue]
-hunter_aerial_return = -1
-hunter_aerial_cut = -1
+hunter_aerial_return = 65510
+hunter_aerial_cut = 65512
 
 [gamevals.currency]
 molch_pearl = 65532
@@ -48,7 +48,7 @@ aerial_fishing_pearl_shop = 65532
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
 hunter_pearl_shop_prices = 65465
-hunter_radas_blessing_chances = -1
+hunter_radas_blessing_chances = 65434
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
