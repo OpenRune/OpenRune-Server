@@ -14,10 +14,10 @@ constructor(private val areas: AreaChecker, private val collision: CollisionFlag
     internal fun refusal(coords: CoordGrid): String? =
         PROHIBITED.backing.entries
             .firstOrNull { (area, _) -> areas.inArea(area.gameval, coords) }
-            ?.value ?: INDOORS.takeIf { collision[coords.x, coords.z, coords.level] and CollisionFlag.ROOF != 0 }
+            ?.value ?: NO_TRAP.takeIf { collision[coords.x, coords.z, coords.level] and CollisionFlag.ROOF != 0 }
 
-    private companion object {
-        val PROHIBITED = enum<AreaType, String>("hunter_trap_prohibited_areas")
-        const val INDOORS = "You can't lay a trap here."
+    internal companion object {
+        private val PROHIBITED = enum<AreaType, String>("hunter_trap_prohibited_areas")
+        const val NO_TRAP = "You can't lay a trap here."
     }
 }

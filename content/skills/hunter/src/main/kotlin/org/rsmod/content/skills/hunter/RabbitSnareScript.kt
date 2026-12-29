@@ -39,15 +39,15 @@ constructor(
 
     private suspend fun ProtectedAccess.flush(hole: BoundLocInfo) {
         if (stat(HUNTER) < LEVEL) {
-            mes("You need a Hunter level of $LEVEL to flush rabbits out of their holes.")
+            mes("You need a Hunter level of at least $LEVEL to catch rabbits.")
+            return
+        }
+        if (FERRET !in inv) {
+            mes("I'm too big to get in there to scare the rabbits out myself.")
             return
         }
         if (!QuestRequirements.hasReached(player, EAGLES_PEAK, HunterTrapScript.EAGLES_PEAK_PROGRESS, EAGLES_PEAK_COMPLETE)) {
             mes("You need to have completed Eagles' Peak to hunt rabbits.")
-            return
-        }
-        if (FERRET !in inv) {
-            mes("You need a ferret to flush the rabbit out of its hole.")
             return
         }
         faceSquare(hole.coords)
