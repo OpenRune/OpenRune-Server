@@ -16,6 +16,7 @@ object HunterCrabTrapTable {
     const val QUEST = 8
     const val QUEST_VAR = 9
     const val LOOT_SOURCE = 10
+    const val QUEST_ROW = 11
 
     // UNVERIFIED: the loot tracker's source (its name in enum 4976)
     private const val CRAB_TRAPPING = 130
@@ -32,6 +33,7 @@ object HunterCrabTrapTable {
         val delay: Int,
         val quest: String,
         val questVar: String,
+        val questRow: String? = null,
     )
 
     private val SITES =
@@ -55,6 +57,7 @@ object HunterCrabTrapTable {
                 delay = 15,
                 quest = "quest_pandemonium",
                 questVar = "varbit.sailing_intro",
+                questRow = "dbrow.quest_pandemonium",
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_great_conch_north",
@@ -75,6 +78,7 @@ object HunterCrabTrapTable {
                 delay = 15,
                 quest = "quest_troubledtortugans",
                 questVar = "varbit.tt",
+                questRow = "dbrow.quest_troubledtortugans",
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_great_conch_east",
@@ -95,6 +99,7 @@ object HunterCrabTrapTable {
                 delay = 15,
                 quest = "quest_troubledtortugans",
                 questVar = "varbit.tt",
+                questRow = "dbrow.quest_troubledtortugans",
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_crown_jewel",
@@ -132,6 +137,7 @@ object HunterCrabTrapTable {
             column("quest", QUEST, VarType.STRING)
             column("quest_var", QUEST_VAR, VarType.STRING)
             column("loot_source", LOOT_SOURCE, VarType.INT)
+            column("quest_row", QUEST_ROW, VarType.DBROW)
 
             for (s in SITES) {
                 row(s.row) {
@@ -146,6 +152,7 @@ object HunterCrabTrapTable {
                     column(QUEST, s.quest)
                     column(QUEST_VAR, s.questVar)
                     column(LOOT_SOURCE, CRAB_TRAPPING)
+                    s.questRow?.let { columnRSCM(QUEST_ROW, it) }
                 }
             }
         }

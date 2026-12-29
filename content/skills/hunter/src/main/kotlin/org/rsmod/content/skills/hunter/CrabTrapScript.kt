@@ -31,7 +31,6 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
-import org.rsmod.api.table.QuestRow
 import org.rsmod.api.table.hunter.HunterCrabTrapBuildRow
 import org.rsmod.api.table.hunter.HunterCrabTrapsRow
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -130,9 +129,8 @@ constructor(
             return
         }
         if (site.quest.isNotEmpty() && !QuestRequirements.hasReached(player, site.quest, site.questVar, QUEST_STARTED)) {
-            val quest = QuestRow.getRow("dbrow.${site.quest}").displayname
             // UNVERIFIED: refusal wording (guess)
-            mes("You need to have started $quest to catch these crabs.")
+            mes("You need to have started ${site.questName} to catch these crabs.")
             return
         }
         if (stat(HUNTER) < site.level) {
@@ -289,6 +287,7 @@ constructor(
         val lootSource: Int = row.lootSource
         val quest: String = row.quest
         val questVar: String = row.questVar
+        val questName: String? = row.questRow?.displayname
     }
 
     internal companion object {
