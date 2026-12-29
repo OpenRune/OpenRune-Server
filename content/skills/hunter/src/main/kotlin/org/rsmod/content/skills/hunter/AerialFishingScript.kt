@@ -458,7 +458,9 @@ constructor(
         val spot = flight.spot.resolve(npcList)
         if (flight.frenzied) {
             val stays = spot != null && spot.isVisType(FRENZIED_SPOT)
-            if (stays && isWithinDistance(flight.coords, RANGE) && hasBait()) {
+            val near = isWithinDistance(flight.coords, RANGE)
+            // UNVERIFIED: a logout lands the bird that is out and sends no other (guess).
+            if (stays && near && hasBait() && !player.pendingLogout) {
                 // UNVERIFIED: each catch at a frenzied spot shows the flight (guess).
                 fly(flight.coords)
                 val countsThisTick = if (player.queueList.isNotEmpty) 1 else 0
