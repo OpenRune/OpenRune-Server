@@ -147,6 +147,7 @@ constructor(
         if (player.coords != start) return
         faceSquare(dest)
         exactMove(start, dest, JUMP_DELAY1, JUMP_DELAY2, dir.angle, TeleportType.Exempt)
+        resetAnim()
         anim(JUMP_SEQ, delay = JUMP_SEQ_DELAY)
         worldRepo.soundArea(start, JUMP_SYNTH)
         for (chase in hunt(player).chases) {
@@ -154,6 +155,7 @@ constructor(
             val npc = chase.npc.resolve(npcList) ?: continue
             chase.crossing = Crossing(pit, bound.coords, dir, dir.angle != bound.angleId * QUARTER_TURN, npc.size, clock.cycle)
         }
+        delay(JUMP_TICKS)
     }
 
     private suspend fun ProtectedAccess.dismantle(pit: Pit) {
@@ -608,6 +610,7 @@ constructor(
         const val JUMP_DELAY1 = 53
         const val JUMP_DELAY2 = 85
         const val JUMP_SEQ_DELAY = 20
+        const val JUMP_TICKS = 3
         const val LEAP_SEQ_DELAY = 20
         const val LEAP_PROJ_START = 53
         const val LEAP_PROJ_END = 90
