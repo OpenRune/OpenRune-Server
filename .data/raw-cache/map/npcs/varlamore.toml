@@ -2131,6 +2131,14 @@ npc = "npc.auburn_citizen_normal_f_1"
 coords = "0_21_52_62_29"
 
 [[spawn]]
+npc = "npc.ent_totems_intro_child"
+coords = "0_21_52_24_39"
+
+[[spawn]]
+npc = "npc.ent_totems_intro_ranulph"
+coords = "0_21_52_22_39"
+
+[[spawn]]
 npc = "npc.auburn_citizen_normal_f_2"
 coords = "0_21_52_31_35"
 
