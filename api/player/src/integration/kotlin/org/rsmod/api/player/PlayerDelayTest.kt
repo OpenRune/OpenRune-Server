@@ -10,7 +10,7 @@ import org.rsmod.map.CoordGrid
 class PlayerDelayTest {
     @Test
     fun GameTestState.`is not delayed on first map clock`() = runBasicGameTest {
-        withPlayer {
+        withPlayerInit {
             check(mapClock.cycle == 0)
             assertFalse(isDelayed)
             assertTrue(isNotDelayed)
@@ -19,7 +19,7 @@ class PlayerDelayTest {
 
     @Test
     fun GameTestState.`has not recently moved on first map clock`() = runBasicGameTest {
-        withPlayer {
+        withPlayerInit {
             check(mapClock.cycle == 0)
             check(routeDestination.isEmpty())
             assertFalse(hasMovedThisCycle)
