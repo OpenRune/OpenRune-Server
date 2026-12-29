@@ -167,22 +167,34 @@ object HunterActivityTables {
         dbTable("dbtable.hunter_falconry_rules", serverOnly = true) {
             column("leave_prey_ticks", 0, VarType.INT)
             column("kebbit_respawn_ticks", 1, VarType.INT)
-            column("perches", 2, VarType.COORDGRID)
+            column("perches", 2, VarType.COORDGRID, VarType.STRING, VarType.STRING)
+            column("falcon_ticks", 3, VarType.INT)
+            column("meat_ticks", 4, VarType.INT)
+            column("perch_range", 5, VarType.INT)
+            column("perch_ticks", 6, VarType.INT)
+            column("hand_ticks", 7, VarType.INT)
 
             row("dbrow.hunter_falconry_rules") {
-                column(0, 100)
-                column(1, 15)
+                column(0, 101)
+                column(1, 7)
                 column(
                     2,
                     listOf(
-                        CoordGrid(2370, 3600, 0).packed,
-                        CoordGrid(2370, 3604, 0).packed,
-                        CoordGrid(2370, 3611, 0).packed,
-                        CoordGrid(2378, 3607, 0).packed,
-                        CoordGrid(2381, 3604, 0).packed,
-                        CoordGrid(2384, 3601, 0).packed,
-                    ),
+                        perch(2370, 3600, "spotanim.falcon_hit_post3", "spotanim.falcon_launch_anim3"),
+                        perch(2370, 3604, "spotanim.falcon_hit_post3", "spotanim.falcon_launch_anim3"),
+                        perch(2378, 3607, "spotanim.falcon_hit_post3", "spotanim.falcon_launch_anim3"),
+                        perch(2381, 3604, "spotanim.falcon_hit_post1", "spotanim.falcon_launch_anim1"),
+                        perch(2384, 3601, "spotanim.falcon_hit_post3", "spotanim.falcon_launch_anim3"),
+                    ).flatten(),
                 )
+                column(3, 110)
+                column(4, 200)
+                column(5, 4)
+                column(6, 17)
+                column(7, 13)
             }
         }
+
+    private fun perch(x: Int, z: Int, land: String, leave: String): List<Any> =
+        listOf(CoordGrid(x, z, 0).packed, land, leave)
 }

@@ -35,8 +35,10 @@ constructor(
     private val objRepo: ObjRepository,
     private val random: GameRandom,
     private val bones: HunterBones,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
-    private val areas: List<Area> by lazy { HunterTrackingRow.all().map(::Area) }
+    private val areas: List<Area> = HunterTrackingRow.all().map(::Area)
+    private val rules = HunterTrackingRulesRow.getRow("dbrow.hunter_tracking_rules")
     private val trails = HashMap<PlayerUid, Trail>()
 
     override fun ScriptContext.startup() {
@@ -126,7 +128,7 @@ constructor(
     private fun ProtectedAccess.useRingCharge() {
         if (RING_OF_PURSUIT !in player.worn) return
         val used = vars[PURSUIT_USES] + 1
-        if (used < PURSUIT_CHARGES) {
+        if (used < rules.pursuitCharges) {
             vars[PURSUIT_USES] = used
             return
         }
@@ -136,7 +138,7 @@ constructor(
     }
 
     private fun ProtectedAccess.checkRing() {
-        val left = PURSUIT_CHARGES - vars[PURSUIT_USES]
+        val left = rules.pursuitCharges - vars[PURSUIT_USES]
         mes("Your ring of pursuit has $left ${if (left == 1) "charge" else "charges"} left.")
     }
 
@@ -153,7 +155,7 @@ constructor(
         if (inv[slot]?.isType(RING_OF_PURSUIT) != true) return
         if (invDel(inv, RING_OF_PURSUIT, 1, slot = slot).failure) return
         vars[PURSUIT_USES] = 0
-        mes("The ring shatters. Your next ring of pursuit will start afresh from $PURSUIT_CHARGES charges.")
+        mes("The ring shatters. Your next ring of pursuit will start afresh from ${rules.pursuitCharges} charges.")
     }
 
     private fun ProtectedAccess.hides(area: Area, coords: CoordGrid): Boolean =
@@ -196,7 +198,7 @@ constructor(
             return
         }
         soundSynth(NOOSE_SYNTH)
-        if (random.of(BOOT_RATE) == 0) {
+        if (random.of(rules.bootRate) == 0) {
             mes("The noose catches on something; you drag out from the ${area.spotGround}... an old boot!")
             invAddOrDrop(objRepo, OLD_BOOT)
             return
@@ -205,6 +207,7 @@ constructor(
         for (obj in area.loot) {
             if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj)
         }
+        lootTracker.track(player, area.lootSource, area.loot.map { it to 1 })
         soundSynth(CATCH_SYNTH)
         statAdvance(HUNTER, area.xp)
     }
@@ -216,7 +219,7 @@ constructor(
     }
 
     private fun failPermille(area: Area, level: Int): Int =
-        (area.nooseFailPermille * (area.level + FAIL_LEVELS - level) / FAIL_LEVELS).coerceAtLeast(0)
+        (area.nooseFailPermille * (area.level + rules.failLevels - level) / rules.failLevels).coerceAtLeast(0)
 
     private fun Player.endTrail() {
         val area = trails.remove(uid)?.area ?: return
@@ -248,6 +251,7 @@ constructor(
         val level: Int = row.level
         val xp: Double = row.xpTenths / 10.0
         val loot: List<String> = row.loot.map { it.internalName }
+        val lootSource: Int = row.lootSource
         val catchSeq: String = row.catchSeqGameval
         val fleeSpotanim: String = row.fleeSpotanim
         val spotNoun: String = row.spotNoun
@@ -266,7 +270,6 @@ constructor(
     }
 
     internal companion object {
-        private val RULES by lazy { HunterTrackingRulesRow.getRow("dbrow.hunter_tracking_rules") }
         const val HUNTER = "stat.hunter"
         const val NOOSE_WAND = "obj.noose_wand"
         const val OLD_BOOT = "obj.old_boot"
@@ -278,9 +281,6 @@ constructor(
         const val FLEE_SYNTH = "synth.hunting_smokepuff_escape"
         const val SEARCH_SEQ = "seq.hunting_searching_bushes"
         const val KICK_SEQ = "seq.human_unarmedkick"
-        val PURSUIT_CHARGES: Int get() = RULES.pursuitCharges
-        val FAIL_LEVELS: Int get() = RULES.failLevels
-        val BOOT_RATE: Int get() = RULES.bootRate
         const val PERMILLE = 1000
         const val INSPECT_TICKS = 2
         const val HIDDEN = 1

@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
@@ -10,14 +11,20 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.subjectPronoun
+import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onAreaExit
@@ -31,7 +38,6 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.table.hunter.HunterFalconryFeesRow
 import org.rsmod.api.table.hunter.HunterFalconryRow
 import org.rsmod.api.table.hunter.HunterFalconryRulesRow
-import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.content.skills.hunter.HunterPouch.Companion.pouchHunted
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
 import org.rsmod.game.MapClock
@@ -45,6 +51,8 @@ import org.rsmod.game.proj.ProjAnim
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+private var Player.currentHintArrow by intVarBit("varbit.current_hint_arrow")
+
 @Singleton
 class FalconryScript
 @Inject
@@ -56,9 +64,14 @@ constructor(
     private val clock: MapClock,
     private val npcList: NpcList,
     private val bones: HunterBones,
+    private val objRepo: ObjRepository,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
-    private val kebbits: List<Kebbit> by lazy { HunterFalconryRow.all().map(::Kebbit) }
-    private val flights = HashMap<PlayerUid, Flight>()
+    private val kebbits: List<Kebbit> = HunterFalconryRow.all().map(::Kebbit)
+    private val rules = HunterFalconryRulesRow.getRow("dbrow.hunter_falconry_rules")
+    private val fees = HunterFalconryFeesRow.getRow("dbrow.hunter_falconry_fees")
+    private val minLevel = kebbits.minOf { it.level }
+    private val flights = HashMap<PlayerUid, MutableList<Flight>>()
 
     override fun ScriptContext.startup() {
         for (matthias in MATTHIAS) {
@@ -81,25 +94,14 @@ constructor(
         onOpLoc3(STILE) { leave(it.loc) }
         onAreaExit(AREA) { if (wearsGlove(player) && !inArea(AREA, coords)) flyBack() }
         onPlayerSoftTimer(TIMER) { player.flightTick() }
-        onPlayerLogout { flights.remove(player.uid)?.let { despawnFalcon(player, it) } }
+        onPlayerLogout { player.loseFalcons() }
     }
 
     private fun hasFalcon(player: Player): Boolean = FALCON_GLOVE in player.worn
 
     private suspend fun Dialogue.matthias() {
-        val flight = flights[player.uid]
         if (wearsGlove(player)) {
-            if (flight?.state == FlightState.OnPrey) {
-                chatPlayer(neutral, "Hello again.")
-                chatNpc(
-                    neutral,
-                    "Hmm, well it looks like you've got the hang of setting falcons on creatures. However, I " +
-                        "suggest you keep track of it; left to its own devices it'll be more than happy to fly off " +
-                        "on its own to find food.",
-                )
-                return
-            }
-            if (!hasFalcon(player) && flight == null) return falconLost()
+            if (!hasFalcon(player) && !isFlying(player)) return falconLost()
             chatPlayer(neutral, "Hello again.")
             chatNpc(neutral, "Ah, you're back. How are you getting along with ${objectPronoun(player)} then?")
             chatPlayer(neutral, "It's certainly harder than it looks.")
@@ -216,7 +218,7 @@ constructor(
     }
 
     private suspend fun Dialogue.haveAGo() {
-        if (player.stat(HUNTER) < MIN_LEVEL) {
+        if (player.stat(HUNTER) < minLevel) {
             chatNpc(neutral, "I'm sorry, but training falcons is a lot of work and I doubt you're up to the task.")
             chatNpc(
                 neutral,
@@ -245,7 +247,7 @@ constructor(
                 "refined sport for their tastes, and you look like the kind who might appreciate a good hunt.",
         )
         chatNpc(neutral, "I'd have to request a small fee, mind you; how does 500 gold pieces sound?")
-        if (player.inv.count(COINS) < FEE) {
+        if (player.inv.count(COINS) < fees.fee) {
             chatPlayer(sad, "I'm afraid I don't have that much with me.")
             return
         }
@@ -256,7 +258,7 @@ constructor(
         }
         chatPlayer(neutral, "Ok, that seems reasonable.")
         if (!access.freeHands()) return handsBusy()
-        if (!access.takeFalcon(FEE)) return
+        if (!access.takeFalcon(fees.fee)) return
         mesbox("The falconer gives you a large leather glove and brings one of the smaller birds over to land on it.")
         chatNpc(neutral, "Don't worry; I'll keep an eye on you to make sure you don't upset it too much.")
     }
@@ -291,7 +293,7 @@ constructor(
             "I suppose I could let you use my falcons for free if you stump up enough cash. How does 500,000 " +
                 "coins sound?",
         )
-        if (player.inv.count(COINS) < INVESTMENT) {
+        if (player.inv.count(COINS) < fees.investment) {
             chatPlayer(sad, "Ah, I don't have that much on me right now.")
             return
         }
@@ -304,7 +306,7 @@ constructor(
 
     private fun ProtectedAccess.payInvestment() {
         if (vars[INVESTED] == 1) return
-        if (invDel(inv, COINS, INVESTMENT).failure) return
+        if (invDel(inv, COINS, fees.investment).failure) return
         vars[INVESTED] = 1
     }
 
@@ -334,12 +336,12 @@ constructor(
 
     private fun ProtectedAccess.quickFalcon() {
         if (wearsGlove(player)) {
-            if (hasFalcon(player) || flights.containsKey(player.uid)) return
+            if (hasFalcon(player) || isFlying(player)) return
             player.swapGlove(FALCON_GLOVE)
             mes("The falconer brings a bird over to land on your glove.")
             return
         }
-        val fee = if (vars[INVESTED] == 1) 0 else FEE
+        val fee = if (vars[INVESTED] == 1) 0 else fees.fee
         if (inv.count(COINS) < fee) {
             mes("You need 500 coins to hire a falcon.")
             return
@@ -386,7 +388,7 @@ constructor(
     }
 
     private fun ProtectedAccess.returnGlove() {
-        flights.remove(player.uid)?.let { despawnFalcon(player, it) }
+        if (flights.remove(player.uid) != null) player.pointArrow()
         for (glove in GLOVES) if (glove in player.worn) invDel(player.worn, glove)
         rebuildAppearance()
     }
@@ -396,92 +398,159 @@ constructor(
         mes("As you leave, Matthias' falcon flies back to him.")
     }
 
+    private fun flightsOf(player: Player): List<Flight> = flights[player.uid].orEmpty()
+
+    private fun isFlying(player: Player): Boolean = flightsOf(player).any { it.state == FlightState.Flying }
+
+    private fun end(player: Player, flight: Flight) {
+        val own = flights[player.uid] ?: return
+        own -= flight
+        if (own.isEmpty()) flights.remove(player.uid)
+    }
+
+    private fun Player.pointArrow() {
+        val falcon = flightsOf(this).lastOrNull { it.state == FlightState.OnPrey }?.npc?.resolve(npcList)
+        MiscOutput.hintArrowReset(this)
+        currentHintArrow = if (falcon == null) 0 else HINT_ARROW_NPC
+        if (falcon != null) MiscOutput.hintArrowNpc(this, falcon.slotId)
+    }
+
+    private fun Npc.become(internal: String) {
+        val type = checkNotNull(ServerCacheManager.getNpc(internal.asRSCM(RSCMType.NPC)))
+        transmog(type, rules.falconTicks + 1)
+    }
+
+    private fun Npc.canBeCaught(): Boolean = isSlotAssigned && isVisible && transmog == null
+
     private fun ProtectedAccess.send(npc: Npc, kebbit: Kebbit) {
-        if (!hasFalcon(player) || flights.containsKey(player.uid)) return
-        if (!npc.isSlotAssigned || !npc.isVisible) return
+        if (!hasFalcon(player) || !npc.canBeCaught()) return
+        val level = stat(HUNTER)
+        if (level < kebbit.level) {
+            mes("You need a Hunter level of at least ${kebbit.level} to catch this creature.")
+            return
+        }
         faceEntitySquare(npc)
         anim(SEND_SEQ)
+        spotanim(LAUNCH_SPOTANIM, height = HAND_HEIGHT)
+        soundSynth(FLY_SYNTH)
+        soundSynth(SWOOP_SYNTH)
         player.swapGlove(EMPTY_GLOVE)
         val d = distance(player.coords, npc.coords).coerceAtLeast(1)
-        val level = stat(HUNTER)
-        val rate = SkillingSuccessRate.successRate(kebbit.low, kebbit.high, level.coerceIn(1, 99), 99)
-        val chance = (rate * 256).toInt()
-        val hit =
-            level >= kebbit.level && random.of(256) < GuildHunterOutfit.applyTo(chance, player)
+        val chance = HunterTrapScript.catchChance256(kebbit.low, kebbit.high, level)
+        val hit = random.of(256) < GuildHunterOutfit.applyTo(chance, player)
         val arrive = FLIGHT_START + FLIGHT_STEP * d
+        val travel = FALCON_SPOTANIM.asRSCM(RSCMType.SPOTANIM)
         if (hit) {
+            npc.spotanim(HIT_SPOTANIM, delay = arrive)
             worldRepo.projAnim(
-                ProjAnim(FALCON_SPOTANIM.asRSCM(RSCMType.SPOTANIM), 150, 5, FLIGHT_START, arrive, 10, 0,
+                ProjAnim(travel, HAND_HEIGHT, 5, FLIGHT_START, arrive, 10, OUT_PROGRESS,
                     -(player.slotId + 1), npc.slotId + 1, player.coords, npc.coords)
             )
         } else {
             worldRepo.projAnim(
-                ProjAnim(FALCON_SPOTANIM.asRSCM(RSCMType.SPOTANIM), 150, 50, FLIGHT_START, arrive, 0, 0,
+                ProjAnim(travel, HAND_HEIGHT, 50, FLIGHT_START, arrive, 0, OUT_PROGRESS,
                     0, 0, player.coords, npc.coords)
             )
             worldRepo.projAnim(
-                ProjAnim(FALCON_SPOTANIM.asRSCM(RSCMType.SPOTANIM), 50, 100, arrive, arrive + RETURN_STEP * d, 0, 0,
+                ProjAnim(travel, 50, 100, arrive, arrive + RETURN_STEP * d, 0, 0,
                     0, -(player.slotId + 1), npc.coords, player.coords)
             )
         }
         val returnCycles = if (hit) arrive else arrive + RETURN_STEP * d
-        flights[player.uid] = Flight(kebbit, npc.uid, hit, clock.cycle + cyclesToTicks(returnCycles))
+        flights.getOrPut(player.uid) { mutableListOf() } +=
+            Flight(kebbit, npc.uid, hit, clock.cycle + cyclesToTicks(returnCycles))
         player.softTimer(TIMER, 1)
     }
 
-    private fun ProtectedAccess.retrieve(falcon: Npc) {
-        val flight = flights[player.uid]
-        if (flight == null || flight.falcon != falcon.uid) {
+    private fun flightOn(player: Player, falcon: Npc): Flight? =
+        flightsOf(player).firstOrNull { it.state == FlightState.OnPrey && it.npc == falcon.uid }
+
+    private suspend fun ProtectedAccess.retrieve(falcon: Npc) {
+        val flight = flightOn(player, falcon)
+        if (flight == null) {
             mes("This isn't your falcon.")
             return
         }
-        flights.remove(player.uid)
-        despawnFalcon(player, flight)
-        for (obj in flight.kebbit.loot) {
-            if (!bones.crush(player, obj) && !pouchHunted(obj)) invAdd(inv, obj)
+        anim(RETRIEVE_SEQ)
+        if (player.hasMovedThisCycle) {
+            falcon.become(flight.kebbit.falcon)
+            delay(1)
+            if (flightOn(player, falcon) !== flight) return
         }
-        statAdvance(HUNTER, flight.kebbit.xp.toDouble())
-        player.swapGlove(FALCON_GLOVE)
+        end(player, flight)
+        falcon.resetTransmog()
+        npcRepo.despawn(falcon, rules.kebbitRespawnTicks)
+        collect(flight.kebbit)
+        player.pointArrow()
     }
 
-    private fun despawnFalcon(player: Player, flight: Flight) {
-        val falcon = flight.falcon ?: return
-        falcon.resolve(npcList)?.let { npcRepo.del(it, Int.MAX_VALUE) }
-        MiscOutput.hintArrowReset(player)
+    private fun ProtectedAccess.collect(kebbit: Kebbit) {
+        val fur = pouchHunted(kebbit.fur) || invAdd(inv, kebbit.fur).success
+        val listed = mutableListOf<Pair<String, Int>>()
+        if (fur) listed += kebbit.fur to 1
+        for (obj in kebbit.loot) {
+            if (obj == BONES) {
+                if (!bones.crush(player, obj)) invAdd(inv, obj)
+                listed += obj to 1
+            } else if (pouchHunted(obj) || invAdd(inv, obj).success) {
+                listed += obj to 1
+            } else {
+                objRepo.add(obj, player.coords, rules.meatTicks, receiver = player)
+            }
+        }
+        player.swapGlove(FALCON_GLOVE)
+        spam(
+            if (fur) "You retrieve the falcon as well as the fur of the dead kebbit." else "You retrieve the falcon."
+        )
+        lootTracker.track(player, kebbit.lootSource, listed)
+        soundSynth(RETRIEVE_SYNTH)
+        statAdvance(HUNTER, kebbit.xp.toDouble())
     }
 
     private fun Player.flightTick() {
-        val flight = flights[uid]
-        if (flight == null) {
-            clearSoftTimer(TIMER)
+        for (flight in flightsOf(this).toList()) {
+            when (flight.state) {
+                FlightState.Flying -> if (clock.cycle >= flight.landCycle) land(flight)
+                FlightState.OnPrey ->
+                    if (clock.cycle - flight.landCycle >= rules.leavePreyTicks) {
+                        end(this, flight)
+                        pointArrow()
+                        mes(LEFT_PREY_MESSAGE)
+                    }
+            }
+        }
+        if (flightsOf(this).isEmpty()) clearSoftTimer(TIMER)
+    }
+
+    private fun Player.land(flight: Flight) {
+        val target = flight.npc.resolve(npcList)
+        if (!flight.hit || target == null || !target.canBeCaught()) {
+            end(this, flight)
+            if (EMPTY_GLOVE in worn) swapGlove(FALCON_GLOVE)
+            spam("The falcon swoops down on the kebbit, but just misses catching it.")
             return
         }
-        val now = clock.cycle
-        when (flight.state) {
-            FlightState.Flying -> {
-                if (now < flight.landCycle) return
-                val target = flight.target.resolve(npcList)
-                if (!flight.hit || target == null || !target.isVisible) {
-                    flights.remove(uid)
-                    if (EMPTY_GLOVE in worn) swapGlove(FALCON_GLOVE)
-                    return
-                }
-                val coords = target.coords
-                npcRepo.despawn(target, KEBBIT_RESPAWN_TICKS)
-                val falcon = Npc(flight.kebbit.falcon, coords)
-                npcRepo.add(falcon, LEAVE_PREY_TICKS + 1)
-                MiscOutput.hintArrowNpc(this, falcon.slotId)
-                flight.falcon = falcon.uid
-                flight.state = FlightState.OnPrey
-                flight.landCycle = now
-            }
-            FlightState.OnPrey ->
-                if (now - flight.landCycle >= LEAVE_PREY_TICKS) {
-                    flights.remove(uid)
-                    despawnFalcon(this, flight)
-                    mes("Your falcon has left its prey. You see it heading back toward the falconer.")
-                }
-        }
+        target.become(flight.kebbit.falcon)
+        flight.state = FlightState.OnPrey
+        flight.landCycle = clock.cycle
+        spam("The falcon successfully swoops down and captures the kebbit.")
+        ClientScripts.addOverlayTimerNpc(
+            player = this,
+            npc = NpcUid(target.slotId, target.visType.id),
+            timer = HunterTrapScript.OVERLAY_TIMER,
+            ticks = OVERLAY_TICKS,
+            colour = HunterTrapScript.FULL_COLOUR,
+            isDespawnTimer = true,
+        )
+        pointArrow()
+        soundSynth(HIT_SYNTH)
+    }
+
+    private fun Player.loseFalcons() {
+        val left = flights.remove(uid).orEmpty().count { it.state == FlightState.OnPrey }
+        if (left == 0) return
+        currentHintArrow = 0
+        repeat(left) { mes(LEFT_PREY_MESSAGE) }
     }
 
     private suspend fun ProtectedAccess.climbOver(stile: BoundLocInfo) {
@@ -507,14 +576,13 @@ constructor(
         val fromSouth = player.coords.z <= south.z
         val (start, dest) = if (fromSouth) south to north else north to south
         val step = if (dest.z > start.z) 1 else -1
-        val approach = start.translate(0, -step)
-        if (!walkOnto(approach)) return
-        teleport(start, TeleportType.Exempt)
-        delay(1)
+        if (coords != start) {
+            if (!walkOnto(start.translate(0, -step))) return
+            forcedWalk(start, crossTiles = 1)
+        }
         exactMove(start, dest, CLIMB_STEP_DELAY, CLIMB_CROSS_DELAY, if (step > 0) FACE_NORTH else FACE_SOUTH, TeleportType.Exempt)
         anim(CLIMB_SEQ, delay = CLIMB_STEP_DELAY)
         delay(CLIMB_TICKS)
-        teleport(dest.translate(0, step), TeleportType.Exempt)
     }
 
     private fun cyclesToTicks(cycles: Int): Int = (cycles + 29) / 30
@@ -524,9 +592,8 @@ constructor(
         OnPrey,
     }
 
-    internal class Flight(val kebbit: Kebbit, val target: NpcUid, val hit: Boolean, var landCycle: Int) {
+    internal class Flight(val kebbit: Kebbit, val npc: NpcUid, val hit: Boolean, var landCycle: Int) {
         var state: FlightState = FlightState.Flying
-        var falcon: NpcUid? = null
     }
 
     internal class Kebbit(row: HunterFalconryRow) {
@@ -534,15 +601,17 @@ constructor(
         val falcon: String = row.falconGameval
         val level: Int = row.level
         val xp: Int = row.xp
+        val fur: String = row.furGameval
+        val lootSource: Int = row.lootSource
         val loot: List<String> = row.loot.map { it.internalName }
         val low: Int = row.low
         val high: Int = row.high
     }
 
     internal companion object {
-        private val ROW by lazy { HunterFalconryFeesRow.getRow("dbrow.hunter_falconry_fees") }
         const val HUNTER = "stat.hunter"
         const val COINS = "obj.coins"
+        const val BONES = "obj.bones"
         const val AREA = "area.piscatoris_falconry"
         const val TIMER = "timer.hunter_falconry"
         const val INVESTED = "varp.falconry_invested"
@@ -551,20 +620,26 @@ constructor(
         const val STILE = "loc.hunting_fence_style"
         const val SEND_SEQ = "seq.human_falconer_attack"
         const val CLIMB_SEQ = "seq.human_walk_style"
+        const val RETRIEVE_SEQ = "seq.human_pickupfloor"
+        const val LAUNCH_SPOTANIM = "spotanim.falcon_launch_anim"
+        const val HIT_SPOTANIM = "spotanim.falcon_hit_anim"
+        const val FLY_SYNTH = "synth.hunting_falcon_fly"
+        const val SWOOP_SYNTH = "synth.hunting_falcon_swoop"
+        const val HIT_SYNTH = "synth.kebbit_hit"
+        const val RETRIEVE_SYNTH = "synth.pick"
         const val FALCON_SPOTANIM = "spotanim.falcon_travel_anim"
         val MATTHIAS = listOf("npc.hunting_npc_falconer", "npc.hunting_npc_falconer_nobird")
         val GLOVES = listOf(FALCON_GLOVE, EMPTY_GLOVE)
         val HAND_SLOTS = listOf(Wearpos.RightHand.slot, Wearpos.LeftHand.slot, Wearpos.Hands.slot)
-        val FEE: Int get() = ROW.fee
-        val INVESTMENT: Int get() = ROW.investment
-        val MIN_LEVEL: Int get() = HunterFalconryRow.all().minOf { it.level }
         const val RANGE = 7
         const val FLIGHT_START = 24
         const val FLIGHT_STEP = 8
         const val RETURN_STEP = 16
-        private val RULES by lazy { HunterFalconryRulesRow.getRow("dbrow.hunter_falconry_rules") }
-        val LEAVE_PREY_TICKS: Int get() = RULES.leavePreyTicks
-        val KEBBIT_RESPAWN_TICKS: Int get() = RULES.kebbitRespawnTicks
+        const val HAND_HEIGHT = 150
+        const val OUT_PROGRESS = 64
+        const val OVERLAY_TICKS = 109
+        const val HINT_ARROW_NPC = 5
+        const val LEFT_PREY_MESSAGE = "Your falcon has left its prey. You see it heading back toward the falconer."
         const val REMOVE_MESSAGE = "You should speak to Matthias to get this removed safely."
         const val CLIMB_STEP_DELAY = 30
         const val CLIMB_CROSS_DELAY = 94

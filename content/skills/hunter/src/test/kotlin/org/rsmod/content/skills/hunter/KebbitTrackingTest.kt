@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.table.hunter.HunterTrackingRulesRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
@@ -26,6 +27,7 @@ class KebbitTrackingTest {
             ObjRepository(MapClock(100), registry),
             f.random,
             HunterBones(emptySet(), mockk()),
+            HunterLootTracker(),
         )
     private val area by lazy { f.field<List<KebbitTrackingScript.Area>>(script, "areas").first() }
     private val trails: HashMap<PlayerUid, KebbitTrackingScript.Trail> by lazy { f.field(script, "trails") }
@@ -63,7 +65,7 @@ class KebbitTrackingTest {
     fun `a ring of pursuit is used up once after ten charges`() {
         f.player.worn[Wearpos.Ring.slot] = InvObj(RING, 1)
         f.player.inv[0] = InvObj(RING, 1)
-        repeat(KebbitTrackingScript.PURSUIT_CHARGES - 1) { f.call(script, "useRingCharge") }
+        repeat(HunterTrackingRulesRow.getRow("dbrow.hunter_tracking_rules").pursuitCharges - 1) { f.call(script, "useRingCharge") }
         assertEquals(2L, f.total(RING))
         f.call(script, "useRingCharge")
         f.call(script, "useRingCharge")

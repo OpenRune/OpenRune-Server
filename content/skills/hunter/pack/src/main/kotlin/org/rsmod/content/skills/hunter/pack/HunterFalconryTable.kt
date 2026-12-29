@@ -12,6 +12,8 @@ object HunterFalconryTable {
     const val LOOT = 4
     const val LOW = 5
     const val HIGH = 6
+    const val LOOT_SOURCE = 7
+    const val FUR = 8
 
     fun falconry() =
         dbTable("dbtable.hunter_falconry", serverOnly = true) {
@@ -22,13 +24,17 @@ object HunterFalconryTable {
             column("loot", LOOT, VarType.OBJ)
             column("low", LOW, VarType.INT)
             column("high", HIGH, VarType.INT)
+            column("loot_source", LOOT_SOURCE, VarType.INT)
+            column("fur", FUR, VarType.OBJ)
 
             row("dbrow.hunter_falconry_spotted") {
                 columnRSCM(NPC, "npc.huntingbeast_speedy")
                 columnRSCM(FALCON, "npc.hunting_falcon_onspeedy")
                 column(LEVEL, 43)
                 column(XP, 104)
-                column(LOOT, objs("obj.bones", "obj.huntingbeast_speedy_fur"))
+                column(LOOT, objs("obj.bones"))
+                columnRSCM(FUR, "obj.huntingbeast_speedy_fur")
+                column(LOOT_SOURCE, 50)
                 column(LOW, 26)
                 column(HIGH, 310)
             }
@@ -38,7 +44,9 @@ object HunterFalconryTable {
                 columnRSCM(FALCON, "npc.hunting_falcon_onsilent")
                 column(LEVEL, 57)
                 column(XP, 132)
-                column(LOOT, objs("obj.bones", "obj.huntingbeast_silent_fur"))
+                column(LOOT, objs("obj.bones"))
+                columnRSCM(FUR, "obj.huntingbeast_silent_fur")
+                column(LOOT_SOURCE, 50)
                 column(LOW, 0)
                 column(HIGH, 253)
             }
@@ -48,7 +56,9 @@ object HunterFalconryTable {
                 columnRSCM(FALCON, "npc.hunting_falcon_onspeedy2")
                 column(LEVEL, 69)
                 column(XP, 156)
-                column(LOOT, objs("obj.bones", "obj.huntingbeast_speedy2_fur", "obj.huntingbeast_speedy2_meat"))
+                column(LOOT, objs("obj.huntingbeast_speedy2_meat", "obj.bones"))
+                columnRSCM(FUR, "obj.huntingbeast_speedy2_fur")
+                column(LOOT_SOURCE, 50)
                 column(LOW, 0)
                 column(HIGH, 205)
             }

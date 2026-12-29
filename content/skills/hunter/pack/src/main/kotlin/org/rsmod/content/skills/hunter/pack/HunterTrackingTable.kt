@@ -24,6 +24,7 @@ object HunterTrackingTable {
     const val SPOT_LOC = 15
     const val NOOSE_FAIL_PERMILLE = 16
     const val SPOT_GROUND = 17
+    const val LOOT_SOURCE = 18
 
     private fun node(id: Int): Int = id
 
@@ -51,12 +52,14 @@ object HunterTrackingTable {
             column("spot_loc", SPOT_LOC, VarType.LOC)
             column("noose_fail_permille", NOOSE_FAIL_PERMILLE, VarType.INT)
             column("spot_ground", SPOT_GROUND, VarType.STRING)
+            column("loot_source", LOOT_SOURCE, VarType.INT)
 
             row("dbrow.hunter_tracking_polar") {
                 column(NAME, "polar kebbit")
                 column(LEVEL, 1)
                 column(XP_TENTHS, 300)
-                column(LOOT, listOf("obj.bones", "obj.spit_raw_beast_meat", "obj.huntingbeast_polar_fur").map { loc(it) })
+                column(LOOT, listOf("obj.huntingbeast_polar_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
+                column(LOOT_SOURCE, 55)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_polar")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_polar")
                 column(SPOT_NOUN, "snowdrift")
@@ -102,7 +105,8 @@ object HunterTrackingTable {
                 column(NAME, "common kebbit")
                 column(LEVEL, 3)
                 column(XP_TENTHS, 360)
-                column(LOOT, listOf("obj.bones", "obj.spit_raw_beast_meat", "obj.huntingbeast_woodland_fur").map { loc(it) })
+                column(LOOT, listOf("obj.huntingbeast_woodland_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
+                column(LOOT_SOURCE, 55)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_wood")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_wood")
                 column(SPOT_NOUN, "bush")
@@ -156,7 +160,8 @@ object HunterTrackingTable {
                 column(NAME, "razor-backed kebbit")
                 column(LEVEL, 49)
                 column(XP_TENTHS, 3485)
-                column(LOOT, listOf("obj.bones", "obj.spit_raw_beast_meat", "obj.huntingbeast_bigspike").map { loc(it) })
+                column(LOOT, listOf("obj.huntingbeast_bigspike", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
+                column(LOOT_SOURCE, 55)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_razorback")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_razor2")
                 column(SPOT_NOUN, "bush")
@@ -212,7 +217,8 @@ object HunterTrackingTable {
                 column(NAME, "feldip weasel")
                 column(LEVEL, 7)
                 column(XP_TENTHS, 480)
-                column(LOOT, listOf("obj.bones", "obj.spit_raw_beast_meat", "obj.huntingbeast_jungle_fur").map { loc(it) })
+                column(LOOT, listOf("obj.huntingbeast_jungle_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
+                column(LOOT_SOURCE, 55)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_jungle")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_jungle")
                 column(SPOT_NOUN, "bush")
@@ -261,7 +267,8 @@ object HunterTrackingTable {
                 column(NAME, "desert devil")
                 column(LEVEL, 13)
                 column(XP_TENTHS, 660)
-                column(LOOT, listOf("obj.bones", "obj.spit_raw_beast_meat", "obj.huntingbeast_desert_fur").map { loc(it) })
+                column(LOOT, listOf("obj.huntingbeast_desert_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
+                column(LOOT_SOURCE, 55)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_desert")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_desert")
                 column(SPOT_NOUN, "disturbed sand")

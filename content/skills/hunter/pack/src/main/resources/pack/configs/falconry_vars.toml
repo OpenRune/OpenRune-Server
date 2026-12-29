@@ -13,4 +13,4 @@ transmit = "Never"
 [[npc]]
 id = "npc.hunting_npc_falconer"
 inherit = "npc.hunting_npc_falconer"
-timer = 96
+timer = 13

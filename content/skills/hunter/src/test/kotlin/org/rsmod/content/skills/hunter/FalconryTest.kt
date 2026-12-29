@@ -1,5 +1,8 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -9,16 +12,23 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.table.hunter.HunterFalconryFeesRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
-import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
 
+@OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class FalconryTest {
+    private val registry = ObjRegistry(ZoneUpdateMap())
+    private val npcs = NpcList()
     private val f = HunterFixture()
     private val script =
         FalconryScript(
@@ -27,77 +37,105 @@ class FalconryTest {
             mockk(relaxed = true),
             f.random,
             MapClock(100),
-            NpcList(),
+            npcs,
             HunterBones(emptySet(), mockk()),
+            ObjRepository(MapClock(100), registry),
+            HunterLootTracker(),
         )
-    private val flights: HashMap<PlayerUid, FalconryScript.Flight> by lazy { f.field(script, "flights") }
-    private val kebbit by lazy { f.field<List<FalconryScript.Kebbit>>(script, "kebbits").first() }
-    private val falcon by lazy { Npc(kebbit.falcon, f.player.coords) }
+    private val flights: HashMap<PlayerUid, MutableList<FalconryScript.Flight>> = f.field(script, "flights")
+    private val kebbits: List<FalconryScript.Kebbit> = f.field(script, "kebbits")
+    private val fees = HunterFalconryFeesRow.getRow("dbrow.hunter_falconry_fees")
 
-    private fun fly() {
-        flights[f.player.uid] =
-            FalconryScript.Flight(kebbit, NpcUid.NULL, hit = true, landCycle = 100).also { it.falcon = falcon.uid }
+    private fun catch(kebbit: FalconryScript.Kebbit = kebbits.first()): Npc {
+        val type = checkNotNull(ServerCacheManager.getNpc(kebbit.npc.asRSCM(RSCMType.NPC)))
+        val npc = Npc(type, f.player.coords)
+        npc.slotId = checkNotNull(npcs.nextFreeSlot())
+        npcs[npc.slotId] = npc
+        npc.assignUid()
+        val flight = FalconryScript.Flight(kebbit, npc.uid, hit = true, landCycle = 100)
+        flight.state = FalconryScript.FlightState.OnPrey
+        flights.getOrPut(f.player.uid) { mutableListOf() } += flight
+        return npc
     }
 
-    private fun loot() = kebbit.loot.distinct().sumOf { f.total(it) }
+    private fun held(kebbit: FalconryScript.Kebbit) = (kebbit.loot + kebbit.fur).sumOf { f.total(it) }
+
+    private fun onGround(obj: String) =
+        registry.findAll(f.player.coords).filter { it.type == InvObj(obj, 1).id }.sumOf { it.count.toLong() }
 
     private fun gloves() = FalconryScript.GLOVES.sumOf { f.total(it) }
 
     @Test
     fun `a falcon retrieved twice gives its catch once`() {
-        fly()
+        val falcon = catch()
         f.call(script, "retrieve", falcon)
         f.call(script, "retrieve", falcon)
-        assertEquals(kebbit.loot.size.toLong(), loot())
+        assertEquals(kebbits.first().loot.size + 1L, held(kebbits.first()))
         assertTrue(flights.isEmpty())
     }
 
     @Test
-    fun `a full inventory discards the catch and keeps what it held`() {
-        fly()
+    fun `two falcons each give their catch once and leave one glove`() {
+        f.player.worn[Wearpos.RightHand.slot] = InvObj(FalconryScript.EMPTY_GLOVE, 1)
+        val falcons = listOf(catch(), catch())
+        repeat(2) { for (falcon in falcons) f.call(script, "retrieve", falcon) }
+        assertEquals(2 * (kebbits.first().loot.size + 1L), held(kebbits.first()))
+        assertEquals(1L, gloves())
+        assertEquals(1L, f.total(FalconryScript.FALCON_GLOVE))
+        assertTrue(flights.isEmpty())
+    }
+
+    @Test
+    fun `a full inventory drops the meat once, discards the rest and keeps what it held`() {
+        val kebbit = kebbits.single { it.loot.size > 1 }
+        val meat = kebbit.loot.single { it != FalconryScript.BONES }
+        val falcon = catch(kebbit)
         f.fill()
         f.call(script, "retrieve", falcon)
-        assertEquals(0L, loot())
+        f.call(script, "retrieve", falcon)
+        assertEquals(0L, held(kebbit))
+        assertEquals(1L, onGround(meat))
+        assertEquals(0L, onGround(kebbit.fur) + onGround(FalconryScript.BONES))
         assertEquals(28L, f.total(DAGGER))
         assertTrue(flights.isEmpty())
     }
 
     @Test
     fun `investing twice takes the coins once`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, FalconryScript.INVESTMENT * 2)
+        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.investment * 2)
         f.call(script, "payInvestment")
         f.call(script, "payInvestment")
-        assertEquals(FalconryScript.INVESTMENT.toLong(), f.total(FalconryScript.COINS))
+        assertEquals(fees.investment.toLong(), f.total(FalconryScript.COINS))
         assertEquals(1, f.player.vars[FalconryScript.INVESTED])
     }
 
     @Test
     fun `too few coins invest nothing`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, FalconryScript.INVESTMENT - 1)
+        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.investment - 1)
         f.call(script, "payInvestment")
-        assertEquals(FalconryScript.INVESTMENT - 1L, f.total(FalconryScript.COINS))
+        assertEquals(fees.investment - 1L, f.total(FalconryScript.COINS))
         assertEquals(0, f.player.vars[FalconryScript.INVESTED])
     }
 
     @Test
     fun `a falcon hired twice takes one fee and gives one glove`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, FalconryScript.FEE * 2)
-        f.call(script, "takeFalcon", FalconryScript.FEE)
-        f.call(script, "takeFalcon", FalconryScript.FEE)
-        assertEquals(FalconryScript.FEE.toLong(), f.total(FalconryScript.COINS))
+        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.fee * 2)
+        f.call(script, "takeFalcon", fees.fee)
+        f.call(script, "takeFalcon", fees.fee)
+        assertEquals(fees.fee.toLong(), f.total(FalconryScript.COINS))
         assertEquals(1L, gloves())
     }
 
     @Test
     fun `coins gone before the fee is paid give no glove`() {
-        f.call(script, "takeFalcon", FalconryScript.FEE)
+        f.call(script, "takeFalcon", fees.fee)
         assertEquals(0L, f.total(FalconryScript.COINS))
         assertEquals(0L, gloves())
     }
 
     @Test
     fun `a hire moves the wielded weapon to the inventory`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, FalconryScript.FEE)
+        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.fee)
         f.player.worn[Wearpos.RightHand.slot] = InvObj(DAGGER, 1)
         f.call(script, "quickFalcon")
         assertEquals(1, f.player.inv.count(DAGGER))
@@ -108,11 +146,11 @@ class FalconryTest {
 
     @Test
     fun `a full inventory hires nothing and keeps the wielded weapon`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, FalconryScript.FEE)
+        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.fee)
         f.player.worn[Wearpos.RightHand.slot] = InvObj(DAGGER, 1)
         f.fill()
         f.call(script, "quickFalcon")
-        assertEquals(FalconryScript.FEE.toLong(), f.total(FalconryScript.COINS))
+        assertEquals(fees.fee.toLong(), f.total(FalconryScript.COINS))
         assertEquals(28L, f.total(DAGGER))
         assertEquals(0L, gloves())
     }
