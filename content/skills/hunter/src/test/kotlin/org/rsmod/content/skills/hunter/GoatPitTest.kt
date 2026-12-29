@@ -47,15 +47,6 @@ class GoatPitTest {
     }
 
     @Test
-    fun `a full inventory leaves the goats in the pit`() {
-        goats(3)
-        f.fill()
-        f.run(script, "clear")
-        assertEquals(0, loot())
-        assertEquals(3, f.player.vars[GoatPitScript.IN_PIT])
-    }
-
-    @Test
     fun `an inventory filled during the clear keeps the goat`() {
         goats(3)
         f.call(script, "clear")

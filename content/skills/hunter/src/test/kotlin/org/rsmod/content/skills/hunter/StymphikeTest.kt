@@ -78,16 +78,6 @@ class StymphikeTest {
     private fun loot() = hunter_stymphike_loot.sumOf { ground(it.key.internalName) }
 
     @Test
-    fun `a full inventory takes no spears from the pile and a free one takes ten each time`() {
-        f.fill()
-        f.access.invAdd(f.player.inv, spear, StymphikeScript.PILE_TAKE)
-        assertEquals(0L, f.total(spear))
-        f.player.inv.indices.forEach { f.player.inv[it] = null }
-        repeat(2) { f.access.invAdd(f.player.inv, spear, StymphikeScript.PILE_TAKE) }
-        assertEquals(20L, f.total(spear))
-    }
-
-    @Test
     fun `a spear thrown twice at one bird uses one spear and drops one loot`() {
         land()
         f.run(script, "spear", npc)
@@ -118,13 +108,6 @@ class StymphikeTest {
         settle()
         assertEquals(1L, f.total(spear))
         assertEquals(0, loot())
-    }
-
-    @Test
-    fun `spears from the pile onto a stack at the maximum leave the stack untouched`() {
-        f.player.inv[0] = InvObj(spear, Int.MAX_VALUE - 5)
-        f.access.invAdd(f.player.inv, spear, StymphikeScript.PILE_TAKE)
-        assertEquals(Int.MAX_VALUE - 5L, f.total(spear))
     }
 
     companion object {

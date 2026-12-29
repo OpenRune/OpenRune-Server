@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.areaChecker)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)

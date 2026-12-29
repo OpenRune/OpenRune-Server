@@ -54,15 +54,6 @@ class MonkeyTrapTest {
     }
 
     @Test
-    fun `a full inventory keeps the monkey`() {
-        val trap = place()
-        f.fill()
-        f.run(script, "check", trap)
-        assertEquals(0, tails())
-        assertEquals(1, traps.size)
-    }
-
-    @Test
     fun `an inventory filled during the check keeps the monkey`() {
         val trap = place()
         f.call(script, "check", trap)

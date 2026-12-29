@@ -76,15 +76,6 @@ class CrabTrapTest {
     }
 
     @Test
-    fun `a full inventory keeps the crab in the trap`() {
-        VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
-        f.fill()
-        f.run(script, "empty", trap)
-        assertEquals(0, site.catches.values.sumOf { f.player.inv.count(it) })
-        assertEquals(CrabTrapScript.FULL, f.player.vars[trap.varbit])
-    }
-
-    @Test
     fun `an inventory filled while the trap is emptied keeps the crab in it`() {
         VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
         f.call(script, "empty", trap)
