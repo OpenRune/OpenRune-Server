@@ -40,6 +40,7 @@ class DwarfCannonRailings @Inject constructor(private val quest: DwarfCannonQues
             if (wasBroken && player.allRailingsFixed()) {
                 chatPlayer(happy, ALL_FIXED)
             } else {
+                // UNVERIFIED: the line for a repaired railing while others are broken (guess).
                 chatPlayer(neutral, "This part of the railing seems fine.")
             }
         }
