@@ -19,8 +19,6 @@ constructor(
     private val social: CentralSocialService,
 ) : MessageHandler<SetChatFilterSettings> {
     override fun handle(player: Player, message: SetChatFilterSettings) {
-        // The client applies this varbit over the filter at every login. Waiting for Central would
-        // lose the choice of a player who logs out first.
         if (message.privateChatFilter in PRIVATE_FILTERS) {
             VarPlayerIntMapSetter.set(
                 player,
