@@ -164,6 +164,17 @@ class ElnockScript : PluginScript() {
                 "circle. I call it",
         )
         chatNpc(neutral, "the Farmer's Affinity.")
+        if (player.wheatStrengthXpOff) {
+            chatPlayer(neutral, "I want to become stronger pushing through the wheat.")
+            if (choice2("Yes", true, "No", false, title = "Turn wheat Strength XP ON?")) player.wheatStrengthXpOff = false
+            return
+        }
+        chatPlayer(quiz, "What if I didn't want to become stronger pushing through the wheat?")
+        chatNpc(
+            neutral,
+            "I could give you oil to rub on you to reduce friction. Still as hard to push but you don't get stronger.",
+        )
+        if (choice2("Yes", true, "No", false, title = "Turn wheat Strength XP OFF?")) player.wheatStrengthXpOff = true
     }
 
     private suspend fun Dialogue.tellHowToCatch(net: String) {

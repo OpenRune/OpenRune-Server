@@ -11,6 +11,8 @@ impling_types = 56002
 impling_spawn_tables = 65482
 impling_spawn_points = 65481
 hunter_butterflies = 56012
+hunter_wheat_push = -1
+hunter_wheat_shifts = -1
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 63520
@@ -61,6 +63,11 @@ hunter_butterfly_black_warlock = 60284
 hunter_butterfly_sunlight_moth = 60285
 hunter_butterfly_moonlight_moth = 60286
 hunter_butterfly_moonlight_moth_low_wander = 60287
+hunter_wheat_push_efficient = -1
+hunter_wheat_push_normal = -1
+hunter_wheat_push_hard = -1
+hunter_wheat_shifts_rings = -1
+hunter_wheat_shifts_passages = -1
 
 [gamevals.timer]
 hunter_traps = 436

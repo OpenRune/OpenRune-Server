@@ -9,5 +9,7 @@ class ImplingPluginPack : PluginPack() {
             ImplingTypesTable.implingTypes(),
             ImplingSpawnTable.spawnTables(),
             ImplingSpawnTable.spawnPoints(),
+            MagicalWheatTables.push(),
+            MagicalWheatTables.shifts(),
         )
 }
