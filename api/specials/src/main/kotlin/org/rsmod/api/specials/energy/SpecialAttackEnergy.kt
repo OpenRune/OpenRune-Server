@@ -46,6 +46,7 @@ constructor(private val eventBus: EventBus, private val random: GameRandom) {
         val saved = record?.rollSpecialSave(random) == true
         if (!saved) {
             player.specialEnergy -= cost
+            player.restartSpecRegenTimer()
         }
 
         if (record != null) {

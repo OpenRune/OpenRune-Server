@@ -31,7 +31,7 @@ object HunterNetTrapTable {
         val bait: String? = null,
         val smokable: Boolean = true,
         val youngText: String? = null,
-        // UNVERIFIED: the line (Leagues captures only)
+        // UNVERIFIED: the line (Leagues captures only; a guess for the red and black salamanders)
         val releaseText: String = "You release the salamander and it darts away.",
     )
 

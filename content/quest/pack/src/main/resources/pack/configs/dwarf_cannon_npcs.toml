@@ -1,0 +1,55 @@
+[[npc]]
+id = "npc.lawgof2"
+inherit = "npc.lawgof2"
+wanderRange = 2
+timer = 40
+
+[[npc]]
+id = "npc.mcannonguard1"
+inherit = "npc.mcannonguard1"
+defaultMode = "Patrol"
+maxRange = 7
+waypoints = [
+    { destination = { x = 2572, z = 3456 }, pauseDelay = 1 },
+    { destination = { x = 2579, z = 3456 }, pauseDelay = 1 },
+]
+
+[[npc]]
+id = "npc.mcannonguard2"
+inherit = "npc.mcannonguard2"
+defaultMode = "Patrol"
+maxRange = 7
+waypoints = [
+    { destination = { x = 2558, z = 3462 }, pauseDelay = 1 },
+    { destination = { x = 2558, z = 3456 }, pauseDelay = 1 },
+    { destination = { x = 2564, z = 3456 }, pauseDelay = 1 },
+    { destination = { x = 2558, z = 3456 }, pauseDelay = 1 },
+]
+
+[[npc]]
+id = "npc.mcannonguard3"
+inherit = "npc.mcannonguard3"
+defaultMode = "Patrol"
+maxRange = 12
+waypoints = [
+    { destination = { x = 2557, z = 3462 }, pauseDelay = 1 },
+    { destination = { x = 2557, z = 3465 }, pauseDelay = 1 },
+    { destination = { x = 2556, z = 3466 }, pauseDelay = 1 },
+    { destination = { x = 2556, z = 3470 }, pauseDelay = 1 },
+    { destination = { x = 2554, z = 3471 }, pauseDelay = 0 },
+    { destination = { x = 2554, z = 3472 }, pauseDelay = 1 },
+    { destination = { x = 2554, z = 3471 }, pauseDelay = 0 },
+    { destination = { x = 2556, z = 3470 }, pauseDelay = 1 },
+    { destination = { x = 2556, z = 3466 }, pauseDelay = 1 },
+    { destination = { x = 2557, z = 3465 }, pauseDelay = 1 },
+]
+
+[[npc]]
+id = "npc.mcannonguard4"
+inherit = "npc.mcannonguard4"
+defaultMode = "Patrol"
+maxRange = 7
+waypoints = [
+    { destination = { x = 2554, z = 3476 }, pauseDelay = 1 },
+    { destination = { x = 2554, z = 3480 }, pauseDelay = 1 },
+]

@@ -149,6 +149,7 @@ constructor(
             mes("You need a net trap to set a trap here.")
             return
         }
+        // UNVERIFIED: the line at the trap limit (guess: that of the snares and the box trap)
         if (traps.containsKey(original.coords) || !limits.canLay(player, areas)) return
         val net = netTile(original)
         if (collision.isWalkBlocked(net)) {
@@ -262,7 +263,7 @@ constructor(
                 SkillingActionContext.Product(HUNTER, loot, 1, trap.def.xp, SkillingProductSource.Hunting),
             )
         )
-        // UNVERIFIED: the lines and their order (Leagues captures only; normal worlds have the second for a snare)
+        // UNVERIFIED: the lines and their order (Leagues captures only, normal worlds have the second for a snare; a guess for the red and black salamanders)
         trap.def.youngText?.let { mes(it, ChatType.Spam) }
         mes("You dismantle the trap.", ChatType.Spam)
         if (trap.def.youngText == null) mes("You've caught ${trap.def.article} ${trap.def.name}.", ChatType.Spam)
@@ -384,6 +385,7 @@ constructor(
 
     private fun Player.resolve(trap: NetTrap) {
         val npc = release(trap) ?: return
+        // UNVERIFIED: the chance follows the boosted level (the wiki on skilling, not on Hunter)
         val level = stat(HUNTER)
         val chance =
             GuildHunterOutfit.applyTo(catchChance256(trap.def.low, trap.def.high, level), this) +
@@ -412,6 +414,7 @@ constructor(
         restoreTree(trap)
         trap.treeLoc = replaceTree(trap, trap.def.upReset)
         trap.netLoc = locRepo.add(trap.net, trap.def.netReset, Int.MAX_VALUE, trap.tree.angle, trap.tree.shape)
+        // UNVERIFIED: no timer over a net that failed (guess)
         enter(trap, State.Reset)
     }
 
@@ -564,6 +567,8 @@ constructor(
         // UNVERIFIED: 56 is the net trap (the names in enum 4976)
         const val LOOT_SOURCE = 56
         val NET_TRAP_LEVEL: Int = RULES.level
+
+        // UNVERIFIED: 19 ticks, and 3 from the jump to the roll, for each salamander (normal worlds have them for the orange and the tecu one)
         const val FIRST_LURE_TICKS = 19
 
         // UNVERIFIED: the range (Leagues captures only)
@@ -576,6 +581,8 @@ constructor(
         const val STILL_ROLL_DELAY = 1
         const val ROLL_DELAY = 3
         const val SETTLE_TICKS = 2
+
+        // UNVERIFIED: 2 ticks for each salamander, and the animation (normal worlds have them for the orange one)
         const val CHECK_TICKS = 2
         const val FULL_SYNTH_DELAY = 25
 
