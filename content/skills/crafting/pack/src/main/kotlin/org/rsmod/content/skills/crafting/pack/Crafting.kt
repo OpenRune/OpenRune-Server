@@ -817,6 +817,7 @@ object Crafting {
                 column(
                     COL_MISSING_INPUT,
                     ConstantProvider.getMapping("obj.hunting_fur_jaguar_perfect"),
+                    // UNVERIFIED: the wording follows the one for sunlight antelope furs (guess)
                     "You need at least four larupia furs to make a small fur pouch.",
                 )
             }
@@ -831,6 +832,7 @@ object Crafting {
                 column(
                     COL_MISSING_INPUT,
                     ConstantProvider.getMapping("obj.hunting_fur_leopard_perfect"),
+                    // UNVERIFIED: the wording follows the one for sunlight antelope furs (guess)
                     "You need at least three graahk furs to upgrade your small fur pouch.",
                 )
             }
@@ -845,6 +847,7 @@ object Crafting {
                 column(
                     COL_MISSING_INPUT,
                     ConstantProvider.getMapping("obj.hunting_fur_tiger_perfect"),
+                    // UNVERIFIED: the wording follows the one for sunlight antelope furs (guess)
                     "You need at least three kyatt furs to upgrade your medium fur pouch.",
                 )
             }
@@ -858,6 +861,7 @@ object Crafting {
                 column(
                     COL_MISSING_INPUT,
                     ConstantProvider.getMapping("obj.hunting_fennecfox_fur"),
+                    // UNVERIFIED: the wording follows the one for sunlight antelope furs (guess)
                     "You need at least four fox furs to make a small meat pouch.",
                 )
             }
@@ -872,6 +876,7 @@ object Crafting {
                 column(
                     COL_MISSING_INPUT,
                     ConstantProvider.getMapping("obj.hunting_antelopesun_fur"),
+                    // UNVERIFIED: the line (Leagues captures only)
                     "You need at least three sunlight antelope furs to upgrade your small meat pouch.",
                 )
             }

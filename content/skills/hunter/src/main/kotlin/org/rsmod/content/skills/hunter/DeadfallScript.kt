@@ -65,19 +65,23 @@ constructor(
     override fun ScriptContext.startup() {
         onOpLoc1(BOULDER) { set(it.loc) }
         onOpLoc1(TRAP) { own(it.loc.coords)?.let { trap -> dismantle(trap) } }
+        // UNVERIFIED: the line of a deadfall that caught nothing yet (guess)
         onOpLoc2(TRAP) { own(it.loc.coords)?.let { mes("This deadfall hasn't caught anything yet.") } }
         for (torch in HunterTrapScript.TORCHES) onOpLocU(TRAP, torch) { own(it.loc.coords)?.let { trap -> smoke(trap) } }
+        // UNVERIFIED: the bait of any of the creatures counts for each (guess)
         for (bait in creatures.map { it.bait }.distinct()) {
             onOpLocU(TRAP, bait) { own(it.loc.coords)?.let { trap -> bait(trap, bait) } }
         }
         for (creature in creatures) onOpLoc1(creature.full) { own(it.loc.coords)?.let { trap -> check(trap) } }
         onPlayerSoftTimer(TIMER) { player.tick() }
+        // UNVERIFIED: a deadfall goes when its owner logs out, and its logs with it (guess)
         onPlayerLogout { player.clearTraps() }
     }
 
     private fun ProtectedAccess.own(coords: CoordGrid): Deadfall? {
         val trap = traps[coords] ?: return null
         if (trap.owner != player.uid) {
+            // UNVERIFIED: the line at the trap of another player (guess)
             mes("This isn't your trap.")
             return null
         }
@@ -88,9 +92,11 @@ constructor(
         val boulder = LocInfo(bound.layer, bound.coords, bound.entity)
         if (traps.containsKey(boulder.coords)) return
         if (traps.values.count { it.owner == player.uid } >= LIMIT) {
+            // UNVERIFIED: the wording (the recorded line for one trap, reworded)
             mes("You can only have two deadfall traps set up at a time.")
             return
         }
+        // UNVERIFIED: the logs of the lowest level go first (the wiki says so of the pitfall alone)
         val log = LOGS.firstOrNull { it in inv }
         val knife = KNIVES.any { it in inv || it in player.worn }
         if (log == null || !knife) {
@@ -101,6 +107,7 @@ constructor(
         traps[boulder.coords] = trap
         replace(trap, SETTING)
         arriveDelay()
+        // UNVERIFIED: the line (Leagues captures only)
         mes("You begin setting up a trap.", ChatType.Spam)
         anim(SET_SEQ)
         delay(1)
@@ -110,7 +117,9 @@ constructor(
             return
         }
         if (random.of(LOG_KEEP_DENOMINATOR) == 0) invDel(inv, log)
+        // UNVERIFIED: the timer over a set deadfall (Leagues captures only)
         HunterTrapScript.overlayTimer(player, replace(trap, TRAP), HunterTrapScript.SET_COLOUR)
+        // UNVERIFIED: the sound (Leagues captures only)
         soundSynth(SET_SYNTH)
         trap.state = State.Set
         trap.stateCycle = clock.cycle
@@ -119,32 +128,42 @@ constructor(
 
     private suspend fun ProtectedAccess.dismantle(trap: Deadfall) {
         if (trap.state != State.Set) return
+        // UNVERIFIED: a set deadfall is dismantled with the animation of a full one (guess)
         anim(SET_SEQ)
+        // UNVERIFIED: and in the ticks of a full one (guess)
         delay(CHECK_TICKS)
         if (traps[trap.boulder.coords] !== trap || trap.state != State.Set) return
         clear(trap)
+        // UNVERIFIED: the line for a deadfall that caught nothing (guess)
         mes("You dismantle the trap.", ChatType.Spam)
     }
 
     private fun ProtectedAccess.bait(trap: Deadfall, bait: String) {
+        // UNVERIFIED: a second bait is refused with no word (guess)
         if (trap.state != State.Set || trap.baited || invDel(inv, bait).failure) return
+        // UNVERIFIED: the animation of a baited deadfall (guess)
         anim(HunterTrapScript.BAIT_SEQ)
         trap.baited = true
+        // UNVERIFIED: the line (guess)
         mes("You bait the trap.", ChatType.Spam)
     }
 
     private fun ProtectedAccess.smoke(trap: Deadfall) {
         if (trap.state != State.Set) return
         if (stat(HUNTER) < HunterTrapScript.SMOKE_LEVEL) {
+            // UNVERIFIED: the wording (guess)
             mes("You need a Hunter level of ${HunterTrapScript.SMOKE_LEVEL} to smoke a trap.")
             return
         }
         if (trap.smoked) {
+            // UNVERIFIED: the line (guess)
             mes("This trap has already been smoked.")
             return
         }
+        // UNVERIFIED: the animation of a smoked deadfall (guess)
         anim(HunterTrapScript.BAIT_SEQ)
         trap.smoked = true
+        // UNVERIFIED: the line (guess)
         mes("You use the smoke from the torch to remove your scent from the trap.", ChatType.Spam)
     }
 
@@ -152,6 +171,7 @@ constructor(
         val creature = trap.caught ?: return
         if (trap.state != State.Full) return
         if (!hasRoomForHunted(creature.loot.map { it to 1 })) {
+            // UNVERIFIED: the line, and that the catch stays under the boulder (guess)
             mes("You don't have enough inventory space.")
             return
         }
@@ -160,9 +180,12 @@ constructor(
         if (traps[trap.boulder.coords] !== trap || trap.state != State.Full || !hasRoomForHunted(creature.loot.map { it to 1 })) return
         clear(trap)
         for (obj in creature.loot) if (!pouchHunted(obj)) invAdd(inv, obj)
+        // UNVERIFIED: a deadfall sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, creature.loot.map { it to 1 })
         statAdvance(HUNTER, creature.xp)
+        // UNVERIFIED: the sound (Leagues captures only; normal worlds have it for a snare)
         soundSynth(CHECK_SYNTH)
+        // UNVERIFIED: the two lines (Leagues captures only; normal worlds have the first for a snare)
         mes("You dismantle the trap.", ChatType.Spam)
         mes("You've caught ${creature.article} ${creature.name}.", ChatType.Spam)
     }
@@ -183,11 +206,13 @@ constructor(
                     when {
                         lured != null -> approach(trap, lured)
                         age > COLLAPSE_TICKS -> collapse(trap)
+                        // UNVERIFIED: a deadfall tries every third tick (the rule of the net trap)
                         age >= FIRST_LURE_TICKS && (age - FIRST_LURE_TICKS) % HunterTrapScript.ATTEMPT_TICKS == 0 -> lure(trap)
                     }
                 }
                 State.Trapping -> if (age >= SETTLE_TICKS) {
                     val creature = trap.caught!!
+                    // UNVERIFIED: the timer over a full deadfall (Leagues captures only)
                     HunterTrapScript.overlayTimer(this, replace(trap, creature.full), HunterTrapScript.FULL_COLOUR)
                     worldRepo.soundArea(trap.boulder.coords, creature.fullSynth)
                     trap.state = State.Full
@@ -207,6 +232,7 @@ constructor(
                 .findAll(ZoneKey.from(center), zoneRadius = 1)
                 .filter { n -> creatures.any { it.npcId == n.id } && n.isSlotAssigned && n.isVisible && n.uid !in busy }
                 .filter { it.coords.level == center.level && distance(it.coords, center) <= LURE_RANGE }
+                // UNVERIFIED: the nearest creature is the one lured (guess)
                 .minByOrNull { distance(it.coords, center) } ?: return
         val side = sideTiles(trap).filter { !collision.isWalkBlocked(it) }.minByOrNull { distance(it, npc.coords) } ?: return
         val lure = Lure(npc.uid, creatures.first { it.npcId == npc.id }, side, clock.cycle)
@@ -243,6 +269,7 @@ constructor(
         val level = stat(HUNTER)
         val chance =
             GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
+                // UNVERIFIED: 8 and 5 of 256 for the 3% and 2% of bait and smoke (rounded)
                 (if (trap.baited) HunterTrapScript.BAIT_BONUS else 0) +
                 (if (trap.smoked) HunterTrapScript.SMOKE_BONUS else 0)
         lure.caught = level >= creature.level && random.of(256) < chance
@@ -286,6 +313,7 @@ constructor(
 
     private fun Player.collapse(trap: Deadfall) {
         clear(trap)
+        // UNVERIFIED: the line (Leagues captures only)
         mes("The deadfall trap that you constructed has collapsed.")
     }
 
@@ -385,13 +413,16 @@ constructor(
         private val RULES = HunterDeadfallRulesRow.getRow("dbrow.hunter_deadfall_rules")
         val LIMIT: Int = RULES.limit
         val LOG_KEEP_DENOMINATOR: Int = RULES.logKeepRate
+        // UNVERIFIED: 49 is the deadfall (the names in enum 4976)
         const val LOOT_SOURCE = 49
         const val FIRST_LURE_TICKS = 12
+        // UNVERIFIED: the range (guess)
         const val LURE_RANGE = 5
         const val BLOCKED_RANGE = 2
         const val STILL_TICKS = 3
         const val ARRIVE_TICKS = 2
         const val MOVED_TICKS = 4
+        // UNVERIFIED: when a creature that cannot reach the side is let go (guess)
         const val APPROACH_TIMEOUT = 8
         const val SETTLE_TICKS = 2
         const val FAILING_TICKS = 3

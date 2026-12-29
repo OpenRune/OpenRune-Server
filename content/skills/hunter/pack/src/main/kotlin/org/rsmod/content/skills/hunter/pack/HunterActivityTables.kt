@@ -66,7 +66,9 @@ object HunterActivityTables {
 
             row("dbrow.hunter_net_trap") {
                 column(0, 29)
+                // UNVERIFIED: the timer of a full net (Leagues captures only)
                 column(1, 100)
+                // UNVERIFIED: 100 ticks on the ground (Leagues captures only; the wiki has about a minute)
                 column(2, 100)
             }
         }
@@ -80,6 +82,7 @@ object HunterActivityTables {
             row("dbrow.hunter_deadfall_rules") {
                 column(0, 2)
                 column(1, 4)
+                // UNVERIFIED: 100 ticks until it collapses (Leagues captures only)
                 column(2, 100)
             }
         }
@@ -95,9 +98,12 @@ object HunterActivityTables {
             column("pit_varbits", 6, VarType.STRING)
 
             row("dbrow.hunter_pitfall_rules") {
+                // UNVERIFIED: 13 of 256 for the 5% of the spear (rounded)
                 column(0, 13)
+                // UNVERIFIED: a perfect fur by the Hunter level, from 96 to 320 of 256 (guess)
                 column(1, 96)
                 column(2, 320)
+                // UNVERIFIED: 300 ticks for a spiked pit and 142 for a full one (Leagues captures only)
                 column(3, 300)
                 column(4, 142)
                 column(5, PIT_LOCS.map { ConstantProvider.getMapping(it) })

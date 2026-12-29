@@ -121,6 +121,7 @@ constructor(
     private fun ProtectedAccess.toggle(pouch: HunterPouch, from: String, into: String, verb: String) {
         if (invReplace(inv, from, 1, into).failure) return
         val name = ServerCacheManager.getItem(from.asRSCM(RSCMType.OBJ))?.name?.lowercase()?.removeSuffix(" (open)")
+        // UNVERIFIED: the line for opening a meat pouch is from Leagues captures only, the others follow it (guess)
         mes("You $verb your $name.")
     }
 
@@ -139,6 +140,7 @@ constructor(
             moved += count
         }
         if (moved == 0) {
+            // UNVERIFIED: the line for meat is from Leagues captures only, for furs and a full pouch it follows it (guess)
             mes("You don't have any ${pouch.plural} that can go into this pouch.")
         }
     }
@@ -146,10 +148,12 @@ constructor(
     private fun ProtectedAccess.empty(pouch: HunterPouch) {
         val store = pouch.store(player)
         if (store.isEmpty()) {
+            // UNVERIFIED: the line (guess)
             mes("Your ${pouch.noun} pouch is empty.")
             return
         }
         if (pouch != HunterPouch.Meat || !(nearBank(player.coords) || areas.inArea(GUILD_TOP_FLOOR, player.coords))) {
+            // UNVERIFIED: the line for meat is from Leagues captures only, for furs it follows it (guess)
             mes("You can't empty your ${pouch.noun} pouch here.")
             return
         }
@@ -164,6 +168,7 @@ constructor(
     private fun emptyIntoBank(player: Player, pouch: HunterPouch) {
         val store = pouch.store(player)
         if (store.isEmpty()) {
+            // UNVERIFIED: the line (guess)
             player.mes("Your ${pouch.noun} pouch is empty.")
             return
         }
@@ -172,10 +177,12 @@ constructor(
             val obj = store[slot] ?: continue
             player.invTransfer(store, slot, obj.count, bank)
         }
+        // UNVERIFIED: the line for meat is from Leagues captures only, for furs it follows it (guess)
         player.mes("You deposit some ${pouch.noun} into your bank.", ChatType.Spam)
     }
 
     private fun ProtectedAccess.check(pouch: HunterPouch) {
+        // UNVERIFIED: the line for meat is from Leagues captures only, for furs it follows it (guess)
         mes("Your ${pouch.noun} pouch is currently holding ${pouch.stored(player)} ${pouch.noun}.")
     }
 
@@ -203,6 +210,7 @@ constructor(
     }
 
     private companion object {
+        // UNVERIFIED: near a bank is within about a zone (guess)
         const val BANK_ZONE_RADIUS = 1
         const val BANKER = "content.banker"
         val REFUSING_BANKERS = setOf("npc.roguesden_banker", "npc.lotr_banker")

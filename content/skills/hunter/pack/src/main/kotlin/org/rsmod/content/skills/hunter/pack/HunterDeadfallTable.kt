@@ -28,6 +28,7 @@ object HunterDeadfallTable {
         val xpTenths: Int,
         val trapping: List<String>,
         val full: String,
+        // UNVERIFIED: the order of the loot is that of the pyre fox (Leagues captures only)
         val loot: List<String>,
         val low: Int,
         val high: Int,
@@ -49,11 +50,13 @@ object HunterDeadfallTable {
                 listOf("loc.hunting_deadfall_trapping_claw", "loc.hunting_deadfall_trapping_claw_m"),
                 "loc.hunting_deadfall_full_claw",
                 listOf("obj.bones", "obj.huntingbeast_claws", "obj.huntingbeast_wild_meat"),
+                // UNVERIFIED: the curve is the chart of before the update of 19 August 2026, now too low (the wiki has no newer one)
                 29,
                 385,
                 "obj.raw_beef",
             ),
             Creature(
+                // UNVERIFIED: its animations, its sound and its 6 ticks are those of the other kebbits (no capture has one caught)
                 "dbrow.hunter_deadfall_barbed",
                 "barb-tailed kebbit",
                 "npc.huntingbeast_barbedtail",
@@ -67,6 +70,7 @@ object HunterDeadfallTable {
                 "obj.hunting_raw_fish_special",
             ),
             Creature(
+                // UNVERIFIED: its 6 ticks are those of the wild and the sabre-toothed kebbit (no capture has one come back)
                 "dbrow.hunter_deadfall_prickly",
                 "prickly kebbit",
                 "npc.huntingbeast_spiky",
@@ -75,6 +79,7 @@ object HunterDeadfallTable {
                 listOf("loc.hunting_deadfall_trapping_spike", "loc.hunting_deadfall_trapping_spike_m"),
                 "loc.hunting_deadfall_full_spike",
                 listOf("obj.bones", "obj.huntingbeast_spike"),
+                // UNVERIFIED: the curve is the chart of before the update of 19 August 2026, now too low (the wiki has no newer one)
                 -70,
                 331,
                 "obj.barley",
@@ -104,9 +109,11 @@ object HunterDeadfallTable {
                 -475,
                 750,
                 "obj.hunting_jerboa_tail",
+                // UNVERIFIED: the animation, the ticks and the sound (Leagues captures only)
                 approachSeq = "seq.huntingfox_approach",
                 respawnTicks = 2,
                 fullSynth = "synth.hunter_fox_death01",
+                // UNVERIFIED: the animation, by its name (guess)
                 backoffSeq = "seq.huntingfox_backoff",
             ),
         )

@@ -4,10 +4,13 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.sign
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.droptable.rollCount
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.hook.TeleportType
@@ -79,12 +82,14 @@ constructor(
         }
         for (creature in creatures) onOpNpc1(creature.npc) { tease(it.npc, creature) }
         onPlayerSoftTimer(TIMER) { player.tick() }
+        // UNVERIFIED: a pit is empty again at the next login (guess)
         onPlayerLogin {
             if (hunts.containsKey(player.uid)) return@onPlayerLogin
             for (pit in pits) {
                 if (player.vars[pit.varbit] != STATE_EMPTY) VarPlayerIntMapSetter.set(player, pit.varbit, STATE_EMPTY)
             }
         }
+        // UNVERIFIED: what a hunter teased and caught is let go at the log out (the wiki has it for a second creature in a pit)
         onPlayerLogout { hunts.remove(player.uid)?.let { release(it) } }
     }
 
@@ -101,6 +106,7 @@ constructor(
         if (vars[pit.varbit] != STATE_EMPTY) return
         val level = pit.kinds.minOfOrNull { it.level } ?: return
         if (stat(HUNTER) < level) {
+            // UNVERIFIED: the wording (guess)
             mes("You need a Hunter level of $level to set a pitfall trap here.")
             return
         }
@@ -110,10 +116,13 @@ constructor(
             return
         }
         if (!limits.canLay(player, areas)) return
+        // UNVERIFIED: the animation of a pit being set (Leagues captures only)
         anim(SET_SEQ)
         if (invDel(inv, log).failure) return
+        // UNVERIFIED: the tick (Leagues captures only)
         delay(1)
         VarPlayerIntMapSetter.set(player, pit.varbit, STATE_SPIKED)
+        // UNVERIFIED: the sound (Leagues captures only)
         soundSynth(SET_SYNTH)
         val hunt = hunt(player)
         hunt.pits[pit.index] = PitTimer(PitState.Spiked, clock.cycle, bound.coords)
@@ -143,11 +152,14 @@ constructor(
     private suspend fun ProtectedAccess.dismantle(pit: Pit) {
         val state = vars[pit.varbit]
         if (state == STATE_SPIKED) {
+            // UNVERIFIED: a pit that caught nothing is dismantled with the animation of a full one (guess)
             anim(SET_SEQ)
+            // UNVERIFIED: and in the tick of a full one (guess)
             delay(1)
             if (vars[pit.varbit] != STATE_SPIKED) return
             VarPlayerIntMapSetter.set(player, pit.varbit, STATE_EMPTY)
             hunt(player).pits.remove(pit.index)
+            // UNVERIFIED: the line for a pit that caught nothing (guess)
             mes("You dismantle the trap.", ChatType.Spam)
             return
         }
@@ -156,11 +168,15 @@ constructor(
         val creature = timer.caught ?: return
         val loot = rollLoot(creature)
         if (!hasRoomForHunted(loot)) {
+            // UNVERIFIED: the line, and that the catch stays in the pit (guess)
             mes("You don't have enough inventory space.")
             return
         }
+        // UNVERIFIED: the line, and that it comes before the tick (Leagues captures only)
         mes("You dismantle the trap.", ChatType.Spam)
+        // UNVERIFIED: the animation (Leagues captures only)
         anim(SET_SEQ)
+        // UNVERIFIED: the tick (Leagues captures only)
         delay(1)
         val pits = hunt(player).pits
         if (pits[pit.index] !== timer || vars[pit.varbit] != state || !hasRoomForHunted(loot)) return
@@ -173,19 +189,25 @@ constructor(
             pits[pit.index] = next
         }
         for ((obj, count) in loot) if (!pouchHunted(obj, count)) invAdd(inv, obj, count)
+        // UNVERIFIED: a pit sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, loot)
         statAdvance(HUNTER, creature.xp.toDouble())
+        // UNVERIFIED: the sound (Leagues captures only)
         soundSynth(DISMANTLE_SYNTH)
+        // UNVERIFIED: the line (Leagues captures only)
         mes("You've caught ${creature.article} ${creature.name}!", ChatType.Spam)
     }
 
     private fun ProtectedAccess.rollLoot(creature: Creature): List<Pair<String, Int>> {
         val loot = creature.loot.map { it to 1 }.toMutableList()
-        if (creature.furs.size == 2) {
-            val perfect = random.of(256) < catchChance256(FUR_LOW, FUR_HIGH, stat(HUNTER))
-            loot += (if (perfect) creature.furs[0] else creature.furs[1]) to 1
-        }
-        creature.extra?.let { (obj, min, max) -> loot += obj to random.of(min, max) }
+        val rolled =
+            listOfNotNull(
+                creature.furs.takeIf { it.size == 2 }?.let { (perfect, tatty) ->
+                    PitfallDropTables.fur(perfect, tatty, catchChance256(FUR_LOW, FUR_HIGH, stat(HUNTER)))
+                },
+                creature.extra?.let { (obj, min, max) -> PitfallDropTables.extra(obj, min..max) },
+            )
+        for (table in rolled) loot += table.roll(player, ArgMap()).toDropList().map { it.obj to it.rollCount(random) }
         return loot
     }
 
@@ -205,12 +227,15 @@ constructor(
                 chase.crossing == null && chasing != null && chasing !== npc && chasing.isSlotAssigned && chasing.isVisible
             }
         if (attacked) {
+            // UNVERIFIED: the line (Leagues captures only)
             mes("I'm already under attack!", ChatType.Spam)
             return
         }
+        // UNVERIFIED: a creature that follows another hunter is not teased, with no word (guess)
         if (hunts.values.any { (it !== hunt && it.chases.any { chase -> chase.npc == npc.uid }) || it.holds(npc.uid) }) return
         faceEntitySquare(npc)
         anim(TEASE_SEQ)
+        // UNVERIFIED: the sound (Leagues captures only)
         soundSynth(TEASE_SYNTH)
         npc.mode = NpcMode.None
         npc.facePlayer(player)
@@ -245,6 +270,7 @@ constructor(
                 if (next.state == PitState.Falling && now - next.cycle >= FALL_TICKS) fill(hunt, next, now)
             }
         }
+        // UNVERIFIED: the line comes by the time of the last pit, also when that one was dismantled (Leagues captures only)
         if (hunt.collapseAt in 1..now) {
             hunt.collapseAt = 0
             if (hunt.pits.isEmpty()) mes(COLLAPSE_TEXT)
@@ -279,6 +305,7 @@ constructor(
         val adjacent = HunterTrapScript.cardinal(coords).any { tile -> npc.coords == tile } ||
             distance(npc.coords, coords) <= npc.size
         if (!adjacent) {
+            // UNVERIFIED: a creature takes a new way to its hunter every second tick (guess)
             if (now % 2 == 0) npc.walkTo(routes, coords)
             return
         }
@@ -286,8 +313,10 @@ constructor(
         if (now < chase.nextAttack) return
         chase.nextAttack = now + ATTACK_TICKS
         npc.anim(chase.creature.attackSeq)
+        // UNVERIFIED: others hear the attack too (guess; Leagues captures have it, for the hunter)
         worldRepo.soundArea(coords, chase.creature.attackSynth)
         val reduction = gearReduction(this, chase.creature)
+        // UNVERIFIED: the damage left by the outfit is rounded down (guess)
         val damage = random.of(0, chase.creature.maxHit) * (100 - reduction) / 100
         queueHit(npc, 1, HitType.Melee, damage, hitModifier)
     }
@@ -313,6 +342,7 @@ constructor(
                 val spear = if (SPEAR in worn) SPEAR_BONUS else 0
                 val chance = GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) + spear
                 val caught =
+                    // UNVERIFIED: a creature leaps the pit of another kind (guess)
                     level >= creature.level && creature in crossing.pit.kinds &&
                         hunt.hasRoom(crossing, vars[crossing.pit.varbit]) && random.of(256) < chance
                 if (!caught) return leap(chase, npc, crossing)
@@ -330,6 +360,7 @@ constructor(
                 val fullState = if (crossing.reversed) STATE_FULL_180 else STATE_FULL
                 val timer = PitTimer(PitState.Falling, now, pitCoords, creature, fullState, npc.uid)
                 val holding = hunt.pits[crossing.pit.index]
+                // UNVERIFIED: each tick of a second creature in a pit is that of the first (the wiki has that it falls, not when)
                 if (holding?.caught != null) {
                     timer.kept = true
                     holding.next = timer
@@ -343,6 +374,7 @@ constructor(
             CrossStage.Leaping -> {
                 if (age < LEAP_TICKS) return
                 npc.telejump(collision, crossing.landing)
+                // UNVERIFIED: it attacks 4 ticks after it lands (seen once, Leagues capture)
                 chase.nextAttack = now + ATTACK_TICKS
                 chase.crossing = null
             }
@@ -531,6 +563,7 @@ constructor(
         const val JUMP_SYNTH = "synth.hunting_jump"
         const val FALL_SYNTH = "synth.hunting_pitfall_collapse"
         const val LEAP_SYNTH = "synth.hunting_bigcat_jump"
+        // UNVERIFIED: the line (Leagues captures only)
         const val COLLAPSE_TEXT = "The pitfall trap that you constructed has collapsed."
         const val PIT_SIZE = 2
         const val PIT_ROOM = 2
@@ -547,7 +580,9 @@ constructor(
         const val LEAP_PROJ_START = 53
         const val LEAP_PROJ_END = 90
         const val FIRST_ATTACK_TICKS = 3
+        // UNVERIFIED: 4 ticks for each creature (the wiki has them for the larupia and the graahk)
         const val ATTACK_TICKS = 4
+        // UNVERIFIED: the range (guess)
         const val CHASE_RANGE = 15
         const val QUARTER_TURN = 512
         const val FIRST_BEAT_TICKS = 3
@@ -555,6 +590,7 @@ constructor(
         const val ON_PIT_TICKS = 3
         const val FALL_TICKS = 3
         const val LEAP_TICKS = 2
+        // UNVERIFIED: 53 is the pitfall (the names in enum 4976)
         const val LOOT_SOURCE = 53
         private val RULES = HunterPitfallRulesRow.getRow("dbrow.hunter_pitfall_rules")
         val SPIKED_COLLAPSE_TICKS: Int = RULES.spikedCollapseTicks

@@ -31,6 +31,7 @@ object HunterNetTrapTable {
         val bait: String? = null,
         val smokable: Boolean = true,
         val youngText: String? = null,
+        // UNVERIFIED: the line (Leagues captures only)
         val releaseText: String = "You release the salamander and it darts away.",
     )
 
@@ -57,6 +58,7 @@ object HunterNetTrapTable {
                 52,
                 360,
                 "obj.salamander_tar_green",
+                // UNVERIFIED: the line (Leagues captures only)
                 releaseText = "You release the lizard and it darts away.",
             ),
             Tree(
@@ -146,6 +148,7 @@ object HunterNetTrapTable {
                 1,
                 212,
                 smokable = false,
+                // UNVERIFIED: the line, also for a mature one (Leagues captures only)
                 youngText = "The salamander that pops out of the net doesn't look to be fully grown.",
             ),
         )
