@@ -25,6 +25,7 @@ class DeadfallTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
             f.random,
             MapClock(100),
             mockk(relaxed = true),

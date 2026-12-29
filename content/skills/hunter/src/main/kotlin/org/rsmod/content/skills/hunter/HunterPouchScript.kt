@@ -3,10 +3,11 @@ package org.rsmod.content.skills.hunter
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.ItemServerType
+import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.refs.params
-import org.rsmod.api.enums.HunterEnums.hunter_pouch_contents
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
@@ -48,7 +49,8 @@ enum class HunterPouch(val noun: String, val plural: String, val inv: String) {
             .sortedBy { it.capacity }
             .map { Size(it.closed.internalName, it.open.internalName, it.capacity) }
 
-    internal val storable: List<String> = hunter_pouch_contents.filter { it.value == invId }.map { it.key.internalName }
+    internal val storable: List<String> =
+        enum<ItemServerType, Int>("hunter_pouch_contents").filter { it.value == invId }.map { it.key.internalName }
 
     internal fun store(player: Player): Inventory = player.invMap.getOrPut(inv)
 

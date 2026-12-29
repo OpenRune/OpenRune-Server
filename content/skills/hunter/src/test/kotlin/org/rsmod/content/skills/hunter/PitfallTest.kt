@@ -54,6 +54,21 @@ class PitfallTest {
     }
 
     @Test
+    fun `two creatures in one pit each give their loot once`() {
+        place()
+        val hunt = f.field<HashMap<PlayerUid, PitfallScript.Hunt>>(script, "hunts").getValue(f.player.uid)
+        hunt.pits.getValue(pit.index).next =
+            PitfallScript.PitTimer(PitfallScript.PitState.Full, 100, CoordGrid(3223, 3222, 0), creature)
+        f.run(script, "dismantle", pit)
+        val once = loot()
+        assertEquals(PitfallScript.STATE_FULL, f.player.vars[pit.varbit])
+        f.run(script, "dismantle", pit)
+        f.run(script, "dismantle", pit)
+        assertEquals(2 * once, loot())
+        assertEquals(PitfallScript.STATE_EMPTY, f.player.vars[pit.varbit])
+    }
+
+    @Test
     fun `a full inventory keeps the catch`() {
         place()
         f.fill()

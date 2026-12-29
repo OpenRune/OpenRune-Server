@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlin.math.max
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -12,6 +13,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.walkTo
 import org.rsmod.api.script.onOpLoc1
@@ -50,6 +52,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val worldRepo: WorldRepository,
     private val routes: RouteFactory,
+    private val rayCast: RayCastValidator,
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
     private val clock: MapClock,
@@ -180,7 +183,7 @@ constructor(
                     when {
                         lured != null -> approach(trap, lured)
                         age > COLLAPSE_TICKS -> collapse(trap)
-                        age >= ATTEMPT_START -> lure(trap)
+                        age >= FIRST_LURE_TICKS && (age - FIRST_LURE_TICKS) % HunterTrapScript.ATTEMPT_TICKS == 0 -> lure(trap)
                     }
                 }
                 State.Trapping -> if (age >= SETTLE_TICKS) {
@@ -196,7 +199,7 @@ constructor(
         }
     }
 
-    private fun lure(trap: Deadfall) {
+    private fun Player.lure(trap: Deadfall) {
         val busy = traps.values.mapNotNull { it.lured?.npc }.toSet()
         val center = trap.boulder.coords
         val npc =
@@ -206,52 +209,79 @@ constructor(
                 .filter { it.coords.level == center.level && distance(it.coords, center) <= LURE_RANGE }
                 .minByOrNull { distance(it.coords, center) } ?: return
         val side = sideTiles(trap).filter { !collision.isWalkBlocked(it) }.minByOrNull { distance(it, npc.coords) } ?: return
-        trap.lured = Lure(npc.uid, creatures.first { it.npcId == npc.id }, side, clock.cycle)
-        npc.walkTo(routes, side)
+        val lure = Lure(npc.uid, creatures.first { it.npcId == npc.id }, side, clock.cycle)
+        trap.lured = lure
+        npc.noneMode()
+        if (npc.coords == side) {
+            decide(trap, lure, max(clock.cycle + 1, npc.lastMovement + STILL_TICKS))
+        } else {
+            come(trap, lure, npc)
+        }
     }
 
-    private fun Player.approach(trap: Deadfall, lure: Lure) {
-        val npc = lure.npc.resolve(npcList)
-        if (npc == null || !npc.isSlotAssigned || !npc.isVisible) {
-            trap.lured = null
-            return
-        }
+    private fun Player.come(trap: Deadfall, lure: Lure, npc: Npc) {
         val now = clock.cycle
-        if (lure.ready == 0) {
-            if (npc.coords == lure.side) {
-                npc.faceSquare(trap.boulder.coords, trap.width, trap.length)
-                npc.anim(lure.creature.approachSeq)
-                lure.ready = now
-            } else if (now - lure.started > APPROACH_TIMEOUT) {
-                trap.lured = null
+        if (npc.coords == lure.side) {
+            decide(trap, lure, now + ARRIVE_TICKS)
+        } else if (distance(npc.coords, lure.side) <= BLOCKED_RANGE && !hasClearLine(npc.coords, lure.side)) {
+            npc.noneMode()
+            decide(trap, lure, max(now + 1, npc.lastMovement + ARRIVE_TICKS))
+            if (lure.caught) {
+                lure.moveAt = now + 1
+                lure.ready = max(now + 2, npc.lastMovement + MOVED_TICKS)
             }
-            return
+        } else {
+            npc.walkTo(routes, lure.side)
         }
-        if (now - lure.ready < 1) return
-        trap.lured = null
-        resolve(trap, npc, lure)
     }
 
-    private fun Player.resolve(trap: Deadfall, npc: Npc, lure: Lure) {
+    private fun hasClearLine(from: CoordGrid, to: CoordGrid): Boolean =
+        rayCast.hasLineOfWalk(from, to) && rayCast.hasLineOfWalk(to, from)
+
+    private fun Player.decide(trap: Deadfall, lure: Lure, ready: Int) {
         val creature = lure.creature
         val level = stat(HUNTER)
         val chance =
             GuildHunterOutfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
                 (if (trap.baited) HunterTrapScript.BAIT_BONUS else 0) +
                 (if (trap.smoked) HunterTrapScript.SMOKE_BONUS else 0)
+        lure.caught = level >= creature.level && random.of(256) < chance
+        lure.ready = ready
+    }
+
+    private fun Player.approach(trap: Deadfall, lure: Lure) {
+        val npc = lure.npc.resolve(npcList)
         val now = clock.cycle
-        if (level >= creature.level && random.of(256) < chance) {
-            npcRepo.despawn(npc, creature.respawnTicks)
-            trap.caught = creature
-            replace(trap, if (mirrored(trap, lure.side)) creature.trappingMirrored else creature.trapping)
-            worldRepo.soundArea(trap.boulder.coords, DEADFALL_SYNTH)
-            trap.state = State.Trapping
-        } else {
-            replace(trap, FAILING)
-            worldRepo.soundArea(trap.boulder.coords, DEADFALL_SYNTH)
-            trap.state = State.Failing
+        if (npc == null || !npc.isSlotAssigned || !npc.isVisible || (lure.ready == 0 && now - lure.started > APPROACH_TIMEOUT)) {
+            release(trap)
+            return
         }
-        trap.stateCycle = now
+        if (lure.ready == 0) return come(trap, lure, npc)
+        if (now == lure.moveAt) npc.teleport(collision, lure.side)
+        if (now == lure.ready) {
+            npc.faceSquare(trap.boulder.coords, trap.width, trap.length)
+            npc.anim(if (lure.caught) lure.creature.approachSeq else lure.creature.backoffSeq)
+            if (!lure.caught) spring(trap, FAILING, State.Failing)
+        } else if (now > lure.ready) {
+            val creature = lure.creature
+            trap.caught = creature
+            spring(trap, if (mirrored(trap, lure.side)) creature.trappingMirrored else creature.trapping, State.Trapping)
+            npcRepo.despawn(npc, creature.respawnTicks)
+        }
+    }
+
+    private fun spring(trap: Deadfall, loc: String, state: State) {
+        release(trap)
+        replace(trap, loc)
+        worldRepo.soundArea(trap.boulder.coords, DEADFALL_SYNTH)
+        trap.state = state
+        trap.stateCycle = clock.cycle
+    }
+
+    private fun release(trap: Deadfall) {
+        val npc = trap.lured?.npc?.resolve(npcList)
+        trap.lured = null
+        if (npc != null && npc.isSlotAssigned) npc.defaultMode()
     }
 
     private fun Player.collapse(trap: Deadfall) {
@@ -265,10 +295,13 @@ constructor(
 
     private fun sideTiles(trap: Deadfall): List<CoordGrid> {
         val c = trap.boulder.coords
+        val far = trap.boulder.angleId == 0 || trap.boulder.angleId == 3
         return if (trap.width >= trap.length) {
-            (0 until trap.width).flatMap { listOf(c.translate(it, trap.length), c.translate(it, -1)) }
+            val x = if (far) trap.width - 1 else 0
+            listOf(c.translate(x, trap.length), c.translate(x, -1))
         } else {
-            (0 until trap.length).flatMap { listOf(c.translate(trap.width, it), c.translate(-1, it)) }
+            val z = if (far) trap.length - 1 else 0
+            listOf(c.translate(trap.width, z), c.translate(-1, z))
         }
     }
 
@@ -284,7 +317,7 @@ constructor(
 
     private fun clear(trap: Deadfall) {
         traps.remove(trap.boulder.coords)
-        trap.lured = null
+        release(trap)
         locRepo.add(trap.boulder, Int.MAX_VALUE)
     }
 
@@ -298,6 +331,8 @@ constructor(
 
     internal class Lure(val npc: NpcUid, val creature: Creature, val side: CoordGrid, val started: Int) {
         var ready: Int = 0
+        var moveAt: Int = 0
+        var caught: Boolean = false
     }
 
     internal class Deadfall(val owner: PlayerUid, val boulder: LocInfo, val width: Int, val length: Int) {
@@ -322,6 +357,7 @@ constructor(
         val high: Int = row.high
         val bait: String = row.bait.internalName
         val approachSeq: String = row.approachSeqGameval
+        val backoffSeq: String = row.backoffSeqGameval
         val respawnTicks: Int = row.respawnTicks
         val fullSynth: String = row.fullSynth
         val article: String = if (name.first() in "aeiou") "an" else "a"
@@ -350,8 +386,12 @@ constructor(
         val LIMIT: Int = RULES.limit
         val LOG_KEEP_DENOMINATOR: Int = RULES.logKeepRate
         const val LOOT_SOURCE = 49
-        const val ATTEMPT_START = 8
+        const val FIRST_LURE_TICKS = 12
         const val LURE_RANGE = 5
+        const val BLOCKED_RANGE = 2
+        const val STILL_TICKS = 3
+        const val ARRIVE_TICKS = 2
+        const val MOVED_TICKS = 4
         const val APPROACH_TIMEOUT = 8
         const val SETTLE_TICKS = 2
         const val FAILING_TICKS = 3

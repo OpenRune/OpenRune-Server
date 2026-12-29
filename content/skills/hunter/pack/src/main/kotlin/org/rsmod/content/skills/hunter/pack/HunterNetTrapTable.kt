@@ -16,6 +16,7 @@ object HunterNetTrapTable {
     const val BAIT = 8
     const val SMOKABLE = 9
     const val YOUNG_TEXT = 10
+    const val RELEASE_TEXT = 11
 
     private class Tree(
         val row: String,
@@ -30,6 +31,7 @@ object HunterNetTrapTable {
         val bait: String? = null,
         val smokable: Boolean = true,
         val youngText: String? = null,
+        val releaseText: String = "You release the salamander and it darts away.",
     )
 
     private val TREES =
@@ -55,6 +57,7 @@ object HunterNetTrapTable {
                 52,
                 360,
                 "obj.salamander_tar_green",
+                releaseText = "You release the lizard and it darts away.",
             ),
             Tree(
                 "dbrow.hunter_net_trap_orange",
@@ -140,7 +143,7 @@ object HunterNetTrapTable {
                     "loc.hunting_sapling_net_reset_mountain",
                 ),
                 listOf("obj.immature_mountain_salamander" to 999, "obj.mountain_salamander" to 1),
-                0,
+                1,
                 212,
                 smokable = false,
                 youngText = "The salamander that pops out of the net doesn't look to be fully grown.",
@@ -160,6 +163,7 @@ object HunterNetTrapTable {
             column("bait", BAIT, VarType.OBJ)
             column("smokable", SMOKABLE, VarType.BOOLEAN)
             column("young_text", YOUNG_TEXT, VarType.STRING)
+            column("release_text", RELEASE_TEXT, VarType.STRING)
 
             for (tree in TREES) {
                 row(tree.row) {
@@ -174,6 +178,7 @@ object HunterNetTrapTable {
                     tree.bait?.let { columnRSCM(BAIT, it) }
                     column(SMOKABLE, tree.smokable)
                     tree.youngText?.let { column(YOUNG_TEXT, it) }
+                    column(RELEASE_TEXT, tree.releaseText)
                 }
             }
         }
