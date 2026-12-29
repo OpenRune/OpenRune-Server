@@ -17,7 +17,7 @@ constructor(private val hooks: Set<@JvmSuppressWildcards NpcDeathDropHook>, priv
         return hooks.any { it.tryConsume(context) }
     }
 
-    private companion object {
+    internal companion object {
         const val BONES = "obj.bones"
     }
 }

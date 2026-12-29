@@ -9,6 +9,7 @@ dependencies {
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
     implementation(projects.api.utils.utilsSkills)
+    implementation(projects.content.generic.genericLocs)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
     testImplementation(projects.api.invPlugin)

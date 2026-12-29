@@ -88,14 +88,14 @@ class FalconryTest {
     @Test
     fun `a full inventory drops the meat once, discards the rest and keeps what it held`() {
         val kebbit = kebbits.single { it.loot.size > 1 }
-        val meat = kebbit.loot.single { it != FalconryScript.BONES }
+        val meat = kebbit.loot.single { it != HunterBones.BONES }
         val falcon = catch(kebbit)
         f.fill()
         f.call(script, "retrieve", falcon)
         f.call(script, "retrieve", falcon)
         assertEquals(0L, held(kebbit))
         assertEquals(1L, onGround(meat))
-        assertEquals(0L, onGround(kebbit.fur) + onGround(FalconryScript.BONES))
+        assertEquals(0L, onGround(kebbit.fur) + onGround(HunterBones.BONES))
         assertEquals(28L, f.total(DAGGER))
         assertTrue(flights.isEmpty())
     }

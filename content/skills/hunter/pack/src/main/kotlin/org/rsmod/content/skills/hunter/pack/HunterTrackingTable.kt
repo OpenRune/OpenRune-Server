@@ -24,7 +24,6 @@ object HunterTrackingTable {
     const val SPOT_LOC = 15
     const val NOOSE_FAIL_PERMILLE = 16
     const val SPOT_GROUND = 17
-    const val LOOT_SOURCE = 18
 
     private fun node(id: Int): Int = id
 
@@ -46,21 +45,18 @@ object HunterTrackingTable {
             column("ends_varbit", ENDS_VARBIT, VarType.STRING)
             column("nmin", NMIN, VarType.INT)
             column("dens", DENS, VarType.INT, VarType.LOC)
-            column("spots", SPOTS, VarType.INT, VarType.COORDGRID, VarType.INT)
+            column("spots", SPOTS, VarType.INT, VarType.COORDGRID)
             column("tunnels", TUNNELS, VarType.INT, VarType.INT)
             column("segments", SEGMENTS, VarType.STRING, VarType.INT, VarType.INT, VarType.BOOLEAN, VarType.LOC)
             column("spot_loc", SPOT_LOC, VarType.LOC)
             column("noose_fail_permille", NOOSE_FAIL_PERMILLE, VarType.INT)
             column("spot_ground", SPOT_GROUND, VarType.STRING)
-            column("loot_source", LOOT_SOURCE, VarType.INT)
 
             row("dbrow.hunter_tracking_polar") {
                 column(NAME, "polar kebbit")
                 column(LEVEL, 1)
                 column(XP_TENTHS, 300)
                 column(LOOT, listOf("obj.huntingbeast_polar_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
-                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
-                column(LOOT_SOURCE, 55)
                 // UNVERIFIED: the catch's animation and the flight on a normal world (Leagues capture only)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_polar")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_polar")
@@ -77,10 +73,10 @@ object HunterTrackingTable {
                         listOf(node(3), loc("loc.hunting_trail_spawn_polar2")),
                 ))
                 column(SPOTS, rows(
-                        listOf(node(0), CoordGrid(2708, 3819, 1).packed, 1),
-                        listOf(node(1), CoordGrid(2712, 3831, 1).packed, 2),
-                        listOf(node(2), CoordGrid(2716, 3827, 1).packed, 3),
-                        listOf(node(3), CoordGrid(2718, 3820, 1).packed, 4),
+                        listOf(node(0), CoordGrid(2708, 3819, 1).packed),
+                        listOf(node(1), CoordGrid(2712, 3831, 1).packed),
+                        listOf(node(2), CoordGrid(2716, 3827, 1).packed),
+                        listOf(node(3), CoordGrid(2718, 3820, 1).packed),
                 ))
                 column(TUNNELS, rows(
                         listOf(node(4), node(5)),
@@ -108,8 +104,6 @@ object HunterTrackingTable {
                 column(LEVEL, 3)
                 column(XP_TENTHS, 360)
                 column(LOOT, listOf("obj.huntingbeast_woodland_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
-                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
-                column(LOOT_SOURCE, 55)
                 // UNVERIFIED: the catch's animation and the flight (guess from their names)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_wood")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_wood")
@@ -128,14 +122,14 @@ object HunterTrackingTable {
                         listOf(node(10), loc("loc.hunting_trail_spawn6")),
                 ))
                 column(SPOTS, rows(
-                        listOf(node(0), CoordGrid(2322, 3570, 0).packed, 1),
-                        listOf(node(1), CoordGrid(2323, 3563, 0).packed, 2),
-                        listOf(node(2), CoordGrid(2327, 3573, 0).packed, 3),
-                        listOf(node(3), CoordGrid(2332, 3568, 0).packed, 4),
-                        listOf(node(4), CoordGrid(2332, 3578, 0).packed, 5),
-                        listOf(node(5), CoordGrid(2336, 3571, 0).packed, 6),
-                        listOf(node(6), CoordGrid(2337, 3565, 0).packed, 7),
-                        listOf(node(7), CoordGrid(2343, 3568, 0).packed, 8),
+                        listOf(node(0), CoordGrid(2322, 3570, 0).packed),
+                        listOf(node(1), CoordGrid(2323, 3563, 0).packed),
+                        listOf(node(2), CoordGrid(2327, 3573, 0).packed),
+                        listOf(node(3), CoordGrid(2332, 3568, 0).packed),
+                        listOf(node(4), CoordGrid(2332, 3578, 0).packed),
+                        listOf(node(5), CoordGrid(2336, 3571, 0).packed),
+                        listOf(node(6), CoordGrid(2337, 3565, 0).packed),
+                        listOf(node(7), CoordGrid(2343, 3568, 0).packed),
                 ))
                 column(TUNNELS, rows(
                         listOf(node(-1), node(-1)),
@@ -166,8 +160,6 @@ object HunterTrackingTable {
                 column(LEVEL, 49)
                 column(XP_TENTHS, 3485)
                 column(LOOT, listOf("obj.huntingbeast_bigspike", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
-                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
-                column(LOOT_SOURCE, 55)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_razorback")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_razor2")
                 // UNVERIFIED: the words for the hiding spot (guess from the snowdrift's)
@@ -185,14 +177,14 @@ object HunterTrackingTable {
                         listOf(node(10), loc("loc.hunting_trail_spawn3")),
                 ))
                 column(SPOTS, rows(
-                        listOf(node(0), CoordGrid(2349, 3604, 0).packed, 1),
-                        listOf(node(1), CoordGrid(2351, 3619, 0).packed, 2),
-                        listOf(node(2), CoordGrid(2354, 3609, 0).packed, 3),
-                        listOf(node(3), CoordGrid(2355, 3601, 0).packed, 4),
-                        listOf(node(4), CoordGrid(2357, 3607, 0).packed, 5),
-                        listOf(node(5), CoordGrid(2358, 3620, 0).packed, 6),
-                        listOf(node(6), CoordGrid(2360, 3602, 0).packed, 7),
-                        listOf(node(7), CoordGrid(2362, 3615, 0).packed, 8),
+                        listOf(node(0), CoordGrid(2349, 3604, 0).packed),
+                        listOf(node(1), CoordGrid(2351, 3619, 0).packed),
+                        listOf(node(2), CoordGrid(2354, 3609, 0).packed),
+                        listOf(node(3), CoordGrid(2355, 3601, 0).packed),
+                        listOf(node(4), CoordGrid(2357, 3607, 0).packed),
+                        listOf(node(5), CoordGrid(2358, 3620, 0).packed),
+                        listOf(node(6), CoordGrid(2360, 3602, 0).packed),
+                        listOf(node(7), CoordGrid(2362, 3615, 0).packed),
                 ))
                 column(TUNNELS, rows(
                         listOf(node(-1), node(-1)),
@@ -225,8 +217,6 @@ object HunterTrackingTable {
                 column(LEVEL, 7)
                 column(XP_TENTHS, 480)
                 column(LOOT, listOf("obj.huntingbeast_jungle_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
-                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
-                column(LOOT_SOURCE, 55)
                 // UNVERIFIED: the catch's animation and the flight (guess from their names)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_jungle")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_jungle")
@@ -244,12 +234,12 @@ object HunterTrackingTable {
                         listOf(node(7), loc("loc.hunting_trail_spawn_jungle1")),
                 ))
                 column(SPOTS, rows(
-                        listOf(node(0), CoordGrid(2525, 2882, 0).packed, 1),
-                        listOf(node(1), CoordGrid(2531, 2890, 0).packed, 2),
-                        listOf(node(2), CoordGrid(2533, 2885, 0).packed, 3),
-                        listOf(node(3), CoordGrid(2540, 2886, 0).packed, 4),
-                        listOf(node(4), CoordGrid(2542, 2881, 0).packed, 5),
-                        listOf(node(5), CoordGrid(2553, 2888, 0).packed, 6),
+                        listOf(node(0), CoordGrid(2525, 2882, 0).packed),
+                        listOf(node(1), CoordGrid(2531, 2890, 0).packed),
+                        listOf(node(2), CoordGrid(2533, 2885, 0).packed),
+                        listOf(node(3), CoordGrid(2540, 2886, 0).packed),
+                        listOf(node(4), CoordGrid(2542, 2881, 0).packed),
+                        listOf(node(5), CoordGrid(2553, 2888, 0).packed),
                 ))
                 column(TUNNELS, rows(
                         listOf(node(-1), node(-1)),
@@ -278,8 +268,6 @@ object HunterTrackingTable {
                 column(LEVEL, 13)
                 column(XP_TENTHS, 660)
                 column(LOOT, listOf("obj.huntingbeast_desert_fur", "obj.spit_raw_beast_meat", "obj.bones").map { loc(it) })
-                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
-                column(LOOT_SOURCE, 55)
                 // UNVERIFIED: the catch's animation and the flight (guess from their names)
                 columnRSCM(CATCH_SEQ, "seq.hunting_noose_desert")
                 column(FLEE_SPOTANIM, "spotanim.hunting_beastproj_desert")
@@ -297,12 +285,12 @@ object HunterTrackingTable {
                         listOf(node(7), loc("loc.hunting_trail_spawn_desert1")),
                 ))
                 column(SPOTS, rows(
-                        listOf(node(0), CoordGrid(3393, 3122, 0).packed, 1),
-                        listOf(node(1), CoordGrid(3400, 3114, 0).packed, 2),
-                        listOf(node(2), CoordGrid(3405, 3124, 0).packed, 3),
-                        listOf(node(3), CoordGrid(3407, 3121, 0).packed, 4),
-                        listOf(node(4), CoordGrid(3411, 3108, 0).packed, 5),
-                        listOf(node(5), CoordGrid(3414, 3121, 0).packed, 6),
+                        listOf(node(0), CoordGrid(3393, 3122, 0).packed),
+                        listOf(node(1), CoordGrid(3400, 3114, 0).packed),
+                        listOf(node(2), CoordGrid(3405, 3124, 0).packed),
+                        listOf(node(3), CoordGrid(3407, 3121, 0).packed),
+                        listOf(node(4), CoordGrid(3411, 3108, 0).packed),
+                        listOf(node(5), CoordGrid(3414, 3121, 0).packed),
                 ))
                 column(TUNNELS, rows(
                         listOf(node(-1), node(-1)),

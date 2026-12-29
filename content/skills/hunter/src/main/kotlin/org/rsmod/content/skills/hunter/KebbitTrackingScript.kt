@@ -23,7 +23,6 @@ import org.rsmod.api.table.hunter.HunterTrackingRulesRow
 import org.rsmod.content.skills.hunter.HunterPouch.Companion.pouchHunted
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
-import org.rsmod.game.inv.isType
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -123,7 +122,7 @@ constructor(
         if (next != null) {
             vars[next.segment.varbit] = if (next.forward) HIDDEN else HIDDEN_REVERSED
         } else {
-            vars[trail.area.endsVarbit] = trail.area.spotIndex.getValue(step.to)
+            vars[trail.area.endsVarbit] = step.to + 1
         }
     }
 
@@ -164,7 +163,6 @@ constructor(
     }
 
     private fun ProtectedAccess.shatterRing(slot: Int) {
-        if (inv[slot]?.isType(RING_OF_PURSUIT) != true) return
         if (invDel(inv, RING_OF_PURSUIT, 1, slot = slot).failure) return
         vars[PURSUIT_USES] = 0
         // UNVERIFIED: the words of a broken ring (guess from the ring of recoil's)
@@ -232,7 +230,7 @@ constructor(
             if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj)
         }
         // UNVERIFIED: a catch is sent, and an old boot is not (guess from falconry)
-        lootTracker.track(player, area.lootSource, area.loot.map { it to 1 })
+        lootTracker.track(player, LOOT_SOURCE, area.loot.map { it to 1 })
         soundSynth(CATCH_SYNTH)
         statAdvance(HUNTER, area.xp)
     }
@@ -278,7 +276,6 @@ constructor(
         val level: Int = row.level
         val xp: Double = row.xpTenths / 10.0
         val loot: List<String> = row.loot.map { it.internalName }
-        val lootSource: Int = row.lootSource
         val catchSeq: String = row.catchSeqGameval
         val fleeSpotanim: String = row.fleeSpotanim
         val spotNoun: String = row.spotNoun
@@ -290,7 +287,6 @@ constructor(
         val nooseFailPermille: Int = row.nooseFailPermille
         val dens: List<Pair<Int, ObjectServerType>> = row.dens.map { it.t0 to it.t1 }
         val spotCoords: Map<Int, CoordGrid> = row.spots.associate { it.t0 to it.t1 }
-        val spotIndex: Map<Int, Int> = row.spots.associate { it.t0 to it.t2 }
         val spotLoc: ObjectServerType = row.spotLoc
         val tunnels: Map<Int, Int> = row.tunnels.chunked(2).filter { it[0] >= 0 }.associate { it[0] to it[1] }
         val segments: List<Segment> = row.segments.map { Segment(it.t0, it.t1, it.t2, it.t3, it.t4) }
@@ -312,6 +308,9 @@ constructor(
         const val SEARCH_SEQ = "seq.hunting_searching_bushes"
         const val KICK_SEQ = "seq.human_unarmedkick"
         const val PERMILLE = 1000
+
+        // UNVERIFIED: the loot tracker's source (its name in enum 4976)
+        const val LOOT_SOURCE = 55
 
         // UNVERIFIED: the ticks on a normal world (Leagues capture only)
         const val INSPECT_TICKS = 2

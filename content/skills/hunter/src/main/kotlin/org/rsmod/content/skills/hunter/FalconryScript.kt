@@ -37,6 +37,8 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.table.hunter.HunterFalconryFeesRow
 import org.rsmod.api.table.hunter.HunterFalconryRow
 import org.rsmod.api.table.hunter.HunterFalconryRulesRow
+import org.rsmod.content.generic.locs.stile.CLIMB_OVER_TICKS
+import org.rsmod.content.generic.locs.stile.climbOver
 import org.rsmod.content.skills.hunter.HunterPouch.Companion.pouchHunted
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
 import org.rsmod.game.MapClock
@@ -347,7 +349,7 @@ constructor(
         val fee = if (vars[INVESTED] == 1) 0 else fees.fee
         if (inv.count(COINS) < fee) {
             // UNVERIFIED: the words without the coins (guess)
-            mes("You need 500 coins to hire a falcon.")
+            mes("You need $fee coins to hire a falcon.")
             return
         }
         if (!freeHands()) {
@@ -364,7 +366,6 @@ constructor(
 
     private fun ProtectedAccess.takeFalcon(fee: Int): Boolean {
         if (wearsGlove(player)) return false
-        if (HAND_SLOTS.any { player.worn[it] != null }) return false
         if (fee > 0 && invDel(inv, COINS, fee).failure) return false
         invAdd(player.worn, FALCON_GLOVE, slot = Wearpos.RightHand.slot)
         rebuildAppearance()
@@ -447,7 +448,7 @@ constructor(
         val chance = HunterTrapScript.catchChance256(kebbit.low, kebbit.high, level)
         val hit = random.of(256) < GuildHunterOutfit.applyTo(chance, player)
         val arrive = FLIGHT_START + FLIGHT_STEP * d
-        val travel = FALCON_SPOTANIM.asRSCM(RSCMType.SPOTANIM)
+        val travel = TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM)
         if (hit) {
             npc.spotanim(HIT_SPOTANIM, delay = arrive)
             worldRepo.projAnim(
@@ -499,20 +500,18 @@ constructor(
         val listed = mutableListOf<Pair<String, Int>>()
         if (fur) listed += kebbit.fur to 1
         for (obj in kebbit.loot) {
-            if (obj == BONES) {
+            if (obj == HunterBones.BONES) {
                 if (!bones.crush(player, obj)) invAdd(inv, obj)
                 listed += obj to 1
-            } else if (pouchHunted(obj) || invAdd(inv, obj).success) {
+            } else if (pouchHunted(obj) || invAddOrDrop(objRepo, obj)) {
                 listed += obj to 1
-            } else {
-                objRepo.add(obj, player.coords, rules.meatTicks, receiver = player)
             }
         }
         player.swapGlove(FALCON_GLOVE)
         spam(
             if (fur) "You retrieve the falcon as well as the fur of the dead kebbit." else "You retrieve the falcon."
         )
-        lootTracker.track(player, kebbit.lootSource, listed)
+        lootTracker.track(player, LOOT_SOURCE, listed)
         soundSynth(RETRIEVE_SYNTH)
         statAdvance(HUNTER, kebbit.xp.toDouble())
     }
@@ -549,7 +548,7 @@ constructor(
             player = this,
             npc = NpcUid(target.slotId, target.visType.id),
             timer = HunterTrapScript.OVERLAY_TIMER,
-            ticks = OVERLAY_TICKS,
+            ticks = rules.falconTicks - 1,
             colour = HunterTrapScript.FULL_COLOUR,
             isDespawnTimer = true,
         )
@@ -593,9 +592,8 @@ constructor(
             teleport(start, TeleportType.Exempt)
             delay(1)
         }
-        exactMove(start, dest, CLIMB_STEP_DELAY, CLIMB_CROSS_DELAY, if (step > 0) FACE_NORTH else FACE_SOUTH, TeleportType.Exempt)
-        anim(CLIMB_SEQ, delay = CLIMB_STEP_DELAY)
-        delay(CLIMB_TICKS)
+        climbOver(start, dest)
+        delay(CLIMB_OVER_TICKS)
     }
 
     private fun cyclesToTicks(cycles: Int): Int = (cycles + 29) / 30
@@ -615,7 +613,6 @@ constructor(
         val level: Int = row.level
         val xp: Int = row.xp
         val fur: String = row.furGameval
-        val lootSource: Int = row.lootSource
         val loot: List<String> = row.loot.map { it.internalName }
         val low: Int = row.low
         val high: Int = row.high
@@ -624,7 +621,7 @@ constructor(
     internal companion object {
         const val HUNTER = "stat.hunter"
         const val COINS = "obj.coins"
-        const val BONES = "obj.bones"
+        const val LOOT_SOURCE = 50
         const val AREA = "area.piscatoris_falconry"
         const val TIMER = "timer.hunter_falconry"
         const val INVESTED = "varp.falconry_invested"
@@ -632,7 +629,6 @@ constructor(
         const val EMPTY_GLOVE = "obj.falcon_gloves"
         const val STILE = "loc.hunting_fence_style"
         const val SEND_SEQ = "seq.human_falconer_attack"
-        const val CLIMB_SEQ = "seq.human_walk_style"
         const val RETRIEVE_SEQ = "seq.human_pickupfloor"
         const val LAUNCH_SPOTANIM = "spotanim.falcon_launch_anim"
         const val HIT_SPOTANIM = "spotanim.falcon_hit_anim"
@@ -640,8 +636,8 @@ constructor(
         const val SWOOP_SYNTH = "synth.hunting_falcon_swoop"
         const val HIT_SYNTH = "synth.kebbit_hit"
         const val RETRIEVE_SYNTH = "synth.pick"
-        const val FALCON_SPOTANIM = "spotanim.falcon_travel_anim"
-        val MATTHIAS = listOf("npc.hunting_npc_falconer", "npc.hunting_npc_falconer_nobird")
+        const val TRAVEL_SPOTANIM = "spotanim.falcon_travel_anim"
+        val MATTHIAS = listOf(FalconerPerchScript.FALCONER, FalconerPerchScript.FALCONER_NO_BIRD)
         val GLOVES = listOf(FALCON_GLOVE, EMPTY_GLOVE)
         val HAND_SLOTS = listOf(Wearpos.RightHand.slot, Wearpos.LeftHand.slot, Wearpos.Hands.slot)
         const val RANGE = 7
@@ -650,15 +646,9 @@ constructor(
         const val RETURN_STEP = 16
         const val HAND_HEIGHT = 150
         const val OUT_PROGRESS = 64
-        const val OVERLAY_TICKS = 109
         const val HINT_ARROW_NPC = 5
         const val LEFT_PREY_MESSAGE = "Your falcon has left its prey. You see it heading back toward the falconer."
         const val REMOVE_MESSAGE = "You should speak to Matthias to get this removed safely."
-        const val CLIMB_STEP_DELAY = 30
-        const val CLIMB_CROSS_DELAY = 94
-        const val CLIMB_TICKS = 3
-        const val FACE_NORTH = 1024
-        const val FACE_SOUTH = 0
 
         fun wearsGlove(player: Player): Boolean = GLOVES.any { it in player.worn }
 
