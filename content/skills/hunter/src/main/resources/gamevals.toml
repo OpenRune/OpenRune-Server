@@ -41,13 +41,9 @@ hunter_aerial_cut = 65512
 [gamevals.currency]
 molch_pearl = 65532
 
-[gamevals.inv]
-aerial_fishing_pearl_shop = 65532
-
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
-aerial_fishing_shop_prices = 65465
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751

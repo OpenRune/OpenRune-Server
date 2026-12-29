@@ -1,5 +1,7 @@
 [[inventory]]
-id = "inv.aerial_fishing_pearl_shop"
+isServerOnly = true
+# UNVERIFIED: Alry's shop with Barbarian Training (nine slots, next to the shop without it).
+id = "inv.smithing_mithril_claws"
 name = "Alry the Angler's Angling Accessories"
 
 scope = "Shared"
@@ -62,8 +64,3 @@ obj = "obj.shark_lure_pack"
 count = 10000
 restockCycles = 1
 
-[[varp]]
-isServerOnly = true
-id = "varp.aerial_fishing_offcut_catches"
-scope = "Perm"
-transmit = "Never"

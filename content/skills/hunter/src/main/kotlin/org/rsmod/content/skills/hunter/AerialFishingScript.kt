@@ -10,7 +10,6 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.toDropList
-import org.rsmod.api.enums.NamedEnums.aerial_fishing_shop_prices
 import org.rsmod.api.enums.NamedEnums.fishing_extra_fish_chances
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
@@ -77,13 +76,11 @@ constructor(
     private val fishes: List<HunterAerialFishRow> =
         HunterAerialFishRow.all().sortedByDescending { it.roll }
     private val bluegill = HunterAerialFishRow.getRow("dbrow.hunter_aerial_fish_bluegill")
-    private val prices: Map<Int, Int?> =
-        aerial_fishing_shop_prices.associate { it.key.id to it.value }
     private val extraFishChances: Map<String, Int> =
         fishing_extra_fish_chances.filterValuesNotNull().associate { it.key.internalName to it.value }
 
     override fun ScriptContext.startup() {
-        shopOps.costOf(CURRENCY) { type -> prices[type.id] ?: type.cost.coerceAtLeast(1) }
+        shopOps.costOf(CURRENCY) { it.cost.coerceAtLeast(1) }
         onOpNpc1(ALRY) { startDialogue(it.npc) { alry() } }
         onOpNpc3(ALRY) { openShop() }
         onOpNpc4(ALRY) { startDialogue(it.npc) { getBird() } }
@@ -610,7 +607,7 @@ constructor(
         const val ALRY = "npc.fishing_npc_angler"
         const val SPOT = "npc.fishing_spot_aerial"
         const val FRENZIED_SPOT = "npc.fishing_spot_aerial_large"
-        const val SHOP_INV = "inv.aerial_fishing_pearl_shop"
+        const val SHOP_INV = "inv.smithing_mithril_claws"
         const val SHOP_TITLE = "Alry the Angler's Angling Accessories"
         const val CURRENCY = "currency.molch_pearl"
         const val BIRD_GLOVE = "obj.aerial_fishing_gloves_bird"
@@ -630,7 +627,9 @@ constructor(
         const val SPIRIT_FLAKES = "obj.spirit_flakes"
         const val WHOLE_FISH_TOGGLE = "varbit.aerial_fishing_whole_fish_toggle"
         const val WHOLE_FISH_PAID = "varbit.aerial_fishing_whole_fish_toggle_paid"
-        const val OFFCUT_CATCHES = "varp.aerial_fishing_offcut_catches"
+
+        // UNVERIFIED: the varbit counts the catches an offcut lasts (its name, 3 at a login).
+        const val OFFCUT_CATCHES = "varbit.aerial_fishing_catch"
         const val RETURN_QUEUE = "queue.hunter_aerial_return"
         const val CUT_QUEUE = "queue.hunter_aerial_cut"
 
