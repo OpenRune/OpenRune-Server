@@ -1,6 +1,5 @@
 [[inventory]]
 isServerOnly = true
-# UNVERIFIED: Alry's shop with Barbarian Training (nine slots, next to the shop without it).
 id = "inv.smithing_mithril_claws"
 name = "Alry the Angler's Angling Accessories"
 

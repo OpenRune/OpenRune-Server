@@ -620,6 +620,8 @@ constructor(
         const val ALRY = "npc.fishing_npc_angler"
         const val SPOT = "npc.fishing_spot_aerial"
         const val FRENZIED_SPOT = "npc.fishing_spot_aerial_large"
+
+        // UNVERIFIED: Alry's shop with Barbarian Training (nine slots, next to the shop without it).
         const val SHOP_INV = "inv.smithing_mithril_claws"
         const val SHOP_TITLE = "Alry the Angler's Angling Accessories"
         const val CURRENCY = "currency.molch_pearl"
