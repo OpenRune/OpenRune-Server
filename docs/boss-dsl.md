@@ -7,8 +7,7 @@ DSL doesn't express cleanly is written in Kotlin and plugged in with `external(.
 the `BossDeps` helpers.
 
 Code paths below are relative to `api/bosses/src/main/kotlin/org/rsmod/api/bosses/` unless they
-start with `content/`. The code is the source of truth; recent and planned API changes are
-tracked in `docs/boss-dsl-api-changes.md`.
+start with `content/`. The code is the source of truth.
 
 ## Contents
 
@@ -2342,7 +2341,7 @@ at that moment; the validator does not check handler names. Registering the same
 silently replaces the earlier handler, and the registry is a singleton shared by all bosses, so
 prefix names with the boss (`"kril."`, `"td."`, `"scurrius."`).
 
-When to use an external instead of changing the DSL (see `docs/boss-dsl-api-changes.md`): if a
+When to use an external instead of changing the DSL: if a
 mechanic doesn't fit the DSL cleanly, or fitting it would need a large or risky API change, write
 it as an external handler. Promote it to the DSL when a second boss needs the same thing. Typical
 externals today: pathing (`walkTo` in Scurrius), stat drains and bespoke damage (Kril, Amoxliatl),

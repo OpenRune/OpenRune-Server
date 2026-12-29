@@ -1,6 +1,6 @@
 # OpenRune-Server — Agent Guide
 
-OSRS-compatible game server (revision 240.2), Kotlin, modular fork of RSMod/Alter.
+OSRS-compatible game server (revision 243), Kotlin, modular fork of RSMod/Alter.
 Gameplay ships as auto-loaded plugins in `content/` — core engine code rarely needs
 touching.
 
@@ -228,13 +228,13 @@ How custom interfaces flow through the stack.
 
 Server side (Kotlin):
 
-- Interface layouts are declared with the `buildInterface()` DSL inside a content
-  module's `-pack` submodule: internal name, width/height, nested layers, text,
-  fonts, scrollbars, and IfEvent click masks. The reference example in this repo is
-  `content/other/spawn/pack/src/main/kotlin/org/rsmod/content/other/spawn/pack/SpawnInterface.kt`
-  — a full 512x334 window with title bar, search bar, button row, scrollable grid
-  and scrollbar, with the layout expressed as named constants; copy its structure.
-  `content/other/toolbelt/pack/.../ToolbeltInterface.kt` is a second, smaller example.
+- Interface layouts are `.if3` files in a content module's `-pack` submodule, under
+  `src/main/resources/pack/interfaces/`: the interface's name, width and height, then
+  its components with type, parent, position, size, text, font and options. The
+  reference example in this repo is
+  `content/other/spawn/pack/src/main/resources/pack/interfaces/spawn_menu.if3`
+  — a full 512x334 window with border, search bar, button row, scrollable grid and
+  scrollbar; copy its structure.
 - Open/close with the player UI API (`ifOpenMainSidePair` and friends); react with
   `onIfOpen("interface.bankside")` / `onIfClose(...)` in a `PluginScript`.
 - The server drives client behaviour with
@@ -322,7 +322,7 @@ are below so you rarely need to look things up.
 
 ### Standard sizes and metrics
 
-Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client:
+Baseline numbers, taken from this repo's `spawn_menu.if3` and the OSRS client:
 
 - Full-screen modal window: **512x334** (the fixed-mode viewport; never exceed it —
   it must also be checked in resizable mode).
@@ -339,16 +339,15 @@ Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client
 - Title bar top-center and close button top-right come free from the frame
   component's CS2 — never place them manually. Keep consistent inner padding from
   the frame; scrollable lists sit flush against their scrollbar on the right.
-- Express layout as named constants derived from each other (see
-  `SpawnInterface.kt`: `CONTENT_W = WIDTH - INSET * 2`,
-  `GRID_W = CONTENT_W - SCROLLBAR_W - SCROLLBAR_GAP`) so spacing stays consistent
-  when sizes change.
+- Derive positions and sizes from the metrics above so spacing stays consistent when
+  sizes change. In `spawn_menu.if3` the content is 492px wide (512 - 2 * 10) and the
+  grid 474px (492 - 16 - 2).
 - Verify with `screenshot {interfaceId}` + `dump_interface` against an existing
   Jagex interface of the same shape — bounds, spacing and colors should match.
 
 ## Config
 
-- `game.yml`: name, `game-port: 43594`, `revision: 240.2`, environment, world id,
+- `game.yml`: name, `game-port: 43594`, `revision: 243`, environment, world id,
   central-server link (PostgreSQL). `game.example.yml` documents extra keys, e.g.
   `gameplay.quest-requirements.mode` (`assume-completed` / `respect-progress` /
   `virtual-completions`) and remote central config.

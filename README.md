@@ -111,7 +111,7 @@ The [OpenRune-Developer-Tools](https://github.com/OpenRune/OpenRune-Developer-To
 
 CI can produce a self-contained `openrune-server-release.zip` with `server.jar`, `game.yml`, and compiled `.data/`. Pushes to `production` publish automatically; other branches can be built manually from **Actions → Release Server**.
 
-See [.github/docs/RELEASE_CI.md](.github/docs/RELEASE_CI.md) for what the workflow does, how to run it manually, and how to build from `production` vs `main`/feature branches.
+See [docs/RELEASE_CI.md](docs/RELEASE_CI.md) for what the workflow does, how to run it manually, and how to build from `production` vs `main`/feature branches.
 
 ## 🗺️ Project Planning
 - Public roadmap and task board: [OpenRune Server Trello](https://trello.com/b/A0LefFDs/later).
