@@ -8,8 +8,8 @@ import dev.openrune.types.varp.baseVar
 import dev.openrune.types.varp.bits
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import org.rsmod.api.enums.HunterEnums.hunter_stymphike_loot
 import org.rsmod.api.config.Constants
+import org.rsmod.api.enums.HunterEnums.hunter_stymphike_loot
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.output.ChatType
