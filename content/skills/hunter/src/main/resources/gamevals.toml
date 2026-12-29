@@ -25,21 +25,21 @@ hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
 hunter_trap_creature_letvek = 41483
 hunter_trap_creature_white_rabbit = 40387
-hunter_aerial_fish_greater_siren = 63427
-hunter_aerial_fish_mottled_eel = 63419
-hunter_aerial_fish_common_tench = 63341
-hunter_aerial_fish_bluegill = 63340
-shop_currency_molch_pearl = 63339
+hunter_aerial_fish_greater_siren = 52918
+hunter_aerial_fish_mottled_eel = 46129
+hunter_aerial_fish_common_tench = 43593
+hunter_aerial_fish_bluegill = 51139
+shop_currency_molch_pearl = 48368
 
 [gamevals.timer]
 hunter_traps = 436
 
 [gamevals.queue]
-hunter_aerial_return = 65510
-hunter_aerial_cut = 65512
+hunter_aerial_return = 44282
+hunter_aerial_cut = 30148
 
 [gamevals.currency]
-molch_pearl = 65532
+molch_pearl = 40437
 
 [gamevals.enum]
 hunter_trap_limits = 65442
