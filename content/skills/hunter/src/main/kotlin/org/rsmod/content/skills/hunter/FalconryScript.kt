@@ -116,8 +116,7 @@ constructor(
                 choice2("Actually, I'd like to keep trying a little longer.", false, "I think I'll leave it for now.", true)
             if (!leave) {
                 chatPlayer(neutral, "Actually, I'd like to keep trying a little longer.")
-                // UNVERIFIED: Matthias says it (the transcript has it as the player's)
-                chatNpc(neutral, "Ok then, just come talk to me when you're done.")
+                chatPlayer(neutral, "Ok then, just come talk to me when you're done.")
                 return
             }
             chatPlayer(neutral, "I think I'll leave it for now.")

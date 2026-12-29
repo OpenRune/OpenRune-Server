@@ -220,18 +220,22 @@ constructor(
         if (find != null) {
             // UNVERIFIED: the words for the snow and the sand (guess; the wiki quotes the bush's)
             mes("The noose catches on something; you drag out from the ${area.spotGround}...an old boot!")
-            invAddOrDrop(objRepo, find.obj, reveal = Int.MAX_VALUE)
+            // UNVERIFIED: with no room the boot is discarded (guess; the wiki has it of what is in excess in falconry)
+            invAdd(inv, find.obj)
             return
         }
         // UNVERIFIED: the words on a normal world (Leagues capture of the polar kebbit only; the others as it)
         mes("You manage to noose a ${area.name} that is hiding in the ${area.spotNoun}.")
         // UNVERIFIED: the loot's order (Leagues capture of the polar kebbit only; the others as it)
-        // UNVERIFIED: it falls when there is no room, and no one else sees it (guess from falconry)
+        // UNVERIFIED: with no room the meat falls for its hunter alone, the rest is discarded and its bones alone listed (guess from falconry)
+        val listed = mutableListOf<Pair<String, Int>>()
         for (obj in area.loot) {
-            if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj, reveal = Int.MAX_VALUE)
+            val kept = bones.crush(player, obj) || pouchHunted(obj) || invAdd(inv, obj).success
+            if (!kept && obj == RAW_MEAT) invAddOrDrop(objRepo, obj, reveal = Int.MAX_VALUE)
+            if (kept || obj == RAW_MEAT || obj == HunterBones.BONES) listed += obj to 1
         }
         // UNVERIFIED: a catch is sent, its meat too, and an old boot is not (guess from the bird snares)
-        lootTracker.track(player, LOOT_SOURCE, area.loot.map { it to 1 })
+        lootTracker.track(player, LOOT_SOURCE, listed)
         soundSynth(CATCH_SYNTH)
         statAdvance(HUNTER, area.xp)
     }
@@ -298,6 +302,7 @@ constructor(
         const val HUNTER = "stat.hunter"
         const val NOOSE_WAND = "obj.noose_wand"
         const val RING_OF_PURSUIT = "obj.ring_of_pursuit"
+        const val RAW_MEAT = "obj.spit_raw_beast_meat"
         const val PURSUIT_USES = "varp.ring_of_pursuit_uses"
 
         // UNVERIFIED: the four sounds on a normal world (Leagues capture of the polar kebbit only; the others as it)

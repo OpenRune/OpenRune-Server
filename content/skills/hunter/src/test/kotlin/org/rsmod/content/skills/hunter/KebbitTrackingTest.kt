@@ -43,10 +43,10 @@ class KebbitTrackingTest {
         repeat(2) { f.call(script, "attack", area, area.spotCoords.getValue(segment.a)) }
     }
 
-    private fun count(obj: String): Long {
-        val ground = registry.findAll(f.player.coords).filter { it.type == InvObj(obj, 1).id }
-        return f.total(obj) + ground.sumOf { it.count.toLong() }
-    }
+    private fun count(obj: String): Long = f.total(obj) + onGround(obj)
+
+    private fun onGround(obj: String): Long =
+        registry.findAll(f.player.coords).filter { it.type == InvObj(obj, 1).id }.sumOf { it.count.toLong() }
 
     private fun assertOneCatch() {
         val boots = count(BOOT)
@@ -61,10 +61,13 @@ class KebbitTrackingTest {
     }
 
     @Test
-    fun `a full inventory drops the loot and keeps what it held`() {
+    fun `a full inventory drops the meat once, discards the rest and keeps what it held`() {
         f.fill()
         attackTwice()
-        assertOneCatch()
+        val caught = if ("an old boot" in f.output()) 0L else 1L
+        assertEquals(caught, onGround(KebbitTrackingScript.RAW_MEAT))
+        assertEquals(caught, registry.findAll(f.player.coords).count().toLong())
+        for (obj in area.loot + BOOT) assertEquals(0L, f.total(obj))
         assertTrue(registry.findAll(f.player.coords).all { it.neverBecomesPublic })
         assertEquals(28L, count("obj.bronze_dagger"))
     }
