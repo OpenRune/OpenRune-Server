@@ -97,7 +97,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.climb(rocks: BoundLocInfo) {
-        arriveDelay()
         val down = coords.z > rocks.coords.z
         faceSquare(rocks.coords)
         delay(1)
