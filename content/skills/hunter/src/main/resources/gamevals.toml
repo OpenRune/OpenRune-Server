@@ -39,10 +39,7 @@ impling_spawn_mid = 63445
 impling_spawn_high = 63439
 impling_spawn_high_puro_puro = 63438
 impling_points_gielinor = 63437
-impling_points_gielinor_low = 63346
-impling_points_puro_puro_high = 63345
-impling_points_puro_puro_mid = 63344
-impling_points_puro_puro_low = 63343
+impling_points_prifddinas = -1
 impling_type_baby = 60152
 impling_type_young = 60153
 impling_type_gourmet = 60154
@@ -88,9 +85,7 @@ ii_exchange_costs = 2752
 imp_box_refusals = 65446
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
-butterfly_restored_stats = 65443
 crystal_impling_npcs = 65454
-crystal_impling_spots = 65453
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751

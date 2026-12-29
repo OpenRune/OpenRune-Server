@@ -6,6 +6,7 @@ import dev.openrune.types.NpcServerType
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
@@ -16,7 +17,9 @@ import org.rsmod.api.table.ImplingSpawnPointsRow
 import org.rsmod.api.table.ImplingSpawnTablesRow
 import org.rsmod.api.table.ImplingTypesRow
 import org.rsmod.api.table.hunter.HunterImplingRulesRow
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.PURO_PURO
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -28,6 +31,8 @@ constructor(
     private val npcRepo: NpcRepository,
     private val worldRepo: WorldRepository,
     private val random: GameRandom,
+    private val npcList: NpcList,
+    private val areas: AreaChecker,
 ) : PluginScript() {
     private var tick = 0
 
@@ -38,32 +43,30 @@ constructor(
     }
 
     private fun tick() {
-        if (tick == 0) startPuroPuro()
         if (tick % CYCLE_TICKS == 0) startCycle()
         tick++
     }
 
-    private fun startPuroPuro() {
-        add(HIGH_PURO_PURO, points(PURO_PURO_HIGH), Int.MAX_VALUE)
-        add(MID, points(PURO_PURO_MID), Int.MAX_VALUE)
-        add(LOW, points(PURO_PURO_LOW), Int.MAX_VALUE)
-    }
-
     private fun startCycle() {
-        val spots = points(GIELINOR)
+        npcList.filter { it.isFixedInGielinor() && it.isVisible && it.isNotDelayed }.forEach(::restart)
+        val spots = ImplingSpawnPointsRow.getRow(GIELINOR).spots
         val rolls = random.of(MIN_ROLLS, MAX_ROLLS)
-        add(HIGH, List(HIGH_ROLLS) { random.pick(spots) }, CYCLE_TICKS)
-        add(MID, List(rolls) { random.pick(spots) }, CYCLE_TICKS)
-        add(LOW, List(rolls * 2) { random.pick(spots) } + points(GIELINOR_LOW), CYCLE_TICKS)
+        add(HIGH, List(HIGH_ROLLS) { random.pick(spots) })
+        add(MID, List(rolls) { random.pick(spots) })
+        add(LOW, List(rolls * 2) { random.pick(spots) })
     }
 
-    private fun add(table: String, spots: List<CoordGrid>, duration: Int) {
+    private fun Npc.isFixedInGielinor(): Boolean =
+        respawns && type.id == ImplingSpawnTablesRow.getRow(LOW).precursor.id && !areas.inArea(PURO_PURO, spawnCoords)
+
+    private fun add(table: String, spots: List<CoordGrid>) {
         val precursor = ImplingSpawnTablesRow.getRow(table).precursor
-        for (coords in spots) {
-            val npc = Npc(precursor, coords)
-            npc.aiTimer(INVISIBLE_TICKS)
-            npcRepo.add(npc, duration)
-        }
+        for (coords in spots) npcRepo.add(Npc(precursor, coords), CYCLE_TICKS)
+    }
+
+    internal fun restart(npc: Npc) {
+        npc.aiTimer(npc.type.timer)
+        npcRepo.despawn(npc, RESTART_TICKS)
     }
 
     private fun pick(table: ImplingSpawnTablesRow): NpcServerType {
@@ -90,12 +93,9 @@ constructor(
         worldRepo.soundArea(npc, GIGGLE_SYNTH, radius = GIGGLE_SOUND_RADIUS)
     }
 
-    private fun points(row: String): List<CoordGrid> = ImplingSpawnPointsRow.getRow(row).spots
-
     internal companion object {
         private val RULES = HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules")
         val CYCLE_TICKS: Int get() = RULES.cycleTicks
-        val INVISIBLE_TICKS: Int get() = RULES.invisibleTicks
         val HIGH_ROLLS: Int get() = RULES.highRolls
         val MIN_ROLLS: Int get() = RULES.minRolls
         val MAX_ROLLS: Int get() = RULES.maxRolls
@@ -103,12 +103,8 @@ constructor(
         const val LOW = "dbrow.impling_spawn_low"
         const val MID = "dbrow.impling_spawn_mid"
         const val HIGH = "dbrow.impling_spawn_high"
-        const val HIGH_PURO_PURO = "dbrow.impling_spawn_high_puro_puro"
         const val GIELINOR = "dbrow.impling_points_gielinor"
-        const val GIELINOR_LOW = "dbrow.impling_points_gielinor_low"
-        const val PURO_PURO_HIGH = "dbrow.impling_points_puro_puro_high"
-        const val PURO_PURO_MID = "dbrow.impling_points_puro_puro_mid"
-        const val PURO_PURO_LOW = "dbrow.impling_points_puro_puro_low"
+        const val RESTART_TICKS = 1
 
         const val SMOKE_PUFF = "spotanim.ii_smokepuff_spotanim"
         const val SMOKE_HEIGHT = 124

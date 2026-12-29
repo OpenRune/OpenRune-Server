@@ -22,23 +22,3 @@ valueType = "NPC"
 14 = "npc.ii_impling_type_12_xander"
 15 = "npc.ii_impling_type_12_steveo"
 16 = "npc.ii_impling_type_12_stewie"
-
-[[enum]]
-isServerOnly = true
-id = "enum.crystal_impling_spots"
-keyType = "INT"
-valueType = "COORDGRID"
-
-[enum.values]
-0 = 53909477
-1 = 54187929
-2 = 52598750
-3 = 52647841
-4 = 53041110
-5 = 54204389
-6 = 53090206
-7 = 52664289
-8 = 53909409
-9 = 52991928
-10 = 53090280
-11 = 52991985

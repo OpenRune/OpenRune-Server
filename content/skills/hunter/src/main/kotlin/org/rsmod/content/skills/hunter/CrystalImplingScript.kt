@@ -15,11 +15,11 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.table.ImplingSpawnPointsRow
 import org.rsmod.api.table.hunter.HunterCrystalImplingRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NpcUid
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -55,8 +55,7 @@ constructor(
         if (slot == lastSlot) return
         lastSlot = slot
         current.resolve(npcList)?.let { npcRepo.del(it, Int.MAX_VALUE) }
-        val npc = Npc(PRECURSOR, SPOTS[random.of(SPOTS.size)])
-        npc.aiTimer(VISIBLE_AFTER_MINUTES * TICKS_PER_MINUTE)
+        val npc = Npc(PRECURSOR, random.pick(ImplingSpawnPointsRow.getRow(SPOTS).spots))
         npcRepo.add(npc, Int.MAX_VALUE)
         current = npc.uid
     }
@@ -68,16 +67,13 @@ constructor(
         val JAR: String get() = ROW.jar.internalName
         const val PRECURSOR = "npc.ii_impling_type_12_precursor"
         const val HALF_HOUR_SECONDS = 1800
-        const val TICKS_PER_MINUTE = 100
-        val VISIBLE_AFTER_MINUTES: Int get() = ROW.visibleAfterMinutes
+        const val SPOTS = "dbrow.impling_points_prifddinas"
 
         val NET_CHANCE: Pair<Int, Int> get() = ROW.netLow to ROW.netHigh
         val BONUS_CHANCE: Pair<Int, Int> get() = ROW.bonusLow to ROW.bonusHigh
 
         val NAMES: List<String> =
             enum<Int, NpcServerType>("crystal_impling_npcs").backing.values.map { checkNotNull(it).internalName }
-
-        val SPOTS: List<CoordGrid> = enum<Int, CoordGrid>("crystal_impling_spots").backing.values.map { checkNotNull(it) }
 
         private fun npcType(name: String): NpcServerType =
             checkNotNull(ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)))

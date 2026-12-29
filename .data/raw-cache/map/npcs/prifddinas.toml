@@ -39,10 +39,6 @@ npc = "npc.farming_tools_leprechaun"
 coords = "0_51_95_31_25"
 
 [[spawn]]
-npc = "npc.ii_impling_type_12_precursor"
-coords = "0_51_95_44_37"
-
-[[spawn]]
 npc = "npc.ilfeen_prif"
 coords = "0_50_94_37_56"
 

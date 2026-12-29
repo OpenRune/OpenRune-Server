@@ -66,56 +66,20 @@ object ImplingSpawnTable {
             CoordGrid(3160, 2488, 0),
         )
 
-    private val GIELINOR_LOW =
+    private val PRIFDDINAS =
         listOf(
-            CoordGrid(1705, 3483, 0),
-            CoordGrid(2354, 3608, 0),
-            CoordGrid(2279, 3188, 0),
-            CoordGrid(2455, 3084, 0),
-            CoordGrid(2567, 3384, 0),
-            CoordGrid(2784, 3463, 0),
-            CoordGrid(2967, 3411, 0),
-            CoordGrid(3093, 3238, 0),
-            CoordGrid(3283, 3428, 0),
-            CoordGrid(3278, 3155, 0),
-            CoordGrid(2481, 4442, 0),
-        )
-
-    private val PURO_PURO_HIGH =
-        listOf(
-            CoordGrid(2576, 4336, 0),
-            CoordGrid(2610, 4301, 0),
-        )
-
-    private val PURO_PURO_MID =
-        listOf(
-            CoordGrid(2569, 4342, 0),
-            CoordGrid(2591, 4339, 0),
-            CoordGrid(2616, 4343, 0),
-            CoordGrid(2578, 4334, 0),
-            CoordGrid(2605, 4334, 0),
-            CoordGrid(2572, 4321, 0),
-            CoordGrid(2610, 4320, 0),
-            CoordGrid(2575, 4306, 0),
-            CoordGrid(2591, 4301, 0),
-            CoordGrid(2605, 4306, 0),
-            CoordGrid(2570, 4297, 0),
-            CoordGrid(2617, 4295, 0),
-        )
-
-    // UNVERIFIED: the ten tiles (read from the map on the wiki)
-    private val PURO_PURO_LOW =
-        listOf(
-            CoordGrid(2570, 4332, 0),
-            CoordGrid(2585, 4340, 0),
-            CoordGrid(2603, 4340, 0),
-            CoordGrid(2615, 4333, 0),
-            CoordGrid(2574, 4322, 0),
-            CoordGrid(2609, 4322, 0),
-            CoordGrid(2578, 4299, 0),
-            CoordGrid(2589, 4299, 0),
-            CoordGrid(2598, 4302, 0),
-            CoordGrid(2614, 4308, 0),
+            CoordGrid(3290, 6117, 0),
+            CoordGrid(3307, 6041, 0),
+            CoordGrid(3210, 6110, 0),
+            CoordGrid(3213, 6049, 0),
+            CoordGrid(3237, 6102, 0),
+            CoordGrid(3308, 6117, 0),
+            CoordGrid(3240, 6046, 0),
+            CoordGrid(3214, 6113, 0),
+            CoordGrid(3290, 6049, 0),
+            CoordGrid(3234, 6072, 0),
+            CoordGrid(3240, 6120, 0),
+            CoordGrid(3234, 6129, 0),
         )
 
     fun spawnTables() =
@@ -185,9 +149,6 @@ object ImplingSpawnTable {
             column("spots", SPOTS, VarType.COORDGRID)
 
             row("dbrow.impling_points_gielinor") { column(SPOTS, GIELINOR.map { it.packed }) }
-            row("dbrow.impling_points_gielinor_low") { column(SPOTS, GIELINOR_LOW.map { it.packed }) }
-            row("dbrow.impling_points_puro_puro_high") { column(SPOTS, PURO_PURO_HIGH.map { it.packed }) }
-            row("dbrow.impling_points_puro_puro_mid") { column(SPOTS, PURO_PURO_MID.map { it.packed }) }
-            row("dbrow.impling_points_puro_puro_low") { column(SPOTS, PURO_PURO_LOW.map { it.packed }) }
+            row("dbrow.impling_points_prifddinas") { column(SPOTS, PRIFDDINAS.map { it.packed }) }
         }
 }

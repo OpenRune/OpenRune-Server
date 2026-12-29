@@ -28,6 +28,7 @@ constructor(
     private val loot: ImplingLootScript,
     private val worldQueues: WorldQueueList,
     private val areas: AreaChecker,
+    private val spawns: ImplingSpawns,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (impling in ImplingTypesRow.all()) {
@@ -136,10 +137,7 @@ constructor(
 
     private fun removeCaught(npc: Npc, impling: ImplingTypesRow) {
         when {
-            npc.transmog != null -> {
-                npc.aiTimer(ImplingSpawns.INVISIBLE_TICKS)
-                npcRepo.despawn(npc, PRECURSOR_RESPAWN_TICKS)
-            }
+            npc.transmog != null -> spawns.restart(npc)
             npc.respawns -> npcRepo.despawn(npc, impling.respawnTicks)
             else -> npcRepo.del(npc, Int.MAX_VALUE)
         }
@@ -163,7 +161,6 @@ constructor(
         const val SWING_TICKS = 4
         const val CAUGHT_TICKS = 2
         const val FLEE_TICKS = 2
-        const val PRECURSOR_RESPAWN_TICKS = 1
 
         fun ProtectedAccess.rollChance(low: Int, high: Int): Boolean =
             random.of(256) < GuildHunterOutfit.applyTo(catchChance256(low, high, stat(HUNTER)), player)

@@ -1,9 +1,8 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.StatType
-import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.area.checker.AreaChecker
@@ -255,7 +254,8 @@ constructor(
         const val EFFECT_HEAL = 1
         const val EFFECT_RESTORE = 2
 
+        private val NOT_RESTORED = setOf(HITPOINTS, "stat.prayer", "stat.sailing")
         private val RESTORED_STATS: List<String> =
-            enum<Int, StatType>("butterfly_restored_stats").backing.values.map { checkNotNull(it).internalName }
+            ServerCacheManager.getStats().values.map { it.internalName }.filter { it !in NOT_RESTORED }
     }
 }
