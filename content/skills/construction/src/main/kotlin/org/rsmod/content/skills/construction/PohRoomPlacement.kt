@@ -30,9 +30,9 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.forEachRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAdjacentRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
-import org.rsmod.content.skills.construction.PohInstance.Companion.relocateRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.removeRoomFromGrid
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
+import org.rsmod.content.skills.construction.PohRoomMoves.stairsConnectUpward
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocInfo
@@ -541,112 +541,19 @@ constructor(
             if (gridX !in 0 until GRID_SIZE || gridZ !in 0 until GRID_SIZE) {
                 mes("You can't move a room there."); openViewer(reset = true); return
             }
-            if (hasRoom(player, gridX, gridZ, level)) {
-                mes("There is already a room there."); openViewer(reset = true); return
-            }
-
-            val roomRow = PohDefinitions.roomsByRoomType[room.roomType]
-            if (roomRow != null) {
-                floorRestrictionError(level, roomRow)?.let { mes(it); openViewer(reset = true); return }
-            }
-
-            if (level == 2) {
-                if (!hasRoom(player, gridX, gridZ, 1)) {
-                    mes("This room requires a supporting room below."); openViewer(reset = true); return
-                }
-            }
-
-            if (level == 2 && gridX == room.cellX && gridZ == room.cellZ && room.level == 1) {
-                mes("You can't move it above itself. It would fall down."); openViewer(reset = true); return
-            }
-
-            if (room.level == 1 && hasRoom(player, room.cellX, room.cellZ, room.level + 1)) {
-                if (!stairsConnectUpward(player, room.level, room.cellX, room.cellZ)) {
-                    mes("That room is supporting something else, so it can't be moved.")
-                    openViewer(reset = true); return
-                }
+            PohRoomMoves.refusal(player, room, gridX, gridZ, level)?.let {
+                mes(it); openViewer(reset = true); return
             }
 
             val sizeMsg = houseSizeCheck(gridX, gridZ, level)
             if (sizeMsg != null) { mes(sizeMsg); openViewer(reset = true); return }
 
-            moveRoomColumn(room, gridX, gridZ, level, newRotation)
+            PohRoomMoves.move(player, room, gridX, gridZ, level, newRotation)
         } else {
             setRoomGrid(player, room.cellX, room.cellZ, room.level, room.roomType, newRotation)
         }
 
         rebuildHouse()
-    }
-
-    private fun ProtectedAccess.moveRoomColumn(
-        room: RoomRef, destX: Int, destZ: Int, destLevel: Int, newRotation: Int,
-    ) {
-
-        val linkedBelow = findLinkedRoom(player, room.cellX, room.cellZ, room.level - 1, room)
-        val linkedAbove = findLinkedRoom(player, room.cellX, room.cellZ, room.level + 1, room)
-
-        relocateRoom(
-            player, room.cellX, room.cellZ, room.level,
-            destX, destZ, destLevel, room.roomType, newRotation,
-        )
-        migrateRoomContents(room.level, room.cellX, room.cellZ, destLevel, destX, destZ)
-
-        if (linkedBelow != null) {
-            relocateRoom(
-                player, linkedBelow.cellX, linkedBelow.cellZ, linkedBelow.level,
-                destX, destZ, destLevel - 1, linkedBelow.roomType, newRotation,
-            )
-            migrateRoomContents(linkedBelow.level, linkedBelow.cellX, linkedBelow.cellZ, destLevel - 1, destX, destZ)
-        }
-
-        if (linkedAbove != null) {
-            relocateRoom(
-                player, linkedAbove.cellX, linkedAbove.cellZ, linkedAbove.level,
-                destX, destZ, destLevel + 1, linkedAbove.roomType, newRotation,
-            )
-            migrateRoomContents(linkedAbove.level, linkedAbove.cellX, linkedAbove.cellZ, destLevel + 1, destX, destZ)
-        }
-    }
-
-    private fun ProtectedAccess.migrateRoomContents(
-        fromLevel: Int, fromX: Int, fromZ: Int, toLevel: Int, toX: Int, toZ: Int,
-    ) {
-        if (fromLevel == toLevel && fromX == toX && fromZ == toZ) return
-        val prefix = "${fromLevel}_${fromX}_${fromZ}_"
-
-        val furniture = PohBuildingMode.getSavedFurniture(player).filterKeys { it.startsWith(prefix) }
-        for ((key, rowId) in furniture) {
-            val h = key.removePrefix(prefix).toIntOrNull() ?: continue
-            PohBuildingMode.removeFurniture(player, fromLevel, fromX, fromZ, h)
-            PohBuildingMode.saveFurniture(player, toLevel, toX, toZ, h, rowId)
-        }
-
-        PohPortalDestinations.move(player, prefix, "${toLevel}_${toX}_${toZ}_")
-
-        val overlays = PohBuildingMode.getStairOverlays(player).filterKeys { it.startsWith(prefix) }
-        for ((key, rowId) in overlays) {
-            val h = key.removePrefix(prefix).toIntOrNull() ?: continue
-            PohBuildingMode.removeStairOverlay(player, fromLevel, fromX, fromZ, h)
-            PohBuildingMode.saveStairOverlay(player, toLevel, toX, toZ, h, rowId)
-        }
-    }
-
-    private fun findLinkedRoom(player: Player, cellX: Int, cellZ: Int, level: Int, from: RoomRef): RoomRef? {
-        if (level < 0 || level >= 3) return null
-        val packed = getRoom(player, cellX, cellZ, level)
-        if (packed == 0) return null
-        val lowerLevel = minOf(level, from.level)
-        if (!stairsConnectUpward(player, lowerLevel, cellX, cellZ)) return null
-        return RoomRef(level, cellX, cellZ, packed shr 2, packed and 3)
-    }
-
-    private fun stairsConnectUpward(player: Player, lowerLevel: Int, cellX: Int, cellZ: Int): Boolean {
-        val prefix = "${lowerLevel}_${cellX}_${cellZ}_"
-        val hasOverlay = PohBuildingMode.getStairOverlays(player).keys.any { it.startsWith(prefix) }
-        if (!hasOverlay) return false
-        val packed = getRoom(player, cellX, cellZ, lowerLevel)
-        if (packed == 0) return false
-        return !PohDefinitions.isStairDownRoom(packed shr 2)
     }
 
     private suspend fun ProtectedAccess.commitNewRoom() {
@@ -663,6 +570,9 @@ constructor(
         val gridX = x - 1
         val gridZ = z - 1
 
+        if (hasRoom(player, gridX, gridZ, level)) {
+            mes("There is already a room there."); openViewer(reset = true); return
+        }
         floorRestrictionError(level, roomRow)?.let { mes(it); openViewer(reset = true); return }
         if (level == 2) {
             if (!hasRoom(player, gridX, gridZ, 1)) {
@@ -702,23 +612,6 @@ constructor(
     }
 
     private fun maximumHouseDimensions(): Int = 7
-
-    private fun isUndergroundRoom(roomRow: PohRoomRow): Boolean {
-        val name = roomRow.name.lowercase()
-        return name.contains("dungeon") || name.contains("oubliette") || name.contains("treasure")
-    }
-
-    private fun floorRestrictionError(level: Int, roomRow: PohRoomRow): String? {
-        if (level == 0) {
-            if (!isUndergroundRoom(roomRow)) return "Only dungeon rooms can be built underground."
-            return null
-        }
-        if (isUndergroundRoom(roomRow)) return "That room can only be built underground."
-        if (level != 1 && roomRow.floorRestriction == 2) return "That room can only be built on ground level."
-        return null
-    }
-
-    private data class RoomRef(val level: Int, val cellX: Int, val cellZ: Int, val roomType: Int, val rotation: Int)
 
     private fun findRoomBySlot(player: Player, slot: Int): RoomRef? {
         var idx = 0
@@ -821,6 +714,21 @@ constructor(
         private const val BONUS_LEVEL_STEPS = 12
         private const val LATE_BONUS_LEVEL_1 = 96
         private const val LATE_BONUS_LEVEL_2 = 99
+
+        private fun isUndergroundRoom(roomRow: PohRoomRow): Boolean {
+            val name = roomRow.name.lowercase()
+            return name.contains("dungeon") || name.contains("oubliette") || name.contains("treasure")
+        }
+
+        internal fun floorRestrictionError(level: Int, roomRow: PohRoomRow): String? {
+            if (level == 0) {
+                if (!isUndergroundRoom(roomRow)) return "Only dungeon rooms can be built underground."
+                return null
+            }
+            if (isUndergroundRoom(roomRow)) return "That room can only be built underground."
+            if (level != 1 && roomRow.floorRestriction == 2) return "That room can only be built on ground level."
+            return null
+        }
 
         internal fun roomLimit(constructionLevel: Int): Int {
             var limit = BASE_ROOM_LIMIT
