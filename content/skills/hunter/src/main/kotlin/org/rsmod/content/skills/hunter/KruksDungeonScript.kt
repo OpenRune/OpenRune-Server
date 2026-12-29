@@ -10,12 +10,13 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.boolVarBit
-import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.player.vars.showVarBit
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onVarChanged
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.hunter.MonkeyTrapScript.Companion.GREEGREE
 import org.rsmod.content.skills.hunter.MonkeyTrapScript.Companion.MM2
@@ -28,14 +29,14 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-private var Player.questProgress by intVarBit(MM2_PROGRESS)
-private var Player.foundWayIn by boolVarBit("varbit.mm2_tracking_kruk")
+private var Player.foundWayIn by boolVarBit(KruksDungeonScript.FOUND_WAY_IN)
 
 class KruksDungeonScript
 @Inject
 constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) : PluginScript() {
     override fun ScriptContext.startup() {
-        onPlayerLogin { player.openAfterQuest() }
+        onPlayerLogin { player.showAssumedQuest() }
+        onVarChanged(MM2_PROGRESS) { if (value >= MM2_COMPLETE) player.foundWayIn = true }
         onOpLoc1("loc.mm2_secret_entrance_revealed") { climb("seq.human_pickupfloor", DUNGEON) }
         onOpLoc1("loc.mm2_secret_lair_exit") { climb("seq.human_reachforladder", JUNGLE_GRASS) }
         onOpLoc1("loc.mm2_maze_exit_rope") { climb("seq.human_reachforladder", MARIM) }
@@ -46,10 +47,10 @@ constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) 
         onArea(TUNNELS) { wrench() }
     }
 
-    private fun Player.openAfterQuest() {
-        if (!hasFinishedQuest()) return
-        if (questProgress < MM2_COMPLETE) questProgress = MM2_COMPLETE
-        foundWayIn = true
+    private fun Player.showAssumedQuest() {
+        if (vars[MM2_PROGRESS] >= MM2_COMPLETE || !hasFinishedQuest()) return
+        showVarBit(MM2_PROGRESS, MM2_COMPLETE)
+        showVarBit(FOUND_WAY_IN, 1)
     }
 
     private fun Player.hasFinishedQuest(): Boolean =
@@ -111,6 +112,8 @@ constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) 
     }
 
     internal companion object {
+        const val FOUND_WAY_IN = "varbit.mm2_tracking_kruk"
+
         // UNVERIFIED: how far the tunnels reach where no greegree can be held (the wiki names the monkeybars, not a tile)
         const val TUNNELS = "area.kruks_dungeon_tunnels"
         const val GREEGREES = "category.greegree"

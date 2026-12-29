@@ -15,7 +15,7 @@ public object VarpSync {
      * Use the [Long] overload for a varp stored in the client's long varp table.
      */
     public fun writeVarp(player: Player, varp: VarpServerType, value: Int) {
-        writeVarp(player.client, varp, value)
+        writeVarp(player.client, varp, player.shownVarBits.over(varp.id, value))
     }
 
     /**

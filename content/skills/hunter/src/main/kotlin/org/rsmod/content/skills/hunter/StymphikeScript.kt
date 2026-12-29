@@ -4,8 +4,6 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.VarBitType
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.varp.baseVar
-import dev.openrune.types.varp.bits
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.config.Constants
@@ -13,9 +11,9 @@ import org.rsmod.api.enums.HunterEnums.hunter_stymphike_loot
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.output.ChatType
-import org.rsmod.api.player.output.VarpSync
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.player.vars.showVarBit
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -83,12 +81,8 @@ constructor(
         QuestRequirements.hasReached(player, BLOOD_MOON_RISES, QUEST_VARBIT, BLOOD_MOON_RISES_COMPLETE)
 
     private fun ProtectedAccess.showQuestOps() {
-        if (!questDone()) return
-        val varbit = checkNotNull(ServerCacheManager.getVarbit(QUEST_VARBIT.asRSCM(RSCMType.VARBIT)))
-        if (vars[QUEST_VARBIT] >= BLOOD_MOON_RISES_COMPLETE) return
-        val mask = ((1 shl (varbit.bits.last - varbit.bits.first + 1)) - 1) shl varbit.bits.first
-        val packed = (player.vars[varbit.baseVar] and mask.inv()) or ((BLOOD_MOON_RISES_COMPLETE shl varbit.bits.first) and mask)
-        VarpSync.writeVarp(player, varbit.baseVar, packed)
+        if (vars[QUEST_VARBIT] >= BLOOD_MOON_RISES_COMPLETE || !questDone()) return
+        player.showVarBit(QUEST_VARBIT, BLOOD_MOON_RISES_COMPLETE)
     }
 
     private fun ProtectedAccess.canHunt(): Boolean {
