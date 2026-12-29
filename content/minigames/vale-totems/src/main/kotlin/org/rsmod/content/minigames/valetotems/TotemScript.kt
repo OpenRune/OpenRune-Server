@@ -57,7 +57,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
             wood == null && logs != null -> build(site, logs)
             wood != null && !site.isCarved(player) && item.gameval in KNIVES -> carve(site)
             wood != null && site.isCarved(player) && isDecoration(item.gameval) ->
-                decorate(site, preferred = item.gameval)
+                decorate(site, preferred = item.gameval, choices = listOf(item.gameval))
             else -> mes("Nothing interesting happens.")
         }
     }
@@ -185,7 +185,11 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
             padLabels = true,
         )
 
-    private suspend fun ProtectedAccess.decorate(site: TotemSite, preferred: String?) {
+    private suspend fun ProtectedAccess.decorate(
+        site: TotemSite,
+        preferred: String?,
+        choices: List<String> = inv.mapNotNull { obj -> obj?.gameval },
+    ) {
         val wood = site.wood(player) ?: return
         if (!site.isCarved(player)) return
         if (site.decorations(player) >= TotemSite.MAX_DECORATIONS) {
@@ -193,7 +197,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
             mesbox("You have already fully decorated the totem.$hint")
             return
         }
-        val item = findDecoration(wood, preferred) ?: return
+        val item = findDecoration(wood, preferred, choices) ?: return
         faceSquare(site.row.totem)
         anim(WORK_SEQ)
         soundSynth("synth.put_down", delay = 20)
@@ -223,10 +227,10 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
     private suspend fun ProtectedAccess.findDecoration(
         wood: ValeTotemsWoodsRow,
         preferred: String?,
+        choices: List<String>,
     ): String? {
         val levels = wood.decorationsGamevals.zip(wood.decorationLevels).toMap()
-        val carried = inv.mapNotNull { obj -> obj?.gameval }
-        val fitting = carried.filter { it in levels }
+        val fitting = choices.filter { it in levels }
         val usable = fitting.filter { levels.getValue(it) <= stat(FLETCHING) }
         if (usable.isNotEmpty()) {
             return if (preferred in usable) preferred else usable.first()
@@ -238,7 +242,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
                     "You need a Fletching level of ${fitting.minOf(levels::getValue)} to decorate " +
                         "the totem with that.",
                 )
-            carried.any(::isDecoration) ->
+            choices.any(::isDecoration) ->
                 mesbox(
                     "You may only add decorations which match the wood used to build the totem.",
                 )

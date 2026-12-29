@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.valetotems
 
 import com.google.inject.AbstractModule
 import com.google.inject.multibindings.Multibinder
+import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.NpcDeathDropHook
 import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
+import org.rsmod.api.player.events.interact.LocUDefaultEvents
 import org.rsmod.api.table.ValeTotemsSpiritsRow
 import org.rsmod.api.table.ValeTotemsWoodsRow
 import org.rsmod.api.testing.GameTestState
@@ -73,6 +75,22 @@ class ValeTotemsTest {
             assertEquals(2, player.inv.count("obj.unstrung_oak_shortbow"))
             assertEquals(1, player.inv.count("obj.willow_shortbow"))
             assertEquals(4 * 51.2, xp(FLETCHING), 0.11)
+        }
+
+    @Test
+    fun GameTestState.`using an item of another wood on the totem takes nothing`() =
+        runTotemTest { valley ->
+            val site = valley.sites.all[0]
+            carveTotem(site, "oak", right = 3)
+            player.inv[0] = InvObj("obj.willow_shortbow")
+            player.inv[1] = InvObj("obj.oak_longbow")
+            val totem = place(site)
+
+            useOn(totem, slot = 0)
+            advance(ticks = 3)
+            assertEquals(0, site.decorations(player))
+            assertEquals(1, player.inv.count("obj.willow_shortbow"))
+            assertEquals(1, player.inv.count("obj.oak_longbow"))
         }
 
     @Test
@@ -180,6 +198,14 @@ class ValeTotemsTest {
     private fun GameTestScope.place(site: TotemSite): BoundLocInfo {
         player.placeAt(site.row.offeringsTile.translateZ(-1))
         return placeMapLoc(site.row.totem, site.row.baseGameval)
+    }
+
+    private fun GameTestScope.useOn(totem: BoundLocInfo, slot: Int) {
+        val type = checkNotNull(ServerCacheManager.getObject(totem.id))
+        val item = checkNotNull(ServerCacheManager.getItem(checkNotNull(player.inv[slot]).id))
+        player.withProtectedAccess {
+            check(eventBus.publish(this, LocUDefaultEvents.OpType(totem, totem, type, item, slot)))
+        }
     }
 
     private fun GameTestScope.xp(stat: String): Double = player.statMap.getFineXP(stat) / 10.0
