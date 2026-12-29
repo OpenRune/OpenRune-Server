@@ -158,6 +158,24 @@ class BoxSnareTrapTest {
     }
 
     @Test
+    fun `a trap laid 3 ticks after the last one stood takes 1 tick, any other 3`() {
+        layer()
+        f.player.inv[2] = InvObj(snare.item, 1)
+        val started = listOf(100, 106, 120)
+        val stood =
+            started.mapIndexed { i, tick ->
+                f.player.currentMapClock = tick
+                f.player.processedMapClock = tick
+                f.player.coords = tile.translate(i, 0)
+                f.run(script, "lay", snare, null)
+                traps.clear()
+                f.player.currentMapClock
+            }
+        assertEquals(listOf(103, 107, 123), stood)
+        assertEquals(0L, f.total(snare.item))
+    }
+
+    @Test
     fun `a laid trap taken from the ground is not set`() {
         layer()
         f.call(script, "lay", snare, null)
