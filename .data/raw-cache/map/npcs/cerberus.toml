@@ -13,7 +13,7 @@ coords = "0_21_19_22_34"
 ## Cerberus entrance
 
 [[spawn]]
-npc = "npc.patchy_the_pirate"
+npc = "npc.keeper_of_keys"
 coords = "0_20_19_30_35"
 
 ## Cerberus entrance End

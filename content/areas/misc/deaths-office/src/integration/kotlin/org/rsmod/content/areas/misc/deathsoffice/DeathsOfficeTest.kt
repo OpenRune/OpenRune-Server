@@ -17,6 +17,7 @@ import org.rsmod.api.player.ui.ifOpenMainModal
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.other.gravestones.GravestoneScript
 import org.rsmod.content.other.gravestones.Gravestones
 import org.rsmod.content.other.gravestones.deathOffice
@@ -350,7 +351,7 @@ class DeathsOfficeTest {
     private fun GameTestScope.quoteTakeAll(fee: Int) {
         player.ifButton(component(TAKE_EVERYTHING))
         advance()
-        val amount = "%,d".format(fee)
+        val amount = fee.formatAmount
         val quote = RunClientScript(
             "clientscript.[clientscript,chatbox_multi_init]".asRSCM(RSCMType.CLIENTSCRIPT),
             listOf("Death will charge $amount coins.", "Pay Death's fee.|Cancel"),

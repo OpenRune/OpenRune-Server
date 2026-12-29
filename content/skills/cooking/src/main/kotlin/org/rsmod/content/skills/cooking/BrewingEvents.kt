@@ -199,7 +199,14 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
 
     private suspend fun ProtectedAccess.addHopsForIngredient(ingredient: String, baseLocId: Int) {
         val brewery = getBreweryFromVat(baseLocId)
-        if (vars[brewery.vatVarbit] != 2) {
+        val vatState = vars[brewery.vatVarbit]
+        // Cider skips water and malt: the apple mush goes straight into an empty vat.
+        if (ingredient == "obj.apple_mush") {
+            if (vatState != 0) {
+                mes("The vat already has something in it.")
+                return
+            }
+        } else if (vatState != 2) {
             mes("The vat isn't ready for ingredients yet.")
             return
         }

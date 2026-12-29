@@ -793,21 +793,23 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | Member | `Effect.Hit` field | Meaning |
 |---|---|---|
 | `damage(expr: DamageExpr)` / `damage(range).roll()` / `damage(range).random()` | `damage` | Required. See "Targets, tiles, conditions and expressions" for damage expressions. |
-| `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `DragonfireElvarg`, `DragonfireVorkath`, `WyvernIce`, `Typeless`. |
+| `type(t: HitType)` | `type` | Required. `Melee`, `Ranged`, `Magic`, `Dragonfire`, `DragonfireMetal`, `DragonfireElvarg`, `DragonfireVorkath`, `DragonfireKing`, `DragonfireKingSpecial`, `WyvernIce`, `Typeless`. |
 | `target = ...` | `target` | Default `CurrentTarget`. `Single` or `Multi` player expression. |
 | `delay = n` | `delay` | Ticks until the hit lands; clamped to at least 1. |
 | `spotanim(spot, height = 0, delay: Int? = null, unlessPraying = false, onAccuracy = false)` | `spotanim`, `spotanimHeight`, `spotanimDelay`, `spotanimUnlessPraying`, `spotanimOnAccuracy` | Graphic on the struck player, by default on a non-zero hit. `onAccuracy` shows it whenever the accuracy roll passes, even on a 0; it needs `damage(Accuracy(...))` and cannot be combined with `unlessPraying`. |
 | `spotanimSound(synth, radius = 1)` | `spotanimSound`, `spotanimSoundRadius` | Area sound at the struck player, played whenever `spotanim` shows and with the same delay. |
 | `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0, or with `onAccuracy` when the accuracy roll fails (uses `spotanimHeight`). |
+| `hitSound(synth)` | `hitSound` | Sound sent to the target when the rolled damage is above 0, timed with the impact. |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
 | `onHit(effect, evenOnMiss = false)` | `onHit`, `onHitEvenOnMiss` | Effect run when the hit lands. |
 | `lifesteal(percent, showHitsplat = false)` | `lifesteal`, `lifestealHitsplat` | Heals the boss for `percent` of the landed damage, optionally with a heal splat. |
 
-`HitType`s `Dragonfire`, `DragonfireMetal` and `WyvernIce` roll through
-`DragonfireProtection.resolveMaxHit` (shields, potions) instead of using the expression directly.
-So do `DragonfireElvarg` and `DragonfireVorkath`, with those two bosses' own caps. Vorkath's prayer
-cap is part of that, so give his breath `penetration(100)` or Protect from Magic blocks it as well.
+The dragonfire `HitType`s and `WyvernIce` roll through `DragonfireProtection.rollDamage` (shields,
+prayer, potions) instead of using the expression directly. Protect from Magic is part of those
+rules, so it never blocks the hit a second time and `penetration` is not needed. With
+`resolveOnImpact`, protection is judged and damage rolled when the projectile lands;
+`DragonfireVorkath` is still judged when it is fired.
 
 Runtime (`applyHit`), for each resolved player:
 
@@ -818,7 +820,7 @@ Runtime (`applyHit`), for each resolved player:
    `lifesteal` are all ignored for hazard hits.
 4. Otherwise `finishNpcHit(npc, delay, type, damage, modifier, penetration)` applies prayer,
    retaliation and the defend anim as a normal npc hit; the miss spotanim is sent if rolled damage
-   is 0 (with `onAccuracy`: if the accuracy roll failed); `onHit`/`lifesteal` are scheduled `delay` ticks later (skipped if the boss has died).
+   is 0 (with `onAccuracy`: if the accuracy roll failed); `onHit`/`lifesteal` run on the tick the hit lands (skipped if the boss has died).
 
 Target resolution: `CurrentTarget` is the interpreter's target; tile-only expressions (`Self`,
 `CurrentTile`, `tile("x")`, ...) resolve to no player, so the hit does nothing. Use
@@ -1904,9 +1906,10 @@ launched (see Effects reference for when that damage lands).
 
 - `NpcMaxHit` uses the ranged formula for `Ranged`, the magic formula for `Magic` and the
   dragonfire types, and the melee formula (with `meleeAttackType`) for `Melee` and `Typeless`.
+  `stats` picks another type's formula.
   `minHit` is clamped into `0..max`.
 - `Accuracy` rolls melee accuracy (using `meleeAttackType`), ranged or magic accuracy by hit type;
-  `Typeless` always lands. `kind = MagicAccuracy` rolls the npc magic attack against the target magic defence regardless of hit type, for typeless magic attacks (Brassican Mage); `kind = MagicalRanged` rolls ranged attack against magic defence.
+  `Typeless` always lands. `kind = MagicAccuracy` rolls the npc magic attack against the target magic defence regardless of hit type, for typeless magic attacks (Brassican Mage); `kind = MagicalRanged` rolls ranged attack against magic defence; `RangedAccuracy` rolls ranged against ranged defence; `RangedMelee` and `MagicalMelee` roll melee attack against ranged and magic defence.
 - Dragonfire hit types (`Dragonfire`, `DragonfireMetal`, `WyvernIce`) discard the rolled value: the
   interpreter takes the expression's maximum (`range.last` for `Roll`, the value for `Fixed`, the
   formula max for `NpcMaxHit`), reduces it with `DragonfireProtection.resolveMaxHit` for the

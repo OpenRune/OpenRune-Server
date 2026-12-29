@@ -178,7 +178,7 @@ constructor(
         }
 
         for (item in result.supplyPile) {
-            dropItem(player, item, dropAt, handling, receiver = null)
+            dropItem(player, item, dropAt, handling, player, reveal = Int.MAX_VALUE)
         }
 
         for (item in dropped) {
@@ -212,6 +212,7 @@ constructor(
         coords: CoordGrid,
         handling: PlayerDeathHandling,
         receiver: Player?,
+        reveal: Int = handling.revealDelay,
     ) {
         val type = getInvObj(item)
         val dropParams =
@@ -224,7 +225,7 @@ constructor(
                     receiver = receiver,
                 ),
                 duration = handling.dropDuration,
-                reveal = handling.revealDelay,
+                reveal = reveal,
             )
 
         val effectiveReceiver =

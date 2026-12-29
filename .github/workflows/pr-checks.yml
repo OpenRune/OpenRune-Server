@@ -97,7 +97,7 @@ jobs:
 
   check-gamevals:
     # Keep this job name stable for the required status check.
-    needs: [formatting, check-revision, gameval-conflicts]
+    needs: [check-revision, gameval-conflicts]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
