@@ -9,10 +9,13 @@ import kotlin.math.min
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.done.hitmark_groups
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.currentInstanceId
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.events.PlayerAttackEvents
+import org.rsmod.api.player.events.PlayerHitpointsChangedEvent
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
@@ -24,6 +27,7 @@ import org.rsmod.api.specials.SpecialAttackManager
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.specials.SpecialAttackRepository
 import org.rsmod.api.specials.combat.MeleeSpecialAttack
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.PathingEntity
@@ -31,25 +35,54 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 
 class AncientGodswordSpecialAttack
-@Inject
-constructor(
+internal constructor(
     private val worldQueues: WorldQueueList,
     private val players: PlayerList,
     private val npcs: NpcList,
-    private val instances: InstanceManager,
+    private val eventBus: EventBus,
+    private val npcInstance: (Npc) -> Long?,
 ) : SpecialAttackMap {
-    private val marks = mutableListOf<Mark>()
+    @Inject
+    constructor(
+        worldQueues: WorldQueueList,
+        players: PlayerList,
+        npcs: NpcList,
+        instances: InstanceManager,
+        eventBus: EventBus,
+    ) : this(
+        worldQueues = worldQueues,
+        players = players,
+        npcs = npcs,
+        eventBus = eventBus,
+        npcInstance = { instances.instanceForNpc(it)?.value },
+    )
+    private val pendingInitialHits = mutableListOf<PendingInitial>()
+    private val pendingSacrificeHits = mutableListOf<PendingSacrifice>()
+    private var listenersRegistered = false
 
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
+        registerImpactListeners()
         val sacrifice = BloodSacrifice(manager)
         registerMelee("obj.ancient_godsword", sacrifice)
         registerMelee("obj.br_ancient_godsword", sacrifice)
+    }
+
+    internal fun registerImpactListeners() {
+        if (listenersRegistered) {
+            return
+        }
+        listenersRegistered = true
+        eventBus.subscribeUnbound(PlayerHitpointsChangedEvent::class.java) {
+            onPlayerHitpointsChanged(this)
+        }
+        eventBus.subscribeUnbound(PlayerAttackEvents.HitImpact::class.java) { onHitImpact(this) }
     }
 
     private inner class BloodSacrifice(private val manager: SpecialAttackManager) :
@@ -88,16 +121,33 @@ constructor(
                     maxHitMultiplier = 1.1,
                 )
             manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            val queuedHit = manager.queueMeleeHit(this, target, damage)
             manager.continueCombat(this, target)
 
-            if (damage > 0) {
-                mark(player, target)
-            }
+            trackInitialHit(player, target, queuedHit)
         }
     }
 
-    private fun mark(attacker: Player, target: PathingEntity) {
+    internal fun trackInitialHit(attacker: Player, target: PathingEntity, queuedHit: Hit) {
+        if (queuedHit.damage <= 0) {
+            return
+        }
+        val pending =
+            PendingInitial(
+                attacker = attacker.uid,
+                targetPlayer = (target as? Player)?.uid,
+                targetNpc = (target as? Npc)?.uid,
+                attackerInstance = attacker.currentInstanceId()?.value,
+                targetInstance = targetInstance(target),
+                lastCoords = target.coords,
+                targetTeleportCount = target.teleportCount,
+                hit = queuedHit,
+            )
+        pendingInitialHits += pending
+        worldQueues.add(PENDING_EXPIRE_TICKS) { pendingInitialHits.remove(pending) }
+    }
+
+    internal fun mark(attacker: Player, target: PathingEntity, remaining: Int = SACRIFICE_TICKS) {
         val mark =
             Mark(
                 attacker = attacker.uid,
@@ -106,29 +156,132 @@ constructor(
                 attackerInstance = attacker.currentInstanceId()?.value,
                 targetInstance = targetInstance(target),
                 lastCoords = target.coords,
+                targetTeleportCount = target.teleportCount,
             )
-        marks += mark
-        watch(mark, SACRIFICE_TICKS)
+        watch(mark, remaining)
     }
+
+    private fun onPlayerHitpointsChanged(event: PlayerHitpointsChangedEvent) {
+        val removed = (event.oldHitpoints - event.newHitpoints).coerceAtLeast(0)
+        pendingInitialHits.firstOrNull { it.hit === event.hit }?.let {
+            it.actualRemoved = removed
+            return
+        }
+        pendingSacrificeHits.firstOrNull { it.hit === event.hit }?.let {
+            it.actualRemoved = removed
+        }
+    }
+
+    private fun onHitImpact(event: PlayerAttackEvents.HitImpact) {
+        val initial = removeMatchingInitial(event)
+        if (initial != null) {
+            val removed = actualRemoved(event.target, event.hit, initial.actualRemoved)
+            if (removed <= 0) {
+                return
+            }
+            val attacker = event.player
+            val target = event.target
+            if (!attacker.isValidTarget() || !alive(target)) {
+                return
+            }
+            val mark =
+                Mark(
+                    attacker = initial.attacker,
+                    targetPlayer = initial.targetPlayer,
+                    targetNpc = initial.targetNpc,
+                    attackerInstance = initial.attackerInstance,
+                    targetInstance = initial.targetInstance,
+                    lastCoords = initial.lastCoords,
+                    targetTeleportCount = initial.targetTeleportCount,
+                )
+            if (cancelled(mark, attacker, target)) {
+                return
+            }
+            mark.lastCoords = target.coords
+            watch(mark, SACRIFICE_TICKS - 1)
+            return
+        }
+
+        val sacrifice = removeMatchingSacrifice(event) ?: return
+        val removed = actualRemoved(event.target, event.hit, sacrifice.actualRemoved)
+        val heal =
+            bloodSacrificeHeal(
+                targetMaxHitpoints = sacrifice.targetMaxHitpoints,
+                targetIsPlayer = sacrifice.targetIsPlayer,
+                damageDealt = removed,
+            )
+        if (heal > 0 && event.player.isValidTarget()) {
+            applyHeal(event.player, heal)
+        }
+    }
+
+    private fun removeMatchingInitial(event: PlayerAttackEvents.HitImpact): PendingInitial? {
+        val idx =
+            pendingInitialHits.indexOfFirst { pending ->
+                matchesPending(
+                    attacker = pending.attacker,
+                    targetPlayer = pending.targetPlayer,
+                    targetNpc = pending.targetNpc,
+                    queuedHit = pending.hit,
+                    event = event,
+                )
+            }
+        return if (idx >= 0) pendingInitialHits.removeAt(idx) else null
+    }
+
+    private fun removeMatchingSacrifice(event: PlayerAttackEvents.HitImpact): PendingSacrifice? {
+        val idx =
+            pendingSacrificeHits.indexOfFirst { pending ->
+                matchesPending(
+                    attacker = pending.attacker,
+                    targetPlayer = pending.targetPlayer,
+                    targetNpc = pending.targetNpc,
+                    queuedHit = pending.hit,
+                    event = event,
+                )
+            }
+        return if (idx >= 0) pendingSacrificeHits.removeAt(idx) else null
+    }
+
+    private fun matchesPending(
+        attacker: PlayerUid,
+        targetPlayer: PlayerUid?,
+        targetNpc: NpcUid?,
+        queuedHit: Hit,
+        event: PlayerAttackEvents.HitImpact,
+    ): Boolean {
+        if (event.player.uid != attacker) {
+            return false
+        }
+        return when (val target = event.target) {
+            is Player -> targetPlayer == target.uid && event.hit === queuedHit
+            is Npc -> targetNpc == target.uid && event.hit.type == queuedHit.type
+        }
+    }
+
+    private fun actualRemoved(target: PathingEntity, hit: Hit, playerDelta: Int): Int =
+        when (target) {
+            is Player -> playerDelta
+            is Npc ->
+                if (target.type.paramOrNull(params.hitpoints_locked) == true) {
+                    0
+                } else {
+                    hit.damage
+                }
+        }
 
     private fun watch(mark: Mark, remaining: Int) {
         worldQueues.add(1) {
-            if (mark.resolved) {
-                return@add
-            }
             val attacker = mark.attacker.resolve(players)
             val target = resolveTarget(mark)
             if (attacker == null || !attacker.isValidTarget() || target == null || !alive(target)) {
-                finish(mark)
                 return@add
             }
             if (cancelled(mark, attacker, target)) {
-                finish(mark)
                 return@add
             }
             mark.lastCoords = target.coords
             if (remaining <= 1) {
-                finish(mark)
                 sacrifice(attacker, target)
             } else {
                 watch(mark, remaining - 1)
@@ -137,7 +290,7 @@ constructor(
     }
 
     private fun cancelled(mark: Mark, attacker: Player, target: PathingEntity): Boolean {
-        if (target.pendingTeleport || target.pendingTelejump) {
+        if (target.teleportCount != mark.targetTeleportCount) {
             return true
         }
         if (attacker.currentInstanceId()?.value != mark.attackerInstance) {
@@ -152,7 +305,7 @@ constructor(
         return tileJump(mark.lastCoords, target.coords) > MAX_RUN_DISTANCE
     }
 
-    private fun sacrifice(attacker: Player, target: PathingEntity) {
+    internal fun sacrifice(attacker: Player, target: PathingEntity) {
         if (target.coords.level != attacker.coords.level) {
             return
         }
@@ -179,22 +332,17 @@ constructor(
                         modifier = NOOP_NPC_HIT_MODIFIER,
                     )
             }
-        val heal =
-            bloodSacrificeHeal(
+        val pending =
+            PendingSacrifice(
+                attacker = attacker.uid,
+                targetPlayer = (target as? Player)?.uid,
+                targetNpc = (target as? Npc)?.uid,
                 targetMaxHitpoints = maxHitpoints(target),
                 targetIsPlayer = target is Player,
-                damageDealt = min(dealt.damage, currentHitpoints(target)),
+                hit = dealt,
             )
-        if (heal > 0) {
-            val attackerUid = attacker.uid
-            worldQueues.add(1) {
-                val healedAttacker = attackerUid.resolve(players) ?: return@add
-                if (!healedAttacker.isValidTarget()) {
-                    return@add
-                }
-                applyHeal(healedAttacker, heal)
-            }
-        }
+        pendingSacrificeHits += pending
+        worldQueues.add(PENDING_EXPIRE_TICKS) { pendingSacrificeHits.remove(pending) }
     }
 
     private fun applyHeal(attacker: Player, heal: Int) {
@@ -221,13 +369,30 @@ constructor(
     private fun targetInstance(target: PathingEntity): Long? =
         when (target) {
             is Player -> target.currentInstanceId()?.value
-            is Npc -> instances.instanceForNpc(target)?.value
+            is Npc -> npcInstance(target)
         }
 
-    private fun finish(mark: Mark) {
-        mark.resolved = true
-        marks.remove(mark)
-    }
+    private class PendingInitial(
+        val attacker: PlayerUid,
+        val targetPlayer: PlayerUid?,
+        val targetNpc: NpcUid?,
+        val attackerInstance: Long?,
+        val targetInstance: Long?,
+        val lastCoords: CoordGrid,
+        val targetTeleportCount: Int,
+        val hit: Hit,
+        var actualRemoved: Int = 0,
+    )
+
+    private class PendingSacrifice(
+        val attacker: PlayerUid,
+        val targetPlayer: PlayerUid?,
+        val targetNpc: NpcUid?,
+        val targetMaxHitpoints: Int,
+        val targetIsPlayer: Boolean,
+        val hit: Hit,
+        var actualRemoved: Int = 0,
+    )
 
     private class Mark(
         val attacker: PlayerUid,
@@ -236,11 +401,12 @@ constructor(
         val attackerInstance: Long?,
         val targetInstance: Long?,
         var lastCoords: CoordGrid,
-        var resolved: Boolean = false,
+        val targetTeleportCount: Int,
     )
 
     private companion object {
         const val SACRIFICE_TICKS = 9
+        const val PENDING_EXPIRE_TICKS = 2
         const val ESCAPE_DISTANCE = 5
         const val MAX_RUN_DISTANCE = 2
         val NOOP_NPC_HIT_MODIFIER = NpcHitModifier {}
@@ -268,12 +434,6 @@ private fun maxHitpoints(target: PathingEntity): Int =
     when (target) {
         is Player -> target.baseHitpointsLvl
         is Npc -> target.baseHitpointsLvl
-    }
-
-private fun currentHitpoints(target: PathingEntity): Int =
-    when (target) {
-        is Player -> target.hitpoints
-        is Npc -> target.hitpoints
     }
 
 private fun alive(target: PathingEntity): Boolean =
