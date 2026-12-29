@@ -51,9 +51,6 @@ object ValeTotemsTables {
     private const val SPIRIT_DESPAWN_SPOT = 7
     private const val SPIRIT_CUTSCENE_NPC = 8
 
-    private const val TRADE_IN_REWARD = 0
-    private const val TRADE_IN_POINTS = 1
-
     // The walks are the tiles ents took in live recordings, and scenery_tick is when they got there,
     // counted from all ents arriving at their totems.
     // UNVERIFIED: a few short stretches between recorded tiles are pathfound, most of them around
@@ -989,24 +986,6 @@ object ValeTotemsTables {
                 despawnSpot = "spotanim.vfx_nature_spirit_scorpion_despawn",
                 cutsceneNpc = "npc.ent_totems_animal_e_cs",
             )
-        }
-
-    /** The offering uniques Ranulph takes back for Vale Research Points. */
-    fun tradeIns() =
-        dbTable("dbtable.vale_totems_trade_ins", serverOnly = true) {
-            column("reward", TRADE_IN_REWARD, VarType.OBJ)
-            column("points", TRADE_IN_POINTS, VarType.INT)
-
-            fun tradeIn(row: String, reward: String, points: Int) {
-                row(row) {
-                    columnRSCM(TRADE_IN_REWARD, reward)
-                    column(TRADE_IN_POINTS, points)
-                }
-            }
-
-            tradeIn("dbrow.vale_totems_trade_in_knife", "obj.fletching_knife", points = 175)
-            tradeIn("dbrow.vale_totems_trade_in_spool", "obj.bowstring_spool", points = 125)
-            tradeIn("dbrow.vale_totems_trade_in_mask", "obj.greenman_mask", points = 125)
         }
 
     private fun DBRowBuilder.columnCoords(id: Int, coords: List<CoordGrid>) {

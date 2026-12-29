@@ -1,7 +1,9 @@
 package org.rsmod.content.minigames.valetotems
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.enums.NamedEnums.vale_totems_trade_in_points
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.isAnyIronman
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -11,7 +13,6 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
-import org.rsmod.api.table.ValeTotemsTradeInsRow
 import org.rsmod.content.interfaces.omnishop.openOmnishop
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -22,7 +23,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 private var Player.miniquestsCompleted by intVarBit("varbit.miniquests_completed_count")
 
-/** The miniquest that opens the minigame, and Ranulph's exchange afterwards. */
 class ValeTotemsQuest
 @Inject
 constructor(
@@ -39,11 +39,13 @@ constructor(
     ) {
     override fun ScriptContext.init() {
         onOpNpc1(RANULPH) { startDialogue(it.npc) { talk() } }
-        onOpNpc1(ISADORA) { startDialogue(it.npc) { talk() } }
+        onOpNpc1(ISADORA) {
+            startDialogue(it.npc) { if (player.hasFinishedMiniquest) chatWithIsadora() else talk() }
+        }
         onOpNpc3(RANULPH) { openExchange() }
         val ranulph = checkNotNull(ServerCacheManager.getNpc(RANULPH)) { "No npc $RANULPH" }
-        for (row in ValeTotemsTradeInsRow.all()) {
-            onOpNpcU(ranulph, row.reward) { startDialogue(it.npc) { tradeIn(row) } }
+        for ((reward, points) in vale_totems_trade_in_points.filterValuesNotNull()) {
+            onOpNpcU(ranulph, reward) { startDialogue(it.npc) { tradeIn(reward, points) } }
         }
     }
 
@@ -209,13 +211,12 @@ constructor(
         openOmnishop(if (player.isAnyIronman) IRONMAN_EXCHANGE else EXCHANGE)
     }
 
-    private suspend fun Dialogue.tradeIn(row: ValeTotemsTradeInsRow) {
+    private suspend fun Dialogue.tradeIn(reward: ItemServerType, points: Int) {
         if (!player.hasFinishedMiniquest) {
             mesbox("Nothing interesting happens.")
             return
         }
-        val points = row.points
-        val name = access.ocName(row.reward).lowercase()
+        val name = access.ocName(reward).lowercase()
         val accept =
             choice2(
                 "Yes",
@@ -224,7 +225,7 @@ constructor(
                 false,
                 title = "Trade your $name for $points Vale Research Points?",
             )
-        if (!accept || access.invDel(access.inv, row.rewardGameval).failure) return
+        if (!accept || access.invDel(access.inv, reward.gameval).failure) return
         player.researchPoints += points
         // UNVERIFIED: wording.
         chatNpc(happy, "Thank you! I've added $points points to your research.")

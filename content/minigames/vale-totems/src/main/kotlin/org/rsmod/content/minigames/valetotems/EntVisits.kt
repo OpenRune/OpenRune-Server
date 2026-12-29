@@ -9,7 +9,6 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.table.ValeTotemsSpiritsRow
 import org.rsmod.game.entity.Player
 
-/** What the ents change for one player when all eight of them finish worshipping. */
 @Singleton
 class EntVisits
 @Inject

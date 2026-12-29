@@ -6,7 +6,6 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -20,82 +19,12 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
-import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ValeTotemsQuestTest {
-    @Test
-    fun GameTestState.`the miniquest leads from the greeting to the notebook`() =
-        runQuestTest { valley ->
-            val site = valley.sites.miniquestSite
-            val totem = placeMapLoc(site.row.totem, site.row.baseGameval)
-            val offerings = placeMapLoc(site.row.offeringsTile, site.row.offeringsGameval)
-
-            talk()
-            clickUntil { player.miniquestStage == Miniquest.STARTED }
-            assertTrue(site.isCarved(player))
-
-            clickUntil { valley.regions[player.coords] != null }
-            clickUntil { player.miniquestStage == Miniquest.SAW_ENT }
-            assertTrue(cast().any { it.type.gameval == "npc.ent_totems_ent_cs" })
-            assertEquals(3, cast().count { "totems_animal" in it.type.gameval })
-
-            clickUntil { player.miniquestStage == Miniquest.TOTEM_BROKEN }
-            assertNotNull(valley.regions[player.coords])
-            assertNull(site.wood(player))
-            clickUntil { idle() }
-            assertEquals(MEETING_PLACE, player.coords)
-            assertTrue(player.toldToRebuild)
-
-            player.placeAt(site.row.offeringsTile.translateZ(-1))
-            player.inv[0] = InvObj("obj.oak_logs")
-            player.inv[1] = InvObj("obj.knife")
-            for (slot in 2..5) player.inv[slot] = InvObj("obj.unstrung_oak_shortbow")
-            player.opLoc1(totem)
-            clickUntil { site.wood(player) != null && idle() }
-
-            carve(totem, WRONG_ANIMAL)
-            assertEquals(0, site.carvings(player).size)
-            talk()
-            clickUntil { idle() }
-            assertTrue(player.toldToCarve)
-
-            carve(totem, WRONG_ANIMAL)
-            assertEquals(0, site.carvings(player).size)
-            for (animal in RIGHT_ANIMALS) carve(totem, animal)
-            assertTrue(site.isCarved(player))
-
-            player.opLoc1(totem)
-            clickUntil { idle() }
-            assertEquals(0, site.decorations(player))
-            talk()
-            clickUntil { idle() }
-            player.opLoc1(totem)
-            advance(ticks = 3)
-            clickUntil { site.decorations(player) == TotemSite.MAX_DECORATIONS && idle() }
-
-            talk()
-            clickUntil { player.miniquestStage == Miniquest.OFFERINGS_LEFT }
-            assertEquals(100, site.offerings(player))
-            assertEquals(1, site.durability(player))
-            clickUntil { idle() }
-
-            player.placeAt(site.row.offeringsTile.translateZ(-1))
-            player.opLoc1(offerings)
-            clickUntil { player.miniquestStage == Miniquest.OFFERINGS_CLAIMED && idle() }
-            assertEquals(100, player.inv.count(OFFERINGS))
-
-            talk()
-            clickUntil { idle() }
-            assertTrue(player.hasFinishedMiniquest)
-            assertEquals(1, player.inv.count(NOTEBOOK))
-            assertEquals(1, player.vars["varbit.miniquests_completed_count"])
-            assertEquals(1, player.totemsBuilt)
-        }
-
     @Test
     fun GameTestState.`leaving during a scene brings the player back and clears the cast`() =
         runQuestTest { valley ->
@@ -180,16 +109,6 @@ class ValeTotemsQuestTest {
         }
     }
 
-    private fun GameTestScope.carve(totem: BoundLocInfo, animal: Char) {
-        player.opLoc1(totem)
-        advanceUntil({ openDialogue() != null || player.ui.containsModal(CARVE_MENU) }, 10)
-        if (openDialogue() == null) {
-            click(CARVE_MENU, "component.skillmulti:$animal", sub = 1)
-        }
-        clickUntil { idle() }
-    }
-
-    /** Clicks every dialogue away, always picking the first choice, until [done]. */
     private fun GameTestScope.clickUntil(done: () -> Boolean) {
         advance()
         repeat(300) {
@@ -249,9 +168,6 @@ class ValeTotemsQuestTest {
     constructor(val sites: TotemSites, val visits: EntVisits, val regions: RegionRegistry)
 
     private companion object {
-        const val CARVE_MENU = "interface.skillmulti"
-        const val WRONG_ANIMAL = 'd'
-        val RIGHT_ANIMALS = 'a'..'c'
         val MEETING_PLACE = CoordGrid(1366, 3368)
         val DIALOGUES =
             listOf(

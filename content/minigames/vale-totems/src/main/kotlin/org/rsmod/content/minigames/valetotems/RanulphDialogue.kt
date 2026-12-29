@@ -6,7 +6,6 @@ import org.rsmod.api.player.dialogue.Dialogue
 const val RANULPH = "npc.ent_totems_intro_ranulph"
 const val ISADORA = "npc.ent_totems_intro_child"
 
-/** Both take part in every conversation, whichever of them the player talks to. */
 private suspend fun Dialogue.ranulph(anim: MesAnimType, text: String) =
     chatNpcSpecific("Ranulph", RANULPH, anim, text)
 
@@ -251,3 +250,44 @@ internal suspend fun Dialogue.sayGoodbye() {
     chatPlayer(happy, "Thanks, Isadora.")
     ranulph(happy, "Until next time, friend.")
 }
+
+// UNVERIFIED: chatheads; there is no recording of Isadora after the miniquest.
+// TODO: add what the player says after helping a lot of ents, the wiki transcript lacks it.
+internal suspend fun Dialogue.chatWithIsadora() {
+    chatPlayer(happy, "Hello, Isadora.")
+    isadora(happy, "Hello again, funny person. Have you been helping the ents?")
+    if (player.totemsBuilt <= TOTEMS_IN_MINIQUEST) {
+        chatPlayer(neutral, "Not yet, but I suppose I probably should.")
+    } else {
+        chatPlayer(happy, "A little bit, yes.")
+    }
+    isadora(happy, "The ents like it when you help. They'll give you more gifts!")
+    chatPlayer(
+        quiz,
+        "Well, I do always like a gift. I was wondering though, do you know why these totems are " +
+            "so important to the ents?",
+    )
+    isadora(confused, "Oh... er...")
+    isadora(neutral, "No.")
+    chatPlayer(neutral, "Oh...")
+    isadora(
+        neutral,
+        "But daddy says they're very important. He says the ents need the totems. Without them, " +
+            "the ents would be all sad, and then the whole valley would be all dead and sad!",
+    )
+    isadora(
+        neutral,
+        "That's why we have to help them! Daddy lets me help them sometimes, but I'm only " +
+            "allowed to help them here. Mummy says it's too dangerous for me to go out into the " +
+            "valley on my own. She says there are monsters!",
+    )
+    isadora(
+        neutral,
+        "I don't know if that's true... I think the ents would stop any monsters! But mummy and " +
+            "daddy get all grumpy if I don't listen.",
+    )
+    chatPlayer(happy, "And I'm sure nobody wants mummy and daddy to be grumpy!")
+    isadora(happy, "Too right. Anyway, goodbye, funny person. Don't forget to help the ents!")
+}
+
+private const val TOTEMS_IN_MINIQUEST = 1

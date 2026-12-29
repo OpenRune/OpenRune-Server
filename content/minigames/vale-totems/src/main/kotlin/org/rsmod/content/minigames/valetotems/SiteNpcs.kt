@@ -15,7 +15,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
-/** The npcs that stand for a player's own spirits and totem durability at each site. */
 @Singleton
 class SiteNpcs
 @Inject
@@ -82,7 +81,6 @@ constructor(private val sites: TotemSites, private val npcRepo: NpcRepository) {
     }
 }
 
-/** Npcs are only sent to a client from this far away. */
 private const val VIEW_DISTANCE = 15
 
 internal fun TotemSite.isInView(from: CoordGrid): Boolean =

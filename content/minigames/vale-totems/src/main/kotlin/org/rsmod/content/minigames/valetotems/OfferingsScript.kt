@@ -24,7 +24,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** Turning vale offerings into research points and loot, and handing ent seeds to an ent. */
 class OfferingsScript @Inject constructor(private val loot: LootDelivery) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpHeld1(OFFERINGS) { rummage(rolls = 1) }

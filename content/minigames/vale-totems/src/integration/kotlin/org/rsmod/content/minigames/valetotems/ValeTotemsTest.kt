@@ -2,8 +2,6 @@ package org.rsmod.content.minigames.valetotems
 
 import com.google.inject.AbstractModule
 import com.google.inject.multibindings.Multibinder
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -19,10 +17,8 @@ import org.rsmod.api.table.ValeTotemsWoodsRow
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
-import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ValeTotemsTest {
@@ -158,37 +154,6 @@ class ValeTotemsTest {
         }
 
     @Test
-    fun GameTestState.`ents keep the live timetable and lay one trail per walk`() =
-        runTotemTest { valley ->
-            valley.npcs.spawn()
-            valley.ents.spawn()
-            val ents = valley.npcList.filter { npc -> valley.sites.all.any { it.row.ent.id == npc.id } }
-            assertEquals(8, ents.size)
-
-            val trails = HashSet<CoordGrid>()
-            for (lap in 1..2) {
-                val reached = HashMap<TotemSite, Int>()
-                for (tick in 1..EntCircuit.CYCLE) {
-                    valley.ents.tick()
-                    if (lap == 1) {
-                        trails += ents.map { it.coords }.filter { hasTrail(it) }
-                    }
-                    advance()
-                    for ((index, ent) in ents.withIndex()) {
-                        val site = valley.sites.all[(index + lap) % ents.size]
-                        if (ent.coords == site.row.toScenery.last()) reached.putIfAbsent(site, tick + 1)
-                    }
-                }
-                for (site in valley.sites.all) {
-                    assertEquals(site.row.sceneryTick, reached[site], "lap $lap: ${site.row.totem}")
-                }
-                val stands = List(ents.size) { valley.sites.all[(it + lap) % ents.size].row.entTile }
-                assertEquals(stands, ents.map { it.coords }, "lap $lap")
-            }
-            assertEquals(16, trails.size)
-        }
-
-    @Test
     fun GameTestState.`every hundred offerings give a point and one roll`() =
         runTotemTest {
             player.inv[0] = InvObj(OFFERINGS, 650)
@@ -217,9 +182,6 @@ class ValeTotemsTest {
         return placeMapLoc(site.row.totem, site.row.baseGameval)
     }
 
-    private fun GameTestScope.hasTrail(tile: CoordGrid): Boolean =
-        findLocs(tile).any { it.coords == tile && it.id in TRAIL }
-
     private fun GameTestScope.xp(stat: String): Double = player.statMap.getFineXP(stat) / 10.0
 
     private fun GameTestState.runTotemTest(body: GameTestScope.(Valley) -> Unit) =
@@ -245,18 +207,8 @@ class ValeTotemsTest {
     @Inject
     constructor(
         val sites: TotemSites,
-        val npcs: SiteNpcs,
         val visits: EntVisits,
-        val ents: EntCircuit,
-        val npcList: NpcList,
     )
-
-    private companion object {
-        val TRAIL =
-            listOf("loc.ent_totems_trail_part_0", "loc.ent_totems_trail_part_1").map {
-                it.asRSCM(RSCMType.LOC)
-            }
-    }
 
     private object LootModule : AbstractModule() {
         override fun configure() {

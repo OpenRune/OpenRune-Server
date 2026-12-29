@@ -67,10 +67,11 @@ constructor(
         trails.removeIf { it.age > TRAIL_TICKS }
     }
 
-    /** True while an ent is standing still in front of the scenery on [tile]. */
-    fun isAdmired(tile: CoordGrid): Boolean = ents.any { it.admired == tile }
+    fun admireWithEnt(player: Player, tile: CoordGrid): Boolean {
+        val uuid = player.uuid ?: return false
+        return ents.any { it.admired == tile && it.admirers.add(uuid) }
+    }
 
-    /** The trail part under [player], unless they already opened it. */
     fun openTrail(player: Player): OpenedTrail? {
         val uuid = player.uuid ?: return null
         val trail = trails.firstOrNull { player.coords in it.parts } ?: return null
@@ -121,6 +122,7 @@ constructor(
             SECOND_LOOK -> {
                 val tile = random.pick(ent.destination.row.scenery)
                 ent.admired = tile
+                ent.admirers.clear()
                 ent.npc.faceSquare(tile, SCENERY_SIZE, SCENERY_SIZE)
             }
             SIGH -> worldRepo.soundArea(ent.npc, SIGH_SYNTH, radius = SIGH_RANGE)
@@ -169,12 +171,12 @@ constructor(
         var pause = 0
         var trailTick = 0
         var admired: CoordGrid? = null
+        val admirers = HashSet<Long>()
 
         fun walkToScenery() = npc.walk(destination.row.toScenery, MoveRestrict.NoClip)
 
         fun walkToTotem() = npc.walk(destination.row.toTotem, MoveRestrict.NoClip)
 
-        /** Runs only as long as it has to in order to arrive in [ticksLeft]. */
         fun pace(ticksLeft: Int) {
             var from = npc.coords
             var tiles = 0
@@ -219,5 +221,4 @@ constructor(
     }
 }
 
-/** @property destination The site the ent that left the trail is walking to. */
 class OpenedTrail(val part: BoundLocInfo, val destination: TotemSite, val complete: Boolean)

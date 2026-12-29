@@ -22,7 +22,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The valley itself: ents, spirits, trails and scenery. */
 class ValeTotemsScript
 @Inject
 constructor(
@@ -86,8 +85,9 @@ constructor(
     private suspend fun ProtectedAccess.admire(loc: BoundLocInfo) {
         arriveDelay()
         faceLoc(loc)
-        // UNVERIFIED: no recording of a player admiring; animation and any cooldown are unknown.
-        if (!ents.isAdmired(loc.coords)) {
+        // UNVERIFIED: no recording of a player admiring; the animation is unknown, and that a second
+        // click during the same look of the ent restores nothing is a guess.
+        if (!ents.admireWithEnt(player, loc.coords)) {
             mes("You stop and admire the scenery.")
             return
         }

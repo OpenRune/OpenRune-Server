@@ -9,6 +9,5 @@ class ValeTotemsPluginPack : PluginPack() {
             ValeTotemsTables.sites(),
             ValeTotemsTables.woods(),
             ValeTotemsTables.spirits(),
-            ValeTotemsTables.tradeIns(),
         )
 }

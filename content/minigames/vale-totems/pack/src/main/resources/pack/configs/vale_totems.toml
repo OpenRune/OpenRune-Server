@@ -3,6 +3,27 @@
 id = "varp.ent_totems_transmit_1"
 scope = "Temp"
 
+[[varp]]
+id = "varp.vale_totems_built"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.vale_totems_offerings_rummaged"
+scope = "Perm"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.vale_totems_trade_in_points"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.fletching_knife" = 175
+"obj.bowstring_spool" = 125
+"obj.greenman_mask" = 125
+
 [[npc]]
 id = "npc.ent_totems_intro_ranulph"
 inherit = "npc.ent_totems_intro_ranulph"

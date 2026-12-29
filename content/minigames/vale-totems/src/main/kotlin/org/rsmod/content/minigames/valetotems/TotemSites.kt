@@ -10,7 +10,6 @@ import org.rsmod.api.table.ValeTotemsSpiritsRow
 import org.rsmod.api.table.ValeTotemsWoodsRow
 import org.rsmod.game.entity.Player
 
-/** One totem site. Every player has their own totem, spirits and offerings there. */
 class TotemSite(val row: ValeTotemsSitesRow) {
     private val base = varbit(row.baseVarbit)
     private val carved = varbit(row.carvedVarbit)
@@ -29,11 +28,9 @@ class TotemSite(val row: ValeTotemsSitesRow) {
 
     fun isCarved(player: Player): Boolean = player.vars[carved] == 1
 
-    /** The [ValeTotemsSpiritsRow.stage]s carved so far, from the bottom of the totem up. */
     fun carvings(player: Player): List<Int> =
         parts.map { player.vars[it] }.filter { it >= FIRST_SPIRIT_STAGE }
 
-    /** The [ValeTotemsSpiritsRow.stage]s of the spirits that live around the site right now. */
     fun spirits(player: Player): List<Int> =
         animals.map { player.vars[it] }.filter { it > 0 }.map { it - 1 + FIRST_SPIRIT_STAGE }
 
@@ -86,7 +83,6 @@ class TotemSite(val row: ValeTotemsSitesRow) {
         }
     }
 
-    /** The finished oak totem players find here before Ranulph breaks it. */
     fun showUntouched(player: Player) {
         val spirits = ValeTotemsSpiritsRow.all().take(parts.size)
         setSpirits(player, spirits.map { it.stage })
@@ -116,12 +112,10 @@ class TotemSite(val row: ValeTotemsSitesRow) {
     }
 }
 
-/** The eight sites in the order the ents visit them. */
 @Singleton
 class TotemSites @Inject constructor() {
     val all: List<TotemSite> = ValeTotemsSitesRow.all().map(::TotemSite)
 
-    /** The totem Ranulph breaks. Until then it stands finished for everyone. */
     val miniquestSite: TotemSite
         get() = all.first()
 

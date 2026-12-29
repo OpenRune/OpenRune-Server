@@ -23,7 +23,6 @@ internal val KNIVES = listOf("obj.knife", "obj.fletching_knife")
 
 private var Player.houseLocation by intVarBit("varbit.poh_house_location")
 
-/** Building, carving and decorating a totem, and claiming what the ents left for it. */
 class TotemScript @Inject constructor(private val sites: TotemSites) :
     PluginScript() {
     override fun ScriptContext.startup() {
@@ -53,12 +52,12 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         arriveDelay()
         if (!mayWork(site)) return
         val wood = site.wood(player)
-        val logs = ValeTotemsWoodsRow.all().firstOrNull { it.logsGameval == item.internalName }
+        val logs = ValeTotemsWoodsRow.all().firstOrNull { it.logsGameval == item.gameval }
         when {
             wood == null && logs != null -> build(site, logs)
-            wood != null && !site.isCarved(player) && item.internalName in KNIVES -> carve(site)
-            wood != null && site.isCarved(player) && isDecoration(item.internalName) ->
-                decorate(site, preferred = item.internalName)
+            wood != null && !site.isCarved(player) && item.gameval in KNIVES -> carve(site)
+            wood != null && site.isCarved(player) && isDecoration(item.gameval) ->
+                decorate(site, preferred = item.gameval)
             else -> mes("Nothing interesting happens.")
         }
     }
@@ -186,7 +185,6 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
             padLabels = true,
         )
 
-    /** Puts up [preferred] while there is any left, then whichever fitting item comes next. */
     private suspend fun ProtectedAccess.decorate(site: TotemSite, preferred: String?) {
         val wood = site.wood(player) ?: return
         if (!site.isCarved(player)) return

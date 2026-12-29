@@ -12,7 +12,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 const val NOTEBOOK = "obj.ent_totems_intro_book"
 
-/** Ranulph's notebook. Its second page counts what the player did in the valley. */
 class NotebookScript : PluginScript() {
     override fun ScriptContext.startup() {
         onOpHeld1(NOTEBOOK) { read() }
