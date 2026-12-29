@@ -187,6 +187,12 @@ constructor(
             mes("You can't build any more rooms at your Construction level."); return
         }
 
+        val onlyOne = SINGLE_ROOMS.firstOrNull { roomId in it }
+        if (onlyOne != null && onlyOne.any { countRoomsByType(player, it) > 0 }) {
+            // UNVERIFIED: wording
+            mes("You can only have one ${roomRow.name} in your house."); return
+        }
+
         floorRestrictionError(level, roomRow)?.let { mes(it); return }
 
         if (level == 2) {
@@ -468,6 +474,10 @@ constructor(
             mes("You can't remove your last garden."); return
         }
 
+        if (roomType == PohNexus.ROOM_TYPE && PohNexus.saved(player).teleports.isNotEmpty()) {
+            mesbox(PohBuildingMode.NEXUS_REMOVAL_WARNING)
+        }
+
         val confirmed = choice2(
             choice1 = "Yes", result1 = true,
             choice2 = "No", result2 = false,
@@ -706,6 +716,9 @@ constructor(
     companion object {
 
         private const val MAX_ROOM_TYPE = 29
+
+        /** Rooms a house holds only once; the two menageries count as the same room. */
+        private val SINGLE_ROOMS = listOf(setOf(24, 25), setOf(PohNexus.ROOM_TYPE))
         private val ALL_ROTATIONS = listOf(0, 1, 2, 3)
 
         private const val BASE_ROOM_LIMIT = 24

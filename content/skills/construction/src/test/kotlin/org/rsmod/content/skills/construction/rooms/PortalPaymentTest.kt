@@ -13,6 +13,8 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.spells.runes.combo.ComboRune
+import org.rsmod.content.skills.construction.NexusLayout
+import org.rsmod.content.skills.construction.PohNexus
 import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -73,6 +75,37 @@ class PortalPaymentTest {
         assertEquals(99, backpack.count(LAW))
     }
 
+    @Test
+    fun `new nexus teleports are paid for once and saved`() {
+        hold(LAW to 2500, AIR to 6500, FIRE to 1000, EARTH to 1000)
+        slotTeleports(VARROCK, LUMBRIDGE)
+
+        assertTrue(buyShownTeleports(player, backpack))
+        assertEquals(listOf(500, 500, 0, 0), listOf(LAW, AIR, FIRE, EARTH).map(backpack::count))
+        assertEquals(listOf(VARROCK, LUMBRIDGE), PohNexus.saved(player).teleports)
+
+        assertTrue(buyShownTeleports(player, backpack))
+        assertEquals(listOf(500, 500, 0, 0), listOf(LAW, AIR, FIRE, EARTH).map(backpack::count))
+    }
+
+    @Test
+    fun `a nexus payment that falls short takes and saves nothing`() {
+        hold(LAW to 2000, AIR to 6000, FIRE to 1000, EARTH to 999, DUST to 1000)
+        slotTeleports(VARROCK, LUMBRIDGE)
+
+        assertFalse(buyShownTeleports(player, backpack))
+        assertEquals(
+            listOf(2000, 6000, 1000, 999, 1000),
+            listOf(LAW, AIR, FIRE, EARTH, DUST).map(backpack::count),
+        )
+        assertEquals(emptyList<Int>(), PohNexus.saved(player).teleports)
+    }
+
+    private fun slotTeleports(vararg teleports: Int) {
+        val slots = PohNexus.shown(player).slots.indices.map { teleports.getOrElse(it) { 0 } }
+        PohNexus.show(player, NexusLayout(slots, leftClick = 0))
+    }
+
     private fun hold(vararg objs: Pair<String, Int>) {
         for (slot in backpack.indices) {
             backpack[slot] = objs.getOrNull(slot)?.let { (obj, count) -> InvObj(obj, count) }
@@ -95,6 +128,9 @@ class PortalPaymentTest {
         const val DUST = "obj.dustrune"
         const val LAVA = "obj.lavarune"
         const val BASALT = "obj.basalt"
+
+        const val VARROCK = 1
+        const val LUMBRIDGE = 2
 
         val COMBOS: List<ComboRune>
             get() = listOf(combo(DUST, AIR, EARTH), combo(LAVA, EARTH, FIRE))

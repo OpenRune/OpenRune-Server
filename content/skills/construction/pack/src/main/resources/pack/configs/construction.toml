@@ -18,6 +18,46 @@ id = "varp.poh_topiary_shape"
 scope = "Perm"
 transmit = "Never"
 
+[[varp]]
+id = "varp.poh_nexus_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport1_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport2_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport3_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport4_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport5_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport6_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport7_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport8_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport9_temp"
+scope = "Temp"
+
 [[inventory]]
 isServerOnly = true
 id = "inv.poh_servant_inv"

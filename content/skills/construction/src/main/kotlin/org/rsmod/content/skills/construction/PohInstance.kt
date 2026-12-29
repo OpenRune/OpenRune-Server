@@ -920,6 +920,9 @@ constructor(
         }
 
         fun removeRoomFromGrid(player: Player, cellX: Int, cellZ: Int, level: Int) {
+            if (getRoom(player, cellX, cellZ, level) shr 2 == PohNexus.ROOM_TYPE) {
+                PohNexus.clear(player)
+            }
             clearRoomCell(player, cellX, cellZ, level)
             clearFurnitureForCell(player, level, cellX, cellZ)
         }

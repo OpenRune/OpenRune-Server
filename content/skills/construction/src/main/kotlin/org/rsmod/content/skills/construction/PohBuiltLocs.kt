@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction
 
 import dev.openrune.types.ObjectServerType
 import org.rsmod.api.table.FurnitureRow
+import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.game.entity.Player
 
 /** Resolves furniture to the loc standing in [Player]'s house, including any state it carries. */
@@ -14,6 +15,8 @@ internal object PohBuiltLocs {
         if (base.internalName == PohTopiary.PLAIN_BUSH) {
             return PohTopiary.shape(player)?.topiary ?: base
         }
+        val amulet = PohMountedAmulet.entries.firstOrNull { it.plainLoc == base.internalName }
+        if (amulet != null) return PohLocResolver.resolveLocType(amulet.shownLoc(player))
         val destination = PohPortalDestinations.get(player, key) ?: return base
         return PohPortalDestinations.portalLoc(base, destination) ?: base
     }

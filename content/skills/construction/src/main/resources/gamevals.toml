@@ -32,11 +32,21 @@ poh_servant_return = 48
 
 [gamevals.param]
 poh_pet_multiform_enum = 446
+poh_nexus_cost_obj_1 = 664
+poh_nexus_cost_obj_2 = 665
+poh_nexus_cost_obj_3 = 666
+poh_nexus_cost_obj_4 = 667
+poh_nexus_cost_count_1 = 668
+poh_nexus_cost_count_2 = 669
+poh_nexus_cost_count_3 = 670
+poh_nexus_cost_count_4 = 671
 
 [gamevals.enum]
 poh_viewer_room_slots =1424
 poh_viewer_room_layouts =1423
 poh_furniture_creation_slots =1461
+poh_nexus_teleport_order = 1375
+poh_nexus_teleport_structs = 1377
 poh_trophies =5215
 poh_teleport_tab_names =5272
 poh_lectern_tablets_1 =4178

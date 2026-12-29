@@ -5,6 +5,9 @@ import dev.openrune.types.ItemServerType
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.spells.runes.combo.ComboRune
+import org.rsmod.content.skills.construction.NexusLayout
+import org.rsmod.content.skills.construction.PohNexus
+import org.rsmod.content.skills.construction.PohNexusTeleports
 import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -95,10 +98,23 @@ internal fun takeAll(player: Player, inv: Inventory, cost: List<ObjCount>): Bool
     return result.success
 }
 
+/** What the teleports in [layout] cost that [player] has not paid for yet. */
+internal fun nexusCostOf(player: Player, layout: NexusLayout): List<ObjCount> =
+    PohNexusTeleports.totalCost(layout.addedTo(PohNexus.saved(player)))
+
+/** Pays for the teleports that were added to the nexus and saves them, or changes nothing. */
+internal fun buyShownTeleports(player: Player, inv: Inventory): Boolean {
+    val shown = PohNexus.shown(player)
+    val cost = nexusCostOf(player, shown)
+    if (cost.isNotEmpty() && !takeAll(player, inv, cost)) return false
+    PohNexus.save(player, shown)
+    return true
+}
+
 private fun noteOf(obj: Int): Int? =
     ServerCacheManager.getItem(obj)?.takeIf(ItemServerType::canCert)?.certlink
 
-private fun held(inv: Inventory, obj: Int): Int =
+internal fun held(inv: Inventory, obj: Int): Int =
     inv.objs.sumOf { if (it?.id == obj) it.count.toLong() else 0L }.coerceAtMost(MAX_COUNT).toInt()
 
 private const val MAX_COUNT = Int.MAX_VALUE.toLong()

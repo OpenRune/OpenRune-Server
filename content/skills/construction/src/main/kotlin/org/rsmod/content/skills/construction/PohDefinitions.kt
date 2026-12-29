@@ -57,6 +57,19 @@ object PohDefinitions {
         return hotspot.builddata
     }
 
+    /** What has to stand in [hotspot] before [furniture] can be built there, if anything. */
+    fun upgradeSource(hotspot: PohHotspotRow, furniture: FurnitureRow): FurnitureRow? {
+        val options = hotspot.builddata
+        val relative = furniture.upgradeSourceRelative
+        val source =
+            if (relative != null) {
+                options.indexOfFirst { it.rowId == furniture.rowId } - relative
+            } else {
+                (furniture.upgradeSourceAbsolute ?: return null) - 1
+            }
+        return options.getOrNull(source)
+    }
+
     private val furnitureXpByRow: Map<Int, Int> by lazy {
         ConstructionFurnitureXpRow.all().associate { it.furniture.rowId to it.xp }
     }

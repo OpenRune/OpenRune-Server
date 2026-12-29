@@ -18,6 +18,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onCommand
+import org.rsmod.api.script.onOpLocCategory4
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
@@ -48,6 +49,7 @@ class PohBuildingMode @Inject constructor(
     override fun ScriptContext.startup() {
         loadHotspotCatalog()
         onOpLocCategory5("category.poh_build_hotspot") { openBuildMenu(it) }
+        onOpLocCategory4("category.poh_built_furniture") { upgradeFurniture(it.loc) }
         onOpLocCategory5("category.poh_built_furniture") { removeFurniturePrompt(it) }
 
         onCommand("genhotspots") {
@@ -214,62 +216,65 @@ class PohBuildingMode @Inject constructor(
         logger.info { sb.toString() }
     }
 
+    private class BuiltFurniture(
+        val hotspotIndex: Int,
+        val furniture: FurnitureRow,
+        val fromOverlay: Boolean,
+    )
+
+    private fun ProtectedAccess.findBuilt(loc: BoundLocInfo): BuiltFurniture? {
+        val cell = getCellInfo(player, loc.coords)
+        val clickedHotspot = hotspotAt(player, loc.coords)
+
+        var found: BuiltFurniture? = null
+        for ((key, rowId) in getSavedFurniture(player)) {
+            val hotspotIndex = hotspotInCell(key, cell) ?: continue
+            val furniture = FurnitureRow.getRow(rowId)
+            val rugVariant = PohDefinitions.rugVariant(furniture)
+            val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(furniture) else null
+            val matches = when {
+                rugVariant != null -> loc.id in PohDefinitions.rugPartLocIds(rugVariant)
+                multiTile != null -> multiTile.tiles.any { it.builtLocId == loc.id }
+                else -> PohBuiltLocs.resolve(player, key, furniture)?.id == loc.id
+            }
+            if (matches && (found == null || hotspotIndex == clickedHotspot)) {
+                found = BuiltFurniture(hotspotIndex, furniture, fromOverlay = false)
+                if (clickedHotspot == null || clickedHotspot == hotspotIndex) break
+            }
+        }
+        if (found != null) return found
+
+        for ((key, rowId) in getStairOverlays(player)) {
+            val hotspotIndex = hotspotInCell(key, cell) ?: continue
+            val furniture = FurnitureRow.getRow(rowId)
+            if (PohDefinitions.resolveBuiltLoc(furniture)?.id == loc.id) {
+                return BuiltFurniture(hotspotIndex, furniture, fromOverlay = true)
+            }
+        }
+        return null
+    }
+
+    private fun hotspotInCell(key: String, cell: CellInfo): Int? {
+        val hotspotIndex = key.substringAfterLast('_').toIntOrNull() ?: return null
+        val inCell = key == furnitureKey(cell.level, cell.cellX, cell.cellZ, hotspotIndex)
+        return hotspotIndex.takeIf { inCell }
+    }
+
     private suspend fun ProtectedAccess.removeFurniturePrompt(event: LocCategoryEvents.Op5) {
         if (!player.pohBuildingMode) return
 
-        val clickedLocId = event.loc.id
         val cell = getCellInfo(player, event.loc.coords)
-        val clickedHotspot = hotspotAt(player, event.loc.coords)
-        val saved = getSavedFurniture(player)
-
-        var foundHotspotIndex: Int? = null
-        var foundFurniture: FurnitureRow? = null
-        var fromOverlay = false
-        for ((key, fRowId) in saved) {
-            val parts = key.split("_")
-            if (parts.size != 4) continue
-            val lvl = parts[0].toIntOrNull() ?: continue
-            val cx = parts[1].toIntOrNull() ?: continue
-            val cz = parts[2].toIntOrNull() ?: continue
-            val hi = parts[3].toIntOrNull() ?: continue
-            if (lvl != cell.level || cx != cell.cellX || cz != cell.cellZ) continue
-            val fur = FurnitureRow.getRow(fRowId)
-            val rugVariant = PohDefinitions.rugVariant(fur)
-            val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(fur) else null
-            val matches = when {
-                rugVariant != null -> clickedLocId in PohDefinitions.rugPartLocIds(rugVariant)
-                multiTile != null -> multiTile.tiles.any { it.builtLocId == clickedLocId }
-                else -> PohBuiltLocs.resolve(player, key, fur)?.id == clickedLocId
-            }
-            if (matches && (foundHotspotIndex == null || hi == clickedHotspot)) {
-                foundHotspotIndex = hi
-                foundFurniture = fur
-                if (clickedHotspot == null || clickedHotspot == hi) break
-            }
-        }
-
-        if (foundFurniture == null) {
-            for ((key, fRowId) in getStairOverlays(player)) {
-                val parts = key.split("_")
-                if (parts.size != 4) continue
-                val lvl = parts[0].toIntOrNull() ?: continue
-                val cx = parts[1].toIntOrNull() ?: continue
-                val cz = parts[2].toIntOrNull() ?: continue
-                val hi = parts[3].toIntOrNull() ?: continue
-                if (lvl != cell.level || cx != cell.cellX || cz != cell.cellZ) continue
-                val fur = FurnitureRow.getRow(fRowId)
-                if (PohDefinitions.resolveBuiltLoc(fur)?.id == clickedLocId) {
-                    foundHotspotIndex = hi
-                    foundFurniture = fur
-                    fromOverlay = true
-                    break
-                }
-            }
-        }
-
-        if (foundHotspotIndex == null || foundFurniture == null) {
+        val built = findBuilt(event.loc)
+        if (built == null) {
             mes("Nothing to remove.")
             return
+        }
+        val foundHotspotIndex = built.hotspotIndex
+        val foundFurniture = built.furniture
+        val fromOverlay = built.fromOverlay
+        val isNexus = event.loc.id in NEXUS_LOCS
+        if (isNexus && PohNexus.saved(player).teleports.isNotEmpty()) {
+            mesbox(NEXUS_REMOVAL_WARNING)
         }
 
         val remove = choice2(
@@ -280,6 +285,14 @@ class PohBuildingMode @Inject constructor(
             title = "Really remove it?",
         )
         if (!remove) return
+
+        val clicked = ServerCacheManager.getObject(event.loc.id)?.internalName
+        val amulet = PohMountedAmulet.entries.firstOrNull { clicked in it.locs }
+        if (amulet != null && invAdd(inv, amulet.returnedObj).failure) {
+            // UNVERIFIED: wording
+            mes("You don't have enough inventory space.")
+            return
+        }
 
         val rugVariant = PohDefinitions.rugVariant(foundFurniture)
         val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(foundFurniture) else null
@@ -351,6 +364,9 @@ class PohBuildingMode @Inject constructor(
                 }
             } else {
                 removeFurniture(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
+                val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
+                PohPortalDestinations.set(player, key, null)
+                if (isNexus) PohNexus.clear(player)
             }
         }
         anim(REMOVE_ANIM)
@@ -376,98 +392,160 @@ class PohBuildingMode @Inject constructor(
         }
 
         val markerLoc = event.loc
+        val menuCell = getCellInfo(player, markerLoc.coords)
+        val hideRugs = roomHasDownStair(player, menuCell)
+        val options =
+            furniture.filter {
+                val hidden = it.hiddenInBuildMenu != null && it.hiddenInBuildMenu != 0
+                !hidden && !(hideRugs && PohDefinitions.isRug(it))
+            }
 
+        val selected = chooseFurniture(hotspot, options, standing = null) ?: return
+        buildFurniture(selected, markerLoc)
+    }
+
+    /** Lets the player pick from [options] what to build where [standing] is now, if anything. */
+    private suspend fun ProtectedAccess.chooseFurniture(
+        hotspot: PohHotspotRow,
+        options: List<FurnitureRow>,
+        standing: FurnitureRow?,
+    ): FurnitureRow? {
+        if (options.isEmpty()) {
+            mes("There is nothing to build here.")
+            return null
+        }
         ifOpenMainModal("interface.poh_furniture_creation")
 
         val hasCrystalSaw = inv.contains("obj.eyeglo_crystal_saw")
         val effectiveLevel = player.constructionLvl + if (hasCrystalSaw) 3 else 0
-
-        var slotCount = 0
-        val slotFurniture = mutableListOf<FurnitureRow>()
-
-        val menuCell = getCellInfo(player, markerLoc.coords)
-        val hideRugs = roomHasDownStair(player, menuCell)
-
-        for (item in furniture) {
-            if (slotCount >= MAX_FURNITURE_SLOTS) break
-            if (item.hiddenInBuildMenu != null && item.hiddenInBuildMenu != 0) {
-                continue
-            }
-            if (hideRugs && PohDefinitions.isRug(item)) continue
-
+        val shown = options.take(MAX_FURNITURE_SLOTS)
+        for ((index, item) in shown.withIndex()) {
             val levelReq = item.levelRequirement.firstOrNull()?.t1 ?: 1
-            val canBuild = effectiveLevel >= levelReq
-            val description = buildFurnitureDescription(item)
-
+            val source = PohDefinitions.upgradeSource(hotspot, item)
+            val canBuild = effectiveLevel >= levelReq && source?.rowId == standing?.rowId
             player.runClientScript(
                 CS2_FURNITURE_ENTRY,
-                slotCount + 1,
+                index + 1,
                 item.rowId,
                 levelReq,
-                description,
+                buildFurnitureDescription(item, source),
                 if (canBuild) 1 else 0,
             )
-
-            slotFurniture.add(item)
-            slotCount++
         }
 
-        if (slotCount == 0) {
-            ifClose()
-            mes("There is nothing to build here.")
-            return
-        }
-
-        player.runClientScript(CS2_FURNITURE_FINALISE, slotCount, 0)
+        player.runClientScript(CS2_FURNITURE_FINALISE, shown.size, 0)
 
         ifSetEvents(
             "component.poh_furniture_creation:contents",
-            1..slotCount,
+            1..shown.size,
             IfEvent.PauseButton,
         )
 
-        val input = pauseButton()
-
-        val selectedIndex = input.subcomponent - 1
-        if (selectedIndex < 0 || selectedIndex >= slotFurniture.size) {
+        val selected = shown.getOrNull(pauseButton().subcomponent - 1)
+        if (selected == null) {
             ifClose()
+            return null
+        }
+        val source = PohDefinitions.upgradeSource(hotspot, selected)
+        if (source != null && source.rowId != standing?.rowId) {
+            // UNVERIFIED: wording
+            mes("You need to build the ${source.name.lowercase()} before you can build that.")
+            return null
+        }
+        return selected
+    }
+
+    private suspend fun ProtectedAccess.upgradeFurniture(loc: BoundLocInfo) {
+        if (!player.pohBuildingMode) {
+            mes("You need to be in building mode to do that.")
             return
         }
+        val cell = getCellInfo(player, loc.coords)
+        val built = findBuilt(loc) ?: return
+        val roomType = PohInstance.getRoom(player, cell.cellX, cell.cellZ, cell.level) shr 2
+        val room = PohDefinitions.roomsByRoomType[roomType] ?: return
+        val hotspot = room.hotspot.getOrNull(built.hotspotIndex) ?: return
+        val options =
+            PohDefinitions.hotspotFurniture(hotspot).filter {
+                PohDefinitions.upgradeSource(hotspot, it)?.rowId == built.furniture.rowId
+            }
+        val upgrade = chooseFurniture(hotspot, options, built.furniture) ?: return
+        if (!meetsBuildRequirements(upgrade)) return
+        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)
+        val upgraded = PohBuiltLocs.resolve(player, key, upgrade)
+        if (upgraded == null) {
+            logger.error { "POH: no loc for upgrade '${upgrade.modelObj.internalName}'" }
+            mes("You can't build that here.")
+            return
+        }
+        if (!spendMaterials(upgrade)) return
 
-        val selected = slotFurniture[selectedIndex]
-        buildFurniture(selected, markerLoc)
+        val standing =
+            locRepo.findAll(ZoneKey.from(loc.coords))
+                .filter { it.id == loc.id && hotspotAt(player, it.coords) == built.hotspotIndex }
+                .toList()
+        if (standing.isEmpty()) {
+            locRepo.change(loc, upgraded, Int.MAX_VALUE)
+        }
+        for (part in standing) {
+            locRepo.change(part, upgraded, Int.MAX_VALUE)
+        }
+        saveFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex, upgrade.rowId)
+        awardBuildXp(upgrade)
+    }
+
+    private fun ProtectedAccess.meetsBuildRequirements(furniture: FurnitureRow): Boolean {
+        if (player.modLevel.isAtLeast(Rights.ADMINISTRATOR)) return true
+        val hasCrystalSaw = inv.contains("obj.eyeglo_crystal_saw")
+        val effectiveLevel = player.constructionLvl + if (hasCrystalSaw) 3 else 0
+        val levelReq = furniture.levelRequirement.firstOrNull()?.t1 ?: 1
+        val problem =
+            when {
+                effectiveLevel < levelReq ->
+                    "You need a Construction level of $levelReq to build that."
+                HAMMERS.none(inv::contains) -> "You need a hammer to build that."
+                !hasCrystalSaw && SAWS.none(inv::contains) -> "You need a saw to build that."
+                furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 } ->
+                    "You don't have all the required materials."
+                else -> return true
+            }
+        mes(problem)
+        return false
+    }
+
+    private suspend fun ProtectedAccess.spendMaterials(furniture: FurnitureRow): Boolean {
+        val isAdmin = player.modLevel.isAtLeast(Rights.ADMINISTRATOR)
+        val nailMaterial =
+            if (isAdmin) null
+            else furniture.materialCost.firstOrNull { PohNails.isNailMaterial(it.t0.internalName) }
+
+        val planting = isPlanting(furniture)
+        if (nailMaterial == null) {
+            if (planting) {
+                anim(PLANT_ANIM)
+                spotanim(PLANT_SPOTANIM, height = PLANT_SPOTANIM_HEIGHT)
+            } else {
+                anim(BUILD_ANIM)
+            }
+        }
+
+        if (!isAdmin) {
+            for (material in furniture.materialCost) {
+                if (material === nailMaterial) continue
+                invDel(inv, material.t0.internalName, material.t1)
+            }
+        }
+
+        if (nailMaterial == null) soundSynth(if (planting) PLANT_SOUND else BUILD_SOUND)
+        ifClose()
+        return nailMaterial == null || driveNails(nailMaterial.t0.internalName, nailMaterial.t1)
     }
 
     private suspend fun ProtectedAccess.buildFurniture(
         furniture: FurnitureRow,
         markerLoc: BoundLocInfo,
     ) {
-        val isAdmin = player.modLevel.isAtLeast(Rights.ADMINISTRATOR)
-        val hasCrystalSaw = inv.contains("obj.eyeglo_crystal_saw")
-        val effectiveLevel = player.constructionLvl + if (hasCrystalSaw) 3 else 0
-        val levelReq = furniture.levelRequirement.firstOrNull()?.t1 ?: 1
-        if (effectiveLevel < levelReq && !isAdmin) {
-            mes("You need a Construction level of $levelReq to build that.")
-            return
-        }
-
-        if (!isAdmin) {
-            if (HAMMERS.none(inv::contains)) {
-                mes("You need a hammer to build that.")
-                return
-            }
-
-            if (!hasCrystalSaw && SAWS.none(inv::contains)) {
-                mes("You need a saw to build that.")
-                return
-            }
-
-            val missing = furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 }
-            if (missing) {
-                mes("You don't have all the required materials.")
-                return
-            }
-        }
+        if (!meetsBuildRequirements(furniture)) return
 
         val rugVariant = PohDefinitions.rugVariant(furniture)
         val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(furniture) else null
@@ -505,32 +583,7 @@ class PohBuildingMode @Inject constructor(
             }
         }
 
-        val nailMaterial =
-            if (isAdmin) null
-            else furniture.materialCost.firstOrNull { PohNails.isNailMaterial(it.t0.internalName) }
-
-        val planting = isPlanting(furniture)
-        if (nailMaterial == null) {
-            if (planting) {
-                anim(PLANT_ANIM)
-                spotanim(PLANT_SPOTANIM, height = PLANT_SPOTANIM_HEIGHT)
-            } else {
-                anim(BUILD_ANIM)
-            }
-        }
-
-        if (!isAdmin) {
-            for (material in furniture.materialCost) {
-                if (material === nailMaterial) continue
-                invDel(inv, material.t0.internalName, material.t1)
-            }
-        }
-
-        if (nailMaterial == null) soundSynth(if (planting) PLANT_SOUND else BUILD_SOUND)
-        ifClose()
-        if (nailMaterial != null) {
-            if (!driveNails(nailMaterial.t0.internalName, nailMaterial.t1)) return
-        }
+        if (!spendMaterials(furniture)) return
 
         val cell = getCellInfo(player, markerLoc.coords)
 
@@ -720,17 +773,15 @@ class PohBuildingMode @Inject constructor(
         if (isPlanting(furniture)) statAdvance("stat.farming", xp)
     }
 
-    private fun buildFurnitureDescription(furniture: FurnitureRow): String {
-        val materials = furniture.materialCost
-        if (materials.isEmpty()) {
-            return furniture.name
-        }
-
-        val materialLines = materials.joinToString("\n") { material ->
-            "${material.t1} x ${materialDisplayName(material.t0)}"
-        }
-
-        return "${furniture.name}|$materialLines"
+    private fun buildFurnitureDescription(
+        furniture: FurnitureRow,
+        upgradeSource: FurnitureRow?,
+    ): String {
+        val materials =
+            listOfNotNull(upgradeSource?.let { "1 x ${it.name}" }) +
+                furniture.materialCost.map { "${it.t1} x ${materialDisplayName(it.t0)}" }
+        if (materials.isEmpty()) return furniture.name
+        return "${furniture.name}|${materials.joinToString("<br>")}"
     }
 
     private fun materialDisplayName(item: ItemServerType): String {
@@ -831,6 +882,21 @@ class PohBuildingMode @Inject constructor(
 
         private val SAWS =
             listOf("obj.poh_saw", "obj.wearable_saw", "obj.wearable_saw_offhand")
+
+        private val NEXUS_LOCS: Set<Int> by lazy {
+            listOf(
+                "loc.poh_nexus_portal_1",
+                "loc.poh_nexus_portal_2",
+                "loc.poh_nexus_portal_3",
+                "loc.poh_nexus_portal_league_5",
+            )
+                .mapTo(HashSet()) { it.asRSCM(RSCMType.LOC) }
+        }
+
+        // UNVERIFIED: wording
+        const val NEXUS_REMOVAL_WARNING =
+            "Your portal nexus still holds teleports. If you remove it, you will have to pay for " +
+                "every one of them again."
 
         private const val BUILD_ANIM = "seq.human_poh_build"
         private const val BUILD_SOUND = "synth.poh_build_wood"
