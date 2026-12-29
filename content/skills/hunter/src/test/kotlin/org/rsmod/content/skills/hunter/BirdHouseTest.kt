@@ -1,5 +1,8 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -8,8 +11,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
@@ -21,9 +26,9 @@ import org.rsmod.game.inv.InvObj
 class BirdHouseTest {
     private val registry = ObjRegistry(ZoneUpdateMap())
     private val f = HunterFixture()
-    private val script = BirdHouseScript(ObjRepository(MapClock(100), registry), HIGH_PRICES)
+    private val script = BirdHouseScript(ObjRepository(MapClock(100), registry), HIGH_PRICES, HunterLootTracker())
     private val space = BirdHouseScript.SPACES.first()
-    private val tier by lazy { BirdHouseScript.TIERS.first() }
+    private val tier = script.tiers.first()
 
     private fun levels() {
         for (stat in listOf("stat.hunter", "stat.crafting")) {
@@ -32,7 +37,9 @@ class BirdHouseTest {
         }
     }
 
-    private fun seeded() = VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.tier * 3 + 3)
+    private fun seeded() = VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState + 2)
+
+    private fun type(obj: String): ItemServerType = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
 
     private fun ground(obj: String) = registry.findAll(f.player.coords).filter { it.type == InvObj(obj, 1).id }.sumOf { it.count.toLong() }
 
@@ -52,36 +59,37 @@ class BirdHouseTest {
     @Test
     fun `seeds added twice take ten seeds`() {
         levels()
-        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.tier * 3 + 1)
+        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
         f.player.inv[0] = InvObj(BARLEY, 25)
-        f.run(script, "addSeeds", space, null)
-        f.run(script, "addSeeds", space, null)
+        f.run(script, "addSeeds", space, type(BARLEY))
+        f.run(script, "addSeeds", space, type(BARLEY))
         assertEquals(15L, f.total(BARLEY))
-        assertEquals(tier.tier * 3 + 3, state())
+        assertEquals(tier.bareState + 2, state())
     }
 
     @Test
     fun `five ranarr seeds or a mix fill a house and no seed is taken in excess`() {
-        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.tier * 3 + 1)
+        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
         f.player.inv[0] = InvObj(BARLEY, 7)
         f.player.inv[1] = InvObj(RANARR, 4)
-        f.run(script, "addSeeds", space, null)
+        f.run(script, "addSeeds", space, type(BARLEY))
+        f.run(script, "addSeeds", space, type(RANARR))
         assertEquals(0L, f.total(BARLEY))
         assertEquals(2L, f.total(RANARR))
-        assertEquals(tier.tier * 3 + 3, state())
+        assertEquals(tier.bareState + 2, state())
     }
 
     @Test
     fun `valuable seeds dropped during the warning are not used`() {
-        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.tier * 3 + 1)
+        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
         VarPlayerIntMapSetter.set(f.player, "varbit.settings_birdhouse_seed_warning_enabled", 1)
         f.player.inv[0] = InvObj(RANARR, 5)
-        f.call(script, "addSeeds", space, null)
+        f.call(script, "addSeeds", space, type(RANARR))
         assertEquals(5L, f.total(RANARR))
         f.player.inv[0] = InvObj(RANARR, 4)
         f.finish()
         assertEquals(4L, f.total(RANARR))
-        assertEquals(tier.tier * 3 + 1, state())
+        assertEquals(tier.bareState, state())
     }
 
     @Test
@@ -129,7 +137,7 @@ class BirdHouseTest {
         f.run(script, "reset", space)
         assertEquals(0L, f.total(CLOCKWORK))
         assertEquals(0L, f.total(tier.logs.internalName))
-        assertEquals(tier.tier * 3 + 1, state())
+        assertEquals(tier.bareState, state())
     }
 
     private fun materials() {
@@ -150,7 +158,7 @@ class BirdHouseTest {
         assertEquals(0L, f.total(CLOCKWORK))
         assertEquals(1L, f.total(tier.logs.internalName))
         assertEquals(0L, f.total(tier.item.internalName))
-        assertEquals(tier.tier * 3 + 1, state())
+        assertEquals(tier.bareState, state())
     }
 
     @Test
@@ -168,7 +176,7 @@ class BirdHouseTest {
 
     @Test
     fun `a bare house dismantled twice gives one clockwork`() {
-        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.tier * 3 + 1)
+        VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
         f.run(script, "op3", space)
         f.run(script, "op3", space)
         assertEquals(1L, f.total(CLOCKWORK))
@@ -199,9 +207,59 @@ class BirdHouseTest {
     @Test
     fun `one nest roll can give clues of several tiers and later rolls give none`() {
         val clues = mapOf("obj.wc_clue_nest_easy" to 356, "obj.wc_clue_nest_hard" to 712)
-        val nests = BirdHouseScript.rollNests(tier, 99, false, clues) { 0 }
+        val nests = script.rollNests(tier, 99, false, clues, { true }) { 0 }
         assertEquals(clues.keys, nests.filter { it in clues }.toSet())
         assertEquals(1 + clues.size + 4, nests.size)
+    }
+
+    @Test
+    fun `a clue refused at its limit leaves a normal nest and a later roll can still give it`() {
+        var asked = 0
+        val clue = "obj.wc_clue_nest_easy"
+        val nests = script.rollNests(tier, 99, false, mapOf(clue to 375), { ++asked > 1 }) { 0 }
+        assertEquals(2, asked)
+        assertEquals(1, nests.count { it == clue })
+        assertEquals(6, nests.size)
+    }
+
+    private fun emptyWithEveryClue(g: HunterFixture) {
+        val previous = ClueScrollDrops.resolve
+        ClueScrollDrops.resolve = { _, clue -> clue.boxObj }
+        try {
+            for (stat in listOf("stat.hunter", "stat.crafting")) g.player.statMap.setCurrentLevel(stat, 99)
+            VarPlayerIntMapSetter.set(g.player, space.transmitVarp, tier.bareState + 2)
+            g.call(script, "empty", space)
+            g.call(script, "empty", space)
+        } finally {
+            ClueScrollDrops.resolve = previous
+        }
+    }
+
+    @Test
+    fun `each scroll box comes with an empty nest and is tracked twice without it`() {
+        val g = HunterFixture(random = LOWEST)
+        emptyWithEveryClue(g)
+        assertEquals(1L, g.total(CLOCKWORK))
+        for (box in BOXES) assertEquals(1L, g.total(box))
+        assertEquals(BOXES.size.toLong(), g.total(BirdHouseScript.EMPTY_NEST))
+        val tracked = TRACKED.findAll(g.output()).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
+        for (box in BOXES) assertEquals(2, tracked.count { it == type(box).id to 1 })
+        assertEquals(0, tracked.count { it.first == type(BirdHouseScript.EMPTY_NEST).id })
+        assertEquals(0, tracked.count { it.first == type(CLOCKWORK).id || it.first == type(BirdHouseScript.RAW_BIRD_MEAT).id })
+        assertEquals(type(BirdHouseScript.FEATHER).id to g.total(BirdHouseScript.FEATHER).toInt(), tracked.last())
+    }
+
+    @Test
+    fun `scroll boxes and their empty nests that do not fit fall to the ground`() {
+        val g = HunterFixture(random = LOWEST)
+        g.fill()
+        emptyWithEveryClue(g)
+        for (box in BOXES) {
+            assertEquals(0L, g.total(box))
+            assertEquals(1L, ground(box))
+        }
+        assertEquals(0L, g.total(BirdHouseScript.EMPTY_NEST))
+        assertEquals(BOXES.size.toLong(), ground(BirdHouseScript.EMPTY_NEST))
     }
 
     @Test
@@ -209,7 +267,7 @@ class BirdHouseTest {
         for ((size, empty) in mapOf(100 to 65, 95 to 60)) {
             val nests =
                 (0 until size).map { roll ->
-                    BirdHouseScript.rollNests(tier, 99, size == 95, emptyMap()) { if (it == size) roll else 0 }.last()
+                    script.rollNests(tier, 99, size == 95, emptyMap(), { true }) { if (it == size) roll else 0 }.last()
                 }
             assertEquals(empty, nests.count { it == BirdHouseScript.EMPTY_NEST })
             assertEquals(32, nests.count { it == "obj.bird_nest_ring" })
@@ -222,6 +280,25 @@ class BirdHouseTest {
         private const val CHISEL = "obj.chisel"
         private const val BARLEY = "obj.barley_seed"
         private const val RANARR = "obj.ranarr_seed"
+
+        private val TRACKED = Regex("""\[45, \d+, (\d+), (\d+)]""")
+        private val BOXES =
+            listOf(
+                "obj.league_clue_box_beginner",
+                "obj.league_clue_box_easy",
+                "obj.league_clue_box_medium",
+                "obj.league_clue_box_hard",
+                "obj.league_clue_box_elite",
+            )
+
+        private val LOWEST =
+            object : GameRandom {
+                override fun of(maxExclusive: Int): Int = 0
+
+                override fun of(minInclusive: Int, maxInclusive: Int): Int = minInclusive
+
+                override fun randomDouble(): Double = 0.0
+            }
 
         private val HIGH_PRICES =
             object : MarketPrices {

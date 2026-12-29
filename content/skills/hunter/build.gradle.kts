@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.utils.utilsSkills)
     implementation(projects.content.drops)
     implementation(projects.content.other.pets)

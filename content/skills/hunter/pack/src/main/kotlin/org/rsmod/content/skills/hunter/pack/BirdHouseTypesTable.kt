@@ -4,7 +4,7 @@ import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
 
 object BirdHouseTypesTable {
-    const val TIER = 0
+    const val BARE_STATE = 0
     const val ITEM = 1
     const val HUNTER_LEVEL = 2
     const val HUNTER_XP = 3
@@ -15,6 +15,7 @@ object BirdHouseTypesTable {
 
     private data class Row(
         val row: String,
+        val bareState: Int,
         val item: String,
         val hunterLevel: Int,
         val hunterXp: Int,
@@ -26,20 +27,20 @@ object BirdHouseTypesTable {
 
     private val ROWS =
         listOf(
-            Row("dbrow.birdhouse_type_normal", "obj.birdhouse_normal", 5, 112, 300, "obj.logs", 5, 15),
-            Row("dbrow.birdhouse_type_oak", "obj.birdhouse_oak", 14, 168, 375, "obj.oak_logs", 15, 20),
-            Row("dbrow.birdhouse_type_willow", "obj.birdhouse_willow", 24, 224, 384, "obj.willow_logs", 25, 25),
-            Row("dbrow.birdhouse_type_teak", "obj.birdhouse_teak", 34, 280, 390, "obj.teak_logs", 35, 30),
-            Row("dbrow.birdhouse_type_maple", "obj.birdhouse_maple", 44, 369, 420, "obj.maple_logs", 45, 35),
-            Row("dbrow.birdhouse_type_mahogany", "obj.birdhouse_mahogany", 49, 480, 450, "obj.mahogany_logs", 50, 40),
-            Row("dbrow.birdhouse_type_yew", "obj.birdhouse_yew", 59, 612, 480, "obj.yew_logs", 60, 45),
-            Row("dbrow.birdhouse_type_magic", "obj.birdhouse_magic", 74, 969, 510, "obj.magic_logs", 75, 50),
-            Row("dbrow.birdhouse_type_redwood", "obj.birdhouse_redwood", 89, 1200, 525, "obj.redwood_logs", 90, 55),
+            Row("dbrow.birdhouse_type_normal", 1, "obj.birdhouse_normal", 5, 112, 300, "obj.logs", 5, 15),
+            Row("dbrow.birdhouse_type_oak", 4, "obj.birdhouse_oak", 14, 168, 375, "obj.oak_logs", 15, 20),
+            Row("dbrow.birdhouse_type_willow", 7, "obj.birdhouse_willow", 24, 224, 384, "obj.willow_logs", 25, 25),
+            Row("dbrow.birdhouse_type_teak", 10, "obj.birdhouse_teak", 34, 280, 390, "obj.teak_logs", 35, 30),
+            Row("dbrow.birdhouse_type_maple", 13, "obj.birdhouse_maple", 44, 369, 420, "obj.maple_logs", 45, 35),
+            Row("dbrow.birdhouse_type_mahogany", 16, "obj.birdhouse_mahogany", 49, 480, 450, "obj.mahogany_logs", 50, 40),
+            Row("dbrow.birdhouse_type_yew", 19, "obj.birdhouse_yew", 59, 612, 480, "obj.yew_logs", 60, 45),
+            Row("dbrow.birdhouse_type_magic", 22, "obj.birdhouse_magic", 74, 969, 510, "obj.magic_logs", 75, 50),
+            Row("dbrow.birdhouse_type_redwood", 25, "obj.birdhouse_redwood", 89, 1200, 525, "obj.redwood_logs", 90, 55),
         )
 
     fun birdHouseTypes() =
         dbTable("dbtable.birdhouse_types", serverOnly = true) {
-            column("tier", TIER, VarType.INT)
+            column("bare_state", BARE_STATE, VarType.INT)
             column("item", ITEM, VarType.OBJ)
             column("hunter_level", HUNTER_LEVEL, VarType.INT)
             column("hunter_xp", HUNTER_XP, VarType.INT)
@@ -48,9 +49,9 @@ object BirdHouseTypesTable {
             column("crafting_level", CRAFTING_LEVEL, VarType.INT)
             column("crafting_xp", CRAFTING_XP, VarType.INT)
 
-            for ((tier, r) in ROWS.withIndex()) {
+            for (r in ROWS) {
                 row(r.row) {
-                    column(TIER, tier)
+                    column(BARE_STATE, r.bareState)
                     columnRSCM(ITEM, r.item)
                     column(HUNTER_LEVEL, r.hunterLevel)
                     column(HUNTER_XP, r.hunterXp)
