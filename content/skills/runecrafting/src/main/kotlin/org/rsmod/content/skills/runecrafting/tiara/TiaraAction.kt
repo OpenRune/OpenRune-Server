@@ -63,7 +63,7 @@ object TiaraAction {
                 listOf(SkillingInput(tiara), SkillingInput(talisman)),
             )
         if (bound) {
-            mes("You bind the power of the talisman into your tiara.")
+            spam("You bind the power of the talisman into your Tiara.")
         }
     }
 }
