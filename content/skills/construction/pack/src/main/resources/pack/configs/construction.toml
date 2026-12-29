@@ -13,6 +13,11 @@ id = "varp.poh_boss_jars"
 scope = "Perm"
 transmit = "Never"
 
+[[varp]]
+id = "varp.poh_topiary_shape"
+scope = "Perm"
+transmit = "Never"
+
 [[inventory]]
 isServerOnly = true
 id = "inv.poh_servant_inv"

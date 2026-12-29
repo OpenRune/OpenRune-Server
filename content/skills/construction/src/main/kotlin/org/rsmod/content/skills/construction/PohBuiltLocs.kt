@@ -11,6 +11,9 @@ internal object PohBuiltLocs {
         if (base.internalName == PohBossDisplays.BLANK_DISPLAY) {
             return PohBossDisplays.shown(player)?.display ?: base
         }
+        if (base.internalName == PohTopiary.PLAIN_BUSH) {
+            return PohTopiary.shape(player)?.topiary ?: base
+        }
         val destination = PohPortalDestinations.get(player, key) ?: return base
         return PohPortalDestinations.portalLoc(base, destination) ?: base
     }

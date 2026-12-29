@@ -19,6 +19,7 @@ poh_door_hotspot = 485
 poh_entry_coord = 65425
 poh_boss_display = 65424
 poh_boss_jars = 65423
+poh_topiary_shape = 65422
 
 [gamevals.inv]
 poh_servant_inv = 65535

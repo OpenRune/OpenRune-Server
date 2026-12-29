@@ -34,17 +34,22 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         // UNVERIFIED: menu title
         val picked = menu("Select a display", hotkeys = true, choices = listOf("None") + labels)
         val boss = if (picked == 0) null else bosses.getOrNull(picked - 1) ?: return
+        if (boss != null && !PohBossDisplays.hasDefeated(player, boss)) {
+            // UNVERIFIED: wording
+            mes("You need to defeat ${boss.name} before you can show that display.")
+            return
+        }
         if (boss != null && !PohBossDisplays.isStored(player, boss)) {
-            if (invDel(inv, boss.jarGameval, 1).failure) {
+            if (!PohBossDisplays.storeJar(player, inv, boss)) {
                 // UNVERIFIED: wording
                 mes("You need a ${boss.jar.name.lowercase()} to show that display.")
                 return
             }
-            PohBossDisplays.setStored(player, boss, stored = true)
         }
         show(display, boss)
     }
 
+    // TODO(content): [system:bank_pin] the Bank PIN check before a jar is taken out.
     private suspend fun ProtectedAccess.withdrawJar(display: BoundLocInfo) {
         if (!ownsDisplay()) return
         val stored = PohBossDisplays.all.filter { PohBossDisplays.isStored(player, it) }
@@ -57,11 +62,10 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         // UNVERIFIED: menu title
         val boss = stored.getOrNull(menu("Take which jar?", hotkeys = true, choices = labels))
         if (boss == null || !PohBossDisplays.isStored(player, boss)) return
-        if (invAdd(inv, boss.jarGameval, 1).failure) {
+        if (!PohBossDisplays.takeJar(player, inv, boss)) {
             mes("You don't have enough inventory space.")
             return
         }
-        PohBossDisplays.setStored(player, boss, stored = false)
         if (PohBossDisplays.shown(player)?.rowId == boss.rowId) {
             show(display, null)
         }
@@ -74,10 +78,11 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
     }
 
     private fun ProtectedAccess.canShow(boss: ConstructionBossDisplayRow): Boolean =
-        PohBossDisplays.isStored(player, boss) || inv.contains(boss.jarGameval)
+        PohBossDisplays.hasDefeated(player, boss) &&
+            (PohBossDisplays.isStored(player, boss) || inv.contains(boss.jarGameval))
 
     private fun ProtectedAccess.ownsDisplay(): Boolean {
-        if (pohInstance.sessionOf(player)?.ownerSlot == player.slotId) return true
+        if (pohInstance.isOwner(player)) return true
         // UNVERIFIED: wording for guests
         mes("Only the house owner can do that.")
         return false

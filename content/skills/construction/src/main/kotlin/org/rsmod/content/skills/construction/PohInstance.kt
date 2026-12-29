@@ -580,8 +580,10 @@ constructor(
         with(PohVars) { player.pohEntryCoord = player.coords }
     }
 
+    fun isOwner(player: Player): Boolean = sessionOf(player)?.ownerSlot == player.slotId
+
     fun leaveByTeleport(player: Player) {
-        if (sessionOf(player)?.ownerSlot == player.slotId) {
+        if (isOwner(player)) {
             servantNpc.despawnServant(player)
         }
         clearRegion(player)
