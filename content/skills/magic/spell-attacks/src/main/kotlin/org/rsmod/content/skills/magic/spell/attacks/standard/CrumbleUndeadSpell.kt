@@ -32,7 +32,7 @@ class CrumbleUndeadSpell : SpellAttackMap {
         }
 
         private fun ProtectedAccess.refuse() {
-            mes("This spell only affects the undead.")
+            mes("This spell only affects skeletons, zombies, ghosts and shades.")
             manager.stopCombat(this)
         }
 

@@ -1,0 +1,13 @@
+[[varbit]]
+isServerOnly = true
+id = "varbit.dwarf_cannon_progress"
+varp = "varp.mcannon"
+startBit = 0
+endBit = 3
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.dwarf_cannon_repairs"
+varp = "varp.mcannonmulti"
+startBit = 0
+endBit = 10

@@ -656,7 +656,7 @@ class DragonSlayerQuest :
         isCollectingMap(player) && player.oracleInstructions == 0
 
     suspend fun Dialogue.oracleRiddle() {
-        chatPlayer(quiz, "I seek a piece of the map to the island of Crandor.")
+        chatPlayer(neutral, "I seek a piece of the map to the island of Crandor.")
         player.secretTold = 1
         chatNpc(
             neutral,
