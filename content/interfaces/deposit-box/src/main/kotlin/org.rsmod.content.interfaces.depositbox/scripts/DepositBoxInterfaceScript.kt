@@ -4,6 +4,7 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenSub
@@ -27,6 +28,7 @@ import org.rsmod.content.interfaces.depositbox.hideDepositWornButton
 import org.rsmod.content.interfaces.depositbox.playDepositAnim
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.getInvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -107,6 +109,7 @@ constructor(private val eventBus: EventBus, private val bankInv: BankInvScript) 
             IfEvent.Op4,
             IfEvent.Op5,
             IfEvent.Op6,
+            IfEvent.Op9,
             IfEvent.Op10,
             IfEvent.Depth1,
         )
@@ -118,9 +121,7 @@ constructor(private val eventBus: EventBus, private val bankInv: BankInvScript) 
             toggleSlotLock(slot)
             return
         }
-        if (inv[slot] == null) {
-            return
-        }
+        val obj = inv[slot] ?: return
         when (op) {
             IfButtonOp.Op1 -> depositInventoryItem(bankInv, slot, depositOption1Qty())
             IfButtonOp.Op2 -> depositInventoryItem(bankInv, slot, 1)
@@ -133,6 +134,7 @@ constructor(private val eventBus: EventBus, private val bankInv: BankInvScript) 
                 }
             }
             IfButtonOp.Op6 -> depositInventoryItem(bankInv, slot, Int.MAX_VALUE)
+            IfButtonOp.Op9 -> publish(HeldBanksideEvents.Type(player, slot, getInvObj(obj)))
             IfButtonOp.Op10 -> objExamine(inv, slot)
             else -> {}
         }
