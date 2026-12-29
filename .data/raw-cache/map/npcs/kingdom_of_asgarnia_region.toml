@@ -168,10 +168,6 @@ coords = "0_45_53_20_57"
 
 [[spawn]]
 npc = "npc.druid"
-coords = "0_45_53_22_57"
-
-[[spawn]]
-npc = "npc.druid"
 coords = "0_45_53_26_49"
 
 [[spawn]]
@@ -388,19 +384,19 @@ coords = "0_46_53_29_61"
 
 [[spawn]]
 npc = "npc.fai_racoon_01"
-coords = "0_47_53_36_55"
+coords = "0_47_53_37_41"
 
 [[spawn]]
 npc = "npc.fai_racoon_01"
-coords = "0_47_53_56_52"
+coords = "0_47_53_56_49"
 
 [[spawn]]
 npc = "npc.fai_racoon_02"
-coords = "0_46_53_33_58"
+coords = "0_46_53_30_56"
 
 [[spawn]]
 npc = "npc.fai_racoon_02"
-coords = "0_47_53_31_57"
+coords = "0_47_53_24_38"
 
 [[spawn]]
 npc = "npc.fai_racoon_02"
@@ -408,11 +404,11 @@ coords = "0_47_53_54_47"
 
 [[spawn]]
 npc = "npc.fai_racoon_03"
-coords = "0_46_53_38_52"
+coords = "0_46_53_37_48"
 
 [[spawn]]
 npc = "npc.fai_racoon_03"
-coords = "0_47_53_32_48"
+coords = "0_47_53_43_50"
 
 [[spawn]]
 npc = "npc.fai_racoon_03"
@@ -456,7 +452,7 @@ coords = "0_46_53_36_46"
 
 [[spawn]]
 npc = "npc.fai_squirrel_03"
-coords = "0_47_53_25_44"
+coords = "0_47_53_46_42"
 
 [[spawn]]
 npc = "npc.fai_squirrel_03"
@@ -504,7 +500,7 @@ coords = "0_47_54_9_58"
 
 [[spawn]]
 npc = "npc.fortressguard_03"
-coords = "0_47_54_10_60"
+coords = "0_47_54_7_56"
 
 [[spawn]]
 npc = "npc.fortressguard_03"
@@ -706,3 +702,26 @@ coords = "0_45_53_57_30"
 npc = "npc.zep_multi_piccard"
 coords = "0_45_53_58_30"
 
+[[spawn]]
+npc = "npc.butterfly_ruby"
+coords = "0_46_53_40_10"
+
+[[spawn]]
+npc = "npc.butterfly_ruby"
+coords = "0_46_53_41_17"
+
+[[spawn]]
+npc = "npc.butterfly_ruby"
+coords = "0_46_53_45_13"
+
+[[spawn]]
+npc = "npc.butterfly_ruby"
+coords = "0_46_53_47_16"
+
+[[spawn]]
+npc = "npc.butterfly_ruby"
+coords = "0_46_53_50_12"
+
+[[spawn]]
+npc = "npc.butterfly_ruby"
+coords = "0_46_53_50_9"

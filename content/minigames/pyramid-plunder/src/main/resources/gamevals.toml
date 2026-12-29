@@ -1,15 +1,15 @@
 [gamevals.area]
-pyramid_plunder = 32741
+pyramid_plunder = 32699
 
 [gamevals.timer]
 pyramid_plunder = 65525
 
 [gamevals.queue]
-pyramid_plunder_time_up = 65512
+pyramid_plunder_time_up = 65510
 pyramid_plunder_speartrap = 65511
 
 [gamevals.varp]
-pyramid_plunder_chests_room_1 = 65466
+pyramid_plunder_chests_room_1 = 65432
 pyramid_plunder_chests_room_2 = 65464
 pyramid_plunder_chests_room_3 = 65438
 pyramid_plunder_chests_room_4 = 65437
@@ -17,19 +17,19 @@ pyramid_plunder_chests_room_5 = 65436
 pyramid_plunder_chests_room_6 = 65435
 pyramid_plunder_chests_room_7 = 65434
 pyramid_plunder_chests_room_8 = 65433
-pyramid_plunder_state = 65467
+pyramid_plunder_state = 65431
 
 [gamevals.varbit]
 pyramid_plunder_active = 65398
 
 [gamevals.dbtable]
 pyramid_plunder_artefact = 65482
-pyramid_plunder_room = 65483
+pyramid_plunder_room = 65481
 
 [gamevals.dbrow]
-pyramid_plunder_room_1 = 63616
-pyramid_plunder_room_2 = 63615
-pyramid_plunder_room_3 = 63614
+pyramid_plunder_room_1 = 63508
+pyramid_plunder_room_2 = 63507
+pyramid_plunder_room_3 = 63506
 pyramid_plunder_room_4 = 63613
 pyramid_plunder_room_5 = 63611
 pyramid_plunder_room_6 = 63610

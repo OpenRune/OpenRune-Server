@@ -120,7 +120,7 @@ coords = "0_40_51_59_1"
 
 [[spawn]]
 npc = "npc.camel"
-coords = "0_40_51_61_2"
+coords = "0_40_51_58_1"
 
 [[spawn]]
 npc = "npc.captain_barnaby"
@@ -147,54 +147,6 @@ npc = "npc.cyclops"
 coords = "0_40_51_62_13"
 
 [[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_51_19_34"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_51_21_59"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_51_42_0"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_51_44_25"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_51_48_33"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_52_28_13"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_40_52_53_13"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_41_51_24_63"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_41_51_37_42"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_41_51_63_41"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_41_52_10_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_41_52_16_8"
-
-[[spawn]]
 npc = "npc.doctor_orbon"
 coords = "0_40_51_54_42"
 
@@ -217,10 +169,6 @@ coords = "0_40_50_47_60"
 [[spawn]]
 npc = "npc.eaglepeak_zookeeper_charlie"
 coords = "0_40_51_47_0"
-
-[[spawn]]
-npc = "npc.edmond"
-coords = "0_40_52_8_6"
 
 [[spawn]]
 npc = "npc.edmond_top"
@@ -344,7 +292,7 @@ coords = "0_40_51_45_16"
 
 [[spawn]]
 npc = "npc.mm_zoo_monkey"
-coords = "0_40_51_46_15"
+coords = "0_40_51_43_15"
 
 [[spawn]]
 npc = "npc.monkey"
@@ -660,10 +608,6 @@ coords = "0_40_51_51_5"
 
 [[spawn]]
 npc = "npc.zoo_keeper"
-coords = "0_40_51_52_12"
-
-[[spawn]]
-npc = "npc.zoo_keeper"
 coords = "0_40_51_59_15"
 
 ## Carnillean Mansion
@@ -697,10 +641,6 @@ coords = "0_41_51_33_16"
 [[spawn]]
 npc = "npc.deadman_banker_grey_west"
 coords = "0_41_51_33_19"
-
-[[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_41_51_29_20"
 
 ## East Ardougne Bank North
 
@@ -1329,4 +1269,3 @@ npc = "npc.zenesha"
 coords = "0_41_51_29_31"
 
 ## Zenesha's Plate Mail Body Shop End
-

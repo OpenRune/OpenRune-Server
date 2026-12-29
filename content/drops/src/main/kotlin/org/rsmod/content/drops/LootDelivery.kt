@@ -25,15 +25,17 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.events.EventBus
-import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
 
+private const val LOC_LOOT_SOURCE = 3
+
 /**
  * Hands rolled loot to a player and publishes [PlayerLootEvents] around it. Pets from any source go
  * to [PetRewards]. Npc sources also pass through the receive and consume hooks (bonecrusher, Gauntlet
- * shards) and the loot tracker.
+ * shards). Npc and loc sources both reach the loot tracker; a loc registers itself as a tracker
+ * source on every delivery, since nothing else tells the client the container was opened.
  *
  * [collectionLog] false leaves the log to the caller, for loot that can still be lost (Doom's pile).
  * Pets are logged either way, since they are given on the spot.
@@ -51,6 +53,8 @@ constructor(
     private val receiveHooks: Provider<Set<NpcDropReceiveHook>>,
     private val eventBus: EventBus,
 ) {
+    private var locLootTrackerEventId: Int = 0
+
     public fun give(
         player: Player,
         source: LootSource,
@@ -82,17 +86,17 @@ constructor(
             return emptyList()
         }
         eventBus.publish(PlayerLootEvents.Prepare(player, source, items))
+        val delivering = items.filter { it.count > 0 }
+        if (delivering.isEmpty()) {
+            return emptyList()
+        }
         val duration = player.lootDropDuration ?: constants.lootdrop_duration
+        val eventId = lootTrackerEventId ?: registerLocSource(player, source)
         val received =
-            items
-                .filter { it.count > 0 }
-                .map {
-                    deliver(player, source, it, coords, duration, lootTrackerEventId, collectionLog)
-                }
-        if (
-            received.isNotEmpty() &&
-                eventBus.unbound[PlayerLootEvents.Received::class.java] != null
-        ) {
+            delivering.map {
+                deliver(player, source, it, coords, duration, eventId, collectionLog)
+            }
+        if (eventBus.unbound[PlayerLootEvents.Received::class.java] != null) {
             eventBus.publish(PlayerLootEvents.Received(player, source, received))
         }
         return received
@@ -158,8 +162,8 @@ constructor(
                 if (loot.keepPrivate) Int.MAX_VALUE else ObjRepository.DEFAULT_REVEAL_DELAY
             objRepo.add(obj, coords, duration, player, count, reveal)
         }
-        if (npc != null && lootTrackerEventId != null) {
-            trackLoot(player, npc, lootTrackerEventId, obj, count)
+        if (lootTrackerEventId != null) {
+            trackLoot(player, source, lootTrackerEventId, obj, count)
         }
         return ReceivedLoot(obj, count, inventory)
     }
@@ -167,8 +171,43 @@ constructor(
     private fun Player.add(inv: Inventory, obj: String, count: Int): Boolean =
         invAdd(inv, obj, count, ignoreVirtualStorage = true).success
 
-    private fun trackLoot(player: Player, npc: Npc, eventId: Int, obj: String, count: Int) {
-        ClientScripts.lootTrackerAddLoot(player, npc.id, eventId, obj.asRSCM(RSCMType.OBJ), count)
+    private fun registerLocSource(player: Player, source: LootSource): Int? {
+        if (source !is LootSource.Loc) {
+            return null
+        }
+        val eventId = nextLocLootTrackerEventId()
+        val locId = source.loc.asRSCM(RSCMType.LOC)
+        ClientScripts.lootTrackerAddLocSource(player, locId, eventId, LOC_LOOT_SOURCE)
+        return eventId
+    }
+
+    private fun nextLocLootTrackerEventId(): Int {
+        locLootTrackerEventId =
+            if (locLootTrackerEventId == Int.MAX_VALUE) 1 else locLootTrackerEventId + 1
+        return locLootTrackerEventId
+    }
+
+    private fun trackLoot(
+        player: Player,
+        source: LootSource,
+        eventId: Int,
+        obj: String,
+        count: Int,
+    ) {
+        val objId = obj.asRSCM(RSCMType.OBJ)
+        when (source) {
+            is LootSource.Npc ->
+                ClientScripts.lootTrackerAddLoot(player, source.npc.id, eventId, objId, count)
+            is LootSource.Loc ->
+                ClientScripts.lootTrackerAddLocLoot(
+                    player,
+                    source.loc.asRSCM(RSCMType.LOC),
+                    eventId,
+                    objId,
+                    count,
+                )
+            is LootSource.Obj -> Unit
+        }
     }
 
     private fun takenByHook(

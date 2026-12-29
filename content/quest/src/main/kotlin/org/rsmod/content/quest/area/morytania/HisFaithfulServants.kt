@@ -326,7 +326,7 @@ class HisFaithfulServants :
             player.lampClaimed = true
             val gained = access.statAdvance("stat.prayer", LAMP_XP)
             access.soundSynth("synth.found_gem")
-            mesbox("<col=0000ff>Your wish has been granted!</col> You have been awarded ${"%,d".format(gained)} Prayer experience!")
+            mesbox("<col=0000ff>Your wish has been granted!</col><br>You have been awarded ${"%,d".format(gained)} Prayer experience!")
         }
     }
 

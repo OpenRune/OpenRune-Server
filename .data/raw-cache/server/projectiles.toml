@@ -283,3 +283,457 @@ angle = 10
 lengthAdjustment = 0
 progress = 64
 stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.npc_arrow"
+startHeight = 163
+endHeight = 146
+delay = 41
+angle = 15
+lengthAdjustment = 0
+progress = 11
+stepMultiplier = 5
+minEndTime = 60
+roundImpactUp = true
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.npc_spell"
+startHeight = 172
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = 0
+progress = 64
+stepMultiplier = 10
+minEndTime = 90
+roundImpactUp = true
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.npc_wave_spell"
+startHeight = 172
+endHeight = 124
+delay = 32
+angle = 16
+lengthAdjustment = 0
+progress = 64
+stepMultiplier = 10
+minEndTime = 60
+roundImpactUp = true
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.npc_weaken"
+startHeight = 172
+endHeight = 124
+delay = 44
+angle = 16
+lengthAdjustment = 0
+progress = 64
+stepMultiplier = 10
+minEndTime = 60
+roundImpactUp = true
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.npc_confuse"
+startHeight = 172
+endHeight = 124
+delay = 61
+angle = 16
+lengthAdjustment = 0
+progress = 64
+stepMultiplier = 10
+minEndTime = 90
+roundImpactUp = true
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.spectre_goo"
+startHeight = 246
+endHeight = 160
+delay = 32
+angle = 5
+lengthAdjustment = 14
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.superior_spectre_goo"
+startHeight = 500
+endHeight = 160
+delay = 32
+angle = 5
+lengthAdjustment = 14
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.troll_rock"
+startHeight = 146
+endHeight = 146
+delay = 31
+angle = 8
+lengthAdjustment = 15
+progress = 128
+stepMultiplier = 1
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.monkey_arrow"
+startHeight = 60
+endHeight = 146
+delay = 41
+angle = 15
+lengthAdjustment = 5
+progress = 11
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.aviansie_spear"
+startHeight = 250
+endHeight = 146
+delay = 41
+angle = 15
+lengthAdjustment = 5
+progress = 11
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.aviansie_axe"
+startHeight = 350
+endHeight = 146
+delay = 26
+angle = 15
+lengthAdjustment = 20
+progress = 11
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.ork_ranged"
+startHeight = 163
+endHeight = 146
+delay = 52
+angle = 15
+lengthAdjustment = -6
+progress = 11
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.ogress_bolt"
+startHeight = 172
+endHeight = 124
+delay = 34
+angle = 16
+lengthAdjustment = 18
+progress = 64
+stepMultiplier = 6
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dagannoth_low"
+startHeight = 100
+endHeight = 100
+delay = 10
+angle = 40
+lengthAdjustment = 36
+progress = 50
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.scarab_mage"
+startHeight = 60
+endHeight = 30
+delay = 50
+angle = 251
+lengthAdjustment = 0
+progress = 56
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.snail_spit"
+startHeight = 32
+endHeight = 124
+delay = 20
+angle = 10
+lengthAdjustment = 26
+progress = 56
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_fireball"
+startHeight = 172
+endHeight = 124
+delay = 51
+angle = 32
+lengthAdjustment = -5
+progress = 127
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_spell"
+startHeight = 70
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = 29
+progress = 128
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_wave"
+startHeight = 70
+endHeight = 92
+delay = 51
+angle = 10
+lengthAdjustment = 0
+progress = 180
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_bolt"
+startHeight = 70
+endHeight = 112
+delay = 51
+angle = 10
+lengthAdjustment = 39
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.dragon_special_bolt"
+startHeight = 70
+endHeight = 124
+delay = 51
+angle = 5
+lengthAdjustment = 9
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.rune_dragon_vortex"
+startHeight = 70
+endHeight = 0
+delay = 51
+angle = 10
+lengthAdjustment = 39
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.rune_dragon_vortex_far"
+startHeight = 70
+endHeight = 0
+delay = 51
+angle = 20
+lengthAdjustment = 69
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.adamant_dragon_poison"
+startHeight = 70
+endHeight = 0
+delay = 51
+angle = 0
+lengthAdjustment = 99
+progress = 180
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.adamant_dragon_poison_splash"
+startHeight = 0
+endHeight = 0
+delay = 5
+angle = 32
+lengthAdjustment = 55
+progress = 0
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.adamant_dragon_poison_splash_late"
+startHeight = 0
+endHeight = 0
+delay = 5
+angle = 32
+lengthAdjustment = 85
+progress = 0
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.lizardman_spit"
+startHeight = 190
+endHeight = 146
+delay = 61
+angle = 5
+lengthAdjustment = 5
+progress = 20
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.sourhog_spit"
+startHeight = 172
+endHeight = 180
+delay = 57
+angle = 16
+lengthAdjustment = -9
+progress = 128
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.zygomite_spores"
+startHeight = 92
+endHeight = 124
+delay = 35
+angle = 0
+lengthAdjustment = 0
+progress = 64
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.wyrm_spit"
+startHeight = 150
+endHeight = 64
+delay = 30
+angle = 0
+lengthAdjustment = 22
+progress = 150
+stepMultiplier = 3
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.druid_snare"
+startHeight = 180
+endHeight = 0
+delay = 75
+angle = 16
+lengthAdjustment = -29
+progress = 64
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.hosdun_druid_wave"
+startHeight = 150
+endHeight = 120
+delay = 61
+angle = 10
+lengthAdjustment = 0
+progress = 96
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.skeleton_bolt"
+startHeight = 92
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = -5
+progress = 64
+stepMultiplier = 10
+minEndTime = 60
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.skeleton_weaken"
+startHeight = 92
+endHeight = 124
+delay = 44
+angle = 16
+lengthAdjustment = 2
+progress = 64
+stepMultiplier = 10
+minEndTime = 60
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.terrorbird_spit"
+startHeight = 98
+endHeight = 136
+delay = 31
+angle = 8
+lengthAdjustment = 15
+progress = 96
+stepMultiplier = 10
+minEndTime = 60
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.wyvern_iceball"
+startHeight = 240
+endHeight = 124
+delay = 51
+angle = 0
+lengthAdjustment = -5
+progress = 127
+stepMultiplier = 5
+minEndTime = 60
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.wyvern_cyclone"
+startHeight = 0
+endHeight = 0
+delay = 120
+angle = 0
+lengthAdjustment = 10
+progress = 127
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.skeletal_wyvern_iceball_1"
+startHeight = 270
+endHeight = 124
+delay = 51
+angle = 0
+lengthAdjustment = -50
+progress = 127
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.skeletal_wyvern_iceball_2"
+startHeight = 270
+endHeight = 124
+delay = 51
+angle = 0
+lengthAdjustment = -49
+progress = 127
+stepMultiplier = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.skeletal_wyvern_iceball_3"
+startHeight = 270
+endHeight = 124
+delay = 51
+angle = 0
+lengthAdjustment = -48
+progress = 127
+stepMultiplier = 0

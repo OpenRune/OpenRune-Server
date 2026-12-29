@@ -4,7 +4,10 @@ import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
+import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.Effect
+import org.rsmod.api.bosses.spec.HitType
+import org.rsmod.api.combat.commons.DragonfireProtection
 
 class KingBlackDragon @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
@@ -15,60 +18,46 @@ class KingBlackDragon @Inject constructor(deps: BossDeps) : BossPluginScript(dep
         val melee = ability("melee") {
             anim("seq.dragon_attack")
             hit {
-                damage(0..25).roll()
+                damage(Accuracy(on = (0..25).roll()))
                 type(Melee)
             }
         }
 
-        val dragonFire = ability("dragonfire") {
-            anim("seq.dragon_firebreath_all_attack")
-            projectile(
-                spotanim = "spotanim.dragon_ranged_fire_attack",
-                travel = "projanim.dragonfire",
-                hit = Effect.Hit(damage = Roll(0..65), type = Dragonfire),
-            )
-        }
+        val dragonFire = breath(
+            name = "dragonfire",
+            spotanim = "spotanim.dragon_ranged_fire_attack",
+            maxHit = 65,
+            type = DragonfireKing,
+            unprotected = "You're horribly burnt by the dragon's fiery breath!",
+        )
 
-        val poisonBreath = ability("poison_breath") {
-            anim("seq.dragon_firebreath_all_attack")
-            projectile(
-                spotanim = "spotanim.dragon_ranged_toxic_attack",
-                travel = "projanim.dragonfire",
-                hit = Effect.Hit(damage = Roll(0..50), type = Dragonfire),
-            )
-            poison(damage = 8, chance = 1, outOf = 3)
-        }
+        val poisonBreath = breath(
+            name = "poison_breath",
+            spotanim = "spotanim.dragon_ranged_toxic_attack",
+            unprotected = "You're badly scalded by the dragon's toxic breath!",
+            special = poison(damage = 8),
+        )
 
-        val freezeBreath = ability("freeze_breath") {
-            anim("seq.dragon_firebreath_all_attack")
-            projectile(
-                spotanim = "spotanim.dragon_ranged_ice_attack",
-                travel = "projanim.dragonfire",
-                hit = Effect.Hit(damage = Roll(0..50), type = Dragonfire),
-            )
-            freeze(ticks = 10, chance = 1, outOf = 3)
-        }
+        val freezeBreath = breath(
+            name = "freeze_breath",
+            spotanim = "spotanim.dragon_ranged_ice_attack",
+            unprotected = "You're chilled to the bone by the dragon's icy breath!",
+            special = freeze(ticks = 10),
+        )
 
-        val shockBreath = ability("shock_breath") {
-            anim("seq.dragon_firebreath_all_attack")
-            projectile(
-                spotanim = "spotanim.dragon_ranged_lightning_attack",
-                travel = "projanim.dragonfire",
-                hit = Effect.Hit(damage = Roll(0..50), type = Dragonfire),
-            )
-            statDrain {
-                +stat("stat.attack") {
-                    amount(1)
-                    odds(1, 3)
-                }
-                +stat("stat.strength")
-                +stat("stat.defence")
-                +stat("stat.ranged")
-                +stat("stat.magic")
-                amount(2)
-                odds(1, 3)
-            }
-        }
+        val shockBreath = breath(
+            name = "shock_breath",
+            spotanim = "spotanim.dragon_ranged_lightning_attack",
+            unprotected = "You're zapped by the dragon's shocking breath!",
+            special = statDrain(
+                "stat.attack",
+                "stat.strength",
+                "stat.defence",
+                "stat.ranged",
+                "stat.magic",
+                amount = 2,
+            ),
+        )
 
         phase("combat") {
             weightedSelectorRandom {
@@ -79,5 +68,42 @@ class KingBlackDragon @Inject constructor(deps: BossDeps) : BossPluginScript(dep
                 +random(shockBreath, weight = 1)
             }
         }
+    }
+
+    /** A breath that hurts brings its [special] one time in two, or one in eight behind a shield or prayer. */
+    private fun BossSpecBuilder.breath(
+        name: String,
+        spotanim: String,
+        unprotected: String,
+        maxHit: Int = 50,
+        type: HitType = DragonfireKingSpecial,
+        special: Effect = Effect.NoOp,
+    ): AbilityRef = ability(name) {
+        anim("seq.dragon_firebreath_all_attack")
+        projectile(
+            spotanim = spotanim,
+            travel = "projanim.dragonfire",
+            hit = Effect.Hit(
+                damage = Roll(0..maxHit),
+                type = type,
+                onHit = sequence(
+                    whenever(UNPROTECTED, Effect.Message(unprotected, CurrentTarget)),
+                    whenever(
+                        BLOCKING,
+                        then = whenever(chance(1, 8), special),
+                        otherwise = whenever(chance(1, 2), special),
+                    ),
+                ),
+            ),
+            resolveOnImpact = true,
+        )
+    }
+
+    private companion object {
+        val UNPROTECTED = Condition.Custom { _, target ->
+            target != null && !DragonfireProtection.isProtected(target)
+        }
+        val BLOCKING = TargetPraying(Magic) or
+            Condition.Custom { _, target -> target != null && DragonfireProtection.isShielded(target) }
     }
 }
