@@ -24,14 +24,20 @@ import java.nio.charset.StandardCharsets
 /**
  * The absolute minimum HTTP server needed to answer an ACME HTTP-01 challenge
  * (`GET /.well-known/acme-challenge/{token}` -> the expected key authorization, plain text).
- * Bound to port 80 only for the duration of [serveWhile]'s block, not held open permanently - an
- * operator may want that port for something else between renewal checks; Let's Encrypt only needs
- * to reach it for the few seconds validation actually takes.
+ * Bound only for the duration of [serveWhile]'s block, not held open permanently - an operator may
+ * want that port for something else between renewal checks; Let's Encrypt only needs to reach it
+ * for the few seconds validation actually takes.
  */
 internal class AcmeHttpChallengeServer {
     private val logger = InlineLogger()
 
-    suspend fun <T> serveWhile(token: String, keyAuthorization: String, host: String, block: suspend () -> T): T {
+    suspend fun <T> serveWhile(
+        token: String,
+        keyAuthorization: String,
+        host: String,
+        port: Int,
+        block: suspend () -> T,
+    ): T {
         val bossGroup = NioEventLoopGroup(1)
         val workerGroup = NioEventLoopGroup(1)
         var channel: Channel? = null
@@ -50,8 +56,18 @@ internal class AcmeHttpChallengeServer {
                             }
                         },
                     )
-            channel = bootstrap.bind(host, 80).sync().channel()
-            logger.info { "ACME HTTP-01 challenge responder listening on $host:80 for token '$token'." }
+            channel =
+                try {
+                    bootstrap.bind(host, port).sync().channel()
+                } catch (t: Throwable) {
+                    throw IllegalStateException(
+                        "Could not bind port $port to answer the ACME HTTP-01 challenge. Something " +
+                            "else is holding it - set websocket.tls.challenge-port to a free port " +
+                            "and have that server pass /.well-known/acme-challenge/ through to it.",
+                        t,
+                    )
+                }
+            logger.info { "ACME HTTP-01 challenge responder listening on $host:$port for token '$token'." }
             return block()
         } finally {
             channel?.close()?.sync()

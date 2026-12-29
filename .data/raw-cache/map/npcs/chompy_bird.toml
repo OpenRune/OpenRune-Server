@@ -28,7 +28,7 @@ coords = "0_36_47_29_52"
 
 [[spawn]]
 npc = "npc.toad"
-coords = "0_36_47_30_57"
+coords = "0_36_47_29_51"
 
 [[spawn]]
 npc = "npc.toad"
@@ -40,7 +40,7 @@ coords = "0_36_47_32_51"
 
 [[spawn]]
 npc = "npc.toad"
-coords = "0_36_47_32_60"
+coords = "0_36_47_36_53"
 
 [[spawn]]
 npc = "npc.toad"
@@ -56,7 +56,7 @@ coords = "0_36_47_34_53"
 
 [[spawn]]
 npc = "npc.toad"
-coords = "0_36_47_35_58"
+coords = "0_36_47_35_55"
 
 [[spawn]]
 npc = "npc.toad"

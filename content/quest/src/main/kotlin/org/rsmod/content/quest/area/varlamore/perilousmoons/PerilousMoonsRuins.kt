@@ -252,8 +252,13 @@ constructor(
         if (part.rowId == RuinsParts.ANTECHAMBER.rowId) {
             furnishAntechamber(player, copy)
         }
-        populate(copy, part)
-
+        for (spawn in RuinsParts.SPAWNS.filter { it.part.rowId == part.rowId }) {
+            for (tile in spawn.tiles) {
+                val npc = Npc(spawn.npc, copy.toRegion(tile))
+                npcRepo.add(npc, Int.MAX_VALUE)
+                copy.npcs += npc
+            }
+        }
         if (part.campVarbit != null && !part.built(player)) {
             unbuildCamp(copy, part)
         }
@@ -282,15 +287,6 @@ constructor(
                 LocAngle.West,
                 LocShape.CentrepieceStraight,
             )
-        }
-    }
-
-    private fun populate(copy: RuinsCopy, part: PmoonRuinsPartsRow) {
-        for (row in RuinsParts.SPAWNS) {
-            if (row.part?.id != part.rowId) continue
-            val npc = row.npcGameval ?: continue
-            val tile = row.tile ?: continue
-            spawn(copy, npc, tile)
         }
     }
 

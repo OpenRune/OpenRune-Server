@@ -2,7 +2,23 @@
   "_comment": "module: where it should live, missing on disk = red. rscmPrefixes: symbol prefixes in dump.npc. contentTags: content.* groups. Both optional. wiki: page to pull sub-features from.",
   "_comment2": "Wiki-titled features match modules by normalised name. Only add an alias when that fails.",
   "aliases": {
-    "King Black Dragon": "kbd"
+    "King Black Dragon": "kbd",
+    "Ahrim the Blighted": "barrows",
+    "Dharok the Wretched": "barrows",
+    "Guthan the Infested": "barrows",
+    "Karil the Tainted": "barrows",
+    "Torag the Corrupted": "barrows",
+    "Verac the Defiled": "barrows",
+    "Blood Moon": "moons-of-peril",
+    "Blue Moon": "moons-of-peril",
+    "Eclipse Moon": "moons-of-peril",
+    "Tombs of Amascut": "toa",
+    "Akkha": "toa",
+    "Ba-Ba": "toa",
+    "Kephri": "toa",
+    "Zebak": "toa",
+    "Tumeken's Warden": "toa",
+    "Elidinis' Warden": "toa"
   },
   "categories": [
     {

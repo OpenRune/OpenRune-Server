@@ -1,3 +1,10 @@
+[[varbit]]
+isServerOnly = true
+id = "varbit.mcannon_firing"
+varp = "varp.mcannonmulti"
+startBit = 20
+endBit = 20
+
 [[enum]]
 isServerOnly = true
 id = "enum.mcannon_prohibited_areas"

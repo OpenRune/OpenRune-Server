@@ -314,7 +314,7 @@ constructor(
         }
 
     private fun ObjectServerType.multiVarValue(vars: VarPlayerIntMap): Int? {
-        if (multiVarp > 0) {
+        if (multiVarp >= 0) {
             val varp = ServerCacheManager.getVarp(multiVarp) ?: return null
             return vars[varp]
         } else if (multiVarBit > 0) {

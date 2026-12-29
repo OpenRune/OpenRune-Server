@@ -47,6 +47,68 @@ class InstanceRegionProtectionTest {
         }
 
     @Test
+    fun GameTestState.`guest can leave after owner exits and logs out`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            val manager = deps.manager
+            val tick = mapClock.cycle
+            val created = manager.create(
+                player, KEY, SPEC.copy(maxPlayers = 2), InstanceAccess.Friends, tick
+            )
+            check(created is InstanceManager.Result.Created) { "Create failed: $created" }
+            val session = created.session
+            val region = checkNotNull(manager.regionOf(session))
+            player.coords = created.enter
+            manager.finalizeEntry(player, session, tick)
+
+            val guest = registerPlayer()
+            val joined = manager.join(guest, session, tick)
+            check(joined is InstanceManager.Result.Joined) { "Join failed: $joined" }
+            guest.coords = joined.enter
+            manager.finalizeEntry(guest, session, tick)
+
+            player.coords = manager.leave(player, session, tick)
+            manager.handleLogout(player, tick)
+            removeInactiveRegions()
+
+            assertEquals(session, manager.sessionForId(session.id))
+            assertEquals(region, manager.regionOf(session))
+            assertTrue(deps.isValid(session)) { "Occupied region was released." }
+            assertEquals(session, manager.sessionForPlayer(guest))
+            assertNull(guest.attr[InstanceAttributes.LOGIN_EXIT_COORD])
+            guest.coords = manager.leave(guest, session, tick)
+            assertEquals(EXIT_COORD, guest.coords)
+            assertNull(manager.sessionForPlayer(guest))
+            assertNull(manager.sessionForId(session.id))
+            removeInactiveRegions()
+            assertEquals(Region.INVALID_SLOT, region.slot)
+        }
+
+    @Test
+    fun GameTestState.`logout outside an entered room keeps its reclaim window`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            val manager = deps.manager
+            val tick = mapClock.cycle
+            val spec = SPEC.copy(destroyWhenEmpty = false, reclaimTicks = 2)
+            val created = manager.create(player, KEY, spec, InstanceAccess.Private, tick)
+            check(created is InstanceManager.Result.Created) { "Create failed: $created" }
+            val session = created.session
+            val region = checkNotNull(manager.regionOf(session))
+            player.coords = created.enter
+            manager.finalizeEntry(player, session, tick)
+
+            player.coords = manager.leave(player, session, tick)
+            manager.handleLogout(player, tick)
+            manager.tickReclaim(tick + 1)
+            removeInactiveRegions()
+            assertTrue(deps.isValid(session)) { "Region was released before the reclaim deadline." }
+
+            manager.tickReclaim(tick + 2)
+            removeInactiveRegions()
+            assertNull(manager.sessionForId(session.id))
+            assertEquals(Region.INVALID_SLOT, region.slot)
+        }
+
+    @Test
     fun GameTestState.`logout inside an instance without an exit keeps its login exit unset`() =
         runInjectedGameTest(Deps::class) { deps ->
             deps.enter(player, CoordGrid.ZERO, mapClock.cycle)

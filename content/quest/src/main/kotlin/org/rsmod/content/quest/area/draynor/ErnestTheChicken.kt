@@ -333,7 +333,7 @@ constructor(
                 "Thank you, sir. It was dreadfully irritating being a chicken. How can I ever " +
                     "thank you?",
             )
-            chatPlayer(happy, "Well a cash reward is always nice...")
+            chatPlayer(shifty, "Well, a reward is always nice...")
             chatNpcSpecific("Ernest", "npc.ernest", happy, "Of course, of course.")
         }
         if (!quest.isQuestCompleted(player)) {

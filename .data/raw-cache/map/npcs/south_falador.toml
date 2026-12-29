@@ -3,10 +3,6 @@ npc = "npc.0_46_49_saltfish"
 coords = "0_46_49_42_40"
 
 [[spawn]]
-npc = "npc.agrith_noncombat_ghost"
-coords = "0_46_51_46_4"
-
-[[spawn]]
 npc = "npc.air_wizard"
 coords = "0_46_51_45_5"
 
@@ -113,18 +109,6 @@ coords = "0_45_51_28_27"
 [[spawn]]
 npc = "npc.rimmington_hobgoblin_unarmed_3"
 coords = "0_45_51_29_18"
-
-[[spawn]]
-npc = "npc.unattackable_skeleton"
-coords = "0_46_51_46_4"
-
-[[spawn]]
-npc = "npc.unattackable_skeleton_mage"
-coords = "0_46_51_46_4"
-
-[[spawn]]
-npc = "npc.unattackable_zombie"
-coords = "0_46_51_46_4"
 
 [[spawn]]
 npc = "npc.water_wizard"
@@ -330,7 +314,7 @@ coords = "0_47_50_52_56"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_47_50_56_55"
+coords = "0_47_50_52_63"
 
 [[spawn]]
 npc = "npc.gerrant"
@@ -343,10 +327,6 @@ coords = "0_47_50_5_48"
 [[spawn]]
 npc = "npc.klarense"
 coords = "0_47_50_38_4"
-
-[[spawn]]
-npc = "npc.lake_beggar"
-coords = "0_47_50_6_47"
 
 [[spawn]]
 npc = "npc.man"
@@ -398,7 +378,7 @@ coords = "0_47_50_19_4"
 
 [[spawn]]
 npc = "npc.sarim_seagull_pier"
-coords = "0_47_50_20_2"
+coords = "0_47_50_14_7"
 
 [[spawn]]
 npc = "npc.sarim_seagull_pier"
@@ -446,10 +426,6 @@ coords = "0_47_50_18_17"
 
 [[spawn]]
 npc = "npc.secret_ghost12"
-coords = "0_47_50_36_4"
-
-[[spawn]]
-npc = "npc.secret_ghost_spy"
 coords = "0_47_50_36_4"
 
 [[spawn]]
@@ -676,7 +652,7 @@ coords = "0_45_50_60_23"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_45_50_59_19"
+coords = "0_45_50_60_25"
 
 [[spawn]]
 npc = "npc.gambler1"
@@ -712,7 +688,7 @@ coords = "0_45_50_61_36"
 
 [[spawn]]
 npc = "npc.multi_skippy"
-coords = "0_46_49_39_60"
+coords = "0_46_49_35_59"
 
 [[spawn]]
 npc = "npc.rat"
@@ -889,10 +865,6 @@ npc = "npc.fat_cow_dumby_npc"
 coords = "0_47_51_32_37"
 
 [[spawn]]
-npc = "npc.hw24_straydog"
-coords = "0_47_51_28_32"
-
-[[spawn]]
 npc = "npc.porcine_sheepdog_multi"
 coords = "0_47_51_27_32"
 
@@ -918,3 +890,15 @@ coords = "0_47_50_16_8"
 [[spawn]]
 npc = "npc.port_task_master_port_sarim"
 coords = "0_47_49_21_58"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_46_49_42_22"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_46_49_46_1"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_47_49_22_12"

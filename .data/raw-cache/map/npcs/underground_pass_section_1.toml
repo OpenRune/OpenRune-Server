@@ -44,7 +44,7 @@ coords = "0_38_151_0_60"
 
 [[spawn]]
 npc = "npc.blessed_spider"
-coords = "0_38_151_1_23"
+coords = "0_38_151_6_27"
 
 [[spawn]]
 npc = "npc.blessed_spider"

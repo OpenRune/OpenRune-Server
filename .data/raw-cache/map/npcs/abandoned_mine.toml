@@ -120,7 +120,7 @@ coords = "0_43_71_56_53"
 
 [[spawn]]
 npc = "npc.hauntedmine_suprise_ghost_hidden"
-coords = "0_43_71_56_57"
+coords = "0_43_71_54_53"
 
 [[spawn]]
 npc = "npc.possessed_pickaxe_stationary"
@@ -152,7 +152,7 @@ coords = "0_43_71_40_53"
 
 [[spawn]]
 npc = "npc.rat"
-coords = "0_43_71_24_33"
+coords = "0_43_71_36_41"
 
 [[spawn]]
 npc = "npc.rat"
@@ -218,7 +218,7 @@ coords = "0_43_71_61_27"
 
 [[spawn]]
 npc = "npc.hauntedmine_cart1"
-coords = "0_42_70_39_29"
+coords = "0_42_70_39_20"
 
 [[spawn]]
 npc = "npc.hauntedmine_cart2"
@@ -226,7 +226,7 @@ coords = "0_42_70_9_18"
 
 [[spawn]]
 npc = "npc.hauntedmine_cart3"
-coords = "0_42_70_27_36"
+coords = "0_42_70_27_43"
 
 [[spawn]]
 npc = "npc.hauntedmine_cart4"
@@ -244,7 +244,7 @@ coords = "0_43_70_37_19"
 
 [[spawn]]
 npc = "npc.rat"
-coords = "0_43_70_46_51"
+coords = "0_43_70_50_43"
 
 [[spawn]]
 npc = "npc.rat"
@@ -260,7 +260,7 @@ coords = "0_43_70_10_29"
 
 [[spawn]]
 npc = "npc.skeletal_miner_sitting"
-coords = "0_43_70_15_43"
+coords = "0_43_70_19_41"
 
 [[spawn]]
 npc = "npc.skeletal_miner_sitting"
@@ -308,7 +308,7 @@ coords = "0_43_70_55_33"
 
 [[spawn]]
 npc = "npc.skeletal_miner_sitting"
-coords = "0_43_70_56_38"
+coords = "0_43_70_51_37"
 
 [[spawn]]
 npc = "npc.small_bat"
@@ -346,7 +346,7 @@ coords = "0_42_69_28_27"
 
 [[spawn]]
 npc = "npc.possessed_pickaxe_stationary"
-coords = "0_42_69_31_26"
+coords = "0_42_69_34_22"
 
 [[spawn]]
 npc = "npc.possessed_pickaxe_stationary"
@@ -354,7 +354,7 @@ coords = "0_42_69_36_26"
 
 [[spawn]]
 npc = "npc.possessed_pickaxe_stationary"
-coords = "0_42_69_40_29"
+coords = "0_42_69_38_22"
 
 [[spawn]]
 npc = "npc.possessed_pickaxe_stationary"
@@ -388,15 +388,15 @@ coords = "0_43_69_41_42"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
-coords = "0_43_69_29_46"
+coords = "0_43_69_36_46"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
-coords = "0_43_69_31_30"
+coords = "0_43_69_31_37"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
-coords = "0_43_69_33_31"
+coords = "0_43_69_33_34"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
@@ -404,7 +404,7 @@ coords = "0_43_69_33_40"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
-coords = "0_43_69_39_31"
+coords = "0_43_69_41_34"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
@@ -412,7 +412,7 @@ coords = "0_43_69_39_40"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_cart"
-coords = "0_43_69_41_30"
+coords = "0_43_69_39_36"
 
 [[spawn]]
 npc = "npc.hauntedmine_boss_key"

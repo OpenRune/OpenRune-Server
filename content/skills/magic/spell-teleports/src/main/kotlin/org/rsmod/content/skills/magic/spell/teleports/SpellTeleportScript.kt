@@ -11,6 +11,7 @@ import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
@@ -40,6 +41,7 @@ constructor(
     private val teleportValidator: PlayerTeleportValidator,
     private val areaChecker: AreaChecker,
     private val config: ServerConfig,
+    private val respawnPoint: PlayerRespawnPoint,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (teleport in SpellTeleport.entries) {
@@ -73,7 +75,12 @@ constructor(
         }
 
         val option = teleport.option(op)
-        val destination = teleport.destination(spell, option)
+        val destination =
+            if (teleport == SpellTeleport.Respawn) {
+                respawnPoint.coords(player)
+            } else {
+                teleport.destination(spell, option)
+            }
         if (destination == null) {
             mes(option.missingDestinationMessage)
             return
@@ -391,11 +398,7 @@ constructor(
         DraynorManor("obj.br_mithril_platelegs", style = TeleportStyle.Arceuus),
         Battlefront("obj.23_teleport_battlefront", style = TeleportStyle.Arceuus),
         MindAltar("obj.br_greendhide_body", style = TeleportStyle.Arceuus),
-        Respawn(
-            "obj.poh_guide_guildtrophy",
-            CoordGrid(3221, 3218, 0),
-            style = TeleportStyle.Arceuus,
-        ),
+        Respawn("obj.poh_guide_guildtrophy", style = TeleportStyle.Arceuus),
         SalveGraveyard(
             "obj.br_greendhide_chaps",
             requiredQuest = "quest_priestinperil",

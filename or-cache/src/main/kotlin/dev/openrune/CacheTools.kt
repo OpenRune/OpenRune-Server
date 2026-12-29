@@ -42,6 +42,7 @@ import dev.openrune.tables.DidYouKnow
 import dev.openrune.tables.EnchantedBoltsTable
 import dev.openrune.tables.GauntletRoomSlotsTable
 import dev.openrune.tables.InstanceSettingsTable
+import dev.openrune.tables.NpcCursesTable
 import dev.openrune.tables.PickableObjects
 import dev.openrune.tables.SettingConfigs
 import dev.openrune.tables.ShopCurrencyTable
@@ -73,6 +74,7 @@ import dev.openrune.tools.SeqDumper
 import dev.openrune.tools.ShortestPathTransports
 import dev.openrune.tools.SlayerBossKeys
 import dev.openrune.tools.SlayerTargetMonsterLoader
+import dev.openrune.tools.VarbitVarpRangeCheck
 import dev.openrune.types.SlayerNpcData
 import java.io.File
 import java.nio.channels.FileChannel
@@ -280,6 +282,8 @@ private fun loadGamevalProvider(snapshot: File?): GameValProvider {
 }
 
 fun buildCache(type: TaskType, force: Boolean = false) {
+    // RuneLite drops its script overlays (bank tags, chat) when Jagex's bytes change.
+    PackCs2.rewriteAllLibraries = false
     GameValProvider.load("../")
 
     val packs = PluginPacks.discover(projectRoot)
@@ -288,6 +292,8 @@ fun buildCache(type: TaskType, force: Boolean = false) {
     if (type == TaskType.BUILD) {
         assignPlaceholderGamevals(packs)
     }
+
+    VarbitVarpRangeCheck.validate(listOf(File("../.data/raw-cache")) + packs.configDirectories())
 
     val cs2Overrides = packs.cs2Overrides(
         DirectoryConstants.CS2_PATH.toFile(),
@@ -424,6 +430,7 @@ private fun tablesToPack(
     DidYouKnow.didYouknow(),
     InstanceSettingsTable.instanceSettings(),
     EnchantedBoltsTable.enchantedBolts(),
+    NpcCursesTable.npcCurses(),
     GauntletRoomSlotsTable.table(),
     CollectionLogCategoriesTable.collectionLogCategories(),
     ShopCurrencyTable.shopCurrencies(),

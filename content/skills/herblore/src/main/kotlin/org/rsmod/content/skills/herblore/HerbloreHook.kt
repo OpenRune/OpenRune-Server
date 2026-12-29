@@ -9,8 +9,8 @@ class BrewBonus(val output: String, val message: String)
 
 class CrushBonus(val extra: Int, val message: String)
 
-// TODO: remove once feat/leagues-foundation (#456) is merged; its mutable SkillingProduct event
-// (item, count, inputs) replaces these two hooks. Move MoonsHerbloreHook onto that event.
+// TODO: remove these two hooks once MoonsHerbloreHook uses SkillingProductPrepareEvent, whose
+// product has a mutable item, count and inputs.
 interface HerbloreHook {
     fun brewBonus(player: Player, potion: HerbloreFinishedRow): BrewBonus? = null
 

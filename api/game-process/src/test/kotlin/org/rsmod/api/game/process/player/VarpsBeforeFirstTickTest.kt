@@ -47,6 +47,17 @@ class VarpsBeforeFirstTickTest {
     }
 
     @Test
+    fun `a full resync initializes unset clientcode varps without storing them`() {
+        val (player, sent) = player()
+        player.resyncAllVars()
+
+        assertEquals(VarpReset, sent.first())
+        assertEquals(expectedSync(), sent.varps())
+        assertEquals(12, sent.size)
+        assertTrue(player.vars.backing.isEmpty())
+    }
+
+    @Test
     fun `a full resync sends pending date vars once in id order`() {
         val (player, sent) = player()
         VarPlayerIntMapSetter.set(player, DATE_MINUTES, MINUTE)
@@ -57,7 +68,11 @@ class VarpsBeforeFirstTickTest {
         player.resyncAllVars()
 
         assertEquals(VarpReset, sent.first())
-        assertEquals(listOf(DATE_VARS, DATE_MINUTES, MAP_CLOCK).map(::varpId), sent.varpIds())
+        val dateIds = listOf(DATE_VARS, DATE_MINUTES, MAP_CLOCK).map(::varpId)
+        assertEquals(
+            (expectedSync().map { it.first } + dateIds).sorted(),
+            sent.varps().map { it.first },
+        )
 
         sent.clear()
         player.processedMapClock = 1
@@ -85,9 +100,12 @@ class VarpsBeforeFirstTickTest {
     }
 
     @Test
-    fun `a same-minute relog still sends the saved date minute once`() {
+    fun `a same-minute relog sends stored values once and skips server only varps`() {
         val (player, sent) = player()
         player.vars.backing[varpId(DATE_MINUTES)] = MINUTE
+        player.vars.backing[varpId("varp.option_attackpriority_npc")] = 3
+        player.vars.backing[varpId("varp.follower_npc_secondary")] = 0
+        player.vars.backing[varpId("varp.gameframe")] = 1
         VarPlayerIntMapSetter.set(player, MAP_CLOCK, 790_475)
 
         player.resyncAllVars()
@@ -95,7 +113,12 @@ class VarpsBeforeFirstTickTest {
         player.flushVarpsSetBeforeFirstTick()
 
         assertEquals(
-            listOf(varpId(DATE_MINUTES) to MINUTE, varpId(MAP_CLOCK) to 790_475),
+            expectedSync(
+                varpId(DATE_MINUTES) to MINUTE,
+                varpId("varp.option_attackpriority_npc") to 3,
+                varpId("varp.follower_npc_secondary") to 0,
+                varpId(MAP_CLOCK) to 790_475,
+            ),
             sent.varps(),
         )
     }
@@ -115,7 +138,20 @@ class VarpsBeforeFirstTickTest {
         }
     }
 
-    private fun List<Any>.varpIds(): List<Int> = varps().map { it.first }
+    private fun expectedSync(vararg stored: Pair<Int, Int>): List<Pair<Int, Int>> =
+        (mapOf(
+            varpId("varp.qp") to 0,
+            varpId("varp.option_mouse") to 0,
+            varpId("varp.option_chat") to 0,
+            varpId("varp.option_run") to 0,
+            varpId("varp.option_pm") to 0,
+            varpId(FOLLOWER_VARP) to -1,
+            varpId("varp.option_chatfilter_disabled") to 0,
+            varpId("varp.playertarget") to -1,
+            varpId("varp.option_attackpriority") to 0,
+            varpId("varp.option_attackpriority_npc") to 0,
+            varpId("varp.follower_npc_secondary") to -1,
+        ) + stored).toSortedMap().toList()
 
     private fun varpId(internal: String): Int = internal.asRSCM(RSCMType.VARP)
 

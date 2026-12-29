@@ -18,3 +18,62 @@ coords = "0_28_148_36_11"
 npc = "npc.mag_lelia"
 coords = "0_28_148_28_13"
 
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_1"
+coords = "0_28_148_13_17"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_1"
+coords = "0_28_148_14_57"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_1"
+coords = "0_28_148_16_57"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_2"
+coords = "0_28_148_10_51"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_2"
+coords = "0_28_148_10_55"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_2"
+coords = "0_28_148_14_14"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_attacking_3"
+coords = "0_28_148_14_17"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_pushup_2"
+coords = "0_28_148_13_51"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_pushup_2"
+coords = "0_28_148_15_53"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_pushup_3"
+coords = "0_28_148_13_53"
+
+[[spawn]]
+npc = "npc.civitas_gladiator_pushup_3"
+coords = "0_28_148_15_51"
+
+[[spawn]]
+npc = "npc.colosseeum_gladiator_1"
+coords = "0_28_148_12_21"
+
+[[spawn]]
+npc = "npc.colosseeum_gladiator_2"
+coords = "0_28_148_19_47"
+
+[[spawn]]
+npc = "npc.colosseeum_gladiator_3"
+coords = "0_28_148_18_20"
+
+[[spawn]]
+npc = "npc.colosseum_master_outside"
+coords = "0_28_148_13_36"

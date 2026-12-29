@@ -3,6 +3,7 @@ package org.rsmod.content.areas.wilderness
 import kotlin.math.min
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.utils.format.formatAmount
 
 public suspend fun ProtectedAccess.tryPayWildernessBossFee(
     fee: Int,
@@ -45,7 +46,7 @@ public suspend fun ProtectedAccess.checkWildernessBossFee(fee: Int) {
     if (warnAgain) vars[NO_WARNING_VARP] = 0
 }
 
-private fun feeText(fee: Int): String = "%,d coins".format(fee)
+private fun feeText(fee: Int): String = "${fee.formatAmount} coins"
 
 private fun feeWarning(feeText: String): String =
     "You need to pay a $feeText fee to enter.<br>" +

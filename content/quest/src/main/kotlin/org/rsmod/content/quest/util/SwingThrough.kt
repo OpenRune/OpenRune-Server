@@ -31,6 +31,9 @@ internal suspend fun ProtectedAccess.swingThrough(
 /**
  * As [swingThrough], with the left leaf turned the other way so the pair folds apart. The player
  * goes through the [clicked] leaf, which also moves first.
+ *
+ * [openTicks] counts the opening cycle, so the default returns the leaves the tick after they
+ * swung; a gate the player should still see open on arrival needs the crossing plus a tail.
  */
 internal suspend fun ProtectedAccess.swingDoubleThrough(
     locRepo: LocRepository,
@@ -40,6 +43,7 @@ internal suspend fun ProtectedAccess.swingDoubleThrough(
     rightOpen: String,
     clicked: BoundLocInfo,
     sound: String,
+    openTicks: Int = DOOR_OPEN_TICKS,
 ) {
     val (near, far) = doorCrossing(coords, clicked.coords, clicked.shape, clicked.angle)
     stepInFront(near)
@@ -47,7 +51,7 @@ internal suspend fun ProtectedAccess.swingDoubleThrough(
     val leaves = listOf(Triple(left, leftOpen, 3), Triple(right, rightOpen, 1))
     val leftClicked = left?.coords == clicked.coords
     for ((leaf, open, turns) in if (leftClicked) leaves else leaves.asReversed()) {
-        leaf?.let { locRepo.swing(it.coords, it.shape, it.angle, open, turns) }
+        leaf?.let { locRepo.swing(it.coords, it.shape, it.angle, open, turns, openTicks) }
     }
     forcedWalk(far, 1)
 }
@@ -75,10 +79,11 @@ private fun LocRepository.swing(
     angle: LocAngle,
     openLeaf: String,
     turns: Int,
+    openTicks: Int = DOOR_OPEN_TICKS,
 ) {
-    add(coords, INVISIBLE_WALL, DOOR_OPEN_TICKS, angle, shape)
+    add(coords, INVISIBLE_WALL, openTicks, angle, shape)
     val opened = DoorTranslations.translateOpen(coords, shape, angle)
-    add(opened, openLeaf, DOOR_OPEN_TICKS, angle.turn(turns), shape)
+    add(opened, openLeaf, openTicks, angle.turn(turns), shape)
 }
 
 private const val INVISIBLE_WALL = "loc.inviswall"

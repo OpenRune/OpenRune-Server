@@ -155,6 +155,12 @@ constructor(
 
     fun inFight(player: Player): Boolean = player in fightsByPlayer
 
+    internal fun deathDropTile(player: Player, deathTile: CoordGrid): CoordGrid? {
+        val active = fightsByPlayer[player] ?: return null
+        // UNVERIFIED: Exact recovery tile outside the fight (wiki description).
+        return active.fight.playerTile.takeIf { active.scene.contains(deathTile) }
+    }
+
     /** Called from Mudfoot's combat npc ai timer, once per tick. */
     fun tick(mudfoot: Npc) {
         val active = fightsByMudfoot[mudfoot]
@@ -164,12 +170,12 @@ constructor(
         }
         active.ticks++
         val player = active.player
-        if (active.deathTile != null) {
-            launchFinish(active)
-            return
-        }
         if (player.loggingOut || !active.scene.contains(player.coords)) {
             abort(active)
+            return
+        }
+        if (active.deathTile != null) {
+            launchFinish(active)
             return
         }
         if (active.outlaw.hitpoints <= 0) {
@@ -223,7 +229,7 @@ constructor(
     /** Ends the fight once the player has left it: died, teleported out or walked off the copy. */
     fun checkPlayer(player: Player) {
         val active = fightsByPlayer[player] ?: return
-        if (active.deathTile != null || active.scene.contains(player.coords)) {
+        if (active.scene.contains(player.coords)) {
             return
         }
         abort(active)

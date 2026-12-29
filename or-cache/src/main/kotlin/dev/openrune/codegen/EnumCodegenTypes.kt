@@ -3,9 +3,11 @@ package dev.openrune.codegen
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.TypeName
+import com.squareup.kotlinpoet.asTypeName
 import dev.openrune.definition.type.EnumType
 import dev.openrune.definition.util.VarType
 import dev.openrune.rscm.RSCM
+import dev.openrune.types.aconverted.CategoryType
 
 /**
  * When several row/column enum ids map to definitions, require a single (keyType, valueType)
@@ -46,6 +48,10 @@ private fun kotlinTypeForEnumSlot(
     enumTypeMapClass: ClassName,
     keySide: Boolean,
 ): TypeName {
+    // Table columns read categories as plain ids, but `EnumTypeMap` decodes them to this type.
+    if (vt == VarType.CATEGORY) {
+        return CategoryType::class.asTypeName()
+    }
     if (vt != VarType.ENUM) {
         return kotlinTypeForVarType(vt, false)
     }
