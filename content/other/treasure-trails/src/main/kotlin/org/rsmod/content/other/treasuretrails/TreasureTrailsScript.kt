@@ -99,20 +99,20 @@ constructor(
         for (tier in TrailTiers.playableTiers()) {
             val clues = tier.clueObj?.let(::listOf) ?: TrailTiers.clueObjs(tier.difficulty)
             for (clue in clues) {
-                onOpHeld1(clue.symbol()) { read(tier) }
-                onOpHeld2(clue.symbol()) { checkSteps(tier) }
+                onOpHeld1(clue) { read(tier) }
+                onOpHeld2(clue) { checkSteps(tier) }
             }
             for (scroll in TrailTiers.challengeObjs(tier.difficulty)) {
-                onOpHeld1(scroll.symbol()) { readChallenge(scroll) }
+                onOpHeld1(scroll) { readChallenge(scroll) }
             }
-            onOpHeld1(tier.boxObj.symbol()) { openBox(tier) }
-            onOpHeld1(tier.casketObj.symbol()) { with(rewards) { openCasket(tier) } }
+            onOpHeld1(tier.boxObj) { openBox(tier) }
+            onOpHeld1(tier.casketObj) { with(rewards) { openCasket(tier) } }
         }
         for (tier in TrailTierRow.all()) {
-            onOpHeld1(tier.minorCaseObj.symbol()) {
+            onOpHeld1(tier.minorCaseObj) {
                 openScrollCase(tier, tier.minorCaseObj, tier.minorCaseVarbit)
             }
-            onOpHeld1(tier.majorCaseObj.symbol()) {
+            onOpHeld1(tier.majorCaseObj) {
                 openScrollCase(tier, tier.majorCaseObj, tier.majorCaseVarbit)
             }
         }
@@ -121,7 +121,7 @@ constructor(
             onOpLoc2(unit) { search(unit) }
         }
         for (box in ClueSlidePuzzle.boxes) {
-            onOpHeld1(box.symbol()) { with(ClueSlidePuzzle) { open(box) } }
+            onOpHeld1(box) { with(ClueSlidePuzzle) { open(box) } }
         }
         onIfModalButton(ClueSlidePuzzle.PIECES) { with(ClueSlidePuzzle) { slide(it.comsub) } }
         for (part in MasterParts.partObjs) {

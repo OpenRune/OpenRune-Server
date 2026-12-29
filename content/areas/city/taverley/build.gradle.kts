@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.content.quest)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)

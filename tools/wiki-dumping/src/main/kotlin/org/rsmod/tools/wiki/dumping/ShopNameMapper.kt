@@ -18,6 +18,7 @@ import org.rsmod.tools.wiki.dumping.wiki.bucket.ShopBuckets
 data class ShopMappingEntry(
     val id: Int,
     val slug: String,
+    val inv: String = "",
     /** When set, used instead of auto-matching against wiki shop names. */
     val wikiArticle: String? = null,
     /**
@@ -30,6 +31,8 @@ data class ShopMappingEntry(
 
 object ShopNameMapper {
     private const val DEFAULT_CSV_PATH = "tools/wiki-dumping/src/main/resources/shopmappings.csv"
+
+    private const val UNRESOLVED_INV_ID = -1
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -91,10 +94,14 @@ object ShopNameMapper {
                 }
                 .toSet()
 
+        val mappedSlugs = mappedRows.mapTo(mutableSetOf()) { it.slug }
+
         val wikiOnlyRows =
             wikiShops
                 .filter { shop -> normalizeShopKey(shop.pageTitle) !in mappedArticles }
                 .map { shop -> toWikiOnlyCsvRow(shop) }
+                .filter { it.slug !in mappedSlugs }
+                .distinctBy { it.slug }
 
         val rows = mappedRows + wikiOnlyRows
         val csvOutput = resolvePath(outputPath)
@@ -158,7 +165,6 @@ object ShopNameMapper {
             .dropWhile { it.startsWith("#") || it.startsWith("id,") || it.startsWith("inv,") }
             .mapNotNull { line -> parseMappingRow(line) }
             .distinctBy { it.slug }
-            .sortedBy { it.id }
             .toList()
 
     private fun parseMappingRow(line: String): ShopMappingEntry? {
@@ -177,9 +183,6 @@ object ShopNameMapper {
                     wikiStore = fields.getOrNull(4),
                 )
             } else {
-                if (fields[0] == "-") {
-                    return null
-                }
                 ParsedMappingRow(
                     inv = fields[0],
                     slug = fields[1],
@@ -193,11 +196,12 @@ object ShopNameMapper {
                 legacyId != null && legacyId >= 0 -> legacyId
                 inv.isNotBlank() && inv != "-" -> resolveIdFromInv(inv)
                 else -> resolveIdFromSlug(slug)
-            } ?: return null
+            } ?: UNRESOLVED_INV_ID
 
         return ShopMappingEntry(
             id = id,
             slug = slug,
+            inv = inv.trim(),
             wikiArticle = wikiArticle?.trim()?.takeIf { it.isNotBlank() },
             wikiStore = wikiStore?.trim()?.takeIf { it.isNotBlank() },
         )
@@ -306,10 +310,10 @@ object ShopNameMapper {
         override fun toString(): String = toCsvLine()
     }
 
-    fun resolveInvKey(id: Int, slug: String): String {
-        val fullKey = resolveInvFullKey(id, slug)
+    fun resolveInvKey(id: Int, slug: String, inv: String = ""): String {
+        val fullKey = resolveInvFullKey(id, slug, inv)
         if (fullKey.isBlank()) {
-            return "-"
+            return inv.takeIf { it.isNotBlank() } ?: "-"
         }
         return fullKey.removePrefix("${RSCMType.INV.prefix}.")
     }
@@ -323,17 +327,18 @@ object ShopNameMapper {
         return "-"
     }
 
-    private fun resolveInvFullKey(id: Int, slug: String): String {
+    private fun resolveInvFullKey(id: Int, slug: String, inv: String = ""): String {
         val reversed =
             runCatching { RSCM.getReverseMapping(RSCMType.INV, id) }.getOrNull()?.trim().orEmpty()
         if (reversed.isNotBlank() && reversed != "-1") {
             return if (reversed.contains('.')) reversed else "${RSCMType.INV.prefix}.$reversed"
         }
 
-        val slugKey = slug.removePrefix("inv.")
-        val candidate = "${RSCMType.INV.prefix}.$slugKey"
-        if (hasInvMapping(candidate)) {
-            return candidate
+        for (name in listOf(inv, slug)) {
+            val candidate = "${RSCMType.INV.prefix}.${name.removePrefix("inv.")}"
+            if (name.isNotBlank() && name != "-" && hasInvMapping(candidate)) {
+                return candidate
+            }
         }
         return ""
     }
@@ -352,7 +357,7 @@ object ShopNameMapper {
     fun toCsvRow(entry: ShopMappingEntry, article: String?): ShopCsvRow =
         ShopCsvRow(
             id = null,
-            inv = resolveInvKey(entry.id, entry.slug),
+            inv = resolveInvKey(entry.id, entry.slug, entry.inv),
             slug = entry.slug,
             wikiArticle = formatWikiArticle(article),
             wikiStore = entry.wikiStore.orEmpty(),

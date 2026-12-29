@@ -406,6 +406,13 @@ endBit = 0
 
 [[varbit]]
 isServerOnly = true
+id = "varbit.herblore_amulet_chemistry_charges"
+varp = "varp.herblore_amulet_chemistry"
+startBit = 1
+endBit = 3
+
+[[varbit]]
+isServerOnly = true
 id = "varbit.slayer_combat_check"
 varp = "varp.slayer_player_state"
 startBit = 0
@@ -570,14 +577,14 @@ isServerOnly = true
 id = "varbit.drew_sandstone_bucket_sand"
 varp = "varp.drew_sandstone"
 startBit = 0
-endBit = 16
+endBit = 15
 
 [[varbit]]
 isServerOnly = true
 id = "varbit.drew_sandstone_empty_buckets"
 varp = "varp.drew_sandstone"
 startBit = 16
-endBit = 32
+endBit = 31
 
 [[varbit]]
 isServerOnly = true

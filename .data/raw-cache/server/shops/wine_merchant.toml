@@ -37,9 +37,3 @@ restockCycles = 15
 obj = "obj.rag_bottle_wine"
 count = 2
 restockCycles = 1500
-
-[[inventory.stock]]
-obj = "obj.rag_vinegar"
-count = 500
-restockCycles = 10
-

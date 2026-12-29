@@ -1,8 +1,6 @@
 package org.rsmod.api.player.vars
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.baseVar
 import dev.openrune.types.varp.bits
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet
@@ -37,10 +35,10 @@ public object PlayerVarWatch {
 
     public fun watch(name: String): VarWatch {
         if (name.startsWith("varp.")) {
-            val varp = checkNotNull(ServerCacheManager.getVarp(name.asRSCM(RSCMType.VARP))) { name }
+            val varp = checkNotNull(ServerCacheManager.getVarp(name)) { name }
             return watch(varp.id)
         }
-        val varbit = checkNotNull(ServerCacheManager.getVarbit(name.asRSCM(RSCMType.VARBIT))) { name }
+        val varbit = checkNotNull(ServerCacheManager.getVarbit(name)) { name }
         return watch(varbit.baseVar.id, varbit.bits)
     }
 

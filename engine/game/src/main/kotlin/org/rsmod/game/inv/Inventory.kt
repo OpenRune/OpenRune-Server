@@ -13,14 +13,22 @@ import java.util.BitSet
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.isAssociatedWith
 
+private fun resolveType(gameval: String): InventoryServerType =
+    ServerCacheManager.getInventory(gameval) ?: error("Unable to find inventory: $gameval")
+
 public class Inventory(public val type: InventoryServerType, public val objs: Array<InvObj?>) :
     Iterable<InvObj?> {
+    public constructor(type: InventoryServerType) : this(type, arrayOfNulls(type.size))
+
+    public constructor(gameval: String) : this(resolveType(gameval))
+
+    public constructor(gameval: String, size: Int) : this(resolveType(gameval), arrayOfNulls(size))
+
     public var owner: Player? = null
 
     public val modifiedSlots: BitSet = BitSet()
 
-    public val internalName: String
-        get() = RSCM.getReverseMapping(RSCMType.INV, type.id)
+    public val internalName: String = RSCM.getReverseMapping(RSCMType.INV, type.id)
 
     public val size: Int
         get() = objs.size
@@ -109,7 +117,7 @@ public class Inventory(public val type: InventoryServerType, public val objs: Ar
 
     /** Slots-only count; ignores [InvVirtualStorage]. */
     public fun physicalCount(internal: String): Int {
-        val objType = ServerCacheManager.getItem(internal.asRSCM(RSCMType.OBJ))
+        val objType = ServerCacheManager.getItem(internal)
             ?: error("Unable to find item: $internal")
 
         val obj = objs.firstOrNull { it?.id == objType.id } ?: return 0
@@ -153,7 +161,7 @@ public class Inventory(public val type: InventoryServerType, public val objs: Ar
         @OptIn(UncheckedType::class)
         public fun create(internal: String): Inventory {
 
-            val type = ServerCacheManager.getInventory(internal.asRSCM(RSCMType.INV))
+            val type = ServerCacheManager.getInventory(internal)
                 ?: error("Unable to find inventory: $internal")
 
             val objs = arrayOfNulls<InvObj>(type.size)

@@ -77,12 +77,19 @@ object ClueSlidePuzzle {
             "obj.trail_slidingpuzzle_tob24",
         )
 
-    private fun isBox(type: ItemServerType): Boolean =
-        type.name in BOX_NAMES || type.symbol() in masterBoxes
-
-    val boxes: List<ItemServerType> by lazy {
-        ServerCacheManager.getItems().values.filter(::isBox)
+    private val masterBoxIds: Set<Int> by lazy {
+        masterBoxes.mapTo(HashSet()) { it.asRSCM(RSCMType.OBJ) }
     }
+
+    /**
+     * Matches by id, never by symbol: resolving an obj's symbol is a linear scan of the whole obj
+     * table, and this runs against every obj type in the cache.
+     */
+    internal fun isBox(type: ItemServerType): Boolean =
+        type.name in BOX_NAMES || type.id in masterBoxIds
+
+    val boxes: List<ItemServerType>
+        get() = TrailTiers.puzzleBoxes
 
     fun held(player: Player): ItemServerType? =
         player.inv.objs.firstNotNullOfOrNull { obj ->
@@ -101,8 +108,8 @@ object ClueSlidePuzzle {
     fun handOut(step: ClueStep, random: GameRandom): ItemServerType {
         boxFor(step)?.let { return it }
         val pool = if (step.difficulty == TrailTiers.MASTER) masterBoxes else handOutBoxes
-        val symbol = random.pick(pool)
-        return boxes.first { it.symbol() == symbol }
+        val id = random.pick(pool).asRSCM(RSCMType.OBJ)
+        return boxes.first { it.id == id }
     }
 
     fun solved(player: Player): Boolean = player.vars[SOLVED] == 1

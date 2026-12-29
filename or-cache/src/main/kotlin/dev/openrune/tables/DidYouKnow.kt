@@ -3,7 +3,6 @@ package dev.openrune.tables
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
 
-
 object DidYouKnow {
 
     const val COL_IS_TIP = 0
@@ -23,7 +22,7 @@ object DidYouKnow {
         column("extrareq", COL_COL_EXTRA_REQ, VarType.INT)
 
         row("dbrow.didyouknow_bankhelp") {
-            column(COL_TIP, "You can hide the help button in the Bank interface via the Bank settings.")
+            column(COL_TIP, "You can hide the Help button in the Bank interface via the Bank settings.")
         }
 
         row("dbrow.didyouknow_certproduce") {
@@ -52,11 +51,11 @@ object DidYouKnow {
         }
 
         row("dbrow.didyouknow_lockslot") {
-            column(COL_TIP, "There is a setting in the Bank settings and on the Bank deposit interface that lets you lock slots in your inventory so their content doesn't get deposited.")
+            column(COL_TIP, "There is a setting in the Bank settings and on the Bank Deposit interface that lets you lock slots in your inventory so their content doesn't get deposited.")
         }
 
         row("dbrow.didyouknow_tickeat") {
-            column(COL_TIP, "You can eat a food item, drink a potion and eat a cooked karambwan in the same tick, as long as you do it in that order.")
+            column(COL_TIP, "You can eat a food item, drink a potion and eat a Cooked karambwan in the same tick, as long as you do it in that order.")
         }
 
         row("dbrow.didyouknow_viyeldi_cave_barrels") {
@@ -154,7 +153,7 @@ object DidYouKnow {
         }
 
         row("dbrow.didyouknow_supercompost") {
-            column(COL_TIP, "You can upgrade regular compost in buckets and bins to supercompost by using a compost potion on them.")
+            column(COL_TIP, "You can upgrade regular compost to supercompost by using a compost potion on the bin or the bucket.")
         }
 
         row("dbrow.didyouknow_runsetting") {
@@ -203,11 +202,11 @@ object DidYouKnow {
         }
 
         row("dbrow.didyouknow_sailing_boat_escaping") {
-            column(COL_TIP, "Boats have an escape option on their helm, allowing you to return to dry land if you're ever in trouble.")
+            column(COL_TIP, "Boats have an escape option on their helm, allowing you return to dry land if you're ever in trouble.")
         }
 
         row("dbrow.didyouknow_sailing_shipwrights") {
-            column(COL_TIP, "As well as selling you new boats and helping you customize them, shipwrights can also help you recover a lost boat or destroy a boat you no longer need.")
+            column(COL_TIP, "As well as selling you new boats and helping you customise them, shipwrights can also help you recover a lost boat or destroy a boat you no longer need.")
         }
 
         row("dbrow.didyouknow_sailing_with_friends") {
@@ -216,6 +215,47 @@ object DidYouKnow {
 
         row("dbrow.didyouknow_sailing_repair_kits") {
             column(COL_TIP, "Boat repair kits can be used to fix up a damaged boat. You can make boat repair kits at a shipwrights' workbench, which are found near all shipwrights.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_general") {
+            column(COL_TIP, "Old School Runescape is a fully crossplatform, and crossplay game. Play on mobile or desktop with the same character, the same worlds and the same friends.")
+        }
+
+        // UNVERIFIED: Numbered promotion row-to-text mapping (wiki list order).
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit1") {
+            column(COL_TIP, "You can also play Old School Runescape on mobile and tablet.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit3") {
+            column(COL_TIP, "On mobile you can check on your farm plots at any time and on the go.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit4") {
+            column(COL_TIP, "On mobile you can check your Grand Exchange offers at any time and on the go.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit5") {
+            column(COL_TIP, "On mobile you can use bank tags to help categorise and display your bank contents.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit6") {
+            column(COL_TIP, "On mobile you can categorise, highlight, and hide loot dropped on the ground by its value.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit7") {
+            column(COL_TIP, "On mobile you can enable a loot tracker which displays values of your drops while you play.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit8") {
+            column(COL_TIP, "You can customise your interactions on mobile, like 1 tap pickpocketing, making on the go play easy!")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit9") {
+            column(COL_TIP, "If you're looking for a break from your desk, you can continue the grind on mobile no matter where you are.")
+        }
+
+        row("dbrow.didyouknow_crossplatpromo_mobile_benefit10") {
+            column(COL_TIP, "You can highlight ground tiles when playing on mobile to help you know where to tap, especially in high-stakes encounters!")
         }
     }
 }

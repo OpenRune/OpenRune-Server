@@ -1,8 +1,6 @@
 package org.rsmod.content.raids.toa.raid.encounter.wardens
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import kotlin.math.abs
 import kotlin.math.min
 import org.rsmod.api.config.Constants
@@ -56,7 +54,7 @@ internal class WardensCharging(private val room: WardensEncounter) {
     fun stop() {
         running = false
         clear()
-        val bar = ServerCacheManager.getHealthBar(CHARGE_BAR.asRSCM(RSCMType.HEADBAR)) ?: return
+        val bar = ServerCacheManager.getHealthBar(CHARGE_BAR) ?: return
         for (god in WardenGod.entries) room.warden(god)?.removeHeadbar(bar.id)
     }
 
@@ -302,7 +300,7 @@ internal class WardensCharging(private val room: WardensEncounter) {
 
     private fun showCharge(god: WardenGod) {
         val warden = room.warden(god) ?: return
-        val bar = ServerCacheManager.getHealthBar(CHARGE_BAR.asRSCM(RSCMType.HEADBAR)) ?: return
+        val bar = ServerCacheManager.getHealthBar(CHARGE_BAR) ?: return
         val fill = (charge[god] ?: 0) * bar.segments / MAX_CHARGE
         warden.showHeadbar(
             Headbar.fromNoSource(

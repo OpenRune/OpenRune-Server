@@ -13,7 +13,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 
 internal fun npcType(name: String): NpcServerType =
-    ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+    ServerCacheManager.getNpc(name)!!
 
 internal fun spotanim(name: String): SpotanimType = SpotanimType(name.asRSCM(RSCMType.SPOTANIM))
 

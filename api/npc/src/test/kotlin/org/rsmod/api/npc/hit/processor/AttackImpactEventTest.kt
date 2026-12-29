@@ -1,8 +1,6 @@
 package org.rsmod.api.npc.hit.processor
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import io.mockk.mockk
 import java.nio.file.Files
 import java.nio.file.Path
@@ -123,7 +121,7 @@ class AttackImpactEventTest {
                 players[1] = this
             }
         val npc =
-            Npc(ServerCacheManager.getNpc("npc.bob".asRSCM(RSCMType.NPC))!!, CoordGrid.ZERO).apply {
+            Npc("npc.bob", CoordGrid.ZERO).apply {
                 slotId = 5
                 assignUid()
                 baseHitpointsLvl = 100

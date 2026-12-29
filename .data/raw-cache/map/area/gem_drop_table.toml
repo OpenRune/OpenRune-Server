@@ -1,0 +1,12 @@
+[[area]]
+name = "Gem drop table chaos talisman"
+area_id = "area.gem_drop_table_chaos_talisman"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [
+    [1920, 9474],
+    [3903, 9474],
+    [3903, 11263],
+    [1920, 11263],
+]

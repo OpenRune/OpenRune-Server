@@ -131,11 +131,12 @@ class WitchsHouseQuest @Inject constructor() :
             happy,
             "Hi, I have got your ball back. It was MUCH harder than I thought it would be.",
         )
+        mesbox("You give the ball back.")
+        chatNpc(happy, "Thank you so much!")
+        // UNVERIFIED: Live inventory-update timing during the handover (wiki description).
         if (access.invDel(player.inv, BALL).failure) {
             return
         }
-        mesbox("You give the ball back.")
-        chatNpc(happy, "Thank you so much!")
         quest.completeQuest(access)
     }
 

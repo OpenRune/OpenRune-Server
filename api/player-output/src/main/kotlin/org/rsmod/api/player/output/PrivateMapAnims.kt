@@ -3,8 +3,9 @@ package org.rsmod.api.player.output
 import net.rsprot.protocol.game.outgoing.specific.AnimSpecific
 import net.rsprot.protocol.game.outgoing.specific.MapAnimSpecific
 import net.rsprot.protocol.game.outgoing.specific.NpcAnimSpecific
-import net.rsprot.protocol.game.outgoing.specific.NpcSpotAnimSpecific
-import net.rsprot.protocol.game.outgoing.specific.ProjAnimSpecificV4
+import net.rsprot.protocol.game.outgoing.specific.NpcHeadIconSpecific
+import net.rsprot.protocol.game.outgoing.specific.NpcSpotAnimSpecificV2
+import net.rsprot.protocol.game.outgoing.specific.ProjAnimSpecificV5
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.proj.ProjAnim
@@ -41,7 +42,7 @@ public fun Player.animSpecific(sequence: Int, delay: Int = 0) {
  */
 public fun Player.projAnimSpecific(projectile: ProjAnim) {
     client.write(
-        ProjAnimSpecificV4(
+        ProjAnimSpecificV5(
             id = projectile.spotanim,
             startHeight = projectile.startHeight,
             endHeight = projectile.endHeight,
@@ -72,5 +73,10 @@ public fun Player.npcSpotanimSpecific(
     height: Int = 0,
     delay: Int = 0,
 ) {
-    client.write(NpcSpotAnimSpecific(npc.slotId, spotanim, slot, height, delay))
+    client.write(NpcSpotAnimSpecificV2(npc.slotId, spotanim, slot, height, delay))
+}
+
+/** Shows sprite [index] of [graphic] above [npc] for this client only; `-1` for both clears it. */
+public fun Player.npcHeadIconSpecific(npc: Npc, graphic: Int, index: Int, slot: Int = 0) {
+    client.write(NpcHeadIconSpecific(npc.slotId, slot, graphic, index))
 }

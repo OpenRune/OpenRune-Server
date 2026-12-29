@@ -22,6 +22,8 @@ object TeleportRouteTable {
     const val NAME = 4
     const val DESTINATION = 5
     const val QUESTS = 6
+    const val FARE = 7
+    const val KARAMJA_GLOVES_DISCOUNT = 8
 
     class Route(
         val target: String,
@@ -34,39 +36,57 @@ object TeleportRouteTable {
         val dz: Int,
         val dl: Int,
         val quests: List<String> = emptyList(),
+        val fare: Int = 0,
+        val karamjaGlovesDiscount: Boolean = false,
     )
 
     val ROUTES: List<Route> =
         listOf(
-            Route("npc.captain_tobias_2op", 3, 3029, 3217, 0, "Musa Point", 2956, 3146, 0),
-            Route("npc.customs_officer_2op", 3, 2956, 3146, 0, "Port Sarim", 3029, 3217, 0),
+            Route(
+                "npc.captain_tobias_2op",
+                3, 3029, 3217, 0,
+                "Musa Point",
+                2956, 3146, 0,
+                fare = 30,
+                karamjaGlovesDiscount = true,
+            ),
+            Route(
+                "npc.customs_officer_2op",
+                3, 2956, 3146, 0,
+                "Port Sarim",
+                3029, 3217, 0,
+                fare = 30,
+                karamjaGlovesDiscount = true,
+            ),
             Route(
                 "npc.captain_tobias_2op",
                 4, 3029, 3217, 0,
                 "Pandemonium",
                 3064, 3003, 0,
-                quests = listOf("quest_pandemonium"),
+                fare = 30,
             ),
             Route(
                 "npc.seaman_morris",
                 3, 3064, 3003, 0,
                 "Port Sarim",
                 3029, 3217, 0,
-                quests = listOf("quest_pandemonium"),
+                fare = 30,
             ),
             Route(
                 "npc.customs_officer_2op",
                 4, 2956, 3146, 0,
                 "Pandemonium",
                 3064, 3003, 0,
-                quests = listOf("quest_pandemonium"),
+                fare = 30,
+                karamjaGlovesDiscount = true,
             ),
             Route(
                 "npc.seaman_morris",
                 4, 3064, 3003, 0,
                 "Musa Point",
                 2956, 3146, 0,
-                quests = listOf("quest_pandemonium"),
+                fare = 30,
+                karamjaGlovesDiscount = true,
             ),
             Route(
                 "npc.captain_barnaby_ardougne_model",
@@ -84,20 +104,6 @@ object TeleportRouteTable {
             Route("npc.captain_barnaby_karamja", 4, 2772, 3234, 0, "Rimmington", 2915, 3225, 0),
             Route("npc.captain_barnaby_rimmington", 3, 2915, 3225, 0, "Ardougne", 2683, 3271, 0),
             Route("npc.captain_barnaby_rimmington", 4, 2915, 3225, 0, "Brimhaven", 2772, 3234, 0),
-            Route(
-                "npc.corscurs_cabinboy_2ops",
-                3, 2909, 3226, 0,
-                "Rimmington, Corsair Cove",
-                2578, 2840, 0,
-                quests = listOf("quest_corsaircurse"),
-            ),
-            Route(
-                "npc.corscurs_cabinboy_2ops",
-                3, 2578, 2840, 0,
-                "Rimmington, Corsair Cove",
-                2909, 3226, 0,
-                quests = listOf("quest_corsaircurse"),
-            ),
             Route(
                 "npc.fossilquest_barge_guard_port_postquest",
                 4, 3362, 3445, 0,
@@ -425,6 +431,39 @@ object TeleportRouteTable {
             Route("loc.conch_rowboat_east", 1, 3264, 2463, 0, "Northern Coast", 3197, 2531, 0),
             Route("loc.conch_rowboat_south", 1, 3191, 2370, 0, "Northern Coast", 3197, 2531, 0),
             Route("loc.conch_rowboat_south", 1, 3191, 2370, 0, "Eastern Coast", 3264, 2463, 0),
+            Route(
+                "npc.torfinn_travel_rellekka",
+                3, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
+            Route(
+                "npc.torfinn_collect_rellekka",
+                3, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
+            Route(
+                "npc.torfinn_travel_ungael",
+                3, 2277, 4034, 0,
+                "Rellekka",
+                2640, 3697, 0,
+            ),
+            Route(
+                "npc.torfinn_collect_ungael",
+                3, 2277, 4034, 0,
+                "Rellekka",
+                2640, 3697, 0,
+            ),
+            Route(
+                "loc.fremennik_boat_ungael_travel",
+                1, 2640, 3697, 0,
+                "Ungael",
+                2277, 4034, 0,
+                quests = listOf("quest_dragonslayer2"),
+            ),
         )
 
     fun routes() =
@@ -436,6 +475,8 @@ object TeleportRouteTable {
             column("name", NAME, VarType.STRING)
             column("destination", DESTINATION, VarType.COORDGRID)
             column("quests", QUESTS, VarType.STRING)
+            column("fare", FARE, VarType.INT)
+            column("karamja_gloves_discount", KARAMJA_GLOVES_DISCOUNT, VarType.BOOLEAN)
 
             ROUTES.forEachIndexed { index, route ->
                 row("dbrow.teleport_route_$index") {
@@ -448,6 +489,8 @@ object TeleportRouteTable {
                     columnCoord(ORIGIN, CoordGrid(route.ox, route.oz, route.ol))
                     column(NAME, route.name)
                     columnCoord(DESTINATION, CoordGrid(route.dx, route.dz, route.dl))
+                    column(FARE, route.fare)
+                    column(KARAMJA_GLOVES_DISCOUNT, route.karamjaGlovesDiscount)
                     if (route.quests.isNotEmpty()) {
                         column(QUESTS, *route.quests.toTypedArray())
                     }

@@ -1,10 +1,10 @@
 plugins {
     id("base-conventions")
     id("game-cache-test-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.areaChecker)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
@@ -21,5 +21,4 @@ dependencies {
     implementation(projects.api.shops)
     implementation(projects.content.generic.genericLocs)
     testImplementation(projects.api.invStorage)
-    testImplementation(libs.mockk)
 }

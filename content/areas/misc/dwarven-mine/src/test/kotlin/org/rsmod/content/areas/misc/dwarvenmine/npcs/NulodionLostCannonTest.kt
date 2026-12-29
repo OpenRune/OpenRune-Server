@@ -1,7 +1,7 @@
 package org.rsmod.content.areas.misc.dwarvenmine.npcs
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.coroutines.Continuation
@@ -29,6 +29,7 @@ import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.other.multicannon.DwarfMulticannon
+import org.rsmod.content.quest.area.kandarin.dwarfcannon.DwarfCannonNulodion
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -156,20 +157,15 @@ class NulodionLostCannonTest {
                 currentMapClock = 100
                 processedMapClock = 100
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         init {
             val multicannon = mockk<DwarfMulticannon> { every { isSetUp(any()) } returns setUp }
-            with(Nulodion(Shops(EventBus()), multicannon)) {
+            val questTalk = mockk<DwarfCannonNulodion> { coEvery { talk(any()) } returns false }
+            with(Nulodion(Shops(EventBus()), multicannon, questTalk)) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
             player.inv[0] = InvObj("obj.coins", COINS)

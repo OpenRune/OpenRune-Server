@@ -207,14 +207,6 @@ npc = "npc.niete_burthorpe"
 coords = "0_45_55_50_37"
 
 [[spawn]]
-npc = "npc.slayer_master_1_aya"
-coords = "0_45_55_51_16"
-
-[[spawn]]
-npc = "npc.slayer_master_1_tureal"
-coords = "0_45_55_51_16"
-
-[[spawn]]
 npc = "npc.tog_light_creature"
 coords = "0_45_55_51_16"
 
@@ -234,3 +226,6 @@ coords = "1_45_54_14_54"
 
 ## Heroes Guild End
 
+[[spawn]]
+npc = "npc.slayer_master_1"
+coords = "0_45_55_51_16"

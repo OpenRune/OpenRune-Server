@@ -1,11 +1,11 @@
 package org.rsmod.content.quest.area.draynor
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.startCoroutine
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeAll
@@ -17,6 +17,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.NpcInteractions
@@ -60,30 +61,39 @@ class ErnestTheChickenInteractionTest {
         f.player.inv[0] = null
         f.talk()
         f.finish()
-        f.assertReward(300)
-        assertEquals(27, f.player.inv.count("obj.bronze_dagger"))
+        f.assertPending()
+        assertEquals(0, f.player.inv.count("obj.coins"))
+
+        f.player.inv[1] = null
+        f.talk()
+        f.finish()
+        f.assertReward(500)
+        assertEquals(26, f.player.inv.count("obj.bronze_dagger"))
 
         f.talk()
         f.finish()
-        f.assertReward(300)
+        f.assertReward(500)
     }
 
     @Test fun `an overflowing coin stack refuses the reward without partial payment and allows retry`() {
         val f = Fixture(partsReceived = true)
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 299)
+        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 499)
         f.talk()
         f.finish()
         f.assertPending()
-        assertEquals(Int.MAX_VALUE - 299, f.player.inv.count("obj.coins"))
+        assertEquals(Int.MAX_VALUE - 499, f.player.inv.count("obj.coins"))
 
+        f.fillInventory()
         f.player.inv[0] = InvObj("obj.coins", 1)
+        f.player.inv[1] = null
         f.talk()
         f.finish()
-        f.assertReward(301)
+        f.assertReward(501)
+        assertEquals(0, f.player.inv.freeSpace())
 
         f.talk()
         f.finish()
-        f.assertReward(301)
+        f.assertReward(501)
     }
 
     @Test fun `a full inventory can receive the reward after handing in all three parts`() {
@@ -92,13 +102,13 @@ class ErnestTheChickenInteractionTest {
         Parts.forEachIndexed { slot, part -> f.player.inv[slot] = InvObj(part, 1) }
         f.talk()
         f.finish()
-        f.assertReward(300)
+        f.assertReward(500)
         assertEquals(25, f.player.inv.count("obj.bronze_dagger"))
         Parts.forEach { assertEquals(0, f.player.inv.count(it)) }
 
         f.talk()
         f.finish()
-        f.assertReward(300)
+        f.assertReward(500)
     }
 
     @Test fun `filling the inventory during the final dialogue keeps rewards pending on finish or cancellation`() {
@@ -113,12 +123,13 @@ class ErnestTheChickenInteractionTest {
             assertEquals(28, f.player.inv.count("obj.bronze_dagger"))
 
             f.player.inv[0] = null
+            f.player.inv[1] = null
             f.talk()
             f.finish()
-            f.assertReward(300)
+            f.assertReward(500)
             f.talk()
             f.finish()
-            f.assertReward(300)
+            f.assertReward(500)
         }
     }
 
@@ -127,10 +138,58 @@ class ErnestTheChickenInteractionTest {
         f.talk()
         f.untilFinalDialogue()
         f.cancel()
-        f.assertReward(300)
+        f.assertReward(500)
         f.talk()
         f.finish()
-        f.assertReward(300)
+        f.assertReward(500)
+    }
+
+    @Test fun `Veronica replaces a destroyed but not a carried or spent lamp`() {
+        val f = Fixture(partsReceived = true)
+        f.talk()
+        f.finish()
+        f.assertReward(500)
+
+        f.talk("npc.veronica")
+        f.finish()
+        f.assertReward(500)
+
+        f.fillInventory()
+        f.talk("npc.veronica")
+        f.finish()
+        assertEquals(0, f.player.inv.count(LAMP))
+        assertEquals(28, f.player.inv.count("obj.bronze_dagger"))
+
+        f.player.inv[0] = null
+        f.talk("npc.veronica")
+        f.finish()
+        assertEquals(1, f.player.inv.count(LAMP))
+
+        f.rubLamp(0)
+        assertEquals(1, f.player.vars["varbit.busy"])
+        f.cancel()
+        assertEquals(0, f.player.vars["varbit.busy"])
+        assertEquals(0, f.player.statMap.getXP("stat.runecrafting"))
+        assertEquals(1, f.player.inv.count(LAMP))
+
+        f.rubLamp(0)
+        f.advance()
+        assertTrue(f.player.ui.containsModal("interface.messagebox"))
+        assertEquals(1, f.player.vars["varbit.busy"])
+        f.finish()
+        assertEquals(0, f.player.vars["varbit.busy"])
+        f.assertMessageBox(
+            "<col=0000ff>Your wish has been granted!</col><br>" +
+                "You have been awarded 500 Runecraft experience!"
+        )
+        assertEquals(500, f.player.statMap.getXP("stat.runecrafting"))
+        assertEquals(0, f.player.inv.count(LAMP))
+        assertEquals(1, f.player.vars["varbit.ernest_chicken_lamp_used"])
+
+        f.talk("npc.veronica")
+        f.finish()
+        assertEquals(0, f.player.inv.count(LAMP))
+        assertEquals(500, f.player.statMap.getXP("stat.runecrafting"))
     }
 
     private class Fixture(partsReceived: Boolean) {
@@ -155,8 +214,8 @@ class ErnestTheChickenInteractionTest {
             coords = CoordGrid(3110, 3367, 2)
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
 
         val script = ErnestTheChicken(WorldRepository(ZoneUpdateMap()), npcRepo, collision)
@@ -176,7 +235,18 @@ class ErnestTheChickenInteractionTest {
             for (slot in 0 until 28) player.inv[slot] = InvObj("obj.bronze_dagger", 1)
         }
 
-        fun talk() {
+        fun talk(npcType: String = "npc.professor_oddenstein") = start {
+            val npc = Npc(npcType, player.coords.translateX(1))
+            assertTrue(events.publish(this, NpcEvents.Op1(npc)))
+        }
+
+        fun rubLamp(slot: Int) = start {
+            val lamp = checkNotNull(inv[slot])
+            val type = checkNotNull(ServerCacheManager.getItem(LAMP))
+            assertTrue(events.publish(this, HeldObjEvents.Op1(slot, lamp, type, inv)))
+        }
+
+        private fun start(action: suspend ProtectedAccess.() -> Unit) {
             while (player.isDelayed) {
                 player.currentMapClock++
                 player.processedMapClock = player.currentMapClock
@@ -184,10 +254,7 @@ class ErnestTheChickenInteractionTest {
             player.clearPendingAction(events)
             result = null
             player.activeCoroutine = coroutine
-            val npc = Npc("npc.professor_oddenstein", player.coords.translateX(1))
-            val block: suspend () -> Unit = {
-                assertTrue(events.publish(ProtectedAccess(player, coroutine, context), NpcEvents.Op1(npc)))
-            }
+            val block: suspend () -> Unit = { ProtectedAccess(player, coroutine, context).action() }
             block.startCoroutine(object : Continuation<Unit> {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { this@Fixture.result = result }
@@ -218,14 +285,21 @@ class ErnestTheChickenInteractionTest {
             player.activeCoroutine = null
         }
 
-        private fun advance() {
+        fun advance() {
             if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
-                val parent = listOf("chat_left", "chat_right", "messagebox", "chatmenu")
-                    .firstOrNull { player.ui.containsModal("interface.$it") }
-                    ?: error("Unknown dialogue: ${output()}")
-                val input = if (parent == "chatmenu") {
-                    ResumePauseButtonInput("component.chatmenu:options", 1)
-                } else ResumePauseButtonInput("component.$parent:continue", -1)
+                val input = when {
+                    player.ui.containsModal("interface.chat_left") ->
+                        ResumePauseButtonInput("component.chat_left:continue", -1)
+                    player.ui.containsModal("interface.chat_right") ->
+                        ResumePauseButtonInput("component.chat_right:continue", -1)
+                    player.ui.containsModal("interface.messagebox") ->
+                        ResumePauseButtonInput("component.messagebox:continue", -1)
+                    player.ui.containsModal("interface.chatmenu") ->
+                        ResumePauseButtonInput("component.chatmenu:options", 1)
+                    player.ui.containsModal("interface.xpreward") ->
+                        ResumePauseButtonInput("component.xpreward:universe", 11)
+                    else -> error("Unknown dialogue: ${output()}")
+                }
                 coroutine.resumeWith(input)
             } else {
                 player.currentMapClock++
@@ -242,6 +316,7 @@ class ErnestTheChickenInteractionTest {
             assertEquals(0, player.vars["varp.qp"])
             assertEquals(0, player.vars["varbit.quests_completed_count"])
             assertFalse(player.ui.containsModal("interface.questscroll"))
+            assertEquals(0, player.inv.count(LAMP))
         }
 
         fun assertReward(coins: Int) {
@@ -250,6 +325,11 @@ class ErnestTheChickenInteractionTest {
             assertEquals(script.quest.questPoints, player.vars["varp.qp"])
             assertEquals(1, player.vars["varbit.quests_completed_count"])
             assertEquals(coins, player.inv.count("obj.coins"))
+            assertEquals(1, player.inv.count(LAMP))
+        }
+
+        fun assertMessageBox(text: String) {
+            assertTrue(client.messages.any { it is IfSetText && it.text == text }, output())
         }
 
         private fun output() = client.messages.joinToString("\n")
@@ -266,6 +346,7 @@ class ErnestTheChickenInteractionTest {
     }
 
     companion object {
+        private const val LAMP = "obj.ernest_chicken_lamp"
         private val Parts = listOf("obj.rubber_tube", "obj.pressure_gauge", "obj.oil_can")
         private val restored = mutableListOf<() -> Unit>()
 

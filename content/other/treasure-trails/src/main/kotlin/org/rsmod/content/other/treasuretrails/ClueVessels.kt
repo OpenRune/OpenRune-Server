@@ -105,13 +105,13 @@ constructor(
         for (tier in TrailTiers.playableTiers()) {
             for (source in sources.values) {
                 val vessel = source.vessel(tier) ?: continue
-                onOpHeld1(vessel.symbol()) { with(TrailFlow) { openVessel(objRepo, tier, vessel, source.kind) } }
+                onOpHeld1(vessel) { with(TrailFlow) { openVessel(objRepo, tier, vessel, source.kind) } }
             }
         }
     }
 
     private fun roll(product: SkillingProduct) {
-        if (product.cancelled || product.isBonus) return
+        if (product.cancelled || product.isBonus || product.player.vesselsDisabled) return
         val source = sources[product.skill] ?: return
         val base = source.chances[product.item] ?: return
         val player = product.player

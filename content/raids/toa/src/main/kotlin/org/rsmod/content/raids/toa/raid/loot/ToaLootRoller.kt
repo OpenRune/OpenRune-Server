@@ -10,7 +10,7 @@ internal class UniqueRoll<K>(val winner: K, val obj: String?) {
 }
 
 internal class ToaLootRoll<K>(
-    val uniques: Map<K, UniqueRoll<K>>,
+    val unique: UniqueRoll<K>?,
     val commons: Map<K, List<LootItem>>,
     val dung: Set<K>,
 )
@@ -21,34 +21,55 @@ internal class ToaLootRoller<K>(
     private val pickUnique: (K, Int) -> String,
     private val uniqueBoost: (K) -> Double = { 1.0 },
 ) {
-    fun rollRaid(points: Map<K, Int>, raidLevel: Int, inLevel: (String) -> Boolean): ToaLootRoll<K> {
-        val dung = points.filterValues { it < ToaLootMath.DUNG_BELOW_POINTS }.keys
-        val uniques = LinkedHashMap<K, UniqueRoll<K>>()
+    fun rollRaid(
+        points: Map<K, Int>,
+        raidLevel: Int,
+        departedUniquePoints: Double = 0.0,
+        forceUnique: Boolean = false,
+        inLevel: (String) -> Boolean,
+    ): ToaLootRoll<K> {
+        val weights = LinkedHashMap<K, Double>()
+        val dung = HashSet<K>()
+        for ((player, playerPoints) in points) {
+            if (playerPoints < ToaLootMath.DUNG_BELOW_POINTS) {
+                dung += player
+            } else {
+                val weight = playerPoints * uniqueBoost(player)
+                if (weight > 0.0) weights[player] = weight
+            }
+        }
+        val unique = rollUnique(weights, raidLevel, departedUniquePoints, forceUnique, inLevel)
         val commons = HashMap<K, List<LootItem>>()
         for ((player, playerPoints) in points) {
-            if (player in dung) continue
-            val unique = rollUnique(player, playerPoints, raidLevel, inLevel)
-            if (unique != null) uniques[player] = unique
-            if (unique?.consolation == false) continue
+            if (player in dung || (unique?.consolation == false && unique.winner == player)) continue
             commons[player] = rollCommons(player, playerPoints, raidLevel)
         }
-        return ToaLootRoll(uniques, commons, dung)
+        return ToaLootRoll(unique, commons, dung)
     }
 
-    fun rollUnique(
-        player: K,
-        points: Int,
+    private fun rollUnique(
+        weights: Map<K, Double>,
         raidLevel: Int,
+        departedUniquePoints: Double,
+        forceUnique: Boolean,
         inLevel: (String) -> Boolean,
     ): UniqueRoll<K>? {
-        if (points <= 0) return null
-        val chance = ToaLootMath.uniqueChance(points, raidLevel, uniqueBoost(player))
-        if (random.randomDouble() >= chance) return null
-        val obj = pickUnique(player, raidLevel)
+        if (weights.isEmpty()) return null
+        val currentPoints = weights.values.sum()
+        val chance = ToaLootMath.uniqueChance(currentPoints + departedUniquePoints, raidLevel)
+        if (!forceUnique && random.randomDouble() >= chance) return null
+
+        val ticket = if (weights.size == 1) 0.0 else random.randomDouble() * currentPoints
+        var cumulative = 0.0
+        val winner = weights.entries.first { (_, weight) ->
+            cumulative += weight
+            ticket < cumulative
+        }.key
+        val obj = pickUnique(winner, raidLevel)
         if (inLevel(obj) || random.of(ToaLootMath.OUT_OF_LEVEL_ODDS) == 0) {
-            return UniqueRoll(player, obj)
+            return UniqueRoll(winner, obj)
         }
-        return UniqueRoll(player, null)
+        return UniqueRoll(winner, null)
     }
 
     fun rollCommons(player: K, points: Int, raidLevel: Int): List<LootItem> =

@@ -9,9 +9,11 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceNpc
 import org.rsmod.api.instances.InstanceSpec
 import org.rsmod.api.instances.RegionLocal
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.table.MusicRow
 import org.rsmod.content.quest.area.misthalin.SceneCamera
 import org.rsmod.content.quest.area.misthalin.lockedScene
 import org.rsmod.game.MapClock
@@ -22,6 +24,7 @@ class BlackKnightsScene @Inject constructor(
     private val instances: InstanceManager,
     private val worldRepo: WorldRepository,
     private val clock: MapClock,
+    private val music: MusicPlayer,
 ) {
     suspend fun sabotage(access: ProtectedAccess, item: String): Boolean = with(access) {
         if (!BlackKnightsProgress.canSabotage(this, item)) return false
@@ -51,6 +54,7 @@ class BlackKnightsScene @Inject constructor(
             return true
         }
         val session = created.session
+        instances.npcsForInstance(session.id).forEach { it.noneMode() }
         var entered = false
         try {
             if (!BlackKnightsProgress.throwCabbage(this, item)) return false
@@ -64,7 +68,7 @@ class BlackKnightsScene @Inject constructor(
             val actors = instances.npcsForInstance(session.id)
             val witch = actors.single { it.isType("npc.fortwitch") }
             val captain = actors.single { it.isType("npc.grillknight") }
-            actors.forEach { it.defaultMode() }
+            val cat = actors.single { it.isType("npc.bkf_cat") }
             lockedScene(
                 vantage = created.enter,
                 faceAt = at(WITCH),
@@ -81,6 +85,8 @@ class BlackKnightsScene @Inject constructor(
                 afterPositioning = {
                     instances.finalizeEntry(player, session, mapClock)
                     entered = true
+                    witch.defaultMode()
+                    captain.defaultMode()
                     midiSong("midi.silence")
                     midiJingle("jingle.bkf_cutscene")
                     delay(2)
@@ -93,13 +99,14 @@ class BlackKnightsScene @Inject constructor(
             ) {
                 delay(11)
                 startDialogue {
-                    chatNpcSpecific("Witch", "npc.fortwitch", angry,
+                    chatNpcSpecific("Witch", "npc.fortwitch", neutral,
                         "Where has Greldo got to with that magic cabbage!")
+                    delay(2)
                     soundSynth("synth.bk_cabbage_hit")
                     delay(3)
-                    chatNpcSpecific("Black Knight Captain", "npc.grillknight", confused,
+                    chatNpcSpecific("Black Knight Captain", "npc.grillknight", quiz,
                         "What's that noise?")
-                    chatNpcSpecific("Witch", "npc.fortwitch", shocked,
+                    chatNpcSpecific("Witch", "npc.fortwitch", neutral,
                         "Hopefully Greldo with the cabbage... yes, look here it co....NOOOOOoooo!")
                     delay(1)
                     cabbageFlight(at(CoordGrid(3032, 3507)), at(CAULDRON), 500, 50, 0, 100, 192, 128)
@@ -107,13 +114,14 @@ class BlackKnightsScene @Inject constructor(
                     soundSynth("synth.bk_cabbage_land")
                     delay(5)
                     VarPlayerIntMapSetter.set(player, "varbit.spy_cauldron_multi", 1)
-                    midiSong("midi.knightmare")
-                    witch.anim("seq.emote_cry")
                     chatNpcSpecific("Witch", "npc.fortwitch", shocked, "My potion!")
-                    captain.anim("seq.emote_panic")
+                    witch.anim("seq.emote_cry")
+                    delay(1)
                     chatNpcSpecific("Black Knight Captain", "npc.grillknight", worried,
                         "Oh boy, this doesn't look good!")
+                    captain.anim("seq.emote_panic")
                     chatNpcSpecific("Black Cat", "npc.bkf_cat", neutral, "Meow!")
+                    worldRepo.soundArea(cat.coords, "synth.cat_attack")
                 }
             }
             BlackKnightsProgress.sabotage(this)
@@ -121,6 +129,7 @@ class BlackKnightsScene @Inject constructor(
                 chatPlayer(neutral,
                     "Looks like my work here is done. Seems like that's successfully sabotaged their little secret weapon plan.")
             }
+            music.play(player, MusicRow.getRow("dbrow.music_knightmare"))
             return true
         } finally {
             if (BlackKnightsProgress.stage(player) == 2) {

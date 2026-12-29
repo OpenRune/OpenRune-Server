@@ -1,3 +1,6 @@
+[gamevals.enum]
+login_clientcode_varp_defaults = 64437
+
 [gamevals.dbtable]
 account_default_vars = 64400
 

@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.magic.spell.attacks.ancient
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.api.random.GameRandom
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -27,7 +25,7 @@ internal class FixedRandom(private val value: Int) : GameRandom {
 internal val TestCoords = CoordGrid(0, 50, 50, 10, 10)
 
 internal fun npc(internal: String, clock: Int = 100): Npc {
-    val type = checkNotNull(ServerCacheManager.getNpc(internal.asRSCM(RSCMType.NPC)))
+    val type = checkNotNull(ServerCacheManager.getNpc(internal))
     return Npc(type, TestCoords).apply { currentMapClock = clock }
 }
 

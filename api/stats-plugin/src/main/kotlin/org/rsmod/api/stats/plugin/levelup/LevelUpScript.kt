@@ -20,6 +20,7 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.game.entity.Player
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.stat.StatAdvance
@@ -28,8 +29,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 public class LevelUpScript
 @Inject
-constructor(private val worldRepo: WorldRepository, private val worldQueues: WorldQueueList) :
-    PluginScript() {
+constructor(
+    private val worldRepo: WorldRepository,
+    private val worldQueues: WorldQueueList,
+    private val config: ServerConfig,
+) : PluginScript() {
     private val unlocks by lazy { SkillUnlocks.load() }
     private val guideUnlocks by lazy { LevelUpUnlocks.load() }
 
@@ -43,7 +47,10 @@ constructor(private val worldRepo: WorldRepository, private val worldQueues: Wor
             VarPlayerIntMapSetter.set(player, "varbit.busy", 0)
         }
         // UNVERIFIED: login clearing the stats tab flash (guess)
-        onPlayerLogin { VarPlayerIntMapSetter.set(player, FLASHSIDE_VARBIT, 0) }
+        onPlayerLogin {
+            VarPlayerIntMapSetter.set(player, FLASHSIDE_VARBIT, 0)
+            clearStaleIconFlashes(player)
+        }
         onIfOverlayButton(STATS_STONE) { VarPlayerIntMapSetter.set(player, FLASHSIDE_VARBIT, 0) }
     }
 
@@ -63,12 +70,29 @@ constructor(private val worldRepo: WorldRepository, private val worldQueues: Wor
         player.levelUpFireworks(worldRepo, fireworksSpotanim(level, type.maxLevel))
         playJingle(RSCM.getReverseMapping(RSCMType.JINGLE, jingle))
 
-        if (vars[POPUP_DISABLED_VARBIT] == 0) {
+        if (vars[POPUP_DISABLED_VARBIT] == 0 && popupDue(level, type.maxLevel)) {
             levelUpDisplay(
                 stat.layer,
                 LevelUpText.title(stat.label),
                 LevelUpText.level(stat.levelPrefix, level),
             )
+        }
+    }
+
+    private fun popupDue(level: Int, maxLevel: Int): Boolean =
+        LevelUpPopupRule.due(level, maxLevel, config.gameplay.levelUpPopupInterval)
+
+    /**
+     * Every `levelup_list` var sits in a permanent varp and makes its stats-tab icon pulse while it
+     * is above zero, so without this a skill levelled in an earlier session keeps pulsing forever
+     * and reads as the wrong skill flashing after an unrelated level-up. Only the pulse is dropped:
+     * the level and its unlocks are already in the player's stats.
+     */
+    private fun clearStaleIconFlashes(player: Player) {
+        for (stat in LevelUpStat.all) {
+            if (player.vars[stat.listVarbit] != 0) {
+                VarPlayerIntMapSetter.set(player, stat.listVarbit, 0)
+            }
         }
     }
 

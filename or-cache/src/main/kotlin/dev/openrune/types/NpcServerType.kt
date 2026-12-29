@@ -82,8 +82,11 @@ data class NpcServerType(
     var paramsRaw: MutableMap<Int, Any>? = null,
 ) : Definition {
 
-    val internalName: String
+    val gameval: String
         get() = RSCM.getReverseMapping(RSCMType.NPC, id)
+
+    val internalName: String
+        get() = gameval
 
     var paramMap: ParamMap? = null
 

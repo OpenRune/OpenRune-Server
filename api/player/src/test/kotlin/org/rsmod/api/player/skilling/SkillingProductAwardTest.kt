@@ -397,13 +397,12 @@ class SkillingProductAwardTest {
         fun fineXp(): Int = player.statMap.getFineXP(SMITHING)
 
         private fun isStackable(item: String): Boolean =
-            checkNotNull(ServerCacheManager.getItem(item.asRSCM())).stackable
+            checkNotNull(ServerCacheManager.getItem(item)).stackable
 
         private fun Inventory.indexOfNull(): Int = objs.indexOfFirst { it == null }
 
         private fun inventory(name: String): Inventory {
-            val type = checkNotNull(ServerCacheManager.getInventory(name.asRSCM()))
-            return Inventory(type, arrayOfNulls(type.size))
+                        return Inventory(name)
         }
     }
 

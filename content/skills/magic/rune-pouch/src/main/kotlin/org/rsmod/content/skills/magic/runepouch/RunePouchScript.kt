@@ -3,7 +3,6 @@ package org.rsmod.content.skills.magic.runepouch
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import org.rsmod.api.player.output.objExamine
@@ -43,9 +42,9 @@ class RunePouchScript : PluginScript() {
         onIfModalButton("component.rune_pouch:all") { selectQuantity(Quantity.All) }
         onIfModalButton("component.rune_pouch:x") {
             if (it.op == IfButtonOp.Op2) {
-                val amount = countDialog()
-                if (amount > 0) vars[CUSTOM_QUANTITY] = amount
-                selectQuantity(Quantity.Custom)
+                val amount = countDialog(CUSTOM_QUANTITY_PROMPT)
+                vars[CUSTOM_QUANTITY] = amount
+                selectQuantity(if (amount > 0) Quantity.Custom else Quantity.One)
             } else if (vars[CUSTOM_QUANTITY] > 0) {
                 selectQuantity(Quantity.Custom)
             }
@@ -163,7 +162,7 @@ class RunePouchScript : PluginScript() {
     }
 
     private fun ProtectedAccess.examine(rune: String) {
-        val type = ServerCacheManager.getItem(rune.asRSCM(RSCMType.OBJ)) ?: return
+        val type = ServerCacheManager.getItem(rune) ?: return
         player.objExamine(type, 1, 0)
     }
 
@@ -180,6 +179,7 @@ class RunePouchScript : PluginScript() {
         const val INVENTORY = "component.rune_pouch:inventory"
         const val SELECTED_QUANTITY = "varbit.rune_pouch_selectedquantity"
         const val CUSTOM_QUANTITY = "varbit.rune_pouch_customquantity"
+        const val CUSTOM_QUANTITY_PROMPT = "Enter amount: (1 - 16,000)"
 
         const val NOT_A_RUNE = "You can only store runes in the rune pouch."
         const val DONT_BE_SILLY = "Don't be silly."

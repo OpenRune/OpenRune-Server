@@ -2,8 +2,6 @@ package org.rsmod.content.other.treasuretrails
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dtx.core.ArgMap
 import dtx.core.RollResult
@@ -20,6 +18,7 @@ import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.table.TrailTierRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.entity.Player
 
@@ -51,7 +50,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
             CollectionLog.grant(player, reward.obj, reward.count)
         }
         val value = rewards.sumOf { it.value() }
-        mes("<col=ef1020>Your treasure is worth around ${"%,d".format(value)} coins!</col>")
+        mes("<col=ef1020>Your treasure is worth around ${value.formatAmount} coins!</col>")
         showRewards(rewards + listOfNotNull(masterClue))
     }
 
@@ -139,7 +138,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
     }
 
     private fun CasketReward.value(): Long {
-        val type = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)) ?: return 0
+        val type = ServerCacheManager.getItem(obj) ?: return 0
         return (marketPrices[type] ?: 0).toLong() * count
     }
 

@@ -1,0 +1,20 @@
+[[npc]]
+id = "npc.pandemonium_fishmonger"
+inherit = "npc.pandemonium_fishmonger"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 700
+"param.shop_change_percentage" = 10
+
+[[npc]]
+id = "npc.steve_beanie"
+inherit = "npc.steve_beanie"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "North"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 1000
+"param.shop_change_percentage" = 0

@@ -7,6 +7,5 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.engine.module)
 }

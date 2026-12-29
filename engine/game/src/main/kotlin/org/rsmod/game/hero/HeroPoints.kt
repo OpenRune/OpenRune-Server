@@ -2,16 +2,24 @@ package org.rsmod.game.hero
 
 import kotlin.math.min
 
-public class HeroPoints private constructor(private val heroes: Array<Hero?>) {
-    public constructor(size: Int) : this(arrayOfNulls(size))
+/**
+ * The slot array is allocated on the first [add] rather than in the constructor: every npc in the
+ * world owns a `HeroPoints`, but only the ones something actually fights ever record a contributor.
+ */
+public class HeroPoints(private val size: Int) {
+    private var heroes: Array<Hero?>? = null
 
     public fun clear() {
-        heroes.fill(null)
+        heroes?.fill(null)
     }
 
     public fun add(uuid: Long, points: Int) {
         require(points > 0) { "`points` must be greater than 0: $points (uuid=$uuid)" }
+        if (size == 0) {
+            return
+        }
 
+        val heroes = heroes ?: arrayOfNulls<Hero>(size).also { this.heroes = it }
         val hero = heroes.firstOrNull { it?.uuid == uuid }
         if (hero != null) {
             val sum = hero.points + points.toLong()
@@ -26,6 +34,7 @@ public class HeroPoints private constructor(private val heroes: Array<Hero?>) {
     }
 
     public fun toMutableList(): MutableList<Hero> {
+        val heroes = heroes ?: return ArrayList(0)
         // `count` should be slightly faster than dynamically resizing `list`.
         val count = heroes.count { it != null }
         val list = ArrayList<Hero>(count)

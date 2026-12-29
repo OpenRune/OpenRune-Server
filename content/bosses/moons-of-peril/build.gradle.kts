@@ -12,7 +12,6 @@ dependencies {
     implementation(projects.api.dropTablePlugin)
     implementation(projects.content.skills.herblore)
     implementation(projects.api.bossHpBarPlugin)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.combat.combatFormulas)
     implementation(projects.api.npc)
     implementation(projects.api.player)
@@ -30,8 +29,6 @@ dependencies {
     implementation(projects.api.invtx)
     implementation(projects.api.playerOutput)
     implementation(projects.content.interfaces.bank)
-    testImplementation(libs.mockk)
-    testImplementation(libs.fastutil)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.utils.utilsLogging)
 }

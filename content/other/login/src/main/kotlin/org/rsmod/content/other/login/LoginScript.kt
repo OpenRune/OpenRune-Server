@@ -69,7 +69,9 @@ constructor(
         sendOpVisibility()
         sendWelcomeMessage()
         val validDidYouKnow = DidyouknowRow.all().filter { it.mobileonly != true }.random()
-        mes("Did you know? ${validDidYouKnow.tip}", ChatType.DidYouKnow)
+        // Live truncates the entire message, even when that cuts the closing tag.
+        val message = "Did you know? ${validDidYouKnow.tip}</col>"
+        mes(message.take(DID_YOU_KNOW_LIMIT), ChatType.DidYouKnow)
         sendVars()
     }
 
@@ -178,6 +180,7 @@ constructor(
         }
 
     private companion object {
+        const val DID_YOU_KNOW_LIMIT = 200
         const val TUTORIAL_DEFAULT_SETTINGS = "clientscript.[clientscript,tutorial_default_settings]"
     }
 }

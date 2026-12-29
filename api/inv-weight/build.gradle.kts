@@ -7,6 +7,5 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.fastutil)
     implementation(projects.engine.game)
 }

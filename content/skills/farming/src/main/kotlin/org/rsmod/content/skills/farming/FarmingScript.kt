@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.farming
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
@@ -25,6 +23,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class FarmingScript @Inject constructor(
     private val farming: FarmingService,
     private val compost: FarmingCompostService,
+    private val treeChop: FarmingTreeChop,
     private val scarecrow: FarmingScarecrow,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -49,7 +48,7 @@ class FarmingScript @Inject constructor(
 
     private suspend fun ProtectedAccess.op(patch: PatchDef, loc: String, op: Int, bound: BoundLocInfo) {
         val state = farming.state(player, patch)
-        val parent = ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC))
+        val parent = ServerCacheManager.getObject(loc)
         val shown = parent?.multiLoc?.getOrNull(state.transmit(state.crop))
         val action = shown?.let(ServerCacheManager::getObject)?.actions?.getOpOrNull(op - 1)?.lowercase()
         if (action == "remove" && state.scarecrow) {
@@ -61,6 +60,9 @@ class FarmingScript @Inject constructor(
                 action == "rake" -> rake(patch, bound)
                 action == "inspect" -> inspect(patch)
                 action == "cure" -> plantCure(patch)
+                action == "check-health" -> checkHealth(patch)
+                action == "chop down" ->
+                    if (!with(treeChop) { chop(patch, bound, state) }) mes(NOTHING)
                 action == "clear" -> if (!dig(patch)) mes(NOTHING)
                 action in HARVEST_OPS || action?.startsWith("pick") == true ->
                     if (!harvest(patch, bound)) mes(NOTHING)
@@ -84,15 +86,17 @@ class FarmingScript @Inject constructor(
             when {
                 obj == SPADE -> if (!dig(patch)) mes(NOTHING)
                 obj == RAKE -> rake(patch, bound)
+                obj == EMPTY_POT -> fillPot(patch)
                 obj == PLANT_CURE -> plantCure(patch)
                 WateringCans.isCan(obj) -> water(patch, obj, slot)
-                FarmingCrops.bySeed(obj) != null -> plant(patch, obj)
+                FarmingCrops.bySeed(obj) != null -> plant(patch, obj, slot)
                 else -> mes(NOTHING)
             }
         }
     }
 
     private companion object {
+        const val EMPTY_POT = "obj.plantpot_empty"
         const val TIMER_TRANSMIT = "timer.farming_transmit"
         const val TRANSMIT_INTERVAL = 10
         val HARVEST_OPS = setOf("harvest", "collect")

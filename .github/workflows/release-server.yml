@@ -44,7 +44,7 @@ jobs:
       - name: Build cache and server jar
         run: |
           chmod +x gradlew
-          ./gradlew :or-cache:freshCache :or-cache:mergePluginGamevals :server:app:shadowJar --no-daemon --stacktrace
+          ./gradlew :or-cache:freshCache :or-cache:mergePluginGamevals :server:app:shadowJar -PpostgresBinaries=all --no-daemon --stacktrace
 
       - name: Prepare release bundle
         run: bash tools/scripts/package_server_release.sh

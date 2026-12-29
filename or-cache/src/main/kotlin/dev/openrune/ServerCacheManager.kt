@@ -34,6 +34,7 @@ import dev.openrune.filesystem.Cache
 import dev.openrune.gamevals.GameValProvider
 import dev.openrune.net.CacheJs5GroupProvider
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.*
 import dev.openrune.types.VarConType
 import dev.openrune.types.varp.VarpServerType
@@ -105,18 +106,78 @@ object ServerCacheManager {
 
     val logger = InlineLogger()
 
+    private val js5PreloadLock = Any()
+    private var js5Preload: Thread? = null
+
+    @Volatile private var js5Failure: Throwable? = null
+
     var PROJANIM: CacheVarLiteral = CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
     var VARBIT: CacheVarLiteral = CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
 
     fun init(rev: Int): Cache {
-        GameValProvider.load()
+        startJs5Preload()
+        measureStep("gamevals") { GameValProvider.load() }
 
         val cacheDir =
             Paths.get(System.getProperty("user.dir"))
                 .resolve(Paths.get(".data", "cache", "SERVER"))
                 .normalize()
-        val cache = Cache.load(cacheDir)
+        val cache = measureStep("cache-open") { Cache.load(cacheDir) }
         return init(cache, rev)
+    }
+
+    /**
+     * Pre-encoding the JS5 responses reads only the LIVE cache and publishes into
+     * [CacheJs5GroupProvider], so it shares no state with gameval loading or type decoding and runs
+     * beside them instead of ahead of them - about two seconds that used to sit on the critical path.
+     *
+     * It has to be finished before [init] returns: the network service reads
+     * [CacheJs5GroupProvider.huffmanData] as soon as it is constructed. Idempotent, so the
+     * `init(rev)` entry point can start it early and the other entry points still get it started.
+     */
+    private fun startJs5Preload() {
+        synchronized(js5PreloadLock) {
+            if (js5Preload != null) {
+                return
+            }
+            val liveDir =
+                Paths.get(System.getProperty("user.dir"))
+                    .resolve(Paths.get(".data", "cache", "LIVE"))
+                    .normalize()
+            val thread = Thread({ runJs5Preload(liveDir) }, "js5-preload")
+            thread.start()
+            js5Preload = thread
+        }
+    }
+
+    private fun runJs5Preload(liveDir: Path) {
+        try {
+            CacheJs5GroupProvider.load(liveDir)
+        } catch (t: Throwable) {
+            js5Failure = t
+        }
+    }
+
+    private fun awaitJs5Preload() {
+        val thread = synchronized(js5PreloadLock) { js5Preload } ?: return
+        thread.join()
+        js5Failure?.let { throw IllegalStateException("Failed to pre-encode JS5 responses", it) }
+    }
+
+    /**
+     * Boot is dominated by this phase, and the three steps in it have very different costs, so each
+     * reports its own timing under `--debug` the way [org.rsmod.server.app.GameServer] reports the
+     * phases above it.
+     */
+    private inline fun <T> measureStep(name: String, block: () -> T): T {
+        if (!logger.isDebugEnabled) {
+            return block()
+        }
+        val start = System.nanoTime()
+        val result = block()
+        val elapsed = (System.nanoTime() - start) / 1_000_000
+        logger.debug { "Cache step $name=${elapsed}ms" }
+        return result
     }
 
     fun init(cachePath: Path, rev: Int): Cache {
@@ -125,48 +186,47 @@ object ServerCacheManager {
     }
 
     fun init(cache: Cache, rev: Int): Cache {
-        val liveDir =
-            Paths.get(System.getProperty("user.dir"))
-                .resolve(Paths.get(".data", "cache", "LIVE"))
-                .normalize()
-        CacheJs5GroupProvider.load(liveDir)
+        startJs5Preload()
 
-        fonts = FontDecoder(cache).loadAllFonts()
+        measureStep("fonts") { fonts = FontDecoder(cache).loadAllFonts() }
 
         try {
-            EnumDecoder().load(cache, enumsTable)
-            ObjectDecoder(rev).load(cache, objectsTable)
-            HealthBarDecoder().load(cache, healthBarsTable)
-            NpcDecoder(rev).load(cache, npcsTable)
-            ItemDecoder(rev).load(cache, itemsTable)
-            InventoryDecoder().load(cache, invTable)
-            SequenceDecoder().load(cache, sequencesTable)
-            VarBitDecoder().load(cache, varbitsTable)
-            VarpDecoder().load(cache, varpsTable)
-            StructDecoder().load(cache, structsTable)
-            DBRowDecoder().load(cache, dbrowsTable)
-            DBTableDecoder().load(cache, dbtablesTable)
-            ComponentDecoder(cache, rev).load(interfacesTable)
-            MesAnimDecoder().load(cache, mesanimTable)
-            StatTypeDecoder().load(cache, statTypesTable)
-            ProjectileTypeDecoder().load(cache, projectilesTable)
-            HitSplatDecoder().load(cache, hitsplatsTable)
-            BasTypeDecoder().load(cache, basTable)
-            WalkTriggerDecoder().load(cache, walkTriggersTable)
-            VarnDecoder().load(cache, varnsTable)
-            VarConBitDecoder().load(cache, varconbitTable)
-            VarConDecoder().load(cache, varconTable)
-            ParamDecoder(rev).load(cache, paramsTable)
-            HuntModeDecoder().load(cache, huntTable)
-            VarnBitDecoder().load(cache, varnbitTable)
-            VarObjBitDecoder().load(cache, varobjBitTable)
-            adoptTables()
-            transmitVarps = varps.values.filter { !it.transmit.never }.sortedBy { it.id }
-            loadMasterRowIndexes(cache)
+            measureStep("types") {
+                EnumDecoder().load(cache, enumsTable)
+                ObjectDecoder(rev).load(cache, objectsTable)
+                HealthBarDecoder().load(cache, healthBarsTable)
+                NpcDecoder(rev).load(cache, npcsTable)
+                ItemDecoder(rev).load(cache, itemsTable)
+                InventoryDecoder().load(cache, invTable)
+                SequenceDecoder().load(cache, sequencesTable)
+                VarBitDecoder().load(cache, varbitsTable)
+                VarpDecoder().load(cache, varpsTable)
+                StructDecoder().load(cache, structsTable)
+                DBRowDecoder().load(cache, dbrowsTable)
+                DBTableDecoder().load(cache, dbtablesTable)
+                ComponentDecoder(cache, rev).load(interfacesTable)
+                MesAnimDecoder().load(cache, mesanimTable)
+                StatTypeDecoder().load(cache, statTypesTable)
+                ProjectileTypeDecoder().load(cache, projectilesTable)
+                HitSplatDecoder().load(cache, hitsplatsTable)
+                BasTypeDecoder().load(cache, basTable)
+                WalkTriggerDecoder().load(cache, walkTriggersTable)
+                VarnDecoder().load(cache, varnsTable)
+                VarConBitDecoder().load(cache, varconbitTable)
+                VarConDecoder().load(cache, varconTable)
+                ParamDecoder(rev).load(cache, paramsTable)
+                HuntModeDecoder().load(cache, huntTable)
+                VarnBitDecoder().load(cache, varnbitTable)
+                VarObjBitDecoder().load(cache, varobjBitTable)
+                adoptTables()
+                transmitVarps = varps.values.filter { !it.transmit.never }.sortedBy { it.id }
+                loadMasterRowIndexes(cache)
+            }
         } catch (e: BufferUnderflowException) {
             logger.error(e) { "Error reading definitions" }
             throw e
         }
+        measureStep("js5-join") { awaitJs5Preload() }
         return cache
     }
 
@@ -282,6 +342,56 @@ object ServerCacheManager {
 
     fun getMesAnim(id: Int) = mesanim[id]
 
+    fun getNpc(gameval: String) = getNpc(gameval.asRSCM(RSCMType.NPC))
+
+    fun getObject(gameval: String) = getObject(gameval.asRSCM(RSCMType.LOC))
+
+    fun getItem(gameval: String) = getItem(gameval.asRSCM(RSCMType.OBJ))
+
+    fun getVarbit(gameval: String) = getVarbit(gameval.asRSCM(RSCMType.VARBIT))
+
+    fun getVarp(gameval: String) = getVarp(gameval.asRSCM(RSCMType.VARP))
+
+    fun getAnim(gameval: String) = getAnim(gameval.asRSCM(RSCMType.SEQ))
+
+    fun getEnum(gameval: String) = getEnum(gameval.asRSCM(RSCMType.ENUM))
+
+    fun getStruct(gameval: String) = getStruct(gameval.asRSCM(RSCMType.STRUCT))
+
+    fun getDbrow(gameval: String) = getDbrow(gameval.asRSCM(RSCMType.DBROW))
+
+    fun getDbtable(gameval: String) = getDbtable(gameval.asRSCM(RSCMType.DBTABLE))
+
+    fun getStats(gameval: String) = getStats(gameval.asRSCM(RSCMType.STAT))
+
+    fun getInterface(gameval: String) = getInterface(gameval.asRSCM(RSCMType.INTERFACE))
+
+    fun getParam(gameval: String) = getParam(gameval.asRSCM(RSCMType.PARAM))
+
+    fun getInventory(gameval: String) = getInventory(gameval.asRSCM(RSCMType.INV))
+
+    fun getWalkTrigger(gameval: String) = getWalkTrigger(gameval.asRSCM(RSCMType.WALKTRIGGER))
+
+    fun getVarn(gameval: String) = getVarn(gameval.asRSCM(RSCMType.VARN))
+
+    fun getVarCon(gameval: String) = getVarCon(gameval.asRSCM(RSCMType.VARCON))
+
+    fun getVarObj(gameval: String) = getVarObj(gameval.asRSCM(RSCMType.VAROBJ))
+
+    fun getBas(gameval: String) = getBas(gameval.asRSCM(RSCMType.BAS))
+
+    fun getHunt(gameval: String) = getHunt(gameval.asRSCM(RSCMType.HUNT))
+
+    fun getFont(gameval: String) = getFont(gameval.asRSCM(RSCMType.FONT))
+
+    fun getMesAnim(gameval: String) = getMesAnim(gameval.asRSCM(RSCMType.MESANIM))
+
+    fun getHealthBar(gameval: String) = getHealthBar(gameval.asRSCM(RSCMType.HEADBAR))
+
+    fun getHitSplats(gameval: String) = getHitSplats(gameval.asRSCM(RSCMType.HITMARK))
+
+    fun getProjectile(gameval: String) = getProjectile(gameval.asRSCM(RSCMType.PROJANIM))
+
     /** The fallback is only constructed on a miss, not on every lookup. */
     private inline fun <T> lookupOrDefault(map: Map<Int, T>, id: Int, typeName: String, default: () -> T): T {
         if (id == -1) println("$typeName with id $id is missing.")
@@ -308,6 +418,25 @@ object ServerCacheManager {
     fun getDbrowOrDefault(id: Int) = lookupOrDefault(dbrows, id, "DBRow") { DBRowType() }
 
     fun getDbtableOrDefault(id: Int) = lookupOrDefault(dbtables, id, "DBTable") { DBTableType() }
+
+    fun getNpcOrDefault(gameval: String) = getNpcOrDefault(gameval.asRSCM(RSCMType.NPC))
+
+    fun getObjectOrDefault(gameval: String) = getObjectOrDefault(gameval.asRSCM(RSCMType.LOC))
+
+    fun getItemOrDefault(gameval: String) = getItemOrDefault(gameval.asRSCM(RSCMType.OBJ))
+
+    fun getVarbitOrDefault(gameval: String) = getVarbitOrDefault(gameval.asRSCM(RSCMType.VARBIT))
+
+    fun getVarpOrDefault(gameval: String) = getVarpOrDefault(gameval.asRSCM(RSCMType.VARP))
+
+    fun getEnumOrDefault(gameval: String) = getEnumOrDefault(gameval.asRSCM(RSCMType.ENUM))
+
+    fun getStructOrDefault(gameval: String) = getStructOrDefault(gameval.asRSCM(RSCMType.STRUCT))
+
+    fun getDbrowOrDefault(gameval: String) = getDbrowOrDefault(gameval.asRSCM(RSCMType.DBROW))
+
+    fun getDbtableOrDefault(gameval: String) =
+        getDbtableOrDefault(gameval.asRSCM(RSCMType.DBTABLE))
 
     // Size methods
     fun npcSize() = npcs.size

@@ -3,11 +3,13 @@ package org.rsmod.content.skills.shootingstars.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.wildernessLevel
+import org.rsmod.api.player.hook.PlayerTeleportValidator
+import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.content.skills.shootingstars.MINING_STAR
 import org.rsmod.content.skills.shootingstars.ShootingStarManager
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -16,6 +18,7 @@ class StarTeleportScript
 constructor(
     private val stars: ShootingStarManager,
     private val areaChecker: AreaChecker,
+    private val teleportValidator: PlayerTeleportValidator,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpHeld1(ITEM) { breakTablet(it.slot) }
@@ -32,7 +35,23 @@ constructor(
             return
         }
 
-        if (!confirmWildernessTeleport(dest)) {
+        val wildernessLevel = dest.wildernessLevel(areaChecker)
+        if (wildernessLevel > 0) {
+            val crashCount = stars.crashCount
+            if (!confirmWildernessTeleport(wildernessLevel)) {
+                return
+            }
+            if (
+                !stars.active ||
+                    stars.crashCount != crashCount ||
+                    stars.teleportDestination() != dest
+            ) {
+                return
+            }
+        }
+        val denial = teleportValidator.validate(player, TeleportType.Standard, areaChecker)
+        if (denial != null) {
+            mes(denial, ChatType.Engine)
             return
         }
 
@@ -52,12 +71,7 @@ constructor(
         telejump(dest)
     }
 
-    private suspend fun ProtectedAccess.confirmWildernessTeleport(dest: CoordGrid): Boolean {
-        val level = dest.wildernessLevel(areaChecker)
-        if (level <= 0) {
-            return true
-        }
-
+    private suspend fun ProtectedAccess.confirmWildernessTeleport(level: Int): Boolean {
         mesbox(
             "<col=7f0000>Warning!</col> The shooting star is in level $level " +
                 "<col=7f0000>Wilderness</col>. Other players will be able to attack you there.",

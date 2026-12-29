@@ -127,6 +127,8 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
     internal fun allFurnitureAtLeast(player: Player, state: Int): Boolean =
         Furniture.all.all { furnitureState(player, it) >= state }
 
+    internal fun hasOpenedCrate(player: Player): Boolean = player.crateOpened
+
     internal fun markCrateOpened(player: Player) {
         player.crateOpened = true
     }
@@ -425,7 +427,10 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
     }
 
     private fun Dialogue.crateOwned(): Boolean =
-        player.crateOpened || CRATE in access.inv || CRATE in access.bank
+        hasOpenedCrate(player) ||
+            CRATE in access.inv ||
+            CRATE in access.bank ||
+            objRepo.containsOwned(CRATE, player)
 
     private suspend fun Dialogue.yarloDialogue() {
         val stage = stage(player)

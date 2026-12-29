@@ -135,6 +135,7 @@ import org.rsmod.api.player.ui.ifSetObj
 import org.rsmod.api.player.ui.ifSetPlayerHead
 import org.rsmod.api.player.ui.ifSetRotateSpeed
 import org.rsmod.api.player.ui.ifSetText
+import org.rsmod.api.player.ui.resetMessageboxChatState
 import org.rsmod.api.player.vars.VarPlayerIntMapDelegate
 import org.rsmod.api.player.vars.disarmRunAutoEnable
 import org.rsmod.api.player.vars.resyncVar
@@ -443,7 +444,7 @@ public class ProtectedAccess(
     }
 
     public fun transmog(npcType: String) {
-        player.transmog = ServerCacheManager.getNpc(npcType.asRSCM(RSCMType.NPC))
+        player.transmog = ServerCacheManager.getNpc(npcType)
     }
 
     public fun resetTransmog() {
@@ -2026,7 +2027,7 @@ public class ProtectedAccess(
      */
     public suspend fun delayBySeq(anim: String, extra: Int = 0) {
         val cycles =
-            ServerCacheManager.getAnim(anim.asRSCM(RSCMType.SEQ))?.totalDelay ?: (2 + extra)
+            ServerCacheManager.getAnim(anim)?.totalDelay ?: (2 + extra)
         require(cycles > 0) { "`cycles` must be greater than 0. (cycles=$cycles)" }
         val modal = player.ui.getModalOrNull("component.toplevel_osrs_stretch:mainmodal")
         player.delay(cycles)
@@ -2145,13 +2146,20 @@ public class ProtectedAccess(
      *   the coroutine suspension.
      * @see [resumePauseButtonWithProtectedAccess]
      */
-    public suspend fun mesbox(text: String) {
+    public suspend fun mesbox(text: String, synth: String? = null, replacing: String? = null) {
         val alignment = context.alignment
         val pages = alignment.generateMesPageList(text)
-        for (page in pages) {
-            val (pgText, lineCount) = page
+        for (index in pages.indices) {
+            val (pgText, lineCount) = pages[index]
             val lineHeight = alignment.mesLineHeight(lineCount)
-            mesboxPage(pgText, lineHeight, constants.cm_pausebutton, context.eventBus)
+            mesboxPage(
+                pgText,
+                lineHeight,
+                constants.cm_pausebutton,
+                context.eventBus,
+                if (index == 0) synth else null,
+                if (index == 0) replacing else null,
+            )
         }
     }
 
@@ -2160,11 +2168,15 @@ public class ProtectedAccess(
         lineHeight: Int,
         pauseText: String,
         eventBus: EventBus,
+        synth: String?,
+        replacing: String?,
     ) {
-        player.ifMesbox(text, pauseText, lineHeight, eventBus)
+        player.ifMesbox(text, pauseText, lineHeight, eventBus, synth)
+        if (replacing != null) ifCloseSub(replacing)
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.messagebox:continue")
+        player.resetMessageboxChatState()
     }
 
     /**
@@ -2756,7 +2768,7 @@ public class ProtectedAccess(
         player.facePathingEntitySquare(npc)
         player.ifChatNpcSpecific(
             title,
-            RSCM.getReverseMapping(RSCMType.NPC, npc.type.id),
+            RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id),
             text,
             chatanim,
             pauseText,
@@ -2809,7 +2821,7 @@ public class ProtectedAccess(
         player.facePathingEntitySquare(npc)
         player.ifChatNpcSpecific(
             title,
-            RSCM.getReverseMapping(RSCMType.NPC, npc.type.id),
+            RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id),
             text,
             chatanim,
             pauseText,
@@ -2873,7 +2885,13 @@ public class ProtectedAccess(
      * This dialogue is meant to be used in a script sequence where the script itself will replace
      * or close the dialogue after a certain number of cycles.
      */
-    public fun chatNpcSpecificNp(title: String, type: String, mesanim: MesAnimType, text: String) {
+    public fun chatNpcSpecificNp(
+        title: String,
+        type: String,
+        mesanim: MesAnimType?,
+        text: String,
+        logInChat: Boolean = true,
+    ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
         if (pages.size > 1) {
@@ -2881,9 +2899,10 @@ public class ProtectedAccess(
         }
         val (pgText, lineCount) = pages.first()
         val lineHeight = alignment.chatLineHeight(lineCount)
-        val chatanim = mesanim.splitGetAnim(lineCount)
-        val anim = ServerCacheManager.getAnim(chatanim) ?: return
-        player.ifChatNpcSpecific(title, type, pgText, anim, "", lineHeight, context.eventBus)
+        val anim = mesanim?.let {
+            ServerCacheManager.getAnim(it.splitGetAnim(lineCount)) ?: return
+        }
+        player.ifChatNpcSpecific(title, type, pgText, anim, "", lineHeight, context.eventBus, logInChat)
     }
 
     /**
@@ -3778,11 +3797,10 @@ public class ProtectedAccess(
     }
 
     private fun Npc.resolveVisName(): String {
-        if (!type.isMultiNpc) {
-            return type.name
+        if (!visType.isMultiNpc) {
+            return visType.name
         }
-        val visType = npcVisType(this)
-        return visType.name
+        return npcVisType(this).name
     }
 
     // The player should not be able to trigger a manual logout (e.g., by clicking the logout

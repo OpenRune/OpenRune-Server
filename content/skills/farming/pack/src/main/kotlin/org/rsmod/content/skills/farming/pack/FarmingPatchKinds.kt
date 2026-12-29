@@ -113,4 +113,22 @@ internal val FARMING_PATCH_KINDS: List<PatchKindSpec> =
                     message = "You need to build the Fire of Nourishment to use this patch."),
             ),
         ),
+        PatchKindSpec(
+            kind = "TREE",
+            row = "dbrow.farming_patch_tree",
+            patches =
+                listOf(
+                    PatchSpec("loc.farming_tree_patch_4", "varp.farming_patch_46", "lumbridge_tree", CoordGrid(3192, 3230, 0)),
+                    PatchSpec("loc.farming_tree_patch_3", "varp.farming_patch_47", "varrock_tree", CoordGrid(3228, 3458, 0)),
+                    PatchSpec("loc.farming_tree_patch_2", "varp.farming_patch_48", "falador_park_tree", CoordGrid(3003, 3372, 0)),
+                    PatchSpec("loc.farming_tree_patch_1", "varp.farming_patch_49", "taverley_tree", CoordGrid(2935, 3437, 0)),
+                    PatchSpec("loc.farming_tree_patch_5", "varp.farming_patch_50", "gnome_stronghold_tree", CoordGrid(2435, 3414, 0)),
+                    PatchSpec("loc.farming_tree_patch_6", "varp.farming_patch_51", "farming_guild_tree", CoordGrid(1231, 3735, 0)),
+                    PatchSpec("loc.farming_tree_patch_7", "varp.farming_patch_52", "nemus_retreat_tree", CoordGrid(1365, 3320, 0)),
+                ),
+            diseaseFree =
+                listOf(
+                    SiteRule("falador_park_tree", "varbit.falador_diary_elite_complete", 1),
+                ),
+        ),
     )

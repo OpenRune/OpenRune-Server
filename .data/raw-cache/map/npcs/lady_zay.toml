@@ -42,3 +42,14 @@ coords = "1_33_60_26_51"
 npc = "npc.lunar_suqka"
 coords = "0_33_60_30_60"
 
+[[spawn]]
+npc = "npc.rat"
+coords = "0_33_60_21_36"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_33_60_24_37"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_33_60_31_41"

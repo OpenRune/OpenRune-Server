@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -16,7 +17,6 @@ dependencies {
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.random)
     implementation(projects.api.registry)
     implementation(projects.api.repo)
@@ -25,4 +25,7 @@ dependencies {
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.utils)
+    integrationImplementation(libs.mockk)
+    integrationImplementation(projects.api.dropTablePlugin)
+    integrationImplementation(projects.content.drops)
 }

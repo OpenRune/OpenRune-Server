@@ -1,12 +1,14 @@
 package org.rsmod.content.other.ironman
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
-import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.ironman.isAnyIronman
-import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
@@ -224,11 +226,21 @@ public class IronmanTutorScript @Inject constructor() : PluginScript() {
             chatNpc(happy, "I think you've already got some. Wear it with pride.")
             return
         }
-        for (piece in pieces) {
-            if (!player.invAdd(player.inv, piece).success) {
-                chatNpc(sad, "I'd give you some armour but you don't have enough room in your inventory.")
-                return
-            }
+        val granted =
+            player.inv.freeSpace() >= pieces.size &&
+                player.invTransaction(player.inv) {
+                    val inventory = select(player.inv)
+                    for (piece in pieces) {
+                        insert {
+                            into = inventory
+                            obj = piece.asRSCM(RSCMType.OBJ)
+                            strictCount = 1
+                        }
+                    }
+                }.success
+        if (!granted) {
+            chatNpc(sad, "I'd give you some armour but you don't have enough room in your inventory.")
+            return
         }
         chatNpc(happy, "There you go. Wear it with pride.")
     }

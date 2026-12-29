@@ -3,6 +3,7 @@ package org.rsmod.content.quest.manager
 import org.rsmod.api.combat.commons.magic.SpellQuestRequirement
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.hook.FurnaceSmeltHook
 import org.rsmod.api.player.hook.SpadeDigHook
 import org.rsmod.content.bosses.moons.neypotzli.NeypotzliHook
@@ -29,6 +30,7 @@ import org.rsmod.content.quest.area.varlamore.perilousmoons.PerilousMoonsNaguaKi
 import org.rsmod.content.quest.area.varlamore.perilousmoons.PerilousMoonsRuins
 import org.rsmod.content.quest.area.varrock.daddyshome.DaddysHomeQuest
 import org.rsmod.content.quest.area.varrock.demonslayer.DelrithAttackHook
+import org.rsmod.content.quest.area.varrock.demonslayer.DelrithHitpointsFloor
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerCutscenes
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerScenes
@@ -62,6 +64,7 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcDeathKillHook>(WitchsPotionRatTail::class.java)
         addSetBinding<NpcAttackValidateHook>(CountDraynorAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(DelrithAttackHook::class.java)
+        addSetBinding<NpcHitpointsFloorHook>(DelrithHitpointsFloor::class.java)
         addSetBinding<NpcDeathKillHook>(PiratesTreasureGardenerKillHook::class.java)
         addSetBinding<NpcAttackValidateHook>(PiratesTreasureGardenerAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(SuitOfArmourAttackHook::class.java)

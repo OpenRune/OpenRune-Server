@@ -6,7 +6,11 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.death.PlayerRespawnPoint
+import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.ironman.isAnyIronman
@@ -18,17 +22,21 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onApNpc3
+import org.rsmod.api.script.onApNpc4
 import org.rsmod.api.script.onDropTrigger
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.DeathOfficeEntrancesRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.other.gravestones.DeathFeeSource
 import org.rsmod.content.other.gravestones.GraveFees
 import org.rsmod.content.other.gravestones.Gravestones
@@ -64,6 +72,7 @@ constructor(
     private val graves: Gravestones,
     private val offices: DeathsOffices,
     private val held: HeldInteractions,
+    private val shops: Shops,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(DEATH) { talk(it.npc) }
@@ -71,10 +80,12 @@ constructor(
         // Collect opens the retrieval interface, even with nothing stored.
         onOpNpc3(DEATH) { collect(it.npc) }
         onApNpc3(DEATH) { acrossDesk(it.npc) { collect(it.npc) } }
+        onOpNpc4(DEATH) { shops.open(player, it.npc) }
+        onApNpc4(DEATH) { acrossDesk(it.npc) { shops.open(player, it.npc) } }
         onPlayerQueue(DeathTutorial.QUEUE) { tutorialIntroduction() }
         onPlayerQueue(RETURN_QUEUE) { approachAfterLogin() }
-        onPlayerQueueWithArgs<Int>(DROP_QUEUE) { dropWarning(it.args) }
-        onDropTrigger(DeathsOffices.DROP_TRIGGER) { warnBeforeDrop(player, dropSlot) }
+        onPlayerQueueWithArgs<PendingDrop>(DROP_QUEUE) { dropWarning(it.args) }
+        onDropTrigger(DeathsOffices.DROP_TRIGGER) { warnBeforeDrop(player, dropSlot, obj) }
         onPlayerLogin { returnToOffice(player) }
         onPlayerLogout { offices.logout(player) }
         for (row in DeathOfficeEntrancesRow.all()) {
@@ -152,23 +163,30 @@ constructor(
      * Dropping something in the office asks first; once the player puts something down, later drops
      * in that visit don't.
      */
-    private fun warnBeforeDrop(player: Player, slot: Int) {
+    private fun warnBeforeDrop(player: Player, slot: Int, obj: InvObj) {
         player.dropTrigger(DeathsOffices.DROP_TRIGGER)
         // Each click replaces the pending warning, so it asks about the latest slot only.
         player.clearQueue(DROP_QUEUE)
-        player.queue(DROP_QUEUE, 1, slot)
+        player.queue(DROP_QUEUE, 1, PendingDrop(slot, obj))
     }
 
-    private suspend fun ProtectedAccess.dropWarning(slot: Int) {
+    private suspend fun ProtectedAccess.dropWarning(pending: PendingDrop) {
         mesbox("Are you sure you want to put that down here?<br>If you leave, it'll be lost.")
         if (!choice2("Put it down.", true, "Don't put it down.", false)) {
+            return
+        }
+        // Timers run while the warning waits, so the slot may hold something else by now -
+        // fermenting wine replaces itself in place.
+        if (inv[pending.slot] != pending.obj) {
             return
         }
         if (player.dropTrigger == DeathsOffices.DROP_TRIGGER) {
             player.clearDropTrigger(DeathsOffices.DROP_TRIGGER)
         }
-        held.drop(this, inv, slot)
+        held.drop(this, inv, pending.slot)
     }
+
+    private data class PendingDrop(val slot: Int, val obj: InvObj)
 
     /** The player kneels into the portal, then walks up to Death's desk, where he greets them. */
     private suspend fun ProtectedAccess.enter(row: DeathOfficeEntrancesRow) {
@@ -282,7 +300,7 @@ constructor(
                 // UNVERIFIED: the wording for a free reclaim (wiki, Death).
                 "I however expect it to be free for this reclaim."
             } else {
-                "I expect this fee to be about ${"%,d".format(fee)} coins for this reclaim."
+                "I expect this fee to be about ${fee.formatAmount} coins for this reclaim."
             }
         chatNpc(
             quiz,
@@ -523,7 +541,7 @@ constructor(
      * gravestones. True picks the angel.
      */
     private suspend fun ProtectedAccess.gravestoneChoice(coffer: Int): Boolean {
-        ifSetText(MULTI_TITLE, "Death's Coffer: ${"%,d".format(coffer)} coins")
+        ifSetText(MULTI_TITLE, "Death's Coffer: ${coffer.formatAmount} coins")
         ifSetObj(MULTI_PIC_A, BASIC_OBJ, 0)
         ifSetObj(MULTI_PIC_B, ANGEL_OBJ, 0)
         ifSetText(MULTI_A, "<br><br><br><br>Basic: Free")
@@ -548,7 +566,7 @@ constructor(
      */
     private fun ProtectedAccess.selectOrExamine(button: IfModalButton) {
         val slot = button.comsub
-        val obj = player.deathOffice.objOrNull(slot) ?: return
+        val obj = player.deathOffice[slot] ?: return
         if (button.op == IfButtonOp.Op10) {
             mes(getInvObj(obj).examine)
             return
@@ -568,8 +586,8 @@ constructor(
     /** 1, 5, X and All take that many of the selected obj and charge for them, without asking. */
     private fun ProtectedAccess.takeSelected(count: Int) {
         val slot = player.selectedSlot
-        val obj = player.deathOffice.objOrNull(slot) ?: return
-        take(slot, count.coerceIn(0, obj.count), feeEach(slot))
+        val selected = player.deathOffice[slot] ?: return
+        take(slot, count.coerceIn(0, selected.count), player.selectedFee)
     }
 
     /**
@@ -586,10 +604,16 @@ constructor(
         val quoted = office.indices.sumOf { slot -> feeEach(slot).toLong() * (office[slot]?.count ?: 0) }
         // UNVERIFIED: that free objs alone are taken without asking (every capture had paid objs).
         if (quoted > 0) {
+            val quotedStock = office.objs.copyOf()
             ifCloseSub(INTERFACE)
-            val amount = "%,d".format(quoted)
+            val amount = quoted.formatAmount
             val pay = choice2("Pay Death's fee.", true, "Cancel", false, "Death will charge $amount coins.")
             if (!pay) {
+                return
+            }
+            if (!quotedStock.contentEquals(office.objs)) {
+                // UNVERIFIED: reopening without payment after a stale quote (wiki description).
+                openOffice()
                 return
             }
         }
@@ -600,15 +624,7 @@ constructor(
             return
         }
         val fee = plan.sumOf { (slot, count) -> feeEach(slot).toLong() * count }
-        if (charge(fee)) {
-            for ((slot, count) in plan) {
-                invMoveFromSlot(from = office, into = inv, fromSlot = slot, count = count)
-            }
-            if (fee > 0) {
-                soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
-            }
-        }
-        clearSelection()
+        reclaim(plan, fee)
         openOffice()
     }
 
@@ -649,14 +665,8 @@ constructor(
             mes("You don't have enough inventory space.")
             return
         }
-        if (!charge(feeEach.toLong() * taking)) {
-            return
-        }
-        invMoveFromSlot(from = player.deathOffice, into = inv, fromSlot = slot, count = taking)
-        if (feeEach > 0) {
-            soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
-        }
-        if (player.deathOffice[slot] == null) {
+        val moved = reclaim(listOf(slot to taking), feeEach.toLong() * taking)
+        if (moved && player.deathOffice[slot] == null) {
             clearSelection()
         }
     }
@@ -671,25 +681,46 @@ constructor(
         return inv.freeSpace().coerceAtMost(count)
     }
 
-    // UNVERIFIED: the message when nothing covers the fee.
-    private fun ProtectedAccess.charge(fee: Long): Boolean {
-        if (fee <= 0) {
-            return true
+    private fun ProtectedAccess.reclaim(plan: List<Pair<Int, Int>>, fee: Long): Boolean {
+        var attempted = false
+        fun exchange(payment: Inventory?): Boolean {
+            attempted = true
+            val office = player.deathOffice
+            return player.invTransaction(office, inv) {
+                val from = select(office)
+                val into = select(inv)
+                if (payment != null) {
+                    val cash = if (payment === inv) into else select(payment)
+                    delete(cash, COINS.asRSCM(RSCMType.OBJ), fee.toInt())
+                }
+                for ((slot, count) in plan) {
+                    transferFromSlot(from, into, slot, count)
+                }
+            }.success
         }
-        val amount = fee.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        val source = if (fee > Int.MAX_VALUE) null else payDeathFee(amount)
+
+        if (fee == 0L && exchange(null)) return true
+        val source =
+            if (fee in 1L..Int.MAX_VALUE.toLong()) payDeathFee(fee.toInt(), ::exchange) else null
         if (source == null) {
-            mes("You don't have enough coins with you or in your bank to pay the fee.")
+            if (attempted) {
+                // UNVERIFIED: the message when a planned transfer fails.
+                mes("You don't have enough inventory space.")
+            } else {
+                // UNVERIFIED: the message when nothing covers the fee.
+                mes("You don't have enough coins with you or in your bank to pay the fee.")
+            }
             return false
         }
-        mes(officeFeeMessage(source, amount))
+        mes(officeFeeMessage(source, fee.toInt()))
         player.cofferShown = player.deathCoffer
+        soundSynth(PAYMENT_SYNTH, delay = PAYMENT_SYNTH_DELAY)
         return true
     }
 
     /** Unlike a grave's ("x Coins"), the office's message ends in "coins". */
     private fun officeFeeMessage(source: DeathFeeSource, fee: Int): String {
-        val amount = "%,d".format(fee)
+        val amount = fee.formatAmount
         return when (source) {
             DeathFeeSource.Bank -> "Payment has been taken from your bank: $amount coins"
             // UNVERIFIED: the coffer and inventory messages (the bank one, reworded).
@@ -697,9 +728,6 @@ constructor(
             DeathFeeSource.Coffer -> "Payment has been taken from Death's Coffer: $amount coins"
         }
     }
-
-    private fun Inventory.objOrNull(slot: Int): InvObj? =
-        if (slot in indices) this[slot] else null
 
     private fun ProtectedAccess.clearSelection() {
         player.selectedFee = 0
@@ -780,8 +808,7 @@ constructor(
 
         val LUMBRIDGE_EXIT = CoordGrid(3238, 3194)
 
-        // The default respawn point (api/death PlayerDeath), as no respawn points can be chosen.
         // TODO: The player's chosen respawn point
-        val RESPAWN = CoordGrid(0, 50, 50, 21, 18)
+        val RESPAWN = PlayerRespawnPoint.DEFAULT
     }
 }

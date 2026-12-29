@@ -6,6 +6,7 @@ bird_nest_seed_rewards=64472
 bird_nest_ring_rewards=64473
 bird_nest_egg_rewards=64474
 bird_nest_reward_names=64475
+blighted_spell_packs=64476
 
 [gamevals.queue]
 item_pack_open=400
@@ -16,3 +17,4 @@ books = 65492
 
 [gamevals.dbrow]
 book_on_baxtorian = 63675
+sacraments_of_ent_folk = 55422

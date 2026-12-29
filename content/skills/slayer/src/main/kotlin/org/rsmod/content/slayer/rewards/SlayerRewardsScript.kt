@@ -14,10 +14,6 @@ class SlayerRewardsScript : PluginScript() {
             SlayerRewardsHandler.onExtendEtcetera(this)
         }
 
-        onIfModalButton(UNLOCK_COMPONENT) {
-            SlayerRewardsHandler.onUnlockListComsub(this, it.comsub)
-        }
-
         onIfModalButton(CONFIRM_COMPONENT) {
             SlayerRewardsHandler.onConfirmButton(this, it.comsub)
         }
@@ -28,7 +24,6 @@ class SlayerRewardsScript : PluginScript() {
     }
 
     companion object {
-        const val UNLOCK_COMPONENT = "component.slayer_rewards:unlock"
         const val BUY_COMPONENT = "component.slayer_rewards:buy_items"
         const val CONFIRM_COMPONENT = "component.slayer_rewards:confirm_button"
         private const val EXTEND_ETCETERA_COMPONENT = "component.slayer_rewards:extend_etcetera"

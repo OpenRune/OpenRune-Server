@@ -2,10 +2,11 @@ package org.rsmod.content.skills.runecrafting.essencepouch
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.player.events.interact.HeldDropEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseRunecraftingLvl
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -20,6 +21,9 @@ class EssencePouchScript : PluginScript() {
             onOpHeld1(pouch) { toggleFillOrEmpty(it.slot) }
             onOpHeld2(pouch) { checkPouch(it.slot) }
             onOpHeld3(pouch) { emptyPouch(it.slot) }
+        }
+        onEvent<HeldDropEvents.Drop> {
+            EssencePouch.tierForInvObj(obj)?.let { EssencePouch.clearStorage(player, it) }
         }
     }
 
@@ -79,10 +83,6 @@ class EssencePouchScript : PluginScript() {
                 return
             }
         }
-
-        val essenceName =
-            ServerCacheManager.getItem(essenceType.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: "essence"
-        mes("You fill the pouch with $amountToDeposit $essenceName.")
     }
 
     private fun ProtectedAccess.handleDegradation(
@@ -94,7 +94,7 @@ class EssencePouchScript : PluginScript() {
     ) {
         if (capacityAfter <= 0) {
             val itemType = RSCM.getReverseMapping(RSCMType.OBJ, pouchObj.id)
-            val name = ServerCacheManager.getItem(itemType.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: "pouch"
+            val name = ServerCacheManager.getItem(itemType)?.name?.lowercase() ?: "pouch"
             mes("Your $name has disintegrated.")
             EssencePouch.clearStorage(player, tier)
             invDel(inv, itemType, 1, slot = slot)
@@ -105,7 +105,7 @@ class EssencePouchScript : PluginScript() {
             mes("Your pouch has decayed through use.")
             val degraded = tier.degradedItem
             if (degraded != null && pouchObj.isType(tier.intactItem)) {
-                val degradedType = ServerCacheManager.getItem(degraded.asRSCM(RSCMType.OBJ)) ?: return
+                val degradedType = ServerCacheManager.getItem(degraded) ?: return
                 invReplaceSlot(inv, slot, 1, degradedType)
             }
         }
@@ -157,7 +157,7 @@ class EssencePouchScript : PluginScript() {
         val essenceType =
             EssencePouch.storedEssenceTypeName(player, tier)
                 ?: EssencePouch.preferredEssenceType(player, tier)
-        val name = ServerCacheManager.getItem(essenceType.asRSCM(RSCMType.OBJ))?.name?.lowercase() ?: "essence"
+        val name = ServerCacheManager.getItem(essenceType)?.name?.lowercase() ?: "essence"
         val kind = name.removeSuffix("essence").trim().takeUnless { it.isEmpty() || it == "rune" }
         val noun = if (amount == 1) "essence" else "essences"
         val count = listOfNotNull(numberWord(amount), kind, noun).joinToString(" ")

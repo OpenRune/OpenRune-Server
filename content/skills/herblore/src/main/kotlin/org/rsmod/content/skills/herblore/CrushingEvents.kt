@@ -35,11 +35,6 @@ class CrushingEvents @Inject constructor(private val hooks: Set<@JvmSuppressWild
             return
         }
 
-        if (inv.freeSpace() < 1 && !inv.contains(recipe.crushedItem.internalName)) {
-            mes("You don't have enough inventory space.")
-            return
-        }
-
         weakQueue("queue.herblore_crush", 1, CrushTask(recipe))
     }
 
@@ -51,11 +46,7 @@ class CrushingEvents @Inject constructor(private val hooks: Set<@JvmSuppressWild
             return
         }
 
-        if (
-            !inv.contains("obj.pestle_and_mortar") ||
-            !inv.contains(recipe.item.internalName) ||
-            (inv.freeSpace() < 1 && !inv.contains(recipe.crushedItem.internalName))
-        ) {
+        if (!inv.contains("obj.pestle_and_mortar") || !inv.contains(recipe.item.internalName)) {
             resetAnim()
             return
         }

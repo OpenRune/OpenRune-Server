@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.varrock.shieldofarrav
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -174,7 +173,7 @@ class ShieldOfArravExchangeTest {
         }
 
     private fun inventoryType(name: String) =
-        checkNotNull(ServerCacheManager.getInventory(name.asRSCM()))
+        checkNotNull(ServerCacheManager.getInventory(name))
 
     companion object {
         private const val INV_SIZE = 28

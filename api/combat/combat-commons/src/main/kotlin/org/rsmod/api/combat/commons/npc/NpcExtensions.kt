@@ -1,6 +1,5 @@
 package org.rsmod.api.combat.commons.npc
 
-import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -8,8 +7,11 @@ import dev.openrune.types.NpcMode
 import kotlin.math.max
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.npc.apNpc2
 import org.rsmod.api.npc.apPlayer2
+import org.rsmod.api.npc.interact.AiNpcInteractions
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opNpc2
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.npc.vars.intVarn
 import org.rsmod.api.npc.vars.typePlayerUidVarn
@@ -28,13 +30,40 @@ public fun Npc.canRetaliate(): Boolean {
     if (actionDelay + constants.combat_activecombat_delay < currentMapClock) {
         return true
     }
-    return mode != NpcMode.OpPlayer2 && mode != NpcMode.ApPlayer2 && mode != NpcMode.PlayerEscape
+    return when (mode) {
+        NpcMode.OpPlayer2,
+        NpcMode.ApPlayer2,
+        NpcMode.OpNpc2,
+        NpcMode.ApNpc2,
+        NpcMode.PlayerEscape -> false
+        else -> true
+    }
 }
 
 public fun Npc.queueCombatRetaliate(source: Player, delay: Int = 1) {
     queue("queue.com_retaliate_player", delay)
     aggressivePlayer = source.uid
     lastCombat = max(lastCombat, currentMapClock)
+}
+
+public fun Npc.queueCombatRetaliate(source: Npc, delay: Int = 1) {
+    queue("queue.com_retaliate_npc", delay, source.uid)
+}
+
+public fun Npc.combatDefaultRetaliate(source: Npc, interactions: AiNpcInteractions) {
+    if (!canRetaliate()) {
+        return
+    }
+    actionDelay = currentMapClock + (attackRate() / 2)
+    attackNpc(source, interactions)
+}
+
+public fun Npc.attackNpc(target: Npc, interactions: AiNpcInteractions) {
+    if (attackRange > 1) {
+        apNpc2(target, interactions)
+    } else {
+        opNpc2(target, interactions)
+    }
 }
 
 public fun Npc.combatDefaultRetaliate(interactions: AiPlayerInteractions) {
@@ -101,9 +130,7 @@ public fun Npc.combatPlayDefendAnim(clientDelay: Int = 0) {
 }
 
 public fun Npc.combatPlayDefendSpot(ammo: ItemServerType?, clientDelay: Int) {
-    val type =
-        ammo?.let { id -> ServerCacheManager.getItems().values.firstOrNull { it.id == id.id } }
-            ?: return
+    val type = ammo ?: return
     if (!type.isCategoryType("category.javelin")) {
         return
     }

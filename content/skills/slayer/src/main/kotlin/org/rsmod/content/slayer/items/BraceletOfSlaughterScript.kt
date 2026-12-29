@@ -1,9 +1,9 @@
 package org.rsmod.content.slayer.items
 
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
-import org.rsmod.api.script.onOpWorn1
+import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onOpWorn2
 import org.rsmod.content.slayer.items.BraceletOfSlaughter.ITEM
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
@@ -12,9 +12,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 class BraceletOfSlaughterScript : PluginScript() {
 
     override fun ScriptContext.startup() {
-        onOpHeld2(ITEM) { checkCharges(it.slot) }
-        onOpHeld3(ITEM) { breakBracelet(it.slot) }
-        onOpWorn1(ITEM) { checkChargesWorn() }
+        onOpHeld3(ITEM) { checkCharges(it.slot) }
+        onOpHeld4(ITEM) { breakBracelet(it.slot) }
+        onOpWorn2(ITEM) { checkChargesWorn() }
     }
 
     private fun ProtectedAccess.checkCharges(slot: Int) {

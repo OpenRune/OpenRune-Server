@@ -1,8 +1,6 @@
 package org.rsmod.content.raids.toa.raid.encounter.crondis.puzzle
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
@@ -74,7 +72,7 @@ internal class CrondisSpears(private val room: CrondisPuzzleEncounter) {
     }
 
     private fun animLoc(type: String, at: CoordGrid, seq: String) {
-        val locType = ServerCacheManager.getObject(type.asRSCM(RSCMType.LOC)) ?: return
+        val locType = ServerCacheManager.getObject(type) ?: return
         val loc = deps.locRepo.findExact(at, locType) ?: return
         deps.worldRepo.locAnim(loc, seq)
     }
