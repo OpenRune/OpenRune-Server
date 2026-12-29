@@ -2,6 +2,8 @@ package org.rsmod.content.skills.hunter.pack
 
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
+import dev.openrune.pack.columnCoord
+import org.rsmod.map.CoordGrid
 
 object HunterAerialFishingTable {
     const val FISH = 0
@@ -11,6 +13,9 @@ object HunterAerialFishingTable {
     const val HUNTER_LEVEL = 4
     const val HUNTER_XP_TENTHS = 5
     const val COOKING_XP_TENTHS = 6
+
+    const val SOUTH_WEST = 0
+    const val NORTH_EAST = 1
 
     private class Fish(
         val row: String,
@@ -67,6 +72,26 @@ object HunterAerialFishingTable {
                     column(HUNTER_XP_TENTHS, f.hunterXp)
                     column(COOKING_XP_TENTHS, f.cookingXp)
                 }
+            }
+        }
+
+    // UNVERIFIED: every tile of the shores takes a spot (216 of the 372 recorded).
+    fun shores() =
+        dbTable("dbtable.hunter_aerial_shore", serverOnly = true) {
+            column("south_west", SOUTH_WEST, VarType.COORDGRID)
+            column("north_east", NORTH_EAST, VarType.COORDGRID)
+
+            row("dbrow.hunter_aerial_shore_west") {
+                columnCoord(SOUTH_WEST, CoordGrid(1353, 3625))
+                columnCoord(NORTH_EAST, CoordGrid(1358, 3640))
+            }
+            row("dbrow.hunter_aerial_shore_east") {
+                columnCoord(SOUTH_WEST, CoordGrid(1377, 3625))
+                columnCoord(NORTH_EAST, CoordGrid(1382, 3640))
+            }
+            row("dbrow.hunter_aerial_shore_south") {
+                columnCoord(SOUTH_WEST, CoordGrid(1353, 3619))
+                columnCoord(NORTH_EAST, CoordGrid(1382, 3624))
             }
         }
 }

@@ -44,7 +44,9 @@ import org.rsmod.api.shops.Shops
 import org.rsmod.api.shops.operation.ShopOperationMap
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.hunter.HunterAerialFishRow
+import org.rsmod.api.table.hunter.HunterAerialShoreRow
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
@@ -75,14 +77,15 @@ constructor(
 ) : PluginScript() {
     private val fishes: List<HunterAerialFishRow> =
         HunterAerialFishRow.all().sortedByDescending { it.roll }
+    private val spotShores: List<List<CoordGrid>> = HunterAerialShoreRow.all().map(::tiles)
     private val bluegill = HunterAerialFishRow.getRow("dbrow.hunter_aerial_fish_bluegill")
     private val extraFishChances: Map<String, Int> =
         fishing_extra_fish_chances.filterValuesNotNull().associate { it.key.internalName to it.value }
 
     override fun ScriptContext.startup() {
         shopOps.costOf(CURRENCY) { it.cost.coerceAtLeast(1) }
-        onOpNpc1(ALRY) { startDialogue(it.npc) { alry() } }
-        onOpNpc3(ALRY) { openShop() }
+        onOpNpc1(ALRY) { startDialogue(it.npc) { alry(it.npc) } }
+        onOpNpc3(ALRY) { openShop(it.npc) }
         onOpNpc4(ALRY) { startDialogue(it.npc) { getBird() } }
         onEvent<PlayerShopEvents.Bought> {
             if (shop.currency == CURRENCY) CollectionLog.grant(player, item.id, count)
@@ -132,21 +135,20 @@ constructor(
 
     private fun replaceSpot() {
         // UNVERIFIED: one spot comes for each that goes, by shore, then by tile (recorded counts).
-        val shore = SPOT_SHORES[random.of(SPOT_SHORES.size)]
+        val shore = spotShores[random.of(spotShores.size)]
         val free = shore.filter { npcRepo.findAll(it).none() }
         npcRepo.add(Npc(SPOT, free[random.of(free.size)]), Int.MAX_VALUE)
     }
 
-    private fun ProtectedAccess.openShop() {
-        shops.open(
-            player = player,
-            title = SHOP_TITLE,
-            shopInv = SHOP_INV,
-            buyPercentage = 0.0,
-            sellPercentage = 100.0,
-            changePercentage = 0.0,
-            currency = CURRENCY,
-        )
+    private fun tiles(shore: HunterAerialShoreRow): List<CoordGrid> =
+        (shore.southWest.x..shore.northEast.x).flatMap { x ->
+            (shore.southWest.z..shore.northEast.z).map { z -> CoordGrid(x, z) }
+        }
+
+    private fun ProtectedAccess.openShop(npc: Npc) {
+        val trained =
+            QuestRequirements.hasReached(player, BARBARIAN_TRAINING, ROD_LESSON, ROD_LESSON_COMPLETE)
+        shops.open(player, npc, SHOP_TITLE, if (trained) TRAINED_SHOP_INV else SHOP_INV, CURRENCY)
     }
 
     private fun wearsGlove(player: Player): Boolean =
@@ -162,7 +164,7 @@ constructor(
     }
 
     // UNVERIFIED: the expressions of his whole dialogue (guess).
-    private suspend fun Dialogue.alry() {
+    private suspend fun Dialogue.alry(npc: Npc) {
         if (wearsGlove(player)) {
             chatPlayer(neutral, "Hello again.")
             chatNpc(neutral, "Ah, it's you. How are you finding things?")
@@ -260,7 +262,7 @@ constructor(
                         "pearls around here.",
                 )
                 if (choice2("Let's take a look.", true, "No thanks.", false)) {
-                    access.openShop()
+                    access.openShop(npc)
                 } else {
                     chatPlayer(neutral, "No thanks.")
                 }
@@ -356,11 +358,13 @@ constructor(
         if (vars[WHOLE_FISH_PAID] == 0) {
             if (player.inv.count(PEARL) < WHOLE_FISH_COST) {
                 chatPlayer(neutral, "Of course, I'd never do such a thing.")
-                mesbox("You could bargain better if you had some pearls.")
+                // UNVERIFIED: the zoom of the pearl (the default; the wiki shows the item alone).
+                objbox(PEARL, "You could bargain better if you had some pearls.")
                 return
             }
             chatPlayer(neutral, "What if I were to... Sweeten the deal.")
-            mesbox("You flash a handful of pearls.")
+            // UNVERIFIED: the zoom of the pearl (the default; the wiki shows the item alone).
+            objbox(PEARL, "You flash a handful of pearls.")
             chatNpc(happy, "I do like pearls...")
             chatNpc(neutral, "I'll do it for 20 of them.")
             if (!choice2("Yes", true, "No", false, title = "Pay 20 pearls?")) {
@@ -371,6 +375,7 @@ constructor(
             chatPlayer(neutral, "Here you go.")
             if (!access.payWholeFish()) return
         }
+        // UNVERIFIED: one who paid before is asked this at once (guess, not in the transcript).
         val on = choice2("Yes", true, "No", false, title = "Feed the cormorant whole fish?")
         VarPlayerIntMapSetter.set(player, WHOLE_FISH_TOGGLE, if (on) 1 else 0)
     }
@@ -622,8 +627,12 @@ constructor(
         const val FRENZIED_SPOT = "npc.fishing_spot_aerial_large"
 
         // UNVERIFIED: Alry's shop with Barbarian Training (nine slots, next to the shop without it).
-        const val SHOP_INV = "inv.smithing_mithril_claws"
+        const val TRAINED_SHOP_INV = "inv.smithing_mithril_claws"
+        const val SHOP_INV = "inv.smithing_steel_claws"
         const val SHOP_TITLE = "Alry the Angler's Angling Accessories"
+        const val BARBARIAN_TRAINING = "miniquest_barbariantraining"
+        const val ROD_LESSON = "varbit.brut_fishing_r"
+        const val ROD_LESSON_COMPLETE = 3
         const val CURRENCY = "currency.molch_pearl"
         const val BIRD_GLOVE = "obj.aerial_fishing_gloves_bird"
         const val EMPTY_GLOVE = "obj.aerial_fishing_gloves_no_bird"
@@ -651,13 +660,6 @@ constructor(
         // UNVERIFIED: the pace of a fletching knife (the wiki: "as a normal knife would").
         const val CUT_TICKS = 2
 
-        // UNVERIFIED: every tile of the shores takes a spot (216 of the 372 recorded).
-        val SPOT_SHORES =
-            listOf(
-                shore(1353..1358, 3625..3640),
-                shore(1377..1382, 3625..3640),
-                shore(1353..1382, 3619..3624),
-            )
         const val SPOT_MIN_TICKS = 10
         const val SPOT_MAX_TICKS = 19
         const val GLOVE_HEIGHT = 150
@@ -682,8 +684,5 @@ constructor(
         const val WHOLE_FISH_COST = 20
         const val OFFCUT_CATCHES_MIN = 3
         const val OFFCUT_CATCHES_MAX = 4
-
-        private fun shore(xs: IntRange, zs: IntRange): List<CoordGrid> =
-            xs.flatMap { x -> zs.map { z -> CoordGrid(x, z) } }
     }
 }
