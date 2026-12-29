@@ -162,13 +162,12 @@ hardcode raw numeric ids in content code.
   Generated dbtable rows carry the same thing per column: a typed column `rockObject` gets a
   sibling `rockObjectGameval` (or `rockObjectGamevals: List<String>` for list columns).
   These keep the full literal in source, so `checkGamevals` still verifies it.
-- Don't call `RSCM.getReverseMapping(table, id)` directly. It is cached per `(table, id)`, but
-  the first call for an id is a linear scan of the whole table — ~35k entries for `obj`,
-  ~39µs — so a fresh pass over every type in the cache still costs seconds at boot. Never
-  build such a pass: to test membership in a known set, resolve the symbols once with
-  `"obj.x".asRSCM(RSCMType.OBJ)` into a `Set<Int>` and test `type.id in set`. For handler
-  registration pass the type itself (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads
-  subscribe by `type.id`, while the `String` overloads are for literal gamevals.
+- Don't call `RSCM.getReverseMapping(table, id)` directly, use `type.gameval`. The first call
+  for a table builds an id → symbol index of the whole table, later calls are a map lookup. To
+  test membership in a known set, resolve the symbols once with `"obj.x".asRSCM(RSCMType.OBJ)`
+  into a `Set<Int>` and test `type.id in set`. For handler registration pass the type itself
+  (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads subscribe by `type.id`, while the
+  `String` overloads are for literal gamevals.
 - Custom symbols for new content: add a `gamevals.toml` in the content module's
   `src/main/resources` with `[gamevals.<table>]` sections:
 
