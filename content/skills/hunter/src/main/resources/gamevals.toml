@@ -75,8 +75,8 @@ herbiboar_fossil_small_unid = 63384
 herbiboar_fossil_medium_unid = 63383
 herbiboar_fossil_large_unid = 63382
 herbiboar_fossil_rare_unid = 63381
-herbiboar_leg_46 = -1
-herbiboar_leg_47 = -1
+herbiboar_leg_46 = 63369
+herbiboar_leg_47 = 63312
 hunter_rabbit_snare = 63520
 hunter_trap_rules = 63519
 hunter_outfit = 63459
@@ -97,7 +97,7 @@ hunter_trap_creature_letvek = 63338
 hunter_trap_creature_white_rabbit = 63614
 
 [gamevals.queue]
-herbiboar_burrowed = -1
+herbiboar_burrowed = 65509
 
 [gamevals.timer]
 hunter_traps = 436
@@ -105,7 +105,7 @@ hunter_traps = 436
 [gamevals.enum]
 herbiboar_spot_messages = 65455
 herbiboar_tunnel_xp = 65456
-herbiboar_burrowing = -1
+herbiboar_burrowing = 65435
 fossil_herbiboar_tunnels = 4595
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
