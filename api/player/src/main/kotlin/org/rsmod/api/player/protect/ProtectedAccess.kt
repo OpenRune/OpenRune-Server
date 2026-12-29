@@ -1045,8 +1045,9 @@ public class ProtectedAccess(
         count: Int = 1,
         coords: CoordGrid = this.coords,
         inv: Inventory = this.inv,
+        reveal: Int = ObjRepository.DEFAULT_REVEAL_DELAY,
     ): Boolean {
-        return player.invAddOrDrop(repo, obj, count, coords = coords, inv = inv)
+        return player.invAddOrDrop(repo, obj, count, coords = coords, inv = inv, reveal = reveal)
     }
 
     public fun invDel(

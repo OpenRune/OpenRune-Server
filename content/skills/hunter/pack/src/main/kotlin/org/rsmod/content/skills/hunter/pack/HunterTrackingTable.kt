@@ -114,6 +114,7 @@ object HunterTrackingTable {
                 column(USED_VARBIT, "varbit.hunting_trails_used35_55")
                 column(ENDS_VARBIT, "varbit.hunting_trail_ends_wood2")
                 column(NMIN, 5)
+                // UNVERIFIED: it never gets away (guess; the wiki has a chance for the polar kebbit alone)
                 column(NOOSE_FAIL_PERMILLE, 0)
                 columnRSCM(SPOT_LOC, "loc.hunting_trail_end_bush35_55")
                 column(DENS, rows(
@@ -169,6 +170,7 @@ object HunterTrackingTable {
                 column(USED_VARBIT, "varbit.hunting_trails_used")
                 column(ENDS_VARBIT, "varbit.hunting_trail_state2_9")
                 column(NMIN, 5)
+                // UNVERIFIED: it never gets away (guess; the wiki has a chance for the polar kebbit alone)
                 column(NOOSE_FAIL_PERMILLE, 0)
                 columnRSCM(SPOT_LOC, "loc.hunting_trail_end_bush29")
                 column(DENS, rows(
@@ -227,6 +229,7 @@ object HunterTrackingTable {
                 column(USED_VARBIT, "varbit.hunting_trails_used_jungle")
                 column(ENDS_VARBIT, "varbit.hunting_trail_ends_jungle")
                 column(NMIN, 5)
+                // UNVERIFIED: it never gets away (guess; the wiki has a chance for the polar kebbit alone)
                 column(NOOSE_FAIL_PERMILLE, 0)
                 columnRSCM(SPOT_LOC, "loc.hunting_trail_end_jungle")
                 column(DENS, rows(
@@ -278,6 +281,7 @@ object HunterTrackingTable {
                 column(USED_VARBIT, "varbit.hunting_trails_used_desert")
                 column(ENDS_VARBIT, "varbit.hunting_trail_ends_desert")
                 column(NMIN, 5)
+                // UNVERIFIED: it never gets away (guess; the wiki has a chance for the polar kebbit alone)
                 column(NOOSE_FAIL_PERMILLE, 0)
                 columnRSCM(SPOT_LOC, "loc.hunting_trail_end_desert")
                 column(DENS, rows(

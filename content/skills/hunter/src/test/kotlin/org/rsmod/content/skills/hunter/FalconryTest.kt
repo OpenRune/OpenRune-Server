@@ -44,9 +44,11 @@ class FalconryTest {
         )
     private val flights: HashMap<PlayerUid, MutableList<FalconryScript.Flight>> = f.field(script, "flights")
     private val kebbits: List<FalconryScript.Kebbit> = f.field(script, "kebbits")
+    private val spotted = kebbits.single { it.npc == "npc.huntingbeast_speedy" }
+    private val dashing = kebbits.single { it.npc == "npc.huntingbeast_speedy2" }
     private val fees = HunterFalconryFeesRow.getRow("dbrow.hunter_falconry_fees")
 
-    private fun catch(kebbit: FalconryScript.Kebbit = kebbits.first()): Npc {
+    private fun catch(kebbit: FalconryScript.Kebbit = spotted): Npc {
         val type = checkNotNull(ServerCacheManager.getNpc(kebbit.npc.asRSCM(RSCMType.NPC)))
         val npc = Npc(type, f.player.coords)
         npc.slotId = checkNotNull(npcs.nextFreeSlot())
@@ -70,7 +72,7 @@ class FalconryTest {
         val falcon = catch()
         f.call(script, "retrieve", falcon)
         f.call(script, "retrieve", falcon)
-        assertEquals(kebbits.first().loot.size + 1L, held(kebbits.first()))
+        assertEquals(spotted.loot.size + 1L, held(spotted))
         assertTrue(flights.isEmpty())
     }
 
@@ -79,7 +81,7 @@ class FalconryTest {
         f.player.worn[Wearpos.RightHand.slot] = InvObj(FalconryScript.EMPTY_GLOVE, 1)
         val falcons = listOf(catch(), catch())
         repeat(2) { for (falcon in falcons) f.call(script, "retrieve", falcon) }
-        assertEquals(2 * (kebbits.first().loot.size + 1L), held(kebbits.first()))
+        assertEquals(2 * (spotted.loot.size + 1L), held(spotted))
         assertEquals(1L, gloves())
         assertEquals(1L, f.total(FalconryScript.FALCON_GLOVE))
         assertTrue(flights.isEmpty())
@@ -87,15 +89,15 @@ class FalconryTest {
 
     @Test
     fun `a full inventory drops the meat once, discards the rest and keeps what it held`() {
-        val kebbit = kebbits.single { it.loot.size > 1 }
-        val meat = kebbit.loot.single { it != HunterBones.BONES }
-        val falcon = catch(kebbit)
+        val meat = "obj.huntingbeast_speedy2_meat"
+        val falcon = catch(dashing)
         f.fill()
         f.call(script, "retrieve", falcon)
         f.call(script, "retrieve", falcon)
-        assertEquals(0L, held(kebbit))
+        assertEquals(0L, held(dashing))
         assertEquals(1L, onGround(meat))
-        assertEquals(0L, onGround(kebbit.fur) + onGround(HunterBones.BONES))
+        assertTrue(registry.findAll(f.player.coords).all { it.neverBecomesPublic })
+        assertEquals(0L, onGround(dashing.fur) + onGround(HunterBones.BONES))
         assertEquals(28L, f.total(DAGGER))
         assertTrue(flights.isEmpty())
     }

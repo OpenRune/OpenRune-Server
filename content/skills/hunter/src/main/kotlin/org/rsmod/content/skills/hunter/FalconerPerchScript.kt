@@ -85,6 +85,7 @@ constructor(
             aiTimer(1)
             return null
         }
+        // UNVERIFIED: the perch at 2370, 3611 is one of them (Grid Master capture only)
         // UNVERIFIED: each perch in reach is as likely (guess)
         return inReach[random.of(inReach.size)]
     }

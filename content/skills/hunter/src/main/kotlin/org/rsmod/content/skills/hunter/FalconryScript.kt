@@ -503,8 +503,8 @@ constructor(
             if (obj == HunterBones.BONES) {
                 if (!bones.crush(player, obj)) invAdd(inv, obj)
                 listed += obj to 1
-            } else if (pouchHunted(obj) || invAddOrDrop(objRepo, obj)) {
-                listed += obj to 1
+            } else if (!pouchHunted(obj)) {
+                invAddOrDrop(objRepo, obj, reveal = Int.MAX_VALUE)
             }
         }
         player.swapGlove(FALCON_GLOVE)

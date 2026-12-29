@@ -68,7 +68,7 @@ constructor(
         val trail = Trail(area, walk(area, den))
         trails[player.uid] = trail
         reveal(trail)
-        // UNVERIFIED: the words on a normal world (Leagues capture only)
+        // UNVERIFIED: the words on a normal world (Leagues capture of the polar kebbit only; the others as it)
         mes("Closer inspection reveals tracks leading away from the burrow.")
         pursue(trail)
     }
@@ -79,7 +79,7 @@ constructor(
         val trail = trails[player.uid]
         val step = trail?.hidden
         if (step?.segment !== segment) {
-            // UNVERIFIED: the words on a normal world (Leagues capture only)
+            // UNVERIFIED: the words on a normal world (Leagues capture of the polar kebbit only; the others as it)
             mes("Nothing seems to be out of place here.")
             return
         }
@@ -87,7 +87,7 @@ constructor(
         reveal(trail)
         vars[area.usedVarbit] = 1
         when {
-            // UNVERIFIED: both lines of a tunnel on a normal world (Leagues capture only)
+            // UNVERIFIED: both lines of a tunnel on a normal world (Leagues capture of the polar kebbit only; the others as it)
             step.from in area.tunnels -> mes("Closer investigation reveals more tracks leading away from this tunnel.")
             step.to in area.tunnels ->
                 mes("You can just make out some tracks leading into the tunnel.<p>Maybe they come out again somewhere nearby.")
@@ -174,10 +174,10 @@ constructor(
 
     private suspend fun ProtectedAccess.search(area: Area, coords: CoordGrid) {
         anim(SEARCH_SEQ)
-        // UNVERIFIED: the tick on a normal world (Leagues capture only)
+        // UNVERIFIED: the tick on a normal world (Leagues capture of the polar kebbit only; the others as it)
         delay(1)
         if (hides(area, coords)) {
-            // UNVERIFIED: the words on a normal world (Leagues capture only)
+            // UNVERIFIED: the words on a normal world (Leagues capture of the polar kebbit only; the others as it)
             mes("It looks like there might be something hiding ${area.spotWhere}.")
         } else {
             // UNVERIFIED: the words in this game (RuneScape 3 transcript of the snow drift)
@@ -198,7 +198,7 @@ constructor(
         player.endTrail()
         if (NOOSE_WAND !in player.worn) {
             anim(KICK_SEQ)
-            // UNVERIFIED: both lines on a normal world (Leagues capture only)
+            // UNVERIFIED: both lines on a normal world (Leagues capture of the polar kebbit only; the others as it)
             mes("As you kick randomly, a creature scrabbles out from the ${area.spotNoun} and runs off.")
             mes("Maybe you would be better off using a noose wand.")
             flee(area, coords)
@@ -220,16 +220,17 @@ constructor(
         if (find != null) {
             // UNVERIFIED: the words for the snow and the sand (guess; the wiki quotes the bush's)
             mes("The noose catches on something; you drag out from the ${area.spotGround}...an old boot!")
-            invAddOrDrop(objRepo, find.obj)
+            invAddOrDrop(objRepo, find.obj, reveal = Int.MAX_VALUE)
             return
         }
-        // UNVERIFIED: the words on a normal world (Leagues capture only)
+        // UNVERIFIED: the words on a normal world (Leagues capture of the polar kebbit only; the others as it)
         mes("You manage to noose a ${area.name} that is hiding in the ${area.spotNoun}.")
-        // UNVERIFIED: the loot's order (Leagues capture only); it falls when there is no room (guess)
+        // UNVERIFIED: the loot's order (Leagues capture of the polar kebbit only; the others as it)
+        // UNVERIFIED: it falls when there is no room, and no one else sees it (guess from falconry)
         for (obj in area.loot) {
-            if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj)
+            if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj, reveal = Int.MAX_VALUE)
         }
-        // UNVERIFIED: a catch is sent, and an old boot is not (guess from falconry)
+        // UNVERIFIED: a catch is sent, its meat too, and an old boot is not (guess from the bird snares)
         lootTracker.track(player, LOOT_SOURCE, area.loot.map { it to 1 })
         soundSynth(CATCH_SYNTH)
         statAdvance(HUNTER, area.xp)
@@ -239,6 +240,7 @@ constructor(
         // UNVERIFIED: it flees to any tile within 6 (guess)
         val away = coords.translate(random.of(-FLEE_RANGE, FLEE_RANGE), random.of(-FLEE_RANGE, FLEE_RANGE))
         val spotanim = area.fleeSpotanim.asRSCM(RSCMType.SPOTANIM)
+        // UNVERIFIED: the heights and times of the other three (guess from the polar and the razor-backed kebbit's)
         worldRepo.projAnim(ProjAnim(spotanim, 0, 0, FLEE_START, FLEE_END, 0, 0, 0, 0, coords, away))
     }
 
@@ -298,13 +300,13 @@ constructor(
         const val RING_OF_PURSUIT = "obj.ring_of_pursuit"
         const val PURSUIT_USES = "varp.ring_of_pursuit_uses"
 
-        // UNVERIFIED: the four sounds on a normal world (Leagues capture only)
+        // UNVERIFIED: the four sounds on a normal world (Leagues capture of the polar kebbit only; the others as it)
         const val NOOSE_SYNTH = "synth.unarmed_punch"
         const val CATCH_SYNTH = "synth.hunting_noose"
         const val KICK_SYNTH = "synth.longbow"
         const val FLEE_SYNTH = "synth.hunting_smokepuff_escape"
 
-        // UNVERIFIED: both animations on a normal world (Leagues capture only)
+        // UNVERIFIED: both animations on a normal world (Leagues capture of the polar kebbit only; the others as it)
         const val SEARCH_SEQ = "seq.hunting_searching_bushes"
         const val KICK_SEQ = "seq.human_unarmedkick"
         const val PERMILLE = 1000
@@ -312,7 +314,7 @@ constructor(
         // UNVERIFIED: the loot tracker's source (its name in enum 4976)
         const val LOOT_SOURCE = 55
 
-        // UNVERIFIED: the ticks on a normal world (Leagues capture only)
+        // UNVERIFIED: the ticks on a normal world (Leagues capture of the polar kebbit only; the others as it)
         const val INSPECT_TICKS = 2
         const val HIDDEN = 1
         const val HIDDEN_REVERSED = 2

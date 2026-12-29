@@ -30,7 +30,7 @@ class KebbitTrackingTest {
             HunterBones(emptySet(), mockk()),
             HunterLootTracker(),
         )
-    private val area by lazy { f.field<List<KebbitTrackingScript.Area>>(script, "areas").first() }
+    private val area by lazy { f.field<List<KebbitTrackingScript.Area>>(script, "areas").single { it.name == "polar kebbit" } }
     private val trails: HashMap<PlayerUid, KebbitTrackingScript.Trail> by lazy { f.field(script, "trails") }
 
     private fun attackTwice() {
@@ -65,6 +65,7 @@ class KebbitTrackingTest {
         f.fill()
         attackTwice()
         assertOneCatch()
+        assertTrue(registry.findAll(f.player.coords).all { it.neverBecomesPublic })
         assertEquals(28L, count("obj.bronze_dagger"))
     }
 
