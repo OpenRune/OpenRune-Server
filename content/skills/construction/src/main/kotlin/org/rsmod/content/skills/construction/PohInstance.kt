@@ -37,6 +37,7 @@ constructor(
     private val locRepo: LocRepository,
     private val regionRegistry: RegionRegistry,
     private val servantNpc: ServantNpc,
+    private val templates: PohTemplates,
 ) {
     private val logger = InlineLogger()
     private val sessionsByOwner = ConcurrentHashMap<Int, HouseSession>()
@@ -177,7 +178,7 @@ constructor(
                 occupiedByLevel[regionLevel].add((cellX + REGION_OFFSET).toLong() shl 32 or (cellZ + REGION_OFFSET).toLong())
                 activeLevels.add(regionLevel)
 
-                if (level == 1 && roomRow.hasRoof != null && roomRow.hasRoof != 0) {
+                if (level == 1 && roomRow.isIndoor) {
                     indoorGroundCells.add(cellX.toLong() shl 32 or cellZ.toLong())
                 }
             }
@@ -335,81 +336,57 @@ constructor(
                     val nz = cellZ + when (direction) { 0 -> 1; 2 -> -1; else -> 0 }
                     val neighborPacked = getRoom(player, nx, nz, level)
                     if (neighborPacked != 0) {
-                        val neighborRow = PohDefinitions.roomsByRoomType[neighborPacked shr 2]
-                        neighborRow?.hasRoof != null && neighborRow.hasRoof != 0
+                        isIndoor(neighborPacked shr 2)
                     } else false
                 } else false
 
                 val useWall = neighborIsIndoor && wallType != null
                 val replacementType = if (useWall) wallType!! else windowType
-                val rotatedAngle = loc.angle.turn(rotation)
                 locRepo.del(loc, Int.MAX_VALUE)
                 @Suppress("DEPRECATION")
-                locRepo.add(loc.coords, replacementType, Int.MAX_VALUE, rotatedAngle, loc.shape)
+                locRepo.add(loc.coords, replacementType, Int.MAX_VALUE, loc.angle, loc.shape)
             }
         }
     }
 
     private fun spawnDoorsAtConnectedEdges(player: Player, region: Region) {
-        val styleId = houseStyle(player)
-        val doorSet = STYLE_DOOR_SETS[styleId]
-        val wantOpen = with(PohVars) { player.pohDoorsOption } == PohPortals.DOORS_OPEN
-        val wantNone = with(PohVars) { player.pohDoorsOption } == PohPortals.DOORS_NONE
-        if (doorSet == null || wantNone) {
-            despawnAllDoorMarkers(player, region)
-            return
-        }
+        val doorsOption = with(PohVars) { player.pohDoorsOption }
+        val (left, right) = PohDoors.STYLE_LEAVES[houseStyle(player)] ?: return
+        if (doorsOption == PohPortals.DOORS_NONE) return
 
-        val leftLoc = if (wantOpen) doorSet.openL else doorSet.closedL
-        val rightLoc = if (wantOpen) doorSet.openR else doorSet.closedR
-        val closedLType = ServerCacheManager.getObject(leftLoc)
-        val closedRType = ServerCacheManager.getObject(rightLoc)
-        if (closedLType == null && closedRType == null) {
-            despawnAllDoorMarkers(player, region)
-            return
-        }
-
+        val doors = mutableListOf<LocInfo>()
         forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
-            val roomRow = PohDefinitions.roomsByRoomType[roomType] ?: return@forEachRoom
-            if (!isIndoor(roomType)) return@forEachRoom
-            val allowedSides = roomRow.doorLocations.map { (it + rotation) and 3 }.toSet()
-
-            val zoneAbsX = region.southWest.x + (cellX + REGION_OFFSET) * 8
-            val zoneAbsZ = region.southWest.z + (cellZ + REGION_OFFSET) * 8
-            val zone = ZoneKey.fromAbsolute(zoneAbsX, zoneAbsZ, pohLevelToRegionLevel(level))
-
-            for (loc in locRepo.findAll(zone)) {
+            if (level == BASEMENT_LEVEL || !isIndoor(roomType)) return@forEachRoom
+            for (loc in locRepo.findAll(cellZone(region, level, cellX, cellZ))) {
                 val type = ServerCacheManager.getObject(loc.id) ?: continue
                 if (type.category != DOOR_HOTSPOT_CATEGORY) continue
+                val side = wallSide(loc)
+                if (!hasDoor(roomType, rotation, side)) continue
+                val neighbor =
+                    getRoom(
+                        player,
+                        cellX + when (side) { 1 -> 1; 3 -> -1; else -> 0 },
+                        cellZ + when (side) { 0 -> 1; 2 -> -1; else -> 0 },
+                        level,
+                    )
+                val neighborType = neighbor shr 2
+                if (neighbor == 0 || !isIndoor(neighborType)) continue
+                if (!hasDoor(neighborType, neighbor and 3, (side + 2) and 3)) continue
 
-                val tileX = loc.coords.x - zoneAbsX
-                val tileZ = loc.coords.z - zoneAbsZ
-                val direction = when {
-                    tileZ <= 0 -> 2
-                    tileZ >= 7 -> 0
-                    tileX <= 0 -> 3
-                    tileX >= 7 -> 1
-                    else -> continue
-                }
-                if (direction !in allowedSides) continue
-
-                val neighborPacked = getRoom(player,
-                    cellX + when (direction) { 1 -> 1; 3 -> -1; else -> 0 },
-                    cellZ + when (direction) { 0 -> 1; 2 -> -1; else -> 0 },
-                    level,
-                )
-                if (neighborPacked == 0 || !isIndoor(neighborPacked shr 2)) continue
-
-                val isLeft = type.internalName?.contains("doorl") == true
-                val rotatedAngle = loc.angle.turn(rotation)
-                val doorType = if (isLeft) closedLType else closedRType
-                if (doorType != null) {
-                    locRepo.del(loc, Int.MAX_VALUE)
-                    @Suppress("DEPRECATION")
-                    locRepo.add(loc.coords, doorType, Int.MAX_VALUE, rotatedAngle, loc.shape)
-                }
+                val leaf = if (type.internalName.contains("doorl")) left else right
+                val closed = loc.copy(entity = loc.entity.copy(id = leaf.closed.id))
+                doors += if (doorsOption == PohPortals.DOORS_OPEN) leaf.open(closed) else closed
             }
         }
+        doors.forEach { locRepo.add(it, Int.MAX_VALUE) }
+    }
+
+    /** The compass side of the room a wall [loc] stands on, counted clockwise from north. */
+    private fun wallSide(loc: LocInfo): Int = (loc.angleId + 3) and 3
+
+    private fun hasDoor(roomType: Int, rotation: Int, side: Int): Boolean {
+        val room = PohDefinitions.roomsByRoomType[roomType] ?: return false
+        return room.doorSides.any { (it + rotation) and 3 == side }
     }
 
     private fun despawnAllDoorMarkers(player: Player, region: Region) {
@@ -447,8 +424,7 @@ constructor(
 
     private fun restoreSavedFurniture(player: Player, region: Region) {
         val saved = PohBuildingMode.getSavedFurniture(player)
-        val stairOverlays = PohBuildingMode.getStairOverlays(player)
-        if (saved.isEmpty() && stairOverlays.isEmpty()) return
+        if (saved.isEmpty()) return
 
         fun parse(map: Map<String, Int>): HashMap<Long, HashMap<Int, Int>> {
             val out = HashMap<Long, HashMap<Int, Int>>()
@@ -466,82 +442,37 @@ constructor(
         }
 
         val parsed = parse(saved)
-        val parsedStairs = parse(stairOverlays)
 
         val markerHsIndex = PohBuildingMode.getMarkerToHotspotIndex()
 
         forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
             val cellKey = (level.toLong() shl 48) or (cellX.toLong() shl 32) or cellZ.toLong()
-            val builtByIndex = parsed[cellKey]
-            val stairByIndex = parsedStairs[cellKey]
-            if (builtByIndex == null && stairByIndex == null) return@forEachRoom
+            val builtByIndex = parsed[cellKey] ?: return@forEachRoom
 
             val zoneAbsX = region.southWest.x + (cellX + REGION_OFFSET) * 8
             val zoneAbsZ = region.southWest.z + (cellZ + REGION_OFFSET) * 8
             val zone = ZoneKey.fromAbsolute(zoneAbsX, zoneAbsZ, pohLevelToRegionLevel(level))
             val cellLocs = locRepo.findAll(zone).toList()
 
-            val swapMap = HashMap<Int, Int>()
-            for ((hsIndex, rowId) in builtByIndex ?: emptyMap()) {
-                val furniture = FurnitureRow.getRow(rowId)
-                val rugVariant = PohDefinitions.rugVariant(furniture)
-                val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(furniture) else null
-                if (rugVariant != null) {
-                    cellLocs
-                        .filter {
-                            ServerCacheManager.getObject(it.id)?.category == BUILD_MODE_CATEGORY &&
-                                markerHsIndex[it.id] == hsIndex
-                        }
-                        .forEach { marker ->
-                            val markerName = ServerCacheManager.getObject(marker.id)?.internalName ?: return@forEach
-                            val builtId = PohDefinitions.rugPartLocId(markerName, rugVariant) ?: return@forEach
-                            swapMap[marker.id] = builtId
-                        }
-                } else if (multiTile != null) {
-                    for (tile in multiTile.tiles) {
-                        if (markerHsIndex[tile.markerLocId] != hsIndex) continue
-                        swapMap[tile.markerLocId] = tile.builtLocId
-                    }
-                } else {
+            val roomRow = PohDefinitions.roomsByRoomType[roomType]
+            if (roomRow != null) {
+                val template = templates.locsIn(roomRow, houseStyle(player), zone, rotation)
+                for ((hsIndex, rowId) in builtByIndex) {
                     val key = PohBuildingMode.furnitureKey(level, cellX, cellZ, hsIndex)
-                    val builtLoc = PohBuiltLocs.resolve(player, key, furniture) ?: continue
-                    val builtName = builtLoc.internalName
-                    val hsMarkers = cellLocs
-                        .filter {
-                            ServerCacheManager.getObject(it.id)?.category == BUILD_MODE_CATEGORY &&
-                                markerHsIndex[it.id] == hsIndex
+                    val furniture = FurnitureRow.getRow(rowId)
+                    val markers = template.filter { markerHsIndex[it.id] == hsIndex }
+                    val hotspot = roomRow.hotspot.getOrNull(hsIndex) ?: continue
+                    if (PohFurnitureParts.hidesSpareMarkers(hotspot, furniture)) {
+                        for (marker in markers) {
+                            cellLocs
+                                .firstOrNull { it.coords == marker.coords && it.layer == marker.layer }
+                                ?.let { locRepo.del(it, Int.MAX_VALUE) }
                         }
-                        .toList()
-                    val anchor = hsMarkers.firstOrNull { marker ->
-                        val markerName = ServerCacheManager.getObject(marker.id)?.internalName ?: ""
-                        builtName.contains("stairs") && markerName.contains("stairs")
-                    } ?: hsMarkers.minByOrNull { it.id }
-                    if (anchor != null) {
-                        swapMap[anchor.id] = builtLoc.id
+                    }
+                    for (part in PohFurnitureParts.of(player, key, furniture, markers)) {
+                        locRepo.add(part, Int.MAX_VALUE)
                     }
                 }
-            }
-
-            for ((hsIndex, rowId) in stairByIndex ?: emptyMap()) {
-                val builtLoc = PohDefinitions.resolveBuiltLoc(FurnitureRow.getRow(rowId)) ?: continue
-                cellLocs
-                    .filter {
-                        ServerCacheManager.getObject(it.id)?.category == BUILD_MODE_CATEGORY &&
-                            markerHsIndex[it.id] == hsIndex &&
-                            ServerCacheManager.getObject(it.id)?.internalName?.contains("stairs") == true
-                    }
-                    .forEach { swapMap[it.id] = builtLoc.id }
-            }
-
-            if (swapMap.isEmpty()) return@forEachRoom
-
-            for (loc in cellLocs) {
-                val builtLocId = swapMap[loc.id] ?: continue
-                val builtLocType = ServerCacheManager.getObject(builtLocId) ?: continue
-                val rotatedAngle = loc.angle.turn(rotation)
-                locRepo.del(loc, Int.MAX_VALUE)
-                @Suppress("DEPRECATION")
-                locRepo.add(loc.coords, builtLocType, Int.MAX_VALUE, rotatedAngle, loc.shape)
             }
         }
     }
@@ -690,6 +621,7 @@ constructor(
         const val REGION_OFFSET = 4
 
         const val STARTER_STYLE = 1
+        private const val BASEMENT_LEVEL = 0
         const val STARTER_LOCATION = 1
 
         private const val CENTREPIECE_HOTSPOT = 0
@@ -718,6 +650,11 @@ constructor(
         private val EXIT_PORTAL_LOC_ID: Int by lazy {
             "loc.poh_exit_portal".asRSCM(RSCMType.LOC)
         }
+        fun isMarker(loc: LocInfo): Boolean {
+            val category = ServerCacheManager.getObject(loc.id)?.category
+            return category == BUILD_MODE_CATEGORY || category == DOOR_HOTSPOT_CATEGORY
+        }
+
         private val BUILD_MODE_CATEGORY: Int by lazy {
             "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
         }
@@ -766,9 +703,7 @@ constructor(
 
             fun isIndoorGround(cx: Int, cz: Int): Boolean {
                 val packed = getRoom(player, cx, cz, 1)
-                if (packed == 0) return false
-                val row = PohDefinitions.roomsByRoomType[packed shr 2] ?: return false
-                return row.hasRoof != null && row.hasRoof != 0
+                return packed != 0 && isIndoor(packed shr 2)
             }
 
             if (isIndoorGround(cellX, cellZ + 1) && !hasRoom(player, cellX, cellZ + 1, 2)) {
@@ -823,26 +758,6 @@ constructor(
                 in 8..11 -> 31 * 8 to (index - 8)
                 else -> 29 * 8 to 0
             }
-        }
-
-        private data class StyleDoorSet(
-            val closedL: Int,
-            val closedR: Int,
-            val openL: Int,
-            val openR: Int,
-        )
-
-        private val STYLE_DOOR_SETS: Map<Int, StyleDoorSet> by lazy {
-            styleRows.values
-                .filter { it.doorClosedL != null }
-                .associate {
-                    it.styleId to StyleDoorSet(
-                        closedL = it.doorClosedL!!.id,
-                        closedR = it.doorClosedR!!.id,
-                        openL = it.doorOpenL!!.id,
-                        openR = it.doorOpenR!!.id,
-                    )
-                }
         }
 
         private const val LEVELS = 3
@@ -937,10 +852,8 @@ constructor(
         fun hasRoom(player: Player, cellX: Int, cellZ: Int, level: Int): Boolean =
             getRoom(player, cellX, cellZ, level) != 0
 
-        fun isIndoor(roomType: Int): Boolean {
-            val row = PohDefinitions.roomsByRoomType[roomType] ?: return false
-            return row.hasRoof != null && row.hasRoof != 0
-        }
+        fun isIndoor(roomType: Int): Boolean =
+            PohDefinitions.roomsByRoomType[roomType]?.isIndoor == true
 
         fun hasAnyRoom(player: Player): Boolean =
             getGrid(player).any { it != 0 }

@@ -7,7 +7,9 @@ class ConstructionPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
         listOf(
             ConstructionBossDisplay.table(),
+            ConstructionChapelTheme.table(),
             ConstructionCostumeUnit.table(),
+            ConstructionDungeonDoor.table(),
             ConstructionFurnitureXp.table(),
             ConstructionHotspotMarker.table(),
             ConstructionHouseLocation.table(),
@@ -16,5 +18,6 @@ class ConstructionPluginPack : PluginPack() {
             ConstructionMultiTile.table(),
             ConstructionPortalDestination.table(),
             ConstructionPrizeReward.table(),
+            ConstructionStyleFurniture.table(),
         )
 }

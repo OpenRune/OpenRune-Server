@@ -13,6 +13,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onProtectedEvent
@@ -31,6 +32,7 @@ class Jester
 constructor(
     private val pohInstance: PohInstance,
     private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
     private val playerList: PlayerList,
     private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
@@ -182,7 +184,7 @@ constructor(
         player.mes("You copy the jester! ($n/$WIN_COUNT)")
         if (n >= WIN_COUNT) {
             messageAll(round, "${player.displayName} wins the jester game!")
-            protectedAccess.launch(player) { awardPrizeKey() }
+            protectedAccess.launch(player) { awardPrizeKey(objRepo) }
             endRound(round)
         }
     }

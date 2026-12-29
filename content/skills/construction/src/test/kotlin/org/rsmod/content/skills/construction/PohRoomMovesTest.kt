@@ -2,11 +2,14 @@ package org.rsmod.content.skills.construction
 
 import dev.openrune.ServerCacheManager
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.table.FurnitureRow
 import org.rsmod.game.entity.Player
 
 @Isolated
@@ -27,9 +30,7 @@ class PohRoomMovesTest {
     @Test
     fun `a ground floor hall is refused where its cellar half would replace a room`() {
         val player = Player()
-        player.place(PohDefinitions.stairDownVariant(HALL)!!.roomType, x = 3, level = GROUND)
-        player.place(PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE, x = 3, level = CELLAR)
-        PohBuildingMode.saveStairOverlay(player, CELLAR, 3, Z, 0, STAIRS)
+        player.joinedRooms(PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE, CELLAR)
         player.place(DUNGEON_CORRIDOR, x = 5, level = CELLAR)
         val before = player.rooms()
 
@@ -41,9 +42,7 @@ class PohRoomMovesTest {
     @Test
     fun `a cellar is refused when the room above it holds up another one`() {
         val player = Player()
-        player.place(PohDefinitions.stairDownVariant(HALL)!!.roomType, x = 3, level = GROUND)
-        player.place(PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE, x = 3, level = CELLAR)
-        PohBuildingMode.saveStairOverlay(player, CELLAR, 3, Z, 0, STAIRS)
+        player.joinedRooms(PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE, CELLAR)
         player.place(BEDROOM, x = 3, level = UPSTAIRS)
         val before = player.rooms()
 
@@ -63,8 +62,14 @@ class PohRoomMovesTest {
             assertNull(player.tryMove(player.roomAt(x = 3, level = level), x = 5, level = level))
 
             assertEquals(mapOf((GROUND to 5) to lower, (UPSTAIRS to 5) to upper), player.rooms())
-            assertEquals(mapOf("2_5_${Z}_2" to CHAIR), PohBuildingMode.getSavedFurniture(player))
-            assertEquals(setOf("1_5_${Z}_0"), PohBuildingMode.getStairOverlays(player).keys)
+            assertEquals(
+                mapOf(
+                    "1_5_${Z}_0" to stairs.rowId,
+                    "2_5_${Z}_0" to PohStairs.downEndOf(stairs).rowId,
+                    "2_5_${Z}_2" to CHAIR,
+                ),
+                PohBuildingMode.getSavedFurniture(player),
+            )
         }
     }
 
@@ -91,12 +96,29 @@ class PohRoomMovesTest {
         assertNull(player.tryMove(player.roomAt(x = 3, level = UPSTAIRS), x = 5, level = UPSTAIRS))
     }
 
-    private fun houseWithStairs(): Player {
-        val player = Player()
-        player.place(HALL, x = 3, level = GROUND)
-        player.place(PohDefinitions.stairDownVariant(HALL)!!.roomType, x = 3, level = UPSTAIRS)
-        PohBuildingMode.saveStairOverlay(player, GROUND, 3, Z, 0, STAIRS)
-        return player
+    @Test
+    fun `only both ends of one staircase facing the same way join two floors`() {
+        val player = houseWithStairs()
+        assertTrue(PohStairs.connect(player, GROUND, 3, Z))
+
+        PohInstance.setRoomGrid(player, 3, Z, UPSTAIRS, HALL, rotation = 1)
+        assertFalse(PohStairs.connect(player, GROUND, 3, Z))
+
+        PohInstance.setRoomGrid(player, 3, Z, UPSTAIRS, HALL, rotation = 0)
+        PohStairs.place(player, UPSTAIRS, 3, Z, FurnitureRow.getRow("dbrow.poh_stairs_teak_down"))
+        assertFalse(PohStairs.connect(player, GROUND, 3, Z))
+
+        PohBuildingMode.removeFurniture(player, UPSTAIRS, 3, Z, 0)
+        assertFalse(PohStairs.connect(player, GROUND, 3, Z))
+    }
+
+    private fun houseWithStairs(): Player = Player().apply { joinedRooms(HALL, GROUND) }
+
+    private fun Player.joinedRooms(lowerType: Int, lowerLevel: Int) {
+        place(lowerType, x = 3, level = lowerLevel)
+        place(HALL, x = 3, level = lowerLevel + 1)
+        PohStairs.place(this, lowerLevel, 3, Z, stairs)
+        PohStairs.place(this, lowerLevel + 1, 3, Z, PohStairs.downEndOf(stairs))
     }
 
     private fun Player.place(roomType: Int, x: Int, level: Int) =
@@ -129,7 +151,8 @@ class PohRoomMovesTest {
         const val DUNGEON_CORRIDOR = 17
 
         const val CHAIR = 1
-        const val STAIRS = 2
+
+        val stairs: FurnitureRow by lazy { FurnitureRow.getRow("dbrow.poh_stairs_oak") }
 
         @JvmStatic
         @BeforeAll

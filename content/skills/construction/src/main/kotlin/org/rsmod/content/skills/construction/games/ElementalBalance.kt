@@ -13,6 +13,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onProtectedEvent
@@ -32,6 +33,7 @@ class ElementalBalance
 constructor(
     private val pohInstance: PohInstance,
     private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
     private val playerList: PlayerList,
     private val spells: MagicSpellRegistry,
 ) : PluginScript() {
@@ -158,7 +160,7 @@ constructor(
         refreshOrb(round)
         if (isWhite(round)) {
             mes("The orb glows pure white - perfectly balanced!")
-            awardPrizeKey()
+            awardPrizeKey(objRepo)
             endRound(round)
             return
         }

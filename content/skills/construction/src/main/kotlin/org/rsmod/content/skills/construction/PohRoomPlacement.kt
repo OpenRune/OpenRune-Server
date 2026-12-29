@@ -30,9 +30,7 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.forEachRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAdjacentRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
-import org.rsmod.content.skills.construction.PohInstance.Companion.removeRoomFromGrid
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
-import org.rsmod.content.skills.construction.PohRoomMoves.stairsConnectUpward
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocInfo
@@ -47,6 +45,7 @@ constructor(
     private val pohInstance: PohInstance,
     private val templates: PohTemplates,
     private val locRepo: LocRepository,
+    private val roomRemoval: PohRoomRemoval,
 ) : PluginScript() {
 
     private val logger = InlineLogger()
@@ -118,7 +117,9 @@ constructor(
                     player.mes("Usage: ::delroom x z")
                     return@cheat
                 }
-                protectedAccess.launch(player) { deleteRoom(cellX, cellZ, 1) }
+                protectedAccess.launch(player) {
+                    with(roomRemoval) { removeRoom(cellX, cellZ, 1) }
+                }
             }
         }
 
@@ -178,40 +179,7 @@ constructor(
         val roomRow = PohDefinitions.roomsByRoomType[roomId]
         if (roomRow == null) { mes("Unknown room type."); return }
 
-        val levelReq = roomRow.levelRequirement.firstOrNull()?.t1 ?: 1
-        if (player.constructionLvl < levelReq) {
-            mes("You need a Construction level of $levelReq to build that room."); return
-        }
-
-        if (countRooms(player) >= roomLimit(player.baseConstructionLvl)) {
-            mes("You can't build any more rooms at your Construction level."); return
-        }
-
-        val onlyOne = SINGLE_ROOMS.firstOrNull { roomId in it }
-        if (onlyOne != null && onlyOne.any { countRoomsByType(player, it) > 0 }) {
-            // UNVERIFIED: wording
-            mes("You can only have one ${roomRow.name} in your house."); return
-        }
-
-        floorRestrictionError(level, roomRow)?.let { mes(it); return }
-
-        if (level == 2) {
-            if (!hasRoom(player, cellX, cellZ, 1)) {
-                mes("You can't build a room that would have no room to support it."); return
-            }
-            val belowPacked = getRoom(player, cellX, cellZ, 1)
-            if (belowPacked != 0) {
-                val belowType = belowPacked shr 2
-                val belowRow = PohDefinitions.roomsByRoomType[belowType]
-                if (belowRow?.hasRoof != null && belowRow.hasRoof != 0) {
-                } else {
-                    mes("You can't build a room that would have no room to support it."); return
-                }
-            }
-        }
-
-        val sizeMsg = houseSizeCheck(cellX, cellZ, level)
-        if (sizeMsg != null) { mes(sizeMsg); return }
+        buildRefusal(player, roomRow, cellX, cellZ, level)?.let { mes(it); return }
 
         val cost = roomRow.cost
         if (cost > 0 && inv.count("obj.coins") < cost) {
@@ -222,9 +190,7 @@ constructor(
         val rotations = fittingRotations(roomRow, requiredDoorDirection)
         val rotation =
             chooseRotation(rotations) { previewRoom(roomRow, cellX, cellZ, level, it) } ?: return
-        if (cost > 0 && invDel(inv, "obj.coins", cost).failure) {
-            mes("You need $cost coins to build that room."); return
-        }
+        if (!payForRoom(cost)) return
         setRoomGrid(player, cellX, cellZ, level, roomRow.roomType, rotation)
         rebuildHouse()
     }
@@ -292,7 +258,7 @@ constructor(
     private fun fittingRotations(room: PohRoomRow, requiredDirection: Int): List<Int> {
         if (requiredDirection < 0) return ALL_ROTATIONS
         return ALL_ROTATIONS.filter { rotation ->
-            room.doorLocations.any { (it + rotation) and 3 == requiredDirection }
+            room.doorSides.any { (it + rotation) and 3 == requiredDirection }
         }.ifEmpty { listOf(0) }
     }
 
@@ -416,7 +382,7 @@ constructor(
 
         when (opId) {
             1 -> {
-                val sizeMsg = houseSizeCheck(gridX, gridZ, level)
+                val sizeMsg = houseSizeCheck(player, gridX, gridZ)
                 if (sizeMsg != null) {
                     mes(sizeMsg)
                     openViewer(reset = true)
@@ -439,83 +405,7 @@ constructor(
         if (slot <= 0) { mes("Select a room first."); return }
         val room = findRoomBySlot(player, slot) ?: return
 
-        if (!canDeleteRoom(room)) return
-
-        deleteRoom(room.cellX, room.cellZ, room.level)
-    }
-
-    private suspend fun ProtectedAccess.canDeleteRoom(room: RoomRef): Boolean {
-        val roomRow = PohDefinitions.roomsByRoomType[room.roomType]
-        val roomName = roomRow?.name ?: "Unknown"
-        if (roomName.equals("Garden", ignoreCase = true) && countRoomsByType(player, room.roomType) <= 1) {
-            mes("You can't remove your last garden.")
-            return false
-        }
-
-        if (room.level == 1 && hasRoom(player, room.cellX, room.cellZ, room.level + 1)) {
-            if (!stairsConnectUpward(player, room.level, room.cellX, room.cellZ)) {
-                mes("That room is supporting something else, so it can't be removed.")
-                return false
-            }
-        }
-
-        return true
-    }
-
-    private suspend fun ProtectedAccess.deleteRoom(cellX: Int, cellZ: Int, level: Int) {
-        val packed = getRoom(player, cellX, cellZ, level)
-        if (packed == 0) return
-        val roomType = packed shr 2
-        val roomRow = PohDefinitions.roomsByRoomType[roomType]
-        val roomName = roomRow?.name ?: "Unknown"
-
-        val isGarden = roomRow?.roomType == PohDefinitions.GARDEN_ROOM_TYPE
-        if (isGarden && countRoomsByType(player, roomType) <= 1) {
-            mes("You can't remove your last garden."); return
-        }
-
-        if (roomType == PohNexus.ROOM_TYPE && PohNexus.saved(player).teleports.isNotEmpty()) {
-            mesbox(PohBuildingMode.NEXUS_REMOVAL_WARNING)
-        }
-
-        val confirmed = choice2(
-            choice1 = "Yes", result1 = true,
-            choice2 = "No", result2 = false,
-            title = "Remove the ${roomName.lowercase()}?",
-        )
-        if (!confirmed) return
-
-        removeStairColumn(cellX, cellZ, level, roomType)
-        removeRoomFromGrid(player, cellX, cellZ, level)
-        mes("You remove the ${roomName.lowercase()}.")
-        rebuildHouse()
-    }
-
-    private fun ProtectedAccess.removeStairColumn(cellX: Int, cellZ: Int, level: Int, roomType: Int) {
-        for (h in 0 until PohFurniturePacking.MAX_HOTSPOTS) {
-            PohBuildingMode.removeStairOverlay(player, level, cellX, cellZ, h)
-        }
-        val aboveLevel = level + 1
-        if (aboveLevel <= 2 &&
-            stairsConnectUpward(player, level, cellX, cellZ) &&
-            hasRoom(player, cellX, cellZ, aboveLevel)
-        ) {
-            val abovePacked = getRoom(player, cellX, cellZ, aboveLevel)
-            if (abovePacked != 0 && PohDefinitions.isStairDownRoom(abovePacked shr 2)) {
-                for (h in 0 until PohFurniturePacking.MAX_HOTSPOTS) {
-                    PohBuildingMode.removeStairOverlay(player, aboveLevel, cellX, cellZ, h)
-                }
-                removeRoomFromGrid(player, cellX, cellZ, aboveLevel)
-            }
-        }
-        if (PohDefinitions.isStairDownRoom(roomType)) {
-            val belowLevel = level - 1
-            if (belowLevel >= 0) {
-                for (h in 0 until PohFurniturePacking.MAX_HOTSPOTS) {
-                    PohBuildingMode.removeStairOverlay(player, belowLevel, cellX, cellZ, h)
-                }
-            }
-        }
+        with(roomRemoval) { removeRoom(room.cellX, room.cellZ, room.level) }
     }
 
     private suspend fun ProtectedAccess.cancelOperation() {
@@ -555,7 +445,7 @@ constructor(
                 mes(it); openViewer(reset = true); return
             }
 
-            val sizeMsg = houseSizeCheck(gridX, gridZ, level)
+            val sizeMsg = houseSizeCheck(player, gridX, gridZ)
             if (sizeMsg != null) { mes(sizeMsg); openViewer(reset = true); return }
 
             PohRoomMoves.move(player, room, gridX, gridZ, level, newRotation)
@@ -570,58 +460,25 @@ constructor(
         val roomRow = PohDefinitions.roomsByRoomType[player.selectedRoomId]
         if (roomRow == null) { mes("Unknown room type."); return }
 
-        val levelReq = roomRow.levelRequirement.firstOrNull()?.t1 ?: 1
-        if (player.constructionLvl < levelReq) {
-            mes("You need a Construction level of $levelReq to build that room.")
-            openViewer(reset = true); return
-        }
-
         val (x, z, level) = unpackTarget(player.targetPosition)
         val gridX = x - 1
         val gridZ = z - 1
 
-        if (hasRoom(player, gridX, gridZ, level)) {
-            mes("There is already a room there."); openViewer(reset = true); return
+        buildRefusal(player, roomRow, gridX, gridZ, level)?.let {
+            mes(it); openViewer(reset = true); return
         }
-        floorRestrictionError(level, roomRow)?.let { mes(it); openViewer(reset = true); return }
-        if (level == 2) {
-            if (!hasRoom(player, gridX, gridZ, 1)) {
-                mes("You can't build a room that would have no room to support it.")
-                openViewer(reset = true); return
-            }
-        }
-
-        val sizeMsg = houseSizeCheck(gridX, gridZ, level)
-        if (sizeMsg != null) { mes(sizeMsg); openViewer(reset = true); return }
-
-        val cost = roomRow.cost
-        if (cost > 0) {
-            if (inv.count("obj.coins") < cost) {
-                mes("You need $cost coins to build that room."); openViewer(reset = true); return
-            }
-            invDel(inv, "obj.coins", cost)
-        }
+        if (!payForRoom(roomRow.cost)) { openViewer(reset = true); return }
 
         val rotation = player.selectedRoomRotation
         setRoomGrid(player, gridX, gridZ, level, roomRow.roomType, rotation)
         rebuildHouse()
     }
 
-    private fun ProtectedAccess.houseSizeCheck(cellX: Int, cellZ: Int, level: Int): String? {
-        val maxDim = maximumHouseDimensions()
-        var minX = cellX; var maxX = cellX; var minZ = cellZ; var maxZ = cellZ
-        forEachRoom(player) { _, cx, cz, _, _ ->
-            if (cx < minX) minX = cx
-            if (cx > maxX) maxX = cx
-            if (cz < minZ) minZ = cz
-            if (cz > maxZ) maxZ = cz
-        }
-        if (maxX - minX + 1 > maxDim) return "Your house is already the maximum width."
-        if (maxZ - minZ + 1 > maxDim) return "Your house is already the maximum length."
-        return null
+    private fun ProtectedAccess.payForRoom(cost: Int): Boolean {
+        if (cost <= 0 || invDel(inv, "obj.coins", cost).success) return true
+        mes("You need $cost coins to build that room.")
+        return false
     }
-
-    private fun maximumHouseDimensions(): Int = 7
 
     private fun findRoomBySlot(player: Player, slot: Int): RoomRef? {
         var idx = 0
@@ -656,12 +513,11 @@ constructor(
         roomRow: PohRoomRow,
     ): IntArray {
         val saved = PohBuildingMode.getSavedFurniture(player)
-        val overlays = PohBuildingMode.getStairOverlays(player)
         val result = IntArray(PohFurniturePacking.MAX_HOTSPOTS)
         val hotspotCount = minOf(roomRow.hotspot.size, result.size)
         for (h in 0 until hotspotCount) {
             val key = PohBuildingMode.furnitureKey(level, cellX, cellZ, h)
-            val rowId = saved[key] ?: overlays[key] ?: continue
+            val rowId = saved[key]?.let(PohStairs::menuRowOf) ?: continue
             val builddata = roomRow.hotspot.getOrNull(h)?.builddata ?: continue
             val idx = builddata.indexOfFirst { it.rowId == rowId }
             if (idx >= 0) result[h] = idx + 1
@@ -671,7 +527,7 @@ constructor(
 
     private fun buildDoorMask(room: PohRoomRow, rotation: Int = 0): Int {
         var mask = 0
-        for (side in room.doorLocations) {
+        for (side in room.doorSides) {
             val rotated = (side + rotation) and 3
             mask = mask or dirToFlag(rotated)
         }
@@ -693,7 +549,7 @@ constructor(
             val neighborRot = packed and 3
             val neighborRow = PohDefinitions.roomsByRoomType[neighborType] ?: continue
             val oppositeDir = (dir + 2) and 3
-            val neighborRotatedDoors = neighborRow.doorLocations.map { (it + neighborRot) and 3 }
+            val neighborRotatedDoors = neighborRow.doorSides.map { (it + neighborRot) and 3 }
             if (oppositeDir in neighborRotatedDoors) mask = mask or dirToFlag(dir)
         }
         return mask
@@ -721,6 +577,10 @@ constructor(
         private val SINGLE_ROOMS = listOf(setOf(24, 25), setOf(PohNexus.ROOM_TYPE))
         private val ALL_ROTATIONS = listOf(0, 1, 2, 3)
 
+        private const val MAX_HOUSE_SIZE = 7
+        private const val UNSUPPORTED =
+            "You can't build a room that would have no room to support it."
+
         private const val BASE_ROOM_LIMIT = 24
         private const val FIRST_BONUS_LEVEL = 26
         private const val BONUS_LEVEL_INTERVAL = 6
@@ -741,6 +601,49 @@ constructor(
             if (isUndergroundRoom(roomRow)) return "That room can only be built underground."
             if (level != 1 && roomRow.floorRestriction == 2) return "That room can only be built on ground level."
             return null
+        }
+
+        /** Why [room] can't be added there, or null when only its price is left to settle. */
+        internal fun buildRefusal(
+            player: Player,
+            room: PohRoomRow,
+            cellX: Int,
+            cellZ: Int,
+            level: Int,
+        ): String? {
+            val levelReq = room.levelRequirement.firstOrNull()?.t1 ?: 1
+            val onlyOne = SINGLE_ROOMS.firstOrNull { room.roomType in it }.orEmpty()
+            val supported = PohInstance.isIndoor(getRoom(player, cellX, cellZ, 1) shr 2)
+            return when {
+                hasRoom(player, cellX, cellZ, level) -> "There is already a room there."
+                player.constructionLvl < levelReq ->
+                    "You need a Construction level of $levelReq to build that room."
+                countRooms(player) >= roomLimit(player.baseConstructionLvl) ->
+                    "You can't build any more rooms at your Construction level."
+                // UNVERIFIED: wording
+                onlyOne.any { countRoomsByType(player, it) > 0 } ->
+                    "You can only have one ${room.name} in your house."
+                else ->
+                    floorRestrictionError(level, room)
+                        ?: UNSUPPORTED.takeIf { level == 2 && !supported }
+                        ?: houseSizeCheck(player, cellX, cellZ)
+            }
+        }
+
+        private fun houseSizeCheck(player: Player, cellX: Int, cellZ: Int): String? {
+            val columns = mutableSetOf(cellX)
+            val rows = mutableSetOf(cellZ)
+            forEachRoom(player) { _, x, z, _, _ ->
+                columns += x
+                rows += z
+            }
+            return when {
+                columns.max() - columns.min() >= MAX_HOUSE_SIZE ->
+                    "Your house is already the maximum width."
+                rows.max() - rows.min() >= MAX_HOUSE_SIZE ->
+                    "Your house is already the maximum length."
+                else -> null
+            }
         }
 
         internal fun roomLimit(constructionLevel: Int): Int {

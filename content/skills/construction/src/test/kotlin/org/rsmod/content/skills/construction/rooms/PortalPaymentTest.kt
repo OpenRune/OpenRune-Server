@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.spells.runes.combo.ComboRune
+import org.rsmod.api.table.FurnitureRow
 import org.rsmod.content.skills.construction.NexusLayout
 import org.rsmod.content.skills.construction.PohNexus
 import org.rsmod.content.skills.construction.servants.ObjCount
@@ -101,6 +102,21 @@ class PortalPaymentTest {
         assertEquals(emptyList<Int>(), PohNexus.saved(player).teleports)
     }
 
+    @Test
+    fun `a room at the end of a staircase takes its price and materials together or neither`() {
+        val cost = stairCost(FurnitureRow.getRow("dbrow.poh_stairs_marble"), coins = 15_000)
+        val materials = List(5) { PLANK to 1 } + List(5) { MARBLE to 1 }
+        val objs = listOf(PLANK, MARBLE, COINS)
+
+        hold(*materials.toTypedArray(), COINS to 14_999)
+        assertFalse(takeAll(player, backpack, cost))
+        assertEquals(listOf(5, 5, 14_999), objs.map(backpack::count))
+
+        hold(*materials.toTypedArray(), COINS to 15_001)
+        assertTrue(takeAll(player, backpack, cost))
+        assertEquals(listOf(0, 0, 1), objs.map(backpack::count))
+    }
+
     private fun slotTeleports(vararg teleports: Int) {
         val slots = PohNexus.shown(player).slots.indices.map { teleports.getOrElse(it) { 0 } }
         PohNexus.show(player, NexusLayout(slots, leftClick = 0))
@@ -128,6 +144,9 @@ class PortalPaymentTest {
         const val DUST = "obj.dustrune"
         const val LAVA = "obj.lavarune"
         const val BASALT = "obj.basalt"
+        const val PLANK = "obj.plank_mahogany"
+        const val MARBLE = "obj.marble_block"
+        const val COINS = "obj.coins"
 
         const val VARROCK = 1
         const val LUMBRIDGE = 2

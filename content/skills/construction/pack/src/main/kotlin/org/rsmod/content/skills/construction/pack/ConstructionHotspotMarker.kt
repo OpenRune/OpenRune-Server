@@ -338,6 +338,21 @@ object ConstructionHotspotMarker {
             column(HOTSPOT_INDEX, 6)
             columnRSCM(MARKER, "loc.poh_hall2_7")
         }
+        row("dbrow.construction_hotspot_marker_quest_hall_0_15387") {
+            column(ROOM, "quest hall")
+            column(HOTSPOT_INDEX, 0)
+            columnRSCM(MARKER, "loc.poh_hall2_1_middle")
+        }
+        row("dbrow.construction_hotspot_marker_quest_hall_0_15388") {
+            column(ROOM, "quest hall")
+            column(HOTSPOT_INDEX, 0)
+            columnRSCM(MARKER, "loc.poh_hall2_1_side")
+        }
+        row("dbrow.construction_hotspot_marker_quest_hall_0_15389") {
+            column(ROOM, "quest hall")
+            column(HOTSPOT_INDEX, 0)
+            columnRSCM(MARKER, "loc.poh_hall2_1_corner")
+        }
         row("dbrow.construction_hotspot_marker_quest_hall_0_15391") {
             column(ROOM, "quest hall")
             column(HOTSPOT_INDEX, 0)
@@ -362,6 +377,61 @@ object ConstructionHotspotMarker {
             column(ROOM, "chapel")
             column(HOTSPOT_INDEX, 3)
             columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_rimmington")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_13728") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_lumbridge")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_13729") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_rellekka")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_13731") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_yanille")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_13732") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_pollnivneach")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_13733") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_brimhaven")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_27070") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_deathly")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_37438") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_hosidius")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_37619") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_twisted")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_40770") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_xmas2020")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_56141") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_civitas")
+        }
+        row("dbrow.construction_hotspot_marker_chapel_3_56142") {
+            column(ROOM, "chapel")
+            column(HOTSPOT_INDEX, 3)
+            columnRSCM(MARKER, "loc.poh_chapelwindow_hotspot_canifis")
         }
         row("dbrow.construction_hotspot_marker_chapel_4_15272") {
             column(ROOM, "chapel")
@@ -505,37 +575,37 @@ object ConstructionHotspotMarker {
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_15427") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_rimmington")
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_15428") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_lumbridge")
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_15429") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_pollnivneach")
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_15430") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_rellekka")
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_15431") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_brimhaven")
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_15432") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_yanille")
         }
         row("dbrow.construction_hotspot_marker_throne_room_1_27071") {
             column(ROOM, "throne room")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_throne_room_3_deathly")
         }
         row("dbrow.construction_hotspot_marker_throne_room_2_15434") {
@@ -810,32 +880,32 @@ object ConstructionHotspotMarker {
         }
         row("dbrow.construction_hotspot_marker_formal_garden_1_15369") {
             column(ROOM, "formal garden")
-            column(HOTSPOT_INDEX, 3)
+            column(HOTSPOT_INDEX, 1)
             columnRSCM(MARKER, "loc.poh_posh_garden_4")
         }
         row("dbrow.construction_hotspot_marker_formal_garden_2_15371") {
             column(ROOM, "formal garden")
-            column(HOTSPOT_INDEX, 4)
+            column(HOTSPOT_INDEX, 2)
             columnRSCM(MARKER, "loc.poh_posh_garden_5mid")
         }
         row("dbrow.construction_hotspot_marker_formal_garden_2_15370") {
             column(ROOM, "formal garden")
-            column(HOTSPOT_INDEX, 4)
+            column(HOTSPOT_INDEX, 2)
             columnRSCM(MARKER, "loc.poh_posh_garden_5end")
         }
         row("dbrow.construction_hotspot_marker_formal_garden_2_15372") {
             column(ROOM, "formal garden")
-            column(HOTSPOT_INDEX, 4)
+            column(HOTSPOT_INDEX, 2)
             columnRSCM(MARKER, "loc.poh_posh_garden_5cor")
         }
         row("dbrow.construction_hotspot_marker_formal_garden_3_15373") {
             column(ROOM, "formal garden")
-            column(HOTSPOT_INDEX, 1)
+            column(HOTSPOT_INDEX, 3)
             columnRSCM(MARKER, "loc.poh_posh_garden_2")
         }
         row("dbrow.construction_hotspot_marker_formal_garden_4_15374") {
             column(ROOM, "formal garden")
-            column(HOTSPOT_INDEX, 2)
+            column(HOTSPOT_INDEX, 4)
             columnRSCM(MARKER, "loc.poh_posh_garden_3")
         }
         row("dbrow.construction_hotspot_marker_formal_garden_5_15375") {

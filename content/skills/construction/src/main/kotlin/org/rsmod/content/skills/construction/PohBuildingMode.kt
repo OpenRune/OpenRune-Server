@@ -28,7 +28,9 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.POH_TEMPLATE_
 import org.rsmod.content.skills.construction.PohInstance.Companion.POH_TEMPLATE_BASE_ZONE_Z
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -96,7 +98,7 @@ class PohBuildingMode @Inject constructor(
         val byObj = LinkedHashMap<String, MutableList<TileSwap>>()
         for (row in ConstructionMultiTileRow.all()) {
             val objName = row.furnitureObj.internalName.removePrefix("obj.")
-            byObj.getOrPut(objName) { mutableListOf() }.add(TileSwap(row.marker.id, row.built.id))
+            byObj.getOrPut(objName) { mutableListOf() }.add(TileSwap(row.marker.id, row.built.id, row.tile))
         }
         return byObj.map { MultiTileDef(it.key, it.value) }
     }
@@ -219,7 +221,6 @@ class PohBuildingMode @Inject constructor(
     private class BuiltFurniture(
         val hotspotIndex: Int,
         val furniture: FurnitureRow,
-        val fromOverlay: Boolean,
     )
 
     private fun ProtectedAccess.findBuilt(loc: BoundLocInfo): BuiltFurniture? {
@@ -230,28 +231,15 @@ class PohBuildingMode @Inject constructor(
         for ((key, rowId) in getSavedFurniture(player)) {
             val hotspotIndex = hotspotInCell(key, cell) ?: continue
             val furniture = FurnitureRow.getRow(rowId)
-            val rugVariant = PohDefinitions.rugVariant(furniture)
-            val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(furniture) else null
-            val matches = when {
-                rugVariant != null -> loc.id in PohDefinitions.rugPartLocIds(rugVariant)
-                multiTile != null -> multiTile.tiles.any { it.builtLocId == loc.id }
-                else -> PohBuiltLocs.resolve(player, key, furniture)?.id == loc.id
-            }
+            val matches =
+                PohDefinitions.getMultiTileDef(furniture)?.tiles?.any { it.builtLocId == loc.id }
+                    ?: (PohBuiltLocs.resolve(player, key, furniture)?.id == loc.id)
             if (matches && (found == null || hotspotIndex == clickedHotspot)) {
-                found = BuiltFurniture(hotspotIndex, furniture, fromOverlay = false)
+                found = BuiltFurniture(hotspotIndex, furniture)
                 if (clickedHotspot == null || clickedHotspot == hotspotIndex) break
             }
         }
-        if (found != null) return found
-
-        for ((key, rowId) in getStairOverlays(player)) {
-            val hotspotIndex = hotspotInCell(key, cell) ?: continue
-            val furniture = FurnitureRow.getRow(rowId)
-            if (PohDefinitions.resolveBuiltLoc(furniture)?.id == loc.id) {
-                return BuiltFurniture(hotspotIndex, furniture, fromOverlay = true)
-            }
-        }
-        return null
+        return found
     }
 
     private fun hotspotInCell(key: String, cell: CellInfo): Int? {
@@ -271,7 +259,6 @@ class PohBuildingMode @Inject constructor(
         }
         val foundHotspotIndex = built.hotspotIndex
         val foundFurniture = built.furniture
-        val fromOverlay = built.fromOverlay
         val isNexus = event.loc.id in NEXUS_LOCS
         if (isNexus && PohNexus.saved(player).teleports.isNotEmpty()) {
             mesbox(NEXUS_REMOVAL_WARNING)
@@ -294,81 +281,19 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val rugVariant = PohDefinitions.rugVariant(foundFurniture)
-        val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(foundFurniture) else null
-        val zone = ZoneKey.from(event.loc.coords)
-        if (rugVariant != null) {
-            val inverseTurn = (4 - cell.rotation) and 3
-            val builtToMarker = HashMap<Int, Int>()
-            for ((mid, idx) in markerToHotspotIndex) {
-                if (idx != foundHotspotIndex) continue
-                val mName = ServerCacheManager.getObject(mid)?.internalName ?: continue
-                val bId = PohDefinitions.rugPartLocId(mName, rugVariant) ?: continue
-                builtToMarker[bId] = mid
-            }
-            for (loc in locRepo.findAll(zone).toList()) {
-                val mid = builtToMarker[loc.id] ?: continue
-                val markerType = ServerCacheManager.getObject(mid) ?: continue
-                locRepo.del(loc, Int.MAX_VALUE)
-                @Suppress("DEPRECATION")
-                locRepo.add(loc.coords, markerType, Int.MAX_VALUE, loc.angle.turn(inverseTurn), loc.shape)
-            }
-            removeFurniture(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-        } else if (multiTile != null) {
-            val reverseSwap = multiTile.tiles.associate { it.builtLocId to it.markerLocId }
-            val toRevert = locRepo.findAll(zone).filter { reverseSwap.containsKey(it.id) }.toList()
-            for (loc in toRevert) {
-                val mid = reverseSwap[loc.id] ?: continue
-                val markerType = ServerCacheManager.getObject(mid) ?: continue
-                locRepo.del(loc, Int.MAX_VALUE)
-                @Suppress("DEPRECATION")
-                locRepo.add(loc.coords, markerType, Int.MAX_VALUE, loc.angle, loc.shape)
-                val hsIdx = markerToHotspotIndex[mid] ?: 0
-                removeFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIdx)
-            }
-        } else {
-            val markerLocId = findMarkerForHotspot(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-            if (markerLocId != null) {
-                val markerType = ServerCacheManager.getObject(markerLocId)
-                if (markerType != null) {
-                    locRepo.del(event.loc, Int.MAX_VALUE)
-                    @Suppress("DEPRECATION")
-                    locRepo.add(event.loc.coords, markerType, Int.MAX_VALUE, event.loc.angle, event.loc.shape)
-                }
-            }
-            if (fromOverlay) {
-                removeStairOverlay(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-                val packed = PohInstance.getRoom(player, cell.cellX, cell.cellZ, cell.level)
-                if (packed != 0 && PohDefinitions.isStairDownRoom(packed shr 2)) {
-                    PohDefinitions.stairBaseVariant(packed shr 2)?.let { base ->
-                        PohInstance.setRoomGrid(player, cell.cellX, cell.cellZ, cell.level, base.roomType, cell.rotation)
-                    }
-                    val belowLevel = cell.level - 1
-                    if (belowLevel >= 0) {
-                        removeStairOverlay(player, belowLevel, cell.cellX, cell.cellZ, 0)
-                    }
-                    anim(REMOVE_ANIM)
-                    with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-                    return
-                }
-                val aboveLevel = cell.level + 1
-                if (aboveLevel <= 2 && PohInstance.hasRoom(player, cell.cellX, cell.cellZ, aboveLevel)) {
-                    val abovePacked = PohInstance.getRoom(player, cell.cellX, cell.cellZ, aboveLevel)
-                    if (abovePacked != 0 && PohDefinitions.isStairDownRoom(abovePacked shr 2)) {
-                        removeStairOverlay(player, aboveLevel, cell.cellX, cell.cellZ, 0)
-                        PohInstance.removeRoomFromGrid(player, cell.cellX, cell.cellZ, aboveLevel)
-                        anim(REMOVE_ANIM)
-                        with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-                        return
-                    }
-                }
-            } else {
-                removeFurniture(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-                val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-                PohPortalDestinations.set(player, key, null)
-                if (isNexus) PohNexus.clear(player)
-            }
+        if (PohStairs.isStairs(foundFurniture)) {
+            PohStairs.remove(player, cell.level, cell.cellX, cell.cellZ)
+            anim(REMOVE_ANIM)
+            with(pohInstance) { enterHouse(buildingMode = true) }
+            return
         }
+
+        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
+        restoreMarkers(player, key, foundFurniture, event.loc.coords)
+        removeFurniture(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
+        PohPortalDestinations.set(player, key, null)
+        if (isNexus) PohNexus.clear(player)
+        if (PohStyledFurniture.isIcon(foundFurniture)) refreshRoom(player, event.loc.coords)
         anim(REMOVE_ANIM)
     }
 
@@ -392,13 +317,7 @@ class PohBuildingMode @Inject constructor(
         }
 
         val markerLoc = event.loc
-        val menuCell = getCellInfo(player, markerLoc.coords)
-        val hideRugs = roomHasDownStair(player, menuCell)
-        val options =
-            furniture.filter {
-                val hidden = it.hiddenInBuildMenu != null && it.hiddenInBuildMenu != 0
-                !hidden && !(hideRugs && PohDefinitions.isRug(it))
-            }
+        val options = furniture.filter { it.hiddenInBuildMenu == null || it.hiddenInBuildMenu == 0 }
 
         val selected = chooseFurniture(hotspot, options, standing = null) ?: return
         buildFurniture(selected, markerLoc)
@@ -480,34 +399,20 @@ class PohBuildingMode @Inject constructor(
         }
         if (!spendMaterials(upgrade)) return
 
-        val standing =
-            locRepo.findAll(ZoneKey.from(loc.coords))
-                .filter { it.id == loc.id && hotspotAt(player, it.coords) == built.hotspotIndex }
-                .toList()
-        if (standing.isEmpty()) {
-            locRepo.change(loc, upgraded, Int.MAX_VALUE)
-        }
-        for (part in standing) {
-            locRepo.change(part, upgraded, Int.MAX_VALUE)
-        }
+        showParts(player, key, upgrade, hotspot, loc.coords)
         saveFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex, upgrade.rowId)
         awardBuildXp(upgrade)
     }
 
     private fun ProtectedAccess.meetsBuildRequirements(furniture: FurnitureRow): Boolean {
         if (player.modLevel.isAtLeast(Rights.ADMINISTRATOR)) return true
-        val hasCrystalSaw = inv.contains("obj.eyeglo_crystal_saw")
-        val effectiveLevel = player.constructionLvl + if (hasCrystalSaw) 3 else 0
+        val effectiveLevel = player.constructionLvl + if (CRYSTAL_SAW in inv) 3 else 0
         val levelReq = furniture.levelRequirement.firstOrNull()?.t1 ?: 1
         val problem =
-            when {
-                effectiveLevel < levelReq ->
-                    "You need a Construction level of $levelReq to build that."
-                HAMMERS.none(inv::contains) -> "You need a hammer to build that."
-                !hasCrystalSaw && SAWS.none(inv::contains) -> "You need a saw to build that."
-                furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 } ->
-                    "You don't have all the required materials."
-                else -> return true
+            if (effectiveLevel < levelReq) {
+                "You need a Construction level of $levelReq to build that."
+            } else {
+                shortfall(inv, furniture) ?: return true
             }
         mes(problem)
         return false
@@ -547,202 +452,110 @@ class PohBuildingMode @Inject constructor(
     ) {
         if (!meetsBuildRequirements(furniture)) return
 
-        val rugVariant = PohDefinitions.rugVariant(furniture)
-        val multiTile = if (rugVariant == null) PohDefinitions.getMultiTileDef(furniture) else null
+        val multiTile = PohDefinitions.getMultiTileDef(furniture)
         val resolvedBuiltLoc =
-            if (rugVariant == null && multiTile == null) PohDefinitions.resolveBuiltLoc(furniture) else null
-        if (rugVariant == null && multiTile == null && resolvedBuiltLoc == null) {
-            if (!PohDefinitions.isRug(furniture)) {
-                logger.error { "POH: failed to resolve loc for '${furniture.modelObj.internalName}' (furniture: ${furniture.name})" }
-            }
+            if (multiTile == null) PohDefinitions.resolveBuiltLoc(furniture) else null
+        if (multiTile == null && resolvedBuiltLoc == null) {
+            logger.error { "POH: no loc for '${furniture.modelObj.internalName}'" }
             mes("You can't build that here.")
             return
         }
 
-        val guardCell = getCellInfo(player, markerLoc.coords)
-        if (rugVariant != null && roomHasDownStair(player, guardCell)) {
-            mes("You can't build a rug over the staircase.")
+        if (PohStairs.isStairs(furniture)) {
+            buildStairs(furniture, markerLoc.coords)
             return
-        }
-
-        var finalBuiltLoc = resolvedBuiltLoc
-        var savedRowId = furniture.rowId
-        var stairGoesDown = false
-        if (resolvedBuiltLoc != null && PohDefinitions.isStraightStaircase(furniture)) {
-            val goUp = choice2(
-                choice1 = "Up",
-                result1 = true,
-                choice2 = "Down",
-                result2 = false,
-                title = "Build stairs in which direction?",
-            )
-            if (!goUp) {
-                stairGoesDown = true
-                finalBuiltLoc = PohDefinitions.stairDownLoc(furniture) ?: resolvedBuiltLoc
-                savedRowId = PohDefinitions.stairDownRowId(furniture) ?: furniture.rowId
-            }
         }
 
         if (!spendMaterials(furniture)) return
 
         val cell = getCellInfo(player, markerLoc.coords)
-
-        if (PohDefinitions.isStraightStaircase(furniture) && stairGoesDown) {
-            removeRugFromRoom(player, cell)
-            val packed = PohInstance.getRoom(player, cell.cellX, cell.cellZ, cell.level)
-            PohDefinitions.stairDownVariant(packed shr 2)?.let { aRoom ->
-                PohInstance.setRoomGrid(player, cell.cellX, cell.cellZ, cell.level, aRoom.roomType, cell.rotation)
-            }
-            val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
-            saveStairOverlay(player, cell.level, cell.cellX, cell.cellZ, hsIndex, savedRowId)
-            autoBuildDungeonBelow(player, cell)
-            val belowLevel = cell.level - 1
-            if (belowLevel >= 0 && PohInstance.hasRoom(player, cell.cellX, cell.cellZ, belowLevel)) {
-                saveStairOverlay(player, belowLevel, cell.cellX, cell.cellZ, 0, furniture.rowId)
-            }
-            awardBuildXp(furniture)
-            with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-            return
-        }
-
-        if (PohDefinitions.isStraightStaircase(furniture) && !stairGoesDown) {
-            removeRugFromRoom(player, cell)
-            val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
-            saveStairOverlay(player, cell.level, cell.cellX, cell.cellZ, hsIndex, savedRowId)
-            autoBuildRoomAbove(player, cell, furniture)
-            awardBuildXp(furniture)
-            with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-            return
-        }
-
-        if (rugVariant != null) {
-            val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
-            val zone = ZoneKey.from(markerLoc.coords)
-            for (loc in locRepo.findAll(zone).toList()) {
-                if (markerToHotspotIndex[loc.id] != hsIndex) continue
-                val markerName = ServerCacheManager.getObject(loc.id)?.internalName ?: continue
-                val builtId = PohDefinitions.rugPartLocId(markerName, rugVariant) ?: continue
-                val builtType = ServerCacheManager.getObject(builtId) ?: continue
-                locRepo.del(loc, Int.MAX_VALUE)
-                @Suppress("DEPRECATION")
-                locRepo.add(loc.coords, builtType, Int.MAX_VALUE, loc.angle.turn(cell.rotation), loc.shape)
-            }
-            saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIndex, furniture.rowId)
-        } else if (multiTile != null) {
-            val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
-            val swapMap = multiTile.tiles.associate { it.markerLocId to it.builtLocId }
-            val zone = ZoneKey.from(markerLoc.coords)
-            val toSwap = locRepo.findAll(zone)
-                .filter { swapMap.containsKey(it.id) && markerToHotspotIndex[it.id] == hsIndex }
-                .toList()
-            for (loc in toSwap) {
-                val builtLocId = swapMap[loc.id] ?: continue
-                val builtLocType = ServerCacheManager.getObject(builtLocId) ?: continue
-                locRepo.del(loc, Int.MAX_VALUE)
-                @Suppress("DEPRECATION")
-                locRepo.add(loc.coords, builtLocType, Int.MAX_VALUE, loc.angle.turn(cell.rotation), loc.shape)
-            }
-            saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIndex, furniture.rowId)
-        } else {
-            val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
-            val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, hsIndex)
-            val builtLocType = PohBuiltLocs.resolve(player, key, furniture) ?: finalBuiltLoc!!
-            if (PohDefinitions.isStraightStaircase(furniture)) {
-                val zone = ZoneKey.from(markerLoc.coords)
-                val stairMarkers = locRepo.findAll(zone).filter {
-                    markerToHotspotIndex[it.id] == hsIndex &&
-                        ServerCacheManager.getObject(it.id)?.internalName?.contains("stairs") == true
-                }.toList()
-                if (stairMarkers.isNotEmpty()) {
-                    for (target in stairMarkers) {
-                        locRepo.del(target, Int.MAX_VALUE)
-                        @Suppress("DEPRECATION")
-                        locRepo.add(target.coords, builtLocType, Int.MAX_VALUE, target.angle.turn(cell.rotation), target.shape)
-                    }
-                } else {
-                    locRepo.del(markerLoc, Int.MAX_VALUE)
-                    @Suppress("DEPRECATION")
-                    locRepo.add(markerLoc.coords, builtLocType, Int.MAX_VALUE, markerLoc.angle.turn(cell.rotation), markerLoc.shape)
-                }
-                saveStairOverlay(player, cell.level, cell.cellX, cell.cellZ, hsIndex, savedRowId)
-            } else {
-                val zone = ZoneKey.from(markerLoc.coords)
-                val sameMarkers = locRepo.findAll(zone).filter { it.id == markerLoc.id }.toList()
-                if (sameMarkers.isNotEmpty()) {
-                    for (target in sameMarkers) {
-                        @Suppress("DEPRECATION")
-                        locRepo.add(target.coords, builtLocType, Int.MAX_VALUE, target.angle.turn(cell.rotation), target.shape)
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    locRepo.add(markerLoc.coords, builtLocType, Int.MAX_VALUE, markerLoc.angle.turn(cell.rotation), markerLoc.shape)
-                }
-                saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIndex, savedRowId)
-            }
-        }
+        val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
+        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, hsIndex)
+        showParts(player, key, furniture, markerToHotspot.getValue(markerLoc.id), markerLoc.coords)
+        saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIndex, furniture.rowId)
+        if (PohStyledFurniture.isIcon(furniture)) refreshRoom(player, markerLoc.coords)
 
         awardBuildXp(furniture)
 
-        val built = finalBuiltLoc
-        if (built != null && (built.width > 1 || built.length > 1)) {
+        if (resolvedBuiltLoc != null && maxOf(resolvedBuiltLoc.width, resolvedBuiltLoc.length) > 1) {
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
         }
     }
 
-    private fun autoBuildDungeonBelow(player: Player, cell: CellInfo) {
-        val belowLevel = cell.level - 1
-        if (belowLevel < 0 || PohInstance.hasRoom(player, cell.cellX, cell.cellZ, belowLevel)) return
-        val dungeon = PohDefinitions.roomsByRoomType[PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE] ?: return
-        val levelReq = dungeon.levelRequirement.firstOrNull()?.t1 ?: 70
-        if (player.constructionLvl < levelReq) return
-        PohInstance.setRoomGrid(player, cell.cellX, cell.cellZ, belowLevel, dungeon.roomType, cell.rotation)
+    private suspend fun ProtectedAccess.buildStairs(stairs: FurnitureRow, coords: CoordGrid) {
+        val cell = getCellInfo(player, coords)
+        val goingUp =
+            when {
+                PohStairs.isSpiral(stairs) || cell.level == BASEMENT_LEVEL -> true
+                cell.level == UPSTAIRS_LEVEL -> false
+                else ->
+                    choice2(
+                        "Up",
+                        true,
+                        "Down",
+                        false,
+                        title = "Build stairs in which direction?",
+                    )
+            }
+        if (!meetsBuildRequirements(stairs) || !spendMaterials(stairs)) return
+        val end = if (goingUp) stairs else PohStairs.downEndOf(stairs)
+        PohStairs.place(player, cell.level, cell.cellX, cell.cellZ, end)
+        awardBuildXp(stairs)
+        with(pohInstance) { enterHouse(buildingMode = true) }
     }
 
-    private fun autoBuildRoomAbove(player: Player, cell: CellInfo, furniture: FurnitureRow) {
-        val aboveLevel = cell.level + 1
-        if (aboveLevel > 2) return
-        val downRowId = PohDefinitions.stairDownRowId(furniture) ?: furniture.rowId
-        if (PohInstance.hasRoom(player, cell.cellX, cell.cellZ, aboveLevel)) {
-            saveStairOverlay(player, aboveLevel, cell.cellX, cell.cellZ, 0, downRowId)
-            return
-        }
-        val packed = PohInstance.getRoom(player, cell.cellX, cell.cellZ, cell.level)
-        if (packed == 0) return
-        val dsRoom = PohDefinitions.stairDownVariant(packed shr 2) ?: return
-        PohInstance.setRoomGrid(player, cell.cellX, cell.cellZ, aboveLevel, dsRoom.roomType, cell.rotation)
-        saveStairOverlay(player, aboveLevel, cell.cellX, cell.cellZ, 0, downRowId)
+    private fun markersOf(player: Player, coords: CoordGrid, hotspotIndex: Int): List<LocInfo> {
+        val room = pohInstance.roomAt(player, coords) ?: return emptyList()
+        return templates
+            .locsIn(room.row, pohInstance.houseStyle(player), room.zone, room.rotation)
+            .filter { markerToHotspotIndex[it.id] == hotspotIndex }
     }
 
-    private fun roomHasDownStair(player: Player, cell: CellInfo): Boolean {
-        val packed = PohInstance.getRoom(player, cell.cellX, cell.cellZ, cell.level)
-        if (packed == 0) return false
-        return PohDefinitions.isStairDownRoom(packed shr 2)
-    }
+    private fun occupant(spot: LocInfo): LocInfo? =
+        locRepo.findAll(spot.coords).firstOrNull { it.layer == spot.layer }
 
-    private fun removeRugFromRoom(player: Player, cell: CellInfo) {
-        val prefix = "${cell.level}_${cell.cellX}_${cell.cellZ}_"
-        val map = player.attr[POH_FURNITURE_ATTR] ?: return
-        val rugKeys = map.filter { (key, rowId) ->
-            key.startsWith(prefix) && PohDefinitions.isRug(FurnitureRow.getRow(rowId))
-        }.keys.toList()
-        rugKeys.forEach { map.remove(it) }
-    }
-
-    private fun findMarkerForHotspot(
+    private fun showParts(
         player: Player,
-        level: Int,
-        cellX: Int,
-        cellZ: Int,
-        hotspotIndex: Int,
-    ): Int? {
-        val packed = PohInstance.getRoom(player, cellX, cellZ, level)
-        if (packed == 0) return null
-        val room = PohDefinitions.roomsByRoomType[packed shr 2] ?: return null
-        val hotspot = room.hotspot.getOrNull(hotspotIndex) ?: return null
-        for ((locId, hsIdx) in markerToHotspotIndex) {
-            if (hsIdx == hotspotIndex && markerToHotspot[locId]?.rowId == hotspot.rowId) return locId
+        key: String,
+        furniture: FurnitureRow,
+        hotspot: PohHotspotRow,
+        coords: CoordGrid,
+    ) {
+        val markers = markersOf(player, coords, key.substringAfterLast('_').toInt())
+        val parts = PohFurnitureParts.of(player, key, furniture, markers)
+        if (PohFurnitureParts.hidesSpareMarkers(hotspot, furniture)) {
+            for (marker in markers) {
+                occupant(marker)?.let { locRepo.del(it, Int.MAX_VALUE) }
+            }
         }
-        return null
+        for (part in parts) {
+            locRepo.add(part, Int.MAX_VALUE)
+        }
+    }
+
+    private fun restoreMarkers(
+        player: Player,
+        key: String,
+        furniture: FurnitureRow,
+        coords: CoordGrid,
+    ) {
+        val markers = markersOf(player, coords, key.substringAfterLast('_').toInt())
+        for (part in PohFurnitureParts.of(player, key, furniture, markers)) {
+            occupant(part)?.let { locRepo.del(it, Int.MAX_VALUE) }
+        }
+        for (marker in markers) {
+            locRepo.add(marker, Int.MAX_VALUE)
+        }
+    }
+
+    /** Shows everything in the room again, for when one piece decides how the others look. */
+    private fun refreshRoom(player: Player, coords: CoordGrid) {
+        val room = pohInstance.roomAt(player, coords) ?: return
+        for ((index, hotspot) in room.row.hotspot.withIndex()) {
+            val key = furnitureKey(room.level, room.cellX, room.cellZ, index)
+            val rowId = getSavedFurniture(player)[key] ?: continue
+            showParts(player, key, FurnitureRow.getRow(rowId), hotspot, coords)
+        }
     }
 
     /** Furniture of the same kind can fill several hotspots of a room; its tile tells them apart. */
@@ -880,6 +693,10 @@ class PohBuildingMode @Inject constructor(
         private val HAMMERS =
             listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
 
+        private const val CRYSTAL_SAW = "obj.eyeglo_crystal_saw"
+        private const val BASEMENT_LEVEL = 0
+        private const val UPSTAIRS_LEVEL = 2
+
         private val SAWS =
             listOf("obj.poh_saw", "obj.wearable_saw", "obj.wearable_saw_offhand")
 
@@ -909,8 +726,18 @@ class PohBuildingMode @Inject constructor(
         private const val PLANT_SPOTANIM_HEIGHT = 92
 
         val POH_FURNITURE_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_furniture")
-        val POH_STAIR_OVERLAY_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_stair_overlay")
         private val staticMarkerToHotspotIndex = HashMap<Int, Int>()
+
+        /** The tool or material missing to build [furniture], or null when nothing is. */
+        fun shortfall(inv: Inventory, furniture: FurnitureRow): String? =
+            when {
+                HAMMERS.none(inv::contains) -> "You need a hammer to build that."
+                CRYSTAL_SAW !in inv && SAWS.none(inv::contains) ->
+                    "You need a saw to build that."
+                furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 } ->
+                    "You don't have all the required materials."
+                else -> null
+            }
 
         fun getMarkerToHotspotIndex(): Map<Int, Int> = staticMarkerToHotspotIndex
 
@@ -929,20 +756,6 @@ class PohBuildingMode @Inject constructor(
 
         fun getSavedFurniture(player: Player): Map<String, Int> {
             return player.attr[POH_FURNITURE_ATTR] ?: emptyMap()
-        }
-
-        fun saveStairOverlay(player: Player, level: Int, cellX: Int, cellZ: Int, hotspotIndex: Int, furnitureRowId: Int) {
-            val map = player.attr.getOrPut(POH_STAIR_OVERLAY_ATTR) { mutableMapOf() }
-            map[furnitureKey(level, cellX, cellZ, hotspotIndex)] = furnitureRowId
-        }
-
-        fun removeStairOverlay(player: Player, level: Int, cellX: Int, cellZ: Int, hotspotIndex: Int) {
-            val map = player.attr[POH_STAIR_OVERLAY_ATTR] ?: return
-            map.remove(furnitureKey(level, cellX, cellZ, hotspotIndex))
-        }
-
-        fun getStairOverlays(player: Player): Map<String, Int> {
-            return player.attr[POH_STAIR_OVERLAY_ATTR] ?: emptyMap()
         }
     }
 }

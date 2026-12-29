@@ -12,6 +12,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerLogin
@@ -35,6 +36,7 @@ class TreasureHunt
 constructor(
     private val pohInstance: PohInstance,
     private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
     private val playerList: PlayerList,
     private val collision: CollisionFlagMap,
     private val locRepo: LocRepository,
@@ -123,7 +125,7 @@ constructor(
     private fun ProtectedAccess.findFairy(npc: Npc) {
         val round = rounds.values.firstOrNull { it.fairy === npc } ?: return
         mes("You catch the treasure fairy! She rewards you for finding her.")
-        awardPrizeKey()
+        awardPrizeKey(objRepo)
         endRound(round)
     }
 

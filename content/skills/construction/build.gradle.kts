@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatWeapon)
     implementation(projects.api.combat.combatManager)
+    implementation(projects.content.generic.genericLocs)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
     testImplementation(projects.api.invStorage)

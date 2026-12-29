@@ -16,12 +16,23 @@ import org.rsmod.content.skills.construction.rooms.PohLocResolver
 data class TileSwap(
     val markerLocId: Int,
     val builtLocId: Int,
+    val tile: Int?,
 )
 
 data class MultiTileDef(
     val furnitureObj: String,
     val tiles: List<TileSwap>,
 )
+
+private const val SOUTH = 2
+
+/** The table's default for `has_roof` is 1, which an unset column does not report. */
+internal val PohRoomRow.isIndoor: Boolean
+    get() = hasRoof != 0
+
+/** The table's default for `door_locations` is the south side alone. */
+internal val PohRoomRow.doorSides: List<Int>
+    get() = doorLocations.ifEmpty { listOf(SOUTH) }
 
 object PohDefinitions {
 
@@ -87,42 +98,6 @@ object PohDefinitions {
         return multiTileDefs[objName]
     }
 
-    fun rugVariant(furniture: FurnitureRow): Int? {
-        val name = furniture.modelObj.internalName.removePrefix("obj.")
-        val match = Regex("^poh_rug_(\\d+)$").find(name) ?: return null
-        val variant = match.groupValues[1].toIntOrNull() ?: return null
-        return if (PohLocResolver.resolveLocId("loc.poh_rugmiddle$variant") != null) variant else null
-    }
-
-    fun isRug(furniture: FurnitureRow): Boolean =
-        furniture.modelObj.internalName.removePrefix("obj.").startsWith("poh_rug_")
-
-    fun rugPartLocIds(variant: Int): Set<Int> =
-        listOfNotNull(
-            PohLocResolver.resolveLocId("loc.poh_rugmiddle$variant"),
-            PohLocResolver.resolveLocId("loc.poh_rugside$variant"),
-            PohLocResolver.resolveLocId("loc.poh_rugcorner$variant"),
-        ).toSet()
-
-    fun rugPartLocId(markerInternalName: String, variant: Int): Int? {
-        val part = when {
-            markerInternalName.endsWith("_middle") -> "middle"
-            markerInternalName.endsWith("_side") -> "side"
-            markerInternalName.endsWith("_corner") -> "corner"
-            else -> return null
-        }
-        return PohLocResolver.resolveLocId("loc.poh_rug$part$variant")
-    }
-
-    fun isStraightStaircase(furniture: FurnitureRow): Boolean =
-        furniture.modelObj.internalName.removePrefix("obj.").startsWith("poh_stairs_")
-
-    fun isStairDownRoom(roomType: Int): Boolean {
-        val obj = roomsByRoomType[roomType]?.roomObj?.internalName ?: return false
-        if (!obj.endsWith("a")) return false
-        return rooms.any { it.roomObj.internalName == obj.dropLast(1) }
-    }
-
     fun stairDownVariant(roomType: Int): PohRoomRow? {
         val obj = roomsByRoomType[roomType]?.roomObj?.internalName ?: return null
         val aName = if (obj.endsWith("a")) obj else "${obj}a"
@@ -134,21 +109,6 @@ object PohDefinitions {
         if (!obj.endsWith("a")) return null
         val baseName = obj.dropLast(1)
         return rooms.firstOrNull { it.roomObj.internalName == baseName }
-    }
-
-    fun stairDownLoc(furniture: FurnitureRow): ObjectServerType? {
-        val base = furniture.modelObj.internalName.removePrefix("obj.")
-        val objId = runCatching {
-            ServerCacheManager.getItem("obj.${base}_down".asRSCM(RSCMType.OBJ))?.id
-        }.getOrNull() ?: return null
-        return locOverrideByObjId[objId]
-    }
-
-    fun stairDownRowId(furniture: FurnitureRow): Int? {
-        val name = runCatching {
-            RSCM.getReverseMapping(RSCMType.DBROW, furniture.rowId)
-        }.getOrNull()?.removePrefix("dbrow.") ?: return null
-        return runCatching { FurnitureRow.getRow("dbrow.${name}_down").rowId }.getOrNull()
     }
 
     fun isMultiTile(furniture: FurnitureRow): Boolean {

@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction
 
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
+import org.rsmod.content.skills.construction.PohInstance.Companion.isIndoor
 import org.rsmod.content.skills.construction.PohInstance.Companion.relocateRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohRoomPlacement.Companion.floorRestrictionError
@@ -16,15 +17,6 @@ internal data class RoomRef(
 )
 
 internal object PohRoomMoves {
-    fun stairsConnectUpward(player: Player, lowerLevel: Int, cellX: Int, cellZ: Int): Boolean {
-        val prefix = "${lowerLevel}_${cellX}_${cellZ}_"
-        val hasOverlay = PohBuildingMode.getStairOverlays(player).keys.any { it.startsWith(prefix) }
-        if (!hasOverlay) return false
-        val packed = getRoom(player, cellX, cellZ, lowerLevel)
-        if (packed == 0) return false
-        return !PohDefinitions.isStairDownRoom(packed shr 2)
-    }
-
     /** Why [room] and the rooms its stairs lead to can't move there, or null when they can. */
     fun refusal(player: Player, room: RoomRef, destX: Int, destZ: Int, destLevel: Int): String? {
         val column = column(player, room)
@@ -43,7 +35,8 @@ internal object PohRoomMoves {
         val levels = column.map { it.level }
         if (UPSTAIRS - shift in levels && GROUND - shift !in levels) {
             if (sameCell && GROUND in levels) return ABOVE_ITSELF
-            if (!hasRoom(player, destX, destZ, GROUND)) return NO_SUPPORT
+            val below = getRoom(player, destX, destZ, GROUND)
+            if (below == 0 || !isIndoor(below shr 2)) return NO_SUPPORT
         }
         val leavesRoomAbove = hasRoom(player, room.cellX, room.cellZ, UPSTAIRS) && UPSTAIRS !in levels
         return if (GROUND in levels && leavesRoomAbove) SUPPORTS_ANOTHER else null
@@ -83,18 +76,16 @@ internal object PohRoomMoves {
 
     /** [room] with the rooms its stairs lead to, which only ever move together. */
     private fun column(player: Player, room: RoomRef): List<RoomRef> =
-        listOfNotNull(
-            room,
-            linkedRoom(player, room, room.level - 1),
-            linkedRoom(player, room, room.level + 1),
-        )
+        generateSequence(linkedRoom(player, room, -1)) { linkedRoom(player, it, -1) }.toList() +
+            room +
+            generateSequence(linkedRoom(player, room, 1)) { linkedRoom(player, it, 1) }
 
-    private fun linkedRoom(player: Player, from: RoomRef, level: Int): RoomRef? {
+    private fun linkedRoom(player: Player, from: RoomRef, step: Int): RoomRef? {
+        val level = from.level + step
         if (level !in CELLAR..UPSTAIRS) return null
-        val packed = getRoom(player, from.cellX, from.cellZ, level)
-        if (packed == 0) return null
         val lowerLevel = minOf(level, from.level)
-        if (!stairsConnectUpward(player, lowerLevel, from.cellX, from.cellZ)) return null
+        if (!PohStairs.connect(player, lowerLevel, from.cellX, from.cellZ)) return null
+        val packed = getRoom(player, from.cellX, from.cellZ, level)
         return RoomRef(level, from.cellX, from.cellZ, packed shr 2, packed and 3)
     }
 
@@ -110,13 +101,6 @@ internal object PohRoomMoves {
         }
 
         PohPortalDestinations.move(player, prefix, "${toLevel}_${toX}_${toZ}_")
-
-        val overlays = PohBuildingMode.getStairOverlays(player).filterKeys { it.startsWith(prefix) }
-        for ((key, rowId) in overlays) {
-            val hotspot = key.removePrefix(prefix).toIntOrNull() ?: continue
-            PohBuildingMode.removeStairOverlay(player, from.level, from.cellX, from.cellZ, hotspot)
-            PohBuildingMode.saveStairOverlay(player, toLevel, toX, toZ, hotspot, rowId)
-        }
     }
 
     private const val CELLAR = 0

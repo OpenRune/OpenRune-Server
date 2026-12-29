@@ -4,12 +4,10 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.content.skills.construction.PohDefinitions
 import org.rsmod.content.skills.construction.PohInstance
-import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.content.skills.construction.PohRoomRemoval
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
@@ -19,6 +17,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class DungeonActions @Inject constructor(
     private val pohInstance: PohInstance,
     private val locRepo: LocRepository,
+    private val roomRemoval: PohRoomRemoval,
 ) : PluginScript() {
 
     private var ladderIds = emptySet<Int>()
@@ -44,11 +43,6 @@ class DungeonActions @Inject constructor(
         trapdoorOpenIds = open
         ladderIds = ladders
 
-        PohLocResolver.requireLocId(DUNGEON_ENTRANCE, op = 1, action = "Enter dungeon").let { id ->
-            onProtectedEvent<LocEvents.Op1>(id) { descendToDungeon(it.loc.coords) }
-            onProtectedEvent<LocEvents.Op4>(id) { removeRoom(it.loc.coords, it.loc.coords.level - 1) }
-        }
-
         for (closedId in closed) {
             onProtectedEvent<LocEvents.Op1>(closedId) { openTrapdoor(it.loc) }
             onProtectedEvent<LocEvents.Op4>(closedId) { removeRoom(it.loc.coords, it.loc.coords.level - 1) }
@@ -68,36 +62,6 @@ class DungeonActions @Inject constructor(
                 onProtectedEvent<LocEvents.Op1>(id) { mes("You pull the lever.") }
             }
         }
-    }
-
-    private suspend fun ProtectedAccess.descendToDungeon(coords: CoordGrid) {
-        val region = with(pohInstance) { player.pohRegion } ?: return
-        val cellX = (coords.x - region.southWest.x) / 8 - PohInstance.REGION_OFFSET
-        val cellZ = (coords.z - region.southWest.z) / 8 - PohInstance.REGION_OFFSET
-
-        if (!PohInstance.hasRoom(player, cellX, cellZ, 0)) {
-            if (!player.pohBuildingMode) {
-                mes("The entrance doesn't lead anywhere.")
-                return
-            }
-            val dungeonRoom =
-                PohDefinitions.roomsByRoomType[PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE]
-            if (dungeonRoom == null) {
-                mes("You can't build a dungeon here.")
-                return
-            }
-            val levelReq = dungeonRoom.levelRequirement.firstOrNull()?.t1 ?: 1
-            if (player.constructionLvl < levelReq) {
-                mes("You need a Construction level of $levelReq to build a dungeon.")
-                return
-            }
-            PohInstance.setRoomGrid(player, cellX, cellZ, 0, dungeonRoom.roomType, 0)
-            with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-        }
-
-        val destX = region.southWest.x + (cellX + PohInstance.REGION_OFFSET) * 8 + 3
-        val destZ = region.southWest.z + (cellZ + PohInstance.REGION_OFFSET) * 8 + 3
-        telejump(CoordGrid(destX, destZ, 0))
     }
 
     private suspend fun ProtectedAccess.climbLadder(coords: CoordGrid) {
@@ -164,32 +128,13 @@ class DungeonActions @Inject constructor(
     }
 
     private suspend fun ProtectedAccess.removeRoom(coords: CoordGrid, targetLevel: Int) {
-        if (!player.pohBuildingMode) {
-            mes("You can only do this in building mode.")
-            return
-        }
-        if (targetLevel < 0 || targetLevel > 2) {
-            mes("There's no room there.")
-            return
-        }
-        val region = with(pohInstance) { player.pohRegion } ?: return
-        val cellX = (coords.x - region.southWest.x) / 8 - PohInstance.REGION_OFFSET
-        val cellZ = (coords.z - region.southWest.z) / 8 - PohInstance.REGION_OFFSET
-        if (!PohInstance.hasRoom(player, cellX, cellZ, targetLevel)) {
-            mes("There's no room there to remove.")
-            return
-        }
-        val confirm = choice2("Yes, remove it.", true, "No, don't remove it.", false, title = "Remove the room?")
-        if (!confirm) return
-        PohInstance.removeRoomFromGrid(player, cellX, cellZ, targetLevel)
-        with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
+        val room = pohInstance.roomAt(player, coords) ?: return
+        with(roomRemoval) { removeRoom(room.cellX, room.cellZ, targetLevel) }
     }
 
     private data class TrapdoorPair(val closed: String, val open: String)
 
     private companion object {
-        private const val DUNGEON_ENTRANCE = "loc.poh_crude_garden_centrepiece5"
-
         private val TRAPDOOR_PAIRS = listOf(
             TrapdoorPair("loc.poh_trapdoor_oak_7", "loc.poh_trapdoor_oak_open_7"),
             TrapdoorPair("loc.poh_trapdoor_teak_7", "loc.poh_trapdoor_teak_open_7"),

@@ -10,6 +10,7 @@ import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onProtectedEvent
@@ -23,7 +24,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class Hangman
 @Inject
-constructor(private val pohInstance: PohInstance, private val npcRepo: NpcRepository) :
+constructor(
+    private val pohInstance: PohInstance,
+    private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
+) :
     PluginScript() {
 
     private class Word(val word: String, val setterSlot: Int)
@@ -93,7 +98,7 @@ constructor(private val pohInstance: PohInstance, private val npcRepo: NpcReposi
             if (guess.word.toSet().all { it in guess.revealed }) {
                 renderState(guess)
                 mes("You guessed the word: ${guess.word}!")
-                awardPrizeKey()
+                awardPrizeKey(objRepo)
                 houseWords.remove(guess.ownerSlot)
                 guessers.remove(player.slotId)
                 despawnFigure(guess)

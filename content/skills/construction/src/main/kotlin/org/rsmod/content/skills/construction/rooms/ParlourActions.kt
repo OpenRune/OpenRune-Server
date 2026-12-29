@@ -34,7 +34,9 @@ class ParlourActions @Inject constructor(
         anim("seq.poh_fireplace_light")
         delay(2)
         @Suppress("DEPRECATION")
-        locRepo.add(loc.coords, "${baseName}_lit", FIRE_DURATION, loc.angle, loc.shape)
+        locRepo.add(loc.coords, "${baseName}_lit", FIRE_DURATION, loc.angle, loc.shape) {
+            locRepo.add(loc.coords, baseName, Int.MAX_VALUE, loc.angle, loc.shape)
+        }
         mes("You light the fireplace.")
     }
 

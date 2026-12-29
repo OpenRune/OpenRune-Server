@@ -17,7 +17,6 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.construction.ConstructionHouseLocationRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
@@ -29,7 +28,6 @@ import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.content.skills.construction.servants.ServantState
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.player.SessionStateEvent
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -94,7 +92,6 @@ constructor(
             cheat {
                 player.attr.remove(PohInstance.POH_ROOMS_ATTR)
                 player.attr.remove(PohBuildingMode.POH_FURNITURE_ATTR)
-                player.attr.remove(PohBuildingMode.POH_STAIR_OVERLAY_ATTR)
                 player.attr.remove(PohPortalDestinations.ATTR)
                 player.attr.remove(ServantState.ATTR)
                 servantNpc.fireServant(player)
@@ -241,25 +238,6 @@ constructor(
             }
         }
 
-        for (stairs in POH_STAIRS_UP) {
-            val locId = PohLocResolver.requireLocId(stairs, op = 1, action = "Climb up")
-            onProtectedEvent<LocEvents.Op1>(locId) { pohClimb(it.loc.coords, 1) }
-        }
-        for (stairs in POH_STAIRS_DOWN) {
-            val locId = PohLocResolver.requireLocId(stairs, op = 1, action = "Climb down")
-            onProtectedEvent<LocEvents.Op1>(locId) { pohClimb(it.loc.coords, -1) }
-        }
-        for (stairs in POH_STAIRS_OPTION) {
-            val locId = PohLocResolver.requireLocId(stairs, op = 1, action = "Climb")
-            onProtectedEvent<LocEvents.Op1>(locId) { pohStairOption(it.loc.coords) }
-            onProtectedEvent<LocEvents.Op2>(locId) { pohClimb(it.loc.coords, 1) }
-            onProtectedEvent<LocEvents.Op3>(locId) { pohClimb(it.loc.coords, -1) }
-        }
-        for (stairs in POH_STAIRS_UP + POH_STAIRS_DOWN + POH_STAIRS_OPTION) {
-            val locId = PohLocResolver.requireLocId(stairs)
-            onProtectedEvent<LocEvents.Op4>(locId) { removeRoomAbove(it.loc.coords) }
-        }
-
         onEvent<SessionStateEvent.Initialize> {
 
             if (RegionRegistry.inWorkingArea(player.coords) && pohInstance.hasEntryCoord(player)) {
@@ -277,112 +255,6 @@ constructor(
             pohInstance.clearRegion(player)
             servantNpc.despawnServant(player)
         }
-    }
-
-    private suspend fun ProtectedAccess.pohStairOption(coords: CoordGrid) {
-        val direction = choice2(
-            "Climb up.", 1,
-            "Climb down.", -1,
-            title = "Climb up or down the stairs?",
-        )
-        pohClimb(coords, direction)
-    }
-
-    private suspend fun ProtectedAccess.pohClimb(coords: CoordGrid, levelDelta: Int) {
-        val destLevel = coords.level + levelDelta
-        if (destLevel < 0 || destLevel > 2) {
-            mes("You can't go any further.")
-            return
-        }
-
-        val region = with(pohInstance) { player.pohRegion } ?: return
-        val cellX = (coords.x - region.southWest.x) / 8 - PohInstance.REGION_OFFSET
-        val cellZ = (coords.z - region.southWest.z) / 8 - PohInstance.REGION_OFFSET
-
-        if (PohInstance.hasRoom(player, cellX, cellZ, destLevel)) {
-            telejump(CoordGrid(coords.x, coords.z, destLevel))
-            return
-        }
-
-        if (!player.pohBuildingMode) {
-            mes("These stairs don't lead anywhere.")
-            return
-        }
-
-        val goingUp = levelDelta > 0
-        val addRoom = choice2(
-            "Yes.", true,
-            "No.", false,
-            title = "Add a new room ${if (goingUp) "above" else "below"}?",
-        )
-        if (!addRoom) return
-
-        val roomOptions = mutableListOf<Pair<String, String>>()
-        if (destLevel == 0) {
-            roomOptions.add("Dungeon stairs" to "dungeon stairs")
-        } else {
-            roomOptions.add("Skill hall" to "skill hall")
-            roomOptions.add("Quest hall" to "quest hall")
-        }
-
-        val selectedName = when (roomOptions.size) {
-            1 -> roomOptions[0].second
-            2 -> choice2(roomOptions[0].first, roomOptions[0].second, roomOptions[1].first, roomOptions[1].second)
-            3 -> choice3(roomOptions[0].first, roomOptions[0].second, roomOptions[1].first, roomOptions[1].second, roomOptions[2].first, roomOptions[2].second)
-            else -> return
-        }
-
-        val pairedRoom = PohDefinitions.rooms.firstOrNull { room ->
-            room.name.equals(selectedName, ignoreCase = true) &&
-                (if (goingUp) room.roomObj.internalName.endsWith("a") else !room.roomObj.internalName.endsWith("a"))
-        } ?: PohDefinitions.rooms.firstOrNull { it.name.equals(selectedName, ignoreCase = true) } ?: return
-
-        val currentPacked = PohInstance.getRoom(player, cellX, cellZ, coords.level)
-        val currentRotation = if (currentPacked != 0) currentPacked and 3 else 0
-
-        PohInstance.setRoomGrid(player, cellX, cellZ, destLevel, pairedRoom.roomType, currentRotation)
-
-        val saved = PohBuildingMode.getSavedFurniture(player)
-        val stairKey = "${coords.level}_${cellX}_${cellZ}_0"
-        val sourceRowId = saved[stairKey]
-        if (sourceRowId != null) {
-            val pairedRowId = findPairedStairRowId(sourceRowId, goingUp)
-            PohBuildingMode.saveFurniture(player, destLevel, cellX, cellZ, 0, pairedRowId)
-        }
-
-        with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-    }
-
-    private fun findPairedStairRowId(sourceRowId: Int, goingUp: Boolean): Int {
-        val source = runCatching { FurnitureRow.getRow(sourceRowId) }.getOrNull() ?: return sourceRowId
-        val sourceObj = source.modelObj.internalName
-        val base = sourceObj.removeSuffix("_up").removeSuffix("_down")
-        val pairedObj = base + if (goingUp) "_down" else "_up"
-        return FurnitureRow.all().firstOrNull { it.modelObj.internalName == pairedObj }?.rowId ?: sourceRowId
-    }
-
-    private suspend fun ProtectedAccess.removeRoomAbove(coords: CoordGrid) {
-        if (!player.pohBuildingMode) {
-            mes("You need to be in building mode to do that.")
-            return
-        }
-        val above = coords.level + 1
-        if (above > 2) {
-            mes("You cannot remove a room supporting another room.")
-            return
-        }
-        val region = with(pohInstance) { player.pohRegion } ?: return
-        val cellX = (coords.x - region.southWest.x) / 8 - PohInstance.REGION_OFFSET
-        val cellZ = (coords.z - region.southWest.z) / 8 - PohInstance.REGION_OFFSET
-        if (!PohInstance.hasRoom(player, cellX, cellZ, above)) {
-            mes("There's no room above to remove.")
-            return
-        }
-        val confirm =
-            choice2("Yes, remove it.", true, "No, don't remove it.", false, title = "Remove the room above?")
-        if (!confirm) return
-        PohInstance.removeRoomFromGrid(player, cellX, cellZ, above)
-        with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
     }
 
     private fun ProtectedAccess.inOwnHouse(): Boolean {
@@ -514,11 +386,5 @@ constructor(
             listOf("component.poh_options:icon_doors_open", "component.poh_options:doors_open")
         private val DOORS_NONE_COMPONENTS =
             listOf("component.poh_options:icon_doors_none", "component.poh_options:doors_none")
-
-        private val POH_STAIRS_UP =
-            listOf("loc.poh_stairs_3", "loc.poh_stairs_4", "loc.poh_stairs_5")
-        private val POH_STAIRS_DOWN =
-            listOf("loc.poh_stairstop_3", "loc.poh_stairstop_4", "loc.poh_stairstop_5")
-        private val POH_STAIRS_OPTION = listOf("loc.poh_spiralstairs", "loc.poh_spiralstairs_2")
     }
 }

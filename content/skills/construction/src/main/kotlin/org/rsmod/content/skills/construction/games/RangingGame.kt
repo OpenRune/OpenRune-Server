@@ -7,13 +7,14 @@ import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.rangedLvl
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApLoc1
 import org.rsmod.content.skills.construction.games.GamesRoom.awardPrizeKey
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class RangingGame @Inject constructor() : PluginScript() {
+class RangingGame @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
 
     private enum class Ammo {
         NONE,
@@ -53,7 +54,7 @@ class RangingGame @Inject constructor() : PluginScript() {
         when (zone) {
             "bull" -> {
                 mes("Bullseye!")
-                awardPrizeKey()
+                awardPrizeKey(objRepo)
             }
             "inner" -> mes("You hit the inner ring.")
             "outer" -> mes("You hit the outer ring.")

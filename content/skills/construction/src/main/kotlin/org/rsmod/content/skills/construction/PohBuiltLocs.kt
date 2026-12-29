@@ -17,6 +17,7 @@ internal object PohBuiltLocs {
         }
         val amulet = PohMountedAmulet.entries.firstOrNull { it.plainLoc == base.internalName }
         if (amulet != null) return PohLocResolver.resolveLocType(amulet.shownLoc(player))
+        PohStyledFurniture.styled(player, key, base)?.let { return it }
         val destination = PohPortalDestinations.get(player, key) ?: return base
         return PohPortalDestinations.portalLoc(base, destination) ?: base
     }

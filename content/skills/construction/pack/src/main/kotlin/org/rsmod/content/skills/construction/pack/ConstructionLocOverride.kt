@@ -81,19 +81,19 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_wall_crest_1") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_wall_crest_1")
-            columnRSCM(BUILT_LOC, "loc.poh_wallchart_1")
+            columnRSCM(BUILT_LOC, "loc.poh_decor_oak_arrav")
         }
         row("dbrow.construction_loc_override_poh_wall_crest_2") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_wall_crest_2")
-            columnRSCM(BUILT_LOC, "loc.poh_wallchart_2")
+            columnRSCM(BUILT_LOC, "loc.poh_decor_teak_arrav")
         }
         row("dbrow.construction_loc_override_poh_wall_crest_3") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_wall_crest_3")
-            columnRSCM(BUILT_LOC, "loc.poh_wallchart_3")
+            columnRSCM(BUILT_LOC, "loc.poh_decor_mahogany_arrav")
         }
         row("dbrow.construction_loc_override_poh_wall_crest_4") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_wall_crest_4")
-            columnRSCM(BUILT_LOC, "loc.poh_wallchart_4")
+            columnRSCM(BUILT_LOC, "loc.poh_round_shield_arrav")
         }
         row("dbrow.construction_loc_override_poh_crafting_table_1") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_crafting_table_1")
@@ -501,19 +501,19 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_landscape_2") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_landscape_2")
-            columnRSCM(BUILT_LOC, "loc.poh_landscape_istafar_1")
+            columnRSCM(BUILT_LOC, "loc.poh_landscape_desert_1")
         }
         row("dbrow.construction_loc_override_poh_landscape_3") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_landscape_3")
-            columnRSCM(BUILT_LOC, "loc.poh_landscape_karamja_1")
+            columnRSCM(BUILT_LOC, "loc.poh_landscape_morytania_1")
         }
         row("dbrow.construction_loc_override_poh_landscape_4") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_landscape_4")
-            columnRSCM(BUILT_LOC, "loc.poh_landscape_morytania_1")
+            columnRSCM(BUILT_LOC, "loc.poh_landscape_karamja_1")
         }
         row("dbrow.construction_loc_override_poh_landscape_5") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_landscape_5")
-            columnRSCM(BUILT_LOC, "loc.poh_landscape_lumbridge_1")
+            columnRSCM(BUILT_LOC, "loc.poh_landscape_istafar_1")
         }
         row("dbrow.construction_loc_override_poh_map_1") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_map_1")
@@ -529,23 +529,23 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_icon_saradomin") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_icon_saradomin")
-            columnRSCM(BUILT_LOC, "loc.poh_icon_1")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_4")
         }
         row("dbrow.construction_loc_override_poh_icon_zamorak") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_icon_zamorak")
-            columnRSCM(BUILT_LOC, "loc.poh_icon_2")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_5")
         }
         row("dbrow.construction_loc_override_poh_icon_guthix") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_icon_guthix")
-            columnRSCM(BUILT_LOC, "loc.poh_icon_3")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_6")
         }
         row("dbrow.construction_loc_override_poh_icon_bob") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_icon_bob")
-            columnRSCM(BUILT_LOC, "loc.poh_icon_4")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_7")
         }
         row("dbrow.construction_loc_override_poh_icon_gnomechild") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_icon_gnomechild")
-            columnRSCM(BUILT_LOC, "loc.poh_icon_5")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_8")
         }
         row("dbrow.construction_loc_override_poh_altar_oak") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_altar_oak")
@@ -621,7 +621,7 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_statue_god") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_statue_god")
-            columnRSCM(BUILT_LOC, "loc.poh_statue_druid")
+            columnRSCM(BUILT_LOC, "loc.poh_statue_saradomin")
         }
         row("dbrow.construction_loc_override_poh_skeleton_guard") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_skeleton_guard")
@@ -741,15 +741,15 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_heraldry_bench_1") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_heraldry_bench_1")
-            columnRSCM(BUILT_LOC, "loc.poh_workbench_3")
+            columnRSCM(BUILT_LOC, "loc.poh_repair_4")
         }
         row("dbrow.construction_loc_override_poh_heraldry_bench_2") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_heraldry_bench_2")
-            columnRSCM(BUILT_LOC, "loc.poh_workbench_4")
+            columnRSCM(BUILT_LOC, "loc.poh_repair_5")
         }
         row("dbrow.construction_loc_override_poh_heraldry_bench_3") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_heraldry_bench_3")
-            columnRSCM(BUILT_LOC, "loc.poh_workbench_5")
+            columnRSCM(BUILT_LOC, "loc.poh_repair_6")
         }
         row("dbrow.construction_loc_override_poh_oubliette_pool") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_oubliette_pool")
@@ -773,7 +773,7 @@ object ConstructionLocOverride {
         }
         row("dbrow.construction_loc_override_poh_superior_garden_teleport_treering") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_superior_garden_teleport_treering")
-            columnRSCM(BUILT_LOC, "loc.poh_spirit_tree")
+            columnRSCM(BUILT_LOC, "loc.poh_spirit_ring")
         }
         row("dbrow.construction_loc_override_poh_superior_garden_bench_teak") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_superior_garden_bench_teak")
@@ -858,6 +858,114 @@ object ConstructionLocOverride {
         row("dbrow.construction_loc_override_poh_achievementgallery_altar_ecumenical_fromancient") {
             columnRSCM(FURNITURE_OBJ, "obj.poh_achievementgallery_altar_ecumenical_fromancient")
             columnRSCM(BUILT_LOC, "loc.poh_altar_occult")
+        }
+        row("dbrow.construction_loc_override_poh_formal_garden_centrepiece_5") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_formal_garden_centrepiece_5")
+            columnRSCM(BUILT_LOC, "loc.poh_posh_garden_centrepiece5")
+        }
+        row("dbrow.construction_loc_override_poh_throne_room_cage_1") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_throne_room_cage_1")
+            columnRSCM(BUILT_LOC, "loc.poh_floordecor_rimmington")
+        }
+        row("dbrow.construction_loc_override_poh_throne_room_cage_3") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_throne_room_cage_3")
+            columnRSCM(BUILT_LOC, "loc.poh_floordecor_rimmington")
+        }
+        row("dbrow.construction_loc_override_poh_throne_room_cage_4") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_throne_room_cage_4")
+            columnRSCM(BUILT_LOC, "loc.poh_magic_cage_lesser")
+        }
+        row("dbrow.construction_loc_override_poh_throne_room_cage_5") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_throne_room_cage_5")
+            columnRSCM(BUILT_LOC, "loc.poh_magic_cage_greater")
+        }
+        row("dbrow.construction_loc_override_poh_chapel_window_shutters") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_chapel_window_shutters")
+            columnRSCM(BUILT_LOC, "loc.poh_rimmington_window_shutters")
+        }
+        row("dbrow.construction_loc_override_poh_chapel_window_decorative") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_chapel_window_decorative")
+            columnRSCM(BUILT_LOC, "loc.poh_rimmington_window_saradomin")
+        }
+        row("dbrow.construction_loc_override_poh_chapel_window_stainedglass") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_chapel_window_stainedglass")
+            columnRSCM(BUILT_LOC, "loc.poh_rimmington_window_saradomin2")
+        }
+        row("dbrow.construction_loc_override_bingo_torch_scroll") {
+            columnRSCM(FURNITURE_OBJ, "obj.bingo_torch_scroll")
+            columnRSCM(BUILT_LOC, "loc.poh_torch_8")
+        }
+        row("dbrow.construction_loc_override_poh_portal_frame_league_5") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_portal_frame_league_5")
+            columnRSCM(BUILT_LOC, "loc.poh_portal_league_5_empty")
+        }
+        row("dbrow.construction_loc_override_poh_teleport_centrepiece_league5") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_teleport_centrepiece_league5")
+            columnRSCM(BUILT_LOC, "loc.poh_league05_scrying_pool")
+        }
+        row("dbrow.construction_loc_override_league_5_poh_superior_garden_teleport_tree") {
+            columnRSCM(FURNITURE_OBJ, "obj.league_5_poh_superior_garden_teleport_tree")
+            columnRSCM(BUILT_LOC, "loc.league_5_poh_spirit_tree")
+        }
+        row("dbrow.construction_loc_override_league_5_poh_superior_garden_teleport_treering") {
+            columnRSCM(FURNITURE_OBJ, "obj.league_5_poh_superior_garden_teleport_treering")
+            columnRSCM(BUILT_LOC, "loc.league_5_poh_spirit_ring")
+        }
+        row("dbrow.construction_loc_override_poh_symbol_saradomin") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_symbol_saradomin")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_1")
+        }
+        row("dbrow.construction_loc_override_poh_symbol_zamorak") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_symbol_zamorak")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_2")
+        }
+        row("dbrow.construction_loc_override_poh_symbol_guthix") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_symbol_guthix")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_3")
+        }
+        row("dbrow.construction_loc_override_bingo_altar_icon_scroll") {
+            columnRSCM(FURNITURE_OBJ, "obj.bingo_altar_icon_scroll")
+            columnRSCM(BUILT_LOC, "loc.poh_icon_9")
+        }
+        row("dbrow.construction_loc_override_poh_attack_stone_1") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_attack_stone_1")
+            columnRSCM(BUILT_LOC, "loc.poh_tbt_clay_new")
+        }
+        row("dbrow.construction_loc_override_poh_attack_stone_3") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_attack_stone_3")
+            columnRSCM(BUILT_LOC, "loc.poh_tbt_marble_new")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_castlewars_1") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_castlewars_1")
+            columnRSCM(BUILT_LOC, "loc.poh_armour_castlewars_red_6")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_castlewars_2") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_castlewars_2")
+            columnRSCM(BUILT_LOC, "loc.poh_armour_castlewars_white_6")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_castlewars_3") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_castlewars_3")
+            columnRSCM(BUILT_LOC, "loc.poh_armour_castlewars_gold_6")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_runecrafting_1") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_runecrafting_1")
+            columnRSCM(BUILT_LOC, "loc.poh_display_case_rune1_6")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_runecrafting_2") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_runecrafting_2")
+            columnRSCM(BUILT_LOC, "loc.poh_display_case_rune2_6")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_runecrafting_3") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_runecrafting_3")
+            columnRSCM(BUILT_LOC, "loc.poh_display_case_rune3_6")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_halibut") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_halibut")
+            columnRSCM(BUILT_LOC, "loc.poh_trophy_halibut_mahogany")
+        }
+        row("dbrow.construction_loc_override_poh_trophy_marlin") {
+            columnRSCM(FURNITURE_OBJ, "obj.poh_trophy_marlin")
+            columnRSCM(BUILT_LOC, "loc.poh_trophy_marlin_mahogany")
         }
     }
 }
