@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invTransaction
@@ -799,8 +800,7 @@ constructor(
 
         val LUMBRIDGE_EXIT = CoordGrid(3238, 3194)
 
-        // The default respawn point (api/death PlayerDeath), as no respawn points can be chosen.
         // TODO: The player's chosen respawn point
-        val RESPAWN = CoordGrid(0, 50, 50, 21, 18)
+        val RESPAWN = PlayerRespawnPoint.DEFAULT
     }
 }
