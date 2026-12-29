@@ -6,7 +6,6 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import kotlin.math.max
 import org.rsmod.api.enums.HunterEnums.hunter_pearl_shop_prices
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
@@ -25,10 +24,8 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
-import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onNpcTimer
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
@@ -41,6 +38,7 @@ import org.rsmod.api.shops.operation.ShopOperationMap
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.hunter.HunterAerialFishRow
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -48,12 +46,10 @@ import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
-import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.collision.CollisionFlagMap
 
 @Singleton
 class AerialFishingScript
@@ -65,17 +61,15 @@ constructor(
     private val objRepo: ObjRepository,
     private val worldRepo: WorldRepository,
     private val npcList: NpcList,
-    private val collision: CollisionFlagMap,
+    private val clock: MapClock,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
-    private val fishes: List<HunterAerialFishRow> by lazy {
+    private val fishes: List<HunterAerialFishRow> =
         HunterAerialFishRow.all().sortedByDescending { it.roll }
-    }
-    private val prices: Map<Int, Int?> by lazy {
+    private val prices: Map<Int, Int?> =
         hunter_pearl_shop_prices.associate { it.key.id to it.value }
-    }
-    private val rays = RayCastValidator(collision)
 
     override fun ScriptContext.startup() {
         shopOps.costOf(CURRENCY) { type -> prices[type.id] ?: type.cost.coerceAtLeast(1) }
@@ -96,10 +90,10 @@ constructor(
         onEvent<NpcStateEvents.Create> {
             if (npc.isType(SPOT)) {
                 npc.noneMode()
-                npc.scheduleMove()
+                npc.lifecycleDelCycle = clock.cycle + random.of(SPOT_MIN_TICKS, SPOT_MAX_TICKS)
             }
         }
-        onNpcTimer(npcType(SPOT), MOVE_TIMER) { relocate(npc) }
+        onEvent<NpcStateEvents.Delete> { if (npc.isType(SPOT) && npc.respawns) replaceSpot() }
         for (glove in GLOVES) {
             onOpWorn1(glove) { mes("You should speak to Alry to get this removed safely.") }
         }
@@ -112,19 +106,10 @@ constructor(
     private fun npcType(name: String) =
         checkNotNull(ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)))
 
-    private fun Npc.scheduleMove() = timer(MOVE_TIMER, random.of(MOVE_MIN, MOVE_MAX))
-
-    private fun relocate(npc: Npc) {
-        npc.scheduleMove()
-        if (npc.transmog != null) return
-        val home = npc.spawnCoords
-        val offsets = -MOVE_RADIUS..MOVE_RADIUS
-        val free =
-            offsets
-                .flatMap { dx -> offsets.map { dz -> home.translate(dx, dz) } }
-                .filter { !collision.isWalkBlocked(it) && rays.hasLineOfWalk(home, it) }
-                .filter { npcRepo.findAll(it).none() }
-        if (free.isNotEmpty()) npc.telejump(collision, free[random.of(free.size)])
+    private fun replaceSpot() {
+        val shore = SPOT_SHORES[random.of(SPOT_SHORES.size)]
+        val free = shore.filter { npcRepo.findAll(it).none() }
+        npcRepo.add(Npc(SPOT, free[random.of(free.size)]), Int.MAX_VALUE)
     }
 
     private fun ProtectedAccess.openShop() {
@@ -380,54 +365,78 @@ constructor(
             return
         }
         faceEntitySquare(spot)
-        anim("seq.human_falconer_attack")
-        spotanim("spotanim.aerial_fishing_launch")
         player.wearGlove(EMPTY_GLOVE)
         val frenzied = spot.isVisType(FRENZIED_SPOT)
-        val ticks = if (frenzied) FRENZY_CATCH_TICKS else flightTicks(spot.coords)
-        worldRepo.projAnim(
-            ProjAnim(
-                "spotanim.aerial_fishing_travel".asRSCM(RSCMType.SPOTANIM),
-                150,
-                0,
-                0,
-                ticks * 15,
-                10,
-                0,
-                -(player.slotId + 1),
-                0,
-                player.coords,
-                spot.coords,
-            )
-        )
+        val returned = fly(spot.coords)
+        val ticks = if (frenzied) FRENZY_CATCH_TICKS else returned / CLIENT_CYCLES_PER_TICK
         player.queue(RETURN_QUEUE, ticks, Flight(spot.uid, spot.coords, frenzied))
     }
 
     private fun ProtectedAccess.hasBait(): Boolean =
         BAITS.any { it in inv } || vars[WHOLE_FISH_TOGGLE] == 1
 
-    private fun ProtectedAccess.flightTicks(spot: CoordGrid): Int =
-        max(1, (player.coords.chebyshevDistance(spot) + 1) / 2)
+    private fun ProtectedAccess.fly(spot: CoordGrid): Int {
+        val tiles = (player.coords.chebyshevDistance(spot) - 1).coerceAtLeast(0)
+        val flight = tiles * FLIGHT_TILE_CYCLES
+        val arrival = FLIGHT_START + flight
+        val departure = arrival + FLIGHT_TURN
+        val returned = departure + flight
+        spotanim("spotanim.aerial_fishing_launch", height = GLOVE_HEIGHT)
+        val out =
+            ProjAnim(
+                spotanim = "spotanim.aerial_fishing_travel".asRSCM(RSCMType.SPOTANIM),
+                startHeight = GLOVE_HEIGHT,
+                endHeight = 0,
+                startTime = FLIGHT_START,
+                endTime = arrival,
+                angle = FLIGHT_ANGLE,
+                progress = 0,
+                sourceIndex = 0,
+                targetIndex = 0,
+                startCoord = player.coords,
+                endCoord = spot,
+            )
+        worldRepo.projAnim(out)
+        spotanimMap(
+            worldRepo,
+            "spotanim.aerial_fishing_splash",
+            spot,
+            delay = arrival - SPLASH_LEAD,
+        )
+        worldRepo.projAnim(
+            out.copy(
+                startHeight = 0,
+                endHeight = GLOVE_HEIGHT,
+                startTime = departure,
+                endTime = returned,
+                targetIndex = -(player.slotId + 1),
+                startCoord = spot,
+                endCoord = player.coords,
+            )
+        )
+        return returned
+    }
 
     private fun ProtectedAccess.land(flight: Flight) {
         if (EMPTY_GLOVE !in player.worn) return
-        catchFish(flight.coords)
+        catchFish()
         val spot = flight.spot.resolve(npcList)
         if (flight.frenzied) {
             val stays = spot != null && spot.isVisType(FRENZIED_SPOT)
             if (stays && isWithinDistance(flight.coords, RANGE) && hasBait()) {
+                fly(flight.coords)
                 val countsThisTick = if (player.queueList.isNotEmpty) 1 else 0
                 player.queue(RETURN_QUEUE, FRENZY_CATCH_TICKS + countsThisTick, flight)
                 return
             }
         } else if (spot != null && spot.transmog == null && random.of(FRENZY_CHANCE) == 0) {
-            spot.transmog(npcType(FRENZIED_SPOT), FRENZY_TICKS)
+            spot.transmog(npcType(FRENZIED_SPOT), Int.MAX_VALUE)
+            spot.lifecycleDelCycle = clock.cycle + 1 + FRENZY_TICKS
         }
         player.wearGlove(BIRD_GLOVE)
     }
 
-    private fun ProtectedAccess.catchFish(spot: CoordGrid) {
-        spotanimMap(worldRepo, "spotanim.aerial_fishing_splash", spot)
+    private fun ProtectedAccess.catchFish() {
         val fishing = player.stat(FISHING)
         val hunter = player.stat(HUNTER)
         val skill = (fishing * 2 + hunter) / 3
@@ -453,10 +462,11 @@ constructor(
                     source = SkillingProductSource.Fishing(type),
                 )
             )
+        var kept = if (tench) 1 else 0
         if (award == SkillingAwardResult.Success) {
             if (flakes) invDel(inv, SPIRIT_FLAKES, 1)
-            rollExtra(caught, flakes)
-            if (!fed && !tench) invDel(inv, caught, 1)
+            kept = 1 + rollExtra(caught, flakes)
+            if (!fed && !tench && invDel(inv, caught, 1).success) kept--
         } else {
             statAdvance(FISHING, fishingXp)
             if (tench) invAddOrDrop(objRepo, GOLDEN_TENCH)
@@ -467,17 +477,27 @@ constructor(
             val message = if (vars[WHOLE_FISH_TOGGLE] == 1) TENCH_SAVED else TENCH_BROUGHT
             mes("<col=ff0000>$message</col>")
         }
-        if (random.of(pearlChance(skill)) == 0) invAddOrDrop(objRepo, PEARL)
+        val pearl = random.of(pearlChance(skill)) == 0
+        if (pearl) invAddOrDrop(objRepo, PEARL)
+        val loot = buildList {
+            if (kept > 0) add(caught to kept)
+            if (pearl) add(PEARL to 1)
+        }
+        if (loot.isNotEmpty()) lootTracker.track(player, LOOT_SOURCE, loot, LOOT_KIND)
     }
 
     internal fun pearlChance(skill: Int): Int = (100 - (skill - 10) * 38 / 59).coerceAtLeast(1)
 
-    private fun ProtectedAccess.rollExtra(caught: String, flakes: Boolean) {
+    private fun ProtectedAccess.rollExtra(caught: String, flakes: Boolean): Int {
         val blessing = RADAS_BLESSINGS.entries.firstOrNull { it.key in player.worn }?.value ?: 0
-        val chance = (if (flakes) SPIRIT_FLAKES_CHANCE else 0) + blessing
-        if (chance == 0 || inv.isFull() || random.of(100) >= chance) return
-        invAdd(inv, caught, 1)
-        if (!flakes) spam("Rada's blessing enabled you to catch an extra fish.")
+        val flakesChance = if (flakes) SPIRIT_FLAKES_CHANCE else 0
+        val chance = flakesChance + blessing
+        if (chance == 0 || inv.isFull()) return 0
+        val roll = random.of(100)
+        if (roll >= chance || invAdd(inv, caught, 1).failure) return 0
+        val source = if (roll < flakesChance) "The spirit flakes" else "Rada's blessing"
+        spam("$source enabled you to catch an extra fish.")
+        return 1
     }
 
     private fun ProtectedAccess.feed(): Boolean {
@@ -548,11 +568,24 @@ constructor(
         const val OFFCUT_CATCHES = "varp.aerial_fishing_offcut_catches"
         const val RETURN_QUEUE = "queue.hunter_aerial_return"
         const val CUT_QUEUE = "queue.hunter_aerial_cut"
-        const val MOVE_TIMER = "timer.hunter_aerial_spot_move"
         const val CUT_TICKS = 2
-        const val MOVE_MIN = 12
-        const val MOVE_MAX = 20
-        const val MOVE_RADIUS = 2
+        val SPOT_SHORES =
+            listOf(
+                shore(1353..1358, 3625..3640),
+                shore(1377..1382, 3625..3640),
+                shore(1353..1382, 3619..3624),
+            )
+        const val SPOT_MIN_TICKS = 10
+        const val SPOT_MAX_TICKS = 19
+        const val CLIENT_CYCLES_PER_TICK = 30
+        const val GLOVE_HEIGHT = 150
+        const val FLIGHT_ANGLE = 10
+        const val FLIGHT_START = 24
+        const val FLIGHT_TILE_CYCLES = 8
+        const val FLIGHT_TURN = 17
+        const val SPLASH_LEAD = 5
+        const val LOOT_SOURCE = 97
+        const val LOOT_KIND = 9
         const val RANGE = 8
         const val FRENZY_CHANCE = 50
         const val FRENZY_TICKS = 28
@@ -563,5 +596,8 @@ constructor(
         const val SPIRIT_FLAKES_CHANCE = 50
         const val OFFCUT_CATCHES_MIN = 3
         const val OFFCUT_CATCHES_MAX = 4
+
+        private fun shore(xs: IntRange, zs: IntRange): List<CoordGrid> =
+            xs.flatMap { x -> zs.map { z -> CoordGrid(x, z) } }
     }
 }

@@ -18,7 +18,6 @@ import org.rsmod.api.table.hunter.HunterAerialFishRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
-import org.rsmod.routefinder.collision.CollisionFlagMap
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -33,16 +32,17 @@ class AerialFishingTest {
             ObjRepository(MapClock(100), registry),
             mockk(relaxed = true),
             NpcList(),
-            CollisionFlagMap(),
+            MapClock(100),
             f.random,
             XpModifiers(emptySet()),
+            HunterLootTracker(),
         )
     private val fish by lazy { HunterAerialFishRow.all().first() }
     private val fishes by lazy { HunterAerialFishRow.all().map { it.fish.internalName } }
 
     private fun ground() = registry.findAll(f.player.coords).toList()
 
-    private fun catchFish() = f.call(script, "catchFish", f.player.coords)
+    private fun catchFish() = f.call(script, "catchFish")
 
     private fun levels() {
         for (stat in listOf("stat.hunter", "stat.fishing")) {

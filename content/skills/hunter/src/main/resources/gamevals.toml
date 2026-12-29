@@ -33,7 +33,6 @@ shop_currency_molch_pearl = 63339
 
 [gamevals.timer]
 hunter_traps = 436
-hunter_aerial_spot_move = 65530
 
 [gamevals.queue]
 hunter_aerial_return = -1
