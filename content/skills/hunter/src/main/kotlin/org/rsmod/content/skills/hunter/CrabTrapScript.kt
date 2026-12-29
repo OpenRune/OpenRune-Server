@@ -67,14 +67,14 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (site in sites) {
-            for ((loc, varbit) in site.varbits) {
-                onOpLoc1(loc) { op(Trap(site, varbit, LocInfo(it.loc.layer, it.loc.coords, it.loc.entity))) }
+            for (spot in site.spots) {
+                onOpLoc1(spot.loc) { op(Trap(site, spot, LocInfo(it.loc.layer, it.loc.coords, it.loc.entity))) }
             }
         }
         onPlayerQueueWithArgs<Trap>(REBAIT_QUEUE) { rebait(it.args) }
         onPlayerSoftTimer(TIMER) { player.tick() }
         onPlayerLogin {
-            for (varbit in sites.flatMap { it.varbits.values }) {
+            for (varbit in sites.flatMap { site -> site.spots.map { it.varbit } }) {
                 // UNVERIFIED: a trap left baited at logout has lost its bait (guess)
                 if (player.vars[varbit] == ACTIVE) VarPlayerIntMapSetter.set(player, varbit, BUILT)
             }
@@ -123,6 +123,7 @@ constructor(
 
     private fun ProtectedAccess.bait(trap: Trap) {
         val site = trap.site
+        // UNVERIFIED: a boosted Sailing level does not count (guess)
         if (statBase(SAILING) < site.sailingLevel) {
             // UNVERIFIED: refusal wording (guess)
             mes("You need a Sailing level of ${site.sailingLevel} to catch these crabs.")
@@ -198,7 +199,7 @@ constructor(
     }
 
     private fun activeTraps(player: Player): Int =
-        sites.sumOf { site -> site.varbits.values.count { player.vars[it] >= ACTIVE } }
+        sites.sumOf { site -> site.spots.count { player.vars[it.varbit] >= ACTIVE } }
 
     private fun Player.tick() {
         val list = pending[uid]
@@ -219,7 +220,7 @@ constructor(
                 Stage.Waiting -> {
                     entry.crab = emerge(entry.trap)
                     entry.stage = Stage.Walking
-                    entry.next = clock.cycle + CRAB_WALK_TICKS
+                    entry.next = clock.cycle + entry.trap.walk
                 }
                 Stage.Walking -> {
                     entry.crab.resolve(npcList)?.anim(CAUGHT_SEQ)
@@ -241,16 +242,16 @@ constructor(
 
     private fun Player.emerge(trap: Trap): NpcUid {
         val center = trap.loc.coords
-        // UNVERIFIED: the crab comes up on any free tile 3 tiles from the trap (guess)
+        // UNVERIFIED: the crab comes up on any free tile as far from the trap as it walks ticks (guess)
         val rocks =
-            (-CRAB_START..CRAB_START)
-                .flatMap { x -> (-CRAB_START..CRAB_START).map { z -> center.translate(x, z) } }
-                .filter { distance(it, center) == CRAB_START && !collision.isWalkBlocked(it) }
+            (-trap.walk..trap.walk)
+                .flatMap { x -> (-trap.walk..trap.walk).map { z -> center.translate(x, z) } }
+                .filter { distance(it, center) == trap.walk && !collision.isWalkBlocked(it) }
         val start = if (rocks.isEmpty()) center else rocks[random.of(rocks.size)]
         val crab = Npc(trap.site.crab, start)
         crab.spawnOwner = uid
         crab.visibleToOwnerOnly = true
-        npcRepo.add(crab, CRAB_WALK_TICKS + TRIGGER_TICKS + 1)
+        npcRepo.add(crab, trap.walk + TRIGGER_TICKS + 1)
         crab.anim(EMERGE_SEQ)
         crab.walkTo(routes, center)
         return crab.uid
@@ -266,7 +267,12 @@ constructor(
         Triggered,
     }
 
-    internal class Trap(val site: Site, val varbit: VarBitType, val loc: LocInfo)
+    internal class Trap(val site: Site, spot: Spot, val loc: LocInfo) {
+        val varbit: VarBitType = spot.varbit
+        val walk: Int = spot.walk
+    }
+
+    internal class Spot(val loc: String, val varbit: VarBitType, val walk: Int)
 
     internal class Pending(val trap: Trap, var next: Int) {
         var stage: Stage = Stage.Waiting
@@ -274,8 +280,8 @@ constructor(
     }
 
     internal class Site(row: HunterCrabTrapsRow) {
-        val varbits: Map<String, VarBitType> =
-            row.locs.associate { it.gameval to checkNotNull(ServerCacheManager.getVarbit(it.multiVarBit)) }
+        val spots: List<Spot> =
+            row.locs.map { (loc, walk) -> Spot(loc.gameval, checkNotNull(ServerCacheManager.getVarbit(loc.multiVarBit)), walk) }
         val crab: String = row.crabGameval
         val catches: Map<Int, String> = row.catches.associate { it.t1 to it.t0.internalName }
         val crabs: RSWeightedTable<Player, DropRollItem> = CrabTrapDropTables.crabs(catches.values)
@@ -307,7 +313,7 @@ constructor(
         const val EMPTY_SEQ = "seq.human_pickupfloor"
         const val TRIGGER_SEQ = "seq.hunting_crab01_trap01_triggered"
 
-        // UNVERIFIED: the crab's two animations (their names in the cache)
+        // UNVERIFIED: the crab's two animations, the second as the lid falls (their names in the cache)
         const val EMERGE_SEQ = "seq.hunting_crab_spawn"
         const val CAUGHT_SEQ = "seq.hunting_crab_trap_success"
 
@@ -323,13 +329,13 @@ constructor(
         // UNVERIFIED: how long building takes (guess)
         const val BUILD_TICKS = 4
         val NAILS_NEEDED: Int get() = ROW.nailsNeeded
-        const val EMPTY_TICKS = 1
         const val REBAIT_TICKS = 4
+
+        // UNVERIFIED: both for blue and rainbow crabs, whose traps move as the red ones' do (only those are recorded)
+        const val EMPTY_TICKS = 1
+        const val TRIGGER_TICKS = 3
 
         // UNVERIFIED: how far a player may leave a baited trap (guess)
         const val LEAVE_RANGE = 30
-        const val CRAB_WALK_TICKS = 3
-        const val TRIGGER_TICKS = 3
-        const val CRAB_START = 3
     }
 }

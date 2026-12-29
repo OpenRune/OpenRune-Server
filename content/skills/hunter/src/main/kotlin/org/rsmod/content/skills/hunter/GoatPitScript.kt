@@ -69,6 +69,7 @@ constructor(
         onOpLoc1(SPIKES_SUPPLY) { takeSpikes(1) }
         onOpLoc2(SPIKES_SUPPLY) { takeSpikes(5) }
         onOpLoc3(SPIKES_SUPPLY) { takeSpikes(10) }
+        // UNVERIFIED: the prompt (recorded elsewhere, not at this pile)
         onOpLoc4(SPIKES_SUPPLY) { takeSpikes(countDialog("Enter amount:")) }
         onOpLoc1(PROD_SUPPLY) { takeProd() }
         onOpHeld2(PROD) { invEquip(it.slot).let { result -> if (result is HeldEquipResult.Fail) result.messages.forEach(::mes) } }
@@ -84,6 +85,7 @@ constructor(
     private fun spell(obj: String): MagicSpell =
         checkNotNull(spells.getObjSpell(checkNotNull(ServerCacheManager.getItem(obj))))
 
+    // UNVERIFIED: every expression in Geoff's talk (guess; the wiki has the lines)
     private suspend fun Dialogue.geoff() {
         when {
             vars[INTRODUCTION] == INTRO_NONE && vars[TRAPPED] == 0 -> geoffFirst()
@@ -202,11 +204,11 @@ constructor(
         invAdd(inv, SPIKES, count)
     }
 
-    private fun ProtectedAccess.takeProd() {
+    private suspend fun ProtectedAccess.takeProd() {
         if (!questDone()) return
         when {
-            PROD in inv || PROD in player.worn -> mes("You don't feel like you need another cattleprod.")
-            inv.freeSpace() == 0 -> mes("You don't have room to take a cattleprod.")
+            PROD in inv || PROD in player.worn -> objbox(PROD, "You don't feel like you need another cattleprod.")
+            inv.freeSpace() == 0 -> objbox(PROD, "You don't have room to take a cattleprod.")
             else -> {
                 invAdd(inv, PROD)
                 mes("You take a cattleprod.")
@@ -235,6 +237,7 @@ constructor(
             return
         }
         anim(LAY_SEQ)
+        // UNVERIFIED: the tick lining takes (guess; the animation lasts three)
         delay(1)
         if (vars[STATE] != EMPTY || invDel(inv, SPIKES).failure) return
         VarPlayerIntMapSetter.set(player, SPIKES_VARBIT, 1)
@@ -272,6 +275,7 @@ constructor(
             }
             lootTracker.track(player, RULES.lootSource, listOf(loot to 1))
             statAdvance(HUNTER, harvestXp(statBase(HUNTER)).toDouble())
+            // UNVERIFIED: the pet is rolled for each goat cleared (guess; the wiki has the rate alone)
             pets.rollSkillingPet(player, PET, HUNTER, PET_BASE)
             setInPit(vars[IN_PIT] - 1)
         }
@@ -330,7 +334,7 @@ constructor(
         }
         if (runes.attemptCast(player, spell).isFailure()) return
         faceEntitySquare(goat)
-        // UNVERIFIED: Dark Lure looks on a goat as it does on a monster (no recording)
+        // UNVERIFIED: Dark Lure looks on a goat as it does on a monster, and has no sound (no recording)
         anim(DarkLure.CAST_ANIM)
         spotanim(DarkLure.CAST_SPOTANIM)
         val travel = SpotanimType(DarkLure.TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))

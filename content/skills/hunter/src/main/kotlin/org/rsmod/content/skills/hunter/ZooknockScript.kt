@@ -31,6 +31,7 @@ class ZooknockScript : PluginScript() {
         onOpNpc1("npc.mm_zooknock_gs") { talk(it.npc) }
     }
 
+    // UNVERIFIED: every expression in Zooknock's talk (guess; the wiki has the lines)
     private suspend fun ProtectedAccess.talk(npc: Npc) = startDialogue(npc) { requests() }
 
     private suspend fun Dialogue.requests() {

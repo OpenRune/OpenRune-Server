@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.table.hunter.HunterCrabTrapsRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
@@ -30,16 +31,16 @@ class CrabTrapTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
         )
-    private val site by lazy { f.field<List<CrabTrapScript.Site>>(script, "sites").first() }
+    private val site = CrabTrapScript.Site(HunterCrabTrapsRow.getRow("dbrow.hunter_crab_trap_pandemonium"))
     private val loc = LocInfo(0, CoordGrid(3223, 3222, 0), LocEntity(0))
-    private val trap by lazy { CrabTrapScript.Trap(site, site.varbits.values.first(), loc) }
-    private val nails = CrabTrapScript.NAILS.first()
+    private val trap = CrabTrapScript.Trap(site, site.spots.single { it.loc == "loc.crab_trap_pandemonium_3" }, loc)
+    private val nails = "obj.nails_bronze"
 
     private fun materials() {
         f.player.statMap.setBaseLevel("stat.construction", 99)
         f.player.statMap.setCurrentLevel("stat.construction", 99)
-        f.player.inv[0] = InvObj(CrabTrapScript.HAMMERS.first(), 1)
-        f.player.inv[1] = InvObj(CrabTrapScript.SAWS.first(), 1)
+        f.player.inv[0] = InvObj("obj.hammer", 1)
+        f.player.inv[1] = InvObj("obj.poh_saw", 1)
         f.player.inv[2] = InvObj(CrabTrapScript.BUCKET, 1)
         f.player.inv[3] = InvObj(CrabTrapScript.PLANK, 1)
         f.player.inv[4] = InvObj(nails, 2)

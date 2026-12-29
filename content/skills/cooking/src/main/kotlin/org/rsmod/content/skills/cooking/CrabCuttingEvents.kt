@@ -25,6 +25,7 @@ class CrabCuttingEvents : PluginScript() {
             return
         }
         val raw = crab.input.internalName
+        // UNVERIFIED: cutting has no animation and no sound (guess)
         if (invReplace(inv, raw, 1, crab.output.internalName).failure) return
         statAdvance("stat.cooking", crab.xp.toDouble())
         // UNVERIFIED: message wording (guess)

@@ -122,6 +122,7 @@ constructor(
             return
         }
         if (invDel(inv, LETVEK, used).failure) return
+        // UNVERIFIED: the animation of baiting a tree (that of baiting a box trap)
         anim(HunterTrapScript.BAIT_SEQ)
         VarPlayerIntMapSetter.set(player, tree.status, 1)
         hunt(player).trees[tree] = coords
@@ -263,6 +264,7 @@ constructor(
         statAdvance(HUNTER, KILL_XP)
     }
 
+    // UNVERIFIED: the loot tracker is told nothing (guess; its sources in enum 4976 name no stymphike)
     private fun dropLoot(player: Player, bush: CoordGrid) {
         val beside = bush.translate(1, -1)
         val tile = if (player.coords == bush && !collision.isWalkBlocked(beside)) beside else bush
@@ -338,6 +340,6 @@ constructor(
 
         // UNVERIFIED: the ticks from the throw to the hit (guess)
         const val THROW_TICKS = 2
-        const val ALERT_TEXT = "!"
+        const val ALERT_TEXT = "<col=ff676e>!</col>"
     }
 }

@@ -49,12 +49,11 @@ class StymphikeTest {
             clock,
             npcs,
         )
-    private val npc by lazy {
+    private val npc =
         Npc(StymphikeScript.STYMPHIKE, f.player.coords.translate(4, 1)).apply {
             slotId = 1
             assignUid()
         }
-    }
     private val spear = StymphikeScript.MAKESHIFT_SPEAR
 
     private fun land(hidden: Boolean = true) {
@@ -71,7 +70,7 @@ class StymphikeTest {
         repeat(2) { f.run(script, "tick") }
     }
 
-    private val tiles by lazy { listOf(f.player.coords, f.player.coords.translate(1, -1)) }
+    private val tiles = listOf(f.player.coords, f.player.coords.translate(1, -1))
 
     private fun ground(obj: String) = tiles.flatMap { registry.findAll(it) }.filter { it.type == InvObj(obj, 1).id }.sumOf { it.count }
 

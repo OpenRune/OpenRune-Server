@@ -1,11 +1,13 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.types.BasType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
-import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -37,8 +39,8 @@ constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) 
         onOpLoc1("loc.mm2_secret_entrance_revealed") { climb("seq.human_pickupfloor", DUNGEON) }
         onOpLoc1("loc.mm2_secret_lair_exit") { climb("seq.human_reachforladder", JUNGLE_GRASS) }
         onOpLoc1("loc.mm2_maze_exit_rope") { climb("seq.human_reachforladder", MARIM) }
-        onOpLoc1("loc.mm2_monkeybars_start") { swing(BARS_SOUTH, BARS_NORTH, constants.em_face_north) }
-        onOpLoc1("loc.mm2_monkeybars_end") { swing(BARS_NORTH, BARS_SOUTH, constants.em_face_south) }
+        onOpLoc1("loc.mm2_monkeybars_start") { swing(BARS_SOUTH, BARS_NORTH) }
+        onOpLoc1("loc.mm2_monkeybars_end") { swing(BARS_NORTH, BARS_SOUTH) }
         onOpLoc1("loc.mm2_secret_lab_entrance") { enterLaboratory() }
         onOpLoc1("loc.mm2_secret_lab_exit") { telejump(PASSAGE) }
         onArea(TUNNELS) { wrench() }
@@ -69,26 +71,34 @@ constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) 
         telejump(LABORATORY_DOOR)
     }
 
-    private suspend fun ProtectedAccess.swing(start: CoordGrid, end: CoordGrid, direction: Int) {
+    private suspend fun ProtectedAccess.swing(start: CoordGrid, end: CoordGrid) {
         if (GREEGREE !in player.worn) {
             startDialogue { chatPlayer(neutral, REFUSED) }
             mes("A magical force prevents you from gripping the monkeybars.")
             return
         }
         if (coords != start) playerWalkWithMinDelay(start)
-        // UNVERIFIED: the ticks, animations and sounds (recorded on other monkeybars)
+        // UNVERIFIED: the ticks, the pose, the animations and the sounds (recorded on other monkeybars)
         mes("You manage to get a grip on the monkey bars.")
         anim("seq.human_monkeybars_on")
         soundSynth("synth.monkeybars_on")
-        delay(1)
-        val ticks = start.chebyshevDistance(end)
-        exactMove(start, end, delay1 = 0, delay2 = ticks * CLIENT_CYCLES, dir = direction)
-        anim("seq.human_monkeybars_walk")
-        soundSynth("synth.monkeybars_loop", loops = ticks)
-        delay(ticks)
+        val tiles = start.chebyshevDistance(end)
+        // UNVERIFIED: the loops for this length (the 13 recorded for 7 tiles, by the tile)
+        soundSynth("synth.monkeybars_loop", loops = tiles * 2 - 1, delay = LOOP_DELAY)
+        pose(ServerCacheManager.getBas("bas.monkeybars"))
+        try {
+            forcedWalk(end, tiles)
+            delay(1)
+        } finally {
+            pose(null)
+        }
         anim("seq.human_monkeybars_off")
         soundSynth("synth.monkeybars_off")
-        delay(1)
+    }
+
+    private fun ProtectedAccess.pose(bas: BasType?) {
+        player.bas = bas
+        player.rebuildAppearance()
     }
 
     private fun ProtectedAccess.wrench() {
@@ -100,18 +110,21 @@ constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) 
     }
 
     internal companion object {
+        // UNVERIFIED: how far the tunnels reach where no greegree can be held (the wiki names the monkeybars, not a tile)
         const val TUNNELS = "area.kruks_dungeon_tunnels"
         const val GREEGREES = "category.greegree"
 
-        // UNVERIFIED: the line's wording (the wiki quotes "wrench itself from your hands")
+        // UNVERIFIED: the line's wording (the wiki quotes "wrench itself from your hands"; off Ape Atoll another is recorded)
         const val WRENCHED = "The greegree wrenches itself from your hands."
         const val REFUSED = "It's as if a spell has been cast on them to keep away unwanted visitors."
         const val CLIMB_TICKS = 1
-        const val CLIENT_CYCLES = 30
+        const val LOOP_DELAY = 40
         val JUNGLE_GRASS = CoordGrid(2714, 2787, 0)
         val DUNGEON = CoordGrid(2510, 9174, 1)
         val BARS_SOUTH = CoordGrid(2504, 9189, 1)
         val BARS_NORTH = CoordGrid(2504, 9203, 1)
+
+        // UNVERIFIED: the tiles the passage leads to, each way (guess)
         val PASSAGE = CoordGrid(2510, 9212, 1)
         val LABORATORY_DOOR = CoordGrid(2911, 9094, 0)
         val MARIM = CoordGrid(2754, 2799, 0)

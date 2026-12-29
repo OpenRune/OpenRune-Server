@@ -2,3 +2,6 @@
 herbiboar_harvested = 63770
 herbiboar_route_length = 63771
 goat_pit_trapped = 65464
+
+[gamevals.bas]
+monkeybars = -1

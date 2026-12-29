@@ -29,11 +29,12 @@ class MonkeyTrapTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
             f.random,
             MapClock(100),
             mockk(relaxed = true),
         )
-    private val traps: HashMap<CoordGrid, MonkeyTrapScript.MonkeyTrap> by lazy { f.field(script, "traps") }
+    private val traps: HashMap<CoordGrid, MonkeyTrapScript.MonkeyTrap> = f.field(script, "traps")
     private val boulder = LocInfo(0, CoordGrid(3223, 3222, 0), LocEntity(0))
 
     private fun place() =

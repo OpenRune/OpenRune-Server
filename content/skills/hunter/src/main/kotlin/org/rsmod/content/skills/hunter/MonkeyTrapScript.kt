@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCMType
 import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlin.math.max
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
@@ -13,6 +14,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.walkTo
 import org.rsmod.api.script.onAreaExit
@@ -24,6 +26,8 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.table.QuestRow
 import org.rsmod.api.table.hunter.HunterMonkeyTrapRow
 import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.content.skills.hunter.DeadfallScript.Companion.FIRST_LURE_TICKS
+import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.ATTEMPT_TICKS
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.COLLAPSE_TICKS
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.catchChance256
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
@@ -50,6 +54,7 @@ constructor(
     private val locRepo: LocRepository,
     private val lootTracker: HunterLootTracker,
     private val npcRepo: NpcRepository,
+    private val worldRepo: WorldRepository,
     private val routes: RouteFactory,
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
@@ -69,6 +74,7 @@ constructor(
         onOpLoc2(SET) { own(it.loc.coords)?.let { mes("This monkey trap hasn't caught anything yet.") } }
         onOpLoc1(FULL) { own(it.loc.coords)?.let { trap -> check(trap) } }
         onOpLoc1(FULL_MIRRORED) { own(it.loc.coords)?.let { trap -> check(trap) } }
+        // UNVERIFIED: who leaves the laboratory or logs out is off the gorilla (guess)
         onAreaExit(LABORATORY) { dismount() }
         onPlayerSoftTimer(TIMER) { player.tick() }
         onPlayerLogout {
@@ -134,15 +140,18 @@ constructor(
         traps[boulder.coords] = trap
         replace(trap, SETTING)
         player.softTimer(TIMER, 1)
+        // UNVERIFIED: the ticks, the line, the timer and the sound of setting the trap (those of a deadfall)
+        arriveDelay()
+        mes("You begin setting up a trap.", ChatType.Spam)
         anim(SET_SEQ)
         delay(SET_TICKS)
-        if (traps[boulder.coords] !== trap || invDel(inv, BANANA).failure) {
+        if (traps[boulder.coords] !== trap) return
+        if (invDel(inv, BANANA).failure) {
             clear(trap)
             return
         }
-        replace(trap, SET)
-        // UNVERIFIED: message wording (guess)
-        mes("You set up the monkey trap.", ChatType.Spam)
+        HunterTrapScript.overlayTimer(player, replace(trap, SET), HunterTrapScript.SET_COLOUR)
+        soundSynth(DeadfallScript.SET_SYNTH)
         trap.state = State.Set
         trap.stateCycle = clock.cycle
     }
@@ -152,7 +161,8 @@ constructor(
         hold(trap)
         replace(trap, UNSETTING)
         anim(DISMANTLE_SEQ)
-        delay(SET_TICKS)
+        // UNVERIFIED: the ticks of taking the trap down (those of a deadfall)
+        delay(DeadfallScript.CHECK_TICKS)
         if (traps[trap.boulder.coords] !== trap) return
         clear(trap)
         // UNVERIFIED: message wording (the deadfall's line)
@@ -170,7 +180,8 @@ constructor(
         hold(trap)
         replace(trap, if (trap.mirrored) CHECKING_MIRRORED else CHECKING)
         anim(CHECK_SEQ)
-        delay(SET_TICKS)
+        // UNVERIFIED: the ticks and the sound of a check (those of a deadfall)
+        delay(DeadfallScript.CHECK_TICKS)
         if (traps[trap.boulder.coords] !== trap) return
         if (invAdd(inv, tail).failure) {
             // UNVERIFIED: refusal wording (the line of other activities)
@@ -180,6 +191,7 @@ constructor(
         }
         clear(trap)
         statAdvance(HUNTER, XP)
+        soundSynth(DeadfallScript.CHECK_SYNTH)
         // UNVERIFIED: message wording (the deadfall's line)
         mes("You dismantle the trap.", ChatType.Spam)
         if (tail == PERFECT) {
@@ -193,9 +205,9 @@ constructor(
     }
 
     private fun hold(trap: MonkeyTrap) {
+        release(trap)
         trap.state = State.Held
         trap.stateCycle = clock.cycle
-        trap.lure = null
     }
 
     private fun settle(trap: MonkeyTrap, state: State, loc: String) {
@@ -224,26 +236,24 @@ constructor(
         }
         for (trap in own) {
             val age = now - trap.stateCycle
-            // UNVERIFIED: how long the trap stands (recorded for a deadfall)
             when (trap.state) {
                 State.Setting, State.Held -> if (age > COLLAPSE_TICKS) clear(trap)
                 State.Set -> {
                     val lure = trap.lure
                     when {
                         lure != null -> approach(trap, lure, now)
-                        age > COLLAPSE_TICKS -> {
-                            clear(trap)
-                            // UNVERIFIED: message wording (the deadfall's line)
-                            mes("The monkey trap that you constructed has collapsed.")
-                        }
-                        age >= ATTEMPT_START -> lure(trap)
+                        // UNVERIFIED: how long the trap stands (that of a deadfall, from Leagues captures only)
+                        age > COLLAPSE_TICKS -> collapse(trap)
+                        // UNVERIFIED: the first try and every third tick after it (those of a deadfall)
+                        age >= FIRST_LURE_TICKS && (age - FIRST_LURE_TICKS) % ATTEMPT_TICKS == 0 -> lure(trap)
                     }
                 }
-                State.Trapping -> if (age >= SETTLE_TICKS) settle(trap, State.Full, if (trap.mirrored) FULL_MIRRORED else FULL)
-                // UNVERIFIED: a failed trap is a boulder again and its banana is gone (guess)
-                State.Failing -> if (age >= SETTLE_TICKS) clear(trap)
-                // UNVERIFIED: a tail left in the trap is lost when it collapses (as with other traps)
-                State.Full -> if (age >= COLLAPSE_TICKS) clear(trap)
+                // UNVERIFIED: the ticks to a full trap and to a boulder again (those of a deadfall), and no sound as it is full (guess)
+                State.Trapping -> if (age >= DeadfallScript.SETTLE_TICKS) settle(trap, State.Full, if (trap.mirrored) FULL_MIRRORED else FULL)
+                // UNVERIFIED: the banana of a failed trap is gone (guess)
+                State.Failing -> if (age >= DeadfallScript.FAILING_TICKS) clear(trap)
+                // UNVERIFIED: a tail left in the trap is lost when it collapses, after the ticks of a deadfall (Leagues captures only)
+                State.Full -> if (age >= COLLAPSE_TICKS) collapse(trap)
             }
         }
     }
@@ -251,48 +261,63 @@ constructor(
     private fun lure(trap: MonkeyTrap) {
         val center = trap.boulder.coords
         val monkey = MONKEY.asRSCM(RSCMType.NPC)
+        // UNVERIFIED: the nearest monkey is lured, from as far as a deadfall lures (guess)
         val npc =
             npcRepo
                 .findAll(ZoneKey.from(center), zoneRadius = 1)
                 .filter { it.id == monkey && it.transmog == null && it.isSlotAssigned && it.isVisible }
-                .filter { distance(it.coords, center) <= LURE_RANGE && traps.values.none { t -> t.lure?.npc == it.uid } }
+                .filter { distance(it.coords, center) <= DeadfallScript.LURE_RANGE && traps.values.none { t -> t.lure?.npc == it.uid } }
                 .minByOrNull { distance(it.coords, center) } ?: return
+        // UNVERIFIED: the monkey comes to the nearest tile along the boulder (guess)
         val side = sideTiles(trap).filter { !collision.isWalkBlocked(it) }.minByOrNull { distance(it, npc.coords) } ?: return
-        trap.lure = Lure(npc.uid, side, clock.cycle)
-        npc.walkTo(routes, side)
+        val lure = Lure(npc.uid, side, clock.cycle)
+        trap.lure = lure
+        npc.noneMode()
+        // UNVERIFIED: the ticks a monkey stands at the trap before it is caught or missed (those of a deadfall)
+        if (npc.coords == side) lure.ready = max(clock.cycle + 1, npc.lastMovement + DeadfallScript.STILL_TICKS) else npc.walkTo(routes, side)
     }
 
     private fun Player.approach(trap: MonkeyTrap, lure: Lure, now: Int) {
         val npc = lure.npc.resolve(npcList)
-        if (npc == null || !npc.isVisible) {
-            trap.lure = null
+        if (npc == null || !npc.isVisible || (lure.ready == 0 && now - lure.started > DeadfallScript.APPROACH_TIMEOUT)) {
+            release(trap)
             return
         }
-        if (lure.ready == 0) {
-            if (npc.coords == lure.side) {
-                npc.faceSquare(trap.boulder.coords, trap.width, trap.length)
-                npc.anim(EAT_SEQ)
-                lure.ready = now
-            } else if (now - lure.started > APPROACH_TIMEOUT) {
-                trap.lure = null
+        when {
+            lure.ready == 0 -> if (npc.coords == lure.side) lure.ready = now + DeadfallScript.ARRIVE_TICKS else npc.walkTo(routes, lure.side)
+            now < lure.ready -> return
+            lure.caught -> {
+                trap.mirrored = if (trap.width >= trap.length) lure.side.z < trap.boulder.coords.z else lure.side.x < trap.boulder.coords.x
+                spring(trap, if (trap.mirrored) TRAPPING_MIRRORED else TRAPPING, State.Trapping)
+                shedTail(npc, 0)
+                regrowing += Regrowth(npc.uid, now + REGROW_TICKS)
             }
-            return
+            else -> {
+                npc.faceSquare(trap.boulder.coords, trap.width, trap.length)
+                lure.caught = random.of(256) < catchChance(this)
+                npc.anim(if (lure.caught) EAT_AND_PANIC_SEQ else PANIC_SEQ)
+                if (!lure.caught) spring(trap, FAILING, State.Failing)
+            }
         }
-        if (now - lure.ready < 1) return
+    }
+
+    private fun spring(trap: MonkeyTrap, loc: String, state: State) {
+        release(trap)
+        settle(trap, state, loc)
+        // UNVERIFIED: the sound of the falling boulder (that of a deadfall)
+        worldRepo.soundArea(trap.boulder.coords, DeadfallScript.DEADFALL_SYNTH)
+    }
+
+    private fun release(trap: MonkeyTrap) {
+        val npc = trap.lure?.npc?.resolve(npcList)
         trap.lure = null
-        trap.stateCycle = now
-        if (random.of(256) < catchChance(this)) {
-            trap.mirrored = if (trap.width >= trap.length) lure.side.z < trap.boulder.coords.z else lure.side.x < trap.boulder.coords.x
-            replace(trap, if (trap.mirrored) TRAPPING_MIRRORED else TRAPPING)
-            trap.state = State.Trapping
-            npc.anim(EAT_AND_PANIC_SEQ)
-            shedTail(npc, 0)
-            regrowing += Regrowth(npc.uid, now + REGROW_TICKS)
-        } else {
-            replace(trap, FAILING)
-            trap.state = State.Failing
-            npc.anim(PANIC_SEQ)
-        }
+        if (npc != null && npc.isSlotAssigned) npc.defaultMode()
+    }
+
+    private fun Player.collapse(trap: MonkeyTrap) {
+        clear(trap)
+        // UNVERIFIED: message wording (the deadfall's line)
+        mes("The monkey trap that you constructed has collapsed.")
     }
 
     private fun sideTiles(trap: MonkeyTrap): List<CoordGrid> {
@@ -308,14 +333,16 @@ constructor(
         npc.transmog(ROW.shedTails[stage], REGROW_TICKS * (ROW.shedTails.size - stage))
     }
 
-    private fun replace(trap: MonkeyTrap, internal: String) {
+    private fun replace(trap: MonkeyTrap, internal: String): LocInfo {
         val b = trap.boulder
-        locRepo.add(LocInfo(b.layer, b.coords, LocEntity(internal.asRSCM(RSCMType.LOC), b.shapeId, b.angleId)), Int.MAX_VALUE)
+        val loc = LocInfo(b.layer, b.coords, LocEntity(internal.asRSCM(RSCMType.LOC), b.shapeId, b.angleId))
+        locRepo.add(loc, Int.MAX_VALUE)
+        return loc
     }
 
     private fun clear(trap: MonkeyTrap) {
         traps.remove(trap.boulder.coords)
-        trap.lure = null
+        release(trap)
         locRepo.add(trap.boulder, Int.MAX_VALUE)
     }
 
@@ -330,6 +357,7 @@ constructor(
 
     internal class Lure(val npc: NpcUid, val side: CoordGrid, val started: Int) {
         var ready: Int = 0
+        var caught: Boolean = false
     }
 
     internal class Regrowth(val npc: NpcUid, var next: Int) {
@@ -374,11 +402,10 @@ constructor(
         const val CHECKING = "loc.hunting_monkeytrap_checking_0"
         const val CHECKING_MIRRORED = "loc.hunting_monkeytrap_checking_1"
 
-        // UNVERIFIED: the animations of the rider and the monkey (their names in the cache)
+        // UNVERIFIED: the animations of the rider and the monkey, and when each plays (their names in the cache)
         const val SET_SEQ = "seq.kruk_tortured_ape_deadfall"
         const val DISMANTLE_SEQ = "seq.kruk_tortured_ape_deadfall_reverse"
         const val CHECK_SEQ = "seq.kruk_tortured_ape_deadfall_check"
-        const val EAT_SEQ = "seq.mm2_hunter_maniacal_monkey_eat"
         const val PANIC_SEQ = "seq.mm2_hunter_maniacal_monkey_panic"
         const val EAT_AND_PANIC_SEQ = "seq.mm2_hunter_maniacal_monkey_eat_and_panic"
         const val PERFECT = "obj.ballista_rope"
@@ -388,12 +415,7 @@ constructor(
         val LOW: Int get() = ROW.low
         val HIGH: Int get() = ROW.high
 
-        // UNVERIFIED: how long setting, checking and settling take, and from how far and how soon a monkey comes (guess)
-        const val SET_TICKS = 2
-        const val SETTLE_TICKS = 2
-        const val ATTEMPT_START = 8
-        const val APPROACH_TIMEOUT = 8
-        const val LURE_RANGE = 6
+        const val SET_TICKS = 1
         val REGROW_TICKS: Int get() = ROW.regrowTicks
 
         fun catchChance(player: Player): Int =

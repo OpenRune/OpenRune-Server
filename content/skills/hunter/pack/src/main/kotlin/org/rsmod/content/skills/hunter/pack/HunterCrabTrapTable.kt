@@ -23,7 +23,7 @@ object HunterCrabTrapTable {
 
     private class Site(
         val row: String,
-        val locs: List<String>,
+        val locs: List<Pair<String, Int>>,
         val crab: String,
         val catches: List<Pair<String, Int>>,
         val level: Int,
@@ -42,11 +42,11 @@ object HunterCrabTrapTable {
                 row = "dbrow.hunter_crab_trap_pandemonium",
                 locs =
                     listOf(
-                        "loc.crab_trap_pandemonium_1",
-                        "loc.crab_trap_pandemonium_2",
-                        "loc.crab_trap_pandemonium_3",
-                        "loc.crab_trap_pandemonium_4",
-                        "loc.crab_trap_pandemonium_5",
+                        "loc.crab_trap_pandemonium_1" to 3,
+                        "loc.crab_trap_pandemonium_2" to 3,
+                        "loc.crab_trap_pandemonium_3" to 4,
+                        "loc.crab_trap_pandemonium_4" to 3,
+                        "loc.crab_trap_pandemonium_5" to 4,
                     ),
                 crab = "npc.red_crab",
                 catches = listOf("obj.red_crab" to 3),
@@ -61,13 +61,14 @@ object HunterCrabTrapTable {
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_great_conch_north",
+                // UNVERIFIED: the 3 tiles and ticks a crab walks to each trap (guess; no recording has these traps)
                 locs =
                     listOf(
-                        "loc.crab_trap_great_conch_north_1",
-                        "loc.crab_trap_great_conch_north_2",
-                        "loc.crab_trap_great_conch_north_3",
-                        "loc.crab_trap_great_conch_north_4",
-                        "loc.crab_trap_great_conch_north_5",
+                        "loc.crab_trap_great_conch_north_1" to 3,
+                        "loc.crab_trap_great_conch_north_2" to 3,
+                        "loc.crab_trap_great_conch_north_3" to 3,
+                        "loc.crab_trap_great_conch_north_4" to 3,
+                        "loc.crab_trap_great_conch_north_5" to 3,
                     ),
                 crab = "npc.blue_crab",
                 catches = listOf("obj.blue_crab" to 3),
@@ -82,13 +83,14 @@ object HunterCrabTrapTable {
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_great_conch_east",
+                // UNVERIFIED: the 3 tiles and ticks a crab walks to each trap (guess; no recording has these traps)
                 locs =
                     listOf(
-                        "loc.crab_trap_great_conch_east_1",
-                        "loc.crab_trap_great_conch_east_2",
-                        "loc.crab_trap_great_conch_east_3",
-                        "loc.crab_trap_great_conch_east_4",
-                        "loc.crab_trap_great_conch_east_5",
+                        "loc.crab_trap_great_conch_east_1" to 3,
+                        "loc.crab_trap_great_conch_east_2" to 3,
+                        "loc.crab_trap_great_conch_east_3" to 3,
+                        "loc.crab_trap_great_conch_east_4" to 3,
+                        "loc.crab_trap_great_conch_east_5" to 3,
                     ),
                 crab = "npc.blue_crab",
                 catches = listOf("obj.blue_crab" to 3),
@@ -103,13 +105,14 @@ object HunterCrabTrapTable {
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_crown_jewel",
+                // UNVERIFIED: the 3 tiles and ticks a crab walks to each trap (guess; no recording has these traps)
                 locs =
                     listOf(
-                        "loc.crab_trap_crown_jewel_1",
-                        "loc.crab_trap_crown_jewel_2",
-                        "loc.crab_trap_crown_jewel_3",
-                        "loc.crab_trap_crown_jewel_4",
-                        "loc.crab_trap_crown_jewel_5",
+                        "loc.crab_trap_crown_jewel_1" to 3,
+                        "loc.crab_trap_crown_jewel_2" to 3,
+                        "loc.crab_trap_crown_jewel_3" to 3,
+                        "loc.crab_trap_crown_jewel_4" to 3,
+                        "loc.crab_trap_crown_jewel_5" to 3,
                     ),
                 // UNVERIFIED: the crab that comes is of this variety whichever is caught (guess)
                 crab = "npc.rainbow_crab_a",
@@ -126,7 +129,7 @@ object HunterCrabTrapTable {
 
     fun crabTraps() =
         dbTable("dbtable.hunter_crab_traps", serverOnly = true) {
-            column("locs", LOCS, VarType.LOC)
+            column("locs", LOCS, VarType.LOC, VarType.INT)
             column("crab", CRAB, VarType.NPC)
             column("catches", CATCHES, VarType.OBJ, VarType.INT)
             column("level", LEVEL, VarType.INT)
@@ -141,7 +144,7 @@ object HunterCrabTrapTable {
 
             for (s in SITES) {
                 row(s.row) {
-                    column(LOCS, s.locs.map { ConstantProvider.getMapping(it) })
+                    column(LOCS, s.locs.flatMap { (loc, walk) -> listOf(ConstantProvider.getMapping(loc), walk) })
                     columnRSCM(CRAB, s.crab)
                     column(CATCHES, s.catches.flatMap { (obj, state) -> listOf(ConstantProvider.getMapping(obj), state) })
                     column(LEVEL, s.level)
