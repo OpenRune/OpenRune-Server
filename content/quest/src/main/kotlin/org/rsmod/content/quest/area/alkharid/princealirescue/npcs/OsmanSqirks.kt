@@ -11,7 +11,8 @@ public var Player.isAfterSqirks: Boolean by boolVarBit("varbit.osman_want_pomes"
     private set
 
 internal suspend fun Dialogue.offerSqirkTalk() {
-    val talk = menu(ABOUT_SQIRKS to true, "I need to go." to false)
+    val opening = if (player.isAfterSqirks) ABOUT_SQIRKS else OFFER_HELP
+    val talk = menu(opening to true, "I need to go." to false)
     when {
         !talk -> {
             chatPlayer(neutral, "I need to go.")
@@ -19,7 +20,8 @@ internal suspend fun Dialogue.offerSqirkTalk() {
         }
         SorceressGardenRow.all().any { it.juice.internalName in player.inv } -> handInJuice()
         else -> {
-            chatPlayer(neutral, ABOUT_SQIRKS)
+            // UNVERIFIED: that Osman takes questions right after an offer of help.
+            chatPlayer(if (player.isAfterSqirks) neutral else quiz, opening)
             answerQuestions()
         }
     }
@@ -162,6 +164,7 @@ private enum class Question {
     Juice,
 }
 
+private const val OFFER_HELP = "Is there anything I can help you with?"
 private const val ABOUT_SQIRKS = "I'd like to talk about sq'irks."
 private const val ANOTHER_QUESTION = "I've another question about sq'irks."
 private const val THANKS = "Thanks for the information."

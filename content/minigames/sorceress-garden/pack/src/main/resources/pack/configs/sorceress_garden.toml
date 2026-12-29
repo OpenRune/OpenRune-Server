@@ -1,7 +1,4 @@
-# The patrols are the tiles that these RuneLite plugins expect the elementals on:
-# winter-garden-helper, spring-garden-helper and one-click-summer-garden.
-# UNVERIFIED: the patrols of the autumn garden. They run the full length of the paths that the wiki
-# describes.
+# UNVERIFIED: the patrols of the autumn garden were only seen on a Leagues world.
 
 [[npc]]
 id = "npc.100_osman_winter_elemental_1"
@@ -308,7 +305,7 @@ attackRange = 10
 maxRange = 64
 
 [[npc.waypoints]]
-destination = { x = 2900, z = 5448, level = 0 }
+destination = { x = 2900, z = 5450, level = 0 }
 
 [[npc.waypoints]]
 destination = { x = 2900, z = 5455, level = 0 }
@@ -365,7 +362,7 @@ maxRange = 64
 destination = { x = 2917, z = 5457, level = 0 }
 
 [[npc.waypoints]]
-destination = { x = 2903, z = 5457, level = 0 }
+destination = { x = 2904, z = 5457, level = 0 }
 
 [[npc]]
 id = "npc.100_osman_autumn_elemental_6"
@@ -508,3 +505,26 @@ destination = { x = 2923, z = 5495, level = 0 }
 
 [[npc.waypoints]]
 destination = { x = 2921, z = 5495, level = 0 }
+
+# UNVERIFIED: both flights were only seen on a Leagues world.
+[[projectile]]
+isServerOnly = true
+id = "projanim.sorceress_garden_elemental_curse"
+startHeight = 31
+endHeight = 31
+delay = 61
+angle = 16
+lengthAdjustment = -15
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.sorceress_garden_apprentice_curse"
+startHeight = 31
+endHeight = 31
+delay = 61
+angle = 16
+lengthAdjustment = 39
+progress = 128
+stepMultiplier = 0

@@ -53,7 +53,7 @@ class SorceressScript : PluginScript() {
         )
     }
 
-    // UNVERIFIED: the effects and the exact tile, the wiki only says outside of her house.
+    // UNVERIFIED: the effects and the exact tile outside of her house.
     private suspend fun Dialogue.throwOut() {
         npc?.say("Be gone, intruder!")
         npc?.spotanim("spotanim.curse_casting", height = 92)

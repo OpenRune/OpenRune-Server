@@ -19,7 +19,7 @@ class HarvestTest {
             fillInv(freeSlots = 1)
             pick(garden.tree.internalName)
             assertEquals(1, player.inv.count(garden.fruit.internalName))
-            assertEquals(garden.landing, player.coords)
+            assertEquals(CENTRAL_GARDEN, player.coords)
             assertEquals(30.0, farmingXp())
 
             pick(garden.tree.internalName)
@@ -35,7 +35,7 @@ class HarvestTest {
             for ((picks, freeSlots) in listOf(1, 0).withIndex()) {
                 pick(garden.herbs.internalName)
                 assertEquals(freeSlots, player.inv.freeSpace())
-                assertEquals(garden.landing, player.coords)
+                assertEquals(CENTRAL_GARDEN, player.coords)
                 assertEquals(50.0 * (picks + 1), farmingXp())
             }
 
@@ -53,7 +53,7 @@ class HarvestTest {
     private fun GameTestScope.pick(plant: String) {
         player.placeAt(BESIDE_PLANT)
         player.opLoc1(placeMapLoc(PLANT, plant))
-        advance(ticks = 5)
+        advance(ticks = 8)
     }
 
     private fun GameTestScope.farmingXp(): Double = player.statMap.getFineXP("stat.farming") / 10.0
@@ -68,5 +68,6 @@ class HarvestTest {
     private companion object {
         val PLANT = CoordGrid(2891, 5475)
         val BESIDE_PLANT = PLANT.translateZ(-1)
+        val CENTRAL_GARDEN = CoordGrid(2911, 5470)
     }
 }

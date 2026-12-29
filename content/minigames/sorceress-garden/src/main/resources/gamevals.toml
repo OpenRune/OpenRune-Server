@@ -10,3 +10,7 @@ sorceress_garden_summer = 63502
 [gamevals.queue]
 sorceress_garden_caught = 65509
 sorceress_garden_squeeze = 65508
+
+[gamevals.projanim]
+sorceress_garden_elemental_curse = 65520
+sorceress_garden_apprentice_curse = 65519

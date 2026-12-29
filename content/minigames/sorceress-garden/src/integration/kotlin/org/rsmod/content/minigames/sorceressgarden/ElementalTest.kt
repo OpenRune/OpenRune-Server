@@ -4,7 +4,6 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.types.NpcMode
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -21,31 +20,42 @@ class ElementalTest {
     @Test
     fun GameTestState.`elementals catch intruders up to three tiles ahead of them`() =
         runElementalTest {
-            for ((x, z) in listOf(0 to 0, 1 to 0, 3 to 0)) {
-                sneakBeside(x, z)
-                assertTrue(isSpotted(ticks = 5)) { "Not spotted at $x, $z" }
-                assertEquals(garden.landing, player.coords) { "Not caught at $x, $z" }
+            for (x in 1..3) {
+                sneakBeside(x, 0)
+                advance()
+                assertTrue(player.isDelayed) { "Not caught at $x" }
+                assertEquals(POST, elemental.coords)
+                assertNotEquals(NpcMode.ApPlayer1, elemental.mode)
+
+                advance(ticks = 2)
+                assertTrue(SPOTTED in client.mapOf(MessageGame::message))
+                assertEquals(POST.translateX(x), player.coords)
+                advance(ticks = 2)
+                assertEquals(garden.landing, player.coords)
+                advance()
             }
             for ((x, z) in listOf(4 to 0, 1 to 1, 0 to 1, 0 to -1, -1 to 0)) {
                 sneakBeside(x, z)
-                assertFalse(isSpotted(ticks = 5)) { "Spotted at $x, $z" }
+                advance(ticks = 5)
                 assertEquals(POST.translate(x, z), player.coords) { "Caught at $x, $z" }
             }
         }
 
     @Test
-    fun GameTestState.`intruders who got behind a hedge are chased until they are seen again`() =
+    fun GameTestState.`intruders an elemental ran into are chased until it sees them`() =
         runElementalTest {
-            sneakBeside(2, 0)
-            advance(ticks = 2)
+            sneakBeside(0, 0)
+            advance()
+            assertEquals(NpcMode.ApPlayer1, elemental.mode)
+
             player.placeAt(BEHIND_HEDGE)
-            assertTrue(isSpotted(ticks = 10))
+            advance(ticks = 10)
             assertEquals(BEHIND_HEDGE, player.coords)
             assertEquals(NpcMode.ApPlayer1, elemental.mode)
-            assertEquals(POST.translateX(4), elemental.coords)
+            assertNotEquals(POST, elemental.coords)
 
             player.placeAt(POST)
-            advance(ticks = 5)
+            advance(ticks = 10)
             assertEquals(garden.landing, player.coords)
             assertNotEquals(NpcMode.ApPlayer1, elemental.mode)
         }
@@ -56,17 +66,13 @@ class ElementalTest {
     /** Places the player beside an elemental that just took a step to the east. */
     private fun GameTestScope.sneakBeside(x: Int, z: Int) {
         elemental.resetMode()
+        elemental.telejump(BEHIND_HEDGE)
+        player.placeAt(POST.translate(x, z))
+        // Players can only be found where they were at the end of a tick.
+        advance()
         elemental.telejump(POST)
         elemental.lastProcessedCoord = POST.translateX(-1)
-        player.placeAt(POST.translate(x, z))
     }
-
-    private fun GameTestScope.isSpotted(ticks: Int): Boolean =
-        List(ticks) {
-                advance()
-                SPOTTED in client.mapOf(MessageGame::message)
-            }
-            .any { it }
 
     private fun GameTestState.runElementalTest(body: GameTestScope.() -> Unit) =
         runGameTest(ElementalScript::class) {

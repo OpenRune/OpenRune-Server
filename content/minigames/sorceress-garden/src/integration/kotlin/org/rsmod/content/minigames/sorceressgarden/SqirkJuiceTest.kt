@@ -21,18 +21,20 @@ class SqirkJuiceTest {
     @Test
     fun GameTestState.`fruits are squeezed for as long as there is enough for a glass`() =
         runGameTest(SqirkJuiceScript::class) {
-            carry(PESTLE to 1, GLASS to 3, SUMMER_SQIRK to 5)
+            carry(PESTLE to 1, GLASS to 6, SUMMER_SQIRK to 11)
 
             useOnPestle(SUMMER_SQIRK)
-            advance()
-            assertEquals(1, player.inv.count(SUMMER_JUICE))
-            advance(ticks = 8)
+            val glasses =
+                List(12) {
+                    advance()
+                    player.inv.count(SUMMER_JUICE)
+                }
 
-            assertEquals(2, player.inv.count(SUMMER_JUICE))
+            assertEquals(listOf(1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5), glasses)
             assertEquals(1, player.inv.count(SUMMER_SQIRK))
             assertEquals(1, player.inv.count(GLASS))
             assertEquals(1, player.inv.count(PESTLE))
-            assertEquals(10.0, player.statMap.getFineXP("stat.cooking") / 10.0)
+            assertEquals(25.0, player.statMap.getFineXP("stat.cooking") / 10.0)
         }
 
     @Test

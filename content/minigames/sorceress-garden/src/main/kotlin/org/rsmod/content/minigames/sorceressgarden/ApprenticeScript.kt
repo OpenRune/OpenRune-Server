@@ -3,8 +3,8 @@ package org.rsmod.content.minigames.sorceressgarden
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hook.TeleportType
-import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.content.other.pets.PetFollowers
@@ -18,7 +18,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 /** Whether the apprentice cast the spell before, and does so without being talked into it. */
 private var Player.knowsApprentice by boolVarBit("varbit.osman_apprentice")
 
-class ApprenticeScript @Inject constructor(private val followers: PetFollowers) : PluginScript() {
+class ApprenticeScript
+@Inject
+constructor(private val followers: PetFollowers, private val worldRepo: WorldRepository) :
+    PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(APPRENTICE) {
             startDialogue(it.npc) { if (player.knowsApprentice) askAgain() else meet() }
@@ -162,8 +165,8 @@ class ApprenticeScript @Inject constructor(private val followers: PetFollowers) 
         teleport()
     }
 
-    // UNVERIFIED: the effects and their timing are those of the runecrafting teleport, which the
-    // wizards cast with nearly the same words.
+    // UNVERIFIED: the spelling of the spell, the effects and their timing were only seen on a Leagues
+    // world.
     private suspend fun Dialogue.teleport() {
         val apprentice = checkNotNull(npc)
         if (followers.hasFollower(player)) {
@@ -174,19 +177,22 @@ class ApprenticeScript @Inject constructor(private val followers: PetFollowers) 
             )
             return
         }
-        apprentice.say("Seventior Disthinte Molesko!")
-        apprentice.spotanim("spotanim.curse_casting", height = 92)
-        player.soundSynth("synth.curse_cast_and_fire")
-        delay(2)
-        access.spotanim("spotanim.curse_impact", delay = 15, height = 124)
-        player.soundSynth("synth.curse_hit", delay = 15)
+        access.ifClose()
+        apprentice.say("Senventior Disthinte Molesko!")
         delay(1)
+        apprentice.spotanim("spotanim.curse_casting", height = 92)
+        worldRepo.soundArea(apprentice, "synth.curse_cast_and_fire", radius = SOUND_RADIUS)
+        val impact =
+            worldRepo.curse(apprentice, player, "projanim.sorceress_garden_apprentice_curse")
+        worldRepo.soundArea(player, "synth.curse_hit", delay = impact, radius = SOUND_RADIUS)
+        delay(3)
         player.knowsApprentice = true
         access.telejump(CENTRAL_GARDEN, TeleportType.Exempt)
     }
 
     private companion object {
         const val APPRENTICE = "npc.arabian_sorceress_apprentice"
+        const val SOUND_RADIUS = 10
         const val YOU_ARE_RIGHT = "You're right, you shouldn't have."
         const val WHINER = "I can't blame them, all you do is whine."
         const val SYMPATHETIC_EAR = "A sympathetic ear can do wonders."

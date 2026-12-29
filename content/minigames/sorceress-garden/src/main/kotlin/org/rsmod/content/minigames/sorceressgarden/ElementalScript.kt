@@ -5,9 +5,10 @@ import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.apPlayer1
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.hook.TeleportType
-import org.rsmod.api.player.isValidTarget
-import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.player.PlayerRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onAiApPlayer1
 import org.rsmod.api.script.onAiTimer
@@ -20,12 +21,14 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+// UNVERIFIED: the effects and their timing, and the chase, were only seen on a Leagues world.
 class ElementalScript
 @Inject
 constructor(
     private val players: PlayerRepository,
     private val interactions: AiPlayerInteractions,
     private val rayCast: RayCastValidator,
+    private val worldRepo: WorldRepository,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (garden in SorceressGardenRow.all()) {
@@ -34,43 +37,50 @@ constructor(
                 onAiApPlayer1(elemental) { banish(it.target, garden.landing) }
             }
         }
-        onPlayerQueueWithArgs<CoordGrid>(CAUGHT_QUEUE) {
-            stopAction()
-            telejump(it.args, TeleportType.Exempt)
-        }
-    }
-
-    private fun Npc.keepWatch() {
-        if (isDelayed) return
-        val intruder = findIntruders().firstOrNull() ?: return
-        interactsWhenUnderTarget = true
-        apPlayer1(intruder, interactions)
+        onPlayerQueueWithArgs<CoordGrid>(CAUGHT_QUEUE) { getThrownOut(it.args) }
     }
 
     /**
-     * The spell takes a moment, and does nothing to a [target] who got behind a hedge by then. The
-     * elemental stays after them until it sees them again, or until they leave or log out.
+     * Intruders are caught right away, except for those on the tile of the elemental. It steps away
+     * from them first, and then stays after them until it sees them.
      */
-    private suspend fun StandardNpcAccess.banish(target: Player, landing: CoordGrid) {
-        anim("seq.100_osman_seasons_elemental_point")
-        delay(CAST_TICKS)
-        if (!target.isValidTarget()) return
-        target.mes(SPOTTED)
-        if (target.isDelayed || !npc.canSee(target)) return
-        val others = npc.findIntruders() - target
-        for (other in others) other.mes(SPOTTED)
-        for (intruder in others + target) intruder.strongQueue(CAUGHT_QUEUE, 1, landing)
-        resetMode()
+    private fun Npc.keepWatch() {
+        if (interaction != null) return
+        val intruder = findIntruder() ?: return
+        apPlayer1(intruder, interactions)
     }
 
-    /** Players who are busy with a gate, a tree or some herbs are out of their reach. */
-    private fun Npc.findIntruders(): List<Player> =
-        players
-            .findAll(ZoneKey.from(coords), zoneRadius = 1)
-            .filter { !it.isDelayed && isAhead(it.coords) && canSee(it) }
-            .toList()
+    private fun StandardNpcAccess.banish(target: Player, landing: CoordGrid) {
+        if (!target.canBeCaught()) return
+        resetMode()
+        anim("seq.100_osman_seasons_elemental_point")
+        npc.faceSquare(target.coords)
+        worldRepo.curse(npc, target, "projanim.sorceress_garden_elemental_curse")
+        target.soundSynth("synth.stun_all")
+        target.strongQueue(CAUGHT_QUEUE, 1, landing)
+    }
 
-    /** Standing right beside or behind an elemental is safe, as the wiki's guides make use of. */
+    private suspend fun ProtectedAccess.getThrownOut(landing: CoordGrid) {
+        stopAction()
+        delay(2)
+        mes("You've been spotted by an elemental and teleported out of its garden.")
+        fadeOut()
+        delay(2)
+        telejump(landing, TeleportType.Exempt)
+        delay(1)
+        fadeIn()
+        soundSynth("synth.stunned")
+    }
+
+    private fun Npc.findIntruder(): Player? =
+        players.findAll(ZoneKey.from(coords), zoneRadius = 1).firstOrNull {
+            it.canBeCaught() && isAhead(it.coords) && rayCast.hasLineOfSight(it.coords, coords)
+        }
+
+    /** Players who are busy with a gate, a tree or some herbs are out of reach. */
+    private fun Player.canBeCaught(): Boolean = !isDelayed && CAUGHT_QUEUE !in queueList
+
+    /** Standing right beside or behind an elemental is safe. */
     private fun Npc.isAhead(tile: CoordGrid): Boolean {
         if (tile == coords) return true
         if (coords.chebyshevDistance(lastProcessedCoord) != 1) return false
@@ -79,16 +89,8 @@ constructor(
         return (1..SIGHT_RANGE).any { tile == coords.translate(xStep * it, zStep * it) }
     }
 
-    private fun Npc.canSee(player: Player): Boolean =
-        isWithinDistance(player, attackRange) && rayCast.hasLineOfSight(player.coords, coords)
-
     private companion object {
         const val CAUGHT_QUEUE = "queue.sorceress_garden_caught"
-
-        /** From the RuneLite plugins that the patrols are from. */
         const val SIGHT_RANGE = 3
-        const val CAST_TICKS = 2
-        const val SPOTTED =
-            "You've been spotted by an elemental and teleported out of its garden."
     }
 }
