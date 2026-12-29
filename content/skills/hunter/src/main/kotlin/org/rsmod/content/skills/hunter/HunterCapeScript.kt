@@ -46,7 +46,7 @@ class HunterCapeScript : PluginScript() {
         }
         if (!player.metApatura) {
             chatNpc(quiz, "Oh, you're a new face around here, aren't you?")
-            chatPlayer(neutral, "I am indeed. Just exploring the savannah.")
+            chatPlayer(happy, "I am indeed. Just exploring the savannah.")
             player.metApatura = true
             chatNpc(happy, "Well, I'm Apatura. Let me welcome you to our small corner of Varlamore.")
         } else {

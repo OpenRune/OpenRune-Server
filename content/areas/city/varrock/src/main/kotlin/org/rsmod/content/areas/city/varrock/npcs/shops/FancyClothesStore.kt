@@ -35,13 +35,13 @@ class FancyClothesStore @Inject constructor(private val shops: Shops) : PluginSc
 
     private suspend fun Dialogue.shopKeeper(npc: Npc) {
         chatNpc(happy, "Now you look like someone who goes to a lot of fancy dress parties.")
-        chatPlayer(happy, "Errr... what are you saying exactly?")
+        chatPlayer(confused, "Errr... what are you saying exactly?")
         chatNpc(
             happy,
             "I'm just saying that perhaps you would like to peruse my selection of garments.",
         )
         chatNpc(
-            happy,
+            quiz,
             "Or, if that doesn't interest you, then maybe you have something else to offer? " +
                 "I'm always on the look out for interesting or unusual new materials.",
         )
