@@ -1,17 +1,17 @@
 [gamevals.dbtable]
-hunter_rabbit_snare = 65456
-hunter_trap_rules = 65455
-hunter_outfit = 65459
+hunter_rabbit_snare = 48334
+hunter_trap_rules = 38011
+hunter_outfit = 31742
 hunter_traps = 56004
 hunter_trap_creatures = 56005
 
 [gamevals.dbrow]
-hunter_rabbit_snare = 63520
-hunter_trap_rules = 63519
-hunter_outfit = 63459
+hunter_rabbit_snare = 42817
+hunter_trap_rules = 31150
+hunter_outfit = 41213
 hunter_trap_bird_snare = 60172
 hunter_trap_box_trap = 60173
-hunter_trap_rabbit_snare = 63428
+hunter_trap_rabbit_snare = 40823
 hunter_trap_creature_crimson_swift = 60174
 hunter_trap_creature_golden_warbler = 60175
 hunter_trap_creature_copper_longtail = 60176
@@ -22,8 +22,8 @@ hunter_trap_creature_chinchompa = 60180
 hunter_trap_creature_chinchompa_big = 60181
 hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
-hunter_trap_creature_letvek = 63338
-hunter_trap_creature_white_rabbit = 63614
+hunter_trap_creature_letvek = 41483
+hunter_trap_creature_white_rabbit = 40387
 
 [gamevals.timer]
 hunter_traps = 436
@@ -36,13 +36,13 @@ hunter_trap_prohibited_areas = 65437
 hunter_trap_blast_furnace = 32751
 hunter_trap_dwarves = 32749
 hunter_trap_wintertodt = 32698
-hunter_trap_ungael = 32741
-hunter_trap_tempoross_cove = 32743
+hunter_trap_ungael = 19231
+hunter_trap_tempoross_cove = 24496
 hunter_trap_strange_force = 32744
 hunter_trap_damp = 32750
-hunter_trap_ancient_power = 32762
-hunter_trap_underwater = 32742
-hunter_trap_vampyres = 32699
+hunter_trap_ancient_power = 12676
+hunter_trap_underwater = 11575
+hunter_trap_vampyres = 16750
 hunter_trap_shura = 32746
 hunter_trap_nomad = 32748
 hunter_trap_ogres = 32747
