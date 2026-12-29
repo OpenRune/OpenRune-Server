@@ -1,0 +1,9 @@
+[[varp]]
+id = "varp.ii_jar_generator_used"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.ii_daily_jars_day"
+scope = "Perm"
+transmit = "Never"

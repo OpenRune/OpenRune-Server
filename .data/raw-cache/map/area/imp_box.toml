@@ -1,0 +1,84 @@
+[[area]]
+name = "Mage Training Arena"
+area_id = "area.imp_box_stuck"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3328, 9600], [3391, 9600], [3391, 9663], [3328, 9663]]
+
+[[area.polygons]]
+vertices = [[3328, 9664], [3391, 9664], [3391, 9727], [3328, 9727]]
+
+[[area]]
+name = "Chambers of Xeric"
+area_id = "area.imp_box_stuck"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3200, 5120], [3391, 5120], [3391, 5759], [3200, 5759]]
+
+[[area]]
+name = "Theatre of Blood"
+area_id = "area.imp_box_stuck"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3136, 4288], [3199, 4288], [3199, 4351], [3136, 4351]]
+
+[[area.polygons]]
+vertices = [[3136, 4352], [3199, 4352], [3199, 4415], [3136, 4415]]
+
+[[area.polygons]]
+vertices = [[3136, 4416], [3199, 4416], [3199, 4479], [3136, 4479]]
+
+[[area.polygons]]
+vertices = [[3200, 4288], [3263, 4288], [3263, 4351], [3200, 4351]]
+
+[[area.polygons]]
+vertices = [[3200, 4416], [3263, 4416], [3263, 4479], [3200, 4479]]
+
+[[area.polygons]]
+vertices = [[3264, 4224], [3327, 4224], [3327, 4287], [3264, 4287]]
+
+[[area.polygons]]
+vertices = [[3264, 4288], [3327, 4288], [3327, 4351], [3264, 4351]]
+
+[[area.polygons]]
+vertices = [[3264, 4416], [3327, 4416], [3327, 4479], [3264, 4479]]
+
+[[area.polygons]]
+vertices = [[3328, 4288], [3391, 4288], [3391, 4351], [3328, 4351]]
+
+[[area]]
+name = "Trouble Brewing"
+area_id = "area.imp_box_stuck"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[3776, 2944], [3839, 2944], [3839, 3007], [3776, 3007]]
+
+[[area]]
+name = "Soul Wars"
+area_id = "area.imp_box_stuck"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2112, 2880], [2175, 2880], [2175, 2943], [2112, 2943]]
+
+[[area.polygons]]
+vertices = [[2176, 2816], [2239, 2816], [2239, 2879], [2176, 2879]]
+
+[[area.polygons]]
+vertices = [[2176, 2880], [2239, 2880], [2239, 2943], [2176, 2943]]
+
+[[area.polygons]]
+vertices = [[2240, 2880], [2303, 2880], [2303, 2943], [2240, 2943]]
+
+# UNVERIFIED: how far Vampyrium goes (the map squares its npcs stand on)
+[[area]]
+name = "Vampyrium"
+area_id = "area.imp_box_stuck"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2496, 7744], [2623, 7744], [2623, 7807], [2496, 7807]]

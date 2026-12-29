@@ -68,7 +68,24 @@ hunter_butterfly_moonlight_moth_low_wander = 60287
 [gamevals.timer]
 hunter_traps = 436
 
+[gamevals.varp]
+ii_jar_generator_used = -1
+ii_daily_jars_day = -1
+
+[gamevals.param]
+ii_exchange_jar_1 = 901
+ii_exchange_jar_2 = 902
+ii_exchange_jar_3 = 903
+ii_exchange_count_1 = 907
+ii_exchange_count_2 = 908
+ii_exchange_count_3 = 909
+ii_exchange_any_jar = 913
+
 [gamevals.enum]
+ii_exchange_rewards = 2750
+ii_exchange_reward_counts = 2751
+ii_exchange_costs = 2752
+imp_box_refusals = -1
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
 butterfly_restored_stats = 65443
@@ -94,3 +111,4 @@ hunter_trap_bank = 32697
 hunter_trap_wall_safes = 32695
 hunter_trap_no_trap = 32696
 hunter_trap_puro_puro = 32692
+imp_box_stuck = -1
