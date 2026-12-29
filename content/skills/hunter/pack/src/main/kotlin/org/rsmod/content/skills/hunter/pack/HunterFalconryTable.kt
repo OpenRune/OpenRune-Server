@@ -56,6 +56,7 @@ object HunterFalconryTable {
                 columnRSCM(FALCON, "npc.hunting_falcon_onspeedy2")
                 column(LEVEL, 69)
                 column(XP, 156)
+                // UNVERIFIED: the meat comes between the fur and the bones (guess from tracking)
                 column(LOOT, objs("obj.huntingbeast_speedy2_meat", "obj.bones"))
                 columnRSCM(FUR, "obj.huntingbeast_speedy2_fur")
                 column(LOOT_SOURCE, 50)

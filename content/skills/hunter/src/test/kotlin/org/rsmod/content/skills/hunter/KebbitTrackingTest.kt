@@ -3,6 +3,7 @@ package org.rsmod.content.skills.hunter
 import dev.openrune.util.Wearpos
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -47,17 +48,23 @@ class KebbitTrackingTest {
         return f.total(obj) + ground.sumOf { it.count.toLong() }
     }
 
+    private fun assertOneCatch() {
+        val boots = count(BOOT)
+        assertTrue(boots <= 1L)
+        for (obj in area.loot) assertEquals(1L - boots, count(obj))
+    }
+
     @Test
     fun `a kebbit noosed twice gives its loot once`() {
         attackTwice()
-        for (obj in area.loot) assertEquals(1L, count(obj))
+        assertOneCatch()
     }
 
     @Test
     fun `a full inventory drops the loot and keeps what it held`() {
         f.fill()
         attackTwice()
-        for (obj in area.loot) assertEquals(1L, count(obj))
+        assertOneCatch()
         assertEquals(28L, count("obj.bronze_dagger"))
     }
 
@@ -83,6 +90,7 @@ class KebbitTrackingTest {
     }
 
     companion object {
+        private const val BOOT = "obj.old_boot"
         private const val RING = KebbitTrackingScript.RING_OF_PURSUIT
 
         @JvmStatic

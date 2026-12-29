@@ -72,10 +72,12 @@ constructor(
             perches
                 .filter { coords.chebyshevDistance(it.coords) <= rules.perchRange }
                 .mapNotNull { perch -> locRepo.findExact(perch.coords, type)?.let { perch to it } }
+        // UNVERIFIED: he waits until a perch is in reach (guess from flights of 20 to 81 ticks)
         if (inReach.isEmpty()) {
             aiTimer(1)
             return null
         }
+        // UNVERIFIED: each perch in reach is as likely (guess)
         return inReach[random.of(inReach.size)]
     }
 

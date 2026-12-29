@@ -3,8 +3,10 @@ package org.rsmod.content.skills.hunter
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
@@ -51,6 +53,7 @@ constructor(
         onOpHeld3(RING_OF_PURSUIT) { checkRing() }
         onOpHeld4(RING_OF_PURSUIT) { breakRing(it.slot) }
         onOpWorn2(RING_OF_PURSUIT) { checkRing() }
+        // UNVERIFIED: a trail ends with a log out (guess)
         onPlayerLogout { player.endTrail() }
     }
 
@@ -58,6 +61,7 @@ constructor(
         anim(SEARCH_SEQ)
         delay(INSPECT_TICKS)
         if (stat(HUNTER) < area.level) {
+            // UNVERIFIED: the words below the level (guess)
             mes("You need a Hunter level of ${area.level} to track a ${area.name}.")
             return
         }
@@ -65,6 +69,7 @@ constructor(
         val trail = Trail(area, walk(area, den))
         trails[player.uid] = trail
         reveal(trail)
+        // UNVERIFIED: the words on a normal world (Leagues capture only)
         mes("Closer inspection reveals tracks leading away from the burrow.")
         pursue(trail)
     }
@@ -75,6 +80,7 @@ constructor(
         val trail = trails[player.uid]
         val step = trail?.hidden
         if (step?.segment !== segment) {
+            // UNVERIFIED: the words on a normal world (Leagues capture only)
             mes("Nothing seems to be out of place here.")
             return
         }
@@ -82,9 +88,11 @@ constructor(
         reveal(trail)
         vars[area.usedVarbit] = 1
         when {
+            // UNVERIFIED: both lines of a tunnel on a normal world (Leagues capture only)
             step.from in area.tunnels -> mes("Closer investigation reveals more tracks leading away from this tunnel.")
             step.to in area.tunnels ->
                 mes("You can just make out some tracks leading into the tunnel.<p>Maybe they come out again somewhere nearby.")
+            // UNVERIFIED: the words without a tunnel (guess from the tunnel's)
             else -> mes("Closer investigation reveals more tracks leading away from here.")
         }
         pursue(trail)
@@ -97,6 +105,7 @@ constructor(
         while (visits < area.nmin || node !in area.spotCoords) {
             val from = node
             val open = area.segments.filter { s -> (s.a == from || s.b == from) && steps.none { it.segment === s } }
+            // UNVERIFIED: each way on is as likely as another (guess)
             val segment = open[random.of(open.size)]
             val to = if (segment.a == from) segment.b else segment.a
             steps += Step(segment, from, to)
@@ -134,16 +143,19 @@ constructor(
         }
         if (invDel(player.worn, RING_OF_PURSUIT).failure) return
         vars[PURSUIT_USES] = 0
+        // UNVERIFIED: the words when a ring is used up (guess)
         mes("Your ring of pursuit crumbles to dust.")
     }
 
     private fun ProtectedAccess.checkRing() {
+        // UNVERIFIED: the words of Check (guess from the ring of recoil's)
         val left = rules.pursuitCharges - vars[PURSUIT_USES]
         mes("Your ring of pursuit has $left ${if (left == 1) "charge" else "charges"} left.")
     }
 
     private suspend fun ProtectedAccess.breakRing(slot: Int) {
         if (vars[PURSUIT_USES] == 0) {
+            // UNVERIFIED: the words of Break and its options (guess from the ring of recoil's)
             mes("The ring is fully charged. There would be no point in breaking it.")
             return
         }
@@ -155,6 +167,7 @@ constructor(
         if (inv[slot]?.isType(RING_OF_PURSUIT) != true) return
         if (invDel(inv, RING_OF_PURSUIT, 1, slot = slot).failure) return
         vars[PURSUIT_USES] = 0
+        // UNVERIFIED: the words of a broken ring (guess from the ring of recoil's)
         mes("The ring shatters. Your next ring of pursuit will start afresh from ${rules.pursuitCharges} charges.")
     }
 
@@ -165,14 +178,17 @@ constructor(
         anim(SEARCH_SEQ)
         delay(1)
         if (hides(area, coords)) {
+            // UNVERIFIED: the words on a normal world (Leagues capture only)
             mes("It looks like there might be something hiding ${area.spotWhere}.")
         } else {
+            // UNVERIFIED: the words in this game (RuneScape 3 transcript of the snow drift)
             mes("You search the ${area.spotNoun} but find nothing.")
         }
     }
 
     private fun ProtectedAccess.attack(area: Area, coords: CoordGrid) {
         if (!hides(area, coords)) {
+            // UNVERIFIED: both lines in this game (RuneScape 3 transcript), each as likely (guess)
             if (random.of(2) == 0) {
                 mes("You poke around in the ${area.spotGround}, but it appears to be devoid of creatures.")
             } else {
@@ -183,6 +199,7 @@ constructor(
         player.endTrail()
         if (NOOSE_WAND !in player.worn) {
             anim(KICK_SEQ)
+            // UNVERIFIED: both lines on a normal world (Leagues capture only)
             mes("As you kick randomly, a creature scrabbles out from the ${area.spotNoun} and runs off.")
             mes("Maybe you would be better off using a noose wand.")
             flee(area, coords)
@@ -192,33 +209,40 @@ constructor(
         }
         anim(area.catchSeq)
         if (random.of(PERMILLE) < failPermille(area, stat(HUNTER))) {
+            // UNVERIFIED: the words of a failed noose (guess from the kick's)
             mes("The ${area.name} scrabbles out from the ${area.spotNoun} and runs off.")
             flee(area, coords)
             soundSynth(FLEE_SYNTH)
             return
         }
         soundSynth(NOOSE_SYNTH)
-        if (random.of(rules.bootRate) == 0) {
-            mes("The noose catches on something; you drag out from the ${area.spotGround}... an old boot!")
-            invAddOrDrop(objRepo, OLD_BOOT)
+        val find = KebbitTrackingDropTables.noose.roll(player, ArgMap()).toDropList().singleOrNull { !it.isNothing }
+        if (find != null) {
+            mes("The noose catches on something; you drag out from the ${area.spotGround}...an old boot!")
+            invAddOrDrop(objRepo, find.obj)
             return
         }
+        // UNVERIFIED: the words on a normal world (Leagues capture only)
         mes("You manage to noose a ${area.name} that is hiding in the ${area.spotNoun}.")
+        // UNVERIFIED: the order of the loot on a normal world (Leagues capture only)
         for (obj in area.loot) {
             if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj)
         }
+        // UNVERIFIED: a catch is sent, and an old boot is not (guess from falconry)
         lootTracker.track(player, area.lootSource, area.loot.map { it to 1 })
         soundSynth(CATCH_SYNTH)
         statAdvance(HUNTER, area.xp)
     }
 
     private fun flee(area: Area, coords: CoordGrid) {
+        // UNVERIFIED: it flees to any tile within 6 (guess)
         val away = coords.translate(random.of(-FLEE_RANGE, FLEE_RANGE), random.of(-FLEE_RANGE, FLEE_RANGE))
         val spotanim = area.fleeSpotanim.asRSCM(RSCMType.SPOTANIM)
         worldRepo.projAnim(ProjAnim(spotanim, 0, 0, FLEE_START, FLEE_END, 0, 0, 0, 0, coords, away))
     }
 
     private fun failPermille(area: Area, level: Int): Int =
+        // UNVERIFIED: the chance to fail falls evenly to none (guess; the wiki has its two ends)
         (area.nooseFailPermille * (area.level + rules.failLevels - level) / rules.failLevels).coerceAtLeast(0)
 
     private fun Player.endTrail() {
@@ -272,9 +296,9 @@ constructor(
     internal companion object {
         const val HUNTER = "stat.hunter"
         const val NOOSE_WAND = "obj.noose_wand"
-        const val OLD_BOOT = "obj.old_boot"
         const val RING_OF_PURSUIT = "obj.ring_of_pursuit"
         const val PURSUIT_USES = "varp.ring_of_pursuit_uses"
+        // UNVERIFIED: the four sounds on a normal world (Leagues capture only)
         const val NOOSE_SYNTH = "synth.unarmed_punch"
         const val CATCH_SYNTH = "synth.hunting_noose"
         const val KICK_SYNTH = "synth.longbow"
@@ -282,6 +306,7 @@ constructor(
         const val SEARCH_SEQ = "seq.hunting_searching_bushes"
         const val KICK_SEQ = "seq.human_unarmedkick"
         const val PERMILLE = 1000
+        // UNVERIFIED: the ticks on a normal world (Leagues capture only)
         const val INSPECT_TICKS = 2
         const val HIDDEN = 1
         const val HIDDEN_REVERSED = 2
