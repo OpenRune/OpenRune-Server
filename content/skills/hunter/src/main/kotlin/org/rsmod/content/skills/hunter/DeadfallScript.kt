@@ -420,6 +420,8 @@ constructor(
 
         // UNVERIFIED: the range (guess)
         const val LURE_RANGE = 5
+
+        // UNVERIFIED: none farther off is moved to the side (normal worlds have one moved from two tiles)
         const val BLOCKED_RANGE = 2
         const val STILL_TICKS = 3
         const val ARRIVE_TICKS = 2

@@ -580,9 +580,11 @@ constructor(
         const val LEAP_SEQ_DELAY = 20
         const val LEAP_PROJ_START = 53
         const val LEAP_PROJ_END = 90
+
+        // UNVERIFIED: 3 ticks for each creature (normal worlds have them for the kyatt alone)
         const val FIRST_ATTACK_TICKS = 3
 
-        // UNVERIFIED: 4 ticks for each creature (the wiki has them for the larupia and the graahk)
+        // UNVERIFIED: 4 ticks for the antelopes too (Leagues captures only; recorded for the kyatt, the wiki has the other two)
         const val ATTACK_TICKS = 4
 
         // UNVERIFIED: the range (guess)

@@ -290,6 +290,7 @@ constructor(
                     val lured = trap.lured
                     when {
                         lured != null -> approach(trap, lured)
+                        // UNVERIFIED: the ticks until a set net collapses (Leagues captures only; the wiki has about a minute)
                         age > HunterTrapScript.COLLAPSE_TICKS -> collapse(trap)
                         age >= FIRST_LURE_TICKS -> {
                             if ((age - FIRST_LURE_TICKS) % HunterTrapScript.ATTEMPT_TICKS == 0) trap.near = around(trap)
@@ -304,6 +305,7 @@ constructor(
                     enter(trap, State.Full)
                 }
                 State.Failing -> if (age >= SETTLE_TICKS) toReset(trap)
+                // UNVERIFIED: the ticks until a full or an empty net collapses (Leagues captures only; the wiki has about a minute)
                 State.Full,
                 State.Reset -> if (age >= HunterTrapScript.COLLAPSE_TICKS) collapse(trap)
             }

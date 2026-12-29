@@ -42,6 +42,7 @@ object HunterDeadfallTable {
     private val CREATURES =
         listOf(
             Creature(
+                // UNVERIFIED: it backs off as the sabre-toothed kebbit does (no capture has a wild one miss in view)
                 "dbrow.hunter_deadfall_wild",
                 "wild kebbit",
                 "npc.huntingbeast_claws",
@@ -56,7 +57,7 @@ object HunterDeadfallTable {
                 "obj.raw_beef",
             ),
             Creature(
-                // UNVERIFIED: its animations, its sound and its 6 ticks are those of the other kebbits (no capture has one caught)
+                // UNVERIFIED: its animations, its sound and all its ticks are those of the other kebbits (no capture has one caught)
                 "dbrow.hunter_deadfall_barbed",
                 "barb-tailed kebbit",
                 "npc.huntingbeast_barbedtail",
@@ -70,7 +71,7 @@ object HunterDeadfallTable {
                 "obj.hunting_raw_fish_special",
             ),
             Creature(
-                // UNVERIFIED: its 6 ticks are those of the wild and the sabre-toothed kebbit (no capture has one come back)
+                // UNVERIFIED: it backs off as the sabre-toothed kebbit does (no capture has a prickly one miss in view)
                 "dbrow.hunter_deadfall_prickly",
                 "prickly kebbit",
                 "npc.huntingbeast_spiky",
