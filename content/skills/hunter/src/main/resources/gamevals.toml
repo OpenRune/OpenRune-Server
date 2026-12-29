@@ -12,10 +12,10 @@ hunter_deadfalls = 65438
 hunter_pitfalls = 65444
 hunter_pouches = 34118
 hunter_tracking = 65445
-hunter_tracking_rules = 65452
-hunter_falconry = 65483
-hunter_falconry_fees = 65463
-hunter_falconry_rules = 65448
+hunter_tracking_rules = 30365
+hunter_falconry = 26756
+hunter_falconry_fees = 40599
+hunter_falconry_rules = 48451
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 42817
@@ -56,17 +56,17 @@ hunter_net_trap_orange = 53000
 hunter_net_trap_red = 48245
 hunter_net_trap_black = 47575
 hunter_net_trap_mountain = 40053
-hunter_tracking_rules = 63516
-hunter_tracking_polar = 63333
-hunter_tracking_common = 63332
-hunter_tracking_razorback = 63379
-hunter_tracking_feldip = 63616
-hunter_tracking_desert = 63615
-hunter_falconry_rules = 63506
-hunter_falconry_fees = 63496
-hunter_falconry_spotted = 63611
-hunter_falconry_dark = 63606
-hunter_falconry_dashing = 63416
+hunter_tracking_rules = 40742
+hunter_tracking_polar = 39381
+hunter_tracking_common = 32324
+hunter_tracking_razorback = 51076
+hunter_tracking_feldip = 48511
+hunter_tracking_desert = 35740
+hunter_falconry_rules = 50169
+hunter_falconry_fees = 30018
+hunter_falconry_spotted = 30466
+hunter_falconry_dark = 46304
+hunter_falconry_dashing = 44414
 
 [gamevals.timer]
 hunter_traps = 436
