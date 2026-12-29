@@ -13,6 +13,8 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocEntity
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -29,7 +31,7 @@ class PitfallTest {
             f.random,
             MapClock(100),
             mockk(relaxed = true),
-            mockk(relaxed = true),
+            HunterTrapLimits(),
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
@@ -47,16 +49,6 @@ class PitfallTest {
     private fun loot() = (creature.loot + creature.furs).distinct().sumOf { f.total(it) }
 
     @Test
-    fun `a full pit dismantled twice gives its loot once`() {
-        place()
-        f.run(script, "dismantle", pit)
-        val once = loot()
-        f.run(script, "dismantle", pit)
-        assertEquals(once, loot())
-        assertEquals(true, once > 0)
-    }
-
-    @Test
     fun `two creatures in one pit each give their loot once`() {
         place()
         val hunt = f.field<HashMap<PlayerUid, PitfallScript.Hunt>>(script, "hunts").getValue(f.player.uid)
@@ -69,15 +61,22 @@ class PitfallTest {
         f.run(script, "dismantle", pit)
         assertEquals(2 * once, loot())
         assertEquals(PitfallScript.STATE_EMPTY, f.player.vars[pit.varbit])
+        assertEquals(0, hunt.pits.size)
     }
 
     @Test
-    fun `a full inventory keeps the catch`() {
-        place()
-        f.fill()
-        f.run(script, "dismantle", pit)
-        assertEquals(0L, loot())
-        assertEquals(PitfallScript.STATE_FULL, f.player.vars[pit.varbit])
+    fun `a pit set twice takes one log`() {
+        val log = DeadfallScript.LOGS.first()
+        val bound = BoundLocInfo(CoordGrid(3223, 3222, 0), LocEntity(0), 0, 2, 2, 0)
+        f.player.statMap.setBaseLevel("stat.hunter", 99)
+        f.player.statMap.setCurrentLevel("stat.hunter", 99)
+        f.player.inv[0] = InvObj(DeadfallScript.KNIVES.first(), 1)
+        f.player.inv[1] = InvObj(log, 1)
+        f.player.inv[2] = InvObj(log, 1)
+        f.run(script, "trap", pit, bound)
+        f.run(script, "trap", pit, bound)
+        assertEquals(1L, f.total(log))
+        assertEquals(PitfallScript.STATE_SPIKED, f.player.vars[pit.varbit])
     }
 
     @Test

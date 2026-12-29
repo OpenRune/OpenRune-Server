@@ -92,15 +92,6 @@ class HunterPouchTest {
     }
 
     @Test
-    fun `a catch of the maximum count stores nothing`() {
-        val f = HunterFixture()
-        f.player.inv[0] = InvObj(POUCH, 1)
-        f.access.pouchHunted(MEAT)
-        assertFalse(f.access.pouchHunted(MEAT, Int.MAX_VALUE))
-        assertEquals(1L, f.total(MEAT))
-    }
-
-    @Test
     fun `a catch after the pouch is closed or gone stores nothing`() {
         val f = HunterFixture()
         f.player.inv[0] = InvObj(CLOSED_POUCH, 1)

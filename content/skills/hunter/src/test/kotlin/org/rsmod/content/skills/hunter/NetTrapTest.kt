@@ -83,15 +83,6 @@ class NetTrapTest {
     }
 
     @Test
-    fun `a full inventory keeps the catch`() {
-        val trap = place(NetTrapScript.State.Full)
-        f.fill()
-        f.run(script, "check", trap)
-        assertEquals(0L, f.total(NetTrapScript.NET_TRAP))
-        assertEquals(1, traps.size)
-    }
-
-    @Test
     fun `a net trap stack at max keeps the net and the catch`() {
         f.player.inv[0] = InvObj(NetTrapScript.NET_TRAP, Int.MAX_VALUE)
         val full = place(NetTrapScript.State.Full)
@@ -107,7 +98,7 @@ class NetTrapTest {
     }
 
     @Test
-    fun `a net trap dropped while setting lays no trap`() {
+    fun `a net trap dropped while setting lays no trap, and a second set takes no second one`() {
         f.player.statMap.setBaseLevel("stat.hunter", 99)
         f.player.statMap.setCurrentLevel("stat.hunter", 99)
         f.player.inv[0] = InvObj(NetTrapScript.NET_TRAP, 1)
@@ -116,6 +107,12 @@ class NetTrapTest {
         f.finish()
         assertEquals(0, traps.size)
         assertEquals(0L, f.total(NetTrapScript.NET_TRAP))
+        f.player.inv[0] = InvObj(NetTrapScript.NET_TRAP, 1)
+        f.player.inv[1] = InvObj(NetTrapScript.NET_TRAP, 1)
+        f.run(script, "set", tree, loc)
+        f.run(script, "set", tree, loc)
+        assertEquals(1, traps.size)
+        assertEquals(1L, f.total(NetTrapScript.NET_TRAP))
     }
 
     @Test

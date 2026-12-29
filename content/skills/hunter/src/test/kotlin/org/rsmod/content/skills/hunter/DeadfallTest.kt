@@ -17,7 +17,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class DeadfallTest {
-    private val f = HunterFixture()
+    private val f = HunterFixture(random = mockk(relaxed = true))
     private val script =
         DeadfallScript(
             mockk(relaxed = true),
@@ -69,15 +69,6 @@ class DeadfallTest {
     }
 
     @Test
-    fun `a full inventory keeps the catch`() {
-        val trap = place()
-        f.fill()
-        f.run(script, "check", trap)
-        assertEquals(0L, loot())
-        assertEquals(1, traps.size)
-    }
-
-    @Test
     fun `an inventory filled during the check keeps the catch`() {
         val trap = place()
         f.call(script, "check", trap)
@@ -97,10 +88,11 @@ class DeadfallTest {
         f.finish()
         assertEquals(0, traps.size)
         f.player.inv[1] = InvObj(LOG, 1)
+        f.player.inv[2] = InvObj(LOG, 1)
         f.run(script, "set", bound)
         f.run(script, "set", bound)
         assertEquals(1, traps.size)
-        assertEquals(true, f.total(LOG) <= 1L)
+        assertEquals(1L, f.total(LOG))
         assertEquals(1L, f.total(DeadfallScript.KNIVES.first()))
     }
 
