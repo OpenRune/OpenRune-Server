@@ -21,9 +21,7 @@ roguesden_trap = 65389
 roguesden_spin_blades = 65388
 roguesden_guard = 65387
 roguesden_guard_dazed = 65386
-
-[gamevals.varn]
-roguesden_guard_blinded = 65390
+roguesden_guard_recovered = 65385
 
 [gamevals.bas]
 roguesden_balance = 20

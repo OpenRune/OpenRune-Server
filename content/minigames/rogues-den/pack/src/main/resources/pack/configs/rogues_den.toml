@@ -31,9 +31,6 @@ walkBack = "seq.human_walk_logbalance"
 walkLeft = "seq.human_walk_logbalance"
 walkRight = "seq.human_walk_logbalance"
 
-[[varn]]
-id = "varn.roguesden_guard_blinded"
-
 [[npc]]
 id = "npc.roguesden_trader"
 inherit = "npc.roguesden_trader"

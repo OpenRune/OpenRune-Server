@@ -36,10 +36,7 @@ constructor(
     fun check(player: Player) {
         val queues = player.queueList
         if (player.isDelayed || QUEUES.any { it in queues }) return
-        if (guards.watching(player) != null) {
-            player.strongQueue(GUARD_QUEUE, 1)
-            return
-        }
+        guards.lookOutFor(player)
         if (SpinBlades.entries.any { it.sweeps(player.coords, mapClock.cycle) }) {
             player.strongQueue(SPIN_BLADES_QUEUE, 1)
             return

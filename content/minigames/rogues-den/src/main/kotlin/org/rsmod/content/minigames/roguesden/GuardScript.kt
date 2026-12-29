@@ -6,12 +6,16 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onAiOpPlayer1
 import org.rsmod.api.script.onApNpcU
 import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -29,15 +33,23 @@ constructor(
 
     override fun ScriptContext.startup() {
         val powder = ServerCacheManager.getItemOrDefault(RoguesDen.FLASH_POWDER)
-        for (guard in RogueGuards.TYPES) {
-            onApNpcU(ServerCacheManager.getNpcOrDefault(guard), powder) { throwPowder(it.npc) }
+        for (type in RogueGuards.TYPES) {
+            val guard = ServerCacheManager.getNpcOrDefault(type)
+            onOpNpcU(guard, powder) { throwPowder(it.npc) }
+            onApNpcU(guard, powder) {
+                if (isWithinApRange(it.npc, THROW_RANGE)) throwPowder(it.npc)
+            }
+            onAiOpPlayer1(guard) { punch(it.target) }
         }
-        onNpcQueue(DAZED_QUEUE) { spotanim("spotanim.stunned_blackjack", height = 92) }
+        onNpcQueue(DAZED_QUEUE) {
+            spotanim("spotanim.stunned_blackjack", height = 92)
+            queue(RECOVERED_QUEUE, DAZED_TICKS)
+        }
+        onNpcQueue(RECOVERED_QUEUE) { defaultMode() }
         onPlayerQueue(GUARD_QUEUE) { knockOut() }
     }
 
     private suspend fun ProtectedAccess.throwPowder(guard: Npc) {
-        if (!isWithinApRange(guard, THROW_RANGE)) return
         if (invDel(inv, RoguesDen.FLASH_POWDER, 1).failure) return
         faceEntitySquare(guard)
         anim("seq.human_stake2")
@@ -45,16 +57,23 @@ constructor(
         val flight = worldRepo.projAnim(player, guard, powderSpotanim, "projanim.arrow")
         soundSynth("synth.flashpowder", delay = flight.clientCycles)
         guard.spotanim("spotanim.windstrike_impact", delay = flight.clientCycles, height = 124)
-        guard.queue(DAZED_QUEUE, flight.serverCycles)
-        guards.blind(guard)
+        guards.blind(guard, flight.serverCycles)
+        guard.clearQueue(RECOVERED_QUEUE)
+        // The queue waits for the guard, who doesn't get a turn before the powder hits.
+        guard.queue(DAZED_QUEUE, 1)
         delay(1)
     }
 
-    // UNVERIFIED: the wiki has the guards knock players unconscious, but nobody recorded it.
+    private fun StandardNpcAccess.punch(player: Player) {
+        if (player.isDelayed) return
+        anim("seq.human_unarmedpunch")
+        worldRepo.soundArea(coords, "synth.hacksword_slash")
+        player.strongQueue(GUARD_QUEUE, 1)
+    }
+
     private suspend fun ProtectedAccess.knockOut() {
-        val guard = guards.watching(player) ?: return
-        guard.facePlayer(player)
-        guard.anim("seq.human_unarmedpunch")
+        stopAction()
+        arriveDelay()
         anim("seq.human_death")
         delay(KNOCK_OUT_TICKS)
         exit.returnToLobby(this)
@@ -62,7 +81,9 @@ constructor(
 
     private companion object {
         const val DAZED_QUEUE = "queue.roguesden_guard_dazed"
-        const val THROW_RANGE = 3
+        const val RECOVERED_QUEUE = "queue.roguesden_guard_recovered"
+        const val THROW_RANGE = 6
+        const val DAZED_TICKS = 9
         const val KNOCK_OUT_TICKS = 2
     }
 }
