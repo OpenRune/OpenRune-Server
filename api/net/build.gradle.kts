@@ -56,6 +56,7 @@ dependencies {
     integrationImplementation(libs.mockk)
     integrationImplementation(projects.api.account)
     integrationImplementation(projects.api.db)
+    integrationImplementation(projects.api.dbGateway)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.realm)
     integrationImplementation(projects.api.registry)
