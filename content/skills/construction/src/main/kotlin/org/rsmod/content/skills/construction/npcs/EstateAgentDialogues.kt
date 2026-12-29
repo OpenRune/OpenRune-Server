@@ -140,14 +140,14 @@ class EstateAgentDialogues : PluginScript() {
             pohHouseStyle = STARTER_STYLE
         }
         setRoomGrid(player, GRID_CENTER, GRID_CENTER, 1, garden.roomType, 0)
-        if (access.inv.freeSpace() >= 1) {
-            access.invAdd(access.inv, "obj.poh_guide_book", 1)
-        }
 
         chatNpc(
             neutral,
             "Thank you. Go through the Rimmington house portal and you will find your house ready for you to start building in it.",
         )
+        if (access.inv.freeSpace() >= 1) {
+            access.invAdd(access.inv, "obj.poh_guide_book", 1)
+        }
         chatNpc(
             neutral,
             "This book will help you to start building your house.",
