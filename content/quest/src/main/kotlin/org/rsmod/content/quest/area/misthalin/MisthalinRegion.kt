@@ -14,7 +14,7 @@ internal val MisthalinIslandTemplate: RegionTemplate =
         }
     }
 
-internal class SceneRegion(private val region: Region?) {
+class SceneRegion(private val region: Region?) {
     val instanced: Boolean
         get() = region != null
 

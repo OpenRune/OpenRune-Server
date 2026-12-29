@@ -48,6 +48,7 @@ class OfferingsScript @Inject constructor(private val loot: LootDelivery) : Plug
         }
         if (invDel(inv, OFFERINGS, rolls * OFFERINGS_PER_ROLL).failure) return
         player.researchPoints += rolls
+        player.offeringsRummaged += rolls
         val drops = List(rolls) { roll(player) }.flatten()
         loot.give(player, LootSource.Obj(OFFERINGS), drops)
     }

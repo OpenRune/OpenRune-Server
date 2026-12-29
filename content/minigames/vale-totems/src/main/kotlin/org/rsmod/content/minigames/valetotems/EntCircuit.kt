@@ -89,7 +89,7 @@ constructor(
 
     private fun queueVisits() {
         for (player in playerList) {
-            if (player.hasFinishedMiniquest) {
+            if (player.miniquestStage >= Miniquest.STARTED) {
                 player.queue("queue.vale_totems_visit", 1)
             }
         }

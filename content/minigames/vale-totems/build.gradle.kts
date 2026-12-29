@@ -4,10 +4,12 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.attr)
     implementation(projects.api.config)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
     implementation(projects.api.gameProcess)
+    implementation(projects.api.instances)
     implementation(projects.api.invtx)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
@@ -20,7 +22,9 @@ dependencies {
     implementation(projects.content.skills.utils)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.dropTablePlugin)
+    integrationImplementation(projects.api.registry)
     integrationImplementation(projects.content.drops)
+    integrationImplementation(projects.content.quest)
     integrationImplementation(projects.api.generated)
     integrationImplementation(libs.guice)
 }

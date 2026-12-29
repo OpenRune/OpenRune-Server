@@ -54,7 +54,9 @@ constructor(
     private fun approachSites(player: Player, from: CoordGrid) {
         for (site in sites.all) {
             if (!player.isNear(site) || site.isInView(from)) continue
-            if (site.spirits(player).isEmpty()) {
+            if (site == sites.miniquestSite && player.miniquestStage < Miniquest.TOTEM_BROKEN) {
+                site.showUntouched(player)
+            } else if (site.spirits(player).isEmpty()) {
                 visits.changeSpirits(player, site)
             }
             // The icon can only be drawn on an npc the client has already been sent.

@@ -2,3 +2,13 @@
 [[varp]]
 id = "varp.ent_totems_transmit_1"
 scope = "Temp"
+
+[[npc]]
+id = "npc.ent_totems_intro_ranulph"
+inherit = "npc.ent_totems_intro_ranulph"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ent_totems_intro_child"
+inherit = "npc.ent_totems_intro_child"
+wanderRange = 1

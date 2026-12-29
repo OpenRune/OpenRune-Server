@@ -86,6 +86,15 @@ class TotemSite(val row: ValeTotemsSitesRow) {
         }
     }
 
+    /** The finished oak totem players find here before Ranulph breaks it. */
+    fun showUntouched(player: Player) {
+        val spirits = ValeTotemsSpiritsRow.all().take(parts.size)
+        setSpirits(player, spirits.map { it.stage })
+        showSpirits(player, spirits.indices.toSet())
+        build(player, ValeTotemsWoodsRow.all().first())
+        spirits.forEach { carve(player, it) }
+    }
+
     fun collapse(player: Player) {
         set(player, base, 0)
         set(player, carved, 0)
@@ -111,6 +120,10 @@ class TotemSite(val row: ValeTotemsSitesRow) {
 @Singleton
 class TotemSites @Inject constructor() {
     val all: List<TotemSite> = ValeTotemsSitesRow.all().map(::TotemSite)
+
+    /** The totem Ranulph breaks. Until then it stands finished for everyone. */
+    val miniquestSite: TotemSite
+        get() = all.first()
 
     fun next(site: TotemSite): TotemSite = all[(all.indexOf(site) + 1) % all.size]
 }

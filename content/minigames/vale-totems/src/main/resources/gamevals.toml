@@ -2,6 +2,7 @@
 vale_totems_sites = 55490
 vale_totems_woods = 55491
 vale_totems_spirits = 55492
+vale_totems_trade_ins = 55493
 
 [gamevals.dbrow]
 vale_totems_site_1 = 55400
@@ -23,6 +24,9 @@ vale_totems_spirit_jaguar = 55415
 vale_totems_spirit_eagle = 55416
 vale_totems_spirit_snake = 55417
 vale_totems_spirit_scorpion = 55418
+vale_totems_trade_in_knife = 55419
+vale_totems_trade_in_spool = 55420
+vale_totems_trade_in_mask = 55421
 
 [gamevals.queue]
 vale_totems_carve = 55400

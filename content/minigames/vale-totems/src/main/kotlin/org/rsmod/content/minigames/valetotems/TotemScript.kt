@@ -19,6 +19,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+internal val KNIVES = listOf("obj.knife", "obj.fletching_knife")
+
 private var Player.houseLocation by intVarBit("varbit.poh_house_location")
 
 /** Building, carving and decorating a totem, and claiming what the ents left for it. */
@@ -40,7 +42,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
     private suspend fun ProtectedAccess.work(site: TotemSite) {
         arriveDelay()
         when {
-            !mayWork() -> return
+            !mayWork(site) -> return
             site.wood(player) == null -> buildFromInv(site)
             site.isCarved(player) -> decorate(site, preferred = null)
             else -> carve(site)
@@ -49,7 +51,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
 
     private suspend fun ProtectedAccess.workWith(site: TotemSite, item: ItemServerType) {
         arriveDelay()
-        if (!mayWork()) return
+        if (!mayWork(site)) return
         val wood = site.wood(player)
         val logs = ValeTotemsWoodsRow.all().firstOrNull { it.logsGameval == item.internalName }
         when {
@@ -61,10 +63,20 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         }
     }
 
-    private suspend fun ProtectedAccess.mayWork(): Boolean {
+    private suspend fun ProtectedAccess.mayWork(site: TotemSite): Boolean {
         if (player.hasFinishedMiniquest) return true
-        // UNVERIFIED: what the sites say before the miniquest is not recorded.
-        mesbox("You're not quite sure what to do with this.")
+        val lesson =
+            when {
+                site != sites.miniquestSite || player.miniquestStage < Miniquest.TOTEM_BROKEN -> {
+                    // UNVERIFIED: what the sites say before the miniquest is not recorded.
+                    mesbox("You're not quite sure what to do with this.")
+                    return false
+                }
+                site.wood(player) == null -> return true
+                site.isCarved(player) -> if (player.toldToDecorate) null else "decorate"
+                else -> if (player.toldToCarve) null else "carve"
+            } ?: return true
+        mesbox("You're not quite sure how to $lesson the totem. $ASK_FOR_HELP help.")
         return false
     }
 
@@ -99,8 +111,16 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
             statAdvance(CONSTRUCTION, statBase(CONSTRUCTION).toDouble())
         }
         player.restoreRunEnergy(percent = 15)
-        // UNVERIFIED: only the longer text the miniquest shows is recorded.
-        mes("You erect ${wood.article} totem.", ChatType.Spam)
+        player.totemsBuilt++
+        if (player.hasFinishedMiniquest) {
+            // UNVERIFIED: only the longer text the miniquest shows is recorded.
+            mes("You erect ${wood.article} totem.", ChatType.Spam)
+        } else {
+            mesbox(
+                "You erect ${wood.article} totem. It's now ready to be carved. $ASK_FOR_HELP " +
+                    "tell you how.",
+            )
+        }
     }
 
     private suspend fun ProtectedAccess.carve(site: TotemSite) {
@@ -121,7 +141,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         }
     }
 
-    private fun ProtectedAccess.carve(
+    private suspend fun ProtectedAccess.carve(
         site: TotemSite,
         wood: ValeTotemsWoodsRow,
         spirit: ValeTotemsSpiritsRow,
@@ -129,15 +149,26 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         // An ent can take the totem down while the menu is open.
         if (site.wood(player) != wood || site.isCarved(player)) return
         if (spirit.stage in site.carvings(player)) return
+        if (!player.hasFinishedMiniquest && spirit.stage !in site.spirits(player)) {
+            startDialogue { wrongSpirit() }
+            return
+        }
         anim(WORK_SEQ)
         soundSynth("synth.fletch_act_carve_totem", delay = 15)
         site.carve(player, spirit)
         mes("You carve ${spirit.article} into the totem.", ChatType.Spam)
         statAdvance(FLETCHING, buildXp(wood))
-        if (site.isCarved(player)) {
-            player.softQueue("queue.vale_totems_durability", 1)
-        } else {
+        if (!site.isCarved(player)) {
             weakQueue("queue.vale_totems_carve", CARVE_TICKS, site)
+            return
+        }
+        player.softQueue("queue.vale_totems_durability", 1)
+        if (!player.hasFinishedMiniquest) {
+            delay(1)
+            mesbox(
+                "You finish carving the totem, but it still seems to be missing something. " +
+                    "$KNOW_WHAT_NEXT",
+            )
         }
     }
 
@@ -160,7 +191,8 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         val wood = site.wood(player) ?: return
         if (!site.isCarved(player)) return
         if (site.decorations(player) >= TotemSite.MAX_DECORATIONS) {
-            mesbox("You have already fully decorated the totem.")
+            val hint = if (player.hasFinishedMiniquest) "" else " $KNOW_WHAT_NEXT"
+            mesbox("You have already fully decorated the totem.$hint")
             return
         }
         val item = findDecoration(wood, preferred) ?: return
@@ -172,11 +204,19 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         if (invDel(inv, item).failure) return
         site.addDecoration(player)
         statAdvance(FLETCHING, decorateXp(site, wood))
-        if (site.decorations(player) == TotemSite.MAX_DECORATIONS) {
+        val finished = site.decorations(player) == TotemSite.MAX_DECORATIONS
+        if (finished && player.hasFinishedMiniquest) {
             mes("You add the final decoration to the totem.", ChatType.Spam)
             return
         }
         mes("You decorate the totem.", ChatType.Spam)
+        if (finished) {
+            startDialogue {
+                mesbox("You add the final decoration to the totem.")
+                chatPlayer(happy, "There we go! I's say that's the totem finished!")
+            }
+            return
+        }
         if (wood.decorationsGamevals.any { it in inv }) {
             weakQueue("queue.vale_totems_decorate", 1, Decorating(site, item))
         }
@@ -218,6 +258,9 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
             return
         }
         site.setOfferings(player, 0)
+        if (player.miniquestStage == Miniquest.OFFERINGS_LEFT) {
+            player.miniquestStage = Miniquest.OFFERINGS_CLAIMED
+        }
         anim("seq.human_pickupfloor")
         soundSynth("synth.pick2")
         objbox(OFFERINGS, zoom = 400, text = "You collect $count offerings.")
@@ -259,6 +302,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         const val CARVE_TICKS = 2
         const val TRAIL_XP_RATE = 1.15
         const val WRONG_ANIMAL_PENALTY = 0.25
-        val KNIVES = listOf("obj.knife", "obj.fletching_knife")
+        const val ASK_FOR_HELP = "Ranulph and Isadora might be able to"
+        const val KNOW_WHAT_NEXT = "Ranulph and Isadora might know what to do next."
     }
 }

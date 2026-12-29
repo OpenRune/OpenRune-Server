@@ -19,7 +19,9 @@ constructor(
     private val random: GameRandom,
 ) {
     fun settle(player: Player) {
-        val spent = sites.all.filter { it.isCarved(player) }
+        // Ents pass a totem by until the miniquest is over, but the spirits already move around.
+        val spent =
+            if (player.hasFinishedMiniquest) sites.all.filter { it.isCarved(player) } else emptyList()
         for (site in spent) {
             leaveOfferings(player, site)
         }

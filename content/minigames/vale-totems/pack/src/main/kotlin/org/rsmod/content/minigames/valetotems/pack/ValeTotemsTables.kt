@@ -49,6 +49,10 @@ object ValeTotemsTables {
     private const val SPIRIT_DESPAWN_SEQ = 5
     private const val SPIRIT_SPAWN_SPOT = 6
     private const val SPIRIT_DESPAWN_SPOT = 7
+    private const val SPIRIT_CUTSCENE_NPC = 8
+
+    private const val TRADE_IN_REWARD = 0
+    private const val TRADE_IN_POINTS = 1
 
     // The walks are the tiles ents took in live recordings, and scenery_tick is when they got there,
     // counted from all ents arriving at their totems.
@@ -898,6 +902,7 @@ object ValeTotemsTables {
             column("despawn_seq", SPIRIT_DESPAWN_SEQ, VarType.SEQ)
             column("spawn_spot", SPIRIT_SPAWN_SPOT, VarType.INT)
             column("despawn_spot", SPIRIT_DESPAWN_SPOT, VarType.INT)
+            column("cutscene_npc", SPIRIT_CUTSCENE_NPC, VarType.NPC)
 
             fun spirit(
                 row: String,
@@ -909,6 +914,7 @@ object ValeTotemsTables {
                 despawnSeq: String,
                 spawnSpot: String,
                 despawnSpot: String,
+                cutsceneNpc: String,
             ) {
                 row(row) {
                     column(SPIRIT_NAME, name)
@@ -919,6 +925,7 @@ object ValeTotemsTables {
                     columnRSCM(SPIRIT_DESPAWN_SEQ, despawnSeq)
                     columnRSCM(SPIRIT_SPAWN_SPOT, spawnSpot)
                     columnRSCM(SPIRIT_DESPAWN_SPOT, despawnSpot)
+                    columnRSCM(SPIRIT_CUTSCENE_NPC, cutsceneNpc)
                 }
             }
 
@@ -932,6 +939,7 @@ object ValeTotemsTables {
                 despawnSeq = "seq.npc_nature_spirit_bison_despawn",
                 spawnSpot = "spotanim.vfx_nature_spirit_bison_spawn",
                 despawnSpot = "spotanim.vfx_nature_spirit_bison_despawn",
+                cutsceneNpc = "npc.ent_totems_animal_a_cs",
             )
             spirit(
                 "dbrow.vale_totems_spirit_jaguar",
@@ -943,6 +951,7 @@ object ValeTotemsTables {
                 despawnSeq = "seq.npc_nature_spirit_jaguar_despawn",
                 spawnSpot = "spotanim.vfx_nature_spirit_jaguar_spawn",
                 despawnSpot = "spotanim.vfx_nature_spirit_jaguar_despawn",
+                cutsceneNpc = "npc.ent_totems_animal_b_cs",
             )
             spirit(
                 "dbrow.vale_totems_spirit_eagle",
@@ -954,6 +963,7 @@ object ValeTotemsTables {
                 despawnSeq = "seq.npc_nature_spirit_eagle_despawn",
                 spawnSpot = "spotanim.vfx_nature_spirit_eagle_spawn",
                 despawnSpot = "spotanim.vfx_nature_spirit_eagle_despawn",
+                cutsceneNpc = "npc.ent_totems_animal_c_cs",
             )
             spirit(
                 "dbrow.vale_totems_spirit_snake",
@@ -965,6 +975,7 @@ object ValeTotemsTables {
                 despawnSeq = "seq.npc_nature_spirit_snake_despawn",
                 spawnSpot = "spotanim.vfx_nature_spirit_snake_spawn",
                 despawnSpot = "spotanim.vfx_nature_spirit_snake_despawn",
+                cutsceneNpc = "npc.ent_totems_animal_d_cs",
             )
             spirit(
                 "dbrow.vale_totems_spirit_scorpion",
@@ -976,7 +987,26 @@ object ValeTotemsTables {
                 despawnSeq = "seq.npc_nature_spirit_scorpion_despawn",
                 spawnSpot = "spotanim.vfx_nature_spirit_scorpion_spawn",
                 despawnSpot = "spotanim.vfx_nature_spirit_scorpion_despawn",
+                cutsceneNpc = "npc.ent_totems_animal_e_cs",
             )
+        }
+
+    /** The offering uniques Ranulph takes back for Vale Research Points. */
+    fun tradeIns() =
+        dbTable("dbtable.vale_totems_trade_ins", serverOnly = true) {
+            column("reward", TRADE_IN_REWARD, VarType.OBJ)
+            column("points", TRADE_IN_POINTS, VarType.INT)
+
+            fun tradeIn(row: String, reward: String, points: Int) {
+                row(row) {
+                    columnRSCM(TRADE_IN_REWARD, reward)
+                    column(TRADE_IN_POINTS, points)
+                }
+            }
+
+            tradeIn("dbrow.vale_totems_trade_in_knife", "obj.fletching_knife", points = 175)
+            tradeIn("dbrow.vale_totems_trade_in_spool", "obj.bowstring_spool", points = 125)
+            tradeIn("dbrow.vale_totems_trade_in_mask", "obj.greenman_mask", points = 125)
         }
 
     private fun DBRowBuilder.columnCoords(id: Int, coords: List<CoordGrid>) {

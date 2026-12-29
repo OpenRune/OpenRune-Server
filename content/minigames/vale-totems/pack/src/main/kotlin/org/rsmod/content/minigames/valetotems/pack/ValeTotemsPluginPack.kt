@@ -5,5 +5,10 @@ import dev.openrune.pack.PluginPack
 
 class ValeTotemsPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
-        listOf(ValeTotemsTables.sites(), ValeTotemsTables.woods(), ValeTotemsTables.spirits())
+        listOf(
+            ValeTotemsTables.sites(),
+            ValeTotemsTables.woods(),
+            ValeTotemsTables.spirits(),
+            ValeTotemsTables.tradeIns(),
+        )
 }
