@@ -83,10 +83,6 @@ class EssencePouchScript : PluginScript() {
                 return
             }
         }
-
-        val essenceName =
-            ServerCacheManager.getItem(essenceType)?.name?.lowercase() ?: "essence"
-        mes("You fill the pouch with $amountToDeposit $essenceName.")
     }
 
     private fun ProtectedAccess.handleDegradation(
