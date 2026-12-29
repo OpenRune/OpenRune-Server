@@ -1,8 +1,16 @@
+// build-logic is loaded here, above all projects. Loaded per project, the Kotlin plugin sits below
+// the type-safe accessors generated from the module list and the version catalog. Each new module
+// or library then changes its classloader, and with it the cache key of every Kotlin compilation.
+pluginManagement {
+    includeBuild("build-logic")
+}
+
 rootProject.name = "OpenRune-Server"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 plugins {
+    id("build-logic-classpath")
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
@@ -13,7 +21,6 @@ if (centralServerBuild.isPresent) {
 
 @Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
-    includeBuild("build-logic")
     repositories {
         gradlePluginPortal()
         mavenCentral()
