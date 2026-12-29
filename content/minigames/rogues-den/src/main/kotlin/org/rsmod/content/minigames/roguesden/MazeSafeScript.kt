@@ -61,7 +61,7 @@ constructor(
     private fun ProtectedAccess.open(safe: BoundLocInfo, table: RSDropTable<Player, DropRollItem>) {
         locRepo.openSafe(safe)
         val drops = table.roll(player, ArgMap()).toDropList()
-        val received = loot.give(player, LootSource.Loc(SAFE), drops)
+        val received = loot.give(player, LootSource.Loc(SAFE), drops, lootTracker = false)
         for (found in received) {
             spam(
                 if (found.item == KIT) "You find a handy Rogue kit."

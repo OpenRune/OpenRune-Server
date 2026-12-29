@@ -1,6 +1,9 @@
 package org.rsmod.content.minigames.roguesden
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -24,6 +27,16 @@ class MazeSafeTest {
         assertEquals(LEVEL, player.statMap.getCurrentLevel(THIEVING).toInt())
         assertTrue(deps.locRepo.findLoc(SAFE, "loc.roguesden_walldecor_safe_open"))
         assertBackInLobby()
+    }
+
+    @Test
+    fun GameTestState.`the loot tracker lists a safe once`() = runSafeTest {
+        random.next = LEVEL
+        crackSafe()
+        assertEquals(1, trackerScripts("script7197"))
+        assertEquals(1, trackerScripts("script7198"))
+        assertEquals(0, trackerScripts("script7193"))
+        assertEquals(0, trackerScripts("script7194"))
     }
 
     @Test
@@ -58,6 +71,11 @@ class MazeSafeTest {
             )
         player.opLoc1(safe)
         advance(ticks = 4)
+    }
+
+    private fun GameTestScope.trackerScripts(name: String): Int {
+        val id = "clientscript.[clientscript,$name]".asRSCM(RSCMType.CLIENTSCRIPT)
+        return client.mapOf(RunClientScript::id).count { it == id }
     }
 
     /** Drop tables roll on their own, so it can be either of the two. */
