@@ -78,6 +78,7 @@ constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) 
             return
         }
         if (coords != start) playerWalkWithMinDelay(start)
+        delay(1)
         // UNVERIFIED: the ticks, the pose, the animations and the sounds (recorded on other monkeybars)
         mes("You manage to get a grip on the monkey bars.")
         anim("seq.human_monkeybars_on")

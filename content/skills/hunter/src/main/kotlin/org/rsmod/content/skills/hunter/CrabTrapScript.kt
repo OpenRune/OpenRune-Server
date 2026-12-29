@@ -326,7 +326,6 @@ constructor(
         val BUILD_LEVEL: Int get() = ROW.level
         val BUILD_XP: Double get() = ROW.xpTenths / 10.0
 
-        // UNVERIFIED: how long building takes (guess)
         const val BUILD_TICKS = 4
         val NAILS_NEEDED: Int get() = ROW.nailsNeeded
         const val REBAIT_TICKS = 4
