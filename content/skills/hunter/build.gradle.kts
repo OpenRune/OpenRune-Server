@@ -11,6 +11,8 @@ dependencies {
     implementation(projects.api.utils.utilsSkills)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
+    implementation(projects.content.skills.magic.spellAttacks)
+    implementation(projects.content.skills.magic.telekineticGrab)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)

@@ -23,6 +23,7 @@ class GoatPitTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
 
     private fun goats(count: Int) {
@@ -34,14 +35,14 @@ class GoatPitTest {
     private fun quest() =
         VarPlayerIntMapSetter.set(f.player, GoatPitScript.SHEEP_HERDER_PROGRESS, GoatPitScript.SHEEP_HERDER_COMPLETE)
 
-    private fun loot() = f.total(GoatPitScript.HORN) + f.total(GoatPitScript.FUR)
+    private fun loot() = f.player.inv.count(GoatPitScript.HORN) + f.player.inv.count(GoatPitScript.FUR)
 
     @Test
     fun `cleared goats give one item each, cleared twice`() {
         goats(3)
         f.run(script, "clear")
         f.run(script, "clear")
-        assertEquals(3L, loot())
+        assertEquals(3, loot())
         assertEquals(0, f.player.vars[GoatPitScript.IN_PIT])
     }
 
@@ -50,7 +51,7 @@ class GoatPitTest {
         goats(3)
         f.fill()
         f.run(script, "clear")
-        assertEquals(0L, loot())
+        assertEquals(0, loot())
         assertEquals(3, f.player.vars[GoatPitScript.IN_PIT])
     }
 
@@ -60,7 +61,7 @@ class GoatPitTest {
         f.call(script, "clear")
         f.fill()
         f.finish()
-        assertEquals(0L, loot())
+        assertEquals(0, loot())
         assertEquals(3, f.player.vars[GoatPitScript.IN_PIT])
     }
 

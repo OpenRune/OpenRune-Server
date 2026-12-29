@@ -15,8 +15,7 @@ object HunterCrabTrapTable {
     const val DELAY_TICKS = 7
     const val QUEST = 8
     const val QUEST_VAR = 9
-    const val QUEST_NAME = 10
-    const val LOOT_SOURCE = 11
+    const val LOOT_SOURCE = 10
 
     // UNVERIFIED: the loot tracker's source (its name in enum 4976)
     private const val CRAB_TRAPPING = 130
@@ -33,7 +32,6 @@ object HunterCrabTrapTable {
         val delay: Int,
         val quest: String,
         val questVar: String,
-        val questName: String,
     )
 
     private val SITES =
@@ -57,7 +55,6 @@ object HunterCrabTrapTable {
                 delay = 15,
                 quest = "quest_pandemonium",
                 questVar = "varbit.sailing_intro",
-                questName = "Pandemonium",
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_great_conch_north",
@@ -78,7 +75,6 @@ object HunterCrabTrapTable {
                 delay = 15,
                 quest = "quest_troubledtortugans",
                 questVar = "varbit.tt",
-                questName = "Troubled Tortugans",
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_great_conch_east",
@@ -99,7 +95,6 @@ object HunterCrabTrapTable {
                 delay = 15,
                 quest = "quest_troubledtortugans",
                 questVar = "varbit.tt",
-                questName = "Troubled Tortugans",
             ),
             Site(
                 row = "dbrow.hunter_crab_trap_crown_jewel",
@@ -121,7 +116,6 @@ object HunterCrabTrapTable {
                 delay = 25,
                 quest = "",
                 questVar = "",
-                questName = "",
             ),
         )
 
@@ -137,7 +131,6 @@ object HunterCrabTrapTable {
             column("delay_ticks", DELAY_TICKS, VarType.INT)
             column("quest", QUEST, VarType.STRING)
             column("quest_var", QUEST_VAR, VarType.STRING)
-            column("quest_name", QUEST_NAME, VarType.STRING)
             column("loot_source", LOOT_SOURCE, VarType.INT)
 
             for (s in SITES) {
@@ -152,7 +145,6 @@ object HunterCrabTrapTable {
                     column(DELAY_TICKS, s.delay)
                     column(QUEST, s.quest)
                     column(QUEST_VAR, s.questVar)
-                    column(QUEST_NAME, s.questName)
                     column(LOOT_SOURCE, CRAB_TRAPPING)
                 }
             }

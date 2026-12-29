@@ -42,14 +42,14 @@ class MonkeyTrapTest {
             traps[boulder.coords] = it
         }
 
-    private fun tails() = f.total(MonkeyTrapScript.PERFECT) + f.total(MonkeyTrapScript.DAMAGED)
+    private fun tails() = f.player.inv.count(MonkeyTrapScript.PERFECT) + f.player.inv.count(MonkeyTrapScript.DAMAGED)
 
     @Test
     fun `a full trap checked twice gives one tail`() {
         val trap = place()
         f.run(script, "check", trap)
         f.run(script, "check", trap)
-        assertEquals(1L, tails())
+        assertEquals(1, tails())
         assertEquals(0, traps.size)
     }
 
@@ -58,7 +58,7 @@ class MonkeyTrapTest {
         val trap = place()
         f.fill()
         f.run(script, "check", trap)
-        assertEquals(0L, tails())
+        assertEquals(0, tails())
         assertEquals(1, traps.size)
     }
 
@@ -68,7 +68,7 @@ class MonkeyTrapTest {
         f.call(script, "check", trap)
         f.fill()
         f.finish()
-        assertEquals(0L, tails())
+        assertEquals(0, tails())
         assertEquals(1, traps.size)
     }
 

@@ -5,7 +5,6 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.aconverted.SpotanimType
-import dev.openrune.types.enums.enum
 import dtx.core.ArgMap
 import jakarta.inject.Inject
 import kotlin.math.sign
@@ -20,6 +19,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.worn.HeldEquipResult
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onApNpcT
@@ -31,15 +31,21 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.spells.MagicSpellRegistry
-import org.rsmod.api.table.hunter.HunterGoatLuresRow
+import org.rsmod.api.table.QuestRow
 import org.rsmod.api.table.hunter.HunterGoatPitRow
 import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.hunter.HunterPouch.Companion.pouchHunted
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
+import org.rsmod.content.skills.magic.spell.attacks.arceuus.DarkLure
+import org.rsmod.content.skills.magic.spell.attacks.arceuus.darkLureCooldown
+import org.rsmod.content.skills.magic.spell.attacks.arceuus.startDarkLureCooldown
+import org.rsmod.content.skills.magic.telegrab.TelekineticGrab
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -54,6 +60,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val worldRepo: WorldRepository,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(PIT) { pitOp() }
@@ -68,11 +75,14 @@ constructor(
         onOpNpc1(GEOFF) { startDialogue(it.npc) { geoff() } }
         val goat = checkNotNull(ServerCacheManager.getNpc(GOAT.asRSCM(RSCMType.NPC)))
         onNpcQueue(goat, DRIVEN_QUEUE) { resetMode() }
-        for (lure in HunterGoatLuresRow.all()) {
-            val spell = spells.allSpells().first { it.component.packed == lure.component.packed }
-            onApNpcT(goat, spell.component) { lure(it.npc, spell, lure) }
-        }
+        val telegrab = spell(TelekineticGrab.SPELL_OBJ)
+        onApNpcT(goat, telegrab.component) { telegrab(it.npc, telegrab) }
+        val darkLure = spell(DarkLure.SPELL_OBJ)
+        onApNpcT(goat, darkLure.component) { darkLure(it.npc, darkLure) }
     }
+
+    private fun spell(obj: String): MagicSpell =
+        checkNotNull(spells.getObjSpell(checkNotNull(ServerCacheManager.getItem(obj))))
 
     private suspend fun Dialogue.geoff() {
         when {
@@ -278,12 +288,7 @@ constructor(
             mes("You don't think your current weapon would work as a cattleprod.")
             return
         }
-        if (!questDone()) return
-        if (stat(HUNTER) < LEVEL) {
-            // UNVERIFIED: refusal wording (guess)
-            mes("You need a Hunter level of $LEVEL to herd the goats.")
-            return
-        }
+        if (!canHerd()) return
         faceEntitySquare(goat)
         anim(PROD_SEQ)
         // UNVERIFIED: the prod's sound (recorded on a sheep of Sheep Herder)
@@ -293,36 +298,52 @@ constructor(
         drive(goat, (1..PUSH_TILES).map { goat.coords.translate(dx * it, dz * it) }, JUMP_SEQ, PROD_XP)
     }
 
-    private suspend fun ProtectedAccess.lure(goat: Npc, spell: MagicSpell, lure: HunterGoatLuresRow) {
-        if (!questDone()) return
-        if (stat(HUNTER) < LEVEL) {
-            // UNVERIFIED: refusal wording (guess)
-            mes("You need a Hunter level of $LEVEL to herd the goats.")
-            return
-        }
-        if (lure.component.packed == DARK_LURE.asRSCM(RSCMType.COMPONENT) && vars[DARK_LURE_COOLDOWN] != 0) {
-            mes("You can only cast Dark Lure every 10 seconds.")
+    private fun ProtectedAccess.canHerd(): Boolean {
+        if (!questDone()) return false
+        if (stat(HUNTER) >= LEVEL) return true
+        // UNVERIFIED: refusal wording (guess)
+        mes("You need a Hunter level of $LEVEL to herd the goats.")
+        return false
+    }
+
+    private suspend fun ProtectedAccess.telegrab(goat: Npc, spell: MagicSpell) {
+        if (!canHerd() || runes.attemptCast(player, spell).isFailure()) return
+        faceEntitySquare(goat)
+        anim(TelekineticGrab.CAST_SEQ)
+        spotanim(TelekineticGrab.CAST_SPOTANIM, height = TelekineticGrab.CAST_SPOTANIM_HEIGHT)
+        soundSynth(TelekineticGrab.CAST_SOUND)
+        val travel = SpotanimType(TelekineticGrab.TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
+        val impact = SpotanimType(TelekineticGrab.IMPACT_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
+        val proj = worldRepo.projAnim(player, goat, travel, TELEGRAB_PROJANIM)
+        worldRepo.spotanimMap(impact, goat.coords, TELEGRAB_IMPACT_HEIGHT, proj.endTime)
+        worldRepo.soundArea(goat.coords, TelekineticGrab.IMPACT_SOUND, delay = proj.endTime, radius = TelekineticGrab.IMPACT_SOUND_RADIUS)
+        statAdvance(MAGIC, spell.castXp)
+        delay(maxOf(1, proj.durations.serverDelay))
+        pull(goat)
+    }
+
+    private suspend fun ProtectedAccess.darkLure(goat: Npc, spell: MagicSpell) {
+        if (!canHerd()) return
+        if (player.darkLureCooldown) {
+            mes(DarkLure.COOLDOWN_MESSAGE)
             return
         }
         if (runes.attemptCast(player, spell).isFailure()) return
         faceEntitySquare(goat)
-        anim(lure.castSeq)
-        spotanim(lure.castSpotanim, height = CAST_SPOTANIM_HEIGHT)
-        lure.synth?.let { soundSynth(it) }
-        val proj = worldRepo.projAnim(player, goat, SpotanimType(lure.travel.asRSCM(RSCMType.SPOTANIM)), lure.projanim)
-        lure.impactSynth?.let {
-            worldRepo.spotanimMap(SpotanimType(lure.impact.asRSCM(RSCMType.SPOTANIM)), goat.coords, lure.impactHeight, proj.endTime)
-            worldRepo.soundArea(goat.coords, it, delay = proj.endTime, radius = IMPACT_SYNTH_RANGE)
-        }
+        // UNVERIFIED: Dark Lure looks on a goat as it does on a monster (no recording)
+        anim(DarkLure.CAST_ANIM)
+        spotanim(DarkLure.CAST_SPOTANIM)
+        val travel = SpotanimType(DarkLure.TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
+        val proj = worldRepo.projAnim(player, goat, travel, DarkLure.PROJANIM)
         statAdvance(MAGIC, spell.castXp)
-        if (lure.component.packed == DARK_LURE.asRSCM(RSCMType.COMPONENT)) {
-            VarPlayerIntMapSetter.set(player, DARK_LURE_COOLDOWN, 1)
-            clearQueue(DARK_LURE_COOLDOWN_QUEUE)
-            queue(DARK_LURE_COOLDOWN_QUEUE, DARK_LURE_COOLDOWN_TICKS)
-        }
+        startDarkLureCooldown()
         delay(maxOf(1, proj.durations.serverDelay))
+        if (goat.isSlotAssigned && goat.isVisible) goat.spotanim(DarkLure.HIT_SPOTANIM, height = DarkLure.HIT_SPOTANIM_HEIGHT)
+        pull(goat)
+    }
+
+    private suspend fun ProtectedAccess.pull(goat: Npc) {
         if (!goat.isSlotAssigned || !goat.isVisible) return
-        if (lure.impactSynth == null) goat.spotanim(lure.impact, height = lure.impactHeight)
         // UNVERIFIED: a lured goat comes straight to the caster, diagonal first (guess)
         val path =
             generateSequence(goat.coords) {
@@ -376,7 +397,8 @@ constructor(
         VarPlayerIntMapSetter.set(player, STATE, state)
     }
 
-    private fun inPit(coords: CoordGrid): Boolean = coords in PIT_TILES
+    private fun inPit(coords: CoordGrid): Boolean =
+        locRepo.findAll(ZoneKey.from(coords)).any { it.id == PIT_TYPE.id && coords in BoundLocInfo(it, PIT_TYPE).bounds().asSequence() }
 
     internal companion object {
         const val HUNTER = "stat.hunter"
@@ -384,8 +406,9 @@ constructor(
         val LEVEL: Int get() = RULES.level
         const val SHEEP_HERDER = "quest_sheepherder"
         const val SHEEP_HERDER_PROGRESS = "varp.sheepherderquest"
-        const val SHEEP_HERDER_COMPLETE = 3
+        val SHEEP_HERDER_COMPLETE: Int = QuestRow.getRow("dbrow.quest_sheepherder").endstate
         const val PIT = "loc.goat_pit"
+        private val PIT_TYPE = checkNotNull(ServerCacheManager.getObject(PIT.asRSCM(RSCMType.LOC)))
         const val SPIKES_SUPPLY = "loc.goat_pit_spikes"
         const val PROD_SUPPLY = "loc.goat_pit_prod"
         const val GOAT = "npc.goat_pit_goat"
@@ -429,15 +452,8 @@ constructor(
 
         // UNVERIFIED: the goat's end when lured (its name in the cache)
         const val LURE_DEATH_SEQ = "seq.goat_hunting_telegrab_end"
-        const val IMPACT_SYNTH_RANGE = 10
-        const val CAST_SPOTANIM_HEIGHT = 92
-        const val DARK_LURE = "component.magic_spellbook:dark_lure"
-        const val DARK_LURE_COOLDOWN = "varbit.arceuus_dark_lure_cooldown"
-        const val DARK_LURE_COOLDOWN_QUEUE = "queue.dark_lure_cooldown"
-        val DARK_LURE_COOLDOWN_TICKS: Int get() = RULES.darkLureCooldownTicks
-
-        val PIT_TILES: Set<CoordGrid> =
-            enum<Int, CoordGrid>("hunter_goat_pit_tiles").backing.values.mapTo(HashSet()) { checkNotNull(it) }
+        const val TELEGRAB_PROJANIM = "projanim.goat_lure_telegrab"
+        const val TELEGRAB_IMPACT_HEIGHT = 100
 
         fun capacity(level: Int): Int = HunterTrapScript.byLevel(hunter_goat_pit_capacity, level)
 

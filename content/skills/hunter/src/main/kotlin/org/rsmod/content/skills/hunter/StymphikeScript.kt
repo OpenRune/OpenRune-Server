@@ -9,6 +9,7 @@ import dev.openrune.types.varp.bits
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.enums.HunterEnums.hunter_stymphike_loot
+import org.rsmod.api.config.Constants
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.output.ChatType
@@ -84,10 +85,9 @@ constructor(
     private fun ProtectedAccess.showQuestOps() {
         if (!questDone()) return
         val varbit = checkNotNull(ServerCacheManager.getVarbit(QUEST_VARBIT.asRSCM(RSCMType.VARBIT)))
-        val end = QuestRow.getRow("dbrow.quest_bloodmoonrises".asRSCM()).endstate
-        if (vars[QUEST_VARBIT] >= end) return
+        if (vars[QUEST_VARBIT] >= BLOOD_MOON_RISES_COMPLETE) return
         val mask = ((1 shl (varbit.bits.last - varbit.bits.first + 1)) - 1) shl varbit.bits.first
-        val packed = (player.vars[varbit.baseVar] and mask.inv()) or ((end shl varbit.bits.first) and mask)
+        val packed = (player.vars[varbit.baseVar] and mask.inv()) or ((BLOOD_MOON_RISES_COMPLETE shl varbit.bits.first) and mask)
         VarpSync.writeVarp(player, varbit.baseVar, packed)
     }
 
@@ -267,7 +267,7 @@ constructor(
         val beside = bush.translate(1, -1)
         val tile = if (player.coords == bush && !collision.isWalkBlocked(beside)) beside else bush
         for ((type, count) in hunter_stymphike_loot) {
-            objRepo.add(type.internalName, tile, LOOT_DURATION, receiver = player, count = count ?: continue)
+            objRepo.add(type.internalName, tile, Constants.lootdrop_duration, receiver = player, count = count ?: continue)
         }
     }
 
@@ -299,7 +299,7 @@ constructor(
         val LEVEL: Int get() = ROW.level
         const val BLOOD_MOON_RISES = "quest_bloodmoonrises"
         const val QUEST_VARBIT = "varbit.myq6"
-        const val BLOOD_MOON_RISES_COMPLETE = 178
+        val BLOOD_MOON_RISES_COMPLETE: Int = QuestRow.getRow("dbrow.quest_bloodmoonrises").endstate
         const val TIMER = "timer.hunter_stymphikes"
         const val AREA = "area.vampyrium_stymphikes"
         const val BUSH = "loc.hunting_stymphike_bush"
@@ -330,7 +330,6 @@ constructor(
         val KILL_XP: Double get() = ROW.killXpTenths / 10.0
         val ALERTED_XP: Double get() = ROW.alertedXpTenths / 10.0
         val ALERTED_DAMAGE: Int get() = ROW.alertedDamage
-        val LOOT_DURATION: Int get() = ROW.lootDuration
         const val HIDE_TICKS = 2
         const val IDLE_START_TICKS = 1
         const val RUSTLE_TICKS = 4

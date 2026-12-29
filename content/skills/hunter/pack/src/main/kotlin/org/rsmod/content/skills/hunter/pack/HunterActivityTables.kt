@@ -66,24 +66,18 @@ object HunterActivityTables {
             column("xp_tenths", 1, VarType.INT)
             column("low", 2, VarType.INT)
             column("high", 3, VarType.INT)
-            column("collapse_ticks", 4, VarType.INT)
-            column("regrow_ticks", 5, VarType.INT)
-            column("loot_source", 6, VarType.INT)
-            column("shed_tails", 7, VarType.NPC)
+            column("regrow_ticks", 4, VarType.INT)
+            column("shed_tails", 5, VarType.NPC)
 
             row("dbrow.hunter_monkey_trap") {
                 column(0, 60)
                 column(1, 10000)
                 column(2, -79)
                 column(3, 227)
-                // UNVERIFIED: how long the trap stands (recorded for a deadfall)
-                column(4, 100)
                 // UNVERIFIED: how long each stage of the tail takes to grow (guess)
-                column(5, 50)
-                // UNVERIFIED: the loot tracker's source (Deadfall Trapping in enum 4976; the wiki calls it a deadfall trap)
-                column(6, 49)
+                column(4, 50)
                 columnRSCM(
-                    7,
+                    5,
                     "npc.hunting_monkey_sans_tail_1",
                     "npc.hunting_monkey_sans_tail_2",
                     "npc.hunting_monkey_sans_tail_3",
@@ -103,8 +97,7 @@ object HunterActivityTables {
             column("peek_ticks", 7, VarType.INT)
             column("bird_ticks", 8, VarType.INT)
             column("alerted_damage", 9, VarType.INT)
-            column("loot_duration", 10, VarType.INT)
-            column("trees", 11, VarType.LOC)
+            column("trees", 10, VarType.LOC)
 
             row("dbrow.hunter_stymphike") {
                 column(0, 82)
@@ -120,9 +113,8 @@ object HunterActivityTables {
                 // UNVERIFIED: how long the bird stays (guess)
                 column(8, 100)
                 column(9, 6)
-                column(10, 200)
                 columnRSCM(
-                    11,
+                    10,
                     "loc.hunting_stymphike_tree_0",
                     "loc.hunting_stymphike_tree_1",
                     "loc.hunting_stymphike_tree_2",
@@ -163,8 +155,7 @@ object HunterActivityTables {
             column("lure_xp_tenths", 3, VarType.INT)
             column("push_tiles", 4, VarType.INT)
             column("goat_respawn_ticks", 5, VarType.INT)
-            column("dark_lure_cooldown_ticks", 6, VarType.INT)
-            column("loot_source", 7, VarType.INT)
+            column("loot_source", 6, VarType.INT)
 
             row("dbrow.hunter_goat_pit") {
                 column(0, 60)
@@ -175,9 +166,8 @@ object HunterActivityTables {
                 column(4, 4)
                 // UNVERIFIED: how soon a goat returns (guess)
                 column(5, 10)
-                column(6, 17)
                 // UNVERIFIED: the loot tracker's source (its name in enum 4976)
-                column(7, 137)
+                column(6, 137)
             }
         }
 

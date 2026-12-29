@@ -72,7 +72,7 @@ class CrabTrapTest {
         VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
         f.run(script, "empty", trap)
         f.run(script, "empty", trap)
-        assertEquals(1L, site.catches.values.sumOf { f.total(it) })
+        assertEquals(1, site.catches.values.sumOf { f.player.inv.count(it) })
     }
 
     @Test
@@ -80,7 +80,7 @@ class CrabTrapTest {
         VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
         f.fill()
         f.run(script, "empty", trap)
-        assertEquals(0L, site.catches.values.sumOf { f.total(it) })
+        assertEquals(0, site.catches.values.sumOf { f.player.inv.count(it) })
         assertEquals(CrabTrapScript.FULL, f.player.vars[trap.varbit])
     }
 
@@ -90,7 +90,7 @@ class CrabTrapTest {
         f.call(script, "empty", trap)
         f.fill()
         f.finish()
-        assertEquals(0L, site.catches.values.sumOf { f.total(it) })
+        assertEquals(0, site.catches.values.sumOf { f.player.inv.count(it) })
         assertEquals(CrabTrapScript.FULL, f.player.vars[trap.varbit])
     }
 

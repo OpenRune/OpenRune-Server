@@ -21,8 +21,10 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.table.QuestRow
 import org.rsmod.api.table.hunter.HunterMonkeyTrapRow
 import org.rsmod.content.quest.manager.QuestRequirements
+import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.COLLAPSE_TICKS
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.catchChance256
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
 import org.rsmod.game.MapClock
@@ -186,7 +188,8 @@ constructor(
             // UNVERIFIED: message wording (the wiki has only the perfect tail's)
             mes("You've caught a monkey's tail.", ChatType.Spam)
         }
-        lootTracker.track(player, ROW.lootSource, listOf(tail to 1))
+        // UNVERIFIED: the loot tracker's source (Deadfall Trapping in enum 4976; the wiki calls it a deadfall trap)
+        lootTracker.track(player, DeadfallScript.LOOT_SOURCE, listOf(tail to 1))
     }
 
     private fun hold(trap: MonkeyTrap) {
@@ -221,6 +224,7 @@ constructor(
         }
         for (trap in own) {
             val age = now - trap.stateCycle
+            // UNVERIFIED: how long the trap stands (recorded for a deadfall)
             when (trap.state) {
                 State.Setting, State.Held -> if (age > COLLAPSE_TICKS) clear(trap)
                 State.Set -> {
@@ -350,7 +354,7 @@ constructor(
         const val TIMER = "timer.hunter_monkey_traps"
         const val MM2 = "quest_monkeymadness2"
         const val MM2_PROGRESS = "varbit.mm2_progress"
-        const val MM2_COMPLETE = 195
+        val MM2_COMPLETE: Int = QuestRow.getRow("dbrow.quest_monkeymadness2").endstate
         const val LABORATORY = "area.kruks_dungeon_laboratory"
         const val GORILLA = "npc.mm2_tortured_gorilla_small"
         const val PLAYER_GORILLA = "npc.mm2_player_gorilla"
@@ -390,7 +394,6 @@ constructor(
         const val ATTEMPT_START = 8
         const val APPROACH_TIMEOUT = 8
         const val LURE_RANGE = 6
-        val COLLAPSE_TICKS: Int get() = ROW.collapseTicks
         val REGROW_TICKS: Int get() = ROW.regrowTicks
 
         fun catchChance(player: Player): Int =

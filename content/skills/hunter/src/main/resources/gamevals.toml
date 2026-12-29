@@ -18,7 +18,6 @@ hunter_goat_pit = 65458
 hunter_monkey_trap = 65437
 hunter_stymphike = 65466
 hunter_crab_trap_build = 65461
-hunter_goat_lures = 65433
 hunter_crab_traps = 65435
 
 [gamevals.dbrow]
@@ -126,8 +125,6 @@ hunter_goat_pit = 63375
 hunter_monkey_trap = 63503
 hunter_stymphike = 63499
 hunter_crab_trap_build = 63494
-hunter_goat_lure_telegrab = 63458
-hunter_goat_lure_dark_lure = 63457
 hunter_crab_trap_pandemonium = 63337
 hunter_crab_trap_great_conch_north = 63336
 hunter_crab_trap_great_conch_east = 63335
@@ -154,9 +151,7 @@ fossil_herbiboar_tunnels = 4595
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
 hunter_pouch_contents = 65440
-hunter_goat_pit_tiles = 65444
 hunter_goat_pit_capacity = 65464
-hunter_crab_trap_limits = 65441
 hunter_stymphike_loot = 65459
 
 [gamevals.area]
