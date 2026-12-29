@@ -1,0 +1,37 @@
+id = "Possessed pickaxe Catacombs of Kourend"
+npcs = ["npc.kourend_pickaxe"]
+areas = ["area.catacombs_of_kourend"]
+
+[main]
+total = 500
+name = "Possessed pickaxe Catacombs of Kourend"
+
+[[main.entries]]
+weight = 475
+obj = "obj.iron_pickaxe"
+count = 1
+
+[[main.entries]]
+weight = 10
+obj = "obj.steel_pickaxe"
+count = 1
+
+[[main.entries]]
+weight = 10
+obj = "obj.mithril_pickaxe"
+count = 1
+
+[[main.entries]]
+weight = 4
+obj = "obj.adamant_pickaxe"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.rune_pickaxe"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 243
+clue = "medium"

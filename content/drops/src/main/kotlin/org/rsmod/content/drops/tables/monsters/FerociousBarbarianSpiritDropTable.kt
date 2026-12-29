@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -46,7 +47,7 @@ public val ferociousBarbarianSpiritDropTable: RSDropTable<Player, DropRollItem> 
         7 weight "obj.cert_big_bones" count 10
         6 weight "obj.shark" count 3
 
-        10 weight SharedDropTables.herb
+        10 weight doubleRollHerbDropTable
         8 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {

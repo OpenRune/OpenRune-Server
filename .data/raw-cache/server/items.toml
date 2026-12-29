@@ -4138,12 +4138,12 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.iron_axe"
 inherit = "obj.iron_axe"
+respawnRate = 500
 contentGroup = 26
 weaponCategory="Axe"
 [item.params]
 "param.skill_anim"="seq.human_woodcutting_iron_axe"
 "param.levelrequire"=1
-"param.respawn_time"=500
 "param.equipment_sound"=2229
 "param.attack_anim_stance1"="seq.human_axe_hack"
 "param.attack_sound_stance1"=2498
@@ -4986,13 +4986,13 @@ weaponCategory="Thrown"
 [[item]]
 id = "obj.crossbow"
 inherit = "obj.crossbow"
+respawnRate = 500
 weaponCategory="Crossbow"
 [item.params]
 "param.proj_type"="projanim.bolt"
 "param.bas_running"="seq.xbows_human_run"
 "param.equipment_sound"=2244
 "param.attackrate"=6
-"param.respawn_time"=500
 "param.attack_range"=10
 "param.attack_anim_stance1"="seq.xbows_human_fire_and_reload_pvn"
 "param.attack_sound_stance1"=2695
@@ -5009,9 +5009,9 @@ weaponCategory="Crossbow"
 [[item]]
 id = "obj.longbow"
 inherit = "obj.longbow"
+respawnRate = 200
 weaponCategory="Bow"
 [item.params]
-"param.respawn_time"=200
 "param.proj_type"="projanim.arrow"
 "param.attack_range"=10
 "param.attack_anim_stance1"="seq.human_bow"
@@ -5027,9 +5027,9 @@ weaponCategory="Bow"
 [[item]]
 id = "obj.shortbow"
 inherit = "obj.shortbow"
+respawnRate = 200
 weaponCategory="Bow"
 [item.params]
-"param.respawn_time"=200
 "param.proj_type"="projanim.arrow"
 "param.attack_range"=7
 "param.attack_anim_stance1"="seq.human_bow"
@@ -5527,9 +5527,9 @@ weaponCategory="SlashSword"
 [[item]]
 id = "obj.iron_dagger"
 inherit = "obj.iron_dagger"
+respawnRate = 500
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=500
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -5562,9 +5562,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.steel_dagger"
 inherit = "obj.steel_dagger"
+respawnRate = 1000
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=1000
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -5648,9 +5648,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.black_dagger"
 inherit = "obj.black_dagger"
+respawnRate = 1200
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=1200
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -5700,9 +5700,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.steel_dagger_p"
 inherit = "obj.steel_dagger_p"
+respawnRate = 1000
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=1000
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -6282,9 +6282,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.iron_sword"
 inherit = "obj.iron_sword"
+respawnRate = 500
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=500
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -6300,9 +6300,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.steel_sword"
 inherit = "obj.steel_sword"
+respawnRate = 1000
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=1000
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -6422,9 +6422,9 @@ weaponCategory="SlashSword"
 [[item]]
 id = "obj.steel_longsword"
 inherit = "obj.steel_longsword"
+respawnRate = 1500
 weaponCategory="SlashSword"
 [item.params]
-"param.respawn_time"=1500
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_slash"
 "param.attack_sound_stance1"=2500
@@ -6716,9 +6716,9 @@ weaponCategory="SlashSword"
 [[item]]
 id = "obj.iron_scimitar"
 inherit = "obj.iron_scimitar"
+respawnRate = 500
 weaponCategory="SlashSword"
 [item.params]
-"param.respawn_time"=500
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_slash"
 "param.attack_sound_stance1"=2500
@@ -6733,9 +6733,9 @@ weaponCategory="SlashSword"
 [[item]]
 id = "obj.steel_scimitar"
 inherit = "obj.steel_scimitar"
+respawnRate = 1000
 weaponCategory="SlashSword"
 [item.params]
-"param.respawn_time"=1000
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_slash"
 "param.attack_sound_stance1"=2500
@@ -6750,9 +6750,9 @@ weaponCategory="SlashSword"
 [[item]]
 id = "obj.black_scimitar"
 inherit = "obj.black_scimitar"
+respawnRate = 1500
 weaponCategory="SlashSword"
 [item.params]
-"param.respawn_time"=1500
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_slash"
 "param.attack_sound_stance1"=2500
@@ -7140,6 +7140,7 @@ weaponCategory="Staff"
 [[item]]
 id = "obj.staff_of_earth"
 inherit = "obj.staff_of_earth"
+respawnRate = 2000
 weaponCategory="Staff"
 [item.params]
 "param.bas_walk_l"="seq.human_halberdwalk_l"
@@ -7147,7 +7148,6 @@ weaponCategory="Staff"
 "param.bas_running"="seq.human_halberdrunning"
 "param.equipment_sound"=2247
 "param.attackrate"=5
-"param.respawn_time"=2000
 "param.attack_anim_stance1"="seq.human_stafforb_pummel"
 "param.attack_sound_stance1"=2555
 "param.attack_anim_stance2"="seq.human_stafforb_pummel"
@@ -7438,9 +7438,9 @@ tradeable = false
 [[item]]
 id = "obj.iron_mace"
 inherit = "obj.iron_mace"
+respawnRate = 500
 weaponCategory="Spiked"
 [item.params]
-"param.respawn_time"=500
 "param.equipment_sound"=2246
 "param.attack_anim_stance1"="seq.human_blunt_pound"
 "param.attack_sound_stance1"=2508
@@ -10347,9 +10347,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.steel_dagger_p+"
 inherit = "obj.steel_dagger_p+"
+respawnRate = 1000
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=1000
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -10484,9 +10484,9 @@ weaponCategory="StabSword"
 [[item]]
 id = "obj.steel_dagger_p++"
 inherit = "obj.steel_dagger_p++"
+respawnRate = 1000
 weaponCategory="StabSword"
 [item.params]
-"param.respawn_time"=1000
 "param.equipment_sound"=2248
 "param.attack_anim_stance1"="seq.human_sword_stab"
 "param.attack_sound_stance1"=2549
@@ -24121,8 +24121,8 @@ inherit = "obj.iron_platelegs"
 [[item]]
 id = "obj.steel_platelegs"
 inherit = "obj.steel_platelegs"
+respawnRate = 2000
 [item.params]
-"param.respawn_time"=2000
 "param.equipment_sound"=2242
 
 
@@ -24242,8 +24242,8 @@ inherit = "obj.iron_chainbody"
 [[item]]
 id = "obj.bronze_chainbody"
 inherit = "obj.bronze_chainbody"
+respawnRate = 700
 [item.params]
-"param.respawn_time"=700
 "param.equipment_sound"=2234
 
 
@@ -24289,8 +24289,8 @@ inherit = "obj.rune_chainbody"
 [[item]]
 id = "obj.iron_platebody"
 inherit = "obj.iron_platebody"
+respawnRate = 1500
 [item.params]
-"param.respawn_time"=1500
 "param.equipment_sound"=2234
 "param.metallic_interference"=true
 
@@ -24305,8 +24305,8 @@ inherit = "obj.bronze_platebody"
 [[item]]
 id = "obj.steel_platebody"
 inherit = "obj.steel_platebody"
+respawnRate = 2000
 [item.params]
-"param.respawn_time"=2000
 "param.equipment_sound"=2234
 "param.metallic_interference"=true
 
@@ -24374,8 +24374,8 @@ inherit = "obj.dragonhide_body"
 [[item]]
 id = "obj.iron_med_helm"
 inherit = "obj.iron_med_helm"
+respawnRate = 500
 [item.params]
-"param.respawn_time"=500
 "param.equipment_sound"=2240
 
 
@@ -24431,8 +24431,8 @@ inherit = "obj.black_med_helm"
 [[item]]
 id = "obj.iron_full_helm"
 inherit = "obj.iron_full_helm"
+respawnRate = 700
 [item.params]
-"param.respawn_time"=700
 "param.equipment_sound"=2240
 
 
@@ -24495,16 +24495,16 @@ inherit = "obj.coif"
 [[item]]
 id = "obj.wooden_shield"
 inherit = "obj.wooden_shield"
+respawnRate = 50
 [item.params]
-"param.respawn_time"=50
 "param.equipment_sound"=2250
 
 
 [[item]]
 id = "obj.bronze_sq_shield"
 inherit = "obj.bronze_sq_shield"
+respawnRate = 10
 [item.params]
-"param.respawn_time"=10
 "param.equipment_sound"=2245
 
 
@@ -37432,9 +37432,9 @@ tradeable = false
 [[item]]
 id = "obj.myq3_haemalchemy_vol_1"
 inherit = "obj.myq3_haemalchemy_vol_1"
+respawnRate = 10
 tradeable = false
 [item.params]
-"param.respawn_time"=10
 "param.destroy_note_desc"="You can get another from the hidden laboratory in Meiyerditch."
 
 
@@ -38001,9 +38001,9 @@ tradeable = false
 [[item]]
 id = "obj.barbassault_queen_guidebook"
 inherit = "obj.barbassault_queen_guidebook"
+respawnRate = 10
 tradeable = false
 [item.params]
-"param.respawn_time"=10
 "param.destroy_note_desc"="You can get another one from the wave 10 waiting room."
 
 
@@ -39107,9 +39107,9 @@ tradeable = false
 [[item]]
 id = "obj.kr_clue_form"
 inherit = "obj.kr_clue_form"
+respawnRate = 0
 tradeable = false
 [item.params]
-"param.respawn_time"=0
 "param.destroy_note_desc"="You'll need to visit the Sinclair Mansion to get another one."
 
 
@@ -49473,8 +49473,7 @@ tradeable = false
 [[item]]
 id = "obj.sapphire"
 inherit = "obj.sapphire"
-[item.params]
-"param.respawn_time"=1000
+respawnRate = 1000
 
 
 [[item]]
@@ -49495,9 +49494,8 @@ tradeable = false
 [[item]]
 id = "obj.elid_shoes"
 inherit = "obj.elid_shoes"
+respawnRate = 3
 tradeable = false
-[item.params]
-"param.respawn_time"=1
 
 
 [[item]]
@@ -49517,9 +49515,8 @@ tradeable = false
 [[item]]
 id = "obj.trollromance_toboggon_waxed"
 inherit = "obj.trollromance_toboggon_waxed"
+respawnRate = 30
 tradeable = false
-[item.params]
-"param.respawn_time"=30
 
 
 [[item]]
@@ -49581,17 +49578,15 @@ tradeable = false
 [[item]]
 id = "obj.elid_key"
 inherit = "obj.elid_key"
+respawnRate = 5
 tradeable = false
-[item.params]
-"param.respawn_time"=5
 
 
 [[item]]
 id = "obj.ics_little_bookofembalming"
 inherit = "obj.ics_little_bookofembalming"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -49605,16 +49600,14 @@ weaponCategory="Staff"
 [[item]]
 id = "obj.elena_picture"
 inherit = "obj.elena_picture"
+respawnRate = 5
 tradeable = false
-[item.params]
-"param.respawn_time"=5
 
 
 [[item]]
 id = "obj.uncut_sapphire"
 inherit = "obj.uncut_sapphire"
-[item.params]
-"param.respawn_time"=500
+respawnRate = 500
 
 
 [[item]]
@@ -49680,9 +49673,8 @@ tradeable = false
 [[item]]
 id = "obj.dwarf_perfect_right_boot"
 inherit = "obj.dwarf_perfect_right_boot"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -49709,9 +49701,8 @@ tradeable = false
 [[item]]
 id = "obj.magictraining_dragonstone"
 inherit = "obj.magictraining_dragonstone"
+respawnRate = 800
 tradeable = false
-[item.params]
-"param.respawn_time"=800
 
 
 [[item]]
@@ -49733,9 +49724,8 @@ tradeable = false
 [[item]]
 id = "obj.golem_letter"
 inherit = "obj.golem_letter"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -49799,9 +49789,8 @@ tradeable = false
 [[item]]
 id = "obj.death_cannonball_red"
 inherit = "obj.death_cannonball_red"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -49906,8 +49895,7 @@ tradeable = false
 [[item]]
 id = "obj.mdaughter_broken_stick"
 inherit = "obj.mdaughter_broken_stick"
-[item.params]
-"param.respawn_time"=30
+respawnRate = 30
 
 
 [[item]]
@@ -49930,17 +49918,15 @@ tradeable = false
 [[item]]
 id = "obj.death_cannonball_blue"
 inherit = "obj.death_cannonball_blue"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
 id = "obj.fake_wine_of_zamorak"
 inherit = "obj.fake_wine_of_zamorak"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -49964,8 +49950,7 @@ tradeable = false
 [[item]]
 id = "obj.ruby_ring"
 inherit = "obj.ruby_ring"
-[item.params]
-"param.respawn_time"=500
+respawnRate = 500
 
 
 [[item]]
@@ -49995,9 +49980,8 @@ tradeable = false
 [[item]]
 id = "obj.rd_metal_spade_no_handle"
 inherit = "obj.rd_metal_spade_no_handle"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -50011,8 +49995,7 @@ tradeable = false
 [[item]]
 id = "obj.grapes"
 inherit = "obj.grapes"
-[item.params]
-"param.respawn_time"=80
+respawnRate = 80
 
 
 [[item]]
@@ -50058,8 +50041,7 @@ tradeable = false
 [[item]]
 id = "obj.cooked_chicken"
 inherit = "obj.cooked_chicken"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50095,8 +50077,7 @@ weaponCategory="Scythe"
 [[item]]
 id = "obj.bread"
 inherit = "obj.bread"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50180,9 +50161,8 @@ inherit = "obj.macro_hatchethandle"
 [[item]]
 id = "obj.death_cannonball_green"
 inherit = "obj.death_cannonball_green"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -50209,8 +50189,7 @@ inherit = "obj.macro_broken_black_hatchet"
 [[item]]
 id = "obj.bowl_empty_filliman"
 inherit = "obj.bowl_empty_filliman"
-[item.params]
-"param.respawn_time"=3
+respawnRate = 5
 
 
 [[item]]
@@ -50256,8 +50235,7 @@ tradeable = false
 [[item]]
 id = "obj.egg"
 inherit = "obj.egg"
-[item.params]
-"param.respawn_time"=25
+respawnRate = 25
 
 
 [[item]]
@@ -50300,8 +50278,7 @@ tradeable = false
 [[item]]
 id = "obj.gold_necklace"
 inherit = "obj.gold_necklace"
-[item.params]
-"param.respawn_time"=500
+respawnRate = 500
 
 
 [[item]]
@@ -50344,8 +50321,7 @@ tradeable = false
 [[item]]
 id = "obj.iron_bar"
 inherit = "obj.iron_bar"
-[item.params]
-"param.respawn_time"=500
+respawnRate = 500
 
 
 [[item]]
@@ -50372,8 +50348,7 @@ tradeable = false
 [[item]]
 id = "obj.blue_dragon_scale"
 inherit = "obj.blue_dragon_scale"
-[item.params]
-"param.respawn_time"=30
+respawnRate = 30
 
 
 [[item]]
@@ -50426,8 +50401,7 @@ tradeable = false
 [[item]]
 id = "obj.garlic"
 inherit = "obj.garlic"
-[item.params]
-"param.respawn_time"=50
+respawnRate = 50
 
 
 [[item]]
@@ -50520,16 +50494,14 @@ tradeable = false
 [[item]]
 id = "obj.royal_coal_engine"
 inherit = "obj.royal_coal_engine"
+respawnRate = 0
 tradeable = false
-[item.params]
-"param.respawn_time"=0
 
 
 [[item]]
 id = "obj.unidentified_guam"
 inherit = "obj.unidentified_guam"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50549,8 +50521,7 @@ tradeable = false
 [[item]]
 id = "obj.cooked_meat"
 inherit = "obj.cooked_meat"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50586,8 +50557,7 @@ tradeable = false
 [[item]]
 id = "obj.cosmicrune"
 inherit = "obj.cosmicrune"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50633,8 +50603,7 @@ tradeable = false
 [[item]]
 id = "obj.mdaughter_rock"
 inherit = "obj.mdaughter_rock"
-[item.params]
-"param.respawn_time"=10
+respawnRate = 10
 
 
 [[item]]
@@ -50677,8 +50646,7 @@ tradeable = false
 [[item]]
 id = "obj.snape_grass"
 inherit = "obj.snape_grass"
-[item.params]
-"param.respawn_time"=30
+respawnRate = 30
 
 
 [[item]]
@@ -50748,9 +50716,8 @@ tradeable = false
 [[item]]
 id = "obj.golem_golemkey"
 inherit = "obj.golem_golemkey"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -50789,16 +50756,14 @@ tradeable = false
 [[item]]
 id = "obj.dwarf_perfect_left_boot"
 inherit = "obj.dwarf_perfect_left_boot"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
 id = "obj.burnt_chicken"
 inherit = "obj.burnt_chicken"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50884,9 +50849,8 @@ inherit = "obj.macro_broken_steel_hatchet"
 [[item]]
 id = "obj.mdaughter_stick"
 inherit = "obj.mdaughter_stick"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -50924,8 +50888,7 @@ tradeable = false
 [[item]]
 id = "obj.deathrune"
 inherit = "obj.deathrune"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50939,8 +50902,7 @@ tradeable = false
 [[item]]
 id = "obj.chaosrune"
 inherit = "obj.chaosrune"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50962,8 +50924,7 @@ inherit = "obj.macro_broken_iron_pickaxe"
 [[item]]
 id = "obj.jewl_bracelet_mould"
 inherit = "obj.jewl_bracelet_mould"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -50984,8 +50945,7 @@ tradeable = false
 [[item]]
 id = "obj.jangerberries"
 inherit = "obj.jangerberries"
-[item.params]
-"param.respawn_time"=30
+respawnRate = 30
 
 
 [[item]]
@@ -50997,8 +50957,7 @@ tradeable = false
 [[item]]
 id = "obj.big_bones"
 inherit = "obj.big_bones"
-[item.params]
-"param.respawn_time"=50
+respawnRate = 50
 
 
 [[item]]
@@ -51011,8 +50970,7 @@ tradeable = false
 [[item]]
 id = "obj.hunting_teasing_stick"
 inherit = "obj.hunting_teasing_stick"
-[item.params]
-"param.respawn_time"=500
+respawnRate = 500
 
 
 [[item]]
@@ -51044,9 +51002,8 @@ tradeable = false
 [[item]]
 id = "obj.damp_sticks"
 inherit = "obj.damp_sticks"
+respawnRate = 0
 tradeable = false
-[item.params]
-"param.respawn_time"=0
 
 
 [[item]]
@@ -51066,8 +51023,7 @@ tradeable = false
 [[item]]
 id = "obj.white_berries"
 inherit = "obj.white_berries"
-[item.params]
-"param.respawn_time"=10
+respawnRate = 10
 
 
 [[item]]
@@ -51149,9 +51105,8 @@ tradeable = false
 [[item]]
 id = "obj.roguesden_puzzle_mosaic_tile3"
 inherit = "obj.roguesden_puzzle_mosaic_tile3"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -51303,9 +51258,8 @@ tradeable = false
 [[item]]
 id = "obj.roguesden_puzzle_mosaic_tile2"
 inherit = "obj.roguesden_puzzle_mosaic_tile2"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -51339,16 +51293,14 @@ tradeable = false
 [[item]]
 id = "obj.nettles_picked"
 inherit = "obj.nettles_picked"
+respawnRate = 13
 tradeable = false
-[item.params]
-"param.respawn_time"=13
 
 
 [[item]]
 id = "obj.bat_bones"
 inherit = "obj.bat_bones"
-[item.params]
-"param.respawn_time"=50
+respawnRate = 50
 
 
 [[item]]
@@ -51375,9 +51327,8 @@ tradeable = false
 [[item]]
 id = "obj.brain_deck_gun_powder_barrel"
 inherit = "obj.brain_deck_gun_powder_barrel"
+respawnRate = 20
 tradeable = false
-[item.params]
-"param.respawn_time"=20
 
 
 [[item]]
@@ -51464,8 +51415,7 @@ tradeable = false
 [[item]]
 id = "obj.grain"
 inherit = "obj.grain"
-[item.params]
-"param.respawn_time"=50
+respawnRate = 50
 
 
 [[item]]
@@ -51502,9 +51452,8 @@ tradeable = false
 [[item]]
 id = "obj.death_cannonball_yellow"
 inherit = "obj.death_cannonball_yellow"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -51539,9 +51488,8 @@ tradeable = false
 [[item]]
 id = "obj.pigeons"
 inherit = "obj.pigeons"
+respawnRate = 1
 tradeable = false
-[item.params]
-"param.respawn_time"=90
 
 
 [[item]]
@@ -51594,8 +51542,7 @@ inherit = "obj.br_anma_50_reward"
 [[item]]
 id = "obj.amulet_mould"
 inherit = "obj.amulet_mould"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -51623,9 +51570,8 @@ tradeable = false
 [[item]]
 id = "obj.childs_blanket"
 inherit = "obj.childs_blanket"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=50
 
 
 [[item]]
@@ -51857,16 +51803,14 @@ tradeable = false
 [[item]]
 id = "obj.trollromance_toboggon"
 inherit = "obj.trollromance_toboggon"
+respawnRate = 30
 tradeable = false
-[item.params]
-"param.respawn_time"=30
 
 
 [[item]]
 id = "obj.gold_ring"
 inherit = "obj.gold_ring"
-[item.params]
-"param.respawn_time"=500
+respawnRate = 500
 
 
 [[item]]
@@ -51894,9 +51838,8 @@ tradeable = false
 [[item]]
 id = "obj.gold_ore"
 inherit = "obj.gold_ore"
+respawnRate = 500
 contentGroup = "content.ore"
-[item.params]
-"param.respawn_time"=500
 
 
 [[item]]
@@ -51908,9 +51851,8 @@ tradeable = false
 [[item]]
 id = "obj.pigeoncage"
 inherit = "obj.pigeoncage"
+respawnRate = 90
 tradeable = false
-[item.params]
-"param.respawn_time"=90
 
 
 [[item]]
@@ -51921,8 +51863,7 @@ inherit = "obj.ball_gnomeball_game"
 [[item]]
 id = "obj.bloodrune"
 inherit = "obj.bloodrune"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -51959,9 +51900,8 @@ weaponCategory="PoweredStaff"
 [[item]]
 id = "obj.roguesden_puzzle_mosaic_tile4"
 inherit = "obj.roguesden_puzzle_mosaic_tile4"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -51989,9 +51929,8 @@ tradeable = false
 [[item]]
 id = "obj.roguesden_puzzle_mosaic_tile1"
 inherit = "obj.roguesden_puzzle_mosaic_tile1"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -52124,8 +52063,7 @@ tradeable = false
 [[item]]
 id = "obj.eclipse_wine"
 inherit = "obj.eclipse_wine"
-[item.params]
-"param.respawn_time"=75
+respawnRate = 75
 
 
 [[item]]
@@ -52186,8 +52124,7 @@ tradeable = false
 [[item]]
 id = "obj.necklace_mould"
 inherit = "obj.necklace_mould"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -52201,9 +52138,8 @@ tradeable = false
 [[item]]
 id = "obj.piratetreasure_apron"
 inherit = "obj.piratetreasure_apron"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -52259,8 +52195,7 @@ tradeable = false
 [[item]]
 id = "obj.ring_mould"
 inherit = "obj.ring_mould"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -52308,8 +52243,7 @@ tradeable = false
 [[item]]
 id = "obj.wine_of_zamorak"
 inherit = "obj.wine_of_zamorak"
-[item.params]
-"param.respawn_time"=50
+respawnRate = 50
 
 
 [[item]]
@@ -52372,9 +52306,8 @@ tradeable = false
 [[item]]
 id = "obj.witches_diary"
 inherit = "obj.witches_diary"
+respawnRate = 30
 tradeable = false
-[item.params]
-"param.respawn_time"=30
 
 
 [[item]]
@@ -52529,8 +52462,7 @@ tradeable = false
 [[item]]
 id = "obj.gold_bar"
 inherit = "obj.gold_bar"
-[item.params]
-"param.respawn_time"=1500
+respawnRate = 1500
 
 
 [[item]]
@@ -52555,9 +52487,8 @@ tradeable = false
 [[item]]
 id = "obj.rd_metal_spade"
 inherit = "obj.rd_metal_spade"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -52585,9 +52516,8 @@ tradeable = false
 [[item]]
 id = "obj.witches_doorkey"
 inherit = "obj.witches_doorkey"
+respawnRate = 95
 tradeable = false
-[item.params]
-"param.respawn_time"=95
 
 
 [[item]]
@@ -52647,16 +52577,14 @@ tradeable = false
 [[item]]
 id = "obj.regicide_barrel_empty"
 inherit = "obj.regicide_barrel_empty"
-[item.params]
-"param.respawn_time"=30
+respawnRate = 30
 
 
 [[item]]
 id = "obj.death_cannonball_purple"
 inherit = "obj.death_cannonball_purple"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -52671,16 +52599,14 @@ tradeable = false
 [[item]]
 id = "obj.royal_lift_manual"
 inherit = "obj.royal_lift_manual"
+respawnRate = 0
 tradeable = false
-[item.params]
-"param.respawn_time"=0
 
 
 [[item]]
 id = "obj.steel_bar"
 inherit = "obj.steel_bar"
-[item.params]
-"param.respawn_time"=1000
+respawnRate = 1000
 
 
 [[item]]
@@ -52712,8 +52638,7 @@ weaponCategory="Axe"
 [[item]]
 id = "obj.holy_symbol_mould"
 inherit = "obj.holy_symbol_mould"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -52780,9 +52705,8 @@ inherit = "obj.macro_broken_rune_pickaxe"
 [[item]]
 id = "obj.roguesden_flash_powder"
 inherit = "obj.roguesden_flash_powder"
+respawnRate = 10
 tradeable = false
-[item.params]
-"param.respawn_time"=10
 
 
 [[item]]
@@ -52801,8 +52725,7 @@ tradeable = false
 [[item]]
 id = "obj.naturerune"
 inherit = "obj.naturerune"
-[item.params]
-"param.respawn_time"=200
+respawnRate = 200
 
 
 [[item]]
@@ -53328,3 +53251,196 @@ weaponCategory="PoweredStaff"
 "param.bas_walk_f"="seq.human_halberdwalk_f"
 "param.bas_walk_b"="seq.human_halberdwalk_b"
 
+
+[[item]]
+id = "obj.arceuus_corpse_goblin_initial"
+inherit = "obj.arceuus_corpse_goblin_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_goblin"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_monkey_initial"
+inherit = "obj.arceuus_corpse_monkey_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_monkey"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_imp_initial"
+inherit = "obj.arceuus_corpse_imp_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_imp"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_minotaur_initial"
+inherit = "obj.arceuus_corpse_minotaur_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_minotaur"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_scorpion_initial"
+inherit = "obj.arceuus_corpse_scorpion_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_scorpion"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_bear_initial"
+inherit = "obj.arceuus_corpse_bear_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_bear"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_unicorn_initial"
+inherit = "obj.arceuus_corpse_unicorn_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_unicorn"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_dog_initial"
+inherit = "obj.arceuus_corpse_dog_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_dog"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_chaosdruid_initial"
+inherit = "obj.arceuus_corpse_chaosdruid_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_chaosdruid"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_giant_initial"
+inherit = "obj.arceuus_corpse_giant_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_giant"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_ogre_initial"
+inherit = "obj.arceuus_corpse_ogre_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_ogre"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_elf_initial"
+inherit = "obj.arceuus_corpse_elf_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_elf"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_troll_initial"
+inherit = "obj.arceuus_corpse_troll_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_troll"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_horror_initial"
+inherit = "obj.arceuus_corpse_horror_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_horror"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_kalphite_initial"
+inherit = "obj.arceuus_corpse_kalphite_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_kalphite"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_dagannoth_initial"
+inherit = "obj.arceuus_corpse_dagannoth_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_dagannoth"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_bloodveld_initial"
+inherit = "obj.arceuus_corpse_bloodveld_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_bloodveld"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_tzhaar_initial"
+inherit = "obj.arceuus_corpse_tzhaar_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_tzhaar"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_demon_initial"
+inherit = "obj.arceuus_corpse_demon_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_demon"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_hellhound_initial"
+inherit = "obj.arceuus_corpse_hellhound_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_hellhound"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_aviansie_initial"
+inherit = "obj.arceuus_corpse_aviansie_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_aviansie"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_abyssal_initial"
+inherit = "obj.arceuus_corpse_abyssal_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_abyssal"
+transformtemplate="obj.template_for_transform"
+
+
+[[item]]
+id = "obj.arceuus_corpse_dragon_initial"
+inherit = "obj.arceuus_corpse_dragon_initial"
+tradeable = false
+transformlink="obj.arceuus_corpse_dragon"
+transformtemplate="obj.template_for_transform"
+
+[[item]]
+id = "obj.sea_shell"
+inherit = "obj.sea_shell"
+respawnRate = 50
+
+[[item]]
+id = "obj.tortugan_scute"
+inherit = "obj.tortugan_scute"
+respawnRate = 50

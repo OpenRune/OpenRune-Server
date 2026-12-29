@@ -34,9 +34,7 @@ public object DropTableTomlWriter {
             appendBoosted(sb, roll.boosted)
             sb.appendLine()
             for (entry in roll.entries) {
-                sb.appendLine("[[pre_roll_separate_rolls.entries]]")
-                appendWeightedFields(sb, entry)
-                sb.appendLine()
+                appendWeightedEntry(sb, "pre_roll_separate_rolls.entries", entry)
             }
         }
 
@@ -46,9 +44,7 @@ public object DropTableTomlWriter {
             section.name?.let { sb.appendLine("name = ${quote(it)}") }
             sb.appendLine()
             for (entry in section.entries) {
-                sb.appendLine("[[main.entries]]")
-                appendWeightedFields(sb, entry)
-                sb.appendLine()
+                appendWeightedEntry(sb, "main.entries", entry)
             }
             for (roll in section.separateRolls) {
                 sb.appendLine("[[main.separate_rolls]]")
@@ -57,9 +53,7 @@ public object DropTableTomlWriter {
                 appendBoosted(sb, roll.boosted)
                 sb.appendLine()
                 for (entry in roll.entries) {
-                    sb.appendLine("[[main.separate_rolls.entries]]")
-                    appendWeightedFields(sb, entry)
-                    sb.appendLine()
+                    appendWeightedEntry(sb, "main.separate_rolls.entries", entry)
                 }
             }
         }
@@ -93,6 +87,20 @@ public object DropTableTomlWriter {
         appendHooks(sb, entry.toHooks())
     }
 
+    private fun appendWeightedEntry(sb: StringBuilder, path: String, entry: TomlWeightedEntry) {
+        sb.appendLine("[[$path]]")
+        appendWeightedFields(sb, entry)
+        sb.appendLine()
+        for (nested in entry.table) {
+            appendWeightedEntry(sb, "$path.table", nested)
+        }
+        for (extra in entry.also) {
+            sb.appendLine("[[$path.also]]")
+            appendGuaranteedFields(sb, extra)
+            sb.appendLine()
+        }
+    }
+
     private fun appendWeightedFields(sb: StringBuilder, entry: TomlWeightedEntry) {
         sb.appendLine("weight = ${entry.weight}")
         appendBoosted(sb, entry.boosted)
@@ -100,6 +108,12 @@ public object DropTableTomlWriter {
             entry.nothing -> sb.appendLine("nothing = true")
             entry.shared != null -> sb.appendLine("shared = ${quote(entry.shared)}")
             else -> appendDrop(sb, entry.obj, entry.clue, entry.count, entry.countMin, entry.countMax)
+        }
+        if (entry.rolls != 1) {
+            sb.appendLine("rolls = ${entry.rolls}")
+        }
+        if (entry.multiplier != 1) {
+            sb.appendLine("multiplier = ${entry.multiplier}")
         }
         appendHooks(sb, entry.toHooks())
     }
@@ -161,21 +175,14 @@ public object DropTableTomlWriter {
         if (hooks.shouldDropBrimstoneKey) {
             sb.appendLine("should_drop_brimstone_key = true")
         }
-        if (hooks.requireRingOfWealth) {
-            sb.appendLine("require_ring_of_wealth = true")
-        }
-        if (hooks.excludeRingOfWealth) {
-            sb.appendLine("exclude_ring_of_wealth = true")
-        }
-        if (hooks.requireWilderness) {
-            sb.appendLine("require_wilderness = true")
-        }
+        hooks.wildernessClueBoost?.let { sb.appendLine("wilderness_clue_boost = $it") }
         hooks.quest?.takeIf { it.isNotBlank() }?.let { quest ->
             sb.appendLine("quest = ${quote(quest)}")
             hooks.questMode?.takeIf { it.isNotBlank() }?.let { mode ->
                 sb.appendLine("quest_mode = ${quote(mode)}")
             }
         }
+        hooks.area?.let { sb.appendLine("area = ${quote(it)}") }
     }
 
     private fun quote(value: String): String =
@@ -190,6 +197,7 @@ public object DropTableTomlWriter {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlWeightedEntry.toHooks(): TomlDropHooks =
@@ -198,16 +206,16 @@ public object DropTableTomlWriter {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlChanceEntry.toHooks(): TomlDropHooks =
         TomlDropHooks(
             shouldDropLootingBag = shouldDropLootingBag,
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
-            requireRingOfWealth = requireRingOfWealth,
-            excludeRingOfWealth = excludeRingOfWealth,
-            requireWilderness = requireWilderness,
+            wildernessClueBoost = wildernessClueBoost,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 }

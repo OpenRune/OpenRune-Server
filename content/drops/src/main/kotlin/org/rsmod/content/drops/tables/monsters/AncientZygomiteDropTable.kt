@@ -4,10 +4,13 @@ import dtx.rs.RSDropTable
 import dtx.rs.npcs
 import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.DropWeightedTableScope
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.combined
 import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
+import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -16,42 +19,61 @@ import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
 @JvmField
-public val ancientZygomiteDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
-    tableIdentifier = "Ancient Zygomite Drops",
+public val ancientZygomiteFossilIslandDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
+    tableIdentifier = "Ancient Zygomite Drops (Fossil Island)",
     npcs = npcs("npc.fossil_zygomite"),
+    areas = listOf("area.fossil_island"),
+    guaranteed = rsPlayerGuaranteedTable { "obj.mortmyremushroom" count 1 },
     mainTable = rsPlayerWeightedTable(total = 118) {
-        name("Ancient Zygomite Drops")
-        3 weight "obj.rune_axe" count 1
-        18 weight "obj.earthrune" count 100
-        6 weight "obj.lawrune" count 15
-        6 weight "obj.cosmicrune" count 15
-        6 weight "obj.naturerune" count 15
-        6 weight "obj.unidentified_torstol" count 1
-        10 weight "obj.mushroom_seed" count 1
-        18 weight dropRollable(DropRollItem("obj.fossil_pyrophosphite", 1, condition = { player ->
-            // Drops Need Manual: Only dropped by ancient zygomites on Fossil Island.
-             true
-        }, bonusDrops = listOf(
+        name("Ancient Zygomite Drops (Fossil Island)")
+        ancientZygomiteDrops()
+        18 weight dropRollable(DropRollItem("obj.fossil_pyrophosphite", 1, bonusDrops = listOf(
             DropRollItem("obj.fossil_calcite", 1),
         )))
-        10 weight "obj.cert_mortmyremushroom" count 5
-        15 outOf 472 separate "obj.unidentified_kwuarm" count 1 condition { player ->
-            // Drops Need Manual: Only dropped by ancient zygomites in the Stalker Den.
-             true
+        16 weight rsPlayerWeightedTable {
+            4 weight "obj.cert_bucket_supercompost" count 2
+            1 weight "obj.fossil_volcanic_ash" count 2
         }
-        12 outOf 472 separate rsPlayerWeightedTable {
-            12 weight "obj.unidentified_dwarf_weed" count 1
-            12 weight "obj.unidentified_cadantine" count 1
-        }
-        9 outOf 472 separate "obj.unidentified_lantadyme" count 1
-        64 outOf 590 separate "obj.cert_bucket_supercompost" count 2
-        16 outOf 590 separate "obj.fossil_volcanic_ash" count 2
-
-        6 weight SharedDropTables.gem
-        29 weight nothing()
+        12 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
         1 outOf 121 chance clue(ClueTier.Medium)
     },
 )
+
+@field:RegisterDropTable
+@JvmField
+public val ancientZygomiteDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
+    tableIdentifier = "Ancient Zygomite Drops",
+    npcs = npcs("npc.fossil_zygomite"),
+    guaranteed = rsPlayerGuaranteedTable { "obj.mortmyremushroom" count 1 },
+    mainTable = rsPlayerWeightedTable(total = 118) {
+        name("Ancient Zygomite Drops")
+        ancientZygomiteDrops()
+        12 weight SharedDropTables.combatHerb.combined(rolls = 2)
+        16 weight rsPlayerWeightedTable {
+            4 weight "obj.cert_bucket_supercompost" count 2
+            1 weight nothing()
+        }
+        18 weight nothing()
+    },
+    tertiaries = rsPlayerTertiaryTable {
+        onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
+        1 outOf 121 chance clue(ClueTier.Medium)
+    },
+)
+
+private fun DropWeightedTableScope.ancientZygomiteDrops() {
+    3 weight "obj.rune_axe" count 1
+    18 weight "obj.earthrune" count 100
+    6 weight "obj.lawrune" count 15
+    6 weight "obj.cosmicrune" count 15
+    6 weight "obj.naturerune" count 15
+    6 weight "obj.unidentified_torstol" count 1
+    10 weight "obj.mushroom_seed" count 1
+    10 weight "obj.cert_mortmyremushroom" count 5
+
+    6 weight SharedDropTables.gem
+    1 weight SharedDropTables.treeHerbSeed
+}

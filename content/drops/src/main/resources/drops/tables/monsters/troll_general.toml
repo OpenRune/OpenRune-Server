@@ -5,7 +5,7 @@ brimstone_key_roll = true
 [[guaranteed]]
 obj = "obj.troll_key_prison"
 count = 1
-quest = "quest_trollstrongholdquest"
+quest = "quest_trollstronghold"
 quest_mode = "during"
 
 [main]
@@ -131,7 +131,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 28
-obj = "obj.arceuus_corpse_troll"
+obj = "obj.arceuus_corpse_troll_initial"
 count = 1
 
 [[tertiary]]

@@ -1,6 +1,10 @@
 id = "Dreadborn Araxyte Drops"
 npcs = ["npc.superior_araxyte"]
 
+[[guaranteed]]
+obj = "obj.araxyte_venom_sack"
+count = 1
+
 [main]
 total = 127
 name = "Dreadborn Araxyte Drops"
@@ -98,10 +102,12 @@ count = "1600..2400"
 [[main.entries]]
 weight = 10
 shared = "herb"
+multiplier = 2
 
 [[main.entries]]
 weight = 10
-nothing = true
+shared = "uncommonSeed"
+multiplier = 2
 
 [[main.separate_rolls]]
 numerator = 1
@@ -126,6 +132,3 @@ count = 1
 numerator = 1
 denominator = 182
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (10 weight)

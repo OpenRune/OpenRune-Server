@@ -217,22 +217,13 @@ shared = "gem"
 
 [[main.entries]]
 weight = 1
-nothing = true
 
-[[main.separate_rolls]]
-numerator = 5
-denominator = 856
-
-[[main.separate_rolls.entries]]
+[[main.entries.table]]
 weight = 5
 obj = "obj.cert_raw_shark"
 count = 30
 
-[[main.separate_rolls]]
-numerator = 3
-denominator = 856
-
-[[main.separate_rolls.entries]]
+[[main.entries.table]]
 weight = 3
 obj = "obj.shark_lure"
 count = 60
@@ -258,6 +249,3 @@ clue = "hard"
 numerator = 1
 denominator = 475
 clue = "elite"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (1 weight)

@@ -7,7 +7,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -43,7 +42,7 @@ public val repugnantSpectreDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         }
         32 weight SharedDropTables.gem
         16 weight SharedDropTables.rareSeed
-        10 weight nothing()
+        10 weight "obj.limpwurt_seed" count 3..11
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 512 weight "obj.mystic_robe_bottom_dark" count 1

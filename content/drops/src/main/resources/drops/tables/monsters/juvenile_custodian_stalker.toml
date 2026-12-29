@@ -36,6 +36,11 @@ obj = "obj.cert_blankrune_high"
 count = 15
 
 [[main.entries]]
+weight = 11
+obj = "obj.custodian_broken_antler"
+count = 1
+
+[[main.entries]]
 weight = 8
 obj = "obj.swordfish"
 count = "2..3"
@@ -63,19 +68,6 @@ shared = "rareDrop"
 weight = 6
 shared = "gem"
 
-[[main.entries]]
-weight = 11
-nothing = true
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 15
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.custodian_broken_antler"
-count = 1
-
 [[tertiary]]
 numerator = 1
 denominator = 400
@@ -87,6 +79,3 @@ numerator = 1
 denominator = 5013
 obj = "obj.dorgesh_construction_bone_curved"
 count = 1
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (11 weight)
