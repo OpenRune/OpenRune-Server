@@ -60,6 +60,7 @@ class HunterFurClothingScript : PluginScript() {
     }
 
     private fun ProtectedAccess.make(garment: FurGarment, amount: Int) {
+        // UNVERIFIED: Buy-5 and Buy-10 make as many as the furs and coins allow (guess).
         repeat(amount) { made ->
             if (!trade(garment)) {
                 // UNVERIFIED: the refusal message (guess).

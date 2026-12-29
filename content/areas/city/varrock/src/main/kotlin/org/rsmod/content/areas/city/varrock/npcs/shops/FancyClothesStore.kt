@@ -62,6 +62,7 @@ class FancyClothesStore @Inject constructor(private val shops: Shops) : PluginSc
                 chatPlayer(neutral, "I think I might just leave the perusing for now, thanks.")
             }
             3 -> {
+                // UNVERIFIED: the expressions of this option (guess).
                 chatPlayer(quiz, "Can you make clothing suitable for hunting?")
                 chatNpc(
                     happy,
@@ -71,6 +72,7 @@ class FancyClothesStore @Inject constructor(private val shops: Shops) : PluginSc
                 access.openFurClothing()
             }
             4 -> {
+                // UNVERIFIED: the expressions of this option (guess).
                 chatPlayer(quiz, "What sort of unusual materials did you have in mind?")
                 chatNpc(
                     neutral,

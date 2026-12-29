@@ -30,10 +30,12 @@ class HunterCapeScript : PluginScript() {
         SkillcapeTeleportDestinationsRow.getRow(teleport).capes.map { it.internalName }
 
     private fun ProtectedAccess.boost() {
+        // UNVERIFIED: a boost shows no message, animation or sound (guess).
         statBoost(HUNTER, constant = 1, percent = 0)
     }
 
     private suspend fun Dialogue.apatura() {
+        // UNVERIFIED: the expressions below the level (guess).
         if (player.statBase(HUNTER) < GUILD_LEVEL) {
             chatNpc(
                 neutral,
@@ -62,9 +64,11 @@ class HunterCapeScript : PluginScript() {
                 access.soundSynth(UNLOCK_SYNTH)
                 chatNpc(happy, "Kuani! That should be done for you now.")
             } else {
+                // UNVERIFIED: the expression (guess).
                 chatPlayer(neutral, "No thanks.")
             }
         }
+        // UNVERIFIED: the expressions from here on (guess).
         if (choice2("What do you do here?", true, "I'd better be off.", false)) {
             chatPlayer(quiz, "What do you do here?")
             chatNpc(

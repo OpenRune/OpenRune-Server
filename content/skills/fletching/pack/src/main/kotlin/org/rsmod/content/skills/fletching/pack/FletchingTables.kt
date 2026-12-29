@@ -2761,6 +2761,7 @@ object FletchingTables {
                 level = 74,
                 xp = 0.0,
                 ticks = 0,
+                // UNVERIFIED: no animation or sound as it is made (guess).
                 message = "You create a Sunlight Hunters' Crossbow.",
                 tool = "obj.chisel",
             ),

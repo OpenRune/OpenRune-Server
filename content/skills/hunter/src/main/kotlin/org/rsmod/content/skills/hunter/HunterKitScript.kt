@@ -49,6 +49,7 @@ constructor(
         spotanim(CAST_SPOTANIM, height = CAST_SPOTANIM_HEIGHT)
         // UNVERIFIED: the sound of the cast (Leagues capture only).
         soundSynth(CAST_SYNTH)
+        // UNVERIFIED: the runes, XP and kit on the tick of the cast (Leagues capture only).
         statAdvance(MAGIC, spell.castXp)
         invAdd(inv, KIT)
         delay(CAST_TICKS)

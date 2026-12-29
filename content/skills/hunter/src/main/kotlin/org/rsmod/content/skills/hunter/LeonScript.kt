@@ -46,7 +46,9 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
         shops.open(player, npc, SHOP_TITLE, SHOP)
     }
 
+    // UNVERIFIED: the expressions in all of his dialogue (guess).
     private suspend fun Dialogue.leon(npc: Npc) {
+        // UNVERIFIED: a worn crossbow counts as well as a held one (guess).
         if (CROSSBOW !in player.inv && CROSSBOW !in player.worn) {
             mesbox("Leon is gazing intently at the crossbow in his hands.")
             menu(npc)
@@ -240,6 +242,7 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
             )
             return
         }
+        // UNVERIFIED: all the bolts at once, with no animation or sound (guess).
         val made =
             player.invTransaction(inv) {
                 val target = select(inv)
