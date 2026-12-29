@@ -1,11 +1,13 @@
 package org.rsmod.content.interfaces.settings.scripts
 
+import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.SettingsConfigsRow
 import org.rsmod.game.entity.Player
 
 object SettingUtils {
+    private val logger = InlineLogger()
 
     const val MAX_RGB_COLOUR: Int = 0x00ffffff
     const val LEVEL_UP_POPUPS_SETTING_ID: Int = 315
@@ -28,7 +30,10 @@ object SettingUtils {
 
         val allowedOptions = setting.dropdownEntries?.keys.orEmpty()
         if (dropdownOption !in allowedOptions) {
-            println("Invalid dropdown option=$dropdownOption for setting id=${setting.id}, ${setting.dropdownEntries}")
+            logger.warn {
+                "Invalid dropdown option=$dropdownOption for setting id=${setting.id}, " +
+                    "${setting.dropdownEntries}"
+            }
             return false
         }
 

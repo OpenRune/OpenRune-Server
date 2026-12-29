@@ -10,7 +10,7 @@ import org.rsmod.content.skills.herblore.CrushBonus
 import org.rsmod.content.skills.herblore.HerbloreHook
 import org.rsmod.game.entity.Player
 
-// TODO: port to the SkillingProduct event from feat/leagues-foundation (#456) and delete HerbloreHook.
+// TODO: port to SkillingProductPrepareEvent and delete HerbloreHook.
 class MoonsHerbloreHook @Inject constructor(private val random: GameRandom) : HerbloreHook {
 
     override fun crushBonus(player: Player, recipe: HerbloreCrushingRow): CrushBonus? {
