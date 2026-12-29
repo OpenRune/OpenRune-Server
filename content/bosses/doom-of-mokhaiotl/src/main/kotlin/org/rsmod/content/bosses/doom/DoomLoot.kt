@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.doom
 
+import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
@@ -44,12 +45,14 @@ constructor(
     private val playerList: PlayerList,
     private val stats: DoomStats,
 ) {
+    private val logger = InlineLogger()
+
     /** Returns true when this kill rolled a unique. */
     fun roll(access: StandardNpcAccess): Boolean {
         val npc = access.npc
         val player = killer(access)
         if (player == null) {
-            println("[DoomLoot] roll aborted: no killer for npc=${npc.id}")
+            logger.warn { "Doom loot roll aborted: no killer for npc=${npc.id}" }
             return false
         }
         return rollFor(player, npc, recordStats = true)
