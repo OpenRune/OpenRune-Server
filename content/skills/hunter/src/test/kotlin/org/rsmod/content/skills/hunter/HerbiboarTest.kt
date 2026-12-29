@@ -149,6 +149,26 @@ class HerbiboarTest {
         assertEquals(0L, heldFossils() + groundFossils())
     }
 
+    @Test
+    fun `a herb's chance is rounded once and stops growing at level 99`() {
+        assertEquals(0, herbChance("obj.unidentified_ranarr", 32))
+        assertEquals(1, herbChance("obj.unidentified_ranarr", 33))
+        assertEquals(0, herbChance("obj.unidentified_snapdragon", 73))
+        assertEquals(1, herbChance("obj.unidentified_snapdragon", 74))
+        assertEquals(1, herbChance("obj.unidentified_tarromin", 77))
+        assertEquals(0, herbChance("obj.unidentified_tarromin", 78))
+        assertEquals(21, herbChance("obj.unidentified_ranarr", 99))
+        assertEquals(21, herbChance("obj.unidentified_ranarr", 104))
+    }
+
+    private fun herbChance(herb: String, level: Int): Int {
+        val index = HerbiboarHerbsRow.all().sortedBy { it.order }.indexOfFirst { it.herbGameval == herb }
+        return (0 until 256).count { roll ->
+            var rolls = 0
+            HerbiboarScript.rollHerb(level) { if (rolls++ == index) roll else 255 } == herb
+        }
+    }
+
     companion object {
         private const val HERBS = 3
 

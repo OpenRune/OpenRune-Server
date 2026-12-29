@@ -19,6 +19,7 @@ import org.rsmod.api.table.HerbiboarFossilsRow
 import org.rsmod.api.table.HerbiboarHerbsRow
 import org.rsmod.api.table.HerbiboarLegsRow
 import org.rsmod.api.table.hunter.HunterHerbiboarRow
+import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -65,10 +66,13 @@ constructor(
             return
         }
         if (RING_OF_PURSUIT in player.worn) {
-            mes(
-                "Hmm, seems my ring of pursuit doesn't work here. " +
-                    "Must be the magic of these mushrooms."
-            )
+            startDialogue {
+                chatPlayer(
+                    neutral,
+                    "Hmm, seems my ring of pursuit doesn't work here. " +
+                        "Must be the magic of these mushrooms.",
+                )
+            }
         }
         if (vars[VISIBLE] != 0 && vars[IGNORE_WARNING] == 0) {
             val title = "Start a new track? Your caught herbiboar will escape."
@@ -356,12 +360,11 @@ constructor(
         fun tunnelXp(level: Int): Int =
             checkNotNull(TUNNEL_XP[level.coerceIn(TUNNEL_XP.keys.min(), TUNNEL_XP.keys.max())])
 
-        fun herbChance(level: Int, low: Int, high: Int): Int =
-            (low * (99 - level) / 98 + high * (level - 1) / 98 + 1).coerceIn(0, 256)
-
         fun rollHerb(level: Int, nextInt: (Int) -> Int): String {
+            val capped = level.coerceAtMost(99)
             for (row in HERBS) {
-                if (nextInt(256) < herbChance(level, row.low, row.high)) return row.herbGameval
+                val chance = SkillingSuccessRate.successRate(row.low, row.high, capped, 99)
+                if (nextInt(256) < chance * 256) return row.herbGameval
             }
             return FALLBACK_HERB.herbGameval
         }
