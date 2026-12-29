@@ -37,7 +37,7 @@ class NetTrapTest {
             mockk(relaxed = true),
         )
     private val traps: HashMap<CoordGrid, NetTrapScript.NetTrap> by lazy { f.field(script, "traps") }
-    private val tree by lazy { f.field<List<NetTrapScript.Tree>>(script, "trees").first() }
+    private val tree by lazy { f.field<List<NetTrapScript.Tree>>(script, "trees").first { it.name == "tecu salamander" } }
     private val loc = LocInfo(0, CoordGrid(3223, 3222, 0), LocEntity(0))
 
     private fun place(state: NetTrapScript.State) =
