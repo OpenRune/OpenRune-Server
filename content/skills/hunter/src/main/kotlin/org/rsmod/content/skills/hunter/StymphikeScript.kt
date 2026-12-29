@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.hunter
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.VarBitType
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.baseVar
@@ -55,18 +56,20 @@ constructor(
     private val npcList: NpcList,
 ) : PluginScript() {
     private val hunts = HashMap<PlayerUid, Hunt>()
+    private val trees: List<Tree> = ROW.trees.map { Tree(it.gameval, checkNotNull(ServerCacheManager.getVarbit(it.multiVarBit))) }
 
     override fun ScriptContext.startup() {
-        for (tree in TREES) onOpLoc1(tree.loc) { bait(tree, it.loc.coords) }
+        for (tree in trees) onOpLoc1(tree.loc) { bait(tree, it.loc.coords) }
         onOpLoc1(BUSH) { if (vars[HIDING] == 0) hide(it.loc) else leaveBush() }
         onOpLoc1(SPEARS_PILE) { invAdd(inv, MAKESHIFT_SPEAR, PILE_TAKE) }
         onApNpc1(STYMPHIKE) { spear(it.npc) }
         onArea(AREA) { showQuestOps() }
         onPlayerTimer(TIMER) { tick() }
         onPlayerLogin {
-            for (varbit in TREES.map { it.status } + HIDING) {
-                if (player.vars[varbit] != 0) VarPlayerIntMapSetter.set(player, varbit, 0)
+            for (tree in trees) {
+                if (player.vars[tree.status] != 0) VarPlayerIntMapSetter.set(player, tree.status, 0)
             }
+            if (player.vars[HIDING] != 0) VarPlayerIntMapSetter.set(player, HIDING, 0)
         }
         onPlayerLogout {
             val hunt = hunts.remove(player.uid) ?: return@onPlayerLogout
@@ -90,14 +93,17 @@ constructor(
 
     private fun ProtectedAccess.canHunt(): Boolean {
         if (!questDone()) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need to complete The Blood Moon Rises to hunt stymphikes.")
             return false
         }
         if (stat(HUNTER) < LEVEL) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of at least $LEVEL to hunt stymphikes.")
             return false
         }
         if (spear() == null) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a spear to hunt stymphikes.")
             return false
         }
@@ -111,6 +117,7 @@ constructor(
         if (vars[tree.status] != 0 || !canHunt()) return
         val used = minOf(inv.count(LETVEK), 1 + random.of(BAIT_EXTRA_DEN))
         if (used == 0) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need some letvek to bait the tree.")
             return
         }
@@ -145,6 +152,7 @@ constructor(
         val hunt = hunts[player.uid] ?: return
         hunt.bush = null
         val bird = hunt.bird.resolve(npcList) ?: return
+        // UNVERIFIED: leaving the bush is what alerts the bird (guess; the wiki does not say what does)
         hunt.alerted = true
         bird.facePlayer(player)
         bird.say(ALERT_TEXT)
@@ -220,13 +228,17 @@ constructor(
     private suspend fun ProtectedAccess.throwSpear(hunt: Hunt, bird: Npc) {
         val spear = spear()
         if (spear == null) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a spear to hunt stymphikes.")
             return
         }
+        // UNVERIFIED: each throw uses up a makeshift spear and never a hunter's spear (guess)
         if (spear == MAKESHIFT_SPEAR && invDel(if (spear in inv) inv else player.worn, spear).failure) return
+        // UNVERIFIED: a makeshift spear always kills an unalerted bird (the wiki: not guaranteed, no odds)
         val bush = hunt.bush?.takeIf { it.coords == player.coords && !hunt.alerted }
         faceEntitySquare(bird)
         spotanim(LAUNCH_SPOTANIM)
+        // UNVERIFIED: the spear's flight (guess)
         worldRepo.projAnim(
             ProjAnim(TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM), 40, 36, 20, 50, 10, 0, 0, 0, coords, bird.coords),
         )
@@ -238,6 +250,7 @@ constructor(
         if (!bird.isSlotAssigned) return
         if (bush == null) {
             bird.queueHit(player, 1, HitType.Typeless, ALERTED_DAMAGE, hitModifier)
+            // UNVERIFIED: an alerted bird flies off and leaves nothing (guess)
             bird.anim(TAKEOFF_SEQ)
             bird.lifecycleDelCycle = clock.cycle + TAKEOFF_TICKS
             statAdvance(HUNTER, ALERTED_XP)
@@ -258,7 +271,7 @@ constructor(
         }
     }
 
-    internal class Tree(val loc: String, val status: String)
+    internal class Tree(val loc: String, val status: VarBitType)
 
     internal class Loot(val cycle: Int, val bush: CoordGrid)
 
@@ -296,6 +309,7 @@ constructor(
         const val MAKESHIFT_SPEAR = "obj.hunting_stymphike_spear"
         const val HUNTERS_SPEAR = "obj.hg_hunter_spear"
         const val HIDING = "varbit.hunting_stymphike_hiding"
+        // UNVERIFIED: the animations and spotanims of the hunt (their names in the cache)
         const val HIDE_SEQ = "seq.stymphike_hunting_hide"
         const val IDLE_START_SEQ = "seq.human_stymphike_idle_start"
         const val IDLE_SEQ = "seq.human_stymphike_idle"
@@ -321,15 +335,8 @@ constructor(
         const val RUSTLE_TICKS = 4
         const val DEATH_TICKS = 3
         const val TAKEOFF_TICKS = 2
+        // UNVERIFIED: the ticks from the throw to the hit (guess)
         const val THROW_TICKS = 2
         const val ALERT_TEXT = "!"
-        val TREES =
-            listOf(
-                Tree("loc.hunting_stymphike_tree_0", "varbit.hunting_stymphike_trap_status_0"),
-                Tree("loc.hunting_stymphike_tree_1", "varbit.hunting_stymphike_trap_status_1"),
-                Tree("loc.hunting_stymphike_tree_2", "varbit.hunting_stymphike_trap_status_2"),
-                Tree("loc.hunting_stymphike_tree_3", "varbit.hunting_stymphike_trap_status_3"),
-                Tree("loc.hunting_stymphike_tree_4", "varbit.hunting_stymphike_trap_status_4"),
-            )
     }
 }

@@ -66,20 +66,28 @@ object HunterActivityTables {
             column("xp_tenths", 1, VarType.INT)
             column("low", 2, VarType.INT)
             column("high", 3, VarType.INT)
-            column("perfect_tail_rate", 4, VarType.INT)
-            column("collapse_ticks", 5, VarType.INT)
-            column("regrow_ticks", 6, VarType.INT)
-            column("loot_source", 7, VarType.INT)
+            column("collapse_ticks", 4, VarType.INT)
+            column("regrow_ticks", 5, VarType.INT)
+            column("loot_source", 6, VarType.INT)
+            column("shed_tails", 7, VarType.NPC)
 
             row("dbrow.hunter_monkey_trap") {
                 column(0, 60)
                 column(1, 10000)
                 column(2, -79)
                 column(3, 227)
-                column(4, 5000)
-                column(5, 100)
-                column(6, 50)
-                column(7, 49)
+                // UNVERIFIED: how long the trap stands (recorded for a deadfall)
+                column(4, 100)
+                // UNVERIFIED: how long each stage of the tail takes to grow (guess)
+                column(5, 50)
+                // UNVERIFIED: the loot tracker's source (Deadfall Trapping in enum 4976; the wiki calls it a deadfall trap)
+                column(6, 49)
+                columnRSCM(
+                    7,
+                    "npc.hunting_monkey_sans_tail_1",
+                    "npc.hunting_monkey_sans_tail_2",
+                    "npc.hunting_monkey_sans_tail_3",
+                )
             }
         }
 
@@ -96,6 +104,7 @@ object HunterActivityTables {
             column("bird_ticks", 8, VarType.INT)
             column("alerted_damage", 9, VarType.INT)
             column("loot_duration", 10, VarType.INT)
+            column("trees", 11, VarType.LOC)
 
             row("dbrow.hunter_stymphike") {
                 column(0, 82)
@@ -103,12 +112,23 @@ object HunterActivityTables {
                 column(2, 13500)
                 column(3, 8910)
                 column(4, 10)
+                // UNVERIFIED: one, two and three letvek are as likely (guess; the wiki gives no odds)
                 column(5, 3)
                 column(6, 65)
+                // UNVERIFIED: the ticks between two peeks (three fit in the wiki's 65)
                 column(7, 20)
+                // UNVERIFIED: how long the bird stays (guess)
                 column(8, 100)
                 column(9, 6)
                 column(10, 200)
+                columnRSCM(
+                    11,
+                    "loc.hunting_stymphike_tree_0",
+                    "loc.hunting_stymphike_tree_1",
+                    "loc.hunting_stymphike_tree_2",
+                    "loc.hunting_stymphike_tree_3",
+                    "loc.hunting_stymphike_tree_4",
+                )
             }
         }
 
@@ -116,27 +136,22 @@ object HunterActivityTables {
         dbTable("dbtable.hunter_crab_trap_build", serverOnly = true) {
             column("level", 0, VarType.INT)
             column("xp_tenths", 1, VarType.INT)
-            column("nails", 2, VarType.OBJ)
-            column("nails_needed", 3, VarType.INT)
+            column("hammers", 2, VarType.OBJ)
+            column("saws", 3, VarType.OBJ)
+            column("nails_needed", 4, VarType.INT)
 
             row("dbrow.hunter_crab_trap_build") {
                 column(0, 10)
                 column(1, 300)
-                column(
-                    2,
-                    listOf(
-                            "obj.nails_dragon",
-                            "obj.nails_rune",
-                            "obj.nails_adamant",
-                            "obj.nails_mithril",
-                            "obj.nails_black",
-                            "obj.nails",
-                            "obj.nails_iron",
-                            "obj.nails_bronze",
-                        )
-                        .map { ConstantProvider.getMapping(it) },
+                columnRSCM(2, "obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
+                columnRSCM(
+                    3,
+                    "obj.poh_saw",
+                    "obj.eyeglo_crystal_saw",
+                    "obj.wearable_saw",
+                    "obj.wearable_saw_offhand",
                 )
-                column(3, 2)
+                column(4, 2)
             }
         }
 
@@ -156,9 +171,12 @@ object HunterActivityTables {
                 column(1, 40000)
                 column(2, 200)
                 column(3, 100)
+                // UNVERIFIED: how far a prod drives a goat (recorded on a sheep of Sheep Herder)
                 column(4, 4)
+                // UNVERIFIED: how soon a goat returns (guess)
                 column(5, 10)
                 column(6, 17)
+                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(7, 137)
             }
         }

@@ -37,6 +37,7 @@ object HunterGoatLureTable {
                 column(IMPACT_SYNTH, "synth.telegrab_hit")
                 column(PROJANIM, "projanim.goat_lure_telegrab")
             }
+            // UNVERIFIED: Dark Lure looks on a goat as it does on a monster (no recording)
             row("dbrow.hunter_goat_lure_dark_lure") {
                 columnRSCM(COMPONENT, "component.magic_spellbook:dark_lure")
                 column(CAST_SEQ, "seq.human_cast_vicious_strike")

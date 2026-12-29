@@ -18,6 +18,7 @@ object HunterCrabTrapTable {
     const val QUEST_NAME = 10
     const val LOOT_SOURCE = 11
 
+    // UNVERIFIED: the loot tracker's source (its name in enum 4976)
     private const val CRAB_TRAPPING = 130
 
     private class Site(
@@ -110,6 +111,7 @@ object HunterCrabTrapTable {
                         "loc.crab_trap_crown_jewel_4",
                         "loc.crab_trap_crown_jewel_5",
                     ),
+                // UNVERIFIED: the crab that comes is of this variety whichever is caught (guess)
                 crab = "npc.rainbow_crab_a",
                 catches = listOf("obj.rainbow_crab_a" to 3, "obj.rainbow_crab_b" to 4, "obj.rainbow_crab_c" to 5),
                 level = 77,

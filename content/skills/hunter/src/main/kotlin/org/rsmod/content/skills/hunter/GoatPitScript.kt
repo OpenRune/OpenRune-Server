@@ -6,11 +6,13 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MoveRestrict
 import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.types.enums.enum
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import kotlin.math.sign
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.enums.HunterGoatPitEnums.hunter_goat_pit_capacity
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ChatType
@@ -213,10 +215,12 @@ constructor(
     private suspend fun ProtectedAccess.line() {
         if (!questDone()) return
         if (stat(HUNTER) < LEVEL) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of $LEVEL to use the goat pit.")
             return
         }
         if (SPIKES !in inv) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need some wooden spikes to line the pit.")
             return
         }
@@ -230,9 +234,11 @@ constructor(
 
     private fun ProtectedAccess.inspect() {
         if (vars[STATE] == EMPTY) {
+            // UNVERIFIED: wording for a pit without spikes (guess)
             mes("The pit has not been lined with spikes.")
             return
         }
+        // UNVERIFIED: "The spikes are broken." (guess; the wiki has only the sharp ones)
         val spikes = if (vars[SPIKES_VARBIT] != 0) "The spikes are still sharp." else "The spikes are broken."
         mes("The pit contains ${vars[IN_PIT]} goat remains, out of ${capacity(stat(HUNTER))}. $spikes")
     }
@@ -241,14 +247,16 @@ constructor(
         VarPlayerIntMapSetter.set(player, SPIKES_VARBIT, 0)
         while (vars[IN_PIT] > 0) {
             if (inv.freeSpace() == 0) {
+                // UNVERIFIED: refusal wording (the line of other activities)
                 mes("You don't have enough inventory space.")
                 return
             }
             anim(CLEAR_SEQ)
             delay(1)
             if (vars[IN_PIT] <= 0) return
-            val loot = if (random.of(4) == 0) FUR else HORN
+            val loot = GoatPitDropTables.goat.roll(player, ArgMap()).toDropList().single().obj
             if (!pouchHunted(loot) && invAdd(inv, loot).failure) {
+                // UNVERIFIED: refusal wording (the line of other activities)
                 mes("You don't have enough inventory space.")
                 return
             }
@@ -272,11 +280,13 @@ constructor(
         }
         if (!questDone()) return
         if (stat(HUNTER) < LEVEL) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of $LEVEL to herd the goats.")
             return
         }
         faceEntitySquare(goat)
         anim(PROD_SEQ)
+        // UNVERIFIED: the prod's sound (recorded on a sheep of Sheep Herder)
         worldRepo.soundArea(goat.coords, PROD_SYNTH)
         val dx = (goat.coords.x - player.coords.x).sign
         val dz = (goat.coords.z - player.coords.z).sign
@@ -286,6 +296,7 @@ constructor(
     private suspend fun ProtectedAccess.lure(goat: Npc, spell: MagicSpell, lure: HunterGoatLuresRow) {
         if (!questDone()) return
         if (stat(HUNTER) < LEVEL) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of $LEVEL to herd the goats.")
             return
         }
@@ -312,6 +323,7 @@ constructor(
         delay(maxOf(1, proj.durations.serverDelay))
         if (!goat.isSlotAssigned || !goat.isVisible) return
         if (lure.impactSynth == null) goat.spotanim(lure.impact, height = lure.impactHeight)
+        // UNVERIFIED: a lured goat comes straight to the caster, diagonal first (guess)
         val path =
             generateSequence(goat.coords) {
                 it.translate((player.coords.x - it.x).sign, (player.coords.z - it.z).sign)
@@ -331,6 +343,7 @@ constructor(
             target = next
         }
         if (target != goat.coords) {
+            // UNVERIFIED: a driven goat does not wander until it has stood for 2 ticks (guess)
             goat.noneMode()
             goat.walk(listOf(target), MoveRestrict.PassThru)
             goat.clearQueue(DRIVEN_QUEUE)
@@ -390,10 +403,13 @@ constructor(
         const val STATE = "varbit.goat_pit_state"
         const val IN_PIT = "varbit.goat_pit_inpit"
         const val SPIKES_VARBIT = "varbit.goat_pit_spikes"
+        // UNVERIFIED: the animation of lining the pit (its name in the cache)
         const val LAY_SEQ = "seq.goat_hunting_lay_spikes"
         const val PROD_SEQ = "seq.cattleprod"
         const val PROD_SYNTH = "synth.cattleprod"
+        // UNVERIFIED: the goat's jump when prodded (its name in the cache)
         const val JUMP_SEQ = "seq.goat_hunting_jump_death"
+        // UNVERIFIED: the animation of clearing the pit (guess)
         const val CLEAR_SEQ = "seq.human_pickupfloor"
         const val EMPTY = 0
         const val SPIKED = 1
@@ -407,6 +423,7 @@ constructor(
         const val DRIVEN_REST_TICKS = 2
         const val MAGIC = "stat.magic"
         val LURE_XP: Double get() = RULES.lureXpTenths / 10.0
+        // UNVERIFIED: the goat's end when lured (its name in the cache)
         const val LURE_DEATH_SEQ = "seq.goat_hunting_telegrab_end"
         const val IMPACT_SYNTH_RANGE = 10
         const val CAST_SPOTANIM_HEIGHT = 92

@@ -1,10 +1,11 @@
 package org.rsmod.content.skills.hunter
 
-import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -62,8 +63,10 @@ constructor(
         onOpLoc1(DISMOUNT) { dismount() }
         onOpLoc1(UNSET) { set(it.loc) }
         onOpLoc1(SET) { own(it.loc.coords)?.let { trap -> dismantle(trap) } }
+        // UNVERIFIED: wording of Investigate (guess)
         onOpLoc2(SET) { own(it.loc.coords)?.let { mes("This monkey trap hasn't caught anything yet.") } }
-        for (full in FULL) onOpLoc1(full) { own(it.loc.coords)?.let { trap -> check(trap) } }
+        onOpLoc1(FULL) { own(it.loc.coords)?.let { trap -> check(trap) } }
+        onOpLoc1(FULL_MIRRORED) { own(it.loc.coords)?.let { trap -> check(trap) } }
         onAreaExit(LABORATORY) { dismount() }
         onPlayerSoftTimer(TIMER) { player.tick() }
         onPlayerLogout {
@@ -74,6 +77,7 @@ constructor(
 
     private fun ProtectedAccess.mount() {
         if (GREEGREE !in player.worn) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need to be disguised as one of Kruk's monkeys to ride the gorilla.")
             return
         }
@@ -89,6 +93,7 @@ constructor(
     private fun ProtectedAccess.own(coords: CoordGrid): MonkeyTrap? {
         val trap = traps[coords] ?: return null
         if (trap.owner != player.uid) {
+            // UNVERIFIED: refusal wording (the other traps' line)
             mes("This isn't your trap.")
             return null
         }
@@ -99,22 +104,27 @@ constructor(
         val boulder = LocInfo(bound.layer, bound.coords, bound.entity)
         if (traps.containsKey(boulder.coords)) return
         if (!QuestRequirements.hasReached(player, MM2, MM2_PROGRESS, MM2_COMPLETE)) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need to have completed Monkey Madness II to set a trap for the monkeys.")
             return
         }
         if (stat(HUNTER) < LEVEL) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of $LEVEL to set a trap for the monkeys.")
             return
         }
         if (GREEGREE !in player.worn || player.uid !in mounted) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You'll need to be riding one of the gorillas to set this trap.")
             return
         }
         if (traps.values.any { it.owner == player.uid }) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You can only have one monkey trap set up at a time.")
             return
         }
         if (BANANA !in inv) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a banana to bait the monkey trap.")
             return
         }
@@ -129,6 +139,7 @@ constructor(
             return
         }
         replace(trap, SET)
+        // UNVERIFIED: message wording (guess)
         mes("You set up the monkey trap.", ChatType.Spam)
         trap.state = State.Set
         trap.stateCycle = clock.cycle
@@ -142,32 +153,37 @@ constructor(
         delay(SET_TICKS)
         if (traps[trap.boulder.coords] !== trap) return
         clear(trap)
+        // UNVERIFIED: message wording (the deadfall's line)
         mes("You dismantle the trap.", ChatType.Spam)
     }
 
     private suspend fun ProtectedAccess.check(trap: MonkeyTrap) {
         if (trap.state != State.Full) return
-        val tail = if (random.of(PERFECT_TAIL) == 0) PERFECT else DAMAGED
+        val tail = MonkeyTrapDropTables.tail.roll(player, ArgMap()).toDropList().single().obj
         if (inv.freeSpace() == 0) {
+            // UNVERIFIED: refusal wording (the line of other activities)
             mes("You don't have enough inventory space.")
             return
         }
         hold(trap)
-        replace(trap, if (trap.mirrored) CHECKING[1] else CHECKING[0])
+        replace(trap, if (trap.mirrored) CHECKING_MIRRORED else CHECKING)
         anim(CHECK_SEQ)
         delay(SET_TICKS)
         if (traps[trap.boulder.coords] !== trap) return
         if (invAdd(inv, tail).failure) {
+            // UNVERIFIED: refusal wording (the line of other activities)
             mes("You don't have enough inventory space.")
-            settle(trap, State.Full, if (trap.mirrored) FULL[1] else FULL[0])
+            settle(trap, State.Full, if (trap.mirrored) FULL_MIRRORED else FULL)
             return
         }
         clear(trap)
         statAdvance(HUNTER, XP)
+        // UNVERIFIED: message wording (the deadfall's line)
         mes("You dismantle the trap.", ChatType.Spam)
         if (tail == PERFECT) {
             mes("You've caught a monkey's tail. Other than the missing monkey, it's in perfect condition!", ChatType.Spam)
         } else {
+            // UNVERIFIED: message wording (the wiki has only the perfect tail's)
             mes("You've caught a monkey's tail.", ChatType.Spam)
         }
         lootTracker.track(player, ROW.lootSource, listOf(tail to 1))
@@ -191,7 +207,7 @@ constructor(
             if (now < growth.next) continue
             val npc = growth.npc.resolve(npcList)
             growth.stage++
-            if (npc?.transmog == null || growth.stage >= SANS_TAIL.size) {
+            if (npc?.transmog == null || growth.stage >= ROW.shedTails.size) {
                 regrowing.remove(growth)
             } else {
                 shedTail(npc, growth.stage)
@@ -213,13 +229,16 @@ constructor(
                         lure != null -> approach(trap, lure, now)
                         age > COLLAPSE_TICKS -> {
                             clear(trap)
+                            // UNVERIFIED: message wording (the deadfall's line)
                             mes("The monkey trap that you constructed has collapsed.")
                         }
                         age >= ATTEMPT_START -> lure(trap)
                     }
                 }
-                State.Trapping -> if (age >= SETTLE_TICKS) settle(trap, State.Full, if (trap.mirrored) FULL[1] else FULL[0])
+                State.Trapping -> if (age >= SETTLE_TICKS) settle(trap, State.Full, if (trap.mirrored) FULL_MIRRORED else FULL)
+                // UNVERIFIED: a failed trap is a boulder again and its banana is gone (guess)
                 State.Failing -> if (age >= SETTLE_TICKS) clear(trap)
+                // UNVERIFIED: a tail left in the trap is lost when it collapses (as with other traps)
                 State.Full -> if (age >= COLLAPSE_TICKS) clear(trap)
             }
         }
@@ -260,7 +279,7 @@ constructor(
         trap.stateCycle = now
         if (random.of(256) < catchChance(this)) {
             trap.mirrored = if (trap.width >= trap.length) lure.side.z < trap.boulder.coords.z else lure.side.x < trap.boulder.coords.x
-            replace(trap, if (trap.mirrored) TRAPPING[1] else TRAPPING[0])
+            replace(trap, if (trap.mirrored) TRAPPING_MIRRORED else TRAPPING)
             trap.state = State.Trapping
             npc.anim(EAT_AND_PANIC_SEQ)
             shedTail(npc, 0)
@@ -282,10 +301,8 @@ constructor(
     }
 
     private fun shedTail(npc: Npc, stage: Int) {
-        npc.transmog(npcType(SANS_TAIL[stage]), REGROW_TICKS * (SANS_TAIL.size - stage))
+        npc.transmog(ROW.shedTails[stage], REGROW_TICKS * (ROW.shedTails.size - stage))
     }
-
-    private fun npcType(name: String) = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
 
     private fun replace(trap: MonkeyTrap, internal: String) {
         val b = trap.boulder
@@ -341,15 +358,18 @@ constructor(
         const val GREEGREE = "obj.mm2_kruk_greegree"
         const val BANANA = "obj.banana"
         const val MONKEY = "npc.hunting_monkey"
-        val SANS_TAIL = listOf("npc.hunting_monkey_sans_tail_1", "npc.hunting_monkey_sans_tail_2", "npc.hunting_monkey_sans_tail_3")
         const val UNSET = "loc.hunting_monkeytrap_unset"
         const val SETTING = "loc.hunting_monkeytrap_setting"
         const val UNSETTING = "loc.hunting_monkeytrap_unsetting"
         const val SET = "loc.hunting_monkeytrap_set"
         const val FAILING = "loc.hunting_monkeytrap_failing"
-        val TRAPPING = listOf("loc.hunting_monkeytrap_trapping_0", "loc.hunting_monkeytrap_trapping_1")
-        val FULL = listOf("loc.hunting_monkeytrap_full_0", "loc.hunting_monkeytrap_full_1")
-        val CHECKING = listOf("loc.hunting_monkeytrap_checking_0", "loc.hunting_monkeytrap_checking_1")
+        const val TRAPPING = "loc.hunting_monkeytrap_trapping_0"
+        const val TRAPPING_MIRRORED = "loc.hunting_monkeytrap_trapping_1"
+        const val FULL = "loc.hunting_monkeytrap_full_0"
+        const val FULL_MIRRORED = "loc.hunting_monkeytrap_full_1"
+        const val CHECKING = "loc.hunting_monkeytrap_checking_0"
+        const val CHECKING_MIRRORED = "loc.hunting_monkeytrap_checking_1"
+        // UNVERIFIED: the animations of the rider and the monkey (their names in the cache)
         const val SET_SEQ = "seq.kruk_tortured_ape_deadfall"
         const val DISMANTLE_SEQ = "seq.kruk_tortured_ape_deadfall_reverse"
         const val CHECK_SEQ = "seq.kruk_tortured_ape_deadfall_check"
@@ -358,11 +378,11 @@ constructor(
         const val EAT_AND_PANIC_SEQ = "seq.mm2_hunter_maniacal_monkey_eat_and_panic"
         const val PERFECT = "obj.ballista_rope"
         const val DAMAGED = "obj.damaged_ballista_rope"
-        val PERFECT_TAIL: Int get() = ROW.perfectTailRate
         val XP: Double get() = ROW.xpTenths / 10.0
         val LEVEL: Int get() = ROW.level
         val LOW: Int get() = ROW.low
         val HIGH: Int get() = ROW.high
+        // UNVERIFIED: how long setting, checking and settling take, and from how far and how soon a monkey comes (guess)
         const val SET_TICKS = 2
         const val SETTLE_TICKS = 2
         const val ATTEMPT_START = 8

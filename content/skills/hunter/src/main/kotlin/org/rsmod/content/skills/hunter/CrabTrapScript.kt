@@ -5,8 +5,13 @@ import dev.openrune.definition.type.VarBitType
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.enums.enum
+import dtx.core.ArgMap
+import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.toDropList
+import org.rsmod.api.enums.DaddysHomeEnums.daddys_home_nails
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
@@ -70,6 +75,7 @@ constructor(
         onPlayerSoftTimer(TIMER) { player.tick() }
         onPlayerLogin {
             for (varbit in sites.flatMap { it.varbits.values }) {
+                // UNVERIFIED: a trap left baited at logout has lost its bait (guess)
                 if (player.vars[varbit] == ACTIVE) VarPlayerIntMapSetter.set(player, varbit, BUILT)
             }
         }
@@ -87,14 +93,17 @@ constructor(
 
     private suspend fun ProtectedAccess.build(trap: Trap) {
         if (stat(CONSTRUCTION) < BUILD_LEVEL) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Construction level of $BUILD_LEVEL to build a crab trap.")
             return
         }
         val nails = NAILS.firstOrNull { inv.count(it) >= NAILS_NEEDED }
         if (!hasTool(HAMMERS) || !hasTool(SAWS) || BUCKET !in inv || PLANK !in inv || nails == null) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a hammer, a saw, a bucket, a plank and two nails to build a crab trap.")
             return
         }
+        // UNVERIFIED: the animation of building a trap (Construction's own)
         anim(BUILD_SEQ)
         delay(BUILD_TICKS)
         if (player.vars[trap.varbit] != UNBUILT) return
@@ -115,23 +124,28 @@ constructor(
     private fun ProtectedAccess.bait(trap: Trap) {
         val site = trap.site
         if (statBase(SAILING) < site.sailingLevel) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Sailing level of ${site.sailingLevel} to catch these crabs.")
             return
         }
         if (site.quest.isNotEmpty() && !QuestRequirements.hasReached(player, site.quest, site.questVar, QUEST_STARTED)) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need to have started ${site.questName} to catch these crabs.")
             return
         }
         if (stat(HUNTER) < site.level) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of ${site.level} to catch these crabs.")
             return
         }
         val limit = maxTraps(stat(HUNTER))
         if (activeTraps(player) >= limit) {
             val amount = if (limit == 1) "one trap" else "$limit traps"
+            // UNVERIFIED: refusal wording (the box traps' line)
             mes("You may set up only $amount at a time at your Hunter level.")
             return
         }
+        // UNVERIFIED: refusal wording (guess)
         if (!layBait(trap)) mes("You need some bait to put in the trap.")
     }
 
@@ -150,6 +164,7 @@ constructor(
 
     private suspend fun ProtectedAccess.empty(trap: Trap) {
         val state = player.vars[trap.varbit]
+        // UNVERIFIED: a baited trap can be emptied until its crab comes, and the bait is lost (guess)
         if (state == ACTIVE) {
             val list = pending[player.uid] ?: return
             val waiting = list.firstOrNull { it.trap.varbit == trap.varbit && it.stage == Stage.Waiting } ?: return
@@ -161,13 +176,16 @@ constructor(
         if (state < FULL) return
         val catch = trap.site.catches[state] ?: return
         if (!inv.hasFreeSpace()) {
+            // UNVERIFIED: refusal wording (the line of other activities)
             mes("You don't have enough inventory space.")
             return
         }
         anim(EMPTY_SEQ)
         delay(EMPTY_TICKS)
         if (player.vars[trap.varbit] != state) return
+        // UNVERIFIED: the crab, the varbit and the XP come with the loc (inferred: recordings show only others' traps)
         if (invAdd(inv, catch).failure) {
+            // UNVERIFIED: refusal wording (the line of other activities)
             mes("You don't have enough inventory space.")
             return
         }
@@ -212,8 +230,10 @@ constructor(
                 Stage.Triggered -> {
                     list.remove(entry)
                     removeCrab(entry)
-                    val full = entry.trap.site.catches.keys.toList()
-                    VarPlayerIntMapSetter.set(this, entry.trap.varbit, full[random.of(full.size)])
+                    val site = entry.trap.site
+                    val crab = site.crabs.roll(this, ArgMap()).toDropList().single().obj
+                    val full = site.catches.entries.first { it.value == crab }.key
+                    VarPlayerIntMapSetter.set(this, entry.trap.varbit, full)
                 }
             }
         }
@@ -221,6 +241,7 @@ constructor(
 
     private fun Player.emerge(trap: Trap): NpcUid {
         val center = trap.loc.coords
+        // UNVERIFIED: the crab comes up on any free tile 3 tiles from the trap (guess)
         val rocks =
             (-CRAB_START..CRAB_START)
                 .flatMap { x -> (-CRAB_START..CRAB_START).map { z -> center.translate(x, z) } }
@@ -257,6 +278,7 @@ constructor(
             row.locs.associate { it.gameval to checkNotNull(ServerCacheManager.getVarbit(it.multiVarBit)) }
         val crab: String = row.crabGameval
         val catches: Map<Int, String> = row.catches.associate { it.t1 to it.t0.internalName }
+        val crabs: RSWeightedTable<Player, DropRollItem> = CrabTrapDropTables.crabs(catches.values)
         val level: Int = row.level
         val xp: Int = row.xp
         val sailingLevel: Int = row.sailingLevel
@@ -275,17 +297,19 @@ constructor(
         const val CONSTRUCTION = "stat.construction"
         const val TIMER = "timer.hunter_crab_traps"
         const val REBAIT_QUEUE = "queue.hunter_crab_trap_rebait"
-        val HAMMERS = listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
-        val SAWS = listOf("obj.poh_saw", "obj.eyeglo_crystal_saw", "obj.wearable_saw", "obj.wearable_saw_offhand")
+        val HAMMERS: List<String> get() = ROW.hammersGamevals
+        val SAWS: List<String> get() = ROW.sawsGamevals
         const val BUCKET = "obj.bucket_empty"
         const val PLANK = "obj.woodplank"
-        val NAILS: List<String> get() = ROW.nails.map { it.internalName }
+        val NAILS: List<String> = daddys_home_nails.backing.toSortedMap().values.mapNotNull { it?.internalName }
         const val BUILD_SEQ = "seq.human_poh_build"
         const val BAIT_SEQ = "seq.human_pickupfloor"
         const val EMPTY_SEQ = "seq.human_pickupfloor"
         const val TRIGGER_SEQ = "seq.hunting_crab01_trap01_triggered"
+        // UNVERIFIED: the crab's two animations (their names in the cache)
         const val EMERGE_SEQ = "seq.hunting_crab_spawn"
         const val CAUGHT_SEQ = "seq.hunting_crab_trap_success"
+        // UNVERIFIED: the quest need only be started (the wiki: partial completion)
         const val QUEST_STARTED = 1
         const val UNBUILT = 0
         const val BUILT = 1
@@ -293,10 +317,12 @@ constructor(
         const val FULL = 3
         val BUILD_LEVEL: Int get() = ROW.level
         val BUILD_XP: Double get() = ROW.xpTenths / 10.0
+        // UNVERIFIED: how long building takes (guess)
         const val BUILD_TICKS = 4
         val NAILS_NEEDED: Int get() = ROW.nailsNeeded
         const val EMPTY_TICKS = 1
         const val REBAIT_TICKS = 4
+        // UNVERIFIED: how far a player may leave a baited trap (guess)
         const val LEAVE_RANGE = 30
         const val CRAB_WALK_TICKS = 3
         const val TRIGGER_TICKS = 3
