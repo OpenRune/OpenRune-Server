@@ -1340,6 +1340,51 @@ object Herblore {
                     category("Crushing")
                 }
             }
+            row("dbrow.herblore_crush_red_crab") {
+                production {
+                    input("obj.red_crab")
+                    statReq("stat.herblore", 1)
+                    xp(0)
+                    output("obj.crab_paste")
+                    category("Crushing")
+                }
+            }
+            row("dbrow.herblore_crush_blue_crab") {
+                production {
+                    input("obj.blue_crab")
+                    statReq("stat.herblore", 1)
+                    xp(0)
+                    output("obj.crab_paste")
+                    category("Crushing")
+                }
+            }
+            row("dbrow.herblore_crush_rainbow_crab_a") {
+                production {
+                    input("obj.rainbow_crab_a")
+                    statReq("stat.herblore", 1)
+                    xp(0)
+                    output("obj.rainbow_crab_paste")
+                    category("Crushing")
+                }
+            }
+            row("dbrow.herblore_crush_rainbow_crab_b") {
+                production {
+                    input("obj.rainbow_crab_b")
+                    statReq("stat.herblore", 1)
+                    xp(0)
+                    output("obj.rainbow_crab_paste")
+                    category("Crushing")
+                }
+            }
+            row("dbrow.herblore_crush_rainbow_crab_c") {
+                production {
+                    input("obj.rainbow_crab_c")
+                    statReq("stat.herblore", 1)
+                    xp(0)
+                    output("obj.rainbow_crab_paste")
+                    category("Crushing")
+                }
+            }
             row("dbrow.herblore_crush_moonlight_grub") {
                 production {
                     input("obj.moonlight_grub")

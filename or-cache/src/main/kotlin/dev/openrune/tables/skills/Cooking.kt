@@ -18,6 +18,49 @@ object Cooking {
     const val COL_BARREL_OFFSET = 8
     const val COL_KEG = 9
 
+    fun crabCuts() = productionTable("dbtable.cooking_crab_cuts", serverOnly = true) {
+        row("dbrow.cooking_cut_red_crab") {
+            production {
+                input("obj.red_crab")
+                statReq("stat.cooking", 21)
+                xp(5)
+                output("obj.raw_red_crab_meat")
+            }
+        }
+        row("dbrow.cooking_cut_blue_crab") {
+            production {
+                input("obj.blue_crab")
+                statReq("stat.cooking", 48)
+                xp(8)
+                output("obj.raw_blue_crab_meat")
+            }
+        }
+        row("dbrow.cooking_cut_rainbow_crab_a") {
+            production {
+                input("obj.rainbow_crab_a")
+                statReq("stat.cooking", 77)
+                xp(12)
+                output("obj.raw_rainbow_crab_meat")
+            }
+        }
+        row("dbrow.cooking_cut_rainbow_crab_b") {
+            production {
+                input("obj.rainbow_crab_b")
+                statReq("stat.cooking", 77)
+                xp(12)
+                output("obj.raw_rainbow_crab_meat")
+            }
+        }
+        row("dbrow.cooking_cut_rainbow_crab_c") {
+            production {
+                input("obj.rainbow_crab_c")
+                statReq("stat.cooking", 77)
+                xp(12)
+                output("obj.raw_rainbow_crab_meat")
+            }
+        }
+    }
+
     fun ales() = productionTable(
         "dbtable.cooking_ales",
         serverOnly = true,
@@ -536,6 +579,48 @@ object Cooking {
             column(COL_STOP_BURN_RANGE, 53)
             column(COL_LOW, 50)
             column(COL_HIGH, 256)
+        }
+        row("dbrow.cooking_red_crab_meat") {
+            production {
+                input("obj.raw_red_crab_meat")
+                statReq("stat.cooking", 21)
+                xp(85)
+                output("obj.red_crab_meat")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_crab_meat")
+            column(COL_STOP_BURN_FIRE, 56)
+            column(COL_STOP_BURN_RANGE, 51)
+            column(COL_LOW, 36)
+            column(COL_HIGH, 426)
+        }
+        row("dbrow.cooking_blue_crab_meat") {
+            production {
+                input("obj.raw_blue_crab_meat")
+                statReq("stat.cooking", 48)
+                xp(145)
+                output("obj.blue_crab_meat")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_crab_meat")
+            column(COL_STOP_BURN_FIRE, 83)
+            column(COL_STOP_BURN_RANGE, 77)
+            column(COL_LOW, -80)
+            column(COL_HIGH, 320)
+        }
+        row("dbrow.cooking_rainbow_crab_meat") {
+            production {
+                input("obj.raw_rainbow_crab_meat")
+                statReq("stat.cooking", 77)
+                xp(200)
+                output("obj.rainbow_crab_meat")
+                category("Meat")
+            }
+            columnRSCM(COL_BURNT, "obj.burnt_rainbow_crab_meat")
+            column(COL_STOP_BURN_FIRE, 104)
+            column(COL_STOP_BURN_RANGE, 103)
+            column(COL_LOW, -325)
+            column(COL_HIGH, 230)
         }
         row("dbrow.cooking_karambwan") {
             production {
