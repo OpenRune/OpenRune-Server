@@ -1,0 +1,10 @@
+[[bas]]
+isServerOnly = true
+id = "bas.obor_climb"
+readyAnim = "seq.human_climbing_ready"
+turnOnSpot = "seq.human_turnonspot"
+walkForward = "seq.human_climbing"
+walkBack = "seq.human_walk_b"
+walkLeft = "seq.human_walk_l"
+walkRight = "seq.human_walk_r"
+running = "seq.human_climbing"

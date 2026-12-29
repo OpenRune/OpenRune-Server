@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.obor
 
+import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.instances.BossInstanceRegistry
@@ -127,10 +128,20 @@ constructor(
             boss.resetMode()
         }
         val top = coords.translateZ(CLIMB_TILES)
-        teleport(coords.translateZ(1), TeleportType.Exempt)
-        delay(1)
-        teleport(top, TeleportType.Exempt)
-        delay(1)
+        setStance(CLIMB_BAS)
+        try {
+            teleport(coords.translateZ(1), TeleportType.Exempt)
+            delay(1)
+            teleport(top, TeleportType.Exempt)
+            delay(1)
+        } finally {
+            setStance(null)
+        }
+    }
+
+    private fun ProtectedAccess.setStance(bas: String?) {
+        player.bas = bas?.let(ServerCacheManager::getBas)
+        player.rebuildAppearance()
     }
 
     private fun ProtectedAccess.lairBoss(): Npc? {
@@ -154,6 +165,7 @@ constructor(
         private const val FADE_BLACK = 0
         private const val FADE_CYCLES = 50
 
+        private const val CLIMB_BAS = "bas.obor_climb"
         private const val CLIMB_TILES = 3
         private const val CLIMB_START_CYCLES = 10
         private const val CLIMB_END_CYCLES = 90
