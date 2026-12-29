@@ -271,6 +271,7 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
         const val SHOP_TITLE = "Leon's Prototype Crossbow."
         const val CROSSBOW = "obj.hunting_crossbow"
         const val COINS = "obj.coins"
+
         // UNVERIFIED: 25 coins shown beside the spike (guess).
         const val SHOWN_COINS = 25
     }

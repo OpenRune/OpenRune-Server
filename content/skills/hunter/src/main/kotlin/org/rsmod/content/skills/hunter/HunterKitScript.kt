@@ -79,6 +79,7 @@ constructor(
     private companion object {
         const val SPELL = "component.magic_spellbook:hunter_kit"
         const val SPELL_OBJ = "obj.71_hunter_kit"
+
         // UNVERIFIED: the outline inside which a Hunter kit stays shut (guess).
         const val ENTRANA = "area.entrana"
         const val KIT = "obj.dream_hunter_box"
