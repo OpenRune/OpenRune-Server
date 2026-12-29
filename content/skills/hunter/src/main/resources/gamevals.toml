@@ -8,7 +8,6 @@ hunter_butterfly_rules = 65447
 hunter_impling_rules = 65446
 hunter_crystal_impling = 65436
 impling_types = 56002
-impling_loot = 65442
 impling_spawn_tables = 65482
 impling_spawn_points = 65481
 hunter_butterflies = 56012
@@ -65,18 +64,6 @@ hunter_butterfly_black_warlock = 60284
 hunter_butterfly_sunlight_moth = 60285
 hunter_butterfly_moonlight_moth = 60286
 hunter_butterfly_moonlight_moth_low_wander = 60287
-impling_loot_baby = 63396
-impling_loot_young = 63395
-impling_loot_gourmet = 63394
-impling_loot_earth = 63393
-impling_loot_essence = 63392
-impling_loot_eclectic = 63391
-impling_loot_nature = 63390
-impling_loot_magpie = 63389
-impling_loot_ninja = 63388
-impling_loot_dragon = 63387
-impling_loot_crystal = 63386
-impling_loot_lucky = -1
 
 [gamevals.timer]
 hunter_traps = 436

@@ -103,6 +103,7 @@ object ImplingSpawnTable {
             CoordGrid(2617, 4295, 0),
         )
 
+    // UNVERIFIED: the ten tiles (read from the map on the wiki)
     private val PURO_PURO_LOW =
         listOf(
             CoordGrid(2570, 4332, 0),

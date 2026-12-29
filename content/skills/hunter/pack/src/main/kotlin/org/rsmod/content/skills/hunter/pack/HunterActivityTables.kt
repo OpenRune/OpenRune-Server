@@ -67,6 +67,8 @@ object HunterActivityTables {
             column("bonus_low", 4, VarType.INT)
             column("bonus_high", 5, VarType.INT)
             column("visible_after_minutes", 6, VarType.INT)
+            column("jar", 7, VarType.OBJ)
+            column("npc", 8, VarType.NPC)
 
             row("dbrow.hunter_crystal_impling") {
                 column(0, 80)
@@ -76,6 +78,8 @@ object HunterActivityTables {
                 column(4, 28)
                 column(5, 161)
                 column(6, 3)
+                columnRSCM(7, "obj.ii_captured_impling_12")
+                columnRSCM(8, "npc.ii_impling_type_12_johnny")
             }
         }
 
@@ -104,6 +108,7 @@ object HunterActivityTables {
             row("dbrow.hunter_impling_rules") {
                 column(0, 10)
                 column(1, 3000)
+                // UNVERIFIED: 200 ticks unseen (the wiki, which marks the two minutes unconfirmed)
                 column(2, 200)
                 column(3, 4)
                 column(4, 5)

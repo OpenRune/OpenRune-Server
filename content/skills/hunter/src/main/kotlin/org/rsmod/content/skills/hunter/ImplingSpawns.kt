@@ -14,6 +14,7 @@ import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.table.ImplingSpawnPointsRow
 import org.rsmod.api.table.ImplingSpawnTablesRow
+import org.rsmod.api.table.ImplingTypesRow
 import org.rsmod.api.table.hunter.HunterImplingRulesRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
@@ -32,7 +33,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (table in ImplingSpawnTablesRow.all()) onAiTimer(table.precursor) { reveal(npc, pick(table)) }
-        for (impling in GIGGLING) onAiTimer(impling) { giggle(npc) }
+        for (impling in ImplingTypesRow.all()) onAiTimer(impling.npcPuroPuro) { giggle(npc) }
         onEvent<GameLifecycle.LateCycle> { tick() }
     }
 
@@ -116,15 +117,9 @@ constructor(
         const val GIGGLE_SEQ = "seq.ii_impling_noise"
         const val GIGGLE_SYNTH = "synth.ii_impling_spawn"
         const val GIGGLE_SOUND_RADIUS = 3
+
+        // UNVERIFIED: how often on a normal world (80 to 109 ticks apart, Leagues captures only)
         const val MIN_GIGGLE_TICKS = 80
         const val MAX_GIGGLE_TICKS = 109
-        val GIGGLING =
-            listOf(
-                "npc.ii_impling_type_1_maze",
-                "npc.ii_impling_type_2_maze",
-                "npc.ii_impling_type_3_maze",
-                "npc.ii_impling_type_5_maze",
-                "npc.ii_impling_type_6_maze",
-            )
     }
 }

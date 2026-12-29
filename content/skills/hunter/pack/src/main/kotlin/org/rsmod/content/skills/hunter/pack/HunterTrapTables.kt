@@ -93,6 +93,7 @@ object HunterTrapsTable {
                 column(OVERLAY_TIMER, false)
                 column(QUEST_STAGE, 0)
                 column(SNARE, false)
+                // UNVERIFIED: the source (the name in enum 4976; no capture)
                 column(LOOT_SOURCE, 52)
             }
             row("dbrow.hunter_trap_rabbit_snare") {

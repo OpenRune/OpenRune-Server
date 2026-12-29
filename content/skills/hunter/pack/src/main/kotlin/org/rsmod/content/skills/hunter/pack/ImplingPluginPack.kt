@@ -7,7 +7,6 @@ class ImplingPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
         listOf(
             ImplingTypesTable.implingTypes(),
-            ImplingLootTable.implingLoot(),
             ImplingSpawnTable.spawnTables(),
             ImplingSpawnTable.spawnPoints(),
         )

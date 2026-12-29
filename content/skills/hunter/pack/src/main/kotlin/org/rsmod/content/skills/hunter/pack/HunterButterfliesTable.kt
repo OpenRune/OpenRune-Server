@@ -63,8 +63,11 @@ object HunterButterfliesTable {
     )
 
     private const val BUTTERFLY_RESPAWN = 7
+
+    // UNVERIFIED: the sunlight and ordinary moonlight moths' respawn (one capture, of the other)
     private const val MOTH_RESPAWN = 11
 
+    // UNVERIFIED: for all but the black warlock, whose chances these are (guess; no chart)
     private val BUTTERFLY = intArrayOf(20, 296, 40, 316, 40, 316)
     private val SUNLIGHT = intArrayOf(20, 296, 20, 296, 40, 316)
     private val MOONLIGHT = intArrayOf(0, 276, 0, 276, 20, 286)
@@ -87,9 +90,13 @@ object HunterButterfliesTable {
             Row("dbrow.hunter_butterfly_ruby_harvest", "npc.butterfly_ruby", "npc.butterfly_ruby", "obj.butterfly_jar_ruby", "butterfly", 15, 24, BUTTERFLY, EFFECT_BOOST, "stat.attack", 4, 15, 0, "ruby harvest", "obj.hunter_mix_ruby_2dose", "obj.hunter_mix_ruby_1dose", 4, "You catch and release the ruby harvest butterfly.", "spotanim.hunting_butterfly_ruby_out_spot_anim", "spotanim.hunting_butterfly_ruby_out_spot_anim_no_trail"),
             Row("dbrow.hunter_butterfly_sapphire_glacialis", "npc.butterfly_glacialis", "npc.butterfly_glacialis", "obj.butterfly_jar_glacialis", "butterfly", 25, 34, BUTTERFLY, EFFECT_BOOST, "stat.defence", 4, 15, 0, "sapphire glacialis", "obj.hunter_mix_glacialis_2dose", "obj.hunter_mix_glacialis_1dose", 4, "You release the sapphire glacialis butterfly.", "spotanim.hunting_butterfly_glacialis_out_spot_anim", "spotanim.hunting_butterfly_glacialis_out_spot_anim_no_trail"),
             Row("dbrow.hunter_butterfly_snowy_knight", "npc.butterfly_snowy", "npc.butterfly_snowy", "obj.butterfly_jar_snowy", "butterfly", 35, 44, BUTTERFLY, EFFECT_HEAL, "stat.hitpoints", 15, 0, 0, "snowy knight", "obj.hunter_mix_snowy_2dose", "obj.hunter_mix_snowy_1dose", 8, "You catch and release the snowy knight butterfly.", "spotanim.hunting_butterfly_snowy_out_spot_anim", "spotanim.hunting_butterfly_snowy_out_spot_anim_no_trail"),
+            // UNVERIFIED: its line (guess from those of the ruby harvest and the snowy knight)
             Row("dbrow.hunter_butterfly_black_warlock", "npc.butterfly_warlock", "npc.butterfly_warlock", "obj.butterfly_jar_warlock", "butterfly", 45, 54, BUTTERFLY, EFFECT_BOOST, "stat.strength", 4, 15, 0, "black warlock", "obj.hunter_mix_warlock_2dose", "obj.hunter_mix_warlock_1dose", 4, "You catch and release the black warlock butterfly.", "spotanim.hunting_butterfly_warlock_out_spot_anim", "spotanim.hunting_butterfly_warlock_out_spot_anim_no_trail"),
+            // UNVERIFIED: its line (Leagues capture only), its spotanim from a jar (guess by name)
             Row("dbrow.hunter_butterfly_sunlight_moth", "npc.moth_sunlight", "npc.moth_sunlight", "obj.butterfly_jar_sunmoth", "moth", 65, 74, SUNLIGHT, EFFECT_RESTORE, "stat.hitpoints", 6, 20, 8, "sunlight moth", "obj.hunter_mix_sunmoth_2dose", "obj.hunter_mix_sunmoth_1dose", 6, "You release the sunlight moth.", "spotanim.hunting_moth_sunlight_out_spot_anim", "spotanim.hunting_moth_sunlight_out_spot_anim_no_trail", MOTH_RESPAWN, runPercent = 5),
+            // UNVERIFIED: its line (Leagues capture only)
             Row("dbrow.hunter_butterfly_moonlight_moth", "npc.moth_moonlight", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN),
+            // UNVERIFIED: its line (Leagues capture only)
             Row("dbrow.hunter_butterfly_moonlight_moth_low_wander", "npc.moth_moonlight_low_wander", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN),
         )
 

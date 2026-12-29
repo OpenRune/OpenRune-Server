@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.table.ImplingTypesRow
 import org.rsmod.api.table.hunter.HunterImplingRulesRow
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -67,6 +68,7 @@ constructor(
         val required = if (net == null) level + BAREHANDED_EXTRA_LEVELS else level
         if (stat(HUNTER) < required) {
             val barehanded = if (net == null) " barehanded" else ""
+            // UNVERIFIED: the words with a net (guess from the barehanded ones)
             mes("You need a Hunter level of at least $required to catch this impling$barehanded.")
             return
         }
@@ -76,6 +78,7 @@ constructor(
         anim(catchSeq(net))
         npc.anim(CAUGHT_SEQ)
         soundSynth(SWING_SYNTH)
+        // UNVERIFIED: that a miss has no sound of its own (captures of other players only)
         if (!roll(net)) {
             npc.noneMode()
             worldQueues.add(FLEE_TICKS) {
@@ -92,6 +95,7 @@ constructor(
         statAdvance(HUNTER, xp.toDouble())
         val slot = inv.indexOfFirst { it?.id == jarId }
         if (slot >= 0) {
+            // UNVERIFIED: the words on a normal world (Leagues capture only)
             mes("You manage to catch the impling and squeeze it into a jar.", ChatType.Spam)
             invReplaceSlot(inv, slot, 1, ServerCacheManager.getItem(jar.asRSCM(RSCMType.OBJ))!!)
         } else {
@@ -104,10 +108,12 @@ constructor(
         if (IMPLING_JAR in inv) return true
         if (inv.freeSpace() == 0) {
             val how = if (net == null) "barehanded" else "without a jar"
+            // UNVERIFIED: the words with a net on a normal world (Leagues capture only)
             mes("You'll need to clear some space in your pack to catch this impling $how.")
             return false
         }
         if (jarRequired) {
+            // UNVERIFIED: the words on a normal world (Leagues capture only)
             mes("You don't have an empty impling jar in which to keep an impling.")
             return false
         }
@@ -157,7 +163,11 @@ constructor(
 
         fun ProtectedAccess.wieldedNet(): String? {
             val held = player.righthand ?: return null
-            return listOf(NET, MAGIC_NET).firstOrNull { it.asRSCM(RSCMType.OBJ) == held.id }
+            return when {
+                held.isType(NET) -> NET
+                held.isType(MAGIC_NET) -> MAGIC_NET
+                else -> null
+            }
         }
 
         fun catchChance(level: Int, bonus: Boolean): Int {

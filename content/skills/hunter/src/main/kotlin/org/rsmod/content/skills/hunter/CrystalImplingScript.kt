@@ -35,6 +35,8 @@ constructor(
     private val spawns: ImplingSpawns,
 ) : PluginScript() {
     private var current: NpcUid = NpcUid.NULL
+
+    // UNVERIFIED: that one is there from the start, before the first half hour (guess)
     private var lastSlot: Int = -1
 
     override fun ScriptContext.startup() {
@@ -71,10 +73,10 @@ constructor(
         private val ROW = HunterCrystalImplingRow.getRow("dbrow.hunter_crystal_impling")
         val LEVEL: Int get() = ROW.level
         val XP: Int get() = ROW.xp
+        val JAR: String get() = ROW.jar.internalName
         const val PRECURSOR = "npc.ii_impling_type_12_precursor"
         const val HALF_HOUR_SECONDS = 1800
         const val TICKS_PER_MINUTE = 100
-        const val JAR = "obj.ii_captured_impling_12"
         val VISIBLE_AFTER_MINUTES: Int get() = ROW.visibleAfterMinutes
 
         val NET_LOW: Int get() = ROW.netLow
