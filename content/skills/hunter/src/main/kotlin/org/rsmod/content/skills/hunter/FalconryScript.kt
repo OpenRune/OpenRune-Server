@@ -101,6 +101,7 @@ constructor(
 
     private fun hasFalcon(player: Player): Boolean = FALCON_GLOVE in player.worn
 
+    // UNVERIFIED: the expressions of all of Matthias's dialogue but the talk of a lost falcon (guess)
     private suspend fun Dialogue.matthias() {
         if (wearsGlove(player)) {
             if (!hasFalcon(player) && !isFlying(player)) return falconLost()
@@ -121,6 +122,7 @@ constructor(
             }
             chatPlayer(neutral, "I think I'll leave it for now.")
             access.returnGlove()
+            // UNVERIFIED: that a message box says it (guess; the transcript has the words alone)
             mesbox("You give the falcon and glove back to Matthias.")
             return
         }
@@ -235,6 +237,7 @@ constructor(
             chatPlayer(happy, "I am!")
             if (!access.freeHands()) return handsBusy()
             if (!access.takeFalcon(fee = 0)) return
+            // UNVERIFIED: that talking shows the box Quick-falcon does (guess)
             mesbox("The falconer gives you a large leather glove and brings one of the smaller birds over to land on it.")
             chatNpc(neutral, "Don't worry; I'll keep an eye on you to make sure you don't upset it too much.")
             return
@@ -262,6 +265,7 @@ constructor(
         chatPlayer(neutral, "Ok, that seems reasonable.")
         if (!access.freeHands()) return handsBusy()
         if (!access.takeFalcon(fees.fee)) return
+        // UNVERIFIED: that talking shows the box Quick-falcon does (guess)
         mesbox("The falconer gives you a large leather glove and brings one of the smaller birds over to land on it.")
         chatNpc(neutral, "Don't worry; I'll keep an eye on you to make sure you don't upset it too much.")
     }
@@ -320,9 +324,9 @@ constructor(
             "Falcons aren't domesticated you know. You can't expect them to just automatically return to you. " +
                 "Fortunately for you, they can learn to associate areas with food. He'll probably be back on his post.",
         )
-        chatNpc(neutral, "Do you want me to fetch him for you?")
+        chatNpc(quiz, "Do you want me to fetch him for you?")
         if (choice2("Yes, please.", true, "Actually, I think I'll leave it for now.", false)) {
-            chatPlayer(happy, "Yes, please.")
+            chatPlayer(neutral, "Yes, please.")
             player.swapGlove(FALCON_GLOVE)
             mesbox("The falconer brings a bird over to land on your glove.")
             chatNpc(
@@ -331,8 +335,10 @@ constructor(
                     "not lose one.",
             )
         } else {
+            // UNVERIFIED: the expression (guess)
             chatPlayer(neutral, "Actually, I think I'll leave it for now.")
             access.returnGlove()
+            // UNVERIFIED: that a message box says it (guess; the transcript has the words alone)
             mesbox("You give the falcon glove back to Matthias.")
         }
     }
