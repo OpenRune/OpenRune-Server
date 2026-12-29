@@ -8,11 +8,11 @@ hunter_butterfly_rules = 65447
 hunter_impling_rules = 65446
 hunter_crystal_impling = 65436
 impling_types = 56002
-impling_spawn_tables = 65482
-impling_spawn_points = 65481
+impling_spawn_tables = 17942
+impling_spawn_points = 29578
 hunter_butterflies = 56012
-hunter_wheat_push = -1
-hunter_wheat_shifts = -1
+hunter_wheat_push = 44365
+hunter_wheat_shifts = 25650
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 42817
@@ -33,15 +33,15 @@ hunter_trap_creature_chinchompa_black = 60182
 hunter_trap_creature_jerboa = 60183
 hunter_trap_creature_letvek = 41483
 hunter_trap_creature_white_rabbit = 40387
-hunter_butterfly_rules = 63505
-hunter_impling_rules = 63504
-hunter_crystal_impling = 63502
-impling_spawn_low = 63446
-impling_spawn_mid = 63445
-impling_spawn_high = 63439
-impling_spawn_high_puro_puro = 63438
-impling_points_gielinor = 63437
-impling_points_prifddinas = 63396
+hunter_butterfly_rules = 30357
+hunter_impling_rules = 38701
+hunter_crystal_impling = 36390
+impling_spawn_low = 47384
+impling_spawn_mid = 33644
+impling_spawn_high = 47209
+impling_spawn_high_puro_puro = 35601
+impling_points_gielinor = 36818
+impling_points_prifddinas = 49732
 impling_type_baby = 60152
 impling_type_young = 60153
 impling_type_gourmet = 60154
@@ -53,9 +53,9 @@ impling_type_magpie = 60159
 impling_type_ninja = 60160
 impling_type_dragon = 60161
 impling_type_lucky = 60162
-hunter_trap_magic_box = 63342
-hunter_trap_creature_imp = 63429
-hunter_trap_creature_godwars_imp = 63310
+hunter_trap_magic_box = 39928
+hunter_trap_creature_imp = 33275
+hunter_trap_creature_godwars_imp = 52694
 hunter_butterfly_ruby_harvest = 60281
 hunter_butterfly_sapphire_glacialis = 60282
 hunter_butterfly_snowy_knight = 60283
@@ -63,18 +63,18 @@ hunter_butterfly_black_warlock = 60284
 hunter_butterfly_sunlight_moth = 60285
 hunter_butterfly_moonlight_moth = 60286
 hunter_butterfly_moonlight_moth_low_wander = 60287
-hunter_wheat_push_efficient = -1
-hunter_wheat_push_normal = -1
-hunter_wheat_push_hard = -1
-hunter_wheat_shifts_rings = -1
-hunter_wheat_shifts_passages = -1
+hunter_wheat_push_efficient = 47679
+hunter_wheat_push_normal = 36527
+hunter_wheat_push_hard = 51833
+hunter_wheat_shifts_rings = 53399
+hunter_wheat_shifts_passages = 53347
 
 [gamevals.timer]
 hunter_traps = 436
 
 [gamevals.varp]
-ii_jar_generator_used = 65423
-ii_daily_jars_day = 65424
+ii_jar_generator_used = 45969
+ii_daily_jars_day = 31441
 
 [gamevals.param]
 ii_exchange_jar_1 = 901
@@ -92,7 +92,7 @@ ii_exchange_costs = 2752
 imp_box_refusals = 65446
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
-crystal_impling_npcs = 65454
+crystal_impling_npcs = 31410
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
