@@ -1,0 +1,12 @@
+[[area]]
+name = "Rogues' Den maze"
+area_id = "area.roguesden_maze"
+levels = [1, 2]
+
+[[area.polygons]]
+vertices = [
+    [2944, 5120],
+    [2944, 4992],
+    [3072, 4992],
+    [3072, 5120],
+]
