@@ -54,6 +54,16 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+id = "varp.trail_challenge_done_elite"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.trail_challenge_done_master"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
 id = "varp.trail_emote_first"
 scope = "Temp"
 transmit = "Never"
@@ -200,12 +210,14 @@ id = "npc.trail_hard"
 inherit = "npc.trail_hard"
 attackRange = 8
 [npc.params]
-"param.attack_anim"="seq.human_castwave"
+"param.proj_impact"="spotanim.zamorak_flame"
+"param.proj_impact_height"=0
+"param.proj_impact_sound"="synth.flames_of_zamorak"
+"param.proj_miss_sound"="synth.flames_of_zamorak_fail"
+"param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.proj_travel"="spotanim.firewave_travel"
-"param.proj_type"="projanim.magic_spell"
 "param.dropped_remains"=-1
 
 [[npc]]
@@ -213,7 +225,7 @@ id = "npc.trail_hard2"
 inherit = "npc.trail_hard2"
 attackRange = 8
 [npc.params]
-"param.attack_anim"="seq.human_castwave"
+"param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_unarmedblock"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
@@ -234,7 +246,7 @@ id = "npc.double_agent_2"
 inherit = "npc.double_agent_2"
 [npc.params]
 "param.attack_anim"="seq.human_unarmedpunch"
-"param.defend_anim"="seq.human_unarmedblock"
+"param.defend_anim"="seq.human_unarmed_def"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.dropped_remains"=-1
@@ -244,7 +256,7 @@ id = "npc.double_agent_master"
 inherit = "npc.double_agent_master"
 [npc.params]
 "param.attack_anim"="seq.human_unarmedpunch"
-"param.defend_anim"="seq.human_unarmedblock"
+"param.defend_anim"="seq.human_unarmed_def"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.dropped_remains"=-1
@@ -254,9 +266,10 @@ id = "npc.elite_npc_1"
 inherit = "npc.elite_npc_1"
 attackRange = 7
 [npc.params]
-"param.attack_anim"="seq.human_bow"
-"param.defend_anim"="seq.human_unarmedblock"
-"param.death_anim"="seq.human_death"
+"param.attack_anim"="seq.godwars_armadyl_spear_attack"
+"param.defend_anim"="seq.godwars_armadyl_defend"
+"param.death_anim"="seq.godwars_armadyl_death"
+"param.deathanim_delay"=2
 "param.npc_attack_type"="category.attacktype_standard"
 "param.proj_type"="projanim.arrow"
 "param.dropped_remains"=-1
@@ -265,9 +278,9 @@ attackRange = 7
 id = "npc.elite_npc_2"
 inherit = "npc.elite_npc_2"
 [npc.params]
-"param.attack_anim"="seq.human_sword_stab"
-"param.defend_anim"="seq.human_sword_block"
-"param.death_anim"="seq.human_death"
+"param.attack_anim"="seq.ork_update_double_grip_attack"
+"param.defend_anim"="seq.ork_update_defend"
+"param.death_anim"="seq.godwars_ancient_ork_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.dropped_remains"=-1
 
@@ -309,8 +322,8 @@ id = "npc.trail_cabbage_mage"
 inherit = "npc.trail_cabbage_mage"
 attackRange = 8
 [npc.params]
-"param.attack_anim"="seq.human_castwave"
-"param.defend_anim"="seq.human_unarmedblock"
+"param.attack_anim"="seq.human_throw"
+"param.defend_anim"="seq.human_unarmed_def"
 "param.death_anim"="seq.human_death"
 "param.npc_attack_type"="category.attacktype_magic"
 "param.dropped_remains"=-1

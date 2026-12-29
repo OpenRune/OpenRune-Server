@@ -16,7 +16,7 @@ coords = "0_38_51_4_51"
 
 [[spawn]]
 npc = "npc.chadwell"
-coords = "0_38_51_32_23"
+coords = "0_38_51_35_22"
 
 [[spawn]]
 npc = "npc.clerk2"
@@ -536,10 +536,6 @@ coords = "0_39_52_18_2"
 
 [[spawn]]
 npc = "npc.rat"
-coords = "0_39_52_18_6"
-
-[[spawn]]
-npc = "npc.rat"
 coords = "0_39_52_21_4"
 
 [[spawn]]
@@ -589,10 +585,6 @@ coords = "0_39_52_7_5"
 [[spawn]]
 npc = "npc.recruiter"
 coords = "0_39_51_46_42"
-
-[[spawn]]
-npc = "npc.recruiter_vis"
-coords = "0_39_51_45_42"
 
 [[spawn]]
 npc = "npc.ted_rehnison"
@@ -779,10 +771,6 @@ npc = "npc.zombie_unarmed_city1"
 coords = "0_39_51_3_22"
 
 [[spawn]]
-npc = "npc.zombie_unarmed_city3"
-coords = "0_39_51_4_19"
-
-[[spawn]]
 npc = "npc.zombie_unarmed_city6"
 coords = "0_39_51_10_20"
 
@@ -794,10 +782,6 @@ coords = "0_39_51_32_53"
 
 [[spawn]]
 npc = "npc.headmourner"
-coords = "0_39_51_46_22"
-
-[[spawn]]
-npc = "npc.headmourner_vis"
 coords = "0_39_51_46_22"
 
 [[spawn]]
@@ -857,4 +841,3 @@ npc = "npc.w_ardoungepriest"
 coords = "0_39_51_33_21"
 
 ## West Ardougne church End
-

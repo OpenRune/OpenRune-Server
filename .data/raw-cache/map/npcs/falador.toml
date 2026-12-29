@@ -15,26 +15,6 @@ npc = "npc.con_contractor"
 coords = "0_46_52_46_37"
 
 [[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_15_11"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_17_32"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_2_51"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_37_11"
-
-[[spawn]]
-npc = "npc.deadman_guard_falador"
-coords = "0_47_52_50_43"
-
-[[spawn]]
 npc = "npc.deadman_tournament_timer"
 coords = "0_46_52_46_17"
 
@@ -224,7 +204,7 @@ coords = "0_46_52_57_45"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_47_52_0_42"
+coords = "0_46_52_61_42"
 
 [[spawn]]
 npc = "npc.guard1"
@@ -249,10 +229,6 @@ coords = "0_46_52_3_1"
 [[spawn]]
 npc = "npc.imp"
 coords = "0_46_52_7_32"
-
-[[spawn]]
-npc = "npc.lost_property_merchant_combatty"
-coords = "0_46_52_32_19"
 
 [[spawn]]
 npc = "npc.macro_cubenpc"
@@ -364,7 +340,7 @@ coords = "0_46_52_39_15"
 
 [[spawn]]
 npc = "npc.white_knight"
-coords = "0_46_52_52_14"
+coords = "0_46_52_42_5"
 
 [[spawn]]
 npc = "npc.white_knight"
@@ -498,7 +474,7 @@ coords = "0_47_52_19_51"
 
 [[spawn]]
 npc = "npc.cassie"
-coords = "0_46_52_35_55"
+coords = "0_46_52_32_55"
 
 ## Falador General Store
 
@@ -533,10 +509,6 @@ coords = "1_47_52_35_45"
 [[spawn]]
 npc = "npc.partyroom_barmaid2"
 coords = "1_47_52_38_55"
-
-[[spawn]]
-npc = "npc.partyroom_knight"
-coords = "0_47_52_38_50"
 
 [[spawn]]
 npc = "npc.partyroom_pete"
@@ -614,7 +586,7 @@ coords = "0_46_52_7_58"
 
 [[spawn]]
 npc = "npc.con_contract_client_4"
-coords = "0_47_52_39_15"
+coords = "0_47_52_40_18"
 
 [[spawn]]
 npc = "npc.con_contract_client_5"
@@ -671,4 +643,3 @@ npc = "npc.imp"
 coords = "0_47_51_7_50"
 
 ## South Falador Farm End
-

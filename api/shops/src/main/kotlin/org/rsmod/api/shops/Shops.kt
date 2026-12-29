@@ -79,6 +79,8 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         sellPercentage: Double,
         changePercentage: Double,
         currency: String = "currency.standard_gp",
+        refundable: Set<String> = emptySet(),
+        refusalMessages: Map<String, String> = emptyMap(),
         itemEvents: Array<out IfEvent> = STANDARD_ITEM_EVENTS,
     ) {
         val inv = shopInv.toInventory(player)
@@ -91,6 +93,8 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
             buyPercentage = buyPercentage,
             sellPercentage = sellPercentage,
             changePercentage = changePercentage,
+            refundable = refundable,
+            refusalMessages = refusalMessages,
             itemEvents = itemEvents,
         )
     }

@@ -14,6 +14,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.filesystem.Cache
 import dev.openrune.map.GameMapDecoder
 import dev.openrune.map.GameMapSpawnSink
+import dev.openrune.map.MapSingletons
 import dev.openrune.map.npc.MapNpcDefinition
 import dev.openrune.map.obj.MapObjDefinition
 import java.nio.file.Path
@@ -56,7 +57,20 @@ import org.rsmod.server.shared.loader.PluginModuleLoader
 import org.rsmod.server.shared.loader.PluginScriptLoader
 import org.rsmod.server.shared.loader.reportSlowPlugins
 
-fun main(args: Array<String>): Unit = GameServer().main(args)
+fun main(args: Array<String>) {
+    tuneRsprotMemory()
+    GameServer().main(args)
+}
+
+private fun tuneRsprotMemory() {
+    setPropertyIfAbsent("net.rsprot.protocol.internal.spotanimListCapacity", "16")
+}
+
+private fun setPropertyIfAbsent(key: String, value: String) {
+    if (System.getProperty(key) == null) {
+        System.setProperty(key, value)
+    }
+}
 
 class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
     CliktCommand(name = "server") {
@@ -169,10 +183,15 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
 
         GameMapDecoder.decodeAll(sink, or2cache)
 
+        val sharedZones = MapSingletons.collision.shareEmptyZones()
+
         val locZoneStorage = injector.getInstance(LocZoneStorage::class.java)
         logger.info {
             "Loaded ${DecimalFormat().format(locZoneStorage.mapZoneCount())} static zones and " +
                 "${DecimalFormat().format(locZoneStorage.mapLocCount())} locs."
+        }
+        logger.debug {
+            "Collapsed ${DecimalFormat().format(sharedZones)} all-zero collision zones."
         }
     }
 
@@ -225,14 +244,24 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
             "Slowest script startup() calls: $slowest"
         }
         reportSlowPlugins(logger, timings, "script startup()")
+        logger.debug {
+            val total = timings.sumOf { it.second.inWholeMilliseconds }
+            "Script startup() total: ${total}ms across ${timings.size} script(s)"
+        }
         // Queued here rather than in loadMap so these spawns go through the same delayed flush as
         // the cache's map spawns, and so onNpcSpawn handlers already exist.
+        val spawnMark = TimeSource.Monotonic.markNow()
         injector.getInstance(WorldTypeNpcSpawns::class.java).spawnAll(served.map { it.key })
+        val worldTypeSpawns = spawnMark.elapsedNow()
 
         // Map spawns are queued via addDelayed during loadMap so onNpcSpawn handlers exist
         // first. Flush them here before opening login so players never see entities pop in.
         logger.debug { "Spawning map entities..." }
+        val flushMark = TimeSource.Monotonic.markNow()
         injector.getInstance(EntityDelayedProcess::class.java).flush()
+        logger.debug {
+            "Entity spawning: world-type-spawns=$worldTypeSpawns, map-flush=${flushMark.elapsedNow()}"
+        }
         injector.getInstance(PluginScriptBootGate::class.java).markReady()
         val started = scripts.size - skipped
         logger.info { "Loaded $started script${if (started == 1) "" else "s"}." }

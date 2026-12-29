@@ -9,6 +9,7 @@ import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.protect.ProtectedAccess
 
 internal object SlayerRewardShop {
+    private const val HERB_SACK_INDEX = 3
 
     fun handleBuyReward(
         access: ProtectedAccess,
@@ -33,13 +34,15 @@ internal object SlayerRewardShop {
             return
         }
 
+        // Only one herb sack may be owned, so Buy 5/10/50 still buys a single sack.
+        val sets = if (shopIndex == HERB_SACK_INDEX) min(requestedSets, 1) else requestedSets
         val points = SlayerRewardsPoints.getPoints(access.player)
-        val affordableSets = min(points / costPerSet, requestedSets)
+        val affordableSets = min(points / costPerSet, sets)
         if (affordableSets <= 0) {
             access.mes("You don't have enough Slayer points to purchase this.")
             return
         }
-        if (affordableSets < requestedSets) {
+        if (affordableSets < sets) {
             access.mes("You don't have enough Slayer points to purchase this many.")
         }
 
@@ -76,12 +79,18 @@ internal object SlayerRewardShop {
                     return false
                 }
             }
-            3 -> {
+            HERB_SACK_INDEX -> {
                 if (access.statBase("stat.herblore") < 58) {
                     access.mes("You need a Herblore level of at least 58 to buy a herb sack.")
                     return false
                 }
-                if (access.playerContainsObj("obj.slayer_herb_sack")) {
+                if (access.playerContainsAnyObj(
+                        "obj.slayer_herb_sack",
+                        "obj.slayer_herb_sack_open",
+                        "obj.slayer_herb_sack_silk",
+                        "obj.slayer_herb_sack_silk_open",
+                    )
+                ) {
                     access.mes("You can only own one herb sack at a time!")
                     return false
                 }

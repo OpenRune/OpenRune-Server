@@ -1,5 +1,6 @@
 package org.rsmod.content.interfaces.settings.scripts
 
+import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
@@ -38,6 +39,7 @@ constructor(
     private val config: ServerConfig,
 ) :
     PluginScript() {
+    private val logger = InlineLogger()
 
     data class SettingsClick(
         val value: Int,
@@ -215,7 +217,7 @@ constructor(
             // Handled elsewhere.
             SettingType.DROPDOWN, SettingType.KEYBIND -> {}
 
-            else -> println("$type not implemented for setting id=$settingId")
+            else -> logger.warn { "$type not implemented for setting id=$settingId" }
         }
     }
 

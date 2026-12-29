@@ -8,7 +8,7 @@ coords = "0_58_88_7_46"
 
 [[spawn]]
 npc = "npc.motherlode_miner_1"
-coords = "0_58_88_9_47"
+coords = "0_58_88_11_43"
 
 [[spawn]]
 npc = "npc.motherlode_miner_10"
@@ -20,7 +20,7 @@ coords = "0_58_88_52_36"
 
 [[spawn]]
 npc = "npc.motherlode_miner_12"
-coords = "0_58_88_26_53"
+coords = "0_58_88_30_54"
 
 [[spawn]]
 npc = "npc.motherlode_miner_2"
@@ -36,11 +36,11 @@ coords = "0_58_88_33_6"
 
 [[spawn]]
 npc = "npc.motherlode_miner_5"
-coords = "0_58_88_54_12"
+coords = "0_58_88_57_16"
 
 [[spawn]]
 npc = "npc.motherlode_miner_6"
-coords = "0_58_88_56_31"
+coords = "0_58_88_58_34"
 
 [[spawn]]
 npc = "npc.motherlode_miner_7"

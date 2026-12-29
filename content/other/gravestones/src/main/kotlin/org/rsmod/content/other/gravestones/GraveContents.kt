@@ -1,5 +1,6 @@
 package org.rsmod.content.other.gravestones
 
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 
@@ -9,10 +10,28 @@ import org.rsmod.game.inv.Inventory
  * what doesn't fit: the part of a stack past `Int.MAX_VALUE`, and the least
  * valuable slots past the grave's size.
  */
-internal fun storeInGrave(grave: Inventory, items: List<InvObj>, value: (InvObj) -> Long): List<InvObj> {
+internal fun storeInGrave(grave: Inventory, items: List<InvObj>, value: (InvObj) -> Long): List<InvObj> =
+    storeStacked(grave, items) { stacks -> stacks.sortedByDescending(value) }
+
+/**
+ * Adds [items], lost on [player]'s death, to a retrieval service's [storage] in the order they were
+ * carried, inventory first. Has to run before the death clears what the player carried. Stacks
+ * everything and returns what doesn't fit, like a grave.
+ */
+fun storeForRetrieval(player: Player, storage: Inventory, items: List<InvObj>): List<InvObj> {
+    val carried = player.inv.filterNotNull { true } + player.worn.filterNotNull { true }
+    val ordered = items.sortedBy { carried.indexOf(it).toUInt() }
+    return storeStacked(storage, ordered) { it }
+}
+
+private fun storeStacked(
+    storage: Inventory,
+    items: List<InvObj>,
+    order: (List<InvObj>) -> List<InvObj>,
+): List<InvObj> {
     val stacks = mutableListOf<InvObj>()
     val unheld = mutableListOf<InvObj>()
-    for (obj in grave.filterNotNull { true } + items) {
+    for (obj in storage.filterNotNull { true } + items) {
         val index = stacks.indexOfFirst { it.id == obj.id && it.vars == obj.vars }
         if (index == -1) {
             stacks += obj
@@ -26,14 +45,13 @@ internal fun storeInGrave(grave: Inventory, items: List<InvObj>, value: (InvObj)
             unheld += obj.copy(count = (total - held).toInt())
         }
     }
-    val sorted = stacks.sortedByDescending(value)
-    grave.fillNulls()
-    for ((slot, obj) in sorted.withIndex()) {
-        if (slot >= grave.size) {
+    storage.fillNulls()
+    for ((slot, obj) in order(stacks).withIndex()) {
+        if (slot >= storage.size) {
             unheld += obj
             continue
         }
-        grave[slot] = obj
+        storage[slot] = obj
     }
     return unheld
 }

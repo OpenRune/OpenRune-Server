@@ -1,5 +1,6 @@
 package dev.openrune.map
 
+import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.cache.MAPS
 import dev.openrune.filesystem.Cache
@@ -18,6 +19,7 @@ import dev.openrune.map.obj.MapObjListDefinition
 import dev.openrune.map.tile.MapTileDecoder
 import dev.openrune.map.tile.MapTileSimpleDefinition
 import dev.openrune.map.util.InlineByteBuf
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -35,6 +37,10 @@ import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.routefinder.loc.LocLayerConstants
 
 object GameMapDecoder {
+
+    private val logger = InlineLogger()
+
+    private const val EXPECTED_MAP_SQUARES = 4096
 
     /**
      * The plane carrying the LINK_BELOW ("bridge") tile flag. It is authored on plane 1 only and
@@ -65,17 +71,57 @@ object GameMapDecoder {
 
     public fun decodeAll(spawnSink: GameMapSpawnSink, cache: Cache): Unit =
         runBlocking(Dispatchers.Default) {
-            val mapBuffers = cache.readMapBuffers()
-            val decodedMaps = decodeAll(mapBuffers)
-            putMapCollision(decodedMaps)
-            putAreas(decodedMaps)
+            val steps = if (logger.isDebugEnabled) LinkedHashMap<String, Long>() else null
+            val decodedMaps = steps.step("read+decode") { readAndDecode(cache) }
+            steps.step("areas") { putAreas(decodedMaps) }
 
             val mapBuilder = GameMapBuilder()
-            putSpawns(mapBuilder, decodedMaps, spawnSink)
-            cacheLocs(mapBuilder)
+            steps.step("spawns") { putSpawns(mapBuilder, decodedMaps, spawnSink) }
+            steps.step("cache-locs") { cacheLocs(mapBuilder) }
+            if (steps != null) {
+                logger.debug {
+                    "Map decode (${decodedMaps.size} squares): " +
+                        steps.entries.joinToString { (k, v) -> "$k=${v}ms" }
+                }
+            }
         }
 
-    private fun Cache.readMapBuffers(): List<MapBuffer> =
+    private suspend inline fun <T> MutableMap<String, Long>?.step(
+        name: String,
+        block: () -> T,
+    ): T {
+        if (this == null) {
+            return block()
+        }
+        val start = System.nanoTime()
+        val result = block()
+        put(name, (System.nanoTime() - start) / 1_000_000)
+        return result
+    }
+
+    /**
+     * Reads every map square on one thread and decodes each as it arrives.
+     *
+     * Reading cannot be parallelised: [dev.openrune.filesystem.FileCache] shares a
+     * `RandomAccessFile`, a reusable decompression context and two access-ordered LRU caches across
+     * calls, none of which tolerate concurrent use. Launching each square's decode as soon as its
+     * buffers are read still overlaps the CPU-bound decode and collision work with the next read,
+     * which is where the phase used to spend a third of its time waiting.
+     */
+    private suspend fun readAndDecode(cache: Cache): List<DecodedMap> = coroutineScope {
+        val pending = ArrayList<Deferred<DecodedMap>>(EXPECTED_MAP_SQUARES)
+        for (buffer in cache.mapBuffers()) {
+            pending +=
+                async {
+                    val decoded = buffer.decode()
+                    putMaps(MapSingletons.collision, decoded.key, decoded.map)
+                    decoded
+                }
+        }
+        pending.awaitAll()
+    }
+
+    private fun Cache.mapBuffers(): Sequence<MapBuffer> =
         archives(MAPS)
             .asSequence()
             .filter { it <= 25286 }
@@ -95,17 +141,6 @@ object GameMapDecoder {
                     areas = data(MAPS, groupId, 7)?.let(::InlineByteBuf),
                 )
             }
-            .toList()
-
-    private suspend fun decodeAll(buffers: List<MapBuffer>): List<DecodedMap> = coroutineScope {
-        buffers.map { buffer -> async { buffer.decode() } }.awaitAll()
-    }
-
-    private suspend fun putMapCollision(maps: List<DecodedMap>): Unit = coroutineScope {
-        maps
-            .map { decoded -> async { putMaps(MapSingletons.collision, decoded.key, decoded.map) } }
-            .awaitAll()
-    }
 
     private fun putAreas(maps: List<DecodedMap>) {
         for (map in maps) {

@@ -160,7 +160,9 @@ constructor(
         if (result.supplyPile.isNotEmpty()) {
             player.mes("Some supplies have been dropped where you died.")
         }
-        val dropped = storeInGrave(player, coords, handling, lost)
+        val retrieval = handling.retrieval
+        val dropped =
+            retrieval?.store(player, lost) ?: storeInGrave(player, coords, handling, lost)
         val dropAt = handling.dropCoords ?: coords
 
         val kept =
@@ -176,7 +178,7 @@ constructor(
         }
 
         for (item in result.supplyPile) {
-            dropItem(player, item, dropAt, handling, receiver = null)
+            dropItem(player, item, dropAt, handling, player, reveal = Int.MAX_VALUE)
         }
 
         for (item in dropped) {
@@ -210,6 +212,7 @@ constructor(
         coords: CoordGrid,
         handling: PlayerDeathHandling,
         receiver: Player?,
+        reveal: Int = handling.revealDelay,
     ) {
         val type = getInvObj(item)
         val dropParams =
@@ -222,7 +225,7 @@ constructor(
                     receiver = receiver,
                 ),
                 duration = handling.dropDuration,
-                reveal = handling.revealDelay,
+                reveal = reveal,
             )
 
         val effectiveReceiver =
