@@ -10,10 +10,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 class ChapelActions : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for (prefix in PRAYER_ALTAR_PREFIXES) {
-            for (id in PohLocResolver.requireLocIds(prefix, op = 1, action = "Pray")) {
-                onProtectedEvent<LocEvents.Op1>(id) { prayAtAltar() }
-            }
+        for (altar in ALTARS) {
+            val id = PohLocResolver.requireLocId(altar, op = 1, action = "Pray")
+            onProtectedEvent<LocEvents.Op1>(id) { prayAtAltar() }
         }
     }
 
@@ -23,11 +22,36 @@ class ChapelActions : PluginScript() {
     }
 
     private companion object {
-        val PRAYER_ALTAR_PREFIXES = listOf(
-            "poh_altar_saradomin",
-            "poh_altar_zamorak",
-            "poh_altar_guthix",
-            "poh_altar_gnomechild",
-        )
+        val ALTARS =
+            listOf(
+                "loc.poh_altar_saradomin_1",
+                "loc.poh_altar_saradomin_2",
+                "loc.poh_altar_saradomin_3",
+                "loc.poh_altar_saradomin_4",
+                "loc.poh_altar_saradomin_5",
+                "loc.poh_altar_saradomin_6",
+                "loc.poh_altar_saradomin_7",
+                "loc.poh_altar_zamorak_1",
+                "loc.poh_altar_zamorak_2",
+                "loc.poh_altar_zamorak_3",
+                "loc.poh_altar_zamorak_4",
+                "loc.poh_altar_zamorak_5",
+                "loc.poh_altar_zamorak_6",
+                "loc.poh_altar_zamorak_7",
+                "loc.poh_altar_guthix_1",
+                "loc.poh_altar_guthix_2",
+                "loc.poh_altar_guthix_3",
+                "loc.poh_altar_guthix_4",
+                "loc.poh_altar_guthix_5",
+                "loc.poh_altar_guthix_6",
+                "loc.poh_altar_guthix_7",
+                "loc.poh_altar_gnomechild_1",
+                "loc.poh_altar_gnomechild_2",
+                "loc.poh_altar_gnomechild_3",
+                "loc.poh_altar_gnomechild_4",
+                "loc.poh_altar_gnomechild_5",
+                "loc.poh_altar_gnomechild_6",
+                "loc.poh_altar_gnomechild_7",
+            )
     }
 }

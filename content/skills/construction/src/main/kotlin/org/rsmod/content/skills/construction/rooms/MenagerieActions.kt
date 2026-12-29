@@ -9,8 +9,8 @@ import dev.openrune.types.ItemServerType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.aconverted.EnumHelper
 import jakarta.inject.Inject
-import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -23,12 +23,14 @@ import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.region.Region
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
@@ -48,18 +50,19 @@ constructor(
     private class RoamingPet(val objId: Int, val npc: Npc)
 
     private val petHouseLocIds = HashSet<Int>()
-    private val roaming = HashSet<Int>()
-    private val roamingNpcs = HashMap<Int, MutableList<RoamingPet>>()
+    private val roaming = HashSet<PlayerUid>()
+    private val roamingNpcs = HashMap<PlayerUid, MutableList<RoamingPet>>()
 
     override fun ScriptContext.startup() {
-        for (id in PohLocResolver.requireLocIds("poh_menagerie_pethouse", op = 1, action = "View pet house")) {
+        for (house in PET_HOUSES) {
+            val id = PohLocResolver.requireLocId(house, op = 1, action = "View pet house")
             petHouseLocIds.add(id)
             onProtectedEvent<LocEvents.Op1>(id) { openMenagerie() }
             ServerCacheManager.getObject(id)?.let { lt -> onOpLocU(lt) { storeViaItem(it.objType) } }
         }
-        for (id in PohLocResolver.requireLocIds("poh_menagerie_petlist", op = 1, action = "Read pet list")) {
-            onProtectedEvent<LocEvents.Op1>(id) { openPetList() }
-        }
+        val petList =
+            PohLocResolver.requireLocId("loc.poh_menagerie_petlist_1", op = 1, action = "Read pet list")
+        onProtectedEvent<LocEvents.Op1>(petList) { openPetList() }
         onIfOpen(MAIN) { player.drawMenagerie() }
         onIfClose(MAIN) { player.stopInvTransmit(player.menagerieInv()) }
         onIfOpen(SIDE) { player.drawPetList() }
@@ -68,6 +71,7 @@ constructor(
         onIfModalButton(ROAMING) { toggleRoaming() }
         pohInstance.addEnterListener { onEnter(it) }
         pohInstance.addLeaveListener { despawnRoaming(it) }
+        onPlayerLogout { roaming.remove(player.uid) }
     }
 
     private fun Player.menagerieInv() = invMap.getOrPut(INV)
@@ -136,7 +140,7 @@ constructor(
         return out
     }
 
-    private fun ProtectedAccess.storeViaItem(obj: ItemServerType) {
+    internal fun ProtectedAccess.storeViaItem(obj: ItemServerType) {
         val petVariants =
             ownedVariantNames(obj).filter { name ->
                 runCatching { Pets.formForObj(RSCM.getRSCM(name)) }.getOrNull() != null
@@ -160,9 +164,10 @@ constructor(
             mes("Your menagerie is full.")
             return
         }
-        invDel(inv, ownedName, 1)
-        player.invAdd(menagerie, ownedName, 1)
-        if (player.slotId in roaming) {
+        val slot = inv.indices.first { inv[it]?.let(::getInvObj)?.internalName == ownedName }
+        val stored = player.invTransfer(inv, slot, count = 1, into = menagerie, strict = true)
+        if (stored.failure) return
+        if (player.uid in roaming) {
             val objId = runCatching { RSCM.getRSCM(ownedName) }.getOrNull()
             if (objId != null) {
                 findPetHouse(player)?.let { coords -> spawnRoamingPet(player, objId, coords) }
@@ -171,7 +176,7 @@ constructor(
         mes("You add your pet to the menagerie.")
     }
 
-    private fun ProtectedAccess.takePet(obj: ItemServerType) {
+    internal fun ProtectedAccess.takePet(obj: ItemServerType) {
         if (followers.hasFollower(player)) {
             mes("You already have a pet following you.")
             return
@@ -189,19 +194,19 @@ constructor(
     }
 
     private fun ProtectedAccess.toggleRoaming() {
-        if (player.slotId in roaming) {
-            roaming.remove(player.slotId)
+        if (player.uid in roaming) {
+            roaming.remove(player.uid)
             despawnRoaming(player)
             mes("Your pets settle down.")
         } else {
-            roaming.add(player.slotId)
+            roaming.add(player.uid)
             spawnAllRoaming(player)
             mes("Your pets begin to roam the menagerie.")
         }
     }
 
     private fun onEnter(player: Player) {
-        if (player.slotId in roaming) {
+        if (player.uid in roaming) {
             spawnAllRoaming(player)
         }
     }
@@ -222,11 +227,11 @@ constructor(
         npcRepo.add(npc, duration = Int.MAX_VALUE)
         npc.respawns = false
         npc.mode = NpcMode.Wander
-        roamingNpcs.getOrPut(player.slotId) { mutableListOf() }.add(RoamingPet(objId, npc))
+        roamingNpcs.getOrPut(player.uid) { mutableListOf() }.add(RoamingPet(objId, npc))
     }
 
     private fun removeRoamingPet(player: Player, objId: Int) {
-        val list = roamingNpcs[player.slotId] ?: return
+        val list = roamingNpcs[player.uid] ?: return
         list.filter { it.objId == objId }.forEach {
             npcRepo.del(it.npc, duration = Int.MAX_VALUE)
             list.remove(it)
@@ -234,7 +239,7 @@ constructor(
     }
 
     private fun despawnRoaming(player: Player) {
-        roamingNpcs.remove(player.slotId)?.forEach { npcRepo.del(it.npc, duration = Int.MAX_VALUE) }
+        roamingNpcs.remove(player.uid)?.forEach { npcRepo.del(it.npc, duration = Int.MAX_VALUE) }
     }
 
     private fun findPetHouse(player: Player): CoordGrid? {
@@ -260,6 +265,16 @@ constructor(
     }
 
     private companion object {
+        val PET_HOUSES =
+            listOf(
+                "loc.poh_menagerie_pethouse_1",
+                "loc.poh_menagerie_pethouse_2",
+                "loc.poh_menagerie_pethouse_3",
+                "loc.poh_menagerie_pethouse_4",
+                "loc.poh_menagerie_pethouse_5",
+                "loc.poh_menagerie_pethouse_6",
+            )
+
         const val MAIN = "interface.poh_menagerie"
         const val SIDE = "interface.poh_petlist"
         const val LIST = "component.poh_menagerie:list"

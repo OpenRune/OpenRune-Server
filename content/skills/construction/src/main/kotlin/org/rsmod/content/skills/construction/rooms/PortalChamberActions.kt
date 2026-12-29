@@ -13,6 +13,7 @@ import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.construction.ConstructionPortalDestinationRow
 import org.rsmod.content.skills.construction.PohBuildingMode
 import org.rsmod.content.skills.construction.PohBuiltLocs
+import org.rsmod.content.skills.construction.PohDefinitions
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.PohPortalDestinations
 import org.rsmod.content.skills.construction.PohPortalDestinations.PORTAL_HOTSPOTS
@@ -51,8 +52,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.directPortal(focus: BoundLocInfo) {
-        val session = pohInstance.sessionOf(player) ?: return
-        if (session.ownerSlot != player.slotId) {
+        if (!pohInstance.isOwner(player)) {
             // UNVERIFIED: wording for guests
             mes("Only the house owner can direct the portals.")
             return
@@ -141,7 +141,7 @@ constructor(
         val marker =
             templates
                 .locsIn(room.row, pohInstance.houseStyle(player), room.zone, room.rotation)
-                .firstOrNull { PohBuildingMode.getMarkerToHotspotIndex()[it.id] == hotspot }
+                .firstOrNull { PohDefinitions.hotspotMarkers[it.id] == hotspot }
                 ?: return
         val standing =
             locRepo.findAll(ZoneKey.from(marker.coords)).firstOrNull {

@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.construction
 
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.game.inv.Inventory
 
 internal object PohNails {
@@ -19,6 +20,12 @@ internal object PohNails {
 
     fun isNailMaterial(material: String): Boolean =
         material == ANY_NAILS || material in BEST_FIRST
+
+    private val bendChances: Map<String, Int?> =
+        PohEnums.poh_nail_bend_chances.backing.mapKeys { it.key.internalName }
+
+    /** How many in a hundred of these nails bend instead of going in. */
+    fun bendChance(nail: String): Int = checkNotNull(bendChances[nail]) { "No bend chance: $nail" }
 
     fun count(inv: Inventory, material: String): Int = accepted(material).sumOf(inv::count)
 

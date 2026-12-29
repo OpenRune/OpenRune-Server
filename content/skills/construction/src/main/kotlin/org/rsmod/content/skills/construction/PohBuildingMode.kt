@@ -5,217 +5,42 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.EnumHelper
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
+import kotlin.random.Random
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onOpLocCategory4
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
-import org.rsmod.api.table.construction.ConstructionHotspotMarkerRow
-import org.rsmod.api.table.construction.ConstructionMultiTileRow
-import org.rsmod.content.skills.construction.PohInstance.Companion.POH_TEMPLATE_BASE_ZONE_X
-import org.rsmod.content.skills.construction.PohInstance.Companion.POH_TEMPLATE_BASE_ZONE_Z
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class PohBuildingMode @Inject constructor(
     private val locRepo: LocRepository,
     private val pohInstance: PohInstance,
-    private val protectedAccess: ProtectedAccessLauncher,
     private val templates: PohTemplates,
 ) : PluginScript() {
 
     private val logger = InlineLogger()
-    private val markerToHotspot = HashMap<Int, PohHotspotRow>()
-    private val markerToHotspotIndex = HashMap<Int, Int>()
-    private val markerGroups = HashMap<Int, List<Int>>()
 
     override fun ScriptContext.startup() {
-        loadHotspotCatalog()
         onOpLocCategory5("category.poh_build_hotspot") { openBuildMenu(it) }
         onOpLocCategory4("category.poh_built_furniture") { upgradeFurniture(it.loc) }
         onOpLocCategory5("category.poh_built_furniture") { removeFurniturePrompt(it) }
-
-        onCommand("genhotspots") {
-            desc = "Generate construction-hotspots.toml from cache data"
-            cheat {
-                generateHotspotToml()
-                player.mes("Hotspot TOML generated — check server logs.")
-            }
-        }
-        onCommand("testbuild") {
-            desc = "Test build+remove cycle for all furniture in current room"
-            cheat {
-                protectedAccess.launch(player) { testAllFurniture() }
-            }
-        }
-    }
-
-    private fun loadHotspotCatalog() {
-        val roomsByName = PohDefinitions.rooms.associateBy { it.name.lowercase() }
-
-        val grouped = LinkedHashMap<Pair<String, Int>, MutableList<Int>>()
-        for (row in ConstructionHotspotMarkerRow.all()) {
-            grouped.getOrPut(row.room.lowercase() to row.hotspotIndex) { mutableListOf() }.add(row.marker.id)
-        }
-
-        for ((key, markerLocs) in grouped) {
-            val room = roomsByName[key.first] ?: continue
-            val hotspot = room.hotspot.getOrNull(key.second) ?: continue
-            for (locId in markerLocs) {
-                markerToHotspot[locId] = hotspot
-                markerToHotspotIndex[locId] = key.second
-                staticMarkerToHotspotIndex[locId] = key.second
-                if (markerLocs.size > 1) {
-                    markerGroups[locId] = markerLocs
-                }
-            }
-        }
-
-        PohDefinitions.loadMultiTileDefs(loadMultiTileDefsFromTable())
-        PohDefinitions.warmIndexes()
-    }
-
-    private fun loadMultiTileDefsFromTable(): List<MultiTileDef> {
-        val byObj = LinkedHashMap<String, MutableList<TileSwap>>()
-        for (row in ConstructionMultiTileRow.all()) {
-            val objName = row.furnitureObj.internalName.removePrefix("obj.")
-            byObj.getOrPut(objName) { mutableListOf() }.add(TileSwap(row.marker.id, row.built.id, row.tile))
-        }
-        return byObj.map { MultiTileDef(it.key, it.value) }
-    }
-
-    private fun generateHotspotToml() {
-        val sb = StringBuilder()
-        for (room in PohDefinitions.rooms) {
-            if (room.sourceOffset.size < 2) continue
-            if (room.hotspot.isEmpty()) continue
-
-            val zoneX = POH_TEMPLATE_BASE_ZONE_X + (room.sourceOffset[0] / 8)
-            val zoneZ = POH_TEMPLATE_BASE_ZONE_Z + (room.sourceOffset[1] / 8)
-            val zone = ZoneKey(zoneX, zoneZ, 0)
-
-            val markersByName = LinkedHashMap<String, MutableList<Int>>()
-            for (loc in locRepo.findAll(zone)) {
-                val type = ServerCacheManager.getObject(loc.id) ?: continue
-                if (type.category != BUILD_HOTSPOT_CATEGORY) continue
-                val name = type.name ?: "unknown"
-                markersByName.getOrPut(name) { mutableListOf() }.add(loc.id)
-            }
-            for (list in markersByName.values) {
-                val seen = mutableSetOf<Int>()
-                list.retainAll { seen.add(it) }
-            }
-
-            val hotspotTypes = LinkedHashMap<Int, MutableList<Int>>()
-            for ((index, hotspot) in room.hotspot.withIndex()) {
-                hotspotTypes.getOrPut(hotspot.rowId) { mutableListOf() }.add(index)
-            }
-
-            val markerGroups = markersByName.values.toList()
-            val hotspotGroups = hotspotTypes.values.toList()
-
-            sb.appendLine("[[room_hotspots]]")
-            sb.appendLine("room = \"${room.name.lowercase()}\"")
-            sb.appendLine("hotspots = [")
-
-            if (markerGroups.size == hotspotGroups.size) {
-                for ((gi, markerGroup) in markerGroups.withIndex()) {
-                    val hotspotIndices = hotspotGroups.getOrNull(gi) ?: continue
-                    val slotCount = hotspotIndices.size
-
-                    if (slotCount <= markerGroup.size) {
-                        for ((si, slotIndex) in hotspotIndices.withIndex()) {
-                            val mainMarker = markerGroup[si]
-                            val extras = if (si == hotspotIndices.lastIndex) {
-                                markerGroup.drop(slotCount).toList()
-                            } else {
-                                emptyList()
-                            }
-                            val extrasStr = extras.joinToString(", ")
-                            sb.appendLine("    { hotspot_index = $slotIndex, marker_loc = $mainMarker, extra_marker_locs = [$extrasStr] },")
-                        }
-                    } else {
-                        for (slotIndex in hotspotIndices) {
-                            val mainMarker = markerGroup.firstOrNull() ?: continue
-                            sb.appendLine("    { hotspot_index = $slotIndex, marker_loc = $mainMarker, extra_marker_locs = [] },")
-                        }
-                    }
-                }
-            } else {
-                sb.appendLine("    # MISMATCH: ${markerGroups.size} marker groups vs ${hotspotGroups.size} hotspot groups — needs manual mapping")
-                for ((gi, markerGroup) in markerGroups.withIndex()) {
-                    sb.appendLine("    # group $gi: locs=${markerGroup}")
-                }
-            }
-
-            sb.appendLine("]")
-            sb.appendLine()
-        }
-        logger.info { "Generated construction-hotspots.toml:\n$sb" }
-    }
-
-    private fun testAllFurniture() {
-        val ok = mutableListOf<String>()
-        val failed = mutableListOf<String>()
-        val seen = mutableSetOf<Int>()
-
-        for (hotspot in PohDefinitions.hotspots) {
-            for (furniture in hotspot.builddata) {
-                if (!seen.add(furniture.rowId)) continue
-                val objName = furniture.modelObj.internalName.removePrefix("obj.")
-                val multiTile = PohDefinitions.getMultiTileDef(furniture)
-                if (multiTile != null) {
-                    var allGood = true
-                    for (tile in multiTile.tiles) {
-                        val builtType = ServerCacheManager.getObject(tile.builtLocId)
-                        if (builtType == null) {
-                            failed.add("$objName tile marker=${tile.markerLocId} built=${tile.builtLocId} — built loc not in cache")
-                            allGood = false
-                        }
-                    }
-                    if (allGood) ok.add("$objName (multi-tile, ${multiTile.tiles.size} tiles)")
-                } else {
-                    val builtLoc = PohDefinitions.resolveBuiltLoc(furniture)
-                    if (builtLoc != null) {
-                        ok.add("$objName → ${builtLoc.internalName}")
-                    } else {
-                        failed.add("$objName (${furniture.name}) — no loc found")
-                    }
-                }
-            }
-        }
-
-        val sb = StringBuilder()
-        sb.appendLine("=== Build Test Results ===")
-        sb.appendLine("OK: ${ok.size} | FAILED: ${failed.size}")
-        sb.appendLine()
-        if (failed.isNotEmpty()) {
-            sb.appendLine("--- FAILURES ---")
-            for (f in failed) sb.appendLine("  ✗ $f")
-            sb.appendLine()
-        }
-        sb.appendLine("--- PASSED ---")
-        for (o in ok) sb.appendLine("  ✓ $o")
-        logger.info { sb.toString() }
     }
 
     private class BuiltFurniture(
@@ -303,8 +128,9 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val clickedId = event.loc.id
-        val hotspot = markerToHotspot[clickedId]
+        val index = PohDefinitions.hotspotMarkers[event.loc.id]
+        val room = pohInstance.roomAt(player, event.loc.coords)?.row
+        val hotspot = index?.let { room?.hotspot?.getOrNull(it) }
         if (hotspot == null) {
             mes("There is nothing to build here.")
             return
@@ -316,11 +142,10 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val markerLoc = event.loc
         val options = furniture.filter { it.hiddenInBuildMenu == null || it.hiddenInBuildMenu == 0 }
 
         val selected = chooseFurniture(hotspot, options, standing = null) ?: return
-        buildFurniture(selected, markerLoc)
+        buildFurniture(selected, event.loc, index, hotspot)
     }
 
     /** Lets the player pick from [options] what to build where [standing] is now, if anything. */
@@ -391,8 +216,7 @@ class PohBuildingMode @Inject constructor(
         val upgrade = chooseFurniture(hotspot, options, built.furniture) ?: return
         if (!meetsBuildRequirements(upgrade)) return
         val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)
-        val upgraded = PohBuiltLocs.resolve(player, key, upgrade)
-        if (upgraded == null) {
+        if (!PohDefinitions.isBuildable(upgrade)) {
             logger.error { "POH: no loc for upgrade '${upgrade.modelObj.internalName}'" }
             mes("You can't build that here.")
             return
@@ -449,13 +273,12 @@ class PohBuildingMode @Inject constructor(
     private suspend fun ProtectedAccess.buildFurniture(
         furniture: FurnitureRow,
         markerLoc: BoundLocInfo,
+        hotspotIndex: Int,
+        hotspot: PohHotspotRow,
     ) {
         if (!meetsBuildRequirements(furniture)) return
 
-        val multiTile = PohDefinitions.getMultiTileDef(furniture)
-        val resolvedBuiltLoc =
-            if (multiTile == null) PohDefinitions.resolveBuiltLoc(furniture) else null
-        if (multiTile == null && resolvedBuiltLoc == null) {
+        if (!PohDefinitions.isBuildable(furniture)) {
             logger.error { "POH: no loc for '${furniture.modelObj.internalName}'" }
             mes("You can't build that here.")
             return
@@ -469,15 +292,15 @@ class PohBuildingMode @Inject constructor(
         if (!spendMaterials(furniture)) return
 
         val cell = getCellInfo(player, markerLoc.coords)
-        val hsIndex = markerToHotspotIndex[markerLoc.id] ?: 0
-        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, hsIndex)
-        showParts(player, key, furniture, markerToHotspot.getValue(markerLoc.id), markerLoc.coords)
-        saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hsIndex, furniture.rowId)
+        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, hotspotIndex)
+        showParts(player, key, furniture, hotspot, markerLoc.coords)
+        saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hotspotIndex, furniture.rowId)
         if (PohStyledFurniture.isIcon(furniture)) refreshRoom(player, markerLoc.coords)
 
         awardBuildXp(furniture)
 
-        if (resolvedBuiltLoc != null && maxOf(resolvedBuiltLoc.width, resolvedBuiltLoc.length) > 1) {
+        val built = PohDefinitions.resolveBuiltLoc(furniture)
+        if (built != null && maxOf(built.width, built.length) > 1) {
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
         }
     }
@@ -508,7 +331,7 @@ class PohBuildingMode @Inject constructor(
         val room = pohInstance.roomAt(player, coords) ?: return emptyList()
         return templates
             .locsIn(room.row, pohInstance.houseStyle(player), room.zone, room.rotation)
-            .filter { markerToHotspotIndex[it.id] == hotspotIndex }
+            .filter { PohDefinitions.hotspotMarkers[it.id] == hotspotIndex }
     }
 
     private fun occupant(spot: LocInfo): LocInfo? =
@@ -563,8 +386,8 @@ class PohBuildingMode @Inject constructor(
         val room = pohInstance.roomAt(player, coords) ?: return null
         return templates
             .locsIn(room.row, pohInstance.houseStyle(player), room.zone, room.rotation)
-            .firstOrNull { it.coords == coords && it.id in markerToHotspotIndex }
-            ?.let { markerToHotspotIndex[it.id] }
+            .firstOrNull { it.coords == coords && it.id in PohDefinitions.hotspotMarkers }
+            ?.let { PohDefinitions.hotspotMarkers[it.id] }
     }
 
     data class CellInfo(val level: Int, val cellX: Int, val cellZ: Int, val rotation: Int)
@@ -592,42 +415,13 @@ class PohBuildingMode @Inject constructor(
     ): String {
         val materials =
             listOfNotNull(upgradeSource?.let { "1 x ${it.name}" }) +
-                furniture.materialCost.map { "${it.t1} x ${materialDisplayName(it.t0)}" }
+                furniture.materialCost.map { "${it.t1} x ${it.t0.name}" }
         if (materials.isEmpty()) return furniture.name
         return "${furniture.name}|${materials.joinToString("<br>")}"
     }
 
-    private fun materialDisplayName(item: ItemServerType): String {
-        if (item.name.isNotBlank()) return item.name
-        return when (item.internalName.removePrefix("obj.")) {
-            "woodplank" -> "Plank"
-            "plank_oak" -> "Oak plank"
-            "plank_teak" -> "Teak plank"
-            "plank_mahogany" -> "Mahogany plank"
-            "any_nails" -> "Nails"
-            "nails_bronze" -> "Bronze nails"
-            "nails_iron" -> "Iron nails"
-            "nails_black" -> "Black nails"
-            "nails" -> "Steel nails"
-            "nails_mithril" -> "Mithril nails"
-            "nails_adamant" -> "Adamantite nails"
-            "nails_rune" -> "Rune nails"
-            "nails_dragon" -> "Dragon nails"
-            "limestonebrick" -> "Limestone brick"
-            "steel_bar" -> "Steel bar"
-            "softclay" -> "Soft clay"
-            "cloth" -> "Bolt of cloth"
-            "gold_leaf" -> "Gold leaf"
-            "marble_block" -> "Marble block"
-            "poh_magic_crystal" -> "Magic stone"
-            "hammer" -> "Hammer"
-            "poh_saw" -> "Saw"
-            else -> item.internalName.removePrefix("obj.").replace("_", " ").replaceFirstChar { it.uppercase() }
-        }
-    }
-
     private fun isPlanting(furniture: FurnitureRow): Boolean =
-        furniture.materialCost.any { it.t0.internalName.startsWith(SAPLING_OBJ_PREFIX) }
+        furniture.materialCost.any { it.t0.internalName in SAPLINGS }
 
     private suspend fun ProtectedAccess.driveNails(material: String, needed: Int): Boolean {
         var driven = 0
@@ -642,7 +436,7 @@ class PohBuildingMode @Inject constructor(
                 mes("You've run out of nails.")
                 return false
             }
-            if (rollNailBend(nailName)) {
+            if (Random.nextInt(100) < PohNails.bendChance(nailName)) {
                 spam("You accidentally bend a nail.")
             } else {
                 spam("You use a nail.")
@@ -652,21 +446,6 @@ class PohBuildingMode @Inject constructor(
             if (tick % 2 == 0 || driven == needed) soundSynth(BUILD_SOUND)
         }
         return true
-    }
-
-    private fun rollNailBend(nailName: String): Boolean {
-        val chance = when (nailName.removePrefix("obj.")) {
-            "nails_bronze" -> 50
-            "any_nails", "nails_iron" -> 40
-            "nails" -> 32
-            "nails_black" -> 24
-            "nails_mithril" -> 16
-            "nails_adamant" -> 8
-            "nails_rune" -> 2
-            "nails_dragon" -> 2
-            else -> 40
-        }
-        return (1..100).random() <= chance
     }
 
     companion object {
@@ -686,10 +465,6 @@ class PohBuildingMode @Inject constructor(
             "clientscript.[clientscript,script1406]"
                 .asRSCM(RSCMType.CLIENTSCRIPT)
         }
-        private val BUILD_HOTSPOT_CATEGORY: Int by lazy {
-            "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
-        }
-
         private val HAMMERS =
             listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
 
@@ -718,7 +493,32 @@ class PohBuildingMode @Inject constructor(
         private const val BUILD_ANIM = "seq.human_poh_build"
         private const val BUILD_SOUND = "synth.poh_build_wood"
         private const val REMOVE_ANIM = "seq.human_throw_away"
-        private const val SAPLING_OBJ_PREFIX = "obj.poh_sapling_"
+        private val SAPLINGS =
+            setOf(
+                "obj.poh_sapling_flowera1",
+                "obj.poh_sapling_flowera2",
+                "obj.poh_sapling_flowera3",
+                "obj.poh_sapling_flowerb1",
+                "obj.poh_sapling_flowerb2",
+                "obj.poh_sapling_flowerb3",
+                "obj.poh_sapling_hedge1",
+                "obj.poh_sapling_hedge2",
+                "obj.poh_sapling_hedge3",
+                "obj.poh_sapling_hedge4",
+                "obj.poh_sapling_hedge5",
+                "obj.poh_sapling_hedge6",
+                "obj.poh_sapling_hedge7",
+                "obj.poh_sapling_plant_1",
+                "obj.poh_sapling_plant_2",
+                "obj.poh_sapling_plant_3",
+                "obj.poh_sapling_tree_1",
+                "obj.poh_sapling_tree_2",
+                "obj.poh_sapling_tree_3",
+                "obj.poh_sapling_tree_4",
+                "obj.poh_sapling_tree_5",
+                "obj.poh_sapling_tree_6",
+                "obj.poh_sapling_tree_7",
+            )
 
         private const val PLANT_ANIM = "seq.farming_watering"
         private const val PLANT_SOUND = "synth.farming_watering"
@@ -726,7 +526,6 @@ class PohBuildingMode @Inject constructor(
         private const val PLANT_SPOTANIM_HEIGHT = 92
 
         val POH_FURNITURE_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "poh_furniture")
-        private val staticMarkerToHotspotIndex = HashMap<Int, Int>()
 
         /** The tool or material missing to build [furniture], or null when nothing is. */
         fun shortfall(inv: Inventory, furniture: FurnitureRow): String? =
@@ -738,8 +537,6 @@ class PohBuildingMode @Inject constructor(
                     "You don't have all the required materials."
                 else -> null
             }
-
-        fun getMarkerToHotspotIndex(): Map<Int, Int> = staticMarkerToHotspotIndex
 
         fun furnitureKey(level: Int, cellX: Int, cellZ: Int, hotspotIndex: Int): String =
             "${level}_${cellX}_${cellZ}_$hotspotIndex"

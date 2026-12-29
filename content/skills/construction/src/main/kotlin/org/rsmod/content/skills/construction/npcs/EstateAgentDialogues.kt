@@ -1,5 +1,9 @@
 package org.rsmod.content.skills.construction.npcs
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseConstructionLvl
@@ -19,6 +23,8 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.setRoomGrid
 import org.rsmod.content.skills.construction.PohVars.pohHouseLocation
 import org.rsmod.content.skills.construction.PohVars.pohHouseStyle
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -328,7 +334,7 @@ class EstateAgentDialogues : PluginScript() {
     }
 
     private suspend fun Dialogue.completeSkillcapePurchase() {
-        if (access.inv.count("obj.coins") < 99_000) {
+        if (access.inv.count("obj.coins") < SKILLCAPE_COST) {
             chatNpc(sad, "You do not have enough money to purchase a cape for yourself.")
             return
         }
@@ -340,24 +346,12 @@ class EstateAgentDialogues : PluginScript() {
             return
         }
 
-        val coinDel = access.invDel(access.inv, "obj.coins", count = 99_000, strict = true)
-        if (coinDel.failure) {
+        if (!buySkillcape(access.player, access.inv)) {
             chatNpc(sad, "You do not have enough money to purchase a cape for yourself.")
             return
         }
 
         chatPlayer(happy, "Here you go!")
-        val capeAdd = access.invAdd(access.inv, "obj.skillcape_construction", 1)
-        val hoodAdd = access.invAdd(access.inv, "obj.skillcape_construction_hood", 1)
-        if (capeAdd.failure || hoodAdd.failure) {
-            access.invAdd(access.inv, "obj.coins", 99_000)
-            chatNpc(
-                neutral,
-                "You'll need two free inventory slots before I can sell you a cape and hood.",
-            )
-            return
-        }
-
         chatNpc(happy, "Great! Here you go.")
     }
 
@@ -371,3 +365,25 @@ class EstateAgentDialogues : PluginScript() {
         private const val HOUSE_COST = 1_000
     }
 }
+
+/** Swaps the price of the skillcape in [inv] for the cape and its hood, or changes nothing. */
+internal fun buySkillcape(player: Player, inv: Inventory): Boolean =
+    player
+        .invTransaction(inv) {
+            val target = select(inv)
+            delete {
+                from = target
+                obj = "obj.coins".asRSCM(RSCMType.OBJ)
+                strictCount = SKILLCAPE_COST
+            }
+            for (part in listOf("obj.skillcape_construction", "obj.skillcape_construction_hood")) {
+                insert {
+                    into = target
+                    obj = part.asRSCM(RSCMType.OBJ)
+                    strictCount = 1
+                }
+            }
+        }
+        .success
+
+private const val SKILLCAPE_COST = 99_000

@@ -185,7 +185,30 @@ Dungeon doors are locked. They open by picking the lock (Thieving, better with a
 force (Strength); the chances and XP per tier are in `construction_dungeon_door`.
 
 A built loc only covers the marker of the room's template. Taking it away uncovers the marker
-again, so anything that removes a built loc outside building mode has to remove the marker too.
+again, so anything that removes a built loc outside building mode uses `LocRepository.delBuilt`,
+which removes the marker too.
+
+### Whose house it is
+
+`HouseSessions` keeps houses and their occupants by `PlayerUid`. A slot is given to the next player
+who logs in, so nothing about a house may be keyed by it. Guests stay when the host leaves, as on
+the wiki, and are sent out when the host logs out, because the house is built from the host's saves.
+
+Games keep their rounds by `HouseSession` and drop them in `PohInstance.addCloseListener`. That also
+runs each time the owner loads the house again.
+
+### Prize chest
+
+The host puts coins into the chest, up to 20,000, 50,000 or 100,000 by its tier. They are saved in
+`varp.poh_prize_coins`, not with the chest, so removing it loses nothing. While there is a prize,
+winning a game gives a prize key, and that key draws all of the coins. A key only works in the house
+it was won in until the house is loaded again; that rule and the dialogue are ours.
+
+### Costume room
+
+Each piece of furniture stores one of every costume in its lists. A treasure chest has a list for
+each tier of clue: beginner and easy in oak, medium from teak, all of them in mahogany. The storages
+in `inv.toml` are sized for everything those lists allow.
 
 ### Arriving at the house
 
@@ -335,18 +358,18 @@ rather than copied. Audited against the rev-243 dump:
 
 | Our pack table | Cache equivalent | Why it exists |
 |---|---|---|
-| `construction_furniture_xp` | none | `furniture` has no experience column, and the only param on a furniture obj is `param_23` (the level requirement, on 517 of 525) |
+| `enum.poh_furniture_xp` | none | `furniture` has no experience column, and the only param on a furniture obj is `param_23` (the level requirement, on 517 of 525) |
 | `construction_house_location` | `enum.poh_house_locations` supplies id → name | only the relocation price and the agent's list order are ours |
 | `construction_house_style` | none | no style enum, dbtable or struct exists |
-| `construction_hotspot_marker` | none | the hotspot-index ↔ marker-loc link is never sent to the client |
-| `construction_multi_tile`, `construction_loc_override` | none | the built loc is placed by the server, so the client never needs the mapping |
+| `enum.poh_hotspot_markers` | none | the hotspot-index ↔ marker-loc link is never sent to the client |
+| `enum.poh_furniture_locs`, `construction_multi_tile` | none | the built loc is placed by the server, so the client never needs the mapping; furniture made of several parts is in the second one only |
+| `enum.poh_nail_bend_chances` | none | only the server rolls for bent nails |
 | `construction_style_furniture` | none | windows and floor decorations that look different in every house style |
 | `construction_chapel_theme` | none | which altar and statue go with the icon in the chapel |
 | `construction_dungeon_door` | none | the open and closed locs, success chances and XP of dungeon doors |
 | `construction_portal_destination` | `enum.poh_nexus_teleport_structs` supplies nexus names and costs | coords, requirements and the portal chamber's own prices |
 | `construction_boss_display` | none | which jar, display and kill count belong to a boss |
-| `construction_costume_unit` | reads the cache's `costume_*` enums | the loc ↔ inv wiring is ours |
-| `construction_prize_reward` | none | drop tables are not in the cache |
+| `construction_costume_unit` | `enum_3289` to `enum_3299` list the costumes, `enum_3301` names the lists | which loc opens which lists, and where its contents are stored |
 
 `enum.poh_house_locations` (252) also settles the ids, which are 1-based **with gaps** and cannot be
 inferred from list position: Rimmington 1, Taverley 2, Pollnivneach 3, Rellekka 4, Brimhaven 5,
@@ -369,7 +392,7 @@ Cache data the module does not read yet:
 
 ## Experience
 
-`dbtable.construction_furniture_xp` covers all 525 `furniture` rows and is keyed by the furniture
+`enum.poh_furniture_xp` covers all 525 `furniture` rows and is keyed by the furniture
 dbrow. Provenance per row: 446 from the wiki's `Infobox Construction`, 31 from the wiki room
 tables, 5 from rsprox captures, 35 computed from the per-material rate, and 10 cosmetic unlocks at
 0. Of the 84 pieces where a capture and the wiki could be compared directly, 79 agree exactly.
@@ -407,6 +430,9 @@ larder reads 3,840 instead of 480).
 - Not built yet: the throne room's lever, challenge mode, floor cage and trapdoor; the cage doors in
   the oubliette; fights in the combat ring; scrying through the pool or the nexus; the nexus's
   "Boat" teleport, which needs Sailing.
+- The costume room does not limit how many sets a tier holds, and only stores one of each piece.
+- The ranging games count every throw as a game of its own instead of ten throws with a score board.
+- The ornate combat dummy can't be swapped to its other kinds.
 - Guests travel through the host's nexus, but that has not been tried with a second player.
 - Texts nothing could confirm are marked `UNVERIFIED` in the code.
 - The costume room, menagerie, trophy hall, bookcase, jewellery box, scrying pool, hangman, ranging

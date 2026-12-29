@@ -1,14 +1,19 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
-import org.rsmod.api.invtx.invAdd
-import org.rsmod.api.invtx.invDel
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
@@ -19,67 +24,74 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 @Isolated
 class MenagerieStorageTest {
-    @Test
-    fun `storing a pet moves exactly one and conserves the total`() {
-        val player = Player()
-        val backpack = player.inventory("inv.inv", size = 28)
-        val menagerie = player.inventory("inv.poh_menagerie_pets", size = MENAGERIE_SIZE)
-        backpack[0] = InvObj(PET)
+    private val followers = mockk<PetFollowers>(relaxed = true)
+    private val actions = MenagerieActions(mockk(), followers, mockk(), mockk())
+    private val player = Player()
+    private val menagerie = player.invMap.getOrPut("inv.poh_menagerie_pets")
 
-        val before = backpack.count(PET) + menagerie.count(PET)
-        store(player, backpack, menagerie, PET)
-
-        assertEquals(0, backpack.count(PET))
-        assertEquals(1, menagerie.count(PET))
-        assertEquals(before, backpack.count(PET) + menagerie.count(PET))
+    init {
+        player.inv = Inventory("inv.inv", 28).also { it.owner = player }
     }
 
     @Test
-    fun `a full menagerie refuses the store and leaves the pet in the backpack`() {
-        val player = Player()
-        val backpack = player.inventory("inv.inv", size = 28)
-        val menagerie = player.inventory("inv.poh_menagerie_pets", size = MENAGERIE_SIZE)
-        for (slot in 0 until MENAGERIE_SIZE) menagerie[slot] = InvObj(FILLER)
-        backpack[0] = InvObj(PET)
+    fun `storing a pet moves exactly one, and a second click does nothing`() {
+        player.inv[3] = InvObj(PET)
 
-        val before = backpack.count(PET) + menagerie.count(PET)
-        store(player, backpack, menagerie, PET)
+        repeat(2) { access { with(actions) { storeViaItem(petType) } } }
 
-        assertEquals(1, backpack.count(PET), "the pet must not leave the backpack")
-        assertEquals(0, menagerie.count(PET))
-        assertEquals(before, backpack.count(PET) + menagerie.count(PET))
-        assertEquals(MENAGERIE_SIZE, menagerie.count(FILLER), "stored pets must be untouched")
+        assertEquals(listOf(0, 1), petCounts())
     }
 
     @Test
-    fun `taking a pet back out conserves the total`() {
-        val player = Player()
-        val backpack = player.inventory("inv.inv", size = 28)
-        val menagerie = player.inventory("inv.poh_menagerie_pets", size = MENAGERIE_SIZE)
+    fun `a full menagerie leaves the pet in the backpack`() {
+        for (slot in menagerie.indices) menagerie[slot] = InvObj(FILLER)
+        player.inv[0] = InvObj(PET)
+
+        access { with(actions) { storeViaItem(petType) } }
+
+        assertEquals(listOf(1, 0), petCounts())
+        assertEquals(menagerie.size, menagerie.count(FILLER))
+    }
+
+    @Test
+    fun `a pet taken out follows the player once`() {
         menagerie[0] = InvObj(PET)
+        every { followers.hasFollower(player) } returnsMany listOf(false, true)
 
-        val before = backpack.count(PET) + menagerie.count(PET)
-        player.invDel(menagerie, PET, 1)
+        repeat(2) { access { with(actions) { takePet(petType) } } }
 
-        assertEquals(0, menagerie.count(PET))
-        assertEquals(before - 1, backpack.count(PET) + menagerie.count(PET))
+        assertEquals(listOf(0, 0), petCounts())
+        verify(exactly = 1) { followers.spawn(player, any()) }
     }
 
-    private fun store(player: Player, from: Inventory, into: Inventory, obj: String) {
-        if (into.freeSpace() < 1) {
-            return
-        }
-        player.invDel(from, obj, 1)
-        player.invAdd(into, obj, 1)
+    @Test
+    fun `a pet stays in the menagerie while another one follows`() {
+        menagerie[0] = InvObj(PET)
+        every { followers.hasFollower(player) } returns true
+
+        access { with(actions) { takePet(petType) } }
+
+        assertEquals(listOf(0, 1), petCounts())
+        verify(exactly = 0) { followers.spawn(player, any()) }
     }
 
-    private fun Player.inventory(name: String, size: Int): Inventory =
-        Inventory(name, size).also { it.owner = this }
+    private fun petCounts() = listOf(player.inv.count(PET), menagerie.count(PET))
+
+    private fun access(action: suspend ProtectedAccess.() -> Unit) {
+        val launched =
+            ProtectedAccessLauncher.withProtectedAccess(
+                player,
+                ProtectedAccessContextFactory.empty(),
+                block = action,
+            )
+        check(launched) { "player busy" }
+    }
 
     private companion object {
-        const val MENAGERIE_SIZE = 12
         const val PET = "obj.abyssalsire_pet"
         const val FILLER = "obj.penancepet"
+
+        val petType by lazy { ServerCacheManager.getItem(InvObj(PET).id)!! }
 
         @JvmStatic
         @BeforeAll

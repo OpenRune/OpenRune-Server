@@ -5,7 +5,6 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.aconverted.EnumHelper
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
@@ -79,8 +78,8 @@ constructor(
             }
         }
 
-        for (slot in viewerRoomSlots()) {
-            onIfModalButton(viewerSlotComponent(slot)) { selectRoom(slot) }
+        for ((index, component) in VIEWER_SLOTS.withIndex()) {
+            onIfModalButton(component) { selectRoom(index + 1) }
         }
 
         onIfOverlayButton("component.poh_options:viewer") {
@@ -577,6 +576,9 @@ constructor(
         private val SINGLE_ROOMS = listOf(setOf(24, 25), setOf(PohNexus.ROOM_TYPE))
         private val ALL_ROTATIONS = listOf(0, 1, 2, 3)
 
+        private const val UNDERGROUND_ONLY = 1
+        private const val GROUND_ONLY = 2
+
         private const val MAX_HOUSE_SIZE = 7
         private const val UNSUPPORTED =
             "You can't build a room that would have no room to support it."
@@ -588,18 +590,13 @@ constructor(
         private const val LATE_BONUS_LEVEL_1 = 96
         private const val LATE_BONUS_LEVEL_2 = 99
 
-        private fun isUndergroundRoom(roomRow: PohRoomRow): Boolean {
-            val name = roomRow.name.lowercase()
-            return name.contains("dungeon") || name.contains("oubliette") || name.contains("treasure")
-        }
-
         internal fun floorRestrictionError(level: Int, roomRow: PohRoomRow): String? {
             if (level == 0) {
-                if (!isUndergroundRoom(roomRow)) return "Only dungeon rooms can be built underground."
+                if (roomRow.floorRestriction != UNDERGROUND_ONLY) return "Only dungeon rooms can be built underground."
                 return null
             }
-            if (isUndergroundRoom(roomRow)) return "That room can only be built underground."
-            if (level != 1 && roomRow.floorRestriction == 2) return "That room can only be built on ground level."
+            if (roomRow.floorRestriction == UNDERGROUND_ONLY) return "That room can only be built underground."
+            if (level != 1 && roomRow.floorRestriction == GROUND_ONLY) return "That room can only be built on ground level."
             return null
         }
 
@@ -669,23 +666,49 @@ constructor(
         private const val MAX_YARD = 9
         private const val MAX_LEVELS = 3
 
-        private fun viewerRoomSlots(): List<Int> =
-            EnumHelper.of(VIEWER_ROOM_SLOTS_ENUM)
-                .enum
-                .values
-                .keys
-                .mapNotNull { (it as? Number)?.toInt() }
-                .filter { it > 0 }
-                .sorted()
+        private val VIEWER_SLOTS =
+            listOf(
+                "component.poh_viewer:01",
+                "component.poh_viewer:02",
+                "component.poh_viewer:03",
+                "component.poh_viewer:04",
+                "component.poh_viewer:05",
+                "component.poh_viewer:06",
+                "component.poh_viewer:07",
+                "component.poh_viewer:08",
+                "component.poh_viewer:09",
+                "component.poh_viewer:10",
+                "component.poh_viewer:11",
+                "component.poh_viewer:12",
+                "component.poh_viewer:13",
+                "component.poh_viewer:14",
+                "component.poh_viewer:15",
+                "component.poh_viewer:16",
+                "component.poh_viewer:17",
+                "component.poh_viewer:18",
+                "component.poh_viewer:19",
+                "component.poh_viewer:20",
+                "component.poh_viewer:21",
+                "component.poh_viewer:22",
+                "component.poh_viewer:23",
+                "component.poh_viewer:24",
+                "component.poh_viewer:25",
+                "component.poh_viewer:26",
+                "component.poh_viewer:27",
+                "component.poh_viewer:28",
+                "component.poh_viewer:29",
+                "component.poh_viewer:30",
+                "component.poh_viewer:31",
+                "component.poh_viewer:32",
+                "component.poh_viewer:33",
+                "component.poh_viewer:34",
+                "component.poh_viewer:35",
+                "component.poh_viewer:36",
+                "component.poh_viewer:37",
+                "component.poh_viewer:38",
+            )
 
-        private fun viewerSlotComponent(slot: Int): String =
-            "component.poh_viewer:${slot.toString().padStart(2, '0')}"
-
-        private val VIEWER_ROOM_SLOTS_ENUM: Int by lazy {
-            "enum.poh_viewer_room_slots".asRSCM(RSCMType.ENUM)
-        }
-
-        private val MAX_ROOM_SLOTS: Int by lazy { viewerRoomSlots().size }
+        private val MAX_ROOM_SLOTS = VIEWER_SLOTS.size
         private const val NEW_ROOM_INDEX = 39
     }
 }

@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
+import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -111,7 +112,7 @@ class CostumeStorageTest {
         const val PIECE = "obj.rune_platebody"
         const val FILLER = "obj.beer"
 
-        private val actions = CostumeRoomActions()
+        private val actions = CostumeRoomActions(mockk())
 
         @JvmStatic
         @BeforeAll

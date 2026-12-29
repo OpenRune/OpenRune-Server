@@ -11,7 +11,6 @@ import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
-import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
@@ -20,17 +19,19 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.table.FurnitureRow
+import org.rsmod.content.skills.construction.HouseSession
 import org.rsmod.content.skills.construction.PohDefinitions
+import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
@@ -41,7 +42,8 @@ class AttackingStone
 @Inject
 constructor(
     private val npcRepo: NpcRepository,
-    private val objRepo: ObjRepository,
+    private val pohInstance: PohInstance,
+    private val prizeChest: PrizeChest,
     private val playerList: PlayerList,
     private val attackStyles: AttackStyles,
     private val attackManager: PlayerAttackManager,
@@ -101,8 +103,13 @@ constructor(
         ),
     }
 
-    private class Round(val coords: CoordGrid, val npc: Npc, val stone: Stone) {
-        val damage = HashMap<Int, Int>()
+    private class Round(
+        val session: HouseSession,
+        val coords: CoordGrid,
+        val npc: Npc,
+        val stone: Stone,
+    ) {
+        val damage = HashMap<PlayerUid, Int>()
         var chipStage = 0
     }
 
@@ -121,9 +128,11 @@ constructor(
                 onApNpc1(stage) { attackManager.continueCombat(player, it.npc) }
             }
         }
+        pohInstance.addCloseListener { session -> rounds.removeAll { it.session === session } }
     }
 
     private fun ProtectedAccess.activate(coords: CoordGrid, stone: Stone) {
+        val session = pohInstance.sessionOf(player) ?: return
         if (rounds.any { it.coords == coords }) {
             mes("The attack stone is already active.")
             return
@@ -133,11 +142,11 @@ constructor(
         npc.mode = NpcMode.None
         npc.respawns = false
         npc.ignoreCombatInteractions = true
-        npc.combatXpMultiplier = 0
         npc.baseHitpointsLvl = stone.hitpoints
         npc.hitpoints = stone.hitpoints
         npcRepo.add(npc, duration = Int.MAX_VALUE)
-        rounds.add(Round(coords, npc, stone))
+        npc.combatXpMultiplier = 0
+        rounds.add(Round(session, coords, npc, stone))
         mes("You activate the attack stone. Attack it to begin!")
     }
 
@@ -148,7 +157,7 @@ constructor(
         val dmg = hit.damage
         if (dmg > 0) {
             awardStoneXp(attacker, dmg)
-            round.damage[attacker.slotId] = (round.damage[attacker.slotId] ?: 0) + dmg
+            round.damage.merge(attacker.uid, dmg, Int::plus)
         }
         if (Random.nextInt(100) < CHIP_CHANCE) {
             attacker.queueHit(
@@ -165,11 +174,10 @@ constructor(
     private fun StandardNpcAccess.handleStoneDeath() {
         val round = rounds.firstOrNull { it.npc === npc } ?: return
         rounds.remove(round)
-        val winnerSlot = round.damage.maxByOrNull { it.value }?.key
-        val winner = winnerSlot?.let { playerList[it] }
+        val winner = round.damage.maxByOrNull { it.value }?.key?.resolve(playerList)
         if (winner != null) {
-            winner.invAddOrDrop(objRepo, PRIZE_KEY)
-            winner.mes("The attack stone crumbles. You dealt the most damage and win a prize key!")
+            winner.mes("The attack stone crumbles. You dealt the most damage!")
+            prizeChest.award(winner)
         }
         npcRepo.del(npc, duration = Int.MAX_VALUE)
     }
@@ -208,7 +216,6 @@ constructor(
     }
 
     companion object {
-        private const val PRIZE_KEY = "obj.poh_prize_key"
         private const val DUMMY_XP_RATE = 0.025
         private const val CHIP_CHANCE = 10
 

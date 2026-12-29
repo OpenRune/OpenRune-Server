@@ -11,18 +11,16 @@ import org.rsmod.api.player.events.PlayerEmoteEvent
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.content.skills.construction.HouseSession
 import org.rsmod.content.skills.construction.PohInstance
-import org.rsmod.content.skills.construction.games.GamesRoom.awardPrizeKey
 import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -32,9 +30,8 @@ class Jester
 constructor(
     private val pohInstance: PohInstance,
     private val npcRepo: NpcRepository,
-    private val objRepo: ObjRepository,
+    private val prizeChest: PrizeChest,
     private val playerList: PlayerList,
-    private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
 
     private class Emote(val announce: String, val animSeq: String, val seqIds: Set<Int>)
@@ -45,17 +42,17 @@ constructor(
     }
 
     private class Round(
-        val ownerSlot: Int,
+        val session: HouseSession,
         val jester: Npc,
         var emote: Emote,
         var ticksLeft: Int,
-        val scores: MutableMap<Int, Int>,
-        val scoredThis: MutableSet<Int> = mutableSetOf(),
+        val scores: MutableMap<PlayerUid, Int>,
+        val scoredThis: MutableSet<PlayerUid> = mutableSetOf(),
         var phase: Phase = Phase.Countdown,
         var count: Int = COUNTDOWN_FROM,
     )
 
-    private val rounds = HashMap<Int, Round>()
+    private val rounds = HashMap<HouseSession, Round>()
     private lateinit var emotePool: List<Emote>
 
     override fun ScriptContext.startup() {
@@ -71,8 +68,8 @@ constructor(
 
         onEvent<PlayerEmoteEvent> { onEmote(player, seq.id) }
         onEvent<GameLifecycle.LateCycle> { tickRounds() }
-        onPlayerLogout { leave(player) }
         pohInstance.addLeaveListener { leave(it) }
+        pohInstance.addCloseListener { rounds[it]?.let(::endRound) }
     }
 
     private fun getAnimId(seqName: String): Int? =
@@ -84,11 +81,11 @@ constructor(
             mes("You can only play this in a house.")
             return
         }
-        if (player.slotId != session.ownerSlot) {
+        if (player.uid != session.owner) {
             mes("Only the house owner can start the jester game.")
             return
         }
-        if (rounds[session.ownerSlot] != null) {
+        if (rounds[session] != null) {
             mes("A jester game is already in progress.")
             return
         }
@@ -99,12 +96,9 @@ constructor(
         val jester = spawnJester(coords) ?: return
         jester.facePlayer(player)
         val emote = nextEmote(null)
-        val scores = mutableMapOf<Int, Int>()
-        for (slot in session.occupants) {
-            scores[slot] = 0
-        }
+        val scores = session.occupants.associateWithTo(mutableMapOf()) { 0 }
         val round = Round(
-            ownerSlot = session.ownerSlot,
+            session = session,
             jester = jester,
             emote = emote,
             ticksLeft = COUNTDOWN_HOLD,
@@ -112,7 +106,7 @@ constructor(
             phase = Phase.Countdown,
             count = COUNTDOWN_FROM,
         )
-        rounds[session.ownerSlot] = round
+        rounds[session] = round
         messageAll(round, "Jacky Jester springs from his box! Watch closely...")
     }
 
@@ -148,7 +142,7 @@ constructor(
         }
         round.phase = Phase.Copy
         round.scoredThis.clear()
-        playerList[round.ownerSlot]?.let { round.jester.facePlayer(it) }
+        round.session.owner.resolve(playerList)?.let { round.jester.facePlayer(it) }
         round.jester.anim(round.emote.animSeq)
         messageAll(round, "Jacky Jester ${round.emote.announce}! Copy his emote.")
         round.ticksLeft = WINDOW_TICKS
@@ -173,32 +167,31 @@ constructor(
     }
 
     private fun onEmote(player: Player, seqId: Int) {
-        val ownerSlot = pohInstance.sessionOf(player)?.ownerSlot ?: return
-        val round = rounds[ownerSlot] ?: return
-        if (player.slotId !in round.scores) return
+        val round = pohInstance.sessionOf(player)?.let(rounds::get) ?: return
+        if (player.uid !in round.scores) return
         if (seqId !in round.emote.seqIds) return
-        if (player.slotId in round.scoredThis) return
-        round.scoredThis.add(player.slotId)
-        val n = (round.scores[player.slotId] ?: 0) + 1
-        round.scores[player.slotId] = n
+        if (player.uid in round.scoredThis) return
+        round.scoredThis.add(player.uid)
+        val n = (round.scores[player.uid] ?: 0) + 1
+        round.scores[player.uid] = n
         player.mes("You copy the jester! ($n/$WIN_COUNT)")
         if (n >= WIN_COUNT) {
             messageAll(round, "${player.displayName} wins the jester game!")
-            protectedAccess.launch(player) { awardPrizeKey(objRepo) }
+            prizeChest.award(player)
             endRound(round)
         }
     }
 
     private fun endRound(round: Round) {
         npcRepo.del(round.jester, duration = Int.MAX_VALUE)
-        rounds.remove(round.ownerSlot)
+        rounds.remove(round.session)
     }
 
     private fun leave(player: Player) {
         for (round in rounds.values.toList()) {
-            if (player.slotId in round.scores) {
-                round.scores.remove(player.slotId)
-                round.scoredThis.remove(player.slotId)
+            if (player.uid in round.scores) {
+                round.scores.remove(player.uid)
+                round.scoredThis.remove(player.uid)
                 if (round.scores.isEmpty()) {
                     endRound(round)
                 }
@@ -207,8 +200,8 @@ constructor(
     }
 
     private fun messageAll(round: Round, text: String) {
-        for (slot in round.scores.keys) {
-            playerList[slot]?.mes(text)
+        for (uid in round.scores.keys) {
+            uid.resolve(playerList)?.mes(text)
         }
     }
 

@@ -10,14 +10,10 @@ class ConstructionPluginPack : PluginPack() {
             ConstructionChapelTheme.table(),
             ConstructionCostumeUnit.table(),
             ConstructionDungeonDoor.table(),
-            ConstructionFurnitureXp.table(),
-            ConstructionHotspotMarker.table(),
             ConstructionHouseLocation.table(),
             ConstructionHouseStyle.table(),
-            ConstructionLocOverride.table(),
             ConstructionMultiTile.table(),
             ConstructionPortalDestination.table(),
-            ConstructionPrizeReward.table(),
             ConstructionStyleFurniture.table(),
         )
 }

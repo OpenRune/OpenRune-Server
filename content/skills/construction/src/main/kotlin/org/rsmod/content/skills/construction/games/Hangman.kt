@@ -10,14 +10,14 @@ import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.content.skills.construction.HouseSession
 import org.rsmod.content.skills.construction.PohInstance
-import org.rsmod.content.skills.construction.games.GamesRoom.awardPrizeKey
 import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -27,69 +27,69 @@ class Hangman
 constructor(
     private val pohInstance: PohInstance,
     private val npcRepo: NpcRepository,
-    private val objRepo: ObjRepository,
+    private val prizeChest: PrizeChest,
 ) :
     PluginScript() {
 
-    private class Word(val word: String, val setterSlot: Int)
+    private class Word(val word: String, val setter: PlayerUid)
 
-    private class Guess(val word: String, val ownerSlot: Int, val boardCoords: CoordGrid) {
+    private class Guess(
+        val word: String,
+        val session: HouseSession,
+        val boardCoords: CoordGrid,
+    ) {
         val revealed = mutableSetOf<Char>()
         val wrongLetters = mutableSetOf<Char>()
         var wrong = 0
         var figureNpc: Npc? = null
     }
 
-    private val houseWords = HashMap<Int, Word>()
-    private val guessers = HashMap<Int, Guess>()
+    private val houseWords = HashMap<HouseSession, Word>()
+    private val guessers = HashMap<PlayerUid, Guess>()
 
     override fun ScriptContext.startup() {
         val boardId = PohLocResolver.requireLocId("loc.poh_hangman_chest", op = 1, action = "Play hangman")
         onProtectedEvent<LocEvents.Op1>(boardId) { operateBoard(it.loc.coords) }
-        for (index in 0 until 26) {
-            val letter = 'A' + index
-            onIfModalButton("component.poh_hangman:poh_hangman_letter${index + 1}") {
-                guessLetter(letter)
-            }
+        for ((index, button) in LETTERS.withIndex()) {
+            onIfModalButton(button) { guessLetter('A' + index) }
         }
         onIfClose("interface.poh_hangman") {
-            guessers.remove(player.slotId)?.let { despawnFigure(it) }
+            guessers.remove(player.uid)?.let { despawnFigure(it) }
         }
+        pohInstance.addCloseListener { houseWords.remove(it) }
     }
 
     private suspend fun ProtectedAccess.operateBoard(boardCoords: CoordGrid) {
-        val ownerSlot = pohInstance.sessionOf(player)?.ownerSlot
-        if (ownerSlot == null) {
+        val session = pohInstance.sessionOf(player)
+        if (session == null) {
             mes("You can only play hangman inside a house.")
             return
         }
-        val existing = houseWords[ownerSlot]
+        val existing = houseWords[session]
         if (existing == null) {
             val word = stringDialog("Enter a word for others to guess:").uppercase().trim()
             if (word.isEmpty() || word.length > MAX_LEN || !word.all { it in 'A'..'Z' }) {
                 mes("That isn't a valid word. Use letters only (max $MAX_LEN).")
                 return
             }
-            houseWords[ownerSlot] = Word(word, player.slotId)
+            houseWords[session] = Word(word, player.uid)
             mes("You set the hangman word. Operate the board again to play it.")
             return
         }
-        if (existing.setterSlot == player.slotId) {
+        if (existing.setter == player.uid) {
             mes("You set this word. Someone else must guess it.")
             return
         }
-        guessers.remove(player.slotId)?.let { despawnFigure(it) }
-        val guess = Guess(existing.word, ownerSlot, boardCoords)
-        guessers[player.slotId] = guess
+        guessers.remove(player.uid)?.let { despawnFigure(it) }
+        val guess = Guess(existing.word, session, boardCoords)
+        guessers[player.uid] = guess
         ifOpenSub("interface.poh_hangman", "component.chatbox:chatmodal", IfSubType.Modal)
-        for (index in 0 until 26) {
-            ifSetEvents("component.poh_hangman:poh_hangman_letter${index + 1}", 0..0, IfEvent.Op1)
-        }
+        for (button in LETTERS) ifSetEvents(button, 0..0, IfEvent.Op1)
         renderState(guess)
     }
 
     private fun ProtectedAccess.guessLetter(letter: Char) {
-        val guess = guessers[player.slotId] ?: return
+        val guess = guessers[player.uid] ?: return
         if (letter in guess.revealed || letter in guess.wrongLetters) {
             return
         }
@@ -98,9 +98,9 @@ constructor(
             if (guess.word.toSet().all { it in guess.revealed }) {
                 renderState(guess)
                 mes("You guessed the word: ${guess.word}!")
-                awardPrizeKey(objRepo)
-                houseWords.remove(guess.ownerSlot)
-                guessers.remove(player.slotId)
+                prizeChest.award(player)
+                houseWords.remove(guess.session)
+                guessers.remove(player.uid)
                 despawnFigure(guess)
                 ifClose()
                 return
@@ -111,7 +111,7 @@ constructor(
             spawnFigure(guess, guess.wrong)
             if (guess.wrong >= MAX_WRONG) {
                 mes("The hangman is complete. You lose! The word was: ${guess.word}.")
-                guessers.remove(player.slotId)
+                guessers.remove(player.uid)
                 despawnFigure(guess)
                 ifClose()
                 return
@@ -122,7 +122,7 @@ constructor(
 
     private fun spawnFigure(guess: Guess, stage: Int) {
         despawnFigure(guess)
-        val npcId = RSCM.getRSCM("npc.poh_hangman_armour${stage.coerceIn(1, FIGURE_STAGES)}")
+        val npcId = RSCM.getRSCM(FIGURES[stage.coerceIn(1, FIGURES.size) - 1])
         val npcType = ServerCacheManager.getNpc(npcId) ?: return
         val npc = Npc(npcType, guess.boardCoords)
         npcRepo.add(npc, duration = Int.MAX_VALUE)
@@ -148,6 +148,48 @@ constructor(
     private companion object {
         const val MAX_LEN = 20
         const val MAX_WRONG = 10
-        const val FIGURE_STAGES = 10
+
+        val LETTERS =
+            listOf(
+                "component.poh_hangman:poh_hangman_letter1",
+                "component.poh_hangman:poh_hangman_letter2",
+                "component.poh_hangman:poh_hangman_letter3",
+                "component.poh_hangman:poh_hangman_letter4",
+                "component.poh_hangman:poh_hangman_letter5",
+                "component.poh_hangman:poh_hangman_letter6",
+                "component.poh_hangman:poh_hangman_letter7",
+                "component.poh_hangman:poh_hangman_letter8",
+                "component.poh_hangman:poh_hangman_letter9",
+                "component.poh_hangman:poh_hangman_letter10",
+                "component.poh_hangman:poh_hangman_letter11",
+                "component.poh_hangman:poh_hangman_letter12",
+                "component.poh_hangman:poh_hangman_letter13",
+                "component.poh_hangman:poh_hangman_letter14",
+                "component.poh_hangman:poh_hangman_letter15",
+                "component.poh_hangman:poh_hangman_letter16",
+                "component.poh_hangman:poh_hangman_letter17",
+                "component.poh_hangman:poh_hangman_letter18",
+                "component.poh_hangman:poh_hangman_letter19",
+                "component.poh_hangman:poh_hangman_letter20",
+                "component.poh_hangman:poh_hangman_letter21",
+                "component.poh_hangman:poh_hangman_letter22",
+                "component.poh_hangman:poh_hangman_letter23",
+                "component.poh_hangman:poh_hangman_letter24",
+                "component.poh_hangman:poh_hangman_letter25",
+                "component.poh_hangman:poh_hangman_letter26",
+            )
+        val FIGURES =
+            listOf(
+                "npc.poh_hangman_armour1",
+                "npc.poh_hangman_armour2",
+                "npc.poh_hangman_armour3",
+                "npc.poh_hangman_armour4",
+                "npc.poh_hangman_armour5",
+                "npc.poh_hangman_armour6",
+                "npc.poh_hangman_armour7",
+                "npc.poh_hangman_armour8",
+                "npc.poh_hangman_armour9",
+                "npc.poh_hangman_armour10",
+            )
     }
 }

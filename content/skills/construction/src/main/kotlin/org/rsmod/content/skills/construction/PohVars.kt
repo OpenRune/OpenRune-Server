@@ -4,6 +4,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
@@ -14,6 +15,9 @@ object PohVars {
     var Player.pohTeleOutside: Boolean by boolVarBit("varbit.poh_tele_toggle")
     var Player.pohDefaultBuildMode: Boolean by boolVarBit("varbit.poh_teleport_building_mode")
     var Player.pohDoorsOption: Int by intVarBit("varbit.poh_doors_option")
+
+    var Player.pohPrizeCoins: Int by intVarp("varp.poh_prize_coins")
+    var Player.pohMoneyBag: Int by intVarp("varp.poh_servant_money_bag")
 
     var ProtectedAccess.pohBuildingMode: Boolean by boolVarBit("varbit.poh_building_mode")
     var ProtectedAccess.pohHouseLocation: Int by intVarBit("varbit.poh_house_location")

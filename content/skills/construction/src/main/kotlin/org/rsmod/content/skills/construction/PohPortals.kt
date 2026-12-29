@@ -252,14 +252,14 @@ constructor(
                 val exit = pohInstance.exitCoords(player)
                 player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = exit.packed
             }
-            pohInstance.clearRegion(player)
             servantNpc.despawnServant(player)
+            val (session, guests) = pohInstance.endHosting(player) ?: return@onEvent
+            guests.forEach { it.strongQueue(EXPEL_QUEUE, 1, session) }
         }
     }
 
     private fun ProtectedAccess.inOwnHouse(): Boolean {
-        val session = pohInstance.hostSession(player.slotId)
-        if (session == null || !pohInstance.isInHouse(player)) {
+        if (!pohInstance.isOwner(player) || !pohInstance.isInHouse(player)) {
             mes("You aren't in your house.")
             return false
         }
@@ -268,7 +268,7 @@ constructor(
 
     private suspend fun ProtectedAccess.setBuildMode(enabled: Boolean) {
         player.pohBuildingMode = enabled
-        if (pohInstance.hostSession(player.slotId) != null && pohInstance.isInHouse(player)) {
+        if (pohInstance.isOwner(player) && pohInstance.isInHouse(player)) {
             with(pohInstance) { enterHouse(buildingMode = enabled) }
         }
     }
@@ -276,24 +276,24 @@ constructor(
     private suspend fun ProtectedAccess.setDoorsOption(option: Int) {
         if (player.pohDoorsOption == option) return
         player.pohDoorsOption = option
-        if (pohInstance.hostSession(player.slotId) != null && pohInstance.isInHouse(player)) {
+        if (pohInstance.isOwner(player) && pohInstance.isInHouse(player)) {
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
         }
     }
 
     private suspend fun ProtectedAccess.expelGuests() {
-        val session = pohInstance.hostSession(player.slotId)
+        val session = pohInstance.hostSession(player)
         if (session == null) {
             mes("You aren't in your house.")
             return
         }
-        val guestSlots = session.occupants.filter { it != player.slotId }
-        if (guestSlots.isEmpty()) {
+        val guests = session.occupants.filter { it != player.uid }
+        if (guests.isEmpty()) {
             mes("There are no guests in your house.")
             return
         }
 
-        for (guest in guestSlots.mapNotNull { playerList[it] }) {
+        for (guest in guests.mapNotNull { it.resolve(playerList) }) {
             guest.strongQueue(EXPEL_QUEUE, 1, session)
         }
     }

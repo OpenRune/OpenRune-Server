@@ -13,6 +13,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
 
@@ -24,7 +25,7 @@ constructor(
     private val npcList: NpcList,
     private val mapClock: MapClock,
 ) {
-    private val activeNpcs = ConcurrentHashMap<Int, Long>()
+    private val activeNpcs = ConcurrentHashMap<PlayerUid, Long>()
 
     private var Player.servantTypeVarbit: Int by intVarBit("varbit.poh_servant_type")
 
@@ -50,7 +51,7 @@ constructor(
     }
 
     fun getServantNpc(player: Player): Npc? {
-        val packed = activeNpcs[player.slotId] ?: return null
+        val packed = activeNpcs[player.uid] ?: return null
         return NpcUid(packed.toInt()).resolve(npcList)
     }
 
@@ -71,7 +72,7 @@ constructor(
         npc.mode = NpcMode.PlayerFollow
         npc.showAllOps()
 
-        activeNpcs[player.slotId] = npc.uid.packed.toLong()
+        activeNpcs[player.uid] = npc.uid.packed.toLong()
     }
 
     fun despawnServant(player: Player) {
@@ -79,7 +80,7 @@ constructor(
         if (npc != null) {
             npcRepo.del(npc, duration = Int.MAX_VALUE)
         }
-        activeNpcs.remove(player.slotId)
+        activeNpcs.remove(player.uid)
     }
 
     fun callToPlayer(player: Player) {

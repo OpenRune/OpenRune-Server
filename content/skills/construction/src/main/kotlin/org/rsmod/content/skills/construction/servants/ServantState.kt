@@ -14,6 +14,5 @@ data class ServantState(
         const val TRIPS_PER_PAYMENT = 8
         const val MONEY_BAG_MAX = 3_000_000
         val ATTR = AttributeKey<ServantState>()
-        val MONEY_BAG_ATTR = AttributeKey<Int>(persistenceKey = "poh_servant_moneybag")
     }
 }

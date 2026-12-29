@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.content.skills.construction.PohInstance
+import org.rsmod.content.skills.construction.PohVars.pohMoneyBag
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.uncert
@@ -351,9 +352,8 @@ constructor(
         state.tripsUntilPay--
         if (state.tripsUntilPay <= 0) {
             val wage = state.type.wagePerTrip
-            val bagCoins = player.attr[ServantState.MONEY_BAG_ATTR] ?: 0
-            if (bagCoins >= wage) {
-                player.attr[ServantState.MONEY_BAG_ATTR] = bagCoins - wage
+            if (player.pohMoneyBag >= wage) {
+                player.pohMoneyBag -= wage
                 state.tripsUntilPay = ServantState.TRIPS_PER_PAYMENT
                 state.phase = ServantState.Phase.Idle
                 mes("Your servant takes ${wage} coins from the money bag.")
@@ -437,7 +437,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.moneyBagInteract() {
-        val current = player.attr[ServantState.MONEY_BAG_ATTR] ?: 0
+        val current = player.pohMoneyBag
         mes("The money bag contains $current coins.")
         val choice = choice3(
             choice1 = "Deposit coins",
@@ -458,7 +458,7 @@ constructor(
                     return
                 }
                 if (invDel(inv, "obj.coins", toDeposit, strict = true).failure) return
-                player.attr[ServantState.MONEY_BAG_ATTR] = current + toDeposit
+                player.pohMoneyBag = current + toDeposit
                 mes("You deposit $toDeposit coins. Total: ${current + toDeposit}.")
             }
             2 -> {
@@ -473,7 +473,7 @@ constructor(
                     mes("You don't have enough space to hold those coins.")
                     return
                 }
-                player.attr[ServantState.MONEY_BAG_ATTR] = current - toWithdraw
+                player.pohMoneyBag = current - toWithdraw
                 mes("You withdraw $toWithdraw coins. Remaining: ${current - toWithdraw}.")
             }
         }

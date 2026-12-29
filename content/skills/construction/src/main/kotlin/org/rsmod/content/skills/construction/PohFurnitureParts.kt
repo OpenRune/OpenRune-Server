@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.construction
 
-import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
@@ -20,6 +21,17 @@ internal object PohFurnitureParts {
             "loc.poh_magic_cage_greater",
         )
 
+    private val STAIR_MARKERS =
+        listOf(
+                "loc.poh_hall1_1_stairs_up",
+                "loc.poh_hall1_1_stairs_top",
+                "loc.poh_hall2_1_stairs_up",
+                "loc.poh_hall2_1_stairs_top",
+                "loc.poh_dungeon_stairs_1_stairs",
+            )
+            .map { it.asRSCM(RSCMType.LOC) }
+            .toSet()
+
     fun of(
         player: Player,
         key: String,
@@ -35,7 +47,7 @@ internal object PohFurnitureParts {
             }
         }
         val built = PohBuiltLocs.resolve(player, key, furniture) ?: return emptyList()
-        return partsOf(built, markers)
+        return partsOf(furniture, built, markers)
     }
 
     /** Whether markers [furniture] leaves uncovered are in its way, not room for the next tier. */
@@ -82,9 +94,13 @@ internal object PohFurnitureParts {
             LocAngle.South -> -x
         }
 
-    private fun partsOf(built: ObjectServerType, markers: List<LocInfo>): List<LocInfo> {
-        val stairs = markers.filter { "stairs" in it.markerName && "stairs" in built.internalName }
-        val candidates = stairs.ifEmpty { markers }
+    private fun partsOf(
+        furniture: FurnitureRow,
+        built: ObjectServerType,
+        markers: List<LocInfo>,
+    ): List<LocInfo> {
+        val stairs = PohStairs.isStairs(furniture)
+        val candidates = if (stairs) markers.filter { it.id in STAIR_MARKERS } else markers
         val anchor = candidates.minOfOrNull { it.id } ?: return emptyList()
         val parts = candidates.filter { it.id == anchor }.map { it.becoming(built.id) }
         if (built.internalName !in FLOOR_CAGES) return parts
@@ -93,9 +109,6 @@ internal object PohFurnitureParts {
         val corner = cage.minBy { it.coords.x + it.coords.z }
         return listOf(corner.reshaped(LocShape.CentrepieceStraight, LocAngle.West))
     }
-
-    private val LocInfo.markerName: String
-        get() = ServerCacheManager.getObject(id)?.internalName.orEmpty()
 
     private fun LocInfo.becoming(locId: Int): LocInfo = copy(entity = entity.copy(id = locId))
 

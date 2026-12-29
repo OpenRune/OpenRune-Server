@@ -44,7 +44,8 @@ class AchievementGalleryActions : PluginScript() {
             ClientScripts.chatDefaultRestoreInput(player)
         }
 
-        for (id in PohLocResolver.requireLocIds("poh_adventure_log", op = 1, action = "Read log")) {
+        for (log in ADVENTURE_LOGS) {
+            val id = PohLocResolver.requireLocId(log, op = 1, action = "Read log")
             onProtectedEvent<LocEvents.Op1>(id) { mes("You read the adventure log...") }
         }
 
@@ -129,6 +130,9 @@ class AchievementGalleryActions : PluginScript() {
     private data class JewelleryDest(val name: String, val coords: CoordGrid)
 
     private companion object {
+        val ADVENTURE_LOGS =
+            listOf("loc.poh_adventure_log_1", "loc.poh_adventure_log_2", "loc.poh_adventure_log_3")
+
         val CS2_JEWELLERY_BOX_INIT: Int by lazy {
             "clientscript.[clientscript,poh_jewellery_box_init]".asRSCM(RSCMType.CLIENTSCRIPT)
         }

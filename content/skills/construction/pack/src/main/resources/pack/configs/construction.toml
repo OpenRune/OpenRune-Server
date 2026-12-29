@@ -19,6 +19,16 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+id = "varp.poh_prize_coins"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_servant_money_bag"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
 id = "varp.poh_nexus_temp"
 scope = "Temp"
 

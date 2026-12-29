@@ -10,12 +10,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 class QuestHallActions : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for (id in PohLocResolver.requireLocIds("poh_trophy_amuletofglory", op = 1, action = "Rub amulet")) {
-            onProtectedEvent<LocEvents.Op1>(id) { rubTeleport(EDGEVILLE) }
-            onProtectedEvent<LocEvents.Op2>(id) { rubTeleport(KARAMJA) }
-            onProtectedEvent<LocEvents.Op3>(id) { rubTeleport(DRAYNOR) }
-            onProtectedEvent<LocEvents.Op4>(id) { rubTeleport(AL_KHARID) }
-        }
+        val id = PohLocResolver.requireLocId("loc.poh_trophy_amuletofglory_4", op = 1, action = "Rub amulet")
+        onProtectedEvent<LocEvents.Op1>(id) { rubTeleport(EDGEVILLE) }
+        onProtectedEvent<LocEvents.Op2>(id) { rubTeleport(KARAMJA) }
+        onProtectedEvent<LocEvents.Op3>(id) { rubTeleport(DRAYNOR) }
+        onProtectedEvent<LocEvents.Op4>(id) { rubTeleport(AL_KHARID) }
         val trophyCape =
             PohLocResolver.requireLocId("loc.poh_trophy_mythical_cape", op = 1, action = "Teleport")
         onProtectedEvent<LocEvents.Op1>(trophyCape) { rubTeleport(MYTHS_GUILD) }

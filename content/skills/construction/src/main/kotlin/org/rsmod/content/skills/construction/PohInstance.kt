@@ -6,10 +6,10 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
+import org.rsmod.api.player.ironman.isAnyIronman
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.region.RegionRegistry
@@ -20,9 +20,9 @@ import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
-import org.rsmod.content.skills.construction.rooms.PohLocResolver
 import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.region.Region
 import org.rsmod.game.region.zone.RegionZoneCopy
@@ -38,52 +38,45 @@ constructor(
     private val regionRegistry: RegionRegistry,
     private val servantNpc: ServantNpc,
     private val templates: PohTemplates,
+    private val playerList: PlayerList,
 ) {
     private val logger = InlineLogger()
-    private val sessionsByOwner = ConcurrentHashMap<Int, HouseSession>()
-    private val sessionByOccupant = ConcurrentHashMap<Int, HouseSession>()
-    private val leaveListeners = mutableListOf<(Player) -> Unit>()
-    private val enterListeners = mutableListOf<(Player) -> Unit>()
-
-    fun addLeaveListener(listener: (Player) -> Unit) {
-        leaveListeners.add(listener)
-    }
-
-    fun addEnterListener(listener: (Player) -> Unit) {
-        enterListeners.add(listener)
-    }
-
-    val Player.pohRegion: Region?
-        get() = sessionByOccupant[slotId]?.region
-
-    fun sessionOf(player: Player): HouseSession? = sessionByOccupant[player.slotId]
-
-    fun hostSession(ownerSlot: Int): HouseSession? = sessionsByOwner[ownerSlot]
-
-    private fun addOccupant(session: HouseSession, player: Player) {
-        session.occupants.add(player.slotId)
-        sessionByOccupant[player.slotId] = session
-        enterListeners.forEach { it(player) }
-    }
-
-    private fun removeOccupant(player: Player) {
-        val session = sessionByOccupant[player.slotId] ?: return
-        leaveListeners.forEach { it(player) }
-        sessionByOccupant.remove(player.slotId)
-        session.occupants.remove(player.slotId)
-        if (session.occupants.isEmpty()) {
-            release(session.region)
-            sessionsByOwner.remove(session.ownerSlot)
-        }
-    }
-
-    private fun release(region: Region) {
+    private val sessions = HouseSessions { region ->
         regionRepo.unprotect(region)
         regionRegistry.unregister(region)
     }
 
+    fun addLeaveListener(listener: (Player) -> Unit) {
+        sessions.leaveListeners += listener
+    }
+
+    fun addEnterListener(listener: (Player) -> Unit) {
+        sessions.enterListeners += listener
+    }
+
+    /** Runs when a house is torn down, which also happens each time its owner loads it again. */
+    fun addCloseListener(listener: (HouseSession) -> Unit) {
+        sessions.closeListeners += listener
+    }
+
+    val Player.pohRegion: Region?
+        get() = sessionOf(this)?.region
+
+    fun sessionOf(player: Player): HouseSession? = sessions.of(player)
+
+    fun hostSession(owner: Player): HouseSession? = sessions.hostedBy(owner)
+
+    /** The owner of the house [player] is in, or null when they have logged out. */
+    fun hostOf(player: Player): Player? = sessionOf(player)?.owner?.resolve(playerList)
+
+    /** Takes [owner] out of their house. Returns it with the guests who now have no host. */
+    fun endHosting(owner: Player): Pair<HouseSession, List<Player>>? =
+        sessions.endHosting(owner)?.let { session ->
+            session to session.occupants.mapNotNull { it.resolve(playerList) }
+        }
+
     fun isInHouse(player: Player): Boolean {
-        val region = sessionByOccupant[player.slotId]?.region ?: return false
+        val region = sessionOf(player)?.region ?: return false
         return region.contains(player.coords)
     }
 
@@ -96,7 +89,7 @@ constructor(
 
     /** The room of [owner]'s own house that [coords] stand in. */
     fun roomAt(owner: Player, coords: CoordGrid): PlacedRoom? {
-        val region = hostSession(owner.slotId)?.region ?: return null
+        val region = hostSession(owner)?.region ?: return null
         val cellX = (coords.x - region.southWest.x) / 8 - REGION_OFFSET
         val cellZ = (coords.z - region.southWest.z) / 8 - REGION_OFFSET
         if (cellX !in 0 until GRID_SIZE || cellZ !in 0 until GRID_SIZE) return null
@@ -107,7 +100,7 @@ constructor(
     }
 
     fun cellZoneOf(owner: Player, level: Int, cellX: Int, cellZ: Int): ZoneKey? =
-        hostSession(owner.slotId)?.region?.let { cellZone(it, level, cellX, cellZ) }
+        hostSession(owner)?.region?.let { cellZone(it, level, cellX, cellZ) }
 
     private fun Region.contains(coords: CoordGrid): Boolean =
         coords.x in southWest.x..northEast.x && coords.z in southWest.z..northEast.z
@@ -126,7 +119,7 @@ constructor(
         with(PohVars) { player.pohHouseLocation }.takeIf { it > 0 } ?: STARTER_LOCATION
 
     fun clearRegion(player: Player) {
-        removeOccupant(player)
+        sessions.leave(player)
     }
 
     suspend fun ProtectedAccess.enterHouse(buildingMode: Boolean = false) {
@@ -140,10 +133,10 @@ constructor(
         rememberEntryCoord()
         healLegacyHouseVars(player)
 
-        val existing = sessionsByOwner[player.slotId]
-        if (existing != null && existing.occupants.any { it != player.slotId }) {
+        val existing = hostSession(player)
+        if (existing != null && existing.occupants.any { it != player.uid }) {
             pohBuildingMode = false
-            addOccupant(existing, player)
+            sessions.join(existing, player)
             val spawn = houseSpawnCoords(player, existing.region)
             playHouseEntry(houseStyle(player))
             telejump(spawn)
@@ -237,15 +230,8 @@ constructor(
         }
         regionRepo.protect(region)
 
-        val oldSession = sessionsByOwner.remove(player.slotId)
-        val oldRegion = oldSession?.region
-        if (oldSession != null) {
-            oldSession.occupants.forEach { sessionByOccupant.remove(it) }
-            release(oldSession.region)
-        }
-        val session = HouseSession(player.slotId, player.displayName, region, mutableSetOf())
-        sessionsByOwner[player.slotId] = session
-        addOccupant(session, player)
+        val oldRegion = hostSession(player)?.region
+        sessions.open(player, region)
 
         val garden = arrivalGarden(player)
         val gardenCellX = garden?.cellX ?: GRID_CENTER
@@ -373,7 +359,7 @@ constructor(
                 if (neighbor == 0 || !isIndoor(neighborType)) continue
                 if (!hasDoor(neighborType, neighbor and 3, (side + 2) and 3)) continue
 
-                val leaf = if (type.internalName.contains("doorl")) left else right
+                val leaf = if (loc.id in PohDoors.LEFT_HOTSPOTS) left else right
                 val closed = loc.copy(entity = loc.entity.copy(id = leaf.closed.id))
                 doors += if (doorsOption == PohPortals.DOORS_OPEN) leaf.open(closed) else closed
             }
@@ -443,8 +429,6 @@ constructor(
 
         val parsed = parse(saved)
 
-        val markerHsIndex = PohBuildingMode.getMarkerToHotspotIndex()
-
         forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
             val cellKey = (level.toLong() shl 48) or (cellX.toLong() shl 32) or cellZ.toLong()
             val builtByIndex = parsed[cellKey] ?: return@forEachRoom
@@ -460,7 +444,7 @@ constructor(
                 for ((hsIndex, rowId) in builtByIndex) {
                     val key = PohBuildingMode.furnitureKey(level, cellX, cellZ, hsIndex)
                     val furniture = FurnitureRow.getRow(rowId)
-                    val markers = template.filter { markerHsIndex[it.id] == hsIndex }
+                    val markers = template.filter { PohDefinitions.hotspotMarkers[it.id] == hsIndex }
                     val hotspot = roomRow.hotspot.getOrNull(hsIndex) ?: continue
                     if (PohFurnitureParts.hidesSpareMarkers(hotspot, furniture)) {
                         for (marker in markers) {
@@ -496,11 +480,10 @@ constructor(
     }
 
     suspend fun ProtectedAccess.leaveHouse() {
-        val session = sessionByOccupant[player.slotId]
-        if (session?.ownerSlot == player.slotId) {
+        if (isOwner(player)) {
             servantNpc.despawnServant(player)
         }
-        removeOccupant(player)
+        sessions.leave(player)
         telejump(exitCoords(player))
         rebuildAppearance()
         mes("You leave your house.")
@@ -511,7 +494,7 @@ constructor(
         with(PohVars) { player.pohEntryCoord = player.coords }
     }
 
-    fun isOwner(player: Player): Boolean = sessionOf(player)?.ownerSlot == player.slotId
+    fun isOwner(player: Player): Boolean = sessionOf(player)?.owner == player.uid
 
     fun leaveByTeleport(player: Player) {
         if (isOwner(player)) {
@@ -566,12 +549,17 @@ constructor(
     }
 
     suspend fun ProtectedAccess.visitHouse(host: Player) {
-        if (host.slotId == player.slotId) {
+        if (host.uid == player.uid) {
             enterHouse(buildingMode = false)
             return
         }
-        val hostSession = sessionsByOwner[host.slotId]
-        if (hostSession == null || host.slotId !in hostSession.occupants) {
+        if (player.isAnyIronman) {
+            // UNVERIFIED: wording, and group members may visit each other
+            mes("You are an Iron Man, so you can't enter another player's house.")
+            return
+        }
+        val hostSession = hostSession(host)
+        if (hostSession == null || host.uid !in hostSession.occupants) {
             mes("Your friend doesn't seem to be home.")
             return
         }
@@ -579,12 +567,9 @@ constructor(
             mes("Your friend is in building mode.")
             return
         }
-        if (sessionByOccupant[player.slotId] != null) {
-            removeOccupant(player)
-        }
         pohBuildingMode = false
         rememberEntryCoord()
-        addOccupant(hostSession, player)
+        sessions.join(hostSession, player)
         val spawn = houseSpawnCoords(host, hostSession.region)
         playHouseEntry(houseStyle(host))
         telejump(spawn)
@@ -666,8 +651,22 @@ constructor(
         }
 
         private val CHAPEL_WINDOW_HOTSPOTS: IntArray by lazy {
-            PohLocResolver
-                .resolveLocIds("poh_chapelwindow_hotspot_")
+            listOf(
+                    "loc.poh_chapelwindow_hotspot_lumbridge",
+                    "loc.poh_chapelwindow_hotspot_rellekka",
+                    "loc.poh_chapelwindow_hotspot_rimmington",
+                    "loc.poh_chapelwindow_hotspot_yanille",
+                    "loc.poh_chapelwindow_hotspot_pollnivneach",
+                    "loc.poh_chapelwindow_hotspot_brimhaven",
+                    "loc.poh_chapelwindow_hotspot_deathly",
+                    "loc.poh_chapelwindow_hotspot_hosidius",
+                    "loc.poh_chapelwindow_hotspot_twisted",
+                    "loc.poh_chapelwindow_hotspot_xmas2020",
+                    "loc.poh_chapelwindow_hotspot_civitas",
+                    "loc.poh_chapelwindow_hotspot_canifis",
+                    "loc.poh_chapelwindow_hotspot_deadman",
+                )
+                .map { it.asRSCM(RSCMType.LOC) }
                 .toIntArray()
         }
 

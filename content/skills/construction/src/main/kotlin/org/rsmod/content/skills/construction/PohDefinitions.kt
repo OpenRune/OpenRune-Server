@@ -1,17 +1,12 @@
 package org.rsmod.content.skills.construction
 
-import com.github.michaelbull.logging.InlineLogger
-import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
+import org.rsmod.api.enums.PohEnums
+import org.rsmod.api.enums.PohFurnitureEnums
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
 import org.rsmod.api.table.PohRoomRow
-import org.rsmod.api.table.construction.ConstructionFurnitureXpRow
-import org.rsmod.api.table.construction.ConstructionLocOverrideRow
-import org.rsmod.content.skills.construction.rooms.PohLocResolver
+import org.rsmod.api.table.construction.ConstructionMultiTileRow
 
 data class TileSwap(
     val markerLocId: Int,
@@ -19,10 +14,8 @@ data class TileSwap(
     val tile: Int?,
 )
 
-data class MultiTileDef(
-    val furnitureObj: String,
-    val tiles: List<TileSwap>,
-)
+/** The parts of furniture that covers more than one marker. */
+class MultiTileDef(val tiles: List<TileSwap>)
 
 private const val SOUTH = 2
 
@@ -39,30 +32,33 @@ object PohDefinitions {
     const val GARDEN_ROOM_TYPE = 2
     const val FORMAL_GARDEN_ROOM_TYPE = 21
     const val DUNGEON_STAIRS_ROOM_TYPE = 19
+    const val SKILL_HALL_ROOM_TYPE = 7
+    const val QUEST_HALL_ROOM_TYPE = 9
 
-    private val logger = InlineLogger()
-
-    private val BUILT_FURNITURE_CATEGORY: Int by lazy {
-        "category.poh_built_furniture".asRSCM(RSCMType.CATEGORY)
-    }
+    /** Halls by their room type, with the variant that has a hole in its floor for stairs. */
+    private val STAIR_VARIANTS = mapOf(SKILL_HALL_ROOM_TYPE to 8, QUEST_HALL_ROOM_TYPE to 10)
 
     val rooms: List<PohRoomRow> = PohRoomRow.all()
     val hotspots: List<PohHotspotRow> = PohHotspotRow.all()
 
-    val roomsByRowId: Map<Int, PohRoomRow> by lazy {
-        rooms.associateBy { it.rowId }
-    }
+    val roomsByRoomType: Map<Int, PohRoomRow> = rooms.associateBy { it.roomType }
 
-    val roomsByRoomType: Map<Int, PohRoomRow> by lazy {
-        rooms.associateBy { it.roomType }
-    }
+    private val builtLocs: Map<Int, ObjectServerType?> =
+        PohFurnitureEnums.poh_furniture_locs.backing.mapKeys { it.key.id }
 
-    fun warmIndexes() {
-        builtLocIndexes.byName
-        for (row in FurnitureRow.all()) {
-            resolveBuiltLoc(row)
+    private val buildXp: Map<Int, Int?> =
+        PohFurnitureEnums.poh_furniture_xp.backing.mapKeys { it.key.id }
+
+    private val multiTiles: Map<Int, MultiTileDef> =
+        ConstructionMultiTileRow.all()
+            .groupBy({ it.furnitureObj.id }, { TileSwap(it.marker.id, it.built.id, it.tile) })
+            .mapValues { MultiTileDef(it.value) }
+
+    /** The hotspot of its room each marker loc stands for. */
+    val hotspotMarkers: Map<Int, Int> =
+        PohEnums.poh_hotspot_markers.backing.entries.associate { (marker, hotspot) ->
+            marker.id to checkNotNull(hotspot)
         }
-    }
 
     fun hotspotFurniture(hotspot: PohHotspotRow): List<FurnitureRow> {
         return hotspot.builddata
@@ -81,105 +77,21 @@ object PohDefinitions {
         return options.getOrNull(source)
     }
 
-    private val furnitureXpByRow: Map<Int, Int> by lazy {
-        ConstructionFurnitureXpRow.all().associate { it.furniture.rowId to it.xp }
-    }
+    fun buildXp(furniture: FurnitureRow): Int? = buildXp[furniture.rowId]
 
-    fun buildXp(furniture: FurnitureRow): Int? = furnitureXpByRow[furniture.rowId]
+    fun getMultiTileDef(furniture: FurnitureRow): MultiTileDef? = multiTiles[furniture.modelObj.id]
 
-    private var multiTileDefs: Map<String, MultiTileDef> = emptyMap()
+    /** The single loc [furniture] is built as, or null when it is made of several parts. */
+    fun resolveBuiltLoc(furniture: FurnitureRow): ObjectServerType? = builtLocs[furniture.rowId]
 
-    fun loadMultiTileDefs(defs: List<MultiTileDef>) {
-        multiTileDefs = defs.associateBy { it.furnitureObj }
-    }
-
-    fun getMultiTileDef(furniture: FurnitureRow): MultiTileDef? {
-        val objName = furniture.modelObj.internalName.removePrefix("obj.")
-        return multiTileDefs[objName]
-    }
+    fun isBuildable(furniture: FurnitureRow): Boolean =
+        getMultiTileDef(furniture) != null || resolveBuiltLoc(furniture) != null
 
     fun stairDownVariant(roomType: Int): PohRoomRow? {
-        val obj = roomsByRoomType[roomType]?.roomObj?.internalName ?: return null
-        val aName = if (obj.endsWith("a")) obj else "${obj}a"
-        return rooms.firstOrNull { it.roomObj.internalName == aName }
+        val variant = STAIR_VARIANTS[roomType] ?: roomType.takeIf(STAIR_VARIANTS::containsValue)
+        return variant?.let(roomsByRoomType::get)
     }
 
-    fun stairBaseVariant(roomType: Int): PohRoomRow? {
-        val obj = roomsByRoomType[roomType]?.roomObj?.internalName ?: return null
-        if (!obj.endsWith("a")) return null
-        val baseName = obj.dropLast(1)
-        return rooms.firstOrNull { it.roomObj.internalName == baseName }
-    }
-
-    fun isMultiTile(furniture: FurnitureRow): Boolean {
-        return getMultiTileDef(furniture) != null
-    }
-
-    private val resolvedLocCache = HashMap<Int, ObjectServerType?>()
-
-    private val locOverrideByObjId: Map<Int, ObjectServerType> by lazy {
-        ConstructionLocOverrideRow.all().associate { it.furnitureObj.id to it.builtLoc }
-    }
-
-    private val digitUnderscoreRegex = Regex("_(\\d)")
-
-    private data class BuiltLocIndexes(
-        val byName: Map<String, ObjectServerType>,
-        val byDisplayName: Map<String, ObjectServerType>,
-    )
-
-    private val builtLocIndexes: BuiltLocIndexes by lazy {
-        val byName = LinkedHashMap<String, ObjectServerType>()
-        val byDisplayName = HashMap<String, ObjectServerType>()
-        for (loc in ServerCacheManager.getObjects().values) {
-            if (loc.category != BUILT_FURNITURE_CATEGORY) continue
-            val name = loc.internalName.removePrefix("loc.")
-            byName[name] = loc
-            val noUnderscore = name.replace(digitUnderscoreRegex, "$1")
-            if (noUnderscore != name) byName[noUnderscore] = loc
-            byDisplayName.putIfAbsent(loc.name, loc)
-        }
-        BuiltLocIndexes(byName, byDisplayName)
-    }
-
-    private val builtLocIndex: Map<String, ObjectServerType>
-        get() = builtLocIndexes.byName
-
-    fun resolveBuiltLoc(furniture: FurnitureRow): ObjectServerType? {
-        return resolvedLocCache.getOrPut(furniture.rowId) {
-            val baseName = furniture.modelObj.internalName.removePrefix("obj.")
-            val furnitureName = runCatching {
-                RSCM.getReverseMapping(RSCMType.DBROW, furniture.rowId)
-            }.getOrNull()?.removePrefix("dbrow.")
-            if (furnitureName != null && (furnitureName.endsWith("_down") || furnitureName.endsWith("_up"))) {
-                val variantObjId = runCatching {
-                    ServerCacheManager.getItem("obj.$furnitureName".asRSCM(RSCMType.OBJ))?.id
-                }.getOrNull()
-                if (variantObjId != null) {
-                    locOverrideByObjId[variantObjId]?.let { return@getOrPut it }
-                }
-            }
-
-            locOverrideByObjId[furniture.modelObj.id]
-                ?: PohLocResolver.resolveLocType("loc.$baseName")
-                ?: builtLocIndex[baseName.replace(Regex("_(\\d+)$"), "$1")]
-                ?: PohLocResolver.resolveLocType("loc.${baseName.replace("plant", "plantb")}")
-                ?: builtLocIndex[collapseUnderscores(baseName)]
-                ?: findByDisplayName(furniture.modelObj.name)
-        }
-    }
-
-    private fun collapseUnderscores(name: String): String {
-
-        val match = Regex("^(poh_)(.+?)(_\\d+)?$").find(name) ?: return name
-        val prefix = match.groupValues[1]
-        val middle = match.groupValues[2].replace("_", "")
-        val suffix = match.groupValues[3]
-        return "$prefix$middle$suffix".replace(Regex("_(\\d+)$"), "$1")
-    }
-
-    private fun findByDisplayName(displayName: String): ObjectServerType? {
-        if (displayName.isBlank()) return null
-        return builtLocIndexes.byDisplayName[displayName]
-    }
+    fun stairBaseVariant(roomType: Int): PohRoomRow? =
+        STAIR_VARIANTS.entries.firstOrNull { it.value == roomType }?.key?.let(roomsByRoomType::get)
 }

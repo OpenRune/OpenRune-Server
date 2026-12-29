@@ -1,25 +1,29 @@
 package org.rsmod.content.skills.construction.games
 
-import dev.openrune.ServerCacheManager
+import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import kotlin.random.Random
-import org.rsmod.api.invtx.invDel
+import org.rsmod.api.combat.commons.ranged.RangedAmmunition
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.quiver
+import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.rangedLvl
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApLoc1
-import org.rsmod.content.skills.construction.games.GamesRoom.awardPrizeKey
+import org.rsmod.events.EventBus
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.getOrNull
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class RangingGame @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
+class RangingGame
+@Inject
+constructor(private val prizeChest: PrizeChest, private val eventBus: EventBus) : PluginScript() {
 
     private enum class Ammo {
-        NONE,
-        DART,
-        ARROW,
+        None,
+        Thrown,
+        Bow,
     }
 
     private class Tier(val idleLoc: String, val anim: String, val ammo: Ammo, val xpMult: Double)
@@ -54,7 +58,7 @@ class RangingGame @Inject constructor(private val objRepo: ObjRepository) : Plug
         when (zone) {
             "bull" -> {
                 mes("Bullseye!")
-                awardPrizeKey(objRepo)
+                prizeChest.award(player)
             }
             "inner" -> mes("You hit the inner ring.")
             "outer" -> mes("You hit the outer ring.")
@@ -62,44 +66,51 @@ class RangingGame @Inject constructor(private val objRepo: ObjRepository) : Plug
         }
     }
 
-    private fun ProtectedAccess.consumeAmmo(tier: Tier): Boolean {
+    private fun ProtectedAccess.consumeAmmo(tier: Tier): Boolean =
         when (tier.ammo) {
-            Ammo.NONE -> return true
-            Ammo.DART -> {
-                val dart = findAmmo("dart")
-                if (dart == null) {
-                    mes("You need darts to play the dartboard.")
-                    return false
-                }
-                invDel(inv, dart, 1)
-                return true
-            }
-            Ammo.ARROW -> {
-                val arrow = findAmmo("arrow")
-                if (arrow == null) {
-                    mes("You need arrows to use the archery target.")
-                    return false
-                }
-                invDel(inv, arrow, 1)
-                return true
-            }
+            Ammo.None -> true
+            Ammo.Thrown -> throwWeapon()
+            Ammo.Bow -> shoot()
         }
+
+    private fun ProtectedAccess.throwWeapon(): Boolean {
+        val weapon = getOrNull(player.righthand)
+        if (weapon == null || !weapon.isCategoryType("category.throwing_weapon")) {
+            // UNVERIFIED: wording
+            mes("You need to wield darts, throwing knives or throwing axes to play.")
+            return false
+        }
+        if (!weapon.isStackable) {
+            mes("You can't use that weapon here.")
+            return false
+        }
+        RangedAmmunition.detractAmmo(player, Wearpos.RightHand, weapon, 1, eventBus)
+        return true
     }
 
-    private fun ProtectedAccess.findAmmo(keyword: String): String? =
-        inv.objs.filterNotNull().firstNotNullOfOrNull { obj ->
-            val name = ServerCacheManager.getItem(obj.id)?.internalName
-            if (name != null && name.contains(keyword)) name else null
+    private fun ProtectedAccess.shoot(): Boolean {
+        val weapon = getOrNull(player.righthand)
+        if (weapon != null && weapon.isCategoryType("category.chargebow")) return true
+        if (weapon == null || BOWS.none(weapon::isCategoryType)) {
+            // UNVERIFIED: wording
+            mes("You need to wield a bow or a crossbow to play.")
+            return false
         }
+        val ammo = getOrNull(player.quiver)
+        if (!RangedAmmunition.attemptAmmoUsage(player, weapon, ammo) || ammo == null) return false
+        RangedAmmunition.detractAmmo(player, Wearpos.Quiver, ammo, 1, eventBus)
+        return true
+    }
 
     private companion object {
         const val THROW_RANGE = 5
+        val BOWS = listOf("category.bow", "category.crossbow")
 
         val TIERS =
             listOf(
-                Tier("loc.poh_stick+hoop1", "seq.human_throw_hoop1", Ammo.NONE, 1.0),
-                Tier("loc.poh_dartboard1", "seq.human_throw_dart1", Ammo.DART, 1.5),
-                Tier("loc.poh_archery_target1", "seq.human_throw_arrow1", Ammo.ARROW, 2.0),
+                Tier("loc.poh_stick+hoop1", "seq.human_throw_hoop1", Ammo.None, 1.0),
+                Tier("loc.poh_dartboard1", "seq.human_throw_dart1", Ammo.Thrown, 1.5),
+                Tier("loc.poh_archery_target1", "seq.human_throw_arrow1", Ammo.Bow, 2.0),
             )
     }
 }

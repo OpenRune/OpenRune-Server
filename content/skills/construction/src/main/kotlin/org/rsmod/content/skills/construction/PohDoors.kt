@@ -1,5 +1,7 @@
 package org.rsmod.content.skills.construction
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.repo.loc.LocRepository
@@ -49,7 +51,6 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
      * Swings every leaf of the doorway [clicked] belongs to. Neighbouring rooms each bring their
      * own pair, and an open leaf stands on the tile of the pair behind it, so all four move at
      * once.
-     * Taking a leaf away uncovers the hotspot marker of the room's template, which has to go too.
      */
     fun toggle(clicked: LocInfo, duration: Int) {
         val leaf = LEAVES[clicked.id] ?: return
@@ -62,13 +63,7 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
             (nearSide + farSide)
                 .mapNotNull { locRepo.findExact(it, clicked.shape) }
                 .filter { LEAVES[it.id]?.isClosed(it) == opening }
-        for (loc in leaves) {
-            locRepo.del(loc, duration)
-            locRepo.findAll(loc.coords)
-                .filter { it.layer == loc.layer && PohInstance.isMarker(it) }
-                .toList()
-                .forEach { locRepo.del(it, duration) }
-        }
+        leaves.forEach { locRepo.delBuilt(it, duration) }
         for (loc in leaves) {
             val swung = LEAVES.getValue(loc.id)
             locRepo.add(if (opening) swung.open(loc) else swung.close(loc), duration)
@@ -76,6 +71,24 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
     }
 
     companion object {
+        val LEFT_HOTSPOTS: Set<Int> =
+            listOf(
+                    "loc.poh_hotspot_doorl_rimmington",
+                    "loc.poh_hotspot_doorl_lumbridge",
+                    "loc.poh_hotspot_doorl_pollnivneach",
+                    "loc.poh_hotspot_doorl_rellekka",
+                    "loc.poh_hotspot_doorl_brimhaven",
+                    "loc.poh_hotspot_doorl_yanille",
+                    "loc.poh_hotspot_doorl_deathly",
+                    "loc.poh_hotspot_doorl_twisted",
+                    "loc.poh_hotspot_doorl_hosidius",
+                    "loc.poh_hotspot_doorl_xmas2020",
+                    "loc.poh_hotspot_doorl_canifis",
+                    "loc.poh_hotspot_doorl_civitas",
+                )
+                .map { it.asRSCM(RSCMType.LOC) }
+                .toSet()
+
         val STYLE_LEAVES: Map<Int, Pair<DoorLeaf, DoorLeaf>> by lazy {
             ConstructionHouseStyleRow.all()
                 .filter { it.doorClosedL != null }

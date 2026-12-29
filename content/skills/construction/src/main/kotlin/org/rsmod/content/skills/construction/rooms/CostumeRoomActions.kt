@@ -1,56 +1,83 @@
 package org.rsmod.content.skills.construction.rooms
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.types.aconverted.EnumHelper
+import dev.openrune.types.enums.enum
+import jakarta.inject.Inject
+import org.rsmod.api.enums.CostumeEnums
 import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.startInvTransmit
-import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.table.construction.ConstructionCostumeUnitRow
+import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class CostumeRoomActions : PluginScript() {
+class CostumeRoomActions @Inject constructor(private val pohInstance: PohInstance) : PluginScript() {
 
-    private val activeUnit = HashMap<Int, ConstructionCostumeUnitRow>()
+    /** The chest a player looks into, and which of its lists of costumes they picked. */
+    private class OpenUnit(val storage: String, val costumes: Int)
+
+    private val openUnits = HashMap<PlayerUid, OpenUnit>()
+    private val storable = HashMap<Int, Set<Int>>()
 
     override fun ScriptContext.startup() {
         for (row in ConstructionCostumeUnitRow.all()) {
-            for (id in PohLocResolver.requireLocIds(row.locPrefix, op = 1, action = "Open costume storage")) {
-                onProtectedEvent<LocEvents.Op1>(id) { openCostumeUnit(row) }
+            for (costumes in row.costumes) storable[costumes] = storableObjs(costumes)
+            for (unit in row.unitsGamevals) {
+                val id = PohLocResolver.requireLocId(unit, op = 1, action = "Open costume storage")
+                onProtectedEvent<LocEvents.Op1>(id) { chooseCostumes(row) }
             }
         }
 
         onIfOpen("interface.poh_costumes") {
-            val row = activeUnit[player.slotId] ?: return@onIfOpen
-            player.renderCostumeUnit(row)
+            val unit = openUnits[player.uid] ?: return@onIfOpen
+            player.showStored(unit)
+            player.runClientScript(CS2_COSTUMES_INIT, unit.costumes, 1, 1)
         }
-        onIfClose("interface.poh_costumes") {
-            activeUnit.remove(player.slotId)
-            player.onCostumeUnitClose()
-        }
+        onIfClose("interface.poh_costumes") { openUnits.remove(player.uid) }
         onIfModalButton("component.poh_costumes:items") { it.obj?.let { obj -> gridToggle(obj) } }
         onIfModalButton("component.poh_costumes_side:items") { it.obj?.let { obj -> deposit(obj) } }
         onIfModalButton("component.inventory:items") { it.obj?.let { obj -> deposit(obj) } }
         onIfModalButton("component.poh_costumes:depositall") { depositAll() }
     }
 
-    private fun ProtectedAccess.openCostumeUnit(row: ConstructionCostumeUnitRow) {
-        activeUnit[player.slotId] = row
-        copyBackingToDisplay(row)
+    private suspend fun ProtectedAccess.chooseCostumes(row: ConstructionCostumeUnitRow) {
+        if (!pohInstance.isOwner(player)) {
+            // UNVERIFIED: wording
+            mes("Only the house owner can use that.")
+            return
+        }
+        val storage = checkNotNull(ServerCacheManager.getInventory(row.storage)).gameval
+        val picked =
+            if (row.costumes.size == 1) {
+                0
+            } else {
+                // UNVERIFIED: how the tiers are offered
+                menu("Select a tier", hotkeys = true, choices = row.costumes.map(::nameOf))
+            }
+        val costumes = row.costumes.getOrNull(picked) ?: return
+        openCostumeUnit(OpenUnit(storage, costumes))
+    }
+
+    private fun nameOf(costumes: Int): String =
+        CostumeEnums.costume_names.first { it.key.id == costumes }.value.orEmpty()
+
+    private fun ProtectedAccess.openCostumeUnit(unit: OpenUnit) {
+        openUnits[player.uid] = unit
         ifOpenMainSidePair("interface.poh_costumes", "interface.poh_costumes_side", -1, -2)
         interfaceInvInit(
             inv = inv,
@@ -81,45 +108,25 @@ class CostumeRoomActions : PluginScript() {
         )
     }
 
-    private fun enumValuesInt(enumId: Int): List<Int> {
-        val enum = runCatching { EnumHelper.of(enumId) }.getOrNull() ?: return emptyList()
-        return enum.enum.values.values.mapNotNull { (it as? Number)?.toInt() }
-    }
-
-    private fun enumMapInt(enumId: Int): Map<Int, Int> {
-        val enum = runCatching { EnumHelper.of(enumId) }.getOrNull() ?: return emptyMap()
-        val out = HashMap<Int, Int>()
-        for ((k, v) in enum.enum.values) {
-            val key = (k as? Number)?.toInt() ?: continue
-            val value = (v as? Number)?.toInt() ?: continue
-            out[key] = value
-        }
-        return out
-    }
-
-    private fun storableObjIds(row: ConstructionCostumeUnitRow): Set<Int> {
-        val pieces3077 = enumMapInt(3077)
-        val alt3304 = enumMapInt(3304)
-        val alt3303 = enumMapInt(3303)
-        val result = HashSet<Int>()
-        for (displayId in enumValuesInt(row.itemSetEnum.toInt())) {
-            val pieceIds = pieces3077[displayId]?.let { enumValuesInt(it) } ?: listOf(displayId)
-            for (piece in pieceIds) {
-                result += piece
-                alt3304[piece]?.let { result += enumValuesInt(it) }
-                alt3303[piece]?.let { result += it }
+    /** Every piece of the sets in [costumes], in all the versions the cache lists for it. */
+    internal fun storableObjs(costumes: Int): Set<Int> = buildSet {
+        for (shown in enum<Int, ItemServerType>(costumes).values.filterNotNull()) {
+            val pieces = CostumeEnums.costume_sets[shown]?.values ?: listOf(shown)
+            for (piece in pieces.filterNotNull()) {
+                add(piece.id)
+                CostumeEnums.costume_variants[piece]?.values?.forEach { if (it != null) add(it.id) }
+                CostumeEnums.costume_skirts[piece]?.let { add(it.id) }
             }
         }
-        return result
     }
 
     private fun ProtectedAccess.deposit(obj: ItemServerType) {
-        val row = activeUnit[player.slotId] ?: return
-        if (obj.id !in storableObjIds(row)) {
+        val unit = openUnits[player.uid] ?: return
+        if (obj.id !in storable.getValue(unit.costumes)) {
             mes("You can't store that here.")
             return
         }
-        val backing = player.invMap.getOrPut(row.backingInv)
+        val backing = player.invMap.getOrPut(unit.storage)
         val name = obj.internalName
         if (inv.count(name) <= 0) {
             return
@@ -131,19 +138,18 @@ class CostumeRoomActions : PluginScript() {
             mes("There isn't enough space to store that.")
             return
         }
-        copyBackingToDisplay(row)
-        player.renderCostumeUnit(row)
+        player.showStored(unit)
     }
 
     private fun ProtectedAccess.gridToggle(obj: ItemServerType) {
-        val row = activeUnit[player.slotId] ?: return
-        val backing = player.invMap.getOrPut(row.backingInv)
+        val unit = openUnits[player.uid] ?: return
+        val backing = player.invMap.getOrPut(unit.storage)
         if (backing.count(obj.internalName) > 0) withdraw(obj) else deposit(obj)
     }
 
     private fun ProtectedAccess.withdraw(obj: ItemServerType) {
-        val row = activeUnit[player.slotId] ?: return
-        val backing = player.invMap.getOrPut(row.backingInv)
+        val unit = openUnits[player.uid] ?: return
+        val backing = player.invMap.getOrPut(unit.storage)
         val name = obj.internalName
         if (backing.count(name) <= 0) {
             return
@@ -152,14 +158,13 @@ class CostumeRoomActions : PluginScript() {
             mes("You don't have enough inventory space to take that.")
             return
         }
-        copyBackingToDisplay(row)
-        player.renderCostumeUnit(row)
+        player.showStored(unit)
     }
 
     private fun ProtectedAccess.depositAll() {
-        val row = activeUnit[player.slotId] ?: return
-        val storable = storableObjIds(row)
-        val backing = player.invMap.getOrPut(row.backingInv)
+        val unit = openUnits[player.uid] ?: return
+        val storable = storable.getValue(unit.costumes)
+        val backing = player.invMap.getOrPut(unit.storage)
         var changed = false
         for (slot in inv.indices) {
             val item = inv[slot] ?: continue
@@ -176,8 +181,7 @@ class CostumeRoomActions : PluginScript() {
             changed = true
         }
         if (changed) {
-            copyBackingToDisplay(row)
-            player.renderCostumeUnit(row)
+            player.showStored(unit)
         }
     }
 
@@ -192,30 +196,13 @@ class CostumeRoomActions : PluginScript() {
             .success
     }
 
-    private fun ProtectedAccess.copyBackingToDisplay(row: ConstructionCostumeUnitRow) {
-        val backing = player.invMap.getOrPut(row.backingInv)
-        val display = player.invMap.getOrPut("inv.poh_costumes")
+    /** The window counts what is stored in the copy of `poh_costumes` it gets as another player's. */
+    private fun Player.showStored(unit: OpenUnit) {
+        val stored = invMap.getOrPut(unit.storage)
+        val display = invMap.getOrPut("inv.poh_costumes")
         display.fillNulls()
-        for (slot in backing.indices) {
-            val obj = backing[slot] ?: continue
-            if (slot < display.size) display[slot] = obj
-        }
-    }
-
-    private fun Player.renderCostumeUnit(row: ConstructionCostumeUnitRow) {
-        val display = invMap.getOrPut("inv.poh_costumes")
-        val enumId = row.itemSetEnum.toInt()
-
-        startInvTransmit(display)
-        startInvTransmit(inv)
-        UpdateInventory.updateInvFull(this, display)
-
-        runClientScript(CS2_COSTUMES_INIT, enumId, 1, 1)
-    }
-
-    private fun Player.onCostumeUnitClose() {
-        val display = invMap.getOrPut("inv.poh_costumes")
-        stopInvTransmit(display)
+        for (slot in stored.indices) display[slot] = stored[slot]
+        UpdateInventory.updateInvFullOther(this, display)
     }
 
     private companion object {

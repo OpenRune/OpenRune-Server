@@ -22,7 +22,6 @@ import org.rsmod.content.skills.construction.PohNexus
 import org.rsmod.content.skills.construction.PohNexusTeleports
 import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
@@ -32,7 +31,6 @@ class PortalNexusActions
 @Inject
 constructor(
     private val pohInstance: PohInstance,
-    private val playerList: PlayerList,
     private val routes: PortalRoutes,
     private val caster: ItemTeleportCaster,
 ) : PluginScript() {
@@ -221,7 +219,7 @@ constructor(
     }
 
     private fun ProtectedAccess.houseLayout(): NexusLayout? =
-        pohInstance.sessionOf(player)?.let { playerList[it.ownerSlot] }?.let(PohNexus::saved)
+        pohInstance.hostOf(player)?.let(PohNexus::saved)
 
     private val ObjCount.type: ItemServerType
         get() = checkNotNull(ServerCacheManager.getItem(obj))

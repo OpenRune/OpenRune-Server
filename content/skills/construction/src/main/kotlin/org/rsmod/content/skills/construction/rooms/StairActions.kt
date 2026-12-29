@@ -22,7 +22,6 @@ import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.RoomRef
 import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -33,7 +32,6 @@ class StairActions
 constructor(
     private val pohInstance: PohInstance,
     private val roomRemoval: PohRoomRemoval,
-    private val playerList: PlayerList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (stairs in STAIRS_UP) {
@@ -70,7 +68,7 @@ constructor(
         )
 
     private suspend fun ProtectedAccess.climb(coords: CoordGrid, goingUp: Boolean) {
-        val host = host(player) ?: return
+        val host = pohInstance.hostOf(player) ?: return
         val from = roomAt(host, coords) ?: return
         val level = from.level + if (goingUp) 1 else -1
         if (level !in LEVELS) {
@@ -88,7 +86,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.enterDungeon(coords: CoordGrid) {
-        val host = host(player) ?: return
+        val host = pohInstance.hostOf(player) ?: return
         val from = roomAt(host, coords) ?: return
         val connected = PohStairs.connect(host, DUNGEON, from.cellX, from.cellZ)
         if (!connected && !isBuilding(host)) {
@@ -138,7 +136,12 @@ constructor(
         if (!add) return null
         val roomType =
             if (goingUp) {
-                choice2("Skill hall", SKILL_HALL, "Quest hall", QUEST_HALL)
+                choice2(
+                    "Skill hall",
+                    PohDefinitions.SKILL_HALL_ROOM_TYPE,
+                    "Quest hall",
+                    PohDefinitions.QUEST_HALL_ROOM_TYPE,
+                )
             } else {
                 PohDefinitions.DUNGEON_STAIRS_ROOM_TYPE
             }
@@ -209,9 +212,6 @@ constructor(
     private fun ProtectedAccess.isBuilding(host: Player): Boolean =
         host === player && player.pohBuildingMode
 
-    private fun host(player: Player): Player? =
-        pohInstance.sessionOf(player)?.let { playerList[it.ownerSlot] }
-
     private fun roomAt(host: Player, coords: CoordGrid): RoomRef? =
         pohInstance.roomAt(host, coords)?.let {
             RoomRef(it.level, it.cellX, it.cellZ, it.row.roomType, it.rotation)
@@ -225,8 +225,6 @@ constructor(
     private companion object {
         const val ENTRANCE = "loc.poh_crude_garden_centrepiece5"
         const val DUNGEON = 0
-        const val SKILL_HALL = 7
-        const val QUEST_HALL = 9
         val LEVELS = 0..2
 
         val STAIRS_UP = listOf("loc.poh_stairs_3", "loc.poh_stairs_4", "loc.poh_stairs_5")
