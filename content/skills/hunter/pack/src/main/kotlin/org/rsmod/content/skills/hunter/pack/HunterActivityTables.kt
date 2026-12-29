@@ -103,6 +103,10 @@ object HunterActivityTables {
             column("max_rolls", 4, VarType.INT)
             column("jar_break_num", 5, VarType.INT)
             column("jar_break_den", 6, VarType.INT)
+            column("defender_evade_low", 7, VarType.INT)
+            column("defender_evade_high", 8, VarType.INT)
+            column("repellent_evade", 9, VarType.INT)
+            column("repellent_bonus", 10, VarType.INT)
 
             row("dbrow.hunter_impling_rules") {
                 column(0, 10)
@@ -112,6 +116,11 @@ object HunterActivityTables {
                 column(4, 10)
                 column(5, 1)
                 column(6, 10)
+                // UNVERIFIED: the odds against an imp defender in 256ths, and the repellent's (RuneScape's wiki)
+                column(7, 80)
+                column(8, 230)
+                column(9, 128)
+                column(10, 20)
             }
         }
 }

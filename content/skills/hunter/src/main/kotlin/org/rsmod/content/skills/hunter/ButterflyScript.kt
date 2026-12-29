@@ -87,7 +87,8 @@ constructor(
         faceEntitySquare(npc)
         // UNVERIFIED: a moth's swing with the plain net and a sunlight moth's with the magic one (guess: those at the others)
         anim(catchSeq(net))
-        soundSynth(SWING_SYNTH)
+        // UNVERIFIED: that no barehanded swing has the net's sound (Leagues captures of moths only)
+        if (net != null) soundSynth(SWING_SYNTH)
         // UNVERIFIED: a moth's and a black warlock's miss: sound, flight and next swing (guess: those of the other butterflies)
         if (!rollCatch(row, net)) {
             soundSynth(MISS_SYNTH)

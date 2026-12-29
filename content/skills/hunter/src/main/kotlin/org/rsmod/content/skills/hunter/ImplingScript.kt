@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.npc.owner.hasSpawnOwner
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -42,6 +43,11 @@ constructor(
         impling: ImplingTypesRow,
         puroPuro: Boolean,
     ) {
+        if (npc.hasSpawnOwner && npc.spawnOwner.uuid != player.uid.uuid) {
+            // UNVERIFIED: the words (guess; the wiki only says that no other player catches one a defender freed)
+            mes("You can't catch this impling.")
+            return
+        }
         val inMaze = puroPuro || areas.inArea(PURO_PURO, npc.coords)
         val xp = if (puroPuro) impling.xpPuroPuro else impling.xpGielinor
         catch(

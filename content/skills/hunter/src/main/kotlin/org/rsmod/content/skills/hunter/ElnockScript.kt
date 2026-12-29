@@ -53,9 +53,10 @@ class ElnockScript : PluginScript() {
     private suspend fun Dialogue.introduce() {
         chatPlayer(neutral, "What's a gnome doing here?")
         chatNpc(neutral, "I'm an investigator. I'm watching the implings.")
-        chatPlayer(quiz, "Why would you want to do that?")
+        // UNVERIFIED: this and the next question's expression (Leagues capture only)
+        chatPlayer(neutral, "Why would you want to do that?")
         chatNpc(neutral, "My client has asked me to find out where certain missing items have been going.")
-        chatPlayer(quiz, "Who is this client?")
+        chatPlayer(neutral, "Who is this client?")
         chatNpc(
             neutral,
             "I'm not at liberty to discuss that. Investigator-client confidentiality don't you know.",
@@ -219,7 +220,8 @@ class ElnockScript : PluginScript() {
                 CatchingQuestion.Equipment -> tellOfEquipment()
                 CatchingQuestion.Spare -> return spareEquipment()
                 CatchingQuestion.Buy -> {
-                    chatPlayer(quiz, BUY)
+                    // UNVERIFIED: the expression (Leagues capture only)
+                    chatPlayer(neutral, BUY)
                     return buyJars()
                 }
                 CatchingQuestion.Leave -> return chatPlayer(neutral, asked.option)
@@ -320,7 +322,8 @@ class ElnockScript : PluginScript() {
                 SCROLL -> scroll()
                 WHEAT -> return tellOfWheat()
                 BUY -> {
-                    chatPlayer(quiz, BUY)
+                    // UNVERIFIED: the expression (Leagues capture only)
+                    chatPlayer(neutral, BUY)
                     return buyJars()
                 }
             }

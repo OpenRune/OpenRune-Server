@@ -25,7 +25,7 @@ class ButterflyTest {
     private val f = HunterFixture(random = mockk { every { of(any<Int>()) } returns 0 })
     private val script =
         ButterflyScript(mockk(relaxed = true), mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true), HunterLootTracker())
-    private val row by lazy { HunterButterfliesRow.all().first { it.mixMeats.isNotEmpty() && it.level <= 89 } }
+    private val row by lazy { HunterButterfliesRow.getRow("dbrow.hunter_butterfly_ruby_harvest") }
     private val jar by lazy { row.jar.internalName }
     private val meat by lazy { row.mixMeats.first().internalName }
     private val mix by lazy { row.mixTwoDose.internalName }
@@ -128,7 +128,7 @@ class ButterflyTest {
         every { nearby.findAll(any(), any()) } answers { sequenceOf(f.player, target, bystander) }
         val areas = f.field<AreaChecker>(script, "areas")
         every { areas.inArea("area.multiway", any()) } returns true
-        val boost = HunterButterfliesRow.all().first { it.effect == ButterflyScript.EFFECT_BOOST }
+        val boost = HunterButterfliesRow.getRow("dbrow.hunter_butterfly_black_warlock")
         val stat = boost.effectStat.internalName
         for (receiver in listOf(target, bystander)) {
             receiver.statMap.setBaseLevel(stat, 50)

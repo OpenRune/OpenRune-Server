@@ -12,8 +12,10 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.table.ImplingTypesRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
 
@@ -76,6 +78,18 @@ class ImplingCatchTest {
         f.finish()
         assertTrue(f.player.inv.all { it?.id == f.player.inv[0]?.id })
         assertEquals(0, registry.findAll(f.player.coords).count())
+    }
+
+    @Test
+    fun `an impling freed from one player's jar is not caught by another`() {
+        hunter()
+        val row = ImplingTypesRow.getRow("dbrow.impling_type_baby")
+        f.player.inv[0] = InvObj(ImplingScript.IMPLING_JAR, 1)
+        every { npc.spawnOwner } returns PlayerUid(slot = 2, uuid = 409L)
+        f.run(script, "catch", npc, row, true)
+        assertEquals(0L, f.total(JAR))
+        assertEquals(1L, f.total(ImplingScript.IMPLING_JAR))
+        assertTrue("You can't catch this impling." in f.output())
     }
 
     companion object {

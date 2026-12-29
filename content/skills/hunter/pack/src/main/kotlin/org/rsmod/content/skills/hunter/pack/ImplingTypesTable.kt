@@ -15,6 +15,9 @@ object ImplingTypesTable {
     const val NET_HIGH = 8
     const val BONUS_LOW = 9
     const val BONUS_HIGH = 10
+    const val KICK_SPOTANIM = 11
+    const val TRAVEL_SPOTANIM = 12
+    const val ESCAPE_SPOTANIM = 13
 
     fun implingTypes() =
         dbTable("dbtable.impling_types", serverOnly = true) {
@@ -29,6 +32,9 @@ object ImplingTypesTable {
             column("net_high", NET_HIGH, VarType.INT)
             column("bonus_low", BONUS_LOW, VarType.INT)
             column("bonus_high", BONUS_HIGH, VarType.INT)
+            column("kick_spotanim", KICK_SPOTANIM, VarType.STRING)
+            column("travel_spotanim", TRAVEL_SPOTANIM, VarType.STRING)
+            column("escape_spotanim", ESCAPE_SPOTANIM, VarType.STRING)
 
             row("dbrow.impling_type_baby") {
                 columnRSCM(NPC, "npc.ii_impling_type_1")
@@ -42,6 +48,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 402)
                 column(BONUS_LOW, 99)
                 column(BONUS_HIGH, 422)
+                column(KICK_SPOTANIM, "spotanim.ii_impling1_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling1_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling1_escape")
             }
 
             row("dbrow.impling_type_young") {
@@ -56,6 +65,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 351)
                 column(BONUS_LOW, 89)
                 column(BONUS_HIGH, 371)
+                column(KICK_SPOTANIM, "spotanim.ii_impling2_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling2_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling2_escape")
             }
 
             row("dbrow.impling_type_gourmet") {
@@ -70,6 +82,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 325)
                 column(BONUS_LOW, 81)
                 column(BONUS_HIGH, 345)
+                column(KICK_SPOTANIM, "spotanim.ii_impling3_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling3_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling3_escape")
             }
 
             row("dbrow.impling_type_earth") {
@@ -84,6 +99,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 302)
                 column(BONUS_LOW, 71)
                 column(BONUS_HIGH, 322)
+                column(KICK_SPOTANIM, "spotanim.ii_impling4_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling4_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling4_escape")
             }
 
             row("dbrow.impling_type_essence") {
@@ -98,6 +116,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 275)
                 column(BONUS_LOW, 60)
                 column(BONUS_HIGH, 295)
+                column(KICK_SPOTANIM, "spotanim.ii_impling5_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling5_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling5_escape")
             }
 
             row("dbrow.impling_type_eclectic") {
@@ -112,6 +133,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 250)
                 column(BONUS_LOW, 50)
                 column(BONUS_HIGH, 270)
+                column(KICK_SPOTANIM, "spotanim.ii_impling6_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling6_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling6_escape")
             }
 
             row("dbrow.impling_type_nature") {
@@ -126,6 +150,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 200)
                 column(BONUS_LOW, 40)
                 column(BONUS_HIGH, 220)
+                column(KICK_SPOTANIM, "spotanim.ii_impling7_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling7_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling7_escape")
             }
 
             row("dbrow.impling_type_magpie") {
@@ -140,6 +167,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 177)
                 column(BONUS_LOW, 35)
                 column(BONUS_HIGH, 197)
+                column(KICK_SPOTANIM, "spotanim.ii_impling8_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling8_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling8_escape")
             }
 
             row("dbrow.impling_type_ninja") {
@@ -154,6 +184,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 151)
                 column(BONUS_LOW, 30)
                 column(BONUS_HIGH, 171)
+                column(KICK_SPOTANIM, "spotanim.ii_impling9_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling9_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling9_escape")
             }
 
             row("dbrow.impling_type_dragon") {
@@ -168,6 +201,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 125)
                 column(BONUS_LOW, 25)
                 column(BONUS_HIGH, 145)
+                column(KICK_SPOTANIM, "spotanim.ii_impling10_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling10_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling10_escape")
             }
 
             row("dbrow.impling_type_lucky") {
@@ -182,6 +218,9 @@ object ImplingTypesTable {
                 column(NET_HIGH, 100)
                 column(BONUS_LOW, 23)
                 column(BONUS_HIGH, 120)
+                column(KICK_SPOTANIM, "spotanim.ii_impling11_kick")
+                column(TRAVEL_SPOTANIM, "spotanim.ii_impling11_travel")
+                column(ESCAPE_SPOTANIM, "spotanim.ii_impling11_escape")
             }
         }
 }
