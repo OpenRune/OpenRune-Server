@@ -29,7 +29,7 @@ internal class ImplingJarTable(
             mainTable = main,
             tertiaries =
                 rsPlayerTertiaryTable {
-                    for ((tier, rate) in clueRates) 1 outOf rate chance clue(tier)
+                    for ((tier, rate) in clueRates) 1 outOf rate rolls clue(tier)
                     tertiary()
                 },
         )
