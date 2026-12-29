@@ -200,7 +200,8 @@ class AerialFishingTest {
         return ground().all { obj -> kept.any { obj.type == InvObj(it, 1).id } }
     }
 
-    private fun gloves() = AerialFishingScript.GLOVES.sumOf { f.total(it) }
+    private fun gloves() =
+        f.total(AerialFishingScript.BIRD_GLOVE) + f.total(AerialFishingScript.EMPTY_GLOVE)
 
     companion object {
         @JvmStatic

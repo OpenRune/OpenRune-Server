@@ -4,8 +4,12 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
+import dtx.core.ArgMap
+import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.enums.HunterEnums.hunter_pearl_shop_prices
 import org.rsmod.api.enums.HunterEnums.hunter_radas_blessing_chances
 import org.rsmod.api.invtx.add
@@ -69,6 +73,7 @@ constructor(
 ) : PluginScript() {
     private val fishes: List<HunterAerialFishRow> =
         HunterAerialFishRow.all().sortedByDescending { it.roll }
+    private val bluegill = HunterAerialFishRow.getRow("dbrow.hunter_aerial_fish_bluegill")
     private val prices: Map<Int, Int?> =
         hunter_pearl_shop_prices.associate { it.key.id to it.value }
     private val blessings: Map<Int, Int?> =
@@ -82,14 +87,8 @@ constructor(
         onEvent<PlayerShopEvents.Bought> {
             if (shop.currency == CURRENCY) CollectionLog.grant(player, item.id, count)
         }
-        for (spot in listOf(SPOT, FRENZIED_SPOT)) {
-            onOpNpc1(spot) { send(it.npc) }
-            onApNpc1(spot) {
-                val near = isWithinDistance(it.npc, RANGE)
-                val inSight = near && lineOfSight(player.coords, it.npc.coords)
-                if (inSight) send(it.npc) else apRange(RANGE)
-            }
-        }
+        bindSpot(SPOT)
+        bindSpot(FRENZIED_SPOT)
         onEvent<NpcStateEvents.Create> {
             if (npc.isType(SPOT)) {
                 npc.noneMode()
@@ -97,23 +96,41 @@ constructor(
             }
         }
         onEvent<NpcStateEvents.Delete> { if (npc.isType(SPOT) && npc.respawns) replaceSpot() }
-        for (glove in GLOVES) {
-            onOpWorn1(glove) { mes("You should speak to Alry to get this removed safely.") }
-        }
-        for (knife in KNIVES) {
-            for (fish in fishes) onOpHeldU(knife, fish.fish.internalName) { cut(fish) }
-        }
+        onOpWorn1(BIRD_GLOVE) { refuseRemoval() }
+        onOpWorn1(EMPTY_GLOVE) { refuseRemoval() }
+        bindKnife(KNIFE)
+        bindKnife(FLETCHING_KNIFE)
         onPlayerQueueWithArgs<Flight>(RETURN_QUEUE) { land(it.args) }
         onPlayerQueueWithArgs<HunterAerialFishRow>(CUT_QUEUE) {
-            if (KNIVES.any { it in inv }) cut(it.args)
+            // UNVERIFIED: a knife that is only worn does not keep the cutting going (guess).
+            if (KNIFE in inv || FLETCHING_KNIFE in inv) cut(it.args)
         }
         onPlayerLogin { if (EMPTY_GLOVE in player.worn) player.wearGlove(BIRD_GLOVE) }
+    }
+
+    private fun ScriptContext.bindSpot(spot: String) {
+        onOpNpc1(spot) { send(it.npc) }
+        onApNpc1(spot) {
+            val near = isWithinDistance(it.npc, RANGE)
+            val inSight = near && lineOfSight(player.coords, it.npc.coords)
+            if (inSight) send(it.npc) else apRange(RANGE)
+        }
+    }
+
+    private fun ScriptContext.bindKnife(knife: String) {
+        for (fish in fishes) onOpHeldU(knife, fish.fish.internalName) { cut(fish) }
+    }
+
+    private fun ProtectedAccess.refuseRemoval() {
+        // UNVERIFIED: the words of this line (those Matthias has for the falconer's glove).
+        mes("You should speak to Alry to get this removed safely.")
     }
 
     private fun npcType(name: String) =
         checkNotNull(ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)))
 
     private fun replaceSpot() {
+        // UNVERIFIED: one spot comes for each that goes, by shore, then by tile (recorded counts).
         val shore = SPOT_SHORES[random.of(SPOT_SHORES.size)]
         val free = shore.filter { npcRepo.findAll(it).none() }
         npcRepo.add(Npc(SPOT, free[random.of(free.size)]), Int.MAX_VALUE)
@@ -131,10 +148,14 @@ constructor(
         )
     }
 
-    private fun wearsGlove(player: Player): Boolean = GLOVES.any { it in player.worn }
+    private fun wearsGlove(player: Player): Boolean =
+        BIRD_GLOVE in player.worn || EMPTY_GLOVE in player.worn
 
     private fun Player.wearGlove(glove: String?) {
-        for (slot in worn.indices) if (GLOVES.any { worn[slot].isType(it) }) worn[slot] = null
+        for (slot in worn.indices) {
+            val held = worn[slot]
+            if (held.isType(BIRD_GLOVE) || held.isType(EMPTY_GLOVE)) worn[slot] = null
+        }
         if (glove != null) worn[Wearpos.RightHand.slot] = InvObj(glove)
         rebuildAppearance()
     }
@@ -249,16 +270,15 @@ constructor(
 
     private suspend fun Dialogue.getBird() {
         chatPlayer(quiz, "Could I have a go with your bird?")
-        if (player.stat(FISHING) < FISHING_LEVEL || player.stat(HUNTER) < HUNTER_LEVEL) {
+        val fishing = bluegill.fishingLevel
+        val hunter = bluegill.hunterLevel
+        if (player.stat(FISHING) < fishing || player.stat(HUNTER) < hunter) {
             chatNpc(
                 neutral,
                 "These birds can be a lot of work... I'm not sure you could handle them, let " +
                     "alone to catch a fish!",
             )
-            access.mes(
-                "You need $FISHING_LEVEL Fishing and $HUNTER_LEVEL Hunter to go aerial " +
-                    "fishing.",
-            )
+            access.mes("You need $fishing Fishing and $hunter Hunter to go aerial fishing.")
             return
         }
         chatNpc(neutral, "I don't know, I doubt that your type's up to the task...")
@@ -368,6 +388,7 @@ constructor(
     private fun ProtectedAccess.send(spot: Npc) {
         if (BIRD_GLOVE !in player.worn || !spot.isSlotAssigned || !spot.isVisible) return
         if (!hasBait()) {
+            // UNVERIFIED: the words of this line (guess).
             mes("You need some fish offcuts or king worms to reward your cormorant.")
             return
         }
@@ -380,9 +401,17 @@ constructor(
     }
 
     private fun ProtectedAccess.hasBait(): Boolean =
-        BAITS.any { it in inv } || vars[WHOLE_FISH_TOGGLE] == 1
+        KING_WORM in inv || heldOffcuts() != null || vars[WHOLE_FISH_TOGGLE] == 1
+
+    private fun ProtectedAccess.heldOffcuts(): String? =
+        when {
+            FISH_OFFCUTS in inv -> FISH_OFFCUTS
+            FINE_OFFCUTS in inv -> FINE_OFFCUTS
+            else -> null
+        }
 
     private fun ProtectedAccess.fly(spot: CoordGrid): Int {
+        // UNVERIFIED: flights other than of 3, 4 and 7 tiles (the formula of those recorded).
         val tiles = (player.coords.chebyshevDistance(spot) - 1).coerceAtLeast(0)
         val flight = tiles * FLIGHT_TILE_CYCLES
         val arrival = FLIGHT_START + flight
@@ -431,6 +460,7 @@ constructor(
         if (flight.frenzied) {
             val stays = spot != null && spot.isVisType(FRENZIED_SPOT)
             if (stays && isWithinDistance(flight.coords, RANGE) && hasBait()) {
+                // UNVERIFIED: each catch at a frenzied spot shows the flight (guess).
                 fly(flight.coords)
                 val countsThisTick = if (player.queueList.isNotEmpty) 1 else 0
                 player.queue(RETURN_QUEUE, FRENZY_CATCH_TICKS + countsThisTick, flight)
@@ -438,6 +468,7 @@ constructor(
             }
         } else if (spot != null && spot.transmog == null && random.of(FRENZY_CHANCE) == 0) {
             spot.transmog(npcType(FRENZIED_SPOT), Int.MAX_VALUE)
+            // UNVERIFIED: a frenzied spot goes at its end (the wiki: "until the spot disappears").
             spot.lifecycleDelCycle = clock.cycle + 1 + FRENZY_TICKS
         }
         player.wearGlove(BIRD_GLOVE)
@@ -447,13 +478,10 @@ constructor(
         val fishing = player.stat(FISHING)
         val hunter = player.stat(HUNTER)
         val skill = (fishing * 2 + hunter) / 3
-        val roll = random.of(skill.coerceAtLeast(1))
-        val fish =
-            fishes.firstOrNull {
-                roll >= it.roll && fishing >= it.fishingLevel && hunter >= it.hunterLevel
-            } ?: fishes.last()
+        val rolled = AerialFishingDropTables.fish(fishes, skill, fishing, hunter).rollObj(player)
+        val fish = fishes.first { it.fish.internalName == rolled }
         val fed = feed()
-        val tench = random.of(GOLDEN_TENCH_RATE) == 0
+        val tench = AerialFishingDropTables.goldenTench.rollObj(player) != null
         val goldenTench = ServerCacheManager.getItem(GOLDEN_TENCH)
         val type = if (tench) checkNotNull(goldenTench) else fish.fish
         val caught = if (tench) GOLDEN_TENCH else fish.fish.internalName
@@ -484,14 +512,20 @@ constructor(
             val message = if (vars[WHOLE_FISH_TOGGLE] == 1) TENCH_SAVED else TENCH_BROUGHT
             mes("<col=ff0000>$message</col>")
         }
-        val pearl = random.of(pearlChance(skill)) == 0
+        val pearl = AerialFishingDropTables.pearl(pearlChance(skill)).rollObj(player) != null
         if (pearl) invAddOrDrop(objRepo, PEARL)
         val loot = buildList {
+            // UNVERIFIED: a fish lost to a full inventory or eaten as caught is not sent (guess).
             if (kept > 0) add(caught to kept)
+            // UNVERIFIED: a pearl is sent with the fish (guess).
             if (pearl) add(PEARL to 1)
         }
+        // UNVERIFIED: aerial fishing is sent to the loot tracker (recorded with other fishing).
         if (loot.isNotEmpty()) lootTracker.track(player, LOOT_SOURCE, loot, LOOT_KIND)
     }
+
+    private fun RSWeightedTable<Player, DropRollItem>.rollObj(player: Player): String? =
+        roll(player, ArgMap()).toDropList().singleOrNull { !it.isNothing }?.obj
 
     internal fun pearlChance(skill: Int): Int = (100 - (skill - 10) * 38 / 59).coerceAtLeast(1)
 
@@ -502,16 +536,19 @@ constructor(
         if (chance == 0 || inv.isFull()) return 0
         val roll = random.of(100)
         if (roll >= chance || invAdd(inv, caught, 1).failure) return 0
+        // UNVERIFIED: with flakes and a blessing, the line is of the one that won the roll (guess).
         val source = if (roll < flakesChance) "The spirit flakes" else "Rada's blessing"
+        // UNVERIFIED: aerial fishing says this line (recorded with a shark).
         spam("$source enabled you to catch an extra fish.")
         return 1
     }
 
     private fun ProtectedAccess.feed(): Boolean {
         if (invDel(inv, KING_WORM, 1).success) return true
-        val offcut = OFFCUTS.firstOrNull { it in inv }
+        val offcut = heldOffcuts()
         if (offcut != null) {
             val catches = vars[OFFCUT_CATCHES] + 1
+            // UNVERIFIED: the third and the fourth catch are as likely (the wiki: "every 3 or 4").
             val eaten =
                 catches >= OFFCUT_CATCHES_MAX ||
                     (catches >= OFFCUT_CATCHES_MIN && random.of(2) == 0)
@@ -520,6 +557,7 @@ constructor(
             return true
         }
         if (vars[WHOLE_FISH_TOGGLE] == 0) return false
+        // UNVERIFIED: one whole fish a catch, the highest fish first (guess).
         val whole = fishes.firstOrNull { it.fish.internalName in inv } ?: return false
         return invDel(inv, whole.fish.internalName, 1).success
     }
@@ -528,6 +566,7 @@ constructor(
         player.clearWeakQueue(CUT_QUEUE)
         if (invReplace(inv, fish.fish.internalName, 1, FISH_OFFCUTS).failure) return
         statAdvance(COOKING, fish.cookingXpTenths / 10.0 * xpMods.get(player, COOKING))
+        // UNVERIFIED: the words of this line (guess).
         spam("You cut the fish into offcuts.")
         val next = (listOf(fish) + fishes).firstOrNull { it.fish.internalName in inv } ?: return
         player.weakQueue(CUT_QUEUE, CUT_TICKS + 1, next)
@@ -539,8 +578,6 @@ constructor(
         const val HUNTER = "stat.hunter"
         const val FISHING = "stat.fishing"
         const val COOKING = "stat.cooking"
-        const val FISHING_LEVEL = 43
-        const val HUNTER_LEVEL = 35
         const val ALRY = "npc.fishing_npc_angler"
         const val SPOT = "npc.fishing_spot_aerial"
         const val FRENZIED_SPOT = "npc.fishing_spot_aerial_large"
@@ -549,13 +586,12 @@ constructor(
         const val CURRENCY = "currency.molch_pearl"
         const val BIRD_GLOVE = "obj.aerial_fishing_gloves_bird"
         const val EMPTY_GLOVE = "obj.aerial_fishing_gloves_no_bird"
-        val GLOVES = listOf(BIRD_GLOVE, EMPTY_GLOVE)
         val HAND_SLOTS = listOf(Wearpos.RightHand.slot, Wearpos.LeftHand.slot, Wearpos.Hands.slot)
-        val KNIVES = listOf("obj.knife", "obj.fletching_knife")
+        const val KNIFE = "obj.knife"
+        const val FLETCHING_KNIFE = "obj.fletching_knife"
         const val KING_WORM = "obj.king_worm"
         const val FISH_OFFCUTS = "obj.brut_fish_cuts"
-        val OFFCUTS = listOf(FISH_OFFCUTS, "obj.sailing_fine_fish_offcuts")
-        val BAITS = OFFCUTS + KING_WORM
+        const val FINE_OFFCUTS = "obj.sailing_fine_fish_offcuts"
         const val PEARL = "obj.aerial_fishing_pearl"
         const val GOLDEN_TENCH = "obj.golden_tench"
         const val TENCH_BROUGHT = "The cormorant has brought you a very strange tench."
@@ -568,7 +604,11 @@ constructor(
         const val OFFCUT_CATCHES = "varp.aerial_fishing_offcut_catches"
         const val RETURN_QUEUE = "queue.hunter_aerial_return"
         const val CUT_QUEUE = "queue.hunter_aerial_cut"
+
+        // UNVERIFIED: the pace of a fletching knife (the wiki: "as a normal knife would").
         const val CUT_TICKS = 2
+
+        // UNVERIFIED: every tile of the shores takes a spot (216 of the 372 recorded).
         val SPOT_SHORES =
             listOf(
                 shore(1353..1358, 3625..3640),
@@ -586,13 +626,16 @@ constructor(
         const val SPLASH_LEAD = 5
         const val LOOT_SOURCE = 97
         const val LOOT_KIND = 9
+
+        // UNVERIFIED: the range (guess).
         const val RANGE = 8
+
+        // UNVERIFIED: the chance of a catch to turn its spot frenzied (guess).
         const val FRENZY_CHANCE = 50
         const val FRENZY_TICKS = 28
         const val FRENZY_CATCH_TICKS = 3
         const val TENCH_PEARLS = 100
         const val WHOLE_FISH_COST = 20
-        const val GOLDEN_TENCH_RATE = 20_000
         const val SPIRIT_FLAKES_CHANCE = 50
         const val OFFCUT_CATCHES_MIN = 3
         const val OFFCUT_CATCHES_MAX = 4
