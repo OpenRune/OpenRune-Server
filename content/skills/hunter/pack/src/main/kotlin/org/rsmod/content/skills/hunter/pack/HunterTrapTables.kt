@@ -79,7 +79,7 @@ object HunterTrapsTable {
                 columnRSCM(SET_LOC, "loc.hunting_snare")
                 columnRSCM(FAILING_LOC, "loc.hunting_snare_failed")
                 columnRSCM(BROKEN_LOC, "loc.hunting_snare_failed")
-                // UNVERIFIED: its messages, animations, sounds, ticks, step off and item on the ground (guess: the other traps')
+                // UNVERIFIED: its messages, animations, sounds, ticks, step off and item on the ground (guess: those of the bird snare)
                 columnRSCM(CHECK_SEQ, "seq.human_hunting_dismantle_net")
                 columnRSCM(LAY_SYNTH, "synth.hunting_setnoose")
                 // UNVERIFIED: the line (guess: that of the bird snare)
@@ -88,7 +88,7 @@ object HunterTrapsTable {
                 column(QUEST_STAGE, 40)
                 // UNVERIFIED: no overlay timer (guess)
                 column(OVERLAY_TIMER, false)
-                column(SNARE, false)
+                column(SNARE, true)
                 // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 54)
             }
@@ -301,7 +301,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_big_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa_big",
-                // UNVERIFIED: its 3 ticks beside the trap after a step from before the lure (Leagues captures only)
+                // UNVERIFIED: its 3 ticks beside the trap after a step from before the lure, and that a miss frees it at once (Leagues captures only)
                 "obj.chinchompa_big_captured", -78, 228, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_MEAT, "obj.skillpethunter_red", 98_373,
             ),
             boxed(

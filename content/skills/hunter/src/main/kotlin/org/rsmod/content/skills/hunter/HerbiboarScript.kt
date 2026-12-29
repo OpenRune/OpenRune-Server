@@ -1,10 +1,12 @@
 package org.rsmod.content.skills.hunter
 
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
+import dev.openrune.ServerCacheManager
 import dev.openrune.types.NpcServerType
 import dev.openrune.types.ObjectServerType
 import dev.openrune.types.enums.enum
+import dev.openrune.types.varp.VarpServerType
+import dev.openrune.types.varp.baseVar
+import dev.openrune.types.varp.bits
 import dtx.core.ArgMap
 import jakarta.inject.Inject
 import org.rsmod.api.droptable.DropRollItem
@@ -41,7 +43,19 @@ constructor(
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val legs: List<Leg> = loadLegs()
-    private val trails: List<String> = legs.map { it.trail }.distinct().sortedBy { it.asRSCM(RSCMType.VARBIT) }
+    private val trails: List<String> = legs.map { it.trail }.distinct()
+
+    // UNVERIFIED: hunting_trail_basevar11 clears in the order of the ids too (guess).
+    private val trailMasks: List<Pair<VarpServerType, Int>> =
+        (trails + ENDS + STARTED)
+            .map { ServerCacheManager.getVarbit(it)!! }
+            .groupBy { it.baseVar.id }
+            .toSortedMap()
+            .values
+            .map { varbits ->
+                val trailBits = varbits.flatMap { it.bits }
+                varbits.first().baseVar to trailBits.fold(0) { mask, bit -> mask or (1 shl bit) }
+            }
     private val spots = enum<ObjectServerType, String>("herbiboar_spot_messages")
     private val spotMessages = spots.backing.mapKeys { it.key.id }
     private val tunnels = enum<Int, CoordGrid>("fossil_herbiboar_tunnels")
@@ -282,9 +296,11 @@ constructor(
     }
 
     private fun reset(player: Player) {
-        for (trail in trails) VarPlayerIntMapSetter.set(player, trail, 0)
-        VarPlayerIntMapSetter.set(player, ENDS, 0)
-        VarPlayerIntMapSetter.set(player, STARTED, 0)
+        for ((varp, mask) in trailMasks) {
+            val value = player.vars[varp]
+            if (value and mask == 0) continue
+            VarPlayerIntMapSetter.set(player, varp, value and mask.inv())
+        }
     }
 
     private fun <T> List<T>.randomOrNull(): T? = if (isEmpty()) null else this[random.of(size)]
