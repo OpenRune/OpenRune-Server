@@ -15,8 +15,11 @@ import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.enums.HunterEnums.hunter_goat_pit_capacity
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.worn.HeldEquipResult
 import org.rsmod.api.repo.loc.LocRepository
@@ -24,6 +27,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.script.onNpcQueueWithArgs
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -42,6 +46,9 @@ import org.rsmod.content.skills.magic.spell.attacks.arceuus.darkLureCooldown
 import org.rsmod.content.skills.magic.spell.attacks.arceuus.startDarkLureCooldown
 import org.rsmod.content.skills.magic.telegrab.TelekineticGrab
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.map.CoordGrid
@@ -61,6 +68,7 @@ constructor(
     private val runes: MagicRuneManager,
     private val worldRepo: WorldRepository,
     private val locRepo: LocRepository,
+    private val players: PlayerList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(PIT) { pitOp() }
@@ -75,7 +83,9 @@ constructor(
         onOpHeld2(PROD) { invEquip(it.slot).let { result -> if (result is HeldEquipResult.Fail) result.messages.forEach(::mes) } }
         onOpNpc1(GEOFF) { startDialogue(it.npc) { geoff() } }
         val goat = checkNotNull(ServerCacheManager.getNpc(GOAT.asRSCM(RSCMType.NPC)))
+        // UNVERIFIED: a driven goat does not wander until it has stood for 2 ticks (guess)
         onNpcQueue(goat, DRIVEN_QUEUE) { resetMode() }
+        onNpcQueueWithArgs<Fall>(goat, FALL_QUEUE) { fall(npc, it.args) }
         val telegrab = spell(TelekineticGrab.SPELL_OBJ)
         onApNpcT(goat, telegrab.component) { telegrab(it.npc, telegrab) }
         val darkLure = spell(DarkLure.SPELL_OBJ)
@@ -277,12 +287,12 @@ constructor(
             statAdvance(HUNTER, harvestXp(statBase(HUNTER)).toDouble())
             // UNVERIFIED: the pet is rolled for each goat cleared (guess; the wiki has the rate alone)
             pets.rollSkillingPet(player, PET, HUNTER, PET_BASE)
-            setInPit(vars[IN_PIT] - 1)
+            player.setInPit(vars[IN_PIT] - 1)
         }
         VarPlayerIntMapSetter.set(player, STATE, EMPTY)
     }
 
-    private suspend fun ProtectedAccess.prod(goat: Npc) {
+    private fun ProtectedAccess.prod(goat: Npc) {
         val weapon = player.righthand
         if (weapon == null) {
             mes("You should use a cattleprod if you want to prod the goats.")
@@ -299,6 +309,7 @@ constructor(
         worldRepo.soundArea(goat.coords, PROD_SYNTH)
         val dx = (goat.coords.x - player.coords.x).sign
         val dz = (goat.coords.z - player.coords.z).sign
+        // UNVERIFIED: the player may prod again at once, a goat on its way too (recorded on a sheep of Sheep Herder, two ticks apart)
         drive(goat, (1..PUSH_TILES).map { goat.coords.translate(dx * it, dz * it) }, JUMP_SEQ, PROD_XP)
     }
 
@@ -322,6 +333,7 @@ constructor(
         worldRepo.spotanimMap(impact, goat.coords, TELEGRAB_IMPACT_HEIGHT, proj.endTime)
         worldRepo.soundArea(goat.coords, TelekineticGrab.IMPACT_SOUND, delay = proj.endTime, radius = TelekineticGrab.IMPACT_SOUND_RADIUS)
         statAdvance(MAGIC, spell.castXp)
+        // UNVERIFIED: the player may cast again once the spell lands (guess; the wiki has 3 ticks as its casting speed)
         delay(maxOf(1, proj.durations.serverDelay))
         pull(goat)
     }
@@ -346,7 +358,7 @@ constructor(
         pull(goat)
     }
 
-    private suspend fun ProtectedAccess.pull(goat: Npc) {
+    private fun ProtectedAccess.pull(goat: Npc) {
         if (!goat.isSlotAssigned || !goat.isVisible) return
         // UNVERIFIED: a lured goat comes straight to the caster, diagonal first (guess)
         val path =
@@ -356,7 +368,7 @@ constructor(
         drive(goat, path.drop(1).takeWhile { it != player.coords }.toList(), LURE_DEATH_SEQ, LURE_XP)
     }
 
-    private suspend fun ProtectedAccess.drive(goat: Npc, path: List<CoordGrid>, jumpSeq: String, xp: Double) {
+    private fun ProtectedAccess.drive(goat: Npc, path: List<CoordGrid>, jumpSeq: String, xp: Double) {
         var target = goat.coords
         var intoPit = false
         for (next in path) {
@@ -367,29 +379,42 @@ constructor(
             if (collision.isWalkBlocked(next)) break
             target = next
         }
-        if (target != goat.coords) {
-            // UNVERIFIED: a driven goat does not wander until it has stood for 2 ticks (guess)
-            goat.noneMode()
-            goat.walk(listOf(target), MoveRestrict.PassThru)
-            goat.clearQueue(DRIVEN_QUEUE)
-            goat.queue(DRIVEN_QUEUE, distance(goat.coords, target) + DRIVEN_REST_TICKS)
+        if (target == goat.coords && !intoPit) return
+        goat.noneMode()
+        goat.clearQueue(DRIVEN_QUEUE)
+        goat.clearQueue(FALL_QUEUE)
+        val steps = distance(goat.coords, target)
+        if (steps > 0) goat.walk(listOf(target), MoveRestrict.PassThru)
+        if (intoPit) {
+            // UNVERIFIED: a goat falls on the tick after its last step (guess)
+            goat.queue(FALL_QUEUE, steps + 1, Fall(player.uid, jumpSeq, xp))
+        } else {
+            goat.queue(DRIVEN_QUEUE, steps + DRIVEN_REST_TICKS)
         }
-        if (!intoPit) return
-        delay(maxOf(1, distance(goat.coords, target)))
-        if (!goat.isSlotAssigned || !goat.isVisible || !canTakeGoat()) return
-        goat.anim(jumpSeq)
-        npcRepo.despawn(goat, GOAT_RESPAWN_TICKS)
-        setInPit(vars[IN_PIT] + 1)
-        VarPlayerIntMapSetter.set(player, TRAPPED, 1)
-        statAdvance(HUNTER, xp)
-        if (vars[STATE] == FULL) mes("The pit is now filled with goats.", ChatType.Spam)
     }
 
-    private fun ProtectedAccess.canTakeGoat(): Boolean =
+    private fun fall(goat: Npc, fall: Fall) {
+        // UNVERIFIED: a goat falls for a player who has walked or teleported away, not for one who has logged out (guess)
+        val player = fall.player.resolve(players)
+        if (player == null || !player.canTakeGoat()) {
+            // UNVERIFIED: a goat whose pit is full or cleared when it gets there stays at the edge and wanders again (guess)
+            goat.queue(DRIVEN_QUEUE, DRIVEN_REST_TICKS)
+            return
+        }
+        goat.anim(fall.jumpSeq)
+        goat.resetMode()
+        npcRepo.despawn(goat, GOAT_RESPAWN_TICKS)
+        player.setInPit(player.vars[IN_PIT] + 1)
+        VarPlayerIntMapSetter.set(player, TRAPPED, 1)
+        player.statAdvance(HUNTER, fall.xp)
+        if (player.vars[STATE] == FULL) player.mes("The pit is now filled with goats.", ChatType.Spam)
+    }
+
+    private fun Player.canTakeGoat(): Boolean =
         vars[SPIKES_VARBIT] != 0 && vars[STATE] in SPIKED until FULL && vars[IN_PIT] < capacity(stat(HUNTER))
 
-    private fun ProtectedAccess.setInPit(count: Int) {
-        VarPlayerIntMapSetter.set(player, IN_PIT, count)
+    private fun Player.setInPit(count: Int) {
+        VarPlayerIntMapSetter.set(this, IN_PIT, count)
         val cap = capacity(stat(HUNTER))
         val state =
             when {
@@ -398,11 +423,13 @@ constructor(
                 count == 1 -> ONE
                 else -> SOME
             }
-        VarPlayerIntMapSetter.set(player, STATE, state)
+        VarPlayerIntMapSetter.set(this, STATE, state)
     }
 
     private fun inPit(coords: CoordGrid): Boolean =
         locRepo.findAll(ZoneKey.from(coords)).any { it.id == PIT_TYPE.id && coords in BoundLocInfo(it, PIT_TYPE).bounds().asSequence() }
+
+    private class Fall(val player: PlayerUid, val jumpSeq: String, val xp: Double)
 
     internal companion object {
         const val HUNTER = "stat.hunter"
@@ -451,6 +478,7 @@ constructor(
         val GOAT_RESPAWN_TICKS: Int get() = RULES.goatRespawnTicks
         const val DRIVEN_QUEUE = "queue.generic_queue1"
         const val DRIVEN_REST_TICKS = 2
+        const val FALL_QUEUE = "queue.generic_queue2"
         const val MAGIC = "stat.magic"
         val LURE_XP: Double get() = RULES.lureXpTenths / 10.0
 
