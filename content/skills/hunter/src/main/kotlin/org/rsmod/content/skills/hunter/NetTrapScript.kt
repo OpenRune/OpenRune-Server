@@ -19,8 +19,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
-import org.rsmod.api.route.RouteFactory
-import org.rsmod.api.route.walkTo
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
@@ -56,7 +55,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val worldRepo: WorldRepository,
-    private val routes: RouteFactory,
+    private val rayCast: RayCastValidator,
     private val collision: CollisionFlagMap,
     private val areas: AreaChecker,
     private val random: GameRandom,
@@ -272,7 +271,10 @@ constructor(
                     when {
                         lured != null -> approach(trap, lured)
                         age > HunterTrapScript.COLLAPSE_TICKS -> collapse(trap)
-                        age >= FIRST_LURE_TICKS && (age - FIRST_LURE_TICKS) % HunterTrapScript.ATTEMPT_TICKS == 0 -> lure(trap)
+                        age >= FIRST_LURE_TICKS -> {
+                            if ((age - FIRST_LURE_TICKS) % HunterTrapScript.ATTEMPT_TICKS == 0) trap.near = around(trap)
+                            lure(trap)
+                        }
                     }
                 }
                 State.Catching -> if (age >= SETTLE_TICKS) {
@@ -287,20 +289,34 @@ constructor(
         }
     }
 
+    private fun around(trap: NetTrap): List<NpcUid> {
+        val npcId = trap.def.npc.asRSCM(RSCMType.NPC)
+        return npcRepo
+            .findAll(ZoneKey.from(trap.net), zoneRadius = 1)
+            .filter { it.id == npcId && it.isSlotAssigned && it.isVisible }
+            .filter { it.coords.level == trap.net.level && distance(it.coords, trap.net) <= LURE_RANGE }
+            .map { it.uid }
+            .toList()
+    }
+
     private fun lure(trap: NetTrap) {
         val busy = traps.values.mapNotNull { it.lured?.npc }.toSet()
-        val npcId = trap.def.npc.asRSCM(RSCMType.NPC)
-        val npc =
-            npcRepo
-                .findAll(ZoneKey.from(trap.net), zoneRadius = 1)
-                .filter { it.id == npcId && it.isSlotAssigned && it.isVisible && it.uid !in busy }
-                .filter { it.coords.level == trap.net.level && distance(it.coords, trap.net) <= LURE_RANGE }
-                .minByOrNull { distance(it.coords, trap.net) } ?: return
+        val ready =
+            trap.near
+                .filter { it !in busy }
+                .mapNotNull { it.resolve(npcList) }
+                .filter { it.isSlotAssigned && it.isVisible && canJump(trap, it.coords) }
+        // UNVERIFIED: any of several may jump (recorded six times, not always the nearest)
+        val npc = random.pickOrNull(ready) ?: return
         npc.noneMode()
-        val still = clock.cycle - npc.lastMovement >= STILL_TICKS && npc.coords == trap.net.translate(trap.awayX, trap.awayZ)
-        val lure = Lure(npc.uid, clock.cycle, if (still) STILL_ROLL_DELAY else ROLL_DELAY)
-        trap.lured = lure
-        stepClear(trap, lure, npc)
+        val still = npc.lastMovement <= clock.cycle - STILL_TICKS && npc.coords == trap.net.translate(trap.awayX, trap.awayZ)
+        trap.lured = Lure(npc.uid, if (still) STILL_ROLL_DELAY else ROLL_DELAY)
+    }
+
+    private fun canJump(trap: NetTrap, from: CoordGrid): Boolean {
+        if (from == trap.net || from.level != trap.net.level || distance(from, trap.net) > LURE_RANGE) return false
+        val corner = abs(from.x - trap.net.x) == LURE_RANGE && abs(from.z - trap.net.z) == LURE_RANGE
+        return !corner && rayCast.hasLineOfWalk(from, trap.net) && rayCast.hasLineOfWalk(trap.net, from)
     }
 
     private fun Player.approach(trap: NetTrap, lure: Lure) {
@@ -310,25 +326,13 @@ constructor(
             return
         }
         val npc = lure.npc.resolve(npcList)
-        if (npc == null || !npc.isSlotAssigned || !npc.isVisible || now - lure.started > STEP_TIMEOUT) {
+        if (npc == null || !npc.isSlotAssigned || !npc.isVisible) {
             release(trap)
             return
         }
-        if (!lure.clear) return stepClear(trap, lure, npc)
         npc.teleport(collision, trap.net)
         npc.faceSquare(trap.tree.coords)
         lure.jumped = now
-    }
-
-    private fun stepClear(trap: NetTrap, lure: Lure, npc: Npc) {
-        lure.clear = trap.clearFrom(npc.coords)
-        if (lure.clear) {
-            npc.noneMode()
-        } else if (npc.coords != trap.net) {
-            npc.walkTo(routes, trap.net)
-        } else {
-            random.pickOrNull(tilesBeside(trap.net))?.let { npc.walkTo(routes, it) }
-        }
     }
 
     private fun release(trap: NetTrap): Npc? {
@@ -449,6 +453,7 @@ constructor(
         var stateCycle: Int = 0
         var treeLoc: LocInfo? = null
         var netLoc: LocInfo? = null
+        var near: List<NpcUid> = emptyList()
         var lured: Lure? = null
         var baited: Boolean = false
         var smoked: Boolean = false
@@ -457,22 +462,9 @@ constructor(
         val awayZ: Int = net.z - tree.coords.z
 
         fun covers(coords: CoordGrid): Boolean = coords == tree.coords || coords == net
-
-        fun clearFrom(coords: CoordGrid): Boolean {
-            val dx = coords.x - net.x
-            val dz = coords.z - net.z
-            val away = dx * awayX + dz * awayZ
-            val aside = abs(dx * awayZ) + abs(dz * awayX)
-            return when {
-                away < 0 -> away == -1 && aside == LURE_RANGE
-                away == 0 -> aside > 0
-                else -> away < LURE_RANGE || aside < LURE_RANGE
-            }
-        }
     }
 
-    internal class Lure(val npc: NpcUid, val started: Int, val rollDelay: Int) {
-        var clear: Boolean = false
+    internal class Lure(val npc: NpcUid, val rollDelay: Int) {
         var jumped: Int = 0
     }
 
@@ -520,7 +512,6 @@ constructor(
         val NET_TRAP_LEVEL: Int = RULES.level
         const val FIRST_LURE_TICKS = 19
         const val LURE_RANGE = 2
-        const val STEP_TIMEOUT = 8
         const val STILL_TICKS = 3
         const val STILL_ROLL_DELAY = 1
         const val ROLL_DELAY = 3
