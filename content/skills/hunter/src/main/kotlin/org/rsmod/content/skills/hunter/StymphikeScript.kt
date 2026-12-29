@@ -114,7 +114,7 @@ constructor(
         listOf(HUNTERS_SPEAR, MAKESHIFT_SPEAR).firstOrNull { it in inv || it in player.worn }
 
     private fun ProtectedAccess.bait(tree: Tree, coords: CoordGrid) {
-        if (vars[tree.status] != 0 || !canHunt()) return
+        if (player.vars[tree.status] != 0 || !canHunt()) return
         val used = minOf(inv.count(LETVEK), 1 + random.of(BAIT_EXTRA_DEN))
         if (used == 0) {
             // UNVERIFIED: refusal wording (guess)
