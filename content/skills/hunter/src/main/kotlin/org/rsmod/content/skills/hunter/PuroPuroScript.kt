@@ -15,15 +15,20 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.HUNTER
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.PURO_PURO
+import org.rsmod.content.travel.maptransports.MapTransportTable
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PuroPuroScript @Inject constructor(private val worldRepo: WorldRepository) : PluginScript() {
+class PuroPuroScript
+@Inject
+constructor(private val worldRepo: WorldRepository, transports: MapTransportTable) : PluginScript() {
+    private val wayIn = transports.rows.single { it.loc == CROP_CIRCLE }
+
     override fun ScriptContext.startup() {
         onArea(PURO_PURO) { Cinematic.setMinimapState(player, MinimapState.MinimapHidden) }
         onAreaExit(PURO_PURO) { Cinematic.setMinimapState(player, MinimapState.Normal) }
-        onOpLoc1("loc.ii_magic_wheat_m_zanaris") { enter(it.loc.coords) }
+        onOpLoc1(CROP_CIRCLE) { enter(it.loc.coords) }
         onOpLoc1(PORTAL) { leave() }
         onOpLoc2(PORTAL) { startDialogue { tellOfPortal() } }
         onOpNpc1(IMMENIZZ) { startDialogue(it.npc) { tellOfHome() } }
@@ -45,13 +50,13 @@ class PuroPuroScript @Inject constructor(private val worldRepo: WorldRepository)
         }
         playerWalk(circle)
         delay(CIRCLE_TICKS)
-        cross(MAZE, MinimapState.MinimapHidden)
+        cross(wayIn.destination, MinimapState.MinimapHidden)
     }
 
     // UNVERIFIED: that leaving looks as entering does (never recorded)
     private suspend fun ProtectedAccess.leave() {
         arriveDelay()
-        cross(ZANARIS, MinimapState.Normal)
+        cross(wayIn.origin, MinimapState.Normal)
     }
 
     private suspend fun ProtectedAccess.cross(dest: CoordGrid, minimap: MinimapState) {
@@ -116,6 +121,7 @@ class PuroPuroScript @Inject constructor(private val worldRepo: WorldRepository)
     }
 
     private companion object {
+        const val CROP_CIRCLE = "loc.ii_magic_wheat_m_zanaris"
         const val PORTAL = "loc.ii_rocks_floor_hard_02"
         const val IMMENIZZ = "npc.ii_immenizz"
         const val LEVEL = 17
@@ -124,7 +130,5 @@ class PuroPuroScript @Inject constructor(private val worldRepo: WorldRepository)
         const val SOUND_RADIUS = 10
 
         val IMP_BOXES = listOf(ImpBoxScript.EMPTY_BOX, ImpBoxScript.FULL_BOX, ImpBoxScript.HALF_BOX)
-        val MAZE = CoordGrid(2591, 4319, 0)
-        val ZANARIS = CoordGrid(2427, 4446, 0)
     }
 }

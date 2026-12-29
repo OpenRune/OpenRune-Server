@@ -166,7 +166,6 @@ constructor(
         // UNVERIFIED: the animation, and that mixing takes 3 ticks (guess; no recording of a mix)
         anim(MIX_SEQ)
         delay(MIX_TICKS)
-        if (row.jar.internalName !in inv || meat !in inv) return
         val mixed =
             player.invTransaction(inv) {
                 val target = select(inv)

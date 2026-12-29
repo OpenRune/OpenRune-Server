@@ -32,7 +32,9 @@ class JarGeneratorTest {
     fun `the last charges turn the generator into one jar even in a full inventory`() {
         val f = fixture(used = 97)
         f.fill()
-        repeat(2) { makeImplingJar(f) }
+        makeImplingJar(f)
+        f.player.inv[1] = null
+        makeImplingJar(f)
         assertMade(f, jars = 1, generators = 0, used = 0)
     }
 

@@ -23,7 +23,9 @@ class ElnockTest {
         f.run(elnock, "giveSpareEquipment")
         assertEquals(20, f.player.inv.objs.count { it != null })
         f.player.inv[8] = null
-        repeat(2) { f.run(elnock, "giveSpareEquipment") }
+        f.run(elnock, "giveSpareEquipment")
+        for (slot in 9..17) f.player.inv[slot] = null
+        f.run(elnock, "giveSpareEquipment")
         assertEquals(1L, f.total(ImplingScript.NET))
         assertEquals(7L, f.total(JAR))
         assertEquals(1L, f.total(ElnockScript.IMPLING_SCROLL))
@@ -57,6 +59,10 @@ class ElnockTest {
         f.player.inv[1] = null
         f.run(elnock, "sellJars", 2)
         assertSold(f, jars = 2, coins = 0)
+        for (slot in 2..10) f.player.inv[slot] = null
+        f.player.inv[2] = InvObj(COINS, 16_000)
+        f.run(elnock, "sellJars", 8)
+        assertSold(f, jars = 10, coins = 0)
     }
 
     @Test

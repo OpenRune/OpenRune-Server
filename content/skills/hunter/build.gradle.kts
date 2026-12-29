@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.content.other.treasureTrails)
     implementation(projects.content.quest)
+    implementation(projects.content.travel.mapTransports)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)

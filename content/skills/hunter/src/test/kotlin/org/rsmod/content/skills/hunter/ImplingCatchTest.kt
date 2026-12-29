@@ -48,6 +48,7 @@ class ImplingCatchTest {
         f.player.inv[1] = InvObj(ImplingScript.IMPLING_JAR, 1)
         catch()
         f.finish()
+        f.player.actionDelay = 0
         catch()
         f.finish()
         assertEquals(1L, f.total(JAR))

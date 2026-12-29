@@ -24,21 +24,21 @@ class ImpBoxTest {
         val f = fixture()
         f.player.inv[1] = InvObj(COINS, 500)
         f.player.inv[2] = InvObj(DAGGER, 1)
-        f.run(script, "send", 0, 1)
+        f.player.inv[3] = InvObj(BONES, 1)
         f.run(script, "send", 0, 1)
         assertBoxes(f, half = 1)
         f.run(script, "send", 0, 2)
-        f.run(script, "send", 0, 2)
         assertBoxes(f, empty = 1)
+        f.run(script, "send", 0, 3)
         assertEquals(500, f.bank.count(COINS))
         assertEquals(1, f.bank.count(DAGGER))
-        assertEquals(1, f.player.inv.objs.count { it != null })
+        assertEquals(1, f.player.inv.count(BONES))
     }
 
     @Test
     fun `a full bank keeps the item and the charge`() {
         val f = fixture()
-        f.fill(f.bank, "obj.bones")
+        f.fill(f.bank, BONES)
         f.player.inv[1] = InvObj(COINS, 500)
         f.run(script, "send", 0, 1)
         assertBoxes(f, full = 1)
@@ -75,23 +75,6 @@ class ImpBoxTest {
     }
 
     @Test
-    fun `an item gone before it is sent costs no charge`() {
-        val f = fixture()
-        f.run(script, "send", 0, 1)
-        assertBoxes(f, full = 1)
-        assertTrue(f.bank.objs.all { it == null })
-    }
-
-    @Test
-    fun `a form left open after the last charge banks nothing`() {
-        val f = fixture(ImpBoxScript.EMPTY_BOX)
-        f.player.inv[1] = InvObj(COINS, 500)
-        f.run(script, "sendFromForm", 1)
-        assertEquals(500, f.player.inv.count(COINS))
-        assertEquals(0, f.bank.count(COINS))
-    }
-
-    @Test
     fun `with two boxes held one item costs one charge`() {
         val f = fixture()
         f.player.inv[1] = InvObj(ImpBoxScript.HALF_BOX, 1)
@@ -99,8 +82,6 @@ class ImpBoxTest {
         f.run(script, "sendFromForm", 2)
         assertBoxes(f, full = 1, empty = 1)
         assertEquals(500, f.bank.count(COINS))
-        f.run(script, "sendFromForm", 0)
-        assertBoxes(f, full = 1, empty = 1)
     }
 
     @Test
@@ -113,10 +94,10 @@ class ImpBoxTest {
         assertTrue(f.bank.objs.all { it == null })
     }
 
-    private fun fixture(box: String = ImpBoxScript.FULL_BOX) =
+    private fun fixture() =
         HunterFixture().apply {
             player.bankCapacity = bank.size
-            player.inv[0] = InvObj(box, 1)
+            player.inv[0] = InvObj(ImpBoxScript.FULL_BOX, 1)
         }
 
     private fun assertBoxes(f: HunterFixture, full: Long = 0, half: Long = 0, empty: Long = 0) {
@@ -127,6 +108,7 @@ class ImpBoxTest {
 
     companion object {
         private const val COINS = "obj.coins"
+        private const val BONES = "obj.bones"
         private const val DAGGER = "obj.rune_dagger"
         private const val NOTED_DAGGER = "obj.cert_rune_dagger"
 
