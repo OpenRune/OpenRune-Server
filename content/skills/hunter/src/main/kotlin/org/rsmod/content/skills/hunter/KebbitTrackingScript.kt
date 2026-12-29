@@ -224,7 +224,7 @@ constructor(
         }
         // UNVERIFIED: the words on a normal world (Leagues capture only)
         mes("You manage to noose a ${area.name} that is hiding in the ${area.spotNoun}.")
-        // UNVERIFIED: the order of the loot on a normal world (Leagues capture only)
+        // UNVERIFIED: the loot's order (Leagues capture only); it falls when there is no room (guess)
         for (obj in area.loot) {
             if (!bones.crush(player, obj) && !pouchHunted(obj)) invAddOrDrop(objRepo, obj)
         }
@@ -298,6 +298,7 @@ constructor(
         const val NOOSE_WAND = "obj.noose_wand"
         const val RING_OF_PURSUIT = "obj.ring_of_pursuit"
         const val PURSUIT_USES = "varp.ring_of_pursuit_uses"
+
         // UNVERIFIED: the four sounds on a normal world (Leagues capture only)
         const val NOOSE_SYNTH = "synth.unarmed_punch"
         const val CATCH_SYNTH = "synth.hunting_noose"
@@ -306,6 +307,7 @@ constructor(
         const val SEARCH_SEQ = "seq.hunting_searching_bushes"
         const val KICK_SEQ = "seq.human_unarmedkick"
         const val PERMILLE = 1000
+
         // UNVERIFIED: the ticks on a normal world (Leagues capture only)
         const val INSPECT_TICKS = 2
         const val HIDDEN = 1
