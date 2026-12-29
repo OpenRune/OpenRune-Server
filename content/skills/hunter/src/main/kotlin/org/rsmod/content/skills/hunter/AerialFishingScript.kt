@@ -7,6 +7,7 @@ import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.enums.HunterEnums.hunter_pearl_shop_prices
+import org.rsmod.api.enums.HunterEnums.hunter_radas_blessing_chances
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
@@ -70,6 +71,8 @@ constructor(
         HunterAerialFishRow.all().sortedByDescending { it.roll }
     private val prices: Map<Int, Int?> =
         hunter_pearl_shop_prices.associate { it.key.id to it.value }
+    private val blessings: Map<Int, Int?> =
+        hunter_radas_blessing_chances.associate { it.key.id to it.value }
 
     override fun ScriptContext.startup() {
         shopOps.costOf(CURRENCY) { type -> prices[type.id] ?: type.cost.coerceAtLeast(1) }
@@ -97,9 +100,13 @@ constructor(
         for (glove in GLOVES) {
             onOpWorn1(glove) { mes("You should speak to Alry to get this removed safely.") }
         }
-        for (fish in fishes) onOpHeldU(KNIFE, fish.fish.internalName) { cut(fish) }
+        for (knife in KNIVES) {
+            for (fish in fishes) onOpHeldU(knife, fish.fish.internalName) { cut(fish) }
+        }
         onPlayerQueueWithArgs<Flight>(RETURN_QUEUE) { land(it.args) }
-        onPlayerQueueWithArgs<HunterAerialFishRow>(CUT_QUEUE) { if (KNIFE in inv) cut(it.args) }
+        onPlayerQueueWithArgs<HunterAerialFishRow>(CUT_QUEUE) {
+            if (KNIVES.any { it in inv }) cut(it.args)
+        }
         onPlayerLogin { if (EMPTY_GLOVE in player.worn) player.wearGlove(BIRD_GLOVE) }
     }
 
@@ -489,7 +496,7 @@ constructor(
     internal fun pearlChance(skill: Int): Int = (100 - (skill - 10) * 38 / 59).coerceAtLeast(1)
 
     private fun ProtectedAccess.rollExtra(caught: String, flakes: Boolean): Int {
-        val blessing = RADAS_BLESSINGS.entries.firstOrNull { it.key in player.worn }?.value ?: 0
+        val blessing = player.worn.firstNotNullOfOrNull { obj -> obj?.let { blessings[it.id] } } ?: 0
         val flakesChance = if (flakes) SPIRIT_FLAKES_CHANCE else 0
         val chance = flakesChance + blessing
         if (chance == 0 || inv.isFull()) return 0
@@ -544,7 +551,7 @@ constructor(
         const val EMPTY_GLOVE = "obj.aerial_fishing_gloves_no_bird"
         val GLOVES = listOf(BIRD_GLOVE, EMPTY_GLOVE)
         val HAND_SLOTS = listOf(Wearpos.RightHand.slot, Wearpos.LeftHand.slot, Wearpos.Hands.slot)
-        const val KNIFE = "obj.knife"
+        val KNIVES = listOf("obj.knife", "obj.fletching_knife")
         const val KING_WORM = "obj.king_worm"
         const val FISH_OFFCUTS = "obj.brut_fish_cuts"
         val OFFCUTS = listOf(FISH_OFFCUTS, "obj.sailing_fine_fish_offcuts")
@@ -556,13 +563,6 @@ constructor(
             "The cormorant is about to eat a strange tench before you quickly yank it out of " +
                 "its mouth."
         const val SPIRIT_FLAKES = "obj.spirit_flakes"
-        val RADAS_BLESSINGS =
-            mapOf(
-                "obj.zeah_blessing_elite" to 8,
-                "obj.zeah_blessing_hard" to 6,
-                "obj.zeah_blessing_medium" to 4,
-                "obj.zeah_blessing_easy" to 2,
-            )
         const val WHOLE_FISH_TOGGLE = "varbit.aerial_fishing_whole_fish_toggle"
         const val WHOLE_FISH_PAID = "varbit.aerial_fishing_whole_fish_toggle_paid"
         const val OFFCUT_CATCHES = "varp.aerial_fishing_offcut_catches"

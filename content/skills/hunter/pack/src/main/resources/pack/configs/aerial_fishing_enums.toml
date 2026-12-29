@@ -14,3 +14,15 @@ valueType = "INT"
 "obj.trawler_reward_legs" = 50
 "obj.trawler_reward_boots" = 50
 "obj.shark_lure_pack" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.hunter_radas_blessing_chances"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.zeah_blessing_easy" = 2
+"obj.zeah_blessing_medium" = 4
+"obj.zeah_blessing_hard" = 6
+"obj.zeah_blessing_elite" = 8

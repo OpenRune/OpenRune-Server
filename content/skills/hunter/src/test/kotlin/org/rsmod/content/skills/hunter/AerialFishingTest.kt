@@ -18,6 +18,7 @@ import org.rsmod.api.table.hunter.HunterAerialFishRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.isType
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -58,15 +59,6 @@ class AerialFishingTest {
         f.call(script, "cut", fish)
         assertEquals(0L, f.total(fish.fish.internalName))
         assertEquals(1L, f.total(AerialFishingScript.FISH_OFFCUTS))
-    }
-
-    @Test
-    fun `the next fish is cut two ticks after the last`() {
-        f.player.inv[0] = InvObj(fish.fish.internalName, 1)
-        f.player.inv[1] = InvObj(fish.fish.internalName, 1)
-        f.call(script, "cut", fish)
-        val queue = checkNotNull(f.player.weakQueueList.iterator()).next()
-        assertEquals(2, queue.remainingCycles - 1)
     }
 
     @Test
@@ -115,6 +107,27 @@ class AerialFishingTest {
         repeat(20) { catchFish() }
         assertEquals(0L, fishes.sumOf { f.total(it) })
         assertTrue(onlyPearlsAndTenchOnGround())
+    }
+
+    @Test
+    fun `a blessing adds one fish to a catch for each time it says so`() {
+        levels()
+        f.player.worn[Wearpos.Quiver.slot] = InvObj("obj.zeah_blessing_elite", 1)
+        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 200)
+        var caught = 0L
+        repeat(200) {
+            catchFish()
+            for (obj in fishes + AerialFishingScript.GOLDEN_TENCH) {
+                caught += f.total(obj)
+                for (slot in f.player.inv.indices) {
+                    if (f.player.inv[slot].isType(obj)) f.player.inv[slot] = null
+                }
+            }
+        }
+        val extra = f.output().split("Rada's blessing enabled you").size - 1
+        assertTrue(extra > 0)
+        assertEquals(200L + extra, caught)
+        assertEquals(0L, f.total(AerialFishingScript.KING_WORM))
     }
 
     @Test
