@@ -8,6 +8,7 @@ fishing_catch=65527
 
 [gamevals.enum]
 tackle_box_storable=65472
+fishing_extra_fish_chances=65436
 
 [gamevals.dbrow]
 fishing_raw_shrimps =63220

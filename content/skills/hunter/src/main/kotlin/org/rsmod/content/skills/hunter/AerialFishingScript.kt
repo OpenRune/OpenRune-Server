@@ -10,8 +10,8 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.toDropList
-import org.rsmod.api.enums.HunterEnums.hunter_pearl_shop_prices
-import org.rsmod.api.enums.HunterEnums.hunter_radas_blessing_chances
+import org.rsmod.api.enums.NamedEnums.aerial_fishing_shop_prices
+import org.rsmod.api.enums.NamedEnums.fishing_extra_fish_chances
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
@@ -78,9 +78,9 @@ constructor(
         HunterAerialFishRow.all().sortedByDescending { it.roll }
     private val bluegill = HunterAerialFishRow.getRow("dbrow.hunter_aerial_fish_bluegill")
     private val prices: Map<Int, Int?> =
-        hunter_pearl_shop_prices.associate { it.key.id to it.value }
-    private val blessings: Map<Int, Int?> =
-        hunter_radas_blessing_chances.associate { it.key.id to it.value }
+        aerial_fishing_shop_prices.associate { it.key.id to it.value }
+    private val extraFishChances: Map<String, Int> =
+        fishing_extra_fish_chances.filterValuesNotNull().associate { it.key.internalName to it.value }
 
     override fun ScriptContext.startup() {
         shopOps.costOf(CURRENCY) { type -> prices[type.id] ?: type.cost.coerceAtLeast(1) }
@@ -398,8 +398,8 @@ constructor(
         faceEntitySquare(spot)
         player.wearGlove(EMPTY_GLOVE)
         val frenzied = spot.isVisType(FRENZIED_SPOT)
-        val returned = fly(spot.coords)
-        val ticks = if (frenzied) FRENZY_CATCH_TICKS else returned / CLIENT_CYCLES_PER_TICK
+        val back = fly(spot.coords)
+        val ticks = if (frenzied) FRENZY_CATCH_TICKS else back.serverCycles - 1
         player.queue(RETURN_QUEUE, ticks, Flight(spot.uid, spot.coords, frenzied))
     }
 
@@ -413,13 +413,12 @@ constructor(
             else -> null
         }
 
-    private fun ProtectedAccess.fly(spot: CoordGrid): Int {
+    private fun ProtectedAccess.fly(spot: CoordGrid): ProjAnim {
         // UNVERIFIED: flights other than of 3, 4 and 7 tiles (the formula of those recorded).
         val tiles = (player.coords.chebyshevDistance(spot) - 1).coerceAtLeast(0)
         val flight = tiles * FLIGHT_TILE_CYCLES
         val arrival = FLIGHT_START + flight
         val departure = arrival + FLIGHT_TURN
-        val returned = departure + flight
         spotanim("spotanim.aerial_fishing_launch", height = GLOVE_HEIGHT)
         val out =
             ProjAnim(
@@ -442,18 +441,18 @@ constructor(
             spot,
             delay = arrival - SPLASH_LEAD,
         )
-        worldRepo.projAnim(
+        val back =
             out.copy(
                 startHeight = 0,
                 endHeight = GLOVE_HEIGHT,
                 startTime = departure,
-                endTime = returned,
+                endTime = departure + flight,
                 targetIndex = -(player.slotId + 1),
                 startCoord = spot,
                 endCoord = player.coords,
             )
-        )
-        return returned
+        worldRepo.projAnim(back)
+        return back
     }
 
     private fun ProtectedAccess.land(flight: Flight) {
@@ -550,8 +549,8 @@ constructor(
     internal fun pearlChance(skill: Int): Int = (100 - (skill - 10) * 38 / 59).coerceAtLeast(1)
 
     private fun ProtectedAccess.rollExtra(caught: SkillingProduct, flakes: Boolean): Int {
-        val blessing = player.worn.firstNotNullOfOrNull { obj -> obj?.let { blessings[it.id] } } ?: 0
-        val flakesChance = if (flakes) SPIRIT_FLAKES_CHANCE else 0
+        val blessing = extraFishChances.entries.firstOrNull { it.key in player.worn }?.value ?: 0
+        val flakesChance = if (flakes) extraFishChances.getValue(SPIRIT_FLAKES) else 0
         val chance = flakesChance + blessing
         if (chance == 0 || inv.isFull()) return 0
         val roll = random.of(100)
@@ -647,7 +646,6 @@ constructor(
             )
         const val SPOT_MIN_TICKS = 10
         const val SPOT_MAX_TICKS = 19
-        const val CLIENT_CYCLES_PER_TICK = 30
         const val GLOVE_HEIGHT = 150
         const val FLIGHT_ANGLE = 10
         const val FLIGHT_START = 24
@@ -666,7 +664,6 @@ constructor(
         const val FRENZY_CATCH_TICKS = 3
         const val TENCH_PEARLS = 100
         const val WHOLE_FISH_COST = 20
-        const val SPIRIT_FLAKES_CHANCE = 50
         const val OFFCUT_CATCHES_MIN = 3
         const val OFFCUT_CATCHES_MAX = 4
 
