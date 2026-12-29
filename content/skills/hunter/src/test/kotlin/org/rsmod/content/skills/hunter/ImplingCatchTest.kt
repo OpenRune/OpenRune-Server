@@ -24,7 +24,7 @@ class ImplingCatchTest {
     private val registry = ObjRegistry(ZoneUpdateMap())
     private val f = HunterFixture()
     private val script =
-        ImplingScript(mockk(relaxed = true), ImplingLootScript(ObjRepository(MapClock(100), registry)), WorldQueueList())
+        ImplingScript(mockk(relaxed = true), ImplingLootScript(ObjRepository(MapClock(100), registry), HunterLootTracker()), WorldQueueList())
     private var caught = false
     private val npc =
         mockk<Npc>(relaxed = true) {

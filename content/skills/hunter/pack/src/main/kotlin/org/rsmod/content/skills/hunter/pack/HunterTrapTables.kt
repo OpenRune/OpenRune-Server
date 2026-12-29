@@ -200,6 +200,25 @@ object HunterTrapCreaturesTable {
             approachSeq = "seq.bird_landontrap",
         )
 
+    private fun imp(row: String, npc: String, respawnTicks: Int) =
+        Row(
+            row = row,
+            trap = MAGIC_BOX,
+            name = "imp",
+            npcs = listOf(npc),
+            level = 71,
+            xpTenths = 4500,
+            trappingLocs = listOf("loc.hunting_imptrap_trapping"),
+            fullLoc = "loc.hunting_imptrap_full",
+            loot = listOf(Triple("obj.magic_imp_box_full", 1, 1)),
+            low = 0,
+            high = 197,
+            respawnTicks = respawnTicks,
+            approachSeq = "seq.hunting_imp_caught",
+            caughtText = "You've caught an imp.",
+            bait = listOf("obj.red_bead", "obj.yellow_bead", "obj.black_bead", "obj.white_bead"),
+        )
+
     private fun boxed(
         row: String,
         name: String,
@@ -343,23 +362,8 @@ object HunterTrapCreaturesTable {
                 "loc.hunting_boxtrap_full_letvek",
                 "obj.letvek", -78, 228, RESPAWN, "seq.npc_letvek_approach", "seq.npc_letvek_backoff", quest = "quest_bloodmoonrises",
             ),
-            Row(
-                row = "dbrow.hunter_trap_creature_imp",
-                trap = MAGIC_BOX,
-                name = "imp",
-                npcs = listOf("npc.imp", "npc.godwars_ancient_imp"),
-                level = 71,
-                xpTenths = 4500,
-                trappingLocs = listOf("loc.hunting_imptrap_trapping"),
-                fullLoc = "loc.hunting_imptrap_full",
-                loot = listOf(Triple("obj.magic_imp_box_full", 1, 1)),
-                low = 0,
-                high = 197,
-                respawnTicks = 50,
-                approachSeq = "seq.hunting_imp_caught",
-                caughtText = "You've caught an imp.",
-                bait = listOf("obj.red_bead", "obj.yellow_bead", "obj.black_bead", "obj.white_bead"),
-            ),
+            imp("dbrow.hunter_trap_creature_imp", "npc.imp", respawnTicks = 50),
+            imp("dbrow.hunter_trap_creature_godwars_imp", "npc.godwars_ancient_imp", respawnTicks = 60),
             Row(
                 row = "dbrow.hunter_trap_creature_white_rabbit",
                 trap = RABBIT_SNARE,

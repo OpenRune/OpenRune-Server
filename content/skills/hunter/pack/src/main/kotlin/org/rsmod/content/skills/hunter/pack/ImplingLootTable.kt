@@ -339,6 +339,21 @@ object ImplingLootTable {
                 )
             }
 
+            row("dbrow.impling_loot_lucky") {
+                columnRSCM(JAR, "obj.ii_captured_impling_11")
+                columnRSCM(NPC, "npc.ii_impling_type_11")
+                column(
+                    LOOT,
+                    loot(
+                        drop(MAIN, "obj.trail_reward_casket_easy", 1, 1, false, 1, 5),
+                        drop(MAIN, "obj.trail_reward_casket_medium", 1, 1, false, 1, 5),
+                        drop(MAIN, "obj.trail_reward_casket_hard", 1, 1, false, 1, 5),
+                        drop(MAIN, "obj.trail_reward_casket_elite", 1, 1, false, 1, 5),
+                        drop(MAIN, "obj.trail_reward_casket_master", 1, 1, false, 1, 5),
+                    ),
+                )
+            }
+
             row("dbrow.impling_loot_crystal") {
                 columnRSCM(JAR, "obj.ii_captured_impling_12")
                 columnRSCM(NPC, "npc.ii_impling_type_12_johnny")

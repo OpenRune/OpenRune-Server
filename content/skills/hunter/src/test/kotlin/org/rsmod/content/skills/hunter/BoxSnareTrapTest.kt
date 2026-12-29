@@ -74,7 +74,7 @@ class BoxSnareTrapTest {
     @Test
     fun `a full magic box checked twice gives one imp and no box back`() {
         val box = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").single { it.consumed }
-        val imp = box.creatures.single()
+        val imp = box.creatures.first()
         traps[tile] =
             HunterTrapScript.Trap(f.player.uid, box, tile, LocInfo(0, tile, LocEntity(0)), HunterTrapScript.TrapState.Full, imp, 100)
         f.run(script, "check", tile)

@@ -8,7 +8,6 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.droptable.ClueTier
-import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
@@ -17,6 +16,7 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.table.ImplingLootRow
 import org.rsmod.api.table.hunter.HunterImplingRulesRow
+import org.rsmod.content.other.treasuretrails.CasketRoll.rollCasket
 import org.rsmod.content.other.treasuretrails.TrailTiers
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.plugin.scripts.PluginScript
@@ -30,6 +30,7 @@ data class ImplingDrop(
     internal val num: Int,
     internal val den: Int,
     internal val clue: ClueTier? = null,
+    internal val casket: Int? = null,
 ) {
     internal val isNothing: Boolean get() = obj == null
 
@@ -52,7 +53,9 @@ data class ImplingLootTable(
 }
 
 @Singleton
-class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
+class ImplingLootScript
+@Inject
+constructor(private val objRepo: ObjRepository, private val lootTracker: HunterLootTracker) : PluginScript() {
     private val tables: Map<String, ImplingLootTable> =
         ImplingLootRow.all().associate { it.jar.internalName to table(it) }
 
@@ -106,27 +109,23 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
     internal fun ProtectedAccess.rollJar(jar: String): List<ImplingDrop> {
         val table = tables[jar] ?: return emptyList()
         val mm2 = QuestRequirements.hasCompleted(player, MONKEY_MADNESS_II)
-        return roll(table, mm2Complete = mm2) { bound -> random.of(bound) }
-    }
-
-    private var lootTrackerEventId: Int = 0
-
-    internal fun ProtectedAccess.give(drops: List<ImplingDrop>, from: NpcServerType) {
-        val eventId = nextLootTrackerEventId()
-        ClientScripts.lootTrackerAddNpcSource(player, from.id, eventId, LOOT_SOURCE)
-        for (drop in drops) {
-            val obj = checkNotNull(drop.obj)
-            val given = if (drop.clue == null) obj else ClueScrollDrops.resolve(player, drop.clue) ?: continue
-            val count = if (drop.max > drop.min) random.of(drop.min, drop.max) else drop.min
-            val type = if (drop.noted) ocCert(given) else checkNotNull(ServerCacheManager.getItem(given.asRSCM(RSCMType.OBJ)))
-            invAddOrDropType(objRepo, type, count)
-            ClientScripts.lootTrackerAddLoot(player, from.id, eventId, type.id, count)
+        return roll(table, mm2Complete = mm2) { bound -> random.of(bound) }.flatMap { drop ->
+            if (drop.casket == null) listOf(drop)
+            else rollCasket(drop.casket).map { ImplingDrop(it.obj, it.count, it.count, false, 1, 1) }
         }
     }
 
-    private fun nextLootTrackerEventId(): Int {
-        lootTrackerEventId = if (lootTrackerEventId == Int.MAX_VALUE) 1 else lootTrackerEventId + 1
-        return lootTrackerEventId
+    internal fun ProtectedAccess.give(drops: List<ImplingDrop>, from: NpcServerType) {
+        val given = mutableListOf<Pair<Int, Int>>()
+        for (drop in drops) {
+            val obj = checkNotNull(drop.obj)
+            val name = if (drop.clue == null) obj else ClueScrollDrops.resolve(player, drop.clue) ?: continue
+            val count = if (drop.max > drop.min) random.of(drop.min, drop.max) else drop.min
+            val type = if (drop.noted) ocCert(name) else checkNotNull(ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)))
+            invAddOrDropType(objRepo, type, count)
+            given += type.id to count
+        }
+        lootTracker.trackNpc(player, from.id, LOOT_SOURCE, given)
     }
 
     internal companion object {
@@ -145,7 +144,16 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
             val drops =
                 row.loot.groupBy({ it.t0 }) { (_, obj, min, max, noted, num, den) ->
                     val tier = CLUE_NAME.matchEntire(obj.name.lowercase())?.groupValues?.get(1)
-                    ImplingDrop(obj.internalName, min, max, noted, num, den, tier?.let(ClueTier::parse))
+                    ImplingDrop(
+                        obj = obj.internalName,
+                        min = min,
+                        max = max,
+                        noted = noted,
+                        num = num,
+                        den = den,
+                        clue = tier?.let(ClueTier::parse),
+                        casket = TrailTiers.casketDifficulty(obj),
+                    )
                 }
             val nothing = listOfNotNull(row.nothingRate?.let { ImplingDrop.nothing(1, it) })
             return ImplingLootTable(

@@ -1,7 +1,10 @@
 package org.rsmod.content.skills.hunter
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -17,7 +20,7 @@ import org.rsmod.game.inv.InvObj
 @ResourceLock("ServerCacheManager")
 class ImplingJarTest {
     private val registry = ObjRegistry(ZoneUpdateMap())
-    private val script = ImplingLootScript(ObjRepository(MapClock(100), registry))
+    private val script = ImplingLootScript(ObjRepository(MapClock(100), registry), HunterLootTracker())
 
     @Test
     fun `one jar looted twice gives loot once`() {
@@ -37,6 +40,30 @@ class ImplingJarTest {
         f.fill()
         f.run(script, "loot", 0, JAR)
         assertEquals(1L, f.total(JAR))
+    }
+
+    @Test
+    fun `one lucky jar looted twice gives one casket roll once`() {
+        val f = HunterFixture()
+        f.player.inv[0] = InvObj(LUCKY_JAR, 1)
+        f.run(script, "loot", 0, LUCKY_JAR)
+        val after = f.player.inv.objs.toList()
+        assertEquals(0L, f.total(LUCKY_JAR))
+        assertTrue(after.any { it != null && it.id != ImplingScript.IMPLING_JAR.asRSCM(RSCMType.OBJ) })
+        f.run(script, "loot", 0, LUCKY_JAR)
+        assertEquals(after, f.player.inv.objs.toList())
+        assertEquals(0, registry.findAll(f.player.coords).count())
+    }
+
+    @Test
+    fun `a full inventory keeps the lucky jar and drops nothing`() {
+        val f = HunterFixture()
+        f.player.inv[0] = InvObj(LUCKY_JAR, 1)
+        f.fill()
+        val before = f.player.inv.objs.toList()
+        f.run(script, "loot", 0, LUCKY_JAR)
+        assertEquals(before, f.player.inv.objs.toList())
+        assertEquals(0, registry.findAll(f.player.coords).count())
     }
 
     @Test
@@ -76,6 +103,7 @@ class ImplingJarTest {
 
     companion object {
         private const val JAR = "obj.ii_captured_impling_1"
+        private const val LUCKY_JAR = "obj.ii_captured_impling_11"
         private const val EASY_CLUE = "obj.trail_clue_easy_simple001"
         private const val COINS = "obj.coins"
 

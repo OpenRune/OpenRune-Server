@@ -57,6 +57,7 @@ impling_type_dragon = 60161
 impling_type_lucky = 60162
 hunter_trap_magic_box = 63342
 hunter_trap_creature_imp = 63429
+hunter_trap_creature_godwars_imp = -1
 hunter_butterfly_ruby_harvest = 60281
 hunter_butterfly_sapphire_glacialis = 60282
 hunter_butterfly_snowy_knight = 60283
@@ -75,6 +76,7 @@ impling_loot_magpie = 63389
 impling_loot_ninja = 63388
 impling_loot_dragon = 63387
 impling_loot_crystal = 63386
+impling_loot_lucky = -1
 
 [gamevals.timer]
 hunter_traps = 436
@@ -104,3 +106,4 @@ hunter_trap_soft_ground = 32745
 hunter_trap_bank = 32697
 hunter_trap_wall_safes = 32695
 hunter_trap_no_trap = 32696
+hunter_trap_puro_puro = -1
