@@ -89,6 +89,7 @@ class EnchantedBoltGateTest {
                 playerInteractions = mockk(relaxed = true),
                 playerTInteractions = mockk(relaxed = true),
                 pvpPlayerHitHooks = emptySet(),
+                xpMods = mockk(relaxed = true),
                 enchantedBolts = bolts,
             )
 

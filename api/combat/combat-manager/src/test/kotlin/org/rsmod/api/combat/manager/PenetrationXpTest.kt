@@ -2,6 +2,7 @@ package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.InventoryServerType
+import io.mockk.every
 import io.mockk.mockk
 import java.nio.file.Files
 import java.nio.file.Path
@@ -17,6 +18,7 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.CombatStance
 import org.rsmod.api.player.events.AttackKind
 import org.rsmod.api.player.events.PlayerAttackEvents
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -81,6 +83,7 @@ class PenetrationXpTest {
                 hitpoints = 50
                 combatXpMultiplier = 1000
             }
+        val xpMods = mockk<XpModifiers> { every { get(any(), any()) } returns 1.0 }
         val manager =
             PlayerAttackManager(
                 random = mockk(relaxed = true),
@@ -95,6 +98,7 @@ class PenetrationXpTest {
                 playerInteractions = mockk(relaxed = true),
                 playerTInteractions = mockk(relaxed = true),
                 pvpPlayerHitHooks = emptySet(),
+                xpMods = xpMods,
                 enchantedBolts = mockk(relaxed = true),
             )
 

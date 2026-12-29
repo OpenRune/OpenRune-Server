@@ -253,6 +253,7 @@ class AttackPrepareAccuracyTest {
                 playerInteractions = mockk(relaxed = true),
                 playerTInteractions = mockk(relaxed = true),
                 pvpPlayerHitHooks = emptySet(),
+                xpMods = mockk(relaxed = true),
                 enchantedBolts = mockk(relaxed = true),
             )
 
