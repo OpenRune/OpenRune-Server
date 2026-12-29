@@ -14,6 +14,7 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.table.InstanceSettingsRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.MapClock
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -150,7 +151,7 @@ internal class InstanceCreateScript @Inject constructor(
     }
 
     private suspend fun ProtectedAccess.showCreateDialogue(key: String, spec: InstanceSpec) {
-        val fee = "%,d".format(spec.fee)
+        val fee = spec.fee.formatAmount
         mes("<col=8f0000>Instance Setup:</col> ${spec.bossName}")
         mes("Recommended Combat: ${spec.recommendedCombat ?: "-"}+ | Team Size: ${spec.teamSize}")
 
