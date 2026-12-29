@@ -39665,6 +39665,7 @@ inherit = "obj.piscarilius_stolen_pendant"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39673,6 +39674,7 @@ inherit = "obj.piscarilius_stolen_ring"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39681,6 +39683,7 @@ inherit = "obj.piscarilius_stolen_circlet"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39689,6 +39692,7 @@ inherit = "obj.piscarilius_stolen_heirloom"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39697,6 +39701,7 @@ inherit = "obj.piscarilius_stolen_box"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
