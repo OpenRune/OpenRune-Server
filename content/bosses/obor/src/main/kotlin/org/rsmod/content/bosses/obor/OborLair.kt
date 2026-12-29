@@ -100,33 +100,36 @@ constructor(
         val down = coords.z > rocks.coords.z
         faceSquare(rocks.coords)
         delay(1)
-        if (down) {
-            spam("You climb into the pit.")
-            slide(CLIMB_DOWN_ANIM, -CLIMB_TILES)
-            lairBoss()?.apPlayer2(player, aiPlayerInteractions)
-        } else {
-            spam("You climb out of the pit.")
-            // UNVERIFIED: the animation for climbing out.
-            slide(CLIMB_UP_ANIM, CLIMB_TILES)
-            lairBoss()?.let { boss ->
-                boss.clearInteraction()
-                boss.resetMode()
-            }
-        }
-        delay(CLIMB_TICKS)
+        soundSynth("synth.climbing_loop", loops = 3)
+        if (down) climbDown() else climbUp()
     }
 
-    private fun ProtectedAccess.slide(seq: String, dz: Int) {
-        anim(seq, delay = CLIMB_START_CYCLES)
-        soundSynth("synth.climbing_loop", loops = 3)
+    private suspend fun ProtectedAccess.climbDown() {
+        spam("You climb into the pit.")
+        anim("seq.death_human_climbing_down", delay = CLIMB_START_CYCLES)
         exactMove(
             start = coords,
-            end = coords.translateZ(dz),
+            end = coords.translateZ(-CLIMB_TILES),
             delay1 = CLIMB_START_CYCLES,
             delay2 = CLIMB_END_CYCLES,
             dir = constants.em_face_north,
             teleportType = TeleportType.Exempt,
         )
+        lairBoss()?.apPlayer2(player, aiPlayerInteractions)
+        delay(CLIMB_DOWN_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.climbUp() {
+        spam("You climb out of the pit.")
+        lairBoss()?.let { boss ->
+            boss.clearInteraction()
+            boss.resetMode()
+        }
+        val top = coords.translateZ(CLIMB_TILES)
+        teleport(coords.translateZ(1), TeleportType.Exempt)
+        delay(1)
+        teleport(top, TeleportType.Exempt)
+        delay(1)
     }
 
     private fun ProtectedAccess.lairBoss(): Npc? {
@@ -150,11 +153,9 @@ constructor(
         private const val FADE_BLACK = 0
         private const val FADE_CYCLES = 50
 
-        private const val CLIMB_DOWN_ANIM = "seq.death_human_climbing_down"
-        private const val CLIMB_UP_ANIM = "seq.human_climbing"
         private const val CLIMB_TILES = 3
         private const val CLIMB_START_CYCLES = 10
         private const val CLIMB_END_CYCLES = 90
-        private const val CLIMB_TICKS = 3
+        private const val CLIMB_DOWN_TICKS = 3
     }
 }
