@@ -383,8 +383,10 @@ sealed interface Effect {
     data class Knockback(val anim: String, val within: Area) : Effect
 
     /**
-     * Slides the target up to [tiles] tiles straight away from the caster's centre, stopping at the
-     * first blocked step, and holds them for [stunTicks]. [anim] plays even when they cannot move.
+     * Slides the target up to [tiles] tiles away from the caster's centre tile, diagonally unless
+     * they share a row or column with it. Even-sized casters use the north-east of their middle four
+     * tiles. Stops at the first blocked step and holds the target for [stunTicks]. [anim] plays even
+     * when they cannot move.
      * The slide runs between client cycles [startCycle] and [endCycle].
      */
     data class PushBack(
