@@ -17,7 +17,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.subjectPronoun
 import org.rsmod.api.player.vars.intVarBit
@@ -578,7 +577,8 @@ constructor(
         val step = if (dest.z > start.z) 1 else -1
         if (coords != start) {
             if (!walkOnto(start.translate(0, -step))) return
-            forcedWalk(start, crossTiles = 1)
+            teleport(start, TeleportType.Exempt)
+            delay(1)
         }
         exactMove(start, dest, CLIMB_STEP_DELAY, CLIMB_CROSS_DELAY, if (step > 0) FACE_NORTH else FACE_SOUTH, TeleportType.Exempt)
         anim(CLIMB_SEQ, delay = CLIMB_STEP_DELAY)
