@@ -41,8 +41,7 @@ constructor(private val worldRepo: WorldRepository, transports: MapTransportTabl
             return
         }
         if (IMP_BOXES.any { it in inv }) {
-            // UNVERIFIED: the words in this game (RuneScape's wiki has them)
-            mes(
+            mesbox(
                 "Something prevents you from entering. You think the portal is offended by your imp boxes. They're " +
                     "not popular on imp and impling planes."
             )
