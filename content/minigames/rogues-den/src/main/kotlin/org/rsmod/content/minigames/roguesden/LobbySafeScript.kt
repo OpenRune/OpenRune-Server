@@ -45,7 +45,7 @@ constructor(
             mes("You need a Thieving level of $LEVEL to crack this safe.")
             return
         }
-        faceLoc(safe)
+        faceSafe(safe)
         mes("You start cracking the safe.", ChatType.Spam)
         workOnSafe()
         delay(FIRST_ATTEMPT_TICKS)

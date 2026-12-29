@@ -39,7 +39,7 @@ constructor(
         table: RSDropTable<Player, DropRollItem>,
     ) {
         arriveDelay()
-        faceLoc(safe)
+        faceSafe(safe)
         delay(1)
         spam("You start cracking the safe.")
         workOnSafe()
