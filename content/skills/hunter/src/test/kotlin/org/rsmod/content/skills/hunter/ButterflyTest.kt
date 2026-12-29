@@ -156,6 +156,30 @@ class ButterflyTest {
         assertEquals(50, bystander.stat(stat))
     }
 
+    @Test
+    fun `a snowy knight released or shared too soon keeps its jar`() {
+        val knight = HunterButterfliesRow.getRow("dbrow.hunter_butterfly_snowy_knight")
+        val full = knight.jar.internalName
+        val target = HunterFixture().player
+        VarPlayerIntMapSetter.set(target, ButterflyScript.ACCEPT_AID, 1)
+        val nearby = f.field<PlayerRepository>(script, "playerRepo")
+        every { nearby.findAll(any(), any()) } answers { emptySequence() }
+        val areas = f.field<AreaChecker>(script, "areas")
+        every { areas.inArea("area.multiway", any()) } returns true
+        for (slot in 0 until 3) f.player.inv[slot] = InvObj(full, 1)
+        f.call(script, "release", knight)
+        f.player.currentMapClock += knight.potionDelay - 1
+        f.call(script, "release", knight)
+        f.call(script, "share", target, knight)
+        assertEquals(2L, f.total(full))
+        assertEquals(1L, f.total(ButterflyScript.BUTTERFLY_JAR))
+        f.player.currentMapClock++
+        f.call(script, "share", target, knight)
+        f.call(script, "release", knight)
+        assertEquals(1L, f.total(full))
+        assertEquals(2L, f.total(ButterflyScript.BUTTERFLY_JAR))
+    }
+
     companion object {
         @JvmStatic
         @BeforeAll

@@ -129,8 +129,15 @@ constructor(
         return rollChance(low, high)
     }
 
+    private fun ProtectedAccess.emptyJar(row: HunterButterfliesRow): Boolean {
+        if (row.potionDelay > 0 && !ConsumableDelayState.canConsume(this, ConsumableType.POTION)) return false
+        if (invReplace(inv, row.jar.internalName, 1, BUTTERFLY_JAR).failure) return false
+        ConsumableDelayState.recordConsumption(this, ConsumableType.POTION, consumeDelay = row.potionDelay, combatDelay = 0)
+        return true
+    }
+
     internal fun ProtectedAccess.release(row: HunterButterfliesRow) {
-        if (invReplace(inv, row.jar.internalName, 1, BUTTERFLY_JAR).failure) return
+        if (!emptyJar(row)) return
         openJar(row)
         player.applyEffect(row)
         // UNVERIFIED: message wording (guess)
@@ -143,7 +150,8 @@ constructor(
             mes("Nothing interesting happens.")
             return
         }
-        if (invReplace(inv, row.jar.internalName, 1, BUTTERFLY_JAR).failure) return
+        // UNVERIFIED: that a jar used on another player waits for the potions' delay as a release does (guess)
+        if (!emptyJar(row)) return
         openJar(row)
         val others =
             playerRepo

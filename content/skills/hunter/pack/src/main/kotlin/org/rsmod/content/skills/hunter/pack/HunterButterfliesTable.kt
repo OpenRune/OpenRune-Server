@@ -32,6 +32,7 @@ object HunterButterfliesTable {
     const val RELEASE_SPOTANIM = 24
     const val RESPAWN_TICKS = 25
     const val RUN_PERCENT = 26
+    const val POTION_DELAY = 27
 
     const val EFFECT_BOOST = 0
     const val EFFECT_HEAL = 1
@@ -60,9 +61,14 @@ object HunterButterfliesTable {
         val releaseSpotanim: String,
         val respawnTicks: Int = BUTTERFLY_RESPAWN,
         val runPercent: Int = 0,
+        val potionDelay: Int = 0,
     )
 
     private const val BUTTERFLY_RESPAWN = 7
+    private const val SNOWY_KNIGHT_POTION_DELAY = 3
+
+    // UNVERIFIED: that a moth shares the potions' delay (guess from the snowy knight; the closest two moonlight moths recorded are 3 ticks apart)
+    private const val MOTH_POTION_DELAY = 3
 
     // UNVERIFIED: the sunlight and ordinary moonlight moths' respawn (one capture, of the other)
     private const val MOTH_RESPAWN = 11
@@ -89,15 +95,15 @@ object HunterButterfliesTable {
         listOf(
             Row("dbrow.hunter_butterfly_ruby_harvest", "npc.butterfly_ruby", "npc.butterfly_ruby", "obj.butterfly_jar_ruby", "butterfly", 15, 24, BUTTERFLY, EFFECT_BOOST, "stat.attack", 4, 15, 0, "ruby harvest", "obj.hunter_mix_ruby_2dose", "obj.hunter_mix_ruby_1dose", 4, "You catch and release the ruby harvest butterfly.", "spotanim.hunting_butterfly_ruby_out_spot_anim", "spotanim.hunting_butterfly_ruby_out_spot_anim_no_trail"),
             Row("dbrow.hunter_butterfly_sapphire_glacialis", "npc.butterfly_glacialis", "npc.butterfly_glacialis", "obj.butterfly_jar_glacialis", "butterfly", 25, 34, BUTTERFLY, EFFECT_BOOST, "stat.defence", 4, 15, 0, "sapphire glacialis", "obj.hunter_mix_glacialis_2dose", "obj.hunter_mix_glacialis_1dose", 4, "You release the sapphire glacialis butterfly.", "spotanim.hunting_butterfly_glacialis_out_spot_anim", "spotanim.hunting_butterfly_glacialis_out_spot_anim_no_trail"),
-            Row("dbrow.hunter_butterfly_snowy_knight", "npc.butterfly_snowy", "npc.butterfly_snowy", "obj.butterfly_jar_snowy", "butterfly", 35, 44, BUTTERFLY, EFFECT_HEAL, "stat.hitpoints", 15, 0, 0, "snowy knight", "obj.hunter_mix_snowy_2dose", "obj.hunter_mix_snowy_1dose", 8, "You catch and release the snowy knight butterfly.", "spotanim.hunting_butterfly_snowy_out_spot_anim", "spotanim.hunting_butterfly_snowy_out_spot_anim_no_trail"),
+            Row("dbrow.hunter_butterfly_snowy_knight", "npc.butterfly_snowy", "npc.butterfly_snowy", "obj.butterfly_jar_snowy", "butterfly", 35, 44, BUTTERFLY, EFFECT_HEAL, "stat.hitpoints", 15, 0, 0, "snowy knight", "obj.hunter_mix_snowy_2dose", "obj.hunter_mix_snowy_1dose", 8, "You catch and release the snowy knight butterfly.", "spotanim.hunting_butterfly_snowy_out_spot_anim", "spotanim.hunting_butterfly_snowy_out_spot_anim_no_trail", potionDelay = SNOWY_KNIGHT_POTION_DELAY),
             // UNVERIFIED: its line (guess from those of the ruby harvest and the snowy knight)
             Row("dbrow.hunter_butterfly_black_warlock", "npc.butterfly_warlock", "npc.butterfly_warlock", "obj.butterfly_jar_warlock", "butterfly", 45, 54, BUTTERFLY, EFFECT_BOOST, "stat.strength", 4, 15, 0, "black warlock", "obj.hunter_mix_warlock_2dose", "obj.hunter_mix_warlock_1dose", 4, "You catch and release the black warlock butterfly.", "spotanim.hunting_butterfly_warlock_out_spot_anim", "spotanim.hunting_butterfly_warlock_out_spot_anim_no_trail"),
             // UNVERIFIED: its line (Leagues capture only), its spotanim from a jar (guess by name)
-            Row("dbrow.hunter_butterfly_sunlight_moth", "npc.moth_sunlight", "npc.moth_sunlight", "obj.butterfly_jar_sunmoth", "moth", 65, 74, SUNLIGHT, EFFECT_RESTORE, "stat.hitpoints", 6, 20, 8, "sunlight moth", "obj.hunter_mix_sunmoth_2dose", "obj.hunter_mix_sunmoth_1dose", 6, "You release the sunlight moth.", "spotanim.hunting_moth_sunlight_out_spot_anim", "spotanim.hunting_moth_sunlight_out_spot_anim_no_trail", MOTH_RESPAWN, runPercent = 5),
+            Row("dbrow.hunter_butterfly_sunlight_moth", "npc.moth_sunlight", "npc.moth_sunlight", "obj.butterfly_jar_sunmoth", "moth", 65, 74, SUNLIGHT, EFFECT_RESTORE, "stat.hitpoints", 6, 20, 8, "sunlight moth", "obj.hunter_mix_sunmoth_2dose", "obj.hunter_mix_sunmoth_1dose", 6, "You release the sunlight moth.", "spotanim.hunting_moth_sunlight_out_spot_anim", "spotanim.hunting_moth_sunlight_out_spot_anim_no_trail", MOTH_RESPAWN, runPercent = 5, potionDelay = MOTH_POTION_DELAY),
             // UNVERIFIED: its line (Leagues capture only)
-            Row("dbrow.hunter_butterfly_moonlight_moth", "npc.moth_moonlight", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN),
+            Row("dbrow.hunter_butterfly_moonlight_moth", "npc.moth_moonlight", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN, potionDelay = MOTH_POTION_DELAY),
             // UNVERIFIED: its line (Leagues capture only)
-            Row("dbrow.hunter_butterfly_moonlight_moth_low_wander", "npc.moth_moonlight_low_wander", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN),
+            Row("dbrow.hunter_butterfly_moonlight_moth_low_wander", "npc.moth_moonlight_low_wander", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN, potionDelay = MOTH_POTION_DELAY),
         )
 
     fun hunterButterflies() =
@@ -129,6 +135,7 @@ object HunterButterfliesTable {
             column("release_spotanim", RELEASE_SPOTANIM, VarType.STRING)
             column("respawn_ticks", RESPAWN_TICKS, VarType.INT)
             column("run_percent", RUN_PERCENT, VarType.INT)
+            column("potion_delay", POTION_DELAY, VarType.INT)
 
             for (r in ROWS) {
                 row(r.row) {
@@ -159,6 +166,7 @@ object HunterButterfliesTable {
                     column(RELEASE_SPOTANIM, r.releaseSpotanim)
                     column(RESPAWN_TICKS, r.respawnTicks)
                     column(RUN_PERCENT, r.runPercent)
+                    column(POTION_DELAY, r.potionDelay)
                 }
             }
         }
