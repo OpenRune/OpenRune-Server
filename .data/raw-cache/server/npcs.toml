@@ -8174,6 +8174,7 @@ inherit = "npc.corp_beast"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=10
+"param.killcount_varp"="varp.total_corp_kills"
 
 [[npc]]
 id = "npc.slayer_basilisk_baby"
@@ -15412,6 +15413,7 @@ inherit = "npc.cata_boss"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_stab"
+"param.killcount_varp"="varp.total_cata_boss_kills"
 
 [[npc]]
 id = "npc.superior_gargoyle_dead"
@@ -16853,6 +16855,7 @@ inherit = "npc.sarachnis"
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
+"param.killcount_varp"="varp.total_sarachnis_kills"
 
 [[npc]]
 id = "npc.prif_mossgiant"
