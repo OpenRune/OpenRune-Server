@@ -297,7 +297,9 @@ constructor(
 
     private fun reset(player: Player) {
         for ((varp, mask) in trailMasks) {
-            VarPlayerIntMapSetter.set(player, varp, player.vars[varp] and mask.inv())
+            val value = player.vars[varp]
+            if (value and mask == 0) continue
+            VarPlayerIntMapSetter.set(player, varp, value and mask.inv())
         }
     }
 
