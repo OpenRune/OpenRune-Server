@@ -369,6 +369,7 @@ constructor(
         const val FULL_MIRRORED = "loc.hunting_monkeytrap_full_1"
         const val CHECKING = "loc.hunting_monkeytrap_checking_0"
         const val CHECKING_MIRRORED = "loc.hunting_monkeytrap_checking_1"
+
         // UNVERIFIED: the animations of the rider and the monkey (their names in the cache)
         const val SET_SEQ = "seq.kruk_tortured_ape_deadfall"
         const val DISMANTLE_SEQ = "seq.kruk_tortured_ape_deadfall_reverse"
@@ -382,6 +383,7 @@ constructor(
         val LEVEL: Int get() = ROW.level
         val LOW: Int get() = ROW.low
         val HIGH: Int get() = ROW.high
+
         // UNVERIFIED: how long setting, checking and settling take, and from how far and how soon a monkey comes (guess)
         const val SET_TICKS = 2
         const val SETTLE_TICKS = 2

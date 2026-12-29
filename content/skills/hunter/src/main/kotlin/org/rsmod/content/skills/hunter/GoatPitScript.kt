@@ -403,12 +403,15 @@ constructor(
         const val STATE = "varbit.goat_pit_state"
         const val IN_PIT = "varbit.goat_pit_inpit"
         const val SPIKES_VARBIT = "varbit.goat_pit_spikes"
+
         // UNVERIFIED: the animation of lining the pit (its name in the cache)
         const val LAY_SEQ = "seq.goat_hunting_lay_spikes"
         const val PROD_SEQ = "seq.cattleprod"
         const val PROD_SYNTH = "synth.cattleprod"
+
         // UNVERIFIED: the goat's jump when prodded (its name in the cache)
         const val JUMP_SEQ = "seq.goat_hunting_jump_death"
+
         // UNVERIFIED: the animation of clearing the pit (guess)
         const val CLEAR_SEQ = "seq.human_pickupfloor"
         const val EMPTY = 0
@@ -423,6 +426,7 @@ constructor(
         const val DRIVEN_REST_TICKS = 2
         const val MAGIC = "stat.magic"
         val LURE_XP: Double get() = RULES.lureXpTenths / 10.0
+
         // UNVERIFIED: the goat's end when lured (its name in the cache)
         const val LURE_DEATH_SEQ = "seq.goat_hunting_telegrab_end"
         const val IMPACT_SYNTH_RANGE = 10

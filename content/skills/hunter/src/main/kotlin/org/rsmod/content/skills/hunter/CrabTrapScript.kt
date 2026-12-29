@@ -306,9 +306,11 @@ constructor(
         const val BAIT_SEQ = "seq.human_pickupfloor"
         const val EMPTY_SEQ = "seq.human_pickupfloor"
         const val TRIGGER_SEQ = "seq.hunting_crab01_trap01_triggered"
+
         // UNVERIFIED: the crab's two animations (their names in the cache)
         const val EMERGE_SEQ = "seq.hunting_crab_spawn"
         const val CAUGHT_SEQ = "seq.hunting_crab_trap_success"
+
         // UNVERIFIED: the quest need only be started (the wiki: partial completion)
         const val QUEST_STARTED = 1
         const val UNBUILT = 0
@@ -317,11 +319,13 @@ constructor(
         const val FULL = 3
         val BUILD_LEVEL: Int get() = ROW.level
         val BUILD_XP: Double get() = ROW.xpTenths / 10.0
+
         // UNVERIFIED: how long building takes (guess)
         const val BUILD_TICKS = 4
         val NAILS_NEEDED: Int get() = ROW.nailsNeeded
         const val EMPTY_TICKS = 1
         const val REBAIT_TICKS = 4
+
         // UNVERIFIED: how far a player may leave a baited trap (guess)
         const val LEAVE_RANGE = 30
         const val CRAB_WALK_TICKS = 3

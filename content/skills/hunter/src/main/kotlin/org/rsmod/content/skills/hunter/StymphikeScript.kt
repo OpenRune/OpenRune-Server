@@ -309,6 +309,7 @@ constructor(
         const val MAKESHIFT_SPEAR = "obj.hunting_stymphike_spear"
         const val HUNTERS_SPEAR = "obj.hg_hunter_spear"
         const val HIDING = "varbit.hunting_stymphike_hiding"
+
         // UNVERIFIED: the animations and spotanims of the hunt (their names in the cache)
         const val HIDE_SEQ = "seq.stymphike_hunting_hide"
         const val IDLE_START_SEQ = "seq.human_stymphike_idle_start"
@@ -335,6 +336,7 @@ constructor(
         const val RUSTLE_TICKS = 4
         const val DEATH_TICKS = 3
         const val TAKEOFF_TICKS = 2
+
         // UNVERIFIED: the ticks from the throw to the hit (guess)
         const val THROW_TICKS = 2
         const val ALERT_TEXT = "!"
