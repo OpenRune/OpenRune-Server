@@ -212,12 +212,12 @@ constructor(
         }
         val task = WomTask.byId(player.womTask) ?: return false
         val inv = access.inv
-        val carried = inv.count(task.obj)
+        val carried = task.accepted.sumOf { inv.count(it) }
         if (carried == 0) return false
         val needed = player.womNumber
         if (carried < needed) {
             chatPlayer(happy, "I've got some of the stuff you wanted.")
-            access.invDel(inv, task.obj, carried)
+            task.takeAccepted(access, carried)
             player.womNumber = needed - carried
             chatNpc(happy, "Ahh, you are very kind.")
             chatPlayer(happy, "I'll come back when I've got the rest.")
@@ -232,11 +232,22 @@ constructor(
             )
             return true
         }
-        access.invDel(inv, task.obj, needed)
+        task.takeAccepted(access, needed)
         player.womTask = WOM_TASK_NONE
         player.womNumber = 0
         reward(task.hard)
         return true
+    }
+
+    private fun WomTask.takeAccepted(access: ProtectedAccess, amount: Int) {
+        var remaining = amount
+        for (obj in accepted) {
+            if (remaining == 0) break
+            val take = minOf(remaining, access.inv.count(obj))
+            if (take == 0) continue
+            access.invDel(access.inv, obj, take)
+            remaining -= take
+        }
     }
 
     private fun WomTask.freesSpace(carried: Int, needed: Int): Boolean =

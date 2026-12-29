@@ -53,12 +53,22 @@ constructor(
         }
     }
 
+    /**
+     * A kick can arrive while a logout queued by another cause is still waiting on a non-discardable
+     * queue, so neither request may be repeated: both helpers assert they are called once, and the
+     * exception sets [forceDisconnect] again, so the pending logout would never finish.
+     */
     private fun Player.processForcedDisconnect() {
-        if (forceDisconnect && !loggingOut) {
-            queueLogout()
-            closeClient()
-            forceDisconnect = false
+        if (!forceDisconnect || loggingOut) {
+            return
         }
+        if (!pendingLogout) {
+            queueLogout()
+        }
+        if (!pendingCloseClient && !closeClient) {
+            closeClient()
+        }
+        forceDisconnect = false
     }
 
     private fun Player.processClientDisconnect() {

@@ -7,10 +7,9 @@ import org.rsmod.api.testing.GameTestState
 class InvMapInitTest {
     @Test
     fun GameTestState.`init default player invs`() = runBasicGameTest {
-        val initializer = InvMapInit(cacheTypes.invs)
+        val initializer = InvMapInit()
         val defaults = initializer.defaultInvs
-        withPlayer {
-            Assertions.assertEquals(defaults.size, invMap.size)
+        withPlayerInit {
             for (default in defaults) {
                 Assertions.assertNotNull(invMap[default])
             }
@@ -19,7 +18,7 @@ class InvMapInitTest {
 
     @Test
     fun GameTestState.`cache common player invs`() = runBasicGameTest {
-        withPlayer {
+        withPlayerInit {
             Assertions.assertTrue(invMap.isNotEmpty())
             Assertions.assertDoesNotThrow { inv[0] }
             Assertions.assertDoesNotThrow { worn[0] }

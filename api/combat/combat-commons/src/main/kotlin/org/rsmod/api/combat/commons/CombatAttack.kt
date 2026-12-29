@@ -33,9 +33,25 @@ public sealed class CombatAttack {
 
     public sealed class NpcAttack : CombatAttack()
 
-    public data class NpcMelee(val type: MeleeAttackType?) : NpcAttack()
+    public data class NpcMelee(
+        val type: MeleeAttackType?,
+        val defence: NpcDefenceRoll = NpcDefenceRoll.SameStyle,
+    ) : NpcAttack()
 
-    public data class NpcRanged(val type: RangedAttackType) : NpcAttack()
+    public data class NpcRanged(
+        val type: RangedAttackType,
+        val defence: NpcDefenceRoll = NpcDefenceRoll.SameStyle,
+    ) : NpcAttack()
 
-    public data class NpcMagic(val maxHit: Int) : NpcAttack()
+    public data class NpcMagic(
+        val maxHit: Int,
+        val defence: NpcDefenceRoll = NpcDefenceRoll.SameStyle,
+    ) : NpcAttack()
+
+    /** The player defence an npc attack rolls against when it is not the style it deals. */
+    public enum class NpcDefenceRoll {
+        SameStyle,
+        Ranged,
+        Magic,
+    }
 }

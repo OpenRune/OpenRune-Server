@@ -26,6 +26,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.Inventory
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -33,7 +34,7 @@ class SpecialEnergySaveTest {
     private val events = EventBus()
     private val random = mockk<GameRandom>(relaxed = true)
     private val energy = SpecialAttackEnergy(events, random)
-    private val player = Player()
+    private val player = Player().apply { worn = Inventory("inv.worn", 14) }
     private val results = mutableListOf<PlayerAttackEvents.AttackResult>()
 
     init {
