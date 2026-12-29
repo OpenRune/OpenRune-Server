@@ -15,5 +15,6 @@ dependencies {
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.api.utils.utilsTime)
     integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.spellsRunes)
 }

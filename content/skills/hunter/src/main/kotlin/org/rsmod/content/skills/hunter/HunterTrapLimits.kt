@@ -25,6 +25,7 @@ class HunterTrapLimits {
     internal fun canLay(player: Player, areas: AreaChecker): Boolean {
         val limit = limit(player, areas)
         if (count(player) < limit) return true
+        // UNVERIFIED: the line for a box trap (Leagues captures only) and a rabbit snare (guess)
         player.mes("You may set up only $limit traps at a time at your Hunter level.")
         return false
     }

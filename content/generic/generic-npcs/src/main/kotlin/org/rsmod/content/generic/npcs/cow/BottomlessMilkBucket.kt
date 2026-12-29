@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.cert
@@ -219,6 +220,6 @@ class BottomlessMilkBucket @Inject constructor(private val charges: ObjChargeMan
             cert(milk).takeIf { it.isCert }?.internalName
 
         // UNVERIFIED: thousands separators above 999 (the captures stay below).
-        fun number(count: Int): String = "%,d".format(count)
+        fun number(count: Int): String = count.formatAmount
     }
 }

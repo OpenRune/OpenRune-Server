@@ -485,6 +485,8 @@ class LootDeliveryTest {
             }
             mockkObject(CollectionLog, ClientScripts)
             justRun { ClientScripts.lootTrackerAddLoot(any(), any(), any(), any(), any()) }
+            justRun { ClientScripts.lootTrackerAddLocSource(any(), any(), any(), any()) }
+            justRun { ClientScripts.lootTrackerAddLocLoot(any(), any(), any(), any(), any()) }
         }
 
         @JvmStatic

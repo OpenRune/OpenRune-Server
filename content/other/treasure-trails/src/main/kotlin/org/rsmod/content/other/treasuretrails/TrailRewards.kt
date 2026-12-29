@@ -18,6 +18,7 @@ import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.table.TrailTierRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.entity.Player
 
@@ -49,7 +50,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
             CollectionLog.grant(player, reward.obj, reward.count)
         }
         val value = rewards.sumOf { it.value() }
-        mes("<col=ef1020>Your treasure is worth around ${"%,d".format(value)} coins!</col>")
+        mes("<col=ef1020>Your treasure is worth around ${value.formatAmount} coins!</col>")
         showRewards(rewards + listOfNotNull(masterClue))
     }
 

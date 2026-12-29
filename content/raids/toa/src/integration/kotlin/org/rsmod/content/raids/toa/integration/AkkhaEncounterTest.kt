@@ -2,6 +2,7 @@ package org.rsmod.content.raids.toa.integration
 
 import com.google.inject.AbstractModule
 import com.google.inject.TypeLiteral
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import io.mockk.mockk
@@ -24,6 +25,7 @@ import org.rsmod.api.script.onNpcQueueWithArgs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.consumables.potion.toa.ToaPotionEffect
+import org.rsmod.content.other.gravestones.RetrievalService
 import org.rsmod.content.raids.toa.party.ToaLobbyParty
 import org.rsmod.content.raids.toa.party.ToaPartySettings
 import org.rsmod.content.raids.toa.raid.ToaRaid
@@ -171,6 +173,7 @@ class AkkhaEncounterTest {
             bind(object : TypeLiteral<NetworkService<Player>>() {}).toInstance(mockk())
             bind(PlayerDeathDrops::class.java).toInstance(mockk())
             bind(ToaPotionEffect::class.java).toInstance(mockk())
+            Multibinder.newSetBinder(binder(), RetrievalService::class.java)
         }
     }
 

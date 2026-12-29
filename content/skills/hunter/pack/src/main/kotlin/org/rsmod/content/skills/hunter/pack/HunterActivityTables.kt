@@ -31,6 +31,7 @@ object HunterActivityTables {
 
             row("dbrow.hunter_rabbit_snare") {
                 column(0, 27)
+                // UNVERIFIED: how long the hole a rabbit leaves stays empty (guess)
                 column(1, 50)
                 column(2, 192)
                 column(3, 256)
@@ -49,6 +50,7 @@ object HunterActivityTables {
 
             row("dbrow.hunter_trap_rules") {
                 column(0, 39)
+                // UNVERIFIED: 8 and 5 of 256 for the 3% and 2% of bait and smoke (rounded)
                 column(1, 8)
                 column(2, 5)
                 column(3, 100)

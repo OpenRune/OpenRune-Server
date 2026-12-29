@@ -548,3 +548,5 @@ smoke_from_firealtar=63620
 steam_from_firealtar=63619
 steam_from_wateraltar=63618
 instance_vorkath=63232
+npc_curse_confuse=63615
+npc_curse_weaken=63616
