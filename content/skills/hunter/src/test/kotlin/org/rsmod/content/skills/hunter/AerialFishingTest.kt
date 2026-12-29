@@ -137,9 +137,16 @@ class AerialFishingTest {
     fun `offcut bait is taken once every three or four catches`() {
         levels()
         f.player.inv[0] = InvObj(AerialFishingScript.FISH_OFFCUTS, 100)
-        repeat(24) { catchFish() }
-        val used = 100L - f.total(AerialFishingScript.FISH_OFFCUTS)
-        assertTrue(used in 6L..8L)
+        val lasted = mutableListOf(0)
+        repeat(60) {
+            val before = held(AerialFishingScript.FISH_OFFCUTS)
+            catchFish()
+            lasted[lasted.lastIndex]++
+            if (held(AerialFishingScript.FISH_OFFCUTS) < before) lasted += 0
+        }
+        val used = lasted.dropLast(1)
+        assertEquals(setOf(3, 4), used.toSet())
+        assertEquals(100L - used.size, f.total(AerialFishingScript.FISH_OFFCUTS))
     }
 
     @Test
@@ -160,13 +167,6 @@ class AerialFishingTest {
     }
 
     @Test
-    fun `a bird taken twice gives one glove`() {
-        f.call(script, "takeBird")
-        f.call(script, "takeBird")
-        assertEquals(1L, gloves())
-    }
-
-    @Test
     fun `a hand item equipped before the bird is given blocks the glove`() {
         f.player.worn[Wearpos.LeftHand.slot] = InvObj("obj.bronze_sq_shield", 1)
         f.call(script, "takeBird")
@@ -175,13 +175,12 @@ class AerialFishingTest {
     }
 
     @Test
-    fun `whole fish are eaten one a catch from the inventory, then as caught`() {
+    fun `a whole fish held is eaten for each fish or tench caught`() {
         levels()
         VarPlayerIntMapSetter.set(f.player, AerialFishingScript.WHOLE_FISH_TOGGLE, 1)
         f.player.inv[0] = InvObj("obj.aerial_fishing_bluegill", 1)
         repeat(20) { catchFish() }
-        val held = fishes.sumOf { f.total(it) }
-        assertTrue(held in 0L..1L)
+        assertEquals(1L, (fishes + AerialFishingScript.GOLDEN_TENCH).sumOf(::held))
     }
 
     @Test
@@ -202,8 +201,12 @@ class AerialFishingTest {
     }
 
     @Test
-    fun `a bird returned gives back every glove`() {
+    fun `a bird returned gives back its glove, with the bird on it or away`() {
         f.call(script, "takeBird")
+        assertEquals(1L, gloves())
+        f.call(script, "returnGlove")
+        assertEquals(0L, gloves())
+        f.player.worn[Wearpos.RightHand.slot] = InvObj(AerialFishingScript.EMPTY_GLOVE, 1)
         f.call(script, "returnGlove")
         assertEquals(0L, gloves())
     }

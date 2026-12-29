@@ -78,8 +78,6 @@ class FishingContainerConservationTest {
             player.inv[1] = InvObj(EEL, 1)
 
             completeCatch(EEL, count = 1)
-            player.withProtectedAccess { opHeld1(0) }
-            advance()
 
             assertEquals(28, stored())
             assertEquals(0, storedOf(EEL))
