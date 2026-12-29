@@ -116,6 +116,7 @@ constructor(
         const val SNARE = "obj.hunting_snare"
         const val EAGLES_PEAK = "quest_eaglespeak"
         const val EAGLES_PEAK_COMPLETE = 40
+
         // UNVERIFIED: the animation of a flush (guess)
         const val FLUSH_SEQ = "seq.human_pickupfloor"
         const val TRAVEL_SPOTANIM = "spotanim.hunting_rabbit_travel"
@@ -127,12 +128,15 @@ constructor(
             )
         private val RULES = HunterRabbitSnareRow.getRow("dbrow.hunter_rabbit_snare")
         val LEVEL: Int get() = RULES.level
+
         // UNVERIFIED: the ticks before the rabbit runs (guess)
         const val FLUSH_TICKS = 1
         val EMPTY_TICKS: Int get() = RULES.emptyTicks
+
         // UNVERIFIED: how near the holes are (guess)
         const val HOLE_RANGE = 12
         const val HOLE_ZONES = 2
+
         // UNVERIFIED: how fast the rabbit runs (guess)
         const val TRAVEL_STEP = 15
         val FERRET_LOW: Int get() = RULES.ferretLow

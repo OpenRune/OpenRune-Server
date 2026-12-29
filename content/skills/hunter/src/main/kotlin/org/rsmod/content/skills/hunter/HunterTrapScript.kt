@@ -665,6 +665,7 @@ constructor(
     ) {
         val item: String = itemType.internalName
         val failTicks: Int = if (snare) 1 else SETTLE_TICKS
+
         // UNVERIFIED: a broken box trap's 100 ticks (Leagues capture only, one case)
         val brokenTicks: Int = if (snare) COLLAPSE_TICKS - failTicks else COLLAPSE_TICKS
         val trappingSynth: String = if (snare) SNARE_TRAPPING_SYNTH else BOX_TRAPPING_SYNTH
@@ -691,6 +692,7 @@ constructor(
         const val CHECK_TICKS = 2
         const val FIRST_ATTEMPT_TICKS = 19
         const val ATTEMPT_TICKS = 3
+
         // UNVERIFIED: how long a creature may take to reach a box trap (guess)
         const val APPROACH_TIMEOUT = 6
         const val SETTLE_TICKS = 2
