@@ -214,6 +214,8 @@ constructor(
         const val BANK_ZONE_RADIUS = 1
         const val BANKER = "content.banker"
         val BANK_LOCS = listOf("content.bank_booth", "content.bank_chest", "content.bank_deposit_box")
+
+        // UNVERIFIED: the outline (guess: a square around the guild)
         const val GUILD_TOP_FLOOR = "area.hunter_guild_top_floor"
     }
 }
