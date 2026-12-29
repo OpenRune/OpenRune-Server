@@ -162,7 +162,7 @@ constructor(
             crop.kind != patch.kind ->
                 mes("You can only plant ${crop.name} ${if (sapling) "saplings" else "seeds"} in ${article(crop.kind.label)}.")
             !state.cleared -> mes("This patch needs weeding first.")
-            state.crop != null -> mes("There is already something growing in this patch.")
+            state.crop != null || state.scarecrow -> mes("There is already something growing in this patch.")
             player.farmingLvl < crop.level -> mes("You need a Farming level of ${crop.level} to plant ${crop.name}.")
             !inv.contains(tool) -> mes(if (sapling) "You need a spade to do that." else "You need a seed dibber to plant seeds.")
             inv.count(seed) < crop.seedsPerPlant ->
@@ -183,7 +183,7 @@ constructor(
             return
         }
         val current = state(player, patch)
-        if (!current.cleared || current.crop != null || !inv.contains(tool) ||
+        if (!current.cleared || current.crop != null || current.scarecrow || !inv.contains(tool) ||
             player.farmingLvl < crop.level || inv.count(seed) < crop.seedsPerPlant ||
             (sapling && (slot !in inv.indices || inv[slot]?.id != seed.asRSCM(RSCMType.OBJ)))
         ) {
