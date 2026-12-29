@@ -1,17 +1,21 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
+import dev.openrune.types.ObjectServerType
+import dev.openrune.types.varp.VarpServerType
+import dtx.core.ArgMap
 import jakarta.inject.Inject
 import java.time.Clock
 import kotlin.math.roundToInt
 import org.rsmod.api.config.constants
 import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.droptable.ClueTier
+import org.rsmod.api.droptable.rollCount
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.enums.BirdhouseEnums.birdhouse_clue_nest_rates
-import org.rsmod.api.enums.BirdhouseEnums.birdhouse_feather_counts
-import org.rsmod.api.enums.BirdhouseEnums.birdhouse_nest_weights
 import org.rsmod.api.enums.BirdhouseEnums.birdhouse_seed_weights
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
@@ -27,6 +31,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.table.BirdhouseSpacesRow
 import org.rsmod.api.table.BirdhouseTypesRow
 import org.rsmod.api.table.TrailTierRow
 import org.rsmod.api.table.hunter.HunterBirdHouseRow
@@ -54,16 +59,14 @@ constructor(
     private val clock: Clock = Clock.systemUTC()
     private val rules = HunterBirdHouseRow.getRow("dbrow.hunter_bird_house")
     internal val tiers: List<BirdhouseTypesRow> = BirdhouseTypesRow.all().sortedBy { it.hunterLevel }
+    internal val spaces: List<Space> = BirdhouseSpacesRow.all().map(::Space)
     private val seedWeights: Map<Int, Int> =
         birdhouse_seed_weights.filterValuesNotNull().backing.mapKeys { it.key.id }
-    private val featherCounts: List<Int> = birdhouse_feather_counts.filterValuesNotNull().values.toList()
-    private val nestWeights: Map<String, Int> =
-        birdhouse_nest_weights.filterValuesNotNull().backing.mapKeys { it.key.internalName }
     private val clueNestRates: Map<String, Int> =
         birdhouse_clue_nest_rates.filterValuesNotNull().backing.mapKeys { it.key.internalName }
 
     override fun ScriptContext.startup() {
-        for (space in SPACES) {
+        for (space in spaces) {
             onOpLoc1(space.loc) { op1(space) }
             onOpLoc2(space.loc) { checkSeeds(space) }
             onOpLoc3(space.loc) { op3(space) }
@@ -79,6 +82,7 @@ constructor(
             when {
                 carried != null -> build(space, carried)
                 !buildFromLogs(space) ->
+                    // UNVERIFIED: the refusal's words on a normal world (Leagues V capture)
                     mes("You do not have a birdhouse with the required hunter level to build here.")
             }
             return
@@ -96,6 +100,7 @@ constructor(
                 4,
             )
         when (choice) {
+            // UNVERIFIED: that this opens the box of the Seeds option (guess)
             1 -> checkSeeds(space)
             2 -> op3(space)
             3 -> reset(space)
@@ -108,6 +113,7 @@ constructor(
             mesbox("Your birdhouse trap is set and consuming seed. Seed level is: ${seedLeft(player, space)}/10.")
             return
         }
+        // UNVERIFIED: the level told by a partly filled house (guess; captures show only 0/10 here)
         val level = player.vars[space.seedsVarp] * 10 / rules.seedsNeeded
         mesbox(
             "Your birdhouse seed level is: $level/10. <col=800000>It must be full of seed before it<br>" +
@@ -116,6 +122,7 @@ constructor(
     }
 
     private fun seedLeft(player: Player, space: Space): Int {
+        // UNVERIFIED: the level falls evenly, rounded up, and is 0/10 once full of birds (guess)
         val minutes = (rules.fullMinutes - minutesSeeded(player, space)).coerceIn(0, rules.fullMinutes)
         return (minutes * 10 + rules.fullMinutes - 1) / rules.fullMinutes
     }
@@ -135,6 +142,7 @@ constructor(
     internal fun ProtectedAccess.build(space: Space, tier: BirdhouseTypesRow) {
         if (state(player, space) != 0) return
         if (stat(HUNTER) < tier.hunterLevel) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of ${tier.hunterLevel} to place this bird house.")
             return
         }
@@ -149,16 +157,19 @@ constructor(
         val state = state(player, space)
         val house = house(player, space)
         if (house == null) {
+            // UNVERIFIED: refusal wording (guess)
             mes("There is no bird house here.")
             return
         }
         if (house.stage == SEEDED) {
+            // UNVERIFIED: refusal wording (guess)
             mes("The bird house is already full of seeds.")
             return
         }
         val count = seedsToAdd(space, used)
         if (count == 0) return
         if (isValuable(used)) {
+            // UNVERIFIED: warning and option wording (guess)
             val title = "These seeds are valuable. Use them on the bird house?"
             if (!choice2("Yes, use them.", true, "No.", false, title)) return
             if (state(player, space) != state || seedsToAdd(space, used) != count) return
@@ -169,6 +180,7 @@ constructor(
         anim(PICKUP_SEQ)
         soundSynth(PLACE_SYNTH)
         if (held < rules.seedsNeeded) {
+            // UNVERIFIED: a partly filled house is the second of its tier's three locs (cache only)
             setState(player, space, house.tier.bareState + PARTLY_SEEDED)
             return
         }
@@ -195,6 +207,7 @@ constructor(
             house.stage != SEEDED -> dismantle(space)
             isFull(player, space) -> empty(space)
             else -> {
+                // UNVERIFIED: warning and option wording (guess)
                 val title = "Empty the bird house? It isn't full yet."
                 if (choice2("Yes - lose the bird house, its seeds and birds.", true, "No.", false, title)) {
                     dismantle(space)
@@ -206,7 +219,9 @@ constructor(
     internal fun ProtectedAccess.dismantle(space: Space) {
         if (state(player, space) == 0) return
         clear(player, space)
+        // UNVERIFIED: a clockwork that does not fit falls to the ground (guess)
         invAddOrDrop(objRepo, CraftingConstants.CLOCKWORK)
+        // UNVERIFIED: message wording (guess)
         mes("You dismantle the bird house.")
     }
 
@@ -214,24 +229,28 @@ constructor(
         val house = house(player, space)
         if (house == null || house.stage != SEEDED) return false
         if (!isFull(player, space)) {
+            // UNVERIFIED: refusal wording (guess)
             mes("The bird house isn't full of birds yet.")
             return false
         }
         val tier = house.tier
         val scrollBoxes = QuestRequirements.hasCompleted(player, "quest_xmarksthespot")
         val clues = clueNests(player, scrollBoxes)
+        val nestTable =
+            if (STRUNG_RABBIT_FOOT in player.worn) BirdHouseDropTables.nestStrungRabbitFoot else BirdHouseDropTables.nest
         val nests =
             rollNests(
                 tier,
                 stat(HUNTER),
-                STRUNG_RABBIT_FOOT in player.worn,
                 clues.mapValues { it.value.second },
                 receives = { !scrollBoxes || receivesBox(player, clues.getValue(it).first) },
+                nextNest = { nestTable.roll(player, ArgMap()).toDropList().single().obj },
                 nextInt = { random.of(it) },
             )
-        val feathers = featherCounts[random.of(featherCounts.size)]
+        val feathers = BirdHouseDropTables.feathers.roll(player, ArgMap()).toDropList().single().rollCount(random)
         clear(player, space)
         anim(PICKUP_SEQ)
+        // UNVERIFIED: loot that does not fit the inventory falls to the ground (guess)
         invAddOrDrop(objRepo, CraftingConstants.CLOCKWORK)
         dropOwned(RAW_BIRD_MEAT, rules.birds)
         val tracked = mutableListOf<Pair<String, Int>>()
@@ -265,6 +284,7 @@ constructor(
         for (tier in TrailTiers.playableTiers()) {
             val nest = tier.nestObj ?: continue
             val rate = clueNestRates[nest.internalName] ?: continue
+            // UNVERIFIED: without scroll boxes a tier already held is left out and nothing is said (guess)
             if (!scrollBoxes && (!TrailTiers.canReceive(player, tier, false) || TrailTiers.owns(player, nest))) continue
             nests[nest.internalName] = tier to clueRate(player, tier, rate)
         }
@@ -288,6 +308,7 @@ constructor(
         delay(1)
         val carried = carriedHouse()
         if (carried != null) {
+            // UNVERIFIED: a carried house is placed two ticks after the emptying (guess from the wiki)
             delay(1)
             build(space, carried)
             return
@@ -297,6 +318,7 @@ constructor(
             mes("You need logs to make a birdhouse.")
             return
         }
+        // UNVERIFIED: building from logs starts one tick after the emptying (guess from the wiki)
         buildFromLogs(space)
     }
 
@@ -304,7 +326,7 @@ constructor(
         val buildable =
             tiers.filter {
                 it.logs.internalName in inv &&
-                    stat(CRAFTING) >= it.craftingLevel &&
+                    stat(CRAFTING) >= it.recipe.statReq.first().t1 &&
                     stat(HUNTER) >= it.hunterLevel
             }
         if (buildable.isEmpty() || !canCraft()) return false
@@ -334,12 +356,13 @@ constructor(
                     add(target, tier.item.id, count = 1)
                 }
                 .success
-        if (made) statAdvance(CRAFTING, tier.craftingXp.toDouble())
+        if (made) statAdvance(CRAFTING, tier.recipe.xp.toDouble() / CraftingConstants.FINE_XP_DIVISOR)
         return made
     }
 
     private suspend fun ProtectedAccess.chooseLogs(tiers: List<BirdhouseTypesRow>): BirdhouseTypesRow? {
         val options = tiers.reversed()
+        // UNVERIFIED: menu title (guess)
         return options.getOrNull(menu("Select logs", hotkeys = true, choices = options.map { it.logs.name }))
     }
 
@@ -352,36 +375,28 @@ constructor(
     internal fun rollNests(
         tier: BirdhouseTypesRow,
         level: Int,
-        strungRabbitFoot: Boolean,
         clueRates: Map<String, Int>,
         receives: (String) -> Boolean,
+        nextNest: () -> String,
         nextInt: (Int) -> Int,
     ): List<String> {
         val nests = mutableListOf<String>()
         if (nextInt(256) < seedNestChance(level)) nests += SEED_NEST
-        val weights = if (strungRabbitFoot) nestWeights + (EMPTY_NEST to rules.rabbitFootEmptyNests) else nestWeights
         var clueGiven = false
         repeat(rules.nestRolls) {
             if (nextInt(1000) >= nestChance(level, tier.nestChance)) return@repeat
+            // UNVERIFIED: each tier is rolled by itself, all in one nest roll (guess)
             val clues =
                 if (clueGiven) emptyList() else clueRates.filterValues { nextInt(it) == 0 }.keys.filter(receives)
             if (clues.isNotEmpty()) {
                 clueGiven = true
                 nests += clues
             } else {
-                nests += weightedNest(weights, nextInt(weights.values.sum()))
+                // UNVERIFIED: a clue missed at its limit leaves a nest, and a later roll can give one (guess)
+                nests += nextNest()
             }
         }
         return nests
-    }
-
-    private fun weightedNest(weights: Map<String, Int>, roll: Int): String {
-        var bound = 0
-        return weights.entries.first { (_, weight) ->
-                bound += weight
-                roll < bound
-            }
-            .key
     }
 
     private fun collectMessage(nests: Int, feathers: Int, xp: Int): String {
@@ -421,12 +436,14 @@ constructor(
 
     private class House(val tier: BirdhouseTypesRow, val stage: Int)
 
-    internal data class Space(
-        val loc: String,
-        val transmitVarp: String,
-        val seededVarp: String,
-        val seedsVarp: String,
-    )
+    internal class Space(row: BirdhouseSpacesRow) {
+        val loc: ObjectServerType = row.loc
+        val transmitVarp: VarpServerType = varp(row.transmitVarp)
+        val seededVarp: VarpServerType = varp(row.seededVarp)
+        val seedsVarp: VarpServerType = varp(row.seedsVarp)
+
+        private fun varp(id: Int): VarpServerType = checkNotNull(ServerCacheManager.getVarp(id))
+    }
 
     internal companion object {
         private const val HUNTER = "stat.hunter"
@@ -442,33 +459,11 @@ constructor(
         private const val MAKE_SYNTH = "synth.fletch"
         private const val PLACE_SYNTH = "synth.farming_fillplantpot"
         private const val SEEDED_MESSAGE = "Your birdhouse trap is now full of seed and will start to catch birds."
-
-        val SPACES =
-            listOf(
-                Space(
-                    "loc.birdhouse_1",
-                    "varp.birdhouse_transmit_a",
-                    "varp.birdhouse_seeded_a",
-                    "varp.birdhouse_seeds_a",
-                ),
-                Space(
-                    "loc.birdhouse_2",
-                    "varp.birdhouse_transmit_b",
-                    "varp.birdhouse_seeded_b",
-                    "varp.birdhouse_seeds_b",
-                ),
-                Space(
-                    "loc.birdhouse_3",
-                    "varp.birdhouse_transmit_c",
-                    "varp.birdhouse_seeded_c",
-                    "varp.birdhouse_seeds_c",
-                ),
-                Space(
-                    "loc.birdhouse_4",
-                    "varp.birdhouse_transmit_d",
-                    "varp.birdhouse_seeded_d",
-                    "varp.birdhouse_seeds_d",
-                ),
-            )
     }
 }
+
+internal val BirdhouseTypesRow.item: ItemServerType
+    get() = recipe.output.first()
+
+internal val BirdhouseTypesRow.logs: ItemServerType
+    get() = recipe.input.first()

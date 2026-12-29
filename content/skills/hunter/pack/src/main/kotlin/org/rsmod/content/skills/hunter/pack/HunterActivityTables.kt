@@ -66,8 +66,7 @@ object HunterActivityTables {
             column("nest_rolls", 3, VarType.INT)
             column("seed_nest_low", 4, VarType.INT)
             column("seed_nest_high", 5, VarType.INT)
-            column("rabbit_foot_empty_nests", 6, VarType.INT)
-            column("loot_source", 7, VarType.INT)
+            column("loot_source", 6, VarType.INT)
 
             row("dbrow.hunter_bird_house") {
                 column(0, 10)
@@ -76,8 +75,7 @@ object HunterActivityTables {
                 column(3, 5)
                 column(4, 0)
                 column(5, 200)
-                column(6, 60)
-                column(7, 45)
+                column(6, 45)
             }
         }
 }

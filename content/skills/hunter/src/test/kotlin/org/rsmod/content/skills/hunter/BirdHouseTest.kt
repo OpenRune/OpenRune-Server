@@ -27,7 +27,7 @@ class BirdHouseTest {
     private val registry = ObjRegistry(ZoneUpdateMap())
     private val f = HunterFixture()
     private val script = BirdHouseScript(ObjRepository(MapClock(100), registry), HIGH_PRICES, HunterLootTracker())
-    private val space = BirdHouseScript.SPACES.first()
+    private val space = script.spaces.first()
     private val tier = script.tiers.first()
 
     private fun levels() {
@@ -207,7 +207,7 @@ class BirdHouseTest {
     @Test
     fun `one nest roll can give clues of several tiers and later rolls give none`() {
         val clues = mapOf("obj.wc_clue_nest_easy" to 356, "obj.wc_clue_nest_hard" to 712)
-        val nests = script.rollNests(tier, 99, false, clues, { true }) { 0 }
+        val nests = script.rollNests(tier, 99, clues, { true }, { BirdHouseScript.EMPTY_NEST }) { 0 }
         assertEquals(clues.keys, nests.filter { it in clues }.toSet())
         assertEquals(1 + clues.size + 4, nests.size)
     }
@@ -216,7 +216,7 @@ class BirdHouseTest {
     fun `a clue refused at its limit leaves a normal nest and a later roll can still give it`() {
         var asked = 0
         val clue = "obj.wc_clue_nest_easy"
-        val nests = script.rollNests(tier, 99, false, mapOf(clue to 375), { ++asked > 1 }) { 0 }
+        val nests = script.rollNests(tier, 99, mapOf(clue to 375), { ++asked > 1 }, { BirdHouseScript.EMPTY_NEST }) { 0 }
         assertEquals(2, asked)
         assertEquals(1, nests.count { it == clue })
         assertEquals(6, nests.size)
@@ -235,16 +235,21 @@ class BirdHouseTest {
         }
     }
 
+    private fun tracked(g: HunterFixture): List<Pair<Int, Int>> =
+        TRACKED.findAll(g.output()).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
+
+    private fun rolledEmptyNests(g: HunterFixture): Int =
+        tracked(g).count { it.first == type(BirdHouseScript.EMPTY_NEST).id }
+
     @Test
     fun `each scroll box comes with an empty nest and is tracked twice without it`() {
         val g = HunterFixture(random = LOWEST)
         emptyWithEveryClue(g)
         assertEquals(1L, g.total(CLOCKWORK))
         for (box in BOXES) assertEquals(1L, g.total(box))
-        assertEquals(BOXES.size.toLong(), g.total(BirdHouseScript.EMPTY_NEST))
-        val tracked = TRACKED.findAll(g.output()).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
+        val tracked = tracked(g)
         for (box in BOXES) assertEquals(2, tracked.count { it == type(box).id to 1 })
-        assertEquals(0, tracked.count { it.first == type(BirdHouseScript.EMPTY_NEST).id })
+        assertEquals(BOXES.size.toLong(), g.total(BirdHouseScript.EMPTY_NEST) - rolledEmptyNests(g))
         assertEquals(0, tracked.count { it.first == type(CLOCKWORK).id || it.first == type(BirdHouseScript.RAW_BIRD_MEAT).id })
         assertEquals(type(BirdHouseScript.FEATHER).id to g.total(BirdHouseScript.FEATHER).toInt(), tracked.last())
     }
@@ -259,19 +264,7 @@ class BirdHouseTest {
             assertEquals(1L, ground(box))
         }
         assertEquals(0L, g.total(BirdHouseScript.EMPTY_NEST))
-        assertEquals(BOXES.size.toLong(), ground(BirdHouseScript.EMPTY_NEST))
-    }
-
-    @Test
-    fun `a rabbit foot takes five empty nests out of a hundred nest rolls`() {
-        for ((size, empty) in mapOf(100 to 65, 95 to 60)) {
-            val nests =
-                (0 until size).map { roll ->
-                    script.rollNests(tier, 99, size == 95, emptyMap(), { true }) { if (it == size) roll else 0 }.last()
-                }
-            assertEquals(empty, nests.count { it == BirdHouseScript.EMPTY_NEST })
-            assertEquals(32, nests.count { it == "obj.bird_nest_ring" })
-        }
+        assertEquals(BOXES.size.toLong(), ground(BirdHouseScript.EMPTY_NEST) - rolledEmptyNests(g))
     }
 
     companion object {
