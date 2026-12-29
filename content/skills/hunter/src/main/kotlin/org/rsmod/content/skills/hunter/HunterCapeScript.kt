@@ -6,6 +6,7 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpWorn2
+import org.rsmod.api.table.SkillcapeTeleportDestinationsRow
 import org.rsmod.content.skills.hunter.HunterShopsScript.Companion.GUILD_LEVEL
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -15,12 +16,18 @@ private var Player.metApatura by boolVarBit("varbit.afl_mastermet")
 private var Player.guildTeleport by boolVarBit("varbit.hunter_cape_guild_unlocked")
 
 class HunterCapeScript : PluginScript() {
+    private val hunterCapes = capesTo("dbrow.skillcape_teleport_hunter_hunter_guild")
+    private val guildCapes = hunterCapes + capesTo("dbrow.skillcape_teleport_max_hunter_guild")
+
     override fun ScriptContext.startup() {
-        for (cape in HUNTER_CAPES) {
+        for (cape in hunterCapes) {
             onOpWorn2(cape) { boost() }
         }
         onOpNpc1(APATURA) { startDialogue(it.npc) { apatura() } }
     }
+
+    private fun capesTo(teleport: String): List<String> =
+        SkillcapeTeleportDestinationsRow.getRow(teleport).capes.map { it.internalName }
 
     private fun ProtectedAccess.boost() {
         statBoost(HUNTER, constant = 1, percent = 0)
@@ -45,7 +52,7 @@ class HunterCapeScript : PluginScript() {
             chatNpc(neutral, "Nilsal, hunter.")
             chatPlayer(neutral, "Nilsal, Apatura.")
         }
-        if (!player.guildTeleport && CAPES.any { it in player.inv || it in player.worn }) {
+        if (!player.guildTeleport && guildCapes.any { it in player.inv || it in player.worn }) {
             chatNpc(quiz, "Is that a skillcape you have with you?")
             chatPlayer(neutral, "It is.")
             chatNpc(quiz, "Would you like me to enhance it with the ability to teleport directly to the guild?")
@@ -81,7 +88,5 @@ class HunterCapeScript : PluginScript() {
         const val HUNTER = "stat.hunter"
         const val APATURA = "npc.hg_apatura"
         const val UNLOCK_SYNTH = "synth.enchant_emerald_amulet"
-        val HUNTER_CAPES = listOf("obj.skillcape_hunting", "obj.skillcape_hunting_trimmed")
-        val CAPES = HUNTER_CAPES + listOf("obj.skillcape_max", "obj.skillcape_max_worn")
     }
 }
