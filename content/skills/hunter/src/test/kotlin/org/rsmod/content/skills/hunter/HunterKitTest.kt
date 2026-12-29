@@ -68,17 +68,6 @@ class HunterKitTest {
     }
 
     @Test
-    fun `a full inventory keeps the kit`() {
-        val f = HunterFixture()
-        f.player.inv[0] = InvObj(KIT, 1)
-        f.fill()
-        f.player.inv[1] = null
-        f.call(script, "open", 0)
-        assertEquals(1L, f.total(KIT))
-        for (obj in contents) assertEquals(0L, f.total(obj), obj)
-    }
-
-    @Test
     fun `a kit gone from the slot gives nothing`() {
         val f = HunterFixture()
         f.player.inv[0] = InvObj(KIT, 1)

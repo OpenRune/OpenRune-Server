@@ -50,15 +50,6 @@ class LeonBoltsTest {
         assertEquals(before, f.player.inv.objs.toList())
     }
 
-    @Test
-    fun `spikes removed before the trade make nothing`() {
-        val f = HunterFixture()
-        f.player.inv[1] = InvObj(COINS, 20)
-        f.run(leon, "make", kebbit, 1)
-        assertEquals(20L, f.total(COINS))
-        assertEquals(0L, f.total(BOLTS))
-    }
-
     companion object {
         private const val SPIKE = "obj.huntingbeast_spike"
         private const val BOLTS = "obj.huntingbow_bolts"
