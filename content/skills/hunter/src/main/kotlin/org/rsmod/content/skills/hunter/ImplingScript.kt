@@ -85,6 +85,7 @@ constructor(
             return
         }
         if (!canCatch(net, jarRequired)) return
+        // UNVERIFIED: a crystal impling's catch, miss and flight (guess: any other's), and those of the maze's implings on a normal world (Leagues captures only)
         actionDelay = mapClock + SWING_TICKS
         faceEntitySquare(npc)
         anim(catchSeq(net))

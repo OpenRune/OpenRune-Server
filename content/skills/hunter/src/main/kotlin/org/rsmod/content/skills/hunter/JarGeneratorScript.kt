@@ -45,6 +45,7 @@ class JarGeneratorScript : PluginScript() {
             return
         }
         player.jarGeneratorUsed = if (used == MAX_CHARGES) 0 else used
+        // UNVERIFIED: that both jars have this animation and spotanim (guess; the recordings are of other players)
         anim("seq.ii_player_use_jar_maker")
         spotanim("spotanim.ii_jar_maker_spotanim")
         // UNVERIFIED: the sound (guess by name; the recordings are of other players)

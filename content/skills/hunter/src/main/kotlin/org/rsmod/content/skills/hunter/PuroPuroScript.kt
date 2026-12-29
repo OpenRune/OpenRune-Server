@@ -59,6 +59,7 @@ constructor(private val worldRepo: WorldRepository, transports: MapTransportTabl
         cross(wayIn.origin, MinimapState.Normal)
     }
 
+    // UNVERIFIED: the way in on a normal world: ticks, animation, spotanim, sound and minimap (Leagues capture only)
     private suspend fun ProtectedAccess.cross(dest: CoordGrid, minimap: MinimapState) {
         anim("seq.ii_human_teleport")
         spotanim("spotanim.ii_portal_spotanim")
@@ -72,6 +73,7 @@ constructor(private val worldRepo: WorldRepository, transports: MapTransportTabl
         telejump(dest, TeleportType.Exempt)
     }
 
+    // UNVERIFIED: the expressions of both his dialogues (guess)
     private suspend fun Dialogue.tellOfPortal() {
         immenizz(neutral, "You want to know about the portal? It is for leaving this place, of course!")
         chatPlayer(quiz, "Where will I go if I leave?")

@@ -79,6 +79,7 @@ constructor(
     }
 
     internal fun reveal(npc: Npc, impling: NpcServerType) {
+        // UNVERIFIED: that one of the maze and a crystal one show as Gielinor's do (guess)
         npc.aiTimer(0)
         npc.transmog(impling, Int.MAX_VALUE)
         worldRepo.spotanimMap(SpotanimType(SMOKE_PUFF.asRSCM(RSCMType.SPOTANIM)), npc.coords, SMOKE_HEIGHT)
@@ -86,6 +87,7 @@ constructor(
         worldRepo.soundArea(npc, GIGGLE_SYNTH, radius = SPAWN_SOUND_RADIUS)
     }
 
+    // UNVERIFIED: the words, animation and sound on a normal world (Leagues captures only)
     private fun giggle(npc: Npc) {
         npc.aiTimer(random.of(MIN_GIGGLE_TICKS, MAX_GIGGLE_TICKS))
         npc.say("Tee hee!")

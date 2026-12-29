@@ -25,6 +25,7 @@ object MagicalWheatTables {
             column("seq", SEQ, VarType.SEQ)
             column("message", MESSAGE, VarType.STRING)
 
+            // UNVERIFIED: the lines and animations of the three on a normal world (Leagues captures only)
             row("dbrow.hunter_wheat_push_efficient") {
                 column(LOW, 0)
                 column(HIGH, 100)
@@ -57,6 +58,7 @@ object MagicalWheatTables {
             column("grown", GROWN, VarType.COORDGRID, VarType.COORDGRID)
             column("wilted", WILTED, VarType.COORDGRID, VarType.COORDGRID)
 
+            // UNVERIFIED: the stretches and their order on a normal world (Leagues capture only)
             row("dbrow.hunter_wheat_shifts_rings") {
                 columnRSCM(SURROUND, "loc.ii_maze_wheat_surround_gate")
                 column(

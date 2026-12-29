@@ -39,6 +39,7 @@ class ElnockExchange : PluginScript() {
         if (recharge && (!confirmRecharge() || !ownsGenerator())) return
         val count = REWARD_COUNTS[reward] ?: 1
         if (!trade(cost, reward.id.takeUnless { recharge }, count)) return
+        // UNVERIFIED: that a trade says nothing (never recorded)
         if (reward.gameval == JAR_GENERATOR) player.jarGeneratorUsed = 0
     }
 

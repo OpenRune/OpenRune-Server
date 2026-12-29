@@ -21293,6 +21293,7 @@ moveRestrict = "BlockedNormal"
 wanderRange = 100
 timer = 300
 
+# UNVERIFIED: how far the maze's own implings roam, 10 tiles each (Leagues capture only)
 [[npc]]
 id = "npc.ii_impling_type_1_maze"
 inherit = "npc.ii_impling_type_1_maze"

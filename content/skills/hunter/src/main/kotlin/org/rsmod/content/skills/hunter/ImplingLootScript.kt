@@ -55,6 +55,7 @@ constructor(private val objRepo: ObjRepository, private val lootTracker: HunterL
         }
         if (carriesBlockedClue(jar) && !confirmsWithoutClue()) return
         if (invDel(inv, jar, slot = slot).failure) return
+        // UNVERIFIED: that a looted jar is tracked as an impling caught without one, and says nothing (guess)
         give(rollJar(jar), implings.getValue(jar))
         if (random.of(JAR_BREAK_DEN) >= JAR_BREAK_NUM) invAddOrDrop(objRepo, ImplingScript.IMPLING_JAR)
     }

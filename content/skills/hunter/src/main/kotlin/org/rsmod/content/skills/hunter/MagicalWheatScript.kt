@@ -24,6 +24,7 @@ class MagicalWheatScript
 @Inject
 constructor(private val followers: PetFollowers, private val collision: CollisionFlagMap) : PluginScript() {
     override fun ScriptContext.startup() {
+        // UNVERIFIED: that a new account has it off (Leagues captures only)
         onPlayerLogin { if (player.newAccount) player.wheatStrengthXpOff = true }
         onOpLoc5("loc.ii_maze_wheat_invis") { push(it.loc) }
         onOpLoc5("loc.ii_maze_wheat_no_block1") { push(it.loc) }
@@ -43,6 +44,7 @@ constructor(private val followers: PetFollowers, private val collision: Collisio
             return
         }
         if (!leaveFollower()) return
+        // UNVERIFIED: the movement on a normal world, on the far side from the first tick (Leagues captures only)
         val push = TIERS.first { statRandom(STRENGTH, it.low, it.high, invisibleBoost = 0) }
         exactMove(coords, end, delay1 = 0, delay2 = push.ticks * CLIENT_CYCLES, dir = facing(dx, dz))
         anim(push.seqGameval)
@@ -52,6 +54,7 @@ constructor(private val followers: PetFollowers, private val collision: Collisio
         resetAnim()
     }
 
+    // UNVERIFIED: a follower at the wheat on a normal world (Leagues capture only)
     private suspend fun ProtectedAccess.leaveFollower(): Boolean {
         if (!followers.hasFollower(player)) return true
         mes("Your follower refuses to walk through the wheat.")

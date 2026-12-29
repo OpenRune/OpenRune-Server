@@ -114,6 +114,7 @@ constructor(
         val surround: Int,
     )
 
+    // UNVERIFIED: the ticks, locs, animations and sounds on a normal world (Leagues capture only)
     private companion object {
         const val WALL = "loc.ii_maze_wheat_block_moveable1"
         const val WILTING = "loc.ii_maze_wheat_noblock_wilt_anim"

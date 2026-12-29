@@ -43,6 +43,7 @@ private enum class CatchingQuestion(val option: String) {
     Leave("Thanks, I'll get going."),
 }
 
+// UNVERIFIED: the expressions (a Leagues capture alone for his first talk and the equipment, a guess for the rest)
 class ElnockScript : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(ELNOCK) { startDialogue(it.npc) { if (player.learnedToCatch) welcomeBack() else introduce() } }

@@ -46,6 +46,7 @@ constructor(
                 }
             }
         }
+        // UNVERIFIED: that each of the names is as likely (guess)
         onAiTimer(PRECURSOR) { spawns.reveal(npc, npcType(NAMES[random.of(NAMES.size)])) }
         onEvent<GameLifecycle.LateCycle> { tick() }
     }
