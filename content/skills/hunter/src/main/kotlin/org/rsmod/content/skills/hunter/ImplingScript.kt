@@ -49,7 +49,7 @@ constructor(
             return
         }
         val inMaze = puroPuro || areas.inArea(PURO_PURO, npc.coords)
-        val xp = if (puroPuro) impling.xpPuroPuro else impling.xpGielinor
+        val xp = if (inMaze) impling.xpPuroPuro else impling.xpGielinor
         catch(
             npc,
             impling.level,
@@ -86,7 +86,7 @@ constructor(
         val required = if (net == null) level + BAREHANDED_EXTRA_LEVELS else level
         if (stat(HUNTER) < required) {
             val barehanded = if (net == null) " barehanded" else ""
-            // UNVERIFIED: the words with a net (guess from the barehanded ones)
+            // UNVERIFIED: the words with a net on a normal world (Leagues capture only)
             mes("You need a Hunter level of at least $required to catch this impling$barehanded.")
             return
         }

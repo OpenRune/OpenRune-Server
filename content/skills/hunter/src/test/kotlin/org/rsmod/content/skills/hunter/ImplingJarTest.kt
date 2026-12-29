@@ -72,6 +72,21 @@ class ImplingJarTest {
     }
 
     @Test
+    fun `crystal jars log each elven signet they give and nothing else`() {
+        val f = HunterFixture()
+        var signets = 0
+        repeat(3_000) {
+            f.player.inv.indices.forEach { slot -> f.player.inv[slot] = null }
+            f.player.inv[0] = InvObj(CRYSTAL_JAR, 1)
+            f.run(script, "loot", 0, CRYSTAL_JAR)
+            signets += f.player.inv.count(SIGNET)
+        }
+        val logged = f.player.collectionTransmit.objs.filterNotNull()
+        assertTrue(signets > 0)
+        assertEquals(listOf(SIGNET.asRSCM(RSCMType.OBJ) to signets), logged.map { it.id to it.count })
+    }
+
+    @Test
     fun `a full inventory keeps the lucky jar and drops nothing`() {
         val f = HunterFixture()
         f.player.inv[0] = InvObj(LUCKY_JAR, 1)
@@ -120,6 +135,8 @@ class ImplingJarTest {
     companion object {
         private const val JAR = "obj.ii_captured_impling_1"
         private const val LUCKY_JAR = "obj.ii_captured_impling_11"
+        private const val CRYSTAL_JAR = "obj.ii_captured_impling_12"
+        private const val SIGNET = ImplingLootScript.ELVEN_SIGNET
         private const val EASY_CLUE = "obj.trail_clue_easy_simple001"
         private const val COINS = "obj.coins"
 

@@ -88,7 +88,7 @@ constructor(
         worldRepo.soundArea(npc, GIGGLE_SYNTH, radius = SPAWN_SOUND_RADIUS)
     }
 
-    // UNVERIFIED: the words, animation and sound on a normal world (Leagues captures only)
+    // UNVERIFIED: the words, animation and sound on a normal world, and that the maze's earth impling never giggles (Leagues captures only)
     private fun giggle(npc: Npc) {
         npc.aiTimer(random.of(MIN_GIGGLE_TICKS, MAX_GIGGLE_TICKS))
         npc.say("Tee hee!")

@@ -119,6 +119,7 @@ constructor(
 
     private fun ProtectedAccess.rollCatch(row: HunterButterfliesRow, net: String?): Boolean {
         val required = if (net == null) row.level + BAREHANDED_EXTRA_LEVELS else row.level
+        // UNVERIFIED: that butterflies are of these (the game's hint: most creatures can be tried below their level, and always fail)
         if (stat(HUNTER) < required) return false
         val (low, high) =
             when (net) {

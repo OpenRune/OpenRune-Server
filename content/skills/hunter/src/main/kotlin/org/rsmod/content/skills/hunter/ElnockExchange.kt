@@ -17,6 +17,7 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.table.ImplingTypesRow
 import org.rsmod.api.table.hunter.HunterCrystalImplingRow
 import org.rsmod.content.skills.hunter.ElnockScript.Companion.NO_SPACE
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.IMPLING_JAR
 import org.rsmod.content.skills.hunter.JarGeneratorScript.Companion.JAR_GENERATOR
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -33,14 +34,15 @@ class ElnockExchange : PluginScript() {
     private suspend fun ProtectedAccess.confirm() {
         val selected = player.selectedReward
         val reward = REWARDS[selected] ?: return
-        val cost = COSTS[selected]?.let(ServerCacheManager::getStruct) ?: return
+        val cost = checkNotNull(ServerCacheManager.getStruct(checkNotNull(COSTS[selected])))
         // UNVERIFIED: that the generator in the bank counts as owned (the wiki: only one is owned)
         val recharge = reward.gameval == JAR_GENERATOR && ownsGenerator()
         if (recharge && (!confirmRecharge() || !ownsGenerator())) return
         val count = REWARD_COUNTS[reward] ?: 1
         if (!trade(cost, reward.id.takeUnless { recharge }, count)) return
-        // UNVERIFIED: that a trade says nothing (never recorded)
         if (reward.gameval == JAR_GENERATOR) player.jarGeneratorUsed = 0
+        // UNVERIFIED: the words on a normal world (a review's quote of a Leagues capture), and that equipment has none (guess)
+        if (reward.gameval == IMPLING_JAR) mes("Elnock gives you three impling jars.")
     }
 
     private fun ProtectedAccess.ownsGenerator(): Boolean =
@@ -59,8 +61,8 @@ class ElnockExchange : PluginScript() {
     private fun ProtectedAccess.trade(cost: StructType, reward: Int?, count: Int): Boolean {
         val jars = jarsFor(cost)
         if (jars == null) {
-            // UNVERIFIED: the words (no recording of a trade that lacks jars)
-            mes("You don't have the implings needed for that.")
+            // UNVERIFIED: the words on a normal world (a Leagues capture for equipment, a review's quote of one for the jars)
+            mes(if (cost.takesAnyJar()) UNSUITABLE_IMPLINGS else MISSING_IMPLINGS)
             return false
         }
         val traded =
@@ -77,7 +79,7 @@ class ElnockExchange : PluginScript() {
     }
 
     private fun ProtectedAccess.jarsFor(cost: StructType): Map<Int, Int>? {
-        if (cost.getInt(ANY_JAR.asRSCM(RSCMType.PARAM)) == 1) {
+        if (cost.takesAnyJar()) {
             // UNVERIFIED: which of several jars is taken (guess: the first)
             val jar = inv.objs.firstOrNull { it != null && it.id in anyJar() } ?: return null
             return mapOf(jar.id to 1)
@@ -97,6 +99,8 @@ class ElnockExchange : PluginScript() {
         return taken
     }
 
+    private fun StructType.takesAnyJar(): Boolean = getInt(ANY_JAR.asRSCM(RSCMType.PARAM)) == 1
+
     private fun anyJar(): Set<Int> =
         ImplingTypesRow.all().mapTo(mutableSetOf(HunterCrystalImplingRow.getRow(CRYSTAL_ROW).jar.id)) { it.jar.id }
 
@@ -107,6 +111,8 @@ class ElnockExchange : PluginScript() {
         const val FRAME_SUBS = 3
         const val CONFIRM_SUB = 9
         const val ANY_JAR = "param.ii_exchange_any_jar"
+        const val MISSING_IMPLINGS = "You don't have the required implings in jars to trade for this."
+        const val UNSUITABLE_IMPLINGS = "Your implings are not suitable to be exchanged for that."
         const val CRYSTAL_ROW = "dbrow.hunter_crystal_impling"
         private val REWARDS = enum<Int, ItemServerType>("ii_exchange_rewards")
         private val REWARD_COUNTS = enum<ItemServerType, Int>("ii_exchange_reward_counts")

@@ -378,7 +378,7 @@ internal object ImplingDropTables {
             tertiary = { 1 outOf 128 weight "obj.elven_signet" count 1 },
         )
 
-    private val tables: List<ImplingJarTable> =
+    private val TABLES: List<ImplingJarTable> =
         listOf(
             baby,
             young,
@@ -394,7 +394,7 @@ internal object ImplingDropTables {
             crystal,
         )
 
-    fun forImpling(npc: String): ImplingJarTable = tables.first { it.impling == npc }
+    fun forImpling(npc: String): ImplingJarTable = TABLES.first { it.impling == npc }
 
     private fun canReceiveJavelinHeads(player: Player): Boolean =
         QuestRequirements.hasCompleted(player, "quest_monkeymadness2")

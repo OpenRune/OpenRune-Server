@@ -52,6 +52,7 @@ class ImpBoxScript @Inject constructor(private val areas: AreaChecker) : PluginS
                 }
         if (box != null) {
             send(box, slot)
+            if (FULL_BOX !in inv && HALF_BOX !in inv) ifClose()
         } else if (slot in inv.indices && inv[slot] != null) {
             // UNVERIFIED: the answer to the only box itself (guess from the other refusals)
             mes(UNEASY)

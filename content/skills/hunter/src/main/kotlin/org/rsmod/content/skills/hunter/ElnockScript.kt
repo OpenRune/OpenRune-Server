@@ -32,6 +32,8 @@ private enum class FirstQuestion {
     Catching,
     Wheat,
     Dragon,
+    Buy,
+    Leave,
 }
 
 private enum class CatchingQuestion(val option: String) {
@@ -40,7 +42,7 @@ private enum class CatchingQuestion(val option: String) {
     Equipment("So what's this equipment you can give me then?"),
     Spare(ElnockScript.SPARE),
     Buy(ElnockScript.BUY),
-    Leave("Thanks, I'll get going."),
+    Leave(ElnockScript.LEAVE),
 }
 
 // UNVERIFIED: the expressions (a Leagues capture alone for his first talk and the equipment, a guess for the rest)
@@ -69,6 +71,12 @@ class ElnockScript : PluginScript() {
                 FirstQuestion.Implings -> tellOfImplings()
                 FirstQuestion.Wheat -> tellOfWheat()
                 FirstQuestion.Dragon -> tellOfDragonEquipment()
+                FirstQuestion.Buy -> {
+                    // UNVERIFIED: that he sells before he has told how to catch implings (guess from the option)
+                    chatPlayer(neutral, BUY)
+                    return buyJars()
+                }
+                FirstQuestion.Leave -> return chatPlayer(neutral, LEAVE)
                 FirstQuestion.Catching -> {
                     chatPlayer(quiz, "Can I catch these implings, then?")
                     chatNpc(neutral, "Indeed you may. In fact I encourage it. You will, however, require some equipment.")
@@ -85,13 +93,15 @@ class ElnockScript : PluginScript() {
         val implings = "So what are these implings?" to FirstQuestion.Implings
         val catching = "Can I catch these implings then?" to FirstQuestion.Catching
         val wheat = WHEAT to FirstQuestion.Wheat
-        val dragon = DRAGON to FirstQuestion.Dragon
-        val left = listOf(place, implings, catching, wheat, dragon).filter { it.second != asked }
-        if (left.size == 4) return choose(left)
+        // UNVERIFIED: the second page on a normal world (a review's quote of a Leagues capture; the wiki words its first option differently)
+        val dragon = DRAGON_OPTION to FirstQuestion.Dragon
+        val buy = BUY to FirstQuestion.Buy
+        val leave = LEAVE to FirstQuestion.Leave
+        // UNVERIFIED: the pages once a question was asked (guess: it goes, and the rest move up)
+        val left = listOf(place, implings, catching, wheat, dragon, buy, leave).filter { it.second != asked }
         while (true) {
             choose(left.take(4) + (MORE to null))?.let { return it }
-            // UNVERIFIED: how the second page leads back to the first (never recorded)
-            choose(left.drop(4) + (MORE to null))?.let { return it }
+            choose(left.drop(4) + (BACK to null))?.let { return it }
         }
     }
 
@@ -368,8 +378,8 @@ class ElnockScript : PluginScript() {
             neutral,
             "Just push through the wheat that surrounds the centre of the maze and get catching!",
         )
-        val leave = "Thanks, I'll get going"
-        if (choice2(WHEAT, true, leave, false, title = MENU_TITLE)) tellOfWheat() else chatPlayer(neutral, leave)
+        // UNVERIFIED: the full stop on a normal world (Leagues captures of his other menus; the wiki has none here)
+        if (choice2(WHEAT, true, LEAVE, false, title = MENU_TITLE)) tellOfWheat() else chatPlayer(neutral, LEAVE)
     }
 
     private fun ProtectedAccess.giveSpareEquipment(): Boolean {
@@ -504,7 +514,9 @@ class ElnockScript : PluginScript() {
     private suspend fun <T> Dialogue.choose(options: List<Pair<String, T>>): T {
         val (a, b) = options
         val c = options.getOrNull(2) ?: return choice2(a.first, a.second, b.first, b.second, title = MENU_TITLE)
-        val d = options.getOrNull(3) ?: error("No menu has three options.")
+        val d =
+            options.getOrNull(3)
+                ?: return choice3(a.first, a.second, b.first, b.second, c.first, c.second, title = MENU_TITLE)
         val e =
             options.getOrNull(4)
                 ?: return choice4(
@@ -528,8 +540,11 @@ class ElnockScript : PluginScript() {
         const val NO_SPACE = "You don't have enough inventory space to do that."
         const val MENU_TITLE = "What would you like to say?"
         const val MORE = "More..."
+        const val BACK = "Back..."
+        const val LEAVE = "Thanks, I'll get going."
         const val WHEAT = "Can you tell me about the wheat?"
         const val DRAGON = "I've heard I may find dragon equipment in Puro-Puro."
+        const val DRAGON_OPTION = "Can I find dragon equipment in Puro-Puro?"
         const val REMIND = "Can you remind me how to catch implings again?"
         const val TRADE = "Can I trade some jarred implings please?"
         const val SPARE = "Do you have some spare equipment I can use?"

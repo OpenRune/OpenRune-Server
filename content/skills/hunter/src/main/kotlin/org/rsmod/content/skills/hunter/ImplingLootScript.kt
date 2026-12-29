@@ -37,12 +37,12 @@ constructor(private val objRepo: ObjRepository, private val lootTracker: HunterL
 
     override fun ScriptContext.startup() {
         for (jar in implings.keys) {
-            val type = ServerCacheManager.getItem(jar.asRSCM(RSCMType.OBJ))
-            when (type?.interfaceOptions?.indexOfFirst { it.equals(LOOT, ignoreCase = true) }) {
+            when (objType(jar).interfaceOptions.indexOfFirst { it.equals(LOOT, ignoreCase = true) }) {
                 0 -> onOpHeld1(jar) { loot(it.slot, jar) }
                 1 -> onOpHeld2(jar) { loot(it.slot, jar) }
+                2 -> onOpHeld3(jar) { loot(it.slot, jar) }
                 3 -> onOpHeld4(jar) { loot(it.slot, jar) }
-                else -> onOpHeld3(jar) { loot(it.slot, jar) }
+                else -> error("No $LOOT option on $jar.")
             }
         }
     }
@@ -86,7 +86,7 @@ constructor(private val objRepo: ObjRepository, private val lootTracker: HunterL
         table(jar).roll(player).flatMap { drop ->
             val obj = drop.resolveObj(player) ?: return@flatMap emptyList()
             val casket = TrailTiers.casketDifficulty(objType(obj))
-            if (casket == null) listOf(ImplingDrop(obj, drop.rollCount(random)))
+            if (casket == null) listOf(ImplingDrop(obj, drop.rollCount(random), logged = obj == ELVEN_SIGNET))
             else rollCasket(casket).map { ImplingDrop(it.obj, it.count, logged = true) }
         }
 
@@ -109,6 +109,7 @@ constructor(private val objRepo: ObjRepository, private val lootTracker: HunterL
 
     internal companion object {
         const val LOOT = "Loot"
+        const val ELVEN_SIGNET = "obj.elven_signet"
         const val LOOT_SOURCE = 3
         private val RULES = HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules")
         val JAR_BREAK_NUM: Int get() = RULES.jarBreakNum
