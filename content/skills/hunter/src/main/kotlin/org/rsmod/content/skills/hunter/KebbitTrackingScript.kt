@@ -176,6 +176,7 @@ constructor(
 
     private suspend fun ProtectedAccess.search(area: Area, coords: CoordGrid) {
         anim(SEARCH_SEQ)
+        // UNVERIFIED: the tick on a normal world (Leagues capture only)
         delay(1)
         if (hides(area, coords)) {
             // UNVERIFIED: the words on a normal world (Leagues capture only)
@@ -209,15 +210,17 @@ constructor(
         }
         anim(area.catchSeq)
         if (random.of(PERMILLE) < failPermille(area, stat(HUNTER))) {
-            // UNVERIFIED: the words of a failed noose (guess from the kick's)
+            // UNVERIFIED: the words and sound of a failed noose, after a catch's animation (guess from the kick's)
             mes("The ${area.name} scrabbles out from the ${area.spotNoun} and runs off.")
             flee(area, coords)
             soundSynth(FLEE_SYNTH)
             return
         }
         soundSynth(NOOSE_SYNTH)
+        // UNVERIFIED: the boot comes in a catch's place (guess; the wiki has it when searching a spot)
         val find = KebbitTrackingDropTables.noose.roll(player, ArgMap()).toDropList().singleOrNull { !it.isNothing }
         if (find != null) {
+            // UNVERIFIED: the words for the snow and the sand (guess; the wiki quotes the bush's)
             mes("The noose catches on something; you drag out from the ${area.spotGround}...an old boot!")
             invAddOrDrop(objRepo, find.obj)
             return
@@ -304,6 +307,8 @@ constructor(
         const val CATCH_SYNTH = "synth.hunting_noose"
         const val KICK_SYNTH = "synth.longbow"
         const val FLEE_SYNTH = "synth.hunting_smokepuff_escape"
+
+        // UNVERIFIED: both animations on a normal world (Leagues capture only)
         const val SEARCH_SEQ = "seq.hunting_searching_bushes"
         const val KICK_SEQ = "seq.human_unarmedkick"
         const val PERMILLE = 1000
