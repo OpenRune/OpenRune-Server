@@ -153,6 +153,7 @@ constructor(
         for (chase in hunt(player).chases) {
             if (lastLeapt[chase.npc] == pit.index || (chase.crossing?.stage ?: CrossStage.Approach) != CrossStage.Approach) continue
             val npc = chase.npc.resolve(npcList) ?: continue
+            if (npc.isBeside(start) && clock.cycle >= chase.nextAttack) player.attackedBy(npc, chase, clock.cycle, held = true)
             chase.crossing = Crossing(pit, bound.coords, dir, dir.angle != bound.angleId * QUARTER_TURN, npc.size, clock.cycle)
         }
         delay(JUMP_TICKS)
@@ -325,22 +326,26 @@ constructor(
         }
         val crossing = chase.crossing
         if (crossing != null) return crossTick(hunt, chase, npc, crossing, now)
-        val adjacent = HunterTrapScript.cardinal(coords).any { tile -> npc.coords == tile } ||
-            distance(npc.coords, coords) <= npc.size
-        if (!adjacent) {
+        if (!npc.isBeside(coords)) {
             // UNVERIFIED: a creature takes a new way to its hunter every second tick (guess)
             if (now % 2 == 0) npc.walkTo(routes, coords)
             return
         }
         npc.facePlayer(this)
-        if (now < chase.nextAttack) return
+        if (now >= chase.nextAttack) attackedBy(npc, chase, now)
+    }
+
+    private fun Npc.isBeside(tile: CoordGrid): Boolean =
+        HunterTrapScript.cardinal(tile).any { it == coords } || distance(coords, tile) <= size
+
+    private fun Player.attackedBy(npc: Npc, chase: Chase, now: Int, held: Boolean = false) {
         chase.nextAttack = now + ATTACK_TICKS
         npc.anim(chase.creature.attackSeq)
         soundSynth(chase.creature.attackSynth)
         val reduction = gearReduction(this)
         // UNVERIFIED: the damage left by the outfit is rounded down (guess)
         val damage = random.of(0, chase.creature.maxHit) * (100 - reduction) / 100
-        if (!takeHitNow(npc, damage)) queueHit(npc, 1, HitType.Melee, damage, hitModifier)
+        if (held || !takeHitNow(npc, damage)) queueHit(npc, 1, HitType.Melee, damage, hitModifier)
     }
 
     @OptIn(InternalApi::class)
