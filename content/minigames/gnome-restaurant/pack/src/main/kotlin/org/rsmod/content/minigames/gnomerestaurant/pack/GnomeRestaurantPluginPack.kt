@@ -4,5 +4,10 @@ import dev.openrune.definition.dbtables.DBTable
 import dev.openrune.pack.PluginPack
 
 class GnomeRestaurantPluginPack : PluginPack() {
-    override fun dbTables(): List<DBTable> = listOf(GnomeTrainingTable.tasks())
+    override fun dbTables(): List<DBTable> =
+        listOf(
+            GnomeTrainingTable.tasks(),
+            GnomeOrderTable.orders(),
+            GnomeCustomerTable.customers(),
+        )
 }
