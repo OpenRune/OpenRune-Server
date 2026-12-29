@@ -130,7 +130,7 @@ count = 1
 [[tertiary]]
 numerator = 1
 denominator = 10
-obj = "obj.arceuus_corpse_demon"
+obj = "obj.arceuus_corpse_demon_initial"
 count = 1
 
 [[tertiary]]

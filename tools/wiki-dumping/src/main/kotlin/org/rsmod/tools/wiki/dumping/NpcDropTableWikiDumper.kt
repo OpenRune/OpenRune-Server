@@ -607,6 +607,7 @@ fun main(args: Array<String>) {
                         logSkippedExamples(log, result.skipped)
                     } else {
                         var hadUnmappedNpcIds = false
+                        val failedPages = mutableListOf<String>()
 
                         log.info("dumping ${wikiPages.size} page(s) → ${outputDir.toAbsolutePath()}")
 
@@ -622,13 +623,19 @@ fun main(args: Array<String>) {
 
                             log.info("— $wikiPage")
                             val results =
-                                dumper.dumpToFile(
-                                    request,
-                                    outputDir,
-                                    jsonExport,
-                                    tomlExport,
-                                    kotlinOutput = !jsonOnly && !tomlOnly,
-                                )
+                                try {
+                                    dumper.dumpToFile(
+                                        request,
+                                        outputDir,
+                                        jsonExport,
+                                        tomlExport,
+                                        kotlinOutput = !jsonOnly && !tomlOnly,
+                                    )
+                                } catch (e: IllegalStateException) {
+                                    failedPages += wikiPage
+                                    log.warn("$wikiPage failed: ${e.message}")
+                                    continue
+                                }
 
                             for (result in results) {
                                 log.info(
@@ -658,7 +665,10 @@ fun main(args: Array<String>) {
 
                         log.verbose("wiki pages cached: ${wiki.cachedPages}")
 
-                        if (hadUnmappedNpcIds) {
+                        if (failedPages.isNotEmpty()) {
+                            log.error("${failedPages.size} page(s) failed: ${failedPages.joinToString()}")
+                        }
+                        if (hadUnmappedNpcIds || failedPages.isNotEmpty()) {
                             exitProcess(1)
                         }
                     }

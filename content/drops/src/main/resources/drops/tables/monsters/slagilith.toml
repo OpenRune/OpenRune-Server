@@ -10,7 +10,11 @@ quest_mode = "during"
 [[guaranteed]]
 obj = "obj.uncut_diamond"
 count = 1
+quest = "quest_onesmallfavour"
+quest_mode = "during"
 
 [[guaranteed]]
 obj = "obj.uncut_ruby"
 count = 1
+quest = "quest_onesmallfavour"
+quest_mode = "during"

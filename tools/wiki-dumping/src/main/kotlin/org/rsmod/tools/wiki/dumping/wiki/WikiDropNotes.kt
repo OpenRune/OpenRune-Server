@@ -138,47 +138,6 @@ object WikiDropNoteClassifier {
         return attachedNotes.any { f2pOnlyDropPattern.containsMatchIn(it) }
     }
 
-    fun relevantToDrop(dropName: String, note: String): Boolean {
-        val name = dropName.lowercase()
-        val text = note.lowercase()
-
-        if (text.contains("looting bag") || (text.contains("wilderness") && text.contains("bag"))) {
-            return name.contains("looting bag")
-        }
-        if (text.contains("key") && text.contains("medium")) {
-            return name.contains("key")
-        }
-        if (transformItemPattern.containsMatchIn(text) || (text.contains("clue") && text.contains("scroll"))) {
-            return name.contains("clue scroll")
-        }
-        if (transformRatePattern.containsMatchIn(text) && text.contains("easy")) {
-            return name.contains("clue scroll") && name.contains("easy")
-        }
-        if (transformRatePattern.containsMatchIn(text) && text.contains("clue")) {
-            return name.contains("clue scroll")
-        }
-        if (text.contains("free-to-play") || text.contains("free to play")) {
-            return false
-        }
-        if (text.contains("increases to") || text.contains("decreases to")) {
-            return name.equals("Nothing", ignoreCase = true)
-        }
-        return noteMentionsItem(dropName, note)
-    }
-
-    fun noteMentionsItem(dropName: String, note: String): Boolean {
-        val normalizedDrop = normalizeItemName(dropName)
-        if (normalizedDrop.isBlank()) {
-            return false
-        }
-        for (match in WIKI_LINK.findAll(note)) {
-            if (namesMatch(normalizedDrop, normalizeItemName(match.groupValues[1]))) {
-                return true
-            }
-        }
-        return normalizeItemName(note).contains(normalizedDrop)
-    }
-
     private fun shouldIgnore(note: String): Boolean =
         !includeF2pWorldNotes && f2pNotePattern.containsMatchIn(note)
 
@@ -191,9 +150,6 @@ object WikiDropNoteClassifier {
             .map { it.removeSuffix("s") }
             .joinToString(" ")
             .trim()
-
-    private fun namesMatch(drop: String, candidate: String): Boolean =
-        drop == candidate || drop.contains(candidate) || candidate.contains(drop)
 
     private fun normalizeItemName(name: String): String =
         name.lowercase().replace(Regex("""[^a-z0-9]+"""), " ").trim()
@@ -488,6 +444,8 @@ object WikiQuestDropParser {
 }
 
 object WikiQuestNameLookup {
+    private val TRAILING_NUMERAL = Regex("""\s+(I{1,3})$""")
+
     private val byNormalizedName =
         mapOf(
             normalize("Monkey Madness II") to "quest_monkeymadness2",
@@ -497,7 +455,7 @@ object WikiQuestNameLookup {
             normalize("The Fremennik Trials") to "quest_fremenniktrials",
             normalize("Underground Pass") to "quest_undergroundpass",
             normalize("Grim Tales") to "quest_grimtales",
-            normalize("Legends' Quest") to "quest_legendsquest",
+            normalize("Legends' Quest") to "quest_legends",
             normalize("Roving Elves") to "quest_rovingelves",
             normalize("Tree Gnome Village") to "quest_treegnomevillage",
             normalize("Eagles' Peak") to "quest_eaglespeak",
@@ -506,17 +464,27 @@ object WikiQuestNameLookup {
             normalize("Rum Deal") to "quest_rumdeal",
             normalize("The Great Brain Robbery") to "quest_greatbrainrobbery",
             normalize("One Small Favour") to "quest_onesmallfavour",
-            normalize("Desert Treasure I") to "quest_deserttreasure1",
+            normalize("Desert Treasure I") to "quest_deserttreasure",
             normalize("Lunar Diplomacy") to "quest_lunardiplomacy",
             normalize("Troll Stronghold") to "quest_trollstronghold",
-            normalize("Observatory Quest") to "quest_observatoryquest",
+            normalize("Observatory Quest") to "quest_observatory",
+            normalize("The Observatory Quest") to "quest_observatory",
             normalize("X Marks the Spot") to "quest_xmarksthespot",
         )
 
     fun toQuestKey(wikiName: String): String {
-        val cleaned = wikiName.trim().removeSuffix(".").trim()
+        val cleaned =
+            wikiName
+                .trim()
+                .removeSuffix(".")
+                .removePrefix("and after ")
+                .substringBefore(" after ")
+                .substringBefore(": ")
+                .removeSuffix(" quest")
+                .trim()
         byNormalizedName[normalize(cleaned)]?.let { return it }
-        val slug = cleaned.lowercase().replace(Regex("""[^a-z0-9']+"""), "").replace("'", "")
+        val numbered = TRAILING_NUMERAL.replace(cleaned) { it.groupValues[1].length.toString() }
+        val slug = numbered.lowercase().replace(Regex("""[^a-z0-9']+"""), "").replace("'", "")
         return "quest_$slug"
     }
 

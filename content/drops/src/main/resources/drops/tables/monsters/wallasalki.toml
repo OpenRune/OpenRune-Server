@@ -103,13 +103,22 @@ weight = 1
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 9
+weight = 8
+shared = "talisman"
+
+[[main.entries]]
+weight = 1
 nothing = true
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_wallasalki"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
 denominator = 121
 clue = "medium"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (9 weight)

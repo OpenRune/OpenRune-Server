@@ -1,0 +1,10 @@
+id = "Bruise Blamish Snail Round"
+npcs = ["npc.mmsnailround_blue"]
+
+[[guaranteed]]
+obj = "obj.shellround_blue"
+count = 1
+
+[[guaranteed]]
+obj = "obj.snail_corpse3"
+count = 1

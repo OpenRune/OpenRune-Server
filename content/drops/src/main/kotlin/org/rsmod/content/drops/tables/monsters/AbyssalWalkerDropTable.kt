@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.isNextAbyssalPouch
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -34,19 +35,22 @@ public val abyssalWalkerDropTable: RSDropTable<Player, DropRollItem> = RSDropTab
         4 weight "obj.cert_blankrune_high" count 10
         4 weight "obj.cert_blankrune_high" count 15
         3 weight "obj.magic_emerald_necklace" count 1
-        1 outOf 42 separate rsPlayerWeightedTable {
-            1 weight "obj.rcu_pouch_small" count 1 condition { player ->
-                // Drops Need Manual: Players will only get a pouch if they have all the smaller pouches, and if a player has them all, they will no longer get them as a drop, unless one was lost.
-                 true
-            }
-            1 weight "obj.rcu_pouch_medium" count 1
-            1 weight "obj.rcu_pouch_large" count 1
-            1 weight "obj.rcu_pouch_giant" count 1
+        1 outOf 5 separate "obj.rcu_pouch_small" count 1 condition { player ->
+            player.isNextAbyssalPouch("obj.rcu_pouch_small")
+        }
+        1 outOf 5 separate "obj.rcu_pouch_medium" count 1 condition { player ->
+            player.isNextAbyssalPouch("obj.rcu_pouch_medium")
+        }
+        1 outOf 5 separate "obj.rcu_pouch_large" count 1 condition { player ->
+            player.isNextAbyssalPouch("obj.rcu_pouch_large")
+        }
+        1 outOf 5 separate "obj.rcu_pouch_giant" count 1 condition { player ->
+            player.isNextAbyssalPouch("obj.rcu_pouch_giant")
         }
         134 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 40 weight "obj.arceuus_corpse_abyssal" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_abyssal_initial" count 1
         1 outOf 243 chance clue(ClueTier.Medium)
     },
 )
