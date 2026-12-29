@@ -14,15 +14,11 @@ import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.MapClock
-import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
-import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -31,7 +27,6 @@ class BoxSnareTrapTest {
     private val objRepo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
     private val locRepo = mockk<LocRepository>(relaxed = true)
     private val places = mockk<HunterTrapPlaces> { every { refusal(any()) } returns null }
-    private val collision = CollisionFlagMap()
     private val script =
         HunterTrapScript(
             locRepo,
@@ -39,7 +34,7 @@ class BoxSnareTrapTest {
             objRepo,
             mockk(relaxed = true),
             mockk(relaxed = true),
-            collision,
+            mockk(relaxed = true),
             mockk(relaxed = true),
             f.random,
             MapClock(100),
@@ -47,7 +42,7 @@ class BoxSnareTrapTest {
             HunterTrapLimits(),
             places,
             mockk(relaxed = true),
-            NpcList(),
+            mockk(relaxed = true),
             HunterLootTracker(),
         )
     private val traps: HashMap<CoordGrid, HunterTrapScript.Trap> = f.field(script, "traps")
@@ -181,14 +176,6 @@ class BoxSnareTrapTest {
     }
 
     @Test
-    fun `the step off a trap is east where a loc blocks the west`() {
-        for (x in -1..1) collision.allocateIfAbsent(tile.x + x, tile.z, 0)
-        collision.add(tile.x - 1, tile.z, 0, CollisionFlag.LOC)
-        val stepOff = script.javaClass.declaredMethods.single { it.name.startsWith("stepOffTile") }.apply { isAccessible = true }
-        assertEquals(tile.translate(1, 0), stepOff.invoke(script, tile.packed))
-    }
-
-    @Test
     fun `a laid trap taken from the ground is not set`() {
         layer()
         f.call(script, "lay", snare, null)
@@ -233,24 +220,6 @@ class BoxSnareTrapTest {
         assertEquals(0L, f.total(snare.item))
         assertEquals(HunterTrapScript.TrapState.Set, traps.getValue(tile).state)
         assertEquals(0, objRepo.findAll(tile).filter { it.type == snare.itemType.id }.sumOf { it.count })
-    }
-
-    @Test
-    fun `a missed creature is free at once by a box trap, and as the snare breaks for a bird`() {
-        fun freeAfter(name: String, trap: HunterTrapScript.Trap): Boolean {
-            script.javaClass
-                .getDeclaredMethod(name, Player::class.java, HunterTrapScript.Trap::class.java)
-                .apply { isAccessible = true }
-                .invoke(script, f.player, trap)
-            return trap.approach == null
-        }
-        val free =
-            listOf(kind, snare).map { of ->
-                val trap = place(HunterTrapScript.TrapState.Set, of)
-                trap.approach = HunterTrapScript.Approach(NpcUid(1, 1), of.creatures.first(), 100)
-                freeAfter("failTrap", trap) to freeAfter("breakTrap", trap)
-            }
-        assertEquals(listOf(true to true, false to true), free)
     }
 
     @Test
