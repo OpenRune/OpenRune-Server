@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.obor
 
 import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.*
+import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.spec.Condition
@@ -9,6 +10,7 @@ import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.player.output.CamShakeAxis
 import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.ScriptContext
 
 class Obor @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
@@ -50,6 +52,13 @@ class Obor @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
                 }
             }
         }
+
+    override fun ScriptContext.startup() {
+        deps.extensionRegistry.register(INTERRUPT_TARGET) { _, _, target, _ ->
+            target.clearInteraction()
+        }
+        BossCombat.register(this, spec, deps)
+    }
 
     private fun rockfall(): Effect =
         withTile(
@@ -112,6 +121,7 @@ class Obor @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
             after(
                 1,
                 parallel(
+                    external(INTERRUPT_TARGET),
                     playerAnim("seq.human_knockdown", delay = SWING_CYCLES),
                     spotanim(
                         "spotanim.earthstrike_impact",
@@ -124,15 +134,15 @@ class Obor @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
                 ),
             ),
             stopShake(),
-            shoveHit(delay = SWING_HIT_DELAY),
+            shoveHit(delay = SWING_HIT_DELAY, retaliate = false),
         )
 
-    private fun shoveHit(delay: Int): Effect =
+    private fun shoveHit(delay: Int, retaliate: Boolean = true): Effect =
         hit {
             damage(swingDamage())
             type(Melee)
             this.delay = delay
-            noReaction(retaliate = true)
+            noReaction(retaliate = retaliate)
         }
 
     private fun swingDamage() =
@@ -148,6 +158,7 @@ class Obor @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
     internal companion object {
         const val OBOR = "npc.hillgiant_boss"
+        private const val INTERRUPT_TARGET = "obor.interrupt_target"
 
         private const val ATTACK_RATE = 6
         private const val RANGED_MAX_HIT = 26
