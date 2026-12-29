@@ -2,10 +2,12 @@ package org.rsmod.content.generic.items.pack
 
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
+import org.rsmod.content.generic.items.pack.GnomeRecipeBooks.gnomeRecipeBooks
 
 object BooksTable {
     const val TITLE = 0
     const val PAGES = 1
+    const val PICTURES = 2
 
     private const val LINE_BREAK = "<br>"
 
@@ -15,6 +17,7 @@ object BooksTable {
         dbTable("dbtable.books", serverOnly = true) {
             column("title", TITLE, VarType.STRING)
             column("pages", PAGES, VarType.STRING)
+            column("pictures", PICTURES, VarType.OBJ)
 
             row("dbrow.book_on_baxtorian") {
                 column(TITLE, "Book on Baxtorian")
@@ -251,5 +254,7 @@ object BooksTable {
                     page(),
                 )
             }
+
+            gnomeRecipeBooks()
         }
 }

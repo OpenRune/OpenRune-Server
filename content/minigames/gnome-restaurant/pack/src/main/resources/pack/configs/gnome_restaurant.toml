@@ -1,0 +1,9 @@
+[[varp]]
+id = "varp.gnome_restaurant_cooking_training"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.gnome_restaurant_cocktail_training"
+scope = "Perm"
+transmit = "Never"

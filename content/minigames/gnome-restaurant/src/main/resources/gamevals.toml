@@ -1,0 +1,16 @@
+[gamevals.dbtable]
+gnome_restaurant_training = 55504
+
+[gamevals.dbrow]
+gnome_training_toad_crunchies = 55603
+gnome_training_chocchip_crunchies = 55604
+gnome_training_toad_batta = 55605
+gnome_training_cheese_tomato_batta = 55606
+gnome_training_fruit_blast = 55607
+gnome_training_pineapple_punch = 55608
+gnome_training_wizard_blizzard = 55609
+gnome_training_short_green_guy = 55610
+
+[gamevals.varp]
+gnome_restaurant_cooking_training = 55500
+gnome_restaurant_cocktail_training = 55501
