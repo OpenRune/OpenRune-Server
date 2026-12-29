@@ -221,16 +221,16 @@ public object DragonfireProtection {
     private fun wearingWyvernShield(player: Player): Boolean =
         "obj.wyvern_shield" in player.worn || "obj.wyvern_shield_uncharged" in player.worn
 
-    private fun hasAntifireShield(player: Player): Boolean =
+    public fun hasAntifireShield(player: Player): Boolean =
         antifireShields.any { it in player.worn }
 
-    private fun hasSuperAntifire(player: Player): Boolean =
+    public fun hasSuperAntifire(player: Player): Boolean =
         player.vars["varbit.super_antifire_potion"] > 0
 
-    private fun hasAntifire(player: Player): Boolean =
+    public fun hasAntifire(player: Player): Boolean =
         player.vars["varbit.antifire_potion"] > 0
 
-    private fun isProtectingFromMagic(player: Player): Boolean =
+    public fun isProtectingFromMagic(player: Player): Boolean =
         player.vars["varbit.prayer_protectfrommagic"] > 0
 
     private const val RESISTED_PERCENT = 60
