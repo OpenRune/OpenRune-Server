@@ -100,6 +100,10 @@ public class Npc(
     public var spawnCoords: CoordGrid = coords
     public var defaultMoveSpeed: MoveSpeed = MoveSpeed.Walk
     public var respawnDir: Direction = type.respawnDir
+
+    /** Where the npc looked at the end of the last cycle. */
+    public var facingDirection: Direction = respawnDir
+
     public var respawns: Boolean = false
 
     public var mode: NpcMode? = type.defaultMode
