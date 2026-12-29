@@ -2,8 +2,9 @@
 
 Player-owned houses live in `content/skills/construction/`, with cache data in its `pack/`
 sibling. Rooms, hotspots and furniture all come from Jagex dbtables (`poh_room`, `poh_hotspot`,
-`furniture`); only XP, house styles and the marker→built-loc mapping are ours, because the cache
-does not carry them.
+`furniture`). What the cache does not carry, mainly XP, house styles and the marker→built-loc
+mapping, is in our own tables, listed under
+[What comes from the cache](#what-comes-from-the-cache).
 
 ## Verified protocol
 
@@ -60,9 +61,14 @@ list index. Room types in list order:
 | | | | 27 | Achievement gallery | 80 |
 
 After a room is picked the modal closes and the chatbox asks
-`Select an option / Rotate clockwise|Rotate anticlockwise|Build|Cancel`. There is no preview:
-rotating only turns the pending angle, and only **Build** charges the coins and places the room.
-Cancel leaves the house untouched. Building a room gives no Construction XP.
+`Select an option / Rotate clockwise|Rotate anticlockwise|Build|Cancel`. While that is open we show
+the room's hotspots at the pending angle, with `loc.poh_preview_wall` in its doorways. Only
+**Build** charges the coins and places the room; Cancel leaves the house untouched. Building a room
+gives no Construction XP.
+
+Every way to add a room (door hotspot, house viewer, stairs, dungeon entrance) goes through
+`PohRoomPlacement.buildRefusal`, which checks the level, the room limit, rooms a house holds only
+once, the floor, the room below and the size of the house.
 
 ### Where the house is stored
 
@@ -127,7 +133,8 @@ Furniture that needs no nails resolves entirely on the tick the slot is clicked,
    next tick: LocAddChange for the built loc
 ```
 
-A staircase first asks `Build stairs in which direction?` with `Up|Down`.
+A straight staircase on the ground floor first asks `Build stairs in which direction?` with
+`Up|Down`; see [Stairs](#stairs).
 
 `obj.any_nails` is a menu placeholder (it renders as "Steel nails" but nothing hands it out), so
 it stands for whichever real nails the player is carrying.
@@ -145,6 +152,40 @@ buildables list a Farming figure, always equal to the Construction one.
 Op5 on a `category.poh_built_furniture` loc asks `Really remove it? / Yes.|No.`; confirming swaps
 the built loc back to its marker on the same tick with `seq.human_throw_away`. No delay, no
 materials refunded, no message.
+
+Stairs are the exception: a hall whose stairs lead down is a different room type with a hole in its
+floor, so removing them loads the house again with the closed floor.
+
+A room can't be removed while another one stands on it, and neither can the last garden.
+
+### Stairs
+
+`PohStairs` decides whether two rooms above each other are joined. This part follows the wiki, not
+captures:
+
+- Two halls, or a hall and dungeon stairs, join when they face the same way and hold both ends of
+  the same staircase. A garden joins the stairs below its dungeon entrance.
+- Climbing stairs that lead nowhere in building mode offers a new room: a skill or quest hall above,
+  dungeon stairs below. It costs the normal price of the room plus the materials for the matching
+  end of the staircase, which gives no XP. If the room is there but has no stairs yet, only the
+  matching end is built.
+- Joined rooms move and turn together in the house viewer.
+
+### Doors
+
+House doors only appear between two indoor rooms that both have a doorway there; every other
+doorway stays open. `poh_room:door_locations` and `poh_room:has_roof` are only set where they
+differ from the column default (south, and roofed), and the generated rows report an unset column
+as empty, so `PohDefinitions` fills the defaults in.
+
+Both rooms bring their own pair of doors, and an open leaf stands on the tile of the pair behind
+it, so `PohDoors` always swings all four. Anyone may open a door, but only the host may close it.
+
+Dungeon doors are locked. They open by picking the lock (Thieving, better with a lockpick) or by
+force (Strength); the chances and XP per tier are in `construction_dungeon_door`.
+
+A built loc only covers the marker of the room's template. Taking it away uncovers the marker
+again, so anything that removes a built loc outside building mode has to remove the marker too.
 
 ### Arriving at the house
 
@@ -214,18 +255,27 @@ output is `IfSetText(poh_options:roomcount, "Number of rooms: N")`; everything e
 
 ### Portal nexus — `interface.telenexus` (19)
 
-Opened as a main modal. The server arms `IfSetEvents(telenexus:39, 1..31)` for the slotted
-destination list, `telenexus:22` over the same range, `telenexus:8` over `0..3` for the portals and
-`telenexus:29` over `0..29`, fills `inv.telenexus` (619) via `[clientscript,script149]`, and writes
-the unlocked-destination set into varp 1805 and the working state into 1806. Assigning a
-destination is an `IfButtonD` drag from `telenexus:39` onto `telenexus:3`, prompted with
-"Drag from the slotted list to the portal to set the left click destination."
+The window is opened as a main modal by the `Configuration` option. Everything it shows lives in varbits:
 
-The 31 destinations, in list order: Varrock, Lumbridge, Falador, Camelot, Ardougne, Yanille,
-Kharyrll, Lunar Isle, Senntisten, Annakarl, Waterbirth Island, Fishing Guild, Marim,
-Kourend Castle, Troll Stronghold, Catherby, Ghorrock, Carrallanger, Weiss, Arceuus Library,
-Draynor Manor, Battlefront, Mind Altar, Salve Graveyard, Fenkenstrain's Castle, West Ardougne,
-Harmony Island, Cemetery, Barrows, Ape Atoll Dungeon, Civitas illa Fortis.
+| Varbits | Meaning |
+|---|---|
+| `poh_nexus_tele_1`…`41` | the saved teleports by slot, 0 for a free slot |
+| `poh_nexus_tele_1_temp`…`41_temp` | the slots the open window edits |
+| `poh_nexus_left_click`, `poh_nexus_left_click_temp` | the left-click teleport; 150 is added for the alternate destination of a teleport |
+| `poh_nexus_id` | the tier, 1 to 3, for 4, 8 or all slots |
+
+The client moves teleports between the lists by itself while they are dragged, so `PohNexus`
+repeats every step on the server's copy and resyncs the varps when it refuses one. Nothing is saved
+or charged before the window is confirmed, and only teleports that are new to the nexus cost
+anything. `inv.telenexus_cost` holds what is still to pay; the client reads it to tell which further
+teleports are affordable.
+
+The list order comes from `enum.poh_nexus_teleport_order`, names and costs from the structs in
+`enum.poh_nexus_teleport_structs`. Where each teleport leads, and what it requires, is in
+`construction_portal_destination`, which the portal chamber shares.
+
+`interface.telenexus_teleport` is the menu of the finished nexus. It resumes on the row that was
+clicked or on its key.
 
 ### Other verified option lists
 
@@ -290,6 +340,11 @@ rather than copied. Audited against the rev-243 dump:
 | `construction_house_style` | none | no style enum, dbtable or struct exists |
 | `construction_hotspot_marker` | none | the hotspot-index ↔ marker-loc link is never sent to the client |
 | `construction_multi_tile`, `construction_loc_override` | none | the built loc is placed by the server, so the client never needs the mapping |
+| `construction_style_furniture` | none | windows and floor decorations that look different in every house style |
+| `construction_chapel_theme` | none | which altar and statue go with the icon in the chapel |
+| `construction_dungeon_door` | none | the open and closed locs, success chances and XP of dungeon doors |
+| `construction_portal_destination` | `enum.poh_nexus_teleport_structs` supplies nexus names and costs | coords, requirements and the portal chamber's own prices |
+| `construction_boss_display` | none | which jar, display and kill count belong to a boss |
 | `construction_costume_unit` | reads the cache's `costume_*` enums | the loc ↔ inv wiring is ours |
 | `construction_prize_reward` | none | drop tables are not in the cache |
 
@@ -297,14 +352,15 @@ rather than copied. Audited against the rev-243 dump:
 inferred from list position: Rimmington 1, Taverley 2, Pollnivneach 3, Rellekka 4, Brimhaven 5,
 Yanille 6, Hosidius 8, Prifddinas 9, Aldarin 13, default "nowhere".
 
+`furniture:upgrade_source_relative` (51 rows) and `upgrade_source_absolute` (29 rows) describe the
+upgrade chains, such as a mahogany trophy display upgrading from the teak one. The build menu and
+the Upgrade option follow them.
+
 Cache data the module does not read yet:
 
-- `furniture:upgrade_source_relative` (51 rows) and `upgrade_source_absolute` (29 rows) describe
-  the upgrade chains — a mahogany trophy display upgrading from the teak one, and so on. The 50
-  rows flagged `hidden_in_build_menu` are their targets.
 - `furniture:build_animation_style`, `staircase_direction` and `flatpack` are declared on the table
-  but set on **no** row in this revision, so the planting and staircase checks have to stay
-  name-based.
+  but set on **no** row in this revision, so planting is recognised by name and `PohStairs` lists
+  the staircases itself.
 - `enum.poh_bookcase_book_titles` (5211) pairs with the book list in 5210.
 - `enum_1895` maps the Achievement gallery's altar upgrades, `enum_2858` and `enum_3049`-`3059` the
   Mahogany Homes contract furniture by coord.
@@ -336,6 +392,7 @@ When harvesting XP from recordings, exclude worlds whose `activity` starts with 
 larder reads 3,840 instead of 480).
 
 ## Known gaps
+
 - House styles 8 (Twisted) and 9 (Hosidius) have no jingle; `jingle.poh_taverly` belongs to no
   style we expose. Whether the jingle keys off style or location is still unproven — every captured
   house entry was a Rimmington starter house, where both are 1.
@@ -345,12 +402,13 @@ larder reads 3,840 instead of 480).
   values of 223/316/447/1000 against the wiki's 22/48/81/95, but each has a single observation and
   they are bought with coins, so there is no material consumption to anchor the attribution. The
   wiki values are what the table ships.
-- `construction_house_style:template_index` is the pre-existing 0-based row order, which is assumed
-  to match the map templates. Only `style_id` was verified against the live game; if Canifis and
-  Civitas render each other's walls, their template indices need swapping back.
-- Relocation now charges and sets the var, but nothing gates which town portal works, so a house
-  is reachable from every portal regardless of location.
-- Portal nexus is not built; the interface protocol above is the specification for it.
+- `construction_house_style:template_index` was matched to the map templates by their walls: 10 is
+  Civitas and 11 is Canifis.
+- Not built yet: the throne room's lever, challenge mode, floor cage and trapdoor; the cage doors in
+  the oubliette; fights in the combat ring; scrying through the pool or the nexus; the nexus's
+  "Boat" teleport, which needs Sailing.
+- Guests travel through the host's nexus, but that has not been tried with a second player.
+- Texts nothing could confirm are marked `UNVERIFIED` in the code.
 - The costume room, menagerie, trophy hall, bookcase, jewellery box, scrying pool, hangman, ranging
   games and house board all have recordings in the archive (see `poh-search.json`) but have not been
   checked against our implementation yet.
