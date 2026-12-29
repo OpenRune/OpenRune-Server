@@ -53,6 +53,7 @@ constructor(
 
     private suspend fun ProtectedAccess.openGate() {
         if (!player.lairUnlocked && invTotal(inv, GIANT_KEY) == 0) {
+            // UNVERIFIED: the wording (no source shows the gate without a key).
             mes("The gate is locked shut.")
             return
         }

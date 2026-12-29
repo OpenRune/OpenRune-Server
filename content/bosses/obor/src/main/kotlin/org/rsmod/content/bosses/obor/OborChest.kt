@@ -45,15 +45,18 @@ constructor(
         arriveDelay()
         val session = instances.sessionForPlayer(player) ?: return
         if (instances.npcsForInstance(session.id).any { it.isSlotAssigned }) {
+            // UNVERIFIED: the wording (no source shows this refusal).
             mes("You can't loot the chest whilst Obor is still attacking you!")
             return
         }
+        // UNVERIFIED: the wording (Bryophyta's chest says "You hear the leaves stir...").
         mes("You hear the ground rumble...")
         respawnBoss(player, session)
         if (session.id in looted) {
             return
         }
         if (invTotal(inv, OborLair.GIANT_KEY) == 0) {
+            // UNVERIFIED: the wording (no source shows this refusal).
             mes("You need a Giant key to open this chest.")
             return
         }
@@ -98,6 +101,8 @@ constructor(
     internal companion object {
         const val CHEST_CLOSED = "loc.giantkey_chest_closed"
         private const val CHEST_OPEN = "loc.giantkey_chest_open"
+
+        // UNVERIFIED: both durations (the wiki only says he respawns "shortly after").
         private const val CHEST_OPEN_TICKS = 19
         private const val RESPAWN_TICKS = 15
     }
