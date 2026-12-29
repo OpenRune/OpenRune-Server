@@ -1,4 +1,3 @@
-# UNVERIFIED: these npcs stand still (recorded in Leagues V only)
 [[npc]]
 id = "npc.fossil_herbiboar_1"
 inherit = "npc.fossil_herbiboar_1"
