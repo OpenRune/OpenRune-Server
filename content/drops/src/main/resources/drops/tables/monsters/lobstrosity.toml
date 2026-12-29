@@ -62,7 +62,8 @@ count = 1
 
 [[main.entries]]
 weight = 14
-shared = "doubleHerb"
+shared = "herb"
+rolls = 2
 
 [[main.entries]]
 weight = 6

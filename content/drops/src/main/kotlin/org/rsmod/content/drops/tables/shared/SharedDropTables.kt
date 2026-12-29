@@ -13,7 +13,6 @@ public object SharedDropTables {
     public val rareSeed: RSWeightedTable<Player, DropRollItem> = rareSeedDropTable
     public val treeHerbSeed: RSWeightedTable<Player, DropRollItem> = treeHerbSeedDropTable
     public val uncommonSeed: RSWeightedTable<Player, DropRollItem> = uncommonSeedDropTable
-    public val treeHerbSeed: RSWeightedTable<Player, DropRollItem> = treeHerbSeedDropTable
     public val allotmentSeed: RSWeightedTable<Player, DropRollItem> = allotmentSeedDropTable
     public val talisman: RSWeightedTable<Player, DropRollItem> = talismanDropTable
     public val megaRare: RSWeightedTable<Player, DropRollItem> = megaRareDropTable

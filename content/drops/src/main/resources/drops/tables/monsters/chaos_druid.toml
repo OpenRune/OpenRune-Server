@@ -98,7 +98,8 @@ shared = "herb"
 
 [[main.entries]]
 weight = 11
-shared = "doubleHerb"
+shared = "herb"
+rolls = 2
 
 [[main.entries]]
 weight = 1

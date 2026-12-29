@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.dropRollableWithPlayerCondition
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -27,9 +28,11 @@ public val elderChaosDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropT
     mainTable = rsPlayerWeightedTable {
         name("Elder Chaos druid Drops")
         6 weight "obj.xbows_crossbow_bolts_mithril" count 8..28
-        1 weight "obj.xbows_crossbow_bolts_mithril" count (8..28) condition {
-            player -> !player.hasCompletedQuest("quest_observatory")
-        }
+        1 weight dropRollableWithPlayerCondition(
+            DropRollItem("obj.xbows_crossbow_bolts_mithril", 8..28, condition = { player ->
+                !player.hasCompletedQuest("quest_observatory")
+            }),
+        )
         7 weight "obj.lawrune" count 6
         5 weight "obj.airrune" count 56
         5 weight "obj.bodyrune" count 19
@@ -43,9 +46,11 @@ public val elderChaosDruidDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         5 weight "obj.steel_longsword" count 1
         2 weight "obj.wilderness_fishing_bait" count 10..24
         1 weight "obj.snape_grass" count 4
-        1 weight "obj.unholy_symbol_mould" count 1 condition {
-            player -> player.hasCompletedQuest("quest_observatory")
-        }
+        1 weight dropRollableWithPlayerCondition(
+            DropRollItem("obj.unholy_symbol_mould", 1, condition = { player ->
+                player.hasCompletedQuest("quest_observatory")
+            }),
+        )
         8 outOf 1419 separate rsPlayerWeightedTable {
             4 weight "obj.zamrobetop" count 1
             4 weight "obj.zamrobebottom" count 1

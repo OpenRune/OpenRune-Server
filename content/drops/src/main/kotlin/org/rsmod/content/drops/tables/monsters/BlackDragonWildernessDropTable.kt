@@ -6,6 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.dropRollableWithPlayerCondition
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -43,12 +44,16 @@ public val blackDragonWildernessDropTable: RSDropTable<Player, DropRollItem> = R
         1 weight "obj.coins" count 690
         3 weight "obj.cert_adamantite_bar" count 1
         3 weight "obj.monkfish" count 2
-        6 weight "obj.dragon_javelin_head" count 25 condition { player ->
-            player.hasCompletedQuest(MONKEY_MADNESS_2)
-        }
-        6 weight "obj.rune_knife" count 10 condition { player ->
-            !player.hasCompletedQuest(MONKEY_MADNESS_2)
-        }
+        6 weight dropRollableWithPlayerCondition(
+            DropRollItem("obj.dragon_javelin_head", 25, condition = { player ->
+                player.hasCompletedQuest(MONKEY_MADNESS_2)
+            }),
+        )
+        6 weight dropRollableWithPlayerCondition(
+            DropRollItem("obj.rune_knife", 10, condition = { player ->
+                !player.hasCompletedQuest(MONKEY_MADNESS_2)
+            }),
+        )
 
         2 weight SharedDropTables.rareDrop
         3 weight SharedDropTables.gem

@@ -28,9 +28,8 @@ private const val BLIGHTED_WEIGHT = 100
 public class RevenantDrops
 @Inject
 constructor(private val areaChecker: AreaChecker, private val random: GameRandom) : NpcKillExtraDrops {
-    private val revenantTask by lazy {
+    private val revenantTask =
         SlayerTaskRow.all().first { it.nameLowercase == "revenants" }.id
-    }
 
     override fun drops(player: Player, npc: Npc): List<DropRollItem> {
         val type = npc.visType

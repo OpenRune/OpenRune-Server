@@ -7,15 +7,14 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropWeightedTableScope
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.combined
 import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
-import org.rsmod.content.drops.fossilRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
-import org.rsmod.content.drops.tables.shared.doubleRollCombatHerbDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -38,7 +37,6 @@ public val ancientZygomiteFossilIslandDropTable: RSDropTable<Player, DropRollIte
         12 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        onBuilder { fossilRoll(chance = 7, numulites = 15) }
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
         1 outOf 121 chance clue(ClueTier.Medium)
     },
@@ -53,7 +51,7 @@ public val ancientZygomiteDropTable: RSDropTable<Player, DropRollItem> = RSDropT
     mainTable = rsPlayerWeightedTable(total = 118) {
         name("Ancient Zygomite Drops")
         ancientZygomiteDrops()
-        12 weight doubleRollCombatHerbDropTable
+        12 weight SharedDropTables.combatHerb.combined(rolls = 2)
         16 weight rsPlayerWeightedTable {
             4 weight "obj.cert_bucket_supercompost" count 2
             1 weight nothing()
