@@ -9,7 +9,7 @@ touching.
 - Java 21 toolchain (tools modules target JVM 17). Kotlin, Gradle.
 - First-time setup: `gradlew install`
 - Run the server: `gradlew run` (delegates to `:server:app:run`, main class
-  `org.rsmod.server.app.GameServerKt`). Success prints "OpenRune Server Successfully initialized".
+  `org.rsmod.server.app.GameServerKt`). Success prints "Server ready in ...".
 - Stopping it: `gradlew run` forks the server as a grandchild of the Gradle daemon, so cancelling
   the build (an IDE's Stop button) reaches it as `Process.destroy()` — `TerminateProcess` on
   Windows. **No JVM shutdown hooks run**, so players are not saved and the embedded postmaster is
