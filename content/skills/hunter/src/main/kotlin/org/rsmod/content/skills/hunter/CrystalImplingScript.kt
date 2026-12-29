@@ -68,7 +68,7 @@ constructor(
     }
 
     internal companion object {
-        private val ROW by lazy { HunterCrystalImplingRow.getRow("dbrow.hunter_crystal_impling") }
+        private val ROW = HunterCrystalImplingRow.getRow("dbrow.hunter_crystal_impling")
         val LEVEL: Int get() = ROW.level
         val XP: Int get() = ROW.xp
         const val PRECURSOR = "npc.ii_impling_type_12_precursor"
@@ -82,11 +82,10 @@ constructor(
         val BONUS_LOW: Int get() = ROW.bonusLow
         val BONUS_HIGH: Int get() = ROW.bonusHigh
 
-        val NAMES: List<String> by lazy {
+        val NAMES: List<String> =
             enum<Int, NpcServerType>("crystal_impling_npcs").backing.values.map { checkNotNull(it).internalName }
-        }
 
-        val SPOTS: List<CoordGrid> by lazy { enum<Int, CoordGrid>("crystal_impling_spots").backing.values.map { checkNotNull(it) } }
+        val SPOTS: List<CoordGrid> = enum<Int, CoordGrid>("crystal_impling_spots").backing.values.map { checkNotNull(it) }
 
         private fun npcType(name: String): NpcServerType =
             checkNotNull(ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC)))

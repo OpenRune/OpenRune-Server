@@ -16,7 +16,6 @@ import org.rsmod.api.player.mapMultiway
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.statBoost
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.repo.npc.NpcRepository
@@ -30,6 +29,11 @@ import org.rsmod.api.table.hunter.HunterButterfliesRow
 import org.rsmod.api.table.hunter.HunterButterflyRulesRow
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.catchChance256
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.MAGIC_NET
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.NET
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.SWING_TICKS
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.catchSeq
+import org.rsmod.content.skills.hunter.ImplingScript.Companion.wieldedNet
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.queue.WorldQueueList
@@ -44,6 +48,7 @@ constructor(
     private val playerRepo: PlayerRepository,
     private val worldQueues: WorldQueueList,
     private val areas: AreaChecker,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         val rows = HunterButterfliesRow.all()
@@ -54,8 +59,8 @@ constructor(
             for (meat in row.mixMeats.distinctBy { it.id }) {
                 onOpHeldU(row.jar.internalName, meat.internalName) { mix(row, meat.internalName) }
             }
-            onOpHeld1(row.mixes[0]) { drink(row, row.mixes[0].internalName, row.mixes[1].internalName) }
-            onOpHeld1(row.mixes[1]) { drink(row, row.mixes[1].internalName, null) }
+            onOpHeld1(row.mixTwoDose) { drink(row, row.mixTwoDose.internalName, row.mixOneDose.internalName) }
+            onOpHeld1(row.mixOneDose) { drink(row, row.mixOneDose.internalName, null) }
         }
         for (meat in rows.flatMap { it.mixMeats }.distinctBy { it.id }) {
             onOpHeldU(meat) { mes("You need to combine this with a filled butterfly jar using a pestle and mortar.") }
@@ -64,40 +69,44 @@ constructor(
 
     internal fun ProtectedAccess.catch(npc: Npc, row: HunterButterfliesRow) {
         if (!npc.isCatchable()) return
-        faceEntitySquare(npc)
-        if (wieldedNet() == null && stat(HUNTER) < row.level + BAREHANDED_EXTRA_LEVELS) {
-            val noun = if (row.kind == MOTH) "moth" else "butterfly"
-            mes("You need a Hunter level of at least ${row.level + BAREHANDED_EXTRA_LEVELS} to catch this $noun barehanded.")
+        val net = wieldedNet()
+        if (net == null && stat(HUNTER) < row.level + BAREHANDED_EXTRA_LEVELS) {
+            mes("You need a Hunter level of at least ${row.level + BAREHANDED_EXTRA_LEVELS} to catch this ${row.kind} barehanded.")
             return
         }
-        anim(CATCH_SEQ)
-        if (!rollCatch(row)) return
+        if (actionDelay > mapClock) {
+            opNpc1(npc)
+            return
+        }
+        actionDelay = mapClock + SWING_TICKS
+        faceEntitySquare(npc)
+        anim(catchSeq(net))
+        soundSynth(SWING_SYNTH)
+        if (!rollCatch(row, net)) {
+            soundSynth(MISS_SYNTH)
+            npcPlayerEscape(npc)
+            opNpc1(npc)
+            return
+        }
         npc.delay(REMOVE_TICKS + 1)
         worldQueues.add(REMOVE_TICKS) {
             if (!npc.isSlotAssigned) return@add
-            if (npc.respawns) npcRepo.despawn(npc, RESPAWN_TICKS) else npcRepo.del(npc, Int.MAX_VALUE)
+            if (npc.respawns) npcRepo.despawn(npc, row.respawnTicks) else npcRepo.del(npc, Int.MAX_VALUE)
         }
         statAdvance(HUNTER, row.xp.toDouble())
+        lootTracker.track(player, LOOT_SOURCE, listOf(row.jar.internalName to 1))
         if (BUTTERFLY_JAR in inv && invReplace(inv, BUTTERFLY_JAR, 1, row.jar.internalName).success) {
             mes("You manage to catch the ${row.name}.", ChatType.Spam)
             return
         }
         player.applyEffect(row)
-        if (row.creature.internalName == SUNLIGHT_MOTH) restoreRunEnergy(SUNLIGHT_RUN_PERCENT)
-        if (row.kind == MOTH) {
-            val spot = if (row.creature.internalName == SUNLIGHT_MOTH) SUNLIGHT_OUT else MOONLIGHT_OUT
-            spotanim(spot, RELEASE_DELAY, RELEASE_HEIGHT)
-            soundSynth(RELEASE_SYNTH, delay = RELEASE_DELAY)
-        }
-        if (row.creature.internalName == SUNLIGHT_MOTH) {
-            mes("You release the ${row.name}.", ChatType.Spam)
-        } else {
-            mes("You catch and release the ${row.name}.", ChatType.Spam)
-        }
+        restoreRunEnergy(row.runPercent)
+        spotanim(row.caughtSpotanim, RELEASE_DELAY, RELEASE_HEIGHT)
+        soundSynth(RELEASE_SYNTH, delay = RELEASE_DELAY)
+        mes(row.caughtText, ChatType.Spam)
     }
 
-    private fun ProtectedAccess.rollCatch(row: HunterButterfliesRow): Boolean {
-        val net = wieldedNet()
+    private fun ProtectedAccess.rollCatch(row: HunterButterfliesRow, net: String?): Boolean {
         val required = if (net == null) row.level + BAREHANDED_EXTRA_LEVELS else row.level
         if (stat(HUNTER) < required) return false
         val (low, high) =
@@ -111,7 +120,7 @@ constructor(
 
     internal fun ProtectedAccess.release(row: HunterButterfliesRow) {
         if (invReplace(inv, row.jar.internalName, 1, BUTTERFLY_JAR).failure) return
-        anim(RELEASE_SEQ)
+        openJar(row)
         player.applyEffect(row)
         mes("You release the ${row.name}.")
     }
@@ -122,7 +131,7 @@ constructor(
             return
         }
         if (invReplace(inv, row.jar.internalName, 1, BUTTERFLY_JAR).failure) return
-        anim(RELEASE_SEQ)
+        openJar(row)
         val others =
             playerRepo
                 .findAll(ZoneKey.from(target.coords), zoneRadius = 1)
@@ -131,6 +140,11 @@ constructor(
                 .toList()
         for (receiver in listOf(target) + others) receiver.applyEffect(row)
         mes("You release the ${row.name}.")
+    }
+
+    private fun ProtectedAccess.openJar(row: HunterButterfliesRow) {
+        anim(RELEASE_SEQ)
+        spotanim(row.releaseSpotanim, RELEASE_DELAY, RELEASE_HEIGHT)
     }
 
     private suspend fun ProtectedAccess.mix(row: HunterButterfliesRow, meat: String) {
@@ -146,7 +160,7 @@ constructor(
                 val target = select(inv)
                 delete(target, row.jar.id, 1)
                 delete(target, meat.asRSCM(RSCMType.OBJ), 1)
-                add(target, row.mixes[0].id, 1)
+                add(target, row.mixTwoDose.id, 1)
             }
         if (mixed.failure) return
         mes("You mix the meat into the butterfly jar... Don't think too hard about it.")
@@ -191,47 +205,35 @@ constructor(
 
     private fun Npc.isCatchable(): Boolean = isSlotAssigned && isVisible && isNotDelayed
 
-    private fun ProtectedAccess.wieldedNet(): String? {
-        val held = player.righthand ?: return null
-        return listOf(NET, MAGIC_NET).firstOrNull { it.asRSCM(RSCMType.OBJ) == held.id }
-    }
-
     internal companion object {
         const val HUNTER = "stat.hunter"
         const val HITPOINTS = "stat.hitpoints"
-        const val NET = "obj.hunting_butterfly_net"
-        const val MAGIC_NET = "obj.ii_magic_butterfly_net"
         const val BUTTERFLY_JAR = "obj.butterfly_jar"
         const val PESTLE = "obj.pestle_and_mortar"
         const val EMPTY_VIAL = "obj.vial_empty"
         const val ACCEPT_AID = "varbit.option_acceptaid"
-        const val CATCH_SEQ = "seq.hunting_impling_catch"
-        const val RELEASE_SEQ = "seq.hunting_butterfly_out_jar"
+        const val RELEASE_SEQ = "seq.hunting_opening_butterfly_jar"
         const val MIX_SEQ = "seq.human_herbing_grind"
         const val DRINK_SEQ = "seq.human_eat"
-        const val SUNLIGHT_OUT = "spotanim.hunting_moth_sunlight_out_spot_anim"
-        const val MOONLIGHT_OUT = "spotanim.hunting_moth_moonlight_out_spot_anim"
+        const val SWING_SYNTH = "synth.hunting_butterflynet"
+        const val MISS_SYNTH = "synth.flapping_1"
         const val RELEASE_SYNTH = "synth.moth_catch_bare_handed_01"
-        const val MOTH = "moth"
+        const val LOOT_SOURCE = 48
         const val RELEASE_DELAY = 45
         const val RELEASE_HEIGHT = 190
-        private val RULES by lazy { HunterButterflyRulesRow.getRow("dbrow.hunter_butterfly_rules") }
+        private val RULES = HunterButterflyRulesRow.getRow("dbrow.hunter_butterfly_rules")
         val BAREHANDED_EXTRA_LEVELS: Int get() = RULES.barehandedExtraLevels
-        val RESPAWN_TICKS: Int get() = RULES.respawnTicks
         const val REMOVE_TICKS = 1
         const val MIX_TICKS = 3
         val MAX_SHARED: Int get() = RULES.maxShared
         const val JAR_SHARE_RANGE = 2
         const val MIX_SHARE_RANGE = 2
-        const val SUNLIGHT_MOTH = "npc.moth_sunlight"
-        val SUNLIGHT_RUN_PERCENT: Int get() = RULES.sunlightRunPercent
 
         const val EFFECT_BOOST = 0
         const val EFFECT_HEAL = 1
         const val EFFECT_RESTORE = 2
 
-        private val RESTORED_STATS: List<String> by lazy {
+        private val RESTORED_STATS: List<String> =
             enum<Int, StatType>("butterfly_restored_stats").backing.values.map { checkNotNull(it).internalName }
-        }
     }
 }

@@ -54,6 +54,15 @@ constructor(
         },
         onCaught: () -> Unit,
     ) {
+        if (!npc.isCatchable()) return
+        val arrival = if (player.hasMovedThisCycle) 1 else 0
+        if (actionDelay > mapClock + arrival) {
+            opNpc1(npc)
+            return
+        }
+        val type = npc.visType
+        if (arrival > 0) delay(arrival)
+        if (!npc.isCatchable() || npc.visType != type) return
         val net = wieldedNet()
         val required = if (net == null) level + BAREHANDED_EXTRA_LEVELS else level
         if (stat(HUNTER) < required) {
@@ -61,36 +70,41 @@ constructor(
             mes("You need a Hunter level of at least $required to catch this impling$barehanded.")
             return
         }
-        val type = npc.visType
-        repeat(MAX_ATTEMPTS) { attempt ->
-            delay(if (attempt == 0) 1 else ATTEMPT_TICKS)
-            if (!npc.isCatchable() || npc.visType != type || !canCatch(jarRequired)) return
-            faceEntitySquare(npc)
-            anim(catchSeq(net))
-            if (!roll(net)) return@repeat
-            val slot = inv.indexOfFirst { it?.id == jarId }
-            val jarred = slot >= 0
-            if (jarred) {
-                mes("You manage to catch the impling and squeeze it into a jar.", ChatType.Spam)
-                if (invReplaceSlot(inv, slot, 1, ServerCacheManager.getItem(jar.asRSCM(RSCMType.OBJ))!!).failure) return
-            } else {
-                mes("You manage to catch the impling and acquire some loot.", ChatType.Spam)
+        if (!canCatch(net, jarRequired)) return
+        actionDelay = mapClock + SWING_TICKS
+        faceEntitySquare(npc)
+        anim(catchSeq(net))
+        npc.anim(CAUGHT_SEQ)
+        soundSynth(SWING_SYNTH)
+        if (!roll(net)) {
+            npc.noneMode()
+            worldQueues.add(FLEE_TICKS) {
+                if (!npc.isSlotAssigned || npc.isDelayed) return@add
+                val flees = player.isSlotAssigned && npc.isVisible && npc.visType == type
+                if (flees) npc.playerEscape(player) else npc.resetMode()
             }
-            npc.anim(CAUGHT_SEQ)
-            if (!jarred) with(loot) { give(rollJar(jar), type) }
-            soundSynth(CAUGHT_SYNTH)
-            statAdvance(HUNTER, xp.toDouble())
-            npc.hideAllOps()
-            npc.delay(CAUGHT_TICKS + 1)
-            worldQueues.add(CAUGHT_TICKS) { if (npc.isSlotAssigned) onCaught() }
+            opNpc1(npc)
             return
+        }
+        npc.hideAllOps()
+        npc.delay(CAUGHT_TICKS + 1)
+        worldQueues.add(CAUGHT_TICKS) { if (npc.isSlotAssigned) onCaught() }
+        statAdvance(HUNTER, xp.toDouble())
+        val slot = inv.indexOfFirst { it?.id == jarId }
+        if (slot >= 0) {
+            mes("You manage to catch the impling and squeeze it into a jar.", ChatType.Spam)
+            invReplaceSlot(inv, slot, 1, ServerCacheManager.getItem(jar.asRSCM(RSCMType.OBJ))!!)
+        } else {
+            mes("You manage to catch the impling and acquire some loot.", ChatType.Spam)
+            with(loot) { give(rollJar(jar), type) }
         }
     }
 
-    private fun ProtectedAccess.canCatch(jarRequired: Boolean): Boolean {
+    private fun ProtectedAccess.canCatch(net: String?, jarRequired: Boolean): Boolean {
         if (IMPLING_JAR in inv) return true
         if (inv.freeSpace() == 0) {
-            mes("You'll need to clear some space in your pack to catch this impling without a jar.")
+            val how = if (net == null) "barehanded" else "without a jar"
+            mes("You'll need to clear some space in your pack to catch this impling $how.")
             return false
         }
         if (jarRequired) {
@@ -101,18 +115,6 @@ constructor(
     }
 
     private fun Npc.isCatchable(): Boolean = isSlotAssigned && isVisible && isNotDelayed
-
-    private fun catchSeq(net: String?): String =
-        when (net) {
-            NET -> NET_CATCH_SEQ
-            MAGIC_NET -> MAGIC_NET_CATCH_SEQ
-            else -> CATCH_SEQ
-        }
-
-    private fun ProtectedAccess.wieldedNet(): String? {
-        val held = player.righthand ?: return null
-        return listOf(NET, MAGIC_NET).firstOrNull { it.asRSCM(RSCMType.OBJ) == held.id }
-    }
 
     private fun removeCaught(npc: Npc, impling: ImplingTypesRow) {
         when {
@@ -125,7 +127,7 @@ constructor(
         }
     }
 
-    private val jarId: Int by lazy { IMPLING_JAR.asRSCM(RSCMType.OBJ) }
+    private val jarId: Int = IMPLING_JAR.asRSCM(RSCMType.OBJ)
 
     internal companion object {
         const val HUNTER = "stat.hunter"
@@ -136,15 +138,27 @@ constructor(
         const val NET_CATCH_SEQ = "seq.ii_human_net_throw_oldnet"
         const val MAGIC_NET_CATCH_SEQ = "seq.ii_human_net_throw"
         const val CAUGHT_SEQ = "seq.ii_impling_caught"
-        const val CAUGHT_SYNTH = "synth.hunting_butterflynet"
-        private val RULES by lazy { HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules") }
+        const val SWING_SYNTH = "synth.hunting_butterflynet"
+        private val RULES = HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules")
         val BAREHANDED_EXTRA_LEVELS: Int get() = RULES.barehandedExtraLevels
-        const val ATTEMPT_TICKS = 2
+        const val SWING_TICKS = 4
         const val CAUGHT_TICKS = 2
+        const val FLEE_TICKS = 2
         const val PRECURSOR_RESPAWN_TICKS = 1
-        val MAX_ATTEMPTS: Int get() = RULES.maxAttempts
 
         fun inPuroPuro(coords: CoordGrid): Boolean = coords.x in 2560..2623 && coords.z in 4288..4351
+
+        fun catchSeq(net: String?): String =
+            when (net) {
+                NET -> NET_CATCH_SEQ
+                MAGIC_NET -> MAGIC_NET_CATCH_SEQ
+                else -> CATCH_SEQ
+            }
+
+        fun ProtectedAccess.wieldedNet(): String? {
+            val held = player.righthand ?: return null
+            return listOf(NET, MAGIC_NET).firstOrNull { it.asRSCM(RSCMType.OBJ) == held.id }
+        }
 
         fun catchChance(level: Int, bonus: Boolean): Int {
             val base = 12 + (98 - 12) * (level.coerceIn(1, 99) - 1) / 98

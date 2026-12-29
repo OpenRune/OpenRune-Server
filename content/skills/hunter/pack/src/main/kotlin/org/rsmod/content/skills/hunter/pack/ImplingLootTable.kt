@@ -8,6 +8,7 @@ object ImplingLootTable {
     const val JAR = 0
     const val LOOT = 1
     const val NOTHING_RATE = 2
+    const val NPC = 3
 
     const val PRE_ROLL = 0
     const val MAIN = 1
@@ -33,9 +34,11 @@ object ImplingLootTable {
                 VarType.INT,
             )
             column("nothing_rate", NOTHING_RATE, VarType.INT)
+            column("npc", NPC, VarType.NPC)
 
             row("dbrow.impling_loot_baby") {
                 columnRSCM(JAR, "obj.ii_captured_impling_1")
+                columnRSCM(NPC, "npc.ii_impling_type_1")
                 column(NOTHING_RATE, 10)
                 column(
                     LOOT,
@@ -66,6 +69,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_young") {
                 columnRSCM(JAR, "obj.ii_captured_impling_2")
+                columnRSCM(NPC, "npc.ii_impling_type_2")
                 column(
                     LOOT,
                     loot(
@@ -96,6 +100,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_gourmet") {
                 columnRSCM(JAR, "obj.ii_captured_impling_3")
+                columnRSCM(NPC, "npc.ii_impling_type_3")
                 column(
                     LOOT,
                     loot(
@@ -125,6 +130,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_earth") {
                 columnRSCM(JAR, "obj.ii_captured_impling_4")
+                columnRSCM(NPC, "npc.ii_impling_type_4")
                 column(
                     LOOT,
                     loot(
@@ -154,6 +160,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_essence") {
                 columnRSCM(JAR, "obj.ii_captured_impling_5")
+                columnRSCM(NPC, "npc.ii_impling_type_5")
                 column(
                     LOOT,
                     loot(
@@ -183,6 +190,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_eclectic") {
                 columnRSCM(JAR, "obj.ii_captured_impling_6")
+                columnRSCM(NPC, "npc.ii_impling_type_6")
                 column(
                     LOOT,
                     loot(
@@ -212,6 +220,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_nature") {
                 columnRSCM(JAR, "obj.ii_captured_impling_7")
+                columnRSCM(NPC, "npc.ii_impling_type_7")
                 column(
                     LOOT,
                     loot(
@@ -241,6 +250,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_magpie") {
                 columnRSCM(JAR, "obj.ii_captured_impling_8")
+                columnRSCM(NPC, "npc.ii_impling_type_8")
                 column(
                     LOOT,
                     loot(
@@ -271,6 +281,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_ninja") {
                 columnRSCM(JAR, "obj.ii_captured_impling_9")
+                columnRSCM(NPC, "npc.ii_impling_type_9")
                 column(
                     LOOT,
                     loot(
@@ -300,6 +311,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_dragon") {
                 columnRSCM(JAR, "obj.ii_captured_impling_10")
+                columnRSCM(NPC, "npc.ii_impling_type_10")
                 column(
                     LOOT,
                     loot(
@@ -329,6 +341,7 @@ object ImplingLootTable {
 
             row("dbrow.impling_loot_crystal") {
                 columnRSCM(JAR, "obj.ii_captured_impling_12")
+                columnRSCM(NPC, "npc.ii_impling_type_12_johnny")
                 column(
                     LOOT,
                     loot(

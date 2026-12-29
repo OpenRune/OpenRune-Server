@@ -92,7 +92,7 @@ constructor(
     private fun points(row: String): List<CoordGrid> = ImplingSpawnPointsRow.getRow(row).spots
 
     internal companion object {
-        private val RULES by lazy { HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules") }
+        private val RULES = HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules")
         val CYCLE_TICKS: Int get() = RULES.cycleTicks
         val INVISIBLE_TICKS: Int get() = RULES.invisibleTicks
         val HIGH_ROLLS: Int get() = RULES.highRolls

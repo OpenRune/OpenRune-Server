@@ -23,9 +23,15 @@ object HunterButterfliesTable {
     const val EFFECT_PERCENT = 15
     const val HITPOINTS_HEAL = 16
     const val NAME = 17
-    const val MIXES = 18
+    const val MIX_TWO_DOSE = 18
     const val MIX_MEATS = 19
     const val MIX_EFFECT_CONSTANT = 20
+    const val MIX_ONE_DOSE = 21
+    const val CAUGHT_TEXT = 22
+    const val CAUGHT_SPOTANIM = 23
+    const val RELEASE_SPOTANIM = 24
+    const val RESPAWN_TICKS = 25
+    const val RUN_PERCENT = 26
 
     const val EFFECT_BOOST = 0
     const val EFFECT_HEAL = 1
@@ -46,9 +52,18 @@ object HunterButterfliesTable {
         val percent: Int,
         val hitpoints: Int,
         val name: String,
-        val mixes: List<String>,
+        val mixTwoDose: String,
+        val mixOneDose: String,
         val mixConstant: Int,
+        val caughtText: String,
+        val caughtSpotanim: String,
+        val releaseSpotanim: String,
+        val respawnTicks: Int = BUTTERFLY_RESPAWN,
+        val runPercent: Int = 0,
     )
+
+    private const val BUTTERFLY_RESPAWN = 7
+    private const val MOTH_RESPAWN = 11
 
     private val BUTTERFLY = intArrayOf(20, 296, 40, 316, 40, 316)
     private val SUNLIGHT = intArrayOf(20, 296, 20, 296, 40, 316)
@@ -69,13 +84,13 @@ object HunterButterfliesTable {
 
     private val ROWS =
         listOf(
-            Row("dbrow.hunter_butterfly_ruby_harvest", "npc.butterfly_ruby", "npc.butterfly_ruby", "obj.butterfly_jar_ruby", "butterfly", 15, 24, BUTTERFLY, EFFECT_BOOST, "stat.attack", 4, 15, 0, "ruby harvest", listOf("obj.hunter_mix_ruby_2dose", "obj.hunter_mix_ruby_1dose"), 4),
-            Row("dbrow.hunter_butterfly_sapphire_glacialis", "npc.butterfly_glacialis", "npc.butterfly_glacialis", "obj.butterfly_jar_glacialis", "butterfly", 25, 34, BUTTERFLY, EFFECT_BOOST, "stat.defence", 4, 15, 0, "sapphire glacialis", listOf("obj.hunter_mix_glacialis_2dose", "obj.hunter_mix_glacialis_1dose"), 4),
-            Row("dbrow.hunter_butterfly_snowy_knight", "npc.butterfly_snowy", "npc.butterfly_snowy", "obj.butterfly_jar_snowy", "butterfly", 35, 44, BUTTERFLY, EFFECT_HEAL, "stat.hitpoints", 15, 0, 0, "snowy knight", listOf("obj.hunter_mix_snowy_2dose", "obj.hunter_mix_snowy_1dose"), 8),
-            Row("dbrow.hunter_butterfly_black_warlock", "npc.butterfly_warlock", "npc.butterfly_warlock", "obj.butterfly_jar_warlock", "butterfly", 45, 54, BUTTERFLY, EFFECT_BOOST, "stat.strength", 4, 15, 0, "black warlock", listOf("obj.hunter_mix_warlock_2dose", "obj.hunter_mix_warlock_1dose"), 4),
-            Row("dbrow.hunter_butterfly_sunlight_moth", "npc.moth_sunlight", "npc.moth_sunlight", "obj.butterfly_jar_sunmoth", "moth", 65, 74, SUNLIGHT, EFFECT_RESTORE, "stat.hitpoints", 6, 20, 8, "sunlight moth", listOf("obj.hunter_mix_sunmoth_2dose", "obj.hunter_mix_sunmoth_1dose"), 6),
-            Row("dbrow.hunter_butterfly_moonlight_moth", "npc.moth_moonlight", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", listOf("obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose"), 22),
-            Row("dbrow.hunter_butterfly_moonlight_moth_low_wander", "npc.moth_moonlight_low_wander", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", listOf("obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose"), 22),
+            Row("dbrow.hunter_butterfly_ruby_harvest", "npc.butterfly_ruby", "npc.butterfly_ruby", "obj.butterfly_jar_ruby", "butterfly", 15, 24, BUTTERFLY, EFFECT_BOOST, "stat.attack", 4, 15, 0, "ruby harvest", "obj.hunter_mix_ruby_2dose", "obj.hunter_mix_ruby_1dose", 4, "You catch and release the ruby harvest butterfly.", "spotanim.hunting_butterfly_ruby_out_spot_anim", "spotanim.hunting_butterfly_ruby_out_spot_anim_no_trail"),
+            Row("dbrow.hunter_butterfly_sapphire_glacialis", "npc.butterfly_glacialis", "npc.butterfly_glacialis", "obj.butterfly_jar_glacialis", "butterfly", 25, 34, BUTTERFLY, EFFECT_BOOST, "stat.defence", 4, 15, 0, "sapphire glacialis", "obj.hunter_mix_glacialis_2dose", "obj.hunter_mix_glacialis_1dose", 4, "You release the sapphire glacialis butterfly.", "spotanim.hunting_butterfly_glacialis_out_spot_anim", "spotanim.hunting_butterfly_glacialis_out_spot_anim_no_trail"),
+            Row("dbrow.hunter_butterfly_snowy_knight", "npc.butterfly_snowy", "npc.butterfly_snowy", "obj.butterfly_jar_snowy", "butterfly", 35, 44, BUTTERFLY, EFFECT_HEAL, "stat.hitpoints", 15, 0, 0, "snowy knight", "obj.hunter_mix_snowy_2dose", "obj.hunter_mix_snowy_1dose", 8, "You catch and release the snowy knight butterfly.", "spotanim.hunting_butterfly_snowy_out_spot_anim", "spotanim.hunting_butterfly_snowy_out_spot_anim_no_trail"),
+            Row("dbrow.hunter_butterfly_black_warlock", "npc.butterfly_warlock", "npc.butterfly_warlock", "obj.butterfly_jar_warlock", "butterfly", 45, 54, BUTTERFLY, EFFECT_BOOST, "stat.strength", 4, 15, 0, "black warlock", "obj.hunter_mix_warlock_2dose", "obj.hunter_mix_warlock_1dose", 4, "You catch and release the black warlock butterfly.", "spotanim.hunting_butterfly_warlock_out_spot_anim", "spotanim.hunting_butterfly_warlock_out_spot_anim_no_trail"),
+            Row("dbrow.hunter_butterfly_sunlight_moth", "npc.moth_sunlight", "npc.moth_sunlight", "obj.butterfly_jar_sunmoth", "moth", 65, 74, SUNLIGHT, EFFECT_RESTORE, "stat.hitpoints", 6, 20, 8, "sunlight moth", "obj.hunter_mix_sunmoth_2dose", "obj.hunter_mix_sunmoth_1dose", 6, "You release the sunlight moth.", "spotanim.hunting_moth_sunlight_out_spot_anim", "spotanim.hunting_moth_sunlight_out_spot_anim_no_trail", MOTH_RESPAWN, runPercent = 5),
+            Row("dbrow.hunter_butterfly_moonlight_moth", "npc.moth_moonlight", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN),
+            Row("dbrow.hunter_butterfly_moonlight_moth_low_wander", "npc.moth_moonlight_low_wander", "npc.moth_moonlight", "obj.butterfly_jar_moonmoth", "moth", 75, 84, MOONLIGHT, EFFECT_HEAL, "stat.prayer", 22, 0, 0, "moonlight moth", "obj.hunter_mix_moonmoth_2dose", "obj.hunter_mix_moonmoth_1dose", 22, "You catch and release the moonlight moth.", "spotanim.hunting_moth_moonlight_out_spot_anim", "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail", MOTH_RESPAWN),
         )
 
     fun hunterButterflies() =
@@ -98,9 +113,15 @@ object HunterButterfliesTable {
             column("effect_percent", EFFECT_PERCENT, VarType.INT)
             column("hitpoints_heal", HITPOINTS_HEAL, VarType.INT)
             column("name", NAME, VarType.STRING)
-            column("mixes", MIXES, VarType.OBJ)
+            column("mix_two_dose", MIX_TWO_DOSE, VarType.OBJ)
             column("mix_meats", MIX_MEATS, VarType.OBJ)
             column("mix_effect_constant", MIX_EFFECT_CONSTANT, VarType.INT)
+            column("mix_one_dose", MIX_ONE_DOSE, VarType.OBJ)
+            column("caught_text", CAUGHT_TEXT, VarType.STRING)
+            column("caught_spotanim", CAUGHT_SPOTANIM, VarType.STRING)
+            column("release_spotanim", RELEASE_SPOTANIM, VarType.STRING)
+            column("respawn_ticks", RESPAWN_TICKS, VarType.INT)
+            column("run_percent", RUN_PERCENT, VarType.INT)
 
             for (r in ROWS) {
                 row(r.row) {
@@ -122,9 +143,15 @@ object HunterButterfliesTable {
                     column(EFFECT_PERCENT, r.percent)
                     column(HITPOINTS_HEAL, r.hitpoints)
                     column(NAME, r.name)
-                    column(MIXES, r.mixes.map { ConstantProvider.getMapping(it) })
+                    columnRSCM(MIX_TWO_DOSE, r.mixTwoDose)
                     column(MIX_MEATS, MIX_MEAT_OBJS.map { ConstantProvider.getMapping(it) })
                     column(MIX_EFFECT_CONSTANT, r.mixConstant)
+                    columnRSCM(MIX_ONE_DOSE, r.mixOneDose)
+                    column(CAUGHT_TEXT, r.caughtText)
+                    column(CAUGHT_SPOTANIM, r.caughtSpotanim)
+                    column(RELEASE_SPOTANIM, r.releaseSpotanim)
+                    column(RESPAWN_TICKS, r.respawnTicks)
+                    column(RUN_PERCENT, r.runPercent)
                 }
             }
         }

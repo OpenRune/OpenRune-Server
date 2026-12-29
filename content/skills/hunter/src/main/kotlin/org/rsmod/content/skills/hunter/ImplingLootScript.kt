@@ -16,7 +16,6 @@ import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.table.ImplingLootRow
-import org.rsmod.api.table.ImplingTypesRow
 import org.rsmod.api.table.hunter.HunterImplingRulesRow
 import org.rsmod.content.other.treasuretrails.TrailTiers
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -43,6 +42,7 @@ data class ImplingLootTable(
     internal val preRoll: List<ImplingDrop>,
     internal val main: List<ImplingDrop>,
     internal val tertiary: List<ImplingDrop>,
+    internal val impling: NpcServerType,
 ) {
     internal companion object {
         const val PRE_ROLL = 0
@@ -53,9 +53,8 @@ data class ImplingLootTable(
 
 @Singleton
 class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
-    private val tables: Map<String, ImplingLootTable> by lazy {
+    private val tables: Map<String, ImplingLootTable> =
         ImplingLootRow.all().associate { it.jar.internalName to table(it) }
-    }
 
     override fun ScriptContext.startup() {
         for (jar in tables.keys) {
@@ -76,7 +75,7 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
         }
         if (carriesBlockedClue(jar) && !confirmsWithoutClue()) return
         if (invDel(inv, jar, slot = slot).failure) return
-        give(rollJar(jar), implingOf(jar))
+        give(rollJar(jar), tables.getValue(jar).impling)
         if (random.of(JAR_BREAK_DEN) >= JAR_BREAK_NUM) invAddOrDrop(objRepo, ImplingScript.IMPLING_JAR)
     }
 
@@ -104,10 +103,6 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
         }
     }
 
-    private fun implingOf(jar: String): NpcServerType =
-        ImplingTypesRow.all().firstOrNull { it.jar.internalName == jar }?.npc
-            ?: checkNotNull(ServerCacheManager.getNpc(CrystalImplingScript.NAMES.first().asRSCM(RSCMType.NPC)))
-
     internal fun ProtectedAccess.rollJar(jar: String): List<ImplingDrop> {
         val table = tables[jar] ?: return emptyList()
         val mm2 = QuestRequirements.hasCompleted(player, MONKEY_MADNESS_II)
@@ -118,6 +113,7 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
 
     internal fun ProtectedAccess.give(drops: List<ImplingDrop>, from: NpcServerType) {
         val eventId = nextLootTrackerEventId()
+        ClientScripts.lootTrackerAddNpcSource(player, from.id, eventId, LOOT_SOURCE)
         for (drop in drops) {
             val obj = checkNotNull(drop.obj)
             val given = if (drop.clue == null) obj else ClueScrollDrops.resolve(player, drop.clue) ?: continue
@@ -135,7 +131,8 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
 
     internal companion object {
         const val LOOT = "Loot"
-        private val RULES by lazy { HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules") }
+        const val LOOT_SOURCE = 3
+        private val RULES = HunterImplingRulesRow.getRow("dbrow.hunter_impling_rules")
         val JAR_BREAK_NUM: Int get() = RULES.jarBreakNum
         val JAR_BREAK_DEN: Int get() = RULES.jarBreakDen
         const val MONKEY_MADNESS_II = "quest_monkeymadness2"
@@ -155,6 +152,7 @@ class ImplingLootScript @Inject constructor(private val objRepo: ObjRepository) 
                 preRoll = drops[ImplingLootTable.PRE_ROLL].orEmpty(),
                 main = drops[ImplingLootTable.MAIN].orEmpty() + nothing,
                 tertiary = drops[ImplingLootTable.TERTIARY].orEmpty(),
+                impling = row.npc,
             )
         }
 

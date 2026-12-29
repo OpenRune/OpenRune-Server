@@ -16,12 +16,13 @@ import org.rsmod.game.queue.WorldQueueList
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class ButterflyTest {
-    private val f = HunterFixture()
-    private val script = ButterflyScript(mockk(relaxed = true), mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true))
+    private val f = HunterFixture(random = mockk { every { of(any<Int>()) } returns 0 })
+    private val script =
+        ButterflyScript(mockk(relaxed = true), mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true), HunterLootTracker())
     private val row by lazy { HunterButterfliesRow.all().first { it.mixMeats.isNotEmpty() && it.level <= 89 } }
     private val jar by lazy { row.jar.internalName }
     private val meat by lazy { row.mixMeats.first().internalName }
-    private val mix by lazy { row.mixes[0].internalName }
+    private val mix by lazy { row.mixTwoDose.internalName }
 
     private fun levels() {
         for (stat in listOf("stat.hunter", "stat.herblore")) {
@@ -41,7 +42,10 @@ class ButterflyTest {
             }
         f.player.inv[0] = InvObj(ButterflyScript.BUTTERFLY_JAR, 1)
         f.fill()
-        repeat(50) { f.call(script, "catch", npc, row) }
+        repeat(50) {
+            f.player.actionDelay = 0
+            f.call(script, "catch", npc, row)
+        }
         assertEquals(1L, f.total(jar))
         assertEquals(0L, f.total(ButterflyScript.BUTTERFLY_JAR))
     }
@@ -98,10 +102,10 @@ class ButterflyTest {
     fun `a two-dose mix drunk three times gives one vial`() {
         levels()
         f.player.inv[0] = InvObj(mix, 1)
-        repeat(3) { f.call(script, "drink", row, row.mixes[0].internalName, row.mixes[1].internalName) }
-        f.call(script, "drink", row, row.mixes[1].internalName, null)
-        f.call(script, "drink", row, row.mixes[1].internalName, null)
-        assertEquals(0L, f.total(mix) + f.total(row.mixes[1].internalName))
+        repeat(3) { f.call(script, "drink", row, row.mixTwoDose.internalName, row.mixOneDose.internalName) }
+        f.call(script, "drink", row, row.mixOneDose.internalName, null)
+        f.call(script, "drink", row, row.mixOneDose.internalName, null)
+        assertEquals(0L, f.total(mix) + f.total(row.mixOneDose.internalName))
         assertEquals(1L, f.total(ButterflyScript.EMPTY_VIAL))
     }
 
