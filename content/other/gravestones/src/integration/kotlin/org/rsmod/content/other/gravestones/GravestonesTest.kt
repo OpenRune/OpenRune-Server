@@ -875,9 +875,10 @@ class GravestonesTest {
             "<col=ef1020>Your gravestone has expired.</col> Items held there can now be reclaimed " +
                 "at <col=ef1020>Death's Office</col>, accessed from near the respawn points."
         const val SOME_MOVED =
-            "Some of your items have been moved to Death's Office. It is full, so your gravestone " +
-                "is holding on to the rest."
-        const val NOTHING_MOVED = "Death's Office is full, so your gravestone is still holding all of your items."
+            "Some of your items have been moved to Death's Office. It couldn't take the rest, so " +
+                "your gravestone is still holding them."
+        const val NOTHING_MOVED =
+            "Death's Office couldn't take your items, so your gravestone is still holding all of them."
         const val GRAVE_SIZE = 120
         const val FREE_ITEMS = "component.gravestone_generic:freeitems"
         const val PAY_ITEMS = "component.gravestone_generic:payitems"

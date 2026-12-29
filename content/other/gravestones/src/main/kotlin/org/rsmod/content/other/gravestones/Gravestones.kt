@@ -228,7 +228,7 @@ constructor(
         storeInGrave(player.grave, unsent, ::value)
         player.graveDuration = DURATION
         spawn(player)
-        player.mes(if (total(unsent) < total(items)) OFFICE_FULL_MESSAGE else OFFICE_FULL_NOTHING_MOVED_MESSAGE)
+        player.mes(if (total(unsent) < total(items)) OFFICE_TOOK_SOME_MESSAGE else OFFICE_TOOK_NOTHING_MESSAGE)
     }
 
     private fun total(items: List<InvObj>): Long = items.sumOf { it.count.toLong() }
@@ -419,11 +419,11 @@ constructor(
             "Some of your items have been added to your previous gravestone."
 
         // UNVERIFIED: our own lines; only an old save's grave can be held back.
-        private const val OFFICE_FULL_MESSAGE =
-            "Some of your items have been moved to Death's Office. It is full, so your gravestone " +
-                "is holding on to the rest."
-        private const val OFFICE_FULL_NOTHING_MOVED_MESSAGE =
-            "Death's Office is full, so your gravestone is still holding all of your items."
+        private const val OFFICE_TOOK_SOME_MESSAGE =
+            "Some of your items have been moved to Death's Office. It couldn't take the rest, so " +
+                "your gravestone is still holding them."
+        private const val OFFICE_TOOK_NOTHING_MESSAGE =
+            "Death's Office couldn't take your items, so your gravestone is still holding all of them."
 
         private const val PRUNED_MESSAGE =
             "Some items have been moved to Death's Office from your gravestone."
