@@ -143,7 +143,7 @@ constructor(
             mes(refusal)
             return
         }
-        // UNVERIFIED: the line where other scenery is in the way (guess: that of a tile with a trap)
+        // UNVERIFIED: the line for a box trap or a rabbit snare, and where other scenery is in the way (guess: a bird snare's on a trap)
         if (
             traps.containsKey(tile) ||
                 locRepo.findAll(tile).any { it.shape != LocShape.GroundDecor }
@@ -152,7 +152,9 @@ constructor(
             return
         }
         // UNVERIFIED: the clock is the one other skills use (recorded only from one trap to the next)
-        val ready = actionDelay == mapClock
+        val wait = actionDelay - mapClock
+        // UNVERIFIED: a lay 1 (guess), 2 or 4 ticks after the last trap stood, and a bird snare's 3 after (Leagues captures only)
+        val ready = wait in 0..LAY_TICKS
         mes("You begin setting up the trap.", ChatType.Spam)
         val laid =
             ground
@@ -164,7 +166,7 @@ constructor(
             anim(LAY_SEQ)
             soundSynth(SynthType(kind.laySynth))
         }
-        delay(if (ready) READY_LAY_TICKS else LAY_TICKS)
+        if (wait != 0) delay(if (ready) wait else LAY_TICKS)
         if (traps.containsKey(tile) || !objRepo.del(laid, Int.MAX_VALUE)) return
         anim(LAY_SEQ)
         val loc = placeLoc(tile, kind.setLoc)
@@ -172,11 +174,12 @@ constructor(
         val salted = invDel(inv, ANTI_ODOUR_SALT).success
         val trap = Trap(player.uid, kind, tile, loc, TrapState.Set, null, clock.cycle, smoked = salted)
         traps[tile] = trap
-        if (actionDelay <= mapClock) actionDelay = mapClock + LAY_TICKS
+        actionDelay = max(actionDelay, mapClock + NEXT_TRAP_TICKS)
         player.overlay(trap, SET_COLOUR)
         player.softTimer(TIMER, 1)
     }
 
+    // UNVERIFIED: a box trap that is still set (Leagues captures only)
     private suspend fun ProtectedAccess.dismantle(coords: CoordGrid): Boolean {
         val trap = ownTrap(coords) ?: return false
         if (trap.state != TrapState.Set && trap.state != TrapState.Broken) return false
@@ -272,9 +275,10 @@ constructor(
     private suspend fun ProtectedAccess.reset(coords: CoordGrid) {
         val trap = ownTrap(coords) ?: return
         if (trap.state != TrapState.Full && trap.state != TrapState.Broken) return
-        if (!walkOnto(coords)) return
+        if (!trap.kind.snare && !walkOnto(coords)) return
         if (!(if (trap.state == TrapState.Full) check(coords) else dismantle(coords))) return
         delay(RESET_TICKS)
+        if (!walkOnto(coords)) return
         if (trap.kind.item !in inv) return
         lay(trap.kind, null)
     }
@@ -443,7 +447,6 @@ constructor(
     private fun leaveSnare(npc: Npc, from: CoordGrid) {
         val dx = from.x - npc.coords.x
         val dz = from.z - npc.coords.z
-        // UNVERIFIED: west mirrors the recorded east (the two misses seen from there went north and east)
         val (x, z) = if (abs(dx) > abs(dz)) dx.sign to 0 else 0 to if (dz < 0) -1 else 1
         // UNVERIFIED: a blocked tile sends the bird to the opposite one (guess)
         val tile = listOf(npc.coords.translate(x, z), npc.coords.translate(-x, -z)).firstOrNull { !collision.isWalkBlocked(it) }
@@ -529,7 +532,7 @@ constructor(
     private fun placeLoc(coords: CoordGrid, internal: String): LocInfo =
         locRepo.add(coords, internal, Int.MAX_VALUE, LocAngle.East, LocShape.CentrepieceStraight)
 
-    // UNVERIFIED: east, then south, then north where the west is blocked (guess)
+    // UNVERIFIED: a box trap's step east, and any trap's south, then north, where the tiles before are blocked (guess)
     private fun stepOffTile(from: CoordGrid): CoordGrid? =
         listOf(from.translate(-1, 0), from.translate(1, 0), from.translate(0, -1), from.translate(0, 1))
             .firstOrNull { !collision.isWalkBlocked(it) }
@@ -699,7 +702,7 @@ constructor(
         const val SNARE_FULL_SYNTH = "synth.hunting_birdcaught"
         val TORCHES = listOf("obj.torch_lit", "obj.wint_torch")
         const val LAY_TICKS = 3
-        const val READY_LAY_TICKS = 1
+        const val NEXT_TRAP_TICKS = 4
         const val STEP_OFF_TICKS = 2
         const val CHECK_TICKS = 2
         const val RESET_TICKS = 3

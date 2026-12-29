@@ -53,8 +53,8 @@ class BoxSnareTrapTest {
     private val chosen by lazy { kind.creatures.first { "chinchompa" in it.name } }
     private val tile = CoordGrid(3223, 3222, 0)
 
-    private fun place(state: HunterTrapScript.TrapState) =
-        HunterTrapScript.Trap(f.player.uid, kind, tile, LocInfo(0, tile, LocEntity(0)), state, chosen, 100).also {
+    private fun place(state: HunterTrapScript.TrapState, of: HunterTrapScript.TrapKind = kind) =
+        HunterTrapScript.Trap(f.player.uid, of, tile, LocInfo(0, tile, LocEntity(0)), state, chosen, 100).also {
             traps[tile] = it
         }
 
@@ -158,10 +158,11 @@ class BoxSnareTrapTest {
     }
 
     @Test
-    fun `a trap laid 3 ticks after the last one stood takes 1 tick, any other 3`() {
+    fun `a trap laid within 4 ticks of the last one stands at the 4th, any later one takes 3`() {
         layer()
-        f.player.inv[2] = InvObj(snare.item, 1)
-        val started = listOf(100, 106, 120)
+        f.player.inv[0] = InvObj(snare.item, 5)
+        f.player.inv[1] = null
+        val started = listOf(100, 105, 110, 115, 120)
         val stood =
             started.mapIndexed { i, tick ->
                 f.player.currentMapClock = tick
@@ -171,7 +172,7 @@ class BoxSnareTrapTest {
                 traps.clear()
                 f.player.currentMapClock
             }
-        assertEquals(listOf(103, 107, 123), stood)
+        assertEquals(listOf(103, 107, 111, 115, 123), stood)
         assertEquals(0L, f.total(snare.item))
     }
 
@@ -200,6 +201,26 @@ class BoxSnareTrapTest {
         assertEquals(chosen.loot.sumOf { it.min.toLong() }, lootTotal())
         assertEquals(HunterTrapScript.TrapState.Set, traps.getValue(tile).state)
         assertEquals(0, objRepo.findAll(tile).filter { it.type == kind.itemType.id }.sumOf { it.count })
+    }
+
+    @Test
+    fun `a broken snare reset is dismantled from beside it, and laid from its tile 4 ticks later`() {
+        f.player.coords = tile.translate(-1, 0)
+        place(HunterTrapScript.TrapState.Broken, snare)
+        f.call(script, "reset", tile)
+        repeat(5) {
+            f.player.currentMapClock++
+            f.player.processedMapClock = f.player.currentMapClock
+            f.coroutine.advance()
+            assertEquals(if (it == 0) 0L else 1L, f.total(snare.item))
+        }
+        assertEquals(0, traps.size)
+        f.player.coords = tile
+        f.finish()
+        assertEquals(109, f.player.currentMapClock)
+        assertEquals(0L, f.total(snare.item))
+        assertEquals(HunterTrapScript.TrapState.Set, traps.getValue(tile).state)
+        assertEquals(0, objRepo.findAll(tile).filter { it.type == snare.itemType.id }.sumOf { it.count })
     }
 
     @Test
