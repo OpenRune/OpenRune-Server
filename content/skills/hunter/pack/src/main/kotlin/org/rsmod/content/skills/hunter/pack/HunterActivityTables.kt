@@ -67,10 +67,10 @@ object HunterActivityTables {
             column("horn_chance", 4, VarType.INT)
             column("horn_charge_catches", 5, VarType.INT)
             column("pet_rate", 6, VarType.INT)
-            column("fossil_rate", 7, VarType.INT)
-            column("min_legs", 8, VarType.INT)
-            column("max_legs", 9, VarType.INT)
-            column("loot_source", 10, VarType.INT)
+            column("min_legs", 7, VarType.INT)
+            column("max_legs", 8, VarType.INT)
+            column("loot_source", 9, VarType.INT)
+            column("start_locs", 10, VarType.LOC)
 
             row("dbrow.hunter_herbiboar") {
                 column(0, 80)
@@ -80,10 +80,19 @@ object HunterActivityTables {
                 column(4, 10)
                 column(5, 25)
                 column(6, 6500)
-                column(7, 3500)
-                column(8, 3)
-                column(9, 7)
-                column(10, 57)
+                // UNVERIFIED: 3 to 7 sets of tracks (fits the wiki's average of 2.56 fossil rolls).
+                column(7, 3)
+                column(8, 7)
+                // UNVERIFIED: the loot tracker's source (its name in enum 4976).
+                column(9, 57)
+                columnRSCM(
+                    10,
+                    "loc.hunting_trail_spawn_fossil1",
+                    "loc.hunting_trail_spawn_fossil2",
+                    "loc.hunting_trail_spawn_fossil3",
+                    "loc.hunting_trail_spawn_fossil4",
+                    "loc.hunting_trail_spawn_fossil5",
+                )
             }
         }
 }

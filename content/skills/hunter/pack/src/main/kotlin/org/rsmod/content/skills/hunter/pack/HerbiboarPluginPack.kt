@@ -8,6 +8,5 @@ class HerbiboarPluginPack : PluginPack() {
         listOf(
             HerbiboarLegsTable.herbiboarLegs(),
             HerbiboarHerbsTable.herbiboarHerbs(),
-            HerbiboarFossilsTable.herbiboarFossils(),
         )
 }

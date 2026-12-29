@@ -297,6 +297,7 @@ object HerbiboarLegsTable {
                 listOf(A_MUSHROOM),
                 0,
             ),
+            // UNVERIFIED: these tracks always end at the smelly mushroom (one Leagues V trail).
             Leg(
                 "dbrow.herbiboar_leg_39",
                 START_MIDDLE,
@@ -385,7 +386,7 @@ object HerbiboarLegsTable {
 }
 
 object HerbiboarHerbsTable {
-    const val HERB = 0
+    const val CLEANING = 0
     const val LOW = 1
     const val HIGH = 2
     const val ORDER = 3
@@ -393,82 +394,47 @@ object HerbiboarHerbsTable {
     private data class Herb(
         val row: String,
         val order: Int,
-        val obj: String,
+        val cleaning: String,
         val low: Int,
         val high: Int,
     )
 
     private val HERBS =
         listOf(
-            Herb("dbrow.herbiboar_herb_ranarr", 1, "obj.unidentified_ranarr", -10, 20),
-            Herb("dbrow.herbiboar_herb_torstol", 2, "obj.unidentified_torstol", -70, 20),
-            Herb("dbrow.herbiboar_herb_snapdragon", 3, "obj.unidentified_snapdragon", -60, 20),
-            Herb("dbrow.herbiboar_herb_dwarf_weed", 4, "obj.unidentified_dwarf_weed", -50, 30),
-            Herb("dbrow.herbiboar_herb_lantadyme", 5, "obj.unidentified_lantadyme", -30, 40),
-            Herb("dbrow.herbiboar_herb_cadantine", 6, "obj.unidentified_cadantine", -10, 50),
-            Herb("dbrow.herbiboar_herb_kwuarm", 7, "obj.unidentified_kwuarm", 10, 60),
-            Herb("dbrow.herbiboar_herb_avantoe", 8, "obj.unidentified_avantoe", 20, 60),
-            Herb("dbrow.herbiboar_herb_irit", 9, "obj.unidentified_irit", 30, 70),
-            Herb("dbrow.herbiboar_herb_tarromin", 10, "obj.unidentified_tarromin", 70, -20),
-            Herb("dbrow.herbiboar_herb_harralander", 11, "obj.unidentified_harralander", 100, -30),
-            Herb("dbrow.herbiboar_herb_marentill", 12, "obj.unidentified_marentill", 170, -40),
-            Herb("dbrow.herbiboar_herb_guam", 13, "obj.unidentified_guam", 256, 256),
+            Herb("dbrow.herbiboar_herb_ranarr", 1, "dbrow.herblore_clean_ranarr", -10, 20),
+            Herb("dbrow.herbiboar_herb_torstol", 2, "dbrow.herblore_clean_torstol", -70, 20),
+            Herb("dbrow.herbiboar_herb_snapdragon", 3, "dbrow.herblore_clean_snapdragon", -60, 20),
+            Herb("dbrow.herbiboar_herb_dwarf_weed", 4, "dbrow.herblore_clean_dwarf_weed", -50, 30),
+            Herb("dbrow.herbiboar_herb_lantadyme", 5, "dbrow.herblore_clean_lantadyme", -30, 40),
+            Herb("dbrow.herbiboar_herb_cadantine", 6, "dbrow.herblore_clean_cadantine", -10, 50),
+            Herb("dbrow.herbiboar_herb_kwuarm", 7, "dbrow.herblore_clean_kwuarm", 10, 60),
+            Herb("dbrow.herbiboar_herb_avantoe", 8, "dbrow.herblore_clean_avantoe", 20, 60),
+            Herb("dbrow.herbiboar_herb_irit", 9, "dbrow.herblore_clean_irit", 30, 70),
+            Herb("dbrow.herbiboar_herb_tarromin", 10, "dbrow.herblore_clean_tarromin", 70, -20),
+            Herb(
+                "dbrow.herbiboar_herb_harralander",
+                11,
+                "dbrow.herblore_clean_harralander",
+                100,
+                -30,
+            ),
+            Herb("dbrow.herbiboar_herb_marentill", 12, "dbrow.herblore_clean_marrentill", 170, -40),
+            Herb("dbrow.herbiboar_herb_guam", 13, "dbrow.herblore_clean_guam", 256, 256),
         )
 
     fun herbiboarHerbs() =
         dbTable("dbtable.herbiboar_herbs", serverOnly = true) {
-            column("herb", HERB, VarType.OBJ)
+            column("cleaning", CLEANING, VarType.DBROW)
             column("low", LOW, VarType.INT)
             column("high", HIGH, VarType.INT)
             column("order", ORDER, VarType.INT)
 
-            for ((row, order, obj, low, high) in HERBS) {
+            for ((row, order, cleaning, low, high) in HERBS) {
                 row(row) {
-                    columnRSCM(HERB, obj)
+                    columnRSCM(CLEANING, cleaning)
                     column(LOW, low)
                     column(HIGH, high)
                     column(ORDER, order)
-                }
-            }
-        }
-}
-
-object HerbiboarFossilsTable {
-    const val FOSSIL = 0
-    const val WEIGHT = 1
-    const val MIN = 2
-    const val MAX = 3
-
-    private data class Fossil(
-        val row: String,
-        val obj: String,
-        val weight: Int,
-        val min: Int,
-        val max: Int,
-    )
-
-    private val FOSSILS =
-        listOf(
-            Fossil("dbrow.herbiboar_fossil_numulite", "obj.fossil_numulite", 1260, 5, 24),
-            Fossil("dbrow.herbiboar_fossil_small_unid", "obj.fossil_small_unid", 70, 1, 1),
-            Fossil("dbrow.herbiboar_fossil_medium_unid", "obj.fossil_medium_unid", 35, 1, 1),
-            Fossil("dbrow.herbiboar_fossil_large_unid", "obj.fossil_large_unid", 28, 1, 1),
-            Fossil("dbrow.herbiboar_fossil_rare_unid", "obj.fossil_rare_unid", 7, 1, 1),
-        )
-
-    fun herbiboarFossils() =
-        dbTable("dbtable.herbiboar_fossils", serverOnly = true) {
-            column("fossil", FOSSIL, VarType.OBJ)
-            column("weight", WEIGHT, VarType.INT)
-            column("min", MIN, VarType.INT)
-            column("max", MAX, VarType.INT)
-
-            for (fossil in FOSSILS) {
-                row(fossil.row) {
-                    columnRSCM(FOSSIL, fossil.obj)
-                    column(WEIGHT, fossil.weight)
-                    column(MIN, fossil.min)
-                    column(MAX, fossil.max)
                 }
             }
         }

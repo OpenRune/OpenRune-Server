@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.table.HerbiboarFossilsRow
 import org.rsmod.api.table.HerbiboarHerbsRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
@@ -39,9 +39,10 @@ class HerbiboarTest {
             HunterLootTracker(),
         )
     private val npc = mockk<Npc>(relaxed = true)
-    private val herbs by lazy { HerbiboarHerbsRow.all().map { InvObj(it.herbGameval, 1).id }.toSet() }
-    private val fossils by lazy { HerbiboarFossilsRow.all().map { InvObj(it.fossilGameval, 1).id }.toSet() }
-    private val leg by lazy { f.field<List<HerbiboarScript.Leg>>(script, "legs").first { it.to.isNotEmpty() } }
+    private val herbs by lazy { HerbiboarHerbsRow.all().map { InvObj(it.cleaning.inputGameval, 1).id }.toSet() }
+    private val fossils by lazy { FOSSILS.map { InvObj(it, 1).id }.toSet() }
+    private val legs by lazy { f.field<List<HerbiboarScript.Leg>>(script, "legs") }
+    private val leg by lazy { legs.first { it.to.isNotEmpty() } }
 
     private fun caught() {
         for (stat in listOf("stat.hunter", "stat.herblore")) {
@@ -63,6 +64,7 @@ class HerbiboarTest {
         caught()
         VarPlayerIntMapSetter.set(f.player, HerbiboarScript.VISIBLE, 0)
         VarPlayerIntMapSetter.set(f.player, HerbiboarScript.ROUTE_LENGTH, HerbiboarScript.MAX_LEGS)
+        for (other in legs) VarPlayerIntMapSetter.set(f.player, other.trail, 0)
         VarPlayerIntMapSetter.set(f.player, leg.trail, leg.dir)
     }
 
@@ -124,28 +126,32 @@ class HerbiboarTest {
     fun `a full numulite stack and inventory drop every fossil`() {
         f.fill()
         f.player.inv[0] = InvObj("obj.fossil_numulite", Int.MAX_VALUE)
-        repeat(50) { f.call(script, "rollFossil") }
+        repeat(50) { f.call(script, "giveFossil", DropRollItem("obj.fossil_numulite", 5..24)) }
         assertEquals(Int.MAX_VALUE.toLong(), f.total("obj.fossil_numulite"))
         assertEquals(1, f.player.inv.count { it != null && it.id in fossils })
-        assertEquals(50L * HerbiboarFossilsRow.all().first().max, groundFossils())
+        assertEquals(50L * 24, groundFossils())
     }
 
     @Test
     fun `a spot inspected twice rolls its fossil once`() {
-        onTrail()
-        f.run(script, "inspectSpot", leg.from)
-        val found = heldFossils() + groundFossils()
-        f.run(script, "inspectSpot", leg.from)
-        assertTrue(found > 0)
-        assertEquals(found, heldFossils() + groundFossils())
+        repeat(100) {
+            onTrail()
+            f.run(script, "inspectSpot", leg.from)
+            val found = heldFossils() + groundFossils()
+            f.run(script, "inspectSpot", leg.from)
+            assertEquals(found, heldFossils() + groundFossils())
+        }
+        assertTrue(heldFossils() > 0)
     }
 
     @Test
     fun `a trail reset during the inspect rewards nothing`() {
-        onTrail()
-        f.call(script, "inspectSpot", leg.from)
-        VarPlayerIntMapSetter.set(f.player, leg.trail, 0)
-        f.finish()
+        repeat(100) {
+            onTrail()
+            f.call(script, "inspectSpot", leg.from)
+            VarPlayerIntMapSetter.set(f.player, leg.trail, 0)
+            f.finish()
+        }
         assertEquals(0L, heldFossils() + groundFossils())
     }
 
@@ -161,16 +167,19 @@ class HerbiboarTest {
         assertEquals(21, herbChance("obj.unidentified_ranarr", 104))
     }
 
-    private fun herbChance(herb: String, level: Int): Int {
-        val index = HerbiboarHerbsRow.all().sortedBy { it.order }.indexOfFirst { it.herbGameval == herb }
-        return (0 until 256).count { roll ->
-            var rolls = 0
-            HerbiboarScript.rollHerb(level) { if (rolls++ == index) roll else 255 } == herb
-        }
-    }
+    private fun herbChance(herb: String, level: Int): Int =
+        HerbiboarDropTables.herbChance(HerbiboarHerbsRow.all().first { it.cleaning.inputGameval == herb }, level)
 
     companion object {
         private const val HERBS = 3
+        private val FOSSILS =
+            listOf(
+                "obj.fossil_numulite",
+                "obj.fossil_small_unid",
+                "obj.fossil_medium_unid",
+                "obj.fossil_large_unid",
+                "obj.fossil_rare_unid",
+            )
 
         @JvmStatic
         @BeforeAll

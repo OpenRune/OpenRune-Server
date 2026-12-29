@@ -3,7 +3,11 @@ package org.rsmod.content.skills.hunter
 import dev.openrune.types.NpcServerType
 import dev.openrune.types.ObjectServerType
 import dev.openrune.types.enums.enum
+import dtx.core.ArgMap
 import jakarta.inject.Inject
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.rollCount
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -15,11 +19,8 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerQueue
-import org.rsmod.api.table.HerbiboarFossilsRow
-import org.rsmod.api.table.HerbiboarHerbsRow
 import org.rsmod.api.table.HerbiboarLegsRow
 import org.rsmod.api.table.hunter.HunterHerbiboarRow
-import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -45,7 +46,7 @@ constructor(
     private val burrowing = enum<Int, NpcServerType>("herbiboar_burrowing")
 
     override fun ScriptContext.startup() {
-        for (start in START_LOCS) {
+        for (start in ROW.startLocsGamevals) {
             onOpLoc1(start) { inspectStart(it.loc.id) }
             onOpLoc2(start) { checkCount() }
             onOpLoc3(start) { toggleWarning() }
@@ -54,6 +55,7 @@ constructor(
             onOpLoc1(spot) { inspectSpot(it.loc.id) }
         }
         onOpLoc1(TUNNEL) { attackTunnel(it.loc.coords) }
+        // UNVERIFIED: Search on a tunnel does the same as Attack (guess).
         onOpLoc2(TUNNEL) { attackTunnel(it.loc.coords) }
         onOpNpc1(HERBIBOAR) { harvest(it.npc) }
         onPlayerQueue(BURROWED_QUEUE) { VarPlayerIntMapSetter.set(player, ANIM, 0) }
@@ -62,9 +64,11 @@ constructor(
     internal suspend fun ProtectedAccess.inspectStart(loc: Int) {
         arriveDelay()
         if (stat(HUNTER) < LEVEL) {
+            // UNVERIFIED: the refusal below 80 Hunter (reconstructed text).
             mes("You need a Hunter level of $LEVEL to track a herbiboar.")
             return
         }
+        // UNVERIFIED: the track still starts after the ring's line (the transcript ends there).
         if (RING_OF_PURSUIT in player.worn) {
             startDialogue {
                 chatPlayer(
@@ -75,6 +79,7 @@ constructor(
             }
         }
         if (vars[VISIBLE] != 0 && vars[IGNORE_WARNING] == 0) {
+            // UNVERIFIED: the question's words and options (reconstructed text).
             val title = "Start a new track? Your caught herbiboar will escape."
             if (!choice2("Yes.", true, "No.", false, title)) return
         }
@@ -83,6 +88,7 @@ constructor(
         val first = legs.filter { it.from == loc }.randomOrNull() ?: return
         VarPlayerIntMapSetter.set(player, ROUTE_LENGTH, random.of(MIN_LEGS, MAX_LEGS))
         reveal(player, first)
+        // UNVERIFIED: this message (recorded in Leagues V only).
         mes("Closer inspection reveals tracks leading away from you.")
         if (!continueFrom(player, first)) confuse()
     }
@@ -92,6 +98,7 @@ constructor(
         search()
         val leg = legs.firstOrNull { it.from == loc && player.vars[it.trail] == it.dir }
         if (leg == null) {
+            // UNVERIFIED: this message (recorded in Leagues V only).
             mes("Nothing seems to be out of place here.")
             return
         }
@@ -108,7 +115,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.search() {
-        delay(1)
+        delay(START_TICKS)
         anim(INSPECT_SEQ)
         delay(ACTION_TICKS)
     }
@@ -117,11 +124,12 @@ constructor(
         arriveDelay()
         val index = tunnels.backing.entries.firstOrNull { it.value == coords }?.key ?: return
         if (vars[ENDS] != index) {
+            // UNVERIFIED: the line of an empty tunnel (reconstructed text).
             mes("Nothing seems to be hiding in this tunnel.")
             return
         }
         soundSynth(SWING_SYNTH)
-        delay(1)
+        delay(START_TICKS)
         anim(KICK_SEQ)
         soundSynth(APPEAR_SYNTH)
         VarPlayerIntMapSetter.set(player, ANIM, index)
@@ -129,6 +137,7 @@ constructor(
         delay(ACTION_TICKS)
         VarPlayerIntMapSetter.set(player, ANIM, 0)
         if (vars[ENDS] != index) return
+        // UNVERIFIED: this message (recorded in Leagues V only).
         mes("You stun the creature.")
         reset(player)
         VarPlayerIntMapSetter.set(player, VISIBLE, index)
@@ -145,10 +154,11 @@ constructor(
     internal suspend fun ProtectedAccess.harvest(npc: Npc) {
         arriveDelay()
         if (stat(HERBLORE) < HERBLORE_LEVEL) {
+            // UNVERIFIED: the refusal below 31 Herblore (reconstructed text).
             mes("You need a Herblore level of $HERBLORE_LEVEL to harvest from the herbiboar.")
             return
         }
-        delay(1)
+        delay(START_TICKS)
         val index = vars[VISIBLE]
         if (index == 0) return
         anim(HARVEST_SEQ)
@@ -163,9 +173,11 @@ constructor(
         soundSynth(ESCAPE_SYNTH)
         val harvested = vars[HARVESTED] + 1
         VarPlayerIntMapSetter.set(player, HARVESTED, harvested)
+        // UNVERIFIED: both messages (recorded in Leagues V only).
         mes("You harvest herbs from the herbiboar, whereupon it escapes.")
         mes("Your herbiboar harvest count is: <col=ff0000>$harvested</col>.")
         giveHerbs()
+        // UNVERIFIED: the loot tracker is not sent the pet (guess).
         if (random.of(HERBI_RATE) == 0) pets.give(player, HERBI)
         longQueueAccelerate(BURROWED_QUEUE, ESCAPE_TICKS)
     }
@@ -177,12 +189,13 @@ constructor(
         val herbs = mutableListOf<Pair<String, Int>>()
         repeat(count) {
             if (hornDoubles()) multiplier *= 2
-            val herb = rollHerb(stat(HERBLORE)) { random.of(it) }
+            val herb = HerbiboarDropTables.herbs.roll(player, ArgMap()).toDropList().single().obj
             repeat(multiplier) {
                 invAddOrDrop(objRepo, herb)
                 herbs += herb to 1
             }
         }
+        // UNVERIFIED: a harvest registers, each herb on its own (as a bird snare's catch).
         lootTracker.track(player, ROW.lootSource, herbs)
         if (count > 1) statAdvance(HERBLORE, HERB_XP * (count - 1))
     }
@@ -225,22 +238,22 @@ constructor(
     }
 
     private fun ProtectedAccess.rollFossil() {
-        val roll = random.of(FOSSIL_ROLL)
-        var edge = 0
-        for (fossil in HerbiboarFossilsRow.all()) {
-            edge += fossil.weight
-            if (roll < edge) {
-                invAddOrDrop(objRepo, fossil.fossilGameval, random.of(fossil.min, fossil.max))
-                return
-            }
-        }
+        val drops = HerbiboarDropTables.fossils.roll(player, ArgMap()).toDropList()
+        for (drop in drops) if (!drop.isNothing) giveFossil(drop)
+    }
+
+    private fun ProtectedAccess.giveFossil(drop: DropRollItem) {
+        // UNVERIFIED: the loot tracker is not sent a fossil (guess).
+        invAddOrDrop(objRepo, drop.obj, drop.rollCount(random))
     }
 
     private fun continueFrom(player: Player, leg: Leg): Boolean {
         val spot = leg.to.randomOrNull() ?: return true
         val unused = legs.filter { it.from == spot && player.vars[it.trail] == 0 }
         val ending = revealedCount(player) + 1 >= player.vars[ROUTE_LENGTH]
+        // UNVERIFIED: a trail runs on when no unused tracks here can end in a tunnel (guess).
         val preferred = unused.filter { (it.endTunnel > 0) == ending }.ifEmpty { unused }
+        // UNVERIFIED: a trail leads in circles once no unused tracks are left here (guess).
         val next = preferred.randomOrNull() ?: return false
         VarPlayerIntMapSetter.set(player, next.trail, next.dir)
         return true
@@ -301,6 +314,9 @@ constructor(
             get() = ROW.maxLegs
 
         const val REVEALED = 3
+
+        // UNVERIFIED: the ticks before and of each action (recorded in Leagues V only).
+        private const val START_TICKS = 1
         private const val ACTION_TICKS = 2
 
         const val TUNNEL = "loc.hunting_trail_end_fossil"
@@ -312,6 +328,8 @@ constructor(
         const val IGNORE_WARNING = "varbit.fossil_herbiboar_already_caught_ignore_warning"
         const val HARVESTED = "varp.herbiboar_harvested"
         const val ROUTE_LENGTH = "varp.herbiboar_route_length"
+
+        // UNVERIFIED: these animations and sounds (recorded in Leagues V only).
         private const val INSPECT_SEQ = "seq.hunting_searching_bushes"
         private const val HARVEST_SEQ = "seq.pruning_high"
         private const val KICK_SEQ = "seq.human_unarmedkick"
@@ -322,6 +340,8 @@ constructor(
         private const val SWING_SYNTH = "synth.unarmed_punch"
         private const val APPEAR_SYNTH = "synth.mole_burrow_up"
         private const val ESCAPE_SYNTH = "synth.mole_burrow_down"
+
+        // UNVERIFIED: the ticks the herbiboar takes to burrow (recorded in Leagues V only).
         private const val ESCAPE_TICKS = 4
         private const val BURROWED_QUEUE = "queue.herbiboar_burrowed"
         const val ANIM = "varbit.fossil_herbiboar_anim"
@@ -339,34 +359,10 @@ constructor(
         val HERBI_RATE: Int
             get() = ROW.petRate
 
-        val START_LOCS =
-            listOf(
-                "loc.hunting_trail_spawn_fossil1",
-                "loc.hunting_trail_spawn_fossil2",
-                "loc.hunting_trail_spawn_fossil3",
-                "loc.hunting_trail_spawn_fossil4",
-                "loc.hunting_trail_spawn_fossil5",
-            )
-
-        private val FOSSIL_ROLL: Int
-            get() = ROW.fossilRate
-
         private val TUNNEL_XP = enum<Int, Int>("herbiboar_tunnel_xp")
 
-        private val HERBS = HerbiboarHerbsRow.all().sortedBy { it.order }
-
-        private val FALLBACK_HERB = HerbiboarHerbsRow.getRow("dbrow.herbiboar_herb_guam")
-
+        // UNVERIFIED: below base level 74 the XP of level 74 (the table of the wiki starts there).
         fun tunnelXp(level: Int): Int =
             checkNotNull(TUNNEL_XP[level.coerceIn(TUNNEL_XP.keys.min(), TUNNEL_XP.keys.max())])
-
-        fun rollHerb(level: Int, nextInt: (Int) -> Int): String {
-            val capped = level.coerceAtMost(99)
-            for (row in HERBS) {
-                val chance = SkillingSuccessRate.successRate(row.low, row.high, capped, 99)
-                if (nextInt(256) < chance * 256) return row.herbGameval
-            }
-            return FALLBACK_HERB.herbGameval
-        }
     }
 }

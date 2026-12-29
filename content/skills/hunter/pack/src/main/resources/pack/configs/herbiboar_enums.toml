@@ -55,6 +55,7 @@ id = "enum.herbiboar_spot_messages"
 keyType = "LOC"
 valueType = "STRING"
 
+# UNVERIFIED: these messages (recorded in Leagues V only; the wiki has them but for the cap's first word)
 [enum.values]
 "loc.hunting_trail_clue9_0" = "You find a partial footprint in the disturbed earth. Something has passed this way."
 "loc.hunting_trail_clue9_1" = "This mushroom cap looks freshly eaten. Something has passed this way."
