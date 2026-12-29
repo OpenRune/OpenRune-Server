@@ -66,6 +66,8 @@ black_knights_progress = 64780
 notarrav_call_wait = 64630
 witchs_house_shed_unlocked = 64760
 witchs_house_progress = 64761
+dwarf_cannon_progress = 64810
+dwarf_cannon_repairs = 64811
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -80,6 +82,12 @@ misthalin_gem_zenyte = 32349
 misthalin_gem_ruby = 2586
 misthalin_gem_sapphire = 32345
 misthalin_gem_emerald = 32334
+dwarf_cannon_tool1 = 15328
+dwarf_cannon_tool1_picked = 15326
+dwarf_cannon_tool2 = 15330
+dwarf_cannon_tool2_picked = 15329
+dwarf_cannon_tool3 = 15332
+dwarf_cannon_tool3_picked = 15331
 
 [gamevals.timer]
 restless_ghost_coffin_ghost = 123
@@ -104,6 +112,12 @@ pmoon_ruins_ancient_prison = 62811
 pmoon_ruins_earthbound_cavern = 62812
 pmoon_ruins_streambound_cavern = 62813
 pmoon_ruins_vault = 62814
+pmoon_ruins_spawn_sulphur_nagua = 62815
+pmoon_ruins_spawn_cockatrice = 62816
+pmoon_ruins_spawn_earthbound_moth = 62817
+pmoon_ruins_spawn_streambound_moth = 62818
+pmoon_ruins_spawn_grimy_lizard = 62819
+pmoon_ruins_spawn_little_frog = 62820
 daddys_home_furniture_kitchen_stool = 63420
 daddys_home_furniture_bedroom_stool = 63421
 daddys_home_furniture_chair = 63422

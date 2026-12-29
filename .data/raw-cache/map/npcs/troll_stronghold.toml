@@ -6,7 +6,7 @@ coords = "0_44_157_41_27"
 
 [[spawn]]
 npc = "npc.troll_eadgar"
-coords = "0_44_157_13_35"
+coords = "0_44_157_19_32"
 
 [[spawn]]
 npc = "npc.troll_godric"
@@ -22,7 +22,7 @@ coords = "0_44_157_16_35"
 
 [[spawn]]
 npc = "npc.troll_sguard1"
-coords = "0_44_157_34_44"
+coords = "0_44_157_38_44"
 
 [[spawn]]
 npc = "npc.troll_sguard2"
@@ -34,7 +34,7 @@ coords = "0_44_157_39_41"
 
 [[spawn]]
 npc = "npc.troll_sguard4"
-coords = "0_44_157_34_38"
+coords = "0_44_157_36_34"
 
 [[spawn]]
 npc = "npc.troll_sguard5"
@@ -42,7 +42,7 @@ coords = "0_44_157_45_32"
 
 [[spawn]]
 npc = "npc.troll_sguard6"
-coords = "0_44_157_39_34"
+coords = "0_44_157_36_30"
 
 [[spawn]]
 npc = "npc.troll_sguard7"
@@ -50,7 +50,7 @@ coords = "0_44_157_42_28"
 
 [[spawn]]
 npc = "npc.troll_sguard8"
-coords = "0_44_157_48_37"
+coords = "0_44_157_46_32"
 
 ## Troll Stronghold Plane 1
 

@@ -246,3 +246,38 @@ coords = "0_20_152_55_28"
 npc = "npc.mature_custodian_stalker"
 coords = "0_20_152_56_23"
 
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_38_47"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_41_52"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_33_50"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_18_54"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_11_57"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_9_63"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_153_20_0"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_152_31_62"
+
+[[spawn]]
+npc = "npc.fossil_zygomite_cap"
+coords = "0_20_153_35_3"

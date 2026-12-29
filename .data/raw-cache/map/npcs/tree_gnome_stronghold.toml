@@ -443,70 +443,6 @@ npc = "npc.deadman_banker_gnome_north"
 coords = "1_38_54_18_24"
 
 [[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_37_53_10_24"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_37_53_1_36"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_37_53_25_35"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_53_27_1"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_53_27_2"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_53_31_1"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_53_31_2"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_53_47_36"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_54_32_45"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_54_33_10"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_54_34_34"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_54_35_10"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_54_6_24"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "0_38_54_8_57"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "1_38_53_13_24"
-
-[[spawn]]
-npc = "npc.deadman_guard_gnome"
-coords = "1_38_53_13_41"
-
-[[spawn]]
 npc = "npc.duck"
 coords = "0_37_53_23_21"
 
@@ -532,11 +468,11 @@ coords = "0_38_53_6_26"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_38_53_46_52"
+coords = "0_38_53_43_57"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_38_53_7_22"
+coords = "0_38_53_6_27"
 
 [[spawn]]
 npc = "npc.gnome"
@@ -648,7 +584,7 @@ coords = "1_38_54_16_53"
 
 [[spawn]]
 npc = "npc.gnome_rometti"
-coords = "1_38_54_50_54"
+coords = "1_38_54_50_51"
 
 [[spawn]]
 npc = "npc.gnome_tortoise_trainer"
@@ -1316,7 +1252,7 @@ coords = "0_38_53_57_31"
 
 [[spawn]]
 npc = "npc.gnometrainer"
-coords = "0_38_53_57_35"
+coords = "0_38_53_52_33"
 
 [[spawn]]
 npc = "npc.gnometrainer"
@@ -1333,10 +1269,6 @@ coords = "2_38_53_43_29"
 [[spawn]]
 npc = "npc.grandtree_anita"
 coords = "1_37_54_22_58"
-
-[[spawn]]
-npc = "npc.grandtree_charlie"
-coords = "3_38_54_32_39"
 
 [[spawn]]
 npc = "npc.grandtree_glough"
@@ -1566,3 +1498,6 @@ coords = "0_37_54_16_32"
 
 ## Gnome Ball End
 
+[[spawn]]
+npc = "npc.grandtree_charlie_multi"
+coords = "3_38_54_32_39"

@@ -3,10 +3,6 @@ npc = "npc.pog_gnome_longramble"
 coords = "0_36_48_36_24"
 
 [[spawn]]
-npc = "npc.pog_gnome_longramble_vis"
-coords = "0_36_48_36_19"
-
-[[spawn]]
 npc = "npc.snakeboss_fisherman"
 coords = "0_34_47_13_61"
 
@@ -49,4 +45,3 @@ coords = "0_34_47_18_51"
 [[spawn]]
 npc = "npc.snakeboss_tyrasguard_2"
 coords = "0_34_47_21_53"
-
