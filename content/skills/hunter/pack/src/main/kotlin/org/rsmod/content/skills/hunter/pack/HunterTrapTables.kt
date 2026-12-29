@@ -301,7 +301,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_big_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa_big",
-                // UNVERIFIED: its 3 ticks beside the trap after a step from before the lure (Leagues captures only)
+                // UNVERIFIED: its 3 ticks beside the trap after a step from before the lure, and that a miss frees it at once (Leagues captures only)
                 "obj.chinchompa_big_captured", -78, 228, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_MEAT, "obj.skillpethunter_red", 98_373,
             ),
             boxed(

@@ -428,7 +428,7 @@ constructor(
     private fun Player.failTrap(trap: Trap) {
         setState(trap, if (trap.kind.failingLoc != null) TrapState.Failing else TrapState.Broken)
         worldRepo.soundArea(trap.coords, trap.kind.trappingSynth)
-        if (trap.state == TrapState.Broken) release(trap)
+        if (!trap.kind.snare) release(trap)
     }
 
     private fun Player.breakTrap(trap: Trap) {

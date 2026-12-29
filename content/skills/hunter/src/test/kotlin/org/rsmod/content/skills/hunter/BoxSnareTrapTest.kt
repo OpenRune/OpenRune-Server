@@ -14,7 +14,9 @@ import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
@@ -45,7 +47,7 @@ class BoxSnareTrapTest {
             HunterTrapLimits(),
             places,
             mockk(relaxed = true),
-            mockk(relaxed = true),
+            NpcList(),
             HunterLootTracker(),
         )
     private val traps: HashMap<CoordGrid, HunterTrapScript.Trap> by lazy { f.field(script, "traps") }
@@ -232,6 +234,24 @@ class BoxSnareTrapTest {
         assertEquals(0L, f.total(snare.item))
         assertEquals(HunterTrapScript.TrapState.Set, traps.getValue(tile).state)
         assertEquals(0, objRepo.findAll(tile).filter { it.type == snare.itemType.id }.sumOf { it.count })
+    }
+
+    @Test
+    fun `a missed creature is free at once by a box trap, and as the snare breaks for a bird`() {
+        fun freeAfter(name: String, trap: HunterTrapScript.Trap): Boolean {
+            script.javaClass
+                .getDeclaredMethod(name, Player::class.java, HunterTrapScript.Trap::class.java)
+                .apply { isAccessible = true }
+                .invoke(script, f.player, trap)
+            return trap.approach == null
+        }
+        val free =
+            listOf(kind, snare).map { of ->
+                val trap = place(HunterTrapScript.TrapState.Set, of)
+                trap.approach = HunterTrapScript.Approach(NpcUid(1, 1), of.creatures.first(), 100)
+                freeAfter("failTrap", trap) to freeAfter("breakTrap", trap)
+            }
+        assertEquals(listOf(true to true, false to true), free)
     }
 
     @Test
