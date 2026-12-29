@@ -563,6 +563,7 @@ constructor(
         const val JUMP_SYNTH = "synth.hunting_jump"
         const val FALL_SYNTH = "synth.hunting_pitfall_collapse"
         const val LEAP_SYNTH = "synth.hunting_bigcat_jump"
+
         // UNVERIFIED: the line (Leagues captures only)
         const val COLLAPSE_TEXT = "The pitfall trap that you constructed has collapsed."
         const val PIT_SIZE = 2
@@ -580,8 +581,10 @@ constructor(
         const val LEAP_PROJ_START = 53
         const val LEAP_PROJ_END = 90
         const val FIRST_ATTACK_TICKS = 3
+
         // UNVERIFIED: 4 ticks for each creature (the wiki has them for the larupia and the graahk)
         const val ATTACK_TICKS = 4
+
         // UNVERIFIED: the range (guess)
         const val CHASE_RANGE = 15
         const val QUARTER_TURN = 512
@@ -590,6 +593,7 @@ constructor(
         const val ON_PIT_TICKS = 3
         const val FALL_TICKS = 3
         const val LEAP_TICKS = 2
+
         // UNVERIFIED: 53 is the pitfall (the names in enum 4976)
         const val LOOT_SOURCE = 53
         private val RULES = HunterPitfallRulesRow.getRow("dbrow.hunter_pitfall_rules")

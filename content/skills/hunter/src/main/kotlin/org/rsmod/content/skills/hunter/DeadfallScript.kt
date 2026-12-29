@@ -413,15 +413,18 @@ constructor(
         private val RULES = HunterDeadfallRulesRow.getRow("dbrow.hunter_deadfall_rules")
         val LIMIT: Int = RULES.limit
         val LOG_KEEP_DENOMINATOR: Int = RULES.logKeepRate
+
         // UNVERIFIED: 49 is the deadfall (the names in enum 4976)
         const val LOOT_SOURCE = 49
         const val FIRST_LURE_TICKS = 12
+
         // UNVERIFIED: the range (guess)
         const val LURE_RANGE = 5
         const val BLOCKED_RANGE = 2
         const val STILL_TICKS = 3
         const val ARRIVE_TICKS = 2
         const val MOVED_TICKS = 4
+
         // UNVERIFIED: when a creature that cannot reach the side is let go (guess)
         const val APPROACH_TIMEOUT = 8
         const val SETTLE_TICKS = 2

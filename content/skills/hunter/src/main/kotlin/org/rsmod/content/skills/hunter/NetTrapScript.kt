@@ -527,6 +527,7 @@ constructor(
         const val TIMER = "timer.hunter_net_traps"
         private val RULES = HunterNetTrapRow.getRow("dbrow.hunter_net_trap")
         val FULL_TIMER_TICKS: Int = RULES.fullTicks
+
         // UNVERIFIED: the tick (Leagues captures only)
         const val STEP_OFF_TICKS = 1
         const val ROPE = "obj.rope"
@@ -538,21 +539,27 @@ constructor(
         const val SET_SYNTH = "synth.hunting_set_twitchnet"
         const val CATCH_SYNTH = "synth.salamander_hit"
         const val SPRING_SYNTH = "synth.hunting_twitchnet"
+
         // UNVERIFIED: 56 is the net trap (the names in enum 4976)
         const val LOOT_SOURCE = 56
         val NET_TRAP_LEVEL: Int = RULES.level
         const val FIRST_LURE_TICKS = 19
+
         // UNVERIFIED: the range (Leagues captures only)
         const val LURE_RANGE = 2
+
         // UNVERIFIED: the ticks (the rule of the bird snare)
         const val STILL_TICKS = 3
+
         // UNVERIFIED: the tick (Leagues captures only)
         const val STILL_ROLL_DELAY = 1
         const val ROLL_DELAY = 3
         const val SETTLE_TICKS = 2
         const val CHECK_TICKS = 2
+
         // UNVERIFIED: the ticks (Leagues captures only)
         const val RELAY_TICKS = 4
+
         // UNVERIFIED: 6 ticks for each salamander (recorded for the orange one alone)
         const val RESPAWN_TICKS = 6
         val OBJ_DURATION: Int = RULES.objDuration
