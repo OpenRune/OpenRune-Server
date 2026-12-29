@@ -309,12 +309,14 @@ constructor(
     }
 
     private fun ProtectedAccess.canAttack(npc: Npc): Boolean {
+        var bypassAttackOp = false
         for (hook in attackValidateHooks) {
             when (val result = hook.validate(player, npc)) {
                 is NpcAttackValidateResult.Deny -> {
                     mes(result.message)
                     return false
                 }
+                NpcAttackValidateResult.BypassAttackOption -> bypassAttackOp = true
                 NpcAttackValidateResult.BypassSingleWayPvnRestriction,
                 NpcAttackValidateResult.Pass -> Unit
             }
@@ -325,7 +327,7 @@ constructor(
         }
 
         val hasAttackOp = npcVisType(npc).hasOp(InteractionOp.Op2.slot)
-        if (!hasAttackOp) {
+        if (!hasAttackOp && !bypassAttackOp) {
             mes("You can't attack this npc.")
             return false
         }

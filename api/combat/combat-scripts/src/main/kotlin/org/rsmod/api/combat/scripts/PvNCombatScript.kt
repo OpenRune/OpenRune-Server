@@ -124,6 +124,7 @@ constructor(
                     else AttackCheck.Denied
                 }
                 NpcAttackValidateResult.BypassSingleWayPvnRestriction -> bypassSingleWayPvn = true
+                NpcAttackValidateResult.BypassAttackOption,
                 NpcAttackValidateResult.Pass -> Unit
             }
         }

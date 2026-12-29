@@ -20,4 +20,7 @@ public sealed class NpcAttackValidateResult {
      * combat (superior slayer monsters).
      */
     public data object BypassSingleWayPvnRestriction : NpcAttackValidateResult()
+
+    /** Allow attacking this npc even though its menu has no attack option. */
+    public data object BypassAttackOption : NpcAttackValidateResult()
 }

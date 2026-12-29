@@ -1,14 +1,17 @@
 package org.rsmod.content.skills.construction.games
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import kotlin.random.Random
 import org.rsmod.api.combat.commons.styles.AttackStyle
 import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.weapon.styles.AttackStyles
-import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.death.NpcAttackValidateHook
+import org.rsmod.api.death.NpcAttackValidateResult
+import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
@@ -17,6 +20,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onNpcQueue
@@ -37,12 +41,67 @@ class AttackingStone
 @Inject
 constructor(
     private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
     private val playerList: PlayerList,
     private val attackStyles: AttackStyles,
     private val attackManager: PlayerAttackManager,
 ) : PluginScript() {
 
-    private class Round(val coords: CoordGrid, val npc: Npc, val stoneHp: Int) {
+    private enum class Stone(val obj: String, val hitpoints: Int, val stages: List<String>) {
+        Clay(
+            obj = "obj.poh_attack_stone_1",
+            hitpoints = 100,
+            stages =
+                listOf(
+                    "npc.poh_tbt_clay_000",
+                    "npc.poh_tbt_clay_100",
+                    "npc.poh_tbt_clay_200",
+                    "npc.poh_tbt_clay_300",
+                    "npc.poh_tbt_clay_310",
+                    "npc.poh_tbt_clay_320",
+                    "npc.poh_tbt_clay_330",
+                    "npc.poh_tbt_clay_331",
+                    "npc.poh_tbt_clay_332",
+                    "npc.poh_tbt_clay_333",
+                ),
+        ),
+        Limestone(
+            obj = "obj.poh_attack_stone_2",
+            hitpoints = 200,
+            stages =
+                listOf(
+                    "npc.poh_tbt_limestone_000",
+                    "npc.poh_tbt_limestone_100",
+                    "npc.poh_tbt_limestone_200",
+                    "npc.poh_tbt_limestone_300",
+                    "npc.poh_tbt_limestone_310",
+                    "npc.poh_tbt_limestone_320",
+                    "npc.poh_tbt_limestone_330",
+                    "npc.poh_tbt_limestone_331",
+                    "npc.poh_tbt_limestone_332",
+                    "npc.poh_tbt_limestone_333",
+                ),
+        ),
+        Marble(
+            obj = "obj.poh_attack_stone_3",
+            hitpoints = 300,
+            stages =
+                listOf(
+                    "npc.poh_tbt_marble_000",
+                    "npc.poh_tbt_marble_100",
+                    "npc.poh_tbt_marble_200",
+                    "npc.poh_tbt_marble_300",
+                    "npc.poh_tbt_marble_310",
+                    "npc.poh_tbt_marble_320",
+                    "npc.poh_tbt_marble_330",
+                    "npc.poh_tbt_marble_331",
+                    "npc.poh_tbt_marble_332",
+                    "npc.poh_tbt_marble_333",
+                ),
+        ),
+    }
+
+    private class Round(val coords: CoordGrid, val npc: Npc, val stone: Stone) {
         val damage = HashMap<Int, Int>()
         var chipStage = 0
     }
@@ -50,36 +109,35 @@ constructor(
     private val rounds = ArrayList<Round>()
 
     override fun ScriptContext.startup() {
-        val stoneRows = FurnitureRow.all().filter { it.modelObj.internalName in STONE_OBJS }
-        for (row in stoneRows) {
-            val builtLoc = PohDefinitions.resolveBuiltLoc(row) ?: continue
-            val stoneHp = stoneHpFor(row)
-            onProtectedEvent<LocEvents.Op1>(builtLoc.id) { activate(it.loc.coords, stoneHp) }
-        }
-        val stoneType = ServerCacheManager.getNpc(RSCM.getRSCM(STONE_NPC))
-        if (stoneType != null) {
-            onNpcHit(stoneType) { onStoneHit(npc, hit) }
-            onNpcQueue(stoneType, "queue.death") { handleStoneDeath() }
-            onOpNpc1(STONE_NPC) { attackManager.continueCombat(player, it.npc) }
-            onApNpc1(STONE_NPC) { attackManager.continueCombat(player, it.npc) }
+        val rows = FurnitureRow.all().associateBy { it.modelObj.internalName }
+        for (stone in Stone.entries) {
+            val builtLoc = PohDefinitions.resolveBuiltLoc(rows.getValue(stone.obj)) ?: continue
+            onProtectedEvent<LocEvents.Op1>(builtLoc.id) { activate(it.loc.coords, stone) }
+            for (stage in stone.stages) {
+                val npcType = ServerCacheManager.getNpc(stage.asRSCM(RSCMType.NPC)) ?: continue
+                onNpcHit(npcType) { onStoneHit(npc, hit) }
+                onNpcQueue(npcType, "queue.death") { handleStoneDeath() }
+                onOpNpc1(stage) { attackManager.continueCombat(player, it.npc) }
+                onApNpc1(stage) { attackManager.continueCombat(player, it.npc) }
+            }
         }
     }
 
-    private fun ProtectedAccess.activate(coords: CoordGrid, stoneHp: Int) {
+    private fun ProtectedAccess.activate(coords: CoordGrid, stone: Stone) {
         if (rounds.any { it.coords == coords }) {
             mes("The attack stone is already active.")
             return
         }
-        val stoneType = ServerCacheManager.getNpc(RSCM.getRSCM(STONE_NPC)) ?: return
-        val npc = Npc(stoneType, coords)
+        val whole = stone.stages.first().asRSCM(RSCMType.NPC)
+        val npc = Npc(ServerCacheManager.getNpc(whole) ?: return, coords)
         npc.mode = NpcMode.None
         npc.respawns = false
         npc.ignoreCombatInteractions = true
         npc.combatXpMultiplier = 0
-        npc.baseHitpointsLvl = stoneHp
-        npc.hitpoints = stoneHp
+        npc.baseHitpointsLvl = stone.hitpoints
+        npc.hitpoints = stone.hitpoints
         npcRepo.add(npc, duration = Int.MAX_VALUE)
-        rounds.add(Round(coords, npc, stoneHp))
+        rounds.add(Round(coords, npc, stone))
         mes("You activate the attack stone. Attack it to begin!")
     }
 
@@ -110,21 +168,19 @@ constructor(
         val winnerSlot = round.damage.maxByOrNull { it.value }?.key
         val winner = winnerSlot?.let { playerList[it] }
         if (winner != null) {
-            winner.invAdd(winner.inv, PRIZE_KEY, 1)
+            winner.invAddOrDrop(objRepo, PRIZE_KEY)
             winner.mes("The attack stone crumbles. You dealt the most damage and win a prize key!")
         }
         npcRepo.del(npc, duration = Int.MAX_VALUE)
     }
 
     private fun updateChipState(round: Round) {
-        val progress = ((round.stoneHp - round.npc.hitpoints).toDouble() / round.stoneHp).coerceIn(0.0, 1.0)
-        val points = (progress * CHIP_FACES * CHIP_LEVELS).toInt().coerceIn(0, CHIP_FACES * CHIP_LEVELS)
-        if (points == round.chipStage) return
-        round.chipStage = points
-        val f0 = points.coerceAtMost(CHIP_LEVELS)
-        val f1 = (points - CHIP_LEVELS).coerceIn(0, CHIP_LEVELS)
-        val f2 = (points - CHIP_LEVELS * 2).coerceIn(0, CHIP_LEVELS)
-        val type = ServerCacheManager.getNpc(RSCM.getRSCM("npc.poh_tbt_limestone_$f0$f1$f2")) ?: return
+        val stages = round.stone.stages
+        val lost = round.stone.hitpoints - round.npc.hitpoints
+        val stage = (lost * stages.lastIndex / round.stone.hitpoints).coerceIn(stages.indices)
+        if (stage == round.chipStage) return
+        round.chipStage = stage
+        val type = ServerCacheManager.getNpc(stages[stage].asRSCM(RSCMType.NPC)) ?: return
         round.npc.transmog(type, duration = Int.MAX_VALUE)
     }
 
@@ -151,26 +207,25 @@ constructor(
         }
     }
 
-    private fun stoneHpFor(row: FurnitureRow): Int =
-        when {
-            row.modelObj.internalName.endsWith("_3") -> 300
-            row.modelObj.internalName.endsWith("_2") -> 200
-            else -> 100
+    companion object {
+        private const val PRIZE_KEY = "obj.poh_prize_key"
+        private const val DUMMY_XP_RATE = 0.025
+        private const val CHIP_CHANCE = 10
+
+        private val NPC_IDS: Set<Int> by lazy {
+            Stone.entries.flatMap { it.stages }.mapTo(HashSet()) { it.asRSCM(RSCMType.NPC) }
         }
 
-    private companion object {
-        val STONE_OBJS =
-            setOf(
-                "obj.poh_attack_stone_1",
-                "obj.poh_attack_stone_2",
-                "obj.poh_attack_stone_3",
-            )
-
-        const val STONE_NPC = "npc.poh_tbt_limestone_000"
-        const val PRIZE_KEY = "obj.poh_prize_key"
-        const val DUMMY_XP_RATE = 0.025
-        const val CHIP_CHANCE = 10
-        const val CHIP_FACES = 3
-        const val CHIP_LEVELS = 3
+        fun isStone(npc: Npc): Boolean = npc.id in NPC_IDS
     }
+}
+
+/** Attack stones are fought through "Hit", the only option they have. */
+internal class AttackStoneHook : NpcAttackValidateHook {
+    override fun validate(player: Player, npc: Npc): NpcAttackValidateResult =
+        if (AttackingStone.isStone(npc)) {
+            NpcAttackValidateResult.BypassAttackOption
+        } else {
+            NpcAttackValidateResult.Pass
+        }
 }
