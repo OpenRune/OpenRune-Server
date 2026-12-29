@@ -87,7 +87,7 @@ object HunterPitfallTable {
                 emptyList(),
                 // UNVERIFIED: the attack, the fall, their sounds and their ticks (Leagues captures only)
                 5, "seq.antelope_update_sunlight_attack", "synth.antelope_mele_attack01", ANTELOPE_FALL, "synth.antelope_death01",
-                // UNVERIFIED: no spotanims at a leap, and none leaps a pit of its kind (guess)
+                // UNVERIFIED: a leap is that of the big cats with no spotanims, and none leaps a pit of its kind (guess)
                 emptyList(), 45, 256, 256, Triple("obj.sunfiresplinter", 2, 6),
             ),
             Creature(
@@ -97,7 +97,7 @@ object HunterPitfallTable {
                 emptyList(),
                 // UNVERIFIED: the attack, by its name, and the fall, sounds and ticks of the sunlight antelope (guess)
                 5, "seq.antelope_update_moonlight_attack", "synth.antelope_mele_attack01", ANTELOPE_FALL, "synth.antelope_death01",
-                // UNVERIFIED: no spotanims at a leap, and none leaps a pit of its kind (guess)
+                // UNVERIFIED: a leap is that of the big cats with no spotanims, and none leaps a pit of its kind (guess)
                 emptyList(), 45, 256, 256,
             ),
         )
