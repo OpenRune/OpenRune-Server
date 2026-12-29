@@ -15448,6 +15448,8 @@ respawnDir = "South"
 "param.attack_anim"="seq.giant_update_fire_attack"
 "param.defend_anim"="seq.giant_update_basic_defend"
 "param.death_anim"="seq.giant_update_basic_death"
+"param.defend_sound"="synth.giant_hit"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.kourend_zombie1"
