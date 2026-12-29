@@ -62,11 +62,14 @@ object HunterTrapsTable {
                 columnRSCM(BROKEN_LOC, "loc.hunting_boxtrap_failed")
                 columnRSCM(CHECK_SEQ, "seq.hunting_setting_trap_small")
                 columnRSCM(LAY_SYNTH, "synth.hunting_layboxtrap")
+                // UNVERIFIED: the line (Leagues captures only)
                 column(COLLAPSE_TEXT, "The box trap that you laid has collapsed.")
+                // UNVERIFIED: stage 35 unlocks them (a capture reaches it at the ferret's check)
                 column(QUEST, "quest_eaglespeak")
                 column(QUEST_STAGE, 35)
                 column(OVERLAY_TIMER, true)
                 column(SNARE, false)
+                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 47)
             }
             row("dbrow.hunter_trap_rabbit_snare") {
@@ -78,11 +81,13 @@ object HunterTrapsTable {
                 columnRSCM(BROKEN_LOC, "loc.hunting_snare_failed")
                 columnRSCM(CHECK_SEQ, "seq.human_hunting_dismantle_net")
                 columnRSCM(LAY_SYNTH, "synth.hunting_setnoose")
+                // UNVERIFIED: the line (guess: that of the bird snare)
                 column(COLLAPSE_TEXT, "The rabbit snare that you laid has fallen over.")
                 column(QUEST, "quest_eaglespeak")
                 column(QUEST_STAGE, 40)
                 column(OVERLAY_TIMER, false)
                 column(SNARE, false)
+                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 54)
             }
         }
@@ -189,6 +194,7 @@ object HunterTrapCreaturesTable {
         pet: String = "",
         petBase: Int = 0,
         quest: String = "",
+        // UNVERIFIED: the line (Leagues captures for two chinchompas, a guess for the rest)
         caughtText: String = "You've caught a $name.",
     ) =
         Row(
@@ -256,6 +262,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_ferret_w",
                 ),
                 "loc.hunting_boxtrap_full_ferret",
+                // UNVERIFIED: the curve (guess); the 6 ticks of the birds and chinchompas (guess)
                 "obj.hunting_ferret", 15, 335, RESPAWN, "seq.hunting_ferret_approaching", "seq.hunting_ferret_backoff",
             ),
             boxed(
@@ -267,6 +274,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_jerboa_w",
                 ),
                 "loc.hunting_boxtrap_full_jerboa",
+                // UNVERIFIED: the curve (fitted to one recorded rate, about 96% at level 73)
                 "obj.hunting_jerboa_tail", 120, 290, 49, "seq.jerboa_approach", "seq.jerboa_backoff",
                 caughtText = "You've caught an embertailed jerboa... or maybe not.",
             ),
@@ -301,6 +309,7 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_chinchompa_black_w",
                 ),
                 "loc.hunting_boxtrap_full_chinchompa_black",
+                // UNVERIFIED: the 6 ticks (guess: those of the other two chinchompas)
                 "obj.chinchompa_black", -78, 228, RESPAWN, CHINCHOMPA_APPROACH, CHINCHOMPA_BACKOFF, SPICY_MEAT, "obj.skillpethunter_black", 82_758,
             ),
             boxed(
@@ -312,11 +321,13 @@ object HunterTrapCreaturesTable {
                     "loc.hunting_boxtrap_trapping_letvek_w",
                 ),
                 "loc.hunting_boxtrap_full_letvek",
+                // UNVERIFIED: the curve (guess); the 6 ticks of the birds and chinchompas (guess)
                 "obj.letvek", -78, 228, RESPAWN, "seq.npc_letvek_approach", "seq.npc_letvek_backoff", quest = "quest_bloodmoonrises",
             ),
             Row(
                 row = "dbrow.hunter_trap_creature_white_rabbit",
                 trap = RABBIT_SNARE,
+                // UNVERIFIED: its line, "You've caught a white rabbit." (guess: as the birds')
                 name = "white rabbit",
                 npcs = listOf("npc.hunting_snare_trap_npc"),
                 level = 27,

@@ -20,6 +20,7 @@ class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginSc
         onOpNpc3(STROM) { openStrom(player, it.npc) }
         onOpNpc1(IMIA) { startDialogue(it.npc) { imia(it.npc) } }
         onOpNpc3(IMIA) {
+            // UNVERIFIED: Trade is refused with her Talk-to line (guess)
             if (qualified(player)) openImia(player, it.npc) else startDialogue(it.npc) { refuse() }
         }
     }

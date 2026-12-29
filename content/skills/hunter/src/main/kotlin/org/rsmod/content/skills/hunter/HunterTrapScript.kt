@@ -113,6 +113,7 @@ constructor(
             }
         }
         onPlayerSoftTimer(TIMER) { player.trapTick() }
+        // UNVERIFIED: a logout drops the traps on their tiles (guess)
         onPlayerLogout { player.returnTraps() }
     }
 
@@ -125,10 +126,12 @@ constructor(
     internal suspend fun ProtectedAccess.lay(kind: TrapKind, ground: Obj?) {
         val level = stat(HUNTER)
         if (level < kind.level) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need a Hunter level of ${kind.level} to set up a ${kind.name}.")
             return
         }
         if (kind.quest.isNotEmpty() && !QuestRequirements.hasReached(player, kind.quest, EAGLES_PEAK_PROGRESS, kind.questStage)) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need to have completed Eagles' Peak to use a ${kind.name}.")
             return
         }
@@ -170,6 +173,7 @@ constructor(
         val trap = ownTrap(coords) ?: return
         if (trap.state != TrapState.Set && trap.state != TrapState.Broken) return
         if (!inv.hasFreeSpace() && inv.count(trap.kind.item) == 0) {
+            // UNVERIFIED: refusal wording (guess: that of other full inventories)
             mes("You don't have enough inventory space.")
             return
         }
@@ -184,9 +188,11 @@ constructor(
 
     private fun ProtectedAccess.investigate(coords: CoordGrid) {
         val trap = ownTrap(coords) ?: return
+        // UNVERIFIED: the wording (guess)
         mes("This ${trap.kind.name} hasn't caught anything yet.")
     }
 
+    // UNVERIFIED: the wording and animation of smoking a trap (guess)
     private fun ProtectedAccess.smoke(coords: CoordGrid) {
         val trap = ownTrap(coords) ?: return
         if (stat(HUNTER) < SMOKE_LEVEL) {
@@ -202,6 +208,7 @@ constructor(
         mes("You use the smoke from the torch to remove your scent from the trap.", ChatType.Spam)
     }
 
+    // UNVERIFIED: the wording and animation of baiting a trap (guess)
     private fun ProtectedAccess.bait(coords: CoordGrid, bait: String, leftover: String?) {
         val trap = ownTrap(coords) ?: return
         if (trap.state != TrapState.Set) return
@@ -223,6 +230,7 @@ constructor(
         val loot = creature.loot.map { it.obj to random.of(it.min, it.max) }
         val items = listOf(trap.kind.item to 1) + loot
         if (!canAdd(items)) {
+            // UNVERIFIED: refusal wording (guess: that of other full inventories)
             mes("You don't have enough inventory space.")
             return false
         }
@@ -266,6 +274,7 @@ constructor(
     private fun ProtectedAccess.ownTrap(coords: CoordGrid): Trap? {
         val trap = traps[coords] ?: return null
         if (trap.owner != player.uid) {
+            // UNVERIFIED: refusal wording (guess)
             mes("This isn't your trap.")
             return null
         }
@@ -381,6 +390,7 @@ constructor(
     }
 
     private fun Player.rollCatch(trap: Trap, creature: Creature): Boolean {
+        // UNVERIFIED: the chance follows the boosted level (the wiki on skilling, not on Hunter)
         val level = stat(HUNTER)
         val chance =
             outfit.applyTo(catchChance256(creature.low, creature.high, level), this) +
@@ -425,7 +435,9 @@ constructor(
     private fun leaveSnare(npc: Npc, from: CoordGrid) {
         val dx = from.x - npc.coords.x
         val dz = from.z - npc.coords.z
+        // UNVERIFIED: west mirrors the recorded east (the one miss seen from there went north)
         val (x, z) = if (abs(dx) > abs(dz)) dx.sign to 0 else 0 to if (dz < 0) -1 else 1
+        // UNVERIFIED: a blocked tile sends the bird to the opposite one (guess)
         val tile = listOf(npc.coords.translate(x, z), npc.coords.translate(-x, -z)).firstOrNull { !collision.isWalkBlocked(it) }
         if (tile != null) npc.teleport(collision, tile)
     }
@@ -653,6 +665,7 @@ constructor(
     ) {
         val item: String = itemType.internalName
         val failTicks: Int = if (snare) 1 else SETTLE_TICKS
+        // UNVERIFIED: a broken box trap's 100 ticks (Leagues capture only, one case)
         val brokenTicks: Int = if (snare) COLLAPSE_TICKS - failTicks else COLLAPSE_TICKS
         val trappingSynth: String = if (snare) SNARE_TRAPPING_SYNTH else BOX_TRAPPING_SYNTH
 
@@ -678,6 +691,7 @@ constructor(
         const val CHECK_TICKS = 2
         const val FIRST_ATTEMPT_TICKS = 19
         const val ATTEMPT_TICKS = 3
+        // UNVERIFIED: how long a creature may take to reach a box trap (guess)
         const val APPROACH_TIMEOUT = 6
         const val SETTLE_TICKS = 2
         const val FACE_TICKS = 1

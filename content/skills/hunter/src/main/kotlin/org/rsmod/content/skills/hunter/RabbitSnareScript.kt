@@ -47,6 +47,7 @@ constructor(
             return
         }
         if (!QuestRequirements.hasReached(player, EAGLES_PEAK, HunterTrapScript.EAGLES_PEAK_PROGRESS, EAGLES_PEAK_COMPLETE)) {
+            // UNVERIFIED: refusal wording (guess)
             mes("You need to have completed Eagles' Peak to hunt rabbits.")
             return
         }
@@ -54,10 +55,12 @@ constructor(
         anim(FLUSH_SEQ)
         delay(FLUSH_TICKS)
         val holes = holesNear(hole.coords)
+        // UNVERIFIED: a rabbit flees into an empty hole but never leaves one (guess)
         val exit = holes.filter { it.id == holeId }.randomOrNull() ?: return
         val start = exit.coords
         val destination = holes.map { it.coords }.filter { it != start }.randomOrNull() ?: return
         locRepo.add(start, EMPTY_HOLE, EMPTY_TICKS, exit.angle, exit.shape)
+        // UNVERIFIED: the rabbit runs in a straight line between the holes (guess)
         val path = line(start, destination)
         val kind = traps.kinds().firstOrNull { it.item == SNARE }
         val snare =
@@ -70,12 +73,14 @@ constructor(
             ProjAnim(TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM), 0, 0, 0, travelCycles, 0, 0, 0, 0, start, end)
         )
         val keep = random.of(256) < (SkillingSuccessRate.successRate(FERRET_LOW, FERRET_HIGH, stat(HUNTER).coerceIn(1, 99), 99) * 256).toInt()
+        // UNVERIFIED: the wording (guess)
         if (!keep && invDel(inv, FERRET).success) mes("Your ferret runs away.", ChatType.Spam)
         if (snare == null || kind == null) return
         delay((travelCycles + 29) / 30)
         val creature = kind.creatures.firstOrNull() ?: return
         val mirrored = end.x < start.x || end.z < start.z
         if (!traps.catchWithoutLure(snare, creature, creature.trappingLocs[if (mirrored) 1 else 0])) return
+        // UNVERIFIED: which of the three capture animations plays (guess: any)
         worldRepo.locAnim(snare.loc, CAPTURE_SEQS[random.of(CAPTURE_SEQS.size)])
     }
 
@@ -111,6 +116,7 @@ constructor(
         const val SNARE = "obj.hunting_snare"
         const val EAGLES_PEAK = "quest_eaglespeak"
         const val EAGLES_PEAK_COMPLETE = 40
+        // UNVERIFIED: the animation of a flush (guess)
         const val FLUSH_SEQ = "seq.human_pickupfloor"
         const val TRAVEL_SPOTANIM = "spotanim.hunting_rabbit_travel"
         val CAPTURE_SEQS =
@@ -121,10 +127,13 @@ constructor(
             )
         private val RULES = HunterRabbitSnareRow.getRow("dbrow.hunter_rabbit_snare")
         val LEVEL: Int get() = RULES.level
+        // UNVERIFIED: the ticks before the rabbit runs (guess)
         const val FLUSH_TICKS = 1
         val EMPTY_TICKS: Int get() = RULES.emptyTicks
+        // UNVERIFIED: how near the holes are (guess)
         const val HOLE_RANGE = 12
         const val HOLE_ZONES = 2
+        // UNVERIFIED: how fast the rabbit runs (guess)
         const val TRAVEL_STEP = 15
         val FERRET_LOW: Int get() = RULES.ferretLow
         val FERRET_HIGH: Int get() = RULES.ferretHigh
