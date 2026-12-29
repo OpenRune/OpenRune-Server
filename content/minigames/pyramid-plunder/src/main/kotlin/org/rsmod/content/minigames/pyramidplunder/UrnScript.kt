@@ -121,6 +121,8 @@ constructor(
 
         const val LID_TICKS = 2
         const val BITE_TICKS = 2
+
+        /** The wiki says as much as the bite, but live bites of 3 and of 4 both start at 2. */
         const val POISON_DAMAGE = 2
 
         // UNVERIFIED: animations and timing of checking for snakes and of charming them.
