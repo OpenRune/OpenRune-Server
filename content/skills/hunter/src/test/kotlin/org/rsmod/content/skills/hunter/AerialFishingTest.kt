@@ -40,7 +40,7 @@ class AerialFishingTest {
             XpModifiers(emptySet()),
             HunterLootTracker(),
         )
-    private val fish by lazy { HunterAerialFishRow.all().first() }
+    private val fish by lazy { HunterAerialFishRow.getRow("dbrow.hunter_aerial_fish_bluegill") }
     private val fishes by lazy { HunterAerialFishRow.all().map { it.fish.internalName } }
 
     private fun held(obj: String) = f.player.inv.count(obj).toLong()

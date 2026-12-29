@@ -105,6 +105,7 @@ constructor(
             // UNVERIFIED: a knife that is only worn does not keep the cutting going (guess).
             if (KNIFE in inv || FLETCHING_KNIFE in inv) cut(it.args)
         }
+        // UNVERIFIED: a login puts a bird that was out back on the glove (guess).
         onPlayerLogin { if (EMPTY_GLOVE in player.worn) player.wearGlove(BIRD_GLOVE) }
     }
 
@@ -160,6 +161,7 @@ constructor(
         rebuildAppearance()
     }
 
+    // UNVERIFIED: the expressions of his whole dialogue (guess).
     private suspend fun Dialogue.alry() {
         if (wearsGlove(player)) {
             chatPlayer(neutral, "Hello again.")
@@ -381,11 +383,13 @@ constructor(
     }
 
     private fun ProtectedAccess.returnGlove() {
+        // UNVERIFIED: he takes the glove with the bird still out, and its catch is lost (guess).
         player.clearQueue(RETURN_QUEUE)
         player.wearGlove(null)
     }
 
     private fun ProtectedAccess.send(spot: Npc) {
+        // UNVERIFIED: without the bird on the glove nothing is said (guess).
         if (BIRD_GLOVE !in player.worn || !spot.isSlotAssigned || !spot.isVisible) return
         if (!hasBait()) {
             // UNVERIFIED: the words of this line (guess).
@@ -459,6 +463,7 @@ constructor(
         if (flight.frenzied) {
             val stays = spot != null && spot.isVisType(FRENZIED_SPOT)
             val near = isWithinDistance(flight.coords, RANGE)
+            // UNVERIFIED: out of range or without bait the bird is not sent again (guess).
             // UNVERIFIED: a logout lands the bird that is out and sends no other (guess).
             if (stays && near && hasBait() && !player.pendingLogout) {
                 // UNVERIFIED: each catch at a frenzied spot shows the flight (guess).
@@ -487,6 +492,7 @@ constructor(
         val type = if (tench) checkNotNull(goldenTench) else fish.fish
         val caught = if (tench) GOLDEN_TENCH else fish.fish.internalName
         val flakes = SPIRIT_FLAKES in inv && inv.freeSpace() >= 2
+        // UNVERIFIED: a golden tench gives the XP of the fish it replaces (guess).
         val fishingXp = fish.fishingXpTenths / 10.0 * xpMods.get(player, FISHING)
         val product =
             SkillingProduct(
@@ -504,6 +510,7 @@ constructor(
         if (!landed) creditLost(product)
         if (tench && !landed) invAddOrDrop(objRepo, GOLDEN_TENCH)
         var kept = if (landed || tench) 1 else 0
+        // UNVERIFIED: a fish eaten as caught can still give an extra one (guess).
         if (landed || eaten) {
             if (flakes) invDel(inv, SPIRIT_FLAKES, 1)
             kept += rollExtra(product, flakes)
@@ -512,6 +519,7 @@ constructor(
         if (tench) {
             CollectionLog.grant(player, GOLDEN_TENCH)
             val message = if (vars[WHOLE_FISH_TOGGLE] == 1) TENCH_SAVED else TENCH_BROUGHT
+            // UNVERIFIED: the colour of the line (guess).
             mes("<col=ff0000>$message</col>")
         }
         val pearl = AerialFishingDropTables.pearl(pearlChance(skill)).rollObj(player) != null
@@ -572,6 +580,7 @@ constructor(
     }
 
     private fun ProtectedAccess.feed(): Boolean {
+        // UNVERIFIED: worms go first, then offcuts, then fine ones, which last as long (guess).
         if (invDel(inv, KING_WORM, 1).success) return true
         val offcut = heldOffcuts()
         if (offcut != null) {
@@ -592,10 +601,12 @@ constructor(
 
     private fun ProtectedAccess.cut(fish: HunterAerialFishRow) {
         player.clearWeakQueue(CUT_QUEUE)
+        // UNVERIFIED: cutting shows no animation (guess).
         if (invReplace(inv, fish.fish.internalName, 1, FISH_OFFCUTS).failure) return
         statAdvance(COOKING, fish.cookingXpTenths / 10.0 * xpMods.get(player, COOKING))
         // UNVERIFIED: the words of this line (guess).
         spam("You cut the fish into offcuts.")
+        // UNVERIFIED: once a kind is gone the next is cut, the highest first (guess).
         val next = (listOf(fish) + fishes).firstOrNull { it.fish.internalName in inv } ?: return
         player.weakQueue(CUT_QUEUE, CUT_TICKS + 1, next)
     }
@@ -653,6 +664,8 @@ constructor(
         const val FLIGHT_TILE_CYCLES = 8
         const val FLIGHT_TURN = 17
         const val SPLASH_LEAD = 5
+
+        // UNVERIFIED: the loot tracker's source (its name in enum 4976).
         const val LOOT_SOURCE = 97
         const val LOOT_KIND = 9
 
