@@ -210,6 +210,14 @@ class OmnishopPurchaseTest {
         assertEquals(2, f.sent<VarpSmall>())
     }
 
+    @Test
+    fun `stock without its own shop text shows the examine text`() {
+        val stock = OmnishopStock.all("dbrow.ent_totems_shop".asRSCM(RSCMType.DBROW))
+        val knife = stock.single { it.obj.isType("obj.fletching_knife") }
+        assertEquals("A crafty looking knife.", knife.description())
+        assertEquals(emptyList<String>(), stock.filter { it.description().isBlank() }.map { it.obj.internalName })
+    }
+
     private class Fixture {
         private val events = EventBus()
         private val coroutine = GameCoroutine("omnishop-test")
