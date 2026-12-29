@@ -40,13 +40,15 @@ enum class HunterPouch(val noun: String, val plural: String, val inv: String) {
 
     internal data class Size(val closed: String, val open: String, val capacity: Int)
 
-    internal val sizes: List<Size> by lazy {
-        HunterPouchesRow.all().filter { it.kind == ordinal }.map { Size(it.closed.internalName, it.open.internalName, it.capacity) }
-    }
+    private val invId: Int = inv.asRSCM(RSCMType.INV)
 
-    internal val storable: List<String> by lazy {
-        hunter_pouch_contents.filter { it.value == ordinal }.map { it.key.internalName }
-    }
+    internal val sizes: List<Size> =
+        HunterPouchesRow.all()
+            .filter { it.inv == invId }
+            .sortedBy { it.capacity }
+            .map { Size(it.closed.internalName, it.open.internalName, it.capacity) }
+
+    internal val storable: List<String> = hunter_pouch_contents.filter { it.value == invId }.map { it.key.internalName }
 
     internal fun store(player: Player): Inventory = player.invMap.getOrPut(inv)
 

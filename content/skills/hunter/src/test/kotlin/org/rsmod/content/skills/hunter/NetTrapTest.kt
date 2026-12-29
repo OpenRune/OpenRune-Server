@@ -33,6 +33,7 @@ class NetTrapTest {
             MapClock(100),
             HunterTrapLimits(),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val traps: HashMap<CoordGrid, NetTrapScript.NetTrap> by lazy { f.field(script, "traps") }
     private val tree by lazy { f.field<List<NetTrapScript.Tree>>(script, "trees").first() }

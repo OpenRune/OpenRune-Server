@@ -7,24 +7,24 @@ object HunterPouchTable {
     const val CLOSED = 0
     const val OPEN = 1
     const val CAPACITY = 2
-    const val KIND = 3
+    const val INV = 3
 
-    const val FUR = 0
-    const val MEAT = 1
+    private const val FUR = "inv.hunter_fur_pouch"
+    private const val MEAT = "inv.hunter_meat_pouch"
 
     fun pouches() =
         dbTable("dbtable.hunter_pouches", serverOnly = true) {
             column("closed", CLOSED, VarType.OBJ)
             column("open", OPEN, VarType.OBJ)
             column("capacity", CAPACITY, VarType.INT)
-            column("kind", KIND, VarType.INT)
+            column("inv", INV, VarType.INV)
 
-            fun pouch(row: String, closed: String, open: String, capacity: Int, kind: Int) =
+            fun pouch(row: String, closed: String, open: String, capacity: Int, inv: String) =
                 row(row) {
                     columnRSCM(CLOSED, closed)
                     columnRSCM(OPEN, open)
                     column(CAPACITY, capacity)
-                    column(KIND, kind)
+                    columnRSCM(INV, inv)
                 }
 
             pouch("dbrow.hunter_pouch_fur_small", "obj.hg_furpouch_small", "obj.hg_furpouch_small_open", 14, FUR)

@@ -54,16 +54,10 @@ constructor(
     private val random: GameRandom,
     private val clock: MapClock,
     private val npcList: NpcList,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, Deadfall>()
-    private val creatures: List<Creature> by lazy { HunterDeadfallsRow.all().map(::Creature) }
-    private val logs: List<String> by lazy {
-        FiremakingLogsRow.all()
-            .sortedBy { row -> row.statReq.firstOrNull()?.t1 ?: 0 }
-            .map { it.input.internalName }
-            .filter { it !in REFUSED_LOGS }
-            .distinct()
-    }
+    private val creatures: List<Creature> = HunterDeadfallsRow.all().map(::Creature)
 
     override fun ScriptContext.startup() {
         onOpLoc1(BOULDER) { set(it.loc) }
@@ -94,7 +88,7 @@ constructor(
             mes("You can only have two deadfall traps set up at a time.")
             return
         }
-        val log = logs.firstOrNull { it in inv }
+        val log = LOGS.firstOrNull { it in inv }
         val knife = KNIVES.any { it in inv || it in player.worn }
         if (log == null || !knife) {
             mes("You need some logs and a knife to set a deadfall trap.")
@@ -103,6 +97,7 @@ constructor(
         val trap = Deadfall(player.uid, boulder, bound.adjustedWidth, bound.adjustedLength)
         traps[boulder.coords] = trap
         replace(trap, SETTING)
+        arriveDelay()
         mes("You begin setting up a trap.", ChatType.Spam)
         anim(SET_SEQ)
         delay(1)
@@ -162,6 +157,7 @@ constructor(
         if (traps[trap.boulder.coords] !== trap || trap.state != State.Full || !hasRoomForHunted(creature.loot.map { it to 1 })) return
         clear(trap)
         for (obj in creature.loot) if (!pouchHunted(obj)) invAdd(inv, obj)
+        lootTracker.track(player, LOOT_SOURCE, creature.loot.map { it to 1 })
         statAdvance(HUNTER, creature.xp)
         soundSynth(CHECK_SYNTH)
         mes("You dismantle the trap.", ChatType.Spam)
@@ -194,7 +190,7 @@ constructor(
                     trap.state = State.Full
                     trap.stateCycle = now
                 }
-                State.Failing -> if (age >= SETTLE_TICKS) clear(trap)
+                State.Failing -> if (age >= FAILING_TICKS) clear(trap)
                 State.Full -> if (age >= COLLAPSE_TICKS) collapse(trap)
             }
         }
@@ -248,10 +244,11 @@ constructor(
             npcRepo.despawn(npc, creature.respawnTicks)
             trap.caught = creature
             replace(trap, if (mirrored(trap, lure.side)) creature.trappingMirrored else creature.trapping)
-            worldRepo.soundArea(trap.boulder.coords, TRAPPING_SYNTH)
+            worldRepo.soundArea(trap.boulder.coords, DEADFALL_SYNTH)
             trap.state = State.Trapping
         } else {
             replace(trap, FAILING)
+            worldRepo.soundArea(trap.boulder.coords, DEADFALL_SYNTH)
             trap.state = State.Failing
         }
         trap.stateCycle = now
@@ -339,18 +336,26 @@ constructor(
         const val FAILING = "loc.hunting_deadfall_failing"
         const val SET_SEQ = "seq.hunting_setting_trap_small"
         const val SET_SYNTH = "synth.hunting_setdeadfall"
-        const val TRAPPING_SYNTH = "synth.hunting_deadfall"
+        const val DEADFALL_SYNTH = "synth.hunting_deadfall"
         const val CHECK_SYNTH = "synth.hunting_dismantle"
         val KNIVES = listOf("obj.knife", "obj.fletching_knife")
         val REFUSED_LOGS = setOf("obj.redwood_logs", "obj.arctic_pine_log")
-        private val RULES by lazy { HunterDeadfallRulesRow.getRow("dbrow.hunter_deadfall_rules") }
-        val LIMIT: Int get() = RULES.limit
-        val LOG_KEEP_DENOMINATOR: Int get() = RULES.logKeepRate
+        val LOGS: List<String> =
+            FiremakingLogsRow.all()
+                .sortedBy { row -> row.statReq.firstOrNull()?.t1 ?: 0 }
+                .map { it.input.internalName }
+                .filter { it !in REFUSED_LOGS }
+                .distinct()
+        private val RULES = HunterDeadfallRulesRow.getRow("dbrow.hunter_deadfall_rules")
+        val LIMIT: Int = RULES.limit
+        val LOG_KEEP_DENOMINATOR: Int = RULES.logKeepRate
+        const val LOOT_SOURCE = 49
         const val ATTEMPT_START = 8
         const val LURE_RANGE = 5
         const val APPROACH_TIMEOUT = 8
         const val SETTLE_TICKS = 2
+        const val FAILING_TICKS = 3
         const val CHECK_TICKS = 2
-        val COLLAPSE_TICKS: Int get() = RULES.collapseTicks
+        val COLLAPSE_TICKS: Int = RULES.collapseTicks
     }
 }

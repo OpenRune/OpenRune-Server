@@ -28,7 +28,6 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
-import org.rsmod.api.table.FiremakingLogsRow
 import org.rsmod.api.table.hunter.HunterPitfallRulesRow
 import org.rsmod.api.table.hunter.HunterPitfallsRow
 import org.rsmod.content.skills.hunter.HunterPouch.Companion.hasRoomForHunted
@@ -63,18 +62,13 @@ constructor(
     private val npcList: NpcList,
     private val limits: HunterTrapLimits,
     private val hitModifier: StandardPlayerHitModifier,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
-    private val creatures: List<Creature> by lazy { HunterPitfallsRow.all().map(::Creature) }
-    private val pits: List<Pit> by lazy { RULES.pitLocsGamevals.zip(RULES.pitVarbits).mapIndexed { index, (loc, varbit) -> pit(index, loc, varbit) } }
+    private val creatures: List<Creature> = HunterPitfallsRow.all().map(::Creature)
+    private val pits: List<Pit> =
+        RULES.pitLocsGamevals.zip(RULES.pitVarbits).mapIndexed { index, (loc, varbit) -> pit(index, loc, varbit) }
     private val hunts = HashMap<PlayerUid, Hunt>()
     private val lastLeapt = HashMap<NpcUid, Int>()
-    private val logs: List<String> by lazy {
-        FiremakingLogsRow.all()
-            .sortedBy { row -> row.statReq.firstOrNull()?.t1 ?: 0 }
-            .map { it.input.internalName }
-            .filter { it !in DeadfallScript.REFUSED_LOGS }
-            .distinct()
-    }
 
     override fun ScriptContext.startup() {
         limits.register { player -> hunts[player.uid]?.pits?.size ?: 0 }
@@ -110,7 +104,7 @@ constructor(
             mes("You need a Hunter level of $level to set a pitfall trap here.")
             return
         }
-        val log = logs.firstOrNull { it in inv }
+        val log = DeadfallScript.LOGS.firstOrNull { it in inv }
         if (log == null || DeadfallScript.KNIVES.none { it in inv || it in player.worn }) {
             mes("You need some logs and a knife to set a pitfall trap.")
             return
@@ -169,6 +163,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, pit.varbit, STATE_EMPTY)
         hunt(player).pits.remove(pit.index)
         for ((obj, count) in loot) if (!pouchHunted(obj, count)) invAdd(inv, obj, count)
+        lootTracker.track(player, LOOT_SOURCE, loot)
         statAdvance(HUNTER, creature.xp.toDouble())
         soundSynth(DISMANTLE_SYNTH)
         mes("You've caught ${creature.article} ${creature.name}!", ChatType.Spam)
@@ -185,6 +180,10 @@ constructor(
     }
 
     private fun ProtectedAccess.tease(npc: Npc, creature: Creature) {
+        if (stat(HUNTER) < creature.level) {
+            mes("You need a Hunter level of at least ${creature.level} to catch ${creature.article} ${npc.type.name.lowercase()}.")
+            return
+        }
         if (TEASING_STICK !in inv && TEASING_STICK !in player.worn && SPEAR !in player.worn) {
             mes("I don't want to lose a finger by poking it. Maybe I should get a professional teasing implement instead.")
             return
@@ -501,11 +500,12 @@ constructor(
         const val ON_PIT_TICKS = 3
         const val FALL_TICKS = 3
         const val LEAP_TICKS = 2
-        val SPIKED_COLLAPSE_TICKS: Int get() = RULES.spikedCollapseTicks
-        val FULL_COLLAPSE_TICKS: Int get() = RULES.fullCollapseTicks
-        private val RULES by lazy { HunterPitfallRulesRow.getRow("dbrow.hunter_pitfall_rules") }
-        val SPEAR_BONUS: Int get() = RULES.spearBonus
-        val FUR_LOW: Int get() = RULES.furLow
-        val FUR_HIGH: Int get() = RULES.furHigh
+        const val LOOT_SOURCE = 53
+        private val RULES = HunterPitfallRulesRow.getRow("dbrow.hunter_pitfall_rules")
+        val SPIKED_COLLAPSE_TICKS: Int = RULES.spikedCollapseTicks
+        val FULL_COLLAPSE_TICKS: Int = RULES.fullCollapseTicks
+        val SPEAR_BONUS: Int = RULES.spearBonus
+        val FUR_LOW: Int = RULES.furLow
+        val FUR_HIGH: Int = RULES.furHigh
     }
 }

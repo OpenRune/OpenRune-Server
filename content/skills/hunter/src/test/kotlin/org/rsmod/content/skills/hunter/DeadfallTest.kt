@@ -28,6 +28,7 @@ class DeadfallTest {
             f.random,
             MapClock(100),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val traps: HashMap<CoordGrid, DeadfallScript.Deadfall> by lazy { f.field(script, "traps") }
     private val creature by lazy { f.field<List<DeadfallScript.Creature>>(script, "creatures").first() }

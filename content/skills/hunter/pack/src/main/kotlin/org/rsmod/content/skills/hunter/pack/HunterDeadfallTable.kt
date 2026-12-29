@@ -32,7 +32,7 @@ object HunterDeadfallTable {
         val high: Int,
         val bait: String,
         val approachSeq: String = "seq.huntingbeast_approach",
-        val respawnTicks: Int = 1,
+        val respawnTicks: Int = 6,
         val fullSynth: String = "synth.huntingbeast_death",
     )
 

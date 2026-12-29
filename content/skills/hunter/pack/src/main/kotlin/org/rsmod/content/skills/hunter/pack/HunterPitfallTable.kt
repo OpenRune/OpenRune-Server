@@ -62,8 +62,8 @@ object HunterPitfallTable {
                 listOf("loc.hunter_pitfall_full_larupia", "loc.hunter_pitfall_full_larupia_180"),
                 listOf("obj.big_bones", "obj.hunting_larupia_meat"),
                 listOf("obj.hunting_fur_jaguar_perfect", "obj.hunting_fur_jaguar_shabby"),
-                5, "seq.hunter_big_cat_bite", "synth.tiger_attack", BIG_CAT_FALL, "synth.tiger_death",
-                listOf("spotanim.hunter_larupia_leaptrap_proj1", "spotanim.hunter_larupia_leaptrap_proj2"), 1, 120, 380,
+                5, "seq.hunter_big_cat_bite", "synth.tiger_attack", BIG_CAT_FALL, "synth.panther_death",
+                listOf("spotanim.hunter_larupia_leaptrap_proj1", "spotanim.hunter_larupia_leaptrap_proj2"), 6, 120, 380,
                 gear = BIG_CAT_GEAR,
             ),
             Creature(
@@ -72,7 +72,7 @@ object HunterPitfallTable {
                 listOf("obj.big_bones", "obj.hunting_graahk_meat"),
                 listOf("obj.hunting_fur_leopard_perfect", "obj.hunting_fur_leopard_shabby"),
                 7, "seq.hunter_big_cat_butt", "synth.panther_attack", BIG_CAT_FALL, "synth.panther_death",
-                listOf("spotanim.hunter_graahk_leaptrap_proj1", "spotanim.hunter_graahk_leaptrap_proj2"), 1, 100, 380,
+                listOf("spotanim.hunter_graahk_leaptrap_proj1", "spotanim.hunter_graahk_leaptrap_proj2"), 6, 100, 380,
                 gear = BIG_CAT_GEAR,
             ),
             Creature(
@@ -81,7 +81,7 @@ object HunterPitfallTable {
                 listOf("obj.big_bones", "obj.hunting_kyatt_meat"),
                 listOf("obj.hunting_fur_tiger_perfect", "obj.hunting_fur_tiger_shabby"),
                 7, "seq.hunter_big_cat_bite", "synth.tiger_attack", BIG_CAT_FALL, "synth.tiger_death",
-                listOf("spotanim.hunter_kyatt_leaptrap_proj1", "spotanim.hunter_kyatt_leaptrap_proj2"), 1, 80, 380,
+                listOf("spotanim.hunter_kyatt_leaptrap_proj1", "spotanim.hunter_kyatt_leaptrap_proj2"), 6, 80, 380,
                 gear = BIG_CAT_GEAR,
             ),
             Creature(
@@ -90,7 +90,7 @@ object HunterPitfallTable {
                 listOf("obj.hunting_antelopesun_horn", "obj.big_bones", "obj.hunting_antelopesun_fur", "obj.hunting_antelopesun_meat"),
                 emptyList(),
                 5, "seq.antelope_update_sunlight_attack", "synth.antelope_mele_attack01", ANTELOPE_FALL, "synth.antelope_death01",
-                emptyList(), 14, 256, 256, Triple("obj.sunfiresplinter", 2, 6),
+                emptyList(), 45, 256, 256, Triple("obj.sunfiresplinter", 2, 6),
             ),
             Creature(
                 "dbrow.hunter_pitfall_moonlight_antelope", "moonlight antelope", "npc.moonlight_antelope", 91, 450,
@@ -98,7 +98,7 @@ object HunterPitfallTable {
                 listOf("obj.hunting_antelopemoon_horn", "obj.big_bones", "obj.hunting_antelopemoon_fur", "obj.hunting_antelopemoon_meat"),
                 emptyList(),
                 5, "seq.antelope_update_moonlight_attack", "synth.antelope_mele_attack01", ANTELOPE_FALL, "synth.antelope_death01",
-                emptyList(), 14, 256, 256,
+                emptyList(), 45, 256, 256,
             ),
         )
 

@@ -29,6 +29,7 @@ class PitfallTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val pit by lazy { f.field<List<PitfallScript.Pit>>(script, "pits").first { it.kinds.isNotEmpty() } }
     private val creature by lazy { pit.kinds.first() }

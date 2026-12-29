@@ -30,6 +30,7 @@ import org.rsmod.api.table.hunter.HunterNetTrapsRow
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.catchChance256
 import org.rsmod.content.skills.hunter.HunterTrapScript.Companion.distance
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcUid
@@ -58,9 +59,10 @@ constructor(
     private val clock: MapClock,
     private val limits: HunterTrapLimits,
     private val npcList: NpcList,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, NetTrap>()
-    private val trees: List<Tree> by lazy { HunterNetTrapsRow.all().map(::Tree) }
+    private val trees: List<Tree> = HunterNetTrapsRow.all().map(::Tree)
 
     override fun ScriptContext.startup() {
         limits.register { player -> traps.values.count { it.owner == player.uid } }
@@ -134,17 +136,17 @@ constructor(
         if (traps.containsKey(original.coords) || !limits.canLay(player, areas)) return
         val net = netTile(original)
         if (collision.isWalkBlocked(net)) {
-            mes("You can't set up a trap here.")
+            mes("You can't lay a trap here.")
             return
         }
         val trap = NetTrap(player.uid, tree, original, net)
         traps[original.coords] = trap
         trap.treeLoc = replaceTree(trap, tree.setting)
-        delay(1)
+        arriveDelay()
         mes("You begin setting up a trap.", ChatType.Spam)
         anim(SET_SEQ)
         worldRepo.locAnim(trap.treeLoc!!, SETTING_LOC_SEQ)
-        soundSynth(SET_SYNTH)
+        worldRepo.soundArea(trap.tree.coords, SET_SYNTH)
         delay(1)
         if (traps[original.coords] !== trap) return
         if (invDel(inv, NET_TRAP).failure) {
@@ -212,14 +214,11 @@ constructor(
         if (invAdd(inv, NET_TRAP).failure) return false
         clear(trap)
         invAddOrDrop(objRepo, loot)
+        lootTracker.track(player, LOOT_SOURCE, listOf(loot to 1))
         statAdvance(HUNTER, trap.def.xp)
-        if (trap.def.npc == TECU) {
-            mes("The salamander that pops out of the net doesn't look to be fully grown.", ChatType.Spam)
-            mes("You dismantle the trap.", ChatType.Spam)
-        } else {
-            mes("You dismantle the trap.", ChatType.Spam)
-            mes("You've caught ${trap.def.article} ${trap.def.name}.", ChatType.Spam)
-        }
+        trap.def.youngText?.let { mes(it, ChatType.Spam) }
+        mes("You dismantle the trap.", ChatType.Spam)
+        if (trap.def.youngText == null) mes("You've caught ${trap.def.article} ${trap.def.name}.", ChatType.Spam)
         return true
     }
 
@@ -245,9 +244,9 @@ constructor(
         return tree.loot.first().first
     }
 
-    private fun stepOffNet(from: CoordGrid): CoordGrid? =
-        listOf(from.translate(-1, 0), from.translate(1, 0), from.translate(0, -1), from.translate(0, 1))
-            .firstOrNull { tile -> !collision.isWalkBlocked(tile) && traps.values.none { it.net == tile } }
+    private fun tilesBeside(net: CoordGrid): List<CoordGrid> =
+        listOf(net.translate(-1, 0), net.translate(1, 0), net.translate(0, -1), net.translate(0, 1))
+            .filter { tile -> !collision.isWalkBlocked(tile) && traps.values.none { it.net == tile } }
 
     private fun Player.tick() {
         val own = traps.values.filter { it.owner == uid }
@@ -262,11 +261,11 @@ constructor(
                 State.Setting -> {}
                 State.Set -> {
                     if (age == STEP_OFF_TICKS && coords == trap.net && !isBusy && !isBusy2) {
-                        stepOffNet(trap.net)?.let { walk(it) }
+                        tilesBeside(trap.net).firstOrNull()?.let { walk(it) }
                     }
                     val lured = trap.lured
                     when {
-                        lured != null -> if (now - trap.luredCycle >= ROLL_DELAY) resolve(trap, lured)
+                        lured != null -> if (now - trap.luredCycle >= ROLL_DELAY) resolve(trap)
                         age > HunterTrapScript.COLLAPSE_TICKS -> collapse(trap)
                         age > 0 && age % HunterTrapScript.ATTEMPT_TICKS == 0 -> lure(trap)
                     }
@@ -276,11 +275,7 @@ constructor(
                     HunterTrapScript.overlayTimer(this, trap.treeLoc!!, HunterTrapScript.FULL_COLOUR, FULL_TIMER_TICKS)
                     enter(trap, State.Full)
                 }
-                State.Failing -> if (age >= SETTLE_TICKS) {
-                    trap.treeLoc = replaceCaught(trap, trap.def.failed)
-                    enter(trap, State.Failed)
-                }
-                State.Failed -> if (age >= FAILED_TICKS) toReset(trap)
+                State.Failing -> if (age >= SETTLE_TICKS) toReset(trap)
                 State.Full,
                 State.Reset -> if (age >= HunterTrapScript.COLLAPSE_TICKS) collapse(trap)
             }
@@ -296,16 +291,23 @@ constructor(
                 .filter { it.id == npcId && it.isSlotAssigned && it.isVisible && it.uid !in busy }
                 .filter { it.coords.level == trap.net.level && distance(it.coords, trap.net) <= LURE_RANGE }
                 .minByOrNull { distance(it.coords, trap.net) } ?: return
+        npc.noneMode()
         npc.teleport(collision, trap.net)
         npc.faceSquare(trap.tree.coords)
         trap.lured = npc.uid
         trap.luredCycle = clock.cycle
     }
 
-    private fun Player.resolve(trap: NetTrap, lured: NpcUid) {
+    private fun release(trap: NetTrap): Npc? {
+        val npc = trap.lured?.resolve(npcList)
         trap.lured = null
-        val npc = lured.resolve(npcList) ?: return
-        if (!npc.isSlotAssigned || !npc.isVisible) return
+        if (npc == null || !npc.isSlotAssigned) return null
+        npc.defaultMode()
+        return npc.takeIf { it.isVisible }
+    }
+
+    private fun Player.resolve(trap: NetTrap) {
+        val npc = release(trap) ?: return
         val level = stat(HUNTER)
         val chance =
             GuildHunterOutfit.applyTo(catchChance256(trap.def.low, trap.def.high, level), this) +
@@ -322,6 +324,7 @@ constructor(
         } else {
             trap.treeLoc = replaceCaught(trap, trap.def.failing)
             enter(trap, State.Failing)
+            random.pickOrNull(tilesBeside(trap.net))?.let { npc.teleport(collision, it) }
             worldRepo.soundArea(trap.net, SPRING_SYNTH)
         }
     }
@@ -386,7 +389,7 @@ constructor(
 
     private fun clear(trap: NetTrap) {
         traps.remove(trap.tree.coords)
-        trap.lured = null
+        release(trap)
         removeNet(trap)
         restoreTree(trap)
     }
@@ -405,7 +408,6 @@ constructor(
         Catching,
         Full,
         Failing,
-        Failed,
         Reset,
     }
 
@@ -435,41 +437,40 @@ constructor(
         val catching: String = locs[4]
         val full: String = locs[5]
         val failing: String = locs[6]
-        val failed: String = locs[7]
-        val upReset: String = locs[8]
-        val netReset: String = locs[9]
+        val upReset: String = locs[7]
+        val netReset: String = locs[8]
         val loot: List<Pair<String, Int>> = row.loot.map { it.t0.internalName to it.t1 }
         val low: Int = row.low
         val high: Int = row.high
         val bait: String? = row.bait?.internalName
         val smokable: Boolean = row.smokable
+        val youngText: String? = row.youngText
         val article: String = if (name.first() in "aeiou") "an" else "a"
     }
 
     internal companion object {
         const val HUNTER = "stat.hunter"
         const val TIMER = "timer.hunter_net_traps"
-        val FULL_TIMER_TICKS: Int get() = RULES.fullTicks
+        private val RULES = HunterNetTrapRow.getRow("dbrow.hunter_net_trap")
+        val FULL_TIMER_TICKS: Int = RULES.fullTicks
         const val STEP_OFF_TICKS = 1
         const val ROPE = "obj.rope"
         const val SMALL_NET = "obj.net"
         const val NET_TRAP = "obj.net_trap"
-        const val TECU = "npc.salamander_mountain"
         const val SET_SEQ = "seq.hunting_setting_sapling_trap"
         const val SETTING_LOC_SEQ = "seq.hunting_sapling_setting"
         const val CHECK_SEQ = "seq.human_hunting_dismantle_net"
         const val SET_SYNTH = "synth.hunting_set_twitchnet"
         const val CATCH_SYNTH = "synth.salamander_hit"
         const val SPRING_SYNTH = "synth.hunting_twitchnet"
-        private val RULES by lazy { HunterNetTrapRow.getRow("dbrow.hunter_net_trap") }
-        val NET_TRAP_LEVEL: Int get() = RULES.level
+        const val LOOT_SOURCE = 56
+        val NET_TRAP_LEVEL: Int = RULES.level
         const val LURE_RANGE = 2
         const val ROLL_DELAY = 3
         const val SETTLE_TICKS = 2
-        const val FAILED_TICKS = 3
         const val CHECK_TICKS = 2
         const val RELAY_TICKS = 4
-        const val RESPAWN_TICKS = 1
-        val OBJ_DURATION: Int get() = RULES.objDuration
+        const val RESPAWN_TICKS = 6
+        val OBJ_DURATION: Int = RULES.objDuration
     }
 }

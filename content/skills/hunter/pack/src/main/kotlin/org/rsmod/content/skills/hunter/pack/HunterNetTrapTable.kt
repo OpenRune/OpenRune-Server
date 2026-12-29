@@ -15,6 +15,7 @@ object HunterNetTrapTable {
     const val HIGH = 7
     const val BAIT = 8
     const val SMOKABLE = 9
+    const val YOUNG_TEXT = 10
 
     private class Tree(
         val row: String,
@@ -28,6 +29,7 @@ object HunterNetTrapTable {
         val high: Int,
         val bait: String? = null,
         val smokable: Boolean = true,
+        val youngText: String? = null,
     )
 
     private val TREES =
@@ -46,7 +48,6 @@ object HunterNetTrapTable {
                     "loc.hunting_sapling_catching_green",
                     "loc.hunting_sapling_full_green",
                     "loc.hunting_sapling_failing_swamp",
-                    "loc.hunting_sapling_failed_swamp",
                     "loc.hunting_sapling_up_reset_swamp",
                     "loc.hunting_sapling_net_reset_swamp",
                 ),
@@ -69,7 +70,6 @@ object HunterNetTrapTable {
                     "loc.hunting_sapling_catching_orange",
                     "loc.hunting_sapling_full_orange",
                     "loc.hunting_sapling_failing_orange",
-                    "loc.hunting_sapling_failed_orange",
                     "loc.hunting_sapling_up_reset_orange",
                     "loc.hunting_sapling_net_reset_orange",
                 ),
@@ -92,7 +92,6 @@ object HunterNetTrapTable {
                     "loc.hunting_sapling_catching_red",
                     "loc.hunting_sapling_full_red",
                     "loc.hunting_sapling_failing_red",
-                    "loc.hunting_sapling_failed_red",
                     "loc.hunting_sapling_up_reset_red",
                     "loc.hunting_sapling_net_reset_red",
                 ),
@@ -115,7 +114,6 @@ object HunterNetTrapTable {
                     "loc.hunting_sapling_catching_black",
                     "loc.hunting_sapling_full_black",
                     "loc.hunting_sapling_failing_black",
-                    "loc.hunting_sapling_failed_black",
                     "loc.hunting_sapling_up_reset_black",
                     "loc.hunting_sapling_net_reset_black",
                 ),
@@ -138,7 +136,6 @@ object HunterNetTrapTable {
                     "loc.hunting_sapling_catching_mountain",
                     "loc.hunting_sapling_full_mountain",
                     "loc.hunting_sapling_failing_mountain",
-                    "loc.hunting_sapling_failed_mountain",
                     "loc.hunting_sapling_up_reset_mountain",
                     "loc.hunting_sapling_net_reset_mountain",
                 ),
@@ -146,6 +143,7 @@ object HunterNetTrapTable {
                 0,
                 212,
                 smokable = false,
+                youngText = "The salamander that pops out of the net doesn't look to be fully grown.",
             ),
         )
 
@@ -161,6 +159,7 @@ object HunterNetTrapTable {
             column("high", HIGH, VarType.INT)
             column("bait", BAIT, VarType.OBJ)
             column("smokable", SMOKABLE, VarType.BOOLEAN)
+            column("young_text", YOUNG_TEXT, VarType.STRING)
 
             for (tree in TREES) {
                 row(tree.row) {
@@ -174,6 +173,7 @@ object HunterNetTrapTable {
                     column(HIGH, tree.high)
                     tree.bait?.let { columnRSCM(BAIT, it) }
                     column(SMOKABLE, tree.smokable)
+                    tree.youngText?.let { column(YOUNG_TEXT, it) }
                 }
             }
         }
