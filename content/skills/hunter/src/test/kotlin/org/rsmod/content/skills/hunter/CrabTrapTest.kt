@@ -28,10 +28,11 @@ class CrabTrapTest {
             f.random,
             MapClock(100),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val site by lazy { f.field<List<CrabTrapScript.Site>>(script, "sites").first() }
     private val loc = LocInfo(0, CoordGrid(3223, 3222, 0), LocEntity(0))
-    private val trap by lazy { CrabTrapScript.Trap(site, site.varbits.first(), loc) }
+    private val trap by lazy { CrabTrapScript.Trap(site, site.varbits.values.first(), loc) }
     private val nails = CrabTrapScript.NAILS.first()
 
     private fun materials() {
@@ -63,24 +64,34 @@ class CrabTrapTest {
         f.player.inv[4] = null
         f.finish()
         assertEquals(2L, f.total(CrabTrapScript.PLANK) + f.total(CrabTrapScript.BUCKET))
-        assertEquals(0, f.player.vars[site.varbits.first()])
+        assertEquals(0, f.player.vars[trap.varbit])
     }
 
     @Test
     fun `a full trap emptied twice gives one crab`() {
-        VarPlayerIntMapSetter.set(f.player, site.varbits.first(), CrabTrapScript.FULL)
+        VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
         f.run(script, "empty", trap)
         f.run(script, "empty", trap)
-        assertEquals(1L, site.catches.distinct().sumOf { f.total(it) })
+        assertEquals(1L, site.catches.values.sumOf { f.total(it) })
     }
 
     @Test
     fun `a full inventory keeps the crab in the trap`() {
-        VarPlayerIntMapSetter.set(f.player, site.varbits.first(), CrabTrapScript.FULL)
+        VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
         f.fill()
         f.run(script, "empty", trap)
-        assertEquals(0L, site.catches.distinct().sumOf { f.total(it) })
-        assertEquals(CrabTrapScript.FULL, f.player.vars[site.varbits.first()])
+        assertEquals(0L, site.catches.values.sumOf { f.total(it) })
+        assertEquals(CrabTrapScript.FULL, f.player.vars[trap.varbit])
+    }
+
+    @Test
+    fun `an inventory filled while the trap is emptied keeps the crab in it`() {
+        VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
+        f.call(script, "empty", trap)
+        f.fill()
+        f.finish()
+        assertEquals(0L, site.catches.values.sumOf { f.total(it) })
+        assertEquals(CrabTrapScript.FULL, f.player.vars[trap.varbit])
     }
 
     @Test

@@ -6,24 +6,25 @@ import dev.openrune.definition.util.VarType
 
 object HunterCrabTrapTable {
     const val LOCS = 0
-    const val VARBITS = 1
-    const val CRAB = 2
-    const val CATCHES = 3
-    const val LEVEL = 4
-    const val XP = 5
-    const val SAILING_LEVEL = 6
-    const val BAIT = 7
-    const val DELAY_TICKS = 8
-    const val QUEST = 9
-    const val QUEST_VAR = 10
-    const val QUEST_NAME = 11
+    const val CRAB = 1
+    const val CATCHES = 2
+    const val LEVEL = 3
+    const val XP = 4
+    const val SAILING_LEVEL = 5
+    const val BAIT = 6
+    const val DELAY_TICKS = 7
+    const val QUEST = 8
+    const val QUEST_VAR = 9
+    const val QUEST_NAME = 10
+    const val LOOT_SOURCE = 11
+
+    private const val CRAB_TRAPPING = 130
 
     private class Site(
         val row: String,
         val locs: List<String>,
-        val varbits: List<String>,
         val crab: String,
-        val catches: List<String>,
+        val catches: List<Pair<String, Int>>,
         val level: Int,
         val xp: Int,
         val sailing: Int,
@@ -46,16 +47,8 @@ object HunterCrabTrapTable {
                         "loc.crab_trap_pandemonium_4",
                         "loc.crab_trap_pandemonium_5",
                     ),
-                varbits =
-                    listOf(
-                        "varbit.crab_trap_pandemonium_1",
-                        "varbit.crab_trap_pandemonium_2",
-                        "varbit.crab_trap_pandemonium_3",
-                        "varbit.crab_trap_pandemonium_4",
-                        "varbit.crab_trap_pandemonium_5",
-                    ),
                 crab = "npc.red_crab",
-                catches = listOf("obj.red_crab"),
+                catches = listOf("obj.red_crab" to 3),
                 level = 21,
                 xp = 64,
                 sailing = 1,
@@ -75,16 +68,8 @@ object HunterCrabTrapTable {
                         "loc.crab_trap_great_conch_north_4",
                         "loc.crab_trap_great_conch_north_5",
                     ),
-                varbits =
-                    listOf(
-                        "varbit.crab_trap_great_conch_north_1",
-                        "varbit.crab_trap_great_conch_north_2",
-                        "varbit.crab_trap_great_conch_north_3",
-                        "varbit.crab_trap_great_conch_north_4",
-                        "varbit.crab_trap_great_conch_north_5",
-                    ),
                 crab = "npc.blue_crab",
-                catches = listOf("obj.blue_crab"),
+                catches = listOf("obj.blue_crab" to 3),
                 level = 48,
                 xp = 136,
                 sailing = 45,
@@ -104,16 +89,8 @@ object HunterCrabTrapTable {
                         "loc.crab_trap_great_conch_east_4",
                         "loc.crab_trap_great_conch_east_5",
                     ),
-                varbits =
-                    listOf(
-                        "varbit.crab_trap_great_conch_east_1",
-                        "varbit.crab_trap_great_conch_east_2",
-                        "varbit.crab_trap_great_conch_east_3",
-                        "varbit.crab_trap_great_conch_east_4",
-                        "varbit.crab_trap_great_conch_east_5",
-                    ),
                 crab = "npc.blue_crab",
-                catches = listOf("obj.blue_crab"),
+                catches = listOf("obj.blue_crab" to 3),
                 level = 48,
                 xp = 136,
                 sailing = 45,
@@ -133,16 +110,8 @@ object HunterCrabTrapTable {
                         "loc.crab_trap_crown_jewel_4",
                         "loc.crab_trap_crown_jewel_5",
                     ),
-                varbits =
-                    listOf(
-                        "varbit.crab_trap_crown_jewel_1",
-                        "varbit.crab_trap_crown_jewel_2",
-                        "varbit.crab_trap_crown_jewel_3",
-                        "varbit.crab_trap_crown_jewel_4",
-                        "varbit.crab_trap_crown_jewel_5",
-                    ),
                 crab = "npc.rainbow_crab_a",
-                catches = listOf("obj.rainbow_crab_a", "obj.rainbow_crab_b", "obj.rainbow_crab_c"),
+                catches = listOf("obj.rainbow_crab_a" to 3, "obj.rainbow_crab_b" to 4, "obj.rainbow_crab_c" to 5),
                 level = 77,
                 xp = 216,
                 sailing = 64,
@@ -157,9 +126,8 @@ object HunterCrabTrapTable {
     fun crabTraps() =
         dbTable("dbtable.hunter_crab_traps", serverOnly = true) {
             column("locs", LOCS, VarType.LOC)
-            column("varbits", VARBITS, VarType.STRING)
             column("crab", CRAB, VarType.NPC)
-            column("catches", CATCHES, VarType.OBJ)
+            column("catches", CATCHES, VarType.OBJ, VarType.INT)
             column("level", LEVEL, VarType.INT)
             column("xp", XP, VarType.INT)
             column("sailing_level", SAILING_LEVEL, VarType.INT)
@@ -168,13 +136,13 @@ object HunterCrabTrapTable {
             column("quest", QUEST, VarType.STRING)
             column("quest_var", QUEST_VAR, VarType.STRING)
             column("quest_name", QUEST_NAME, VarType.STRING)
+            column("loot_source", LOOT_SOURCE, VarType.INT)
 
             for (s in SITES) {
                 row(s.row) {
                     column(LOCS, s.locs.map { ConstantProvider.getMapping(it) })
-                    column(VARBITS, s.varbits)
                     columnRSCM(CRAB, s.crab)
-                    column(CATCHES, s.catches.map { ConstantProvider.getMapping(it) })
+                    column(CATCHES, s.catches.flatMap { (obj, state) -> listOf(ConstantProvider.getMapping(obj), state) })
                     column(LEVEL, s.level)
                     column(XP, s.xp)
                     column(SAILING_LEVEL, s.sailing)
@@ -183,6 +151,7 @@ object HunterCrabTrapTable {
                     column(QUEST, s.quest)
                     column(QUEST_VAR, s.questVar)
                     column(QUEST_NAME, s.questName)
+                    column(LOOT_SOURCE, CRAB_TRAPPING)
                 }
             }
         }

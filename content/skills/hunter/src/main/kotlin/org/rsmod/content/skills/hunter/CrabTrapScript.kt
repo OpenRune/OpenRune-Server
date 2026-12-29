@@ -1,5 +1,7 @@
 package org.rsmod.content.skills.hunter
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.VarBitType
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.enums.enum
@@ -53,20 +55,21 @@ constructor(
     private val random: GameRandom,
     private val clock: MapClock,
     private val npcList: NpcList,
+    private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
-    private val sites: List<Site> by lazy { HunterCrabTrapsRow.all().map(::Site) }
+    private val sites: List<Site> = HunterCrabTrapsRow.all().map(::Site)
     private val pending = HashMap<PlayerUid, MutableList<Pending>>()
 
     override fun ScriptContext.startup() {
         for (site in sites) {
-            for ((index, loc) in site.locs.withIndex()) {
-                onOpLoc1(loc) { op(Trap(site, site.varbits[index], LocInfo(it.loc.layer, it.loc.coords, it.loc.entity))) }
+            for ((loc, varbit) in site.varbits) {
+                onOpLoc1(loc) { op(Trap(site, varbit, LocInfo(it.loc.layer, it.loc.coords, it.loc.entity))) }
             }
         }
         onPlayerQueueWithArgs<Trap>(REBAIT_QUEUE) { rebait(it.args) }
         onPlayerSoftTimer(TIMER) { player.tick() }
         onPlayerLogin {
-            for (varbit in sites.flatMap { it.varbits }) {
+            for (varbit in sites.flatMap { it.varbits.values }) {
                 if (player.vars[varbit] == ACTIVE) VarPlayerIntMapSetter.set(player, varbit, BUILT)
             }
         }
@@ -74,7 +77,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.op(trap: Trap) {
-        when (vars[trap.varbit]) {
+        arriveDelay()
+        when (player.vars[trap.varbit]) {
             UNBUILT -> build(trap)
             BUILT -> bait(trap)
             else -> empty(trap)
@@ -93,7 +97,7 @@ constructor(
         }
         anim(BUILD_SEQ)
         delay(BUILD_TICKS)
-        if (vars[trap.varbit] != UNBUILT) return
+        if (player.vars[trap.varbit] != UNBUILT) return
         val used =
             player.invTransaction(inv) {
                 val target = select(inv)
@@ -132,7 +136,7 @@ constructor(
     }
 
     private fun ProtectedAccess.rebait(trap: Trap) {
-        if (vars[trap.varbit] == BUILT) layBait(trap)
+        if (player.vars[trap.varbit] == BUILT) layBait(trap)
     }
 
     private fun ProtectedAccess.layBait(trap: Trap): Boolean {
@@ -144,8 +148,8 @@ constructor(
         return true
     }
 
-    private fun ProtectedAccess.empty(trap: Trap) {
-        val state = vars[trap.varbit]
+    private suspend fun ProtectedAccess.empty(trap: Trap) {
+        val state = player.vars[trap.varbit]
         if (state == ACTIVE) {
             val list = pending[player.uid] ?: return
             val waiting = list.firstOrNull { it.trap.varbit == trap.varbit && it.stage == Stage.Waiting } ?: return
@@ -155,21 +159,28 @@ constructor(
             return
         }
         if (state < FULL) return
-        val catch = trap.site.catches.getOrNull(state - FULL) ?: trap.site.catches.first()
-        if (invAdd(inv, catch).failure) {
+        val catch = trap.site.catches[state] ?: return
+        if (!inv.hasFreeSpace()) {
             mes("You don't have enough inventory space.")
             return
         }
         anim(EMPTY_SEQ)
+        delay(EMPTY_TICKS)
+        if (player.vars[trap.varbit] != state) return
+        if (invAdd(inv, catch).failure) {
+            mes("You don't have enough inventory space.")
+            return
+        }
         VarPlayerIntMapSetter.set(player, trap.varbit, BUILT)
         locRepo.del(trap.loc, Int.MAX_VALUE)
         locRepo.add(trap.loc, Int.MAX_VALUE)
         statAdvance(HUNTER, trap.site.xp.toDouble())
+        lootTracker.track(player, trap.site.lootSource, listOf(catch to 1))
         weakQueue(REBAIT_QUEUE, REBAIT_TICKS, trap)
     }
 
     private fun activeTraps(player: Player): Int =
-        sites.sumOf { site -> site.varbits.count { player.vars[it] >= ACTIVE } }
+        sites.sumOf { site -> site.varbits.values.count { player.vars[it] >= ACTIVE } }
 
     private fun Player.tick() {
         val list = pending[uid]
@@ -201,13 +212,14 @@ constructor(
                 Stage.Triggered -> {
                     list.remove(entry)
                     removeCrab(entry)
-                    VarPlayerIntMapSetter.set(this, entry.trap.varbit, FULL + random.of(entry.trap.site.catches.size))
+                    val full = entry.trap.site.catches.keys.toList()
+                    VarPlayerIntMapSetter.set(this, entry.trap.varbit, full[random.of(full.size)])
                 }
             }
         }
     }
 
-    private fun emerge(trap: Trap): NpcUid {
+    private fun Player.emerge(trap: Trap): NpcUid {
         val center = trap.loc.coords
         val rocks =
             (-CRAB_START..CRAB_START)
@@ -215,6 +227,8 @@ constructor(
                 .filter { distance(it, center) == CRAB_START && !collision.isWalkBlocked(it) }
         val start = if (rocks.isEmpty()) center else rocks[random.of(rocks.size)]
         val crab = Npc(trap.site.crab, start)
+        crab.spawnOwner = uid
+        crab.visibleToOwnerOnly = true
         npcRepo.add(crab, CRAB_WALK_TICKS + TRIGGER_TICKS + 1)
         crab.anim(EMERGE_SEQ)
         crab.walkTo(routes, center)
@@ -231,7 +245,7 @@ constructor(
         Triggered,
     }
 
-    internal class Trap(val site: Site, val varbit: String, val loc: LocInfo)
+    internal class Trap(val site: Site, val varbit: VarBitType, val loc: LocInfo)
 
     internal class Pending(val trap: Trap, var next: Int) {
         var stage: Stage = Stage.Waiting
@@ -239,22 +253,23 @@ constructor(
     }
 
     internal class Site(row: HunterCrabTrapsRow) {
-        val locs: List<String> = row.locsGamevals
-        val varbits: List<String> = row.varbits
+        val varbits: Map<String, VarBitType> =
+            row.locs.associate { it.gameval to checkNotNull(ServerCacheManager.getVarbit(it.multiVarBit)) }
         val crab: String = row.crabGameval
-        val catches: List<String> = row.catches.map { it.internalName }
+        val catches: Map<Int, String> = row.catches.associate { it.t1 to it.t0.internalName }
         val level: Int = row.level
         val xp: Int = row.xp
         val sailingLevel: Int = row.sailingLevel
         val bait: String = row.bait.internalName
         val delay: Int = row.delayTicks
+        val lootSource: Int = row.lootSource
         val quest: String = row.quest
         val questVar: String = row.questVar
         val questName: String = row.questName
     }
 
     internal companion object {
-        private val ROW by lazy { HunterCrabTrapBuildRow.getRow("dbrow.hunter_crab_trap_build") }
+        private val ROW = HunterCrabTrapBuildRow.getRow("dbrow.hunter_crab_trap_build")
         const val HUNTER = "stat.hunter"
         const val SAILING = "stat.sailing"
         const val CONSTRUCTION = "stat.construction"
@@ -280,13 +295,14 @@ constructor(
         val BUILD_XP: Double get() = ROW.xpTenths / 10.0
         const val BUILD_TICKS = 4
         val NAILS_NEEDED: Int get() = ROW.nailsNeeded
-        const val REBAIT_TICKS = 3
+        const val EMPTY_TICKS = 1
+        const val REBAIT_TICKS = 4
         const val LEAVE_RANGE = 30
         const val CRAB_WALK_TICKS = 3
         const val TRIGGER_TICKS = 3
         const val CRAB_START = 3
 
-        private val TRAP_LIMITS by lazy { enum<Int, Int>("hunter_crab_trap_limits") }
+        private val TRAP_LIMITS = enum<Int, Int>("hunter_crab_trap_limits")
 
         fun maxTraps(level: Int): Int = HunterTrapScript.byLevel(TRAP_LIMITS, level)
     }

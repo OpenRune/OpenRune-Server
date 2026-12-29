@@ -69,6 +69,7 @@ object HunterActivityTables {
             column("perfect_tail_rate", 4, VarType.INT)
             column("collapse_ticks", 5, VarType.INT)
             column("regrow_ticks", 6, VarType.INT)
+            column("loot_source", 7, VarType.INT)
 
             row("dbrow.hunter_monkey_trap") {
                 column(0, 60)
@@ -78,6 +79,7 @@ object HunterActivityTables {
                 column(4, 5000)
                 column(5, 100)
                 column(6, 50)
+                column(7, 49)
             }
         }
 
@@ -147,15 +149,17 @@ object HunterActivityTables {
             column("push_tiles", 4, VarType.INT)
             column("goat_respawn_ticks", 5, VarType.INT)
             column("dark_lure_cooldown_ticks", 6, VarType.INT)
+            column("loot_source", 7, VarType.INT)
 
             row("dbrow.hunter_goat_pit") {
                 column(0, 60)
                 column(1, 40000)
                 column(2, 200)
                 column(3, 100)
-                column(4, 5)
+                column(4, 4)
                 column(5, 10)
                 column(6, 17)
+                column(7, 137)
             }
         }
 

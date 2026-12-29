@@ -3,6 +3,7 @@ package org.rsmod.content.skills.hunter
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.MoveRestrict
 import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
@@ -19,9 +20,8 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.worn.HeldEquipResult
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
-import org.rsmod.api.route.RouteFactory
-import org.rsmod.api.route.walkTo
 import org.rsmod.api.script.onApNpcT
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -46,7 +46,7 @@ class GoatPitScript
 @Inject
 constructor(
     private val npcRepo: NpcRepository,
-    private val routes: RouteFactory,
+    private val lootTracker: HunterLootTracker,
     private val collision: CollisionFlagMap,
     private val pets: PetRewards,
     private val spells: MagicSpellRegistry,
@@ -65,6 +65,7 @@ constructor(
         onOpHeld2(PROD) { invEquip(it.slot).let { result -> if (result is HeldEquipResult.Fail) result.messages.forEach(::mes) } }
         onOpNpc1(GEOFF) { startDialogue(it.npc) { geoff() } }
         val goat = checkNotNull(ServerCacheManager.getNpc(GOAT.asRSCM(RSCMType.NPC)))
+        onNpcQueue(goat, DRIVEN_QUEUE) { resetMode() }
         for (lure in HunterGoatLuresRow.all()) {
             val spell = spells.allSpells().first { it.component.packed == lure.component.packed }
             onApNpcT(goat, spell.component) { lure(it.npc, spell, lure) }
@@ -251,6 +252,7 @@ constructor(
                 mes("You don't have enough inventory space.")
                 return
             }
+            lootTracker.track(player, RULES.lootSource, listOf(loot to 1))
             statAdvance(HUNTER, harvestXp(statBase(HUNTER)).toDouble())
             pets.rollSkillingPet(player, PET, HUNTER, PET_BASE)
             setInPit(vars[IN_PIT] - 1)
@@ -275,9 +277,10 @@ constructor(
         }
         faceEntitySquare(goat)
         anim(PROD_SEQ)
+        worldRepo.soundArea(goat.coords, PROD_SYNTH)
         val dx = (goat.coords.x - player.coords.x).sign
         val dz = (goat.coords.z - player.coords.z).sign
-        drive(goat, dx, dz, PUSH_TILES, JUMP_SEQ, PROD_XP)
+        drive(goat, (1..PUSH_TILES).map { goat.coords.translate(dx * it, dz * it) }, JUMP_SEQ, PROD_XP)
     }
 
     private suspend fun ProtectedAccess.lure(goat: Npc, spell: MagicSpell, lure: HunterGoatLuresRow) {
@@ -298,7 +301,7 @@ constructor(
         val proj = worldRepo.projAnim(player, goat, SpotanimType(lure.travel.asRSCM(RSCMType.SPOTANIM)), lure.projanim)
         lure.impactSynth?.let {
             worldRepo.spotanimMap(SpotanimType(lure.impact.asRSCM(RSCMType.SPOTANIM)), goat.coords, lure.impactHeight, proj.endTime)
-            worldRepo.soundArea(goat.coords, it, delay = IMPACT_SYNTH_DELAY, radius = IMPACT_SYNTH_RANGE)
+            worldRepo.soundArea(goat.coords, it, delay = proj.endTime, radius = IMPACT_SYNTH_RANGE)
         }
         statAdvance(MAGIC, spell.castXp)
         if (lure.component.packed == DARK_LURE.asRSCM(RSCMType.COMPONENT)) {
@@ -309,18 +312,17 @@ constructor(
         delay(maxOf(1, proj.durations.serverDelay))
         if (!goat.isSlotAssigned || !goat.isVisible) return
         if (lure.impactSynth == null) goat.spotanim(lure.impact, height = lure.impactHeight)
-        val dx = (player.coords.x - goat.coords.x).sign
-        val dz = (player.coords.z - goat.coords.z).sign
-        val tiles = distance(goat.coords, player.coords) - 1
-        drive(goat, dx, dz, tiles, LURE_DEATH_SEQ, LURE_XP)
+        val path =
+            generateSequence(goat.coords) {
+                it.translate((player.coords.x - it.x).sign, (player.coords.z - it.z).sign)
+            }
+        drive(goat, path.drop(1).takeWhile { it != player.coords }.toList(), LURE_DEATH_SEQ, LURE_XP)
     }
 
-    private suspend fun ProtectedAccess.drive(goat: Npc, dx: Int, dz: Int, tiles: Int, jumpSeq: String, xp: Double) {
-        if (dx == 0 && dz == 0) return
+    private suspend fun ProtectedAccess.drive(goat: Npc, path: List<CoordGrid>, jumpSeq: String, xp: Double) {
         var target = goat.coords
         var intoPit = false
-        for (step in 1..tiles) {
-            val next = goat.coords.translate(dx * step, dz * step)
+        for (next in path) {
             if (inPit(next)) {
                 intoPit = true
                 break
@@ -328,7 +330,12 @@ constructor(
             if (collision.isWalkBlocked(next)) break
             target = next
         }
-        if (target != goat.coords) goat.walkTo(routes, target)
+        if (target != goat.coords) {
+            goat.noneMode()
+            goat.walk(listOf(target), MoveRestrict.PassThru)
+            goat.clearQueue(DRIVEN_QUEUE)
+            goat.queue(DRIVEN_QUEUE, distance(goat.coords, target) + DRIVEN_REST_TICKS)
+        }
         if (!intoPit) return
         delay(maxOf(1, distance(goat.coords, target)))
         if (!goat.isSlotAssigned || !goat.isVisible || !canTakeGoat()) return
@@ -360,7 +367,7 @@ constructor(
 
     internal companion object {
         const val HUNTER = "stat.hunter"
-        private val RULES by lazy { HunterGoatPitRow.getRow("dbrow.hunter_goat_pit") }
+        private val RULES = HunterGoatPitRow.getRow("dbrow.hunter_goat_pit")
         val LEVEL: Int get() = RULES.level
         const val SHEEP_HERDER = "quest_sheepherder"
         const val SHEEP_HERDER_PROGRESS = "varp.sheepherderquest"
@@ -385,6 +392,7 @@ constructor(
         const val SPIKES_VARBIT = "varbit.goat_pit_spikes"
         const val LAY_SEQ = "seq.goat_hunting_lay_spikes"
         const val PROD_SEQ = "seq.cattleprod"
+        const val PROD_SYNTH = "synth.cattleprod"
         const val JUMP_SEQ = "seq.goat_hunting_jump_death"
         const val CLEAR_SEQ = "seq.human_pickupfloor"
         const val EMPTY = 0
@@ -395,10 +403,11 @@ constructor(
         val PROD_XP: Double get() = RULES.prodXpTenths / 10.0
         val PUSH_TILES: Int get() = RULES.pushTiles
         val GOAT_RESPAWN_TICKS: Int get() = RULES.goatRespawnTicks
+        const val DRIVEN_QUEUE = "queue.generic_queue1"
+        const val DRIVEN_REST_TICKS = 2
         const val MAGIC = "stat.magic"
         val LURE_XP: Double get() = RULES.lureXpTenths / 10.0
         const val LURE_DEATH_SEQ = "seq.goat_hunting_telegrab_end"
-        const val IMPACT_SYNTH_DELAY = 3
         const val IMPACT_SYNTH_RANGE = 10
         const val CAST_SPOTANIM_HEIGHT = 92
         const val DARK_LURE = "component.magic_spellbook:dark_lure"
@@ -406,9 +415,8 @@ constructor(
         const val DARK_LURE_COOLDOWN_QUEUE = "queue.dark_lure_cooldown"
         val DARK_LURE_COOLDOWN_TICKS: Int get() = RULES.darkLureCooldownTicks
 
-        val PIT_TILES: Set<CoordGrid> by lazy {
+        val PIT_TILES: Set<CoordGrid> =
             enum<Int, CoordGrid>("hunter_goat_pit_tiles").backing.values.mapTo(HashSet()) { checkNotNull(it) }
-        }
 
         fun capacity(level: Int): Int = HunterTrapScript.byLevel(hunter_goat_pit_capacity, level)
 

@@ -281,7 +281,7 @@ constructor(
     }
 
     internal companion object {
-        private val ROW by lazy { HunterStymphikeRow.getRow("dbrow.hunter_stymphike") }
+        private val ROW = HunterStymphikeRow.getRow("dbrow.hunter_stymphike")
         const val HUNTER = "stat.hunter"
         val LEVEL: Int get() = ROW.level
         const val BLOOD_MOON_RISES = "quest_bloodmoonrises"

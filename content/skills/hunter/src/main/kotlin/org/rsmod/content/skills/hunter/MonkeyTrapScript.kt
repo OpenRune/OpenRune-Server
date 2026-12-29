@@ -45,6 +45,7 @@ class MonkeyTrapScript
 @Inject
 constructor(
     private val locRepo: LocRepository,
+    private val lootTracker: HunterLootTracker,
     private val npcRepo: NpcRepository,
     private val routes: RouteFactory,
     private val collision: CollisionFlagMap,
@@ -169,6 +170,7 @@ constructor(
         } else {
             mes("You've caught a monkey's tail.", ChatType.Spam)
         }
+        lootTracker.track(player, ROW.lootSource, listOf(tail to 1))
     }
 
     private fun hold(trap: MonkeyTrap) {
@@ -326,7 +328,7 @@ constructor(
     }
 
     internal companion object {
-        private val ROW by lazy { HunterMonkeyTrapRow.getRow("dbrow.hunter_monkey_trap") }
+        private val ROW = HunterMonkeyTrapRow.getRow("dbrow.hunter_monkey_trap")
         const val HUNTER = "stat.hunter"
         const val TIMER = "timer.hunter_monkey_traps"
         const val MM2 = "quest_monkeymadness2"
