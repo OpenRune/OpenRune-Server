@@ -33794,6 +33794,8 @@ inherit = "obj.amethyst_dart"
 weaponCategory="Thrown"
 [item.params]
 "param.proj_type"="projanim.thrown"
+"param.proj_travel"="spotanim.amethyst_dart_travel"
+"param.proj_launch"="spotanim.amethyst_dart_launch"
 "param.equipment_sound"=2244
 "param.attack_range"=3
 "param.attackrate"=3

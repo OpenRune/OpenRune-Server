@@ -68,7 +68,8 @@ class ToxicBlowpipeSpecialAttack @Inject constructor(private val random: GameRan
             }
 
             anim("seq.snakeboss_blowpipe_attack")
-            soundSynth("synth.snake_hit")
+            soundSynth("synth.dart")
+            soundSynth("synth.snake_hit", delay = 32)
             val proj =
                 manager.spawnProjectile(
                     this,
