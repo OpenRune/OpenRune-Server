@@ -16,6 +16,7 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.table.SorceressGardenRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -33,8 +34,8 @@ constructor(
     override fun ScriptContext.startup() {
         for (garden in SorceressGardenRow.all()) {
             for (elemental in garden.elementals) {
-                onAiTimer(elemental) { npc.keepWatch() }
-                onAiApPlayer1(elemental) { banish(it.target, garden.landing) }
+                onAiTimer(elemental) { npc.keepWatch(garden) }
+                onAiApPlayer1(elemental) { banish(it.target, garden) }
             }
         }
         onPlayerQueueWithArgs<CoordGrid>(CAUGHT_QUEUE) { getThrownOut(it.args) }
@@ -42,22 +43,26 @@ constructor(
 
     /**
      * Intruders are caught right away, except for those on the tile of the elemental. It steps away
-     * from them first, and then stays after them until it sees them.
+     * from them first, and then stays after them until it sees them or they leave its garden.
      */
-    private fun Npc.keepWatch() {
-        if (interaction != null) return
-        val intruder = findIntruder() ?: return
+    private fun Npc.keepWatch(garden: SorceressGardenRow) {
+        val chase = interaction as? InteractionPlayer
+        if (chase != null) {
+            if (chase.target.coords !in garden) resetMode()
+            return
+        }
+        val intruder = findIntruder(garden) ?: return
         apPlayer1(intruder, interactions)
     }
 
-    private fun StandardNpcAccess.banish(target: Player, landing: CoordGrid) {
-        if (!target.canBeCaught()) return
+    private fun StandardNpcAccess.banish(target: Player, garden: SorceressGardenRow) {
+        if (!target.canBeCaught(garden)) return
         resetMode()
         anim("seq.100_osman_seasons_elemental_point")
         npc.faceSquare(target.coords)
         worldRepo.curse(npc, target, "projanim.sorceress_garden_elemental_curse")
         target.soundSynth("synth.stun_all")
-        target.strongQueue(CAUGHT_QUEUE, 1, landing)
+        target.strongQueue(CAUGHT_QUEUE, 1, garden.landing)
     }
 
     private suspend fun ProtectedAccess.getThrownOut(landing: CoordGrid) {
@@ -72,13 +77,19 @@ constructor(
         soundSynth("synth.stunned")
     }
 
-    private fun Npc.findIntruder(): Player? =
+    private fun Npc.findIntruder(garden: SorceressGardenRow): Player? =
         players.findAll(ZoneKey.from(coords), zoneRadius = 1).firstOrNull {
-            it.canBeCaught() && isAhead(it.coords) && rayCast.hasLineOfSight(it.coords, coords)
+            it.canBeCaught(garden) && isAhead(it.coords) && rayCast.hasLineOfSight(it.coords, coords)
         }
 
     /** Players who are busy with a gate, a tree or some herbs are out of reach. */
-    private fun Player.canBeCaught(): Boolean = !isDelayed && CAUGHT_QUEUE !in queueList
+    private fun Player.canBeCaught(garden: SorceressGardenRow): Boolean =
+        coords in garden && !isDelayed && CAUGHT_QUEUE !in queueList
+
+    private operator fun SorceressGardenRow.contains(tile: CoordGrid): Boolean =
+        tile.level == southWest.level &&
+            tile.x in southWest.x..northEast.x &&
+            tile.z in southWest.z..northEast.z
 
     /** Standing right beside or behind an elemental is safe. */
     private fun Npc.isAhead(tile: CoordGrid): Boolean {

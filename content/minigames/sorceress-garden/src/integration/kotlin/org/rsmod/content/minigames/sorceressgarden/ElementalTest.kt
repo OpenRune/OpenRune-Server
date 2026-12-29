@@ -60,25 +60,47 @@ class ElementalTest {
             assertNotEquals(NpcMode.ApPlayer1, elemental.mode)
         }
 
+    @Test
+    fun GameTestState.`a chase ends when the intruder leaves the garden`() =
+        runElementalTest(defaultMode = NpcMode.Patrol) {
+            sneakBeside(0, 0, post = ON_PATROL)
+            advance()
+            assertEquals(NpcMode.ApPlayer1, elemental.mode)
+
+            player.placeAt(CENTRAL_GARDEN)
+            advance(ticks = 2)
+            assertEquals(NpcMode.Patrol, elemental.mode)
+            val left = elemental.coords
+            advance()
+            assertNotEquals(left, elemental.coords)
+            advance(ticks = 10)
+            assertEquals(CENTRAL_GARDEN, player.coords)
+        }
+
     private lateinit var garden: SorceressGardenRow
     private lateinit var elemental: Npc
 
     /** Places the player beside an elemental that just took a step to the east. */
-    private fun GameTestScope.sneakBeside(x: Int, z: Int) {
+    private fun GameTestScope.sneakBeside(x: Int, z: Int, post: CoordGrid = POST) {
         elemental.resetMode()
         elemental.telejump(BEHIND_HEDGE)
-        player.placeAt(POST.translate(x, z))
+        player.placeAt(post.translate(x, z))
         // Players can only be found where they were at the end of a tick.
         advance()
-        elemental.telejump(POST)
-        elemental.lastProcessedCoord = POST.translateX(-1)
+        elemental.telejump(post)
+        elemental.lastProcessedCoord = post.translateX(-1)
     }
 
-    private fun GameTestState.runElementalTest(body: GameTestScope.() -> Unit) =
+    private fun GameTestState.runElementalTest(
+        defaultMode: NpcMode = NpcMode.None,
+        body: GameTestScope.() -> Unit,
+    ) =
         runGameTest(ElementalScript::class) {
             garden = SorceressGardenRow.all().first { it.level == 1 }
             val type = checkNotNull(ServerCacheManager.getNpc("npc.100_osman_winter_elemental_1"))
-            elemental = spawnNpc(POST, type.copy(defaultMode = NpcMode.None))
+            // A copy loses the patrol.
+            val copy = type.copy(defaultMode = defaultMode).apply { patrol = type.patrol }
+            elemental = spawnNpc(POST, copy)
 
             body()
             // All tests share one map, where a leftover elemental would catch the next player.
@@ -88,6 +110,8 @@ class ElementalTest {
     private companion object {
         val POST = CoordGrid(2891, 5472)
         val BEHIND_HEDGE = POST.translateX(6)
+        val ON_PATROL = CoordGrid(2897, 5468)
+        val CENTRAL_GARDEN = CoordGrid(2911, 5470)
         const val SPOTTED =
             "You've been spotted by an elemental and teleported out of its garden."
     }

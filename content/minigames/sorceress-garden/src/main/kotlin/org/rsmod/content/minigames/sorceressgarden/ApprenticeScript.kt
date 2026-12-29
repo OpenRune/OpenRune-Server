@@ -18,6 +18,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 /** Whether the apprentice cast the spell before, and does so without being talked into it. */
 private var Player.knowsApprentice by boolVarBit("varbit.osman_apprentice")
 
+// UNVERIFIED: most chatheads and "You wouldn't mind?" were only seen on a Leagues world.
 class ApprenticeScript
 @Inject
 constructor(private val followers: PetFollowers, private val worldRepo: WorldRepository) :
@@ -32,7 +33,7 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
     }
 
     private suspend fun Dialogue.meet() {
-        chatPlayer(quiz, "Hello. What are you doing?")
+        chatPlayer(neutral, "Hello. What are you doing?")
         chatNpc(
             sad,
             "Cleaning, cleaning, always cleaning. This apprenticeship isn't all that it was " +
@@ -40,7 +41,7 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
         )
         chatPlayer(quiz, "Whose apprentice are you?")
         chatNpc(
-            sad,
+            neutral,
             "Oh, Aadeela, the sorceress upstairs, said she'd teach me magic, she did. And here I " +
                 "am scrubbing floors without a spell to help me.",
         )
@@ -70,7 +71,7 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
     private suspend fun Dialogue.askForUpsides() {
         chatPlayer(quiz, "Surely there must be upsides to the task?")
         chatNpc(
-            sad,
+            neutral,
             "Nope. Clean this, clean that. When I'm finished cleaning here I have to go help out " +
                 "in the garden.",
         )
@@ -119,23 +120,23 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
 
     private suspend fun Dialogue.askAboutGarden() {
         chatPlayer(neutral, ABOUT_THE_GARDEN)
-        chatNpc(sad, "Oh yeah, that dreadful garden of hers.")
-        chatPlayer(quiz, "Where is it?")
+        chatNpc(neutral, "Oh yeah, that dreadful garden of hers.")
+        chatPlayer(neutral, "Where is it?")
         chatNpc(neutral, "Oh, it's nowhere.")
-        chatPlayer(confused, "What do you mean?")
+        chatPlayer(neutral, "What do you mean?")
         chatNpc(
             neutral,
             "Well it's here, but not really. You see the sorceress is trying out some new type of " +
                 "compression magic.",
         )
-        chatPlayer(quiz, "Oh, that sounds interesting - so how does it work?")
+        chatPlayer(neutral, "Oh, that sounds interesting - so how does it work?")
         chatNpc(
-            confused,
+            neutral,
             "It would take too long to explain and, to be honest, I don't really understand how " +
                 "it works.",
         )
-        chatPlayer(quiz, "Fair enough, but tell me, how do you get to the garden?")
-        chatNpc(happy, "By magic! The sorceress did teach me one spell.")
+        chatPlayer(neutral, "Fair enough, but tell me, how do you get to the garden?")
+        chatNpc(neutral, "By magic! The sorceress did teach me one spell.")
         val volunteer = menu(CAST_ON_ME to true, NICE_TALK to false)
         if (!volunteer) {
             chatPlayer(neutral, NICE_TALK)
@@ -146,14 +147,14 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
             refuse()
             return
         }
-        chatNpc(quiz, "Oh you wouldn't mind?")
-        chatPlayer(happy, "Of course not. I'd be glad to help.")
-        chatNpc(happy, "Okay, here goes! Remember, to return, just drink from the fountain.")
+        chatNpc(quiz, "You wouldn't mind?")
+        chatPlayer(neutral, "Of course not. I'd be glad to help.")
+        chatNpc(neutral, "Okay, here goes! Remember, to return, just drink from the fountain.")
         teleport()
     }
 
     private suspend fun Dialogue.refuse() {
-        chatNpc(sad, "I can't do that now, I'm far too busy sweeping.")
+        chatNpc(neutral, "I can't do that now, I'm far too busy sweeping.")
     }
 
     private suspend fun Dialogue.askAgain() {
@@ -179,6 +180,7 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
         }
         access.ifClose()
         apprentice.say("Senventior Disthinte Molesko!")
+        player.knowsApprentice = true
         delay(1)
         apprentice.spotanim("spotanim.curse_casting", height = 92)
         worldRepo.soundArea(apprentice, "synth.curse_cast_and_fire", radius = SOUND_RADIUS)
@@ -186,7 +188,6 @@ constructor(private val followers: PetFollowers, private val worldRepo: WorldRep
             worldRepo.curse(apprentice, player, "projanim.sorceress_garden_apprentice_curse")
         worldRepo.soundArea(player, "synth.curse_hit", delay = impact, radius = SOUND_RADIUS)
         delay(3)
-        player.knowsApprentice = true
         access.telejump(CENTRAL_GARDEN, TeleportType.Exempt)
     }
 

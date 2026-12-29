@@ -17,6 +17,8 @@ object SorceressGardenTable {
     private const val JUICE = 8
     private const val JUICE_FRUITS = 9
     private const val JUICE_XP = 10
+    private const val SOUTH_WEST = 11
+    private const val NORTH_EAST = 12
 
     // UNVERIFIED: the landing tiles were only seen on a Leagues world.
     fun gardens() =
@@ -32,6 +34,8 @@ object SorceressGardenTable {
             column("juice", JUICE, VarType.OBJ)
             column("juice_fruits", JUICE_FRUITS, VarType.INT)
             column("juice_xp", JUICE_XP, VarType.INT)
+            column("south_west", SOUTH_WEST, VarType.COORDGRID)
+            column("north_east", NORTH_EAST, VarType.COORDGRID)
 
             row("dbrow.sorceress_garden_winter") {
                 columnRSCM(GATE, "loc.100_osman_door_winter")
@@ -53,6 +57,8 @@ object SorceressGardenTable {
                 columnRSCM(JUICE, "obj.osman_squirk_j_winter")
                 column(JUICE_FRUITS, 5)
                 column(JUICE_XP, 350)
+                columnCoord(SOUTH_WEST, CoordGrid(2888, 5466))
+                columnCoord(NORTH_EAST, CoordGrid(2902, 5485))
             }
 
             row("dbrow.sorceress_garden_spring") {
@@ -77,6 +83,8 @@ object SorceressGardenTable {
                 columnRSCM(JUICE, "obj.osman_squirk_j_spring")
                 column(JUICE_FRUITS, 4)
                 column(JUICE_XP, 1350)
+                columnCoord(SOUTH_WEST, CoordGrid(2921, 5458))
+                columnCoord(NORTH_EAST, CoordGrid(2935, 5477))
             }
 
             row("dbrow.sorceress_garden_autumn") {
@@ -99,6 +107,8 @@ object SorceressGardenTable {
                 columnRSCM(JUICE, "obj.osman_squirk_j_autumn")
                 column(JUICE_FRUITS, 3)
                 column(JUICE_XP, 2350)
+                columnCoord(SOUTH_WEST, CoordGrid(2898, 5448))
+                columnCoord(NORTH_EAST, CoordGrid(2917, 5462))
             }
 
             row("dbrow.sorceress_garden_summer") {
@@ -121,6 +131,8 @@ object SorceressGardenTable {
                 columnRSCM(JUICE, "obj.osman_squirk_j_summer")
                 column(JUICE_FRUITS, 2)
                 column(JUICE_XP, 3000)
+                columnCoord(SOUTH_WEST, CoordGrid(2906, 5481))
+                columnCoord(NORTH_EAST, CoordGrid(2925, 5495))
             }
         }
 }
