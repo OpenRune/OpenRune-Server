@@ -2,6 +2,8 @@ package org.rsmod.content.drops
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dtx.core.ArgMap
+import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.sqrt
@@ -10,8 +12,14 @@ import org.rsmod.api.config.SlayerTaskCredit
 import org.rsmod.api.config.constants
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.NpcKillExtraDrops
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.table.slayer.SlayerTaskRow
+import org.rsmod.content.drops.tables.shared.revenantArtefactDropTable
+import org.rsmod.content.drops.tables.shared.revenantBlightedDropTable
+import org.rsmod.content.drops.tables.shared.revenantCommonDropTable
+import org.rsmod.content.drops.tables.shared.revenantSkulledArtefactDropTable
+import org.rsmod.content.drops.tables.shared.revenantUniqueDropTable
 import org.rsmod.content.slayer.core.SlayerTaskManager
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -28,8 +36,7 @@ private const val BLIGHTED_WEIGHT = 100
 public class RevenantDrops
 @Inject
 constructor(private val areaChecker: AreaChecker, private val random: GameRandom) : NpcKillExtraDrops {
-    private val revenantTask =
-        SlayerTaskRow.all().first { it.nameLowercase == "revenants" }.id
+    private val revenantTask = SlayerTaskRow.getRow("dbrow.slayer_target_revenants").id
 
     override fun drops(player: Player, npc: Npc): List<DropRollItem> {
         val type = npc.visType
@@ -42,9 +49,9 @@ constructor(private val areaChecker: AreaChecker, private val random: GameRandom
         val skulled = player.isSkulled()
         return buildList {
             add(DropRollItem(ETHER, 2 * random.of(1, levelRoot + 1)))
-            mainDrop(odds, levelRoot, skulled, player.isRevenantTaskKill(npc))?.let(::add)
+            addAll(player.mainDrop(odds, levelRoot, skulled, player.isRevenantTaskKill(npc)))
             if (random.of(250 - level) < BLIGHTED_WEIGHT) {
-                BLIGHTED.pick()?.let(::add)
+                addAll(player.roll(revenantBlightedDropTable))
             }
             if (random.of(lootingBagRate(level)) == 0) {
                 add(DropRollItem("obj.looting_bag", 1, condition = Player::shouldDropLootingBag))
@@ -57,32 +64,25 @@ constructor(private val areaChecker: AreaChecker, private val random: GameRandom
         }
     }
 
-    private fun mainDrop(
+    private fun Player.mainDrop(
         odds: RevenantOdds,
         levelRoot: Int,
         skulled: Boolean,
         onTask: Boolean,
-    ): DropRollItem? {
+    ): List<DropRollItem> {
         if (random.of(odds.uniqueDenominator(skulled, onTask)) < odds.uniqueNumerator(skulled, onTask)) {
-            return UNIQUES.pick()
+            return roll(revenantUniqueDropTable)
         }
         val roll = random.of(odds.artefactRate)
         return when {
-            roll == 0 -> if (skulled) SKULLED_ARTEFACTS.pick() else ARTEFACTS.pick()
-            roll < odds.commonRolls -> COMMON.pick()
-            else -> DropRollItem("obj.coins", 1..1 + 25 * levelRoot)
+            roll == 0 -> roll(if (skulled) revenantSkulledArtefactDropTable else revenantArtefactDropTable)
+            roll < odds.commonRolls -> roll(revenantCommonDropTable)
+            else -> listOf(DropRollItem("obj.coins", 1..1 + 25 * levelRoot))
         }
     }
 
-    private fun LootPool.pick(): DropRollItem? {
-        var roll = random.of(total)
-        return loot
-            .firstOrNull { entry ->
-                roll -= entry.weight
-                roll < 0
-            }
-            ?.let { DropRollItem(it.obj, it.count) }
-    }
+    private fun Player.roll(table: RSWeightedTable<Player, DropRollItem>): List<DropRollItem> =
+        table.roll(this, ArgMap()).toDropList()
 
     private fun Player.isSkulled(): Boolean =
         skullIcon != null && skullIcon != constants.skullicon_highrisk_world
@@ -119,10 +119,6 @@ private fun lootingBagRate(level: Int): Int =
         else -> 150 / level
     }
 
-private class Loot(val weight: Int, val obj: String, val count: IntRange = 1..1)
-
-private class LootPool(val total: Int, vararg val loot: Loot)
-
 private const val ETHER = "obj.wild_cave_shard"
 
 private val REVENANTS =
@@ -145,90 +141,4 @@ private val CHAMPION_SCROLLS =
         "npc.wild_cave_imp".asRSCM(RSCMType.NPC) to "obj.champions_challenge_imp",
         "npc.wild_cave_goblin".asRSCM(RSCMType.NPC) to "obj.champions_challenge_goblin",
         "npc.wild_cave_hobgoblin".asRSCM(RSCMType.NPC) to "obj.champions_challenge_hobgoblin",
-    )
-
-private val UNIQUES =
-    LootPool(
-        5,
-        Loot(2, "obj.wild_cave_amulet"),
-        Loot(1, "obj.wild_cave_bow_uncharged"),
-        Loot(1, "obj.wild_cave_sceptre_uncharged"),
-        Loot(1, "obj.wild_cave_chainmace_uncharged"),
-    )
-
-// UNVERIFIED: the wiki accounts for 39 of 40 rolls here and 21 of 22 below; the last one gives nothing.
-private val ARTEFACTS =
-    LootPool(
-        40,
-        Loot(13, "obj.dragon_med_helm"),
-        Loot(6, "obj.wild_cave_artifact_500"),
-        Loot(4, "obj.wild_cave_artifact_1000"),
-        Loot(2, "obj.wild_cave_artifact_2000"),
-        Loot(3, "obj.wild_cave_obelisk_crystal"),
-        Loot(1, "obj.wild_cave_artifact_4000"),
-        Loot(1, "obj.wild_cave_artifact_8000"),
-        Loot(1, "obj.wild_cave_artifact_16000"),
-        Loot(4, "obj.yew_seed", 2..6),
-        Loot(4, "obj.magic_tree_seed", 2..6),
-    )
-
-private val SKULLED_ARTEFACTS =
-    LootPool(
-        22,
-        Loot(1, "obj.wild_cave_artifact_500"),
-        Loot(4, "obj.wild_cave_artifact_1000"),
-        Loot(2, "obj.wild_cave_artifact_2000"),
-        Loot(3, "obj.wild_cave_obelisk_crystal"),
-        Loot(1, "obj.wild_cave_artifact_4000"),
-        Loot(1, "obj.wild_cave_artifact_8000"),
-        Loot(1, "obj.wild_cave_artifact_16000"),
-        Loot(4, "obj.yew_seed", 2..6),
-        Loot(4, "obj.magic_tree_seed", 2..6),
-    )
-
-private val COMMON =
-    LootPool(
-        198,
-        Loot(30, "obj.wild_cave_bracelet_uncharged"),
-        Loot(10, "obj.battlestaff", 4..4),
-        Loot(4, "obj.rune_full_helm", 2..2),
-        Loot(4, "obj.rune_platebody", 2..2),
-        Loot(4, "obj.rune_platelegs", 2..2),
-        Loot(4, "obj.rune_kiteshield", 2..2),
-        Loot(4, "obj.rune_warhammer", 2..2),
-        Loot(1, "obj.dragon_platelegs", 1..2),
-        Loot(1, "obj.dragon_plateskirt", 1..2),
-        Loot(2, "obj.dragon_dagger", 2..2),
-        Loot(2, "obj.dragon_longsword", 2..2),
-        Loot(6, "obj.xbows_bolt_tips_dragonstone", 20..40),
-        Loot(6, "obj.xbows_bolt_tips_onyx", 3..6),
-        Loot(10, "obj.lawrune", 20..45),
-        Loot(10, "obj.deathrune", 30..60),
-        Loot(10, "obj.bloodrune", 50..100),
-        Loot(12, "obj.cert_coal", 30..60),
-        Loot(12, "obj.adamantite_bar", 4..6),
-        Loot(8, "obj.runite_ore", 2..4),
-        Loot(6, "obj.runite_bar", 2..3),
-        Loot(8, "obj.dragonhide_black", 4..4),
-        Loot(6, "obj.cert_plank_mahogany", 8..16),
-        Loot(8, "obj.cert_yew_logs", 20..40),
-        Loot(4, "obj.cert_magic_logs", 8..16),
-        Loot(2, "obj.uncut_dragonstone", 2..5),
-        Loot(8, "obj.blighted_mantaray", 10..15),
-        Loot(6, "obj.blighted_4dose2restore", 1..3),
-        Loot(10, "obj.teleportscroll_revenants", 1..5),
-    )
-
-private val BLIGHTED =
-    LootPool(
-        BLIGHTED_WEIGHT,
-        Loot(10, "obj.blighted_sack_icebarrage", 1..10),
-        Loot(20, "obj.blighted_sack_entangle", 1..10),
-        Loot(10, "obj.blighted_sack_teleblock", 1..10),
-        Loot(10, "obj.blighted_sack_vengeance", 1..10),
-        Loot(15, "obj.blighted_mantaray", 1..2),
-        Loot(15, "obj.blighted_anglerfish", 1..2),
-        Loot(10, "obj.blighted_karambwan", 1..2),
-        Loot(5, "obj.blighted_4dose2restore"),
-        Loot(5, "obj.teleportscroll_revenants"),
     )

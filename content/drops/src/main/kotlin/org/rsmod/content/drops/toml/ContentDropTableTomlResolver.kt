@@ -78,8 +78,10 @@ constructor(
         }
         hooks.area?.let { area -> config.killCondition = standsIn(area) }
         if (hooks.shouldDropBrimstoneKey) {
+            val existing = config.killCondition
             config.killCondition = { player, npc, areaChecker ->
-                player.shouldDropBrimstoneKey(npc, areaChecker)
+                existing?.invoke(player, npc, areaChecker) != false &&
+                    player.shouldDropBrimstoneKey(npc, areaChecker)
             }
         }
     }

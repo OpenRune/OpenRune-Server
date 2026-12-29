@@ -1,5 +1,3 @@
-# Monsters drop bones unless told otherwise. These drop nothing of the kind, or something else.
-
 [[npc]]
 id = "npc.slayer_abberant_spectre_1"
 inherit = "npc.slayer_abberant_spectre_1"

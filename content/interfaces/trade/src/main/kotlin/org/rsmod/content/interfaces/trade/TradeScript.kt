@@ -43,6 +43,7 @@ import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
+import org.rsmod.game.type.untransform
 import org.rsmod.objtx.TransactionResultList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -190,7 +191,7 @@ constructor(
             player.examine(obj)
             return
         }
-        if (!ocTradable(obj)) {
+        if (!untransform(getInvObj(obj)).tradeable) {
             mes("You cannot trade that item.")
             return
         }
@@ -199,7 +200,7 @@ constructor(
             return
         }
         val before = player.tradeOffer.objs.copyOf()
-        val moved = invMoveFromSlot(from, into, slot, count, strict = false)
+        val moved = invMoveFromSlot(from, into, slot, count, strict = false, untransform = true)
         if (moved.failure) {
             mes(constants.dm_invspace)
             return
