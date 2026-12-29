@@ -36,6 +36,7 @@ import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.DeathOfficeEntrancesRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.other.gravestones.DeathFeeSource
 import org.rsmod.content.other.gravestones.GraveFees
 import org.rsmod.content.other.gravestones.Gravestones
@@ -299,7 +300,7 @@ constructor(
                 // UNVERIFIED: the wording for a free reclaim (wiki, Death).
                 "I however expect it to be free for this reclaim."
             } else {
-                "I expect this fee to be about ${"%,d".format(fee)} coins for this reclaim."
+                "I expect this fee to be about ${fee.formatAmount} coins for this reclaim."
             }
         chatNpc(
             quiz,
@@ -540,7 +541,7 @@ constructor(
      * gravestones. True picks the angel.
      */
     private suspend fun ProtectedAccess.gravestoneChoice(coffer: Int): Boolean {
-        ifSetText(MULTI_TITLE, "Death's Coffer: ${"%,d".format(coffer)} coins")
+        ifSetText(MULTI_TITLE, "Death's Coffer: ${coffer.formatAmount} coins")
         ifSetObj(MULTI_PIC_A, BASIC_OBJ, 0)
         ifSetObj(MULTI_PIC_B, ANGEL_OBJ, 0)
         ifSetText(MULTI_A, "<br><br><br><br>Basic: Free")
@@ -605,7 +606,7 @@ constructor(
         if (quoted > 0) {
             val quotedStock = office.objs.copyOf()
             ifCloseSub(INTERFACE)
-            val amount = "%,d".format(quoted)
+            val amount = quoted.formatAmount
             val pay = choice2("Pay Death's fee.", true, "Cancel", false, "Death will charge $amount coins.")
             if (!pay) {
                 return
@@ -719,7 +720,7 @@ constructor(
 
     /** Unlike a grave's ("x Coins"), the office's message ends in "coins". */
     private fun officeFeeMessage(source: DeathFeeSource, fee: Int): String {
-        val amount = "%,d".format(fee)
+        val amount = fee.formatAmount
         return when (source) {
             DeathFeeSource.Bank -> "Payment has been taken from your bank: $amount coins"
             // UNVERIFIED: the coffer and inventory messages (the bank one, reworded).

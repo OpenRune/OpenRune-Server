@@ -22,6 +22,7 @@ import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarp
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.drops.LootDelivery
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.entity.Npc
@@ -195,7 +196,7 @@ constructor(
 
     private fun ProtectedAccess.updateValue() {
         val value = total(earned(player)) + total(claimed(player))
-        ifSetText("component.dom_end_level_ui:loot_value", "Value: ${"%,d".format(value)} GP")
+        ifSetText("component.dom_end_level_ui:loot_value", "Value: ${value.formatAmount} GP")
     }
 
     private fun ProtectedAccess.total(inv: Inventory): Long =
