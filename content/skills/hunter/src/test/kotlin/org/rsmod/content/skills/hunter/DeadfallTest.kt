@@ -55,7 +55,7 @@ class DeadfallTest {
 
     @Test
     fun `meat goes into an open pouch when the inventory holds only the rest`() {
-        val meat = creature.loot.single { it in HunterPouch.Meat.storable }
+        val meat = creature.loot.single { HunterPouch.of(it) != null }
         f.player.inv[0] = InvObj("obj.hg_meatpouch_small_open", 1)
         f.fill()
         for (slot in 1 until creature.loot.size) f.player.inv[slot] = null
@@ -63,7 +63,7 @@ class DeadfallTest {
         f.run(script, "check", trap)
         f.run(script, "check", trap)
         assertEquals(creature.loot.size.toLong(), loot())
-        assertEquals(1, HunterPouch.Meat.stored(f.player))
+        assertEquals(1, HunterPouch.of(meat)!!.stored(f.player))
         assertEquals(0, f.player.inv.count(meat))
         assertEquals(0, traps.size)
     }

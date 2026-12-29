@@ -205,7 +205,8 @@ constructor(
                     val lured = trap.lured
                     when {
                         lured != null -> approach(trap, lured)
-                        age > COLLAPSE_TICKS -> collapse(trap)
+                        // UNVERIFIED: the ticks until a set deadfall collapses (Leagues captures only)
+                        age > HunterTrapScript.COLLAPSE_TICKS -> collapse(trap)
                         // UNVERIFIED: a deadfall tries every third tick (the rule of the net trap)
                         age >= FIRST_LURE_TICKS && (age - FIRST_LURE_TICKS) % HunterTrapScript.ATTEMPT_TICKS == 0 -> lure(trap)
                     }
@@ -219,7 +220,8 @@ constructor(
                     trap.stateCycle = now
                 }
                 State.Failing -> if (age >= FAILING_TICKS) clear(trap)
-                State.Full -> if (age >= COLLAPSE_TICKS) collapse(trap)
+                // UNVERIFIED: the ticks until a full deadfall collapses (Leagues captures only)
+                State.Full -> if (age >= HunterTrapScript.COLLAPSE_TICKS) collapse(trap)
             }
         }
     }
@@ -403,14 +405,13 @@ constructor(
         const val DEADFALL_SYNTH = "synth.hunting_deadfall"
         const val CHECK_SYNTH = "synth.hunting_dismantle"
         val KNIVES = listOf("obj.knife", "obj.fletching_knife")
-        val REFUSED_LOGS = setOf("obj.redwood_logs", "obj.arctic_pine_log")
+        private val RULES = HunterDeadfallRulesRow.getRow("dbrow.hunter_deadfall_rules")
         val LOGS: List<String> =
             FiremakingLogsRow.all()
                 .sortedBy { row -> row.statReq.firstOrNull()?.t1 ?: 0 }
                 .map { it.input.internalName }
-                .filter { it !in REFUSED_LOGS }
+                .filter { log -> RULES.refusedLogs.none { it.internalName == log } }
                 .distinct()
-        private val RULES = HunterDeadfallRulesRow.getRow("dbrow.hunter_deadfall_rules")
         val LIMIT: Int = RULES.limit
         val LOG_KEEP_DENOMINATOR: Int = RULES.logKeepRate
 
@@ -432,6 +433,5 @@ constructor(
         const val SETTLE_TICKS = 2
         const val FAILING_TICKS = 3
         const val CHECK_TICKS = 2
-        val COLLAPSE_TICKS: Int = RULES.collapseTicks
     }
 }

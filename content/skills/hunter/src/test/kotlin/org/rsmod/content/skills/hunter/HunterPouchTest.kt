@@ -22,6 +22,7 @@ import org.rsmod.map.CoordGrid
 @ResourceLock("ServerCacheManager")
 class HunterPouchTest {
     private val areas = mockk<AreaChecker> { every { inArea(any(), any()) } answers { secondArg<Int>() == GUILD_TOP_FLOOR.packed } }
+    private val pouch = checkNotNull(HunterPouch.of(MEAT))
     private val script = HunterPouchScript(mockk(relaxed = true), mockk(relaxed = true), areas)
 
     @Test
@@ -30,12 +31,12 @@ class HunterPouchTest {
         f.player.inv[0] = InvObj(POUCH, 1)
         for (slot in 1..5) f.player.inv[slot] = InvObj(MEAT, 1)
         repeat(2) {
-            f.call(script, "fill", HunterPouch.Meat)
-            f.call(script, "fill", HunterPouch.Meat)
-            assertEquals(5, HunterPouch.Meat.stored(f.player))
+            f.call(script, "fill", pouch)
+            f.call(script, "fill", pouch)
+            assertEquals(5, pouch.stored(f.player))
             assertEquals(0, f.player.inv.count(MEAT))
-            f.call(script, "empty", HunterPouch.Meat)
-            f.call(script, "empty", HunterPouch.Meat)
+            f.call(script, "empty", pouch)
+            f.call(script, "empty", pouch)
             assertEquals(5L, f.total(MEAT))
             assertEquals(5, f.player.inv.count(MEAT))
         }
@@ -46,8 +47,8 @@ class HunterPouchTest {
         val f = HunterFixture()
         f.player.inv[0] = InvObj(POUCH, 1)
         f.fill(obj = MEAT)
-        f.call(script, "fill", HunterPouch.Meat)
-        assertEquals(14, HunterPouch.Meat.stored(f.player))
+        f.call(script, "fill", pouch)
+        assertEquals(14, pouch.stored(f.player))
         assertEquals(27L, f.total(MEAT))
     }
 
@@ -56,13 +57,13 @@ class HunterPouchTest {
         val f = HunterFixture(GUILD_TOP_FLOOR)
         f.player.inv[0] = InvObj(POUCH, 1)
         for (slot in 1..5) f.player.inv[slot] = InvObj(MEAT, 1)
-        f.call(script, "fill", HunterPouch.Meat)
+        f.call(script, "fill", pouch)
         f.fill()
         f.player.inv[1] = null
         f.player.inv[2] = null
-        f.call(script, "empty", HunterPouch.Meat)
+        f.call(script, "empty", pouch)
         assertEquals(2, f.player.inv.count(MEAT))
-        assertEquals(3, HunterPouch.Meat.stored(f.player))
+        assertEquals(3, pouch.stored(f.player))
         assertEquals(5L, f.total(MEAT))
     }
 
@@ -71,13 +72,13 @@ class HunterPouchTest {
         val f = HunterFixture()
         f.player.inv[0] = InvObj(POUCH, 1)
         for (slot in 1..3) f.player.inv[slot] = InvObj(MEAT, 1)
-        f.call(script, "fill", HunterPouch.Meat)
+        f.call(script, "fill", pouch)
         f.bank[0] = InvObj(MEAT, Int.MAX_VALUE - 1)
         val emptyIntoBank = script.javaClass.declaredMethods.single { it.name == "emptyIntoBank" }
         emptyIntoBank.isAccessible = true
-        repeat(2) { emptyIntoBank.invoke(script, f.player, HunterPouch.Meat) }
+        repeat(2) { emptyIntoBank.invoke(script, f.player, pouch) }
         assertEquals(Int.MAX_VALUE.toLong() - 1 + 3, f.total(MEAT))
-        assertEquals(3, HunterPouch.Meat.stored(f.player) + f.bank.count(MEAT) - (Int.MAX_VALUE - 1))
+        assertEquals(3, pouch.stored(f.player) + f.bank.count(MEAT) - (Int.MAX_VALUE - 1))
     }
 
     @Test
@@ -86,7 +87,7 @@ class HunterPouchTest {
         f.player.inv[0] = InvObj(POUCH, 1)
         val stored = (1..20).count { f.access.pouchHunted(MEAT) }
         assertEquals(14, stored)
-        assertEquals(14, HunterPouch.Meat.stored(f.player))
+        assertEquals(14, pouch.stored(f.player))
         assertEquals(14L, f.total(MEAT))
     }
 
@@ -111,7 +112,7 @@ class HunterPouchTest {
 
     private fun destroy(f: HunterFixture, slot: Int = 0) {
         val type = checkNotNull(ServerCacheManager.getItem(POUCH.asRSCM()))
-        f.call(script, "destroy", HunterPouch.Meat, POUCH, HeldObjEvents.Op5(slot, InvObj(POUCH, 1), type, f.player.inv))
+        f.call(script, "destroy", pouch, POUCH, HeldObjEvents.Op5(slot, InvObj(POUCH, 1), type, f.player.inv))
     }
 
     private fun confirm(f: HunterFixture) {

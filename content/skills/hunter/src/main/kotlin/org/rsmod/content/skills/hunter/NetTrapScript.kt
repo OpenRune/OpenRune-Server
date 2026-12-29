@@ -315,7 +315,7 @@ constructor(
                 State.Catching -> if (age >= SETTLE_TICKS) {
                     trap.treeLoc = replaceCaught(trap, trap.def.full)
                     // UNVERIFIED: the timer over a full net (Leagues captures only)
-                    HunterTrapScript.overlayTimer(this, trap.treeLoc!!, HunterTrapScript.FULL_COLOUR, FULL_TIMER_TICKS)
+                    HunterTrapScript.overlayTimer(this, trap.treeLoc!!, HunterTrapScript.FULL_COLOUR, HunterTrapScript.COLLAPSE_TICKS)
                     enter(trap, State.Full)
                 }
                 State.Failing -> if (age >= SETTLE_TICKS) toReset(trap)
@@ -418,7 +418,7 @@ constructor(
     private fun Player.collapse(trap: NetTrap) {
         clear(trap)
         // UNVERIFIED: a collapsed net trap lies where the net was, for its owner alone (Leagues captures only)
-        objRepo.add(NET_TRAP, trap.net, OBJ_DURATION, receiver = this, reveal = OBJ_DURATION)
+        lay(trap.net)
         // UNVERIFIED: the line (Leagues captures only)
         mes("The net trap that you set has collapsed.", ChatType.Spam)
     }
@@ -427,9 +427,15 @@ constructor(
         for (trap in traps.values.filter { it.owner == uid }) {
             clear(trap)
             if (trap.state != State.Setting) {
-                objRepo.add(NET_TRAP, trap.net, OBJ_DURATION, receiver = this, reveal = OBJ_DURATION)
+                lay(trap.net)
             }
         }
+    }
+
+    private fun Player.lay(net: CoordGrid) {
+        // UNVERIFIED: the ticks on the ground (Leagues captures only; the wiki has about a minute)
+        val ticks = HunterTrapScript.OBJ_DURATION
+        objRepo.add(NET_TRAP, net, ticks, receiver = this, reveal = ticks)
     }
 
     private fun enter(trap: NetTrap, state: State) {
@@ -542,7 +548,6 @@ constructor(
         const val HUNTER = "stat.hunter"
         const val TIMER = "timer.hunter_net_traps"
         private val RULES = HunterNetTrapRow.getRow("dbrow.hunter_net_trap")
-        val FULL_TIMER_TICKS: Int = RULES.fullTicks
 
         // UNVERIFIED: the tick (Leagues captures only)
         const val STEP_OFF_TICKS = 1
@@ -579,6 +584,5 @@ constructor(
 
         // UNVERIFIED: 6 ticks for each salamander (recorded for the orange one alone)
         const val RESPAWN_TICKS = 6
-        val OBJ_DURATION: Int = RULES.objDuration
     }
 }

@@ -1,9 +1,11 @@
 package org.rsmod.content.skills.hunter
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.VarBitType
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
+import dev.openrune.types.ObjectServerType
 import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -75,8 +77,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val creatures: List<Creature> = HunterPitfallsRow.all().map(::Creature)
-    private val pits: List<Pit> =
-        RULES.pitLocsGamevals.zip(RULES.pitVarbits).mapIndexed { index, (loc, varbit) -> pit(index, loc, varbit) }
+    private val pits: List<Pit> = RULES.pitLocs.mapIndexed(::pit)
     private val hunts = HashMap<PlayerUid, Hunt>()
     private val lastLeapt = HashMap<NpcUid, Int>()
 
@@ -100,17 +101,17 @@ constructor(
         onPlayerLogout { hunts.remove(player.uid)?.let { release(it) } }
     }
 
-    private fun pit(index: Int, loc: String, varbit: String): Pit {
-        val type = ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC))
-        val full = type?.transforms?.getOrNull(STATE_FULL)
+    private fun pit(index: Int, loc: ObjectServerType): Pit {
+        val varbit = checkNotNull(ServerCacheManager.getVarbit(loc.multiVarBit)) { "${loc.internalName} has no varbit" }
+        val full = loc.transforms?.getOrNull(STATE_FULL)
         val kinds = creatures.filter { full != null && full in it.fullLocIds }
-        return Pit(index, loc, varbit, kinds)
+        return Pit(index, loc.internalName, varbit, kinds)
     }
 
     private fun hunt(player: Player): Hunt = hunts.getOrPut(player.uid) { Hunt() }
 
     private suspend fun ProtectedAccess.trap(pit: Pit, bound: BoundLocInfo) {
-        if (vars[pit.varbit] != STATE_EMPTY) return
+        if (player.vars[pit.varbit] != STATE_EMPTY) return
         val level = pit.kinds.minOfOrNull { it.level } ?: return
         if (stat(HUNTER) < level) {
             // UNVERIFIED: the wording (guess)
@@ -138,14 +139,14 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.jump(pit: Pit, bound: BoundLocInfo) {
-        if (vars[pit.varbit] != STATE_SPIKED) return
+        if (player.vars[pit.varbit] != STATE_SPIKED) return
         if (jumpPath(bound.coords, player.coords) == null) {
             val side = sideTiles(bound.coords).minByOrNull { distance(it, player.coords) } ?: return
             if (!walkOnto(side)) return
         }
         player.faceSquare(bound.coords, PIT_SIZE, PIT_SIZE)
         arriveDelay()
-        if (vars[pit.varbit] != STATE_SPIKED) return
+        if (player.vars[pit.varbit] != STATE_SPIKED) return
         val (start, dest, dir) = jumpPath(bound.coords, player.coords) ?: return
         if (player.coords != start) return
         faceSquare(dest)
@@ -163,13 +164,13 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.dismantle(pit: Pit) {
-        val state = vars[pit.varbit]
+        val state = player.vars[pit.varbit]
         if (state == STATE_SPIKED) {
             // UNVERIFIED: a pit that caught nothing is dismantled with the animation of a full one (guess)
             anim(SET_SEQ)
             // UNVERIFIED: and in the tick of a full one (guess)
             delay(1)
-            if (vars[pit.varbit] != STATE_SPIKED) return
+            if (player.vars[pit.varbit] != STATE_SPIKED) return
             hunt(player).pits.remove(pit.index)?.let { player.setPit(pit, it.coords, STATE_EMPTY) }
             // UNVERIFIED: the line for a pit that caught nothing (guess)
             mes("You dismantle the trap.", ChatType.Spam)
@@ -191,7 +192,7 @@ constructor(
         // UNVERIFIED: the tick (Leagues captures only)
         delay(1)
         val pits = hunt(player).pits
-        if (pits[pit.index] !== timer || vars[pit.varbit] != state || !hasRoomForHunted(loot)) return
+        if (pits[pit.index] !== timer || player.vars[pit.varbit] != state || !hasRoomForHunted(loot)) return
         val next = timer.next
         if (next == null) {
             player.setPit(pit, timer.coords, STATE_EMPTY)
@@ -562,7 +563,7 @@ constructor(
         }
     }
 
-    internal class Pit(val index: Int, val loc: String, val varbit: String, val kinds: List<Creature>)
+    internal class Pit(val index: Int, val loc: String, val varbit: VarBitType, val kinds: List<Creature>)
 
     internal class Creature(row: HunterPitfallsRow) {
         val name: String = row.name
