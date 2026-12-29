@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -14,9 +15,15 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
+import org.rsmod.api.player.vars.intVarBit
+import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.content.skills.hunter.HunterPouch.Companion.pouchHunted
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.placeholder
 import org.rsmod.map.CoordGrid
+
+private var Player.bankMainTab by intVarBit("varbit.bank_tab_main")
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -67,18 +74,86 @@ class HunterPouchTest {
         assertEquals(5L, f.total(MEAT))
     }
 
-    @Test
-    fun `a bank at the stack limit keeps the pouch contents`() {
+    private fun emptyIntoBank(f: HunterFixture) {
+        val method = script.javaClass.declaredMethods.single { it.name == "emptyIntoBank" }
+        method.isAccessible = true
+        method.invoke(script, f.player, pouch)
+    }
+
+    private fun withMeats(capacity: Int, vararg meats: String): HunterFixture {
         val f = HunterFixture()
+        f.player.bankCapacity = capacity
         f.player.inv[0] = InvObj(POUCH, 1)
-        for (slot in 1..3) f.player.inv[slot] = InvObj(MEAT, 1)
+        meats.forEachIndexed { i, meat -> f.player.inv[i + 1] = InvObj(meat, 1) }
         f.call(script, "fill", pouch)
-        f.bank[0] = InvObj(MEAT, Int.MAX_VALUE - 1)
-        val emptyIntoBank = script.javaClass.declaredMethods.single { it.name == "emptyIntoBank" }
-        emptyIntoBank.isAccessible = true
-        repeat(2) { emptyIntoBank.invoke(script, f.player, pouch) }
-        assertEquals(Int.MAX_VALUE.toLong() - 1 + 3, f.total(MEAT))
-        assertEquals(3, pouch.stored(f.player) + f.bank.count(MEAT) - (Int.MAX_VALUE - 1))
+        assertEquals(meats.size, pouch.stored(f.player))
+        return f
+    }
+
+    @Test
+    fun `a bank stack takes all of the meat or none`() {
+        val f = withMeats(BANK_SIZE, MEAT, MEAT, MEAT)
+        f.bank[0] = InvObj(MEAT, Int.MAX_VALUE - 2)
+        repeat(2) { emptyIntoBank(f) }
+        assertEquals(3, pouch.stored(f.player))
+        assertEquals(Int.MAX_VALUE - 2, f.bank.count(MEAT))
+        f.bank[0] = InvObj(MEAT, Int.MAX_VALUE - 3)
+        repeat(2) { emptyIntoBank(f) }
+        assertEquals(0, pouch.stored(f.player))
+        assertEquals(Int.MAX_VALUE, f.bank.count(MEAT))
+    }
+
+    @Test
+    fun `each new kind grows the bank's main tab and leaves room for the next`() {
+        val f = withMeats(BANK_SIZE, MEAT, OTHER_MEAT)
+        repeat(2) { emptyIntoBank(f) }
+        assertEquals(2, f.player.bankMainTab)
+        f.player.inv[1] = InvObj(THIRD_MEAT, 1)
+        f.call(script, "fill", pouch)
+        emptyIntoBank(f)
+        assertEquals(3, f.player.bankMainTab)
+        assertEquals(0, pouch.stored(f.player))
+        for (meat in listOf(MEAT, OTHER_MEAT, THIRD_MEAT)) {
+            assertEquals(1, f.bank.count(meat))
+            assertEquals(1L, f.total(meat))
+        }
+    }
+
+    @Test
+    fun `a full bank keeps the meat in the pouch and says so`() {
+        val f = withMeats(0, MEAT, OTHER_MEAT)
+        repeat(2) { emptyIntoBank(f) }
+        assertEquals(2, pouch.stored(f.player))
+        assertEquals(1L, f.total(MEAT))
+        assertEquals(1L, f.total(OTHER_MEAT))
+        assertTrue("enough space in your bank" in f.output())
+        assertFalse("You deposit" in f.output())
+    }
+
+    @Test
+    fun `a bank with one place takes one kind and leaves the other in the pouch`() {
+        val f = withMeats(1, MEAT, OTHER_MEAT)
+        repeat(2) { emptyIntoBank(f) }
+        assertEquals(1, f.bank.count(MEAT))
+        assertEquals(0, f.bank.count(OTHER_MEAT))
+        assertEquals(1, pouch.stored(f.player))
+        assertEquals(1L, f.total(MEAT))
+        assertEquals(1L, f.total(OTHER_MEAT))
+        assertFalse("You deposit" in f.output())
+    }
+
+    @Test
+    fun `a full bank still takes a kind it has or keeps a placeholder of`() {
+        val f = withMeats(2, MEAT, MEAT, OTHER_MEAT)
+        f.bank[0] = InvObj(MEAT, 5)
+        f.bank[1] = InvObj(placeholder(checkNotNull(ServerCacheManager.getItem(OTHER_MEAT.asRSCM()))).internalName, 0)
+        f.player.bankMainTab = 2
+        emptyIntoBank(f)
+        assertEquals(InvObj(MEAT, 7), f.bank[0])
+        assertEquals(InvObj(OTHER_MEAT, 1), f.bank[1])
+        assertEquals(2, f.player.bankMainTab)
+        assertEquals(0, pouch.stored(f.player))
+        assertEquals(7L, f.total(MEAT))
     }
 
     @Test
@@ -142,6 +217,9 @@ class HunterPouchTest {
         private const val POUCH = "obj.hg_meatpouch_small_open"
         private const val CLOSED_POUCH = "obj.hg_meatpouch_small"
         private const val MEAT = "obj.huntingbeast_wild_meat"
+        private const val OTHER_MEAT = "obj.huntingbeast_barbed_meat"
+        private const val THIRD_MEAT = "obj.hunting_larupia_meat"
+        private const val BANK_SIZE = 800
         private val GUILD_TOP_FLOOR = CoordGrid(1556, 3036, 1)
 
         @JvmStatic
