@@ -82,7 +82,7 @@ constructor(
             when {
                 carried != null -> build(space, carried)
                 !buildFromLogs(space) ->
-                    // UNVERIFIED: the refusal's words on a normal world (Leagues V capture)
+                    // UNVERIFIED: the refusal's words, also where logs or tools are lacking (Leagues V capture)
                     mes("You do not have a birdhouse with the required hunter level to build here.")
             }
             return
@@ -102,6 +102,7 @@ constructor(
         when (choice) {
             // UNVERIFIED: that this opens the box of the Seeds option (guess)
             1 -> checkSeeds(space)
+            // UNVERIFIED: that the two dismantle options do what Empty and Reset do (guess from their names)
             2 -> op3(space)
             3 -> reset(space)
         }
@@ -130,13 +131,16 @@ constructor(
     private suspend fun ProtectedAccess.useOn(space: Space, obj: ItemServerType) {
         val tier = tiers.firstOrNull { it.item.id == obj.id }
         when {
+            // UNVERIFIED: a house used on a space is placed as Build places it (guess)
             tier != null && state(player, space) == 0 -> build(space, tier)
             obj.id in seedWeights -> addSeeds(space, obj)
+            // UNVERIFIED: the reply to any other item, or to a house used on a taken space (guess)
             else -> mes("Nothing interesting happens.")
         }
     }
 
     private fun ProtectedAccess.carriedHouse(): BirdhouseTypesRow? =
+        // UNVERIFIED: of several carried houses the highest the level allows is placed (guess)
         tiers.lastOrNull { it.item.internalName in inv && stat(HUNTER) >= it.hunterLevel }
 
     internal fun ProtectedAccess.build(space: Space, tier: BirdhouseTypesRow) {
@@ -180,7 +184,7 @@ constructor(
         anim(PICKUP_SEQ)
         soundSynth(PLACE_SYNTH)
         if (held < rules.seedsNeeded) {
-            // UNVERIFIED: a partly filled house is the second of its tier's three locs (cache only)
+            // UNVERIFIED: a partly filled house is its tier's second loc, and nothing is said (cache only)
             setState(player, space, house.tier.bareState + PARTLY_SEEDED)
             return
         }
@@ -193,6 +197,7 @@ constructor(
     private fun ProtectedAccess.seedsToAdd(space: Space, used: ItemServerType): Int {
         val missing = rules.seedsNeeded - player.vars[space.seedsVarp]
         val weight = seedWeights.getValue(used.id)
+        // UNVERIFIED: a high level seed is taken where only one low level seed is missing (guess)
         return minOf(inv.count(used.internalName), (missing + weight - 1) / weight)
     }
 
@@ -218,6 +223,7 @@ constructor(
 
     internal fun ProtectedAccess.dismantle(space: Space) {
         if (state(player, space) == 0) return
+        // UNVERIFIED: no animation or sound, and no warning for a house that is not filled (guess)
         clear(player, space)
         // UNVERIFIED: a clockwork that does not fit falls to the ground (guess)
         invAddOrDrop(objRepo, CraftingConstants.CLOCKWORK)
@@ -257,11 +263,13 @@ constructor(
         for (nest in nests) {
             val trail = clues[nest]?.first
             if (trail != null && scrollBoxes) {
+                // UNVERIFIED: the same for a beginner, easy or medium box (captures show only hard and elite)
                 val box = trail.boxObj.internalName
                 invAddOrDrop(objRepo, box)
                 invAddOrDrop(objRepo, EMPTY_NEST)
                 repeat(2) { tracked += box to 1 }
             } else {
+                // UNVERIFIED: a clue nest goes to the inventory and the loot tracker as other nests do (guess)
                 invAddOrDrop(objRepo, nest)
                 tracked += nest to 1
             }
@@ -292,6 +300,7 @@ constructor(
     }
 
     private fun receivesBox(player: Player, tier: TrailTierRow): Boolean =
+        // UNVERIFIED: a hard or elite clue missed at its limit is told too (captures show the other three)
         ClueScrollDrops.resolve(player, ClueTier.entries.first { it.difficulty == tier.difficulty }) != null
 
     private fun clueRate(player: Player, tier: TrailTierRow, rate: Int): Int =
@@ -319,6 +328,7 @@ constructor(
             return
         }
         // UNVERIFIED: building from logs starts one tick after the emptying (guess from the wiki)
+        // UNVERIFIED: nothing is said when a tool or a level is lacking (guess)
         buildFromLogs(space)
     }
 
@@ -331,6 +341,7 @@ constructor(
             }
         if (buildable.isEmpty() || !canCraft()) return false
         val tier = if (buildable.size == 1) buildable.single() else chooseLogs(buildable) ?: return true
+        // UNVERIFIED: the Imcando hammer's animation (cache name only)
         anim(if (holdsImcandoHammer()) CraftingConstants.ANIM_BIRDHOUSE_IMCANDO else CraftingConstants.ANIM_BIRDHOUSE)
         soundSynth(MAKE_SYNTH)
         delay(2)
@@ -362,7 +373,7 @@ constructor(
 
     private suspend fun ProtectedAccess.chooseLogs(tiers: List<BirdhouseTypesRow>): BirdhouseTypesRow? {
         val options = tiers.reversed()
-        // UNVERIFIED: menu title (guess)
+        // UNVERIFIED: menu title, its order, and that only logs the levels allow are listed (guess)
         return options.getOrNull(menu("Select logs", hotkeys = true, choices = options.map { it.logs.name }))
     }
 

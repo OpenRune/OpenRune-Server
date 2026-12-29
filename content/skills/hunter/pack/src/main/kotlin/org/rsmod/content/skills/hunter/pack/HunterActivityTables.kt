@@ -72,6 +72,7 @@ object HunterActivityTables {
 
             row("dbrow.hunter_bird_house") {
                 column(0, 10)
+                // UNVERIFIED: a house is full after exactly 50 minutes (the wiki says about 50)
                 column(1, 50)
                 column(2, 10)
                 column(3, 5)
