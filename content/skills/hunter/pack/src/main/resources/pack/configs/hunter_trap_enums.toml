@@ -17,6 +17,7 @@ keyType = "AREA"
 valueType = "STRING"
 
 [enum.values]
+# UNVERIFIED: that these lines and the one for indoors refuse the snares too (guess; the wiki has them for box traps)
 "area.hunter_trap_blast_furnace" = "The foreman won't be happy if you set up a trap here."
 "area.hunter_trap_dwarves" = "The dwarves won't be happy if you set up a trap here."
 "area.hunter_trap_wintertodt" = "Ignisia won't be happy if you setup a trap here."

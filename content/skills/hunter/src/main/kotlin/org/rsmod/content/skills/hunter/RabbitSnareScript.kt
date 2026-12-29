@@ -78,6 +78,7 @@ constructor(
         if (snare == null || kind == null) return
         delay((travelCycles + 29) / 30)
         val creature = kind.creatures.firstOrNull() ?: return
+        // UNVERIFIED: which of its two locs shows the catch, and that it makes no sound (guess)
         val mirrored = end.x < start.x || end.z < start.z
         if (!traps.catchWithoutLure(snare, creature, creature.trappingLocs[if (mirrored) 1 else 0])) return
         // UNVERIFIED: which of the three capture animations plays (guess: any)

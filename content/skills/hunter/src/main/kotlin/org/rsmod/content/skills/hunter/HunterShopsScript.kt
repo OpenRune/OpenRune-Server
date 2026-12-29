@@ -32,6 +32,7 @@ class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginSc
     private fun openStrom(player: Player, npc: Npc) =
         shops.open(player, npc, "Elder Strom's Hunting Stall", "inv.great_conch_hunter_shop")
 
+    // UNVERIFIED: the expressions of both dialogues (guess)
     private suspend fun Dialogue.strom(npc: Npc) {
         chatNpc(neutral, "Human. Do you wish to hunt? If so, I have supplies for you.")
         if (!choice2("Let's see what you have.", true, "I'm good, thanks.", false)) {

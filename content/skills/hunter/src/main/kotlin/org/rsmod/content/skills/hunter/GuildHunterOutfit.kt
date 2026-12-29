@@ -15,6 +15,7 @@ object GuildHunterOutfit {
     internal fun catchBonusTenths(player: Player): Int {
         val worn = PIECES.filter { (obj, _) -> obj in player.worn }
         if (worn.isEmpty()) return 0
+        // UNVERIFIED: the set's bonus with one piece worn and all owned (the wiki says it of rumours alone)
         val set = if (PIECES.all { (obj, _) -> owns(player, obj) }) SET_BONUS else 0
         return worn.sumOf { it.second } + set
     }

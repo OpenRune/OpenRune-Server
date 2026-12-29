@@ -98,6 +98,7 @@ constructor(
         limits.register { player -> trapsOf(player).size }
         for (kind in kinds) {
             onOpHeld1(kind.item) { lay(kind, null) }
+            // UNVERIFIED: a bird snare laid from the ground (Leagues captures only), and a rabbit snare (guess)
             onOpObj4(kind.itemType) { if (it.obj.coords == player.coords) lay(kind, it.obj) }
             onOpLoc1(kind.setLoc) { dismantle(it.loc.coords) }
             onOpLoc2(kind.setLoc) { investigate(it.loc.coords) }
@@ -142,6 +143,7 @@ constructor(
             mes(refusal)
             return
         }
+        // UNVERIFIED: the line for a box trap or a rabbit snare, and where other scenery is in the way (guess: a bird snare's on a trap)
         if (
             traps.containsKey(tile) ||
                 locRepo.findAll(tile).any { it.shape != LocShape.GroundDecor }
@@ -162,6 +164,7 @@ constructor(
         if (traps.containsKey(tile) || !objRepo.del(laid, Int.MAX_VALUE)) return
         anim(LAY_SEQ)
         val loc = placeLoc(tile, kind.setLoc)
+        // UNVERIFIED: one salt a trap, taken as it stands (guess)
         val salted = invDel(inv, ANTI_ODOUR_SALT).success
         val trap = Trap(player.uid, kind, tile, loc, TrapState.Set, null, clock.cycle, smoked = salted)
         traps[tile] = trap
@@ -169,6 +172,7 @@ constructor(
         player.softTimer(TIMER, 1)
     }
 
+    // UNVERIFIED: a box trap that is still set (Leagues captures only)
     private suspend fun ProtectedAccess.dismantle(coords: CoordGrid) {
         val trap = ownTrap(coords) ?: return
         if (trap.state != TrapState.Set && trap.state != TrapState.Broken) return
@@ -208,7 +212,7 @@ constructor(
         mes("You use the smoke from the torch to remove your scent from the trap.", ChatType.Spam)
     }
 
-    // UNVERIFIED: the wording and animation of baiting a trap (guess)
+    // UNVERIFIED: the wording and animation of baiting a trap, and the bowl given back (guess)
     private fun ProtectedAccess.bait(coords: CoordGrid, bait: String, leftover: String?) {
         val trap = ownTrap(coords) ?: return
         if (trap.state != TrapState.Set) return
@@ -259,6 +263,7 @@ constructor(
             .success
     }
 
+    // UNVERIFIED: a full bird snare and any rabbit snare (guess: as a broken bird snare)
     private suspend fun ProtectedAccess.reset(coords: CoordGrid) {
         val trap = ownTrap(coords) ?: return
         when (trap.state) {
@@ -435,7 +440,6 @@ constructor(
     private fun leaveSnare(npc: Npc, from: CoordGrid) {
         val dx = from.x - npc.coords.x
         val dz = from.z - npc.coords.z
-        // UNVERIFIED: west mirrors the recorded east (the one miss seen from there went north)
         val (x, z) = if (abs(dx) > abs(dz)) dx.sign to 0 else 0 to if (dz < 0) -1 else 1
         // UNVERIFIED: a blocked tile sends the bird to the opposite one (guess)
         val tile = listOf(npc.coords.translate(x, z), npc.coords.translate(-x, -z)).firstOrNull { !collision.isWalkBlocked(it) }
@@ -497,6 +501,7 @@ constructor(
         if (trap.kind.overlay) overlayTimer(this, trap.loc, colour)
     }
 
+    // UNVERIFIED: a box trap's item on the ground, its owner's alone for 100 ticks (Leagues captures only)
     private fun Player.collapse(trap: Trap) {
         removeTrap(trap)
         objRepo.add(trap.kind.item, trap.coords, OBJ_DURATION, receiver = this, reveal = OBJ_DURATION)
@@ -519,6 +524,7 @@ constructor(
     private fun placeLoc(coords: CoordGrid, internal: String): LocInfo =
         locRepo.add(coords, internal, Int.MAX_VALUE, LocAngle.East, LocShape.CentrepieceStraight)
 
+    // UNVERIFIED: a box trap's step east, and any trap's south, then north, where the tiles before are blocked (guess)
     private fun stepOffTile(from: CoordGrid): CoordGrid? =
         listOf(from.translate(-1, 0), from.translate(1, 0), from.translate(0, -1), from.translate(0, 1))
             .firstOrNull { !collision.isWalkBlocked(it) && !traps.containsKey(it) }
@@ -666,7 +672,7 @@ constructor(
         val item: String = itemType.internalName
         val failTicks: Int = if (snare) 1 else SETTLE_TICKS
 
-        // UNVERIFIED: a broken box trap's 100 ticks (Leagues capture only, one case)
+        // UNVERIFIED: a box trap's 100 ticks once broken or full (Leagues captures only)
         val brokenTicks: Int = if (snare) COLLAPSE_TICKS - failTicks else COLLAPSE_TICKS
         val trappingSynth: String = if (snare) SNARE_TRAPPING_SYNTH else BOX_TRAPPING_SYNTH
 
