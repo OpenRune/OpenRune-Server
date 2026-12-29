@@ -40,12 +40,14 @@ constructor(
             return
         }
         if (inv.freeSpace() == 0) {
+            // UNVERIFIED: the message with no free slot for the kit (guess).
             mes("You don't have enough inventory space.")
             return
         }
         if (runes.attemptCast(player, spell).isFailure()) return
         anim(CAST_SEQ)
         spotanim(CAST_SPOTANIM, height = CAST_SPOTANIM_HEIGHT)
+        // UNVERIFIED: the sound of the cast (Leagues capture only).
         soundSynth(CAST_SYNTH)
         statAdvance(MAGIC, spell.castXp)
         invAdd(inv, KIT)
@@ -57,6 +59,7 @@ constructor(
             mes("Some forms of Hunter gear are not appreciated by the monks.")
             return
         }
+        // UNVERIFIED: 8 free slots to open the kit, and the message (guess).
         if (inv.freeSpace() < contents.size - 1) {
             mes("You need ${contents.size - 1} free inventory spaces to open the kit.")
             return
@@ -68,6 +71,7 @@ constructor(
                 for (item in contents) add(target, item.asRSCM(RSCMType.OBJ), 1)
             }
         if (opened.failure) return
+        // UNVERIFIED: the sound of opening the kit (Leagues capture only).
         soundSynth(OPEN_SYNTH)
     }
 

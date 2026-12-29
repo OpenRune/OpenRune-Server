@@ -31,6 +31,7 @@ object SkillcapeTeleportTable {
     private const val MAX_CAPE_SKILL_TELEPORTS = 9
     private const val HUNTER_AREA_LIMIT = 5
     private const val GUILD_UNLOCK = "varbit.hunter_cape_guild_unlocked"
+    // UNVERIFIED: the message before the cape is enhanced (guess).
     private const val GUILD_LOCKED = "Your cape cannot take you there yet."
 
     private val STRENGTH = listOf("obj.skillcape_strength", "obj.skillcape_strength_trimmed")

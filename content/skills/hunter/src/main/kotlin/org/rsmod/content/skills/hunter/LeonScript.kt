@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
+import org.rsmod.api.table.fletching.FletchingGemTipsRow
 import org.rsmod.api.table.hunter.HunterLeonBoltsRow
 import org.rsmod.content.skills.Material
 import org.rsmod.content.skills.SkillMultiConfig
@@ -23,7 +24,18 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+internal class LeonBolts(row: HunterLeonBoltsRow) {
+    private val recipe = FletchingGemTipsRow.getRow(row.recipe.rowId)
+    val spike = recipe.input
+    val bolts = recipe.output
+    val count = recipe.outputAmount
+    val fee = row.fee
+    val label = row.label
+}
+
 class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() {
+    internal val bolts = HunterLeonBoltsRow.all().map(::LeonBolts).sortedBy { it.fee }
+
     override fun ScriptContext.startup() {
         onOpNpc1(LEON) { startDialogue(it.npc) { leon(it.npc) } }
         onOpNpc3(LEON) { openShop(it.npc) }
@@ -197,7 +209,7 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
 
     private suspend fun ProtectedAccess.ammo() {
         val entries =
-            HunterLeonBoltsRow.all().sortedBy { it.fee }.map {
+            bolts.map {
                 SkillMultiEntry(
                     internal = it.bolts.internalName,
                     materials = listOf(Material(it.spike.internalName), Material(COINS, it.fee)),
@@ -211,12 +223,12 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
                 maxCountProvider = { inv, entry -> maxOf(1, entry.maxCount(inv)) },
             )
         openSkillMulti(config) { selection ->
-            val bolt = HunterLeonBoltsRow.all().first { it.bolts.internalName == selection.entry.internal }
+            val bolt = bolts.first { it.bolts.internalName == selection.entry.internal }
             make(bolt, selection.amount)
         }
     }
 
-    private suspend fun ProtectedAccess.make(bolt: HunterLeonBoltsRow, amount: Int) {
+    private suspend fun ProtectedAccess.make(bolt: LeonBolts, amount: Int) {
         val spike = bolt.spike.name.lowercase()
         val bolts = bolt.bolts.name.lowercase()
         val count = minOf(amount, inv.count(bolt.spike.internalName), inv.count(COINS) / bolt.fee)
@@ -236,11 +248,13 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
                 add(target, bolt.bolts.id, count * bolt.count)
             }
         if (made.failure) {
+            // UNVERIFIED: the message when the bolts do not fit (guess).
             mes("You don't have enough inventory space.")
             return
         }
         objbox(
             bolt.bolts.internalName,
+            // UNVERIFIED: one spike and one batch are named however many are made (guess).
             "You hand the weapon designer one ${spike.replace("kebbit ", "")} and ${bolt.fee} " +
                 "coins. In return he presents you with ${bolt.count} ${bolts.replace("kebbit ", "")}.",
         )

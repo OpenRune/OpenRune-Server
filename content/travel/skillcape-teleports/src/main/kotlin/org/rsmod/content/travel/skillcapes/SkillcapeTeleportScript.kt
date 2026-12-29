@@ -125,12 +125,14 @@ class SkillcapeTeleportScript @Inject constructor(private val caster: ItemTelepo
     }
 
     private fun ProtectedAccess.hasTeleportsLeft(limit: Int): Boolean {
+        // UNVERIFIED: the reset at midnight in the time zone of the server (guess).
         val today = runeday()
         if (player.hunterTeleportDay != today) {
             player.hunterTeleportDay = today
             player.hunterTeleports = 0
         }
         if (player.hunterTeleports < limit) return true
+        // UNVERIFIED: the message when none are left (guess).
         mes("You have 0 teleports remaining today.")
         return false
     }

@@ -55,12 +55,14 @@ class HunterFurClothingScript : PluginScript() {
     }
 
     private fun ProtectedAccess.value(garment: FurGarment) {
+        // UNVERIFIED: the Value message (guess).
         mes("${garment.obj.name}: costs ${garment.fee} coins and ${garment.price()}.")
     }
 
     private fun ProtectedAccess.make(garment: FurGarment, amount: Int) {
         repeat(amount) { made ->
             if (!trade(garment)) {
+                // UNVERIFIED: the refusal message (guess).
                 if (made == 0) mes("You need ${garment.price()} and ${garment.fee} coins for that.")
                 return
             }
@@ -77,6 +79,7 @@ class HunterFurClothingScript : PluginScript() {
                 val target = select(inv)
                 delete(target, COINS.asRSCM(RSCMType.OBJ), garment.fee)
                 delete(target, fur.id, garment.count)
+                // UNVERIFIED: the garment in the fur's slot, and no message (Leagues capture only).
                 add(target, garment.obj.id, 1, slot = slot)
             }
             .success

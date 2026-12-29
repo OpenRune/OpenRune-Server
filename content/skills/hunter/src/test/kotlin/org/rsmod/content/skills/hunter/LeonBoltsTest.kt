@@ -7,14 +7,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
-import org.rsmod.api.table.hunter.HunterLeonBoltsRow
 import org.rsmod.game.inv.InvObj
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class LeonBoltsTest {
     private val leon = LeonScript(mockk(relaxed = true))
-    private val kebbit by lazy { HunterLeonBoltsRow.all().first { it.spike.internalName == SPIKE } }
+    private val kebbit = leon.bolts.first { it.spike.internalName == SPIKE }
 
     @Test
     fun `bolts are made once per spike and every total adds up`() {

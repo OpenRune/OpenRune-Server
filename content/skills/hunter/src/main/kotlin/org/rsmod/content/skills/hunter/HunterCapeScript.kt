@@ -41,6 +41,7 @@ class HunterCapeScript : PluginScript() {
             player.metApatura = true
             chatNpc(happy, "Well, I'm Apatura. Let me welcome you to our small corner of Varlamore.")
         } else {
+            // UNVERIFIED: the greeting once met (Leagues capture only).
             chatNpc(neutral, "Nilsal, hunter.")
             chatPlayer(neutral, "Nilsal, Apatura.")
         }

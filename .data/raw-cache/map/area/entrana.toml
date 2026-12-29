@@ -4,4 +4,5 @@ area_id = "area.entrana"
 levels = [0, 1, 2, 3]
 
 [[area.polygons]]
+# UNVERIFIED: the outline inside which a Hunter kit stays shut (guess).
 vertices = [[2752, 3328], [2879, 3328], [2879, 3391], [2752, 3391]]
