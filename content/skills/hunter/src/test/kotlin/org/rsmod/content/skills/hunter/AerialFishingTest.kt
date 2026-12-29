@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
@@ -179,6 +181,22 @@ class AerialFishingTest {
         repeat(20) { catchFish() }
         val held = fishes.sumOf { f.total(it) }
         assertTrue(held in 0L..1L)
+    }
+
+    @Test
+    fun `a fish eaten as caught or lost to a full inventory gives nothing to store`() {
+        levels()
+        val counts = mutableListOf<Int>()
+        f.events.subscribeUnbound(SkillingActionCompleteEvent::class.java) {
+            (context as? SkillingActionContext.Product)?.let { counts += it.count }
+        }
+        VarPlayerIntMapSetter.set(f.player, AerialFishingScript.WHOLE_FISH_TOGGLE, 1)
+        repeat(20) { catchFish() }
+        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
+        f.fill()
+        repeat(20) { catchFish() }
+        assertEquals(List(40) { 0 }, counts)
+        assertEquals(0L, fishes.sumOf { f.total(it) })
     }
 
     @Test

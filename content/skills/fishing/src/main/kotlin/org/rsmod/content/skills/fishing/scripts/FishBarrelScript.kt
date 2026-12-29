@@ -23,6 +23,7 @@ import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.table.fishing.FishingSpotRow
+import org.rsmod.api.table.hunter.HunterAerialFishRow
 import org.rsmod.content.interfaces.bank.bankAdd
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -33,6 +34,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
     private val rawFish: Set<String> by lazy {
         FishingSpotRow.all().mapTo(mutableSetOf()) { RSCM.getReverseMapping(RSCMType.OBJ, it.fish.id) }
             .apply { add("obj.tbwt_raw_karambwan") }
+            .apply { HunterAerialFishRow.all().mapTo(this) { it.fish.internalName } }
     }
 
     override fun ScriptContext.startup() {
@@ -201,7 +203,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         val store = player.attr.getOrPut(FISH_BARREL_ATTR) { mutableMapOf() }
         if (store.values.sum() >= CAPACITY) return
         if (item !in rawFish) return
-        player.invDel(player.inv, item, 1)
+        if (player.invDel(player.inv, item, 1).failure) return
         store[item] = (store[item] ?: 0) + 1
     }
 

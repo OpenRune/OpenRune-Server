@@ -8,6 +8,9 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.fishing.scripts.FishBarrelScript
@@ -48,6 +51,39 @@ class FishingContainerConservationTest {
 
             assertEquals(1, player.inv.count(SHARK))
             assertEquals(0, stored())
+        }
+
+    @Test
+    fun GameTestState.`an aerial fish is stored once a catch, and never when it is gone or lost`() =
+        runGameTest(FishBarrelScript::class) {
+            player.clearInv()
+            player.inv[0] = InvObj(BARREL, 1)
+            player.inv[1] = InvObj(EEL, 1)
+
+            completeCatch(EEL, count = 0)
+            assertEquals(0, storedOf(EEL))
+            assertEquals(1, player.inv.count(EEL))
+
+            repeat(2) { completeCatch(EEL, count = 1) }
+            assertEquals(1, storedOf(EEL))
+            assertEquals(0, player.inv.count(EEL))
+        }
+
+    @Test
+    fun GameTestState.`an aerial fish stays in the inventory when the barrel is full`() =
+        runGameTest(FishBarrelScript::class) {
+            seedBarrel(28)
+            player.clearInv()
+            player.inv[0] = InvObj(BARREL, 1)
+            player.inv[1] = InvObj(EEL, 1)
+
+            completeCatch(EEL, count = 1)
+            player.withProtectedAccess { opHeld1(0) }
+            advance()
+
+            assertEquals(28, stored())
+            assertEquals(0, storedOf(EEL))
+            assertEquals(1, player.inv.count(EEL))
         }
 
     @Test
@@ -245,6 +281,19 @@ class FishingContainerConservationTest {
         check(stored() == count) { "Barrel seeded with ${stored()} instead of $count." }
     }
 
+    private fun GameTestScope.completeCatch(obj: String, count: Int) {
+        val type = checkNotNull(ServerCacheManager.getItem(obj))
+        val product =
+            SkillingActionContext.Product(
+                skill = "stat.fishing",
+                item = obj,
+                count = count,
+                experienceGranted = 0.0,
+                source = SkillingProductSource.Fishing(type),
+            )
+        eventBus.publish(SkillingActionCompleteEvent(player, product))
+    }
+
     private fun GameTestScope.stored(): Int =
         player.attr.getOrPut(BARREL_ATTR) { mutableMapOf() }[SHARK] ?: 0
 
@@ -312,6 +361,7 @@ class FishingContainerConservationTest {
         const val BARREL = "obj.fish_barrel_open"
         const val SHARK = "obj.raw_shark"
         const val TUNA = "obj.raw_tuna"
+        const val EEL = "obj.aerial_fishing_mottled_eel"
         const val BAIT = "obj.fishing_bait"
         const val FEATHER = "obj.feather"
         const val HARPOON = "obj.harpoon"

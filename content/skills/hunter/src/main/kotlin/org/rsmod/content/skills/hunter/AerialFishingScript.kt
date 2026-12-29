@@ -18,7 +18,10 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.PlayerShopEvents
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.events.skilling.SkillingProduct
+import org.rsmod.api.player.events.skilling.SkillingProductPrepareEvent
 import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
@@ -487,24 +490,25 @@ constructor(
         val caught = if (tench) GOLDEN_TENCH else fish.fish.internalName
         val flakes = SPIRIT_FLAKES in inv && inv.freeSpace() >= 2
         val fishingXp = fish.fishingXpTenths / 10.0 * xpMods.get(player, FISHING)
-        val award =
-            awardSkillingProduct(
-                SkillingProduct(
-                    player = player,
-                    skill = FISHING,
-                    item = caught,
-                    experience = fishingXp,
-                    source = SkillingProductSource.Fishing(type),
-                )
+        val product =
+            SkillingProduct(
+                player = player,
+                skill = FISHING,
+                item = caught,
+                experience = fishingXp,
+                source = SkillingProductSource.Fishing(type),
             )
-        var kept = if (tench) 1 else 0
-        if (award == SkillingAwardResult.Success) {
+        // UNVERIFIED: a fish eaten as caught never gets to an open fish barrel (guess).
+        val eaten = !fed && !tench
+        if (eaten) publish(SkillingProductPrepareEvent(product))
+        val landed = !eaten && awardSkillingProduct(product) == SkillingAwardResult.Success
+        // UNVERIFIED: a full inventory loses the fish though an open barrel has room (guess).
+        if (!landed) creditLost(product)
+        if (tench && !landed) invAddOrDrop(objRepo, GOLDEN_TENCH)
+        var kept = if (landed || tench) 1 else 0
+        if (landed || eaten) {
             if (flakes) invDel(inv, SPIRIT_FLAKES, 1)
-            kept = 1 + rollExtra(caught, flakes)
-            if (!fed && !tench && invDel(inv, caught, 1).success) kept--
-        } else {
-            statAdvance(FISHING, fishingXp)
-            if (tench) invAddOrDrop(objRepo, GOLDEN_TENCH)
+            kept += rollExtra(product, flakes)
         }
         statAdvance(HUNTER, fish.hunterXpTenths / 10.0 * xpMods.get(player, HUNTER))
         if (tench) {
@@ -524,18 +528,44 @@ constructor(
         if (loot.isNotEmpty()) lootTracker.track(player, LOOT_SOURCE, loot, LOOT_KIND)
     }
 
+    private fun ProtectedAccess.creditLost(product: SkillingProduct) {
+        statAdvance(product.skill, product.experience)
+        publish(
+            SkillingActionCompleteEvent(
+                player,
+                SkillingActionContext.Product(
+                    skill = product.skill,
+                    item = product.item,
+                    count = 0,
+                    experienceGranted = product.experience,
+                    source = product.source,
+                ),
+            )
+        )
+    }
+
     private fun RSWeightedTable<Player, DropRollItem>.rollObj(player: Player): String? =
         roll(player, ArgMap()).toDropList().singleOrNull { !it.isNothing }?.obj
 
     internal fun pearlChance(skill: Int): Int = (100 - (skill - 10) * 38 / 59).coerceAtLeast(1)
 
-    private fun ProtectedAccess.rollExtra(caught: String, flakes: Boolean): Int {
+    private fun ProtectedAccess.rollExtra(caught: SkillingProduct, flakes: Boolean): Int {
         val blessing = player.worn.firstNotNullOfOrNull { obj -> obj?.let { blessings[it.id] } } ?: 0
         val flakesChance = if (flakes) SPIRIT_FLAKES_CHANCE else 0
         val chance = flakesChance + blessing
         if (chance == 0 || inv.isFull()) return 0
         val roll = random.of(100)
-        if (roll >= chance || invAdd(inv, caught, 1).failure) return 0
+        if (roll >= chance) return 0
+        val extra =
+            SkillingProduct(
+                player = player,
+                skill = caught.skill,
+                item = caught.item,
+                grantsExperience = false,
+                source = caught.source,
+                isBonus = true,
+            )
+        if (awardSkillingProduct(extra) != SkillingAwardResult.Success) return 0
         // UNVERIFIED: with flakes and a blessing, the line is of the one that won the roll (guess).
         val source = if (roll < flakesChance) "The spirit flakes" else "Rada's blessing"
         // UNVERIFIED: aerial fishing says this line (recorded with a shark).
