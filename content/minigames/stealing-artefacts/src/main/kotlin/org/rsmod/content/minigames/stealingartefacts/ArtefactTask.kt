@@ -16,7 +16,10 @@ val ARTEFACTS =
         "obj.piscarilius_stolen_box",
     )
 
-/** While a house is waiting to be robbed, the task is the number of that house. */
+/**
+ * While a house is waiting to be robbed, the task is the number of that house. The values are the
+ * ones the RuneLite plugin pajlads/StealingArtefacts reads from the varbit.
+ */
 object ArtefactTask {
     const val NONE = 0
     const val FAILED = 7

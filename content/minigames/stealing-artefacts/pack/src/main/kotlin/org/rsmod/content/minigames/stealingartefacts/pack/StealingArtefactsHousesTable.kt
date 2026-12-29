@@ -22,7 +22,8 @@ object StealingArtefactsHousesTable {
                 }
             }
 
-            // UNVERIFIED: the wiki only quotes the western house.
+            // The tasks are numbered as in the RuneLite plugin pajlads/StealingArtefacts.
+            // UNVERIFIED: the locations, the wiki only quotes the western house.
             house(
                 "dbrow.stealing_artefacts_north",
                 task = 1,

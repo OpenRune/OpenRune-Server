@@ -47,6 +47,20 @@ class StealingArtefactsTest {
         }
 
     @Test
+    fun GameTestState.`drawers stay shut while there is no room for the artefact`() =
+        runArtefactTest {
+            for (slot in 1 until player.inv.size) player.inv[slot] = InvObj("obj.lockpick")
+            pickLock()
+            assertFalse(player.hasArtefact)
+            assertEquals(house.task, player.artefactTask)
+            assertEquals(0.0, thievingXp())
+
+            player.inv[1] = null
+            pickLock()
+            assertTrue(player.isSmuggling)
+        }
+
+    @Test
     fun GameTestState.`handing in an artefact pays coins and xp by level`() = runArtefactTest {
         pickLock()
         talkToKhaled { !player.isSmuggling }

@@ -145,6 +145,7 @@ class CaptainKhaledScript @Inject constructor(private val objRepo: ObjRepository
         player.hasDelivered = true
         // TODO(content): [diary:kourend] Deliver an artefact to Captain Khaled.
         player.invAddOrDrop(objRepo, "obj.coins", access.random.of(COINS))
+        // UNVERIFIED: the wiki does not say whether a boosted level counts.
         access.statAdvance(THIEVING, DELIVERY_XP * player.statBase(THIEVING))
     }
 
