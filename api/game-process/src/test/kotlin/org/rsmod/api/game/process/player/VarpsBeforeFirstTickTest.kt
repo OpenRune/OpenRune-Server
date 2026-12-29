@@ -9,6 +9,7 @@ import net.rsprot.protocol.game.outgoing.varp.VarpLarge
 import net.rsprot.protocol.game.outgoing.varp.VarpReset
 import net.rsprot.protocol.game.outgoing.varp.VarpSmall
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -146,6 +147,7 @@ class VarpsBeforeFirstTickTest {
         assertEquals(listOf(varp to shown), sent.varps().filter { it.first == varp })
 
         assertEquals(shown, player.shownVars.backing[varp])
+        assertSame(player.shownVars.backing, player.shownVars.backing)
         assertEquals(40, player.vars[QUEST_STAGE])
         assertEquals(1, player.vars[QUEST_FLAG])
     }

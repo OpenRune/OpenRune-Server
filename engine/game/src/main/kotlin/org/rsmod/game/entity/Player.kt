@@ -86,8 +86,7 @@ public class Player(
     public val vars: VarPlayerIntMap = VarPlayerIntMap()
     public val strVars: VarPlayerStrMap = VarPlayerStrMap()
     public val shownVarBits: ShownVarBits = ShownVarBits()
-    public val shownVars: VarPlayerIntMap
-        get() = shownVarBits.over(vars)
+    public val shownVars: VarPlayerIntMap = shownVarBits.over(vars)
 
     /**
      * Varp setters do not transmit before the first processed tick; these are sent on it unless a
