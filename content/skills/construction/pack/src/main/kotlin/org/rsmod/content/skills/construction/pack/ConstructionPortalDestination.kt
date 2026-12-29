@@ -7,9 +7,9 @@ import org.rsmod.map.CoordGrid
 
 /**
  * Where a portal chamber portal can lead. Runes, Magic level, experience and landing tile come from
- * `spell`; `coords` overrides the tile. The two basalt teleports have no spell and list the
- * `material` they cost instead. The `alt` columns are the second destination some portals gain
- * from an achievement diary.
+ * `spell`; `coords` overrides the tile, except for the respawn portal, which depends on who enters.
+ * The two basalt teleports have no spell and list the `material` they cost instead. The `alt`
+ * columns are the second destination some portals gain from an achievement diary.
  */
 object ConstructionPortalDestination {
     const val NAME = 0
@@ -450,7 +450,6 @@ object ConstructionPortalDestination {
                 column(NAME, "Respawn point")
                 column(MENU_ORDER, 39)
                 columnRSCM(SPELL, "obj.poh_guide_guildtrophy")
-                columnCoord(COORDS, CoordGrid(3221, 3218, 0))
                 columnRSCM(TEAK, "loc.poh_portal_teak_respawn")
                 columnRSCM(MAHOGANY, "loc.poh_portal_mag_respawn")
                 columnRSCM(MARBLE, "loc.poh_portal_marble_respawn")

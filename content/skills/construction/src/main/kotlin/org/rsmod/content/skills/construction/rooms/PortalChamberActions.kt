@@ -3,7 +3,8 @@ package org.rsmod.content.skills.construction.rooms
 import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.MagicSpell
-import org.rsmod.api.config.refs.params
+import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.magicLvl
@@ -22,7 +23,6 @@ import org.rsmod.content.skills.construction.PohPortalDestinations.PORTAL_HOTSPO
 import org.rsmod.content.skills.construction.PohTemplates
 import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -35,6 +35,7 @@ constructor(
     private val locRepo: LocRepository,
     private val spells: MagicSpellRegistry,
     private val combos: ComboRuneRepository,
+    private val respawnPoint: PlayerRespawnPoint,
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
@@ -130,6 +131,11 @@ constructor(
             mes("You haven't completed the quest needed to teleport there.")
             return false
         }
+        if (spell?.spellbook == Spellbook.Arceuus && !hasArceuusSpellbook()) {
+            // UNVERIFIED: wording
+            mes("You need to unlock the Arceuus spellbook to direct a portal there.")
+            return false
+        }
         if (spell != null && player.magicLvl < spell.levelReq) {
             // UNVERIFIED: wording
             mes("You need a Magic level of ${spell.levelReq} to direct a portal there.")
@@ -137,6 +143,11 @@ constructor(
         }
         return true
     }
+
+    // Tyss, who grants the unlock, is not in the game yet; the house altars switch without it.
+    private fun ProtectedAccess.hasArceuusSpellbook(): Boolean =
+        player.vars["varbit.arceuus_spellbook_unlocked"] != 0 ||
+            player.vars["varbit.spellbook"] == Spellbook.Arceuus.varValue
 
     private fun runesFor(
         destination: ConstructionPortalDestinationRow,
@@ -173,7 +184,13 @@ constructor(
         alternate: Boolean,
     ) {
         if (alternate && !hasDiary(destination)) return
-        teleport(if (alternate) destination.altCoords ?: return else destination.landing())
+        val landing =
+            if (alternate) {
+                destination.altCoords ?: return
+            } else {
+                PohPortalDestinations.landing(player, destination, respawnPoint)
+            }
+        teleport(landing)
     }
 
     private fun ProtectedAccess.toggleDefault(destination: ConstructionPortalDestinationRow) {
@@ -198,11 +215,6 @@ constructor(
         mes("You haven't completed the achievement diary needed to use that destination.")
         return false
     }
-
-    private fun ConstructionPortalDestinationRow.landing(): CoordGrid =
-        coords
-            ?: spell?.paramOrNull(params.spell_telecoord)
-            ?: error("Portal destination '$name' has nowhere to land.")
 
     private fun ConstructionPortalDestinationRow.requireSpell(): MagicSpell? =
         spell?.let { obj ->
