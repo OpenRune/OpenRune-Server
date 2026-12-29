@@ -89,6 +89,7 @@ constructor(
             mes("You need to be disguised as one of Kruk's monkeys to ride the gorilla.")
             return
         }
+        // UNVERIFIED: the rider is the gorilla at once, with no animation or sound (guess)
         transmog(PLAYER_GORILLA)
         mounted += player.uid
     }

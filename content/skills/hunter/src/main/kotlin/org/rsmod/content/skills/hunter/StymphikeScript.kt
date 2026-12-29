@@ -312,7 +312,7 @@ constructor(
         const val HUNTERS_SPEAR = "obj.hg_hunter_spear"
         const val HIDING = "varbit.hunting_stymphike_hiding"
 
-        // UNVERIFIED: the animations and spotanims of the hunt (their names in the cache)
+        // UNVERIFIED: the animations and spotanims of the hunt, with no sound (their names in the cache; the wiki hears a scratching)
         const val HIDE_SEQ = "seq.stymphike_hunting_hide"
         const val IDLE_START_SEQ = "seq.human_stymphike_idle_start"
         const val IDLE_SEQ = "seq.human_stymphike_idle"

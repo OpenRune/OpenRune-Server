@@ -143,6 +143,7 @@ class ZooknockScript : PluginScript() {
         return true
     }
 
+    // UNVERIFIED: one held in the hands counts too (guess; the wiki names the bank and the inventory)
     private fun Player.owns(obj: String): Boolean =
         obj in inv || obj in worn || obj in invMap.getOrPut("inv.bank")
 }

@@ -103,7 +103,7 @@ constructor(
             mes("You need a hammer, a saw, a bucket, a plank and two nails to build a crab trap.")
             return
         }
-        // UNVERIFIED: the animation of building a trap (Construction's own)
+        // UNVERIFIED: the animation of building a trap, with no sound (Construction's own)
         anim(BUILD_SEQ)
         delay(BUILD_TICKS)
         if (player.vars[trap.varbit] != UNBUILT) return

@@ -436,10 +436,10 @@ constructor(
         const val PROD_SEQ = "seq.cattleprod"
         const val PROD_SYNTH = "synth.cattleprod"
 
-        // UNVERIFIED: the goat's jump when prodded (its name in the cache)
+        // UNVERIFIED: the goat's jump when prodded, and that it is gone as it starts (its name in the cache)
         const val JUMP_SEQ = "seq.goat_hunting_jump_death"
 
-        // UNVERIFIED: the animation of clearing the pit (guess)
+        // UNVERIFIED: the animation of clearing the pit, with no sound (guess)
         const val CLEAR_SEQ = "seq.human_pickupfloor"
         const val EMPTY = 0
         const val SPIKED = 1
@@ -454,8 +454,8 @@ constructor(
         const val MAGIC = "stat.magic"
         val LURE_XP: Double get() = RULES.lureXpTenths / 10.0
 
-        // UNVERIFIED: the goat's end when lured (its name in the cache)
-        const val LURE_DEATH_SEQ = "seq.goat_hunting_telegrab_end"
+        // UNVERIFIED: the goat's end when lured (its name in the cache, where it has the sounds of the prodded goat's)
+        const val LURE_DEATH_SEQ = "seq.goat_hunting_telegrab_death"
         const val TELEGRAB_PROJANIM = "projanim.goat_lure_telegrab"
         const val TELEGRAB_IMPACT_HEIGHT = 100
 
