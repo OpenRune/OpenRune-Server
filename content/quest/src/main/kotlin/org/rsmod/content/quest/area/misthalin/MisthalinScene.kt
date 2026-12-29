@@ -8,7 +8,7 @@ private val logger = InlineLogger()
 
 internal const val SceneSnapRate = 232
 
-internal class SceneCamera(
+class SceneCamera(
     val eye: CoordGrid,
     val eyeHeight: Int,
     val lookAt: CoordGrid,
@@ -28,7 +28,7 @@ internal const val SceneFadeDuration = 50
 
 private const val OVERLAPPING_EXIT_FADE_TICKS = 3
 
-internal suspend fun ProtectedAccess.lockedScene(
+suspend fun ProtectedAccess.lockedScene(
     vantage: CoordGrid,
     faceAt: CoordGrid,
     camera: SceneCamera,

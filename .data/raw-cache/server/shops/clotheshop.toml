@@ -77,3 +77,13 @@ restockCycles = 100
 obj = "obj.priest_gown"
 count = 3
 restockCycles = 100
+
+[[inventory.stock]]
+obj = "obj.needle"
+count = 3
+restockCycles = 5
+
+[[inventory.stock]]
+obj = "obj.thread"
+count = 100
+restockCycles = 5

@@ -5,9 +5,11 @@ import dev.openrune.filesystem.Cache
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.Unpooled
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap
+import java.io.Closeable
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.nio.channels.OverlappingFileLockException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
@@ -61,51 +63,117 @@ object CacheJs5GroupProvider {
             val fingerprint = fingerprintOf(cache.versionTable)
             val blobFile = path.resolveSibling(BLOB_FILE_NAME)
 
-            val mapped = mapExisting(blobFile, fingerprint)
-            if (mapped != null) {
-                storage = mapped
-                logger.info {
-                    "Mapped ${index.size} JS5 responses from $BLOB_FILE_NAME " +
-                        "(${mapped.capacity() / 1024 / 1024}MB file-backed)"
-                }
+            mapExisting(blobFile, fingerprint)?.let {
+                storage = it
+                logMapped(it)
                 return
             }
 
-            val pending = collectGroups(cache)
-            var total = 0L
-            for (entry in pending) {
-                entry.offset = total.toInt()
-                entry.length = encodedLength(entry.payloadLength())
-                total += entry.length
-            }
-            require(total <= Int.MAX_VALUE) { "JS5 payload too large to store contiguously: $total" }
-
-            populateIndex(pending)
-            val megabytes = total / 1024 / 1024
-            storage =
-                try {
-                    generate(blobFile, fingerprint, pending, total.toInt()).also {
-                        logger.info {
-                            "Encoded ${index.size} JS5 responses into $BLOB_FILE_NAME " +
-                                "(${megabytes}MB file-backed)"
-                        }
-                    }
-                } catch (e: IOException) {
-                    // A full disk or a read-only data directory must not stop the world booting;
-                    // the anonymous buffer costs ~216MB of committed memory but behaves identically.
-                    logger.warn(e) {
-                        "Could not write $BLOB_FILE_NAME; holding JS5 responses in memory instead."
-                    }
-                    encodeInMemory(pending, total.toInt()).also {
-                        logger.info {
-                            "Encoded ${index.size} JS5 responses (${megabytes}MB off-heap)"
-                        }
+            val lock = acquireGenerateLock(blobFile)
+            try {
+                if (lock != null) {
+                    mapExisting(blobFile, fingerprint)?.let {
+                        storage = it
+                        logMapped(it)
+                        return
                     }
                 }
+                encodeAndStore(cache, blobFile, fingerprint)
+            } finally {
+                lock?.close()
+            }
         } finally {
             cache.close()
         }
     }
+
+    private fun logMapped(mapped: ByteBuf) {
+        logger.info {
+            "Mapped ${index.size} JS5 responses from $BLOB_FILE_NAME " +
+                "(${mapped.capacity() / 1024 / 1024}MB file-backed)"
+        }
+    }
+
+    /**
+     * Serialises generation across processes sharing the data directory. Without it two boots that
+     * both find no valid blob each call [generate], and the loser's `TRUNCATE_EXISTING` shortens the
+     * file the winner is still writing through its mapping, faulting it with an `InternalError`.
+     *
+     * The lock is held on a sibling file rather than the blob itself, because the blob is mapped
+     * for the lifetime of the process. For the same reason the writer cannot encode into a temporary
+     * file and atomically move it into place: Windows refuses to move a file while a mapping of it
+     * is live, and Java cannot release a mapping on demand.
+     *
+     * Returns null when the directory cannot be locked at all, which leaves the previous
+     * uncoordinated behaviour rather than stopping the boot.
+     */
+    private fun acquireGenerateLock(blobFile: Path): Closeable? =
+        try {
+            blobFile.parent?.let(Files::createDirectories)
+            val channel =
+                FileChannel.open(
+                    blobFile.resolveSibling("$BLOB_FILE_NAME.lock"),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.WRITE,
+                )
+            val lock = channel.lock()
+            Closeable {
+                lock.release()
+                channel.close()
+            }
+        } catch (e: IOException) {
+            logger.warn(e) { "Could not lock $BLOB_FILE_NAME generation; encoding uncoordinated." }
+            null
+        } catch (e: OverlappingFileLockException) {
+            logger.warn(e) { "$BLOB_FILE_NAME is already being generated by this process." }
+            null
+        }
+
+    private fun encodeAndStore(cache: Cache, blobFile: Path, fingerprint: ByteArray) {
+        val pending = collectGroups(cache)
+        var total = 0L
+        for (entry in pending) {
+            entry.offset = total.toInt()
+            entry.length = encodedLength(entry.payloadLength())
+            total += entry.length
+        }
+        require(total <= Int.MAX_VALUE) { "JS5 payload too large to store contiguously: $total" }
+
+        populateIndex(pending)
+        val megabytes = total / 1024 / 1024
+        storage =
+            try {
+                generate(blobFile, fingerprint, pending, total.toInt()).also {
+                    logger.info {
+                        "Encoded ${index.size} JS5 responses into $BLOB_FILE_NAME " +
+                            "(${megabytes}MB file-backed)"
+                    }
+                }
+            } catch (e: IOException) {
+                // A full disk or a read-only data directory must not stop the world booting;
+                // the anonymous buffer costs ~216MB of committed memory but behaves identically.
+                logger.warn(e) {
+                    "Could not write $BLOB_FILE_NAME; holding JS5 responses in memory instead."
+                }
+                fallbackToMemory(pending, total.toInt(), megabytes)
+            } catch (e: InternalError) {
+                // A write through a mapping of a file truncated underneath us faults as an
+                // InternalError, not an IOException, so it needs catching separately to degrade.
+                logger.warn(e) {
+                    "Faulted writing $BLOB_FILE_NAME; holding JS5 responses in memory instead."
+                }
+                fallbackToMemory(pending, total.toInt(), megabytes)
+            }
+    }
+
+    private fun fallbackToMemory(
+        pending: List<PendingGroup>,
+        total: Int,
+        megabytes: Long,
+    ): ByteBuf =
+        encodeInMemory(pending, total).also {
+            logger.info { "Encoded ${index.size} JS5 responses (${megabytes}MB off-heap)" }
+        }
 
     private fun collectGroups(cache: Cache): List<PendingGroup> {
         val pending = ArrayList<PendingGroup>(EXPECTED_GROUP_CAPACITY)

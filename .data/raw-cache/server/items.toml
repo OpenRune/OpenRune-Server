@@ -750,7 +750,7 @@ contentGroup = 37
 id = "obj.rcu_pouch_small"
 inherit = "obj.rcu_pouch_small"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65520
+"param.bankside_extraop_conditional_varbit"=603
 "param.bankside_extraop_conditional_bit"=0
 
 
@@ -758,7 +758,7 @@ inherit = "obj.rcu_pouch_small"
 id = "obj.rcu_pouch_medium"
 inherit = "obj.rcu_pouch_medium"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65522
+"param.bankside_extraop_conditional_varbit"=604
 "param.bankside_extraop_conditional_bit"=1
 
 
@@ -766,7 +766,7 @@ inherit = "obj.rcu_pouch_medium"
 id = "obj.rcu_pouch_medium_degrade"
 inherit = "obj.rcu_pouch_medium_degrade"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65522
+"param.bankside_extraop_conditional_varbit"=604
 "param.bankside_extraop_conditional_bit"=1
 
 
@@ -774,7 +774,7 @@ inherit = "obj.rcu_pouch_medium_degrade"
 id = "obj.rcu_pouch_large"
 inherit = "obj.rcu_pouch_large"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65524
+"param.bankside_extraop_conditional_varbit"=605
 "param.bankside_extraop_conditional_bit"=2
 
 
@@ -782,7 +782,7 @@ inherit = "obj.rcu_pouch_large"
 id = "obj.rcu_pouch_large_degrade"
 inherit = "obj.rcu_pouch_large_degrade"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65524
+"param.bankside_extraop_conditional_varbit"=605
 "param.bankside_extraop_conditional_bit"=2
 
 
@@ -790,7 +790,7 @@ inherit = "obj.rcu_pouch_large_degrade"
 id = "obj.rcu_pouch_giant"
 inherit = "obj.rcu_pouch_giant"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65526
+"param.bankside_extraop_conditional_varbit"=606
 "param.bankside_extraop_conditional_bit"=3
 
 
@@ -798,7 +798,7 @@ inherit = "obj.rcu_pouch_giant"
 id = "obj.rcu_pouch_giant_degrade"
 inherit = "obj.rcu_pouch_giant_degrade"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65526
+"param.bankside_extraop_conditional_varbit"=606
 "param.bankside_extraop_conditional_bit"=3
 
 
@@ -806,7 +806,7 @@ inherit = "obj.rcu_pouch_giant_degrade"
 id = "obj.rcu_pouch_colossal"
 inherit = "obj.rcu_pouch_colossal"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65528
+"param.bankside_extraop_conditional_varbit"=13682
 "param.bankside_extraop_conditional_bit"=4
 
 
@@ -814,7 +814,7 @@ inherit = "obj.rcu_pouch_colossal"
 id = "obj.rcu_pouch_colossal_degrade"
 inherit = "obj.rcu_pouch_colossal_degrade"
 [item.params]
-"param.bankside_extraop_conditional_varbit"=65528
+"param.bankside_extraop_conditional_varbit"=13682
 "param.bankside_extraop_conditional_bit"=4
 
 
@@ -22723,6 +22723,10 @@ id = "obj.pharaohs_sceptre"
 inherit = "obj.pharaohs_sceptre"
 weaponCategory="Polestaff"
 [item.params]
+"param.statreq1_skill"=0
+"param.statreq1_level"=30
+"param.statreq2_skill"=6
+"param.statreq2_level"=30
 "param.bas_walk_l"="seq.human_halberdwalk_l"
 "param.bas_walk_r"="seq.human_halberdwalk_r"
 "param.bas_running"="seq.human_halberdrunning"
@@ -22746,6 +22750,10 @@ inherit = "obj.pharaohs_sceptre_charged"
 weaponCategory="Polestaff"
 tradeable = false
 [item.params]
+"param.statreq1_skill"=0
+"param.statreq1_level"=30
+"param.statreq2_skill"=6
+"param.statreq2_level"=30
 "param.bas_walk_l"="seq.human_halberdwalk_l"
 "param.bas_walk_r"="seq.human_halberdwalk_r"
 "param.bas_running"="seq.human_halberdrunning"
@@ -22769,6 +22777,10 @@ inherit = "obj.pharaohs_sceptre_charged_initial"
 weaponCategory="Polestaff"
 tradeable = false
 [item.params]
+"param.statreq1_skill"=0
+"param.statreq1_level"=30
+"param.statreq2_skill"=6
+"param.statreq2_level"=30
 "param.bas_walk_l"="seq.human_halberdwalk_l"
 "param.bas_walk_r"="seq.human_halberdwalk_r"
 "param.bas_running"="seq.human_halberdrunning"

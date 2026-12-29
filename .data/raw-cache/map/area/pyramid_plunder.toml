@@ -1,0 +1,12 @@
+[[area]]
+name = "Pyramid Plunder"
+area_id = "area.pyramid_plunder"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1920, 4480],
+    [1920, 4416],
+    [1984, 4416],
+    [1984, 4480],
+]

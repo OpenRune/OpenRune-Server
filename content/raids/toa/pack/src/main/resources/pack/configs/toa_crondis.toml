@@ -68,6 +68,7 @@ regenRate = 0
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=40
 "param.death_anim"="seq.croc_death"
+"param.deathanim_delay"=4
 "param.death_sound"=387
 "param.defend_sound"=388
 "param.poison_immunity"=1

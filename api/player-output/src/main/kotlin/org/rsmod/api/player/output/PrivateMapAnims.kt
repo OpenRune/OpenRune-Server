@@ -3,6 +3,7 @@ package org.rsmod.api.player.output
 import net.rsprot.protocol.game.outgoing.specific.AnimSpecific
 import net.rsprot.protocol.game.outgoing.specific.MapAnimSpecific
 import net.rsprot.protocol.game.outgoing.specific.NpcAnimSpecific
+import net.rsprot.protocol.game.outgoing.specific.NpcHeadIconSpecific
 import net.rsprot.protocol.game.outgoing.specific.NpcSpotAnimSpecificV2
 import net.rsprot.protocol.game.outgoing.specific.ProjAnimSpecificV5
 import org.rsmod.game.entity.Npc
@@ -73,4 +74,9 @@ public fun Player.npcSpotanimSpecific(
     delay: Int = 0,
 ) {
     client.write(NpcSpotAnimSpecificV2(npc.slotId, spotanim, slot, height, delay))
+}
+
+/** Shows sprite [index] of [graphic] above [npc] for this client only; `-1` for both clears it. */
+public fun Player.npcHeadIconSpecific(npc: Npc, graphic: Int, index: Int, slot: Int = 0) {
+    client.write(NpcHeadIconSpecific(npc.slotId, slot, graphic, index))
 }

@@ -7,6 +7,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
@@ -21,6 +22,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.hit.Hitmark
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.ScriptContext
 
 class MudfootsBigAdventure
@@ -30,6 +32,7 @@ constructor(
     private val encounters: MudfootEncounters,
     private val storeCutscene: MudfootStoreCutscene,
     private val weapons: HarlanWeapons,
+    private val npcRepo: NpcRepository,
 ) :
     QuestScript(
         "quest_mudfootsbigadventure",
@@ -671,9 +674,20 @@ constructor(
         }
         val played = with(storeCutscene) { play() }
         if (played) {
-            startDialogue { harlanDebrief() }
+            val harlan = findHarlan()
+            if (harlan == null) {
+                startDialogue { harlanDebrief() }
+                return
+            }
+            harlan.playerFaceClose(player)
+            startDialogue(harlan) { harlanDebrief() }
         }
     }
+
+    private fun ProtectedAccess.findHarlan(): Npc? =
+        npcRepo.findAll(ZoneKey.from(player.coords), zoneRadius = 1).firstOrNull {
+            it.isType(HARLAN)
+        }
 
     private suspend fun ProtectedAccess.confront(shout: String, fight: MudfootFight, from: Int) {
         val stage = stage(player)

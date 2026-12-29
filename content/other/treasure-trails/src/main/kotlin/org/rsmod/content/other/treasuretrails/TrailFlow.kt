@@ -98,7 +98,7 @@ object TrailFlow {
         VarPlayerIntMapSetter.set(player, INFOBOX, NO_INFOBOX)
         VarPlayerIntMapSetter.set(player, "varp.trail_hotcold_last_check_coord", 0)
         VarPlayerIntMapSetter.set(player, EMOTE_FIRST, 0)
-        VarPlayerIntMapSetter.set(player, ENCOUNTER_DEFEATED, 0)
+        clearEncounterDefeated(player, tier)
     }
 
     fun ProtectedAccess.read(tier: TrailTierRow) {
@@ -212,7 +212,7 @@ object TrailFlow {
             state.progress = progress
             clearChallenge(player, tier)
             if (tier.difficulty == TrailTiers.MASTER) MasterVars.setReady(player, false)
-            VarPlayerIntMapSetter.set(player, ENCOUNTER_DEFEATED, 0)
+            clearEncounterDefeated(player, tier)
             setStep(player, tier, rollStep(player, tier, random, exclude = state.step), random)
             return clue
         }
@@ -223,9 +223,16 @@ object TrailFlow {
         state.progress = progress
         clearChallenge(player, tier)
         VarPlayerIntMapSetter.set(player, EMOTE_FIRST, 0)
-        VarPlayerIntMapSetter.set(player, ENCOUNTER_DEFEATED, 0)
+        clearEncounterDefeated(player, tier)
         VarPlayerIntMapSetter.set(player, INFOBOX, checkNotNull(TrailTiers.objStep(next)))
         return next
+    }
+
+    private fun clearEncounterDefeated(player: Player, tier: TrailTierRow) {
+        val defeated = player.vars[ENCOUNTER_DEFEATED]
+        if (defeated != 0 && ClueSteps.difficulty(defeated) == tier.difficulty) {
+            VarPlayerIntMapSetter.set(player, ENCOUNTER_DEFEATED, 0)
+        }
     }
 
     private fun clearChallenge(player: Player, tier: TrailTierRow) {

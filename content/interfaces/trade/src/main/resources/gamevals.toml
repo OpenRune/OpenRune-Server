@@ -1,0 +1,11 @@
+[gamevals.varp]
+trade_partner = 65428
+trade_request = 65427
+trade_state = 65426
+
+[gamevals.varbit]
+trade_stage = 65397
+trade_accepted = 65396
+
+[gamevals.timer]
+trade_accept_delay = 65524
