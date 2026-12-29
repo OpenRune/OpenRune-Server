@@ -1,5 +1,5 @@
 [gamevals.dbtable]
-hunter_herbiboar = 65464
+hunter_herbiboar = 32403
 herbiboar_legs = 56006
 herbiboar_herbs = 56009
 hunter_rabbit_snare = 48334
@@ -9,7 +9,7 @@ hunter_traps = 56004
 hunter_trap_creatures = 56005
 
 [gamevals.dbrow]
-hunter_herbiboar = 63497
+hunter_herbiboar = 49659
 herbiboar_leg_0 = 60184
 herbiboar_leg_1 = 60185
 herbiboar_leg_2 = 60186
@@ -69,8 +69,8 @@ herbiboar_herb_tarromin = 60267
 herbiboar_herb_harralander = 60268
 herbiboar_herb_marentill = 60269
 herbiboar_herb_guam = 60270
-herbiboar_leg_46 = 63369
-herbiboar_leg_47 = 63312
+herbiboar_leg_46 = 36811
+herbiboar_leg_47 = 48444
 hunter_rabbit_snare = 42817
 hunter_trap_rules = 31150
 hunter_outfit = 41213
@@ -91,14 +91,14 @@ hunter_trap_creature_letvek = 41483
 hunter_trap_creature_white_rabbit = 40387
 
 [gamevals.queue]
-herbiboar_burrowed = 65509
+herbiboar_burrowed = 33747
 
 [gamevals.timer]
 hunter_traps = 436
 
 [gamevals.enum]
-herbiboar_spot_messages = 65455
-herbiboar_tunnel_xp = 65456
+herbiboar_spot_messages = 24618
+herbiboar_tunnel_xp = 40270
 herbiboar_burrowing = 65435
 fossil_herbiboar_tunnels = 4595
 hunter_trap_limits = 65442
