@@ -269,6 +269,34 @@ public fun Player.takeInstantHit(
     return hit
 }
 
+public fun Player.takeInstantHit(
+    source: Npc,
+    type: HitType,
+    damage: Int,
+    processor: InstantPlayerHitProcessor,
+    hitmark: HitmarkTypeGroup = hitmark_groups.regular_damage,
+    specific: Boolean = false,
+    modifier: PlayerHitModifier = NoopPlayerHitModifier,
+): Hit {
+    val builder =
+        InternalPlayerHits.createBuilder(
+            source = source,
+            type = type,
+            damage = damage,
+            righthand = null,
+            secondaryObj = null,
+            hitmark = hitmark,
+            clientDelay = 0,
+            specific = specific,
+        )
+
+    modifier.modify(builder, this)
+
+    val hit = builder.build()
+    processor.process(this, hit)
+    return hit
+}
+
 /* "Impact" hit functions. */
 /**
  * Queues a hit dealt by [source] with an impact cycle delay of [delay] before the hit is displayed

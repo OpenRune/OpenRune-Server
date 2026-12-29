@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.player.PlayerUid
@@ -26,6 +28,7 @@ class PitfallTest {
             mockk(relaxed = true),
             f.random,
             MapClock(100),
+            mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
@@ -97,6 +100,14 @@ class PitfallTest {
         assertEquals(Int.MAX_VALUE.toLong(), f.total(splinter))
         assertEquals(0L, antelope.loot.distinct().sumOf { f.total(it) })
         assertEquals(PitfallScript.STATE_FULL, f.player.vars[pit.varbit])
+    }
+
+    @ParameterizedTest
+    @CsvSource("jaguar, 2, 0", "jaguar, 3, 20", "leopard, 2, 0", "leopard, 3, 40", "tiger, 1, 20", "tiger, 2, 40", "tiger, 3, 60")
+    fun `an outfit takes its part off the damage of any creature`(outfit: String, worn: Int, percent: Int) {
+        val pieces = PitfallScript.GEAR.single { (pieces) -> pieces.first().endsWith(outfit) }.first
+        pieces.take(worn).forEachIndexed { slot, obj -> f.player.worn[slot] = InvObj(obj, 1) }
+        assertEquals(percent, script.gearReduction(f.player))
     }
 
     companion object {

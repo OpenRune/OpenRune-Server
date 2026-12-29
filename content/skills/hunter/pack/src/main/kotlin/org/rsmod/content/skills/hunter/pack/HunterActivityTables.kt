@@ -96,6 +96,7 @@ object HunterActivityTables {
             column("full_collapse_ticks", 4, VarType.INT)
             column("pit_locs", 5, VarType.LOC)
             column("pit_varbits", 6, VarType.STRING)
+            column("gear", 7, VarType.OBJ, VarType.OBJ, VarType.OBJ, VarType.INT, VarType.INT)
 
             row("dbrow.hunter_pitfall_rules") {
                 // UNVERIFIED: 13 of 256 for the 5% of the spear (rounded)
@@ -108,8 +109,16 @@ object HunterActivityTables {
                 column(4, 142)
                 column(5, PIT_LOCS.map { ConstantProvider.getMapping(it) })
                 column(6, PIT_VARBITS)
+                column(7, PIT_GEAR.flatMap { (pieces, set, each) -> pieces.map { ConstantProvider.getMapping(it) } + set + each })
             }
         }
+
+    private val PIT_GEAR =
+        listOf(
+            Triple(listOf("obj.hunting_hat_jaguar", "obj.hunting_torso_jaguar", "obj.hunting_trousers_jaguar"), 20, 0),
+            Triple(listOf("obj.hunting_hat_leopard", "obj.hunting_torso_leopard", "obj.hunting_trousers_leopard"), 40, 0),
+            Triple(listOf("obj.hunting_hat_tiger", "obj.hunting_torso_tiger", "obj.hunting_trousers_tiger"), 60, 20),
+        )
 
     private val PIT_LOCS =
         listOf(

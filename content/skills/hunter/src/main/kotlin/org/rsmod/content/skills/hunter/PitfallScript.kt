@@ -8,15 +8,21 @@ import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.math.sign
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hit.takeInstantHit
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
@@ -66,6 +72,7 @@ constructor(
     private val limits: HunterTrapLimits,
     private val hitModifier: StandardPlayerHitModifier,
     private val lootTracker: HunterLootTracker,
+    private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val creatures: List<Creature> = HunterPitfallsRow.all().map(::Creature)
     private val pits: List<Pit> =
@@ -121,7 +128,7 @@ constructor(
         if (invDel(inv, log).failure) return
         // UNVERIFIED: the tick (Leagues captures only)
         delay(1)
-        VarPlayerIntMapSetter.set(player, pit.varbit, STATE_SPIKED)
+        player.setPit(pit, bound.coords, STATE_SPIKED)
         // UNVERIFIED: the sound (Leagues captures only)
         soundSynth(SET_SYNTH)
         val hunt = hunt(player)
@@ -157,8 +164,7 @@ constructor(
             // UNVERIFIED: and in the tick of a full one (guess)
             delay(1)
             if (vars[pit.varbit] != STATE_SPIKED) return
-            VarPlayerIntMapSetter.set(player, pit.varbit, STATE_EMPTY)
-            hunt(player).pits.remove(pit.index)
+            hunt(player).pits.remove(pit.index)?.let { player.setPit(pit, it.coords, STATE_EMPTY) }
             // UNVERIFIED: the line for a pit that caught nothing (guess)
             mes("You dismantle the trap.", ChatType.Spam)
             return
@@ -182,10 +188,10 @@ constructor(
         if (pits[pit.index] !== timer || vars[pit.varbit] != state || !hasRoomForHunted(loot)) return
         val next = timer.next
         if (next == null) {
-            VarPlayerIntMapSetter.set(player, pit.varbit, STATE_EMPTY)
+            player.setPit(pit, timer.coords, STATE_EMPTY)
             pits.remove(pit.index)
         } else {
-            VarPlayerIntMapSetter.set(player, pit.varbit, if (next.state == PitState.Full) next.fullState else STATE_FALLING)
+            player.setPit(pit, next.coords, if (next.state == PitState.Full) next.fullState else STATE_FALLING, next.kept)
             pits[pit.index] = next
         }
         for ((obj, count) in loot) if (!pouchHunted(obj, count)) invAdd(inv, obj, count)
@@ -258,13 +264,13 @@ constructor(
             val age = now - timer.cycle
             when (timer.state) {
                 PitState.Spiked ->
-                    if (age >= SPIKED_COLLAPSE_TICKS && vars[pit.varbit] == STATE_SPIKED) collapse(hunt, pit)
+                    if (age >= SPIKED_COLLAPSE_TICKS && vars[pit.varbit] == STATE_SPIKED) collapse(hunt, pit, timer)
                 PitState.Falling ->
                     if (age >= FALL_TICKS) {
                         fill(hunt, timer, now)
-                        VarPlayerIntMapSetter.set(this, pit.varbit, timer.fullState)
+                        setPit(pit, timer.coords, timer.fullState, timer.kept || timer.next != null)
                     }
-                PitState.Full -> if (age >= FULL_COLLAPSE_TICKS && timer.next == null && !timer.kept) collapse(hunt, pit)
+                PitState.Full -> if (age >= FULL_COLLAPSE_TICKS && timer.next == null && !timer.kept) collapse(hunt, pit, timer)
             }
             timer.next?.let { next ->
                 if (next.state == PitState.Falling && now - next.cycle >= FALL_TICKS) fill(hunt, next, now)
@@ -277,11 +283,26 @@ constructor(
         }
     }
 
-    private fun Player.collapse(hunt: Hunt, pit: Pit) {
-        VarPlayerIntMapSetter.set(this, pit.varbit, STATE_EMPTY)
+    private fun Player.collapse(hunt: Hunt, pit: Pit, timer: PitTimer) {
+        setPit(pit, timer.coords, STATE_EMPTY)
         hunt.pits.remove(pit.index)
         if (hunt.collapseAt in 1..clock.cycle) hunt.collapseAt = 0
         mes(COLLAPSE_TEXT)
+    }
+
+    private fun Player.setPit(pit: Pit, coords: CoordGrid, state: Int, kept: Boolean = false) {
+        VarPlayerIntMapSetter.set(this, pit.varbit, state)
+        // UNVERIFIED: the overlay timers of a pit (Leagues captures only)
+        runClientScript(REMOVE_TIMER.asRSCM(RSCMType.CLIENTSCRIPT), coords.packed)
+        // UNVERIFIED: a pit with a second creature, which does not collapse, has no timer (guess)
+        if (kept) return
+        val (ticks, colour) =
+            when (state) {
+                STATE_SPIKED -> SPIKED_COLLAPSE_TICKS to HunterTrapScript.SET_COLOUR
+                STATE_FULL, STATE_FULL_180 -> FULL_COLLAPSE_TICKS to HunterTrapScript.FULL_COLOUR
+                else -> return
+            }
+        runClientScript(ADD_TIMER.asRSCM(RSCMType.CLIENTSCRIPT), coords.packed, HunterTrapScript.OVERLAY_TIMER, ticks + 1, colour, 1)
     }
 
     private fun fill(hunt: Hunt, timer: PitTimer, now: Int) {
@@ -313,13 +334,19 @@ constructor(
         if (now < chase.nextAttack) return
         chase.nextAttack = now + ATTACK_TICKS
         npc.anim(chase.creature.attackSeq)
-        // UNVERIFIED: others hear the attack too (guess; Leagues captures have it, for the hunter)
-        worldRepo.soundArea(coords, chase.creature.attackSynth)
-        val reduction = gearReduction(this, chase.creature)
+        soundSynth(chase.creature.attackSynth)
+        val reduction = gearReduction(this)
         // UNVERIFIED: the damage left by the outfit is rounded down (guess)
         val damage = random.of(0, chase.creature.maxHit) * (100 - reduction) / 100
-        queueHit(npc, 1, HitType.Melee, damage, hitModifier)
+        if (!takeHitNow(npc, damage)) queueHit(npc, 1, HitType.Melee, damage, hitModifier)
     }
+
+    @OptIn(InternalApi::class)
+    private fun Player.takeHitNow(npc: Npc, damage: Int): Boolean =
+        launcher.launch(this) {
+            player.combatPlayDefendAnim()
+            player.takeInstantHit(npc, HitType.Melee, damage, { processQueuedHit(it) }, modifier = hitModifier)
+        }
 
     private fun Player.crossTick(hunt: Hunt, chase: Chase, npc: Npc, crossing: Crossing, now: Int) {
         val pitCoords = crossing.pitCoords
@@ -364,8 +391,9 @@ constructor(
                 if (holding?.caught != null) {
                     timer.kept = true
                     holding.next = timer
+                    setPit(crossing.pit, pitCoords, vars[crossing.pit.varbit], kept = true)
                 } else {
-                    VarPlayerIntMapSetter.set(this, crossing.pit.varbit, STATE_FALLING)
+                    setPit(crossing.pit, pitCoords, STATE_FALLING)
                     hunt.pits[crossing.pit.index] = timer
                     for (other in hunt.chases) other.crossing?.let { if (it.pit === crossing.pit) it.follows = true }
                 }
@@ -419,8 +447,11 @@ constructor(
         npcRepo.despawn(npc, creature.respawnTicks)
     }
 
-    private fun gearReduction(player: Player, creature: Creature): Int =
-        creature.gear.filter { (pieces, _) -> pieces.all { it in player.worn } }.maxOfOrNull { it.second } ?: 0
+    internal fun gearReduction(player: Player): Int =
+        GEAR.maxOf { (pieces, set, each) ->
+            val worn = pieces.count { it in player.worn }
+            if (worn == pieces.size) set else each * worn
+        }
 
     private fun sideTiles(pit: CoordGrid): List<CoordGrid> =
         (0 until PIT_SIZE).flatMap {
@@ -542,8 +573,6 @@ constructor(
         val low: Int = row.low
         val high: Int = row.high
         val extra: Triple<String, Int, Int>? = row.extra.firstOrNull()?.let { Triple(it.t0.internalName, it.t1, it.t2) }
-        val gear: List<Pair<List<String>, Int>> =
-            row.gear.map { listOf(it.t0.internalName, it.t1.internalName, it.t2.internalName) to it.t3 }
     }
 
     internal companion object {
@@ -563,6 +592,8 @@ constructor(
         const val JUMP_SYNTH = "synth.hunting_jump"
         const val FALL_SYNTH = "synth.hunting_pitfall_collapse"
         const val LEAP_SYNTH = "synth.hunting_bigcat_jump"
+        const val ADD_TIMER = "clientscript.[clientscript,add_overlaytimer_coord]"
+        const val REMOVE_TIMER = "clientscript.[clientscript,script6678]"
 
         // UNVERIFIED: the line (Leagues captures only)
         const val COLLAPSE_TEXT = "The pitfall trap that you constructed has collapsed."
@@ -604,5 +635,7 @@ constructor(
         val SPEAR_BONUS: Int = RULES.spearBonus
         val FUR_LOW: Int = RULES.furLow
         val FUR_HIGH: Int = RULES.furHigh
+        val GEAR: List<Triple<List<String>, Int, Int>> =
+            RULES.gear.map { Triple(listOf(it.t0.internalName, it.t1.internalName, it.t2.internalName), it.t3, it.t4) }
     }
 }

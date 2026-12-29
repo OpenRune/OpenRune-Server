@@ -14,6 +14,9 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
+import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -186,6 +189,8 @@ constructor(
         }
         // UNVERIFIED: a net that caught nothing is dismantled with the animation of a full one (Leagues captures only)
         anim(CHECK_SEQ)
+        // UNVERIFIED: the sound (Leagues captures only; a guess for a net that failed)
+        soundSynth(HunterTrapScript.DISMANTLE_SYNTH)
         // UNVERIFIED: and in the ticks of a full one (Leagues captures only)
         delay(CHECK_TICKS)
         if (traps[trap.tree.coords] !== trap || (trap.state != State.Set && trap.state != State.Reset)) return
@@ -239,6 +244,8 @@ constructor(
             return false
         }
         anim(CHECK_SEQ)
+        // UNVERIFIED: the sound and its delay (Leagues captures only)
+        soundSynth(HunterTrapScript.DISMANTLE_SYNTH, delay = FULL_SYNTH_DELAY)
         delay(CHECK_TICKS)
         if (traps[trap.tree.coords] !== trap || trap.state != State.Full) return false
         if (invAdd(inv, NET_TRAP).failure) return false
@@ -248,6 +255,13 @@ constructor(
         // UNVERIFIED: a net trap sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, listOf(loot to 1))
         statAdvance(HUNTER, trap.def.xp)
+        // UNVERIFIED: a salamander that falls to the ground is a catch of Sherlock's challenge too (guess)
+        publish(
+            SkillingActionCompleteEvent(
+                player,
+                SkillingActionContext.Product(HUNTER, loot, 1, trap.def.xp, SkillingProductSource.Hunting),
+            )
+        )
         // UNVERIFIED: the lines and their order (Leagues captures only; normal worlds have the second for a snare)
         trap.def.youngText?.let { mes(it, ChatType.Spam) }
         mes("You dismantle the trap.", ChatType.Spam)
@@ -558,6 +572,7 @@ constructor(
         const val ROLL_DELAY = 3
         const val SETTLE_TICKS = 2
         const val CHECK_TICKS = 2
+        const val FULL_SYNTH_DELAY = 25
 
         // UNVERIFIED: the ticks (Leagues captures only)
         const val RELAY_TICKS = 4
