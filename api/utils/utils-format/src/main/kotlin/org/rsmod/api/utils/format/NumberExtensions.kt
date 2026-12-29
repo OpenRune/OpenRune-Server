@@ -1,8 +1,7 @@
 package org.rsmod.api.utils.format
 
-import java.text.DecimalFormat
-
-private val decimalFormatter = DecimalFormat()
+import java.text.NumberFormat
+import java.util.Locale
 
 public val Number.formatAmount: String
-    get() = decimalFormatter.format(this)
+    get() = NumberFormat.getInstance(Locale.US).format(this)

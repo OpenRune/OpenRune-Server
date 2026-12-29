@@ -47,7 +47,6 @@ PACKAGE_OVERRIDES = {
     "hikaricp": ("com.zaxxer.hikari",),
     "kotlin-inline-logger": ("com.github.michaelbull.logging",),
     "kotlin-coroutines-core": ("kotlinx.coroutines",),
-    "kotlin-coroutines-test": ("kotlinx.coroutines",),
     "kotlinpoet": ("com.squareup.kotlinpoet",),
     # Jackson group ids are not package roots, and each artifact owns a distinct
     # subpackage. databind also re-exports core and annotations.

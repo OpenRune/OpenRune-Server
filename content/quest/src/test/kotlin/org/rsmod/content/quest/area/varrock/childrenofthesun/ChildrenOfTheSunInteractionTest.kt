@@ -365,6 +365,14 @@ class ChildrenOfTheSunInteractionTest {
         f.assertCompleted(interrogations = 1)
     }
 
+    @Test fun `interrupting the interrogation exit keeps the interrogated stage`() {
+        val f = Fixture(CotsStage.OnRoof)
+        f.scenes.cancelAfterInterrogation = true
+        f.talk(Itzla)
+        assertThrows(CancellationException::class.java) { f.finish() }
+        assertEquals(CotsStage.Interrogated, f.stage())
+    }
+
     @Test fun `a player can retry when the scene fails to start`() {
         val f = Fixture(CotsStage.OnRoof)
         f.scenes.interrogationAvailable = false
@@ -577,6 +585,7 @@ class ChildrenOfTheSunInteractionTest {
         var stageDuringRoofTrip = -1
         var pauseEavesdrop = false
         var cancelAfterHeard = false
+        var cancelAfterInterrogation = false
         var interrogationAvailable = true
 
         override suspend fun delegation(access: ProtectedAccess) {
@@ -596,9 +605,14 @@ class ChildrenOfTheSunInteractionTest {
             stageDuringRoofTrip = fixture().stage()
         }
 
-        override suspend fun interrogation(access: ProtectedAccess): Boolean {
+        override suspend fun interrogation(
+            access: ProtectedAccess,
+            onInterrogated: () -> Unit,
+        ): Boolean {
             if (!interrogationAvailable) return false
             interrogations++
+            onInterrogated()
+            if (cancelAfterInterrogation) throw CancellationException("Interrupted scene exit")
             return true
         }
     }
