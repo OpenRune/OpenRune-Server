@@ -53,7 +53,7 @@ object HerbiboarLegsTable {
         val endTunnel: Int,
     )
 
-    // UNVERIFIED: where tracks end that neither recording 1858 nor the wiki shows (none found).
+    // UNVERIFIED: where tracks end that neither a recording nor the wiki shows (guess).
     private val LEGS =
         listOf(
             Leg(
