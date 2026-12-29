@@ -745,7 +745,7 @@ constructor(
             "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
         }
         private val CS2_VIEWER_FINALISE: Int by lazy {
-            "clientscript.[clientscript,poh_viewer_finalise]".asRSCM(RSCMType.CLIENTSCRIPT)
+            "clientscript.[clientscript,script1382]".asRSCM(RSCMType.CLIENTSCRIPT)
         }
         private val CS2_ADD_ROOM_INIT: Int by lazy {
             "clientscript.[clientscript,poh_add_room_init]".asRSCM(RSCMType.CLIENTSCRIPT)
