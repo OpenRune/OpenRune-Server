@@ -235,6 +235,7 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
         val bolts = bolt.bolts.name.lowercase()
         val count = minOf(amount, inv.count(bolt.spike.internalName), inv.count(COINS) / bolt.fee)
         if (count <= 0) {
+            // UNVERIFIED: a box with two items, the spike and coins (guess).
             doubleobjbox(
                 InvObj(bolt.spike),
                 InvObj(COINS, SHOWN_COINS),
@@ -255,6 +256,7 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
             mes("You don't have enough inventory space.")
             return
         }
+        // UNVERIFIED: a box with one item, the bolts (guess).
         objbox(
             bolt.bolts.internalName,
             // UNVERIFIED: one spike and one batch are named however many are made (guess).
@@ -269,6 +271,7 @@ class LeonScript @Inject constructor(private val shops: Shops) : PluginScript() 
         const val SHOP_TITLE = "Leon's Prototype Crossbow."
         const val CROSSBOW = "obj.hunting_crossbow"
         const val COINS = "obj.coins"
+        // UNVERIFIED: 25 coins shown beside the spike (guess).
         const val SHOWN_COINS = 25
     }
 }

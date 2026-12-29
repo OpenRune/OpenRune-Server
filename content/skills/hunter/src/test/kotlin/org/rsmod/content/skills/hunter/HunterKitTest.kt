@@ -19,7 +19,7 @@ import org.rsmod.game.inv.InvObj
 @ResourceLock("ServerCacheManager")
 class HunterKitTest {
     private val script = HunterKitScript(mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
-    private val contents by lazy { hunter_kit_contents.values.filterNotNull().map { it.internalName } }
+    private val contents = hunter_kit_contents.values.filterNotNull().map { it.internalName }
 
     private fun caster(f: HunterFixture): HunterKitScript {
         val spell = mockk<MagicSpell>(relaxed = true)

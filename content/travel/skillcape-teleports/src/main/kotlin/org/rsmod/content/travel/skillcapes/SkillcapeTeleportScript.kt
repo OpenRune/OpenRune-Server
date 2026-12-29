@@ -110,7 +110,6 @@ class SkillcapeTeleportScript @Inject constructor(private val caster: ItemTelepo
                 if (limit != null) {
                     if (!hasTeleportsLeft(limit)) return@cast false
                     player.hunterTeleports++
-                    // UNVERIFIED: a Hunter cape gives this line too (guess: recorded for a max cape).
                     mes("You have ${limit - player.hunterTeleports} teleports remaining today.")
                 }
                 true

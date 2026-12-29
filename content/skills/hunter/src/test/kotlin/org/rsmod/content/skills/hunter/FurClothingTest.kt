@@ -12,9 +12,9 @@ import org.rsmod.game.inv.InvObj
 @ResourceLock("ServerCacheManager")
 class FurClothingTest {
     private val script = HunterFurClothingScript()
-    private val row by lazy { script.garments.values.first { it.count > 1 } }
-    private val garment by lazy { row.obj.internalName }
-    private val fur by lazy { row.furs.first().internalName }
+    private val row = script.garments.values.first { it.count > 1 }
+    private val garment = row.obj.internalName
+    private val fur = row.furs.first().internalName
 
     @Test
     fun `buying five with furs for one makes one and every total adds up`() {
