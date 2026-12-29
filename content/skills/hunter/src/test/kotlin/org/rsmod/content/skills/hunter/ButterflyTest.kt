@@ -8,6 +8,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.player.ironman.PlayerGamemode
+import org.rsmod.api.player.ironman.setGamemode
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.player.PlayerRepository
 import org.rsmod.api.table.hunter.HunterButterfliesRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
@@ -112,6 +118,42 @@ class ButterflyTest {
         }
         assertEquals(0L, f.total(mix) + f.total(row.mixOneDose.internalName))
         assertEquals(1L, f.total(ButterflyScript.EMPTY_VIAL))
+    }
+
+    @Test
+    fun `a jar used on an ironman stays filled and no ironman takes a shared effect`() {
+        val target = HunterFixture().player
+        val bystander = HunterFixture().player
+        val nearby = f.field<PlayerRepository>(script, "playerRepo")
+        every { nearby.findAll(any(), any()) } answers { sequenceOf(f.player, target, bystander) }
+        val areas = f.field<AreaChecker>(script, "areas")
+        every { areas.inArea("area.multiway", any()) } returns true
+        val boost = HunterButterfliesRow.all().first { it.effect == ButterflyScript.EFFECT_BOOST }
+        val stat = boost.effectStat.internalName
+        for (receiver in listOf(target, bystander)) {
+            receiver.statMap.setBaseLevel(stat, 50)
+            receiver.statMap.setCurrentLevel(stat, 50)
+            VarPlayerIntMapSetter.set(receiver, ButterflyScript.ACCEPT_AID, 1)
+        }
+        for (mode in PlayerGamemode.IRONMAN..PlayerGamemode.UNRANKED_GROUP_IRONMAN) {
+            target.setGamemode(mode)
+            bystander.setGamemode(mode)
+            f.player.inv[0] = InvObj(boost.jar.internalName, 1)
+            f.run(script, "share", target, boost)
+            assertEquals(1L, f.total(boost.jar.internalName))
+            assertEquals(0L, f.total(ButterflyScript.BUTTERFLY_JAR))
+            f.player.inv[1] = InvObj(boost.mixOneDose.internalName, 1)
+            f.player.currentMapClock += ButterflyScript.DRINK_TICKS
+            f.run(script, "drink", boost, boost.mixOneDose.internalName, null)
+            assertEquals(50, target.stat(stat))
+            assertEquals(50, bystander.stat(stat))
+        }
+        target.setGamemode(PlayerGamemode.NORMAL)
+        f.run(script, "share", target, boost)
+        assertEquals(0L, f.total(boost.jar.internalName))
+        assertEquals(1L, f.total(ButterflyScript.BUTTERFLY_JAR))
+        assertEquals(61, target.stat(stat))
+        assertEquals(50, bystander.stat(stat))
     }
 
     companion object {

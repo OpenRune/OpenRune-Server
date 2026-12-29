@@ -12,6 +12,8 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.ironman.IronmanActivity
+import org.rsmod.api.player.ironman.IronmanRestrictions
 import org.rsmod.api.player.mapMultiway
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.UpdateRun
@@ -200,7 +202,9 @@ constructor(
         mes("You drink the ${row.name} mix.", ChatType.Spam)
     }
 
-    private fun Player.acceptsAid(): Boolean = vars[ACCEPT_AID] == 1
+    // UNVERIFIED: that an ironman's own jar or mix reaches others (guess; the sources only say who takes aid)
+    private fun Player.acceptsAid(): Boolean =
+        vars[ACCEPT_AID] == 1 && !IronmanRestrictions.block(this, IronmanActivity.ACCEPT_AID, message = "")
 
     private fun Player.applyEffect(row: HunterButterfliesRow, constant: Int = row.effectConstant) {
         val stat = row.effectStat.internalName
