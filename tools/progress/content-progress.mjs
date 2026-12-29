@@ -136,8 +136,9 @@ function loadDropTables() {
  * Files that mention a symbol without implementing it. Every boss has a drop
  * table and a collection log entry long before anyone scripts the fight, so
  * counting these marks Cerberus and Corporeal Beast as done when they are not.
+ * Pets and the multicannon's npc rules name bosses the same way.
  */
-const NOT_IMPLEMENTATION = /^content\/drops\/|collection-log\/.*gamevals\.toml$/
+const NOT_IMPLEMENTATION = /^content\/(drops|other\/pets|other\/dwarf-multicannon)\/|collection-log\/.*gamevals\.toml$/
 
 /**
  * A file that does something with an npc rather than just naming it. Without
@@ -308,7 +309,7 @@ function scoreFeature(feature, ctx) {
   // as a completeness score, and that is the parity claim we are avoiding.
   const parts = []
   if (feature.engine) parts.push('in `' + feature.engine + '`')
-  if (hasModule) parts.push(loc.toLocaleString() + ' loc')
+  if (hasModule) parts.push(loc.toLocaleString('en-US') + ' loc')
   if (!hasModule && hasSymbols) parts.push('no module, code in ' + [...foundIn].slice(0, 2).join(', '))
   if (!added && mod && loc === 0) parts.push('empty module, last touched ' + (lastCommit ?? 'never'))
   if (!added && hasDropTable) parts.push('drop table done')
@@ -399,7 +400,7 @@ function renderModules(modules) {
   L.push('| Module | Files | Lines | Tests | TODO | Last touched |')
   L.push('|---|---:|---:|---:|---:|---|')
   for (const m of modules) {
-    L.push('| `' + m.name + '` | ' + m.files + ' | ' + m.loc.toLocaleString() + ' | ' + m.tests + ' | ' + m.todo + ' | ' + (m.lastCommit ?? '—') + ' |')
+    L.push('| `' + m.name + '` | ' + m.files + ' | ' + m.loc.toLocaleString('en-US') + ' | ' + m.tests + ' | ' + m.todo + ' | ' + (m.lastCommit ?? '—') + ' |')
   }
   L.push('')
   return L.join('\n')

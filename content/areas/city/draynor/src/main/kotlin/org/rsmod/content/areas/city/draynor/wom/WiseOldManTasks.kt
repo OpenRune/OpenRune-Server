@@ -6,6 +6,7 @@ internal enum class WomTask(
     val hard: Boolean,
     val request: String,
     val where: String,
+    val alternates: List<String> = emptyList(),
 ) {
     BronzeBar(10, "obj.bronze_bar", false, "I need some bronze bars.", MINE_BRONZE),
     BronzeDagger(27, "obj.bronze_dagger", false, "I need a few bronze daggers to keep the goblins at bay.", bronze("daggers")),
@@ -56,8 +57,10 @@ internal enum class WomTask(
     TinOre(56, "obj.tin_ore", false, "I need a few lumps of tin ore.", "You shouldn't have any trouble mining tin ore."),
     Anchovies(57, "obj.anchovies", false, "I could do with some freshly cooked anchovies for a salad I'm planning.", "Use a small fishing net to get anchovies from the sea south of here. Then cook them on a fire or range."),
     Shrimps(58, "obj.shrimp", false, "I could do with some freshly cooked shrimps for a salad I'm planning.", "Use a small fishing net to get shrimps from the sea south of here. Then cook them on a fire or range."),
-    RuneEssence(59, "obj.blankrune", false, "I'd like to study the rune essence that the wizards have been talking about recently, so I need a few pieces.", "Ask the Archmage in the tower south of here to teleport you to the Rune Essence mine. Then you can mine me some pieces."),
+    RuneEssence(59, "obj.blankrune", false, "I'd like to study the rune essence that the wizards have been talking about recently, so I need a few pieces.", "Ask the Archmage in the tower south of here to teleport you to the Rune Essence mine. Then you can mine me some pieces.", alternates = listOf("obj.blankrune_high")),
     MoltenGlass(60, "obj.molten_glass", false, "Some chunks of molten glass would be the ideal patch for my cracked window.", "Use a bucket of sand with some soda ash on a furnace.");
+
+    val accepted: List<String> = listOf(obj) + alternates
 
     companion object {
         fun byId(id: Int): WomTask? = entries.firstOrNull { it.id == id }

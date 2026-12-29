@@ -42,9 +42,9 @@ class RunePouchScript : PluginScript() {
         onIfModalButton("component.rune_pouch:all") { selectQuantity(Quantity.All) }
         onIfModalButton("component.rune_pouch:x") {
             if (it.op == IfButtonOp.Op2) {
-                val amount = countDialog()
-                if (amount > 0) vars[CUSTOM_QUANTITY] = amount
-                selectQuantity(Quantity.Custom)
+                val amount = countDialog(CUSTOM_QUANTITY_PROMPT)
+                vars[CUSTOM_QUANTITY] = amount
+                selectQuantity(if (amount > 0) Quantity.Custom else Quantity.One)
             } else if (vars[CUSTOM_QUANTITY] > 0) {
                 selectQuantity(Quantity.Custom)
             }
@@ -179,6 +179,7 @@ class RunePouchScript : PluginScript() {
         const val INVENTORY = "component.rune_pouch:inventory"
         const val SELECTED_QUANTITY = "varbit.rune_pouch_selectedquantity"
         const val CUSTOM_QUANTITY = "varbit.rune_pouch_customquantity"
+        const val CUSTOM_QUANTITY_PROMPT = "Enter amount: (1 - 16,000)"
 
         const val NOT_A_RUNE = "You can only store runes in the rune pouch."
         const val DONT_BE_SILLY = "Don't be silly."

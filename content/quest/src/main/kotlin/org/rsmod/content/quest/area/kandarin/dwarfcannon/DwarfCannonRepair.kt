@@ -90,6 +90,7 @@ class DwarfCannonRepair @Inject constructor(private val quest: DwarfCannonQuest)
         }
         player.safetyOn = true
         playMechanism(
+            // UNVERIFIED: releasing the safety before the spring is set (wiki description).
             if (player.springSet) {
                 "seq.mcannon_interface_gun_safety_off_with_spring"
             } else {
@@ -138,6 +139,7 @@ class DwarfCannonRepair @Inject constructor(private val quest: DwarfCannonQuest)
  * handlers, so its ops are answered here first.
  */
 class CampCannonHook @Inject constructor() : PlayerLocOpHook {
+    // UNVERIFIED: Empty and Load X on the camp cannon do nothing (guess).
     override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
         (op == InteractionOp.Op1 || op == InteractionOp.Op2) &&
             loc.id == "loc.mcannon_cannon_multiloc".asRSCM(RSCMType.LOC) &&

@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invTransaction
@@ -82,8 +83,8 @@ constructor(
         onApNpc4(DEATH) { acrossDesk(it.npc) { shops.open(player, it.npc) } }
         onPlayerQueue(DeathTutorial.QUEUE) { tutorialIntroduction() }
         onPlayerQueue(RETURN_QUEUE) { approachAfterLogin() }
-        onPlayerQueueWithArgs<Int>(DROP_QUEUE) { dropWarning(it.args) }
-        onDropTrigger(DeathsOffices.DROP_TRIGGER) { warnBeforeDrop(player, dropSlot) }
+        onPlayerQueueWithArgs<PendingDrop>(DROP_QUEUE) { dropWarning(it.args) }
+        onDropTrigger(DeathsOffices.DROP_TRIGGER) { warnBeforeDrop(player, dropSlot, obj) }
         onPlayerLogin { returnToOffice(player) }
         onPlayerLogout { offices.logout(player) }
         for (row in DeathOfficeEntrancesRow.all()) {
@@ -161,23 +162,30 @@ constructor(
      * Dropping something in the office asks first; once the player puts something down, later drops
      * in that visit don't.
      */
-    private fun warnBeforeDrop(player: Player, slot: Int) {
+    private fun warnBeforeDrop(player: Player, slot: Int, obj: InvObj) {
         player.dropTrigger(DeathsOffices.DROP_TRIGGER)
         // Each click replaces the pending warning, so it asks about the latest slot only.
         player.clearQueue(DROP_QUEUE)
-        player.queue(DROP_QUEUE, 1, slot)
+        player.queue(DROP_QUEUE, 1, PendingDrop(slot, obj))
     }
 
-    private suspend fun ProtectedAccess.dropWarning(slot: Int) {
+    private suspend fun ProtectedAccess.dropWarning(pending: PendingDrop) {
         mesbox("Are you sure you want to put that down here?<br>If you leave, it'll be lost.")
         if (!choice2("Put it down.", true, "Don't put it down.", false)) {
+            return
+        }
+        // Timers run while the warning waits, so the slot may hold something else by now -
+        // fermenting wine replaces itself in place.
+        if (inv[pending.slot] != pending.obj) {
             return
         }
         if (player.dropTrigger == DeathsOffices.DROP_TRIGGER) {
             player.clearDropTrigger(DeathsOffices.DROP_TRIGGER)
         }
-        held.drop(this, inv, slot)
+        held.drop(this, inv, pending.slot)
     }
+
+    private data class PendingDrop(val slot: Int, val obj: InvObj)
 
     /** The player kneels into the portal, then walks up to Death's desk, where he greets them. */
     private suspend fun ProtectedAccess.enter(row: DeathOfficeEntrancesRow) {
@@ -799,8 +807,7 @@ constructor(
 
         val LUMBRIDGE_EXIT = CoordGrid(3238, 3194)
 
-        // The default respawn point (api/death PlayerDeath), as no respawn points can be chosen.
         // TODO: The player's chosen respawn point
-        val RESPAWN = CoordGrid(0, 50, 50, 21, 18)
+        val RESPAWN = PlayerRespawnPoint.DEFAULT
     }
 }
