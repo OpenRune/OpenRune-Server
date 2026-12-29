@@ -9,6 +9,7 @@ tasks.test {
 
 dependencies {
     implementation(projects.api.attr)
+    implementation(projects.api.instances)
     implementation(projects.api.invtx)
     implementation(projects.api.registry)
     implementation(projects.api.spells)

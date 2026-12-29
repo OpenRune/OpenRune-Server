@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.events.PlayerMovementEvent
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
@@ -270,7 +271,8 @@ constructor(
 
         onEvent<SessionStateEvent.Logout> {
             if (pohInstance.isInHouse(player)) {
-                player.coords = pohInstance.exitCoords(player)
+                val exit = pohInstance.exitCoords(player)
+                player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = exit.packed
             }
             pohInstance.clearRegion(player)
             servantNpc.despawnServant(player)
