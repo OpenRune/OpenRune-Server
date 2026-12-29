@@ -25,10 +25,10 @@ class ButterflyTest {
     private val f = HunterFixture(random = mockk { every { of(any<Int>()) } returns 0 })
     private val script =
         ButterflyScript(mockk(relaxed = true), mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true), HunterLootTracker())
-    private val row by lazy { HunterButterfliesRow.getRow("dbrow.hunter_butterfly_ruby_harvest") }
-    private val jar by lazy { row.jar.internalName }
-    private val meat by lazy { row.mixMeats.first().internalName }
-    private val mix by lazy { row.mixTwoDose.internalName }
+    private val row = HunterButterfliesRow.getRow("dbrow.hunter_butterfly_ruby_harvest")
+    private val jar = row.jar.internalName
+    private val meat = row.mixMeats.first().internalName
+    private val mix = row.mixTwoDose.internalName
 
     private fun levels() {
         for (stat in listOf("stat.hunter", "stat.herblore")) {

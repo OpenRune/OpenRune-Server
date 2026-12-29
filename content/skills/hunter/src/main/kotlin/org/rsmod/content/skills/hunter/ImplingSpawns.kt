@@ -65,6 +65,7 @@ constructor(
     }
 
     internal fun restart(npc: Npc) {
+        // UNVERIFIED: 200 ticks unseen for each tier (the wiki, which marks the two minutes unconfirmed)
         npc.aiTimer(npc.type.timer)
         npcRepo.despawn(npc, RESTART_TICKS)
     }

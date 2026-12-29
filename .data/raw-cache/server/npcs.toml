@@ -21257,7 +21257,6 @@ inherit = "npc.pmoon_boss_winter_storm"
 moveRestrict = "NoClip"
 defaultMode = "None"
 
-# UNVERIFIED: 200 ticks unseen for each tier (the wiki, which marks the two minutes unconfirmed)
 [[npc]]
 id = "npc.ii_common_impling_precursor"
 inherit = "npc.ii_common_impling_precursor"
@@ -21293,7 +21292,6 @@ moveRestrict = "BlockedNormal"
 wanderRange = 100
 timer = 300
 
-# UNVERIFIED: how far they walk (21 tiles of a lane, Leagues capture only)
 [[npc]]
 id = "npc.imp_defender_no_patrol"
 inherit = "npc.imp_defender_no_patrol"

@@ -94,6 +94,7 @@ class ImpBoxScript @Inject constructor(private val areas: AreaChecker) : PluginS
     private fun ProtectedAccess.isStuck(): Boolean {
         val coords = player.coords
         // UNVERIFIED: that the Wilderness, the Theatre of Blood and Vampyrium have this line (the wiki has none)
+        // UNVERIFIED: how far Vampyrium goes (guess: the map squares its npcs stand on)
         return player.vars["varbit.teleblock_cycles"] > 0 ||
             coords.wildernessLevel(areas) > MAX_WILDERNESS_LEVEL ||
             coords.isInWilderness(areas) && isInCombat() ||
