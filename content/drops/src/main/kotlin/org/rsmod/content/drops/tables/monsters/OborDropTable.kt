@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -44,7 +45,7 @@ public val oborDropTable: RSDropTable<Player, DropRollItem> =
     )
 
 private val MEMBERS_MAIN =
-    rsPlayerWeightedTable(total = 126) {
+    rsPlayerWeightedTable(total = 127) {
         name("Obor Drops (Members)")
         5 weight "obj.iron_full_helm" count 1
         4 weight "obj.iron_dagger" count 1
@@ -68,13 +69,14 @@ private val MEMBERS_MAIN =
         11 weight "obj.limpwurt_root" count 1
         6 weight "obj.beer" count 1
         2 weight "obj.body_talisman" count 1
+        1 weight nothing()
         7 weight SharedDropTables.herb
         18 weight SharedDropTables.seed
         3 weight SharedDropTables.gem
     }
 
 private val FREE_MAIN =
-    rsPlayerWeightedTable(total = 126) {
+    rsPlayerWeightedTable(total = 127) {
         name("Obor Drops (Free)")
         5 weight "obj.iron_full_helm" count 1
         4 weight "obj.iron_dagger" count 1
@@ -98,6 +100,7 @@ private val FREE_MAIN =
         11 weight "obj.limpwurt_root" count 1
         6 weight "obj.beer" count 1
         2 weight "obj.body_talisman" count 1
+        1 weight nothing()
         7 weight "obj.coins" count 10
         18 weight "obj.coins" count 5
         3 weight SharedDropTables.freeGem
