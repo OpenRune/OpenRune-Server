@@ -56,6 +56,8 @@ import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.map.Direction
+import org.rsmod.game.map.collision.firstStepDestination
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
@@ -534,8 +536,7 @@ constructor(
 
     // UNVERIFIED: a box trap's step east, and any trap's south, then north, where the tiles before are blocked (guess)
     private fun stepOffTile(from: CoordGrid): CoordGrid? =
-        listOf(from.translate(-1, 0), from.translate(1, 0), from.translate(0, -1), from.translate(0, 1))
-            .firstOrNull { !collision.isWalkBlocked(it) }
+        collision.firstStepDestination(from, listOf(Direction.West, Direction.East, Direction.South, Direction.North))
 
     private fun loadKinds(): List<TrapKind> {
         val creatures = HunterTrapCreaturesRow.all().groupBy { it.trap.rowId }

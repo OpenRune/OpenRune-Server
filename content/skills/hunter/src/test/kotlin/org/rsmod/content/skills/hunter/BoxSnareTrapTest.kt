@@ -19,6 +19,8 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -27,6 +29,7 @@ class BoxSnareTrapTest {
     private val objRepo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
     private val locRepo = mockk<LocRepository>(relaxed = true)
     private val places = mockk<HunterTrapPlaces> { every { refusal(any()) } returns null }
+    private val collision = CollisionFlagMap()
     private val script =
         HunterTrapScript(
             locRepo,
@@ -34,7 +37,7 @@ class BoxSnareTrapTest {
             objRepo,
             mockk(relaxed = true),
             mockk(relaxed = true),
-            mockk(relaxed = true),
+            collision,
             mockk(relaxed = true),
             f.random,
             MapClock(100),
@@ -174,6 +177,14 @@ class BoxSnareTrapTest {
             }
         assertEquals(listOf(103, 107, 111, 115, 123), stood)
         assertEquals(0L, f.total(snare.item))
+    }
+
+    @Test
+    fun `the step off a trap is east where a loc blocks the west`() {
+        for (x in -1..1) collision.allocateIfAbsent(tile.x + x, tile.z, 0)
+        collision.add(tile.x - 1, tile.z, 0, CollisionFlag.LOC)
+        val stepOff = script.javaClass.declaredMethods.single { it.name.startsWith("stepOffTile") }.apply { isAccessible = true }
+        assertEquals(tile.translate(1, 0), stepOff.invoke(script, tile.packed))
     }
 
     @Test
