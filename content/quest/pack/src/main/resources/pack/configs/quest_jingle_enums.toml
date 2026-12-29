@@ -7,3 +7,4 @@ valueType = "INT"
 [enum.values]
 "jingle.quest_complete_1" = 6325
 "jingle.quest_complete_2" = 9955
+"jingle.quest_complete_3" = 5869

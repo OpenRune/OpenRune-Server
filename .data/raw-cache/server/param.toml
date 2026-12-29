@@ -188,6 +188,45 @@ type = "SPOTANIM"
 isMembers = true
 
 [[params]]
+id = "param.proj_launch_height"
+isServerOnly = true
+type = "INT"
+defaultInt = 96
+isMembers = true
+
+[[params]]
+id = "param.proj_impact"
+isServerOnly = true
+type = "SPOTANIM"
+isMembers = true
+
+[[params]]
+id = "param.proj_impact_height"
+isServerOnly = true
+type = "INT"
+defaultInt = 124
+isMembers = true
+
+[[params]]
+id = "param.proj_impact_sound"
+isServerOnly = true
+type = "SYNTH"
+isMembers = true
+
+[[params]]
+id = "param.proj_miss_sound"
+isServerOnly = true
+type = "SYNTH"
+isMembers = true
+
+[[params]]
+id = "param.proj_impact_on_miss"
+isServerOnly = true
+type = "BOOLEAN"
+defaultInt = 0
+isMembers = true
+
+[[params]]
 id = "param.defence_light"
 type = "INT"
 defaultInt = 0
@@ -700,6 +739,12 @@ defaultInt = "seq.human_death"
 isMembers = true
 
 [[params]]
+id = "param.deathanim_delay"
+isServerOnly = true
+type = "INT"
+isMembers = true
+
+[[params]]
 id = "param.attack_sound"
 type = "SYNTH"
 isMembers = true
@@ -947,5 +992,24 @@ isMembers = true
 id = "param.headbar_inverted"
 isServerOnly = true
 type = "BOOLEAN"
+defaultInt = 0
+isMembers = true
+
+[[params]]
+id = "param.attack_anim_npc"
+isServerOnly = true
+type = "SEQ"
+isMembers = true
+
+[[params]]
+id = "param.attack_sound_npc"
+isServerOnly = true
+type = "SYNTH"
+isMembers = true
+
+[[params]]
+id = "param.proj_launch_delay"
+isServerOnly = true
+type = "INT"
 defaultInt = 0
 isMembers = true

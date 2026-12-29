@@ -62,18 +62,31 @@ class WatsonScript : PluginScript() {
             }
             return
         }
+        val boxes = ClueTakeHook.boxesUnlocked(player)
         when (redeem()) {
-            ClueWatson.Redeem.Given ->
+            ClueWatson.Redeem.Given -> {
+                val master = TrailTiers.tier(TrailTiers.MASTER)
+                val reward = if (boxes) master.boxObj else checkNotNull(master.clueObj)
+                val handed = if (boxes) HANDS_BOX else HANDS_CLUE
                 startDialogue(npc) {
-                    chatNpc(neutral, "That's all four! Here is your master clue scroll.")
-                    mesbox("Watson hands you a master clue scroll.")
+                    chatNpc(
+                        neutral,
+                        "Nice work ${player.displayName}, I've had one of each lower tier clue " +
+                            "scroll from you.",
+                    )
+                    objbox(reward.symbol(), handed)
                 }
+            }
             ClueWatson.Redeem.MasterHeld ->
                 startDialogue(npc) {
                     chatNpc(
                         neutral,
-                        "I have all four, but you're already carrying a master clue. Finish it " +
-                            "first and I'll hold on to these for you.",
+                        if (boxes) {
+                            BOX_LIMIT
+                        } else {
+                            "I have all four, but you're already carrying a master clue. Finish " +
+                                "it first and I'll hold on to these for you."
+                        },
                     )
                 }
             ClueWatson.Redeem.NoSpace ->
@@ -104,5 +117,10 @@ class WatsonScript : PluginScript() {
 
     private companion object {
         const val SPOKEN = "varbit.trail_watson_spoken"
+        const val HANDS_BOX = "Watson hands you a master scroll box."
+        const val HANDS_CLUE = "Watson hands you a master clue scroll."
+        const val BOX_LIMIT =
+            "I have a master scroll box for you, but you already have too many of them! Finish " +
+                "them or discard them, I don't care which."
     }
 }
