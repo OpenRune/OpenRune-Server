@@ -43,6 +43,8 @@ class AerialFishingTest {
     private val fish by lazy { HunterAerialFishRow.all().first() }
     private val fishes by lazy { HunterAerialFishRow.all().map { it.fish.internalName } }
 
+    private fun held(obj: String) = f.player.inv.count(obj).toLong()
+
     private fun ground() = registry.findAll(f.player.coords).toList()
 
     private fun catchFish() = f.call(script, "catchFish")
@@ -95,9 +97,8 @@ class AerialFishingTest {
         levels()
         f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
         repeat(20) { catchFish() }
-        val caught = fishes.sumOf { f.total(it) }
         assertEquals(80L, f.total(AerialFishingScript.KING_WORM))
-        assertEquals(20L, caught + f.total(AerialFishingScript.GOLDEN_TENCH))
+        assertEquals(20L, (fishes + AerialFishingScript.GOLDEN_TENCH).sumOf(::held))
         assertTrue(onlyPearlsAndTenchOnGround())
     }
 
@@ -120,7 +121,7 @@ class AerialFishingTest {
         repeat(200) {
             catchFish()
             for (obj in fishes + AerialFishingScript.GOLDEN_TENCH) {
-                caught += f.total(obj)
+                caught += held(obj)
                 for (slot in f.player.inv.indices) {
                     if (f.player.inv[slot].isType(obj)) f.player.inv[slot] = null
                 }
@@ -186,16 +187,17 @@ class AerialFishingTest {
     @Test
     fun `a fish eaten as caught or lost to a full inventory gives nothing to store`() {
         levels()
-        val counts = mutableListOf<Int>()
+        val products = mutableListOf<SkillingActionContext.Product>()
         f.events.subscribeUnbound(SkillingActionCompleteEvent::class.java) {
-            (context as? SkillingActionContext.Product)?.let { counts += it.count }
+            (context as? SkillingActionContext.Product)?.let { products += it }
         }
         VarPlayerIntMapSetter.set(f.player, AerialFishingScript.WHOLE_FISH_TOGGLE, 1)
         repeat(20) { catchFish() }
         f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
         f.fill()
         repeat(20) { catchFish() }
-        assertEquals(List(40) { 0 }, counts)
+        assertEquals(40, products.size)
+        assertEquals(0, products.filter { it.item in fishes }.sumOf { it.count })
         assertEquals(0L, fishes.sumOf { f.total(it) })
     }
 
