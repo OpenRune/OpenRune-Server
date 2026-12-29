@@ -180,8 +180,10 @@ class Obor @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
         private const val SHOVE_CHANCE = 4
         private const val KNOCKDOWN_CHANCE = 3
         private const val SWING_CYCLES = 20
+        // UNVERIFIED: the distance.
         private const val KNOCKBACK_TILES = 5
         private const val KNOCKBACK_TICKS = 2
+        // UNVERIFIED: when the slide ends.
         private const val KNOCKBACK_END_CYCLES = 40
         private const val KNOCKDOWN_IMPACT_HEIGHT = 160
 
