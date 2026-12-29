@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.loc.BoundLocInfo
@@ -38,27 +37,33 @@ class SpeartrapTest {
     }
 
     @Test
-    fun GameTestState.`failing to disarm the trap hurts and leaves the player in front of it`() =
+    fun GameTestState.`failing to disarm the trap hurts and pushes the player back a tile`() =
         runTrapTest { trap ->
             random.next = FAILURE
-            random.next = 2
             player.opLoc1(trap)
-            advance(ticks = 10)
-
+            advance(ticks = 4)
             assertEquals(IN_FRONT, player.coords)
+            assertEquals(99, player.statMap.getCurrentLevel(HITPOINTS).toInt())
+
+            advance()
+            assertEquals(PUSHED_BACK, player.coords)
             assertTrue(player.speartrapArmed)
-            assertEquals(97, player.statMap.getCurrentLevel(HITPOINTS).toInt())
+            assertEquals(98, player.statMap.getCurrentLevel(HITPOINTS).toInt())
         }
 
     @Test
-    fun GameTestState.`walking onto the armed trap hurts`() = runTrapTest {
-        random.next = 2
-        player.walk(ON_TRAP)
-        advance(ticks = 3)
+    fun GameTestState.`walking onto the armed trap pushes the player off it two ticks later`() =
+        runTrapTest {
+            player.walk(ON_TRAP)
+            advance(ticks = 2)
+            assertEquals(ON_TRAP, player.coords)
+            assertEquals(99, player.statMap.getCurrentLevel(HITPOINTS).toInt())
 
-        assertEquals(ON_TRAP, player.coords)
-        assertEquals(97, player.statMap.getCurrentLevel(HITPOINTS).toInt())
-    }
+            advance()
+            assertEquals(IN_FRONT, player.coords)
+            assertTrue(player.speartrapArmed)
+            assertEquals(98, player.statMap.getCurrentLevel(HITPOINTS).toInt())
+        }
 
     private fun GameTestState.runTrapTest(body: GameTestScope.(BoundLocInfo) -> Unit) =
         runInjectedGameTest(
@@ -66,7 +71,6 @@ class SpeartrapTest {
             null,
             PlunderRunScript::class,
             SpeartrapScript::class,
-            PlayerHitScript::class,
         ) { deps ->
             for (stat in listOf(THIEVING, HITPOINTS)) {
                 player.setBaseLevel(stat, 99)
@@ -98,6 +102,7 @@ class SpeartrapTest {
         const val FAILURE = 255
         const val WALL_Z = 4473
         val WALLED_LANES = 1926..1929
+        val PUSHED_BACK = CoordGrid(1927, 4475)
         val IN_FRONT = CoordGrid(1927, 4474)
         val ON_TRAP = CoordGrid(1927, 4473)
         val BEHIND_WALL = CoordGrid(1927, 4472)

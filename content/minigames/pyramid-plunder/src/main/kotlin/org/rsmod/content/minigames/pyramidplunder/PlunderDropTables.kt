@@ -30,7 +30,8 @@ private const val GOLD_SEAL = "obj.ntk_seal_gold"
 private const val GOLD_SCARAB = "obj.ntk_scarab_gold"
 private const val GOLD_STATUETTE = "obj.ntk_statuette_gold"
 
-// UNVERIFIED: the wiki lists the artefacts in each room's urns but no rates, so all are equal.
+// The wiki lists the artefacts in each room's urns but no rates. From room 6 on the weights are how
+// often each artefact came up in a recording. UNVERIFIED: rooms 1 to 5, where all are equal.
 
 @field:RegisterDropTable
 @JvmField
@@ -87,8 +88,9 @@ internal val plunderUrnRoom5DropTable: PlunderDropTable =
 @JvmField
 internal val plunderUrnRoom6DropTable: PlunderDropTable =
     urn(room = 6) {
-        1 weight STONE_SCARAB count 1
-        1 weight STONE_STATUETTE count 1
+        12 weight STONE_SEAL count 1
+        17 weight STONE_SCARAB count 1
+        4 weight STONE_STATUETTE count 1
         1 weight GOLD_SEAL count 1
         1 weight GOLD_SCARAB count 1
     }
@@ -97,20 +99,22 @@ internal val plunderUrnRoom6DropTable: PlunderDropTable =
 @JvmField
 internal val plunderUrnRoom7DropTable: PlunderDropTable =
     urn(room = 7) {
-        1 weight STONE_SCARAB count 1
-        1 weight STONE_STATUETTE count 1
-        1 weight GOLD_SEAL count 1
-        1 weight GOLD_SCARAB count 1
-        1 weight GOLD_STATUETTE count 1
+        35 weight STONE_SEAL count 1
+        88 weight STONE_SCARAB count 1
+        51 weight STONE_STATUETTE count 1
+        12 weight GOLD_SEAL count 1
+        9 weight GOLD_SCARAB count 1
+        2 weight GOLD_STATUETTE count 1
     }
 
 @field:RegisterDropTable
 @JvmField
 internal val plunderUrnRoom8DropTable: PlunderDropTable =
     urn(room = 8) {
-        1 weight STONE_STATUETTE count 1
-        1 weight GOLD_SEAL count 1
-        1 weight GOLD_SCARAB count 1
+        18 weight STONE_SCARAB count 1
+        24 weight STONE_STATUETTE count 1
+        7 weight GOLD_SEAL count 1
+        2 weight GOLD_SCARAB count 1
         1 weight GOLD_STATUETTE count 1
     }
 

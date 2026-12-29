@@ -16,7 +16,7 @@ internal class ScarabSwarmPoison @Inject constructor(private val random: GameRan
     }
 
     private companion object {
-        // UNVERIFIED: the swarm's own odds are not documented; one in four is the melee default.
+        // UNVERIFIED: the melee default. A recording has 3 of 14 attacks poison, which fits it.
         const val POISON_ODDS = 4
         const val POISON_DAMAGE = 3
     }

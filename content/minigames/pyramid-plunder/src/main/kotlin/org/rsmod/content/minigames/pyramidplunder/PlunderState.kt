@@ -72,7 +72,7 @@ private val PYRAMID_DOOR_VARBITS =
 val Player.isPlundering: Boolean
     get() = plundering
 
-/** The room the player is plundering. The room's varbits keep their values after a run. */
+/** The room the player is plundering. Its number stays behind when they leave the pyramid. */
 val Player.plunderRoom: PyramidPlunderRoomRow?
     get() = if (isPlundering) PlunderRooms.byNumber(plunderRoomNumber) else null
 
@@ -100,16 +100,20 @@ fun Player.prepareRoom(room: PyramidPlunderRoomRow) {
     resetRoom()
     plundering = true
     plunderRoomNumber = room.number
-    // UNVERIFIED: only known to be 2 in the first room.
-    currentRoomLevel = room.number + 1
-    requiredThieving = room.level
+    showLevels(room)
 }
 
 fun Player.clearPlunder() {
     resetRoom()
+    showLevels(PlunderRooms.first)
     closePyramidDoors()
     plundering = false
     plunderTicks = 0
+}
+
+private fun Player.showLevels(room: PyramidPlunderRoomRow) {
+    currentRoomLevel = room.number + 1
+    requiredThieving = room.level
 }
 
 fun Player.refillUrns() {

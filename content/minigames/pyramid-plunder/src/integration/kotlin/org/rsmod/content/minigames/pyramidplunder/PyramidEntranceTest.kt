@@ -41,19 +41,25 @@ class PyramidEntranceTest {
         }
 
     @Test
-    fun GameTestState.`a failed search leaves the player outside`() =
+    fun GameTestState.`a failed search gets the player punched away from the door`() =
         runEntranceTest { deps ->
             val guarded = deps.doors.pyramidDoor()
+
+            player.setBaseLevel(HITPOINTS, 99)
+            player.setCurrentLevel(HITPOINTS, 99)
 
             random.next = FAILURE
             random.then = PUNCH_DAMAGE
             search(guarded)
-            advance(ticks = 4)
+            advance(ticks = 5)
+            assertEquals(START, player.coords)
             assertEquals(PYRAMID_DOOR_PUNCHING, player.vars[DOOR_VARBITS[guarded]])
 
-            advance(ticks = 3)
-            assertEquals(START, player.coords)
+            advance()
+            assertEquals(2, player.coords.chebyshevDistance(START))
+            advance(ticks = 5)
             assertEquals(PYRAMID_DOOR_CLOSED, player.vars[DOOR_VARBITS[guarded]])
+            assertEquals(97, player.statMap.getCurrentLevel(HITPOINTS).toInt())
         }
 
     private fun GameTestScope.search(door: Int) {
@@ -75,6 +81,7 @@ class PyramidEntranceTest {
     class Deps @Inject constructor(val doors: PlunderDoors)
 
     private companion object {
+        const val HITPOINTS = "stat.hitpoints"
         const val SUCCESS = 0
         const val FAILURE = 255
         const val PUNCH_DAMAGE = 2

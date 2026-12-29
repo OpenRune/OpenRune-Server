@@ -3,6 +3,8 @@ package org.rsmod.content.minigames.pyramidplunder
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
@@ -60,6 +62,7 @@ constructor(
         player.plunderTicks++
         if (player.plunderTicks >= RUN_TICKS) {
             player.clearSoftTimer(TIMER)
+            player.mes("Your time is up...", ChatType.Spam)
             player.strongQueue(TIME_UP_QUEUE, 1)
         }
     }

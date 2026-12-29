@@ -45,6 +45,15 @@ class SpeartrapCrossingTest {
     }
 
     @Test
+    fun `pushes a tile further away from the invisible wall`() {
+        assertEquals(CoordGrid(1927, 4475), fromNorth.pushedBack(CoordGrid(1927, 4474)))
+        assertEquals(CoordGrid(1927, 4474), fromNorth.pushedBack(CoordGrid(1927, 4473)))
+        assertEquals(CoordGrid(1927, 4471), fromNorth.pushedBack(CoordGrid(1927, 4472)))
+        assertEquals(CoordGrid(1929, 4452), fromWest.pushedBack(CoordGrid(1930, 4452)))
+        assertEquals(CoordGrid(1932, 4452), fromWest.pushedBack(CoordGrid(1931, 4452)))
+    }
+
+    @Test
     fun `covers its own tiles only`() {
         assertTrue(CoordGrid(1926, 4472) in fromNorth)
         assertTrue(CoordGrid(1929, 4473) in fromNorth)

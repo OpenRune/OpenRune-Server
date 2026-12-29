@@ -67,7 +67,6 @@ constructor(
         player.sarcophagusPushed = false
         if (!with(loot) { loot(PlunderContainer.Sarcophagus, SARCOPHAGUS, room) }) return
         if (random.of(MUMMY_ODDS) < room.number) {
-            soundSynth("synth.mummy_appear")
             monsters.spawn(player, random.pick(PlunderMonsters.MUMMIES))
         }
     }

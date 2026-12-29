@@ -68,6 +68,13 @@ class PlunderRoomMapTest {
         assertTrue(routes.reaches(behind, crossing.across(entry)), "Room $number: $behind")
         assertTrue(routes.reaches(entry, crossing.across(behind)), "Room $number: no way back")
 
+        for (lane in listOf(entry, behind).map { crossing.lastLane(crossing.across(it)) }) {
+            val spears = crossing.spears(lane)
+            assertTrue(traps.any { it.coords == spears }, "Room $number: no spears at $spears")
+            val pushedBack = crossing.pushedBack(crossing.pushedBack(lane))
+            assertTrue(routes.reaches(crossing.pushedBack(lane), pushedBack), "Room $number")
+        }
+
         val targets = inRoom.filter { loc -> CONTAINERS.any(loc::isType) }
         assertTrue(targets.size >= MIN_TARGETS, "Room $number: only ${targets.size} targets")
         for (target in targets) {

@@ -2,11 +2,11 @@ package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.content.other.pets.PetRewards
-import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -26,10 +26,10 @@ constructor(
 
     private suspend fun ProtectedAccess.search(loc: BoundLocInfo) {
         val room = player.plunderRoom ?: return
+        faceLoc(loc)
         arriveDelay()
         if (player.chestLooted) return
-        faceLoc(loc)
-        anim("seq.human_openchest")
+        anim("seq.human_pickuptable")
         soundSynth("synth.ntk_chest_open")
         player.chestLooted = true
         player.recordChestOpened(room.number)
@@ -37,7 +37,7 @@ constructor(
         if (safe) {
             statAdvance(THIEVING, room.chestXp.toDouble())
         } else {
-            takeInstantHit(HitType.Typeless, SCARAB_DAMAGE)
+            hurt((player.hitpoints / SCARAB_DAMAGE_DIVISOR).coerceAtLeast(1))
         }
         pets.rollSkillingPet(player, ROCKY, THIEVING, room.rockyChance)
         if (!with(loot) { loot(PlunderContainer.Chest, CHEST, room) }) return
@@ -55,8 +55,11 @@ constructor(
         const val SUCCESS_LOW = 130
         const val SUCCESS_HIGH = 220
 
-        // UNVERIFIED: the wiki's pages disagree, a fixed 3 on one and 1-4 on the other.
-        const val SCARAB_DAMAGE = 3
+        /**
+         * The scarabs take a twentieth of the current hitpoints, which is why the wiki's pages
+         * disagree: a fixed 3 on one and 1-4 on the other. UNVERIFIED below 20 hitpoints.
+         */
+        const val SCARAB_DAMAGE_DIVISOR = 20
         const val ROCKY = "obj.skillpetthieving"
     }
 }

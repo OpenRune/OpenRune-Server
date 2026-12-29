@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.table.PyramidPlunderRoomRow
@@ -15,6 +16,7 @@ class TombDoorScript
 constructor(
     private val runs: PlunderRuns,
     private val doors: PlunderDoors,
+    private val worldRepo: WorldRepository,
     private val invisibleLevels: InvisibleLevels,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -26,43 +28,57 @@ constructor(
 
     private suspend fun ProtectedAccess.openDoor(door: Int, loc: BoundLocInfo) {
         val room = player.plunderRoom ?: return
-        arriveDelay()
         val next = PlunderRooms.after(room)
         if (next == null) {
+            arriveDelay()
             with(runs) { leave() }
             return
         }
         faceLoc(loc)
-        if (!player.isDoorOpened(door) && !pickLock(door, room)) return
-        if (!leadsOnwards(player, door, room)) {
-            // UNVERIFIED: the wiki gives no message for this, nor for a level that is too low.
-            mes("This door leads to a dead end.")
-            return
-        }
         if (statBase(THIEVING) < next.level) {
-            mes("You need a Thieving level of ${next.level} to enter the next room.")
+            mesbox("You require a Thieving skill of ${next.level} to open this door.")
             return
         }
-        with(runs) { enterRoom(next) }
+        val openedBefore = player.isDoorOpened(door)
+        if (!openedBefore) {
+            if (!pickLock(door, loc, room)) return
+            delay(OPEN_TICKS)
+        }
+        if (leadsOnwards(player, door, room)) {
+            with(runs) { enterRoom(next) }
+        } else if (openedBefore) {
+            mes("You've already opened this door and it leads to a dead end.")
+        } else {
+            mes("This door leads to a dead end.")
+        }
     }
 
-    private suspend fun ProtectedAccess.pickLock(door: Int, room: PyramidPlunderRoomRow): Boolean {
+    private fun ProtectedAccess.pickLock(
+        door: Int,
+        loc: BoundLocInfo,
+        room: PyramidPlunderRoomRow,
+    ): Boolean {
         val hasLockpick = LOCKPICKS.any { it in inv }
-        spam("You attempt to pick the lock.")
-        // UNVERIFIED: the wiki covers the odds and experience, not the animation and timing.
-        anim(PICK_ANIM)
-        soundSynth("synth.rt_picklock")
-        delay(PICK_TICKS)
+        spam(
+            if (hasLockpick) {
+                "You use your lockpick and attempt to open the door."
+            } else {
+                "You attempt to open the door. Lockpicks would make it easier..."
+            }
+        )
+        anim("seq.human_pickuptable")
+        soundSynth("synth.stone_door_locked")
         val low = if (hasLockpick) LOCKPICK_LOW else PICK_LOW
         val high = if (hasLockpick) LOCKPICK_HIGH else PICK_HIGH
         val harder = room.number - 1
         if (!statRandom(THIEVING, low - harder, high - harder, invisibleLevels)) {
-            spam("You fail to pick the lock.")
+            spam("Your attempt fails.")
             return false
         }
-        spam("You manage to pick the lock.")
-        statAdvance(THIEVING, if (hasLockpick) room.doorXp / 2.0 else room.doorXp.toDouble())
         player.setDoorOpened(door, true)
+        statAdvance(THIEVING, if (hasLockpick) room.doorXp / 2.0 else room.doorXp.toDouble())
+        locAnim(worldRepo, loc, "seq.ntk_tomb_door")
+        soundArea(worldRepo, loc.coords, "synth.coffin_open")
         return true
     }
 
@@ -73,8 +89,7 @@ constructor(
 
     private companion object {
         val LOCKPICKS = listOf("obj.lockpick", "obj.kr_hairclip")
-        const val PICK_ANIM = "seq.human_picklock_chest"
-        const val PICK_TICKS = 3
+        const val OPEN_TICKS = 3
         const val PICK_LOW = 130
         const val PICK_HIGH = 220
         const val LOCKPICK_LOW = 160

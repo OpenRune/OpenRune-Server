@@ -37,6 +37,22 @@ internal class SpeartrapCrossing(
             across.level,
         )
 
+    /** The tile a hit pushes the player to: one step further away from the invisible wall. */
+    fun pushedBack(from: CoordGrid): CoordGrid =
+        if (crossedNorthSouth) {
+            from.translateZ(if (from.z > southWest.z) 1 else -1)
+        } else {
+            from.translateX(if (from.x > southWest.x) 1 else -1)
+        }
+
+    /** The spears that hit whoever stands [on] the trap. Only the second pair of a lane does. */
+    fun spears(on: CoordGrid): CoordGrid =
+        if (crossedNorthSouth) {
+            CoordGrid(northEast.x - 1, on.z, on.level)
+        } else {
+            CoordGrid(on.x, northEast.z - 1, on.level)
+        }
+
     private fun crossed(from: Int, low: Int, high: Int, entry: Int): Int {
         val start = if (from in low..high) entry else from
         return if (start > high) low - 1 else high + 1

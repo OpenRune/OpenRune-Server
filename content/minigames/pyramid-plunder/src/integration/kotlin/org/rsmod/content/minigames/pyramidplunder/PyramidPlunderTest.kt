@@ -46,6 +46,9 @@ class PyramidPlunderTest {
     fun GameTestState.`leaving resets the room but not which one it was`() =
         runPlunderTest { deps ->
             startRun(deps)
+            player.withProtectedAccess {
+                with(deps.runs) { enterRoom(PlunderRooms.byNumber(2)!!) }
+            }
             player.setPyramidDoor(0, PYRAMID_DOOR_OPEN)
             player.speartrapArmed = false
             player.sarcophagusState = SARCOPHAGUS_OPEN
@@ -54,7 +57,9 @@ class PyramidPlunderTest {
 
             assertFalse(player.isPlundering)
             assertNull(player.plunderRoom)
-            assertEquals(1, player.plunderRoomNumber)
+            assertEquals(2, player.plunderRoomNumber)
+            assertEquals(2, player.vars["varbit.ntk_current_room_level"])
+            assertEquals(21, player.vars["varbit.ntk_thieving_required"])
             assertTrue(player.speartrapArmed)
             assertEquals(SARCOPHAGUS_CLOSED, player.sarcophagusState)
             assertEquals(PYRAMID_DOOR_CLOSED, player.vars["varbit.ntk_outside_door1_state"])
@@ -127,10 +132,9 @@ class PyramidPlunderTest {
             player.setCurrentLevel(THIEVING, 40)
             startRun(deps, doors = List(8) { 0 })
 
-            random.next = SUCCESS
-            player.opLoc1(place(DOORS[0]))
+            openDoor(0, SUCCESS)
 
-            advanceUntilMessage("You need a Thieving level of 31 to enter the next room.")
+            assertFalse(player.isDoorOpened(0))
             assertEquals(1, player.plunderRoomNumber)
         }
 
@@ -147,9 +151,25 @@ class PyramidPlunderTest {
             assertEquals(1, artefacts())
 
             player.opLoc1(urn)
-            advanceUntilMessage("You have already looted this urn.")
+            advanceUntilMessage("You have already looted this.")
             assertEquals(1, player.inv.objs.count { it != null })
         }
+
+    @Test
+    fun GameTestState.`the snake in an urn bites and poisons`() = runPlunderTest { deps ->
+        startRun(deps)
+        player.setBaseLevel(HITPOINTS, 99)
+        player.setCurrentLevel(HITPOINTS, 99)
+
+        random.next = FAILURE
+        player.opLoc1(place("loc.ntk_urn_type1_multi_1"))
+        advance(ticks = 6)
+
+        assertEquals(98, player.statMap.getCurrentLevel(HITPOINTS).toInt())
+        assertEquals(6, player.vars["varp.poison_severity"])
+        assertEquals(URN_CLOSED, player.urnState(0))
+        assertEquals(0, artefacts())
+    }
 
     @Test
     fun GameTestState.`checking an urn first pays the same experience in total`() =
@@ -196,9 +216,11 @@ class PyramidPlunderTest {
         }
 
     @Test
-    fun GameTestState.`scarabs spoil the experience but not the artefact`() =
+    fun GameTestState.`scarabs take hitpoints and experience but not the artefact`() =
         runPlunderTest { deps ->
             startRun(deps)
+            player.setBaseLevel(HITPOINTS, 99)
+            player.setCurrentLevel(HITPOINTS, 79)
             val chest = place("loc.ntk_golden_chest_multi")
             val xp = player.statMap.getFineXP(THIEVING)
 
@@ -207,6 +229,7 @@ class PyramidPlunderTest {
             player.opLoc1(chest)
             advance(ticks = 2)
 
+            assertEquals(76, player.statMap.getCurrentLevel(HITPOINTS).toInt())
             assertEquals(xp, player.statMap.getFineXP(THIEVING))
             assertEquals(1, artefacts())
             assertTrue(deps.npcs.any { it.type.isType(PlunderMonsters.SCARAB_SWARM) })
@@ -347,6 +370,7 @@ class PyramidPlunderTest {
 
     private companion object {
         const val STRENGTH = "stat.strength"
+        const val HITPOINTS = "stat.hitpoints"
         const val SUCCESS = 0
         const val FAILURE = 100
         const val NO_ROLL = 1

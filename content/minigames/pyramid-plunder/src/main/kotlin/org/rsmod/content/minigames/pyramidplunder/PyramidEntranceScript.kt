@@ -1,14 +1,13 @@
 package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
-import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
-import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -19,6 +18,7 @@ class PyramidEntranceScript
 constructor(
     private val doors: PlunderDoors,
     private val random: GameRandom,
+    private val worldRepo: WorldRepository,
     private val invisibleLevels: InvisibleLevels,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -33,12 +33,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.search(door: Int, loc: BoundLocInfo) {
-        arriveDelay()
         faceLoc(loc)
+        arriveDelay()
         val guarded = door == doors.pyramidDoor()
         if (guarded && statBase(THIEVING) < PlunderRooms.first.level) {
-            // UNVERIFIED: the wiki gives the level but no message.
-            mes("You need a Thieving level of ${PlunderRooms.first.level} to open this door.")
+            // UNVERIFIED: only the tomb doors are known to say this.
+            mesbox("You require a Thieving skill of ${PlunderRooms.first.level} to open this door.")
             return
         }
         spam("You use your thieving skills to search the stone panel.")
@@ -48,37 +48,37 @@ constructor(
             delay(1)
         }
         if (!guarded) {
-            // UNVERIFIED: only the guardian's door is known to open like this.
-            enter(door, emptyChamber(door))
+            spam("You find a door! You open it.")
+            telejump(emptyChamber(door), TeleportType.Exempt)
             return
         }
         if (!statRandom(THIEVING, SUCCESS_LOW, SUCCESS_HIGH, invisibleLevels)) {
-            punchedAway(door)
+            punchedAway(door, loc)
             return
         }
-        statAdvance(THIEVING, ENTRANCE_XP)
-        enter(door, GUARDIAN_CHAMBER)
-    }
-
-    private fun ProtectedAccess.enter(door: Int, chamber: CoordGrid) {
         spam("You find a door! You open it successfully.")
+        statAdvance(THIEVING, ENTRANCE_XP)
         player.setPyramidDoor(door, PYRAMID_DOOR_OPEN)
-        telejump(chamber, TeleportType.Exempt)
+        telejump(GUARDIAN_CHAMBER, TeleportType.Exempt)
     }
 
-    // UNVERIFIED: the wiki covers the odds, damage and message, not the presentation and timing.
-    private suspend fun ProtectedAccess.punchedAway(door: Int) {
+    private suspend fun ProtectedAccess.punchedAway(door: Int, loc: BoundLocInfo) {
         player.setPyramidDoor(door, PYRAMID_DOOR_PUNCHING)
-        soundSynth("synth.ntk_door_with_mummy")
-        CombatEffects.stun(player, STUN_TICKS)
-        spotanim("spotanim.stunned_thieving", height = STUN_SPOTANIM_HEIGHT)
+        locAnim(worldRepo, loc, "seq.ntk_pyramid_door")
+        soundArea(worldRepo, loc.coords, "synth.ntk_door_with_mummy")
+        delay(PUNCH_TICKS)
         mes(
             "A mysterious bandaged hand punches you away from the door.  Ouch!",
             ChatType.GameMessage,
         )
-        queueHit(delay = 1, type = HitType.Typeless, damage = random.of(PUNCH_DAMAGE))
-        delay(PUNCH_TICKS)
+        soundSynth("synth.wall_crushed")
+        val (awayX, awayZ) = AWAY_FROM_DOOR[door]
+        stumbleBack(coords.translate(awayX, awayZ))
+        delay(1)
+        spotanim("spotanim.stunned_thieving", height = STUN_SPOTANIM_HEIGHT)
+        delay(STUN_TICKS)
         player.setPyramidDoor(door, PYRAMID_DOOR_CLOSED)
+        hurt(random.of(PUNCH_DAMAGE))
     }
 
     private fun emptyChamber(index: Int): CoordGrid = EMPTY_CHAMBERS[index % EMPTY_CHAMBERS.size]
@@ -88,9 +88,9 @@ constructor(
         const val SUCCESS_LOW = 160
         const val SUCCESS_HIGH = 250
         const val ENTRANCE_XP = 20.0
-        const val STUN_TICKS = 8
+        const val PUNCH_TICKS = 2
+        const val STUN_TICKS = 4
         const val STUN_SPOTANIM_HEIGHT = 124
-        const val PUNCH_TICKS = 3
         val PUNCH_DAMAGE = 1..4
 
         val DOORS =
@@ -100,6 +100,8 @@ constructor(
                 "loc.ntk_pyramid_door_south_multi",
                 "loc.ntk_pyramid_door_west_multi",
             )
+
+        val AWAY_FROM_DOOR = listOf(0 to 2, 2 to 0, 0 to -2, -2 to 0)
 
         val GUARDIAN_CHAMBER = CoordGrid(1934, 4420, 3)
         val EMPTY_CHAMBERS =

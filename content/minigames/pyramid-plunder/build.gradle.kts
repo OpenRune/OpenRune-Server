@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.death)
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
     implementation(projects.content.drops)
@@ -14,7 +15,6 @@ dependencies {
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.generated)
-    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.content.drops)
     integrationImplementation(projects.engine.coroutine)

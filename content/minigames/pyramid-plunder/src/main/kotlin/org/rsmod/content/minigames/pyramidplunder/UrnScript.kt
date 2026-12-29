@@ -2,15 +2,14 @@ package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatEffects
+import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.table.PyramidPlunderRoomRow
-import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -19,7 +18,6 @@ class UrnScript
 @Inject
 constructor(
     private val loot: PlunderLoot,
-    private val random: GameRandom,
     private val invisibleLevels: InvisibleLevels,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -33,11 +31,11 @@ constructor(
 
     private suspend fun ProtectedAccess.search(urn: Int, loc: BoundLocInfo) {
         val room = player.plunderRoom ?: return
+        faceLoc(loc)
         arriveDelay()
         val state = player.urnState(urn)
         if (state == URN_OPEN) {
-            // UNVERIFIED: the wiki gives no message for this, nor for charming without a charm.
-            mes("You have already looted this urn.")
+            spam("You have already looted this.")
             return
         }
         reachInto(loc)
@@ -48,14 +46,17 @@ constructor(
                 else -> SEARCH_ODDS
             }
         if (!succeeds(odds, room)) {
-            bite()
+            bite(room)
             return
         }
+        spam("You successfully loot the urn!")
         anim("seq.urn_search_success")
-        soundSynth("synth.ntk_jar_open")
-        player.setUrnState(urn, URN_OPEN)
         val checked = state != URN_CLOSED
         statAdvance(THIEVING, (room.urnXp - if (checked) room.snakeCheckXp else 0).toDouble())
+        delay(LID_TICKS)
+        soundSynth("synth.ntk_jar_open")
+        delay(1)
+        player.setUrnState(urn, URN_OPEN)
         with(loot) { loot(PlunderContainer.Urn, URNS[urn], room) }
     }
 
@@ -66,7 +67,7 @@ constructor(
         reachInto(loc)
         // UNVERIFIED: the wiki gives the odds of a check but not what failing one does.
         if (!succeeds(CHECK_ODDS, room)) {
-            bite()
+            bite(room)
             return
         }
         anim("seq.urn_search_reverse")
@@ -80,6 +81,7 @@ constructor(
         arriveDelay()
         if (player.urnState(urn) != URN_SNAKE) return
         if (SNAKE_CHARM !in inv) {
+            // UNVERIFIED: the wiki gives no message for this.
             mes("You need a snake charm to charm this snake.")
             return
         }
@@ -93,16 +95,20 @@ constructor(
 
     private suspend fun ProtectedAccess.reachInto(loc: BoundLocInfo) {
         faceLoc(loc)
+        delay(1)
         anim("seq.urn_search")
-        delay(SEARCH_TICKS)
+        delay(1)
     }
 
-    private fun ProtectedAccess.bite() {
+    private suspend fun ProtectedAccess.bite(room: PyramidPlunderRoomRow) {
         anim("seq.urn_search_bit")
+        delay(BITE_TICKS)
+        val harm = if (PlayerPoison.isPoisoned(player)) "poisoned" else "bitten"
+        spam("You've been $harm by something moving inside the urn.")
         soundSynth("synth.snake_attack")
-        val damage = random.of(BITE_DAMAGE)
-        queueHit(delay = 1, type = HitType.Typeless, damage = damage)
-        CombatEffects.poison(player, damage)
+        hurt(room.hazardDamage)
+        say("Ow!")
+        CombatEffects.poison(player, POISON_DAMAGE)
     }
 
     private fun ProtectedAccess.succeeds(odds: IntRange, room: PyramidPlunderRoomRow): Boolean {
@@ -113,10 +119,12 @@ constructor(
     private companion object {
         const val SNAKE_CHARM = "obj.snake_flute"
 
-        // UNVERIFIED: animations and timing. The wiki only covers odds, damage and experience.
-        const val SEARCH_TICKS = 2
+        const val LID_TICKS = 2
+        const val BITE_TICKS = 2
+        const val POISON_DAMAGE = 2
+
+        // UNVERIFIED: animations and timing of checking for snakes and of charming them.
         const val CHARM_TICKS = 3
-        val BITE_DAMAGE = 1..4
 
         val SEARCH_ODDS = 100..180
         val SNAKE_ODDS = 130..220

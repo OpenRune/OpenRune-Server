@@ -6,6 +6,7 @@ pyramid_plunder = 65525
 
 [gamevals.queue]
 pyramid_plunder_time_up = 65512
+pyramid_plunder_speartrap = 65511
 
 [gamevals.varp]
 pyramid_plunder_chests_room_1 = 65466

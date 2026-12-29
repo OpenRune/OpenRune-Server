@@ -45,6 +45,7 @@ constructor(
     private suspend fun ProtectedAccess.timeUp() {
         if (!player.isPlundering) return
         with(runs) { leave() }
+        player.plunderRoomNumber = PlunderRooms.first.number
         guardianSays("You've had your five minutes of plundering. Now be off with you!")
     }
 

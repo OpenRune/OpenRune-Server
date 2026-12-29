@@ -41,7 +41,6 @@ constructor(
     ): Boolean {
         val table = tables.getValue(container).getValue(room.number)
         val drops = table.roll(player, ArgMap()).toDropList()
-        // UNVERIFIED: an artefact that does not fit into the inventory lands on the floor.
         if (drops.none { it.obj == SCEPTRE }) {
             delivery.give(player, LootSource.Loc(loc), drops)
             return true
