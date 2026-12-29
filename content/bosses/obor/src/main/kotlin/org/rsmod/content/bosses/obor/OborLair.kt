@@ -93,7 +93,7 @@ constructor(
         move()
         delay(1)
         fadeOverlay(0, FADE_BLACK, 0, FADE_CLEAR, FADE_CYCLES)
-        closeFadeOverlay(cycles = 2)
+        closeFadeOverlay()
     }
 
     private suspend fun ProtectedAccess.climb(rocks: BoundLocInfo) {
