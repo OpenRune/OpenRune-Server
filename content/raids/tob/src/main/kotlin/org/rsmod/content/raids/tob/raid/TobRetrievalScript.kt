@@ -4,6 +4,7 @@ import kotlin.math.min
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.raids.tob.raid.TobRetrieval.Companion.FEE
 import org.rsmod.content.raids.tob.raid.TobRetrieval.Companion.tobRetrieval
 import org.rsmod.content.raids.tob.raid.TobRetrieval.Companion.tobRetrievalLocked
@@ -24,11 +25,11 @@ class TobRetrievalScript : PluginScript() {
         if (player.tobRetrievalLocked == 1) {
             val pay =
                 choice2(
-                    "Pay ${"%,d".format(FEE)} coins.",
+                    "Pay ${FEE.formatAmount} coins.",
                     true,
                     "No thanks.",
                     false,
-                    title = "Unlock your items for ${"%,d".format(FEE)} coins?",
+                    title = "Unlock your items for ${FEE.formatAmount} coins?",
                 )
             if (!pay || !unlock()) return
         }
@@ -39,7 +40,7 @@ class TobRetrievalScript : PluginScript() {
         val carried = invTotal(inv, COINS)
         val banked = invTotal(bank, COINS)
         if (FEE > carried.toLong() + banked) {
-            mes("You need ${"%,d".format(FEE)} coins to unlock your items.")
+            mes("You need ${FEE.formatAmount} coins to unlock your items.")
             return false
         }
         val fromInv = min(FEE, carried)

@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.api.playerOutput)
     implementation(projects.api.shops)
     implementation(projects.api.specials)
+    implementation(projects.api.utils.utilsFormat)
     implementation(projects.engine.routefinder)
     implementation(projects.content.drops)
     implementation(projects.content.raids.party)
