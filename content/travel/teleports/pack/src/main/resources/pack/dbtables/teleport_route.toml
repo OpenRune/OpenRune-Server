@@ -1,0 +1,709 @@
+[[dbtable.teleport_route]]
+isServerOnly = true
+
+[columns]
+npc = "NPC"
+loc = "LOC"
+op = "INT"
+origin = "COORDGRID"
+name = "STRING"
+destination = "COORDGRID"
+quests = "STRING"
+fare = { type = "INT", default = 0 }
+karamja_gloves_discount = { type = "BOOLEAN", default = false }
+
+[[dbrow.teleport_route_0]]
+npc = "npc.captain_tobias_2op"
+op = 3
+origin = [3029, 3217, 0]
+name = "Musa Point"
+destination = [2956, 3146, 0]
+fare = 30
+karamja_gloves_discount = true
+
+[[dbrow.teleport_route_1]]
+npc = "npc.customs_officer_2op"
+op = 3
+origin = [2956, 3146, 0]
+name = "Port Sarim"
+destination = [3029, 3217, 0]
+fare = 30
+karamja_gloves_discount = true
+
+[[dbrow.teleport_route_2]]
+npc = "npc.captain_tobias_2op"
+op = 4
+origin = [3029, 3217, 0]
+name = "Pandemonium"
+destination = [3064, 3003, 0]
+fare = 30
+
+[[dbrow.teleport_route_3]]
+npc = "npc.seaman_morris"
+op = 3
+origin = [3064, 3003, 0]
+name = "Port Sarim"
+destination = [3029, 3217, 0]
+fare = 30
+
+[[dbrow.teleport_route_4]]
+npc = "npc.customs_officer_2op"
+op = 4
+origin = [2956, 3146, 0]
+name = "Pandemonium"
+destination = [3064, 3003, 0]
+fare = 30
+karamja_gloves_discount = true
+
+[[dbrow.teleport_route_5]]
+npc = "npc.seaman_morris"
+op = 4
+origin = [3064, 3003, 0]
+name = "Musa Point"
+destination = [2956, 3146, 0]
+fare = 30
+karamja_gloves_discount = true
+
+[[dbrow.teleport_route_6]]
+npc = "npc.captain_barnaby_ardougne_model"
+op = 3
+origin = [2683, 3271, 0]
+name = "Brimhaven"
+destination = [2772, 3234, 0]
+
+[[dbrow.teleport_route_7]]
+npc = "npc.captain_barnaby_ardougne_model"
+op = 4
+origin = [2683, 3271, 0]
+name = "Rimmington"
+destination = [2915, 3225, 0]
+
+[[dbrow.teleport_route_8]]
+npc = "npc.captain_barnaby_karamja"
+op = 3
+origin = [2772, 3234, 0]
+name = "Ardougne"
+destination = [2683, 3271, 0]
+
+[[dbrow.teleport_route_9]]
+npc = "npc.captain_barnaby_karamja"
+op = 4
+origin = [2772, 3234, 0]
+name = "Rimmington"
+destination = [2915, 3225, 0]
+
+[[dbrow.teleport_route_10]]
+npc = "npc.captain_barnaby_rimmington"
+op = 3
+origin = [2915, 3225, 0]
+name = "Ardougne"
+destination = [2683, 3271, 0]
+
+[[dbrow.teleport_route_11]]
+npc = "npc.captain_barnaby_rimmington"
+op = 4
+origin = [2915, 3225, 0]
+name = "Brimhaven"
+destination = [2772, 3234, 0]
+
+[[dbrow.teleport_route_12]]
+npc = "npc.fossilquest_barge_guard_port_postquest"
+op = 4
+origin = [3362, 3445, 0]
+name = "Digsite, Fossil Island"
+destination = [3724, 3807, 0]
+quests = "quest_bonevoyage"
+
+[[dbrow.teleport_route_13]]
+loc = "loc.fossil_rowboat_camp"
+op = 1
+origin = [3724, 3807, 0]
+name = "Digsite, Fossil Island"
+destination = [3362, 3445, 0]
+quests = "quest_bonevoyage"
+
+[[dbrow.teleport_route_14]]
+npc = "npc.captain_shanks"
+op = 1
+origin = [2763, 2960, 1]
+name = "Port Khazard"
+destination = [2680, 3150, 0]
+quests = "quest_shilovillage"
+
+[[dbrow.teleport_route_15]]
+npc = "npc.captain_shanks"
+op = 1
+origin = [2763, 2960, 1]
+name = "Port Sarim"
+destination = [3050, 3192, 0]
+quests = "quest_shilovillage"
+
+[[dbrow.teleport_route_16]]
+npc = "npc.fever_harmless_port_ship_teach"
+op = 3
+origin = [3709, 3496, 0]
+name = "Port Phasmatys, Mos Le'Harmless"
+destination = [3684, 2953, 0]
+quests = "quest_cabinfever"
+
+[[dbrow.teleport_route_17]]
+npc = "npc.fever_harmless_port_ship_teach"
+op = 3
+origin = [3684, 2953, 0]
+name = "Port Phasmatys, Mos Le'Harmless"
+destination = [3709, 3496, 0]
+quests = "quest_cabinfever"
+
+[[dbrow.teleport_route_18]]
+npc = "npc.viking_sailor"
+op = 3
+origin = [2629, 3693, 0]
+name = "Rellekka, Miscellania"
+destination = [2581, 3847, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_19]]
+npc = "npc.misc_sailor"
+op = 3
+origin = [2581, 3847, 0]
+name = "Rellekka, Miscellania"
+destination = [2629, 3693, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_20]]
+npc = "npc.lunar_pirate_captain_2ops"
+op = 3
+origin = [2222, 3796, 2]
+name = "Pirates' Cove, Lunar Isle"
+destination = [2138, 3899, 2]
+
+[[dbrow.teleport_route_21]]
+npc = "npc.lunar_pirate_captain_2ops"
+op = 3
+origin = [2138, 3899, 2]
+name = "Pirates' Cove, Lunar Isle"
+destination = [2222, 3796, 2]
+
+[[dbrow.teleport_route_22]]
+npc = "npc.veos_visible_travel"
+op = 3
+origin = [3055, 3245, 0]
+name = "Port Piscarilius"
+destination = [1824, 3691, 0]
+
+[[dbrow.teleport_route_23]]
+npc = "npc.veos_visible_travel"
+op = 4
+origin = [3055, 3245, 0]
+name = "Land's End"
+destination = [1504, 3399, 0]
+
+[[dbrow.teleport_route_24]]
+npc = "npc.veos_vis"
+op = 3
+origin = [1824, 3691, 0]
+name = "Port Sarim"
+destination = [3055, 3245, 0]
+
+[[dbrow.teleport_route_25]]
+npc = "npc.veos_vis"
+op = 4
+origin = [1824, 3691, 0]
+name = "Land's End"
+destination = [1504, 3399, 0]
+
+[[dbrow.teleport_route_26]]
+npc = "npc.zeah_magoro"
+op = 3
+origin = [1504, 3399, 0]
+name = "Port Sarim"
+destination = [3055, 3245, 0]
+
+[[dbrow.teleport_route_27]]
+npc = "npc.zeah_magoro"
+op = 4
+origin = [1504, 3399, 0]
+name = "Port Piscarilius"
+destination = [1824, 3691, 0]
+
+[[dbrow.teleport_route_28]]
+npc = "npc.sunset_coast_to_aldarin_sailor"
+op = 3
+origin = [1494, 2985, 0]
+name = "Aldarin"
+destination = [1443, 2977, 0]
+
+[[dbrow.teleport_route_29]]
+npc = "npc.aldarin_to_sunset_coast_sailor"
+op = 3
+origin = [1443, 2977, 0]
+name = "Sunset Coast"
+destination = [1494, 2985, 0]
+
+[[dbrow.teleport_route_30]]
+npc = "npc.holgartlandtravel"
+op = 3
+origin = [2720, 3301, 0]
+name = "Fishing Platform"
+destination = [2782, 3273, 0]
+quests = "quest_seaslug"
+
+[[dbrow.teleport_route_31]]
+npc = "npc.holgartplatform"
+op = 3
+origin = [2782, 3273, 0]
+name = "Fishing Platform"
+destination = [2720, 3301, 0]
+quests = "quest_seaslug"
+
+[[dbrow.teleport_route_32]]
+npc = "npc.deal_pete"
+op = 1
+origin = [3680, 3536, 0]
+name = "Post Phasmatys, Braindeath Island"
+destination = [2162, 5114, 1]
+quests = "quest_rumdeal"
+
+[[dbrow.teleport_route_33]]
+npc = "npc.deal_island_pete"
+op = 1
+origin = [2162, 5114, 1]
+name = "Post Phasmatys, Braindeath Island"
+destination = [3680, 3536, 0]
+quests = "quest_rumdeal"
+
+[[dbrow.teleport_route_34]]
+npc = "npc.ahoy_ghost_captain_1"
+op = 3
+origin = [3703, 3487, 0]
+name = "Port Phasmatys, Dragontooth Island"
+destination = [3792, 3560, 0]
+
+[[dbrow.teleport_route_35]]
+npc = "npc.ahoy_ghost_captain_1"
+op = 3
+origin = [3792, 3560, 0]
+name = "Port Phasmatys, Dragontooth Island"
+destination = [3703, 3487, 0]
+
+[[dbrow.teleport_route_36]]
+loc = "loc.route_rowboat_hollows"
+op = 1
+origin = [3498, 3380, 0]
+name = "Mort Myre, Mort'ton"
+destination = [3522, 3285, 0]
+quests = "quest_naturespirit"
+
+[[dbrow.teleport_route_37]]
+loc = "loc.route_rowboat_mortton"
+op = 2
+origin = [3522, 3284, 0]
+name = "Mort Myre, Mort'ton"
+destination = [3498, 3380, 0]
+quests = "quest_naturespirit"
+
+[[dbrow.teleport_route_38]]
+npc = "npc.viking_dagganoth_cave_waterbirth_island"
+op = 3
+origin = [2544, 3761, 0]
+name = "Rellekka, Waterbirth Island"
+destination = [2621, 3683, 0]
+
+[[dbrow.teleport_route_39]]
+npc = "npc.fris_r_ferryman_rellekka"
+op = 3
+origin = [2644, 3709, 0]
+name = "Rellekka, Jatizso"
+destination = [2421, 3781, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_40]]
+npc = "npc.fris_r_ferryman_izso"
+op = 3
+origin = [2421, 3781, 0]
+name = "Rellekka, Jatizso"
+destination = [2644, 3709, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_41]]
+npc = "npc.fris_r_ferry_rellikka"
+op = 3
+origin = [2644, 3710, 0]
+name = "Rellekka, Neitiznot"
+destination = [2311, 3781, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_42]]
+npc = "npc.fris_r_ferry_iznot"
+op = 3
+origin = [2311, 3781, 0]
+name = "Rellekka, Neitiznot"
+destination = [2644, 3710, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_43]]
+npc = "npc.lunar_fremennik_pirate_by_pirateship"
+op = 3
+origin = [2620, 3693, 0]
+name = "Rellekka, Pirates' Cove"
+destination = [2213, 3794, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_44]]
+npc = "npc.lunar_fremennik_pirate_piratecove"
+op = 3
+origin = [2213, 3794, 0]
+name = "Rellekka, Pirates' Cove"
+destination = [2620, 3693, 0]
+quests = "quest_fremenniktrials"
+
+[[dbrow.teleport_route_45]]
+loc = "loc.peng_row_boat_clickzone"
+op = 1
+origin = [2658, 3988, 1]
+name = "Rellekka, Iceberg"
+destination = [2706, 3735, 0]
+quests = "quest_coldwar"
+
+[[dbrow.teleport_route_46]]
+loc = "loc.peng_boat_ice"
+op = 1
+origin = [2848, 3966, 0]
+name = "Rellekka, Weiss"
+destination = [2706, 3735, 0]
+quests = "quest_makingfriendswithmyarm"
+
+[[dbrow.teleport_route_47]]
+loc = "loc.island_of_stone_boat"
+op = 1
+origin = [2472, 3994, 0]
+name = "Rellekka, Island of Stone"
+destination = [2621, 3692, 0]
+quests = "quest_fremennikexiles"
+
+[[dbrow.teleport_route_48]]
+loc = "loc.ungael_boat"
+op = 1
+origin = [2277, 4034, 0]
+name = "Rellekka, Ungael"
+destination = [2640, 3697, 0]
+quests = "quest_dragonslayer2"
+
+[[dbrow.teleport_route_49]]
+loc = "loc.lithkren_rowboat"
+op = 1
+origin = [3583, 3973, 0]
+name = "Fossil Island, Lithkren"
+destination = [3660, 3849, 0]
+quests = "quest_dragonslayer2"
+
+[[dbrow.teleport_route_50]]
+loc = "loc.fossil_rowboat_camp"
+op = 1
+origin = [3724, 3807, 0]
+name = "Fossil Island, Underwater"
+destination = [3734, 3893, 0]
+
+[[dbrow.teleport_route_51]]
+loc = "loc.fossil_rowboat_north"
+op = 1
+origin = [3734, 3893, 0]
+name = "Fossil Island, Underwater"
+destination = [3724, 3807, 0]
+
+[[dbrow.teleport_route_52]]
+loc = "loc.fossil_rowboat_north"
+op = 1
+origin = [3734, 3893, 0]
+name = "Fossil Island, Underwater"
+destination = [3764, 3899, 0]
+
+[[dbrow.teleport_route_53]]
+loc = "loc.fossil_rowboat_diving"
+op = 1
+origin = [3763, 3899, 0]
+name = "Fossil Island, Underwater"
+destination = [3734, 3893, 0]
+
+[[dbrow.teleport_route_54]]
+npc = "npc.tribes_boatman"
+op = 3
+origin = [1783, 3458, 0]
+name = "Hosidius, Crabclaw Isle"
+destination = [1778, 3417, 0]
+
+[[dbrow.teleport_route_55]]
+npc = "npc.tribes_boatman_island"
+op = 3
+origin = [1779, 3417, 0]
+name = "Hosidius, Crabclaw Isle"
+destination = [1784, 3458, 0]
+
+[[dbrow.teleport_route_56]]
+npc = "npc.mm_lumdo_2ops"
+op = 3
+origin = [2892, 2724, 0]
+name = "Crash Island, Ape Atoll"
+destination = [2803, 2706, 0]
+
+[[dbrow.teleport_route_57]]
+npc = "npc.mm_lumdo_2ops"
+op = 3
+origin = [2803, 2706, 0]
+name = "Crash Island, Ape Atoll"
+destination = [2892, 2724, 0]
+
+[[dbrow.teleport_route_58]]
+loc = "loc.tempoross_lobby_boat"
+op = 1
+origin = [3271, 3144, 0]
+name = "Al Kharid, Ruins of Unkah / Tempoross"
+destination = [3148, 2843, 0]
+
+[[dbrow.teleport_route_59]]
+loc = "loc.tempoross_lobby_boat"
+op = 1
+origin = [3148, 2843, 0]
+name = "Al Kharid, Ruins of Unkah / Tempoross"
+destination = [3272, 3143, 0]
+
+[[dbrow.teleport_route_60]]
+loc = "loc.dt2_stranglewood_boat_vis"
+op = 1
+origin = [1229, 3470, 0]
+name = "Stranglewood, Mount Quidamortem"
+destination = [1194, 3452, 0]
+
+[[dbrow.teleport_route_61]]
+loc = "loc.dt2_stranglewood_boat_out"
+op = 1
+origin = [1194, 3452, 0]
+name = "Stranglewood, Mount Quidamortem"
+destination = [1229, 3469, 0]
+
+[[dbrow.teleport_route_62]]
+loc = "loc.aerial_fishing_boat"
+op = 1
+origin = [1384, 3665, 0]
+name = "Molch Island"
+destination = [1369, 3639, 0]
+
+[[dbrow.teleport_route_63]]
+loc = "loc.aerial_fishing_boat"
+op = 1
+origin = [1384, 3665, 0]
+name = "Molch"
+destination = [1341, 3645, 0]
+
+[[dbrow.teleport_route_64]]
+loc = "loc.aerial_fishing_boat"
+op = 1
+origin = [1384, 3665, 0]
+name = "Shayzien"
+destination = [1408, 3612, 0]
+
+[[dbrow.teleport_route_65]]
+loc = "loc.aerial_fishing_boat"
+op = 1
+origin = [1342, 3645, 0]
+name = "Battlefront"
+destination = [1384, 3665, 0]
+
+[[dbrow.teleport_route_66]]
+loc = "loc.myq5_boat_vis"
+op = 1
+origin = [3525, 3170, 0]
+name = "Meiyerditch"
+destination = [3605, 3161, 1]
+
+[[dbrow.teleport_route_67]]
+loc = "loc.myq5_boat_vis"
+op = 1
+origin = [3525, 3170, 0]
+name = "Icyene Graveyard"
+destination = [3684, 3176, 0]
+
+[[dbrow.teleport_route_68]]
+loc = "loc.myq5_boat_vis"
+op = 1
+origin = [3525, 3170, 0]
+name = "Slepe"
+destination = [3663, 3277, 0]
+
+[[dbrow.teleport_route_69]]
+loc = "loc.myq5_boat_vis"
+op = 1
+origin = [3605, 3163, 1]
+name = "Burgh de Rott"
+destination = [3525, 3170, 0]
+
+[[dbrow.teleport_route_70]]
+loc = "loc.slepe_boat"
+op = 1
+origin = [3671, 3544, 0]
+name = "Port Phasmatys, Slepe"
+destination = [3661, 3277, 0]
+
+[[dbrow.teleport_route_71]]
+loc = "loc.slepe_boat_return"
+op = 1
+origin = [3661, 3278, 0]
+name = "Port Phasmatys, Slepe"
+destination = [3671, 3542, 0]
+
+[[dbrow.teleport_route_72]]
+npc = "npc.tlati_riverboat_owner_south"
+op = 3
+origin = [1390, 3073, 0]
+name = "Tal Teklan"
+destination = [1257, 3126, 0]
+
+[[dbrow.teleport_route_73]]
+npc = "npc.tlati_riverboat_owner_west"
+op = 3
+origin = [1258, 3124, 0]
+name = "Kastori"
+destination = [1390, 3074, 0]
+
+[[dbrow.teleport_route_74]]
+npc = "npc.tlati_riverboat_owner_north"
+op = 3
+origin = [1399, 3246, 0]
+name = "Tal Teklan"
+destination = [1257, 3126, 0]
+
+[[dbrow.teleport_route_75]]
+npc = "npc.tlati_riverboat_owner_north"
+op = 4
+origin = [1399, 3246, 0]
+name = "Kastori"
+destination = [1390, 3074, 0]
+
+[[dbrow.teleport_route_76]]
+loc = "loc.custodia_rowboat_west"
+op = 1
+origin = [1256, 3394, 0]
+name = "Rowboat over Custodia's lake"
+destination = [1282, 3385, 0]
+
+[[dbrow.teleport_route_77]]
+loc = "loc.custodia_rowboat_south"
+op = 1
+origin = [1281, 3385, 0]
+name = "Rowboat over Custodia's lake"
+destination = [1256, 3395, 0]
+
+[[dbrow.teleport_route_78]]
+npc = "npc.dwarf_city_boatman_mines_postquest"
+op = 3
+origin = [2841, 10129, 0]
+name = "Keldagrim boats"
+destination = [2892, 10225, 0]
+
+[[dbrow.teleport_route_79]]
+npc = "npc.dwarf_city_boatman_mines_postquest"
+op = 3
+origin = [2888, 10226, 0]
+name = "Keldagrim boats"
+destination = [2838, 10127, 0]
+
+[[dbrow.teleport_route_80]]
+npc = "npc.dwarfrock_ferryman1"
+op = 3
+origin = [2837, 10128, 0]
+name = "Keldagrim boats"
+destination = [2837, 10143, 0]
+
+[[dbrow.teleport_route_81]]
+npc = "npc.dwarfrock_ferryman2"
+op = 3
+origin = [2855, 10145, 0]
+name = "Keldagrim boats"
+destination = [2863, 10133, 0]
+
+[[dbrow.teleport_route_82]]
+npc = "npc.swan_boatwoman_2"
+op = 3
+origin = [2357, 3641, 0]
+name = "Gnome Stronghold"
+destination = [2368, 3486, 0]
+
+[[dbrow.teleport_route_83]]
+loc = "loc.conch_rowboat_north"
+op = 1
+origin = [3197, 2531, 0]
+name = "The Summer Shore"
+destination = [3191, 2370, 0]
+
+[[dbrow.teleport_route_84]]
+loc = "loc.conch_rowboat_north"
+op = 1
+origin = [3197, 2531, 0]
+name = "Eastern Coast"
+destination = [3264, 2463, 0]
+
+[[dbrow.teleport_route_85]]
+loc = "loc.conch_rowboat_east"
+op = 1
+origin = [3264, 2463, 0]
+name = "The Summer Shore"
+destination = [3191, 2370, 0]
+
+[[dbrow.teleport_route_86]]
+loc = "loc.conch_rowboat_east"
+op = 1
+origin = [3264, 2463, 0]
+name = "Northern Coast"
+destination = [3197, 2531, 0]
+
+[[dbrow.teleport_route_87]]
+loc = "loc.conch_rowboat_south"
+op = 1
+origin = [3191, 2370, 0]
+name = "Northern Coast"
+destination = [3197, 2531, 0]
+
+[[dbrow.teleport_route_88]]
+loc = "loc.conch_rowboat_south"
+op = 1
+origin = [3191, 2370, 0]
+name = "Eastern Coast"
+destination = [3264, 2463, 0]
+
+[[dbrow.teleport_route_89]]
+npc = "npc.torfinn_travel_rellekka"
+op = 3
+origin = [2640, 3697, 0]
+name = "Ungael"
+destination = [2277, 4034, 0]
+quests = "quest_dragonslayer2"
+
+[[dbrow.teleport_route_90]]
+npc = "npc.torfinn_collect_rellekka"
+op = 3
+origin = [2640, 3697, 0]
+name = "Ungael"
+destination = [2277, 4034, 0]
+quests = "quest_dragonslayer2"
+
+[[dbrow.teleport_route_91]]
+npc = "npc.torfinn_travel_ungael"
+op = 3
+origin = [2277, 4034, 0]
+name = "Rellekka"
+destination = [2640, 3697, 0]
+
+[[dbrow.teleport_route_92]]
+npc = "npc.torfinn_collect_ungael"
+op = 3
+origin = [2277, 4034, 0]
+name = "Rellekka"
+destination = [2640, 3697, 0]
+
+[[dbrow.teleport_route_93]]
+loc = "loc.fremennik_boat_ungael_travel"
+op = 1
+origin = [2640, 3697, 0]
+name = "Ungael"
+destination = [2277, 4034, 0]
+quests = "quest_dragonslayer2"

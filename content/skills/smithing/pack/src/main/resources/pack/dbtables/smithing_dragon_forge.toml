@@ -1,0 +1,55 @@
+[[dbtable.smithing_dragon_forge]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Forge"
+
+[[dbrow.dragon_keel_parts]]
+input = [["obj.dragon_sheet", 2]]
+statReq = ["stat.smithing", 94]
+xp = 700
+output = "obj.sailing_boat_keel_part_dragon"
+
+[[dbrow.dragon_key]]
+input = [
+    "obj.dragonkin_key_frem",
+    "obj.dragonkin_key_mory",
+    "obj.dragonkin_key_zeah",
+    "obj.dragonkin_key_karam"
+]
+statReq = ["stat.smithing", 70]
+xp = 0
+output = "obj.dragonkin_key"
+
+[[dbrow.dragon_kiteshield]]
+input = [
+    "obj.dragon_sq_shield",
+    "obj.dragon_slice",
+    "obj.dragon_shard"
+]
+statReq = ["stat.smithing", 75]
+xp = 1000
+output = "obj.dragon_kiteshield"
+
+[[dbrow.dragon_nails]]
+input = "obj.dragon_sheet"
+statReq = ["stat.smithing", 92]
+xp = 350
+output = [["obj.nails_dragon", 15]]
+
+[[dbrow.dragon_platebody]]
+input = [
+    "obj.dragon_chainbody",
+    "obj.dragon_lump",
+    "obj.dragon_shard"
+]
+statReq = ["stat.smithing", 90]
+xp = 2000
+output = "obj.dragon_platebody"
+
+[[dbrow.large_dragon_keel_parts]]
+input = [["obj.sailing_boat_keel_part_dragon", 2]]
+statReq = ["stat.smithing", 94]
+xp = 500
+output = "obj.sailing_boat_large_keel_part_dragon"

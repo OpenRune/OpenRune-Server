@@ -1,0 +1,18 @@
+[[dbtable.slayer_weapon_rules]]
+isServerOnly = true
+
+[columns]
+tasks = "INT"
+variant = "INT"
+npcs = { type = "NPC", resolve = "slayer_npcs" }
+weapons = { type = "INT", resolve = "symbol_id" }
+ammo = "ENUM"
+spells = "ENUM"
+
+[[dbrow.slayer_weapon_36_1]]
+tasks = [36, 45]
+variant = 1
+npcs = "auto"
+weapons = "content.slayer_leaf_weapon"
+ammo = "enum.slayer_leafy_ammo"
+spells = "enum.slayer_leafy_spells"

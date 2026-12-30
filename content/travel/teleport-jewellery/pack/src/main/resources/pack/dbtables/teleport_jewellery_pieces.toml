@@ -1,0 +1,363 @@
+[[dbtable.teleport_jewellery_pieces]]
+isServerOnly = true
+
+[columns]
+charged = "OBJ"
+spent = "OBJ"
+remains = "OBJ"
+noun = "STRING"
+unit = "STRING"
+rub_message = "STRING"
+empty_message = "STRING"
+last_charge_message = "STRING"
+wilderness_level = "INT"
+confirm_wilderness = "BOOLEAN"
+destinations = "DBROW"
+eternal = "BOOLEAN"
+respawn = "BOOLEAN"
+held_op = "INT"
+worn_menu_op = "INT"
+worn_subop_op = "INT"
+
+[[dbrow.teleport_jewellery_piece_glory]]
+charged = [
+    "obj.amulet_of_glory_6",
+    "obj.amulet_of_glory_5",
+    "obj.amulet_of_glory_4",
+    "obj.amulet_of_glory_3",
+    "obj.amulet_of_glory_2",
+    "obj.amulet_of_glory_1",
+]
+spent = "obj.amulet_of_glory"
+noun = "amulet"
+unit = "charge"
+rub_message = "You rub the amulet..."
+empty_message = "Your amulet hasn't got any charges left."
+last_charge_message = "You use your amulet's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_glory_edgeville",
+    "dbrow.teleport_jewellery_glory_karamja",
+    "dbrow.teleport_jewellery_glory_draynor_village",
+    "dbrow.teleport_jewellery_glory_al_kharid",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_glory_trimmed]]
+charged = [
+    "obj.trail_amulet_of_glory_6",
+    "obj.trail_amulet_of_glory_5",
+    "obj.trail_amulet_of_glory_4",
+    "obj.trail_amulet_of_glory_3",
+    "obj.trail_amulet_of_glory_2",
+    "obj.trail_amulet_of_glory_1",
+]
+spent = "obj.trail_amulet_of_glory"
+noun = "amulet"
+unit = "charge"
+rub_message = "You rub the amulet..."
+empty_message = "Your amulet hasn't got any charges left."
+last_charge_message = "You use your amulet's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_glory_edgeville",
+    "dbrow.teleport_jewellery_glory_karamja",
+    "dbrow.teleport_jewellery_glory_draynor_village",
+    "dbrow.teleport_jewellery_glory_al_kharid",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_glory_eternal]]
+charged = "obj.amulet_of_glory_inf"
+noun = "amulet"
+unit = "charge"
+rub_message = "You rub the amulet..."
+empty_message = "Your amulet hasn't got any charges left."
+last_charge_message = "You use your amulet's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_glory_edgeville",
+    "dbrow.teleport_jewellery_glory_karamja",
+    "dbrow.teleport_jewellery_glory_draynor_village",
+    "dbrow.teleport_jewellery_glory_al_kharid",
+]
+eternal = true
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_games]]
+charged = [
+    "obj.necklace_of_minigames_8",
+    "obj.necklace_of_minigames_7",
+    "obj.necklace_of_minigames_6",
+    "obj.necklace_of_minigames_5",
+    "obj.necklace_of_minigames_4",
+    "obj.necklace_of_minigames_3",
+    "obj.necklace_of_minigames_2",
+    "obj.necklace_of_minigames_1",
+]
+noun = "games necklace"
+unit = "use"
+rub_message = "You rub the necklace..."
+empty_message = "Your necklace hasn't got any charges left."
+last_charge_message = "Your games necklace crumbles to dust."
+wilderness_level = 20
+destinations = [
+    "dbrow.teleport_jewellery_games_burthorpe",
+    "dbrow.teleport_jewellery_games_barbarian_outpost",
+    "dbrow.teleport_jewellery_games_corporeal_beast",
+    "dbrow.teleport_jewellery_games_tears_of_guthix",
+    "dbrow.teleport_jewellery_games_wintertodt_camp",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_dueling]]
+charged = [
+    "obj.ring_of_dueling_8",
+    "obj.ring_of_dueling_7",
+    "obj.ring_of_dueling_6",
+    "obj.ring_of_dueling_5",
+    "obj.ring_of_dueling_4",
+    "obj.ring_of_dueling_3",
+    "obj.ring_of_dueling_2",
+    "obj.ring_of_dueling_1",
+]
+noun = "ring of dueling"
+unit = "use"
+rub_message = "You rub the ring..."
+empty_message = "Your ring hasn't got any charges left."
+last_charge_message = "Your ring of dueling crumbles to dust."
+wilderness_level = 20
+destinations = [
+    "dbrow.teleport_jewellery_dueling_emir_s_arena",
+    "dbrow.teleport_jewellery_dueling_castle_wars",
+    "dbrow.teleport_jewellery_dueling_ferox_enclave",
+    "dbrow.teleport_jewellery_dueling_fortis_colosseum",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_skills]]
+charged = [
+    "obj.jewl_necklace_of_skills_6",
+    "obj.jewl_necklace_of_skills_5",
+    "obj.jewl_necklace_of_skills_4",
+    "obj.jewl_necklace_of_skills_3",
+    "obj.jewl_necklace_of_skills_2",
+    "obj.jewl_necklace_of_skills_1",
+]
+spent = "obj.jewl_necklace_of_skills"
+noun = "skills necklace"
+unit = "charge"
+empty_message = "You will need to recharge your skills necklace before you can use it again."
+last_charge_message = "You use your skills necklace's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_skills_fishing_guild",
+    "dbrow.teleport_jewellery_skills_mining_guild",
+    "dbrow.teleport_jewellery_skills_crafting_guild",
+    "dbrow.teleport_jewellery_skills_cooking_guild",
+    "dbrow.teleport_jewellery_skills_woodcutting_guild",
+    "dbrow.teleport_jewellery_skills_farming_guild",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_combat]]
+charged = [
+    "obj.jewl_bracelet_of_combat_6",
+    "obj.jewl_bracelet_of_combat_5",
+    "obj.jewl_bracelet_of_combat_4",
+    "obj.jewl_bracelet_of_combat_3",
+    "obj.jewl_bracelet_of_combat_2",
+    "obj.jewl_bracelet_of_combat_1",
+]
+spent = "obj.jewl_bracelet_of_combat"
+noun = "combat bracelet"
+unit = "charge"
+rub_message = "You rub the bracelet..."
+empty_message = "You will need to recharge your combat bracelet before you can use it again."
+last_charge_message = "You use your combat bracelet's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_combat_warriors_guild",
+    "dbrow.teleport_jewellery_combat_champions_guild",
+    "dbrow.teleport_jewellery_combat_monastery",
+    "dbrow.teleport_jewellery_combat_ranging_guild",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_burning]]
+charged = [
+    "obj.burning_amulet_5",
+    "obj.burning_amulet_4",
+    "obj.burning_amulet_3",
+    "obj.burning_amulet_2",
+    "obj.burning_amulet_1",
+]
+noun = "burning amulet"
+unit = "use"
+rub_message = "You rub the amulet..."
+empty_message = "Your amulet hasn't got any charges left."
+last_charge_message = "Your burning amulet crumbles away."
+wilderness_level = 20
+confirm_wilderness = true
+destinations = [
+    "dbrow.teleport_jewellery_burning_chaos_temple",
+    "dbrow.teleport_jewellery_burning_bandit_camp",
+    "dbrow.teleport_jewellery_burning_lava_maze",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_digsite]]
+charged = [
+    "obj.necklace_of_digsite_5",
+    "obj.necklace_of_digsite_4",
+    "obj.necklace_of_digsite_3",
+    "obj.necklace_of_digsite_2",
+    "obj.necklace_of_digsite_1",
+]
+noun = "Digsite Pendant"
+unit = "use"
+rub_message = "You rub the pendant..."
+empty_message = "Your pendant hasn't got any charges left."
+last_charge_message = "Your Digsite Pendant crumbles to dust."
+wilderness_level = 20
+destinations = [
+    "dbrow.teleport_jewellery_digsite_digsite",
+    "dbrow.teleport_jewellery_digsite_fossil_island",
+    "dbrow.teleport_jewellery_digsite_lithkren_dungeon",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_passage]]
+charged = [
+    "obj.necklace_of_passage_5",
+    "obj.necklace_of_passage_4",
+    "obj.necklace_of_passage_3",
+    "obj.necklace_of_passage_2",
+    "obj.necklace_of_passage_1",
+]
+noun = "necklace of passage"
+unit = "use"
+rub_message = "You rub the necklace..."
+empty_message = "Your necklace hasn't got any charges left."
+last_charge_message = "Your necklace of passage crumbles away."
+wilderness_level = 20
+destinations = [
+    "dbrow.teleport_jewellery_passage_wizards_tower",
+    "dbrow.teleport_jewellery_passage_the_outpost",
+    "dbrow.teleport_jewellery_passage_eagles_eyrie",
+    "dbrow.teleport_jewellery_passage_wyrmscraig",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_wealth]]
+charged = [
+    "obj.ring_of_wealth_5",
+    "obj.ring_of_wealth_4",
+    "obj.ring_of_wealth_3",
+    "obj.ring_of_wealth_2",
+    "obj.ring_of_wealth_1",
+]
+spent = "obj.ring_of_wealth"
+noun = "ring of wealth"
+unit = "charge"
+rub_message = "You rub the ring..."
+empty_message = "Your ring hasn't got any charges left."
+last_charge_message = "You use your ring's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_wealth_miscellania",
+    "dbrow.teleport_jewellery_wealth_grand_exchange",
+    "dbrow.teleport_jewellery_wealth_falador",
+    "dbrow.teleport_jewellery_wealth_dondakan",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_wealth_imbued]]
+charged = [
+    "obj.ring_of_wealth_i5",
+    "obj.ring_of_wealth_i4",
+    "obj.ring_of_wealth_i3",
+    "obj.ring_of_wealth_i2",
+    "obj.ring_of_wealth_i1",
+]
+spent = "obj.ring_of_wealth_i"
+noun = "ring of wealth"
+unit = "charge"
+rub_message = "You rub the ring..."
+empty_message = "Your ring hasn't got any charges left."
+last_charge_message = "You use your ring's last charge."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_wealth_miscellania",
+    "dbrow.teleport_jewellery_wealth_grand_exchange",
+    "dbrow.teleport_jewellery_wealth_falador",
+    "dbrow.teleport_jewellery_wealth_dondakan",
+]
+held_op = 4
+
+[[dbrow.teleport_jewellery_piece_slayer]]
+charged = [
+    "obj.slayer_ring_8",
+    "obj.slayer_ring_7",
+    "obj.slayer_ring_6",
+    "obj.slayer_ring_5",
+    "obj.slayer_ring_4",
+    "obj.slayer_ring_3",
+    "obj.slayer_ring_2",
+    "obj.slayer_ring_1",
+]
+remains = "obj.slayer_gem"
+noun = "slayer ring"
+unit = "charge"
+empty_message = "Your slayer ring hasn't got any charges left."
+last_charge_message = "Your slayer ring crumbles to dust."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_slayer_stronghold",
+    "dbrow.teleport_jewellery_slayer_slayer_tower",
+    "dbrow.teleport_jewellery_slayer_fremennik_dungeon",
+    "dbrow.teleport_jewellery_slayer_tarns_lair",
+    "dbrow.teleport_jewellery_slayer_dark_beasts",
+    "dbrow.teleport_jewellery_slayer_wyrmscraig_cavern",
+]
+held_op = 3
+worn_menu_op = 3
+worn_subop_op = 3
+
+[[dbrow.teleport_jewellery_piece_slayer_eternal]]
+charged = "obj.slayer_ring_eternal"
+noun = "slayer ring"
+unit = "charge"
+empty_message = "Your slayer ring hasn't got any charges left."
+last_charge_message = "Your slayer ring crumbles to dust."
+wilderness_level = 30
+destinations = [
+    "dbrow.teleport_jewellery_slayer_stronghold",
+    "dbrow.teleport_jewellery_slayer_slayer_tower",
+    "dbrow.teleport_jewellery_slayer_fremennik_dungeon",
+    "dbrow.teleport_jewellery_slayer_tarns_lair",
+    "dbrow.teleport_jewellery_slayer_dark_beasts",
+    "dbrow.teleport_jewellery_slayer_wyrmscraig_cavern",
+]
+eternal = true
+held_op = 3
+worn_menu_op = 3
+worn_subop_op = 3
+
+[[dbrow.teleport_jewellery_piece_returning]]
+charged = [
+    "obj.ring_of_returning_5",
+    "obj.ring_of_returning_4",
+    "obj.ring_of_returning_3",
+    "obj.ring_of_returning_2",
+    "obj.ring_of_returning_1",
+]
+noun = "ring of returning"
+unit = "use"
+rub_message = "You rub the ring..."
+empty_message = "Your ring hasn't got any charges left."
+last_charge_message = "Your ring of returning crumbles away."
+wilderness_level = 20
+respawn = true
+held_op = 4
+worn_menu_op = 2
