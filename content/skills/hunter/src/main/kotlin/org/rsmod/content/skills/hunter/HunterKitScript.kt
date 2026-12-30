@@ -34,7 +34,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.cast() {
-        val spell = ServerCacheManager.getItem(SPELL_OBJ)?.let(spells::getObjSpell) ?: return
+        val spellObj = checkNotNull(ServerCacheManager.getItem(SPELL_OBJ)) { "No item for spell: $SPELL_OBJ" }
+        val spell = checkNotNull(spells.getObjSpell(spellObj)) { "No spell for item: $SPELL_OBJ" }
         if (KIT in inv || contents.all { it in inv }) {
             mes("Why do you want to create a kit? You already have all the Hunter equipment it contains.")
             return
