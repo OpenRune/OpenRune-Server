@@ -48,6 +48,9 @@ public object CollectionLog {
         }
     }
 
+    public fun hasObtained(player: Player, obj: String): Boolean =
+        player.collectionTransmit.countOf(obj.asRSCM(RSCMType.OBJ)) > 0
+
     /** Runs the first time [objId] is added to [player]'s collection log. */
     private fun onNewItemObtained(player: Player, objId: Int) {
         for (slot in LATEST_ITEM_SLOT_COUNT - 1 downTo 1) {
