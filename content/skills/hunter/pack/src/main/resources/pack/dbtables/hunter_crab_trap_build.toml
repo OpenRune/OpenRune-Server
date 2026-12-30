@@ -1,0 +1,21 @@
+[[dbtable.hunter_crab_trap_build]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+xp_tenths = "INT"
+hammers = "OBJ"
+saws = "OBJ"
+nails_needed = "INT"
+
+[[dbrow.hunter_crab_trap_build]]
+level = 10
+xp_tenths = 300
+hammers = ["obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand"]
+saws = [
+    "obj.poh_saw",
+    "obj.eyeglo_crystal_saw",
+    "obj.wearable_saw",
+    "obj.wearable_saw_offhand",
+]
+nails_needed = 2

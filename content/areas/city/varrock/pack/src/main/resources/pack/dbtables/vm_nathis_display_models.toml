@@ -1,0 +1,102 @@
+[[dbtable.vm_nathis_display_models]]
+isServerOnly = true
+
+[columns]
+display = "INT"
+component = "STRING"
+model = "STRING"
+
+[[dbrow.vm_nathis_model_dragon_01]]
+display = 1
+component = "component.vm_natural_history:vm_nathis_dragon_01"
+model = "models.vm_nathis_dragon_01"
+
+[[dbrow.vm_nathis_model_dragon_02]]
+display = 1
+component = "component.vm_natural_history:vm_nathis_dragon_02"
+model = "models.vm_nathis_dragon_02"
+
+[[dbrow.vm_nathis_model_dragon_03]]
+display = 1
+component = "component.vm_natural_history:vm_nathis_dragon_03"
+model = "models.vm_nathis_dragon_03"
+
+[[dbrow.vm_nathis_model_wyvern]]
+display = 2
+component = "component.vm_natural_history:vm_nathis_wyvern"
+model = "models.vm_nathis_wyvern"
+
+[[dbrow.vm_nathis_model_battle_tortoise]]
+display = 3
+component = "component.vm_natural_history:vm_nathis_battle_tortoise"
+model = "models.vm_nathis_battle_tortoise"
+
+[[dbrow.vm_nathis_model_lizard]]
+display = 4
+component = "component.vm_natural_history:vm_nathis_lizard"
+model = "models.vm_nathis_lizard"
+
+[[dbrow.vm_nathis_model_leech]]
+display = 5
+component = "component.vm_natural_history:vm_nathis_leech"
+model = "models.vm_nathis_leech"
+
+[[dbrow.vm_nathis_model_camel]]
+display = 6
+component = "component.vm_natural_history:vm_nathis_camel"
+model = "models.vm_nathis_camel"
+
+[[dbrow.vm_nathis_model_mole]]
+display = 7
+component = "component.vm_natural_history:vm_nathis_mole"
+model = "models.vm_nathis_mole"
+
+[[dbrow.vm_nathis_model_penguine]]
+display = 8
+component = "component.vm_natural_history:vm_nathis_penguine"
+model = "models.vm_nathis_penguine"
+
+[[dbrow.vm_nathis_model_terrorbird]]
+display = 9
+component = "component.vm_natural_history:vm_nathis_terrorbird"
+model = "models.vm_nathis_terrorbird"
+
+[[dbrow.vm_nathis_model_kalphite_queen]]
+display = 10
+component = "component.vm_natural_history:vm_nathis_kalphite_queen"
+model = "models.vm_nathis_kalphite_queen"
+
+[[dbrow.vm_nathis_model_monkey]]
+display = 11
+component = "component.vm_natural_history:vm_nathis_monkey"
+model = "models.vm_nathis_monkey"
+
+[[dbrow.vm_nathis_model_seaslugs_1]]
+display = 12
+component = "component.vm_natural_history:vm_nathis_seaslugs_1"
+model = "models.vm_nathis_seaslugs_1"
+
+[[dbrow.vm_nathis_model_seaslugs_2]]
+display = 12
+component = "component.vm_natural_history:vm_nathis_seaslugs_2"
+model = "models.vm_nathis_seaslugs_2"
+
+[[dbrow.vm_nathis_model_seaslugs_3]]
+display = 12
+component = "component.vm_natural_history:vm_nathis_seaslugs_3"
+model = "models.vm_nathis_seaslugs_3"
+
+[[dbrow.vm_nathis_model_seaslugs_4]]
+display = 12
+component = "component.vm_natural_history:vm_nathis_seaslugs_4"
+model = "models.vm_nathis_seaslugs_4"
+
+[[dbrow.vm_nathis_model_snake]]
+display = 13
+component = "component.vm_natural_history:vm_nathis_snake"
+model = "models.vm_nathis_snake"
+
+[[dbrow.vm_nathis_model_snail]]
+display = 14
+component = "component.vm_natural_history:vm_nathis_snail"
+model = "models.vm_nathis_snail"

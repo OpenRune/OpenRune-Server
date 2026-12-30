@@ -1,0 +1,61 @@
+[[dbtable.glarial_restrictions]]
+isServerOnly = true
+
+[columns]
+entries = "STRING"
+
+[[dbrow.glarial_forbidden_names]]
+entries = [
+    "logs",
+    "knife",
+    "fletching knife",
+    "needle",
+    "thread",
+    "ball of wool",
+    "leather",
+    "hard leather",
+    "snakeskin",
+    "nails",
+    "feather",
+    "bow string",
+    "arrow shaft",
+    "headless arrow",
+    "looting bag",
+    "magic secateurs",
+    "mythical cape",
+    "fancy boots",
+    "fighting boots",
+    "fancier boots",
+    "spotted cape",
+    "spottier cape",
+]
+
+[[dbrow.glarial_forbidden_parts]]
+entries = [
+    " logs",
+    "arrowtips",
+    "clue scroll",
+    "(u)",
+    "dragon leather",
+    "cannon base",
+    "cannon stand",
+    "cannon barrels",
+    "cannon furnace",
+    "dwarf cannon set",
+    "rune pack",
+    "feather pack",
+    "initiate harness",
+    "proselyte harness",
+    "ardougne cloak",
+    " cape(t)",
+    " camo top",
+    " camo legs",
+]
+
+[[dbrow.glarial_allowed_parts]]
+entries = [
+    "tome of ",
+    "imcando hammer (off-hand)",
+    "chronicle",
+    "goblin paint cannon",
+]

@@ -1,0 +1,53 @@
+[[dbtable.hunter_pitfall_rules]]
+isServerOnly = true
+
+[columns]
+spear_bonus = "INT"
+fur_low = "INT"
+fur_high = "INT"
+spiked_collapse_ticks = "INT"
+full_collapse_ticks = "INT"
+pit_locs = "LOC"
+gear = ["OBJ", "OBJ", "OBJ", "INT", "INT"]
+
+[[dbrow.hunter_pitfall_rules]]
+# UNVERIFIED: 13 of 256 for the 5% of the spear (rounded)
+spear_bonus = 13
+# UNVERIFIED: a perfect fur by the Hunter level, from 96 to 320 of 256 (guess)
+fur_low = 96
+fur_high = 320
+# UNVERIFIED: 300 ticks for a spiked pit and 142 for a full one (Leagues captures only)
+spiked_collapse_ticks = 300
+full_collapse_ticks = 142
+pit_locs = [
+    "loc.hunting_pitfall_1",
+    "loc.hunting_pitfall_2",
+    "loc.hunting_pitfall_3",
+    "loc.hunting_pitfall_4",
+    "loc.hunting_pitfall_5",
+    "loc.hunting_pitfall_6",
+    "loc.hunting_pitfall_7",
+    "loc.hunting_pitfall_8",
+    "loc.hunting_pitfall_9",
+    "loc.hunting_pitfall_10",
+    "loc.hunting_pitfall_11",
+    "loc.hunting_pitfall_12",
+    "loc.hunting_pitfall_13",
+    "loc.hunting_pitfall_14",
+    "loc.hunting_pitfall_15",
+    "loc.hunting_pitfall_16",
+    "loc.hunting_pitfall_17",
+    "loc.hunting_pitfall_18",
+    "loc.hunting_pitfall_19",
+    "loc.hunting_pitfall_20",
+    "loc.hunting_pitfall_21",
+    "loc.hunting_pitfall_22",
+    "loc.hunting_pitfall_23",
+    "loc.hunting_pitfall_24",
+    "loc.hunting_pitfall_25",
+]
+gear = [
+    ["obj.hunting_hat_jaguar", "obj.hunting_torso_jaguar", "obj.hunting_trousers_jaguar", 20, 0],
+    ["obj.hunting_hat_leopard", "obj.hunting_torso_leopard", "obj.hunting_trousers_leopard", 40, 0],
+    ["obj.hunting_hat_tiger", "obj.hunting_torso_tiger", "obj.hunting_trousers_tiger", 60, 20],
+]

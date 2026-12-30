@@ -1,0 +1,96 @@
+[[dbtable.herblore_cleaning]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Herbs"
+
+[[dbrow.herblore_clean_guam]]
+input = "obj.unidentified_guam"
+statReq = ["stat.herblore", 3]
+xp = 25
+output = "obj.guam_leaf"
+
+[[dbrow.herblore_clean_marrentill]]
+input = "obj.unidentified_marentill"
+statReq = ["stat.herblore", 5]
+xp = 38
+output = "obj.marentill"
+
+[[dbrow.herblore_clean_tarromin]]
+input = "obj.unidentified_tarromin"
+statReq = ["stat.herblore", 11]
+xp = 50
+output = "obj.tarromin"
+
+[[dbrow.herblore_clean_harralander]]
+input = "obj.unidentified_harralander"
+statReq = ["stat.herblore", 20]
+xp = 63
+output = "obj.harralander"
+
+[[dbrow.herblore_clean_ranarr]]
+input = "obj.unidentified_ranarr"
+statReq = ["stat.herblore", 25]
+xp = 75
+output = "obj.ranarr_weed"
+
+[[dbrow.herblore_clean_toadflax]]
+input = "obj.unidentified_toadflax"
+statReq = ["stat.herblore", 30]
+xp = 80
+output = "obj.toadflax"
+
+[[dbrow.herblore_clean_irit]]
+input = "obj.unidentified_irit"
+statReq = ["stat.herblore", 40]
+xp = 88
+output = "obj.irit_leaf"
+
+[[dbrow.herblore_clean_avantoe]]
+input = "obj.unidentified_avantoe"
+statReq = ["stat.herblore", 48]
+xp = 100
+output = "obj.avantoe"
+
+[[dbrow.herblore_clean_kwuarm]]
+input = "obj.unidentified_kwuarm"
+statReq = ["stat.herblore", 54]
+xp = 113
+output = "obj.kwuarm"
+
+[[dbrow.herblore_clean_snapdragon]]
+input = "obj.unidentified_snapdragon"
+statReq = ["stat.herblore", 59]
+xp = 118
+output = "obj.snapdragon"
+
+[[dbrow.herblore_clean_cadantine]]
+input = "obj.unidentified_cadantine"
+statReq = ["stat.herblore", 65]
+xp = 125
+output = "obj.cadantine"
+
+[[dbrow.herblore_clean_lantadyme]]
+input = "obj.unidentified_lantadyme"
+statReq = ["stat.herblore", 67]
+xp = 131
+output = "obj.lantadyme"
+
+[[dbrow.herblore_clean_dwarf_weed]]
+input = "obj.unidentified_dwarf_weed"
+statReq = ["stat.herblore", 70]
+xp = 138
+output = "obj.dwarf_weed"
+
+[[dbrow.herblore_clean_torstol]]
+input = "obj.unidentified_torstol"
+statReq = ["stat.herblore", 75]
+xp = 150
+output = "obj.torstol"
+
+[[dbrow.herblore_clean_huasca]]
+input = "obj.unidentified_huasca"
+statReq = ["stat.herblore", 58]
+xp = 118
+output = "obj.huasca"

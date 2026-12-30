@@ -1,0 +1,14 @@
+[[dbtable.hunter_rabbit_snare]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+empty_ticks = "INT"
+ferret_low = "INT"
+ferret_high = "INT"
+
+[[dbrow.hunter_rabbit_snare]]
+level = 27
+empty_ticks = 50
+ferret_low = 192
+ferret_high = 256

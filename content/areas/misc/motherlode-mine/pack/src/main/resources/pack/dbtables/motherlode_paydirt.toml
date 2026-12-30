@@ -1,0 +1,58 @@
+[[dbtable.motherlode_paydirt]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+ore_item = "OBJ"
+level = "INT"
+xp = "INT"
+success_rate_low = "INT"
+success_rate_high = "INT"
+
+[[dbrow.motherlode_paydirt_nugget]]
+key = "NUGGET"
+ore_item = "obj.motherlode_nugget"
+level = 30
+xp = 0
+success_rate_low = 7
+success_rate_high = 7
+
+[[dbrow.motherlode_paydirt_runite]]
+key = "RUNITE"
+ore_item = "obj.runite_ore"
+level = 85
+xp = 750
+success_rate_low = -20
+success_rate_high = 5
+
+[[dbrow.motherlode_paydirt_adamantite]]
+key = "ADAMANTITE"
+ore_item = "obj.adamantite_ore"
+level = 70
+xp = 450
+success_rate_low = -90
+success_rate_high = 50
+
+[[dbrow.motherlode_paydirt_mithril]]
+key = "MITHRIL"
+ore_item = "obj.mithril_ore"
+level = 55
+xp = 300
+success_rate_low = -19
+success_rate_high = 90
+
+[[dbrow.motherlode_paydirt_gold]]
+key = "GOLD"
+ore_item = "obj.gold_ore"
+level = 40
+xp = 150
+success_rate_low = -40
+success_rate_high = 126
+
+[[dbrow.motherlode_paydirt_coal]]
+key = "COAL"
+ore_item = "obj.coal"
+level = 30
+xp = 150
+success_rate_low = 0
+success_rate_high = 0

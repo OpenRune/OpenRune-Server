@@ -4,7 +4,6 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.cache.filestore.definition.InterfaceType
 import dev.openrune.definition.type.DBRowType
 import dev.openrune.definition.type.EnumType
-import dev.openrune.definition.type.SpotAnimType
 import dev.openrune.definition.type.widget.ComponentType
 import dev.openrune.definition.util.BaseVarType
 import dev.openrune.definition.util.CacheVarLiteral
@@ -18,6 +17,7 @@ import dev.openrune.types.StatRequirement
 import dev.openrune.types.StatType
 import dev.openrune.types.aconverted.AreaType
 import dev.openrune.types.aconverted.MidiType
+import dev.openrune.types.aconverted.SpotanimType
 import kotlin.reflect.KClass
 import org.rsmod.map.CoordGrid
 
@@ -122,15 +122,15 @@ public interface DbColumnCodec<T, R> {
         }
     }
 
-    public object SpotCodec : BaseIntCodec<SpotAnimType> {
+    public object SpotCodec : BaseIntCodec<SpotanimType> {
         override val types: List<CacheVarLiteral> = listOf(CacheVarLiteral.SPOTANIM)
 
-        override fun decode(iterator: Iterator<Int, SpotAnimType>): SpotAnimType {
+        override fun decode(iterator: Iterator<Int, SpotanimType>): SpotanimType {
             val packed = iterator.next()
-            return SpotAnimType(packed)
+            return SpotanimType(packed)
         }
 
-        override fun encode(value: SpotAnimType): List<Int> {
+        override fun encode(value: SpotanimType): List<Int> {
             return listOf(value.id)
         }
     }

@@ -1,0 +1,217 @@
+[[dbtable.teleport_jewellery_destinations]]
+isServerOnly = true
+
+[columns]
+label = "STRING"
+coords = "COORDGRID"
+quest = "STRING"
+unlock_varbit = "VARBIT"
+boost_stat = "STAT"
+boost_level = "INT"
+boost_coords = "COORDGRID"
+
+[[dbrow.teleport_jewellery_glory_edgeville]]
+label = "Edgeville"
+coords = [3087, 3496, 0]
+
+[[dbrow.teleport_jewellery_glory_karamja]]
+label = "Karamja"
+coords = [2918, 3176, 0]
+
+[[dbrow.teleport_jewellery_glory_draynor_village]]
+label = "Draynor Village"
+coords = [3105, 3251, 0]
+
+[[dbrow.teleport_jewellery_glory_al_kharid]]
+label = "Al Kharid"
+coords = [3293, 3163, 0]
+
+[[dbrow.teleport_jewellery_games_burthorpe]]
+label = "Burthorpe"
+coords = [2898, 3552, 0]
+
+[[dbrow.teleport_jewellery_games_barbarian_outpost]]
+label = "Barbarian Outpost"
+coords = [2519, 3572, 0]
+
+[[dbrow.teleport_jewellery_games_corporeal_beast]]
+label = "Corporeal Beast"
+coords = [2967, 4381, 2]
+
+[[dbrow.teleport_jewellery_games_tears_of_guthix]]
+label = "Tears of Guthix"
+coords = [3245, 9500, 2]
+quest = "quest_tearsofguthix"
+
+[[dbrow.teleport_jewellery_games_wintertodt_camp]]
+label = "Wintertodt Camp"
+coords = [1627, 3941, 0]
+unlock_varbit = "varbit.zeah_playerhasvisited"
+
+[[dbrow.teleport_jewellery_dueling_emir_s_arena]]
+label = "Emir's Arena"
+coords = [3315, 3235, 0]
+
+[[dbrow.teleport_jewellery_dueling_castle_wars]]
+label = "Castle Wars"
+coords = [2440, 3090, 0]
+
+[[dbrow.teleport_jewellery_dueling_ferox_enclave]]
+label = "Ferox Enclave"
+coords = [3151, 3636, 0]
+
+[[dbrow.teleport_jewellery_dueling_fortis_colosseum]]
+label = "Fortis Colosseum"
+coords = [1793, 3107, 0]
+
+[[dbrow.teleport_jewellery_skills_fishing_guild]]
+label = "Fishing Guild"
+coords = [2613, 3389, 0]
+
+[[dbrow.teleport_jewellery_skills_mining_guild]]
+label = "Mining Guild"
+coords = [3048, 9763, 0]
+
+[[dbrow.teleport_jewellery_skills_crafting_guild]]
+label = "Crafting Guild"
+coords = [2935, 3295, 0]
+
+[[dbrow.teleport_jewellery_skills_cooking_guild]]
+label = "Cooking Guild"
+coords = [3143, 3439, 0]
+
+[[dbrow.teleport_jewellery_skills_woodcutting_guild]]
+label = "Woodcutting Guild"
+coords = [1661, 3505, 0]
+
+[[dbrow.teleport_jewellery_skills_farming_guild]]
+label = "Farming Guild"
+coords = [1248, 3719, 0]
+boost_stat = "stat.farming"
+boost_level = 45
+boost_coords = [1248, 3725, 0]
+
+[[dbrow.teleport_jewellery_combat_warriors_guild]]
+label = "Warriors' Guild"
+coords = [2882, 3547, 0]
+
+[[dbrow.teleport_jewellery_combat_champions_guild]]
+label = "Champions' Guild"
+coords = [3192, 3367, 0]
+
+[[dbrow.teleport_jewellery_combat_monastery]]
+label = "Monastery"
+coords = [3052, 3487, 0]
+
+[[dbrow.teleport_jewellery_combat_ranging_guild]]
+label = "Ranging Guild"
+coords = [2655, 3443, 0]
+
+[[dbrow.teleport_jewellery_burning_chaos_temple]]
+label = "Chaos Temple"
+coords = [3235, 3637, 0]
+
+[[dbrow.teleport_jewellery_burning_bandit_camp]]
+label = "Bandit Camp"
+coords = [3038, 3651, 0]
+
+[[dbrow.teleport_jewellery_burning_lava_maze]]
+label = "Lava Maze"
+coords = [3027, 3839, 0]
+
+[[dbrow.teleport_jewellery_digsite_digsite]]
+label = "Digsite"
+coords = [3340, 3445, 0]
+
+[[dbrow.teleport_jewellery_digsite_fossil_island]]
+label = "Fossil Island"
+coords = [3763, 3870, 1]
+quest = "quest_bonevoyage"
+
+[[dbrow.teleport_jewellery_digsite_lithkren_dungeon]]
+label = "Lithkren Dungeon"
+coords = [3547, 10456, 0]
+quest = "quest_dragonslayer2"
+
+[[dbrow.teleport_jewellery_passage_wizards_tower]]
+label = "Wizards' Tower"
+coords = [3113, 3177, 0]
+
+[[dbrow.teleport_jewellery_passage_the_outpost]]
+label = "The Outpost"
+coords = [2428, 3349, 0]
+
+[[dbrow.teleport_jewellery_passage_eagles_eyrie]]
+label = "Eagles' Eyrie"
+coords = [3406, 3157, 0]
+
+[[dbrow.teleport_jewellery_passage_wyrmscraig]]
+label = "Wyrmscraig"
+coords = [2592, 2220, 0]
+
+[[dbrow.teleport_jewellery_wealth_miscellania]]
+label = "Miscellania"
+coords = [2534, 3862, 0]
+quest = "quest_throneofmiscellania"
+
+[[dbrow.teleport_jewellery_wealth_grand_exchange]]
+label = "Grand Exchange"
+coords = [3163, 3478, 0]
+
+[[dbrow.teleport_jewellery_wealth_falador]]
+label = "Falador"
+coords = [2995, 3375, 0]
+
+[[dbrow.teleport_jewellery_wealth_dondakan]]
+label = "Dondakan"
+coords = [2824, 10168, 0]
+quest = "quest_betweenarock"
+
+[[dbrow.teleport_jewellery_slayer_stronghold]]
+label = "Stronghold Slayer Cave"
+coords = [2431, 3422, 0]
+
+[[dbrow.teleport_jewellery_slayer_slayer_tower]]
+label = "Slayer Tower"
+coords = [3421, 3537, 0]
+quest = "quest_priestinperil"
+
+[[dbrow.teleport_jewellery_slayer_fremennik_dungeon]]
+label = "Fremennik Slayer Dungeon"
+coords = [2802, 9999, 0]
+
+[[dbrow.teleport_jewellery_slayer_tarns_lair]]
+label = "Tarn's Lair"
+coords = [3185, 4601, 0]
+quest = "quest_hauntedmine"
+
+[[dbrow.teleport_jewellery_slayer_dark_beasts]]
+label = "Dark Beasts"
+coords = [2028, 4636, 0]
+quest = "quest_mourningsendpart2"
+
+[[dbrow.teleport_jewellery_slayer_wyrmscraig_cavern]]
+label = "Wyrmscraig Cavern"
+coords = [2589, 8614, 0]
+quest = "quest_fallenfromgrace"
+
+[[dbrow.teleport_jewellery_xeric_lookout]]
+label = "Xeric's Lookout"
+coords = [1579, 3530, 0]
+
+[[dbrow.teleport_jewellery_xeric_glade]]
+label = "Xeric's Glade"
+coords = [1752, 3566, 0]
+
+[[dbrow.teleport_jewellery_xeric_inferno]]
+label = "Xeric's Inferno"
+coords = [1504, 3815, 0]
+
+[[dbrow.teleport_jewellery_xeric_heart]]
+label = "Xeric's Heart"
+coords = [1644, 3673, 0]
+
+[[dbrow.teleport_jewellery_xeric_honour]]
+label = "Xeric's Honour"
+coords = [1254, 3559, 0]
+unlock_varbit = "varbit.xeric_honour_unlocked"
