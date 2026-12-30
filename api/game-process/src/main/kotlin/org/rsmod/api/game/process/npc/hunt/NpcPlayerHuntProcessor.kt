@@ -187,10 +187,7 @@ constructor(
         return false
     }
 
-    // TODO(combat): Wilderness indicator.
-    private fun Player.isInWilderness(): Boolean {
-        return false
-    }
+    private fun Player.isInWilderness(): Boolean = vars["varbit.inside_wilderness"] == 1
 
     // Hunt can be quite expensive if not careful. We are assuming that using a possibly delayed
     // multiway indicator will not have any inaccuracies in emulation. If it does, we can change
