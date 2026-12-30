@@ -863,10 +863,13 @@ constructor(
         val other = if (style == Style.Ranged) Style.Magic else Style.Ranged
         val allSpecials = specialsUsed(SPECIAL_ABILITIES.map { Condition.AbilityUsed(it) }, Condition::And)
         val anySpecial = specialsUsed(SPECIAL_ABILITIES.map { Condition.AbilityUsed(it) }, Condition::Or)
-        return whenever(
-            allSpecials,
-            volleyOf(style, other, style),
-            whenever(anySpecial, volleyOf(style, style, other), volleyOf(style, style, style)),
+        return sequence(
+            whenever(Condition.AbilityUsed("soul_siphon"), nextAttackIn(LATE_VOLLEY_RATE)),
+            whenever(
+                allSpecials,
+                volleyOf(style, other, style),
+                whenever(anySpecial, volleyOf(style, style, other), volleyOf(style, style, style)),
+            ),
         )
     }
 
@@ -918,6 +921,7 @@ constructor(
             if (!boss.isSlotAssigned) return@add
             encounter.invulnerable = false
             encounter.busyUntil = 0
+            encounter.nextAttackTick = null
             encounter.transitionTo(ENRAGED_PHASE, deps.mapClock.cycle)
         }
     }
@@ -1092,6 +1096,9 @@ constructor(
         private const val SPAWN_IDLE_SEQ = "seq.npc_whisperer_01_spawn_02"
 
         private const val VOLLEY_RATE = 10
+
+        // UNVERIFIED: starts after Soul Siphon here; recordings also fit a start below half health
+        private const val LATE_VOLLEY_RATE = 8
 
         // UNVERIFIED: ticks from a bind or melee hit to the next attack (too rare in recordings)
         private const val CLOSE_ATTACK_DELAY = 6
