@@ -49,7 +49,7 @@ constructor(
         op: InteractionOp,
         type: NpcServerType = npc.visType,
     ): OpEvent? {
-        val multiNpcType = multiNpc(type, player.vars)
+        val multiNpcType = multiNpc(type, player.shownVars)
         if (multiNpcType != null) {
             val multiNpcTrigger = opTrigger(player, npc, op, multiNpcType)
             if (multiNpcTrigger != null) {
@@ -92,7 +92,7 @@ constructor(
         op: InteractionOp,
         type: NpcServerType = npc.visType,
     ): ApEvent? {
-        val multiNpcType = multiNpc(type, player.vars)
+        val multiNpcType = multiNpc(type, player.shownVars)
         if (multiNpcType != null) {
             val multiNpcTrigger = apTrigger(player, npc, op, multiNpcType)
             if (multiNpcTrigger != null) {

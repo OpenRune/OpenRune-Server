@@ -1,0 +1,92 @@
+package org.rsmod.content.skills.hunter
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.constants
+import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.table.hunter.HunterWheatPushRow
+import org.rsmod.content.other.pets.PetFollowers
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+internal var Player.wheatStrengthXpOff by boolVarBit("varbit.ii_strength_xp_off")
+private val Player.newAccount by boolVarBit("varbit.new_player_account")
+
+class MagicalWheatScript
+@Inject
+constructor(private val followers: PetFollowers, private val collision: CollisionFlagMap) : PluginScript() {
+    override fun ScriptContext.startup() {
+        // UNVERIFIED: that a new account has it off (Leagues captures only)
+        onPlayerLogin { if (player.newAccount) player.wheatStrengthXpOff = true }
+        onOpLoc5("loc.ii_maze_wheat_invis") { push(it.loc) }
+        onOpLoc5("loc.ii_maze_wheat_no_block1") { push(it.loc) }
+        onOpLoc5("loc.ii_maze_wheat_block1") { push(it.loc) }
+        onOpLoc5("loc.ii_maze_wheat_block2") { push(it.loc) }
+        onOpLoc5("loc.ii_maze_wheat_block_moveable1") { push(it.loc) }
+    }
+
+    private suspend fun ProtectedAccess.push(wheat: BoundLocInfo) {
+        arriveDelay()
+        val dx = wheat.coords.x - coords.x
+        val dz = wheat.coords.z - coords.z
+        val end = wheat.coords.translate(dx, dz)
+        if (dx * dx + dz * dz != 1 || isBlocked(end)) {
+            // UNVERIFIED: the answer where there is more wheat behind it (never recorded)
+            mes(constants.dm_default)
+            return
+        }
+        if (!leaveFollower()) return
+        // UNVERIFIED: the movement on a normal world, on the far side from the first tick (Leagues captures only)
+        val push = TIERS.first { statRandom(STRENGTH, it.low, it.high, invisibleBoost = 0) }
+        exactMove(coords, end, delay1 = 0, delay2 = push.ticks * CLIENT_CYCLES, dir = facing(dx, dz))
+        anim(push.seqGameval)
+        mes(push.message, ChatType.Spam)
+        if (push.xp > 0 && !player.wheatStrengthXpOff) statAdvance(STRENGTH, push.xp.toDouble())
+        delay(push.ticks)
+        resetAnim()
+    }
+
+    // UNVERIFIED: a follower at the wheat on a normal world (Leagues capture only)
+    private suspend fun ProtectedAccess.leaveFollower(): Boolean {
+        if (!followers.hasFollower(player)) return true
+        mes("Your follower refuses to walk through the wheat.")
+        if (!followers.pickUp(this)) return false
+        anim("seq.human_pickupfloor")
+        soundSynth("synth.pick2", delay = PICK_UP_SOUND_DELAY)
+        delay()
+        return true
+    }
+
+    private fun isBlocked(coords: CoordGrid): Boolean =
+        collision[coords.x, coords.z, coords.level] and BLOCKED != 0
+
+    private fun facing(dx: Int, dz: Int): Int =
+        when {
+            dx < 0 -> constants.em_face_west
+            dx > 0 -> constants.em_face_east
+            dz < 0 -> constants.em_face_south
+            else -> constants.em_face_north
+        }
+
+    private companion object {
+        const val STRENGTH = "stat.strength"
+        const val CLIENT_CYCLES = 30
+        const val PICK_UP_SOUND_DELAY = 20
+        const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or CollisionFlag.GROUND_DECOR
+
+        val TIERS =
+            listOf(
+                HunterWheatPushRow.getRow("dbrow.hunter_wheat_push_efficient"),
+                HunterWheatPushRow.getRow("dbrow.hunter_wheat_push_normal"),
+                HunterWheatPushRow.getRow("dbrow.hunter_wheat_push_hard"),
+            )
+    }
+}

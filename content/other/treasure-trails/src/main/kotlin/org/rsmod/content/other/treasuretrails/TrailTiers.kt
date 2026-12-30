@@ -109,6 +109,9 @@ object TrailTiers {
     fun boxDifficulty(type: ItemServerType): Int? =
         TrailTierRow.all().firstOrNull { it.boxObj.id == type.id }?.difficulty
 
+    fun casketDifficulty(type: ItemServerType): Int? =
+        TrailTierRow.all().firstOrNull { it.casketObj.id == type.id }?.difficulty
+
     fun ownedClues(player: Player, difficulty: Int): Int =
         player.trailStorage().sumOf { inv -> inv.countWhere { clueDifficulty(it) == difficulty } }
 

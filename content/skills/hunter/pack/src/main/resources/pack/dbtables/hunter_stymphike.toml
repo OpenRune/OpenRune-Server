@@ -1,0 +1,37 @@
+[[dbtable.hunter_stymphike]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+peek_xp_tenths = "INT"
+kill_xp_tenths = "INT"
+alerted_xp_tenths = "INT"
+pile_take = "INT"
+bait_extra_rate = "INT"
+spawn_ticks = "INT"
+peek_ticks = "INT"
+bird_ticks = "INT"
+alerted_damage = "INT"
+trees = "LOC"
+
+[[dbrow.hunter_stymphike]]
+level = 82
+peek_xp_tenths = 1250
+kill_xp_tenths = 13500
+alerted_xp_tenths = 8910
+pile_take = 10
+# UNVERIFIED: one, two and three letvek are as likely (guess; the wiki gives no odds)
+bait_extra_rate = 3
+spawn_ticks = 65
+# UNVERIFIED: the ticks between two peeks (three fit in the wiki's 65)
+peek_ticks = 20
+# UNVERIFIED: how long the bird stays (guess)
+bird_ticks = 100
+alerted_damage = 6
+trees = [
+    "loc.hunting_stymphike_tree_0",
+    "loc.hunting_stymphike_tree_1",
+    "loc.hunting_stymphike_tree_2",
+    "loc.hunting_stymphike_tree_3",
+    "loc.hunting_stymphike_tree_4",
+]

@@ -47,6 +47,36 @@ statReq = ["stat.herblore", 1]
 xp = 0
 output = "obj.crushed_dragon_bones"
 
+[[dbrow.herblore_crush_red_crab]]
+input = "obj.red_crab"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.crab_paste"
+
+[[dbrow.herblore_crush_blue_crab]]
+input = "obj.blue_crab"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.crab_paste"
+
+[[dbrow.herblore_crush_rainbow_crab_a]]
+input = "obj.rainbow_crab_a"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.rainbow_crab_paste"
+
+[[dbrow.herblore_crush_rainbow_crab_b]]
+input = "obj.rainbow_crab_b"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.rainbow_crab_paste"
+
+[[dbrow.herblore_crush_rainbow_crab_c]]
+input = "obj.rainbow_crab_c"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.rainbow_crab_paste"
+
 [[dbrow.herblore_crush_moonlight_grub]]
 input = "obj.moonlight_grub"
 statReq = ["stat.herblore", 1]

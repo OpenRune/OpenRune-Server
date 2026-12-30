@@ -71,6 +71,18 @@ class BoxSnareTrapTest {
     }
 
     @Test
+    fun `a full magic box checked twice gives one imp and no box back`() {
+        val box = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").single { it.consumed }
+        val imp = box.creatures.single { "npc.imp" in it.npcs }
+        traps[tile] =
+            HunterTrapScript.Trap(f.player.uid, box, tile, LocInfo(0, tile, LocEntity(0)), HunterTrapScript.TrapState.Full, imp, 100)
+        f.run(script, "check", tile)
+        f.run(script, "check", tile)
+        assertEquals(1L, f.total(imp.loot.single().obj))
+        assertEquals(0L, f.total(box.item))
+    }
+
+    @Test
     fun `a full inventory keeps the trap and its catch`() {
         place(HunterTrapScript.TrapState.Full)
         f.fill()
@@ -153,6 +165,28 @@ class BoxSnareTrapTest {
         f.run(script, "lay", snare, null)
         assertEquals(1L, f.total(snare.item))
         assertEquals(0L, groundTotal())
+        assertEquals(1, traps.size)
+    }
+
+    @Test
+    fun `a magic box laid where the player's own boxes lie sets one and leaves the rest`() {
+        layer()
+        val box = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").single { it.consumed }
+        f.player.inv[0] = InvObj(box.item, 3)
+        objRepo.add(box.item, f.player.coords, 100, f.player, 2)
+        f.run(script, "lay", box, null)
+        assertEquals(2L, f.total(box.item))
+        assertEquals(2, objRepo.findAll(f.player.coords).filter { it.type == box.itemType.id }.sumOf { it.count })
+        assertEquals(1, traps.size)
+    }
+
+    @Test
+    fun `a magic box laid from a stack on the ground leaves the rest`() {
+        layer()
+        val box = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").single { it.consumed }
+        val stack = objRepo.add(box.item, f.player.coords, 100, f.player, 5)
+        f.run(script, "lay", box, stack)
+        assertEquals(4, objRepo.findAll(f.player.coords).filter { it.type == box.itemType.id }.sumOf { it.count })
         assertEquals(1, traps.size)
     }
 

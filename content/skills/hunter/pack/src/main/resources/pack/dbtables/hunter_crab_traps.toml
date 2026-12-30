@@ -1,0 +1,90 @@
+[[dbtable.hunter_crab_traps]]
+isServerOnly = true
+
+[columns]
+locs = ["LOC", "INT"]
+crab = "NPC"
+catches = ["OBJ", "INT"]
+level = "INT"
+xp = "INT"
+sailing_level = "INT"
+bait = { type = "OBJ", default = "obj.brut_fish_cuts" }
+delay_ticks = { type = "INT", default = 15 }
+quest = "STRING"
+quest_var = "STRING"
+# UNVERIFIED: the loot tracker's source (its name in enum 4976)
+loot_source = { type = "INT", default = 130 }
+quest_row = "DBROW"
+
+[[dbrow.hunter_crab_trap_pandemonium]]
+locs = [
+    ["loc.crab_trap_pandemonium_1", 3],
+    ["loc.crab_trap_pandemonium_2", 3],
+    ["loc.crab_trap_pandemonium_3", 4],
+    ["loc.crab_trap_pandemonium_4", 3],
+    ["loc.crab_trap_pandemonium_5", 4],
+]
+crab = "npc.red_crab"
+catches = [["obj.red_crab", 3]]
+level = 21
+xp = 64
+sailing_level = 1
+quest = "quest_pandemonium"
+quest_var = "varbit.sailing_intro"
+quest_row = "dbrow.quest_pandemonium"
+
+[[dbrow.hunter_crab_trap_great_conch_north]]
+# UNVERIFIED: the 3 tiles and ticks a crab walks to each trap (guess; no recording has these traps)
+locs = [
+    ["loc.crab_trap_great_conch_north_1", 3],
+    ["loc.crab_trap_great_conch_north_2", 3],
+    ["loc.crab_trap_great_conch_north_3", 3],
+    ["loc.crab_trap_great_conch_north_4", 3],
+    ["loc.crab_trap_great_conch_north_5", 3],
+]
+crab = "npc.blue_crab"
+catches = [["obj.blue_crab", 3]]
+level = 48
+xp = 136
+sailing_level = 45
+quest = "quest_troubledtortugans"
+quest_var = "varbit.tt"
+quest_row = "dbrow.quest_troubledtortugans"
+
+[[dbrow.hunter_crab_trap_great_conch_east]]
+# UNVERIFIED: the 3 tiles and ticks a crab walks to each trap (guess; no recording has these traps)
+locs = [
+    ["loc.crab_trap_great_conch_east_1", 3],
+    ["loc.crab_trap_great_conch_east_2", 3],
+    ["loc.crab_trap_great_conch_east_3", 3],
+    ["loc.crab_trap_great_conch_east_4", 3],
+    ["loc.crab_trap_great_conch_east_5", 3],
+]
+crab = "npc.blue_crab"
+catches = [["obj.blue_crab", 3]]
+level = 48
+xp = 136
+sailing_level = 45
+quest = "quest_troubledtortugans"
+quest_var = "varbit.tt"
+quest_row = "dbrow.quest_troubledtortugans"
+
+[[dbrow.hunter_crab_trap_crown_jewel]]
+# UNVERIFIED: the 3 tiles and ticks a crab walks to each trap (guess; no recording has these traps)
+locs = [
+    ["loc.crab_trap_crown_jewel_1", 3],
+    ["loc.crab_trap_crown_jewel_2", 3],
+    ["loc.crab_trap_crown_jewel_3", 3],
+    ["loc.crab_trap_crown_jewel_4", 3],
+    ["loc.crab_trap_crown_jewel_5", 3],
+]
+# UNVERIFIED: the crab that comes is of this variety whichever is caught (guess)
+crab = "npc.rainbow_crab_a"
+catches = [["obj.rainbow_crab_a", 3], ["obj.rainbow_crab_b", 4], ["obj.rainbow_crab_c", 5]]
+level = 77
+xp = 216
+sailing_level = 64
+bait = "obj.sailing_fine_fish_offcuts"
+delay_ticks = 25
+quest = ""
+quest_var = ""

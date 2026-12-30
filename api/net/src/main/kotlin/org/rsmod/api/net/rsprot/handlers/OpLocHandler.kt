@@ -77,7 +77,7 @@ constructor(
                 forceApproachFlags = type.forceApproachFlags,
                 clientRequest = true,
             )
-        if (!locInteractions.hasOp(boundLoc, type, player.vars, interactionOp)) {
+        if (!locInteractions.hasOp(boundLoc, type, player.shownVars, interactionOp)) {
             logger.debug { "OpLoc invalid op blocked: op=$op, loc=$boundLoc type=$type" }
             return
         }

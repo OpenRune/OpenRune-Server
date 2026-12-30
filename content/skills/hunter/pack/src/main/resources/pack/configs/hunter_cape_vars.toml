@@ -1,0 +1,12 @@
+[[varp]]
+isServerOnly = true
+id = "varp.hunter_cape_guild_teleport"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.hunter_cape_guild_unlocked"
+varp = "varp.hunter_cape_guild_teleport"
+startBit = 0
+endBit = 0

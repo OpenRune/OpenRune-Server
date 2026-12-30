@@ -14104,6 +14104,7 @@ inherit = "obj.ii_magic_butterfly_net"
 weaponCategory="Spear"
 tradeable = false
 [item.params]
+"param.death_never_kept"=true
 "param.bas_walk_l"="seq.ii_human_net_walkleft"
 "param.bas_walk_r"="seq.ii_human_net_walkright"
 "param.bas_running"="seq.ii_human_net_run"
@@ -38805,6 +38806,7 @@ id = "obj.ii_jar_generator"
 inherit = "obj.ii_jar_generator"
 tradeable = false
 [item.params]
+"param.death_never_kept"=true
 "param.destroy_note_desc"="You will have to trade with Elnock to get a new jar generator."
 
 

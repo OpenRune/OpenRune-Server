@@ -1708,19 +1708,11 @@ coords = "0_40_67_30_32"
 
 [[spawn]]
 npc = "npc.ii_rare_impling_precursor_maze"
-coords = "0_40_67_10_10"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor_maze"
 coords = "0_40_67_16_48"
 
 [[spawn]]
 npc = "npc.ii_rare_impling_precursor_maze"
 coords = "0_40_67_50_13"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor_maze"
-coords = "0_40_67_50_50"
 
 [[spawn]]
 npc = "npc.ii_uncommon_impling_precursor"

@@ -21,6 +21,7 @@ import org.rsmod.api.table.LeggingStylesRow
 import org.rsmod.api.table.ShoeStylesRow
 import org.rsmod.api.table.SleeveStylesRow
 import org.rsmod.api.table.TorsoStylesRow
+import org.rsmod.content.other.savedappearance.saveAppearance
 import org.rsmod.game.entity.player.Appearance
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -228,6 +229,7 @@ class MakeoverMageScript @Inject constructor(private val random: GameRandom) : P
         }
         appearance.setColour(SKIN_COLOUR_SLOT, vars[VAR_COLOUR])
         appearance.pronoun = vars[VAR_PRONOUN]
+        player.saveAppearance()
     }
 
     private fun convertIdentKits(appearance: Appearance, toBodyTypeB: Boolean) {

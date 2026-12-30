@@ -237,10 +237,6 @@ npc = "npc.camel"
 coords = "0_51_51_46_5"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_51_51_28_1"
-
-[[spawn]]
 npc = "npc.imp"
 coords = "0_51_51_35_9"
 
@@ -635,10 +631,6 @@ coords = "0_53_49_4_22"
 [[spawn]]
 npc = "npc.hunting_bird_desert"
 coords = "0_53_49_8_13"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_53_48_16_53"
 
 [[spawn]]
 npc = "npc.kalphite_oldman"
