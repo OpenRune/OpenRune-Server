@@ -141,6 +141,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
         }
     }
 
+    // UNVERIFIED: the expressions of this option (guess)
     private suspend fun Dialogue.gilmanFood() {
         chatPlayer(quiz, "What kinds of food and drink do you serve?")
         chatNpc(neutral, "In terms of drinks, we've got a Trapper's Tipple, and for food, a simple hearty stew.")
@@ -190,6 +191,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
             return
         }
         if (player.statBase(HunterRumours.HUNTER) < hunter.level) {
+            // UNVERIFIED: the line of every hunter but Teco and Wolf, and the box after it (guess)
             chatNpc(neutral, lines.belowLevel)
             mesbox("You need ${hunter.level} Hunter to take on tier ${hunter.tier} Hunters' Rumours.")
             return
@@ -278,10 +280,11 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
     private suspend fun Dialogue.newRumour(hunter: HunterRumourHuntersRow) {
         val rumour = rumours.assign(player, hunter)
         if (rumour == null) {
+            // UNVERIFIED: the line (guess)
             chatNpc(neutral, "I don't have any rumours for you at the moment.")
             return
         }
-        val offer = hunter.lines.ownOffers[rumour.name] ?: OFFERS[random.of(OFFERS.size)]
+        val offer = hunter.lines.ownOffers[rumour.rowId] ?: OFFERS[random.of(OFFERS.size)]
         chatNpc(offer.anim(this), offer.text.format(rumour.name, rumour.partText))
     }
 
@@ -393,6 +396,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
         mesbox(if (on) "Repeat rumours will no longer be offered." else "Repeat rumours will now be offered.")
     }
 
+    // UNVERIFIED: the expression of a line that names none (guess)
     private suspend fun Dialogue.say(line: Line) {
         val anim = line.anim?.invoke(this) ?: if (line.text.endsWith("?")) quiz else neutral
         if (line.player) chatPlayer(anim, line.text.replace("[player name]", player.displayName))
@@ -415,7 +419,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
         val another: String,
         val remember: String,
         val belowLevel: String = NOT_EXPERIENCED,
-        val ownOffers: Map<String, Offer> = emptyMap(),
+        val ownOffers: Map<Int, Offer> = emptyMap(),
     )
 
     internal companion object {
@@ -431,17 +435,18 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
         const val COINS = "obj.coins"
         const val TIPPLE = "obj.trappers_tipple"
         const val STEW = "obj.stew"
-        private val BAR_PRICES: Map<String, Int> by lazy {
+        private val BAR_PRICES: Map<String, Int> =
             enum<ItemServerType, Int>("hunter_guild_bar_prices").backing.entries.associate {
                 it.key.gameval to checkNotNull(it.value)
             }
-        }
         val TIPPLE_PRICE: Int get() = checkNotNull(BAR_PRICES[TIPPLE])
         val STEW_PRICE: Int get() = checkNotNull(BAR_PRICES[STEW])
 
         fun npc(text: String) = Line(false, text)
 
         fun player(text: String) = Line(true, text)
+
+        private fun rumour(row: String): Int = HunterRumoursRow.getRow(row).rowId
 
         const val NEW_HERE = "You're new here, aren't you? You might want to talk to Verity before you get started."
 
@@ -616,7 +621,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
                         done = "All done? That's great! I'll make sure the report is submitted. Here's your reward.",
                         another = "Dare to take on another rumour?",
                         remember = "I asked you to hunt a %1\$s for me and bring back %2\$s. Thanks!",
-                        ownOffers = mapOf("Wyrmscraig goat" to SLIGHTLY_DIFFERENT),
+                        ownOffers = mapOf(rumour("dbrow.hunter_rumour_wyrmscraig_goat") to SLIGHTLY_DIFFERENT),
                     ),
                 "npc.hg_wolf" to
                     HunterLines(
@@ -640,7 +645,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
                             "There's an extra seat at this table. I suppose you'd be interested in claiming it one day?",
                         ownOffers =
                             mapOf(
-                                "moonlight antelope" to
+                                rumour("dbrow.hunter_rumour_moonlight_antelope") to
                                     Offer(
                                         "Fancy a challenge? Why not hunt some of the moonlight antelope deeper in " +
                                             "the cavern and bring back one of their hooves.",

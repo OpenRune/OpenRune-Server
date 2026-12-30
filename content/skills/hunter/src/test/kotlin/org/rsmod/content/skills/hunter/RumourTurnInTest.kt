@@ -21,8 +21,9 @@ class RumourTurnInTest {
     private val registry = ObjRegistry(ZoneUpdateMap())
     private val f = HunterFixture()
     private val rumours = HunterRumours(ObjRepository(MapClock(100), registry), f.random)
-    private val hunter by lazy { rumours.hunters.first() }
-    private val rumour by lazy { rumours.rumours.first { it.hunters and (1 shl hunter.index) != 0 } }
+    private val hunter = rumours.hunters.first()
+    private val given = rumours.rumours.filter { rumour -> rumour.hunters.any { it.rowId == hunter.rowId } }
+    private val rumour = given.first()
 
     private fun assign() = VarPlayerIntMapSetter.set(f.player, hunter.rumourVarp, rumour.index)
 
@@ -84,11 +85,11 @@ class RumourTurnInTest {
     @Test
     fun `a tuft from another kebbit is not handed in`() {
         val (caught, assigned) =
-            rumours.rumours.filter { it.hunters and (1 shl hunter.index) != 0 }.groupBy { it.part.id }.values.first { it.size > 1 }
+            given.groupBy { it.part.id }.values.first { it.size > 1 }
         VarPlayerIntMapSetter.set(f.player, hunter.rumourVarp, caught.index)
         rumours.resume(f.player, hunter)
         VarPlayerIntMapSetter.set(f.player, HunterRumours.PITY, caught.pity)
-        rumours.onCatch(f.player, caught.creature)
+        rumours.onCatch(f.player, checkNotNull(caught.creature).gameval)
         assertEquals(1L, f.total(caught.part.internalName))
         VarPlayerIntMapSetter.set(f.player, hunter.rumourVarp, assigned.index)
         assertFalse(rumours.hasPart(f.player, hunter))
@@ -104,8 +105,8 @@ class RumourTurnInTest {
     @Test
     fun `a rumour creature caught twice gives one part`() {
         hunting()
-        rumours.onCatch(f.player, rumour.creature)
-        rumours.onCatch(f.player, rumour.creature)
+        rumours.onCatch(f.player, checkNotNull(rumour.creature).gameval)
+        rumours.onCatch(f.player, checkNotNull(rumour.creature).gameval)
         assertEquals(1L, parts())
     }
 
@@ -113,10 +114,10 @@ class RumourTurnInTest {
     fun `a full inventory keeps the pity part for the next catch`() {
         hunting()
         f.fill()
-        rumours.onCatch(f.player, rumour.creature)
+        rumours.onCatch(f.player, checkNotNull(rumour.creature).gameval)
         assertEquals(0L, parts())
         f.player.inv[0] = null
-        rumours.onCatch(f.player, rumour.creature)
+        rumours.onCatch(f.player, checkNotNull(rumour.creature).gameval)
         assertEquals(1L, f.total(rumour.part.internalName))
     }
 

@@ -29,4 +29,11 @@ class HunterLootTracker {
     private companion object {
         const val HUNTER_LOOT_SOURCE = 7
     }
+
+    internal fun trackObj(player: Player, source: String, obj: String, count: Int) {
+        eventId = if (eventId == Int.MAX_VALUE) 1 else eventId + 1
+        val sourceId = source.asRSCM(RSCMType.OBJ)
+        ClientScripts.lootTrackerAddObjSource(player, sourceId, eventId, HUNTER_LOOT_SOURCE)
+        ClientScripts.lootTrackerAddObjLoot(player, sourceId, eventId, obj.asRSCM(RSCMType.OBJ), count)
+    }
 }

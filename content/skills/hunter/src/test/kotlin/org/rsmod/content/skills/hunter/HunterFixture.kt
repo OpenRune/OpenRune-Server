@@ -9,6 +9,7 @@ import java.lang.reflect.Modifier
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Assertions.fail
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
@@ -128,6 +129,9 @@ class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: Ga
             player.invMap.values.filter { it !== player.inv && it !== player.worn && it !== bank }.sumOf { it.count(obj).toLong() }
 
     fun output(): String = client.messages.joinToString("\n")
+
+    fun scripts(id: Int): List<List<Any>> =
+        client.messages.filterIsInstance<RunClientScript>().filter { it.id == id }.map { it.values }
 
     private fun continueComponent(): String =
         CONTINUE.entries.firstOrNull { player.ui.containsModal("interface.${it.key}") }?.value

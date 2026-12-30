@@ -8,6 +8,17 @@ id = "npc.hg_verity"
 inherit = "npc.hg_verity"
 wanderRange = 0
 
+[[npc]]
+id = "npc.hg_fur_trader"
+inherit = "npc.hg_fur_trader"
+wanderRange = 0
+respawnDir = "North"
+
+[npc.params]
+"param.shop_sell_percentage" = 1300
+"param.shop_buy_percentage" = 400
+"param.shop_change_percentage" = 20
+
 [[enum]]
 isServerOnly = true
 id = "enum.hunter_guild_bar_prices"

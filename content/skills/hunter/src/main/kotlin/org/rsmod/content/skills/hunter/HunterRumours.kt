@@ -13,13 +13,14 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.table.hunter.HunterRumourHuntersRow
 import org.rsmod.api.table.hunter.HunterRumoursRow
+import org.rsmod.api.table.hunter.HunterTrackingRow
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Player
 
 @Singleton
 class HunterRumours @Inject constructor(private val objRepo: ObjRepository, private val random: GameRandom) {
-    internal val hunters: List<HunterRumourHuntersRow> by lazy { HunterRumourHuntersRow.all().sortedBy { it.index } }
-    internal val rumours: List<HunterRumoursRow> by lazy { HunterRumoursRow.all().sortedBy { it.index } }
+    internal val hunters: List<HunterRumourHuntersRow> = HunterRumourHuntersRow.all().sortedBy { it.index }
+    internal val rumours: List<HunterRumoursRow> = HunterRumoursRow.all().sortedBy { it.index }
 
     internal fun rumourOf(player: Player, hunter: HunterRumourHuntersRow): HunterRumoursRow? =
         rumours.firstOrNull { it.index == player.vars[hunter.rumourVarp] }
@@ -36,7 +37,7 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
         val repeat = if (player.vars[BACK_TO_BACK] != BACK_TO_BACK_ON) player.vars[LAST] else -1
         val options =
             rumours.filter {
-                it.hunters and (1 shl hunter.index) != 0 && level >= it.level && it.index !in taken &&
+                it.givenBy(hunter) && level >= it.level && it.index !in taken &&
                     it.index != repeat && meetsRequirements(player, it)
             }
         if (options.isEmpty()) return null
@@ -46,6 +47,9 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
         VarPlayerIntMapSetter.set(player, PITY, 0)
         return rumour
     }
+
+    internal fun HunterRumoursRow.givenBy(hunter: HunterRumourHuntersRow): Boolean =
+        hunters.any { it.rowId == hunter.rowId }
 
     internal fun reshuffle(player: Player, gilman: HunterRumourHuntersRow) {
         for (hunter in hunters) VarPlayerIntMapSetter.set(player, hunter.rumourVarp, 0)
@@ -64,6 +68,7 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
     internal fun resume(player: Player, hunter: HunterRumourHuntersRow) {
         if (rumourOf(player, hunter) == null || player.vars[CURRENT] == hunter.index + 1) return
         VarPlayerIntMapSetter.set(player, CURRENT, hunter.index + 1)
+        // UNVERIFIED: the count starts again with another hunter's rumour (guess)
         VarPlayerIntMapSetter.set(player, PITY, 0)
     }
 
@@ -73,9 +78,19 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
     private fun partFrom(player: Player, rumour: HunterRumoursRow): Boolean =
         rumours.count { it.part.id == rumour.part.id } == 1 || player.vars[PART_SOURCE] == rumour.index
 
-    internal fun onCatch(player: Player, creature: String) {
+    internal fun onCatch(player: Player, npc: String) {
         val rumour = currentRumour(player) ?: return
-        if (rumour.creature != creature) return
+        if (rumour.creature?.gameval == npc) rollPart(player, rumour)
+    }
+
+    internal fun onTracked(player: Player, tracking: HunterTrackingRow) {
+        val rumour = currentRumour(player) ?: return
+        if (rumour.tracking?.rowId == tracking.rowId) rollPart(player, rumour)
+    }
+
+    // UNVERIFIED: where its line and sound come among a catch's (Leagues capture only for deadfalls, net traps,
+    // pitfalls and moths; a guess for falconry, tracking, goats and the Herbiboar)
+    private fun rollPart(player: Player, rumour: HunterRumoursRow) {
         val pity = player.vars[PITY] + 1
         VarPlayerIntMapSetter.set(player, PITY, pity)
         if (rumours.any { it.partGameval in player.inv }) return

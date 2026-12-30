@@ -12,6 +12,13 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+internal fun Player.qualifiedForGuild(): Boolean = statBase(HunterTrapScript.HUNTER) >= HunterShopsScript.GUILD_LEVEL
+
+internal suspend fun Dialogue.refuseUnqualified() {
+    chatNpc(neutral, "Sorry, but I can only provide services to qualified members of the Hunter Guild.")
+    mesbox("You need ${HunterShopsScript.GUILD_LEVEL} Hunter to access Hunter Guild amenities.")
+}
+
 class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc5(ALECK) { shops.open(player, it.npc, "Aleck's Hunter Emporium.", "inv.hunting_shop_yanille") }
@@ -21,11 +28,9 @@ class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginSc
         onOpNpc1(IMIA) { startDialogue(it.npc) { imia(it.npc) } }
         onOpNpc3(IMIA) {
             // UNVERIFIED: Trade is refused with her Talk-to line (guess)
-            if (qualified(player)) openImia(player, it.npc) else startDialogue(it.npc) { refuse() }
+            if (player.qualifiedForGuild()) openImia(player, it.npc) else startDialogue(it.npc) { refuseUnqualified() }
         }
     }
-
-    private fun qualified(player: Player): Boolean = player.statBase(HunterTrapScript.HUNTER) >= GUILD_LEVEL
 
     private fun openImia(player: Player, npc: Npc) = shops.open(player, npc, "Imia's Supplies", "inv.hunting_shop_guild")
 
@@ -45,14 +50,9 @@ class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginSc
         openStrom(player, npc)
     }
 
-    private suspend fun Dialogue.refuse() {
-        chatNpc(neutral, "Sorry, but I can only provide services to qualified members of the Hunter Guild.")
-        mesbox("You need $GUILD_LEVEL Hunter to access Hunter Guild amenities.")
-    }
-
     private suspend fun Dialogue.imia(npc: Npc) {
-        if (!qualified(player)) {
-            refuse()
+        if (!player.qualifiedForGuild()) {
+            refuseUnqualified()
             return
         }
         chatNpc(happy, "Hi there. How's it going?")

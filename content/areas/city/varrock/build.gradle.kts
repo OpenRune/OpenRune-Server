@@ -13,6 +13,7 @@ dependencies {
     implementation(projects.api.script)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
+    implementation(projects.content.skills.hunter)
     implementation(projects.content.skills.runecrafting)
     implementation(projects.engine.game)
     implementation(projects.engine.map)

@@ -61,6 +61,7 @@ object HunterRumoursTable {
     const val SAILING_LEVEL = 12
     const val QUEST_VAR = 13
     const val QUEST_STAGE = 14
+    const val TRACKING_AREA = 15
 
     private class Method(val rate: Int, val pity: Int, val pityOutfit: Int)
 
@@ -77,16 +78,18 @@ object HunterRumoursTable {
 
     private class Rumour(
         val row: String,
+        val index: Int,
         val name: String,
-        val creature: String,
+        val creature: String?,
         val level: Int,
         val part: String,
         val partText: String,
         val method: Method,
-        val hunters: Int,
+        val hunters: List<String>,
         val quest: Quest? = null,
         val herbloreLevel: Int = 0,
         val sailingLevel: Int = 0,
+        val tracking: String? = null,
     )
 
     private class Quest(val key: String, val progressVar: String, val completedStage: Int)
@@ -96,12 +99,12 @@ object HunterRumoursTable {
     private val PRIEST_IN_PERIL = Quest("quest_priestinperil", "varp.priestperil", 60)
     private val SHEEP_HERDER = Quest("quest_sheepherder", "varp.sheepherderquest", 3)
 
-    private const val GILMAN = 1
-    private const val CERVUS = 2
-    private const val ORNUS = 4
-    private const val ACO = 8
-    private const val TECO = 16
-    private const val WOLF = 32
+    private const val GILMAN = "dbrow.hunter_rumour_hunter_gilman"
+    private const val CERVUS = "dbrow.hunter_rumour_hunter_cervus"
+    private const val ORNUS = "dbrow.hunter_rumour_hunter_ornus"
+    private const val ACO = "dbrow.hunter_rumour_hunter_aco"
+    private const val TECO = "dbrow.hunter_rumour_hunter_teco"
+    private const val WOLF = "dbrow.hunter_rumour_hunter_wolf"
 
     private const val FUR = "some of its fur"
     private const val WING = "one of its wings"
@@ -111,82 +114,87 @@ object HunterRumoursTable {
 
     private val RUMOURS =
         listOf(
-            Rumour("dbrow.hunter_rumour_tropical_wagtail", "tropical wagtail", "npc.multicoloured_bird", 19, "obj.hg_tailfeather", "some of its tail feathers", SNARE, GILMAN),
-            Rumour("dbrow.hunter_rumour_wild_kebbit", "wild kebbit", "npc.huntingbeast_claws", 23, TUFT, FUR, DEADFALL, GILMAN),
-            Rumour("dbrow.hunter_rumour_sapphire_glacialis", "sapphire glacialis", "npc.butterfly_glacialis", 25, "obj.hg_butterflywing_blue", WING, BUTTERFLY, GILMAN),
-            Rumour("dbrow.hunter_rumour_swamp_lizard", "swamp lizard", "npc.salamander_green", 29, "obj.hg_lizardclaw", CLAW, NET, GILMAN or CERVUS, PRIEST_IN_PERIL),
-            Rumour("dbrow.hunter_rumour_spined_larupia", "spined larupia", "npc.hunting_jaguar", 31, "obj.hg_larupia_ear", "one of its ears", PIT, GILMAN or ORNUS),
-            Rumour("dbrow.hunter_rumour_barb_tailed_kebbit", "barb-tailed kebbit", "npc.huntingbeast_barbedtail", 33, TUFT, FUR, DEADFALL, GILMAN),
-            Rumour("dbrow.hunter_rumour_snowy_knight", "snowy knight", "npc.butterfly_snowy", 35, "obj.hg_butterflywing_white", WING, BUTTERFLY, GILMAN or ORNUS),
-            Rumour("dbrow.hunter_rumour_prickly_kebbit", "prickly kebbit", "npc.huntingbeast_spiky", 37, TUFT, FUR, DEADFALL, GILMAN),
-            Rumour("dbrow.hunter_rumour_embertailed_jerboa", "embertailed jerboa", "npc.varlamore_hunterjerboa01", 39, "obj.hg_jerboatail_large", "its tail", BOX, GILMAN or ORNUS, EAGLES_PEAK),
-            Rumour("dbrow.hunter_rumour_horned_graahk", "horned graahk", "npc.hunting_leopard", 41, "obj.hg_graahk_horn", "its horn", PIT, GILMAN or CERVUS),
-            Rumour("dbrow.hunter_rumour_spotted_kebbit", "spotted kebbit", "npc.huntingbeast_speedy", 43, TUFT, FUR, FALCONRY, GILMAN or CERVUS or ORNUS),
-            Rumour("dbrow.hunter_rumour_black_warlock", "black warlock", "npc.butterfly_warlock", 45, "obj.hg_butterflywing_black", WING, BUTTERFLY, GILMAN or CERVUS),
-            Rumour("dbrow.hunter_rumour_orange_salamander", "orange salamander", "npc.salamander_orange", 47, "obj.hg_lizardclaw_orange", CLAW, NET, GILMAN or CERVUS or ORNUS or ACO),
-            Rumour("dbrow.hunter_rumour_razor_backed_kebbit", "razor-backed kebbit", "razor-backed kebbit", 49, TUFT, FUR, TRACKING, GILMAN or CERVUS),
-            Rumour("dbrow.hunter_rumour_sabre_toothed_kebbit", "sabre-toothed kebbit", "npc.huntingbeast_sabreteeth", 51, TUFT, FUR, DEADFALL, GILMAN or CERVUS or ORNUS or ACO or TECO),
-            Rumour("dbrow.hunter_rumour_grey_chinchompa", "grey chinchompa", "npc.hunting_chinchompa", 53, "obj.hg_chinchompatuft", FUR, BOX, GILMAN or CERVUS or ACO or TECO, EAGLES_PEAK),
-            Rumour("dbrow.hunter_rumour_sabre_toothed_kyatt", "sabre-toothed kyatt", "npc.hunting_snow_tiger", 55, "obj.hg_kyatttooth", "one of its teeth", PIT, GILMAN or ORNUS or ACO or TECO),
-            Rumour("dbrow.hunter_rumour_dark_kebbit", "dark kebbit", "npc.huntingbeast_silent", 57, TUFT, FUR, FALCONRY, GILMAN or CERVUS or ACO or TECO),
-            Rumour("dbrow.hunter_rumour_pyre_fox", "pyre fox", "npc.varlamore_hunterfox01", 57, "obj.hg_foxfluff", FUR, DEADFALL, GILMAN or CERVUS or ORNUS),
-            Rumour("dbrow.hunter_rumour_red_salamander", "red salamander", "npc.salamander_red", 59, "obj.hg_lizardclaw_red", CLAW, NET, GILMAN or ORNUS or ACO or TECO or WOLF),
-            Rumour("dbrow.hunter_rumour_wyrmscraig_goat", "Wyrmscraig goat", "npc.goat_pit_goat", 60, "obj.hg_goat_pit_hoof", HOOF, GOAT, GILMAN or CERVUS or TECO, SHEEP_HERDER, sailingLevel = 62),
+            Rumour("dbrow.hunter_rumour_tropical_wagtail", 1, "tropical wagtail", "npc.multicoloured_bird", 19, "obj.hg_tailfeather", "some of its tail feathers", SNARE, listOf(GILMAN)),
+            Rumour("dbrow.hunter_rumour_wild_kebbit", 2, "wild kebbit", "npc.huntingbeast_claws", 23, TUFT, FUR, DEADFALL, listOf(GILMAN)),
+            Rumour("dbrow.hunter_rumour_sapphire_glacialis", 3, "sapphire glacialis", "npc.butterfly_glacialis", 25, "obj.hg_butterflywing_blue", WING, BUTTERFLY, listOf(GILMAN)),
+            Rumour("dbrow.hunter_rumour_swamp_lizard", 4, "swamp lizard", "npc.salamander_green", 29, "obj.hg_lizardclaw", CLAW, NET, listOf(GILMAN, CERVUS), PRIEST_IN_PERIL),
+            Rumour("dbrow.hunter_rumour_spined_larupia", 5, "spined larupia", "npc.hunting_jaguar", 31, "obj.hg_larupia_ear", "one of its ears", PIT, listOf(GILMAN, ORNUS)),
+            Rumour("dbrow.hunter_rumour_barb_tailed_kebbit", 6, "barb-tailed kebbit", "npc.huntingbeast_barbedtail", 33, TUFT, FUR, DEADFALL, listOf(GILMAN)),
+            Rumour("dbrow.hunter_rumour_snowy_knight", 7, "snowy knight", "npc.butterfly_snowy", 35, "obj.hg_butterflywing_white", WING, BUTTERFLY, listOf(GILMAN, ORNUS)),
+            Rumour("dbrow.hunter_rumour_prickly_kebbit", 8, "prickly kebbit", "npc.huntingbeast_spiky", 37, TUFT, FUR, DEADFALL, listOf(GILMAN)),
+            Rumour("dbrow.hunter_rumour_embertailed_jerboa", 9, "embertailed jerboa", "npc.varlamore_hunterjerboa01", 39, "obj.hg_jerboatail_large", "its tail", BOX, listOf(GILMAN, ORNUS), EAGLES_PEAK),
+            Rumour("dbrow.hunter_rumour_horned_graahk", 10, "horned graahk", "npc.hunting_leopard", 41, "obj.hg_graahk_horn", "its horn", PIT, listOf(GILMAN, CERVUS)),
+            Rumour("dbrow.hunter_rumour_spotted_kebbit", 11, "spotted kebbit", "npc.huntingbeast_speedy", 43, TUFT, FUR, FALCONRY, listOf(GILMAN, CERVUS, ORNUS)),
+            Rumour("dbrow.hunter_rumour_black_warlock", 12, "black warlock", "npc.butterfly_warlock", 45, "obj.hg_butterflywing_black", WING, BUTTERFLY, listOf(GILMAN, CERVUS)),
+            Rumour("dbrow.hunter_rumour_orange_salamander", 13, "orange salamander", "npc.salamander_orange", 47, "obj.hg_lizardclaw_orange", CLAW, NET, listOf(GILMAN, CERVUS, ORNUS, ACO)),
+            Rumour("dbrow.hunter_rumour_razor_backed_kebbit", 14, "razor-backed kebbit", null, 49, TUFT, FUR, TRACKING, listOf(GILMAN, CERVUS), tracking = "dbrow.hunter_tracking_razorback"),
+            Rumour("dbrow.hunter_rumour_sabre_toothed_kebbit", 15, "sabre-toothed kebbit", "npc.huntingbeast_sabreteeth", 51, TUFT, FUR, DEADFALL, listOf(GILMAN, CERVUS, ORNUS, ACO, TECO)),
+            Rumour("dbrow.hunter_rumour_grey_chinchompa", 16, "grey chinchompa", "npc.hunting_chinchompa", 53, "obj.hg_chinchompatuft", FUR, BOX, listOf(GILMAN, CERVUS, ACO, TECO), EAGLES_PEAK),
+            Rumour("dbrow.hunter_rumour_sabre_toothed_kyatt", 17, "sabre-toothed kyatt", "npc.hunting_snow_tiger", 55, "obj.hg_kyatttooth", "one of its teeth", PIT, listOf(GILMAN, ORNUS, ACO, TECO)),
+            Rumour("dbrow.hunter_rumour_dark_kebbit", 18, "dark kebbit", "npc.huntingbeast_silent", 57, TUFT, FUR, FALCONRY, listOf(GILMAN, CERVUS, ACO, TECO)),
+            Rumour("dbrow.hunter_rumour_pyre_fox", 19, "pyre fox", "npc.varlamore_hunterfox01", 57, "obj.hg_foxfluff", FUR, DEADFALL, listOf(GILMAN, CERVUS, ORNUS)),
+            Rumour("dbrow.hunter_rumour_red_salamander", 20, "red salamander", "npc.salamander_red", 59, "obj.hg_lizardclaw_red", CLAW, NET, listOf(GILMAN, ORNUS, ACO, TECO, WOLF)),
+            Rumour("dbrow.hunter_rumour_wyrmscraig_goat", 21, "Wyrmscraig goat", "npc.goat_pit_goat", 60, "obj.hg_goat_pit_hoof", HOOF, GOAT, listOf(GILMAN, CERVUS, TECO), SHEEP_HERDER, sailingLevel = 62),
             Rumour(
                 "dbrow.hunter_rumour_carnivorous_chinchompa",
+                22,
                 "red chinchompa",
                 "npc.hunting_chinchompa_big",
                 63,
                 "obj.hg_chinchompatuft_red",
                 FUR,
                 BOX,
-                GILMAN or CERVUS or ORNUS or ACO or TECO or WOLF,
+                listOf(GILMAN, CERVUS, ORNUS, ACO, TECO, WOLF),
                 EAGLES_PEAK,
             ),
-            Rumour("dbrow.hunter_rumour_dashing_kebbit", "dashing kebbit", "npc.huntingbeast_speedy2", 69, TUFT, FUR, FALCONRY, GILMAN or ACO or TECO or WOLF),
-            Rumour("dbrow.hunter_rumour_sunlight_antelope", "sunlight antelope", "npc.sunlight_antelope", 72, "obj.hg_antelopehoof_sun", HOOF, PIT, GILMAN or ACO or TECO or WOLF),
-            Rumour("dbrow.hunter_rumour_sunlight_moth", "sunlight moth", "npc.moth_sunlight", 75, "obj.hg_mothwing_sun", WING, BUTTERFLY, GILMAN or CERVUS or TECO),
-            Rumour("dbrow.hunter_rumour_tecu_salamander", "tecu salamander", "npc.salamander_mountain", 79, "obj.hg_lizardclaw_mountain", CLAW, NET, GILMAN or ACO or WOLF),
-            Rumour("dbrow.hunter_rumour_herbiboar", "herbiboar", "npc.fossil_herbiboar_visible", 80, "obj.hg_herbytuft", FUR, HERBIBOAR, GILMAN or TECO or WOLF, BONE_VOYAGE, 31),
-            Rumour("dbrow.hunter_rumour_moonlight_moth", "moonlight moth", "npc.moth_moonlight", 85, "obj.hg_mothwing_moon", WING, BUTTERFLY, GILMAN or ACO or WOLF),
-            Rumour("dbrow.hunter_rumour_moonlight_antelope", "moonlight antelope", "npc.moonlight_antelope", 91, "obj.hg_antelopehoof_moon", HOOF, PIT, GILMAN or WOLF),
+            Rumour("dbrow.hunter_rumour_dashing_kebbit", 23, "dashing kebbit", "npc.huntingbeast_speedy2", 69, TUFT, FUR, FALCONRY, listOf(GILMAN, ACO, TECO, WOLF)),
+            Rumour("dbrow.hunter_rumour_sunlight_antelope", 24, "sunlight antelope", "npc.sunlight_antelope", 72, "obj.hg_antelopehoof_sun", HOOF, PIT, listOf(GILMAN, ACO, TECO, WOLF)),
+            Rumour("dbrow.hunter_rumour_sunlight_moth", 25, "sunlight moth", "npc.moth_sunlight", 75, "obj.hg_mothwing_sun", WING, BUTTERFLY, listOf(GILMAN, CERVUS, TECO)),
+            Rumour("dbrow.hunter_rumour_tecu_salamander", 26, "tecu salamander", "npc.salamander_mountain", 79, "obj.hg_lizardclaw_mountain", CLAW, NET, listOf(GILMAN, ACO, WOLF)),
+            Rumour("dbrow.hunter_rumour_herbiboar", 27, "herbiboar", "npc.fossil_herbiboar_visible", 80, "obj.hg_herbytuft", FUR, HERBIBOAR, listOf(GILMAN, TECO, WOLF), BONE_VOYAGE, 31),
+            Rumour("dbrow.hunter_rumour_moonlight_moth", 28, "moonlight moth", "npc.moth_moonlight", 85, "obj.hg_mothwing_moon", WING, BUTTERFLY, listOf(GILMAN, ACO, WOLF)),
+            Rumour("dbrow.hunter_rumour_moonlight_antelope", 29, "moonlight antelope", "npc.moonlight_antelope", 91, "obj.hg_antelopehoof_moon", HOOF, PIT, listOf(GILMAN, WOLF)),
         )
 
     fun hunterRumours() =
         dbTable("dbtable.hunter_rumours", serverOnly = true) {
             column("index", INDEX, VarType.INT)
             column("name", NAME, VarType.STRING)
-            column("creature", CREATURE, VarType.STRING)
+            column("creature", CREATURE, VarType.NPC)
             column("level", LEVEL, VarType.INT)
             column("part", PART, VarType.OBJ)
             column("part_text", PART_TEXT, VarType.STRING)
             column("rate", RATE, VarType.INT)
             column("pity", PITY, VarType.INT)
-            column("hunters", HUNTERS, VarType.INT)
+            column("hunters", HUNTERS, VarType.DBROW)
             column("quest", QUEST, VarType.STRING)
             column("herblore_level", HERBLORE_LEVEL, VarType.INT)
             column("pity_outfit", PITY_OUTFIT, VarType.INT)
             column("sailing_level", SAILING_LEVEL, VarType.INT)
             column("quest_var", QUEST_VAR, VarType.STRING)
             column("quest_stage", QUEST_STAGE, VarType.INT)
+            column("tracking", TRACKING_AREA, VarType.DBROW)
 
-            RUMOURS.forEachIndexed { index, rumour ->
+            check(RUMOURS.distinctBy { it.index }.size == RUMOURS.size) { "Two rumours have the same index." }
+
+            for (rumour in RUMOURS) {
                 row(rumour.row) {
-                    column(INDEX, index + 1)
+                    column(INDEX, rumour.index)
                     column(NAME, rumour.name)
-                    column(CREATURE, rumour.creature)
+                    rumour.creature?.let { columnRSCM(CREATURE, it) }
                     column(LEVEL, rumour.level)
                     columnRSCM(PART, rumour.part)
                     column(PART_TEXT, rumour.partText)
                     column(RATE, rumour.method.rate)
                     column(PITY, rumour.method.pity)
-                    column(HUNTERS, rumour.hunters)
+                    columnRSCM(HUNTERS, *rumour.hunters.toTypedArray())
                     column(QUEST, rumour.quest?.key ?: "")
                     column(HERBLORE_LEVEL, rumour.herbloreLevel)
                     column(PITY_OUTFIT, rumour.method.pityOutfit)
                     column(SAILING_LEVEL, rumour.sailingLevel)
                     column(QUEST_VAR, rumour.quest?.progressVar ?: "")
                     column(QUEST_STAGE, rumour.quest?.completedStage ?: 0)
+                    rumour.tracking?.let { columnRSCM(TRACKING_AREA, it) }
                 }
             }
         }

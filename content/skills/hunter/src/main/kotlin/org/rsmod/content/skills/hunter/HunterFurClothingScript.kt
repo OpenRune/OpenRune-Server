@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.hunter
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -20,6 +21,11 @@ internal class FurGarment(
     val count: Int,
     val fee: Int,
 )
+
+fun ProtectedAccess.openFurClothing() {
+    ifOpenMainModal("interface.hunting_customfurs")
+    ifSetEvents("component.hunting_customfurs:choices_items", 0..19, IfEvent.Op1, IfEvent.Op2, IfEvent.Op3, IfEvent.Op4, IfEvent.Op5)
+}
 
 class HunterFurClothingScript : PluginScript() {
     internal val garments: Map<Int, FurGarment> = loadGarments()

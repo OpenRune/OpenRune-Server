@@ -29,9 +29,8 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class HuntsmansKitScript : PluginScript() {
-    private val storable: Set<Int> by lazy {
+    private val storable: Set<Int> =
         enum<Int, ItemServerType>("huntsmans_kit_storable").values.filterNotNull().mapTo(HashSet()) { it.id }
-    }
 
     private val Player.kit: Inventory
         get() = invMap.getOrPut(INV)
@@ -76,15 +75,18 @@ class HuntsmansKitScript : PluginScript() {
     private fun ProtectedAccess.fill() {
         val kept = inv.mapNotNull { it?.id }.distinct().filter { it in storable }
         if (kept.isEmpty()) {
+            // UNVERIFIED: the line (guess)
             mes("You have nothing that can be stored in the huntsman's kit.")
             return
         }
+        // UNVERIFIED: the line (guess)
         if (kept.sumOf { move(inv, player.kit, it, Int.MAX_VALUE) } == 0) mes("Your huntsman's kit is full.")
     }
 
     private fun ProtectedAccess.empty() {
         val kit = player.kit
         if (kit.isEmpty()) {
+            // UNVERIFIED: the line (guess)
             mes("Your huntsman's kit is empty.")
             return
         }
@@ -114,10 +116,12 @@ class HuntsmansKitScript : PluginScript() {
 
     private fun ProtectedAccess.deposit(obj: Int, count: Int): Int {
         if (obj !in storable) {
+            // UNVERIFIED: the line (guess)
             mes("You can't store that in the huntsman's kit.")
             return 0
         }
         val moved = move(inv, player.kit, obj, count)
+        // UNVERIFIED: the line (guess)
         if (moved == 0) mes("Your huntsman's kit is full.")
         return moved
     }

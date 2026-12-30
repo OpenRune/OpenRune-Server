@@ -11,5 +11,6 @@ class HunterRumourPluginPack : PluginPack() {
             HunterLootSackTable.lootSackRules(),
             HunterLootSackTable.lootSacks(),
             HunterLootSackTable.cascades(),
+            HunterPellemArmourTable.pellemArmour(),
         )
 }
