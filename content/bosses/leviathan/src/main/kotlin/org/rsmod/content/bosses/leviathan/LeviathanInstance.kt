@@ -38,7 +38,8 @@ internal constructor(registry: BossInstanceRegistry, private val fights: Leviath
 
     override fun ScriptContext.configure() {
         onEnterTransition(InstanceEnterTransition(message = ROW_MESSAGE))
-        onExitObject { withInstanceLeaveTransition(InstanceEnterTransition(message = ROW_BACK_MESSAGE)) { defaultLeaveFlow() } }
+        onEnterObject { defaultInstanceEntry() }
+        onExitObject { escape() }
         onOpLoc2(LeviathanArenaLocs.BOAT_ESCAPE_LOC) { defaultLeaveFlow() }
         onOpLoc2(LeviathanArenaLocs.BOAT_LEAVE_LOC) {
             withInstanceLeaveTransition(InstanceEnterTransition(message = ROW_BACK_MESSAGE)) { defaultLeaveFlow() }
@@ -50,21 +51,22 @@ internal constructor(registry: BossInstanceRegistry, private val fights: Leviath
             fights.ensureTails(session)
         }
 
-        onOpLoc1(LeviathanArenaLocs.HANDHOLDS_ENTER_LOC) { climb(it.loc.coords.x) }
-        onOpLoc1(LeviathanArenaLocs.HANDHOLDS_EXIT_LOC) { climb(it.loc.coords.x) }
+        onOpLoc1(LeviathanArenaLocs.HANDHOLDS_ENTER_LOC) { climb() }
     }
 
-    private suspend fun ProtectedAccess.climb(handholdsX: Int) {
+    override fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
+        result !is InstanceManager.Result.Failed
+
+    private suspend fun ProtectedAccess.escape() {
+        val leave = choice2("Yes.", true, "No.", false, title = "Are you sure you want to leave?")
+        if (leave) withInstanceLeaveTransition { defaultLeaveFlow() }
+    }
+
+    private suspend fun ProtectedAccess.climb() {
         val session = manager.sessionForPlayer(player) ?: return
-        val climbingIn = player.coords.x < handholdsX
         anim(CLIMB_SEQ)
         delay(1)
-        telejump(player.coords.translate(if (climbingIn) CLIMB_DISTANCE else -CLIMB_DISTANCE, 0))
-
-        if (!climbingIn) {
-            fights.setHandholds(session, LeviathanArenaLocs.HANDHOLDS_ENTER_LOC)
-            return
-        }
+        telejump(player.coords.translateX(CLIMB_DISTANCE))
         mes(HANDHOLDS_MESSAGE, ChatType.Spam)
         if (!fights.hasBoss(session)) {
             fights.beginEncounter(session, player, SPAWN_DELAY)
@@ -134,7 +136,7 @@ constructor(
 
     fun placeArenaLocs(session: InstanceSession, bossActive: Boolean) {
         setHandholds(session, if (bossActive) HANDHOLDS_SEALED_LOC else HANDHOLDS_ENTER_LOC)
-        setBoat(session, escape = bossActive)
+        setBoat(session, escape = true)
         instances.resolveCoord(session, LeviathanArena.HANDHOLDS_NOOP)?.let {
             locRepo.add(it, HANDHOLDS_NOOP_LOC, Int.MAX_VALUE, LocAngle.East, LocShape.CentrepieceStraight)
         }
@@ -170,7 +172,6 @@ constructor(
 
     companion object {
         const val HANDHOLDS_ENTER_LOC = "loc.leviathan_wall_climb"
-        const val HANDHOLDS_EXIT_LOC = "loc.leviathan_wall_climb_quest_exit"
         const val HANDHOLDS_SEALED_LOC = "loc.dt2_scar_wallkit01_short"
         const val HANDHOLDS_NOOP_LOC = "loc.leviathan_wall_climb_noop"
         const val BOAT_ESCAPE_LOC = "loc.dt2_scar_boat_island_escape"

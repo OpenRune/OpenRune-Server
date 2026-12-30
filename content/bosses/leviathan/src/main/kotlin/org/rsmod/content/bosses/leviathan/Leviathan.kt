@@ -507,7 +507,6 @@ constructor(
 
     fun afterKill(session: InstanceSession) {
         arenaLocs.setBoat(session, escape = false)
-        arenaLocs.setHandholds(session, LeviathanArenaLocs.HANDHOLDS_EXIT_LOC)
         deps.worldQueues.add(RESPAWN_TICKS) {
             if (bossOf(session) != null || session.id.value in pendingSpawns) return@add
             val coords = instances.resolveCoord(session, LeviathanArena.BOSS_SPAWN) ?: return@add
@@ -525,15 +524,12 @@ constructor(
 
     fun beginEncounter(session: InstanceSession, player: Player, delay: Int) {
         arenaLocs.setHandholds(session, LeviathanArenaLocs.HANDHOLDS_SEALED_LOC)
-        arenaLocs.setBoat(session, escape = true)
         if (delay <= 0) {
             if (bossOf(session) == null) spawn(session, player)
         } else {
             scheduleSpawn(session, player, delay)
         }
     }
-
-    fun setHandholds(session: InstanceSession, loc: String) = arenaLocs.setHandholds(session, loc)
 
     fun placeArenaLocs(session: InstanceSession) = arenaLocs.placeArenaLocs(session, hasBoss(session))
 
