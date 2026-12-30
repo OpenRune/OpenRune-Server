@@ -212,6 +212,7 @@ internal constructor(
             val dropCoords = fights.dropCoords(npc)
             fights.onDeath(npc)
             npcDeath.deathWithDrops(this, dropCoords)
+            fights.discard(npc)
             session?.let { fights.afterKill(it, respawn = !awakened) }
         }
 
@@ -315,7 +316,6 @@ constructor(
         npc.apRequiresLineOfSight = false
         if (awakened) awaken(npc)
         deps.npcRepo.add(npc, Int.MAX_VALUE)
-        npc.respawns = false
         instances.registerSessionNpc(player, npc)
 
         val fight = LeviathanFight(npc, arena, awakened)
@@ -590,7 +590,13 @@ constructor(
     private fun abandon(fight: LeviathanFight) {
         end(fight)
         deps.clearOwnedLocs(fight.npc, RUBBLE_BREAK_SPOTANIM)
-        if (fight.npc.isSlotAssigned) deps.npcRepo.del(fight.npc, Int.MAX_VALUE)
+        discard(fight.npc)
+    }
+
+    /** Every fight gets a new boss. The old one has to stay until the kill time is recorded. */
+    fun discard(npc: Npc) {
+        instances.detachNpc(npc)
+        if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)
     }
 
     fun onDeleted(npc: Npc) {
