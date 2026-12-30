@@ -33,7 +33,8 @@ public val mantaRayMonsterDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         1 outOf 1980 separate "obj.rosewood_seed" count 1
 
         4 weight SharedDropTables.combatHerb
-        70 weight nothing()
+        40 weight nothing()
+        30 weight SharedDropTables.uncommonSeed
         10 outOf 2063 separate "obj.ranarr_seed" count 1
         5 outOf 1473 separate "obj.watermelon_seed" count 15
         5 outOf 1547 separate "obj.willow_seed" count 1

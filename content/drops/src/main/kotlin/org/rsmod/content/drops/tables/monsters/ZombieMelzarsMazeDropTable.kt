@@ -18,7 +18,7 @@ public val zombieMelzarsMazeDropTable: RSDropTable<Player, DropRollItem> = RSDro
         "obj.bluekey" count 1
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_zombie_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_zombie_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 5000 weight "obj.champions_challenge_zombie" count 1
@@ -31,7 +31,7 @@ public val zombieMelzarsMazeDropTableNoKey: RSDropTable<Player, DropRollItem> = 
     tableIdentifier = "Zombie (Melzar's Maze) Drops (no key)",
     npcs = npcs("npc.dragonslayer_zombie_2"),
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_zombie_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_zombie_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 5000 weight "obj.champions_challenge_zombie" count 1

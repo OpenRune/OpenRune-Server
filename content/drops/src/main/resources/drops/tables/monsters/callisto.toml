@@ -181,7 +181,7 @@ obj = "obj.wbr_callisto_claws"
 count = 1
 
 [[main.separate_rolls]]
-numerator = 1
+numerator = 2
 denominator = 256
 
 [[main.separate_rolls.entries]]
@@ -213,7 +213,7 @@ obj = "obj.heavy_ring"
 count = 1
 
 [[main.separate_rolls]]
-numerator = 1
+numerator = 6
 denominator = 18
 
 [[main.separate_rolls.entries]]
@@ -275,10 +275,10 @@ count = 1
 numerator = 1
 denominator = 95
 clue = "elite"
-exclude_ring_of_wealth = true
+wilderness_clue_boost = false
 
 [[tertiary]]
 numerator = 1
 denominator = 50
 clue = "elite"
-require_ring_of_wealth = true
+wilderness_clue_boost = true

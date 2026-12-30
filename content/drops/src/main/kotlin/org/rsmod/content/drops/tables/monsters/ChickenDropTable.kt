@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
@@ -24,7 +24,7 @@ public val chickenDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         name("Chicken Drops")
         64 weight "obj.feather" count 5
         32 weight "obj.feather" count 15
-        32 weight ringNothing()
+        32 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 300 chance clue(ClueTier.Beginner)

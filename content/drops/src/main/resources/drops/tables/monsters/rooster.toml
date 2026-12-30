@@ -25,5 +25,13 @@ nothing = true
 
 [[tertiary]]
 numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_chicken"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
 denominator = 300
 clue = "beginner"

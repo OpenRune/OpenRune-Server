@@ -3,7 +3,7 @@ npcs = ["npc.tbwcu_village_snake", "npc.tbwcu_snakejungle_appear"]
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_snake_bone"
 count = 1
 quest = "quest_ragandboneman2"

@@ -83,8 +83,12 @@ weight = 5
 shared = "gem"
 
 [[main.entries]]
-weight = 24
-nothing = true
+weight = 15
+shared = "allotmentSeed"
+
+[[main.entries]]
+weight = 9
+shared = "uncommonSeed"
 
 [[tertiary]]
 numerator = 1

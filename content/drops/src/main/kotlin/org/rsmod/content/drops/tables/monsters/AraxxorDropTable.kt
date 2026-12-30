@@ -51,13 +51,13 @@ public val araxxorDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight "obj.cert_red_spiders_eggs" count 40
         2 weight "obj.araxyte_venom_sack" count 12
         1 weight "obj.cert_hollow_bark" count 15
-        1 outOf 200 separate rsPlayerWeightedTable {
+        3 outOf 200 separate rsPlayerWeightedTable {
             1 weight "obj.noxious_halberd_part_3" count 1
             1 weight "obj.noxious_halberd_part_1" count 1
             1 weight "obj.noxious_halberd_part_2" count 1
         }
         1 outOf 600 separate "obj.araxyte_fang" count 1
-        1 outOf 16 separate rsPlayerWeightedTable {
+        4 outOf 16 separate rsPlayerWeightedTable {
             1 weight "obj.araxyte_venom_sack" count 1
             1 weight "obj.1dose2combat" count 1
             1 weight "obj.shark" count 2..3
@@ -72,11 +72,9 @@ public val araxxorDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 1 weight "obj.araxxor_pet_morph" count 1 condition { player ->
-            // Drops Need Manual: Guaranteed reward for defeating Araxxor in under 1:15, provided that the player does not already have one in their possession, or has not already used one on Nid.
-             true
+            player.vars["varbit.pet_nid_rax"] == 0
         }
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
-        // Drops Need Manual (rate): The pet drop rate is doubled if the player chooses to destroy Araxxor's corpse instead of harvesting it.
         1 outOf 3000 weight "obj.araxxorpet" count 1
         1 outOf 47 chance clue(ClueTier.Elite)
     },

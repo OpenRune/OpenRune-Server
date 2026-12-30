@@ -106,7 +106,7 @@ shared = "gem"
 [[tertiary]]
 numerator = 1
 denominator = 50
-obj = "obj.arceuus_corpse_elf"
+obj = "obj.arceuus_corpse_elf_initial"
 count = 1
 
 [[tertiary]]

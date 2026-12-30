@@ -26,6 +26,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getInvObj
+import org.rsmod.game.type.untransform
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -187,8 +188,8 @@ constructor(
             soundSynth("synth.pillory_wrong")
             return
         }
-        val untradableSlots = inv.mapSlots { slot, obj -> obj != null && !ocTradable(obj) }
-        val transaction = invMoveInv(inv, tempInv, keepSlots = untradableSlots)
+        val untradableSlots = inv.mapSlots { slot, obj -> obj != null && !canCheck(obj) }
+        val transaction = invMoveInv(inv, tempInv, untransform = true, keepSlots = untradableSlots)
 
         if (transaction.noneCompleted()) {
             mes("You have items that cannot be traded.")
@@ -206,15 +207,23 @@ constructor(
             return
         }
 
-        if (!ocTradable(obj)) {
+        if (!canCheck(obj)) {
             mes("You cannot trade that item.")
             return
         }
 
         val count = resolveCount(op) ?: error("Invalid op: $op (slot=$fromSlot)")
-        invMoveFromSlot(from = inv, into = tempInv, fromSlot = fromSlot, count = count)
+        invMoveFromSlot(
+            from = inv,
+            into = tempInv,
+            fromSlot = fromSlot,
+            count = count,
+            untransform = true,
+        )
         player.updateGuidePrices()
     }
+
+    private fun canCheck(obj: InvObj): Boolean = untransform(getInvObj(obj)).tradeable
 
     private suspend fun ProtectedAccess.takeFromSlot(fromSlot: Int, op: IfButtonOp) {
         if (op == IfButtonOp.Op10) {

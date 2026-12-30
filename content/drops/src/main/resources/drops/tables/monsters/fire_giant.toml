@@ -117,7 +117,7 @@ should_drop_looting_bag = true
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_fire_giant_bone"
 count = 1
 quest = "quest_ragandboneman2"
@@ -126,7 +126,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 20
-obj = "obj.arceuus_corpse_giant"
+obj = "obj.arceuus_corpse_giant_initial"
 count = 1
 
 [[tertiary]]
@@ -146,6 +146,3 @@ numerator = 1
 denominator = 5013
 obj = "obj.dorgesh_construction_bone_curved"
 count = 1
-
-
-# Drops need manual rate (konar_key): Brimstone key drop rates for level 86, 104 and 109 fire giants are , and respectively.

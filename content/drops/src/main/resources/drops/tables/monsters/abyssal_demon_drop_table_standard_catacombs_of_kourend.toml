@@ -148,7 +148,7 @@ count = 1
 [[tertiary]]
 numerator = 1
 denominator = 25
-obj = "obj.arceuus_corpse_abyssal"
+obj = "obj.arceuus_corpse_abyssal_initial"
 count = 1
 
 [[tertiary]]

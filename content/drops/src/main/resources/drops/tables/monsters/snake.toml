@@ -3,7 +3,7 @@ npcs = ["npc.snake", "npc.varlamore_snake_savannah", "npc.varlamore_snake_rainfo
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_snake_bone"
 count = 1
 quest = "quest_ragandboneman2"

@@ -1,5 +1,5 @@
 id = "Magic axe Drops"
-npcs = ["npc.magicaxe", "npc.kourend_magicaxe"]
+npcs = ["npc.magicaxe"]
 
 [[guaranteed]]
 obj = "obj.iron_battleaxe"
