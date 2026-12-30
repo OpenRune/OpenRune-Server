@@ -12,8 +12,7 @@ class ZilyanaInstance @Inject constructor(registry: BossInstanceRegistry) :
         registry,
         door = "loc.godwars_dungeon_door_saradomin",
         counter = "varbit.godwars_counter_saradomin",
-        followers = "Saradomin's",
-        roomName = "Saradomin encampment",
+        god = "Saradomin",
     ) {
     override fun settingsRow(): String = "dbrow.instance_zilyana"
 

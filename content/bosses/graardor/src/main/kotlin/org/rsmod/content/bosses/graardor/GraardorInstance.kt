@@ -12,8 +12,7 @@ class GraardorInstance @Inject constructor(registry: BossInstanceRegistry) :
         registry,
         door = "loc.godwars_dungeon_door_bandos",
         counter = "varbit.godwars_counter_bandos",
-        followers = "Bandos'",
-        roomName = "Bandos stronghold",
+        god = "Bandos",
     ) {
     override fun settingsRow(): String = "dbrow.instance_graardor"
 

@@ -12,8 +12,7 @@ class KreeArraInstance @Inject constructor(registry: BossInstanceRegistry) :
         registry,
         door = "loc.godwars_dungeon_door_armadyl",
         counter = "varbit.godwars_counter_armadyl",
-        followers = "Armadyl's",
-        roomName = "Armadyl eyrie",
+        god = "Armadyl",
     ) {
     override fun settingsRow(): String = "dbrow.instance_kreearra"
 

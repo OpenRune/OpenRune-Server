@@ -16,8 +16,7 @@ public abstract class GodwarsRoom(
     registry: BossInstanceRegistry,
     private val door: String,
     private val counter: String,
-    private val followers: String,
-    private val roomName: String,
+    private val god: String,
 ) : InstanceScript(registry) {
     override fun ScriptContext.configure() {
         onEnterObject { enterPublic() }
@@ -36,21 +35,27 @@ public abstract class GodwarsRoom(
 
     private fun ProtectedAccess.peek() {
         val room = manager.sessionsForKey(key).firstOrNull { it.isServerOwned }
-        val count = room?.occupants?.size ?: 0
-        when (count) {
-            0 -> mes("The $roomName is currently empty.")
-            1 -> mes("There is 1 player in the $roomName.")
-            else -> mes("There are $count players in the $roomName.")
-        }
+        // UNVERIFIED: the wording when someone is inside.
+        val adventurers =
+            when (val count = room?.occupants?.size ?: 0) {
+                0 -> "no adventurers"
+                1 -> "1 adventurer"
+                else -> "$count adventurers"
+            }
+        mes("You peek inside the door and see $adventurers in the room.")
     }
 
     private fun ProtectedAccess.canPayForEntry(): Boolean {
         if (player.vars[counter] >= REQUIRED_KILLCOUNT || ECUMENICAL_KEY in inv) return true
-        mes(
-            "You need a killcount of at least $REQUIRED_KILLCOUNT of $followers followers " +
-                "to enter."
-        )
+        refuseEntry()
         return false
+    }
+
+    private fun ProtectedAccess.refuseEntry() {
+        mes(
+            "This door is locked by the power of $god! You will need to collect the essence of " +
+                "at least $REQUIRED_KILLCOUNT of his followers before the door will open."
+        )
     }
 
     override fun ProtectedAccess.payForEntry(): Boolean {
@@ -59,8 +64,11 @@ public abstract class GodwarsRoom(
             VarPlayerIntMapSetter.set(player, counter, killcount - REQUIRED_KILLCOUNT)
             return true
         }
-        if (!invDel(inv, ECUMENICAL_KEY, 1).success) return false
-        mes("Your ecumenical key melts into the door.")
+        if (!invDel(inv, ECUMENICAL_KEY, 1).success) {
+            refuseEntry()
+            return false
+        }
+        spam("Your ecumenical key melts into the door.")
         return true
     }
 

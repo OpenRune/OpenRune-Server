@@ -12,8 +12,7 @@ class KrilInstance @Inject constructor(registry: BossInstanceRegistry) :
         registry,
         door = "loc.godwars_dungeon_door_zamorak",
         counter = "varbit.godwars_counter_zamorak",
-        followers = "Zamorak's",
-        roomName = "Zamorak fortress",
+        god = "Zamorak",
     ) {
     override fun settingsRow(): String = "dbrow.instance_kril"
 
