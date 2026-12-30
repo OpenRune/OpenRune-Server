@@ -2155,6 +2155,7 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.death_anim"="seq.godwars_armadyl_avatar_death"
+"param.killcount_varp"="varp.total_armadyl_kills"
 
 [[npc]]
 id = "npc.godwars_armadyl_bodyguard_geerin"

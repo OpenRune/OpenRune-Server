@@ -121,7 +121,7 @@ object InstanceSettingsTable {
         row("dbrow.instance_kreearra") {
             column(KEY, "kreearra")
             columnCoord(EXIT_COORD, CoordGrid(2839, 5294, 2))
-            columnCoord(ENTER_COORD, CoordGrid(2839, 5295, 2))
+            columnCoord(ENTER_COORD, CoordGrid(2839, 5296, 2))
             column(FEE, 0)
             column(MAX_PLAYERS, 20)
             column(TIME_LIMIT_MINUTES, 0)
@@ -139,7 +139,7 @@ object InstanceSettingsTable {
         row("dbrow.instance_zilyana") {
             column(KEY, "zilyana")
             columnCoord(EXIT_COORD, CoordGrid(2909, 5265, 0))
-            columnCoord(ENTER_COORD, CoordGrid(2908, 5265, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2907, 5265, 0))
             column(FEE, 0)
             column(MAX_PLAYERS, 20)
             column(TIME_LIMIT_MINUTES, 0)
@@ -157,7 +157,7 @@ object InstanceSettingsTable {
         row("dbrow.instance_kril") {
             column(KEY, "kril")
             columnCoord(EXIT_COORD, CoordGrid(2925, 5333, 2))
-            columnCoord(ENTER_COORD, CoordGrid(2925, 5332, 2))
+            columnCoord(ENTER_COORD, CoordGrid(2925, 5331, 2))
             column(FEE, 0)
             column(MAX_PLAYERS, 20)
             column(TIME_LIMIT_MINUTES, 0)
