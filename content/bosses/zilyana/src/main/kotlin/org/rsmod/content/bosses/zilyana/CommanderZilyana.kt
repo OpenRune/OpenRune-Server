@@ -84,7 +84,16 @@ class CommanderZilyana @Inject constructor(deps: BossDeps) : BossPluginScript(de
         whenever(
             magicLands,
             hit(Roll(10..20), Magic, delay = 2),
-            parallel(soundTo("synth.spellfail", delay = 56), external(SPLASH)),
+            parallel(
+                mapSpotanim(
+                    "spotanim.failedspell_impact",
+                    CurrentTargetTile,
+                    height = 124,
+                    delay = 56,
+                ),
+                sound("synth.spellfail", delay = 56, radius = 2, at = CurrentTargetTile),
+                external(SPLASH),
+            ),
         )
 
     private companion object {

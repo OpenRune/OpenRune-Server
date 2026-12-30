@@ -124,7 +124,7 @@ class KrilTsutsaroth @Inject constructor(deps: BossDeps) : BossPluginScript(deps
                     delay = 56,
                     target = CurrentTarget,
                 ),
-                soundTo("synth.spellfail", delay = 56),
+                sound("synth.spellfail", delay = 56, at = CurrentTargetTile),
                 external(SPLASH),
             ),
         )
