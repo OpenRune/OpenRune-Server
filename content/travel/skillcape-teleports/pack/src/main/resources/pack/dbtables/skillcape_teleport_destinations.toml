@@ -1,0 +1,333 @@
+[[dbtable.skillcape_teleport_destinations]]
+isServerOnly = true
+
+[columns]
+capes = "OBJ"
+stat = "STAT"
+label = "STRING"
+coords = "COORDGRID"
+held_op = "INT"
+held_subop = "INT"
+worn_op = "INT"
+worn_subop = "INT"
+unlock_varbit = "VARBIT"
+unlock_message = "STRING"
+
+[[dbrow.skillcape_teleport_strength_warriors_guild]]
+capes = ["obj.skillcape_strength", "obj.skillcape_strength_trimmed"]
+stat = "stat.strength"
+label = "Warriors' Guild"
+coords = [2865, 3546, 0]
+held_op = 3
+worn_op = 3
+
+[[dbrow.skillcape_teleport_farming_farming_guild]]
+capes = ["obj.skillcape_farming", "obj.skillcape_farming_trimmed"]
+stat = "stat.farming"
+label = "Farming Guild"
+coords = [1248, 3725, 0]
+held_op = 3
+worn_op = 3
+unlock_varbit = "varbit.zeah_playerhasvisited"
+unlock_message = "You must travel to Great Kourend before you can use this teleport."
+
+[[dbrow.skillcape_teleport_fishing_fishing_guild]]
+capes = ["obj.skillcape_fishing", "obj.skillcape_fishing_trimmed"]
+stat = "stat.fishing"
+label = "Fishing Guild"
+coords = [2604, 3401, 0]
+held_op = 3
+worn_op = 3
+
+[[dbrow.skillcape_teleport_fishing_ottos_grotto]]
+capes = ["obj.skillcape_fishing", "obj.skillcape_fishing_trimmed"]
+stat = "stat.fishing"
+label = "Otto's Grotto"
+coords = [2504, 3484, 0]
+held_op = 4
+worn_op = 4
+
+[[dbrow.skillcape_teleport_hunter_hunter_guild]]
+capes = ["obj.skillcape_hunting", "obj.skillcape_hunting_trimmed"]
+stat = "stat.hunter"
+label = "Hunter Guild"
+coords = [1558, 3046, 0]
+held_op = 3
+held_subop = 0
+worn_op = 3
+
+[[dbrow.skillcape_teleport_hunter_carnivorous_chinchompas]]
+capes = ["obj.skillcape_hunting", "obj.skillcape_hunting_trimmed"]
+stat = "stat.hunter"
+label = "Carnivorous Chinchompas"
+coords = [2556, 2917, 0]
+held_op = 3
+held_subop = 1
+worn_op = 4
+
+[[dbrow.skillcape_teleport_hunter_black_chinchompas]]
+capes = ["obj.skillcape_hunting", "obj.skillcape_hunting_trimmed"]
+stat = "stat.hunter"
+label = "Black Chinchompas"
+coords = [3144, 3772, 0]
+held_op = 3
+held_subop = 2
+worn_op = 5
+
+[[dbrow.skillcape_teleport_max_warriors_guild]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Warriors' Guild"
+coords = [2865, 3546, 0]
+held_op = 2
+held_subop = 0
+worn_op = 4
+worn_subop = 4
+
+[[dbrow.skillcape_teleport_max_fishing_guild]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Fishing Guild"
+coords = [2604, 3401, 0]
+held_op = 2
+held_subop = 1
+worn_op = 4
+worn_subop = 2
+
+[[dbrow.skillcape_teleport_max_crafting_guild]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Crafting Guild"
+coords = [2931, 3286, 0]
+held_op = 2
+held_subop = 2
+worn_op = 4
+worn_subop = 0
+
+[[dbrow.skillcape_teleport_max_farming_guild]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Farming Guild"
+coords = [1248, 3725, 0]
+held_op = 2
+held_subop = 3
+worn_op = 4
+worn_subop = 1
+
+[[dbrow.skillcape_teleport_max_ottos_grotto]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Otto's Grotto"
+coords = [2504, 3484, 0]
+held_op = 2
+held_subop = 4
+worn_op = 5
+worn_subop = 0
+
+[[dbrow.skillcape_teleport_max_feldip_hills]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Feldip Hills"
+coords = [2556, 2917, 0]
+held_op = 2
+held_subop = 5
+worn_op = 5
+worn_subop = 1
+
+[[dbrow.skillcape_teleport_max_black_chinchompas]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Black chinchompas"
+coords = [3144, 3772, 0]
+held_op = 2
+held_subop = 6
+worn_op = 5
+worn_subop = 2
+
+[[dbrow.skillcape_teleport_max_hunter_guild]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Hunter Guild"
+coords = [1558, 3046, 0]
+held_op = 2
+held_subop = 7
+worn_op = 4
+worn_subop = 3
+
+[[dbrow.skillcape_teleport_max_pandemonium]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "The Pandemonium"
+coords = [3048, 2972, 0]
+held_op = 2
+held_subop = 8
+worn_op = 5
+worn_subop = 3
+
+[[dbrow.skillcape_teleport_max_worn_crafting_guild]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Crafting Guild"
+coords = [2931, 3286, 0]
+worn_op = 3
+
+[[dbrow.skillcape_teleport_construction_rimmington]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Rimmington"
+coords = [2954, 3224, 0]
+held_op = 3
+held_subop = 1
+worn_op = 3
+worn_subop = 1
+
+[[dbrow.skillcape_teleport_max_rimmington]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Rimmington"
+coords = [2954, 3224, 0]
+held_op = 2
+held_subop = 10
+worn_op = 6
+worn_subop = 1
+
+[[dbrow.skillcape_teleport_construction_taverley]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Taverley"
+coords = [2894, 3465, 0]
+held_op = 3
+held_subop = 2
+worn_op = 3
+worn_subop = 2
+
+[[dbrow.skillcape_teleport_max_taverley]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Taverley"
+coords = [2894, 3465, 0]
+held_op = 2
+held_subop = 11
+worn_op = 6
+worn_subop = 2
+
+[[dbrow.skillcape_teleport_construction_pollnivneach]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Pollnivneach"
+coords = [3340, 3004, 0]
+held_op = 3
+held_subop = 3
+worn_op = 3
+worn_subop = 3
+
+[[dbrow.skillcape_teleport_max_pollnivneach]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Pollnivneach"
+coords = [3340, 3004, 0]
+held_op = 2
+held_subop = 12
+worn_op = 6
+worn_subop = 3
+
+[[dbrow.skillcape_teleport_construction_hosidius]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Hosidius"
+coords = [1744, 3517, 0]
+held_op = 3
+held_subop = 4
+worn_op = 3
+worn_subop = 4
+
+[[dbrow.skillcape_teleport_max_hosidius]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Hosidius"
+coords = [1744, 3517, 0]
+held_op = 2
+held_subop = 13
+worn_op = 6
+worn_subop = 4
+
+[[dbrow.skillcape_teleport_construction_aldarin]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Aldarin"
+coords = [1422, 2965, 0]
+held_op = 3
+held_subop = 5
+worn_op = 3
+worn_subop = 5
+
+[[dbrow.skillcape_teleport_max_aldarin]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Aldarin"
+coords = [1422, 2965, 0]
+held_op = 2
+held_subop = 14
+worn_op = 6
+worn_subop = 5
+
+[[dbrow.skillcape_teleport_construction_rellekka]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Rellekka"
+coords = [2670, 3632, 0]
+held_op = 3
+held_subop = 6
+worn_op = 3
+worn_subop = 6
+
+[[dbrow.skillcape_teleport_max_rellekka]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Rellekka"
+coords = [2670, 3632, 0]
+held_op = 2
+held_subop = 15
+worn_op = 6
+worn_subop = 6
+
+[[dbrow.skillcape_teleport_construction_brimhaven]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Brimhaven"
+coords = [2758, 3178, 0]
+held_op = 3
+held_subop = 7
+worn_op = 3
+worn_subop = 7
+
+[[dbrow.skillcape_teleport_max_brimhaven]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Brimhaven"
+coords = [2758, 3178, 0]
+held_op = 2
+held_subop = 16
+worn_op = 6
+worn_subop = 7
+
+[[dbrow.skillcape_teleport_construction_yanille]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Yanille"
+coords = [2544, 3095, 0]
+held_op = 3
+held_subop = 8
+worn_op = 3
+worn_subop = 8
+
+[[dbrow.skillcape_teleport_max_yanille]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Yanille"
+coords = [2544, 3095, 0]
+held_op = 2
+held_subop = 17
+worn_op = 6
+worn_subop = 8
+
+[[dbrow.skillcape_teleport_construction_prifddinas]]
+capes = ["obj.skillcape_construction", "obj.skillcape_construction_trimmed"]
+stat = "stat.construction"
+label = "Prifddinas"
+coords = [3239, 6076, 0]
+held_op = 3
+held_subop = 9
+worn_op = 3
+worn_subop = 9
+
+[[dbrow.skillcape_teleport_max_prifddinas]]
+capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
+label = "Prifddinas"
+coords = [3239, 6076, 0]
+held_op = 2
+held_subop = 18
+worn_op = 6
+worn_subop = 9

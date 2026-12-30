@@ -1,0 +1,52 @@
+[[dbtable.light_sources]]
+isServerOnly = true
+
+[columns]
+unlit = "OBJ"
+lit = "OBJ"
+level = "INT"
+
+[[dbrow.light_source_candle]]
+unlit = "obj.unlit_candle"
+lit = "obj.lit_candle"
+level = 1
+
+[[dbrow.light_source_black_candle]]
+unlit = "obj.unlit_black_candle"
+lit = "obj.lit_black_candle"
+level = 1
+
+[[dbrow.light_source_torch]]
+unlit = "obj.torch_unlit"
+lit = "obj.torch_lit"
+level = 1
+
+[[dbrow.light_source_candle_lantern]]
+unlit = "obj.candle_lantern_unlit"
+lit = "obj.candle_lantern_lit"
+level = 4
+
+[[dbrow.light_source_candle_lantern_black]]
+unlit = "obj.candle_lantern_black_unlit"
+lit = "obj.candle_lantern_black_lit"
+level = 4
+
+[[dbrow.light_source_oil_lamp]]
+unlit = "obj.oil_lamp_unlit"
+lit = "obj.oil_lamp_lit"
+level = 12
+
+[[dbrow.light_source_oil_lantern]]
+unlit = "obj.oil_lantern_unlit"
+lit = "obj.oil_lantern_lit"
+level = 26
+
+[[dbrow.light_source_bullseye_lantern]]
+unlit = "obj.bullseye_lantern_unlit"
+lit = "obj.bullseye_lantern_lit"
+level = 49
+
+[[dbrow.light_source_mining_helmet]]
+unlit = "obj.cave_goblin_mining_helmet_unlit"
+lit = "obj.cave_goblin_mining_helmet_lit"
+level = 65

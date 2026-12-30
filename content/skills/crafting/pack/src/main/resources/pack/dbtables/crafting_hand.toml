@@ -1,0 +1,1373 @@
+[[dbtable.crafting_hand]]
+isServerOnly = true
+serializer = "production"
+
+columnPreset = "crafting_product"
+
+[[dbrow.crafting_leather_gloves]]
+input = "obj.leather"
+statReq = ["stat.crafting", 1]
+xp = 138
+output = "obj.leather_gloves"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_leather_boots]]
+input = "obj.leather"
+statReq = ["stat.crafting", 7]
+xp = 163
+output = "obj.leather_boots"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_leather_cowl]]
+input = "obj.leather"
+statReq = ["stat.crafting", 9]
+xp = 185
+output = "obj.leather_cowl"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_leather_vambraces]]
+input = "obj.leather"
+statReq = ["stat.crafting", 11]
+xp = 220
+output = "obj.leather_vambraces"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_leather_body]]
+input = "obj.leather"
+statReq = ["stat.crafting", 14]
+xp = 250
+output = "obj.leather_armour"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_leather_chaps]]
+input = "obj.leather"
+statReq = ["stat.crafting", 18]
+xp = 270
+output = "obj.leather_chaps"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_hardleather_body]]
+input = "obj.hard_leather"
+statReq = ["stat.crafting", 28]
+xp = 350
+output = "obj.hardleather_body"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_coif]]
+input = "obj.leather"
+statReq = ["stat.crafting", 38]
+xp = 370
+output = "obj.coif"
+category = "Leather"
+section = "Needlework"
+
+[[dbrow.crafting_studded_body]]
+input = ["obj.leather_armour", "obj.studs"]
+statReq = ["stat.crafting", 41]
+xp = 400
+output = "obj.studded_body"
+category = "Studded"
+section = "Needlework"
+
+[[dbrow.crafting_studded_chaps]]
+input = ["obj.leather_chaps", "obj.studs"]
+statReq = ["stat.crafting", 44]
+xp = 420
+output = "obj.studded_chaps"
+category = "Studded"
+section = "Needlework"
+
+[[dbrow.crafting_spiky_vambraces]]
+input = ["obj.leather_vambraces", "obj.huntingbeast_claws"]
+statReq = ["stat.crafting", 32]
+xp = 55
+output = "obj.spiked_vambraces"
+category = "Studded"
+section = "Needlework"
+anim = "seq.human_crafting_spikedvambraces"
+
+[[dbrow.crafting_green_dhide_vambraces]]
+input = "obj.dragon_leather"
+statReq = ["stat.crafting", 57]
+xp = 620
+output = "obj.dragon_vambraces"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_green_dhide_chaps]]
+input = [["obj.dragon_leather", 2]]
+statReq = ["stat.crafting", 60]
+xp = 1240
+output = "obj.dragonhide_chaps"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_green_dhide_body]]
+input = [["obj.dragon_leather", 3]]
+statReq = ["stat.crafting", 63]
+xp = 1860
+output = "obj.dragonhide_body"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_blue_dhide_vambraces]]
+input = "obj.dragon_leather_blue"
+statReq = ["stat.crafting", 66]
+xp = 700
+output = "obj.blue_dragon_vambraces"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_blue_dhide_chaps]]
+input = [["obj.dragon_leather_blue", 2]]
+statReq = ["stat.crafting", 68]
+xp = 1400
+output = "obj.blue_dragonhide_chaps"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_blue_dhide_body]]
+input = [["obj.dragon_leather_blue", 3]]
+statReq = ["stat.crafting", 71]
+xp = 2100
+output = "obj.blue_dragonhide_body"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_red_dhide_vambraces]]
+input = "obj.dragon_leather_red"
+statReq = ["stat.crafting", 73]
+xp = 780
+output = "obj.red_dragon_vambraces"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_red_dhide_chaps]]
+input = [["obj.dragon_leather_red", 2]]
+statReq = ["stat.crafting", 75]
+xp = 1560
+output = "obj.red_dragonhide_chaps"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_red_dhide_body]]
+input = [["obj.dragon_leather_red", 3]]
+statReq = ["stat.crafting", 77]
+xp = 2340
+output = "obj.red_dragonhide_body"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_black_dhide_vambraces]]
+input = "obj.dragon_leather_black"
+statReq = ["stat.crafting", 79]
+xp = 860
+output = "obj.black_dragon_vambraces"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_black_dhide_chaps]]
+input = [["obj.dragon_leather_black", 2]]
+statReq = ["stat.crafting", 82]
+xp = 1720
+output = "obj.black_dragonhide_chaps"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_black_dhide_body]]
+input = [["obj.dragon_leather_black", 3]]
+statReq = ["stat.crafting", 84]
+xp = 2580
+output = "obj.black_dragonhide_body"
+category = "Dragonhide"
+section = "Needlework"
+
+[[dbrow.crafting_snakeskin_boots]]
+input = [["obj.village_snake_skin", 6]]
+statReq = ["stat.crafting", 45]
+xp = 300
+output = "obj.snakeskin_boots"
+category = "Snakeskin"
+section = "Needlework"
+
+[[dbrow.crafting_snakeskin_vambraces]]
+input = [["obj.village_snake_skin", 8]]
+statReq = ["stat.crafting", 47]
+xp = 350
+output = "obj.snakeskin_vambraces"
+category = "Snakeskin"
+section = "Needlework"
+
+[[dbrow.crafting_snakeskin_bandana]]
+input = [["obj.village_snake_skin", 5]]
+statReq = ["stat.crafting", 48]
+xp = 450
+output = "obj.snakeskin_bandana"
+category = "Snakeskin"
+section = "Needlework"
+
+[[dbrow.crafting_snakeskin_chaps]]
+input = [["obj.village_snake_skin", 12]]
+statReq = ["stat.crafting", 51]
+xp = 500
+output = "obj.snakeskin_chaps"
+category = "Snakeskin"
+section = "Needlework"
+
+[[dbrow.crafting_snakeskin_body]]
+input = [["obj.village_snake_skin", 15]]
+statReq = ["stat.crafting", 53]
+xp = 550
+output = "obj.snakeskin_body"
+category = "Snakeskin"
+section = "Needlework"
+
+[[dbrow.crafting_yak_legs]]
+input = "obj.yak_hide_cured"
+statReq = ["stat.crafting", 43]
+xp = 320
+output = "obj.yak_hide_armour_greaves"
+category = "Yak"
+section = "Needlework"
+
+[[dbrow.crafting_yak_top]]
+input = [["obj.yak_hide_cured", 2]]
+statReq = ["stat.crafting", 46]
+xp = 320
+output = "obj.yak_hide_armour_body"
+category = "Yak"
+section = "Needlework"
+
+[[dbrow.crafting_xerician_hat]]
+input = [["obj.xeric_fabric", 3]]
+statReq = ["stat.crafting", 14]
+xp = 660
+output = "obj.xeric_hat"
+category = "Xerician"
+section = "Needlework"
+
+[[dbrow.crafting_xerician_robe]]
+input = [["obj.xeric_fabric", 4]]
+statReq = ["stat.crafting", 17]
+xp = 880
+output = "obj.xeric_robe"
+category = "Xerician"
+section = "Needlework"
+
+[[dbrow.crafting_xerician_top]]
+input = [["obj.xeric_fabric", 5]]
+statReq = ["stat.crafting", 22]
+xp = 1100
+output = "obj.xeric_top"
+category = "Xerician"
+section = "Needlework"
+
+[[dbrow.crafting_splitbark_gauntlets]]
+input = ["obj.hollow_bark", "obj.fine_cloth"]
+statReq = ["stat.crafting", 60]
+xp = 620
+output = "obj.splitbark_gauntlets"
+category = "Splitbark"
+section = "Needlework"
+
+[[dbrow.crafting_splitbark_boots]]
+input = ["obj.hollow_bark", "obj.fine_cloth"]
+statReq = ["stat.crafting", 60]
+xp = 620
+output = "obj.splitbark_greaves"
+category = "Splitbark"
+section = "Needlework"
+
+[[dbrow.crafting_splitbark_helm]]
+input = [["obj.hollow_bark", 2], ["obj.fine_cloth", 2]]
+statReq = ["stat.crafting", 61]
+xp = 1240
+output = "obj.splitbark_helm"
+category = "Splitbark"
+section = "Needlework"
+
+[[dbrow.crafting_splitbark_legs]]
+input = [["obj.hollow_bark", 3], ["obj.fine_cloth", 3]]
+statReq = ["stat.crafting", 62]
+xp = 1860
+output = "obj.splitbark_legs"
+category = "Splitbark"
+section = "Needlework"
+
+[[dbrow.crafting_splitbark_body]]
+input = [["obj.hollow_bark", 4], ["obj.fine_cloth", 4]]
+statReq = ["stat.crafting", 62]
+xp = 2480
+output = "obj.splitbark_body"
+category = "Splitbark"
+section = "Needlework"
+
+[[dbrow.crafting_hueycoatl_vambraces]]
+input = "obj.huey_hide"
+statReq = ["stat.crafting", 76]
+xp = 950
+output = "obj.huey_vambraces"
+category = "Hueycoatl"
+section = "Needlework"
+
+[[dbrow.crafting_hueycoatl_coif]]
+input = [["obj.huey_hide", 2]]
+statReq = ["stat.crafting", 76]
+xp = 1900
+output = "obj.huey_coif"
+category = "Hueycoatl"
+section = "Needlework"
+
+[[dbrow.crafting_hueycoatl_chaps]]
+input = [["obj.huey_hide", 2]]
+statReq = ["stat.crafting", 77]
+xp = 1900
+output = "obj.huey_chaps"
+category = "Hueycoatl"
+section = "Needlework"
+
+[[dbrow.crafting_hueycoatl_body]]
+input = [["obj.huey_hide", 3]]
+statReq = ["stat.crafting", 78]
+xp = 2850
+output = "obj.huey_body"
+category = "Hueycoatl"
+section = "Needlework"
+
+[[dbrow.crafting_mixed_hide_cape]]
+input = ["obj.hg_mixedhide_base", "obj.varlamore_jaguar_fur"]
+statReq = ["stat.crafting", 68]
+xp = 620
+output = "obj.hide_cape"
+category = "MixedHide"
+section = "Needlework"
+
+[[dbrow.crafting_mixed_hide_boots]]
+input = ["obj.hg_mixedhide_base", "obj.hunting_antelopesun_fur"]
+statReq = ["stat.crafting", 69]
+xp = 750
+output = "obj.hide_boots"
+category = "MixedHide"
+section = "Needlework"
+
+[[dbrow.crafting_mixed_hide_legs]]
+input = ["obj.hg_mixedhide_base", ["obj.hunting_fennecfox_fur", 3]]
+statReq = ["stat.crafting", 71]
+xp = 2100
+output = "obj.hide_legs"
+category = "MixedHide"
+section = "Needlework"
+
+[[dbrow.crafting_mixed_hide_top]]
+input = ["obj.hg_mixedhide_base", ["obj.hunting_antelopesun_fur", 2]]
+statReq = ["stat.crafting", 72]
+xp = 1500
+output = "obj.hide_top"
+category = "MixedHide"
+section = "Needlework"
+
+[[dbrow.crafting_gem_pouch]]
+input = ["obj.bolt_of_linen", "obj.silk"]
+statReq = ["stat.crafting", 12]
+xp = 250
+output = "obj.gem_pouch"
+category = "GemContainer"
+section = "Needlework"
+ticks = 0
+message = "You make a {output}."
+
+[[dbrow.crafting_gem_satchel]]
+input = [
+    "obj.gem_pouch",
+    "obj.bolt_of_canvas",
+    "obj.silk"
+]
+statReq = ["stat.crafting", 39]
+xp = 500
+output = "obj.gem_satchel"
+category = "GemContainer"
+section = "Needlework"
+ticks = 0
+message = "You make a {output}."
+
+[[dbrow.crafting_gem_tote]]
+input = [
+    "obj.gem_satchel",
+    "obj.bolt_of_cotton",
+    "obj.silk"
+]
+statReq = ["stat.crafting", 81]
+xp = 2000
+output = "obj.gem_tote"
+category = "GemContainer"
+section = "Needlework"
+ticks = 0
+message = "You make a {output}."
+
+[[dbrow.crafting_gem_sack]]
+input = [
+    "obj.gem_tote",
+    "obj.gem_bag",
+    "obj.immaculate_mole_skin"
+]
+statReq = ["stat.crafting", 81]
+xp = 3000
+output = "obj.gem_sack"
+category = "GemContainer"
+section = "Needlework"
+ticks = 0
+message = "You make a {output}."
+
+[[dbrow.crafting_hard_leather_shield]]
+input = [
+    ["obj.hard_leather", 2],
+    "obj.oak_shield",
+    ["obj.nails_bronze", 15]
+]
+statReq = ["stat.crafting", 41]
+xp = 700
+output = "obj.leather_shield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_leather"
+
+[[dbrow.crafting_snakeskin_shield]]
+input = [
+    ["obj.village_snake_skin", 2],
+    "obj.willow_shield",
+    ["obj.nails_iron", 15]
+]
+statReq = ["stat.crafting", 56]
+xp = 1000
+output = "obj.snakeskin_shield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_snakeskin"
+
+[[dbrow.crafting_green_dhide_shield]]
+input = [
+    ["obj.dragon_leather", 2],
+    "obj.maple_shield",
+    ["obj.nails", 15]
+]
+statReq = ["stat.crafting", 62]
+xp = 1240
+output = "obj.green_dhide_shield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_green_dhide"
+
+[[dbrow.crafting_blue_dhide_shield]]
+input = [
+    ["obj.dragon_leather_blue", 2],
+    "obj.yew_shield",
+    ["obj.nails_mithril", 15]
+]
+statReq = ["stat.crafting", 69]
+xp = 1400
+output = "obj.blue_dhide_shield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_blue_dhide"
+
+[[dbrow.crafting_red_dhide_shield]]
+input = [
+    ["obj.dragon_leather_red", 2],
+    "obj.magic_shield",
+    ["obj.nails_adamant", 15]
+]
+statReq = ["stat.crafting", 76]
+xp = 1560
+output = "obj.red_dhide_shield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_red_dhide"
+
+[[dbrow.crafting_black_dhide_shield]]
+input = [
+    ["obj.dragon_leather_black", 2],
+    "obj.redwood_shield",
+    ["obj.nails_rune", 15]
+]
+statReq = ["stat.crafting", 83]
+xp = 1720
+output = "obj.black_dhide_shield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_black_dhide"
+
+[[dbrow.crafting_broodoo_shield_blue]]
+input = [
+    ["obj.village_snake_skin", 2],
+    "obj.broodoomask_combat",
+    ["obj.nails_bronze", 8]
+]
+statReq = ["stat.crafting", 35]
+xp = 1000
+output = "obj.broodoo_combatshield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_disease"
+
+[[dbrow.crafting_broodoo_shield_green]]
+input = [
+    ["obj.village_snake_skin", 2],
+    "obj.broodoomask_poison",
+    ["obj.nails_bronze", 8]
+]
+statReq = ["stat.crafting", 35]
+xp = 1000
+output = "obj.broodoo_poisonshield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_poison"
+
+[[dbrow.crafting_broodoo_shield_orange]]
+input = [
+    ["obj.village_snake_skin", 2],
+    "obj.broodoomask_disease",
+    ["obj.nails_bronze", 8]
+]
+statReq = ["stat.crafting", 35]
+xp = 1000
+output = "obj.broodoo_diseaseshield"
+category = "Shield"
+section = "Shields"
+anim = "seq.human_shield_crafting_combat"
+
+[[dbrow.crafting_snelm_red_pointed]]
+input = "obj.shellpoint_red+black"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_point_red+black"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_red_round]]
+input = "obj.shellround_red+black"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_round_red+black"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_bark]]
+input = "obj.shellround_orange"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_round_orange"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_blue_pointed]]
+input = "obj.shellpoint_blue"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_point_blue"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_blue_round]]
+input = "obj.shellround_blue"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_round_blue"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_myre_pointed]]
+input = "obj.shellpoint_swamp"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_point_swamp"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_myre_round]]
+input = "obj.shellround_swamp"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_round_swamp"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_ochre_pointed]]
+input = "obj.shellpoint_yellow"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_point_yellow"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_snelm_ochre_round]]
+input = "obj.shellround_yellow"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.snelm_round_yellow"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_crab_helmet]]
+input = "obj.hundred_pirate_crab_shell_head"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.hundred_pirate_crab_shell_helm"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_crab_claw]]
+input = "obj.hundred_pirate_crab_shell_claw"
+statReq = ["stat.crafting", 15]
+xp = 325
+output = "obj.hundred_pirate_crab_shell_gauntlet"
+category = "Carve"
+section = "Carving"
+
+[[dbrow.crafting_dramen_staff]]
+input = "obj.dramen_branch"
+statReq = ["stat.crafting", 31]
+xp = 0
+output = "obj.dramen_staff"
+category = "Cut"
+section = "Knife"
+ticks = 0
+message = "You carve the branch into a staff."
+
+[[dbrow.crafting_sinew]]
+input = "obj.damaged_ballista_rope"
+statReq = ["stat.crafting", 10]
+xp = 150
+output = "obj.xbows_sinew"
+category = "Cut"
+section = "Knife"
+
+[[dbrow.crafting_celastrus_battlestaff]]
+input = "obj.celastrus_wood"
+statReq = ["stat.fletching", 40]
+xp = 0
+output = "obj.battlestaff"
+category = "Cut"
+section = "Knife"
+ticks = [4, 3]
+xp_extra = ["stat.fletching", 800]
+
+[[dbrow.crafting_cut_opal]]
+input = "obj.uncut_opal"
+statReq = ["stat.crafting", 1]
+xp = 150
+output = "obj.opal"
+category = "Cut"
+section = "Gems"
+success_low = 100
+success_high = 252
+fail_xp = 38
+fail_item = "obj.crushed_gemstone"
+anim = "seq.human_opalcutting"
+
+[[dbrow.crafting_cut_jade]]
+input = "obj.uncut_jade"
+statReq = ["stat.crafting", 13]
+xp = 200
+output = "obj.jade"
+category = "Cut"
+section = "Gems"
+success_low = 120
+success_high = 252
+fail_xp = 50
+fail_item = "obj.crushed_gemstone"
+anim = "seq.human_jadecutting"
+
+[[dbrow.crafting_cut_red_topaz]]
+input = "obj.uncut_red_topaz"
+statReq = ["stat.crafting", 16]
+xp = 250
+output = "obj.red_topaz"
+category = "Cut"
+section = "Gems"
+success_low = 140
+success_high = 252
+fail_xp = 63
+fail_item = "obj.crushed_gemstone"
+anim = "seq.human_redtopazcutting"
+
+[[dbrow.crafting_cut_sapphire]]
+input = "obj.uncut_sapphire"
+statReq = ["stat.crafting", 20]
+xp = 500
+output = "obj.sapphire"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_sapphirecutting"
+
+[[dbrow.crafting_cut_emerald]]
+input = "obj.uncut_emerald"
+statReq = ["stat.crafting", 27]
+xp = 675
+output = "obj.emerald"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_emeraldcutting"
+
+[[dbrow.crafting_cut_ruby]]
+input = "obj.uncut_ruby"
+statReq = ["stat.crafting", 34]
+xp = 850
+output = "obj.ruby"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_rubycutting"
+
+[[dbrow.crafting_cut_diamond]]
+input = "obj.uncut_diamond"
+statReq = ["stat.crafting", 43]
+xp = 1075
+output = "obj.diamond"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_diamondcutting"
+
+[[dbrow.crafting_cut_dragonstone]]
+input = "obj.uncut_dragonstone"
+statReq = ["stat.crafting", 55]
+xp = 1375
+output = "obj.dragonstone"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_dragonstonecutting"
+
+[[dbrow.crafting_cut_onyx]]
+input = "obj.uncut_onyx"
+statReq = ["stat.crafting", 67]
+xp = 1675
+output = "obj.onyx"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_onyxcutting"
+
+[[dbrow.crafting_cut_zenyte]]
+input = "obj.uncut_zenyte"
+statReq = ["stat.crafting", 89]
+xp = 2000
+output = "obj.zenyte"
+category = "Cut"
+section = "Gems"
+anim = "seq.human_zenytecutting"
+
+[[dbrow.crafting_amethyst_bolt_tips]]
+input = "obj.amethyst"
+statReq = ["stat.crafting", 83]
+xp = 600
+output = [["obj.xbows_bolt_tips_amethyst", 15]]
+category = "Cut"
+section = "Amethyst"
+
+[[dbrow.crafting_amethyst_arrowtips]]
+input = "obj.amethyst"
+statReq = ["stat.crafting", 85]
+xp = 600
+output = [["obj.amethyst_arrowheads", 15]]
+category = "Cut"
+section = "Amethyst"
+
+[[dbrow.crafting_amethyst_javelin_heads]]
+input = "obj.amethyst"
+statReq = ["stat.crafting", 87]
+xp = 600
+output = [["obj.amethyst_javelin_head", 5]]
+category = "Cut"
+section = "Amethyst"
+
+[[dbrow.crafting_amethyst_dart_tips]]
+input = "obj.amethyst"
+statReq = ["stat.crafting", 89]
+xp = 600
+output = [["obj.amethyst_dart_tip", 8]]
+category = "Cut"
+section = "Amethyst"
+
+[[dbrow.crafting_limestone_brick]]
+input = "obj.limestone"
+statReq = ["stat.crafting", 12]
+xp = 60
+output = "obj.limestonebrick"
+category = "Cut"
+section = "Limestone"
+success_low = 137
+success_high = 434
+fail_item = "obj.rock"
+
+[[dbrow.crafting_glass_beer_glass]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 1]
+xp = 175
+output = "obj.beer_glass"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_candle_lantern]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 4]
+xp = 190
+output = "obj.candle_lantern_empty"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_oil_lamp]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 12]
+xp = 250
+output = "obj.oil_lamp_empty"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_vial]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 33]
+xp = 350
+output = "obj.vial_empty"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_fishbowl]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 42]
+xp = 425
+output = "obj.fishbowl_empty"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_unpowered_orb]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 46]
+xp = 525
+output = "obj.stafforb"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_lantern_lens]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 49]
+xp = 550
+output = "obj.bullseye_lantern_lens"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_glass_light_orb]]
+input = "obj.molten_glass"
+statReq = ["stat.crafting", 87]
+xp = 700
+output = "obj.dorgesh_lightbulb_nofilament"
+category = "Blow"
+section = "Glassblowing"
+
+[[dbrow.crafting_water_battlestaff]]
+input = ["obj.battlestaff", "obj.water_orb"]
+statReq = ["stat.crafting", 54]
+xp = 1000
+output = "obj.water_battlestaff"
+category = "Attach"
+section = "Battlestaves"
+spotanim = "spotanim.battlestaff_water_crafting_spotanim"
+
+[[dbrow.crafting_earth_battlestaff]]
+input = ["obj.battlestaff", "obj.earth_orb"]
+statReq = ["stat.crafting", 58]
+xp = 1125
+output = "obj.earth_battlestaff"
+category = "Attach"
+section = "Battlestaves"
+spotanim = "spotanim.battlestaff_earth_crafting_spotanim"
+
+[[dbrow.crafting_fire_battlestaff]]
+input = ["obj.battlestaff", "obj.fire_orb"]
+statReq = ["stat.crafting", 62]
+xp = 1250
+output = "obj.fire_battlestaff"
+category = "Attach"
+section = "Battlestaves"
+spotanim = "spotanim.battlestaff_fire_crafting_spotanim"
+
+[[dbrow.crafting_air_battlestaff]]
+input = ["obj.battlestaff", "obj.air_orb"]
+statReq = ["stat.crafting", 66]
+xp = 1375
+output = "obj.air_battlestaff"
+category = "Attach"
+section = "Battlestaves"
+spotanim = "spotanim.battlestaff_air_crafting_spotanim"
+
+[[dbrow.crafting_string_gold_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_gold_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_gold_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_sapphire_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_sapphire_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_sapphire_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_emerald_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_emerald_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_emerald_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_ruby_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_ruby_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_ruby_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_diamond_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_diamond_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_diamond_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_dragonstone_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_dragonstone_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_dragonstone_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_onyx_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_onyx_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_onyx_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_zenyte_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_zenyte_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.zenyte_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_opal_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_opal_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_opal_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_jade_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_jade_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_jade_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_topaz_amulet]]
+input = ["obj.ball_of_wool", "obj.unstrung_topaz_amulet"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.strung_topaz_amulet"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_emblem]]
+input = ["obj.ball_of_wool", "obj.nostringsnake"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.stringsnake"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_string_symbol]]
+input = ["obj.ball_of_wool", "obj.nostringstar"]
+statReq = ["stat.crafting", 1]
+xp = 40
+output = "obj.stringstar"
+category = "String"
+section = "AmuletStringing"
+
+[[dbrow.crafting_birdhouse_normal]]
+input = ["obj.logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 5]
+xp = 150
+output = "obj.birdhouse_normal"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_oak]]
+input = ["obj.oak_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 15]
+xp = 200
+output = "obj.birdhouse_oak"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_willow]]
+input = ["obj.willow_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 25]
+xp = 250
+output = "obj.birdhouse_willow"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_teak]]
+input = ["obj.teak_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 35]
+xp = 300
+output = "obj.birdhouse_teak"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_maple]]
+input = ["obj.maple_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 45]
+xp = 350
+output = "obj.birdhouse_maple"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_mahogany]]
+input = ["obj.mahogany_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 50]
+xp = 400
+output = "obj.birdhouse_mahogany"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_yew]]
+input = ["obj.yew_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 60]
+xp = 450
+output = "obj.birdhouse_yew"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_magic]]
+input = ["obj.magic_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 75]
+xp = 500
+output = "obj.birdhouse_magic"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_birdhouse_redwood]]
+input = ["obj.redwood_logs", "obj.poh_clockwork_mechanism"]
+statReq = ["stat.crafting", 90]
+xp = 550
+output = "obj.birdhouse_redwood"
+category = "Birdhouse"
+section = "Birdhouses"
+
+[[dbrow.crafting_slayer_helm]]
+input = [
+    "obj.harmless_black_mask",
+    "obj.slayer_earmuffs",
+    "obj.slayer_facemask",
+    "obj.slayer_nosepeg",
+    "obj.wallbeast_spike_helmet",
+    "obj.slayer_gem"
+]
+statReq = ["stat.crafting", 55]
+xp = 0
+output = "obj.slayer_helm"
+category = "Assembly"
+section = "Combining"
+message = "You combine the pieces to make a {output}."
+quest_req = ["quest_porcineofinterest", 2]
+unlock_varbit = ["varbit.slayer_helm_unlocked", 5, 1]
+locked_message = "You need to learn how to combine these items first. Speak to a Slayer master about the 'Malevolent masquerade' ability."
+
+[[dbrow.crafting_slayer_helm_goggles]]
+input = [
+    "obj.harmless_black_mask",
+    "obj.slayer_earmuffs",
+    "obj.slayer_facemask",
+    "obj.slayer_nosepeg",
+    "obj.wallbeast_spike_helmet",
+    "obj.slayer_gem",
+    "obj.slayer_reinforced_goggles"
+]
+statReq = ["stat.crafting", 55]
+xp = 0
+output = "obj.slayer_helm"
+category = "Assembly"
+section = "Combining"
+message = "You combine the pieces to make a {output}."
+quest_req = ["quest_porcineofinterest", 0]
+unlock_varbit = ["varbit.slayer_helm_unlocked", 5, 1]
+locked_message = "You need to learn how to combine these items first. Speak to a Slayer master about the 'Malevolent masquerade' ability."
+
+[[dbrow.crafting_noxious_halberd]]
+input = [
+    "obj.noxious_halberd_part_1",
+    "obj.noxious_halberd_part_2",
+    "obj.noxious_halberd_part_3"
+]
+statReq = [["stat.crafting", 72], ["stat.smithing", 72]]
+xp = 1000
+output = "obj.noxious_halberd"
+category = "Assembly"
+section = "Combining"
+anim = "seq.human_fletching_noxious_halberd"
+xp_extra = ["stat.smithing", 1000]
+confirm_title = "Do you wish to create a noxious halberd?"
+confirm_warning = "Do you wish to combine all three pieces to create a noxious halberd?<br>This process is non-reversible"
+result_dialogue = "You successfully create a noxious halberd."
+
+[[dbrow.crafting_etch_araxyte_fang]]
+input = "obj.araxyte_fang"
+statReq = ["stat.crafting", 86]
+xp = 0
+output = "obj.etched_araxyte_fang"
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+message = ""
+
+[[dbrow.crafting_amulet_of_rancour]]
+input = ["obj.zenyte_amulet_enchanted", "obj.etched_araxyte_fang"]
+statReq = ["stat.crafting", 86]
+xp = 5000
+output = "obj.amulet_of_rancour"
+category = "Assembly"
+section = "Combining"
+ticks = 36
+anim = ["seq.human_craft_rancor_start", "seq.human_craft_rancor_end"]
+spotanim = ["spotanim.vfx_human_craft_rancor_start", "spotanim.vfx_human_craft_rancor_end"]
+confirm_title = "Do you wish to create a amulet of rancour?"
+confirm_warning = "Do you wish to use the etched araxyte fang on your amulet of torture?<br>This process is non-reversible and will consume both items."
+result_dialogue = "You successfully create a amulet of rancour."
+
+[[dbrow.crafting_necklace_of_rupture]]
+input = ["obj.zenyte_necklace_enchanted", "obj.etched_elder_venator_fang"]
+statReq = ["stat.crafting", 84]
+xp = 5000
+output = "obj.necklace_of_rupture"
+category = "Assembly"
+section = "Combining"
+ticks = 36
+anim = ["seq.human_craft_rupture_start", "seq.human_craft_rupture_end"]
+spotanim = ["spotanim.vfx_human_craft_rupture_start", "spotanim.vfx_human_craft_rupture_end"]
+confirm_title = "Do you wish to create a necklace of rupture?"
+confirm_warning = "Do you wish to use the etched elder venator fang on your<br>necklace of anguish?<br>This process is non-reversible and will consume both items."
+result_dialogue = "You successfully create a necklace of rupture."
+
+[[dbrow.crafting_confliction_gauntlets]]
+input = [
+    "obj.zenyte_bracelet_enchanted",
+    "obj.mokhaiotl_cloth",
+    ["obj.demon_tear", 10000]
+]
+statReq = [["stat.crafting", 83], ["stat.smithing", 70]]
+xp = 5000
+output = "obj.confliction_gauntlets"
+category = "Assembly"
+section = "Combining"
+ticks = 36
+anim = "seq.human_craft_confliction"
+spotanim = "spotanim.spotanim_confliction_craft"
+xp_extra = ["stat.smithing", 1000]
+confirm_title = "Do you wish to make a pair of confliction gauntlets?"
+confirm_warning = "Do you wish to make a pair of confliction gauntlets<br>from the mokhaiotl cloth, the tormented bracelets and<br>10,000 demon tears? This process is non-reversible and<br>will consume the items used."
+result_dialogue = "You carefully craft a pair of confliction gauntlets."
+
+[[dbrow.crafting_toxic_staff_of_the_dead]]
+input = ["obj.magic_fang", "obj.sotd"]
+statReq = ["stat.crafting", 59]
+xp = 0
+output = "obj.toxic_sotd"
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+sound = "synth.chisel"
+
+[[dbrow.crafting_trident_of_the_swamp]]
+input = ["obj.magic_fang", "obj.tots_uncharged"]
+statReq = ["stat.crafting", 59]
+xp = 0
+output = "obj.toxic_tots_uncharged"
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+sound = "synth.chisel"
+
+[[dbrow.crafting_accursed_sceptre]]
+input = ["obj.wbr_vetion_skull", "obj.wild_cave_sceptre_uncharged"]
+statReq = ["stat.crafting", 85]
+xp = 0
+output = "obj.wild_cave_accursed_uncharged"
+category = "Attach"
+section = "Combining"
+
+[[dbrow.crafting_strung_rabbit_foot]]
+input = ["obj.hunting_rabbit_foot", "obj.ball_of_wool"]
+statReq = ["stat.crafting", 37]
+xp = 40
+output = "obj.hunting_strung_rabbit_foot"
+category = "String"
+section = "Combining"
+sound = "synth.stringing"
+message = "You string the {input}."
+action_name = "string a {input}"
+
+[[dbrow.crafting_serpentine_helm]]
+input = "obj.serpentine_visage"
+statReq = ["stat.crafting", 52]
+xp = 1200
+output = "obj.serpentine_helm"
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+sound = "synth.chisel"
+result_dialogue = "You adapt the visage to fit on a human head."
+
+[[dbrow.crafting_break_armadyl_chestplate]]
+input = "obj.armadyl_chestplate"
+statReq = ["stat.crafting", 90]
+xp = 8400
+output = [["obj.armadylean_component", 4]]
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+message = "You use your chisel to break apart the armour down into its base components."
+confirm_title = ["Break apart your Armadyl chestplate into 4 Armadylean plates?", "Really break apart your Armadyl chestplate into 4 Armadylean plates?"]
+
+[[dbrow.crafting_break_armadyl_skirt]]
+input = "obj.armadyl_skirt"
+statReq = ["stat.crafting", 90]
+xp = 6300
+output = [["obj.armadylean_component", 3]]
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+message = "You use your chisel to break apart the armour down into its base components."
+confirm_title = ["Break apart your Armadyl chainskirt into 3 Armadylean plates?", "Really break apart your Armadyl chainskirt into 3 Armadylean plates?"]
+
+[[dbrow.crafting_break_armadyl_helmet]]
+input = "obj.armadyl_helmet"
+statReq = ["stat.crafting", 90]
+xp = 2100
+output = "obj.armadylean_component"
+category = "Chisel"
+section = "Combining"
+tool = "obj.chisel"
+message = "You use your chisel to break apart the armour down into its base components."
+confirm_title = ["Break apart your Armadyl helmet into 1 Armadylean plate?", "Really break apart your Armadyl helmet into 1 Armadylean plate?"]
+
+[[dbrow.crafting_fortify_masori_body]]
+input = ["obj.masori_body", ["obj.armadylean_component", 4]]
+statReq = ["stat.crafting", 90]
+xp = 33200
+output = "obj.masori_body_fortified"
+category = "Hammer"
+section = "Combining"
+tool = "obj.hammer"
+confirm_title = "Fortify your Masori body with 4 Armadylean plates?"
+result_dialogue = "You use 4 Armadylean plates to fortify the Masori body."
+
+[[dbrow.crafting_fortify_masori_chaps]]
+input = ["obj.masori_chaps", ["obj.armadylean_component", 3]]
+statReq = ["stat.crafting", 90]
+xp = 24900
+output = "obj.masori_chaps_fortified"
+category = "Hammer"
+section = "Combining"
+tool = "obj.hammer"
+confirm_title = "Fortify your Masori chaps with 3 Armadylean plates?"
+result_dialogue = "You use 3 Armadylean plates to fortify the Masori chaps."
+
+[[dbrow.crafting_fortify_masori_mask]]
+input = ["obj.masori_mask", "obj.armadylean_component"]
+statReq = ["stat.crafting", 90]
+xp = 8300
+output = "obj.masori_mask_fortified"
+category = "Hammer"
+section = "Combining"
+tool = "obj.hammer"
+confirm_title = "Fortify your Masori mask with 1 Armadylean plate?"
+result_dialogue = "You use 1 Armadylean plate to fortify the Masori mask."
+
+[[dbrow.crafting_light_orb]]
+input = ["obj.dorgesh_lightbulb_nofilament", "obj.dorgesh_wire"]
+statReq = ["stat.crafting", 87]
+xp = 1040
+output = "obj.dorgesh_light_bulb"
+section = "Combining"
+message = ""
+
+[[dbrow.crafting_soft_clay_bucket_water]]
+input = ["obj.clay", "obj.bucket_water"]
+statReq = ["stat.crafting", 1]
+xp = 10
+output = ["obj.softclay", "obj.bucket_empty"]
+section = "SoftClayMixing"
+
+[[dbrow.crafting_soft_clay_jug_water]]
+input = ["obj.clay", "obj.jug_water"]
+statReq = ["stat.crafting", 1]
+xp = 10
+output = ["obj.softclay", "obj.jug_empty"]
+section = "SoftClayMixing"
+
+[[dbrow.crafting_soft_clay_bowl_water]]
+input = ["obj.clay", "obj.bowl_water"]
+statReq = ["stat.crafting", 1]
+xp = 10
+output = ["obj.softclay", "obj.bowl_empty"]
+section = "SoftClayMixing"
+
+[[dbrow.crafting_soft_clay_cup_water]]
+input = ["obj.clay", "obj.cup_water"]
+statReq = ["stat.crafting", 1]
+xp = 10
+output = ["obj.softclay", "obj.cup_empty"]
+section = "SoftClayMixing"
+
+[[dbrow.crafting_pheasant_boots]]
+input = [["obj.forestry_pheasant_feathers", 15]]
+statReq = ["stat.crafting", 2]
+xp = 150
+output = "obj.forestry_pheasant_boots"
+section = "PheasantCostume"
+
+[[dbrow.crafting_pheasant_hat]]
+input = [["obj.forestry_pheasant_feathers", 15]]
+statReq = ["stat.crafting", 2]
+xp = 150
+output = "obj.forestry_pheasant_hat"
+section = "PheasantCostume"
+
+[[dbrow.crafting_pheasant_legs]]
+input = [["obj.forestry_pheasant_feathers", 15]]
+statReq = ["stat.crafting", 2]
+xp = 150
+output = "obj.forestry_pheasant_legs"
+section = "PheasantCostume"
+
+[[dbrow.crafting_pheasant_cape]]
+input = [["obj.forestry_pheasant_feathers", 15]]
+statReq = ["stat.crafting", 2]
+xp = 150
+output = "obj.forestry_pheasant_cape"
+section = "PheasantCostume"

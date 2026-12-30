@@ -1,0 +1,40 @@
+[[dbtable.gameframe]]
+isServerOnly = true
+
+[columns]
+toplevel = "INT"
+mappings = "ENUM"
+client_mode = "INT"
+resizable = "BOOLEAN"
+default = "BOOLEAN"
+stone_arrangement = { type = "BOOLEAN", default = false }
+
+[[dbrow.gameframe_toplevel]]
+toplevel = 548
+mappings = "enum.fixed_pane_redirect"
+client_mode = 0
+resizable = false
+default = true
+
+[[dbrow.gameframe_osrs_stretch]]
+toplevel = 161
+mappings = "enum.resizable_basic_pane_redirect"
+client_mode = 1
+resizable = true
+default = false
+
+[[dbrow.gameframe_pre_eoc]]
+toplevel = 164
+mappings = "enum.side_panels_resizable_pane_redirect"
+client_mode = 2
+resizable = true
+default = false
+stone_arrangement = true
+
+[[dbrow.gameframe_fullscreen]]
+toplevel = 165
+mappings = "enum.fullscreen_pane_redirect"
+client_mode = 2
+resizable = true
+default = false
+stone_arrangement = true

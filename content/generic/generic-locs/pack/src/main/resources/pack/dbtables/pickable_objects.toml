@@ -1,0 +1,179 @@
+[[dbtable.pickable_objects]]
+isServerOnly = true
+
+[columns]
+objects = "LOC"
+itemGiven = "OBJ"
+itemAmount = "INT"
+despawnChance = "INT"
+respawnTime = "INT"
+messages = "INT"
+seed = "OBJ"
+objectCycle = { type = "BOOLEAN", default = false }
+replacementLoc = "LOC"
+forcesWalk = { type = "BOOLEAN", default = false }
+seedChance = "INT"
+
+[[dbrow.pickable_flax]]
+objects = [
+    "loc.misc_flax_heavyweeds",
+    "loc.flax",
+    "loc.misc_flax_medweeds",
+    "loc.misc_flax_lightweeds",
+    "loc.misc_flax_noweeds",
+]
+itemGiven = "obj.flax"
+itemAmount = 1
+despawnChance = [3, 16]
+respawnTime = 10
+
+[[dbrow.pickable_banana]]
+objects = [
+    "loc.bananatreefull",
+    "loc.bananatreefour",
+    "loc.bananatreethree",
+    "loc.bananatreetwo",
+    "loc.bananatreeone",
+]
+itemGiven = "obj.banana"
+itemAmount = 1
+respawnTime = 500
+objectCycle = true
+replacementLoc = "loc.bananatreeempty"
+
+[[dbrow.pickable_cabbage]]
+objects = [
+    "loc.cabbage",
+    "loc.brain_farm_cabbage",
+    "loc.avium_cabbage01",
+    "loc.avium_cabbage02",
+]
+itemGiven = "obj.cabbage"
+itemAmount = 1
+respawnTime = 30
+seed = "obj.cabbage_seed"
+forcesWalk = true
+seedChance = [3, 103]
+
+[[dbrow.pickable_cadava_bush]]
+objects = ["loc.fai_varrock_cadavabush_2", "loc.fai_varrock_cadavabush_1"]
+itemGiven = "obj.cadavaberries"
+itemAmount = 1
+respawnTime = 200
+objectCycle = true
+replacementLoc = "loc.fai_varrock_cadavabush_0"
+
+[[dbrow.pickable_caerula_bush]]
+objects = "loc.caerula_bush"
+itemGiven = "obj.caerula_berries"
+itemAmount = 1
+respawnTime = -1
+
+[[dbrow.pickable_damiana_bush]]
+objects = "loc.damiana_shrub"
+itemGiven = "obj.damiana_leaves"
+itemAmount = 1
+respawnTime = -1
+
+[[dbrow.pickable_nettles]]
+objects = [
+    "loc.nettles",
+    "loc.nettles1",
+    "loc.nettles2",
+    "loc.nettles3",
+    "loc.nettles4",
+    "loc.nettles5",
+    "loc.nettles6",
+]
+itemGiven = "obj.nettles_picked"
+itemAmount = 1
+respawnTime = 13
+
+[[dbrow.pickable_onion]]
+objects = [
+    "loc.onion",
+    "loc.avium_onion01",
+    "loc.avium_onion02",
+]
+itemGiven = "obj.onion"
+itemAmount = 1
+respawnTime = 50
+seed = "obj.onion_seed"
+forcesWalk = true
+seedChance = [3, 103]
+
+[[dbrow.pickable_pineapple_brimhaven]]
+objects = [
+    "loc.pineapple_plant",
+    "loc.pineapple_plant_four",
+    "loc.pineapple_plant_three",
+    "loc.pineapple_plant_two",
+    "loc.pineapple_plant_one",
+]
+itemGiven = "obj.pineapple"
+itemAmount = 1
+respawnTime = 500
+objectCycle = true
+replacementLoc = "loc.pineapple_plant_no_pineapples"
+
+[[dbrow.pickable_pineapple_ape_atoll]]
+objects = "loc.mm_pineapple_plant_one"
+itemGiven = "obj.pineapple"
+itemAmount = 1
+respawnTime = 500
+replacementLoc = "loc.pineapple_plant_no_pineapples"
+
+[[dbrow.pickable_potato]]
+objects = "loc.potato"
+itemGiven = "obj.potato"
+itemAmount = 1
+respawnTime = 50
+seed = "obj.potato_seed"
+forcesWalk = true
+seedChance = [3, 103]
+
+[[dbrow.pickable_redberry]]
+objects = ["loc.fai_varrock_redberrybush_2", "loc.fai_varrock_redberrybush_1"]
+itemGiven = "obj.redberries"
+itemAmount = 1
+respawnTime = 200
+objectCycle = true
+replacementLoc = "loc.fai_varrock_redberrybush_0"
+
+[[dbrow.pickable_sweetcorn_1]]
+objects = "loc.avium_corn01"
+itemGiven = "obj.sweetcorn"
+itemAmount = 1
+respawnTime = 100
+seed = "obj.sweetcorn_seed"
+replacementLoc = "loc.avium_corn01_picked"
+seedChance = [3, 103]
+
+[[dbrow.pickable_sweetcorn_2]]
+objects = "loc.avium_corn02"
+itemGiven = "obj.sweetcorn"
+itemAmount = 1
+respawnTime = 100
+seed = "obj.sweetcorn_seed"
+replacementLoc = "loc.avium_corn02_picked"
+seedChance = [3, 103]
+
+[[dbrow.wheat]]
+objects = [
+    "loc.wheat",
+    "loc.fai_varrock_wheat",
+    "loc.fai_varrock_wheat_corner",
+    "loc.fai_varrock_wheat_small",
+    "loc.brain_farm_wheat",
+    "loc.brain_wheat_small",
+    "loc.brain_wheat_smallest",
+    "loc.wheat_tall",
+    "loc.wheat_small",
+    "loc.wheat_smallest",
+    "loc.brain_wheat",
+    "loc.brain_wheat_tall",
+]
+itemGiven = "obj.grain"
+itemAmount = 1
+respawnTime = 20
+forcesWalk = true

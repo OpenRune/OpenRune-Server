@@ -1,0 +1,54 @@
+[[dbtable.herblore_crushing]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Crushing"
+
+[[dbrow.herblore_crush_bird_nest]]
+input = "obj.bird_nest_empty"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.crushed_bird_nest"
+
+[[dbrow.herblore_crush_chocolate]]
+input = "obj.chocolate_bar"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.chocolate_dust"
+
+[[dbrow.herblore_crush_unicorn_horn]]
+input = "obj.unicorn_horn"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.unicorn_horn_dust"
+
+[[dbrow.herblore_crush_dragon_scale]]
+input = "obj.blue_dragon_scale"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.dragon_scale_dust"
+
+[[dbrow.herblore_crush_goat_horn]]
+input = "obj.desert_goat_horn"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.ground_desert_goat_horn"
+
+[[dbrow.herblore_crush_ashes]]
+input = "obj.ashes"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.war_strength_fine_ashes"
+
+[[dbrow.herblore_crush_superior_dragon_bones]]
+input = "obj.dragon_bones_superior"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.crushed_dragon_bones"
+
+[[dbrow.herblore_crush_moonlight_grub]]
+input = "obj.moonlight_grub"
+statReq = ["stat.herblore", 1]
+xp = 0
+output = "obj.moonlight_grub_paste"
