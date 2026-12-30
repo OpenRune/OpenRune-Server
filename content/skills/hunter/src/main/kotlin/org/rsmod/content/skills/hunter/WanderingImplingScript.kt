@@ -6,13 +6,16 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ClientScripts.highlightingOff
 import org.rsmod.api.player.output.ClientScripts.highlightingOn
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.player.PlayerRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class WanderingImplingScript @Inject constructor(private val circles: CropCircles) : PluginScript() {
+class WanderingImplingScript
+@Inject
+constructor(private val circles: CropCircles, private val playerRepo: PlayerRepository) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(IMPLING) { startDialogue(it.npc) { tellOfSister() } }
         onOpNpc3(IMPLING) {
@@ -46,7 +49,7 @@ class WanderingImplingScript @Inject constructor(private val circles: CropCircle
         chatNpc(neutral, "Oh she's asleep at the moment. I'm sure she'll go somewhere in the next half an hour though.")
 
     // UNVERIFIED: the scene on a normal world, and the same view of each field (Leagues capture, south of Varrock alone)
-    private suspend fun ProtectedAccess.show(circle: CoordGrid) {
+    internal suspend fun ProtectedAccess.show(circle: CoordGrid) {
         val back = coords
         ifClose()
         clearHealthHud()
@@ -92,12 +95,14 @@ class WanderingImplingScript @Inject constructor(private val circles: CropCircle
         transmog(UNSEEN)
         rebuildAppearance()
         telejump(circle.translate(-9, -4), TeleportType.Exempt)
+        playerRepo.hide(player)
         closeTopLevelTabsLenient()
         highlightingOff(player)
         minimapHideMap()
     }
 
     private fun ProtectedAccess.end() {
+        playerRepo.reveal(player)
         showEntityOps()
         camModeReset()
         showTopLevel()
