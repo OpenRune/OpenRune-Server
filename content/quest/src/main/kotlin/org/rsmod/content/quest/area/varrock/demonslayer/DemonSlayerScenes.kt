@@ -240,27 +240,29 @@ constructor(
     }
 
     override suspend fun traibornRitual(access: ProtectedAccess, traiborn: Npc) {
-        traiborn.faceSquare(WARDROBE)
         traiborn.spotanim("spotanim.qip_ds_bone_spotanim")
         traiborn.anim("seq.qip_ds_bones_wizard_anim")
+        access.soundSynth("synth.ds_bone_spell")
+        access.startDialogue(traiborn) {
+            chatNpcNoTurn(
+                confused,
+                "Wings of dark and colour too,<br>Spreading in the morning dew;<br>" +
+                    "Locked away I have a key;<br>Return it now, please, unto me.",
+            )
+        }
+        traiborn.faceSquare(WARDROBE)
         val wardrobe =
             locRepo.add(
                 WARDROBE,
                 "loc.qip_ds_wizards_key_wardrobe_magic",
                 WARDROBE_TICKS,
-                LocAngle.South,
-                LocShape.CentrepieceDiagonal,
+                LocAngle.East,
+                LocShape.CentrepieceStraight,
             )
-        access.soundSynth("synth.ds_bone_spell")
-        access.startDialogue(traiborn) {
-            chatNpcSpecificNp("Wizard Traiborn", "npc.traiborn", neutral, "Wings of dark and " +
-                "colour too,<br>Spreading in the morning dew;<br>Locked away I have a key;<br>" +
-                "Return it now, please, unto me.")
-        }
-        access.soundSynth("synth.ds_cupboard_appear")
-        access.delay(2)
+        access.soundSynth("synth.ds_cupboard_fall")
         access.ifCloseChat()
-        access.anim("seq.human_openchest")
+        access.delay(2)
+        traiborn.anim("seq.human_openchest")
         access.soundSynth("synth.chest_open")
         access.delay(2)
         worldRepo.locAnim(wardrobe, "seq.qip_ds_wardrobe_disappear")
@@ -280,7 +282,9 @@ constructor(
         const val RUMBLING = "synth.rumbling"
         const val CASE = "loc.qip_ds_silverlight_case"
         const val PRYSIN_HOLDING = "npc.sir_prysin_silverlight"
-        const val WARDROBE_TICKS = 14
+
+        // The spawn tick counts toward the repository duration.
+        const val WARDROBE_TICKS = 15
 
         val CRYSTAL_BALL = CoordGrid(3203, 3425, 0)
 
@@ -300,6 +304,6 @@ constructor(
         val CASE_FACING = CoordGrid(3204, 3468, 0)
         val PRYSIN_HOME = CoordGrid(3204, 3473, 0)
 
-        val WARDROBE = CoordGrid(3111, 3163, 1)
+        val WARDROBE = CoordGrid(3112, 3161, 1)
     }
 }

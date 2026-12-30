@@ -387,6 +387,7 @@ public class Npc(
             infoProtocol.resetTransmog(originalType = id)
         }
         transmog = null
+        avatar.size = type.size
         cachedHitmark = null
         mode = defaultMode
         assignUid()
@@ -579,6 +580,15 @@ public class Npc(
         transmog = null
         lifecycleChangeCycle = -1
         infoProtocol.resetTransmog(originalType = id)
+    }
+
+    public fun resize(collision: CollisionFlagMap, size: Int) {
+        if (size == avatar.size) {
+            return
+        }
+        removeBlockWalkCollision(collision, coords)
+        avatar.size = size
+        addBlockWalkCollision(collision, coords)
     }
 
     public fun setBodyModel(model: Int) {

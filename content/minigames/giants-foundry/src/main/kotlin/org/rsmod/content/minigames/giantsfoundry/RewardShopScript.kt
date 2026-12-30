@@ -19,6 +19,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -57,7 +58,7 @@ class RewardShopScript @Inject constructor() : PluginScript() {
             return
         }
         val value = cost * SELL_PERCENT / 100
-        objbox(obj.internalName, "${obj.name}: Kovac will give you ${"%,d".format(value)} Foundry Reputation for this.")
+        objbox(obj.internalName, "${obj.name}: Kovac will give you ${value.formatAmount} Foundry Reputation for this.")
         if (!choice2("Accept", true, "Decline", false)) {
             return
         }
@@ -66,7 +67,7 @@ class RewardShopScript @Inject constructor() : PluginScript() {
         }
         invDel(inv, obj.internalName, 1)
         player.foundryReputation += value
-        objbox(obj.internalName, "${obj.name}: Kovac takes it back. Foundry Reputation: ${"%,d".format(player.foundryReputation)}")
+        objbox(obj.internalName, "${obj.name}: Kovac takes it back. Foundry Reputation: ${player.foundryReputation.formatAmount}")
     }
 
     private fun shopCosts(): Map<Int, Int> =

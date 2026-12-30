@@ -1,11 +1,17 @@
 package org.rsmod.content.interfaces.bank.scripts
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.widget.IfEvent
+import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetEventsV2
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
+import net.rsprot.protocol.game.outgoing.misc.player.TriggerOnDialogAbort
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
@@ -13,6 +19,7 @@ import org.rsmod.api.testing.factory.itemType
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getOrNull
+import org.rsmod.game.type.placeholder
 
 /* Obj transaction system is not thread-safe. */
 /*
@@ -148,6 +155,238 @@ class BankInvScriptTest {
 
             assertEquals(InvObj(stackable, Int.MAX_VALUE), player.inv[0])
             assertEquals(InvObj(stackable, 1000), bank[0])
+        }
+
+    @Test
+    fun GameTestState.`configure a rune pouch without moving items`() =
+        runBankTest {
+            val bank = openBank(player)
+            bank[0] = InvObj("obj.airrune", 10)
+            player.bankTabSizeMain = 1
+            val pouch = InvObj("obj.bh_rune_pouch")
+            player.inv[3] = pouch
+            val bankBefore = bank.toList()
+            val invBefore = player.inv.toList()
+            val component = ServerCacheManager.fromComponent("component.bankside:items")
+
+            player.ifButton(component, comsub = 3, op = IfButtonOp.Op1, obj = pouch.id)
+            advance()
+
+            assertModalOpen("interface.bankmain")
+            assertEquals(bankBefore, bank.toList())
+            assertEquals(invBefore, player.inv.toList())
+
+            player.ifClose()
+            advance()
+            player.ifButton(component, comsub = 3, op = IfButtonOp.Op1, obj = pouch.id)
+            advance()
+
+            assertModalNotOpen("interface.bankmain")
+            assertEquals(bankBefore, bank.toList())
+            assertEquals(invBefore, player.inv.toList())
+        }
+
+    @Test
+    fun GameTestState.`configure a rune pouch during a pending deposit`() =
+        runBankTest {
+            val bank = openBank(player)
+            val coins = InvObj("obj.coins", 10)
+            val pouch = InvObj("obj.bh_rune_pouch")
+            player.inv[0] = coins
+            player.inv[1] = pouch
+            val component = ServerCacheManager.fromComponent("component.bankside:items")
+
+            player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_X, obj = coins.id)
+            advance()
+
+            player.ifButton(component, comsub = 1, op = IfButtonOp.Op1, obj = pouch.id)
+            advance()
+            assertTrue(client.contains(TriggerOnDialogAbort))
+
+            player.resumeCountDialog(5)
+            advance()
+
+            assertModalOpen("interface.bankmain")
+            assertEquals(coins, player.inv[0])
+            assertEquals(pouch, player.inv[1])
+            assertTrue(bank.isEmpty())
+        }
+
+    @Test
+    fun GameTestState.`examine op leaves the bank alone`() =
+        runBankTest {
+            val lobster = itemType("obj.lobster")
+            val bank = openBank(player)
+            bank[0] = InvObj(lobster, 10)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+            advance()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_EXAMINE,
+            )
+            advance()
+
+            val examined =
+                client.filterIsInstance<RunClientScript>().filter { it.id == EXAMINE_SCRIPT }
+            assertEquals(1, examined.size)
+            assertEquals(InvObj(lobster, 10), bank[0])
+            assertTrue(player.inv.isEmpty())
+        }
+
+    @Test
+    fun GameTestState.`placeholder op withdraws the stack and keeps its slot`() =
+        runBankTest {
+            val lobster = itemType("obj.lobster")
+            val bank = openBank(player)
+            bank[0] = InvObj("obj.coins", 500)
+            bank[1] = InvObj(lobster, 3)
+            bank[2] = InvObj("obj.spade", 1)
+            player.bankTabSizeMain = 3
+            player.clearInv()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 1,
+                op = MAIN_INV_PLACEHOLDER,
+            )
+            advance()
+
+            assertEquals(3, player.inv.count(lobster))
+            assertEquals(InvObj("obj.coins", 500), bank[0])
+            assertEquals(placeholder(lobster).id, bank[1]?.id)
+            assertEquals(InvObj("obj.spade", 1), bank[2])
+            assertEquals(3, player.bankTabSizeMain)
+        }
+
+    @ParameterizedTest
+    @CsvSource("false, true", "true, true", "false, false", "true, false")
+    fun `bulk clearing preserves bank tab boundaries`(
+        clearFillers: Boolean,
+        keepMainItem: Boolean,
+        state: GameTestState,
+    ) =
+        state.runBankTest {
+            fun marker(item: String): InvObj =
+                if (clearFillers) InvObj("obj.bank_filler", vars = 1)
+                else InvObj(placeholder(itemType(item)), 1)
+
+            val bank = openBank(player)
+            val tabItem = InvObj("obj.hammer", 2)
+            val mainItem = InvObj("obj.chisel", 3)
+            bank[0] = marker("obj.oak_logs")
+            bank[1] = tabItem
+            bank[2] = marker("obj.lobster")
+            bank[3] = if (keepMainItem) mainItem else marker("obj.willow_logs")
+            player.bankTabSize1 = 1
+            player.bankTabSize2 = 2
+            player.bankTabSizeMain = 1
+
+            if (clearFillers) {
+                player.ifButton(
+                    ServerCacheManager.fromComponent("component.bankmain:items"),
+                    comsub = 0,
+                    op = IfButtonOp.Op8,
+                )
+            } else {
+                player.ifButton(ServerCacheManager.fromComponent("component.bankmain:release_placeholders"))
+            }
+            advance()
+            player.resumeCountDialog(1)
+            advance()
+
+            assertEquals(1, player.bankTabSize1)
+            assertEquals(0, player.bankTabSize2)
+            assertEquals(tabItem, bank[0])
+
+            val mainStart = BankTab.tabs.sumOf { it.occupiedSpace(player) }
+            assertEquals(1, mainStart)
+            assertEquals(if (keepMainItem) 1 else 0, player.bankTabSizeMain)
+            assertEquals(if (keepMainItem) mainItem else null, bank[mainStart])
+            assertEquals(if (keepMainItem) 2 else 1, bank.occupiedSpace())
+        }
+
+    @Test
+    fun GameTestState.`bank fillers extend main only after filling a gap`() =
+        runBankTest {
+            val bank = openBank(player)
+            val first = InvObj("obj.coins", 500)
+            val last = InvObj("obj.spade", 1)
+            val filler = InvObj("obj.bank_filler", vars = 1)
+            bank[0] = first
+            bank[1] = InvObj("obj.lobster", 1)
+            bank[2] = last
+            player.bankTabSizeMain = 3
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 1,
+                op = MAIN_INV_WITHDRAW_1,
+            )
+            advance()
+            assertNull(bank[1])
+
+            player.ifButton(ServerCacheManager.fromComponent("component.bankmain:bank_filler_1"))
+            advance()
+            val confirm = ServerCacheManager.fromComponent("component.bankmain:bank_filler_confirm")
+            player.ifButton(confirm)
+            advance()
+
+            assertEquals(3, player.bankTabSizeMain)
+            assertEquals(first, bank[0])
+            assertEquals(filler, bank[1])
+            assertEquals(last, bank[2])
+            assertNull(bank[3])
+
+            player.ifButton(confirm)
+            advance()
+
+            assertEquals(4, player.bankTabSizeMain)
+            assertEquals(first, bank[0])
+            assertEquals(filler, bank[1])
+            assertEquals(last, bank[2])
+            assertEquals(filler, bank[3])
+        }
+
+    @Test
+    fun GameTestState.`bank items enable configure charges, placeholder and examine ops`() =
+        runBankTest {
+            val items = ServerCacheManager.fromComponent("component.bankmain:items")
+            openBank(player)
+
+            val message =
+                client.filterIsInstance<IfSetEventsV2>().single {
+                    it.interfaceId == items.interfaceId &&
+                        it.componentId == items.component &&
+                        it.start == 0
+                }
+            val events =
+                (message.events2.toLong() shl 32) or (message.events1.toLong() and 0xFFFFFFFFL)
+            for (op in listOf(IfEvent.Op9, IfEvent.Op10, IfEvent.Op11)) {
+                assertTrue(events and op.bitmask != 0L)
+            }
+        }
+
+    @Test
+    fun GameTestState.`configure charges op does not withdraw anything`() =
+        runBankTest {
+            val blowpipe = itemType("obj.toxic_blowpipe_loaded")
+            val bank = openBank(player)
+            bank[0] = InvObj(blowpipe, 1)
+            player.bankTabSizeMain = 1
+            player.clearInv()
+
+            player.ifButton(
+                ServerCacheManager.fromComponent("component.bankmain:items"),
+                comsub = 0,
+                op = MAIN_INV_CONFIGURE_CHARGES,
+            )
+            advance()
+
+            assertEquals(InvObj(blowpipe, 1), bank[0])
+            assertTrue(player.inv.isEmpty())
         }
 
     @Test
@@ -710,4 +949,37 @@ class BankInvScriptTest {
             assertEquals(2, player.bankTabSize2)
             assertEquals(1, player.bankTabSizeMain)
         }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `banking a fresh ensouled head stacks it as the tradeable head`(
+        all: Boolean,
+        state: GameTestState,
+    ) =
+        state.runBankTest {
+            val bank = openBank(player)
+            bank[0] = InvObj("obj.coins", 10)
+            bank[1] = InvObj("obj.arceuus_corpse_bear", 4)
+            player.bankTabSizeMain = 2
+            player.inv[0] = InvObj("obj.arceuus_corpse_bear_initial")
+            player.inv[1] = InvObj("obj.arceuus_corpse_bear")
+
+            if (all) {
+                player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
+            } else {
+                val component = ServerCacheManager.fromComponent("component.bankside:items")
+                player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_1)
+                player.ifButton(component, comsub = 1, op = SIDE_INV_DEPOSIT_1)
+            }
+            advance(2)
+
+            assertTrue(player.inv.isEmpty())
+            assertEquals(InvObj("obj.coins", 10), bank[0])
+            assertEquals(InvObj("obj.arceuus_corpse_bear", 6), bank[1])
+            assertEquals(2, bank.occupiedSpace())
+        }
+
+    private companion object {
+        private const val EXAMINE_SCRIPT = 6003
+    }
 }

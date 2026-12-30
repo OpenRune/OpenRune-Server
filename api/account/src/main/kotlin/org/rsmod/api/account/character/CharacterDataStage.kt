@@ -37,7 +37,10 @@ public class CharacterDataStage {
          */
         public fun append(connection: DatabaseConnection, metadata: CharacterMetadataList)
 
-        /** Captures detached save data on the game thread, at the end-of-tick boundary. */
+        /**
+         * Captures detached save data on the game thread, at the end-of-tick boundary or as soon as
+         * an exchange between two players has finished.
+         */
         public fun capture(player: Player): Save
     }
 

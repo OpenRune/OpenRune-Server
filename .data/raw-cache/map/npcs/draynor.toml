@@ -20,7 +20,7 @@ coords = "0_48_50_25_27"
 
 [[spawn]]
 npc = "npc.farmer_farming_on_48_51"
-coords = "0_48_51_47_12"
+coords = "0_48_51_47_15"
 
 [[spawn]]
 npc = "npc.farming_market_guard"
@@ -151,10 +151,6 @@ npc = "npc.wom_bed_inactive"
 coords = "1_48_50_15_54"
 
 [[spawn]]
-npc = "npc.wom_fakeplayer5"
-coords = "0_48_50_9_53"
-
-[[spawn]]
 npc = "npc.wom_gossip"
 coords = "0_48_50_23_52"
 
@@ -234,7 +230,7 @@ coords = "0_48_152_31_36"
 
 [[spawn]]
 npc = "npc.rat"
-coords = "0_48_152_32_32"
+coords = "0_48_152_23_27"
 
 [[spawn]]
 npc = "npc.rat"
@@ -366,3 +362,10 @@ coords = "0_48_150_52_51"
 
 ## Draynor Sewers End
 
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_48_50_11_21"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_48_50_5_29"

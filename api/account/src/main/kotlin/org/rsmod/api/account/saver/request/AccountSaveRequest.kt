@@ -13,5 +13,4 @@ public data class AccountSaveRequest(
     val account: CharacterAccountRepository.SaveData,
     val segments: List<CharacterDataStage.Save>,
     val callback: AccountSaveCallback,
-    var attempts: Int = 0,
 )

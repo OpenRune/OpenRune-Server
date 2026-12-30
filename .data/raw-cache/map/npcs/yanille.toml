@@ -19,26 +19,6 @@ npc = "npc.cow"
 coords = "0_40_48_44_42"
 
 [[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_39_48_44_20"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_39_48_62_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_15_18"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_39_15"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_54_32"
-
-[[spawn]]
 npc = "npc.dragon_bartender"
 coords = "0_39_48_60_6"
 
@@ -48,7 +28,7 @@ coords = "0_40_48_18_29"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_40_48_13_36"
+coords = "0_40_48_11_34"
 
 [[spawn]]
 npc = "npc.fat_cow_dumby_npc"
@@ -112,7 +92,7 @@ coords = "0_40_48_46_28"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_02"
-coords = "2_39_48_48_45"
+coords = "2_39_48_49_42"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_03"
@@ -242,7 +222,7 @@ coords = "1_40_48_7_37"
 
 [[spawn]]
 npc = "npc.aluft_gnome_mage_2"
-coords = "0_40_48_30_20"
+coords = "0_40_48_30_16"
 
 [[spawn]]
 npc = "npc.guild_wizard"
@@ -305,10 +285,6 @@ coords = "0_40_48_55_19"
 [[spawn]]
 npc = "npc.deadman_banker_grey_west"
 coords = "0_40_48_55_22"
-
-[[spawn]]
-npc = "npc.deadman_guard_yanille"
-coords = "0_40_48_52_20"
 
 ## Yanille Dungeon
 
@@ -525,4 +501,3 @@ npc = "npc.yanille_watchman"
 coords = "1_39_48_53_44"
 
 ## Yanille Watchtower Middle End
-

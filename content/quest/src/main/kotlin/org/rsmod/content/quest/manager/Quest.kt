@@ -36,6 +36,7 @@ private val QUEST_REWARD_COMPONENTS = arrayOf(
 )
 internal const val QUEST_DIALOGUE_CLOSE_TIMER = "timer.quest_dialogue_close"
 internal const val QUEST_SCROLL_CLOSE_TIMER = "timer.quest_scroll_close"
+private const val QUEST_HIGHLIGHT_SETUP_SCRIPT = "clientscript.[clientscript,script4871]"
 
 private fun scheduleClose(
     access: ProtectedAccess,
@@ -358,6 +359,7 @@ data class Quest(
         }
 
         access.ifOpenMainModal("interface.questscroll")
+        access.runClientScript(QUEST_HIGHLIGHT_SETUP_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT), 0)
         scheduleClose(access, closeDialogue, QUEST_DIALOGUE_CLOSE_TIMER) { ifCloseChat() }
         scheduleClose(access, closeScroll, QUEST_SCROLL_CLOSE_TIMER) {
             ifCloseSub("interface.questscroll")

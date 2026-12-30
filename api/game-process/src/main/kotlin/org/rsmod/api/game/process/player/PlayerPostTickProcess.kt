@@ -74,10 +74,7 @@ constructor(
                 player.tryOrDisconnect {
                     processMapChanges()
                     processZoneUpdates()
-                    processInvUpdates()
-                    processStatUpdates()
-                    processRunUpdates()
-                    processClientCycle()
+                    processClientUpdates()
                     processClientState()
                     cleanUpPendingUpdates()
                 }
@@ -91,12 +88,20 @@ constructor(
         mapUpdates.process(this)
     }
 
-    private fun Player.processClientCycle() {
+    private fun Player.processClientUpdates() {
+        try {
+            if (!loggingOut) {
+                clientCycle.flush(this)
+            }
+        } finally {
+            // Info output can fail before this tick's inventory and run state are accounted for.
+            processInvUpdates()
+            processStatUpdates()
+            processRunUpdates()
+        }
         if (loggingOut) {
             clientCycle.release()
-            return
         }
-        clientCycle.flush(this)
     }
 
     private fun Player.processZoneUpdates() {

@@ -6,11 +6,14 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.isOnQuest
+import org.rsmod.content.drops.tables.shared.godWarsGemDropTable
+import org.rsmod.content.drops.tables.shared.godWarsRareDropTable
+import org.rsmod.content.drops.tables.shared.godswordShardTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -19,10 +22,7 @@ public val generalGraardorDropTable: RSDropTable<Player, DropRollItem> = RSDropT
     tableIdentifier = "General Graardor Drops",
     npcs = npcs("npc.godwars_bandos_avatar"),
     guaranteed = rsPlayerGuaranteedTable {
-        "obj.nex_frozen_key_bandos" count 1 condition { player ->
-            // Drops Need Manual: Frozen key pieces are only dropped during The Frozen Door miniquest.
-             true
-        }
+        "obj.nex_frozen_key_bandos" count 1 condition { player -> player.isOnQuest("miniquest_frozendoor") }
     },
     mainTable = rsPlayerWeightedTable(total = 127) {
         name("General Graardor Drops")
@@ -30,10 +30,7 @@ public val generalGraardorDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         8 weight "obj.rune_2h_sword" count 1
         8 weight "obj.rune_platebody" count 1
         6 weight "obj.rune_pickaxe" count 1
-        32 weight "obj.coins" count (19500..20000) condition { player ->
-            // Drops Need Manual: Coins come from rolls on multiple loot tables, including GDT and RDT.
-             true
-        }
+        28 weight "obj.coins" count (19500..20000)
         8 weight "obj.cert_unidentified_snapdragon" count 3
         8 weight "obj.snapdragon_seed" count 1
         8 weight "obj.4dose2restore" count 3
@@ -41,26 +38,22 @@ public val generalGraardorDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         8 weight "obj.cert_coal" count 115..120
         8 weight "obj.cert_magic_logs" count 15..20
         8 weight "obj.naturerune" count 65..70
-        1 weight "obj.coins" count (20100..20600) condition { player ->
-            // Drops Need Manual: Coins come from rolls on the unique tables, including the hilt table and the godsword shard table.
-             true
-        }
         boosted {
-            1 outOf 381 separate rsPlayerWeightedTable {
+            1 weight rsPlayerWeightedTable {
                 1 weight "obj.bandos_chestplate" count 1
                 1 weight "obj.bandos_skirt" count 1
                 1 weight "obj.bandos_boots" count 1
             }
         }
-        boosted {
-            1 outOf 508 separate "obj.godwars_godsword_hilt_bandos" count 1
+        1 weight rsPlayerWeightedTable {
+            boosted {
+                1 weight "obj.godwars_godsword_hilt_bandos" count 1
+            }
+            3 weight "obj.coins" count (20100..20600)
         }
-        1 outOf 762 separate rsPlayerWeightedTable {
-            1 weight "obj.godwars_godsword_blade1" count 1
-            1 weight "obj.godwars_godsword_blade2" count 1
-            1 weight "obj.godwars_godsword_blade3" count 1
-        }
-        8 weight nothing()
+        1 weight godswordShardTable(coins = 20_100..20_600)
+        8 weight godWarsRareDropTable
+        2 weight godWarsGemDropTable
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll() }

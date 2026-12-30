@@ -60,6 +60,9 @@ jobs:
             .data/gamevals-binary/gamevals_generated.dat
           key: game-cache-v2-${{ hashFiles('game.example.yml') }}
 
+      - name: Create game config
+        run: "[ -f game.yml ] || cp game.example.yml game.yml"
+
       # api/generated/src is gitignored and produced by the cache pipeline
       # (or-cache TableGenerater and gameval codegen), so a clean checkout
       # does not compile until these tasks run — same bootstrap as the
@@ -68,16 +71,11 @@ jobs:
       # restored game data.
       - name: Generate cache and gameval sources
         if: steps.gamecache.outputs.cache-hit != 'true'
-        run: ./gradlew :or-cache:freshCache :or-cache:mergePluginGamevals
+        run: ./gradlew :or-cache:freshCache :or-cache:mergePluginGamevals generateRsa
 
       - name: Rebuild sources from cached game data
         if: steps.gamecache.outputs.cache-hit == 'true'
-        run: ./gradlew :or-cache:buildCache :or-cache:mergePluginGamevals
-
-      - name: Create game config and RSA keys
-        run: |
-          [ -f game.yml ] || cp game.example.yml game.yml
-          ./gradlew generateRsa
+        run: ./gradlew :or-cache:buildCache :or-cache:mergePluginGamevals generateRsa
 
       - name: Compile and run tests
         run: ./gradlew assemble test integration

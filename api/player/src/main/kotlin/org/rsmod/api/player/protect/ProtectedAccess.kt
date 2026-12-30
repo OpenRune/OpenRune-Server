@@ -1246,6 +1246,7 @@ public class ProtectedAccess(
         strict: Boolean = true,
         cert: Boolean = false,
         uncert: Boolean = false,
+        untransform: Boolean = false,
         placehold: Boolean = false,
     ): TransactionResultList<InvObj> {
         return player.invTransfer(
@@ -1257,6 +1258,7 @@ public class ProtectedAccess(
             strict = strict,
             cert = cert,
             uncert = uncert,
+            untransform = untransform,
             placehold = placehold,
         )
     }
@@ -2146,13 +2148,20 @@ public class ProtectedAccess(
      *   the coroutine suspension.
      * @see [resumePauseButtonWithProtectedAccess]
      */
-    public suspend fun mesbox(text: String) {
+    public suspend fun mesbox(text: String, synth: String? = null, replacing: String? = null) {
         val alignment = context.alignment
         val pages = alignment.generateMesPageList(text)
-        for (page in pages) {
-            val (pgText, lineCount) = page
+        for (index in pages.indices) {
+            val (pgText, lineCount) = pages[index]
             val lineHeight = alignment.mesLineHeight(lineCount)
-            mesboxPage(pgText, lineHeight, constants.cm_pausebutton, context.eventBus)
+            mesboxPage(
+                pgText,
+                lineHeight,
+                constants.cm_pausebutton,
+                context.eventBus,
+                if (index == 0) synth else null,
+                if (index == 0) replacing else null,
+            )
         }
     }
 
@@ -2161,8 +2170,11 @@ public class ProtectedAccess(
         lineHeight: Int,
         pauseText: String,
         eventBus: EventBus,
+        synth: String?,
+        replacing: String?,
     ) {
-        player.ifMesbox(text, pauseText, lineHeight, eventBus)
+        player.ifMesbox(text, pauseText, lineHeight, eventBus, synth)
+        if (replacing != null) ifCloseSub(replacing)
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.messagebox:continue")
@@ -2758,7 +2770,7 @@ public class ProtectedAccess(
         player.facePathingEntitySquare(npc)
         player.ifChatNpcSpecific(
             title,
-            RSCM.getReverseMapping(RSCMType.NPC, npc.type.id),
+            RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id),
             text,
             chatanim,
             pauseText,
@@ -2811,7 +2823,7 @@ public class ProtectedAccess(
         player.facePathingEntitySquare(npc)
         player.ifChatNpcSpecific(
             title,
-            RSCM.getReverseMapping(RSCMType.NPC, npc.type.id),
+            RSCM.getReverseMapping(RSCMType.NPC, npc.visType.id),
             text,
             chatanim,
             pauseText,
@@ -3787,11 +3799,10 @@ public class ProtectedAccess(
     }
 
     private fun Npc.resolveVisName(): String {
-        if (!type.isMultiNpc) {
-            return type.name
+        if (!visType.isMultiNpc) {
+            return visType.name
         }
-        val visType = npcVisType(this)
-        return visType.name
+        return npcVisType(this).name
     }
 
     // The player should not be able to trigger a manual logout (e.g., by clicking the logout

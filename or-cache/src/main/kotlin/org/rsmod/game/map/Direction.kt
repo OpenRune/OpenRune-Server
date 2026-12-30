@@ -82,6 +82,11 @@ public enum class Direction(public val id: Int, public val xOff: Int, public val
             return (atan2(dx, dz) * 325.94932345220167).toInt() and 2047
         }
 
+        public fun closestTo(angle: Int): Direction {
+            val rounded = (angle + 128 and 2047) / 256 * 256
+            return ALL.first { it.angle == rounded }
+        }
+
         /**
          * Determines the closest direction from [a] to [b].
          *

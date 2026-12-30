@@ -9,4 +9,6 @@ dependencies {
     implementation(projects.api.dropTablePlugin)
     implementation(projects.content.quest)
     implementation(projects.content.skills.utils)
+
+    testImplementation(projects.api.registry)
 }

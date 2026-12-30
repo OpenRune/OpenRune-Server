@@ -1,0 +1,24 @@
+package org.rsmod.content.skills.hunter
+
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import jakarta.inject.Singleton
+import org.rsmod.api.player.output.ClientScripts
+import org.rsmod.game.entity.Player
+
+@Singleton
+class HunterLootTracker {
+    private var eventId = 0
+
+    internal fun track(player: Player, source: Int, items: List<Pair<String, Int>>) {
+        eventId = if (eventId == Int.MAX_VALUE) 1 else eventId + 1
+        ClientScripts.lootTrackerAddCustomSource(player, source, eventId, HUNTER_LOOT_SOURCE)
+        for ((obj, count) in items) {
+            ClientScripts.lootTrackerAddCustomLoot(player, source, eventId, obj.asRSCM(RSCMType.OBJ), count)
+        }
+    }
+
+    private companion object {
+        const val HUNTER_LOOT_SOURCE = 7
+    }
+}

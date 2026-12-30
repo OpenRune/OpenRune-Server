@@ -57,10 +57,6 @@ npc = "npc.dttd_maze_guide"
 coords = "0_50_150_45_47"
 
 [[spawn]]
-npc = "npc.dttd_maze_guide_there"
-coords = "0_50_150_46_48"
-
-[[spawn]]
 npc = "npc.lost_tribe_guide"
 coords = "0_50_150_31_10"
 
@@ -541,4 +537,3 @@ npc = "npc.swamp_wallbeast"
 coords = "0_50_149_16_52"
 
 ## Lumbridge Swamp Caves End
-

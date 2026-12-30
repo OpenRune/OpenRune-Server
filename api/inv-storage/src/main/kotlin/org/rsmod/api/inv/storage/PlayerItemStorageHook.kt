@@ -14,5 +14,11 @@ public interface PlayerItemStorageHook {
 
     public fun remove(ctx: PlayerItemStorageContext, amount: Int): Int
 
+    /**
+     * How many more incoming items [add] would accept right now. Called for transactions that may
+     * never commit, so it must not change anything. Hooks that implement [add] must override this.
+     */
+    public fun space(ctx: PlayerItemStorageContext): Int = 0
+
     public fun add(ctx: PlayerItemStorageContext, amount: Int): Int
 }

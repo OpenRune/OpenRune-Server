@@ -46,6 +46,7 @@ import org.rsmod.api.player.output.ClientScripts.topLevelMainModalBackground
 import org.rsmod.api.player.output.ClientScripts.topLevelMainModalOpen
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.coroutine.resume.DeferredResumeCondition
@@ -547,8 +548,15 @@ private fun UserInterfaceMap.translate(component: Component): Component =
  * in unwanted behavior.
  */
 
-internal fun Player.ifMesbox(text: String, pauseText: String, lineHeight: Int, eventBus: EventBus) {
+internal fun Player.ifMesbox(
+    text: String,
+    pauseText: String,
+    lineHeight: Int,
+    eventBus: EventBus,
+    synth: String? = null,
+) {
     mes(chatLogText(text), ChatType.Mesbox)
+    if (synth != null) soundSynth(synth)
     openModal("interface.messagebox", "component.chatbox:chatmodal", eventBus)
     ifSetText("component.messagebox:text", text)
     ifSetTextAlign(this, "component.messagebox:text", alignH = 1, alignV = 1, lineHeight)

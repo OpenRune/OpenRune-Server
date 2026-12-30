@@ -172,6 +172,10 @@ constructor(private val charges: ObjChargeManager, private val objRepo: ObjRepos
         }
         val obj = sceptre.all.first { staff!!.isType(it) }
         inventory[invSlot] = InvObj(sceptre.swapTarget(obj), vars = staff!!.vars)
+        if (inventory === worn) {
+            // UNVERIFIED: Appearance packet on a worn sceptre style change (cache variants).
+            rebuildAppearance()
+        }
     }
 
     private suspend fun ProtectedAccess.dismantle(

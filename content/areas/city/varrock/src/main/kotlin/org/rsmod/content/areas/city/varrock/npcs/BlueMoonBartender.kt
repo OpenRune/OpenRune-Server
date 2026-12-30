@@ -7,6 +7,8 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.quest.area.asgarnia.icemountain.BimMarley
+import org.rsmod.content.quest.area.asgarnia.icemountain.bimMarley
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -20,13 +22,26 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
         chatNpc(neutral, "What can I do yer for?")
         when (
             menu(
-                "A glass of your finest ale please." to Topic.Ale,
-                "Can you recommend where an adventurer might make his fortune?" to Topic.Fortune,
-                "Do you know where I can get some good equipment?" to Topic.Equipment,
+                listOfNotNull(
+                    "A glass of your finest ale please." to Topic.Ale,
+                    "Can you recommend where an adventurer might make his fortune?" to Topic.Fortune,
+                    "Do you know where I can get some good equipment?" to Topic.Equipment,
+                    ("Hey, Marley sent me in here for a Steak sandwich." to Topic.Marley)
+                        .takeIf { player.bimMarley in MARLEY_WANTS_SANDWICH },
+                ),
             )
         ) {
             Topic.Ale -> ale()
             Topic.Fortune -> fortune()
+            Topic.Marley -> {
+                chatPlayer(neutral, "Hey, Marley sent me in here for a Steak sandwich.")
+                chatNpc(
+                    angry,
+                    "MARLEY?! Don't talk about that sorry state of a person in this establishment!",
+                )
+                chatPlayer(shocked, "Woah okay, sorry! Forget I ever mentioned him.")
+                chatNpc(angry, "You'd better clear off before I make you.")
+            }
             Topic.Equipment -> {
                 chatPlayer(quiz, "Do you know where I can get some good equipment?")
                 chatNpc(
@@ -97,9 +112,12 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
         Ale,
         Fortune,
         Equipment,
+        Marley,
     }
 
     private companion object {
         const val BEER_PRICE = 2
+
+        val MARLEY_WANTS_SANDWICH = BimMarley.SANDWICH_REQUESTED until BimMarley.SANDWICH_GIVEN
     }
 }

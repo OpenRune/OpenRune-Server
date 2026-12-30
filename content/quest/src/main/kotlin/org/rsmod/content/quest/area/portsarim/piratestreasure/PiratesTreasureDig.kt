@@ -49,7 +49,17 @@ constructor(
             mes("I can't dig up anything with him attacking me!")
             return false
         }
-        return true
+        if (player.gardenerAppeared == 0 || !inv.hasFreeSpace()) {
+            return true
+        }
+        mes("You dig a hole in the ground...")
+        anim("seq.human_dig")
+        soundSynth("synth.digspade")
+        delay(TREASURE_DIG_TICKS)
+        if (!quest.unearthTreasure(this)) {
+            mes(NO_SPACE_MESSAGE)
+        }
+        return false
     }
 
     override suspend fun ProtectedAccess.dig() {
@@ -58,9 +68,7 @@ constructor(
             spawnGardener(player)
             return
         }
-        if (!quest.unearthTreasure(this)) {
-            mes("You don't have enough inventory space to do that.")
-        }
+        mes(NO_SPACE_MESSAGE)
     }
 
     private fun spawnGardener(player: Player) {
@@ -96,6 +104,8 @@ constructor(
         const val SPAWN_OFFSET_X = 2
         const val LIFESPAN = 500
         const val LEASH = 12
+        const val TREASURE_DIG_TICKS = 4
+        const val NO_SPACE_MESSAGE = "You don't have enough inventory space to do that."
 
         val DIG_SPOTS = setOf(CoordGrid(2999, 3383, 0), CoordGrid(3000, 3383, 0))
     }

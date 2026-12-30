@@ -7,9 +7,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.slayer.SlayerInterfaces
+import org.rsmod.game.inv.InvObj
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -33,6 +36,55 @@ class SlayerRewardShopTest {
             assertEquals(23, player.inv.count("obj.beer"))
         }
 
+    @ParameterizedTest
+    @CsvSource(
+        "obj.slayer_herb_sack, inv.inv",
+        "obj.slayer_herb_sack_open, inv.inv",
+        "obj.slayer_herb_sack_silk, inv.inv",
+        "obj.slayer_herb_sack_silk_open, inv.bank",
+    )
+    fun `owning a herb sack prevents another purchase`(
+        sack: String,
+        inventory: String,
+        state: GameTestState,
+    ) = state.runGameTest(SlayerRewardsScript::class) {
+        prepareHerbSackPurchase()
+        val owned = player.invMap.getOrPut(inventory)
+        owned[0] = InvObj(sack)
+        val before = player.inv.indices.map { player.inv[it] }
+
+        buyHerbSack()
+
+        assertEquals(1500, SlayerRewardsPoints.getPoints(player))
+        assertEquals(before, player.inv.indices.map { player.inv[it] })
+        assertEquals(1, owned.count(sack))
+        assertMessageSent("You can only own one herb sack at a time!")
+    }
+
+    @Test
+    fun GameTestState.`first herb sack costs 750 points and delivers one sack`() =
+        runGameTest(SlayerRewardsScript::class) {
+            prepareHerbSackPurchase()
+
+            buyHerbSack()
+
+            assertEquals(750, SlayerRewardsPoints.getPoints(player))
+            assertEquals(1, player.inv.count("obj.slayer_herb_sack"))
+        }
+
+    private fun GameTestScope.prepareHerbSackPurchase() {
+        player.clearInv()
+        player.setBaseLevel("stat.herblore", 58)
+        SlayerRewardsPoints.setPoints(player, 1500)
+        openRewards()
+    }
+
+    private fun GameTestScope.buyHerbSack() {
+        val button = ServerCacheManager.fromComponent(SlayerRewardsScript.BUY_COMPONENT)
+        player.ifButton(button, comsub = 3, op = IfButtonOp.Op2)
+        advance()
+    }
+
     private fun GameTestScope.assertBuyFiveRefused(freeSlots: Int) {
         preparePurchase(freeSlots)
         val before = player.inv.indices.map { player.inv[it] }
@@ -49,6 +101,10 @@ class SlayerRewardShopTest {
             player.inv[slot] = null
         }
         SlayerRewardsPoints.setPoints(player, 375)
+        openRewards()
+    }
+
+    private fun GameTestScope.openRewards() {
         player.withProtectedAccess {
             SlayerInterfaces.openInterface(this, "npc.slayer_master_1_tureal")
         }

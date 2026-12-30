@@ -21,9 +21,11 @@ dependencies {
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.consumables)
+    implementation(projects.content.other.gravestones)
 }
 
 dependencies {
+    testImplementation(projects.api.account)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.gameProcess)
     testImplementation(projects.api.invStorage)

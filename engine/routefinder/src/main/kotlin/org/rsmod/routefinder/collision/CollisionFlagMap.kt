@@ -36,9 +36,7 @@ public class CollisionFlagMap {
      * allocated before setting the [mask] bitflag onto the tile.
      */
     public operator fun set(absoluteX: Int, absoluteZ: Int, level: Int, mask: Int) {
-        val tiles =
-            tilesOrNull(absoluteX, absoluteZ, level)
-                ?: allocateIfAbsent(absoluteX, absoluteZ, level)
+        val tiles = writableTiles(absoluteX, absoluteZ, level)
         tiles[tileIndex(absoluteX, absoluteZ)] = mask
     }
 
@@ -61,6 +59,11 @@ public class CollisionFlagMap {
 
     public fun remove(absoluteX: Int, absoluteZ: Int, level: Int, mask: Int) {
         val tiles = tilesOrNull(absoluteX, absoluteZ, level) ?: return
+        // Every tile in the shared zone is already 0, so clearing a flag cannot change it. Returning
+        // here keeps the shared array from ever being written to.
+        if (tiles === SHARED_EMPTY_ZONE) {
+            return
+        }
         val tileIndex = tileIndex(absoluteX, absoluteZ)
         tiles[tileIndex] = tiles[tileIndex] and mask.inv()
     }
@@ -79,8 +82,9 @@ public class CollisionFlagMap {
      * owns. Reads stay lock-free; the decoder's `awaitAll` publishes them to the game thread.
      */
     public fun allocateIfAbsent(absoluteX: Int, absoluteZ: Int, level: Int): IntArray {
-        tilesOrNull(absoluteX, absoluteZ, level)?.let {
-            return it
+        val tiles = tilesOrNull(absoluteX, absoluteZ, level)
+        if (tiles != null && tiles !== SHARED_EMPTY_ZONE) {
+            return tiles
         }
         return synchronized(pages) {
             val pageIndex = mapSquareIndex(absoluteX, absoluteZ, level)
@@ -88,8 +92,48 @@ public class CollisionFlagMap {
                 pages[pageIndex]
                     ?: arrayOfNulls<IntArray>(ZONES_PER_MAPSQUARE).also { pages[pageIndex] = it }
             val slot = zoneSlot(absoluteX, absoluteZ)
-            page[slot] ?: IntArray(ZONE_TILE_COUNT).also { page[slot] = it }
+            val current = page[slot]
+            if (current != null && current !== SHARED_EMPTY_ZONE) {
+                current
+            } else {
+                IntArray(ZONE_TILE_COUNT).also { page[slot] = it }
+            }
         }
+    }
+
+    /**
+     * Collapses every zone whose 64 tiles are all zero onto one shared array.
+     *
+     * About a third of the world's zones decode to all-zero - open ground with no flags at all - and
+     * each one otherwise costs its own 272-byte `IntArray`. The shared array is never written to:
+     * [remove] cannot change it, and [set] and [allocateIfAbsent] give the zone a private array
+     * first (see [writableTiles]), so a write still only affects the zone it was aimed at.
+     *
+     * Call this once after the map has finished decoding, before anything can write collision flags.
+     * Returns the number of zones collapsed.
+     */
+    public fun shareEmptyZones(): Int {
+        var shared = 0
+        for (page in pages) {
+            page ?: continue
+            for (slot in page.indices) {
+                val tiles = page[slot] ?: continue
+                if (tiles === SHARED_EMPTY_ZONE || !tiles.allZero()) {
+                    continue
+                }
+                page[slot] = SHARED_EMPTY_ZONE
+                shared++
+            }
+        }
+        return shared
+    }
+
+    private fun writableTiles(absoluteX: Int, absoluteZ: Int, level: Int): IntArray {
+        val tiles = tilesOrNull(absoluteX, absoluteZ, level)
+        if (tiles != null && tiles !== SHARED_EMPTY_ZONE) {
+            return tiles
+        }
+        return allocateIfAbsent(absoluteX, absoluteZ, level)
     }
 
     /**
@@ -137,6 +181,18 @@ public class CollisionFlagMap {
         private const val MAPSQUARE_COUNT: Int = 256 * 256 * 4
         private const val ZONES_PER_MAPSQUARE: Int = 8 * 8
         private const val ZONE_TILE_COUNT: Int = 8 * 8
+
+        /** Stand-in for any all-zero zone. Must never be written to; see [shareEmptyZones]. */
+        private val SHARED_EMPTY_ZONE: IntArray = IntArray(ZONE_TILE_COUNT)
+
+        private fun IntArray.allZero(): Boolean {
+            for (flags in this) {
+                if (flags != 0) {
+                    return false
+                }
+            }
+            return true
+        }
 
         private fun tileIndex(x: Int, z: Int): Int = (x and 0x7) or ((z and 0x7) shl 3)
 
