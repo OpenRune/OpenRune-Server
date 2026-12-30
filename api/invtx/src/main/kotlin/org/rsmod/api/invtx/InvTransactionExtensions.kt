@@ -23,7 +23,7 @@ public fun Player.invAddOrDrop(
     duration: Int = this.lootDropDuration ?: constants.lootdrop_duration,
     coords: CoordGrid = this.coords,
     inv: Inventory = this.inv,
-    reveal: Int = ObjRepository.DEFAULT_REVEAL_DELAY,
+    reveal: Int? = null,
 ): Boolean {
     val transaction = invAdd(inv, type, count = count)
     if (transaction.success) {
