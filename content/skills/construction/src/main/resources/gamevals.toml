@@ -36,6 +36,7 @@ poh_servant_inv = 65535
 [gamevals.queue]
 poh_expelled = 65533
 poh_tablet = 65509
+poh_tablet_next = 65508
 
 [gamevals.timer]
 poh_servant_return = 48

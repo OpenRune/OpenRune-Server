@@ -4,12 +4,12 @@ import dev.openrune.types.ItemServerType
 import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.MagicSpell
+import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.enums.NamedEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.ClientScripts
-import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -55,6 +55,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
             ClientScripts.chatDefaultRestoreInput(player)
         }
         onPlayerQueueWithArgs<TabletTask>("queue.poh_tablet") { finishTablet(it.args) }
+        onPlayerQueueWithArgs<TabletTask>("queue.poh_tablet_next") { startTablet(it.args) }
     }
 
     private fun ProtectedAccess.openLectern(tablets: Int) {
@@ -62,39 +63,38 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
         player.tabletSpellbook = 0
         player.tabletToMake = 0
         resetMakeQuantity()
-        anim("seq.human_use_lectern")
         ifOpenMainModal("interface.teletabs_craft_if")
     }
 
-    private fun ProtectedAccess.makeTablets() {
+    private suspend fun ProtectedAccess.makeTablets() {
         val tablet = enum<Int, ItemServerType>(player.tablets)[player.tabletToMake - 1] ?: return
         val amount = makeQuantity()
         ifClose()
+        if (CLAY !in inv) {
+            objbox(CLAY, zoom = 400, "You need some soft clay to use this lectern.")
+            return
+        }
         startTablet(TabletTask(tablet, amount))
     }
 
     private fun ProtectedAccess.startTablet(task: TabletTask) {
-        if (!canMake(task.tablet)) return
+        if (!runes.canCastSpell(player, spellOf(task.tablet), Spellbook.Standard)) return
         anim("seq.poh_create_magic_tablet")
-        weakQueue("queue.poh_tablet", TABLET_TICKS, task)
+        soundSynth("synth.wave_wand")
+        weakQueue("queue.poh_tablet", FINISH_CYCLES, task)
     }
 
     /** Takes the clay and the runes only once the tablet is done, so nothing is lost on the way. */
     private fun ProtectedAccess.finishTablet(task: TabletTask) {
         val spell = spellOf(task.tablet)
-        if (!canMake(task.tablet)) return
+        if (!runes.canCastSpell(player, spell, Spellbook.Standard)) return
         if (!exchange(player, inv, listOf(some(CLAY)), listOf(some(task.tablet)))) return
-        runes.attemptCast(player, spell)
+        runes.attemptCast(player, spell, Spellbook.Standard)
         statAdvance("stat.magic", spell.castXp)
-        if (task.left > 1 && CLAY in inv) startTablet(TabletTask(task.tablet, task.left - 1))
-    }
-
-    private fun ProtectedAccess.canMake(tablet: ItemServerType): Boolean {
-        if (CLAY !in inv) {
-            mes("You need soft clay to create a tablet.")
-            return false
+        if (task.left > 1 && CLAY in inv) {
+            val next = TabletTask(task.tablet, task.left - 1)
+            weakQueue("queue.poh_tablet_next", NEXT_CYCLES, next)
         }
-        return runes.canCastSpell(player, spellOf(tablet))
     }
 
     private fun spellOf(tablet: ItemServerType): MagicSpell =
@@ -104,7 +104,10 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
 
     private companion object {
         const val CLAY = "obj.softclay"
-        const val TABLET_TICKS = 4
+
+        /** A queue counts down on the tick it is added too: these are 1 and 3 ticks later. */
+        const val FINISH_CYCLES = 2
+        const val NEXT_CYCLES = 4
 
         val TABS =
             listOf(

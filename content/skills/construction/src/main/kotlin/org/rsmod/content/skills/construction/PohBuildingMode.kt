@@ -21,6 +21,7 @@ import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.content.skills.construction.rooms.JewelleryBox
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
@@ -53,6 +54,7 @@ class PohBuildingMode @Inject constructor(
             PohNexusTeleports,
             PohStairs,
             PohStyledFurniture,
+            JewelleryBox,
         )
     }
 

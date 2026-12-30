@@ -41,7 +41,7 @@ object ConstructionServant {
             column(HIRE_COST, 1000)
             column(WAGE, 125)
             column(CAPACITY, 10)
-            column(TRIP_TICKS, 70)
+            column(TRIP_TICKS, 50)
             column(SAWMILL, false)
         }
 
@@ -52,7 +52,7 @@ object ConstructionServant {
             column(HIRE_COST, 3000)
             column(WAGE, 375)
             column(CAPACITY, 16)
-            column(TRIP_TICKS, 47)
+            column(TRIP_TICKS, 28)
             column(SAWMILL, true)
         }
 

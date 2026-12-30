@@ -310,7 +310,10 @@ send a plain button op. The quantity is `varp.makexcrafting`, which the crafting
 The seven jewellery enchantments are in a submenu of the spellbook, `enum_5285`, which
 `MagicSpellRegistry` loads next to the spellbooks.
 
-Clay and runes are taken when the tablet is done, not when it is started.
+The lectern makes standard tablets on every spellbook. `confirm` closes the window and plays
+`seq.poh_create_magic_tablet` with `synth.wave_wand` on the same tick. The tablet, clay, runes and
+XP change one tick later, so nothing is lost on the way, and the next tablet starts four ticks after
+the previous one. Without soft clay, `confirm` opens an object box instead.
 
 ### Jewellery box — `interface.poh_jewellery_box` (590)
 
@@ -459,6 +462,8 @@ larder reads 3,840 instead of 480).
 - The costume room does not limit how many sets a tier holds, and only stores one of each piece.
 - The ranging games count every throw as a game of its own instead of ten throws with a score board.
 - The ornate combat dummy can't be swapped to its other kinds.
+- The oak lectern (`loc.poh_lectern_1`) offers the four tablets of the eagle lectern. The wiki lists
+  only enchant sapphire and Varrock for it, but the cache has no list of its own for that.
 - The jewellery box does not offer its last destination on right click, and the Fortis Colosseum is
   open to everyone.
 - Guests travel through the host's nexus, but that has not been tried with a second player.
