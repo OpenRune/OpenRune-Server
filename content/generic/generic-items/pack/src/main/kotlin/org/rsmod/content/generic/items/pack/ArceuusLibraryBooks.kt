@@ -1437,7 +1437,6 @@ internal object ArceuusLibraryBooks {
                 "lands.",
             ),
         )
-        // UNVERIFIED: the ids of the last two, the others follow the order of the items.
         book(
             "dbrow.journey_of_souls",
             "The Journey of Souls",

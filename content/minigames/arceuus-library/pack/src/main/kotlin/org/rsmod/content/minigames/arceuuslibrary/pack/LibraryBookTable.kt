@@ -100,6 +100,7 @@ object LibraryBookTable {
                 "obj.arceuus_library_teleportunlock",
                 "dbrow.transportation_incantations",
             )
+            // UNVERIFIED: the ids of the last two, the others follow the order of the items.
             book(
                 14,
                 "dbrow.arceuus_library_soul_journey",
