@@ -1,0 +1,339 @@
+[[dbtable.herbiboar_legs]]
+isServerOnly = true
+
+[columns]
+from_loc = "LOC"
+trail = "STRING"
+dir = "INT"
+to_locs = "LOC"
+end_tunnel = "INT"
+
+# UNVERIFIED: where tracks end that neither a recording nor the wiki shows (guess).
+[[dbrow.herbiboar_leg_0]]
+from_loc = "loc.hunting_trail_clue9_1"
+trail = "varbit.hunting_trail_state9_5"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_4"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_1]]
+from_loc = "loc.hunting_trail_clue9_1"
+trail = "varbit.hunting_trail_state9_6"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_6"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_2]]
+from_loc = "loc.hunting_trail_clue10_5"
+trail = "varbit.hunting_trail_state9_1"
+dir = 2
+end_tunnel = 8
+
+[[dbrow.herbiboar_leg_3]]
+from_loc = "loc.hunting_trail_clue9_4"
+trail = "varbit.hunting_trail_state9_4"
+dir = 2
+to_locs = ["loc.hunting_trail_clue10_4", "loc.hunting_trail_clue9_0"]
+end_tunnel = 5
+
+[[dbrow.herbiboar_leg_4]]
+from_loc = "loc.hunting_trail_clue9_4"
+trail = "varbit.hunting_trail_state9_5"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_1", "loc.hunting_trail_clue10_5"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_5]]
+from_loc = "loc.hunting_trail_clue9_4"
+trail = "varbit.hunting_trail_state10_1"
+dir = 1
+end_tunnel = 5
+
+[[dbrow.herbiboar_leg_6]]
+from_loc = "loc.hunting_trail_clue9_4"
+trail = "varbit.hunting_trail_state10_2"
+dir = 1
+to_locs = ["loc.hunting_trail_clue9_3", "loc.hunting_trail_clue11_0"]
+end_tunnel = 4
+
+[[dbrow.herbiboar_leg_7]]
+from_loc = "loc.hunting_trail_clue10_4"
+trail = "varbit.hunting_trail_state9_0"
+dir = 2
+end_tunnel = 8
+
+[[dbrow.herbiboar_leg_8]]
+from_loc = "loc.hunting_trail_clue9_0"
+trail = "varbit.hunting_trail_state9_3"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_3"
+end_tunnel = 4
+
+[[dbrow.herbiboar_leg_9]]
+from_loc = "loc.hunting_trail_clue9_0"
+trail = "varbit.hunting_trail_state9_4"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_4"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_10]]
+from_loc = "loc.hunting_trail_clue9_3"
+trail = "varbit.hunting_trail_state9_9"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_9"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_11]]
+from_loc = "loc.hunting_trail_clue9_3"
+trail = "varbit.hunting_trail_state10_0"
+dir = 1
+to_locs = ["loc.hunting_trail_clue9_8", "loc.hunting_trail_clue10_0"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_12]]
+from_loc = "loc.hunting_trail_clue11_0"
+trail = "varbit.hunting_trail_state9_3"
+dir = 2
+to_locs = ["loc.hunting_trail_clue10_4", "loc.hunting_trail_clue9_0"]
+end_tunnel = 5
+
+[[dbrow.herbiboar_leg_13]]
+from_loc = "loc.hunting_trail_clue11_0"
+trail = "varbit.hunting_trail_state10_2"
+dir = 2
+to_locs = "loc.hunting_trail_clue9_4"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_14]]
+from_loc = "loc.hunting_trail_clue9_6"
+trail = "varbit.hunting_trail_state10_3"
+dir = 1
+to_locs = ["loc.hunting_trail_clue9_2", "loc.hunting_trail_clue10_1"]
+end_tunnel = 9
+
+[[dbrow.herbiboar_leg_15]]
+from_loc = "loc.hunting_trail_clue9_6"
+trail = "varbit.hunting_trail_state10_4"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_7"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_16]]
+from_loc = "loc.hunting_trail_clue10_8"
+trail = "varbit.hunting_trail_state9_6"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_1", "loc.hunting_trail_clue10_5"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_17]]
+from_loc = "loc.hunting_trail_clue9_2"
+trail = "varbit.hunting_trail_state9_7"
+dir = 1
+to_locs = ["loc.hunting_trail_clue9_7", "loc.hunting_trail_clue10_6"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_18]]
+from_loc = "loc.hunting_trail_clue9_2"
+trail = "varbit.hunting_trail_state9_8"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_8"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_19]]
+from_loc = "loc.hunting_trail_clue9_2"
+trail = "varbit.hunting_trail_state10_3"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_6", "loc.hunting_trail_clue10_8"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_20]]
+from_loc = "loc.hunting_trail_clue10_1"
+trail = "varbit.hunting_trail_state9_2"
+dir = 2
+end_tunnel = 8
+
+[[dbrow.herbiboar_leg_21]]
+from_loc = "loc.hunting_trail_clue9_8"
+trail = "varbit.hunting_trail_state10_0"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_3", "loc.hunting_trail_clue11_0"]
+end_tunnel = 4
+
+[[dbrow.herbiboar_leg_22]]
+from_loc = "loc.hunting_trail_clue9_8"
+trail = "varbit.hunting_trail_state10_7"
+dir = 1
+end_tunnel = 3
+
+[[dbrow.herbiboar_leg_23]]
+from_loc = "loc.hunting_trail_clue10_0"
+trail = "varbit.hunting_trail_state9_8"
+dir = 2
+to_locs = "loc.hunting_trail_clue9_2"
+end_tunnel = 9
+
+[[dbrow.herbiboar_leg_24]]
+from_loc = "loc.hunting_trail_clue9_9"
+trail = "varbit.hunting_trail_state10_8"
+dir = 1
+to_locs = "loc.hunting_trail_clue10_3"
+end_tunnel = 6
+
+[[dbrow.herbiboar_leg_25]]
+from_loc = "loc.hunting_trail_clue9_9"
+trail = "varbit.hunting_trail_state10_9"
+dir = 1
+end_tunnel = 7
+
+[[dbrow.herbiboar_leg_26]]
+from_loc = "loc.hunting_trail_clue10_9"
+trail = "varbit.hunting_trail_state9_9"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_3", "loc.hunting_trail_clue11_0"]
+end_tunnel = 4
+
+[[dbrow.herbiboar_leg_27]]
+from_loc = "loc.hunting_trail_clue10_9"
+trail = "varbit.hunting_trail_state11_0"
+dir = 1
+to_locs = ["loc.hunting_trail_clue9_8", "loc.hunting_trail_clue10_0"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_28]]
+from_loc = "loc.hunting_trail_clue9_7"
+trail = "varbit.hunting_trail_state10_5"
+dir = 1
+to_locs = "loc.hunting_trail_clue10_2"
+end_tunnel = 2
+
+[[dbrow.herbiboar_leg_29]]
+from_loc = "loc.hunting_trail_clue9_7"
+trail = "varbit.hunting_trail_state10_6"
+dir = 1
+end_tunnel = 1
+
+[[dbrow.herbiboar_leg_30]]
+from_loc = "loc.hunting_trail_clue10_6"
+trail = "varbit.hunting_trail_state9_7"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_2", "loc.hunting_trail_clue10_1"]
+end_tunnel = 9
+
+[[dbrow.herbiboar_leg_31]]
+from_loc = "loc.hunting_trail_clue10_6"
+trail = "varbit.hunting_trail_state10_4"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_6", "loc.hunting_trail_clue10_8"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_32]]
+from_loc = "loc.hunting_trail_clue10_3"
+trail = "varbit.hunting_trail_state10_8"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_9", "loc.hunting_trail_clue10_9"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_33]]
+from_loc = "loc.hunting_trail_clue10_3"
+trail = "varbit.hunting_trail_state11_3"
+dir = 1
+to_locs = ["loc.hunting_trail_clue9_3", "loc.hunting_trail_clue11_0"]
+end_tunnel = 4
+
+[[dbrow.herbiboar_leg_34]]
+from_loc = "loc.hunting_trail_clue10_2"
+trail = "varbit.hunting_trail_state10_5"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_7", "loc.hunting_trail_clue10_6"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_35]]
+from_loc = "loc.hunting_trail_clue10_2"
+trail = "varbit.hunting_trail_state11_1"
+dir = 1
+end_tunnel = 1
+
+[[dbrow.herbiboar_leg_36]]
+from_loc = "loc.hunting_trail_clue10_2"
+trail = "varbit.hunting_trail_state11_2"
+dir = 1
+to_locs = "loc.hunting_trail_clue10_3"
+end_tunnel = 6
+
+[[dbrow.herbiboar_leg_37]]
+from_loc = "loc.hunting_trail_spawn_fossil1"
+trail = "varbit.hunting_trail_state9_0"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_0"
+end_tunnel = 5
+
+[[dbrow.herbiboar_leg_38]]
+from_loc = "loc.hunting_trail_spawn_fossil1"
+trail = "varbit.hunting_trail_state9_1"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_1"
+end_tunnel = 0
+
+# UNVERIFIED: these tracks always end at the smelly mushroom (one Leagues V trail).
+[[dbrow.herbiboar_leg_39]]
+from_loc = "loc.hunting_trail_spawn_fossil1"
+trail = "varbit.hunting_trail_state9_2"
+dir = 1
+to_locs = "loc.hunting_trail_clue9_2"
+end_tunnel = 9
+
+[[dbrow.herbiboar_leg_40]]
+from_loc = "loc.hunting_trail_spawn_fossil2"
+trail = "varbit.hunting_trail_state11_1"
+dir = 2
+to_locs = "loc.hunting_trail_clue10_2"
+end_tunnel = 2
+
+[[dbrow.herbiboar_leg_41]]
+from_loc = "loc.hunting_trail_spawn_fossil2"
+trail = "varbit.hunting_trail_state10_6"
+dir = 2
+to_locs = "loc.hunting_trail_clue10_6"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_42]]
+from_loc = "loc.hunting_trail_spawn_fossil3"
+trail = "varbit.hunting_trail_state10_5"
+dir = 2
+to_locs = "loc.hunting_trail_clue10_6"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_43]]
+from_loc = "loc.hunting_trail_spawn_fossil3"
+trail = "varbit.hunting_trail_state11_2"
+dir = 1
+to_locs = "loc.hunting_trail_clue10_3"
+end_tunnel = 6
+
+[[dbrow.herbiboar_leg_44]]
+from_loc = "loc.hunting_trail_spawn_fossil4"
+trail = "varbit.hunting_trail_state10_7"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_8", "loc.hunting_trail_clue10_0"]
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_45]]
+from_loc = "loc.hunting_trail_spawn_fossil5"
+trail = "varbit.hunting_trail_state10_9"
+dir = 2
+to_locs = "loc.hunting_trail_clue10_9"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_46]]
+from_loc = "loc.hunting_trail_clue10_4"
+trail = "varbit.hunting_trail_state10_1"
+dir = 2
+to_locs = "loc.hunting_trail_clue9_4"
+end_tunnel = 0
+
+[[dbrow.herbiboar_leg_47]]
+from_loc = "loc.hunting_trail_clue10_0"
+trail = "varbit.hunting_trail_state11_0"
+dir = 2
+to_locs = ["loc.hunting_trail_clue9_9", "loc.hunting_trail_clue10_9"]
+end_tunnel = 0

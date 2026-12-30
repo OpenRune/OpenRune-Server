@@ -1,4 +1,6 @@
 [gamevals.varp]
+herbiboar_harvested = 63770
+herbiboar_route_length = 63771
 birdhouse_seeded_a = 63762
 birdhouse_seeded_b = 63763
 birdhouse_seeded_c = 63764

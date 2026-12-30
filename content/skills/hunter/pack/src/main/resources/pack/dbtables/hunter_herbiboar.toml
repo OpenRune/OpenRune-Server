@@ -1,0 +1,36 @@
+[[dbtable.hunter_herbiboar]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+herb_level = "INT"
+inspect_xp_tenths = "INT"
+herb_xp_tenths = "INT"
+horn_chance = "INT"
+horn_charge_catches = "INT"
+pet_rate = "INT"
+min_legs = "INT"
+max_legs = "INT"
+loot_source = "INT"
+start_locs = "LOC"
+
+[[dbrow.hunter_herbiboar]]
+level = 80
+herb_level = 31
+inspect_xp_tenths = 500
+herb_xp_tenths = 250
+horn_chance = 10
+horn_charge_catches = 25
+pet_rate = 6500
+# UNVERIFIED: 3 to 7 sets of tracks (fits the wiki's average of 2.56 fossil rolls).
+min_legs = 3
+max_legs = 7
+# UNVERIFIED: the loot tracker's source (its name in enum 4976).
+loot_source = 57
+start_locs = [
+    "loc.hunting_trail_spawn_fossil1",
+    "loc.hunting_trail_spawn_fossil2",
+    "loc.hunting_trail_spawn_fossil3",
+    "loc.hunting_trail_spawn_fossil4",
+    "loc.hunting_trail_spawn_fossil5",
+]
