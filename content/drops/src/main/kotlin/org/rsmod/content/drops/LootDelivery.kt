@@ -39,6 +39,9 @@ private const val LOC_LOOT_SOURCE = 3
  *
  * [collectionLog] false leaves the log to the caller, for loot that can still be lost (Doom's pile).
  * Pets are logged either way, since they are given on the spot.
+ *
+ * [lootTracker] false leaves the tracker to the caller, for locs it lists under a name of their own
+ * (the Rogues' Den safes).
  */
 @Singleton
 public class LootDelivery
@@ -63,6 +66,7 @@ constructor(
         coords: CoordGrid = player.coords,
         lootTrackerEventId: Int? = null,
         collectionLog: Boolean = true,
+        lootTracker: Boolean = true,
     ): List<ReceivedLoot> =
         give(
             player,
@@ -71,6 +75,7 @@ constructor(
             coords,
             lootTrackerEventId,
             collectionLog,
+            lootTracker,
         )
 
     /** Gives [items] from [resolve], for callers that adjust the items before anyone else sees them. */
@@ -81,6 +86,7 @@ constructor(
         coords: CoordGrid = player.coords,
         lootTrackerEventId: Int? = null,
         collectionLog: Boolean = true,
+        lootTracker: Boolean = true,
     ): List<ReceivedLoot> {
         if (items.isEmpty()) {
             return emptyList()
@@ -91,7 +97,8 @@ constructor(
             return emptyList()
         }
         val duration = player.lootDropDuration ?: constants.lootdrop_duration
-        val eventId = lootTrackerEventId ?: registerLocSource(player, source)
+        val eventId =
+            if (lootTracker) lootTrackerEventId ?: registerLocSource(player, source) else null
         val received =
             delivering.map {
                 deliver(player, source, it, coords, duration, eventId, collectionLog)
@@ -158,8 +165,7 @@ constructor(
         }
         val inventory = loot.destination?.takeIf { player.add(it, obj, count) }
         if (inventory == null) {
-            val reveal =
-                if (loot.keepPrivate) Int.MAX_VALUE else ObjRepository.DEFAULT_REVEAL_DELAY
+            val reveal = if (loot.keepPrivate) Int.MAX_VALUE else null
             objRepo.add(obj, coords, duration, player, count, reveal)
         }
         if (lootTrackerEventId != null) {

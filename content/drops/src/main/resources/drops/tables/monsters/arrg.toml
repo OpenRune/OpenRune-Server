@@ -105,11 +105,11 @@ shared = "gem"
 
 [[main.entries]]
 weight = 19
-nothing = true
+shared = "uncommonSeed"
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_troll_bone"
 count = 1
 quest = "quest_ragandboneman2"
@@ -118,8 +118,5 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 45
-obj = "obj.arceuus_corpse_troll"
+obj = "obj.arceuus_corpse_troll_initial"
 count = 1
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (19 weight)

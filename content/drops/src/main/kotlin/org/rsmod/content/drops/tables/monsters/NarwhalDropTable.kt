@@ -20,7 +20,7 @@ public val narwhalDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     npcs = npcs("npc.sailing_narwhal"),
     preRoll = rsPlayerPrerollTable {
         1 outOf 20 weight "obj.narwhal_horn" count 1
-        1 outOf 75 weight "obj.nails_dragon" count 1
+        1 outOf 75 weight "obj.nails_dragon" count 3..7
     },
     mainTable = rsPlayerWeightedTable(total = 60) {
         name("Narwhal Drops")

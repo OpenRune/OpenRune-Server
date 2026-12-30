@@ -43,30 +43,30 @@ public val bloodthirstyGargoyleDropTable: RSDropTable<Player, DropRollItem> = RS
         28 weight "obj.coins" count 400..800
         20 weight "obj.coins" count 500..1000
         5 weight "obj.coins" count 10000
-        5 outOf 315 separate rsPlayerWeightedTable {
+        10 outOf 315 separate rsPlayerWeightedTable {
             5 weight "obj.cert_raw_lobster" count 60..80
             5 weight "obj.cert_unicorn_horn" count 60..150
         }
-        10 outOf 315 separate rsPlayerWeightedTable {
+        30 outOf 315 separate rsPlayerWeightedTable {
             10 weight "obj.cert_snape_grass" count 60..150
             10 weight "obj.irit_seed" count 10..15
             10 weight "obj.cert_limpwurt_root" count 60..150
         }
-        15 outOf 315 separate rsPlayerWeightedTable {
+        30 outOf 315 separate rsPlayerWeightedTable {
             15 weight "obj.cert_yew_logs" count 70..90
             15 weight "obj.cert_raw_monkfish" count 60..80
         }
-        20 outOf 315 separate rsPlayerWeightedTable {
+        40 outOf 315 separate rsPlayerWeightedTable {
             20 weight "obj.cert_white_berries" count 60..150
             20 weight "obj.cert_raw_shark" count 60..80
         }
-        30 outOf 315 separate rsPlayerWeightedTable {
+        120 outOf 315 separate rsPlayerWeightedTable {
             30 weight "obj.kwuarm_seed" count 8..15
             30 weight "obj.ranarr_seed" count 8..15
             30 weight "obj.cert_wine_of_zamorak" count 30..50
             30 weight "obj.dwarf_weed_seed" count 5..8
         }
-        25 outOf 315 separate rsPlayerWeightedTable {
+        50 outOf 315 separate rsPlayerWeightedTable {
             25 weight "obj.cert_blue_dragon_scale" count 20..40
             25 weight "obj.cert_red_spiders_eggs" count 40..60
         }

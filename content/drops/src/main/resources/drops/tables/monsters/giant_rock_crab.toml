@@ -1,5 +1,5 @@
 id = "Giant Rock Crab Drops"
-npcs = ["npc.giant_rockcrab", "npc.giant_rockcrab_hidden", "npc.giant_rockcrab_deeper", "npc.giant_rockcrab_hidden_deeper", "npc.giant_rockcrab_crypt_of_tonali_hidden"]
+npcs = ["npc.giant_rockcrab", "npc.giant_rockcrab_hidden", "npc.giant_rockcrab_deeper", "npc.giant_rockcrab_hidden_deeper", "npc.giant_rockcrab_crypt_of_tonali", "npc.giant_rockcrab_crypt_of_tonali_hidden"]
 
 [main]
 total = 128
@@ -108,13 +108,14 @@ weight = 1
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 11
+weight = 10
+shared = "talisman"
+
+[[main.entries]]
+weight = 1
 nothing = true
 
 [[tertiary]]
 numerator = 1
 denominator = 121
 clue = "medium"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (11 weight)

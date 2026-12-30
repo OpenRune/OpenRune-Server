@@ -3,6 +3,7 @@ package org.rsmod.content.other.gravestones
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
@@ -73,7 +74,7 @@ internal fun ProtectedAccess.payRetrievalFee(fee: Int, storage: Inventory): Bool
 }
 
 fun deathFeeMessage(source: DeathFeeSource, fee: Int): String {
-    val amount = "%,d".format(fee)
+    val amount = fee.formatAmount
     return when (source) {
         DeathFeeSource.Bank -> "Payment has been taken from your bank: $amount x Coins"
         // UNVERIFIED: the coffer and inventory messages (the bank one, reworded).

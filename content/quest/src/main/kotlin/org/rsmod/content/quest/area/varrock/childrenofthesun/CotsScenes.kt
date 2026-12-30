@@ -37,7 +37,7 @@ internal interface CotsScenes {
 
     suspend fun toRoof(access: ProtectedAccess)
 
-    suspend fun interrogation(access: ProtectedAccess): Boolean
+    suspend fun interrogation(access: ProtectedAccess, onInterrogated: () -> Unit): Boolean
 }
 
 internal object CotsPlaces {
@@ -373,7 +373,10 @@ constructor(
         }
     }
 
-    override suspend fun interrogation(access: ProtectedAccess): Boolean {
+    override suspend fun interrogation(
+        access: ProtectedAccess,
+        onInterrogated: () -> Unit,
+    ): Boolean {
         access.ifCloseChat()
         val region = regionRepo.add(CELL_TEMPLATE) ?: return false
         regionRepo.protect(region)
@@ -431,6 +434,9 @@ constructor(
                 startDialogue {
                     interrogationInCell(wrapUp = { itzla.faceSquare(scene[playerSteps[2]]) })
                 }
+                // Live advances the stage as the exit fade starts, so an interrupted exit does
+                // not make the player sit through the cell again.
+                onInterrogated()
             }
         } finally {
             try {

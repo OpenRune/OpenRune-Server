@@ -1,0 +1,111 @@
+id = "Dark warrior Level 8"
+npcs = ["npc.dark_warrior"]
+
+[main]
+total = 128
+name = "Dark warrior Level 8"
+
+[[main.entries]]
+weight = 3
+obj = "obj.bronze_med_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.iron_mace"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.black_med_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.black_mace"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.mindrune"
+count = 2
+
+[[main.entries]]
+weight = 2
+obj = "obj.waterrune"
+count = 3
+
+[[main.entries]]
+weight = 1
+obj = "obj.earthrune"
+count = 2
+
+[[main.entries]]
+weight = 4
+obj = "obj.bronze_arrow"
+count = 8
+
+[[main.entries]]
+weight = 1
+obj = "obj.chaosrune"
+count = 2
+
+[[main.entries]]
+weight = 2
+obj = "obj.naturerune"
+count = 3
+
+[[main.entries]]
+weight = 31
+obj = "obj.coins"
+count = 1
+
+[[main.entries]]
+weight = 20
+obj = "obj.coins"
+count = 2
+
+[[main.entries]]
+weight = 20
+obj = "obj.coins"
+count = 6
+
+[[main.entries]]
+weight = 7
+obj = "obj.coins"
+count = 13
+
+[[main.entries]]
+weight = 6
+obj = "obj.coins"
+count = 20
+
+[[main.entries]]
+weight = 2
+obj = "obj.coins"
+count = 30
+
+[[main.entries]]
+weight = 18
+nothing = true
+
+[[main.entries]]
+weight = 1
+obj = "obj.iron_ore"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.sardine"
+count = 1
+
+[[main.entries]]
+weight = 3
+shared = "herb"
+
+[[tertiary]]
+numerator = 1
+denominator = 15
+obj = "obj.looting_bag"
+count = 1
+should_drop_looting_bag = true

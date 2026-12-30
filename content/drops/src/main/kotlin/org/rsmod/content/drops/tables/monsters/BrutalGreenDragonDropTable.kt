@@ -56,7 +56,7 @@ public val brutalGreenDragonDropTable: RSDropTable<Player, DropRollItem> = RSDro
         2 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 28 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 28 weight "obj.arceuus_corpse_dragon_initial" count 1
         1 outOf 121 chance clue(ClueTier.Hard)
     },
 )

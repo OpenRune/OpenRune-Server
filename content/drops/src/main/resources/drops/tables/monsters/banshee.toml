@@ -1,6 +1,12 @@
 id = "Banshee Drops"
 npcs = ["npc.slayer_banshee_1"]
 
+[[pre_roll]]
+numerator = 1
+denominator = 512
+obj = "obj.mystic_gloves_dark"
+count = 1
+
 [main]
 total = 128
 name = "Banshee Drops"
@@ -46,21 +52,6 @@ obj = "obj.chaosrune"
 count = 7
 
 [[main.entries]]
-weight = 22
-obj = "obj.cert_blankrune_high"
-count = 13
-
-[[main.entries]]
-weight = 1
-obj = "obj.iron_ore"
-count = 1
-
-[[main.entries]]
-weight = 10
-obj = "obj.coins"
-count = 13
-
-[[main.entries]]
 weight = 8
 obj = "obj.coins"
 count = 26
@@ -71,9 +62,19 @@ obj = "obj.coins"
 count = 35
 
 [[main.entries]]
-weight = 22
-obj = "obj.fishing_bait"
-count = 15
+weight = 21
+obj = "obj.cert_blankrune_high"
+count = 13
+
+[[main.entries]]
+weight = 21
+obj = "obj.cert_4dose1energy"
+count = 2
+
+[[main.entries]]
+weight = 10
+obj = "obj.2dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 5
@@ -81,26 +82,26 @@ obj = "obj.fishing_bait"
 count = 7
 
 [[main.entries]]
+weight = 3
+nothing = true
+
+[[main.entries]]
+weight = 1
+obj = "obj.iron_ore"
+count = 1
+
+[[main.entries]]
 weight = 1
 obj = "obj.eye_of_newt"
 count = 1
 
 [[main.entries]]
-weight = 34
+weight = 33
 shared = "herb"
 
 [[main.entries]]
 weight = 2
 shared = "gem"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 512
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.mystic_gloves_dark"
-count = 1
 
 [[tertiary]]
 numerator = 1

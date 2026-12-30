@@ -34,6 +34,7 @@ constructor(
         onOpLoc1("loc.mcannonladder") { climbWatchtower() }
         onOpLoc1("loc.mcannonremains_location") { takeRemains() }
         onOpLoc1("loc.mcannoncave") { enterCave() }
+        onOpLoc1("loc.mcanmudpile") { leaveCave() }
         onOpLoc1("loc.mcannoncrateboy") { searchCrate() }
         onOpHeld1(NOTES) { readNotes() }
         for (guard in GUARDS) {
@@ -75,12 +76,20 @@ constructor(
         telejump(CAVE_INSIDE)
     }
 
+    private suspend fun ProtectedAccess.leaveCave() {
+        arriveDelay()
+        anim("seq.human_reachforladder")
+        delay(1)
+        telejump(CAVE_OUTSIDE)
+    }
+
     private suspend fun ProtectedAccess.searchCrate() {
         arriveDelay()
         faceSquare(CRATE)
         mes("You search the crate...")
         anim("seq.human_pickupfloor")
         delay(3)
+        // UNVERIFIED: the timing and refusal outside the rescue (guess).
         if (quest.stage(player) !in STAGE_FIND_LOLLK..STAGE_IN_CAVE) {
             mes("You search the crate but find nothing.")
             return
@@ -117,6 +126,7 @@ constructor(
         chatNpc(happy, "Thanks again, brave adventurer.")
     }
 
+    // UNVERIFIED: which scroll lines the text sits on (guess).
     private fun ProtectedAccess.readNotes() {
         ifOpenMainModal("interface.messagescroll")
         for ((index, component) in NOTES_LINES.withIndex()) {
@@ -159,6 +169,7 @@ constructor(
 
         val WATCHTOWER_TOP = CoordGrid(2569, 3443, 2)
         val CAVE_INSIDE = CoordGrid(2620, 9797, 0)
+        val CAVE_OUTSIDE = CoordGrid(2623, 3391, 0)
         val CRATE = CoordGrid(2571, 9850, 0)
         val LOLLK_SPAWN = CoordGrid(2571, 9851, 0)
         val LOLLK_ROUTE =

@@ -1,0 +1,50 @@
+[gamevals.area]
+pyramid_plunder = 32699
+
+[gamevals.timer]
+pyramid_plunder = 65525
+
+[gamevals.queue]
+pyramid_plunder_time_up = 65510
+pyramid_plunder_speartrap = 65511
+
+[gamevals.varp]
+pyramid_plunder_chests_room_1 = 65432
+pyramid_plunder_chests_room_2 = 65464
+pyramid_plunder_chests_room_3 = 65438
+pyramid_plunder_chests_room_4 = 65437
+pyramid_plunder_chests_room_5 = 65436
+pyramid_plunder_chests_room_6 = 65435
+pyramid_plunder_chests_room_7 = 65434
+pyramid_plunder_chests_room_8 = 65433
+pyramid_plunder_state = 65431
+
+[gamevals.varbit]
+pyramid_plunder_active = 65398
+
+[gamevals.dbtable]
+pyramid_plunder_artefact = 65482
+pyramid_plunder_room = 65481
+
+[gamevals.dbrow]
+pyramid_plunder_room_1 = 63508
+pyramid_plunder_room_2 = 63507
+pyramid_plunder_room_3 = 63506
+pyramid_plunder_room_4 = 63613
+pyramid_plunder_room_5 = 63611
+pyramid_plunder_room_6 = 63610
+pyramid_plunder_room_7 = 63609
+pyramid_plunder_room_8 = 63608
+pyramid_plunder_ivory_comb = 63607
+pyramid_plunder_scarab_pottery = 63606
+pyramid_plunder_statuette_pottery = 63521
+pyramid_plunder_seal_stone = 63520
+pyramid_plunder_scarab_stone = 63519
+pyramid_plunder_statuette_stone = 63518
+pyramid_plunder_seal_gold = 63517
+pyramid_plunder_scarab_gold = 63516
+pyramid_plunder_statuette_gold = 63509
+
+[gamevals.enum]
+pharaohs_sceptre_destinations = 65466
+pharaohs_sceptre_diary_charges = 65465

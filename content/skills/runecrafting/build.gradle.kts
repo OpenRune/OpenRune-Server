@@ -1,7 +1,7 @@
 plugins {
     id("base-conventions")
     id("game-cache-test-conventions")
-
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -15,5 +15,6 @@ dependencies {
     implementation(projects.api.spells)
     implementation(projects.api.stats.xpmod)
     implementation(projects.content.skills.utils)
+    integrationImplementation(projects.api.generated)
 }
 

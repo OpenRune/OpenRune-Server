@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.SawmillOperatorsRow
 import org.rsmod.api.table.SawmillPlanksRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.other.planksack.PlankSack
 import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
@@ -147,7 +148,7 @@ constructor(private val shops: Shops, private val hooks: SawmillHooks) : PluginS
         if (access.inv.physicalCount(COINS) < cost) {
             chatNpc(
                 neutral,
-                "Those planks cost ${"%,d".format(cost)} coins. You don't have enough money for " +
+                "Those planks cost ${cost.formatAmount} coins. You don't have enough money for " +
                     "all of them.",
             )
             return

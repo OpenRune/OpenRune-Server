@@ -6,6 +6,8 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import java.nio.file.Files
 import java.nio.file.Path
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
+import net.rsprot.protocol.game.outgoing.varp.VarpSmall
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
@@ -195,21 +197,44 @@ class OmnishopPurchaseTest {
         assertEquals(3, f.count("obj.forestry_pheasant_feathers"))
     }
 
+    @Test
+    fun `asking again for the selected item only repeats its text`() {
+        val f = Fixture()
+        f.requestInfo(BLADE)
+        assertEquals(1, f.sent<VarpSmall>())
+        assertEquals(1, f.sent<RunClientScript>())
+        f.requestInfo(BLADE)
+        assertEquals(1, f.sent<VarpSmall>())
+        assertEquals(2, f.sent<RunClientScript>())
+        f.requestInfo(CAPE_POUCH)
+        assertEquals(2, f.sent<VarpSmall>())
+    }
+
+    @Test
+    fun `stock without its own shop text shows the examine text`() {
+        val stock = OmnishopStock.all("dbrow.ent_totems_shop".asRSCM(RSCMType.DBROW))
+        val knife = stock.single { it.obj.isType("obj.fletching_knife") }
+        assertEquals("A crafty looking knife.", knife.description())
+        assertEquals(emptyList<String>(), stock.filter { it.description().isBlank() }.map { it.obj.internalName })
+    }
+
     private class Fixture {
         private val events = EventBus()
         private val coroutine = GameCoroutine("omnishop-test")
         private val script = OmnishopScript()
         private val shop = "dbrow.forestry_shop".asRSCM(RSCMType.DBROW)
+        val messages = mutableListOf<Any>()
 
         @OptIn(InternalApi::class)
         val player = Player().apply {
-            client = SilentClient()
+            client = RecordingClient(messages)
             uuid = 798L
             slotId = 1
             assignUid()
             inv = Inventory("inv.inv", 28)
             activeCoroutine = coroutine
             omnishopLastShop = shop
+            processedMapClock = 1
         }
         private val access = ProtectedAccess(player, coroutine,
             ProtectedAccessContextFactory.empty().copy(getEventBus = { events }))
@@ -220,6 +245,10 @@ class OmnishopPurchaseTest {
         fun sell(obj: String, quantity: Int) {
             with(script) { access.sell(type(obj), quantity) }
         }
+        fun requestInfo(index: Int) {
+            with(script) { access.sendInfo(shop, index) }
+        }
+        inline fun <reified T> sent() = messages.count { it is T }
         fun type(obj: String) = checkNotNull(ServerCacheManager.getItem(obj))
         fun count(obj: String) = player.inv.physicalCount(obj)
         fun fill(count: Int) {
@@ -230,8 +259,10 @@ class OmnishopPurchaseTest {
             buyOmnishopStock(player, payments, output, multiplier, requested, cert)
     }
 
-    private class SilentClient : Client<Any, Any> {
-        override fun write(message: Any) {}
+    private class RecordingClient(private val messages: MutableList<Any>) : Client<Any, Any> {
+        override fun write(message: Any) {
+            messages += message
+        }
         override fun close() {}
         override fun read(player: Player) {}
         override fun flush() {}

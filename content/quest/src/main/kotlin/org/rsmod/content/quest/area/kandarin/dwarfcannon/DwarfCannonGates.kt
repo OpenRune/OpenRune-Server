@@ -43,8 +43,8 @@ class DwarfCannonGates @Inject constructor(private val locRepo: LocRepository) :
         const val LEFT_OPEN = "loc.mcannon_dwarf_railing_gate_mir_inact"
         const val RIGHT = "loc.mcannon_dwarf_railing_gate"
         const val RIGHT_OPEN = "loc.mcannon_dwarf_railing_gate_inact"
-        const val OPEN_SOUND = "synth.gate_open"
+        const val OPEN_SOUND = "synth.door_open"
 
-        const val OPEN_TICKS = 4
+        const val OPEN_TICKS = 3
     }
 }

@@ -99,11 +99,11 @@ count = "2..3"
 
 [[main.entries]]
 weight = 3
-nothing = true
+shared = "gem"
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_terrorbird_bone"
 count = 1
 quest = "quest_ragandboneman2"
@@ -115,6 +115,7 @@ denominator = 320
 obj = "obj.warped_sceptre_uncharged"
 count = 1
 
-
-# Unknown wiki drop rate: Clue scroll (hard) [tertiary/Tertiary/Rare]
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (3 weight)
+[[tertiary]]
+numerator = 1
+denominator = 121
+clue = "hard"

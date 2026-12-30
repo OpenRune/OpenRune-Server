@@ -188,6 +188,7 @@ constructor(private val shops: Shops, private val shopOps: ShopOperationMap) : P
             sellPercentage = 100.0,
             changePercentage = 0.0,
             currency = CURRENCY,
+            refundable = SHOP_REFUNDABLE,
         )
     }
 
@@ -209,6 +210,14 @@ constructor(private val shops: Shops, private val shopOps: ShopOperationMap) : P
         const val COMBINE_COST = 40
 
         val FIXED_PRICES = mapOf("obj.reward_gem_bag_guild" to 20)
+
+        val SHOP_REFUNDABLE =
+            setOf(
+                "obj.mguild_gloves",
+                "obj.mguild_gloves_superior",
+                "obj.pack_softclay_guild",
+                "obj.reward_gem_bag_guild",
+            )
 
         val MINERALS_DISABLED = AttributeKey<Boolean>(persistenceKey = "mguild_minerals_disabled")
         val AMETHYST_CAVE_ACCESS = AttributeKey<Boolean>(persistenceKey = "mguild_amethyst_cave_access")

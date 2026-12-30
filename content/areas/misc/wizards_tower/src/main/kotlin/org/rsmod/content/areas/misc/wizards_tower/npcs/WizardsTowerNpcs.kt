@@ -11,6 +11,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
@@ -210,7 +211,7 @@ class WizardsTowerNpcs @Inject constructor(private val demonSlayer: DemonSlayerQ
             chatNpc(
                 neutral,
                 "You need ${piece.pieces} $plural of bark, ${piece.pieces} $plural of fine cloth " +
-                    "and ${"%,d".format(piece.price)} coins for ${piece.description}.",
+                    "and ${piece.price.formatAmount} coins for ${piece.description}.",
             )
             return
         }
