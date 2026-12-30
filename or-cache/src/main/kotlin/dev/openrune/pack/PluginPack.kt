@@ -27,6 +27,8 @@ abstract class PluginPack {
 
     fun interfaceDirectory(): File? = resourceDirectory(INTERFACES)
 
+    fun dbTableDirectory(): File? = resourceDirectory(DBTABLES)
+
     open fun dbTables(): List<DBTable> = emptyList()
 
     open fun dbTableSchemas(): List<DBTable> = dbTables()
@@ -68,5 +70,6 @@ abstract class PluginPack {
         const val SPRITES = "sprites"
         const val CS2 = "cs2"
         const val INTERFACES = "interfaces"
+        const val DBTABLES = "dbtables"
     }
 }

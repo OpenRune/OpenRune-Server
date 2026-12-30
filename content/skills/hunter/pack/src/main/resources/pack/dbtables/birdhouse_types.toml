@@ -1,0 +1,72 @@
+[[dbtable.birdhouse_types]]
+isServerOnly = true
+
+[columns]
+bare_state = "INT"
+recipe = { type = "DBROW", table = "crafting_hand" }
+hunter_level = "INT"
+hunter_xp = "INT"
+nest_chance = "INT"
+
+[[dbrow.birdhouse_type_normal]]
+bare_state = 1
+recipe = "dbrow.crafting_birdhouse_normal"
+hunter_level = 5
+hunter_xp = 112
+nest_chance = 300
+
+[[dbrow.birdhouse_type_oak]]
+bare_state = 4
+recipe = "dbrow.crafting_birdhouse_oak"
+hunter_level = 14
+hunter_xp = 168
+nest_chance = 375
+
+[[dbrow.birdhouse_type_willow]]
+bare_state = 7
+recipe = "dbrow.crafting_birdhouse_willow"
+hunter_level = 24
+hunter_xp = 224
+nest_chance = 384
+
+[[dbrow.birdhouse_type_teak]]
+bare_state = 10
+recipe = "dbrow.crafting_birdhouse_teak"
+hunter_level = 34
+hunter_xp = 280
+nest_chance = 390
+
+[[dbrow.birdhouse_type_maple]]
+bare_state = 13
+recipe = "dbrow.crafting_birdhouse_maple"
+hunter_level = 44
+hunter_xp = 369
+nest_chance = 420
+
+[[dbrow.birdhouse_type_mahogany]]
+bare_state = 16
+recipe = "dbrow.crafting_birdhouse_mahogany"
+hunter_level = 49
+hunter_xp = 480
+nest_chance = 450
+
+[[dbrow.birdhouse_type_yew]]
+bare_state = 19
+recipe = "dbrow.crafting_birdhouse_yew"
+hunter_level = 59
+hunter_xp = 612
+nest_chance = 480
+
+[[dbrow.birdhouse_type_magic]]
+bare_state = 22
+recipe = "dbrow.crafting_birdhouse_magic"
+hunter_level = 74
+hunter_xp = 969
+nest_chance = 510
+
+[[dbrow.birdhouse_type_redwood]]
+bare_state = 25
+recipe = "dbrow.crafting_birdhouse_redwood"
+hunter_level = 89
+hunter_xp = 1200
+nest_chance = 525

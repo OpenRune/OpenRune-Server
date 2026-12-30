@@ -1,0 +1,372 @@
+[[dbtable.crafting_gold]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Gold"
+
+[columns]
+section = "STRING"
+success_low = "INT"
+success_high = "INT"
+ticks = "INT"
+fail_xp = "INT"
+fail_item = "OBJ"
+anim = "STRING"
+spotanim = "STRING"
+triggers = "OBJ"
+xp_extra = ["STAT", "INT"]
+tool = "OBJ"
+sound = "STRING"
+message = "STRING"
+action_name = "STRING"
+confirm_title = "STRING"
+confirm_warning = "STRING"
+result_dialogue = "STRING"
+quest_req = { type = ["STRING", "INT"], slots = ["quest", "compare"], allowed = [[], [0, 1, 2]] }
+unlock_varbit = { type = ["STRING", "INT", "INT"], slots = ["varbit", "compare", "value"], allowed = [[], [0, 1, 2, 3, 4, 5], []] }
+locked_message = "STRING"
+interface_component = "STRING"
+interface_slot = "INT"
+
+[[dbrow.crafting_gold_ring]]
+input = "obj.gold_bar"
+statReq = ["stat.crafting", 5]
+xp = 150
+output = "obj.gold_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:gold_ring"
+interface_slot = 1
+
+[[dbrow.crafting_gold_necklace]]
+input = "obj.gold_bar"
+statReq = ["stat.crafting", 6]
+xp = 200
+output = "obj.gold_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:gold_necklace"
+interface_slot = 10
+
+[[dbrow.crafting_gold_bracelet]]
+input = "obj.gold_bar"
+statReq = ["stat.crafting", 7]
+xp = 250
+output = "obj.jewl_gold_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:gold_bracelet"
+interface_slot = 26
+
+[[dbrow.crafting_gold_amulet]]
+input = "obj.gold_bar"
+statReq = ["stat.crafting", 8]
+xp = 300
+output = "obj.unstrung_gold_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:gold_amulet"
+interface_slot = 18
+
+[[dbrow.crafting_sapphire_ring]]
+input = ["obj.gold_bar", "obj.sapphire"]
+statReq = ["stat.crafting", 20]
+xp = 400
+output = "obj.sapphire_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:sapphire_ring"
+interface_slot = 2
+
+[[dbrow.crafting_sapphire_necklace]]
+input = ["obj.gold_bar", "obj.sapphire"]
+statReq = ["stat.crafting", 22]
+xp = 550
+output = "obj.sapphire_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:sapphire_necklace"
+interface_slot = 11
+
+[[dbrow.crafting_sapphire_bracelet]]
+input = ["obj.gold_bar", "obj.sapphire"]
+statReq = ["stat.crafting", 23]
+xp = 600
+output = "obj.jewl_sapphire_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:sapphire_bracelet"
+interface_slot = 27
+
+[[dbrow.crafting_sapphire_amulet]]
+input = ["obj.gold_bar", "obj.sapphire"]
+statReq = ["stat.crafting", 24]
+xp = 650
+output = "obj.unstrung_sapphire_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:sapphire_amulet"
+interface_slot = 19
+
+[[dbrow.crafting_emerald_ring]]
+input = ["obj.gold_bar", "obj.emerald"]
+statReq = ["stat.crafting", 27]
+xp = 550
+output = "obj.emerald_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:emerald_ring"
+interface_slot = 3
+
+[[dbrow.crafting_emerald_necklace]]
+input = ["obj.gold_bar", "obj.emerald"]
+statReq = ["stat.crafting", 29]
+xp = 600
+output = "obj.emerald_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:emerald_necklace"
+interface_slot = 12
+
+[[dbrow.crafting_emerald_bracelet]]
+input = ["obj.gold_bar", "obj.emerald"]
+statReq = ["stat.crafting", 30]
+xp = 650
+output = "obj.jewl_emerald_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:emerald_bracelet"
+interface_slot = 28
+
+[[dbrow.crafting_emerald_amulet]]
+input = ["obj.gold_bar", "obj.emerald"]
+statReq = ["stat.crafting", 31]
+xp = 700
+output = "obj.unstrung_emerald_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:emerald_amulet"
+interface_slot = 20
+
+[[dbrow.crafting_ruby_ring]]
+input = ["obj.gold_bar", "obj.ruby"]
+statReq = ["stat.crafting", 34]
+xp = 700
+output = "obj.ruby_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:ruby_ring"
+interface_slot = 4
+
+[[dbrow.crafting_ruby_necklace]]
+input = ["obj.gold_bar", "obj.ruby"]
+statReq = ["stat.crafting", 40]
+xp = 750
+output = "obj.ruby_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:ruby_necklace"
+interface_slot = 13
+
+[[dbrow.crafting_ruby_bracelet]]
+input = ["obj.gold_bar", "obj.ruby"]
+statReq = ["stat.crafting", 42]
+xp = 800
+output = "obj.jewl_ruby_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:ruby_bracelet"
+interface_slot = 29
+
+[[dbrow.crafting_ruby_amulet]]
+input = ["obj.gold_bar", "obj.ruby"]
+statReq = ["stat.crafting", 50]
+xp = 850
+output = "obj.unstrung_ruby_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:ruby_amulet"
+interface_slot = 21
+
+[[dbrow.crafting_diamond_ring]]
+input = ["obj.gold_bar", "obj.diamond"]
+statReq = ["stat.crafting", 43]
+xp = 850
+output = "obj.diamond_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:diamond_ring"
+interface_slot = 5
+
+[[dbrow.crafting_diamond_necklace]]
+input = ["obj.gold_bar", "obj.diamond"]
+statReq = ["stat.crafting", 56]
+xp = 900
+output = "obj.diamond_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:diamond_necklace"
+interface_slot = 14
+
+[[dbrow.crafting_diamond_bracelet]]
+input = ["obj.gold_bar", "obj.diamond"]
+statReq = ["stat.crafting", 58]
+xp = 950
+output = "obj.jewl_diamond_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:diamond_bracelet"
+interface_slot = 30
+
+[[dbrow.crafting_diamond_amulet]]
+input = ["obj.gold_bar", "obj.diamond"]
+statReq = ["stat.crafting", 70]
+xp = 1000
+output = "obj.unstrung_diamond_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:diamond_amulet"
+interface_slot = 22
+
+[[dbrow.crafting_dragonstone_ring]]
+input = ["obj.gold_bar", "obj.dragonstone"]
+statReq = ["stat.crafting", 55]
+xp = 1000
+output = "obj.dragonstone_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:dragon_ring"
+interface_slot = 6
+
+[[dbrow.crafting_dragonstone_necklace]]
+input = ["obj.gold_bar", "obj.dragonstone"]
+statReq = ["stat.crafting", 72]
+xp = 1050
+output = "obj.dragonstone_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:dragon_necklace"
+interface_slot = 15
+
+[[dbrow.crafting_dragonstone_bracelet]]
+input = ["obj.gold_bar", "obj.dragonstone"]
+statReq = ["stat.crafting", 74]
+xp = 1100
+output = "obj.jewl_dragonstone_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:dragon_bracelet"
+interface_slot = 31
+
+[[dbrow.crafting_dragonstone_amulet]]
+input = ["obj.gold_bar", "obj.dragonstone"]
+statReq = ["stat.crafting", 80]
+xp = 1500
+output = "obj.unstrung_dragonstone_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:dragon_amulet"
+interface_slot = 23
+
+[[dbrow.crafting_onyx_ring]]
+input = ["obj.gold_bar", "obj.onyx"]
+statReq = ["stat.crafting", 67]
+xp = 1150
+output = "obj.onyx_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:onyx_ring"
+interface_slot = 7
+
+[[dbrow.crafting_onyx_necklace]]
+input = ["obj.gold_bar", "obj.onyx"]
+statReq = ["stat.crafting", 82]
+xp = 1200
+output = "obj.onyx_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:onyx_necklace"
+interface_slot = 16
+
+[[dbrow.crafting_onyx_bracelet]]
+input = ["obj.gold_bar", "obj.onyx"]
+statReq = ["stat.crafting", 84]
+xp = 1250
+output = "obj.jewl_onyx_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:onyx_bracelet"
+interface_slot = 32
+
+[[dbrow.crafting_onyx_amulet]]
+input = ["obj.gold_bar", "obj.onyx"]
+statReq = ["stat.crafting", 90]
+xp = 1650
+output = "obj.unstrung_onyx_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:onyx_amulet"
+interface_slot = 24
+
+[[dbrow.crafting_zenyte_ring]]
+input = ["obj.gold_bar", "obj.zenyte"]
+statReq = ["stat.crafting", 89]
+xp = 1500
+output = "obj.zenyte_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.crafting_gold:zenyte_ring"
+interface_slot = 8
+
+[[dbrow.crafting_zenyte_necklace]]
+input = ["obj.gold_bar", "obj.zenyte"]
+statReq = ["stat.crafting", 92]
+xp = 1650
+output = "obj.zenyte_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.crafting_gold:zenyte_necklace"
+interface_slot = 17
+
+[[dbrow.crafting_zenyte_bracelet]]
+input = ["obj.gold_bar", "obj.zenyte"]
+statReq = ["stat.crafting", 95]
+xp = 1800
+output = "obj.zenyte_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.crafting_gold:zenyte_bracelet"
+interface_slot = 33
+
+[[dbrow.crafting_zenyte_amulet]]
+input = ["obj.gold_bar", "obj.zenyte"]
+statReq = ["stat.crafting", 98]
+xp = 2000
+output = "obj.unstrung_zenyte_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.crafting_gold:zenyte_amulet"
+interface_slot = 25
+
+[[dbrow.crafting_slayer_ring_eternal]]
+input = ["obj.gold_bar", "obj.slayer_eternal_gem"]
+statReq = ["stat.crafting", 75]
+xp = 150
+output = "obj.slayer_ring_eternal"
+section = "Jewellery"
+tool = "obj.ring_mould"
+unlock_varbit = ["varbit.slayer_ring_unlocked", 5, 1]
+interface_component = "component.crafting_gold:slayer_ring"
+interface_slot = 9
+
+[[dbrow.crafting_slayer_ring]]
+input = ["obj.gold_bar", "obj.slayer_gem"]
+statReq = ["stat.crafting", 75]
+xp = 150
+output = "obj.slayer_ring_8"
+section = "Jewellery"
+tool = "obj.ring_mould"
+unlock_varbit = ["varbit.slayer_ring_unlocked", 5, 1]
+interface_component = "component.crafting_gold:slayer_ring"
+interface_slot = 9

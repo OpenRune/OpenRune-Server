@@ -1,0 +1,34 @@
+[[dbtable.toa_vault_displays]]
+isServerOnly = true
+
+[columns]
+obj = "OBJ"
+seq = "SEQ"
+
+[[dbrow.toa_vault_display_lightbearer]]
+obj = "obj.lightbearer"
+seq = "seq.fx_cycle_ring"
+
+[[dbrow.toa_vault_display_masori_mask]]
+obj = "obj.masori_mask"
+seq = "seq.fx_cycle_masori_head"
+
+[[dbrow.toa_vault_display_masori_body]]
+obj = "obj.masori_body"
+seq = "seq.fx_cycle_masori_top"
+
+[[dbrow.toa_vault_display_masori_chaps]]
+obj = "obj.masori_chaps"
+seq = "seq.fx_cycle_masori_legs"
+
+[[dbrow.toa_vault_display_osmumtens_fang]]
+obj = "obj.osmumtens_fang"
+seq = "seq.fx_cycle_sword"
+
+[[dbrow.toa_vault_display_elidinis_ward]]
+obj = "obj.elidinis_ward"
+seq = "seq.fx_cycle_ward"
+
+[[dbrow.toa_vault_display_tumekens_shadow_uncharged]]
+obj = "obj.tumekens_shadow_uncharged"
+seq = "seq.fx_cycle_staff"
