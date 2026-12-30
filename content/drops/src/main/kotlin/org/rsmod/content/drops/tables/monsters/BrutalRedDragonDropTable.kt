@@ -65,7 +65,7 @@ public val brutalRedDragonDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         3 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 20 weight "obj.arceuus_corpse_dragon_initial" count 1
         onBuilder { brimstoneKeyRoll() }
         1 outOf 10000 weight "obj.dragonfire_visage" count 1
         1 outOf 121 chance clue(ClueTier.Hard)

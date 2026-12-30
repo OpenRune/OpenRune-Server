@@ -1,0 +1,128 @@
+id = "Dark warrior Level 145"
+npcs = ["npc.wilderness_dark_warrior"]
+
+[main]
+total = 128
+name = "Dark warrior Level 145"
+
+[[main.entries]]
+weight = 3
+obj = "obj.adamant_med_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.black_mace"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.black_med_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.mithril_mace"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.mindrune"
+count = 12
+
+[[main.entries]]
+weight = 2
+obj = "obj.waterrune"
+count = 12
+
+[[main.entries]]
+weight = 1
+obj = "obj.earthrune"
+count = 12
+
+[[main.entries]]
+weight = 4
+obj = "obj.bronze_arrow"
+count = 28
+
+[[main.entries]]
+weight = 1
+obj = "obj.chaosrune"
+count = 8
+
+[[main.entries]]
+weight = 2
+obj = "obj.naturerune"
+count = 9
+
+[[main.entries]]
+weight = 31
+obj = "obj.coins"
+count = 100
+
+[[main.entries]]
+weight = 20
+obj = "obj.coins"
+count = 20
+
+[[main.entries]]
+weight = 20
+obj = "obj.coins"
+count = 60
+
+[[main.entries]]
+weight = 7
+obj = "obj.coins"
+count = 130
+
+[[main.entries]]
+weight = 6
+obj = "obj.coins"
+count = 200
+
+[[main.entries]]
+weight = 2
+obj = "obj.coins"
+count = 90
+
+[[main.entries]]
+weight = 16
+nothing = true
+
+[[main.entries]]
+weight = 2
+obj = "obj.wilderness_fishing_bait"
+count = "10..24"
+
+[[main.entries]]
+weight = 1
+obj = "obj.iron_ore"
+count = 3
+
+[[main.entries]]
+weight = 1
+obj = "obj.sardine"
+count = 3
+
+[[main.entries]]
+weight = 3
+shared = "herb"
+
+[[tertiary]]
+numerator = 1
+denominator = 3
+obj = "obj.looting_bag"
+count = 1
+should_drop_looting_bag = true
+
+[[tertiary]]
+numerator = 1
+denominator = 121
+clue = "hard"
+wilderness_clue_boost = false
+
+[[tertiary]]
+numerator = 1
+denominator = 64
+clue = "hard"
+wilderness_clue_boost = true

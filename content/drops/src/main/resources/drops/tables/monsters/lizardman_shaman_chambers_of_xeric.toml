@@ -13,6 +13,12 @@ count = "5..10"
 obj = "obj.raids_seed_noxifer"
 count = "5..10"
 
+[[guaranteed]]
+obj = "obj.rag3_bone_lizardman"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
+
 [main]
 total = 400
 name = "Lizardman shaman (Chambers of Xeric) Drops"
@@ -34,6 +40,3 @@ denominator = 5013
 weight = 1
 obj = "obj.dorgesh_construction_bone_curved"
 count = 1
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (399 weight)

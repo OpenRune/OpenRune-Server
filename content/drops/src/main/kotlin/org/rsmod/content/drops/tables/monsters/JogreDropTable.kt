@@ -8,7 +8,6 @@ import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.ringNothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -33,21 +32,20 @@ public val jogreDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         27 weight "obj.village_trade_sticks" count 22
         8 weight "obj.pineapple" count 2
         5 weight "obj.knife" count 1
-        3 weight "obj.bones" count 1
-        3 weight "obj.big_bones" count 1
-        2 weight dropRollable(DropRollItem("obj.big_bones", 3, bonusDrops = listOf(
-            DropRollItem("obj.bones", 3),
+        3 weight dropRollable(DropRollItem("obj.big_bones", 1, bonusDrops = listOf(
+            DropRollItem("obj.bones", 1),
         )))
-        2 weight "obj.bones" count 1
-        2 weight ringNothing()
+        2 weight dropRollable(DropRollItem("obj.big_bones", 3, bonusDrops = listOf(
+            DropRollItem("obj.bones", 1),
+        )))
+        2 weight nothing()
 
         6 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
-        // Pool padding (F2P drops removed / subtable access missing from wiki parse)
-        10 weight nothing()
+        15 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_jogre_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_jogre_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         1 outOf 5000 weight "obj.champions_challenge_jogre" count 1

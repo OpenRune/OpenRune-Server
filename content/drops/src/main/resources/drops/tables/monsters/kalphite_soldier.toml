@@ -102,5 +102,5 @@ shared = "gem"
 [[tertiary]]
 numerator = 1
 denominator = 90
-obj = "obj.arceuus_corpse_kalphite"
+obj = "obj.arceuus_corpse_kalphite_initial"
 count = 1
