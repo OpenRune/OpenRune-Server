@@ -1,0 +1,38 @@
+[[dbtable.gnome_cooking_bases]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+mould = "OBJ"
+raw = "OBJ"
+half_baked = "OBJ"
+burnt = "OBJ"
+menu = "INT"
+prepare_xp = "INT"
+
+[[dbrow.gnome_cooking_base_batta]]
+name = "batta"
+mould = "obj.batta_tin"
+raw = "obj.raw_batta"
+half_baked = "obj.half_baked_batta"
+burnt = "obj.burnt_batta"
+menu = 1
+prepare_xp = 40
+
+[[dbrow.gnome_cooking_base_crunchies]]
+name = "crunchies"
+mould = "obj.crunchy_tray"
+raw = "obj.raw_crunchies"
+half_baked = "obj.half_baked_crunchy"
+burnt = "obj.burnt_crunchies"
+menu = 2
+prepare_xp = 30
+
+[[dbrow.gnome_cooking_base_bowl]]
+name = "gnome bowl"
+mould = "obj.gnomebowl_mould"
+raw = "obj.raw_gnomebowl"
+half_baked = "obj.half_baked_bowl"
+burnt = "obj.burnt_gnomebowl"
+menu = 3
+prepare_xp = 50

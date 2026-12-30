@@ -1,0 +1,154 @@
+[[dbtable.gnome_cooking_dishes]]
+isServerOnly = true
+
+[columns]
+cuisine = "INT"
+mould = "OBJ"
+prepared = "OBJ"
+baked = "OBJ"
+prepared_text = "STRING"
+finish_xp = "INT"
+garnish = "OBJ"
+garnish_count = "INT"
+garnish_text = "STRING"
+
+# Names, levels, ingredients and finished dishes are in the structs behind the cooking interface,
+# found by the cuisine id.
+# UNVERIFIED: the texts of the spicy and worm crunchies, the worm and vegetable battas, the worm
+# hole, the veg ball and the tangled toad's legs follow the recorded ones of their kind.
+[[dbrow.gnome_cooking_dish_7]]
+cuisine = 7
+mould = "obj.batta_tin"
+prepared = "obj.aluft_half_made_fruit_batta"
+baked = "obj.aluft_baked_fruit_batta"
+prepared_text = "You just need to bake this then garnish this batta with gnome spices to complete."
+finish_xp = 80
+garnish = "obj.gnome_spice"
+garnish_count = 1
+garnish_text = "You add some gnome spice for that final touch."
+
+[[dbrow.gnome_cooking_dish_8]]
+cuisine = 8
+mould = "obj.batta_tin"
+prepared = "obj.aluft_half_made_toad_batta"
+baked = "obj.toad_batta"
+prepared_text = "You just need to bake this to complete."
+finish_xp = 82
+
+[[dbrow.gnome_cooking_dish_9]]
+cuisine = 9
+mould = "obj.batta_tin"
+prepared = "obj.aluft_half_made_worm_batta"
+baked = "obj.aluft_baked_worm_batta"
+prepared_text = "You just need to bake this then garnish this batta with equa leaves to complete."
+finish_xp = 84
+garnish = "obj.equa_leaves"
+garnish_count = 1
+garnish_text = "You add some equa leaves on the top for that final touch.."
+
+[[dbrow.gnome_cooking_dish_10]]
+cuisine = 10
+mould = "obj.batta_tin"
+prepared = "obj.aluft_half_made_veg_batta"
+baked = "obj.aluft_baked_veg_batta"
+prepared_text = "You just need to bake this then garnish this batta with equa leaves to complete."
+finish_xp = 86
+garnish = "obj.equa_leaves"
+garnish_count = 1
+garnish_text = "You add some equa leaves on the top for that final touch.."
+
+[[dbrow.gnome_cooking_dish_11]]
+cuisine = 11
+mould = "obj.batta_tin"
+prepared = "obj.aluft_half_made_cheese_tom_batta"
+baked = "obj.aluft_baked_cheese_tom_batta"
+prepared_text = "You just need to bake this then garnish this batta with equa leaves to complete."
+finish_xp = 88
+garnish = "obj.equa_leaves"
+garnish_count = 1
+garnish_text = "You add some equa leaves on the top for that final touch.."
+
+[[dbrow.gnome_cooking_dish_12]]
+cuisine = 12
+mould = "obj.gnomebowl_mould"
+prepared = "obj.aluft_half_baked_worm_hole"
+baked = "obj.aluft_baked_worm_hole"
+prepared_text = "You just need to bake this and garnish with equa leaves to complete."
+finish_xp = 90
+garnish = "obj.equa_leaves"
+garnish_count = 1
+garnish_text = "You add some equa leaves for that final touch."
+
+[[dbrow.gnome_cooking_dish_13]]
+cuisine = 13
+mould = "obj.gnomebowl_mould"
+prepared = "obj.aluft_half_baked_veg_ball"
+baked = "obj.aluft_baked_veg_ball"
+prepared_text = "You just need to bake this and garnish with equa leaves to complete."
+finish_xp = 95
+garnish = "obj.equa_leaves"
+garnish_count = 1
+garnish_text = "You add some equa leaves for that final touch."
+
+[[dbrow.gnome_cooking_dish_14]]
+cuisine = 14
+mould = "obj.gnomebowl_mould"
+prepared = "obj.aluft_half_baked_tangled_toads_legs"
+baked = "obj.tangled_toads_legs"
+prepared_text = "You just need to bake this to complete."
+finish_xp = 105
+
+[[dbrow.gnome_cooking_dish_15]]
+cuisine = 15
+mould = "obj.gnomebowl_mould"
+prepared = "obj.aluft_half_baked_choc_bomb"
+baked = "obj.aluft_baked_choc_bomb"
+prepared_text = "You just need to bake this and garnish with two pots of cream and chocolate dust to complete."
+finish_xp = 110
+garnish = ["obj.chocolate_dust", "obj.pot_of_cream"]
+garnish_count = [1, 2]
+garnish_text = "You pour over an obscene amount of cream and dust with chocolate dust. Mmmm."
+
+[[dbrow.gnome_cooking_dish_16]]
+cuisine = 16
+mould = "obj.crunchy_tray"
+prepared = "obj.aluft_half_baked_toad_crunchy"
+baked = "obj.aluft_baked_toad_crunchy"
+prepared_text = "You just need to bake these crunchies and garnish with equa leaves to complete."
+finish_xp = 40
+garnish = "obj.equa_leaves"
+garnish_count = 1
+garnish_text = "You add some equa leaves for that final touch."
+
+[[dbrow.gnome_cooking_dish_17]]
+cuisine = 17
+mould = "obj.crunchy_tray"
+prepared = "obj.aluft_half_baked_spicy_crunchy"
+baked = "obj.aluft_baked_spicy_crunchy"
+prepared_text = "You just need to bake these crunchies and garnish with gnome spices to complete."
+finish_xp = 42
+garnish = "obj.gnome_spice"
+garnish_count = 1
+garnish_text = "You add some gnome spice for that final touch."
+
+[[dbrow.gnome_cooking_dish_18]]
+cuisine = 18
+mould = "obj.crunchy_tray"
+prepared = "obj.aluft_half_baked_worm_crunchy"
+baked = "obj.aluft_baked_worm_crunchy"
+prepared_text = "You just need to bake these crunchies and garnish with gnome spices to complete."
+finish_xp = 44
+garnish = "obj.gnome_spice"
+garnish_count = 1
+garnish_text = "You add some gnome spice for that final touch."
+
+[[dbrow.gnome_cooking_dish_19]]
+cuisine = 19
+mould = "obj.crunchy_tray"
+prepared = "obj.aluft_half_baked_choc_chip_crunchy"
+baked = "obj.aluft_baked_choc_chip_crunchy"
+prepared_text = "You just need to bake these crunchies and garnish with chocolate dust to complete."
+finish_xp = 46
+garnish = "obj.chocolate_dust"
+garnish_count = 1
+garnish_text = "You add some dusted chocolate for that final touch."

@@ -1,0 +1,15 @@
+[[dbtable.gnome_cooking_ranges]]
+isServerOnly = true
+
+[columns]
+low = "INT"
+high = "INT"
+
+# The odds of baking a base without burning it, at Cooking level 1 and 99.
+[[dbrow.gnome_cooking_range_standard]]
+low = 118
+high = 492
+
+[[dbrow.gnome_cooking_range_hosidius]]
+low = 130
+high = 504

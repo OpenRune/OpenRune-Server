@@ -1,0 +1,172 @@
+# The patrols are the tiles the guards walked and paused on in live recordings.
+
+[[npc]]
+id = "npc.piscarilius_patrolman_n_1"
+inherit = "npc.piscarilius_patrolman_n_1"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1764, z = 3746, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1775, z = 3746, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1775, z = 3756, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1764, z = 3756, level = 0 }
+
+[[npc]]
+id = "npc.piscarilius_patrolman_n_2"
+inherit = "npc.piscarilius_patrolman_n_2"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1768, z = 3758, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1768, z = 3762, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1764, z = 3762, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1764, z = 3772, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1764, z = 3762, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1768, z = 3762, level = 0 }
+
+[[npc]]
+id = "npc.piscarilius_patrolman_n_3"
+inherit = "npc.piscarilius_patrolman_n_3"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1766, z = 3773, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1770, z = 3773, level = 0 }
+pauseDelay = 4
+
+[[npc]]
+id = "npc.piscarilius_patrolman_nw_1"
+inherit = "npc.piscarilius_patrolman_nw_1"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1757, z = 3760, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1757, z = 3766, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1751, z = 3766, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1757, z = 3766, level = 0 }
+
+[[npc]]
+id = "npc.piscarilius_patrolman_nw_2"
+inherit = "npc.piscarilius_patrolman_nw_2"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1759, z = 3755, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1762, z = 3755, level = 0 }
+pauseDelay = 4
+
+[[npc]]
+id = "npc.piscarilius_patrolman_s_1"
+inherit = "npc.piscarilius_patrolman_s_1"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1778, z = 3732, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1778, z = 3738, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1771, z = 3738, level = 0 }
+pauseDelay = 4
+
+[[npc.waypoints]]
+destination = { x = 1778, z = 3738, level = 0 }
+
+# UNVERIFIED: only recorded on the north side, the wiki's waiting spots fit a loop from its spawn.
+[[npc]]
+id = "npc.piscarilius_patrolman_sw_1"
+inherit = "npc.piscarilius_patrolman_sw_1"
+defaultMode = "Patrol"
+timer = 1
+
+[[npc.waypoints]]
+destination = { x = 1744, z = 3727, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1744, z = 3738, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1754, z = 3738, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 1754, z = 3727, level = 0 }
+
+# UNVERIFIED: how far away it still turns after players who got its attention.
+[[npc]]
+id = "npc.piscarilius_patrolman_idle"
+inherit = "npc.piscarilius_patrolman_idle"
+defaultMode = "None"
+timer = 1
+maxRange = 40
+
+# Where the two guards above stand, and the tile they look at in live recordings.
+[[enum]]
+isServerOnly = true
+id = "enum.stealing_artefacts_bridge_guards"
+keyType = "COORDGRID"
+valueType = "COORDGRID"
+
+[enum.values]
+29118114 = 29101730 # 1777, 3746 looks at 1776, 3746
+29167251 = 29183634 # 1780, 3731 looks at 1781, 3730
+
+[[object]]
+id = "loc.piscarilius_ladder_bottom"
+inherit = "loc.piscarilius_ladder_bottom"
+contentGroup = "content.ladder_up"
+
+[[object]]
+id = "loc.piscarilius_ladder_top_01"
+inherit = "loc.piscarilius_ladder_top_01"
+contentGroup = "content.ladder_down"
+
+[object.params]
+"param.climb_anim" = "seq.human_pickupfloor"
+
+[[object]]
+id = "loc.piscarilius_ladder_top_02"
+inherit = "loc.piscarilius_ladder_top_02"
+contentGroup = "content.ladder_down"
+
+[object.params]
+"param.climb_anim" = "seq.human_pickupfloor"

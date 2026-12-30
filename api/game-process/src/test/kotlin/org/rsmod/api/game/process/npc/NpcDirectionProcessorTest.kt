@@ -47,6 +47,7 @@ class NpcDirectionProcessorTest {
         npc.setRespawnValues()
         processor.process(npc)
         assertEquals(Direction.SouthEast, direction)
+        assertEquals(Direction.SouthEast, npc.facingDirection)
     }
 
     private companion object {
